@@ -2,6 +2,10 @@ local _, Addon = ...
 local Dominos = LibStub("AceAddon-3.0"):GetAddon("Dominos")
 local TextTemplates = Addon.TextTemplates
 
+--------------------------------------------------------------------------------
+-- Compatibility
+--------------------------------------------------------------------------------
+
 local PARAGON_FACTION_COLOR_INDEX = #FACTION_BAR_COLORS
 
 local FRIENDSHIP_REACTION = 5
@@ -54,10 +58,17 @@ if not GetWatchedFactionInfo then
 	end
 end
 
+---@class ReputationProvider : DataProvider
 local Reputation = {
+	-- the faction art is too bright on Forever, so it's tinted by standing there
 	tintsStockArt = Dominos:IsGameType("forever")
 }
 
+--------------------------------------------------------------------------------
+-- Values
+--------------------------------------------------------------------------------
+
+-- the friendship info, if it is one. retail hands back a table for any faction
 local function getFriendship(factionID)
 	if factionID then
 		local getRep = C_GossipInfo and C_GossipInfo.GetFriendshipReputation
@@ -72,6 +83,7 @@ local function getFriendship(factionID)
 	end
 end
 
+-- the stock colors are plain tables, the bar wants color objects
 local factionColors = {}
 
 local function getFactionColor(index)
@@ -123,12 +135,14 @@ function Reputation:GetValues()
 		return 0, 1
 	end
 
+	-- paragon first, same order as the color and tooltip. data can still be loading
 	if IsFactionParagon(factionID) then
 		local currentValue, threshold, _, hasRewardPending = C_Reputation.GetFactionParagonInfo(factionID)
 		if not (currentValue and threshold and threshold > 0) then
 			return 0, 1
 		end
 
+		-- a reward waiting shows a full bar, like the stock one
 		local value = currentValue % threshold
 		if hasRewardPending then
 			value = value + threshold
@@ -184,10 +198,16 @@ function Reputation:GetColor()
 	return getFactionColor(reaction)
 end
 
+--------------------------------------------------------------------------------
+-- Text
+--------------------------------------------------------------------------------
+
+-- no label without a watched faction, the main text says reputation already
 function Reputation:GetLabel()
 	return (GetWatchedFactionInfo())
 end
 
+-- the standing is the bonus, after the numbers. a capped faction only shows that
 function Reputation:FormatProgress(textFormat, value, max, formatNumber)
 	local name, reaction, _, _, _, factionID = GetWatchedFactionInfo()
 	if not name then
@@ -213,6 +233,11 @@ function Reputation:IsActive()
 	return GetWatchedFactionInfo() ~= nil
 end
 
+--------------------------------------------------------------------------------
+-- Tooltip
+--------------------------------------------------------------------------------
+
+-- retail only
 local ReputationUtil = ReputationUtil
 local RenownRewardUtil = RenownRewardUtil
 
@@ -222,6 +247,7 @@ local function addAccountWideLine(tooltip, factionID)
 	end
 end
 
+-- ReputationEntryMixin:ShowFriendshipReputationTooltip, minus the click hint
 local function addFriendshipLines(tooltip, factionID, info)
 	local ranks = C_GossipInfo.GetFriendshipReputationRanks and C_GossipInfo.GetFriendshipReputationRanks(info.friendshipFactionID)
 
@@ -243,6 +269,7 @@ local function addFriendshipLines(tooltip, factionID, info)
 	end
 end
 
+-- the stock tooltip is just the name, so add the standing like friendships do
 local function addStandingLines(tooltip, name, reaction, factionID, value, max)
 	GameTooltip_SetTitle(tooltip, name)
 	addAccountWideLine(tooltip, factionID)
@@ -255,6 +282,7 @@ local function addStandingLines(tooltip, name, reaction, factionID, value, max)
 	end
 end
 
+-- same order as ReputationEntryMixin:ShowTooltipForReputationType
 function Reputation:SetupTooltip(tooltip, refreshTooltip)
 	local name, reaction, _, _, _, factionID = GetWatchedFactionInfo()
 	if not name then
@@ -265,6 +293,7 @@ function Reputation:SetupTooltip(tooltip, refreshTooltip)
 	if IsFactionParagon(factionID) and ReputationUtil then
 		ReputationUtil.AddParagonRewardsToTooltip(tooltip, factionID)
 
+		-- adds nothing when only the old paragon check passed
 		if tooltip:NumLines() > 0 then
 			return tooltip.waitingForData
 		end

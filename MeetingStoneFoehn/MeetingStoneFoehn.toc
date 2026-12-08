@@ -1,7 +1,7 @@
 ## Interface: 120200, 120107
-## Title:|cff19CCF9[老农整合包]|r MeetingStoneFoehn 2.2.2
-## Title-zhCN:|cff19CCF9[老农整合包]|r 集合石 - Foehn 2.2.2
-## Title-zhTW:|cff19CCF9[老農整合包]|r 集合石 - Foehn 2.2.2
+## Title:|cff19CCF9[老农整合包]|r MeetingStone - Foehn
+## Title-zhCN:|cff19CCF9[老农整合包]|r 集合石 - Foehn
+## Title-zhTW:|cff19CCF9[老農整合包]|r 集合石 - Foehn
 ## Author: heilongv
 ## X-Vendor: LNui
 ## IconTexture: Interface\AddOns\MeetingStoneFoehn\Media\Logo.tga
@@ -9,8 +9,8 @@
 ## Category: 团队副本
 ## Category-zhCN: 团队副本
 ## Category-zhTW: 團隊副本
-## Version: 2.2.2
-## VersionDate: 20261203
+## Version: 2.3.0
+## VersionDate: 20261206
 ## Notes: |cff00ff00MeetingStoneFoehn|r: a long-term maintained MeetingStone (Group Finder) with the former MeetingStoneEX features built in.
 ## Notes-zhCN: |cff00ff00集合石 - Foehn（MeetingStoneFoehn）|r：起源于集合石开源项目的长期维护版本，已内置原扩展插件的全部功能。
 ## Notes-zhTW: |cff00ff00集合石 - Foehn（MeetingStoneFoehn）|r：起源於集合石開源專案的長期維護版本，已內建原擴充插件的全部功能。

@@ -3,6 +3,10 @@ local Dominos = LibStub("AceAddon-3.0"):GetAddon("Dominos")
 local ProgressBarModule = Dominos:NewModule("ProgressBars", "AceEvent-3.0")
 local L = LibStub("AceLocale-3.0"):GetLocale("Dominos-Progress")
 
+--------------------------------------------------------------------------------
+-- Lifecycle
+--------------------------------------------------------------------------------
+
 function ProgressBarModule:Load()
 	if not Dominos:IsGameType("standard") then
 		self.bars = {
@@ -32,6 +36,7 @@ function ProgressBarModule:Unload()
 end
 
 function ProgressBarModule:OnFirstLoad()
+	-- remove UI components we're replacing
 	if StatusTrackingBarManager then
 		StatusTrackingBarManager:UnregisterAllEvents()
 		StatusTrackingBarManager:Hide()
@@ -39,6 +44,7 @@ function ProgressBarModule:OnFirstLoad()
 
 	Addon.Config:Init()
 
+	-- register events. anything that changes what a bar shows just refreshes it
 	self:RegisterEvent("PLAYER_ENTERING_WORLD")
 
 	self:RegisterEvent("PLAYER_UPDATE_RESTING", "RefreshAllBars")
@@ -73,6 +79,10 @@ function ProgressBarModule:OnFirstLoad()
 	LibStub("LibSharedMedia-3.0").RegisterCallback(self, 'LibSharedMedia_Registered')
 end
 
+--------------------------------------------------------------------------------
+-- Events
+--------------------------------------------------------------------------------
+
 function ProgressBarModule:OPTIONS_MENU_LOADING()
 	self:AddOptionsPanel()
 end
@@ -88,9 +98,14 @@ function ProgressBarModule:UNIT_INVENTORY_CHANGED(event, unit)
 	end
 end
 
+-- only bars using the media that just showed up need to restyle
 function ProgressBarModule:LibSharedMedia_Registered(event, mediaType, key)
 	self:ForAllBars("OnMediaRegistered", mediaType, key)
 end
+
+--------------------------------------------------------------------------------
+-- Bars
+--------------------------------------------------------------------------------
 
 function ProgressBarModule:RefreshAllBars()
 	self:ForAllBars("Refresh")
@@ -104,6 +119,10 @@ function ProgressBarModule:ForAllBars(method, ...)
 		end
 	end
 end
+
+--------------------------------------------------------------------------------
+-- Options
+--------------------------------------------------------------------------------
 
 function ProgressBarModule:AddOptionsPanel()
 	local colors = { }

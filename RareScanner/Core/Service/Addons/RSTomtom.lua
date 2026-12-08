@@ -1,20 +1,20 @@
-
-
-
+-----------------------------------------------------------------------
+-- AddOn namespace.
+-----------------------------------------------------------------------
 local ADDON_NAME, private = ...
 
 local RSTomtom = private.NewLib("RareScannerTomtom")
 
-
+-- RareScanner database libraries
 local RSGeneralDB = private.ImportLib("RareScannerGeneralDB")
 local RSConfigDB = private.ImportLib("RareScannerConfigDB")
 
-
+-- RareScanner general libraries
 local RSUtils = private.ImportLib("RareScannerUtils")
 
-
-
-
+---============================================================================
+-- Tomtom integration
+---============================================================================
 
 local tomtom_waypoint
 
@@ -61,7 +61,7 @@ function RSTomtom.AddAutomaticWaypoint(mapID, x, y, name)
 end
 
 function RSTomtom.AddWaypoint(mapID, x, y, name)
-	
+	-- Ingame waypoints
 	if (not RSConfigDB.IsTomtomSupportEnabled()) then
 		return
 	end

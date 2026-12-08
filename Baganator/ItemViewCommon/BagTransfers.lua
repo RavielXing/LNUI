@@ -1,4 +1,4 @@
-
+---@class addonTableBaganator
 local addonTable = select(2, ...)
 
 addonTable.BagTransfers = {}
@@ -16,7 +16,10 @@ local function RegisterBagTransfer(condition, action, confirmOnAll, tooltipText)
   table.insert(addonTable.BagTransfers, { condition = condition, action = action, confirmOnAll = confirmOnAll, tooltipText = tooltipText})
 end
 
+-- Specialised check for guild bank open because the C_PlayerInteractionManager API doesn't update until a frame later
 local isGuildBankOpen = false
+
+local sendMailShowing = false
 
 local playerInteractionManagerChecking = CreateFrame("Frame")
 playerInteractionManagerChecking:RegisterEvent("PLAYER_INTERACTION_MANAGER_FRAME_SHOW")
@@ -24,7 +27,14 @@ playerInteractionManagerChecking:RegisterEvent("PLAYER_INTERACTION_MANAGER_FRAME
 playerInteractionManagerChecking:SetScript("OnEvent", function(_, eventName, kind)
   if kind == Enum.PlayerInteractionType.GuildBanker then
     isGuildBankOpen = eventName == "PLAYER_INTERACTION_MANAGER_FRAME_SHOW"
+  elseif kind == Enum.PlayerInteractionType.MailInfo then
+    sendMailShowing = sendMailShowing and eventName ~= "PLAYER_INTERACTION_MANAGER_FRAME_HIDE"
   end
+  CallActivationCallbacks()
+end)
+
+hooksecurefunc("SetSendMailShowing", function(state)
+  sendMailShowing = state
   CallActivationCallbacks()
 end)
 
@@ -66,12 +76,13 @@ if addonTable.Constants.IsRetail or addonTable.Constants.IsForever then
         UIErrorsFrame:AddMessage(ERR_NO_SOULBOUND_ITEM_IN_ACCOUNT_BANK, 1.0, 0.1, 0.1, 1.0)
       end
       local counts = addonTable.Transfers.CountByItemIDs(bankSlots)
-
+      -- Only move more items if the last set moved in, or the last transfer
+      -- completed.
       if warbandPrevCounts and tCompare(counts, warbandPrevCounts, 2) then
         callback(addonTable.Constants.SortStatus.WaitingMove)
         return
       else
-
+        -- Limit to the first 5 items (avoids slots locking up)
         local newMatches = {}
         for i = 1, 5 do
           table.insert(newMatches, matches[i])
@@ -119,12 +130,6 @@ local function TransferToMail(matches, _, callback)
   local status = addonTable.Transfers.AddToMail(matches)
   callback(status)
 end
-
-local sendMailShowing = false
-hooksecurefunc("SetSendMailShowing", function(state)
-  sendMailShowing = state
-  CallActivationCallbacks()
-end)
 
 RegisterBagTransfer(
   function() return C_PlayerInteractionManager.IsInteractingWithNpcOfType(Enum.PlayerInteractionType.MailInfo) and sendMailShowing end,
@@ -183,7 +188,7 @@ RegisterBagTransfer(
 )
 
 RegisterBagTransfer(
-
+  -- At a guild bank and allowed to deposit items
   function() return isGuildBankOpen and (select(4, GetGuildBankTabInfo(GetCurrentGuildBankTab()))) and addonTable.Config.Get(addonTable.Config.Options.GUILD_CURRENT_TAB) ~= 0 end,
   function(matches, characterName, callback)
     local guildTab = addonTable.Config.Get(addonTable.Config.Options.GUILD_CURRENT_TAB)

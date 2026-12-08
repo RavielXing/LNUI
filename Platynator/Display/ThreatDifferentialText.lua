@@ -1,4 +1,4 @@
-
+---@class addonTablePlatynator
 local addonTable = select(2, ...)
 
 local InstanceOrParty = addonTable.Display.Utilities.IsInInstanceOrParty

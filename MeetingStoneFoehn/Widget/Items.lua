@@ -403,11 +403,12 @@ function SummaryGrid:Constructor()
             VoiceChat:SetWidth(1)
         end)
         VoiceChat:SetScript('OnEnter', function(VoiceChat)
-            if not self.voiceChat then
+            local text = self.voiceModeText or self.voiceChat
+            if not text then
                 return
             end
             GameTooltip:SetOwner(VoiceChat, 'ANCHOR_RIGHT')
-            GameTooltip:SetText(format(L['语音聊天：|cffffffff%s|r'], self.voiceChat))
+            GameTooltip:SetText(format(L['语音聊天：|cffffffff%s|r'], text))
             GameTooltip:Show()
         end)
         VoiceChat:SetScript('OnLeave', GameTooltip_Hide)
@@ -440,9 +441,17 @@ function SummaryGrid:SetActivity(activity)
     if issecretvalue(expiration) then expiration = nil end
     local voiceChat = activity:GetVoiceChat()
     if issecretvalue(voiceChat) then voiceChat = nil end
+    -- 新版挂牌不再带语音文本，只带模式（0无/1旧版/2Discord/3自定义）：喇叭图标和它的提示都按模式出。
+    local voiceMode = activity:GetVoiceMode()
+    if issecretvalue(voiceMode) then voiceMode = nil end
+    local voiceModeText
+    if voiceMode and voiceMode ~= 0 then
+        voiceModeText = LFGVoiceChatUtil.GetVoiceModeLabel(voiceMode)
+    end
 
     self.expiration = expiration
     self.voiceChat = voiceChat
+    self.voiceModeText = voiceModeText
     self.Spinner:SetShown(pendingStatus == 'applied')
     -- comment是secret时SetText会中断整行格式化，先清空；secret文本本身读不出来。
     local comment = activity:GetComment()
@@ -457,6 +466,8 @@ function SummaryGrid:SetActivity(activity)
     -- 换字体对象会触发文字重排，状态没变就别换。
     local delisted, finished = activity:IsDelisted(), activity:IsApplicationFinished()
     if issecretvalue(delisted) then delisted = false end
+    -- 过期留着的行（保留过期队伍）跟撤牌一样用灰字。
+    delisted = delisted or activity:IsExpired()
     if issecretvalue(finished) then finished = false end
     local fontObject = (delisted or finished) and 'GameFontDisableLeft' or
                            'GameFontHighlightLeft'
@@ -466,7 +477,7 @@ function SummaryGrid:SetActivity(activity)
     end
     self.CancelButton:SetEnabled(LFGListUtil_IsAppEmpowered())
     self.CancelButton.tooltip = not LFGListUtil_IsAppEmpowered() and LFG_LIST_APP_UNEMPOWERED
-    self.VoiceChat:SetShown(voiceChat)
+    self.VoiceChat:SetShown(voiceModeText ~= nil or voiceChat ~= nil)
 
     if pendingStatus == 'applied' and C_LFGList.GetRoleCheckInfo() then
         self.PendingLabel:SetText(LFG_LIST_ROLE_CHECK)
@@ -534,9 +545,8 @@ function SummaryGrid:SetActivity(activity)
         self.Summary:SetPoint('RIGHT', -2, 0)
     end
 
-    local isApplication = activity:IsApplication()
-    if issecretvalue(isApplication) then isApplication = false end
-    if isApplication then
+    -- 只有倒计时显示着（申请着、还没结束）才每帧走：拒了、撤了、超时、已邀请时倒计时藏着，不用挂。
+    if self.ExpirationTime:IsShown() then
         self:SetScript('OnUpdate', self.UpdateExpiration)
     else
         self:SetScript('OnUpdate', nil)

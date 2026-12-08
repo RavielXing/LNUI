@@ -1,4 +1,4 @@
-
+---@class addonTableBaganator
 local addonTable = select(2, ...)
 
 function Baganator.API.GetInventoryInfo(itemLink, sameConnectedRealm, sameFaction)
@@ -59,6 +59,10 @@ do
     end
   end
 
+  -- callback - function(bagID, slotID, itemID, itemLink) returns nil/true/false
+  --  Returning true indicates this item is junk and should show a junk coin
+  --  Returning false or nil indicates this item isn't junk and shouldn't show a
+  --  junk coin
   function Baganator.API.RegisterJunkPlugin(label, id, callback)
     if type(label) ~= "string" or type(id) ~= "string" or type(callback) ~= "function" then
       error("Bad junk plugin arguments")
@@ -119,6 +123,9 @@ do
     end
   end
 
+  -- callback - function(itemLink) returns nil/true/false
+  --  Returning true indicates this item is an upgrade
+  --  Returning false indicates that item isn't an upgrade.
   function Baganator.API.RegisterUpgradePlugin(label, id, callback)
     if type(label) ~= "string" or type(id) ~= "string" or type(callback) ~= "function" then
       error("Bad upgrade provider plugin arguments")
@@ -201,6 +208,24 @@ do
     ReportPluginAdded()
   end
 
+  -- label: User facing text string describing this corner option.
+  -- id: unique value to be used internally for the settings
+  -- onUpdate: Function to update the frame placed in the corner. Return true to
+  --  cause this corner's visual to show.  Return false to indicate no
+  --  visual will be shown. Return nil to indicate the item information
+  --  needed to make the display determination isn't available yet
+  --  function(cornerFrame, itemDetails) -> boolean.
+  -- onInit: Called once for each item icon to create the frame to show in the
+  --  icon corner. Return the frame to be positioned in the corner. This frame
+  --  will be hidden/shown/have its parent changed to control visiblity. It may
+  --  have the fields padding (number, multiplier for the padding used from the
+  --  icon's corner) and sizeFont (boolean sets the font size for a font string to
+  --  the user configured size)
+  --  function(itemButton) -> Frame
+  -- defaultPosition: {corner, priority}, optional
+  --  corner: string (top_left, top_right, bottom_left, bottom_right)
+  --  priority: number (priority for the corner to be placed at in the corner sort
+  --    order)
   function Baganator.API.RegisterCornerWidget(label, id, onUpdate, onInit, defaultPosition, isFast)
     assert(id and label and onUpdate and onInit and not addonTable.API.IconCornerPlugins[id])
     addonTable.API.IconCornerPlugins[id] = {label = label, onUpdate = onUpdate, onInit = onInit, isFast = isFast or false}
@@ -251,11 +276,15 @@ addonTable.API.ExternalContainerSorts = {}
 
 Baganator.API.Constants.ContainerType = {
   Backpack = "backpack",
-  Bank = "character_bank",
+  Bank = "character_bank", -- same as CharacterBank, kept for compatibility
   CharacterBank = "character_bank",
   WarbandBank = "warband_bank",
 }
 
+-- Register a sort function for bags and bank.
+-- callback: function(isReverse, containerType, tabIndex?)
+--  isReverse: boolean
+--  containerType: Baganator.API.Constants.ContainerType
 function Baganator.API.RegisterContainerSort(label, id, callback)
   assert(type(label) == "string" and type(id) == "string" and type(callback) == "function")
   assert(not addonTable.Sorting.IsModeAvailable(id), "id already exists")
@@ -289,7 +318,7 @@ for _, skin in ipairs(blockedSkins) do
   end
 end
 
-local validViews = {"backpack"}
+local validViews = {"backpack"--[[, "guild", "character_bank", "warband_bank"]]}
 local validPositions = {"top_left", "bottom_left"}
 addonTable.API.customRegions = {
 }
@@ -300,6 +329,12 @@ for _, viewType in ipairs(validViews) do
   end
 end
 
+-- label: User facing label for the widget's owner
+-- id: Internal id for the widget's owner
+-- viewType, "backpack"
+-- position: "bottom_left" and "top_left"
+-- frame: The region to position (note: frame:GetWidth() should return an
+-- accurate value)
 function Baganator.API.RegisterRegion(label, id, viewType, position, frame)
   assert(type(label) == "string" and type(id) == "string" and tIndexOf(validViews, viewType) and tIndexOf(validPositions, position) and frame.SetParent and frame.ClearAllPoints and frame.SetPoint and frame.GetWidth)
 
@@ -311,7 +346,7 @@ function Baganator.API.RegisterRegion(label, id, viewType, position, frame)
 end
 
 local queuedLayoutUpdate = false
-
+-- Used by regions registered to indicate their width has changed.
 function Baganator.API.RequestLayoutUpdate()
   if not queuedLayoutUpdate then
     queuedLayoutUpdate = true

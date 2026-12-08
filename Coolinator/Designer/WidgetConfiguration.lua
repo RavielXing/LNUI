@@ -1,4 +1,4 @@
-
+---@class addonTableCoolinator
 local addonTable = select(2, ...)
 
 local LSM = LibStub("LibSharedMedia-3.0")
@@ -1428,7 +1428,7 @@ addonTable.Designer.WidgetConfiguration = {
     ["abilityCharge"] = {
       ["*"] = {
         fullBarTextures,
-        
+        --valueBarTexts,
       }
     },
     ["auraStacks"] = {
@@ -1442,21 +1442,21 @@ addonTable.Designer.WidgetConfiguration = {
       ["*"] = {
         auraGeneralSelf,
         fullBarTextures,
-        
+        --valueBarTexts,
       }
     },
     ["class"] = {
       ["icicles"] = {
         fullBarTextures,
-        
+        --valueBarTexts,
       },
       ["tip-of-the-spear"] = {
         fullBarTextures,
-        
+        --valueBarTexts,
       },
       ["stagger"] = {
         barTextureNoForegroundColor,
-        
+        --valueBarTexts,
         {
           label = addonTable.Locales.THRESHOLDS,
           entries = {
@@ -1615,42 +1615,42 @@ addonTable.Designer.WidgetConfiguration = {
       },
       ["runes"] = {
         runeBarTextures,
-        
+        --valueBarTexts,
       },
       ["holy-power"] = {
         pipIndex,
         pipBarTextures,
-        
+        --valueBarTexts,
       },
       ["combo-points"] = {
         pipIndex,
         comboPipBarTextures,
-        
+        --valueBarTexts,
       },
       ["soul-shards"] = {
         pipIndex,
         pipBarTextures,
-        
+        --valueBarTexts,
       },
       ["essence"] = {
         pipIndex,
         pipBarTextures,
-        
+        --valueBarTexts,
       },
       ["chi"] = {
         pipIndex,
         pipBarTextures,
-        
+        --valueBarTexts,
       },
       ["maelstrom-weapon"] = {
         pipIndex,
         pipBarTextures,
-        
+        --valueBarTexts,
       },
       ["arcane-charges"] = {
         pipIndex,
         pipBarTextures,
-        
+        --valueBarTexts,
       },
     },
     ["cast"] = {
@@ -1787,6 +1787,41 @@ addonTable.Designer.WidgetConfiguration = {
                 return details.scale * 100
               end,
             },
+            {
+              label = addonTable.Locales.TARGET_WIDTH,
+              kind = "slider",
+              min = 0, max = 800,
+              formatter = function(value)
+                return value ~= 0 and ("%d%%"):format(value) or addonTable.Locales.AUTO_SIZE
+              end,
+              setter = function(details, value)
+                details.targetWidth = value / 100
+                if details.targetWidth == 0 then
+                  details.targetWidth = nil
+                end
+              end,
+              getter = function(details)
+                return details.targetWidth and details.targetWidth * 100 or 0
+              end,
+            },
+            {
+              label = addonTable.Locales.TARGET_HEIGHT,
+              kind = "slider",
+              min = 0, max = 800,
+              formatter = function(value)
+                return value ~= 0 and "%d%%" or addonTable.Locales.AUTO_SIZE
+              end,
+              setter = function(details, value)
+                details.targetHeight = value / 100
+                if details.targetHeight == 0 then
+                  details.targetHeight = nil
+                end
+              end,
+              getter = function(details)
+                return details.targetHeight and details.targetHeight * 100 or 0
+              end,
+            },
+            { kind = "spacer" },
             {
               label = addonTable.Locales.GROW_FROM,
               kind = "dropdown",

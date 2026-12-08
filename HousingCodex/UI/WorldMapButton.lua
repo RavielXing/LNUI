@@ -1,15 +1,23 @@
-
-
-
-
-
+--[[
+    Housing Codex - WorldMapButton.lua
+    HC icon button on the world map (via Krowi_WorldMapButtons library)
+    Left-click opens a dropdown with overlay settings
+]]
 
 local _, addon = ...
 
-
-
-
+--------------------------------------------------------------------------------
+-- Button Mixin (mixed in via WorldMapButton.xml template)
+--------------------------------------------------------------------------------
 HousingCodexWorldMapButtonMixin = {}
+
+local function RefreshVisibleVendorPins()
+    local provider = addon.vendorMapProvider
+    if not provider then return end
+    if addon.IsFrameShown(provider:GetMap()) then
+        provider:RefreshAllData()
+    end
+end
 
 function HousingCodexWorldMapButtonMixin:OnLoad()
 end
@@ -23,9 +31,9 @@ function HousingCodexWorldMapButtonMixin:Refresh()
     self:SetupMenu(function(dropdown, rootDescription)
         rootDescription:SetTag("MENU_WORLD_MAP_HOUSINGCODEX")
 
-        
-        
-        
+        ----------------------------------------------------------------
+        -- Zone Overlay section
+        ----------------------------------------------------------------
         rootDescription:CreateTitle(L["ZONE_OVERLAY_SECTION_HEADER"])
 
         rootDescription:CreateCheckbox(
@@ -91,9 +99,9 @@ function HousingCodexWorldMapButtonMixin:Refresh()
             )
         end
 
-        
-        
-        
+        ----------------------------------------------------------------
+        -- Vendor Map Pins section
+        ----------------------------------------------------------------
         rootDescription:CreateDivider()
         rootDescription:CreateTitle(L["VENDOR_PINS_SECTION_HEADER"])
 
@@ -102,13 +110,34 @@ function HousingCodexWorldMapButtonMixin:Refresh()
             function() return db.settings.showVendorMapPins end,
             function()
                 db.settings.showVendorMapPins = not db.settings.showVendorMapPins
-                local provider = addon.vendorMapProvider
-                if provider then
-                    local map = provider:GetMap()
-                    if addon.IsFrameShown(map) then
-                        provider:RefreshAllData()
-                    end
-                end
+                RefreshVisibleVendorPins()
+            end
+        )
+
+        rootDescription:CreateCheckbox(
+            L["VENDOR_PINS_SHOW_COMPLETED"],
+            function() return db.settings.showCompletedVendorMapPins end,
+            function()
+                db.settings.showCompletedVendorMapPins = not db.settings.showCompletedVendorMapPins
+                RefreshVisibleVendorPins()
+            end
+        )
+
+        rootDescription:CreateCheckbox(
+            L["VENDOR_PINS_SHOW_OTHER_FACTION"],
+            function() return db.settings.showOtherFactionVendorMapPins end,
+            function()
+                db.settings.showOtherFactionVendorMapPins = not db.settings.showOtherFactionVendorMapPins
+                RefreshVisibleVendorPins()
+            end
+        )
+
+        rootDescription:CreateCheckbox(
+            L["VENDOR_PINS_HIDE_OFF_WEEK_TIMEWALKING"],
+            function() return db.settings.hideOffWeekTimewalkingVendorPins end,
+            function()
+                db.settings.hideOffWeekTimewalkingVendorPins = not db.settings.hideOffWeekTimewalkingVendorPins
+                RefreshVisibleVendorPins()
             end
         )
 
@@ -164,9 +193,9 @@ function HousingCodexWorldMapButtonMixin:OnLeave()
     end
 end
 
-
-
-
+--------------------------------------------------------------------------------
+-- Deferred initialization (WorldMapFrame may not be loaded yet)
+--------------------------------------------------------------------------------
 local buttonCreated = false
 local waitingForWorldMap = false
 local hooksInstalled = false

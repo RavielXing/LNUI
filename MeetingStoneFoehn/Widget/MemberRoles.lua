@@ -93,7 +93,7 @@ function MemberDisplay:SetActivity(activity)
 
     -- 别加"签名没变就跳过重画"的守卫：同一支队伍连续渲染时签名不变，下面LFGListGroupDataDisplay_Update
     -- 就一次都不跑，成员列只画第一次。开销大头是现建计数表，上面走GetMemberCounts已经省掉了。
-    local disabled = activity:IsDelisted() or activity:IsApplicationFinished()
+    local disabled = activity:IsDelisted() or activity:IsApplicationFinished() or activity:IsExpired()
 
     self.resultID = resultID
     -- 给ReplaceGroupRoles备一份整队成员缓存，省得每次重画现读5个成员（每个都要过一次C接口建表）。
@@ -130,7 +130,7 @@ local RoleIconTextures = {
 local classNameToSpecIcon = {}
 local classNameToSpecId = {}
 for classID = 1, 13 do
-	local classFile = select(2, GetClassInfo(classID)) 
+	local classFile = select(2, GetClassInfo(classID)) -- "WARRIOR"
 	if classFile then
 		for specIndex = 1, 4 do
 			local specId, localizedSpecName, _, icon = GetSpecializationInfoForClassID(classID, specIndex)
@@ -343,7 +343,7 @@ local function CheckShowIcons(frame)
         if frame == LFGListFrame then
             isLFGList = true
             break
-        
+        -- There is no such frame named MeetingStoneFrame
         elseif frame == nil then
             isLFGList = false
             break
@@ -355,7 +355,7 @@ local function CheckShowIcons(frame)
         if not Profile:GetShowClassIco() then
             return "orig"
         elseif IsAddOnLoaded("ElvUI_WindTools") and Profile:GetShowWindClassIco() then
-            
+            -- Module LFGList does not initialize when PremadeGroupsFilter is loaded
             if not IsAddOnLoaded("PremadeGroupsFilter") and IsWindRoleIconEnabled() then
                 return "wind"
             else

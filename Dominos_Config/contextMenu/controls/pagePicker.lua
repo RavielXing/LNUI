@@ -1,8 +1,13 @@
+-- A labeled button showing where a bar pages to for a state. Clicking it opens
+-- the page picker (slots/pagePicker.lua).
+--
+-- def.get returns an offset, or nil. def.set takes an offset, or nil
 
 local _, Addon = ...
 local ParentAddon = Addon:GetParent()
 local L = Addon:GetLocale()
 
+-- "Unset", "Bonus Bar 1", or "Bonus Bar 1 (unavailable)"
 local function describe(offset)
     if offset == nil then
         return L.PagingUnset
@@ -26,6 +31,7 @@ local function button_OnClick(button)
     end
 end
 
+-- the full text, when it doesn't fit
 local function button_OnEnter(button)
     if button.Text:IsTruncated() then
         GameTooltip:SetOwner(button, 'ANCHOR_RIGHT')
@@ -40,6 +46,7 @@ local function button_OnLeave(button)
     end
 end
 
+-- laid out like a dropdown: the label on the left, the button on the right
 local function create(parent)
     local row = CreateFrame('Frame', nil, parent, 'ResizeLayoutFrame')
     row.leftPadding = 2
@@ -56,6 +63,7 @@ local function create(parent)
     button:SetScript('OnLeave', button_OnLeave)
     row.Button = button
 
+    -- truncated to fit
     local text = button:GetFontString()
     text:ClearAllPoints()
     text:SetPoint('LEFT', 8, 0)

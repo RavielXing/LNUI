@@ -1,4 +1,4 @@
-
+-- Shared contract, copied into each addon so every repository stays independent.
 local addonName, ns = ...
 local Client = {}
 ns.ClientCompat = Client
@@ -20,7 +20,7 @@ function Client.RegisterEvent(frame, event, ...)
     return true
 end
 
-
+-- Report the actual client, not the interface declared in the addon TOC.
 function Client.GetDiagnostics()
     local version, build, date, interface = GetBuildInfo()
     return {

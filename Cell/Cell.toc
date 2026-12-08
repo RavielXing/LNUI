@@ -8,7 +8,7 @@
 ## Category: 团队副本
 ## Category-zhCN: 团队副本
 ## Category-zhTW: 團隊副本
-## Version: r321_MiliUI
+## Version: r323_MiliUI
 ## Author: enderneko
 ## X-Flavor: Mainline
 ## SavedVariables: CellDB, CellDBBackup, CellDebugLog

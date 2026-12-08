@@ -12,7 +12,7 @@ local activityCodeCaches
 
 do
     local function f()
-        return { 
+        return { --
             [ACTIVITY_FILTER_BROWSE] = {},
             [ACTIVITY_FILTER_CREATE] = {},
             [ACTIVITY_FILTER_OTHER] = {},
@@ -350,7 +350,7 @@ local function MakeUnclassifiedMenuTable(categoryId, baseFilter, menuType, curre
         for i = 1, math.min(#newNames, 5) do
             shown[i] = newNames[i]
         end
-        System:Logf(L['有 %s 个新副本/活动插件还没收录，暂时放在“未归类”里：%s'], #newNames, table.concat(shown, '/'))
+        System:Logf(L['有 %s 个新副本/队伍类型插件还没收录，暂时放在“未归类”里：%s'], #newNames, table.concat(shown, '/'))
     end
 
     return {
@@ -425,7 +425,7 @@ local function MakeCategoryMenuTable(categoryId, baseFilter, menuType)
 end
 
 -- 合并分类（PvP那几个桶按开关并成一项）
-local PACKED_CATEGORYS = { 
+local PACKED_CATEGORYS = { --
     ['PvP'] = {4, 7, 8, 9, key = 'packedPvp'},
 }
 

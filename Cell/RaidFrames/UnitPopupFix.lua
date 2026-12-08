@@ -1,29 +1,33 @@
 local _, Cell = ...
 local F = Cell.funcs
 
+-------------------------------------------------
 -- 右鍵單位選單：寵物誤判補救
-
+-------------------------------------------------
 -- 暴雪的 togglemenu 安全動作（SecureTemplates.lua 的 SECURE_ACTIONS.togglemenu）用這條鏈
 -- 決定要開哪一種選單：
-
+--
 --     token 字串比對（party / boss / focus / arena）→ 比中就結束
-
+--     → UnitIsUnit(unit,"player") / "vehicle" / "pet"
+--     → UnitIsOtherPlayersBattlePet / UnitIsOtherPlayersPet
 --     → UnitIsPlayer(unit)            ← 真正該答對的那一格
-
+--     → UnitIsUnit(unit,"target")
+--
 -- 12.1 對**身分受限**的單位（離線、不同區、資料還沒串流過來的隊友）回秘密布林，而秘密
 -- 布林在 if 裡是 truthy ⇒ 第一個「問對方是不是誰的寵物」的分支就把整條鏈吃掉，UnitIsPlayer
 -- 永遠問不到。症狀是右鍵團友跳出寵物選單，而且那份選單裡**沒有踢人**（踢人只在
 -- PARTY / RAID_PLAYER 選單裡），看起來就像「選單踢不掉他」。
-
+--
 -- ⚠ 為什麼只有團隊框中招：上面第一段的 token 字串比對讓 partyN / bossN 早退出，一次
 --   UnitIsUnit 都不呼叫，所以隊伍框與首領框天生免疫；**raidN 沒有對應分支**，會走完整條
 --   鏈。partyN 一起收在下面是防其他分類路徑（暴雪自己的隊伍框走 menu-function，不經過
 --   SECURE_ACTIONS.togglemenu）。
-
+--
 -- ⚠⚠ 不要改成「自己算出種類再開整份選單」。那樣開出來的選單整份帶著我們的 taint，保護
 --   項目（設為焦點…）按下去會跳「嘗試進行 Blizzard UI 專屬動作，遭到封鎖」的強制彈窗，
 --   還會建議玩家關掉插件；包 securecallfunction 也救不回來。這裡只在**引擎已經開錯**的
 --   當下重開一次，taint 只沾到那一份本來就是錯的選單。
+-------------------------------------------------
 
 if not Cell.isRetail then return end
 

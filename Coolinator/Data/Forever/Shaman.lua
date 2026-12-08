@@ -736,7 +736,7 @@ addonTable.Data.Spells[class] = {
     ['auraTag'] = 'HELPAURA',
     ['spells'] = {
       [1] = 1223031,
-      [2] = 1238931 
+      [2] = 1238931 -- correct
     },
     ['name'] = 'Improved Stormstrike',
     ['isRanked'] = false
@@ -745,7 +745,7 @@ addonTable.Data.Spells[class] = {
     ['auraTag'] = 'HELPAURA',
     ['spells'] = {
       [1] = 16256,
-      [2] = 16257 
+      [2] = 16257 -- alt
     },
     ['name'] = 'Flurry',
     ['isRanked'] = false

@@ -1,4 +1,4 @@
-
+---@class addonTableBaganator
 local addonTable = select(2, ...)
 
 local function GetShowState(data)
@@ -25,7 +25,8 @@ function addonTable.ShowGoldSummaryRealm(anchor, point)
   local currentFaction = currentCharacterDetails.faction
   local applyFaction = addonTable.Constants.IsClassic or addonTable.Constants.IsForever
   local multipleRealms = false
-
+  -- Identify if any characters/guilds on a different realm to the current one
+  -- will be shown
   for _, characterInfo in ipairs(allCharacters) do
     if realmsToInclude[characterInfo.realmNormalized] and GetShowState(Syndicator.API.GetCharacter(characterInfo.fullName)) and characterInfo.realmNormalized ~= currentRealm then
       multipleRealms = true

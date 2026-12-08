@@ -62,7 +62,7 @@ function AuctionatorDirectSearchProviderMixin:CreateSearchTerm(term, config)
       maxLevel = parsed.maxLevel,
       itemClassFilters = Auctionator.Search.GetItemClassCategories(parsed.categoryKey),
       isExact = parsed.isExact,
-      quality = parsed.quality,
+      quality = parsed.quality, -- Blizzard API ignores this parameter, but kept in case it works again
     },
     extraFilters = {
       itemLevel = {
@@ -77,12 +77,12 @@ function AuctionatorDirectSearchProviderMixin:CreateSearchTerm(term, config)
         min = parsed.minPrice,
         max = parsed.maxPrice,
       },
-      quality = parsed.quality,
+      quality = parsed.quality, -- Check the quality locally because the Blizzard search API ignores quality
     },
     resultMetadata = {
       quantity = parsed.quantity,
     },
-
+    -- Force searchAllPages when the config UI forces it
     searchAllPages = Auctionator.Config.Get(Auctionator.Config.Options.SHOPPING_ALWAYS_LOAD_MORE) or config.searchAllPages or false,
   }
 end
@@ -90,6 +90,7 @@ end
 function AuctionatorDirectSearchProviderMixin:GetSearchProvider()
   Auctionator.Debug.Message("AuctionatorDirectSearchProviderMixin:GetSearchProvider()")
 
+  --Run the query, and save extra filter data for processing
   return function(searchTerm)
     self.gotAllResults = false
     self.aborted = false
@@ -123,7 +124,8 @@ function AuctionatorDirectSearchProviderMixin:AddFinalResults()
     table.sort(results, function(a, b)
       return a.minPrice > b.minPrice
     end)
-
+    -- Handle case when no results on the first page after filters have been
+    -- applied.
     if #results == 0 and self.aborted and Auctionator.Config.Get(Auctionator.Config.Options.SEARCH_NO_FILTERS_MATCHED_ENTRY) then
       table.insert(results, self:GetCurrentEmptyResult())
     end
@@ -194,6 +196,7 @@ function AuctionatorDirectSearchProviderMixin:ReceiveEvent(eventName, results, g
     self:ProcessSearchResults({})
   end
 end
+
 
 function AuctionatorDirectSearchProviderMixin:RegisterProviderEvents()
   if not self.registeredOnEventBus then

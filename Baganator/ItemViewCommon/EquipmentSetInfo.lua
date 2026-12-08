@@ -1,6 +1,7 @@
-
+---@class addonTableBaganator
 local addonTable = select(2, ...)
 
+-- Assumes C_Item.DoesItemExist(location) is true
 function addonTable.ItemViewCommon.GetEquipmentSetInfo(location, guid, itemLink)
   local results = {}
   for _, source in ipairs(addonTable.API.ItemSetSources) do

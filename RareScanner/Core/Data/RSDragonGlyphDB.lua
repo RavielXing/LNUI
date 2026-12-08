@@ -1,21 +1,21 @@
-
-
-
+-----------------------------------------------------------------------
+-- AddOn namespace.
+-----------------------------------------------------------------------
 local ADDON_NAME, private = ...
 
 local RSDragonGlyphDB = private.NewLib("RareScannerDragonGlyphDB")
 
-
+-- RareScanner database libraries
 local RSMapDB = private.ImportLib("RareScannerMapDB")
 
-
+-- RareScanner libraries
 local RSLogger = private.ImportLib("RareScannerLogger")
 local RSConstants = private.ImportLib("RareScannerConstants")
 local RSUtils = private.ImportLib("RareScannerUtils")
 
-
-
-
+---============================================================================
+-- Collected dragon glyphs database
+---============================================================================
 
 function RSDragonGlyphDB.InitDragonGlyphsCollectedDB()
 	if (not private.dbglobal.dragon_glyphs_collected) then
@@ -49,10 +49,10 @@ function RSDragonGlyphDB.GetDragonGlyphCollected(glyphID)
 	end
 end
 
-
-
-
-
+---============================================================================
+-- Dragon glyphs internal database
+----- Stores information included with the addon
+---============================================================================
 
 function RSDragonGlyphDB.GetAllInternalDragonGlyphInfo()
 	return private.DRAGON_GLYPHS
@@ -141,10 +141,10 @@ function RSDragonGlyphDB.IsInternalDragonGlyphInMap(glyphID, mapID)
 	return false;
 end
 
-
-
-
-
+---============================================================================
+-- Dragon glyphs names database
+----- Stores names of dragon glyphs included with the addon
+---============================================================================
 
 function RSDragonGlyphDB.InitDragonGlyphsNamesDB()
 	if (not private.dbglobal.dragon_glyphs_names) then

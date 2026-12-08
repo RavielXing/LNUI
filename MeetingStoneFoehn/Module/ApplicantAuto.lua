@@ -1,7 +1,7 @@
 -- 申请人的自动邀请、自动拒绝：两本邀请账（在途、试过）、拒过的账、到期补跑和排队的定时器、被暴雪拦下时停。
 -- 列表（ApplicantPanel）只管显示；这里要发邀请、发拒绝、读创建面板的勾选（自动邀请经存档，停止人数经CreatePanel:GetAutoInviteStopAt），所以放在Module。
 -- 成员取法跟列表共用ApplicantPanel:ReadMembers（同一个GetMembers和只读缓存），不另抄一份。
-
+--
 -- 什么时候重判：
 --   ApplicantPanel重建完列表后发MEETINGSTONE_APPLICANTS_SETTLED（名单事件、受限解除、数据锁解除、过滤条件改了），这里收到再判；
 --   先后由列表重建的代码顺序定，不靠两边注册事件的先后；锁解除时先重建列表，再重判自动邀请、自动拒绝；
@@ -199,7 +199,7 @@ function ApplicantAuto:NotifyNativeAutoAccept()
         return
     end
     self.nativeAutoAcceptNotified = true
-    System:Log(L['当前活动开着暴雪的“自动接受”，申请人会由暴雪直接拉进队，集合石的自动邀请、人数停止和过滤管不到。点一下“更新活动”或重新勾选“自动邀请”即可由集合石接管。'])
+    System:Log(L['当前队伍开着暴雪的“自动接受”，申请人会由暴雪直接拉进队，集合石的自动邀请、人数停止和过滤管不到。点一下“更新队伍”或重新勾选“自动邀请”即可由集合石接管。'])
 end
 
 function ApplicantAuto:UpdateAutoInvite()

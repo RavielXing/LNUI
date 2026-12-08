@@ -1,12 +1,12 @@
-
-
-
-
-
-
-
-
-
+-- Adapters/UnitFrameAdapter.lua - Blizzard + third-party unit frame cooldowns
+--
+-- Retail 12.1 ownership model:
+--   * Blizzard's AuraContainer owns aura tracking, assignment, visibility, and
+--     icon/count/duration updates.
+--   * MiniCE creates each Target/Focus host once, configures its immutable aura
+--     groups once, and only reapplies layout when structural inputs change.
+--   * MiniCE-owned AuraButtons capture their public output regions and receive
+--     one structural style pass during initializeFrame.
 
 local _, addon = ...
 local C = addon.Constants
@@ -46,9 +46,9 @@ local CUSTOM_GROUPS = {
     },
 }
 
-
-
-
+-- These tables are immutable after declaration and are never mutated after
+-- being passed to AuraContainer. Structural changes therefore do not allocate
+-- four new layout tables on every application.
 for _, group in ipairs(CUSTOM_GROUPS) do
     group.friendlyLayout = {
         elementSpacing = 3,
@@ -106,8 +106,8 @@ local FALLBACK_UNIT_TOKENS = {
 }
 local UNIT_TOKEN_KEYS = { "unitid", "unitID", "unitToken", "displayedUnit", "unit" }
 
-
-
+-- MiniAuras portrait cooldowns use the addon's stable frame-name prefix.
+-- Skip them here so MiniAurasAdapter retains ownership.
 local function IsMiniAurasFrame(frame)
     local name = MCE:GetFrameName(frame)
     return type(name) == "string" and strfind(name, MINIAURAS_PREFIX, 1, true) == 1
@@ -278,8 +278,8 @@ local function SyncTrackedCooldownState(cooldown, meta)
         frameState[cooldown] = state
     end
 
-    
-    
+    -- AuraButtons become restricted after initializeFrame. Retain only their
+    -- supported public output objects and immutable group metadata.
     state.allowBlacklisted = true
     state.unitFrameCustomAura = true
     state.unitFrameManagedAura = meta.managedByMiniCE == true
@@ -397,9 +397,9 @@ local function GetButtonLargeAuraState(button, style)
     return nil
 end
 
-
-
-
+-- Legacy layouts and public third-party AuraContainers remain on the generic
+-- discovery/styling path. The persistent-host optimization is deliberately not
+-- applied to arbitrary providers.
 local function ScanAuraContainer(container)
     if not MCE:CanUseFrameAsTableKey(container) then return end
 
@@ -463,8 +463,8 @@ local function AddUniformAsset(map, asset)
     end
 end
 
-
-
+-- Dispel borders are parented to the AuraButton, below the raised duration
+-- text holder, preserving the existing visual layering.
 local function InitializeAuraBorder(button, icon, harmful, auraSize)
     local textureStyles = Enum and Enum.CustomAuraButtonDispelTypeTextureStyle
     if not textureStyles or type(button.AddDispelTypeTexture) ~= "function" then
@@ -549,9 +549,9 @@ local function InitializeCustomAuraButton(_, button, group)
     }
     EnsureNativeDurationText(button, cooldown, meta)
 
-    
-    
-    
+    -- Register before Blizzard binds its outputs. SetDurationCooldown immediately
+    -- calls the cooldown API, so HookBridge must see the initializing fast-path
+    -- state before that call begins.
     MarkTrackedCooldown(cooldown, meta)
 
     button:SetApplicationCount(count)
@@ -559,7 +559,7 @@ local function InitializeCustomAuraButton(_, button, group)
     meta.nativeDurationTextReady = meta.nativeDurationText == true
     SyncTrackedCooldownState(cooldown, meta)
 
-    
+    -- This is the single structural style pass for this AuraButton lifetime.
     local styleEngine = MCE:GetModule("StyleEngine", true)
     if styleEngine then
         styleEngine:ApplyStyle(cooldown, CATEGORY.Unitframe)
@@ -723,8 +723,8 @@ local function RestoreNativeContainer(host)
     SafeCall(host.native, "SetEnabled", host.nativeWasEnabled ~= false)
     SafeCall(host.native, "Show")
 
-    
-    
+    -- Restoring native ownership is an exceptional lifecycle transition. Ask
+    -- Blizzard to reconfigure and parse the current unit once.
     host.nativeSuppressed = nil
     host.nativeSuppressionDirty = nil
     SafeCall(host.root, "ConfigureAuraContainer")
@@ -754,8 +754,8 @@ local function ActivateHost(host)
     host.container:Show()
     host.active = true
 
-    
-    
+    -- A disabled container can miss changes. Reactivation performs one explicit
+    -- parse; steady-state aura churn is entirely Blizzard-driven afterward.
     RefreshHostData(host)
     return true
 end
@@ -833,7 +833,7 @@ local function EnsureHost(host)
         end
     end
     if not nativeEnabled then
-        
+        -- A provider other than MiniCE already owns this presentation.
         return false
     end
 
@@ -865,14 +865,14 @@ local function EnsureHost(host)
     container:SetFlowLayoutPadding(0, 0, 0, 0)
     container:SetFlowLayoutMaximumLineSize(122)
 
-    
-    
-    
+    -- AddAuraGroup stamps UntrustedLayoutScriptExecution onto AuraContainer.
+    -- Seed the spell-bar dependency first so the aspect can propagate through
+    -- the existing anchor relationship instead of rejecting a later SetPoint.
     SeedCastBarAnchor(host)
 
     for _, group in ipairs(CUSTOM_GROUPS) do
-        
-        
+        -- Declare full topology once while safely out of combat. Runtime
+        -- visibility is controlled by SetAuraGroupMaxFrameCount.
         container:AddAuraGroup(group.key, groupFilters[group.key], {
             maxFrameCount = group.maxCount,
             layout = group.friendlyLayout,
@@ -888,13 +888,13 @@ local function EnsureHost(host)
     return true
 end
 
-
-
-
-
-
-
-
+-- ── Cast bar repositioning ────────────────────────────────────────────────
+--
+-- Blizzard anchors the Target/Focus spell bar below its own AuraContainer.
+-- MiniCE suppresses that container and renders auras from its own, so the
+-- spell bar collapses back against the frame and overlaps the aura rows.
+-- When enabled, re-anchor it to the bottom of the MiniCE container so it
+-- always sits under the last buff/debuff row and follows it as rows change.
 local CASTBAR_ANCHOR_X = 18
 local CASTBAR_ANCHOR_Y = -5
 
@@ -916,7 +916,7 @@ local function IsCastBarRepositionEnabled()
 end
 
 local function ApplyCastBarPoint(spellBar, point, relativeTo, relativePoint, x, y)
-    
+    -- 12.1 spell bars carry an additive offset on top of their anchor.
     if type(spellBar.ClearPointsOffset) == "function" then
         spellBar:ClearPointsOffset()
     end
@@ -931,7 +931,7 @@ local function TryCastBarPoint(host, spellBar, point, relativeTo, relativePoint,
     return ok
 end
 
-
+-- Blizzard's resting placement, reapplied when MiniCE gives ownership back.
 local function GetBlizzardCastBarBase(root)
     local smallSize = GetAccessibleBoolean(MCE:SafeTableGet(root, "smallSize")) == true
     local haveToT = GetAccessibleBoolean(MCE:SafeTableGet(root, "haveToT")) == true
@@ -974,8 +974,8 @@ local function ReleaseCastBar(host)
     TryCastBarPoint(host, spellBar, "TOPLEFT", root, "BOTTOMLEFT", x, y)
 end
 
-
-
+-- Anchoring a clean frame onto one that carries restricted layout execution
+-- taints the layout pass. Only anchor while both sides share the aspect.
 local function CanAnchorCastBarTo(spellBar, container)
     local aspect = Enum and Enum.ForbiddenAspect
         and Enum.ForbiddenAspect.UntrustedLayoutScriptExecution
@@ -998,8 +998,8 @@ end
 AnchorCastBar = function(host)
     if castBarAnchoring[host.name] then return end
 
-    
-    
+    -- With buffs on top the container grows away from the spell bar, so
+    -- Blizzard's own placement below the frame is already correct.
     if not IsCastBarRepositionEnabled()
        or not host.created or not host.active or not host.container
        or host.appliedBuffsOnTop then
@@ -1018,8 +1018,8 @@ AnchorCastBar = function(host)
         CASTBAR_ANCHOR_X, CASTBAR_ANCHOR_Y)
 end
 
-
-
+-- Blizzard re-points the spell bar every time a cast starts. Reassert the
+-- MiniCE anchor from the same hook instead of polling.
 local function HookCastBar(host)
     local spellBar = GetSpellBar(host)
     if not spellBar or castBarHooked[spellBar] then return end
@@ -1091,9 +1091,9 @@ local function HookBlizzardRoot(host)
             if not Adapter:IsEnabled() or host.restoringNative then return end
             if not IsUnitFrameCategoryEnabled() then return end
 
-            
-            
-            
+            -- Blizzard may have reapplied native settings. Reassert suppression
+            -- once for this structural callback, and only reapply MiniCE layout
+            -- if its signature changed.
             if host.active and host.nativeSuppressed then
                 host.nativeSuppressionDirty = true
             end
@@ -1198,8 +1198,8 @@ function Adapter:Rebuild()
         return
     end
 
-    
-    
+    -- Registry rebuilds wipe ownership, not persistent AuraButtons. Restore
+    -- known registrations without walking every host on ordinary aura events.
     RegisterKnownTrackedCooldowns()
 
     for _, definition in ipairs(HOST_DEFINITIONS) do
@@ -1367,9 +1367,9 @@ do
 
                 local meta = trackedCooldownMeta[cooldown]
                 if meta and meta.managedByMiniCE then
-                    
-                    
-                    
+                    -- Blizzard is rebinding dynamic aura data to an already
+                    -- styled public output. The native binding and HookBridge
+                    -- fast path require no structural work here.
                     return
                 end
 
@@ -1393,8 +1393,8 @@ do
                 end
                 MarkTrackedCooldown(cooldown, meta)
 
-                
-                
+                -- Third-party custom UnitFrames remain on the generic styling
+                -- path; only MiniCE-owned outputs use the no-restyle fast path.
                 if not hookedCustomAuraButtons[button]
                    and type(MCE:SafeTableGet(button, "SetSize")) == "function" then
                     local sizeHooked = pcall(hooksecurefunc, button, "SetSize", function(_, width)

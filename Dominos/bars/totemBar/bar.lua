@@ -1,5 +1,15 @@
 if not (MultiCastActionBarFrame and UnitClassBase('player') == 'SHAMAN') then return end
 
+--------------------------------------------------------------------------------
+-- Totem Bar
+--
+-- This is mostly a 1:1 reimplementation of Blizzard's totem bar. Reusing
+-- Blizzard's is a bit problematic, as it tends to try and reparent itself in
+-- combat (and is secure, so we can't really move it back). It also is fairly
+-- intertwined, so I couldn't simply move the buttons from it onto my own bar
+-- without issue.
+--------------------------------------------------------------------------------
+
 local AddonName, Addon = ...
 local L = LibStub('AceLocale-3.0'):GetLocale(AddonName)
 
@@ -7,19 +17,27 @@ local SpellButton = Addon.TotemSpellButton
 local TotemArt = Addon.TotemArt
 local TotemFlyout = Addon.TotemFlyout
 
+-- same page math as blizzard's CalculateAction
 local TOTEM_ACTION_OFFSET = (C_ActionBar.GetMultiCastBarIndex() - 1) * NUM_ACTIONBAR_BUTTONS
 local NUM_TOTEMS = NUM_MULTI_CAST_BUTTONS_PER_PAGE
 local NUM_TOTEM_SETS = NUM_MULTI_CAST_PAGES
 
+-- button order kind, next to SpellButton.SUMMON and RECALL
 local TOTEM = 'Totem'
 
 local BAR_IDS = { 'totem', 'totem2', 'totem3' }
 local DEFAULT_BAR_OFFSET = 40
 
+--------------------------------------------------------------------------------
+-- Totem button setup
+--------------------------------------------------------------------------------
+
+-- also blizzard's MULTICASTACTIONBUTTON number
 local function getTotemButtonNumber(buttonInfo)
     return (buttonInfo.totemSet - 1) * NUM_TOTEMS + buttonInfo.totemIndex
 end
 
+-- the ring replaces the template's normal texture
 local function addTotemSlotArt(button, totemIndex)
     if button.hasTotemSlotArt then
         return
@@ -29,6 +47,7 @@ local function addTotemSlotArt(button, totemIndex)
 
     button.NormalTexture:SetAlpha(0)
 
+    -- only Forever's template has it
     if button.SlotArt then
         button.SlotArt:Hide()
     end
@@ -44,11 +63,17 @@ local function addTotemSlotArt(button, totemIndex)
 
     TotemArt:AddSlotRing(button, slot)
 
+    -- SetShowBindingText(false) reparents HotKey under the ring
     button.HotKey:SetDrawLayer('OVERLAY', 7)
 end
 
+--------------------------------------------------------------------------------
+-- Bar
+--------------------------------------------------------------------------------
+
 local TotemBar = Addon:CreateClass('Frame', Addon.ButtonBar)
 
+-- no fixedTotemSet is the paged bar
 function TotemBar:New(fixedTotemSet)
     local bar = TotemBar.proto.New(self, BAR_IDS[fixedTotemSet or 1])
 
@@ -71,6 +96,7 @@ function TotemBar:GetDisplayName()
         or L.TotemSetRegion:format(self.fixedTotemSet)
 end
 
+-- runs before New sets fixedTotemSet, so this goes by id
 function TotemBar:GetDefaults()
     local barIndex = tIndexOf(BAR_IDS, self.id)
 
@@ -85,6 +111,11 @@ function TotemBar:NumButtons()
     return self.buttonOrder and #self.buttonOrder or 0
 end
 
+--------------------------------------------------------------------------------
+-- Totem sets
+--------------------------------------------------------------------------------
+
+-- the set the bar is showing
 function TotemBar:GetTotemSet()
     if self.fixedTotemSet then
         return self.fixedTotemSet
@@ -142,6 +173,13 @@ function TotemBar:OnTotemSetChanged(totemSet)
     self:ForSpellButtons('UpdateSpell')
 end
 
+--------------------------------------------------------------------------------
+-- Button list
+-- buttonOrder is a list of buttonInfo:
+-- { kind = SUMMON | RECALL | TOTEM, totemSet = n, totemIndex = n }
+-- the set names the button. the paged bar uses set 1's
+--------------------------------------------------------------------------------
+
 function TotemBar:ShowingTotems()
     return not self.sets.hideTotems
 end
@@ -160,6 +198,7 @@ function TotemBar:SetShowRecall(show)
     self:Update()
 end
 
+-- returns true if the order changed
 function TotemBar:UpdateButtonOrder()
     local showTotems = self:ShowingTotems()
     local showRecall = self:ShowingRecall()
@@ -197,6 +236,7 @@ TotemBar:Extend('OnRelease', function(self)
     self.buttonOrder = nil
 end)
 
+-- protected buttons, so not in combat. PLAYER_REGEN_ENABLED runs it again
 function TotemBar:Update()
     if InCombatLockdown() then
         return
@@ -206,6 +246,7 @@ function TotemBar:Update()
         self:ReloadButtons()
     end
 
+    -- the paged bar reapplies its set, which also syncs newly attached buttons
     if self:IsPaged() then
         self:Execute(('self:RunAttribute("SetTotemSet", %d)'):format(self:GetTotemSet()))
     else
@@ -220,6 +261,10 @@ function TotemBar:ForSpellButtons(method)
         end
     end
 end
+
+--------------------------------------------------------------------------------
+-- Buttons
+--------------------------------------------------------------------------------
 
 function TotemBar:AcquireButton(index)
     local buttonInfo = self.buttonOrder[index]
@@ -289,6 +334,7 @@ function TotemBar:AttachSpellButton(button, buttonInfo)
         button:SetPaged(self:IsPaged())
 
         if button:IsPaged() then
+            -- wrapping turns mouse on, put it back for click through
             local mouseEnabled = button:IsMouseEnabled()
 
             self:WrapScript(button, 'OnMouseWheel', summonButton_OnMouseWheel)
@@ -331,6 +377,7 @@ function TotemBar:SetTotemButtonAction(button, totemIndex)
         button:SetAttributeNoHandler('action-' .. SpellButton.GetTotemSetState(totemSet), stateAction)
     end
 
+    -- fixed buttons fall back to this if anything pushes a state at them
     if self:IsPaged() then
         button:SetAttributeNoHandler('action-base', nil)
     else
@@ -366,12 +413,20 @@ function TotemBar:DetachTotemButton(button)
     Addon:GetModule('ButtonThemer'):Unregister(button, self:GetDisplayName())
 end
 
+--------------------------------------------------------------------------------
+-- Flyout
+--------------------------------------------------------------------------------
+
 function TotemBar:UpdateFlyoutDirection()
     self.flyout:SetDirection(self:GetCalculatedFlyoutDirection())
 end
 
 TotemBar:Extend('Layout', TotemBar.UpdateFlyoutDirection)
-TotemBar:Extend('Stick', TotemBar.UpdateFlyoutDirection)
+TotemBar:Extend('OnPlaced', TotemBar.UpdateFlyoutDirection)
+
+--------------------------------------------------------------------------------
+-- Menu
+--------------------------------------------------------------------------------
 
 TotemBar:DefineButtonProp('BindingText')
 
@@ -402,4 +457,5 @@ TotemBar.contextMenu = Addon.ButtonBar.contextMenu:Extend {
     }
 }
 
+-- export
 Addon.TotemBar = TotemBar

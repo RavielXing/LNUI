@@ -1,5 +1,10 @@
 if not (MultiCastActionBarFrame and UnitClassBase('player') == 'SHAMAN') then return end
 
+--------------------------------------------------------------------------------
+-- Totem spell buttons
+-- summon (Call of ...) and recall
+--------------------------------------------------------------------------------
+
 local AddonName, Addon = ...
 local L = LibStub('AceLocale-3.0'):GetLocale(AddonName)
 local TotemArt = Addon.TotemArt
@@ -8,19 +13,25 @@ local SpellButton = {
     SUMMON = 'Summon',
     RECALL = 'Recall',
 
+    -- Forever has none, so its buttons use CLICK bindings
     HAS_MULTICAST_BINDINGS = not Addon:IsGameType('forever'),
 }
 
+-- secure buttons read a trailing digit on an attribute as a mouse button, so
+-- these avoid numbers
 local TOTEM_SET_STATES = {
     'totems-elements',
     'totems-ancestors',
     'totems-spirits',
 }
 
+---@param totemSet number
+---@return string
 function SpellButton.GetTotemSetState(totemSet)
     return TOTEM_SET_STATES[totemSet]
 end
 
+---@return string[]
 function SpellButton.GetTotemSetStates()
     return TOTEM_SET_STATES
 end
@@ -33,8 +44,14 @@ local function setOverrideBindings(button, ...)
     end
 end
 
+--------------------------------------------------------------------------------
+-- Button
+--------------------------------------------------------------------------------
+
 local SpellButtonMixin = {}
 
+-- summon only, out of combat. a paged summon follows the bar's totem set, the
+-- bar wraps its wheel to cycle it. a fixed one casts its own set's spell
 function SpellButtonMixin:SetPaged(paged)
     self.paged = paged
 
@@ -60,6 +77,7 @@ function SpellButtonMixin:SetPaged(paged)
     self:EnableMouseWheel(paged)
 end
 
+-- out of combat
 function SpellButtonMixin:SetSpell(spellId)
     self:SetAttributeNoHandler('type', 'spell')
     self:SetAttributeNoHandler('spell', spellId)
@@ -74,6 +92,7 @@ function SpellButtonMixin:UpdateSpell()
 
     self.spellId = spellId
 
+    -- just the icon. the other returns would land in SetTexture's wrap modes
     local icon
     if spellId then
         icon = C_Spell.GetSpellTexture(spellId)
@@ -83,6 +102,7 @@ function SpellButtonMixin:UpdateSpell()
     self:UpdateUsable()
     self:UpdateCooldown()
 
+    -- for quick binding
     if spellId and not InCombatLockdown() then
         self:SetAttributeNoHandler('displayName', C_Spell.GetSpellName(spellId))
     end
@@ -92,6 +112,7 @@ function SpellButtonMixin:SetShowBindingText(show)
     self.HotKey:SetShown(show)
 end
 
+-- GameTooltip calls this as it updates, so cycling while hovering shows the new spell
 function SpellButtonMixin:UpdateTooltip()
     if not self.spellId then
         GameTooltip:Hide()
@@ -138,6 +159,7 @@ function SpellButtonMixin:UpdateUsable()
     end
 end
 
+-- CLICK bindings reach the button on their own, blizzard's need pointing at it
 function SpellButtonMixin:UpdateOverrideBindings()
     if InCombatLockdown() then
         return
@@ -152,6 +174,10 @@ function SpellButtonMixin:UpdateOverrideBindings()
     end
 end
 
+--------------------------------------------------------------------------------
+-- Scripts
+--------------------------------------------------------------------------------
+
 local function button_OnEnter(self)
     GameTooltip:SetOwner(self, 'ANCHOR_RIGHT')
     self:UpdateTooltip()
@@ -161,6 +187,7 @@ local function button_OnLeave()
     GameTooltip:Hide()
 end
 
+-- CheckButtons stay checked after a click otherwise
 local function button_PostClick(self)
     self:SetChecked(false)
 end
@@ -174,6 +201,7 @@ local function getCommandName(kind, name, totemSet)
         return 'MULTICASTSUMMONBUTTON' .. totemSet
     end
 
+    -- blizzard only has the one recall binding
     if totemSet == 1 then
         return 'MULTICASTRECALLBUTTON1'
     end
@@ -181,6 +209,8 @@ local function getCommandName(kind, name, totemSet)
     return ('CLICK %s:LeftButton'):format(name)
 end
 
+-- built like blizzard's summon and recall buttons. the ring replaces the
+-- template's normal texture
 local function button_Create(kind, name, totemSet)
     local button = CreateFrame('CheckButton', name, nil, 'ActionButtonTemplate, SecureActionButtonTemplate')
     Mixin(button, SpellButtonMixin)
@@ -193,6 +223,7 @@ local function button_Create(kind, name, totemSet)
     button.NormalTexture:SetAlpha(0)
     button.SlotBackground:Hide()
 
+    -- only Forever's template has it
     if button.SlotArt then
         button.SlotArt:Hide()
     end
@@ -202,8 +233,10 @@ local function button_Create(kind, name, totemSet)
 
     button:RegisterForClicks('AnyUp', 'AnyDown')
 
+    -- so the camera still zooms over it, SetPaged turns it on
     button:EnableMouseWheel(false)
 
+    -- summon gets its spell from SetPaged
     if kind == SpellButton.RECALL then
         button:SetSpell(TOTEM_MULTI_CAST_RECALL_SPELLS[1])
     end
@@ -220,6 +253,11 @@ local function button_Create(kind, name, totemSet)
     return button
 end
 
+--------------------------------------------------------------------------------
+-- API
+--------------------------------------------------------------------------------
+
+-- a summon and a recall per totem set, the paged bar uses set 1's
 function SpellButton:Acquire(kind, totemSet)
     local name = ('%sTotem%sButton%d'):format(AddonName, kind, totemSet)
 
@@ -230,4 +268,5 @@ function SpellButton:IsSpellKnown(spellId)
     return spellId and C_SpellBook.IsSpellInSpellBook(spellId, Enum.SpellBookSpellBank.Player, false)
 end
 
+-- export
 Addon.TotemSpellButton = SpellButton

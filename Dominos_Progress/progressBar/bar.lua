@@ -2,16 +2,23 @@ local _, Addon = ...
 local Dominos = LibStub('AceAddon-3.0'):GetAddon('Dominos')
 local LSM = LibStub('LibSharedMedia-3.0')
 
+---@alias FontOutline '' | 'OUTLINE' | 'THICKOUTLINE'
+
 local ProgressBar = Dominos:CreateClass('Frame', Dominos.Frame)
 
+-- stock status bar art
 local NATIVE_BORDER_ATLAS = 'UI-HUD-ExperienceBar-Frame'
 local NATIVE_BACKGROUND_ATLAS = 'UI-HUD-ExperienceBar-Background'
 local NATIVE_DIVIDER_ATLAS = 'ui-hud-experiencebar-divider'
 local NATIVE_FONT = 'TextStatusBarText'
-local MIN_DIVIDER_WIDTH = 1
 
+-- the spacing when none's saved. 0 leaves no gaps, so no dividers
+local DEFAULT_DIVIDER_WIDTH = 1
+
+-- the stock look for modes without fill art
 local PLAIN_TEXTURE = [[Interface\TargetingFrame\UI-StatusBar]]
 
+-- ONly Forever has the good border texture for now.
 local HAS_BORDER_ART = Dominos:IsGameType('forever')
 
 local BORDER_OUTSET = 2
@@ -22,17 +29,20 @@ local TRANSPARENT_COLOR = CreateColor(0, 0, 0, 0)
 
 local ABBREVIATE_NUMBERS_MIN = 100000
 
+-- desaturated stock art is a mid grey, so its tint is brightened to make up for it
 local DESATURATED_TINT_BOOST = 1.6
 
 local function getStockFont()
 	return _G[NATIVE_FONT]:GetFont()
 end
 
+-- capped by the brightest channel, so the hue stays the same
 local function brightenTint(r, g, b, a)
 	local boost = math.min(DESATURATED_TINT_BOOST, 1 / math.max(r, g, b, 0.001))
 	return r * boost, g * boost, b * boost, a
 end
 
+---@type NumberFormatter
 local function abbreviateLargeNumber(number)
 	if math.abs(number) < ABBREVIATE_NUMBERS_MIN then
 		return BreakUpLargeNumbers(number)
@@ -44,6 +54,8 @@ local function snapToPixel(value, pixel)
 	return Round(value / pixel) * pixel
 end
 
+-- segment i's left and right, from the padding. snapping the edges rather than
+-- the widths keeps every gap the same number of pixels
 local function getSegmentEdges(i, segW, divW, pixel)
 	local gaps = (i - 1) * divW
 	return snapToPixel((i - 1) * segW, pixel) + gaps, snapToPixel(i * segW, pixel) + gaps
@@ -53,6 +65,7 @@ local function atlasExists(atlas)
 	return atlas and C_Texture.GetAtlasInfo(atlas)
 end
 
+-- the segment is the bonus bar, value bar on top
 local function createSegment(parent)
 	local segment = CreateFrame('StatusBar', nil, parent)
 	segment:SetMinMaxValues(0, 100)
@@ -73,14 +86,20 @@ local function createSegment(parent)
 	return segment
 end
 
+--------------------------------------------------------------------------------
+-- Lifecycle
+--------------------------------------------------------------------------------
+
 function ProgressBar:GetDefaults()
 	return {
 		point = 'BOTTOM',
 		width = 560,
 		height = 12,
+		-- segment count
 		numButtons = 20,
 		padW = 2,
 		padH = 2,
+		-- just the border
 		display = { border = true },
 		displayLayer = 'BACKGROUND',
 		textFormat = 'valueMaxPercent',
@@ -89,10 +108,14 @@ function ProgressBar:GetDefaults()
 		showText = true,
 		abbreviateNumbers = false,
 		showTooltip = true,
+		-- the opposite of auto switching modes
 		lockMode = true
 	}
 end
 
+---@param id string
+---@param modes string[]
+---@return ProgressBar? bar nil if none of the modes have a provider on this client
 function ProgressBar:New(id, modes)
 	local loadedModes = {}
 	for _, mode in ipairs(modes) do
@@ -107,6 +130,7 @@ function ProgressBar:New(id, modes)
 
 	local bar = ProgressBar.proto.New(self, id)
 
+	-- pooled frames keep their fields
 	bar.modes = loadedModes
 	bar.appliedMode = nil
 	bar.provider = nil
@@ -133,6 +157,7 @@ function ProgressBar:OnCreate()
 	bg:SetAllPoints(self)
 	self.bg = bg
 
+	-- clicks, dividers, border and text all live on one frame over the fill
 	local overlay = CreateFrame('Button', nil, self)
 	overlay:SetAllPoints(self)
 	overlay:RegisterForClicks('AnyUp')
@@ -172,6 +197,7 @@ function ProgressBar:OnCreate()
 	local borderInfo = HAS_BORDER_ART and C_Texture.GetAtlasInfo(NATIVE_BORDER_ATLAS)
 
 	if borderInfo then
+		-- caps as wide as the art is tall, and a middle row left for the sides
 		local capWidth = borderInfo.height
 		local capHeight = math.floor((borderInfo.height - 1) / 2)
 
@@ -184,6 +210,7 @@ function ProgressBar:OnCreate()
 	self.border = border
 end
 
+-- runs before New hands over the modes, so nothing here can touch the provider
 function ProgressBar:OnLoadSettings()
 	self:Layout()
 	self:UpdateFont()
@@ -191,6 +218,7 @@ function ProgressBar:OnLoadSettings()
 	self:UpdateTextShown()
 end
 
+-- segments snap to pixels, and the border depends on whether the bar spans the screen
 function ProgressBar:OnSetScale()
 	self:Layout()
 end
@@ -205,11 +233,14 @@ function ProgressBar:UpdateClickThrough()
 
 	overlay:EnableMouse(not clickThrough)
 
+	-- motion alone, so the text can still show on mouseover
 	if clickThrough and self:ShowingTextOnMouseover() then
 		overlay:SetMouseMotionEnabled(true)
 	end
 end
 
+---@param mediaType string
+---@param key string
 function ProgressBar:OnMediaRegistered(mediaType, key)
 	if mediaType == LSM.MediaType.STATUSBAR and key == self.sets.texture then
 		self:UpdateTextures()
@@ -218,11 +249,17 @@ function ProgressBar:OnMediaRegistered(mediaType, key)
 	end
 end
 
+--------------------------------------------------------------------------------
+-- Modes
+--------------------------------------------------------------------------------
+
 function ProgressBar:Refresh()
+	-- modes go active and inactive, and hiding has to follow
 	if self:UsesAutoHide() and self:GetDisplayConditions() ~= self.displayConditions then
 		self:UpdateDisplayConditions()
 	end
 
+	-- auto switch only acts when its own pick changes, so manual clicks stick
 	if not self:IsModeLocked() then
 		local autoMode = self:GetAutoMode()
 
@@ -248,11 +285,13 @@ function ProgressBar:ApplyMode()
 	self:UpdateDisplay()
 end
 
+---@param mode string
 function ProgressBar:SetMode(mode)
 	Addon.Config:SetBarMode(self.id, mode)
 	self:ApplyMode()
 end
 
+-- the saved mode, if it's one this bar can show
 function ProgressBar:GetMode()
 	local saved = Addon.Config:GetBarMode(self.id)
 
@@ -263,6 +302,7 @@ function ProgressBar:GetMode()
 	return self.modes[1]
 end
 
+-- the last active mode in the list wins, the first is the fallback
 function ProgressBar:GetAutoMode()
 	local modes = self.modes
 
@@ -276,6 +316,7 @@ function ProgressBar:GetAutoMode()
 end
 
 function ProgressBar:HasActiveMode()
+	-- the core asks for display conditions before New hands over the modes
 	if not self.modes then
 		return false
 	end
@@ -323,12 +364,19 @@ function ProgressBar:SwitchesModesAutomatically()
 	return not self:IsModeLocked()
 end
 
+--------------------------------------------------------------------------------
+-- Display conditions
+--------------------------------------------------------------------------------
+
+-- a bar with any active mode stays, so there's always something to click to.
+-- xp is inactive at max level, which is what hides a bar that only has xp
 function ProgressBar:GetDisplayConditions()
 	if self:UsesAutoHide() and not self:HasActiveMode() then
 		return 'hide'
 	end
 end
 
+-- remembers what was applied, so Refresh only acts when it changes
 function ProgressBar:UpdateDisplayConditions()
 	ProgressBar.proto.UpdateDisplayConditions(self)
 	self.displayConditions = self:GetDisplayConditions()
@@ -343,6 +391,10 @@ function ProgressBar:UsesAutoHide()
 	return self.sets.autoHide or false
 end
 
+--------------------------------------------------------------------------------
+-- Values
+--------------------------------------------------------------------------------
+
 function ProgressBar:UpdateDisplay()
 	local value, max, bonus = self.provider:GetValues()
 	value = tonumber(value) or 0
@@ -351,6 +403,7 @@ function ProgressBar:UpdateDisplay()
 
 	self:UpdateText(value, max, bonus)
 
+	-- reputation's stock art follows the standing
 	if self.nativeAtlas and self.provider:GetNativeTextures() ~= self.nativeAtlas then
 		self:UpdateTextures()
 	else
@@ -366,10 +419,14 @@ function ProgressBar:UpdateDisplay()
 	end
 end
 
+---@param value number
+---@param max number
+---@param bonus number
 function ProgressBar:UpdateFill(value, max, bonus)
 	value = math.min(value, max)
 	bonus = bonus > 0 and math.min(value + bonus, max) or bonus
 
+	-- in percent of a segment
 	local segments = self.segments
 	local count = self:GetSegmentCount()
 	local scale = max > 0 and (100 * count / max) or 0
@@ -388,6 +445,11 @@ function ProgressBar:InvalidateShownValues()
 	self.shownBonus = nil
 end
 
+--------------------------------------------------------------------------------
+-- Tooltip
+--------------------------------------------------------------------------------
+
+-- bars sit at screen edges, so open toward the middle
 function ProgressBar:GetTooltipAnchor()
 	local _, y = self:GetCenter()
 
@@ -398,6 +460,7 @@ function ProgressBar:GetTooltipAnchor()
 	return 'ANCHOR_TOP'
 end
 
+---@return NumberFormatter
 function ProgressBar:GetTooltipNumberFormatter()
 	if IsShiftKeyDown() then
 		return BreakUpLargeNumbers
@@ -410,11 +473,14 @@ function ProgressBar:ShowTooltip()
 	local waitingForData = self.provider:SetupTooltip(GameTooltip, self.refreshTooltip, self:GetTooltipNumberFormatter())
 	GameTooltip:Show()
 
+	-- GameTooltip polls its owner's UpdateTooltip
 	self.overlay.UpdateTooltip = waitingForData and self.refreshTooltip or nil
 
 	self.overlay:RegisterEvent('MODIFIER_STATE_CHANGED')
 end
 
+-- like the stock UpdatePointsTooltip, only redo a tooltip we already own.
+-- hidden first, as ClearLines leaves progress bars and reward frames behind
 function ProgressBar:RefreshTooltip()
 	if GameTooltip:IsOwned(self.overlay) then
 		GameTooltip:Hide()
@@ -441,6 +507,10 @@ end
 function ProgressBar:ShowingTooltip()
 	return self.sets.showTooltip
 end
+
+--------------------------------------------------------------------------------
+-- Layout
+--------------------------------------------------------------------------------
 
 function ProgressBar:Layout()
 	local width, height = self:GetDesiredWidth(), self:GetDesiredHeight()
@@ -503,27 +573,39 @@ function ProgressBar:GetSegmentCount()
 	return math.max(1, self.sets.numButtons)
 end
 
+---@return number segW
+---@return number divW
+---@return number pixel
 function ProgressBar:GetSegmentMetrics()
-	local pixel = PixelUtil.GetPixelToUIUnitFactor() / self:GetEffectiveScale()
+	local pixel = Dominos:PixelsToUI(self, 1)
 	local count = self:GetSegmentCount()
-	local divW = math.max(snapToPixel(self:GetDividerWidth(), pixel), pixel)
+	local spacing = self:GetDividerWidth()
+	local divW = 0
+
+	-- no spacing leaves the segments touching. any spacing is at least a pixel
+	if spacing > 0 then
+		divW = math.max(snapToPixel(spacing, pixel), pixel)
+	end
+
 	local segW = (self:GetDesiredWidth() - (count - 1) * divW) / count
 	return segW, divW, pixel
 end
 
+-- saved as spacing
 function ProgressBar:SetDividerWidth(width)
 	self.sets.spacing = tonumber(width) or 0
 	self:Layout()
 end
 
 function ProgressBar:GetDividerWidth()
-	return math.max(self.sets.spacing or MIN_DIVIDER_WIDTH, MIN_DIVIDER_WIDTH)
+	return math.max(self.sets.spacing or DEFAULT_DIVIDER_WIDTH, 0)
 end
 
 function ProgressBar:HasBorderArt()
 	return self.borderCapWidth ~= nil
 end
 
+-- Layout calls this, so the dividers follow size changes too
 function ProgressBar:UpdateBorder()
 	local border = self.border
 	local capWidth = self.borderCapWidth
@@ -536,6 +618,7 @@ function ProgressBar:UpdateBorder()
 		return
 	end
 
+	-- a bar as wide as the screen pushes the caps offscreen, so only the edges show
 	local edge = BORDER_OUTSET
 	if self:GetWidth() * self:GetEffectiveScale() >= UIParent:GetWidth() * UIParent:GetEffectiveScale() then
 		edge = capWidth + BORDER_OUTSET
@@ -547,11 +630,14 @@ function ProgressBar:UpdateBorder()
 	border:Show()
 end
 
+-- the stock dividers go with the border. otherwise the gaps between segments
+-- are left empty, and there's nothing to make. no spacing leaves no gaps
+---@param showBorder boolean
 function ProgressBar:UpdateDividers(showBorder)
 	local dividers = self.dividers
 	local divCount = 0
 
-	if showBorder and atlasExists(NATIVE_DIVIDER_ATLAS) then
+	if showBorder and self:GetDividerWidth() > 0 and atlasExists(NATIVE_DIVIDER_ATLAS) then
 		local height = self:GetDesiredHeight()
 		local padW = self:GetPadding()
 		local segW, divW, pixel = self:GetSegmentMetrics()
@@ -566,6 +652,7 @@ function ProgressBar:UpdateDividers(showBorder)
 				dividers[i] = divider
 			end
 
+			-- in the gap after segment i
 			local _, right = getSegmentEdges(i, segW, divW, pixel)
 			divider:SetSize(divW, height)
 			divider:SetPoint('LEFT', right + padW, 0)
@@ -578,6 +665,7 @@ function ProgressBar:UpdateDividers(showBorder)
 	end
 end
 
+-- display only holds the border now
 function ProgressBar:SetShowBorder(enable)
 	self.sets.display.border = enable and true or false
 	self:UpdateBorder()
@@ -587,6 +675,13 @@ function ProgressBar:ShowingBorder()
 	return self.sets.display.border
 end
 
+--------------------------------------------------------------------------------
+-- Textures and colors
+--------------------------------------------------------------------------------
+
+-- the stock art for the current mode, unless overridden or missing on this client
+---@return string? valueAtlas nil when not using the stock art
+---@return string? bonusAtlas
 function ProgressBar:GetNativeAtlases()
 	local provider = self.provider
 
@@ -602,10 +697,12 @@ function ProgressBar:GetNativeAtlases()
 	end
 end
 
+-- mode, texture and color setting changes. per event coloring is UpdateColors
 function ProgressBar:UpdateTextures()
 	local valueAtlas, bonusAtlas = self:GetNativeAtlases()
 	self.nativeAtlas = valueAtlas
 
+	-- stock art in other colors is desaturated, then tinted like the plain bar
 	local provider = self.provider
 	self.tintsFill = not valueAtlas or provider:IsRecolored() or provider.tintsStockArt
 	self:InvalidateShownColors()
@@ -641,11 +738,13 @@ function ProgressBar:UpdateTextures()
 
 	self:UpdateColors()
 
+	-- a new fill texture isn't cropped until the value is set again
 	if self.shownValue then
 		self:UpdateFill(self.shownValue, self.shownMax, self.shownBonus)
 	end
 end
 
+-- providers return shared color objects, so compare by reference
 function ProgressBar:UpdateColors()
 	if not self.tintsFill then
 		return
@@ -666,6 +765,7 @@ function ProgressBar:UpdateColors()
 	local r, g, b, a = valueColor:GetRGBA()
 	local br, bg, bb, ba = bonusColor:GetRGBA()
 
+	-- the stock background stays as is
 	local tintsBackground = not self.nativeAtlas
 
 	local vr, vg, vb, va = r, g, b, a
@@ -689,6 +789,8 @@ function ProgressBar:InvalidateShownColors()
 	self.shownBonusColor = nil
 end
 
+-- no texture is the stock art
+---@param textureID string|false|nil false or nil for the stock art
 function ProgressBar:SetTextureID(textureID)
 	self.sets.texture = textureID or nil
 	self:UpdateTextures()
@@ -698,9 +800,14 @@ function ProgressBar:GetTextureID()
 	return self.sets.texture
 end
 
+-- a saved texture that isn't registered (yet) draws the stock art, like the menu shows
 function ProgressBar:HasTexture()
 	return self.sets.texture ~= nil and LSM:IsValid('statusbar', self.sets.texture)
 end
+
+--------------------------------------------------------------------------------
+-- Text
+--------------------------------------------------------------------------------
 
 local function refreshText(bar)
 	bar:UpdateClickThrough()
@@ -708,6 +815,9 @@ local function refreshText(bar)
 	bar:UpdateDisplay()
 end
 
+---@param value number
+---@param max number
+---@param bonus number
 function ProgressBar:UpdateText(value, max, bonus)
 	local text
 
@@ -725,6 +835,7 @@ function ProgressBar:UpdateText(value, max, bonus)
 	end
 end
 
+---@param hovered boolean? asks the overlay when nil
 function ProgressBar:UpdateTextShown(hovered)
 	if hovered == nil then
 		hovered = self.overlay:IsMouseOver()
@@ -733,6 +844,7 @@ function ProgressBar:UpdateTextShown(hovered)
 	self.text:SetShown(self:ShowingText() and (hovered or not self:ShowingTextOnMouseover()))
 end
 
+---@param textFormat TextFormat
 function ProgressBar:SetTextFormat(textFormat)
 	self.sets.textFormat = textFormat
 	self:UpdateDisplay()
@@ -760,6 +872,9 @@ function ProgressBar:ShowingBonus()
 	return self.sets.showBonus
 end
 
+-- saved as one value: true, false or 'mouseover'. no text is built while it's
+-- off, so turning it on rebuilds. the condition it had is kept for this session,
+-- so checking it again puts that back
 function ProgressBar:SetShowText(enable)
 	if enable then
 		self.sets.showText = self.lastShowText or true
@@ -781,6 +896,8 @@ function ProgressBar:ShowingTextOnMouseover()
 	return self.sets.showText == 'mouseover'
 end
 
+-- the condition 'always' or 'mouseover', for when it's shown
+---@param visibility 'always'|'mouseover'
 function ProgressBar:SetTextVisibility(visibility)
 	local showText = visibility == 'mouseover' and 'mouseover' or true
 
@@ -792,6 +909,8 @@ function ProgressBar:SetTextVisibility(visibility)
 	end
 end
 
+-- shows the remembered condition while the text is off
+---@return 'always'|'mouseover'
 function ProgressBar:GetTextVisibility()
 	local showText = self.sets.showText
 
@@ -811,16 +930,24 @@ function ProgressBar:AbbreviatesNumbers()
 	return self.sets.abbreviateNumbers
 end
 
+---@return NumberFormatter
 function ProgressBar:GetNumberFormatter()
 	return self:AbbreviatesNumbers() and abbreviateLargeNumber or BreakUpLargeNumbers
 end
 
+--------------------------------------------------------------------------------
+-- Font
+--------------------------------------------------------------------------------
+
+-- no font means the stock one. size and outline apply to it too
 function ProgressBar:UpdateFont()
 	local stockPath = getStockFont()
 	local fontID = self:GetFontID()
 	local fontPath = fontID and LSM:Fetch('font', fontID) or stockPath
 	local size, outline = self:GetFontSize(), self:GetFontOutline()
 
+	-- shared media can list fonts this client doesn't have (classic), and
+	-- SetFont errors on those
 	local ok, loaded = pcall(self.text.SetFont, self.text, fontPath, size, outline)
 
 	if not ok or loaded == false then
@@ -828,11 +955,13 @@ function ProgressBar:UpdateFont()
 	end
 end
 
+---@param fontID string|false|nil false or nil for the stock font
 function ProgressBar:SetFontID(fontID)
 	self.sets.font = fontID or nil
 	self:UpdateFont()
 end
 
+-- same as the texture, a font that isn't registered (yet) is the stock one
 function ProgressBar:GetFontID()
 	local fontID = self.sets.font
 
@@ -855,17 +984,20 @@ function ProgressBar:GetFontSize()
 	return Round(size)
 end
 
+---@param outline FontOutline
 function ProgressBar:SetFontOutline(outline)
 	self.sets.fontOutline = outline
 	self:UpdateFont()
 end
 
+---@return FontOutline
 function ProgressBar:GetFontOutline()
 	local outline = self.sets.fontOutline
 	if outline then
 		return outline
 	end
 
+	-- the stock font's flags can hold more than the outline
 	local _, _, flags = getStockFont()
 	flags = flags or ''
 
@@ -877,5 +1009,9 @@ function ProgressBar:GetFontOutline()
 
 	return ''
 end
+
+--------------------------------------------------------------------------------
+-- Exports
+--------------------------------------------------------------------------------
 
 Addon.ProgressBar = ProgressBar

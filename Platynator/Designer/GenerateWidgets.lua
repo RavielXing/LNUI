@@ -1,4 +1,4 @@
-
+---@class addonTablePlatynator
 local addonTable = select(2, ...)
 
 function addonTable.Designer.GenerateWidgets(preview, SetHover, NotifyMouseDown, ForceSelection, ToggleSelection, StartMovingSelection)

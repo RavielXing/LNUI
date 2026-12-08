@@ -1,13 +1,19 @@
+-- The context menu of a bar. Each bar has its own, made the first time it is
+-- opened, so several can be open at once and a menu always edits the same bar.
+-- A menu is only the frame around its panel's controls. The controls come from
+-- the pool when a panel is shown, and go back when the panel is left or the
+-- menu is hidden, so closed menus cost little.
 
 local AddonName, Addon = ...
 local ParentAddon = Addon:GetParent()
 local ConfigLocale = Addon:GetLocale()
 
-local CONTENT_WIDTH, CONTENT_HEIGHT = 280, 410
+local CONTENT_WIDTH = 280
+local CONTENT_HEIGHT = 410
 local SECTION_PADDING = 8
 
-local menus = {}
-local open = {}
+local menus = {} -- bar -> its menu
+local open = {}  -- the menus being shown
 
 local Manager = {}
 Addon.ContextMenus = Manager
@@ -43,6 +49,12 @@ local function lookup(locale, text)
     return value
 end
 
+--------------------------------------------------------------------------------
+-- What controls call to read and write the bar
+--------------------------------------------------------------------------------
+
+-- a method name is called on the bar, a function with the bar, and anything
+-- else is the value
 function MenuMixin:Resolve(value)
     local owner = self.owner
 
@@ -81,9 +93,12 @@ function MenuMixin:SetValue(def, value)
         set(owner, value)
     end
 
+    -- other controls, and other bars' menus, may depend on this
     Manager:MarkDirty()
 end
 
+-- text is a key of the control's locale, then of the config locale. anything
+-- else (a game string, a name already translated) is shown as it is
 function MenuMixin:Localize(text, locale)
     if type(text) ~= 'string' then
         return text
@@ -101,6 +116,12 @@ function MenuMixin:Localize(text, locale)
     return lookup(ConfigLocale, text) or text
 end
 
+--------------------------------------------------------------------------------
+-- Showing a panel
+--------------------------------------------------------------------------------
+
+-- text inputs apply their value when they lose focus. do that before the
+-- controls are given up
 function MenuMixin:CommitEdits()
     local focus = GetCurrentKeyBoardFocus()
 
@@ -109,11 +130,15 @@ function MenuMixin:CommitEdits()
     end
 end
 
+-- scrolls the panel just far enough to show a control
 function MenuMixin:ScrollIntoView(control)
     local scroll = self.Settings
-    local top, bottom = scroll:GetTop(), scroll:GetBottom()
-    local controlTop, controlBottom = control:GetTop(), control:GetBottom()
+    local top = scroll:GetTop()
+    local bottom = scroll:GetBottom()
+    local controlTop = control:GetTop()
+    local controlBottom = control:GetBottom()
 
+    -- nothing to go by until the layout has run
     if not (top and bottom and controlTop and controlBottom) then
         return
     end
@@ -127,6 +152,8 @@ function MenuMixin:ScrollIntoView(control)
     end
 end
 
+-- tab goes to the next control on this panel that takes typing, shift tab to the
+-- one before it, and either wraps around
 function MenuMixin:FocusNextEditBox(current, backwards)
     local typing = {}
     local index
@@ -178,6 +205,7 @@ function MenuMixin:BuildPanel(id)
 
             control.layoutIndex = index
 
+            -- space out sections, but not above the first control
             if def.type == 'header' and index > 1 then
                 control.topPadding = SECTION_PADDING
             end
@@ -204,6 +232,9 @@ function MenuMixin:Rebuild()
     end
 end
 
+-- a change to the bar can make controls available or not, such as columns
+-- once a bar has more than one button. true if the panel shown no longer has
+-- the controls it should
 function MenuMixin:NeedsRebuild()
     local panel = self:GetPanel(self.Selector.currentPanelID)
 
@@ -227,16 +258,71 @@ function MenuMixin:NeedsRebuild()
     return false
 end
 
-function MenuMixin:Anchor()
-    local frame = self.owner
-    local ratio = UIParent:GetScale() / frame:GetEffectiveScale()
-    local x = frame:GetLeft() / ratio
-    local y = frame:GetTop() / ratio
+--------------------------------------------------------------------------------
+-- The frame
+--------------------------------------------------------------------------------
 
-    self:ClearAllPoints()
-    self:SetPoint('TOPRIGHT', UIParent, 'BOTTOMLEFT', x, y)
+-- space between the menu and its bar
+local MENU_GAP = 4
+
+-- the top left for a width x height box beside the rect (left, right, top,
+-- bottom), gap away, inside a screenWidth x screenHeight screen. tries left,
+-- right, below, then above, and takes the first that fits without covering
+-- the rect. if none do, the side with the most room
+local function placeBeside(left, right, top, bottom, width, height, gap, screenWidth, screenHeight)
+    -- along the rect's side, kept on screen
+    local alignedTop = Clamp(top, height, screenHeight)
+    local alignedLeft = Clamp(left, 0, screenWidth - width)
+
+    local sides = {
+        { room = left - gap, needed = width, x = left - gap - width, y = alignedTop },
+        { room = screenWidth - right - gap, needed = width, x = right + gap, y = alignedTop },
+        { room = bottom - gap, needed = height, x = alignedLeft, y = bottom - gap },
+        { room = screenHeight - top - gap, needed = height, x = alignedLeft, y = top + gap + height }
+    }
+
+    local best = sides[1]
+
+    for _, side in ipairs(sides) do
+        if side.room >= side.needed then
+            best = side
+            break
+        end
+
+        if side.room - side.needed > best.room - best.needed then
+            best = side
+        end
+    end
+
+    return best.x, best.y
 end
 
+-- beside the bar, gap away, so it doesn't cover it: left, right, below, then
+-- above, whichever fits first. if none do, the side with the most room
+function MenuMixin:Anchor()
+    -- sized now, not on the next frame, so it can be measured
+    self:Layout()
+
+    -- the bar's rect, in UIParent's units like the menu's
+    local bar = self.owner
+    local ratio = bar:GetEffectiveScale() / UIParent:GetEffectiveScale()
+    local left = bar:GetLeft() * ratio
+    local right = bar:GetRight() * ratio
+    local top = bar:GetTop() * ratio
+    local bottom = bar:GetBottom() * ratio
+
+    local x, y = placeBeside(
+        left, right, top, bottom,
+        self:GetWidth(), self:GetHeight(), MENU_GAP,
+        UIParent:GetWidth(), UIParent:GetHeight()
+    )
+
+    -- clamped to the screen, so the fallback side can still overlap the bar
+    self:ClearAllPoints()
+    self:SetPoint('TOPLEFT', UIParent, 'BOTTOMLEFT', x, y)
+end
+
+-- always starts on the first panel
 function MenuMixin:Open()
     self:Hide()
     self.TitleBar:Setup(self.owner:GetDisplayName())
@@ -254,6 +340,9 @@ function MenuMixin:OnShowMenu()
     if self.owner.OnMenuShown then
         self.owner:OnMenuShown()
     end
+
+    -- config mode marks the bar as being edited
+    ParentAddon.callbacks:Fire('CONTEXT_MENU_SHOWN', self.owner)
 end
 
 function MenuMixin:OnHideMenu()
@@ -265,6 +354,8 @@ function MenuMixin:OnHideMenu()
     if self.owner.OnMenuHidden then
         self.owner:OnMenuHidden()
     end
+
+    ParentAddon.callbacks:Fire('CONTEXT_MENU_HIDDEN', self.owner)
 end
 
 function MenuMixin:Initialize(owner)
@@ -318,6 +409,7 @@ function MenuMixin:Initialize(owner)
     content.fixedWidth = settings.fixedWidth
     self.Content = content
 
+    -- hidden before the scripts exist, so the bar isn't told it was hidden
     self:Hide()
     self:HookScript('OnShow', self.OnShowMenu)
     self:HookScript('OnHide', self.OnHideMenu)
@@ -337,10 +429,13 @@ do
         Mixin(menu, MenuMixin)
         menu:Initialize(owner)
 
-        tinsert(UISpecialFrames, name)
         return menu
     end
 end
+
+--------------------------------------------------------------------------------
+-- All the menus
+--------------------------------------------------------------------------------
 
 function Manager:Open(owner)
     assert(owner.contextMenu, ('%s has no context menu'):format(tostring(owner.id or owner)))
@@ -355,6 +450,16 @@ function Manager:Open(owner)
     menu:Open()
 end
 
+function Manager:Close(owner)
+    local menu = menus[owner]
+
+    if menu then
+        menu:Hide()
+    end
+end
+
+-- every shown menu is read again on the next frame, so that a change made in
+-- one is shown in the rest
 local refresher = CreateFrame('Frame')
 
 refresher:Hide()
@@ -365,6 +470,8 @@ refresher:SetScript('OnUpdate', function(self)
         menu:RefreshControls()
 
         if menu:NeedsRebuild() then
+            -- rebuilding gives up the control being dragged or typed in, so
+            -- wait until the user is done with it
             local focus = GetCurrentKeyBoardFocus()
 
             if IsMouseButtonDown('LeftButton') or (focus and isDescendantOf(focus, menu)) then
@@ -386,6 +493,7 @@ function Manager:CloseAll()
     end
 end
 
+-- bars are reused by id, so a freed bar still looks fine. ask what is active
 function Manager:CloseFreed()
     for menu in pairs(open) do
         local owner = menu.owner
@@ -397,13 +505,30 @@ function Manager:CloseFreed()
 end
 
 function Manager:ACTIONBAR_COUNT_UPDATED()
+    -- the bars are freed by another handler of this event, and handlers run in
+    -- no set order. so look on the next frame
     C_Timer.After(0, function()
         self:CloseFreed()
 
+        -- the lists of some panels depend on how many bars there are
         for menu in pairs(open) do
             menu:Rebuild()
         end
     end)
+end
+
+-- a bar changed outside its menu, say by config mode's mouse wheel
+function Manager:MarkBarMenuDirty(_, bar)
+    local menu = menus[bar]
+
+    if menu and open[menu] then
+        self:MarkDirty()
+    end
+end
+
+-- menus belong to config mode. left open, they could change bars in combat
+function Manager:CONFIG_MODE_DISABLED()
+    self:CloseAll()
 end
 
 function Manager:LAYOUT_UNLOADING()
@@ -411,4 +536,17 @@ function Manager:LAYOUT_UNLOADING()
 end
 
 ParentAddon.RegisterCallback(Manager, 'ACTIONBAR_COUNT_UPDATED')
+ParentAddon.RegisterCallback(Manager, 'CONFIG_MODE_DISABLED')
 ParentAddon.RegisterCallback(Manager, 'LAYOUT_UNLOADING')
+
+local BAR_UPDATE_CALLBACKS = {
+    'BAR_ALPHA_UPDATED',
+    'BAR_DISPLAY_LAYER_UPDATED',
+    'BAR_DISPLAY_LEVEL_UPDATED',
+    'BAR_PLACEMENT_UPDATED',
+    'BAR_VISIBILITY_UPDATED'
+}
+
+for _, callback in ipairs(BAR_UPDATE_CALLBACKS) do
+    ParentAddon.RegisterCallback(Manager, callback, 'MarkBarMenuDirty')
+end

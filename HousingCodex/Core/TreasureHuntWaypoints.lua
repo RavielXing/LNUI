@@ -1,10 +1,10 @@
+--[[
+    Housing Codex - TreasureHuntWaypoints.lua
+    Automatic map waypoints for Decor Treasure Hunt daily quests
 
-
-
-
-
-
-
+    Sets native Blizzard waypoints when accepting Treasure Hunt quests.
+    Listens globally - quest ID check filters to treasure hunt quests only.
+]]
 
 local _, addon = ...
 
@@ -12,16 +12,16 @@ addon.TreasureHuntWaypoints = {}
 
 local WAYPOINT_OWNER_TREASURE_HUNT = addon.CONSTANTS.WAYPOINT_OWNER_TREASURE_HUNT
 
-
+-- State
 local activeQuestId = nil
 local eventsRegistered = false
 local pendingCombatQuestId = nil
 local combatRegenCallback = nil
 
-
+-- Housing zone map IDs
 local HOUSING_ZONES = {
-    [2352] = true,  
-    [2351] = true,  
+    [2352] = true,  -- Founder's Point (Alliance)
+    [2351] = true,  -- Razorwind Shores (Horde)
 }
 
 local function IsInHousingZone()
@@ -41,9 +41,9 @@ local function ClearPendingCombatWaypoint()
     pendingCombatQuestId = nil
 end
 
-
-
-
+--------------------------------------------------------------------------------
+-- Waypoint Management
+--------------------------------------------------------------------------------
 local function SetWaypoint(questId)
     if not IsTreasureHuntWaypointEnabled() then
         ClearPendingCombatWaypoint()
@@ -56,7 +56,7 @@ local function SetWaypoint(questId)
         return
     end
 
-    
+    -- UX courtesy: don't silently move waypoint during combat
     if UnitAffectingCombat("player") then
         pendingCombatQuestId = questId
         if not combatRegenCallback then
@@ -89,7 +89,7 @@ local function SetWaypoint(questId)
 
     activeQuestId = questId
 
-    
+    -- Get clickable map pin link and notify user
     local hyperlink = addon.Waypoints:GetHyperlink()
     if hyperlink then
         addon:Print(addon.L["TREASURE_HUNT_WAYPOINT_SET"] .. " " .. hyperlink)
@@ -115,12 +115,12 @@ local function OnWaypointChanged(action, owner)
     end
 end
 
-
+-- Reconcile waypoint state after login/reload or setting toggle
 local function Reconcile()
     if not IsTreasureHuntWaypointEnabled() then return end
     if not IsInHousingZone() then return end
 
-    
+    -- Scan known treasure hunt quests to see if any are active
     for questId in pairs(addon.TreasureHuntLocations) do
         if C_QuestLog.IsOnQuest(questId) then
             if questId ~= activeQuestId then SetWaypoint(questId) end
@@ -128,7 +128,7 @@ local function Reconcile()
         end
     end
 
-    
+    -- No matching quest active — clear stale waypoint if present
     ClearWaypoint()
 end
 
@@ -137,21 +137,21 @@ function addon.TreasureHuntWaypoints.UpdateListenerState()
         return
     end
 
-    
-    
+    -- Listeners stay registered; setting gates behavior in handlers.
+    -- If disabled mid-session, clear only the waypoint managed by this module.
     if not addon.db.settings.treasureHuntWaypoints then
         ClearPendingCombatWaypoint()
         ClearWaypoint()
         return
     end
 
-    
+    -- Setting just enabled — reconcile in case a quest is already active
     Reconcile()
 end
 
-
-
-
+--------------------------------------------------------------------------------
+-- Quest Event Handlers
+--------------------------------------------------------------------------------
 local function OnQuestAccepted(questId)
     if not IsInHousingZone() then return end
     if not IsTreasureHuntWaypointEnabled() then return end
@@ -159,7 +159,7 @@ local function OnQuestAccepted(questId)
 
     addon:Debug("Treasure hunt quest accepted: " .. questId)
 
-    
+    -- Defer to next frame for safe API access
     C_Timer.After(0, function()
         if IsTreasureHuntWaypointEnabled() then
             SetWaypoint(questId)
@@ -176,9 +176,9 @@ local function OnQuestEnded(questId)
     end
 end
 
-
-
-
+--------------------------------------------------------------------------------
+-- Initialization
+--------------------------------------------------------------------------------
 local function Initialize()
     if eventsRegistered then return end
     eventsRegistered = true
@@ -188,12 +188,12 @@ local function Initialize()
     addon:RegisterWoWEvent("QUEST_REMOVED", OnQuestEnded)
     addon:RegisterInternalEvent(addon.Events.WAYPOINT_CHANGED, OnWaypointChanged)
 
-    
+    -- Reconcile on subsequent loading screens (instance transitions, teleports)
     addon:RegisterWoWEvent("PLAYER_ENTERING_WORLD", function()
         C_Timer.After(0, Reconcile)
     end)
 
-    
+    -- Reconcile now for login/reload (PEW already fired before DATA_LOADED)
     C_Timer.After(0, Reconcile)
 
     addon:Debug("TreasureHunt: Ready")

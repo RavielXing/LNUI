@@ -18,12 +18,11 @@ local function SeasonDungeonPasses(activity)
     return checked and activity:IsMythicPlusActivity()
 end
 
--- 同职、坦克/治疗/输出这几项的判断。ROLE_FILTERS要在存档库建好以后才取得到，所以在加载门里现建。
+-- 同职、坦克/治疗/输出这几项的判断。职责开关在存档库建好以后才取得到，判定时现取当前角色档那张表。
 local function CreateRoleChecks()
     -- 职责过滤
-    -- 坦克、治疗、输出、多选-或每个角色一份（Profile:GetRoleFilters）。这张表的引用整个会话不变，这里取一次，判的时候现读里面的值；
-    -- Run()在存档库建好以后才跑，取得到。同职过滤（FILTER_JOB）还是账号共用，照旧读存档根。
-    local ROLE_FILTERS = Profile:GetRoleFilters()
+    -- 坦克、治疗、输出、多选-或每个角色一份（Profile:GetRoleFilters）。判定时现取，角色档切换或重建不会拿着旧表；
+    -- 同职过滤（FILTER_JOB）还是账号共用，照旧读存档根。
     -- 同职过滤拿玩家自己的职责去比，别写死'DAMAGER'：那样治疗和坦克勾了会把同职业输出的队也一起藏掉。
     -- takeover是赛季面板上开着人数区间的职责（GroupFilter.GetRoleTakeover）：那几项主面板的开关不参与，
     -- 人数由面板判，同一个量只在一处下结论。“多选-或”只在剩下的主面板职责开关之间起作用。
@@ -52,10 +51,12 @@ local function CreateRoleChecks()
                 end
             end
         end
-        local useTank = ROLE_FILTERS.FILTER_TANK and not takeover.TANK
-        local useHealer = ROLE_FILTERS.FILTER_HEALTH and not takeover.HEALER
-        local useDamage = ROLE_FILTERS.FILTER_DAMAGE and not takeover.DAMAGER
-        if ROLE_FILTERS.FILTER_MULTY then
+        -- 每次判都取当前角色档的表：角色档切换/重建时，加载期捕获的那张引用可能已经不是现在这张。
+        local filters = Profile:GetRoleFilters()
+        local useTank = filters.FILTER_TANK and not takeover.TANK
+        local useHealer = filters.FILTER_HEALTH and not takeover.HEALER
+        local useDamage = filters.FILTER_DAMAGE and not takeover.DAMAGER
+        if filters.FILTER_MULTY then
             local show = false
             if not useTank and not useHealer and not useDamage then
                 show = true
@@ -84,10 +85,11 @@ local function CreateRoleChecks()
         end
     end
     local function CheckPVPJobsFilter(data, hcount, dcount)
-        if ROLE_FILTERS.FILTER_HEALTH and data.HEALER >= hcount then
+        local filters = Profile:GetRoleFilters()
+        if filters.FILTER_HEALTH and data.HEALER >= hcount then
             return false
         end
-        if (ROLE_FILTERS.FILTER_TANK or ROLE_FILTERS.FILTER_DAMAGE) and data.TANK + data.DAMAGER >= dcount then
+        if (filters.FILTER_TANK or filters.FILTER_DAMAGE) and data.TANK + data.DAMAGER >= dcount then
             return false
         end
         return true
@@ -108,17 +110,17 @@ local function InstallActivityFilter()
         return BrowsePanel.ActivityDropdown:GetItem()
     end
     BrowsePanel.ActivityList:RegisterFilter(function(activity, ...)
+        -- 正在进行的申请（申请着、受邀待回，跟置顶档0同一批）不吃屏蔽名单和“隐藏已拒绝”：拉黑以前申请的、被拒后又申请的，都照常显示。
+        -- 只认“进行中”，不能拿IsApplication()：被拒的队它也是真，那样“隐藏已拒绝”就整个没用了。申请一结束（被拒、取消、超时）就恢复照判。
+        -- 两张表里的记录都不动。放在队长名判断前面：暴雪的leaderName本来就可能是nil（文档Nilable），读不到队长名也不能把自己的申请藏掉。
+        if activity:IsApplication() and not activity:IsApplicationFinished() then
+            return true
+        end
         local leader = activity:GetLeader()
         if leader == nil then
             -- 队长名读不到（受限里leaderName是secret，Activity:Update清成nil）：别的队判不了屏蔽名单，照旧藏；
-            -- 自己开的、自己在的队按队伍GUID认得出来（Activity:IsSelf/IsInActivity后半段），照样放行，跟下面免过滤一个意思。
+            -- 自己开的、自己在的队按队伍GUID认得出来（Activity:IsSelf/IsInActivity后半段），照样放行，跟上面免过滤一个意思。
             return activity:IsSelf() or activity:IsInActivity() or false
-        end
-        -- 正在进行的申请（申请着、受邀待回，跟置顶档0同一批）不吃屏蔽名单和“隐藏已拒绝”：拉黑以前申请的、被拒后又申请的，都照常显示。
-        -- 只认“进行中”，不能拿IsApplication()：被拒的队它也是真，那样“隐藏已拒绝”就整个没用了。申请一结束（被拒、取消、超时）就恢复照判。
-        -- 两张表里的记录都不动。
-        if activity:IsApplication() and not activity:IsApplicationFinished() then
-            return true
         end
         local leaderKey = Profile:BlockKey(leader)
         if leaderKey and BrowsePanel.IgnoreLeaderOnly[leaderKey] then

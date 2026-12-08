@@ -1,22 +1,24 @@
-
+---@class addonTableBaganator
 local addonTable = select(2, ...)
 
 local swapTracker = CreateFrame("Frame")
 
 local function ApplyCursor(targetInventorySlot, associatedTargetBag)
   local location = C_Cursor.GetCursorItem()
-
+  -- Handle bags dragged from other equipment slots or items dropped into bags
   if location == nil or not location:HasAnyLocation() or not C_Item.DoesItemExist(location) or select(6, C_Item.GetItemInfoInstant(C_Item.GetItemID(location))) ~= Enum.ItemClass.Container then
     PutItemInBag(targetInventorySlot)
     return
   end
 
   local bagID, slotID = location:GetBagAndSlot()
-
+  -- Swap items around so that the bag can be assigned to the slot it was
+  -- dropped on.
   if bagID == associatedTargetBag then
     ClearCursor()
     C_Container.PickupContainerItem(bagID, slotID)
-
+    -- The first bag, the backpack will never be replaced, so using this slot is
+    -- fine.
     local target = {bagID = 0, slotIndex = 1}
 
     local movedGUID = nil
@@ -32,6 +34,9 @@ local function ApplyCursor(targetInventorySlot, associatedTargetBag)
     Syndicator.CallbackRegistry:RegisterCallback("BagCacheUpdate", function()
       C_Container.PickupContainerItem(0, 1)
 
+      -- Fallback for if the swap fails (eg. bag too small or BoE and bind
+      -- cancelled). Also swaps the items back so it looks like nothing was
+      -- repositioned.
       swapTracker:RegisterEvent("ITEM_LOCK_CHANGED")
       swapTracker:SetScript("OnEvent", function()
         if not C_Item.IsLocked(target) then
@@ -68,6 +73,7 @@ end
 
 local HighlightMonitor = {}
 
+-- REGULAR BAGS
 BaganatorRetailBagSlotButtonMixin = {}
 
 local function GetBagInventorySlot(button)
@@ -109,7 +115,7 @@ end
 
 function BaganatorRetailBagSlotButtonMixin:Init()
 
-  self.isBag = true
+  self.isBag = true -- Passed into item button code to force slot count display
   self:RegisterForDrag("LeftButton")
   local inventorySlot = GetBagInventorySlot(self)
   local texture = GetInventoryItemTexture("player", inventorySlot)
@@ -118,7 +124,8 @@ function BaganatorRetailBagSlotButtonMixin:Init()
   local itemID = GetInventoryItemID("player", inventorySlot)
   if itemID ~= nil then
     if C_Item.IsItemDataCachedByID(itemID) then
-
+      -- Passs in itemID so that any skins hooking SetItemButtonQuality can use
+      -- it - as a bonus if Blizzard adds any widgets to bags this will add them
       self:SetItemButtonQuality(GetInventoryItemQuality("player", inventorySlot), itemID)
     else
       addonTable.Utilities.LoadItemData(itemID, function()
@@ -169,7 +176,7 @@ function BaganatorClassicBagSlotButtonMixin:OnLoad()
 end
 
 function BaganatorClassicBagSlotButtonMixin:Init()
-  self.isBag = true
+  self.isBag = true -- Passed into item button code to force slot count display
   self:RegisterForDrag("LeftButton")
 
   SetItemButtonCount(self, C_Container.GetContainerNumFreeSlots(self:GetID()))
@@ -216,6 +223,8 @@ end
 function BaganatorClassicBagSlotButtonMixin:OnLeave()
   HideBagSlotTooltip()
 end
+
+-- BANK
 
 local function GetBankInventorySlot(button)
   return BankButtonIDToInvSlotID(button:GetID(), 1)
@@ -456,7 +465,7 @@ function BaganatorBagSlotsContainerMixin:OnLoad()
 
   local cachedBagSlotCounter = 0
   local function GetCachedBagSlotButton()
-
+    -- Use cached item buttons from cached layout views
     if addonTable.Constants.IsRetail or addonTable.Constants.IsForever then
       return CreateFrame("ItemButton", nil, self, "BaganatorRetailCachedItemButtonTemplate")
     else
@@ -502,10 +511,11 @@ function BaganatorBagSlotsContainerMixin:Update(character, isLive)
   local showLive = isLive and addonTable.Config.Get(self.config)
   for _, bb in ipairs(self.liveBagSlots) do
     anyShown = showLive
-
+    -- Show live bag slots if viewing live bags/bank
     bb:SetShown(showLive)
   end
 
+  -- Show cached bag slots when viewing cached bags for other characters
   local containerInfo = Syndicator.API.GetCharacter(character).containerInfo
   if not isLive and containerInfo and containerInfo[self.mode] then
     local showCached = addonTable.Config.Get(self.config)
@@ -527,7 +537,7 @@ end
 
 function BaganatorBagSlotsContainerMixin:OnEvent(eventName)
   if eventName == "PLAYER_REGEN_DISABLED" then
-
+    -- Disable bag bag slots buttons in combat as pickup/drop doesn't work then
     if not self.liveBagSlots then
       return
     end

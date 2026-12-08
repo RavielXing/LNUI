@@ -1,8 +1,8 @@
-
-
-
-
-
+-- DurationColorController.lua – Duration-based text color theming
+--
+-- Owns the color curve, per-frame duration tracking, ticker loop,
+-- and all DurationObject caching. StyleEngine delegates duration
+-- color updates here.
 
 local _, addon = ...
 local C = addon.Constants
@@ -27,7 +27,7 @@ local CLASSIFIER_CONSTANTS = C.Classifier
 local weakMeta = addon.weakMeta
 local frameState = addon.frameState
 
-
+-- Module references (lazy)
 local StyleEngine, Registry
 
 function DurationColor:OnEnable()
@@ -35,32 +35,31 @@ function DurationColor:OnEnable()
     Registry = MCE:GetModule("TargetRegistry")
 end
 
-
-
-
+-- =========================================================================
+-- STATE
+-- =========================================================================
 
 local durationColoredFrames = setmetatable({}, weakMeta)
 local activeDurationFrames  = setmetatable({}, weakMeta)
-local hookedCooldowns       = setmetatable({}, weakMeta)
 local activeDurationFrameCount = 0
 local durationCacheSweepCounter = 0
 local durationColorTicker = nil
 local durationColorCurve = nil
-local clearListScratch = {}  
+local clearListScratch = {}  -- reusable scratch table for ticker clear passes
 local nativeDurationFormatters = {}
 local nativeFlatColorCurves = {}
 
 local durationObjectCache = {}
 local durationObjectCacheCount = 0
 
-
-
-
+-- The cache is fed only by owned, active cooldowns that need setter duration
+-- capture. Purging is still self-driven because future end-time buckets can
+-- outlive a duration-color tracking phase.
 local function PurgeExpiredDurationObjects()
     local now = GetTime()
     local remaining = 0
     for endTime in pairs(durationObjectCache) do
-        
+        -- endTime is an absolute timestamp; entries past it are expired
         if endTime <= now then
             durationObjectCache[endTime] = nil
         else
@@ -68,9 +67,9 @@ local function PurgeExpiredDurationObjects()
         end
     end
 
-    
-    
-    
+    -- Still saturated means the buckets are mostly future end times, which no
+    -- sweep can reclaim. Drop them wholesale: the cache only deduplicates, and
+    -- objects already bound to a cooldown stay referenced by that cooldown.
     if remaining >= STYLER_CONSTANTS.DurationCacheMaxEntries then
         wipe(durationObjectCache)
         remaining = 0
@@ -113,8 +112,8 @@ local function GetOrCreateDurationObject(endTime, duration, modRate)
     return cached
 end
 
-
-
+-- GetTime()-derived end times are unique per call, so caching them can never
+-- hit. Hand back a plain object the garbage collector can reclaim instead.
 local function CreateUncachedDurationObject(endTime, duration, modRate)
     if type(endTime) ~= "number" or type(duration) ~= "number" or duration <= 0 then return nil end
 
@@ -125,9 +124,9 @@ local function CreateUncachedDurationObject(endTime, duration, modRate)
     return object
 end
 
-
-
-
+-- =========================================================================
+-- TICKER CONTROL
+-- =========================================================================
 
 local function StopTicker()
     if durationColorTicker then
@@ -135,8 +134,8 @@ local function StopTicker()
         durationColorTicker = nil
     end
     durationCacheSweepCounter = 0
-    
-    
+    -- The periodic sweep only runs while the ticker is alive; purge here so
+    -- expired entries don't accumulate between tracking phases.
     PurgeExpiredDurationObjects()
 end
 
@@ -154,65 +153,34 @@ local function RemoveActiveDurationFrame(cdFrame)
     end
 end
 
+-- =========================================================================
+-- LIFECYCLE (no script handlers)
+-- =========================================================================
+-- WoW 12.1.7 refuses a secret duration on a Cooldown that carries addon script
+-- handlers when addon code sets it ("Cannot be called with secrets due to
+-- existing script handlers"), which left LibActionButton bars and other addons'
+-- cooldowns blank in combat. Tracking therefore uses no scripts at all:
+-- * start: the Cooldown method hooks in HookBridge restyle the frame, and
+--   RefreshTrackedDurationColor activates it while it is visible;
+-- * clear: HookBridge's Clear hook drops the tracking;
+-- * finish or hide: the ticker finds the frame invisible and drops it.
 
+local StartTicker  -- forward ref
 
-
-
-local StartTicker  
-
-local function OnTrackedCooldownShow(cooldown)
-    if not cooldown or StyleEngine.IsSecretValue(cooldown) or MCE:IsForbiddenCached(cooldown) then return end
-    if durationColoredFrames[cooldown] then
-        AddActiveDurationFrame(cooldown)
-        StartTicker()
-    end
-end
-
-local function OnTrackedCooldownHide(cooldown)
-    if not cooldown or StyleEngine.IsSecretValue(cooldown) then return end
-    RemoveActiveDurationFrame(cooldown)
-    if activeDurationFrameCount == 0 then StopTicker() end
-end
-
-local function OnTrackedCooldownDone(cooldown)
-    if not cooldown or StyleEngine.IsSecretValue(cooldown) then return end
-    DurationColor:ClearTrackedDurationColor(cooldown)
-end
-
-function DurationColor:EnsureCooldownLifecycleHooks(cooldown)
-    if not cooldown or hookedCooldowns[cooldown] or type(cooldown.HookScript) ~= "function" then
-        return
-    end
-
-    local state = frameState[cooldown]
-    if state and state.unitFrameCustomAura == true then
-        
-        
-        
-        hookedCooldowns[cooldown] = true
-        return
-    end
-
-    cooldown:HookScript(STYLER_CONSTANTS.CooldownLifecycleEvents.OnShow, OnTrackedCooldownShow)
-    cooldown:HookScript(STYLER_CONSTANTS.CooldownLifecycleEvents.OnHide, OnTrackedCooldownHide)
-    cooldown:HookScript(STYLER_CONSTANTS.CooldownLifecycleEvents.OnDone, OnTrackedCooldownDone)
-    hookedCooldowns[cooldown] = true
-end
-
-
-
-
+-- =========================================================================
+-- DURATION OBJECT MANAGEMENT
+-- =========================================================================
 
 function DurationColor:CreateDurationFromEndTime(endTime, duration, modRate)
     return GetOrCreateDurationObject(endTime, duration, modRate or 1)
 end
 
-
+-- For end times derived from GetTime(): unique per call, so never cached.
 function DurationColor:CreateTransientDuration(endTime, duration, modRate)
     return CreateUncachedDurationObject(endTime, duration, modRate or 1)
 end
 
-
+-- Diagnostics: lets /run inspect cache growth without a debug UI.
 function DurationColor:GetDurationCacheSize()
     return durationObjectCacheCount
 end
@@ -262,9 +230,10 @@ local function IsCooldownVisibleSafe(cdFrame)
         end
     end
 
-    
-    
-    
+    -- SetDurationCooldown gives the public cooldown a secret Shown aspect.
+    -- Visibility cannot be read in restricted contexts, but HookBridge's
+    -- duration and Clear hooks still maintain the active set without
+    -- declassifying it.
     local state = cdFrame and frameState[cdFrame] or nil
     return state and state.unitFrameCustomAura == true or false
 end
@@ -325,9 +294,9 @@ function DurationColor:GetFallbackDurationObject(cdFrame)
 
     local parentOk, parent = pcall(getParent, cdFrame)
     if not parentOk or not parent or MCE:IsForbiddenCached(parent) then
-        
-        
-        
+        -- Public cooldowns in 12.1 custom AuraButtons receive their Duration
+        -- through SetCooldownFromDurationObject. Never inspect the restricted
+        -- parent as a fallback when that cached Duration is unavailable.
         return nil
     end
 
@@ -353,14 +322,14 @@ function DurationColor:GetFallbackDurationObject(cdFrame)
     if shouldUseAura then
         local auraOwner = fs.auraInstanceOwner ~= false and fs.auraInstanceOwner or nil
         local unitOwner = fs.auraUnitOwner ~= false and fs.auraUnitOwner or nil
-        
-        
-        
-        
+        -- Pass the raw handle through: on 12.1 aura items it is a secret
+        -- value. C_UnitAuras.GetAuraDuration returns nil for every addon
+        -- while aura data is restricted, so this only resolves outside those
+        -- contexts, but dropping the handle also loses the owner frame.
         local auraInstanceID = auraOwner and StyleEngine:GetFrameAuraInstanceIDValue(auraOwner)
         local unitToken = unitOwner and StyleEngine:GetFrameUnitToken(unitOwner)
-        
-        
+        -- CooldownManager always tracks the player's own auras; default to
+        -- "player" when the icon frame hierarchy exposes no unitToken.
         if not unitToken and category == CATEGORY.CooldownManager then
             unitToken = "player"
         end
@@ -370,9 +339,9 @@ function DurationColor:GetFallbackDurationObject(cdFrame)
             if obj then return obj end
         end
 
-        
-        
-        
+        -- Aura-driven displays should wait for aura data rather than falling
+        -- back to a spell cooldown, which can incorrectly push them into the
+        -- shortest threshold band.
         if category == CATEGORY.CooldownManager or self:IsAuraDrivenCooldown(cdFrame, category) then
             return nil
         end
@@ -454,9 +423,9 @@ local function GetCooldownDurationObject(cdFrame, sourceKey)
     return GetStoredDurationObject(cdFrame, true)
 end
 
-
-
-
+-- =========================================================================
+-- COLOR CURVE
+-- =========================================================================
 
 local function BuildColorCurve(durationConfig)
     local thresholds = durationConfig.thresholds
@@ -507,9 +476,9 @@ local function GetColorCurve()
     return durationColorCurve
 end
 
-
-
-
+-- =========================================================================
+-- SOURCE CONFIG RESOLUTION
+-- =========================================================================
 
 local function GetDurationTextSourceConfig(sourceKey)
     local categories = MCE.db and MCE.db.profile and MCE.db.profile.categories
@@ -518,9 +487,9 @@ end
 
 local function IsThresholdColorAllowedForSource(sourceKey, config)
     if not config then return false end
-    
-    
-    
+    -- Nameplate is excluded outright: WoW 12.1 gives addons no readable
+    -- remaining duration for Blizzard nameplate auras once aura data is
+    -- restricted, so thresholds could only ever apply outside combat.
     if sourceKey == CATEGORY.HealerCC or sourceKey == CATEGORY.MiniAuras
        or sourceKey == CATEGORY.Nameplate then
         return false
@@ -650,9 +619,9 @@ local function IsDurationColorEnabledForSource(cdFrame, sourceKey, config)
     return config.enabled == true and IsThresholdColorAllowedForSource(sourceKey, config)
 end
 
-
-
-
+-- Global Cooldown hooks call these before retaining or constructing a Duration.
+-- Keep the checks limited to configuration and cached frame state: this path is
+-- paid by every owned cooldown update while threshold colors are enabled.
 function DurationColor:NeedsDurationUpdate(cdFrame, sourceKey, categoryIsActive)
     if not cdFrame or not sourceKey
        or (categoryIsActive ~= true and not MCE:IsCategoryActive(sourceKey)) then
@@ -677,9 +646,9 @@ function DurationColor:NeedsDurationUpdate(cdFrame, sourceKey, categoryIsActive)
 end
 
 function DurationColor:NeedsDurationCapture(cdFrame, sourceKey, needsDurationUpdate)
-    
-    
-    
+    -- Action Bars always resolve the current main/charge duration from the live
+    -- action APIs. Setter-created objects are both redundant and prone to going
+    -- stale after an action swap.
     if needsDurationUpdate == nil then
         needsDurationUpdate = self:NeedsDurationUpdate(cdFrame, sourceKey)
     end
@@ -841,9 +810,9 @@ function DurationColor:RefreshNativeUnitFrameDurationText(cdFrame, sourceKey, co
     return true
 end
 
-
-
-
+-- =========================================================================
+-- COLOR APPLICATION
+-- =========================================================================
 
 local function ApplyCooldownDurationColor(cdFrame, sourceKey, config, curve)
     if not cdFrame or MCE:IsForbiddenCached(cdFrame) then return false end
@@ -866,8 +835,8 @@ local function ApplyCooldownDurationColor(cdFrame, sourceKey, config, curve)
 
     local colorOk, color = pcall(evalFn, duration, curve)
     if colorOk and color then
-        
-        
+        -- A curve evaluated from a secret Duration returns a secret colour;
+        -- reading it must never abort the style pass.
         local rgbaOk, r, g, b, a = pcall(GetColorRGBA, color)
         if rgbaOk then
             return StyleEngine:ApplyRGBAColorToCooldownRegions(cdFrame, r, g, b, a)
@@ -878,9 +847,9 @@ local function ApplyCooldownDurationColor(cdFrame, sourceKey, config, curve)
     return false
 end
 
-
-
-
+-- =========================================================================
+-- PUBLIC API
+-- =========================================================================
 
 function DurationColor:IsTracked(cdFrame)
     return durationColoredFrames[cdFrame] ~= nil
@@ -909,7 +878,7 @@ end
 
 function DurationColor:RefreshTrackedDurationColor(cdFrame, sourceKey, config)
     local fs = frameState[cdFrame]
-    
+    -- MiniAuras owns both its native duration binding and countdown colors.
     if fs and fs.miniAurasNativeDurationText == true then
         self:ClearTrackedDurationColor(cdFrame)
         return false
@@ -933,7 +902,6 @@ function DurationColor:RefreshTrackedDurationColor(cdFrame, sourceKey, config)
 
     local curve = GetColorCurve()
     if curve and ApplyCooldownDurationColor(cdFrame, sourceKey, config, curve) then
-        self:EnsureCooldownLifecycleHooks(cdFrame)
         durationColoredFrames[cdFrame] = sourceKey
         if IsCooldownVisibleSafe(cdFrame) then
             AddActiveDurationFrame(cdFrame)
@@ -949,9 +917,9 @@ function DurationColor:RefreshTrackedDurationColor(cdFrame, sourceKey, config)
     return false
 end
 
-
-
-
+-- =========================================================================
+-- TICKER
+-- =========================================================================
 
 local function UpdateDurationColors()
     local curve = GetColorCurve()
@@ -1021,26 +989,26 @@ StartTicker = function()
     durationColorTicker = NewTicker(STYLER_CONSTANTS.DurationColorTickerInterval, UpdateDurationColors)
 end
 
-
-
-
+-- =========================================================================
+-- HOOK HANDLER (called from HookBridge)
+-- =========================================================================
 
 function DurationColor:HandleCooldownDurationUpdate(cooldown, durationObject)
     if not cooldown or MCE:IsForbiddenCached(cooldown) or StyleEngine.IsSecretValue(cooldown) then return end
 
-    
-    
-    
-    
-    
-    
-    
+    -- Nothing outside this module reads fs.durationObject, and every reader here
+    -- goes through GetStoredDurationObject, which re-resolves it on demand. So
+    -- with duration colors off and this cooldown untracked, the work below --
+    -- above all GetFallbackDurationObject's parent walk plus its C_ActionBar /
+    -- C_UnitAuras / C_Spell queries, paid on every aura refresh -- produces
+    -- nothing observable. Enabling the option runs ForceUpdateAll, which
+    -- rebuilds this state from scratch.
     if not durationColoredFrames[cooldown] then
         local durationConfig = GetDurationTextColorsConfig()
         if not (durationConfig and durationConfig.enabled) then return end
     end
 
-    
+    -- Action bars re-fetch live duration data, so avoid extra validation work.
     local category = Registry and Registry:GetCategory(cooldown)
     local trackedState = frameState[cooldown]
     if trackedState and (trackedState.unitFrameNativeDurationText == true
@@ -1089,9 +1057,9 @@ function DurationColor:HandleCooldownDurationUpdate(cooldown, durationObject)
     end
 end
 
-
-
-
+-- =========================================================================
+-- RESET
+-- =========================================================================
 
 function DurationColor:Reset()
     StopTicker()

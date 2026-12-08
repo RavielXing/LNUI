@@ -1,7 +1,7 @@
-
-
-
-
+--[[
+    Housing Codex - VendorMapPins.lua
+    World map vendor pin provider and pin behavior
+]]
 
 local _, addon = ...
 
@@ -12,13 +12,13 @@ local TEMPLATE_NAME = "HousingCodexVendorPinTemplate"
 local WORLD_MAP_ADDON_NAME = "Blizzard_WorldMap"
 local VENDOR_PIN_TEXTURE = "Interface\\AddOns\\HousingCodex\\HC64"
 
-
-
+-- Module-level rect cache: map coordinate projections are static geometry,
+-- so cache persists across refreshes of the same target map.
 local pinRectCache = {}
 local pinRectCacheMapID = nil
 
-
-
+-- Suffix for a missing-item tooltip line. Promo takes precedence over locked: if the
+-- item isn't currently sellable, the achievement gate is academic, so avoid stacking both tags.
 function addon:GetVendorMissingItemSuffix(entry)
     local L = addon.L
     if entry.promotional then
@@ -49,7 +49,7 @@ end
 local TOOLTIP_LIST_INDENT = "    "
 local TOOLTIP_LIST_BULLET = "- "
 
-
+-- Tooltip color objects (modern GameTooltip helpers)
 local COLOR_GOLD = CreateColor(1, 0.82, 0, 1)
 local COLOR_LIGHT_GRAY = CreateColor(0.85, 0.85, 0.85, 1)
 local COLOR_MEDIUM_GRAY = CreateColor(0.7, 0.7, 0.7, 1)
@@ -63,10 +63,10 @@ local VENDOR_AREA_POI_STYLE_INFO = {
     atlasName = "UI-EventPoi-Horn-big",
 }
 
-
+-- Vendors inside sub-areas with no separate uiMapId: override display coords to entrance
 local PIN_COORD_OVERRIDES = {
-    [255114] = { x = 58, y = 51 },  
-    [258540] = { x = 53, y = 51 },  
+    [255114] = { x = 58, y = 51 },  -- Maku (The Den, Harandar)
+    [258540] = { x = 53, y = 51 },  -- Hawli (The Den, Harandar)
 }
 
 local function IsSupportedVendorMapType(mapType)
@@ -105,16 +105,32 @@ local function GetProjectedCoordinates(vendorData, vendorMapID, targetMapID, cac
     return left + ((vendorData.x / 100) * width), top + ((vendorData.y / 100) * height)
 end
 
-
-
-
-
+-- A pin is "incomplete" (and thus worth showing) when the player still has items to
+-- collect. Always-available stock is the primary signal; for the edge case of a vendor
+-- with ONLY promo items (no always-available) the promo gap still keeps the pin visible
+-- so the player can see the vendor exists and visit during the active promo cycle.
 local function IsIncompleteProgress(owned, total, promoOwned, promoTotal)
     if total > 0 then
         return owned < total
     end
     local pt = promoTotal or 0
     return pt > 0 and (promoOwned or 0) < pt
+end
+
+-- Fully collected means something to sell and nothing missing, promo stock included
+-- (matching the NPC tooltip), so a desaturated pin never lists missing decor.
+local function IsFullyCollected(owned, total, promoOwned, promoTotal)
+    local pt = promoTotal or 0
+    return (total > 0 or pt > 0) and owned >= total and (promoOwned or 0) >= pt
+end
+
+-- Vendors that pass IsIncompleteProgress always show. The opt-in world map menu option
+-- adds every other vendor with stock; IsFullyCollected decides which of them draw desaturated.
+local function ShouldShowVendorPin(owned, total, promoOwned, promoTotal, showCompleted)
+    if IsIncompleteProgress(owned, total, promoOwned, promoTotal) then
+        return true
+    end
+    return showCompleted and (total > 0 or (promoTotal or 0) > 0)
 end
 
 local function GetOrCreateZoneCluster(clustersByZone, zoneMapID)
@@ -129,18 +145,22 @@ local function GetOrCreateZoneCluster(clustersByZone, zoneMapID)
         count = 0,
         owned = 0,
         total = 0,
+        incompleteCount = 0,
         vendors = {},
     }
     clustersByZone[zoneMapID] = cluster
     return cluster
 end
 
-local function AddClusterVendor(cluster, vendorData, owned, total, x, y, promoOwned, promoTotal)
+local function AddClusterVendor(cluster, vendorData, owned, total, x, y, promoOwned, promoTotal, isIncomplete)
     cluster.xSum = cluster.xSum + x
     cluster.ySum = cluster.ySum + y
     cluster.count = cluster.count + 1
     cluster.owned = cluster.owned + owned
     cluster.total = cluster.total + total
+    if isIncomplete then
+        cluster.incompleteCount = cluster.incompleteCount + 1
+    end
     cluster.vendors[#cluster.vendors + 1] = {
         npcId = vendorData.npcId,
         npcName = vendorData.npcName,
@@ -150,9 +170,9 @@ local function AddClusterVendor(cluster, vendorData, owned, total, x, y, promoOw
         faction = vendorData.faction,
         owned = owned,
         total = total,
-        
-        
-        
+        -- Carry promo split through so the cluster tooltip can render a meaningful
+        -- line for promo-only vendors (total == 0). Always-available totals add to
+        -- cluster totals above; promo is per-vendor only — not aggregated cluster-wide.
         promoOwned = promoOwned or 0,
         promoTotal = promoTotal or 0,
     }
@@ -171,7 +191,14 @@ local function AppendAggregateEntry(entries, cluster)
         vendorCount = cluster.count,
         isAggregate = true,
         aggregateVendors = cluster.vendors,
+        isComplete = cluster.incompleteCount == 0,
     }
+end
+
+-- One gate for every use of the off-week Timewalking filter
+local function IsOffWeekHidingEnabled()
+    return addon.TimewalkingWeek ~= nil and addon.db ~= nil and addon.db.settings ~= nil
+        and addon.db.settings.hideOffWeekTimewalkingVendorPins == true
 end
 
 local function BuildPinEntriesForMap(mapID, mapType)
@@ -181,15 +208,22 @@ local function BuildPinEntriesForMap(mapID, mapType)
     local clustersByZone = isContinent and {} or nil
     local clustersBySubzone = isZone and {} or nil
     local seenNpcIds = {}
+    local showCompleted = addon.db and addon.db.settings and addon.db.settings.showCompletedVendorMapPins == true
+    local timewalkingWeek = addon.TimewalkingWeek
+    local hideOffWeekTimewalking = IsOffWeekHidingEnabled()
+    if hideOffWeekTimewalking then
+        timewalkingWeek:Refresh()
+    end
+    local showOtherFaction = addon.db and addon.db.settings and addon.db.settings.showOtherFactionVendorMapPins == true
 
-    
+    -- Invalidate rect cache on map change (static geometry, safe to persist within same map)
     if pinRectCacheMapID ~= mapID then
         wipe(pinRectCache)
         pinRectCacheMapID = mapID
     end
 
     local vendorsByMapID = addon:GetAllVendorMapVendors()
-    
+    -- For non-continent views, direct lookup: index pre-includes sub-zone vendors via rootMapID
     local vendorBuckets
     if isContinent then
         vendorBuckets = vendorsByMapID
@@ -203,17 +237,19 @@ local function BuildPinEntriesForMap(mapID, mapType)
         for _, vendorData in ipairs(vendors) do
             local sourceMapID = vendorData.uiMapId
             local dedupKey = vendorData.npcId .. ":" .. (sourceMapID or 0)
-            if not seenNpcIds[dedupKey] then
-                
+            local offWeek = hideOffWeekTimewalking and timewalkingWeek:IsVendorOffWeek(vendorData.npcId)
+            local hiddenFaction = not showOtherFaction and addon:IsOtherFactionVendor(vendorData.faction)
+            if not seenNpcIds[dedupKey] and not offWeek and not hiddenFaction then
+                -- Resolve map rect once per unique source map
                 if sourceMapID and not pinRectCache[sourceMapID] then
                     if sourceMapID == mapID then
-                        pinRectCache[sourceMapID] = true  
+                        pinRectCache[sourceMapID] = true  -- identity: no projection needed
                     else
                         local left, right, top, bottom = C_Map.GetMapRectOnMap(sourceMapID, mapID)
                         if left and right and top and bottom then
                             pinRectCache[sourceMapID] = {left, right, top, bottom}
                         else
-                            pinRectCache[sourceMapID] = false  
+                            pinRectCache[sourceMapID] = false  -- invalid: skip projection
                         end
                     end
                 end
@@ -228,14 +264,15 @@ local function BuildPinEntriesForMap(mapID, mapType)
                 if x and y then
                     seenNpcIds[dedupKey] = true
                     local owned, total, _, promoOwned, promoTotal = addon:GetVendorPinProgress(vendorData.npcId)
-                    if IsIncompleteProgress(owned, total, promoOwned, promoTotal) then
+                    if ShouldShowVendorPin(owned, total, promoOwned, promoTotal, showCompleted) then
+                        local isIncomplete = not IsFullyCollected(owned, total, promoOwned, promoTotal)
                         if isContinent then
                             local zoneMapID = addon:GetZoneRootMapID(sourceMapID) or sourceMapID
                             local cluster = GetOrCreateZoneCluster(clustersByZone, zoneMapID)
-                            AddClusterVendor(cluster, vendorData, owned, total, x, y, promoOwned, promoTotal)
+                            AddClusterVendor(cluster, vendorData, owned, total, x, y, promoOwned, promoTotal, isIncomplete)
                         elseif isZone and vendorData.uiMapId and vendorData.uiMapId ~= mapID then
                             local cluster = GetOrCreateZoneCluster(clustersBySubzone, vendorData.uiMapId)
-                            AddClusterVendor(cluster, vendorData, owned, total, x, y, promoOwned, promoTotal)
+                            AddClusterVendor(cluster, vendorData, owned, total, x, y, promoOwned, promoTotal, isIncomplete)
                         else
                             entries[#entries + 1] = {
                                 vendorData = vendorData,
@@ -245,6 +282,7 @@ local function BuildPinEntriesForMap(mapID, mapType)
                                 y = y,
                                 vendorCount = 1,
                                 isAggregate = false,
+                                isComplete = not isIncomplete,
                             }
                         end
                     end
@@ -272,6 +310,7 @@ local function BuildPinEntriesForMap(mapID, mapType)
                     y = cluster.ySum / cluster.count,
                     vendorCount = 1,
                     isAggregate = false,
+                    isComplete = cluster.incompleteCount == 0,
                 }
             end
         end
@@ -296,6 +335,17 @@ local function IsAggregateVendorPin(pin)
     return pin.isAggregate and pin.aggregateVendors and #pin.aggregateVendors > 1
 end
 
+-- Tooltip note for a vendor only the other faction can use: text and faction colour
+local function GetOtherFactionNote(faction)
+    if not addon:IsOtherFactionVendor(faction) then return nil end
+    if faction == "Alliance" then
+        return L["VENDOR_PIN_OTHER_FACTION_ALLIANCE"], L["VENDOR_PIN_FACTION_ALLIANCE"], COLOR_ALLIANCE
+    elseif faction == "Horde" then
+        return L["VENDOR_PIN_OTHER_FACTION_HORDE"], L["VENDOR_PIN_FACTION_HORDE"], COLOR_HORDE
+    end
+    return nil
+end
+
 local function AddBulletedTooltipLine(tooltip, text)
     GameTooltip_AddColoredLine(tooltip, TOOLTIP_LIST_INDENT .. TOOLTIP_LIST_BULLET .. text, COLOR_ITEM_LIST, false)
 end
@@ -318,6 +368,36 @@ local function ScheduleRefresh(provider)
             return
         end
         provider:RefreshAllData()
+    end)
+end
+
+local function CancelTimewalkingRetry(provider)
+    if provider.timewalkingRetryTimer then
+        provider.timewalkingRetryTimer:Cancel()
+        provider.timewalkingRetryTimer = nil
+    end
+end
+
+-- While the Timewalking calendar answer is unknown (every seller pinned) and the map is
+-- open, re-read the calendar each time the retry window passes, and redraw only once an
+-- answer arrives. GetRetryDelay() is meaningful only after Refresh(): the pin build runs
+-- it before this is scheduled, and the timer runs it before re-arming.
+local function ScheduleTimewalkingRetry(provider)
+    if provider.timewalkingRetryTimer or not IsOffWeekHidingEnabled()
+        or not addon.IsFrameShown(provider:GetMap()) then
+        return
+    end
+    local delay = addon.TimewalkingWeek:GetRetryDelay()
+    if not delay then return end
+    provider.timewalkingRetryTimer = C_Timer.NewTimer(delay, function()
+        provider.timewalkingRetryTimer = nil
+        if not IsOffWeekHidingEnabled() or not addon.IsFrameShown(provider:GetMap()) then return end
+        addon.TimewalkingWeek:Refresh()
+        if addon.TimewalkingWeek:GetRetryDelay() then
+            ScheduleTimewalkingRetry(provider) -- still unknown: check again later, no redraw
+        else
+            ScheduleRefresh(provider)
+        end
     end)
 end
 
@@ -380,10 +460,12 @@ end
 
 function HousingCodexVendorDataProviderMixin:OnHide()
     UnregisterProviderListeners(self)
+    CancelTimewalkingRetry(self)
 end
 
 function HousingCodexVendorDataProviderMixin:OnRemoved(owningMap)
     UnregisterProviderListeners(self)
+    CancelTimewalkingRetry(self)
     self.refreshPending = false
     self:RemoveAllData()
     MapCanvasDataProviderMixin.OnRemoved(self, owningMap)
@@ -426,12 +508,13 @@ function HousingCodexVendorDataProviderMixin:RefreshAllData(fromOnShow)
     end
 
     local pinEntries = BuildPinEntriesForMap(mapID, mapInfo.mapType)
+    ScheduleTimewalkingRetry(self)
     if #pinEntries == 0 then
         return
     end
 
     for _, entry in ipairs(pinEntries) do
-        local pin = map:AcquirePin(TEMPLATE_NAME, entry.vendorData, entry.owned, entry.total, entry.vendorCount, entry.isAggregate, entry.aggregateVendors)
+        local pin = map:AcquirePin(TEMPLATE_NAME, entry.vendorData, entry.owned, entry.total, entry.vendorCount, entry.isAggregate, entry.aggregateVendors, entry.isComplete)
         pin:SetPosition(entry.x, entry.y)
     end
 end
@@ -458,8 +541,8 @@ function HousingCodexVendorPinMixin:DisableInheritedMotionScriptsWarning()
 end
 
 function HousingCodexVendorPinMixin:CheckMouseButtonPassthrough()
-    
-    
+    -- Right-button passthrough is static and declared by the XML template.
+    -- Avoid the inherited runtime calls to the restricted setter.
 end
 
 function HousingCodexVendorPinMixin:OnLoad()
@@ -485,6 +568,7 @@ function HousingCodexVendorPinMixin:ApplyPOIStyle()
 
     self.HCIcon:SetTexture(VENDOR_PIN_TEXTURE)
     self.HCIcon:SetTexCoord(0, 1, 0, 1)
+    self.HCIcon:SetDesaturated(self.isComplete == true)
 end
 
 function HousingCodexVendorPinMixin:UpdateCountText()
@@ -497,13 +581,14 @@ function HousingCodexVendorPinMixin:UpdateCountText()
     self.CountMaskText:Hide()
 end
 
-function HousingCodexVendorPinMixin:OnAcquired(vendorData, owned, total, vendorCount, isAggregate, aggregateVendors)
+function HousingCodexVendorPinMixin:OnAcquired(vendorData, owned, total, vendorCount, isAggregate, aggregateVendors, isComplete)
     self.vendorData = vendorData
     self.owned = owned or 0
     self.total = total or 0
     self.vendorCount = vendorCount or 1
     self.isAggregate = isAggregate or false
     self.aggregateVendors = aggregateVendors
+    self.isComplete = isComplete or false
 
     self:ApplyPOIStyle()
     self:SetAlpha(GetPinSetting("vendorPinAlpha"))
@@ -521,7 +606,9 @@ function HousingCodexVendorPinMixin:OnReleased()
     self.vendorCount = nil
     self.isAggregate = nil
     self.aggregateVendors = nil
+    self.isComplete = nil
     self.HCIcon:SetTexture(nil)
+    self.HCIcon:SetDesaturated(false)
     self:UpdateCountText()
     self:SetAlpha(1)
     self:SetScalingLimits(C.SCALE_FACTOR, C.SCALE_MIN, C.SCALE_MAX)
@@ -562,11 +649,16 @@ function HousingCodexVendorPinMixin:OnMouseEnter()
             local name = addon:GetLocalizedNPCName(vendor.npcId, vendor.npcName) or L["VENDOR_UNKNOWN"]
             local vendorEntry
             if (vendor.total or 0) == 0 and (vendor.promoTotal or 0) > 0 then
-                
+                -- Promo-only vendor: the (0/0) form is meaningless, surface the promo state.
                 vendorEntry = string.format(L["VENDOR_PIN_VENDOR_ENTRY_PROMO_ONLY"], name, vendor.promoOwned or 0, vendor.promoTotal)
             else
                 vendorEntry = string.format(L["VENDOR_PIN_VENDOR_ENTRY"], name, vendor.owned, vendor.total)
             end
+            local _, factionLabel, factionColor = GetOtherFactionNote(vendor.faction)
+            if factionLabel then
+                vendorEntry = vendorEntry .. " " .. factionColor:WrapTextInColorCode("(" .. factionLabel .. ")")
+            end
+            vendorEntry = vendorEntry .. addon.TimewalkingWeek:GetLabelSuffix(vendor.npcId)
             AddBulletedTooltipLine(tooltip, vendorEntry)
         end
 
@@ -585,6 +677,11 @@ function HousingCodexVendorPinMixin:OnMouseEnter()
 
     GameTooltip_SetTitle(tooltip, vendorName, COLOR_GOLD)
 
+    local otherFactionNote, _, otherFactionColor = GetOtherFactionNote(self.vendorData.faction)
+    if otherFactionNote then
+        GameTooltip_AddColoredLine(tooltip, otherFactionNote, otherFactionColor)
+    end
+
     local zoneCache = addon.vendorZoneCache and addon.vendorZoneCache[self.vendorData.npcId]
     local classHall = zoneCache and addon:GetClassHallAnnotation(zoneCache.zoneName)
     if classHall then
@@ -592,12 +689,15 @@ function HousingCodexVendorPinMixin:OnMouseEnter()
         local localizedClass = addon:GetLocalizedClassName(classHall)
         GameTooltip_AddColoredLine(tooltip, string.format(L["VENDOR_CLASS_ONLY_SUFFIX"], localizedClass), CreateColor(cr, cg, cb, 1))
     end
+    if addon.TimewalkingWeek and addon.TimewalkingWeek:IsTimewalkingVendor(self.vendorData.npcId) then
+        GameTooltip_AddColoredLine(tooltip, L["VENDOR_TIMEWALKING_WEEK_ONLY"], addon.TimewalkingWeek:GetLabelColor())
+    end
 
     local progressColor = GetProgressColor(owned, total)
     GameTooltip_AddColoredLine(tooltip, string.format(L["VENDOR_PIN_COLLECTED"], owned, total), progressColor)
     if promoTotal and promoTotal > 0 then
-        
-        
+        -- Promo line is always muted regardless of completion ratio — rotation is
+        -- out of the player's control, so the color doesn't carry progress signal.
         GameTooltip_AddColoredLine(tooltip, string.format(L["VENDOR_PIN_PROMO"], promoOwned, promoTotal), COLOR_MEDIUM_GRAY)
     end
     GameTooltip_AddBlankLineToTooltip(tooltip)
@@ -615,10 +715,13 @@ function HousingCodexVendorPinMixin:OnMouseEnter()
         end
     end
 
-    if self.vendorData.faction == "Alliance" then
-        GameTooltip_AddColoredLine(tooltip, L["VENDOR_PIN_FACTION_ALLIANCE"], COLOR_ALLIANCE)
-    elseif self.vendorData.faction == "Horde" then
-        GameTooltip_AddColoredLine(tooltip, L["VENDOR_PIN_FACTION_HORDE"], COLOR_HORDE)
+    -- An other-faction vendor already says so under the title
+    if not otherFactionNote then
+        if self.vendorData.faction == "Alliance" then
+            GameTooltip_AddColoredLine(tooltip, L["VENDOR_PIN_FACTION_ALLIANCE"], COLOR_ALLIANCE)
+        elseif self.vendorData.faction == "Horde" then
+            GameTooltip_AddColoredLine(tooltip, L["VENDOR_PIN_FACTION_HORDE"], COLOR_HORDE)
+        end
     end
 
     GameTooltip_AddBlankLineToTooltip(tooltip)
@@ -695,11 +798,11 @@ local function RegisterProvider()
     addon.vendorMapProvider = provider
     providerRegistered = true
 
-    
-    
-    
-    
-    
+    -- Custom frame levels removed: InsertFrameLevelBelow/Above modifies
+    -- WorldMapFrame's internal PinFrameLevelsManager from addon context, which
+    -- taints WorldMapFrame and causes secret value crashes in Blizzard's AreaPOI
+    -- tooltip widget code (WoWUIBugs #811). Pins use PIN_FRAME_LEVEL_AREA_POI
+    -- via the fallback in "PIN_FRAME_LEVEL_AREA_POI".
 end
 
 local function OnWorldMapAddonLoaded(loadedAddon)

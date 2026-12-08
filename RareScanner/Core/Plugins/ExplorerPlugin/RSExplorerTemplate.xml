@@ -32,14 +32,16 @@
 								<Anchor point="BOTTOMRIGHT" />
 							</Anchors>
 						</Texture>
+					</Layer>
+					<Layer level="OVERLAY" textureSubLevel="1">
 						<Texture parentKey="TopEmbellishment" atlas="midnight-score-topper" useAtlasSize="true" alpha="0.7">
 							<Anchors>
-								<Anchor point="TOP" y="23"/>
+								<Anchor point="TOP" y="26"/>
 							</Anchors>
 						</Texture>
 						<Texture parentKey="BottomEmbellishment" atlas="midnight-score-footer" useAtlasSize="true" alpha="0.7">
 							<Anchors>
-								<Anchor point="BOTTOM" y="-31"/>
+								<Anchor point="BOTTOM" x="1" y="-34"/>
 							</Anchors>
 						</Texture>
 					</Layer>
@@ -76,14 +78,16 @@
 								<Anchor point="BOTTOMRIGHT" />
 							</Anchors>
 						</Texture>
+					</Layer>
+					<Layer level="OVERLAY" textureSubLevel="1">
 						<Texture parentKey="TopEmbellishment" atlas="midnight-score-topper" useAtlasSize="true" alpha="0.7">
 							<Anchors>
-								<Anchor point="TOP" y="23"/>
+								<Anchor point="TOP" y="25"/>
 							</Anchors>
 						</Texture>
 						<Texture parentKey="BottomEmbellishment" atlas="midnight-score-footer" useAtlasSize="true" alpha="0.7">
 							<Anchors>
-								<Anchor point="BOTTOM" y="-31"/>
+								<Anchor point="BOTTOM" x="1" y="-36"/>
 							</Anchors>
 						</Texture>
 					</Layer>
@@ -471,9 +475,9 @@
 			</Frame>
 			<Frame parentKey="CustomLoot" inherits="RSExplorerCustomLootTemplate" hidden="true" mixin="RSExplorerLoot" name="$parentCustomLoot">
 				<Anchors>
-					<Anchor point="TOPLEFT" relativeKey="$parent" relativePoint="TOPLEFT" x="60" y="-50" />
+					<Anchor point="TOPLEFT" relativeKey="$parent" relativePoint="TOPLEFT" x="60" y="-180" />
 					<Anchor point="TOPRIGHT" relativeKey="$parent" relativePoint="TOPRIGHT" x="-60" />
-					<Anchor point="BOTTOM" relativeKey="$parent" relativePoint="CENTER" y="-100" />
+					<Anchor point="BOTTOM" relativeKey="$parent" relativePoint="CENTER" y="-197" />
 				</Anchors>
 			</Frame>
 			<Frame parentKey="ScanRequired" mixin="RSExplorerControl" hidden="true" name="$scannerFrame">
@@ -505,6 +509,21 @@
 						<Scripts>
 							<OnClick>
 								self:GetParent():StartScanning(self, button)
+							</OnClick>
+						</Scripts>
+					</Button>
+					<Button parentKey="BackButton" hidden="true" inherits="SharedButtonSmallTemplate">
+						<Size x="100" y="28" />
+						<Anchors>
+							<!-- Top right of the window (this frame is moved down) -->
+							<Anchor point="TOPRIGHT" relativeKey="$parent.$parent" relativePoint="TOPRIGHT" x="-65" y="-50" />
+						</Anchors>
+						<KeyValues>
+							<KeyValue key="atlasName" value="128-RedButton" type="string" />
+						</KeyValues>
+						<Scripts>
+							<OnClick>
+								self:GetParent():GetParent():CancelManualScan()
 							</OnClick>
 						</Scripts>
 					</Button>

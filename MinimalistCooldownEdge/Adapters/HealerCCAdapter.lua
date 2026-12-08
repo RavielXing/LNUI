@@ -1,4 +1,4 @@
-
+-- Adapters/HealerCCAdapter.lua - HealerCC cooldown discovery
 
 local _, addon = ...
 local C = addon.Constants

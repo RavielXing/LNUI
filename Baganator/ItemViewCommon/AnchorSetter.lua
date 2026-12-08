@@ -1,4 +1,4 @@
-
+---@class addonTableBaganator
 local addonTable = select(2, ...)
 function addonTable.ItemViewCommon.GetAnchorSetter(parent, setting)
   local holder = CreateFrame("Frame", nil, parent)
@@ -25,7 +25,7 @@ function addonTable.ItemViewCommon.GetAnchorSetter(parent, setting)
     frame.checked:Hide()
     return frame
   end
-
+  
   local points = {
     "TOPLEFT", "TOPRIGHT",
     "BOTTOMLEFT", "BOTTOMRIGHT",

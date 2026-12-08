@@ -12,6 +12,8 @@
     <Script file="ManagerPanel.lua"/>
     <Script file="ApplicantFilterPanel.lua"/>
     <Script file="CreatePanel.lua"/>
+    <!-- 创建页说明模板的小窗：只在点“模板设置”时才建，用CreatePanel的说明框 -->
+    <Script file="DescriptionTemplates.lua"/>
     <Script file="ApplicantPanel.lua"/>
     <!-- 自动邀请、自动拒绝：取成员、算队伍人数用ApplicantPanel的，排在它后面 -->
     <Script file="ApplicantAuto.lua"/>

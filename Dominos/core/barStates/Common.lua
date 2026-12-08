@@ -1,3 +1,4 @@
+-- states that appear in all game versions
 local _, Addon = ...
 
 local config = {}

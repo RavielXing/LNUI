@@ -1,9 +1,15 @@
 if not TalkingHeadFrame then return; end
 
+--------------------------------------------------------------------------------
+-- Talking Head Bar
+-- Lets you move around the talking heads display
+--------------------------------------------------------------------------------
+
 local AddonName, Addon = ...
 
 local L = LibStub("AceLocale-3.0"):GetLocale(AddonName)
 
+-- bar
 local TalkingHeadBar = Addon:CreateClass('Frame', Addon.Frame)
 
 function TalkingHeadBar:New()
@@ -51,6 +57,7 @@ end
 function TalkingHeadBar:SetMuted(enable)
     self.sets.muteSounds = (enable and true) or nil
 
+    -- mute if currently playing
     if enable and TalkingHeadFrame and TalkingHeadFrame.voHandle then
         StopSound(TalkingHeadFrame.voHandle, 0)
         TalkingHeadFrame.voHandle = nil
@@ -64,7 +71,7 @@ TalkingHeadBar.contextMenu = Addon.Frame.contextMenu:Extend {
         controls = {
             {
                 type = 'check',
-                name = _G.MUTE,
+                name = MUTE,
                 get = 'IsMuted',
                 set = 'SetMuted'
             }
@@ -72,6 +79,7 @@ TalkingHeadBar.contextMenu = Addon.Frame.contextMenu:Extend {
     }
 }
 
+-- module
 local TalkingHeadBarModule = Addon:NewModule('TalkingHeadBar')
 local bar
 
@@ -90,6 +98,8 @@ function TalkingHeadBarModule:Unload()
 end
 
 function TalkingHeadBarModule:OnFirstLoad()
+    -- blizzard's OnHide drops the frame from the managed list if edit mode
+    -- added it
     TalkingHeadFrame.ignoreFramePositionManager = true
 
     hooksecurefunc(TalkingHeadFrame, 'PlayCurrent', function()
@@ -98,6 +108,7 @@ function TalkingHeadBarModule:OnFirstLoad()
         end
     end)
 
+    -- edit mode clears the flag whenever a layout is applied
     hooksecurefunc(TalkingHeadFrame, 'ApplySystemAnchor', function(frame)
         if bar then
             bar:AttachChild(frame)

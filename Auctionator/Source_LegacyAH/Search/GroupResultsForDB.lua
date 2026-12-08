@@ -1,4 +1,4 @@
-
+-- Group items by database key for use with Auctiontator.Database:ProcessScan
 function Auctionator.Search.GroupResultsForDB(results)
   Auctionator.Debug.Message("Auctionator.Search.GroupResults", #results)
 

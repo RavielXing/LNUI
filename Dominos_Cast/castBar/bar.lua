@@ -2,6 +2,7 @@ local _, Addon = ...
 local Dominos = LibStub('AceAddon-3.0'):GetAddon('Dominos')
 local L = LibStub('AceLocale-3.0'):GetLocale('Dominos-CastBar')
 
+-- help and harm replace cast and channel with contextual coloring on
 local DEFAULT_COLORS = {
     cast = CreateColorFromRGBAHexString('FFB300FF'),
     channel = CreateColorFromRGBAHexString('00FF00FF'),
@@ -12,6 +13,7 @@ local DEFAULT_COLORS = {
     tradeskill = CreateColorFromRGBAHexString('0080FFFF')
 }
 
+-- placeholder is the old samwise icon, now a wow logo
 local PLACEHOLDER_ICON = 136235
 local CRAFTING_ICON = 136243
 
@@ -27,6 +29,7 @@ local function getSpellReaction(spellID)
     end
 end
 
+-- channel GUIDs can be nil. not spell ID, that names the spell not the cast
 local function getCastID(castGUID, castBarID)
     return castBarID or castGUID or 'nil'
 end
@@ -96,6 +99,7 @@ function CastBar:CanSetShowStates()
     return false
 end
 
+-- the cast bar always shows with the override and pet battle UIs
 function CastBar:CanShowInOverrideUI()
     return false
 end
@@ -104,11 +108,11 @@ function CastBar:CanShowInPetBattleUI()
     return false
 end
 
-function CastBar:ShowingInOverrideUI()
+function CastBar:GetShowInOverrideUI()
     return true
 end
 
-function CastBar:ShowingInPetBattleUI()
+function CastBar:GetShowInPetBattleUI()
     return true
 end
 
@@ -118,6 +122,7 @@ CastBar:Extend('OnCreate', function(self)
     self.timer = Addon.CastTimer:Create(self)
     self.timers = { self.timer }
 
+    -- reused by empowers and the demo
     self.duration = C_DurationUtil.CreateDuration()
     self.stageEnds = {}
 end)
@@ -125,6 +130,7 @@ end)
 CastBar:Extend('OnRelease', function(self)
     self:UnregisterAllEvents()
 
+    -- freed with its menu open, like on a profile change
     self.menuShown = nil
     self:CancelDemo()
 end)
@@ -144,6 +150,11 @@ function CastBar:GetTimers()
     return self.timers
 end
 
+--------------------------------------------------------------------------------
+-- Layout
+--------------------------------------------------------------------------------
+
+-- border then padding go around the timer, so neither changes its size
 function CastBar:Layout()
     local padW, padH = self:GetPadding()
     local outset = self:GetBorderOutset()
@@ -158,8 +169,13 @@ function CastBar:Layout()
     timer:SetPoint('BOTTOMRIGHT', -insetW, insetH)
     timer:SetTimerSize(self:GetDesiredWidth(), self:GetDesiredHeight())
 
+    -- drawn to the fill's width
     self:UpdateLatency()
 end
+
+--------------------------------------------------------------------------------
+-- Game Events
+--------------------------------------------------------------------------------
 
 function CastBar:OnEvent(event, ...)
     local func = self[event]
@@ -203,6 +219,8 @@ function CastBar:BeginCast(unit, castGUID, castBarID)
     self.unit = unit
 end
 
+-- picks up a cast that started before the bar existed, or before a loading
+-- screen, like after a reload
 function CastBar:SyncCast()
     for _, unit in ipairs(self.units) do
         local name, _, _, _, _, _, castGUID, _, _, castBarID = UnitCastingInfo(unit)
@@ -310,6 +328,10 @@ function CastBar:UNIT_SPELLCAST_NOT_INTERRUPTIBLE(event, unit)
     end
 end
 
+--------------------------------------------------------------------------------
+-- Casts
+--------------------------------------------------------------------------------
+
 function CastBar:IsCasting()
     local state = self.state
 
@@ -339,6 +361,7 @@ function CastBar:UpdateCasting()
     self:UpdateLatency()
 end
 
+-- channels drain instead of fill
 function CastBar:UpdateChanneling()
     local name, displayName, textureID, startTimeMs, endTimeMs, isTradeskill, notInterruptible, spellID = UnitChannelInfo(self.unit)
     if not name then
@@ -354,6 +377,7 @@ function CastBar:UpdateChanneling()
     self:UpdateLatency()
 end
 
+-- no duration api covers the hold at max
 function CastBar:UpdateEmpowering()
     local unit = self.unit
     local name, displayName, textureID, startTimeMs, endTimeMs, _, notInterruptible, spellID, _, numStages = UnitChannelInfo(unit)
@@ -367,6 +391,7 @@ function CastBar:UpdateEmpowering()
     if numStages > 0 then
         total = total + GetUnitEmpowerHoldAtMaxTime(unit) / 1000
 
+        -- reused, empowers update a lot while held
         stageEnds = self.stageEnds
         wipe(stageEnds)
 
@@ -393,6 +418,7 @@ function CastBar:UpdateEmpowering()
     self:UpdateLatency()
 end
 
+-- a stop follows a fail, which shouldn't cut its hold short
 function CastBar:Finish()
     if not (self:IsCasting() or self.state == 'demo') then
         return
@@ -408,11 +434,16 @@ function CastBar:Fail(reason)
     self.timer:FailCast(reason)
 end
 
+--------------------------------------------------------------------------------
+-- Colors
+--------------------------------------------------------------------------------
+
 function CastBar:GetColorID()
     if self.state == 'failed' then
         return 'failed'
     end
 
+    -- crafts win over all but failing, like blizzard's
     if self.tradeskill then
         return 'tradeskill'
     end
@@ -448,6 +479,10 @@ function CastBar:UseSpellReactionColors()
     return self.sets.useSpellReactionColors
 end
 
+--------------------------------------------------------------------------------
+-- Display toggles
+--------------------------------------------------------------------------------
+
 function CastBar:SetShowIcon(enable)
     self.sets.showIcon = enable and true or false
     self:UpdateTimerBarStyle()
@@ -466,6 +501,10 @@ function CastBar:ShowingSpark()
     return self.sets.showSpark
 end
 
+--------------------------------------------------------------------------------
+-- Latency
+--------------------------------------------------------------------------------
+
 function CastBar:SetShowLatency(enable)
     self.sets.showLatency = enable and true or false
     self:UpdateLatency()
@@ -475,6 +514,7 @@ function CastBar:ShowingLatency()
     return self.sets.showLatency
 end
 
+-- channels and empowers don't show it
 function CastBar:ShouldShowLatency()
     if not self:ShowingLatency() then
         return false
@@ -496,6 +536,7 @@ function CastBar:UpdateLatency()
     self.timer:SetLatency(latency, self.castTotal)
 end
 
+-- nil follows the spell queue window
 function CastBar:SetLatencyPadding(value)
     self.sets.latencyPadding = value
     self:UpdateLatency()
@@ -505,4 +546,5 @@ function CastBar:GetLatencyPadding()
     return self.sets.latencyPadding or tonumber(GetCVar('SpellQueueWindow')) or 0
 end
 
+-- exports
 Addon.CastBar = CastBar

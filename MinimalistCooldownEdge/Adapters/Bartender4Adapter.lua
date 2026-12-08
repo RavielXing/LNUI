@@ -1,12 +1,12 @@
-
-
-
-
-
-
-
-
-
+-- Adapters/Bartender4Adapter.lua – Dedicated Bartender4 action bar cooldown registration
+--
+-- Bartender4 uses LibActionButton-1.0 (LAB10), which calls SetCooldownFromDurationObject
+-- on every button for each ACTIONBAR_UPDATE_COOLDOWN / SPELL_UPDATE_COOLDOWN event.
+-- With up to 180 buttons (15 bars x 12), plus chargeCooldown frames per button,
+-- the generic TryClaim path is too expensive.
+--
+-- This adapter pre-registers all known BT4 cooldown frames and uses a fast set-based
+-- lookup to claim newly created ones (e.g. lazy chargeCooldown) in O(1).
 
 local _, addon = ...
 local C = addon.Constants
@@ -24,9 +24,9 @@ local frameState = addon.frameState
 local Registry
 local providerAvailable = false
 
-
-
-
+-- Set of known BT4 parent buttons for O(1) lookup in TryClaim.
+-- Weak-keyed like every other per-frame table in the addon, so a button
+-- Bartender4 discards is not pinned for the rest of the session.
 local bt4ButtonSet = setmetatable({}, addon.weakMeta)
 
 local function IsEnabled()
@@ -115,14 +115,14 @@ function Adapter:TryClaim(cooldown)
         return nil
     end
 
-    
+    -- Fast set lookup (populated after Rebuild)
     if bt4ButtonSet[parent] then
         RegisterButton(parent)
         return CATEGORY.Actionbar
     end
 
-    
-    
+    -- Name-based fallback so TryClaim works before Rebuild populates the set.
+    -- All BT4 buttons are named "BT4Button<id>".
     local name = MCE:GetFrameName(parent) or ""
     if type(name) == "string" and strfind(name, BT4.ButtonPrefix, 1, true) == 1 then
         RegisterButton(parent)

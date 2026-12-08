@@ -37,6 +37,10 @@ function Auctionator.Variables.InitializeSavedState()
   Auctionator.SavedState = AUCTIONATOR_SAVEDVARS
 end
 
+-- Attempt to import from other connected realms (this may happen if another
+-- realm was connected or the databases are not currently shared)
+--
+-- Assumes rootRealm has no active database
 local function ImportFromConnectedRealm(rootRealm)
   local connections = GetAutoCompleteRealms()
 
@@ -49,7 +53,7 @@ local function ImportFromConnectedRealm(rootRealm)
     if AUCTIONATOR_PRICE_DATABASE[altRealm] ~= nil then
 
       AUCTIONATOR_PRICE_DATABASE[rootRealm] = AUCTIONATOR_PRICE_DATABASE[altRealm]
-
+      -- Remove old database (no longer needed)
       AUCTIONATOR_PRICE_DATABASE[altRealm] = nil
       return true
     end
@@ -64,7 +68,7 @@ local function ImportFromNotNormalizedName(target)
   if AUCTIONATOR_PRICE_DATABASE[unwantedName] ~= nil then
 
     AUCTIONATOR_PRICE_DATABASE[target] = AUCTIONATOR_PRICE_DATABASE[unwantedName]
-
+    -- Remove old database (no longer needed)
     AUCTIONATOR_PRICE_DATABASE[unwantedName] = nil
     return true
   end
@@ -72,9 +76,15 @@ local function ImportFromNotNormalizedName(target)
   return false
 end
 
+-- Deserialize current realm when not already deserialized in the saved
+-- variables and serialize any other realms.
+-- We keep the current realm deserialized in the saved variables to speed up
+-- /reloads and logging in/out when only using one realm.
 function Auctionator.Variables.InitializeDatabase()
   Auctionator.Debug.Message("Auctionator.Database.Initialize()")
+  -- Auctionator.Utilities.TablePrint(AUCTIONATOR_PRICE_DATABASE, "AUCTIONATOR_PRICE_DATABASE")
 
+  -- First time users need the price database initialized
   if AUCTIONATOR_PRICE_DATABASE == nil then
     AUCTIONATOR_PRICE_DATABASE = {
       ["__dbversion"] = VERSION_8_3
@@ -90,6 +100,7 @@ function Auctionator.Variables.InitializeDatabase()
     AUCTIONATOR_PRICE_DATABASE["__dbversion"] = VERSION_KEY_SERIALIZED
   end
 
+  -- If we changed how we record item info we need to reset the DB
   if AUCTIONATOR_PRICE_DATABASE["__dbversion"] ~= VERSION_KEY_SERIALIZED then
     AUCTIONATOR_PRICE_DATABASE = {
       ["__dbversion"] = VERSION_KEY_SERIALIZED
@@ -126,6 +137,7 @@ function Auctionator.Variables.InitializeDatabase()
     PartsSerialize(realm)
   end)
 
+  -- Check for current realm and initialize if not present
   if AUCTIONATOR_PRICE_DATABASE[realm] == nil then
     if not ImportFromNotNormalizedName(realm) and not ImportFromConnectedRealm(realm)then
       AUCTIONATOR_PRICE_DATABASE[realm] = {}
@@ -136,9 +148,10 @@ function Auctionator.Variables.InitializeDatabase()
   end
 
   C_Timer.After(0, function()
-
+    -- Serialize and other unserialized realms so their data doesn't contribute to
+    -- a constant overflow when the client parses the saved variables.
     for key, data in pairs(AUCTIONATOR_PRICE_DATABASE) do
-
+      -- Convert one realm at a time, no need to hold up a login indefinitely
       if key ~= "__dbversion" and key ~= realm and type(data) == "table" and not data.serialized then
         PartsSerialize(key)
         break
@@ -152,14 +165,14 @@ function Auctionator.Variables.InitializeDatabase()
     while raw[index] do
       local data
       if type(raw[index]) == "table" and (raw[index].serialized or type(raw[1]) == "string") then
-
+        -- Fallback if storage recursively serialized
         data = DeserializeParts(raw[index])
       elseif type(raw[index]) == "table" then
-
+        -- Fallback if storage recursively serialized
         data = raw[index]
       else
         data = C_EncodingUtil.DeserializeCBOR(raw[index])
-
+        -- Fallback if storage recursively serialized
         if type(data) == "table" and data.serialized then
           data = DeserializeParts(data)
         end
@@ -171,6 +184,12 @@ function Auctionator.Variables.InitializeDatabase()
     return result
   end
 
+  -- Only deserialize the current realm and save the deserialization in the
+  -- saved variables to speed up reloads or changing character on the same
+  -- realm.
+  --]]
+  -- Deserialize the current realm if it was left serialized by a previous
+  -- version of Auctionator
   local raw = AUCTIONATOR_PRICE_DATABASE[realm]
   if type(raw) == "string" or raw.serialized then
     local success, data
@@ -187,6 +206,7 @@ function Auctionator.Variables.InitializeDatabase()
     end
   end
 
+  -- Fix conversion error from old code
   if type(AUCTIONATOR_PRICE_DATABASE[realm]) ~= "table" then
     AUCTIONATOR_PRICE_DATABASE[realm] = {}
   end
@@ -213,7 +233,7 @@ function Auctionator.Variables.InitializeDatabase()
         if type(itemData) == "table" and itemData.pending then
           for _, field in ipairs({"a", "h", "l"}) do
             local new = {}
-
+            -- Make it valid JSON (legacy)
             for day, data in pairs(itemData[field] or {}) do
               new[tostring(day)] = data
             end
@@ -222,7 +242,7 @@ function Auctionator.Variables.InitializeDatabase()
         elseif type(itemData) == "table" and itemData.pending then
           itemData = itemData.old
         end
-
+        -- Reverse per-item CBOR format
         if type(itemData) == "string" then
           realmData[key] = C_EncodingUtil.DeserializeCBOR(itemData)
         end

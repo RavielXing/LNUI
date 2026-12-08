@@ -5,6 +5,9 @@ local U = Cell.uFuncs
 local P = Cell.pixelPerfectFuncs
 local LCG = Cell.MiliUIGlow
 
+-------------------------------------------------
+-- raid tools
+-------------------------------------------------
 local rtPane
 local resCB, resDetachCB, reportCB, buffCB, buffDropdown, sizeEditBox, buffButtons, readyPullCB, styleDropdown, pullDropdown, secEditBox, marksBarCB, marksDropdown, marksShowSoloCB, fadeOutToolsCB
 
@@ -31,6 +34,7 @@ local function CreateRTPane()
         Cell.Fire("ShowMover", Cell.vars.showMover)
     end)
 
+    -- battle res
     resCB = Cell.CreateCheckButton(rtPane, L["Battle Res Timer"], function(checked, self)
         CellDB["tools"]["battleResTimer"][1] = checked
         resDetachCB:SetEnabled(checked)
@@ -45,6 +49,7 @@ local function CreateRTPane()
     end)
     resDetachCB:SetPoint("TOPLEFT", resCB, "BOTTOMRIGHT", 5, -5)
 
+    -- death report
     reportCB = Cell.CreateCheckButton(rtPane, L["Death Report"], function(checked, self)
         CellDB["tools"]["deathReport"][1] = checked
         Cell.Fire("UpdateTools", "deathReport")
@@ -63,6 +68,7 @@ local function CreateRTPane()
         CellTooltip:Hide()
     end)
 
+    -- buff tracker
     buffCB = Cell.CreateCheckButton(rtPane, L["Buff Tracker"], function(checked, self)
         CellDB["tools"]["buffTracker"][1] = checked
         buffDropdown:SetEnabled(checked)
@@ -76,7 +82,8 @@ local function CreateRTPane()
     end, L["Buff Tracker"].." |cffff7727"..L["MODERATE CPU USAGE"], L["Check if your group members need some raid buffs"],
     Cell.isRetail and L["|cffffb5c5Left-Click:|r cast the spell"] or "|cffffb5c5(Shift)|r "..L["|cffffb5c5Left-Click:|r cast the spell"],
     L["|cffffb5c5Right-Click:|r report unaffected"])
-
+    -- L["Use |cFFFFB5C5/cell buff X|r to set icon size"],
+    -- "|cffffffff" .. L["Current"]..": |cFFFFB5C5"..CellDB["tools"]["buffTracker"][3])
     buffCB:SetPoint("TOPLEFT", reportCB, "BOTTOMLEFT", 0, -15)
 
     buffDropdown = Cell.CreateDropdown(rtPane, 120)
@@ -187,6 +194,7 @@ local function CreateRTPane()
         end
     end
 
+    -- ready & pull
     readyPullCB = Cell.CreateCheckButton(rtPane, L["ReadyCheck and PullTimer buttons"], function(checked, self)
         CellDB["tools"]["readyAndPull"][1] = checked
         styleDropdown:SetEnabled(checked)
@@ -290,6 +298,7 @@ local function CreateRTPane()
         end
     end)
 
+    -- marks bar
     marksBarCB = Cell.CreateCheckButton(rtPane, L["Marks Bar"], function(checked, self)
         CellDB["tools"]["marks"][1] = checked
         marksDropdown:SetEnabled(checked)
@@ -362,6 +371,7 @@ local function CreateRTPane()
     end)
     marksShowSoloCB:SetPoint("TOPLEFT", marksDropdown, "BOTTOMLEFT", 0, -8)
 
+    -- fadeOut
     fadeOutToolsCB = Cell.CreateCheckButton(rtPane, L["Fade Out These Buttons"], function(checked, self)
         CellDB["tools"]["fadeOut"] = checked
         Cell.Fire("UpdateTools", "fadeOut")
@@ -381,6 +391,9 @@ local function CreateRTPane()
     end)
 end
 
+-------------------------------------------------
+-- show
+-------------------------------------------------
 local init
 local function ShowUtilitySettings(which)
     if which == "raidTools" then
@@ -391,8 +404,10 @@ local function ShowUtilitySettings(which)
 
         rtPane:Show()
 
+        -- if init then return end
         init = true
 
+        -- raid tools
         resCB:SetChecked(CellDB["tools"]["battleResTimer"][1])
         resDetachCB:SetChecked(CellDB["tools"]["battleResTimer"][2])
         resDetachCB:SetEnabled(Cell.isRetail and CellDB["tools"]["battleResTimer"][1])

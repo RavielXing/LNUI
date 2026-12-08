@@ -1,4 +1,4 @@
-
+---@class addonTablePlatynator
 local addonTable = select(2, ...)
 
 local legacy = {}
@@ -214,7 +214,7 @@ function addonTable.Display.AurasManagerMixin:OnEvent(_, _, refreshData)
       if stored then
         self.auraData[auraInstanceID] = nil
 
-        
+        ---@type number[]
         local list = self[stored.kind]
         local index = tIndexOf(list, auraInstanceID)
         if index then
@@ -291,7 +291,7 @@ function addonTable.Display.AurasManagerMixin:SetCrowdControlCallback(callback)
 end
 
 function addonTable.Display.AurasManagerMixin:ReleaseSlots()
-  
+  -- Do nothing
 end
 
 legacy.crowdControlSpells = {
@@ -379,14 +379,14 @@ legacy.crowdControlSpells = {
 [117405] = true,
 [236077] = true,
 
-
-
+--Druid (all ranks)
+-- Pounce
 [9005] = true,
 [9823] = true,
 [9827] = true,
 [27006] = true,
 [49803] = true,
-
+-- Entangling Roots
 [339] = true,
 [1062] = true,
 [5195] = true,
@@ -395,55 +395,55 @@ legacy.crowdControlSpells = {
 [9853] = true,
 [26989] = true,
 [53308] = true,
-
+-- Hibernate
 [2637] = true,
 [18657] = true,
 [18658] = true,
-
+-- Maim
 [22570] = true,
-
+-- Soothe animal
 [2908] = true,
 [8955] = true,
 [9901] = true,
 [26995] = true,
-
+-- Cyclone
 [33786] = true,
-
+-- Bash
 [5211] = true,
 [6798] = true,
 [8983] = true,
 
-
-
+--Warlock
+-- Fear
 [5782] = true,
 [6213] = true,
 [6215] = true,
-
+-- Death Coil
 [6789] = true,
 [17925] = true,
 [17926] = true,
 [27223] = true,
-
+-- Howl of terror
 [5484] = true,
 [17928] = true,
-
+-- Banish
 [710] = true,
 [18647] = true,
 
-
-[5246] = true, 
-[12809] = true, 
-
-[7922] = true, 
-
+--Warrior
+[5246] = true, -- Intimidating Shout
+[12809] = true, -- Concussion Blow
+-- Charge
+[7922] = true, -- Charge
+-- Intercept
 [20253] = true,
 [20614] = true,
 [20615] = true,
 [25273] = true,
 [25274] = true,
 
-
-
+--Mage
+-- Polymorph
 [118] = true,
 [12824] = true,
 [12825] = true,
@@ -451,14 +451,14 @@ legacy.crowdControlSpells = {
 [28271] = true,
 [28272] = true,
 [61305] = true,
-
+-- Frost Nova
 [122] = true,
 [865] = true,
 [6131] = true,
 [27088] = true,
 [10230] = true,
 [42917] = true,
-
+-- Dragon's Breath
 [31661] = true,
 [33041] = true,
 [33042] = true,
@@ -466,50 +466,50 @@ legacy.crowdControlSpells = {
 [42949] = true,
 [42950] = true,
 
-
-
+--Rogue
+-- Sap
 [6770] = true,
 [2070] = true,
 [11297] = true,
 [51724] = true,
-
+-- Blind
 [2094] = true,
-
+-- Gouge
 [38764] = true,
-
+-- Kidney Shot
 [408] = true,
 [8643] = true,
-
+-- Cheap Shot
 [1833] = true,
 
-
-
+--Priest
+-- Psychic Scream
 [8122] = true,
 [8124] = true,
 [10888] = true,
 [10890] = true,
-
+-- Mind Soothe
 [25596] = true,
 
-
-
+--Paladin
+-- Hammer of Justice
 [853] = true,
 [5588] = true,
 [5589] = true,
 [10308] = true,
-
+-- Repentance
 [20066] = true,
 
-
-
+--Hunter
+-- Freezing Trap
 [1499] = true,
 [14310] = true,
 [14311] = true,
-
+-- Scare Beast
 [1513] = true,
 [14326] = true,
 [14327] = true,
-
+-- Scatter shot
 [19503] = true,
 }
 
@@ -519,9 +519,9 @@ legacy.blacklistedBuffs = {
 }
 
 legacy.whitelistedDebuffs = {
-  [257284] = true, 
-  [121253] = true, 
-  [123725] = true, 
-  [325153] = true, 
-  [445584] = true, 
+  [257284] = true, -- Hunter's Mark (Retail)
+  [121253] = true, -- Keg Smash (Monk)
+  [123725] = true, -- Breath of Fire (Monk)
+  [325153] = true, -- Exploding Keg (Monk)
+  [445584] = true, -- Marked for Execution (Warrior)
 }

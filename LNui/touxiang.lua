@@ -296,23 +296,19 @@ end
 local targetBackgroundTexture = nil
 
 local function UpdateTargetFrameSpecialEffects()
-    if InCombatLockdown() then return end
+    if not targetBackgroundTexture or not TargetFrame then return end
     local unit = "target"
-    if not TargetFrame then return end
-    local healthBar = TargetFrame.TargetFrameContent and
-                      TargetFrame.TargetFrameContent.TargetFrameContentMain and
-                      TargetFrame.TargetFrameContent.TargetFrameContentMain.HealthBarsContainer and
-                      TargetFrame.TargetFrameContent.TargetFrameContentMain.HealthBarsContainer.HealthBar
-    if not healthBar then return end
 
-    if UnitExists(unit) and UnitIsPlayer(unit) and UnitIsConnected(unit) and not UnitIsDeadOrGhost(unit) then
-        local classColor = GetClassColor(unit)
-        if classColor then
-            local r, g, b = classColor.r, classColor.g, classColor.b
-            if targetBackgroundTexture then
-                targetBackgroundTexture:SetColorTexture(r, g, b, 1)
-            end
-        end
+    local ok, classColor = pcall(GetClassColor, unit)
+    if not ok then classColor = nil end
+
+    if classColor then
+        local r, g, b = classColor.r, classColor.g, classColor.b
+        if issecretvalue and (issecretvalue(r) or issecretvalue(g) or issecretvalue(b)) then return end
+        targetBackgroundTexture:SetColorTexture(r, g, b, 1)
+    else
+        -- 非玩家目标（怪物/NPC）恢复默认白色底纹，避免残留玩家职业色
+        targetBackgroundTexture:SetColorTexture(1, 1, 1, 1)
     end
 end
 
@@ -492,26 +488,47 @@ local function AddTradeIconToTargetFrame()
         GameTooltip:Hide()
     end)
 
-    hooksecurefunc(TargetFrame, "Update", function(self)
-        if InCombatLockdown() then return end
-        if not self.icon then return end
+    local function SafeUnitCall(fn, unit)
+        if type(fn) ~= "function" then return nil end
+        local ok, a, b, c = pcall(fn, unit)
+        if not ok then return nil end
+        if issecretvalue and (issecretvalue(a) or issecretvalue(b) or issecretvalue(c)) then return nil end
+        return a, b, c
+    end
+
+    local function UpdateTargetInspectIcon()
+        local icon = TargetFrame and TargetFrame.icon
+        if not icon then return end
+
         if IsInPVPInstance() then
-            self.icon:Hide()
+            icon:Hide()
             return
         end
 
-        if UnitExists(self.unit) and UnitIsPlayer(self.unit) then
-            local classID = select(3, UnitClass(self.unit))
+        local exists = SafeUnitCall(UnitExists, "target")
+        local isPlayer = exists and SafeUnitCall(UnitIsPlayer, "target")
+
+        if isPlayer then
+            local _, _, classID = SafeUnitCall(UnitClass, "target")
             local coord = classID and GetClassIconCoordsByID()[classID]
             if coord then
-                self.icon.tex:SetTexCoord(unpack(coord))
-                self.icon:Show()
-            else
-                self.icon:Hide()
+                icon.tex:SetTexCoord(unpack(coord))
+                icon:Show()
+                return
             end
-        else
-            self.icon:Hide()
         end
+        icon:Hide()
+    end
+
+    if type(TargetFrame.Update) == "function" then
+        hooksecurefunc(TargetFrame, "Update", UpdateTargetInspectIcon)
+    end
+
+    local iconEvents = CreateFrame("Frame")
+    iconEvents:RegisterEvent("PLAYER_TARGET_CHANGED")
+    iconEvents:RegisterEvent("PLAYER_REGEN_ENABLED")
+    iconEvents:SetScript("OnEvent", function()
+        UpdateTargetInspectIcon()
     end)
 end
 

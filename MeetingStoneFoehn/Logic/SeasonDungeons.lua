@@ -442,24 +442,28 @@ local function ReadJournalBossesSelected(instanceId)
     return list
 end
 
--- 一个团本的首领：读到返回列表；映射不到（活动没有mapID、冒险指南没这个副本）返回false；这次没读到返回nil。
--- 三个难度的活动是同一张地图，取第一个能映射的；冒险指南里的首领不分难度（12.1.5烈毒之渊8个首领的难度掩码都是全难度）。
-local function ResolveRaidBosses(row)
+-- 一个团本的副本地图编号和冒险指南副本编号；映射不到（活动没有mapID、冒险指南没这个副本）什么都不返回。
+-- 三个难度的活动是同一张地图，取第一个能映射的。
+local function ResolveRaidMap(row)
     if not (C_EncounterJournal and C_EncounterJournal.GetInstanceForGameMap) then
-        return false
+        return
     end
-    local instanceId
     for column = 1, 3 do
         local info = row[column] and GetActivityInfo(row[column])
         local mapId = info and info.mapID
         if type(mapId) == 'number' and not issecretvalue(mapId) and mapId > 0 then
             local ok, id = pcall(C_EncounterJournal.GetInstanceForGameMap, mapId)
             if ok and type(id) == 'number' and not issecretvalue(id) then
-                instanceId = id
-                break
+                return mapId, id
             end
         end
     end
+end
+
+-- 一个团本的首领：读到返回列表；映射不到返回false；这次没读到返回nil。
+-- 冒险指南里的首领不分难度（12.1.5烈毒之渊8个首领的难度掩码都是全难度）。
+local function ResolveRaidBosses(row)
+    local _, instanceId = ResolveRaidMap(row)
     if not instanceId then
         return false
     end
@@ -518,6 +522,39 @@ function GetSeasonRaidBosses()
         raidBossesVersion = raidBossesVersion + 1
     end
     return raidBosses, raidBossesVersion
+end
+
+-- 本赛季全部团本（只有一个首领的也算），带副本地图编号和首领，给扩展接口查团本锁定用。
+-- 每项 { name, mapID, bosses = { { id = dungeonEncounterID, journal, name }... } }，顺序照GetCurrentSeasonRaids。
+-- 地图映射不到的团本不列；首领这次没读到的也不列，5秒后再有人要时重取。按赛季名单缓存。
+-- 第二个返回值：名单是不是全了（赛季名单到了，而且没有这次没读到的团本）。
+local raidLocks, raidLocksKey, raidLocksDone
+local raidLocksNextTry = 0
+
+function GetSeasonRaidLockList()
+    GetCurrentSeasonRaids()
+    local now = GetTime()
+    if raidLocks and raidLocksKey == seasonRaidsKey and (raidLocksDone or now < raidLocksNextTry) then
+        return raidLocks, raidLocksDone
+    end
+    local list, incomplete = {}, false
+    for _, row in ipairs(seasonRaids) do
+        local mapId, instanceId = ResolveRaidMap(row)
+        if mapId then
+            local bosses = ReadJournalBosses(instanceId) or ReadJournalBossesSelected(instanceId)
+            if bosses then
+                list[#list + 1] = { name = row.name, mapID = mapId, bosses = bosses }
+            else
+                incomplete = true
+            end
+        else
+            -- 映射不到的团本也算名单不全，过几秒再要；不然模块会把它当成“没有这个团本”永久缓存。
+            incomplete = true
+        end
+    end
+    raidLocks, raidLocksKey, raidLocksNextTry = list, seasonRaidsKey, now + 5
+    raidLocksDone = not incomplete and #seasonRaids > 0
+    return raidLocks, raidLocksDone
 end
 
 -- 活动表刷新是数据到了最可靠的信号，这时再试一次。

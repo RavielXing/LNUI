@@ -24,6 +24,7 @@ L["2D"] = "2D"
 L["3D"] = "3D"
 L["A"] = "A"
 L["A filter with this name already exists."] = "A filter with this name already exists."
+L["A spell name covers every rank you know, including ranks you learn later. A spell ID, a link or a dragged spell covers that rank only."] = "A spell name covers every rank you know, including ranks you learn later. A spell ID, a link or a dragged spell covers that rank only."
 L["Accepts a spell ID, a spell link (shift-click a spell) or an exact spell name. You can also drag a spell from the spellbook onto this field. Spell names only resolve for spells your character currently knows; use the spell ID for anything else."] = "Accepts a spell ID, a spell link (shift-click a spell) or an exact spell name. You can also drag a spell from the spellbook onto this field. Spell names only resolve for spells your character currently knows; use the spell ID for anything else."
 L["Abbreviates unit names above 10 characters, \"Dark Rune Champion\" becomes \"D.R.Champion\" and \"Dark Rune Commoner\" becomes \"D.R.Commoner\".|n|nIn combat, shows full (non-abbreviated) name on enemy units."] = "Abbreviates unit names above 10 characters, \"Dark Rune Champion\" becomes \"D.R.Champion\" and \"Dark Rune Commoner\" becomes \"D.R.Commoner\".|n|nIn combat, shows full (non-abbreviated) name on enemy units."
 L["Absolute damage absorption value on the unit, if 10,000 damage will be absorbed, it will show 10,000."] = "Absolute damage absorption value on the unit, if 10,000 damage will be absorbed, it will show 10,000."
@@ -33,6 +34,7 @@ L["Add"] = "Add"
 L["Add section"] = "Add section"
 L["Add spell"] = "Add spell"
 L["Added %s (#%d)."] = "Added %s (#%d)."
+L["Added %s."] = "Added %s."
 L["Adds an Essence bar for Evokers."] = "Adds an Essence bar for Evokers."
 L["Adds another filter to this frame, shown after the previous sections. Overlaps are removed automatically."] = "Adds another filter to this frame, shown after the previous sections. Overlaps are removed automatically."
 L["Add Aura"] = "Add Aura"
@@ -82,8 +84,8 @@ L["Alternate Spell Name"] = "Alternate Spell Name"
 L["Alternative hostile spell to use to check range."] = "Alternative hostile spell to use to check range."
 L["Alternatively friendly spell to use to check range."] = "Alternatively friendly spell to use to check range."
 L["Ammo"] = "Ammo"
-L["Amount of health missing, if none is missing nothing is shown. Uses a short format, -18500 is shown as -18.5k, values below 10000 are formatted as is.|n|nIn combat, may show -0 at full health due to secret values."] = "Amount of health missing, if none is missing nothing is shown. Uses a short format, -18500 is shown as -18.5k, values below 10000 are formatted as is.|n|nIn combat, may show -0 at full health due to secret values."
-L["Amount of power missing,  if none is missing nothing is shown. Uses a short format, -13850 is shown as 13.8k, values below 10000 are formatted as is.|n|nIn combat, may show -0 at full power due to secret values."] = "Amount of power missing,  if none is missing nothing is shown. Uses a short format, -13850 is shown as 13.8k, values below 10000 are formatted as is.|n|nIn combat, may show -0 at full power due to secret values."
+L["Amount of health missing, if none is missing nothing is shown. Uses a short format, -18500 is shown as -18.5k, values below 10000 are formatted as is."] = "Amount of health missing, if none is missing nothing is shown. Uses a short format, -18500 is shown as -18.5k, values below 10000 are formatted as is."
+L["Amount of power missing,  if none is missing nothing is shown. Uses a short format, -13850 is shown as 13.8k, values below 10000 are formatted as is."] = "Amount of power missing,  if none is missing nothing is shown. Uses a short format, -13850 is shown as 13.8k, values below 10000 are formatted as is."
 L["Anchor point"] = "Anchor point"
 L["Application order"] = "Application order"
 L["Applies per section, pets count as players. Sated after Bloodlust is applied by a player for example."] = "Applies per section, pets count as players. Sated after Bloodlust is applied by a player for example."
@@ -383,6 +385,7 @@ L["Error"] = "Error"
 L["Essence"] = "Essence"
 L["Events"] = "Events"
 L["Events that should be used to trigger an update of this tag. Separate each event with a single space."] = "Events that should be used to trigger an update of this tag. Separate each event with a single space."
+L["Every rank you know"] = "Every rank you know"
 L["Everywhere else"] = "Everywhere else"
 L["Expiration"] = "Expiration"
 L["Expiration (yours first)"] = "Expiration (yours first)"
@@ -823,7 +826,6 @@ L["Returns text based on your general threat situation on all units: Aggro for A
 L["Returns text based on your threat situation with your target: Aggro for Aggro, High for being close to taking aggro, and Medium as a general warning to be wary."] = "Returns text based on your threat situation with your target: Aggro for Aggro, High for being close to taking aggro, and Medium as a general warning to be wary."
 L["Returns the color code based off of the units level compared to yours. If you cannot attack them then no color is returned."] = "Returns the color code based off of the units level compared to yours. If you cannot attack them then no color is returned."
 L["Returns the color code for the units threat situation in general: Red for Aggro, Orange for High threat and Yellow to watch out.|nThis cannot be used on target of target or focus target types of units."] = "Returns the color code for the units threat situation in general: Red for Aggro, Orange for High threat and Yellow to watch out.|nThis cannot be used on target of target or focus target types of units."
-L["Returns the scaled threat percentage for the unit, if you put this on a party member you would see the percentage of how close they are to getting any from any hostile mobs. Always 0 - 100%.|nThis cannot be used on target of target or focus target types of units."] = "Returns the scaled threat percentage for the unit, if you put this on a party member you would see the percentage of how close they are to getting any from any hostile mobs. Always 0 - 100%.|nThis cannot be used on target of target or focus target types of units."
 L["Returns the units current form if they are a druid, Cat for Cat Form, Moonkin for Moonkin and so on."] = "Returns the units current form if they are a druid, Cat for Cat Form, Moonkin for Moonkin and so on."
 L["Returns the units sex."] = "Returns the units sex."
 L["Reverse fill"] = "Reverse fill"
@@ -994,6 +996,8 @@ Handy if you want to know if a target has a Rejuvenation on them, but you also w
 Handy if you want to know if a target has a Rejuvenation on them, but you also want to know if you were the one who casted the Rejuvenation.]=]
 L["This filter has no auras in it, you will have to add some using the dialog above."] = "This filter has no auras in it, you will have to add some using the dialog above."
 L["This is a good guide on how to get started with programming in Lua, while you do not need to read the entire thing it is a helpful for understanding the basics of Lua syntax and API's."] = "This is a good guide on how to get started with programming in Lua, while you do not need to read the entire thing it is a helpful for understanding the basics of Lua syntax and API's."
+L["This rank only"] = "This rank only"
+L["This spell is already listed."] = "This spell is already listed."
 L["This unit depends on another to work, disabling %s will disable %s."] = "This unit depends on another to work, disabling %s will disable %s."
 L["This unit has child units that depend on it, you need to enable this unit before you can enable its children."] = "This unit has child units that depend on it, you need to enable this unit before you can enable its children."
 L[ [=[This will be set for your current class only.
@@ -1035,7 +1039,6 @@ L["The configuration will open after combat."] = "The configuration will open af
 L["Unit frames cannot be unlocked while in combat."] = "Unit frames cannot be unlocked while in combat."
 L["Unit name (Class colored)"] = "Unit name (Class colored)"
 L["Unit name colored by class.|n|nIn combat, shows uncolored name on enemy units."] = "Unit name colored by class.|n|nIn combat, shows uncolored name on enemy units."
-L["Unit scaled threat"] = "Unit scaled threat"
 L["Unit server"] = "Unit server"
 L["Unit server, if they are from your server then nothing is shown."] = "Unit server, if they are from your server then nothing is shown."
 L["Unit situation name"] = "Unit situation name"
@@ -1069,7 +1072,7 @@ L["WARNING! ShadowedUF_Indicators has been deprecated as v4 and is now built in.
 L["WARNING: This will unlink all frames from each other so you can move them without another frame moving with it."] = "WARNING: This will unlink all frames from each other so you can move them without another frame moving with it."
 L["What group this aura belongs to, this is where you will find it when configuring."] = "What group this aura belongs to, this is where you will find it when configuring."
 L["What type of auras should be enlarged, use the scaled aura size option to change the size."] = "What type of auras should be enlarged, use the scaled aura size option to change the size."
-L["When the unit is missing health, the [missinghp] tag is shown, when they are at full health then the [name] tag is shown. This lets you see -1000 when they are missing 1000 HP, but their name when they are not missing any.|n|nIn combat, health deficit only works on allied units."] = "When the unit is mising health, the [missinghp] tag is shown, when they are at full health then the [name] tag is shown. This lets you see -1000 when they are missing 1000 HP, but their name when they are not missing any.|n|nIn combat, health deficit only works on allied units."
+L["When the unit is missing health, the [missinghp] tag is shown, when they are at full health then the [name] tag is shown. This lets you see -1000 when they are missing 1000 HP, but their name when they are not missing any."] = "When the unit is missing health, the [missinghp] tag is shown, when they are at full health then the [name] tag is shown. This lets you see -1000 when they are missing 1000 HP, but their name when they are not missing any."
 L["When to color the empty bar by reaction, overriding the default color by option."] = "When to color the empty bar by reaction, overriding the default color by option."
 L["When to color the health bar by the units reaction, overriding the color health by option."] = "When to color the health bar by the units reaction, overriding the color health by option."
 L["When to show cooldown rings on auras"] = "When to show cooldown rings on auras"
@@ -1137,4 +1140,13 @@ L["Bar overlaid on the health bar with reverse fill, growing inward from the hea
 L["Bar fills missing health then overflows as reverse overlay on the health bar."] = "Bar fills missing health then overflows as reverse overlay on the health bar."
 L["Your buffs flagged to show on raid frames in combat."] = "Your buffs flagged to show on raid frames in combat."
 
+
 ShadowUF.L = L
+--[==[@debug@
+ShadowUF.L = setmetatable(ShadowUF.L, {
+	__index = function(tbl, value)
+		rawset(tbl, value, value)
+		return value
+	end,
+})
+--@end-debug@]==]

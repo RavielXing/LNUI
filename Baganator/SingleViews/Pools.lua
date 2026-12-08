@@ -1,4 +1,4 @@
-
+---@class addonTableBaganator
 local addonTable = select(2, ...)
 function addonTable.SingleViews.GetCollapsingBagSectionsPool(self)
   return CreateObjectPool(function(pool)
@@ -66,7 +66,7 @@ function addonTable.SingleViews.GetCollapsingBagSectionsPool(self)
       for _, button in ipairs(layout.buttons) do
         if button.BGR and button.BGR.matchesSearch and (button.BGR.contextMatch == nil or button.BGR.contextMatch) then
           self.fadeAnimation:Play()
-          return
+          return -- done
         end
       end
     end

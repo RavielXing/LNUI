@@ -138,7 +138,7 @@ L["clear unit"] = "清空單位"
 L["cleuAurasTips"] = "通過戰鬥記錄事件找出看不到的法術效果"
 L["Click to preview"] = "點一下預覽"
 L["Click-Castings"] = "滑鼠點擊施法"
-
+-- fix from MiliUI: click-casting hints
 L["Click-Casting Hints"] = "滑鼠施法提示"
 L["CLICK_CASTING_HINTS_TIPS"] = "把滑鼠點擊施法設定的法術排成一列顯示在畫面上，附上按鍵與冷卻。預設附著在單位框架旁邊；取消附著後可以解鎖自由拖動。"
 L["CLICK_CASTING_HINTS_JUMP_TIPS"] = "點一下前往「工具 > 滑鼠施法提示」，可以把下面這些設定顯示成畫面上的一列圖示。"
@@ -657,12 +657,12 @@ L["Show while in a raid"] = "在團隊中時顯示"
 L["Show while not in a group"] = "不在隊伍中時顯示"
 L["showAllSpells"] = "顯示所有法術"
 L["showAnimation"] = "顯示冷卻動畫效果"
-
+-- fix from MiliUI: per-indicator cooldown animation style
 L["Cooldown Animation"] = "冷卻動畫"
 L["Border Countdown"] = "外框倒數"
 L["Clock Sweep"] = "時鐘掃描"
 L["Falling Shadow"] = "陰影下落"
-
+-- fix from MiliUI: per-indicator icon ring colour
 L["By Aura Type"] = "依光環類型"
 L["showBackground"] = "顯示背景"
 L["showDuration"] = "顯示持續時間文字"
@@ -832,3 +832,7 @@ L["show this command list"] = "顯示這份指令清單"
 L["Duration Text Format"] = "持續時間文字格式"
 L["Minutes (%s)"] = "分鐘（%s）"
 L["Minutes:Seconds (%s)"] = "分:秒（%s）"
+
+-- fix from MiliUI: 永恆的名字顯示姓氏
+L["Show surnames in names"] = "名字顯示姓氏"
+L["Adds the surname after every name. Turn it off if names get cut short; players with a nickname still show only the nickname."] = "所有名字後面都會接上姓氏。名字被截斷的話可以關掉；有暱稱的人照樣只顯示暱稱。"

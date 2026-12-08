@@ -3,10 +3,12 @@ if not C_AzeriteItem then return end
 local _, Addon = ...
 local L = LibStub("AceLocale-3.0"):GetLocale("Dominos-Progress")
 
+---@class AzeriteProvider : DataProvider
 local AzeritePower = {
 	colorKeys = { 'azerite' }
 }
 
+-- the heart, only while it's worn
 local function getEquippedItem()
 	local item = C_AzeriteItem.FindActiveAzeriteItem()
 	if item and item:IsEquipmentSlot() then
@@ -34,6 +36,7 @@ function AzeritePower:GetLabel()
 	return L.Azerite
 end
 
+-- AzeriteBarMixin:GetLevel
 local function getPowerLevel(item)
 	if C_AzeriteItem.IsUnlimitedLevelingUnlocked and C_AzeriteItem.IsUnlimitedLevelingUnlocked() then
 		return C_AzeriteItem.GetUnlimitedPowerLevel(item)
@@ -41,6 +44,7 @@ local function getPowerLevel(item)
 	return C_AzeriteItem.GetPowerLevel(item)
 end
 
+-- AzeriteBarMixin:OnEnter and SetupPointsTooltip
 function AzeritePower:SetupTooltip(tooltip, refreshTooltip)
 	local item = C_AzeriteItem.FindActiveAzeriteItem()
 
@@ -65,6 +69,7 @@ function AzeritePower:SetupTooltip(tooltip, refreshTooltip)
 		return
 	end
 
+	-- the name can still be loading. come back once it's in
 	local heart = Item:CreateFromItemLocation(item)
 	if heart:IsItemDataCached() then
 		tooltip:AddLine(AZERITE_POWER_TOOLTIP_BODY:format(heart:GetItemName()))

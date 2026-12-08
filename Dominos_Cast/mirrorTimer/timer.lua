@@ -1,7 +1,9 @@
+-- breath, fatigue, feign death and the like
 local _, Addon = ...
 
 local MirrorTimer = {}
 
+---@param container table the mirror timer bar it belongs to
 function MirrorTimer:Create(container)
     local timer = Mixin(CreateFrame('Frame', nil, container), Addon.TimerMixin, MirrorTimer)
 
@@ -15,9 +17,16 @@ function MirrorTimer:Create(container)
     return timer
 end
 
+---@param timerName string
+---@param value number
+---@param maxValue number
+---@param scale number
+---@param paused number
+---@param timerLabel string
 function MirrorTimer:Setup(timerName, value, maxValue, scale, paused, timerLabel)
     self.timerName = timerName
     self.maxValue = maxValue / 1000
+    -- draining shows what's left, refilling how long until full
     self.countdown = scale < 0
 
     self.label:SetText(timerLabel)
@@ -48,6 +57,7 @@ function MirrorTimer:IsInUse()
     return self.timerName ~= nil
 end
 
+-- the game doesn't say when a timer changes pace, so poll it
 function MirrorTimer:UpdateValue()
     local progress = self.timerName and GetMirrorTimerProgress(self.timerName)
 
@@ -59,6 +69,7 @@ function MirrorTimer:SetValue(value)
     self:UpdateTimeText()
 end
 
+-- runs every frame, so skip the text when it's hidden
 function MirrorTimer:UpdateTimeText()
     if not (self.timerName and self.time:IsShown()) then
         return
@@ -73,13 +84,16 @@ function MirrorTimer:UpdateTimeText()
     end
 end
 
+-- paused timers (previews included) don't tick, so fill in the text now
 function MirrorTimer:SetTextShown(showLabel, showTime)
     Addon.TimerMixin.SetTextShown(self, showLabel, showTime)
     self:UpdateTimeText()
 end
 
+-- so the stack can close the gap
 function MirrorTimer:OnFadedOut()
     self.container:UpdateTimerOrder()
 end
 
+-- exports
 Addon.MirrorTimer = MirrorTimer

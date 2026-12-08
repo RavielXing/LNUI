@@ -2,7 +2,7 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 628
+    local version = 629
     local minVersion = 1.0
 
     local function InitDB()
@@ -244,20 +244,20 @@
         content:SetMouseClickEnabled(false)
         content:SetMouseMotionEnabled(false)
 
-        content:SetText([[|cff19CCF9[2026年12月6日更新内容][628版]：|r
-1.新增新年限定版Logo
-2.客人订单助手(DFCN_PatronOffers)升级到1.100
-3.库文件(!!!Libs)升级到20261205
-4.PVP战场框体(BattleGroundEnemiesFixed)升级到12.1.7
-5.冷却管理器(Coolinator)升级到185
-6.大米战利品查询(KeystoneLoot)升级到2.19.3
-7.坐骑收集日志(MCL)升级到3.14.6
-8.全职业天赋汇总(MurlokExport) 升级到20261205.055545
-9.装备比较评分(Pawn)升级到2.14.12
-10.姓名板助手(Platynator)升级到553
-11.技能冷却计时(MinimalistCooldownEdge)升级到4.7.7
-12.老农工具箱(LNui)升级到20261206
-13.家宅装饰清单(HousingCodex)升级到3.6.15
+        content:SetText([[|cff19CCF9[2026年12月9日更新内容][629版]：|r
+1.Cell团队框架(Cell)升级到323_MiliUI
+2.冷却管理器(Coolinator)升级到191
+3.多米诺动作条(Dominos)升级到12.2.0
+4.家宅装饰清单(HousingCodex)升级到3.8.0
+5.全职业天赋汇总(MurlokExport) 升级到20261207.060455
+6.技能栏保存(Myslot)升级到6.3.3
+7.姓名板助手(Platynator)升级到554
+8.SUF头像增强(ShadowedUnitFrames)升级到4.6.17
+9.拍卖小助手(Auctionator)升级到359
+10.背包增强插件(Baganator)升级到872
+11.技能冷却计时(MinimalistCooldownEdge)升级到4.7.8
+12.战斗计时(163UI_CombatTimer)升级到20261208
+13.稀有精英探测(RareScanner)升级到12.1.7.2
 
 |cffFF7D00温馨提示：更多历史更新，可通过[|r |cff19CCF9老|cffffb300农|cffD56AFF插|cffFF6BED件|cffFF2AA5中|cff96ff00心|r |CFFFFFFFF-|r |cffFFD100更新记录|r |cffFF7D00]查看。|r]])
 

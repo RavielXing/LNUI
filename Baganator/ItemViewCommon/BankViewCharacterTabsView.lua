@@ -1,8 +1,8 @@
-
+---@class addonTableBaganator
 local addonTable = select(2, ...)
 
 local function AddBankTabSettingsToTooltip(tooltip, depositFlags)
-
+  -- Copied Blizzard function
   if not tooltip or not depositFlags then
     return;
   end
@@ -29,8 +29,8 @@ function BaganatorItemViewCommonBankViewCharacterTabsViewMixin:OnLoad()
 
   self.bankType = Enum.BankType.Character
 
-  addonTable.Utilities.AddBagSortManager(self)
-  addonTable.Utilities.AddBagTransferManager(self)
+  addonTable.Utilities.AddBagSortManager(self) -- self.sortManager
+  addonTable.Utilities.AddBagTransferManager(self) -- self.transferManager
 
   addonTable.Utilities.AddScrollBar(self)
 
@@ -304,6 +304,7 @@ function BaganatorItemViewCommonBankViewCharacterTabsViewMixin:SetupBlizzardFram
     local tabInfo = Syndicator.API.GetCharacter(self.lastCharacter).bankTabs[self.currentTab]
     local bagID = Syndicator.Constants.AllBankIndexes[self.currentTab]
 
+    -- Workaround so that the tab edit UI shows the details for the current tab
     self.TabSettingsMenu.GetBankPanel = function()
       return {
         GetTabData = function(tabID)
@@ -458,6 +459,7 @@ function BaganatorItemViewCommonBankViewCharacterTabsViewMixin:HighlightCurrentT
   end
 end
 
+-- Used to ensure translated button text doesn't cause buttons to overlap
 function BaganatorItemViewCommonBankViewCharacterTabsViewMixin:GetButtonsWidth(sideSpacing)
   return addonTable.Constants.ButtonFrameOffset + sideSpacing - 2
 end
@@ -494,7 +496,8 @@ function BaganatorItemViewCommonBankViewCharacterTabsViewMixin:ShowTab(character
     for index, tab in ipairs(Syndicator.API.GetCharacter(self.lastCharacter).bankTabs) do
       if index == self.currentTab or self.currentTab == 0 then
         table.insert(bagData, tab.slots)
-
+      -- mark tabs as unavailable for dropping into if they aren't the current
+      -- one
       else
         table.insert(bagData, {})
       end

@@ -1,4 +1,4 @@
-
+-- Locale
 local AceLocale = LibStub:GetLibrary("AceLocale-3.0");
 local AL = AceLocale:NewLocale("RareScanner", "zhTW", false);
 
@@ -1787,6 +1787,8 @@ AL["LOOT_EXPLORER_SHOW_MISSING_TOYS"] = "顯示未收集的玩具"
 AL["LOOT_EXPLORER_SHOW_MISSING_TOYS_DESC"] = "啟用後你會在戰利品欄和世界地圖鼠標提示中看到探索器發現的未收集的玩具。"
 AL["LOOT_FILTER_ANIMA_ITEMS"] = "過濾貯藏靈魄物品"
 AL["LOOT_FILTER_ANIMA_ITEMS_DESC"] = "啟用時，貯藏靈魄物品不會在掉落物品條中顯示。"
+AL["LOOT_FILTER_COMPLETED_QUEST"] = "過濾無法開始新任務的任務物品"
+AL["LOOT_FILTER_COMPLETED_QUEST_DESC"] = "啟用時，任務物品開啟的任務如果已完成，不會在掉落物品條中顯示。"
 AL["LOOT_FILTER_CONDUIT_ITEMS"] = "過濾你無法使用的傳導器"
 AL["LOOT_FILTER_CONDUIT_ITEMS_DESC"] = "啟用時，你無法使用的和已收集的傳導器不會在掉落物品條中顯示。"
 AL["LOOT_FILTER_ITEM_LIST"] = "已過濾物品"
@@ -1838,9 +1840,11 @@ AL["MAP_ICONS_DESC"] = "用於設置要在世界地圖上顯示哪些圖示的�
 AL["MAP_MENU_DISABLE_LAST_SEEN_CONTAINER_FILTER"] = "顯示您很久以前看到但可以重生的內容"
 AL["MAP_MENU_DISABLE_LAST_SEEN_EVENT_FILTER"] = "顯示您很久以前看到但可以重生的事件"
 AL["MAP_MENU_DISABLE_LAST_SEEN_FILTER"] = "顯示你很久以前見過可重生的稀有NPC。"
+AL["MAP_MENU_FILTER_MINIEVENT"] = "過濾 %s 圖示"
 AL["MAP_MENU_SHOW_CONTAINERS"] = "在地圖上顯示寶箱圖示"
 AL["MAP_MENU_SHOW_DRAGON_GLYPHS"] = "在地圖上顯示龍形圖示"
 AL["MAP_MENU_SHOW_EVENTS"] = "在地圖上顯示事件圖示"
+AL["MAP_MENU_SHOW_MINIEVENT"] = "在地圖上顯示 %s 圖示"
 AL["MAP_MENU_SHOW_NOT_DISCOVERED"] = "未發現的實體"
 AL["MAP_MENU_SHOW_NOT_DISCOVERED_OLD"] = "未發現的實體 (舊資料片)"
 AL["MAP_MENU_SHOW_RARE_NPCS"] = "在地圖上顯示稀有NPC圖示"
@@ -2114,7 +2118,13 @@ AL["SOUND_VOLUME"] = "音量"
 AL["SOUND_VOLUME_DESC"] = "設置音效的音量等級"
 AL["STOLEN_ANIMA_VESSEL"] = "失竊的靈魄容器"
 AL["TELEMETRY_INVITATION_ACCEPT"] = "現在上傳"
-AL["TELEMETRY_INVITATION_TEXT"] = "自 12.1.7 版本起，收集重生資料變得非常困難，因此您這幾個月收集的資料非常寶貴。\n\n如果您能將這些資料上傳到遙測入口網站，我們將不勝感激，這樣就能利用它們來優化重生時間。\n\n如果您現在不想上傳，可以稍後使用指令 /rs telemetry export 來完成。\n\n非常感謝您的協作！"
+AL["TELEMETRY_INVITATION_TEXT"] = [=[自 12.1.7 版本起，收集重生資料變得非常困難，因此您這幾個月收集的資料非常寶貴。
+
+如果您能將這些資料上傳到遙測入口網站，我們將不勝感激，這樣就能利用它們來優化重生時間。
+
+如果您現在不想上傳，可以稍後使用指令 /rs telemetry export 來完成。
+
+非常感謝您的協作！]=]
 AL["TELEMETRY_INVITATION_TITLE"] = "RareScanner 遙測"
 AL["TEST"] = "開始測試"
 AL["TEST_DESC"] = "按下按鈕以顯示通知範例，將面板拖曳到你想要擺放的合適位置。"
@@ -2144,14 +2154,14 @@ AL["ZONE_943"] = "%s（戰爭前線）"
 AL["ZONES_FILTER"] = "過濾區域"
 AL["ZONES_FILTERS_SEARCH_DESC"] = "輸入區域名稱來過濾下方的清單"
 
-	
+	-- CONTINENT names
 	AL["ZONES_CONTINENT_LIST"] = {
-		[9999] = "職業大廳"; 
-		[9998] = "暗月島"; 
-		[9997] = "地城/事件"; 
-		[9996] = "團隊"; 
-		[9995] = "未知"; 
-		[9994] = "海嶼探險"; 
-		[9993] = "Delves"; 
+		[9999] = "職業大廳"; --Class Halls
+		[9998] = "暗月島"; --Darkmoon Island
+		[9997] = "地城/事件"; --Dungeons/Scenarios
+		[9996] = "團隊"; --Raids
+		[9995] = "未知"; --Unknown
+		[9994] = "海嶼探險"; --Expedition islands
+		[9993] = "Delves"; --Delves
 	}
 end

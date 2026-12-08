@@ -17,7 +17,7 @@ L["AUCTION_DURATION_12"] = "12小時"
 L["AUCTION_DURATION_24"] = "24小時"
 L["AUCTION_DURATION_48"] = "48小時"
 L["AUCTION_MEAN"] = "拍賣平均值"
-L["AUCTIONATOR"] = "拍賣小幫手"
+L["AUCTIONATOR"] = "拍賣幫手"
 L["AUTHOR_HEADER"] = "作者"
 L["BID_EXISTING_ON_OWNED_AUCTION"] = "有人對這次拍賣進行了出價，因此取消拍賣將花費您的定金並且："
 L["BID_ONLY_AVAILABLE"] = "只競標能出價的"
@@ -452,6 +452,7 @@ L["X_STACKS_OF_X"] = "%s 組的 %s"
 L["YOU"] = "你的"
 L["YOU_COLUMN"] = "你的?"
 L["YOUR_HISTORY"] = "你的歷史記錄"
+
 
   return L
 end

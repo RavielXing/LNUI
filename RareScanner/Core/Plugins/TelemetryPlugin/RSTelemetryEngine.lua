@@ -1,32 +1,32 @@
-
-
-
+-----------------------------------------------------------------------
+-- AddOn namespace.
+-----------------------------------------------------------------------
 local ADDON_NAME, private = ...
 
 local RSTelemetryEngine = private.NewLib("RareScannerTelemetryEngine")
 
-
+-- RareScanner libraries
 local RSConstants = private.ImportLib("RareScannerConstants")
 local RSLogger = private.ImportLib("RareScannerLogger")
 local RSTelemetryDB = private.ImportLib("RareScannerTelemetryDB")
 local RSTelemetryComm = private.ImportLib("RareScannerTelemetryComm")
 local RSNpcDB = private.ImportLib("RareScannerNpcDB")
 
+---============================================================================
+-- Helpers & GUID Parsing
+---============================================================================
 
-
-
-
-
-
-
+--- Checks whether a given GUID belongs to a real in-game creature instance
+-- Returns: isValid, npcID, shardID, spawnUID
+-- The shardID combines serverID, instanceID and zoneUID, so two different shards are never mixed
 function RSTelemetryEngine.ParseCreatureGUID(guid)
-	
+	-- A secret value is checked first, because it can't be used in a condition
 	if (issecretvalue(guid) or type(guid) ~= "string") then
 		return false
 	end
 
-	
-	
+	-- Expected real GUID structure: "Creature-0-serverID-instanceID-zoneUID-npcID-spawnUID"
+	-- Simulated GUIDs (e.g. "a-a-a-a-a-...") are rejected here
 	local unitType, _, serverID, instanceID, zoneUID, npcIDStr, spawnUID = strsplit("-", guid)
 	if (unitType ~= "Creature" and unitType ~= "Vehicle") then
 		return false
@@ -40,7 +40,7 @@ function RSTelemetryEngine.ParseCreatureGUID(guid)
 	return true, npcID, string.format("%s-%s-%s", serverID, instanceID, zoneUID), spawnUID
 end
 
-
+--- A respawn much longer than the maximum known means that the NPC spawned and died again before it was seen
 function RSTelemetryEngine.IsRespawnTooLong(npcID, respawnSeconds)
 	local estimate = RSTelemetryEngine.GetEstimatedRespawn(npcID)
 	if (not estimate or not estimate.maxRespawn) then
@@ -51,31 +51,16 @@ function RSTelemetryEngine.IsRespawnTooLong(npcID, respawnSeconds)
 	return isReliable and respawnSeconds > estimate.maxRespawn * RSConstants.TELEMETRY_STALE_RESPAWN_FACTOR
 end
 
+-- The obfuscated serverID and zoneUID change for every creature, so the kills are saved per NPC. The layer changes
+-- (zone, group, SHARD_TRANSFER, offline) mark the sample as not reliable
+local LIVE_SHARD = "0-0-0"
 
-local currentShardID = nil
-
-local lastShardUpdateTime = 0
-
-function RSTelemetryEngine.UpdateCurrentShard(guid)
-	
-	local now = GetTime()
-	if (now - lastShardUpdateTime < RSConstants.TELEMETRY_SHARD_UPDATE_SECONDS) then
-		return
-	end
-	lastShardUpdateTime = now
-
-	local isValid, _, shardID = RSTelemetryEngine.ParseCreatureGUID(guid)
-	if (isValid) then
-		currentShardID = shardID
-	end
-end
-
-
-
-
+---============================================================================
+-- Event Recording
+---============================================================================
 
 function RSTelemetryEngine.RecordDeath(npcID, guid, mapID)
-	local isValid, parsedNpcID, shardID = RSTelemetryEngine.ParseCreatureGUID(guid)
+	local isValid, parsedNpcID = RSTelemetryEngine.ParseCreatureGUID(guid)
 	if (not isValid) then
 		RSLogger:PrintTelemetryDebugMessage(string.format("Muerte descartada (GUID no válido o simulado: %s)", tostring(guid)))
 		return
@@ -85,19 +70,19 @@ function RSTelemetryEngine.RecordDeath(npcID, guid, mapID)
 	local now = GetServerTime()
 	mapID = mapID or C_Map.GetBestMapForUnit("player")
 
-	
+	-- Without the spawn time in the GUID the death is only useful for this player, in this session
 	RSTelemetryDB.SetGuidSeen(guid)
-	RSTelemetryDB.SetKill(shardID, npcID, now, mapID, RSTelemetryDB.GetSession())
+	RSTelemetryDB.SetKill(LIVE_SHARD, npcID, now, mapID, RSTelemetryDB.GetSession())
 	RSLogger:PrintTelemetryDebugMessage(string.format("Muerte registrada: NPC [%s] | Hora: %s", npcID, date("%H:%M:%S", now)))
 end
 
-
-
+-- Called for any tracking system that provides the creature GUID (vignettes, nameplates, mouseover...)
+-- GUIDs already seen in this session (RAM only), so the same creature is not parsed every time it is detected
 local seenGuids = {}
 
-
-
-local function RecordSightingLive(npcID, guid, shardID, mapID)
+--- Measures the respawn watching: without the spawn time in the GUID, a creature that was not seen before the kill and is seen
+--- after it in the same session is the respawn, and the time that it took to see it is the upper limit of the respawn
+local function RecordSightingLive(npcID, guid, mapID)
 	local wasSeen = RSTelemetryDB.IsGuidSeen(guid)
 	RSTelemetryDB.SetGuidSeen(guid)
 	if (wasSeen) then
@@ -105,19 +90,19 @@ local function RecordSightingLive(npcID, guid, shardID, mapID)
 		return
 	end
 
-	local lastKill = RSTelemetryDB.GetKill(shardID, npcID)
+	local lastKill = RSTelemetryDB.GetKill(LIVE_SHARD, npcID)
 	if (not lastKill) then
 		return
 	end
 
 	local now = GetServerTime()
-	RSTelemetryDB.ClearKill(shardID, npcID)
+	RSTelemetryDB.ClearKill(LIVE_SHARD, npcID)
 	if (now <= lastKill.timestamp or RSTelemetryEngine.IsRespawnTooLong(npcID, now - lastKill.timestamp)) then
 		RSTelemetryDB.IncreaseStat("liveUnpaired")
 		return
 	end
 
-	
+	-- The respawn is not reliable if the player was offline, or left the zone, between the death and the creature
 	local isGap, offlineSeconds = RSTelemetryDB.HasOfflineGap(lastKill.timestamp, now)
 	local sample = {
 		spawnTime = now,
@@ -131,7 +116,7 @@ local function RecordSightingLive(npcID, guid, shardID, mapID)
 	local isAdded, rejectionReason = RSTelemetryDB.AddSample(npcID, sample)
 	if (isAdded) then
 		RSTelemetryDB.IncreaseStat("respawnsMeasured")
-		RSTelemetryComm.SendSample(npcID, sample, shardID)
+		RSTelemetryComm.SendSample(npcID, sample)
 		RSLogger:PrintTelemetryDebugMessage(string.format("Respawn medido: NPC [%s]. Intervalo: %s seg%s.", npcID, now - lastKill.timestamp, sample.gap and " (no fiable)" or ""))
 	else
 		RSTelemetryDB.IncreaseStat("creaturesRejected")
@@ -149,21 +134,21 @@ function RSTelemetryEngine.RecordSighting(npcID, guid, mapID)
 		return
 	end
 
-	local isValid, parsedNpcID, shardID = RSTelemetryEngine.ParseCreatureGUID(guid)
+	local isValid, parsedNpcID = RSTelemetryEngine.ParseCreatureGUID(guid)
 	if (not isValid) then
 		RSTelemetryDB.IncreaseStat("sightingsInvalidGuid")
 		return
 	end
 
 	seenGuids[guid] = true
-	RecordSightingLive(parsedNpcID, guid, shardID, mapID)
+	RecordSightingLive(parsedNpcID, guid, mapID)
 end
 
+---============================================================================
+-- Query helper
+---============================================================================
 
-
-
-
-
+--- Retrieves current realm server time and date
 local function GetServerDateTime()
 	local cal = C_DateAndTime.GetCurrentCalendarTime()
 	local serverTime = GetServerTime and GetServerTime() or time()
@@ -175,8 +160,8 @@ local function GetServerDateTime()
 	return curWeekday, curHour, curMin, curSec, serverTime
 end
 
-
-
+--- Normalizes schedule configuration into target lists
+-- Returns targetMinutes, targetHours, targetWeekdays
 local function NormalizeScheduleConfig(schedule)
 	if (schedule == nil) then
 		return nil
@@ -200,7 +185,7 @@ local function NormalizeScheduleConfig(schedule)
 			return nil
 		end
 	elseif (type(schedule) == "table") then
-		
+		-- Simple sequence of numbers { 0, 15, 30, 45 } or { 10, 40 }
 		if (#schedule > 0 or schedule[1] ~= nil) then
 			targetMinutes = {}
 			for _, m in ipairs(schedule) do
@@ -213,7 +198,7 @@ local function NormalizeScheduleConfig(schedule)
 			end
 			table.sort(targetMinutes)
 		else
-			
+			-- Structured table: { minutes = ..., hours = ..., weekdays = ..., period = ... }
 			if (schedule.period and type(schedule.period) == "number" and schedule.period > 0 and schedule.period <= 60) then
 				targetMinutes = {}
 				for m = 0, 59, schedule.period do
@@ -279,7 +264,7 @@ local function ListContains(list, value)
 	return false
 end
 
-
+--- Calculates seconds until next clock-aligned spawn given a schedule configuration using server time
 local function CalculateSecondsUntilNextSchedule(schedule)
 	local targetMinutes, targetHours, targetWeekdays = NormalizeScheduleConfig(schedule)
 	if (not targetMinutes or #targetMinutes == 0) then
@@ -288,7 +273,7 @@ local function CalculateSecondsUntilNextSchedule(schedule)
 
 	local curWeekday, curHour, curMin, curSec = GetServerDateTime()
 
-	
+	-- Fast path for standard hourly schedules (no explicit server hours or weekdays specified)
 	if (not targetHours and not targetWeekdays) then
 		local nextMinute = nil
 		for _, m in ipairs(targetMinutes) do
@@ -317,7 +302,7 @@ local function CalculateSecondsUntilNextSchedule(schedule)
 		return secondsUntilNext, nextClockStr
 	end
 
-	
+	-- Comprehensive search across upcoming hours (up to 7 days = 168 hours)
 	for hourOffset = 0, 168 do
 		local candHour = (curHour + hourOffset) % 24
 		local dayOffset = math.floor((curHour + hourOffset) / 24)
@@ -345,10 +330,10 @@ local function GetMinuteOfHour(timestamp)
 	return math.floor(timestamp / 60) % 60
 end
 
-
-
-
-
+--- Groups the spawn minutes in clusters (a minute and its two neighbours to tolerate small delays),
+-- taking the biggest ones first until most of the samples are covered.
+-- Server timezones are whole hours, so the minute of the UTC timestamp is the server minute
+-- Returns the central minute of each cluster and the number of samples covered
 local function GetMinuteClusters(samples)
 	local minuteCounts = {}
 	for _, sample in ipairs(samples) do
@@ -374,7 +359,7 @@ local function GetMinuteClusters(samples)
 					nearbyCount = nearbyCount + (minuteCounts[nextMinute] or 0)
 				end
 
-				
+				-- On a tie, the minute with more samples of its own wins
 				if (nearbyCount > bestCount or (nearbyCount == bestCount and ownCount > bestOwnCount)) then
 					bestCenter = minute
 					bestCount = nearbyCount
@@ -397,8 +382,8 @@ local function GetMinuteClusters(samples)
 	return clusterCenters, coveredSamples
 end
 
-
-
+--- Looks for the minutes of the hour (for example :00 and :30) where most of the spawns happen.
+-- Returns a schedule like { minutes = { 0, 30 } }, or nil if there is no clear pattern
 local function GetLearnedMinutesSchedule(samples)
 	if (#samples < RSConstants.TELEMETRY_MIN_SAMPLES_SCHEDULE) then
 		return nil
@@ -406,8 +391,8 @@ local function GetLearnedMinutesSchedule(samples)
 
 	local clusterCenters, coveredSamples = GetMinuteClusters(samples)
 
-	
-	
+	-- Most of the samples must fit in the clusters. The more clusters there are, the easier it is to find them
+	-- by coincidence, so more samples are needed (3 for 1 minute, 8 for 2, 15 for 3, 24 for 4...)
 	local minSamples = #clusterCenters * (#clusterCenters + 2)
 	if (coveredSamples / #samples < RSConstants.TELEMETRY_SCHEDULE_MATCH_RATIO or #samples < minSamples) then
 		return nil
@@ -418,18 +403,18 @@ local function GetLearnedMinutesSchedule(samples)
 	return { minutes = clusterCenters }
 end
 
-
+-- Periods (in minutes) that divide the hour. The biggest go first because a 30 minutes schedule also fits in a 15 minutes one
 local SCHEDULE_PERIODS = { 30, 20, 15 }
 
-
-
+--- Looks for NPCs that spawn every N minutes of the server clock (for example every 15 minutes).
+-- It needs fewer samples than looking for every minute separately
 local function GetLearnedPeriodSchedule(samples)
 	if (#samples < RSConstants.TELEMETRY_MIN_SAMPLES_PERIOD) then
 		return nil
 	end
 
 	for _, period in ipairs(SCHEDULE_PERIODS) do
-		
+		-- Spawns of different hours fall in the same minute when the minute is folded by the period
 		local residueCounts = {}
 		for _, sample in ipairs(samples) do
 			local residue = GetMinuteOfHour(sample.spawnTime) % period
@@ -459,23 +444,23 @@ local function GetLearnedPeriodSchedule(samples)
 	return nil
 end
 
-
+--- Returns the schedule learned from the spawn times, or nil if there is no clear pattern
 local function GetLearnedSchedule(samples)
 	return GetLearnedMinutesSchedule(samples) or GetLearnedPeriodSchedule(samples)
 end
 
-
-
+--- Returns the min and max respawn of the samples, the number of respawns measured and the last one.
+-- The highest values are ignored when they are far from the median, so a wrong sample doesn't distort the range
 local function GetObservedRespawns(samples)
 	local respawns = {}
 	local lastRespawn, lastSpawnTime = nil, nil
 	for _, sample in ipairs(samples) do
-		
-		
+		-- A respawn measured with the player offline in between is not reliable, and a live one is only an upper limit
+		-- (a layer jump can also create a false one), so it is only saved and exported until it is validated
 		if (sample.deathTime and not sample.gap and not sample.live) then
 			table.insert(respawns, sample.spawnTime - sample.deathTime)
 
-			
+			-- The samples are not always in order (the ones received can arrive late)
 			if (not lastSpawnTime or sample.spawnTime > lastSpawnTime) then
 				lastSpawnTime = sample.spawnTime
 				lastRespawn = sample.spawnTime - sample.deathTime
@@ -488,8 +473,8 @@ local function GetObservedRespawns(samples)
 	end
 
 	table.sort(respawns)
-	
-	
+	-- The maximum is the value that fails: the errors of pairing make the respawn longer, never shorter.
+	-- With enough samples, the ones that are far above the median are ignored
 	local firstIndex = 1
 	local maxRespawn = respawns[#respawns]
 	if (#respawns >= RSConstants.TELEMETRY_MIN_SAMPLES_MAX_FILTER) then
@@ -501,7 +486,7 @@ local function GetObservedRespawns(samples)
 		end
 		maxRespawn = respawns[index]
 
-		
+		-- A received sample that is much shorter than the rest would make the tooltip announce the respawn too soon
 		while (firstIndex < index and respawns[firstIndex] < median / RSConstants.TELEMETRY_MIN_FILTER_DIVISOR) do
 			firstIndex = firstIndex + 1
 		end
@@ -510,8 +495,8 @@ local function GetObservedRespawns(samples)
 	return respawns[firstIndex], maxRespawn, #respawns, lastRespawn
 end
 
-
-
+--- If all the respawns measured are almost the same, the NPC has an exact respawn.
+-- Returns minRespawn, maxRespawn, isExact
 local function GetLearnedRespawn(minRespawn, maxRespawn, respawnCount)
 	if (not minRespawn or not maxRespawn) then
 		return nil, nil, false
@@ -540,7 +525,7 @@ function RSTelemetryEngine.GetEstimatedRespawn(npcID)
 
 	local npcInfo = RSNpcDB.GetInternalNpcInfo(npcID)
 
-	
+	-- The database information has priority over the one learned from the samples
 	local observedMin, observedMax, respawnCount, lastRespawn = GetObservedRespawns(samples)
 	local minRespawn, maxRespawn = RSNpcDB.GetNpcRespawnRange(npcID)
 	local hasStaticRange = (minRespawn ~= nil and maxRespawn ~= nil)
@@ -552,7 +537,7 @@ function RSTelemetryEngine.GetEstimatedRespawn(npcID)
 	local schedule = RSNpcDB.GetNpcSchedule(npcID)
 	local isLearnedSchedule = false
 	if (not schedule) then
-		
+		-- A creature seen for the first time doesn't tell when it spawned
 		local spawnSamples = {}
 		for _, sample in ipairs(samples) do
 			if (not sample.live) then
@@ -580,7 +565,7 @@ function RSTelemetryEngine.GetEstimatedRespawn(npcID)
 		hasStaticRange = hasStaticRange,
 	}
 
-	
+	-- Calculate countdown to next spawn if schedule is configured
 	if (schedule) then
 		local secondsUntilNext, nextClockStr = CalculateSecondsUntilNextSchedule(schedule)
 		if (secondsUntilNext) then
@@ -590,13 +575,13 @@ function RSTelemetryEngine.GetEstimatedRespawn(npcID)
 		end
 	end
 
-	
-	local lastKill = RSTelemetryDB.GetLastKill(npcID, currentShardID, C_Map.GetBestMapForUnit("player"))
+	-- Calculate the respawn window from the last death
+	local lastKill = RSTelemetryDB.GetLastKill(npcID, LIVE_SHARD, C_Map.GetBestMapForUnit("player"))
 	if (lastKill and result.minRespawn and result.maxRespawn) then
 		local secondsSinceDeath = GetServerTime() - lastKill.timestamp
 		local secondsUntilWindowEnd = result.maxRespawn - secondsSinceDeath
 
-		
+		-- Some minutes after the window we don't know if it was killed again, so the generic range is shown instead
 		if (secondsUntilWindowEnd > -RSConstants.TELEMETRY_OVERDUE_GRACE_SECONDS) then
 			result.hasRecentDeath = true
 			result.secondsUntilWindowStart = result.minRespawn - secondsSinceDeath
@@ -607,9 +592,9 @@ function RSTelemetryEngine.GetEstimatedRespawn(npcID)
 	return result
 end
 
-
-
-
+--- Returns the line of NPC_SPAWN_INFO that the samples suggest for a NPC, the number of respawns measured and,
+-- if the samples fit in two different ways (a schedule and an exact respawn), the other way.
+-- NPCs that already have information in the database get no proposal
 function RSTelemetryEngine.GetSpawnInfoProposal(npcID)
 	local estimate = RSTelemetryEngine.GetEstimatedRespawn(npcID)
 	if (not estimate or estimate.hasStaticConfig) then

@@ -1,4 +1,4 @@
-
+---@class addonTableCoolinator
 local addonTable = select(2, ...)
 
 local LSM = LibStub("LibSharedMedia-3.0")
@@ -241,9 +241,10 @@ function addonTable.Display.GetSizingForStatusBar(frame, width, height)
   local borderWidth, borderHeight = frame.borderWidth, frame.borderHeight
   local iconSize = 0
   if frame.details.icon and frame.details.icon.show then
+    local step = PixelUtil.GetPixelToUIUnitFactor() / frame:GetEffectiveScale()
     if frame.details.layout == "vertical" then
-      iconSize = frame.rawWidth * frame.details.scale
-      local offset = (frame.borderHeight - frame.rawHeight) / 2 + 1 + iconSize
+      iconSize = Round(frame.rawWidth * frame.details.scale / step) * step
+      local offset = (frame.borderHeight - frame.rawHeight) / 2 + Round(1 / step) * step + iconSize
       local new = rawHeight - offset
       if new >= addonTable.Assets.BarBordersSize.width * 0.1 then
         statusHeight = new / frame.details.scale
@@ -252,8 +253,8 @@ function addonTable.Display.GetSizingForStatusBar(frame, width, height)
         iconSize = 0
       end
     else
-      iconSize = frame.rawHeight * frame.details.scale
-      local offset = (frame.borderWidth - frame.rawWidth) / 2 + 1 + iconSize
+      iconSize = Round(frame.rawHeight * frame.details.scale / step) * step
+      local offset = (frame.borderWidth - frame.rawWidth) / 2 + Round(1 / step) * step + iconSize
       local new = rawWidth - offset
       if new >= addonTable.Assets.BarBordersSize.width * 0.1 then
         statusWidth = new / frame.details.scale
@@ -444,6 +445,8 @@ do
     end
   end
 
+  local petTotemQueued = CreateFrame("Frame")
+
   totemMonitor:SetScript("OnEvent", function(_, eventName, ...)
     if eventName == "UNIT_SPELLCAST_SUCCEEDED" then
       local _, _, spellID = ...
@@ -452,9 +455,13 @@ do
         petTotems[spellID] = {start = GetTime(), duration = override.duration, spellID = override.visual}
         C_Timer.After(override.duration, function()
           petTotems[spellID] = nil
+          petTotemQueued:SetScript("OnUpdate", function()
+            addonTable.CallbackRegistry:TriggerEvent("Update.Totems")
+          end)
+        end)
+        petTotemQueued:SetScript("OnUpdate", function()
           addonTable.CallbackRegistry:TriggerEvent("Update.Totems")
         end)
-        addonTable.CallbackRegistry:TriggerEvent("Update.Totems")
       elseif addonTable.Constants.TotemSpells[spellID] then
         queued = spellID
       end
@@ -616,17 +623,34 @@ do
       local costs = C_Spell.GetSpellPowerCost(spellID)
       if costs and #costs > 0 then
         sentSpellID = spellID
-        addonTable.CallbackRegistry:TriggerEvent("Update.SpellQueued", spellID, costs)
+        frame:SetScript("OnUpdate", function()
+          addonTable.CallbackRegistry:TriggerEvent("Update.SpellQueued", spellID, costs)
+          frame:SetScript("OnUpdate", nil)
+        end)
       end
     elseif eventName == "UNIT_SPELLCAST_SUCCEEDED" then
       local _, _, spellID = ...
-      addonTable.CallbackRegistry:TriggerEvent("Update.SpellQueued", spellID)
+      frame:SetScript("OnUpdate", function()
+        addonTable.CallbackRegistry:TriggerEvent("Update.SpellQueued", spellID)
+        frame:SetScript("OnUpdate", nil)
+      end)
     else
       local _, _, spellID = ...
       if spellID == sentSpellID then
         sentSpellID = nil
-        addonTable.CallbackRegistry:TriggerEvent("Update.SpellQueued", nil)
+        frame:SetScript("OnUpdate", function()
+          addonTable.CallbackRegistry:TriggerEvent("Update.SpellQueued", nil)
+          frame:SetScript("OnUpdate", nil)
+        end)
       end
     end
   end)
+end
+
+function addonTable.Display.ModPadding(padding, step)
+  if padding == 0 then
+    return 0
+  end
+
+  return math.max(1, Round(padding / step)) * step
 end

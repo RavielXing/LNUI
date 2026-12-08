@@ -1,3 +1,25 @@
+-- A scrollable grid of action slots, laid out from the address map's regions,
+-- in address order. It shows slots and their tooltips: whoever uses it decides
+-- what hovering, clicking and dragging a cell does, and how cells are colored.
+--
+-- Hooks, set on the grid:
+--   grid.OnCellEnter(grid, cell)            the mouse entered a cell
+--   grid.OnCellLeave(grid, cell)            the mouse left a cell
+--   grid.OnCellClick(grid, cell, button)    a cell was clicked
+--   grid.OnCellDragStart(grid, cell)        a cell started being dragged
+--   grid.OnCellReceiveDrag(grid, cell)      something was dropped on a cell
+--   grid.GetCellColor(grid, cell)           a cell's overlay color, or nil
+--
+-- Methods:
+--   grid:Refresh()              fills in the grid, or rereads it. call on show
+--   grid:UpdateIcons([slot])    rereads actions, for one slot or all
+--   grid:UpdateColors()         rereads GetCellColor
+--   grid:ScrollToAddress(address)
+--
+-- Tooltips show the slot's button name and the states that page bars to it.
+-- grid.showActions also shows its action in GameTooltip, below
+--
+-- cell.slot is the cell's action slot, cell.address its address
 
 local _, Addon = ...
 local ParentAddon = Addon:GetParent()
@@ -10,10 +32,20 @@ local LABEL_HEIGHT = 14
 local ROW_SPACING = 6
 local SECTION_SPACING = 12
 
+-- extra space after each group of cells
 local GROUP_SPACING = 8
 
 local HasAction = C_ActionBar and C_ActionBar.HasAction or HasAction
 local GetActionTexture = C_ActionBar and C_ActionBar.GetActionTexture or GetActionTexture
+
+--------------------------------------------------------------------------------
+-- Elements
+--------------------------------------------------------------------------------
+
+-- the flat list the scroll box lays out:
+--   { text, font, height }  a header or row label, a full line
+--   { address, slot }       a cell
+--   { cells }               a group of cells, wrapped as a whole
 
 local function cellsOf(address, size)
     local AddressMap = ParentAddon.AddressMap
@@ -54,6 +86,7 @@ local function buildElements(rowLength)
         add { cells = cellsOf(region.address, region.size) }
     end
 
+    -- a row is its label, then its cells, or its children's cells as groups
     local function addRow(region)
         addLabel(region.label)
 
@@ -66,6 +99,9 @@ local function buildElements(rowLength)
         end
     end
 
+    -- each top level region is a section, and its children are rows. a
+    -- section that's a region of its own (a gamepad page) shows its loose
+    -- addresses (the no modifier D-pad) first, unlabeled
     for _, region in ipairs(regions) do
         if region.available and not region.parent then
             addHeader(region.name)
@@ -81,6 +117,7 @@ local function buildElements(rowLength)
                     end
                 end
             else
+                -- Unused, in rows the length of the player's bars
                 for address = region.address, region.address + region.size - 1, rowLength do
                     addLabel(ParentAddon.AddressMap:GetName(address))
                     addCells(address, math.min(rowLength, region.address + region.size - address))
@@ -92,6 +129,8 @@ local function buildElements(rowLength)
     return elements
 end
 
+-- the regions are fixed at load, so the elements only change with bar length.
+-- shared by every grid: don't modify
 local elementsCache, elementsLength
 
 local function getElements()
@@ -105,10 +144,16 @@ local function getElements()
     return elementsCache
 end
 
+--------------------------------------------------------------------------------
+-- Cells
+--------------------------------------------------------------------------------
+
 local function getStateName(state)
     return state.text or rawget(L, 'State_' .. state.id:upper()) or state.id
 end
 
+-- "Action Bar 1 in Cat Form", for each state that pages a bar to an address.
+-- read on hover, so paging changes need no refresh
 local function addPagingLines(tooltip, address)
     local paging = ParentAddon:GetPagingBars(address)
     if not paging then
@@ -127,6 +172,7 @@ local function addPagingLines(tooltip, address)
     end
 end
 
+-- ours, so the slot's lines can sit above GameTooltip's action
 local tooltip = CreateFrame('GameTooltip', 'DominosSlotTooltip', UIParent, 'GameTooltipTemplate')
 tooltip:SetFrameStrata('TOOLTIP')
 
@@ -190,6 +236,7 @@ local function cell_OnClick(cell, button)
     end
 end
 
+-- sets up a pooled button as a cell, once
 local function setUpCell(grid, cell)
     if cell.grid then
         return
@@ -256,6 +303,11 @@ local function initCell(grid, cell, data)
     updateCell(cell)
 end
 
+--------------------------------------------------------------------------------
+-- Text and groups
+--------------------------------------------------------------------------------
+
+-- pooled frames get reused for both text and groups
 local function initFrame(grid, frame, data)
     local text = frame.Text
     if data.text and not text then
@@ -311,8 +363,14 @@ local function getElementSize(grid, data)
     return grid.cellSize, grid.cellSize
 end
 
+--------------------------------------------------------------------------------
+-- Grid
+--------------------------------------------------------------------------------
+
 local GridMixin = {}
 
+-- lays out the regions for the current bar length, and rereads every cell.
+-- only rebuilds the layout when the length changed
 function GridMixin:Refresh()
     local elements = getElements()
 
@@ -324,10 +382,12 @@ function GridMixin:Refresh()
     end
 end
 
+-- re-reads GetCellColor
 function GridMixin:UpdateColors()
     self:ForEachCell(updateColor)
 end
 
+-- shows a slot's current action, or every cell's for slot 0 or nil
 function GridMixin:UpdateIcons(slot)
     if not slot or slot == 0 then
         self:ForEachCell(updateIcon)
@@ -340,6 +400,7 @@ function GridMixin:UpdateIcons(slot)
     end
 end
 
+-- centers the cell, or group, holding an address
 function GridMixin:ScrollToAddress(address)
     self:ScrollToElementDataByPredicate(function(data)
         if data.address then
@@ -351,10 +412,12 @@ function GridMixin:ScrollToAddress(address)
     end, ScrollBoxConstants.AlignCenter, 0, ScrollBoxConstants.NoScrollInterpolation)
 end
 
+-- the width of a number of slot columns
 function GridMixin:GetColumnsWidth(columns)
     return columns * (self.cellSize + CELL_SPACING) - CELL_SPACING
 end
 
+-- calls func(cell) for every cell shown
 function GridMixin:ForEachCell(func)
     self:ForEachFrame(function(frame, data)
         if data.slot then
@@ -367,6 +430,8 @@ function GridMixin:ForEachCell(func)
     end)
 end
 
+-- cellSize is optional, and defaults to a compact size. the scroll bar sits
+-- just right of the grid, and hides when there's nothing to scroll
 function Addon:CreateActionSlotGrid(parent, cellSize)
     local grid = CreateFrame('Frame', nil, parent, 'WowScrollBoxList')
     Mixin(grid, GridMixin)
@@ -401,6 +466,10 @@ function Addon:CreateActionSlotGrid(parent, cellSize)
     return grid
 end
 
+--------------------------------------------------------------------------------
+-- Dialog
+--------------------------------------------------------------------------------
+
 local PADDING = 12
 local SCROLLBAR_WIDTH = 16
 local TITLE_HEIGHT = 20
@@ -408,6 +477,8 @@ local FOOTER_HEIGHT = 40
 local DEFAULT_COLUMNS = 12
 local MIN_COLUMNS = 6
 
+-- a movable, resizable panel around a grid, with room for a footer. closes on
+-- escape and when combat starts, since actions and paging can't change then
 function Addon:CreateActionSlotDialog(name, cellSize, height, minHeight)
     local frame = CreateFrame('Frame', name, UIParent, 'DefaultPanelFlatTemplate')
     frame:SetToplevel(true)

@@ -1,6 +1,6 @@
-
-
-
+-----------------------------------------------------------------------
+-- AddOn namespace.
+-----------------------------------------------------------------------
 local ADDON_NAME, private = ...
 
 local LibStub = _G.LibStub
@@ -8,7 +8,7 @@ local AL = LibStub("AceLocale-3.0"):GetLocale("RareScanner", false)
 
 local RSMap = private.NewLib("RareScannerMap")
 
-
+-- RareScanner database libraries
 local RSNpcDB = private.ImportLib("RareScannerNpcDB")
 local RSContainerDB = private.ImportLib("RareScannerContainerDB")
 local RSEventDB = private.ImportLib("RareScannerEventDB")
@@ -16,13 +16,13 @@ local RSGeneralDB = private.ImportLib("RareScannerGeneralDB")
 local RSMapDB = private.ImportLib("RareScannerMapDB")
 local RSConfigDB = private.ImportLib("RareScannerConfigDB")
 
-
+-- RareScanner internal libraries
 local RSConstants = private.ImportLib("RareScannerConstants")
 local RSLogger = private.ImportLib("RareScannerLogger")
 local RSTimeUtils = private.ImportLib("RareScannerTimeUtils")
 local RSUtils = private.ImportLib("RareScannerUtils")
 
-
+-- RareScanner services
 local RSNpcPOI = private.ImportLib("RareScannerNpcPOI")
 local RSContainerPOI = private.ImportLib("RareScannerContainerPOI")
 local RSEventPOI = private.ImportLib("RareScannerEventPOI")
@@ -31,9 +31,9 @@ local RSDragonGlyphPOI = private.ImportLib("RareScannerDragonGlyphPOI")
 local RSRecentlySeenTracker = private.ImportLib("RareScannerRecentlySeenTracker")
 
 
-
-
-
+---============================================================================
+-- Groups of POIs
+---============================================================================
 
 local checkedPOIs = {}
 local resultPOIs = {}
@@ -42,11 +42,11 @@ local function CreateGroups(POIs)
 	wipe(checkedPOIs)
 
 	for _, POI in ipairs (POIs) do
-		
+		-- Clear any previous POIs group references from earlier frames
 		POI.POIs = nil
 		local POIchecked = false;
 		
-		
+		-- Skip POIs that are shown in the worldmap and POIs that shouldnt group up
 		if (not POI.worldmap and POI.grouping) then
 			for _, checkedPOI in ipairs (checkedPOIs) do
 				if (POI.entityID ~= checkedPOI.entityID and not checkedPOI.worldmap) then
@@ -75,13 +75,13 @@ local function CreateGroups(POIs)
 	wipe(resultPOIs)
 
 	for _, checkedPOI in ipairs(checkedPOIs) do
-		
+		-- If the POI doesnt have a group
 		if (not checkedPOI.POIs) then
 			tinsert(resultPOIs, checkedPOI)
-			
+			-- If it does, create a group including the parent
 		else
 			local tempTable = checkedPOI.POIs
-			
+			--checkedPOIs.POIs = nil
 			tinsert(tempTable, checkedPOI)
 			tinsert(resultPOIs, RSGroupPOI.GetGroupPOI(tempTable))
 		end
@@ -90,20 +90,20 @@ local function CreateGroups(POIs)
 	return resultPOIs;
 end
 
-
-
-
-
+---============================================================================
+-- Map POIs
+---- Manage adding icons to the world map and minimap
+---============================================================================
 
 local MapPOIs = {}
 
 local function GetMapDragonGlyphsPOIs(mapID)
-	
+	-- Skip if not showing dragon glyphs
 	if (not RSConfigDB.IsShowingDragonGlyphs()) then
 		return
 	end
 
-	
+	-- Add icons
 	local dragonGlyphsPOIs = RSDragonGlyphPOI.GetDragonGlyphPOIs(mapID)
 	if (RSUtils.GetTableLength(dragonGlyphsPOIs) > 0) then
 		for _, POI in ipairs (dragonGlyphsPOIs) do
@@ -115,7 +115,7 @@ end
 local questTitles = {}
 
 local function RefreshQuestTitles(mapID)
-	
+	-- Extract world quests in the area.
 	local questsOnMap = C_TaskQuest.GetQuestsOnMap(mapID)
 	wipe(questTitles)
 	if (questsOnMap) then
@@ -129,23 +129,23 @@ local function RefreshQuestTitles(mapID)
 end
 
 function RSMap.GetMapPOIs(mapID, onWorldMap, onMiniMap)
-	
+	-- Clear previous list
 	wipe(MapPOIs)
 
-	
+	-- Skip if zone filtered
 	if (RSConfigDB.IsZoneFiltered(mapID) or RSConfigDB.IsZoneFilteredOnlyWorldmap(mapID)) then
 		return
 	end
 
 	RefreshQuestTitles(mapID)
 
-	
+	-- Extract ingame vignettes
 	local vignetteGUIDs = C_VignetteInfo.GetVignettes();
 	
-	
+	-- Extract ingame area POIs
 	local areaPOIs = GetAreaPOIsForPlayerByMapIDCached(mapID);
 	
-	
+	-- Add NPCs POIs
 	local npcIDs = RSNpcDB.GetNpcIDsByMapID(mapID)
 	if (RSUtils.GetTableLength(npcIDs) > 0) then
 		for _, npcID in ipairs(npcIDs) do
@@ -156,7 +156,7 @@ function RSMap.GetMapPOIs(mapID, onWorldMap, onMiniMap)
 		end
 	end
 	
-	
+	-- Add containers POIs
 	local containerIDs = RSContainerDB.GetContainerIDsByMapID(mapID)
 	if (RSUtils.GetTableLength(containerIDs) > 0) then
 		for _, containerID in ipairs(containerIDs) do
@@ -167,7 +167,7 @@ function RSMap.GetMapPOIs(mapID, onWorldMap, onMiniMap)
 		end
 	end
 	
-	
+	-- Add event POIs
 	local eventIDs = RSEventDB.GetEventIDsByMapID(mapID)
 	if (RSUtils.GetTableLength(eventIDs) > 0) then
 		for _, eventID in ipairs(eventIDs) do
@@ -178,7 +178,7 @@ function RSMap.GetMapPOIs(mapID, onWorldMap, onMiniMap)
 		end
 	end
 	
-	
+	-- Add POIs not included in the database
 	local entitiesNodb = RSGeneralDB.GetAlreadyFoundEntitiesNoDB()
 	if (entitiesNodb and entitiesNodb[mapID] and entitiesNodb[mapID][C_Map.GetMapArtID(mapID)]) then
 		for _, entityID in ipairs(entitiesNodb[mapID][C_Map.GetMapArtID(mapID)]) do
@@ -205,7 +205,7 @@ function RSMap.GetMapPOIs(mapID, onWorldMap, onMiniMap)
 		end
 	end
 	
-	
+	-- Add POIs from recently seen entities (multi spawn)
 	local recentlySeenEntities = RSRecentlySeenTracker.GetAllRecentlySeenSpots()
 	if (RSUtils.GetTableLength(recentlySeenEntities) > 0) then
 		for entityID, entityInfo in pairs (recentlySeenEntities) do
@@ -231,7 +231,7 @@ function RSMap.GetMapPOIs(mapID, onWorldMap, onMiniMap)
 						end
 		
 						if (POI) then						
-							
+							-- Ignore if added by already found entitites
 							local alreadyAdded = false
 							for _, MapPOI in ipairs (MapPOIs) do
 								if (POI.entityID == MapPOI.entityID and POI.x == MapPOI.x and POI.y == MapPOI.y) then
@@ -251,10 +251,10 @@ function RSMap.GetMapPOIs(mapID, onWorldMap, onMiniMap)
 		end
 	end
 	
-	
+	-- Add dragon glyphs POIs
 	GetMapDragonGlyphsPOIs(mapID)
 
-	
+	-- Create groups if the pins go in the worldmap
 	if (onWorldMap) then
 		return CreateGroups(MapPOIs)
 	end
@@ -262,9 +262,9 @@ function RSMap.GetMapPOIs(mapID, onWorldMap, onMiniMap)
 	return MapPOIs
 end
 
-
+-- POI of a single entity with the same filters as GetMapPOIs
 function RSMap.GetMapEntityPOI(entityID, mapID, onWorldMap, onMiniMap)
-	
+	-- Skip if zone filtered
 	if (RSConfigDB.IsZoneFiltered(mapID) or RSConfigDB.IsZoneFilteredOnlyWorldmap(mapID)) then
 		return
 	end
@@ -292,7 +292,7 @@ function RSMap.GetWorldMapPOI(objectGUID, vignetteInfo, mapID)
 	if (vignetteInfo.type == Enum.VignetteType.Treasure or RSConstants.IsContainerAtlas(vignetteInfo.atlasName)) then
 		local containerID = tonumber(vignetteObjectID)
 		
-		
+		-- If pre-event, sets the container ID
 		if (RSConstants.CONTAINERS_WITH_PRE_EVENT[containerID]) then
 			containerID = RSContainerDB.GetFinalContainerID(containerID)
 		end
@@ -309,10 +309,10 @@ function RSMap.GetWorldMapPOI(objectGUID, vignetteInfo, mapID)
 		or (RSConstants.IsEventAtlas(vignetteInfo.atlasName) and RSConstants.NPCS_WITH_PRE_EVENT[tonumber(vignetteObjectID)])) then
 		local npcID = tonumber(vignetteObjectID)
 
-		
+		-- If Ancestral Spirit in Forbidden Reach or Loam Scoat in Zaralek Cavern, locate real NPC
 		if ((npcID == RSConstants.FORBIDDEN_REACH_ANCESTRAL_SPIRIT or npcID == RSConstants.ZARALEK_CAVERN_LOAM_SCOUT) and RSNpcDB.GetNpcId(vignetteInfo.name, mapID)) then
 			npcID = RSNpcDB.GetNpcId(vignetteInfo.name, mapID)
-		
+		-- If pre-event, sets the NPC ID
 		elseif (RSConstants.NPCS_WITH_PRE_EVENT[npcID]) then
 			npcID = RSNpcDB.GetFinalNpcID(npcID)
 		end
@@ -337,9 +337,9 @@ function RSMap.GetWorldMapPOI(objectGUID, vignetteInfo, mapID)
 	return nil
 end
 
-
-
-
+---============================================================================
+-- Map options button
+---============================================================================
 
 local worldMapButton
 function RSMap.LoadWorldMapButton()

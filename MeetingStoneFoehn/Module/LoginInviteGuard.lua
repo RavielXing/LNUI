@@ -52,6 +52,7 @@ end
 
 local frame = CreateFrame('Frame')
 frame:RegisterEvent('ADDON_LOADED')
+frame:RegisterEvent('PLAYER_LOGIN')
 frame:RegisterEvent('PLAYER_ENTERING_WORLD')
 frame:RegisterEvent('LOADING_SCREEN_DISABLED')
 frame:RegisterEvent('PARTY_INVITE_REQUEST')
@@ -62,6 +63,12 @@ frame:SetScript('OnEvent', function(self, event, ...)
             return
         end
         Decline()
+    elseif event == 'PLAYER_LOGIN' then
+        -- AddonLoader可能在本插件加载前就把PLAYER_LOGIN发完了；这条只兜底“先进世界、后加载”的那半段。
+        if loginPending then
+            loginPending = false
+            Arm()
+        end
     elseif event == 'PLAYER_ENTERING_WORLD' then
         -- isInitialLogin：登录和换角色进入时是真，/reload和普通换地图、传送都是假。
         local isInitialLogin, isReloadingUi = ...
@@ -98,6 +105,9 @@ frame:SetScript('OnEvent', function(self, event, ...)
             if not isReload then
                 Arm()
             end
+        else
+            -- 加载时还没登录：等PLAYER_LOGIN，别让ADDON_LOADED这条唯一入口漏掉。
+            loginPending = true
         end
     end
 end)

@@ -9,6 +9,18 @@ local ROSTER_EVENTS = {
     'GROUP_ROSTER_UPDATE',
 }
 
+-- 顶栏“当前团队”那一行：人数、职责变了就重数。
+local GROUP_ROLE_EVENTS = {
+    'GROUP_ROSTER_UPDATE',
+    'PLAYER_ROLES_ASSIGNED',
+}
+
+local ROLE_ICON = {
+    TANK = '|A:roleicon-tiny-tank:14:14|a',
+    HEALER = '|A:roleicon-tiny-healer:14:14|a',
+    DAMAGER = '|A:roleicon-tiny-dps:14:14|a',
+}
+
 local CHECK_USEABLE_EVENTS = {
     'UPDATE_BATTLEFIELD_STATUS',
     'LFG_UPDATE',
@@ -23,9 +35,9 @@ local CHECK_USEABLE_EVENTS = {
 function ManagerPanel:OnInitialize()
     UI:Embed(self, 'Owner', 'Tab', 'Refresh')
 
-    MainPanel:RegisterPanel(L['管理活动'], self, 5, 70)
+    MainPanel:RegisterPanel(L['管理队伍'], self, 5, 70)
 
-    
+    -- frames
     local FullBlocker = Addon:GetClass('Cover'):New(self) do
         FullBlocker:SetPoint('TOPLEFT', -3, 3)
         FullBlocker:SetPoint('BOTTOMRIGHT', 3, -3)
@@ -78,24 +90,46 @@ function ManagerPanel:OnInitialize()
         ReadOnlyHint:Hide()
     end
 
+    -- 当前队伍三种职责各几个人，在申请人列表上方、“申请人过滤”左边那块空白里，左边跟列表对齐、上下跟按钮居中。
+    -- 不在队伍里整行不出。只是陈述，不判断配得合不合理。
+    -- 这块的右边到“申请人过滤”左边为止，裁掉多出的，窗口再窄也不换行、不压按钮。
+    local GroupRoles = CreateFrame('Frame', nil, self) do
+        GroupRoles:SetPoint('BOTTOMLEFT', ApplicantPanel, 'TOPLEFT', 4, 0)
+        GroupRoles:SetPoint('TOPRIGHT', FilterButton, 'TOPLEFT', -8, 0)
+        GroupRoles:SetClipsChildren(true)
+        GroupRoles:Hide()
+    end
+    local GroupRolesText = GroupRoles:CreateFontString(nil, 'ARTWORK', 'GameFontHighlightSmall') do
+        GroupRolesText:SetPoint('LEFT', GroupRoles, 'TOPLEFT', 0, -FilterButton:GetHeight() / 2)
+        GroupRolesText:SetWordWrap(false)
+    end
+
     self.FullBlocker = FullBlocker
     self.ReadOnlyHint = ReadOnlyHint
     self.ApplicantListBlocker = ApplicantListBlocker
     self.RefreshButton = RefreshButton
     self.FilterButton = FilterButton
     self.FilterCount = FilterCount
+    self.GroupRoles = GroupRoles
+    self.GroupRolesText = GroupRolesText
     self:UpdateFilterButton()
     self:RegisterMessage('MEETINGSTONE_APPLICANT_FILTER_CHANGED', 'UpdateFilterButton')
 
     self:RegisterBucketEvent(CHECK_USEABLE_EVENTS, 0.1, 'CheckUseable')
     self:RegisterBucketEvent(ROSTER_EVENTS, 0.1, 'OnRosterChanged')
+    self:RegisterBucketEvent(GROUP_ROLE_EVENTS, 0.1, 'UpdateGroupRoles')
 
     self:RegisterMessage('MEETINGSTONE_CREATING_ACTIVITY', 'ShowCreatingBlocker')
 
     self:RegisterEvent('LFG_LIST_ENTRY_CREATION_FAILED', 'HideCreatingBlocker')
     self:RegisterEvent('LFG_LIST_ACTIVE_ENTRY_UPDATE', 'HideCreatingBlocker')
 
-    self:SetScript('OnShow', self.CheckUseable)
+    self:SetScript('OnShow', self.OnShow)
+end
+
+function ManagerPanel:OnShow()
+    self:CheckUseable()
+    self:UpdateGroupRoles()
 end
 
 -- 启用时先记一次当前权限：/reload或延迟加载后canManage还是nil，OnRosterChanged不认nil，
@@ -163,7 +197,7 @@ function ManagerPanel:UpdateUseable()
         end
     else
         if isLeader then
-            self:SetApplicantListBlocker(msg or L['请创建活动'])
+            self:SetApplicantListBlocker(msg or L['请创建队伍'])
         else
             self:SetApplicantListBlocker(msg or L['只有团长才能预创建队伍'])
         end
@@ -223,4 +257,39 @@ function ManagerPanel:SetApplicantFilterCount(n)
     else
         self.FilterCount:Hide()
     end
+end
+
+-- 职责读到TANK/HEALER/DAMAGER才算，NONE、读不到（secret）都不算，也不另写“未设”。
+local function CountRole(counts, unit)
+    local role = UnitGroupRolesAssigned(unit)
+    if not issecretvalue(role) and counts[role] then
+        counts[role] = counts[role] + 1
+    end
+end
+
+local roleCounts = { TANK = 0, HEALER = 0, DAMAGER = 0 }
+
+-- 当前小队/团队里三种职责的人数。面板没开着时不数，打开时OnShow补一次。
+function ManagerPanel:UpdateGroupRoles()
+    if not self:IsVisible() then
+        return
+    end
+    if not IsInGroup() then
+        self.GroupRoles:Hide()
+        return
+    end
+    roleCounts.TANK, roleCounts.HEALER, roleCounts.DAMAGER = 0, 0, 0
+    if IsInRaid() then
+        for i = 1, GetNumGroupMembers() do
+            CountRole(roleCounts, 'raid' .. i)
+        end
+    else
+        CountRole(roleCounts, 'player')
+        for i = 1, GetNumSubgroupMembers() do
+            CountRole(roleCounts, 'party' .. i)
+        end
+    end
+    self.GroupRolesText:SetFormattedText(L['当前团队：%s %d  %s %d  %s %d'], ROLE_ICON.TANK, roleCounts.TANK,
+        ROLE_ICON.HEALER, roleCounts.HEALER, ROLE_ICON.DAMAGER, roleCounts.DAMAGER)
+    self.GroupRoles:Show()
 end

@@ -11,7 +11,7 @@ local CHECK_DELAY = 1.5
 local TEXTS = {
     zhCN = {
         title = '集合石冲突警告',
-        body = [[检测到冲突插件！请删除World of Warcraft\_retail_\Interface\AddOns目录下除了MeetingStoneFoehn以外的MeetingStone系列文件夹
+        body = [[检测到冲突插件！请删除World of Warcraft\_retail_\Interface\AddOns目录下的MeetingStone、MeetingStoneEX这两个旧文件夹（只删这两个，MeetingStoneFoehn和它的扩展插件留着）
 
 如果您是焚风版集合石的老用户并希望可以继承插件配置，请将World of Warcraft\_retail_\WTF\Account\（账号ID）\SavedVariables目录下的MeetingStone.lua文件名改为MeetingStoneFoehn.lua
 
@@ -21,7 +21,7 @@ local TEXTS = {
     },
     zhTW = {
         title = '集合石衝突警告',
-        body = [[偵測到衝突插件！請刪除World of Warcraft\_retail_\Interface\AddOns目錄下除了MeetingStoneFoehn以外的MeetingStone系列資料夾
+        body = [[偵測到衝突插件！請刪除World of Warcraft\_retail_\Interface\AddOns目錄下的MeetingStone、MeetingStoneEX這兩個舊資料夾（只刪這兩個，MeetingStoneFoehn和它的擴充插件留著）
 
 如果您是焚風版集合石的老用戶並希望可以繼承插件設定，請將World of Warcraft\_retail_\WTF\Account\（帳號ID）\SavedVariables目錄下的MeetingStone.lua檔名改為MeetingStoneFoehn.lua
 
@@ -31,7 +31,7 @@ local TEXTS = {
     },
     enUS = {
         title = 'MeetingStone conflict',
-        body = [[Conflicting addons found! Please delete every MeetingStone folder except MeetingStoneFoehn under World of Warcraft\_retail_\Interface\AddOns
+        body = [[Conflicting addons found! Please delete the old MeetingStone and MeetingStoneEX folders under World of Warcraft\_retail_\Interface\AddOns (only these two; keep MeetingStoneFoehn and its extension addons)
 
 If you used MeetingStone - Foehn before and want to keep its settings, rename MeetingStone.lua to MeetingStoneFoehn.lua under World of Warcraft\_retail_\WTF\Account\(account ID)\SavedVariables
 

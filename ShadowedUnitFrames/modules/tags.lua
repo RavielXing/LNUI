@@ -6,6 +6,7 @@ local L = ShadowUF.L
 
 ShadowUF.Tags = Tags
 
+-- Map the numeric index to the string
 local numerics = {}
 for id, color in pairs(PowerBarColor) do
 	if( type(id) == "number" ) then
@@ -20,6 +21,7 @@ for id, color in pairs(PowerBarColor) do
 	end
 end
 
+-- Avoid having to do string.match on every event
 local powerFilters = {["SUF_POWERTYPE:CURRENT"] = "CURRENT"}
 for powerType in pairs(PowerBarColor) do
 	if( type(powerType) == "string" ) then
@@ -27,11 +29,13 @@ for powerType in pairs(PowerBarColor) do
 	end
 end
 
+-- Register the associated events with all the tags
 function Tags:RegisterEvents(parent, fontString, tags)
 	local hasPowerFilters;
-
+	-- Strip parantheses and anything inside them
 	for tag in string.gmatch(tags, "%[(.-)%]") do
-
+		-- The reason the original %b() match won't work, with [( ()group())] (or any sort of tag with ( or )
+		-- was breaking the logic and stripping the entire tag, this is a quick fix to stop that.
 		local tagKey = select(2, string.match(tag, "(%b())([%w%p]+)(%b())"))
 		if( not tagKey ) then tagKey = select(2, string.match(tag, "(%b())([%w%p]+)")) end
 		if( not tagKey ) then tagKey = string.match(tag, "([%w%p]+)(%b())") end
@@ -41,7 +45,7 @@ function Tags:RegisterEvents(parent, fontString, tags)
 		local tagEvents = Tags.defaultEvents[tag] or ShadowUF.db.profile.tags[tag] and ShadowUF.db.profile.tags[tag].events
 		if( tagEvents ) then
 			for event in string.gmatch(tagEvents, "%S+") do
-
+				-- Power filter event, store it instead
 				if( powerFilters[event] ) then
 					fontString.powerFilters = fontString.powerFilters or {}
 					fontString.powerFilters[powerFilters[event]] = true
@@ -55,24 +59,26 @@ function Tags:RegisterEvents(parent, fontString, tags)
 						hasPowerFilters = true
 					end
 
+				-- Custom event registered by another module
 				elseif( self.customEvents[event] ) then
 					self.customEvents[event]:EnableTag(parent, fontString)
 					fontString[event] = true
-
+				-- Unit event
 				elseif( Tags.eventType[event] ~= "unitless" or ShadowUF.Units.unitEvents[event] ) then
 					local success, err = pcall(parent.RegisterUnitEvent, parent, event, fontString, "UpdateTags")
 					if not success then
-
+						-- switch the tag back
 						ShadowUF.Units.unitEvents[event] = false
 						Tags.eventType[event] = "unitless"
 
 						parent:RegisterNormalEvent(event, fontString, "UpdateTags")
 					end
-
+				-- Everything else
 				else
 					parent:RegisterNormalEvent(event, fontString, "UpdateTags")
 				end
 
+				-- register UNIT_MANA event since its the only event that fires after repopping at a spirit healer
 				if event == "UNIT_POWER_UPDATE" or event == "UNIT_POWER_FREQUENT" then
 					parent:RegisterUnitEvent("UNIT_MANA", fontString, "UpdateTags")
 
@@ -85,14 +91,14 @@ function Tags:RegisterEvents(parent, fontString, tags)
 	end
 end
 
+-- Update the cached power type
 function Tags:UpdatePowerType(frame)
 	if( not frame.unitSUF or not UnitExists(frame.unitSUF) ) then return end
-	local ok, powerID, powerType = pcall(UnitPowerType, frame.unitSUF)
-	if not ok then return end
+	local powerID, powerType = UnitPowerType(frame.unitSUF)
 	if( not powerMap[powerType] ) then powerType = powerMap[powerID] or "ENERGY" end
 
 	for _, fontString in pairs(frame.fontStrings) do
-
+		-- Only power-filtered fontstrings read the cached powerType, the rest already render through their own event and update func registrations
 		if( fontString.UpdateTags and fontString.powerFilters ) then
 			fontString.powerType = powerType
 			fontString:UpdateTags()
@@ -100,12 +106,14 @@ function Tags:UpdatePowerType(frame)
 	end
 end
 
+-- This pretty much means a tag was updated in some way (or deleted) so we have to do a full update to get the new values shown
 function Tags:Reload()
-
+	-- Kill cached functions, ugly I know but it ensures its fully updated with the new data
 	table.wipe(functionPool)
 	table.wipe(ShadowUF.tagFunc)
 	table.wipe(tagPool)
 
+	-- Now update frames
 	for fontString, tags in pairs(regFontStrings) do
 		self:Register(fontString.parent, fontString, tags)
 		fontString.parent:RegisterUpdateFunc(fontString, "UpdateTags")
@@ -113,11 +121,12 @@ function Tags:Reload()
 	end
 end
 
+-- This is for bars that can be shown or hidden often, like druid power
 function Tags:FastRegister(frame, parent)
 	if( not frame.fontStrings ) then return end
 
 	for _, fontString in pairs(frame.fontStrings) do
-
+		-- Re-register anything that was already registered and is part of the parent
 		if( regFontStrings[fontString] and ( not parent or fontString.parentBar == parent ) ) then
 			fontString.UpdateTags = tagPool[regFontStrings[fontString]]
 			fontString:Show()
@@ -129,7 +138,7 @@ function Tags:FastUnregister(frame, parent)
 	if( not frame.fontStrings ) then return end
 
 	for _, fontString in pairs(frame.fontStrings) do
-
+		-- Redirect the updates to not do anything and hide it
 		if( regFontStrings[fontString] and ( not parent or fontString.parentBar == parent ) ) then
 			fontString.UpdateTags = ShadowUF.noop
 			fontString:Hide()
@@ -137,13 +146,25 @@ function Tags:FastUnregister(frame, parent)
 	end
 end
 
+
+-- Register a font string with the tag system
 local powerEvents = {["UNIT_POWER_UPDATE"] = true, ["UNIT_POWER_FREQUENT"] = true, ["UNIT_MAXPOWER"] = true}
 local frequencyCache = {}
+-- There's no way to tell if a secret string is empty, WrapString only puts the affixes on when there's something between them
+local function addAffixes(str, pre, ap)
+	if( issecretvalue(str) and type(str) == "string" ) then
+		return C_StringUtil.WrapString(str, pre, ap)
+	end
+
+	return (pre or "") .. str .. (ap or "")
+end
+
 local function createTagFunction(tags, resetCache)
 	if( tagPool[tags] and not resetCache ) then
 		return tagPool[tags], frequencyCache[tags]
 	end
 
+	-- Using .- prevents supporting tags such as [foo ([)]. Supporting that and having a single pattern
 	local formattedText = string.gsub(string.gsub(tags, "%%", "%%%%"), "[[].-[]]", "%%s")
 	formattedText = string.gsub(formattedText, "|", "||")
 	formattedText = string.gsub(formattedText, "||c", "|c")
@@ -153,7 +174,7 @@ local function createTagFunction(tags, resetCache)
 	local lowestFrequency = 9999
 
 	for tag in string.gmatch(tags, "%[(.-)%]") do
-
+		-- Tags that use pre or appends "foo(|)" etc need special matching, which is what this will handle
 		local cachedFunc = not resetCache and functionPool[tag] or ShadowUF.tagFunc[tag]
 		if( not cachedFunc ) then
 			local hasPre, hasAp = true, true
@@ -172,17 +193,17 @@ local function createTagFunction(tags, resetCache)
 				if( pre and ap ) then
 					cachedFunc = function(...)
 						local str = tagFunc(...)
-						if( str ) then return pre .. str .. ap end
+						if( str ) then return addAffixes(str, pre, ap) end
 					end
 				elseif( pre ) then
 					cachedFunc = function(...)
 						local str = tagFunc(...)
-						if( str ) then return pre .. str end
+						if( str ) then return addAffixes(str, pre) end
 					end
 				elseif( ap ) then
 					cachedFunc = function(...)
 						local str = tagFunc(...)
-						if( str ) then return str .. ap end
+						if( str ) then return addAffixes(str, nil, ap) end
 					end
 				end
 
@@ -192,10 +213,13 @@ local function createTagFunction(tags, resetCache)
 			frequencyCache[tag] = Tags.defaultFrequents[tag] or ShadowUF.db.profile.tags[tag] and ShadowUF.db.profile.tags[tag].frequency
 		end
 
+
+		-- Figure out the lowest frequency rate we update at
 		if( frequencyCache[tag] ) then
 			lowestFrequency = math.min(lowestFrequency, frequencyCache[tag])
 		end
 
+		-- It's an invalid tag, simply return the tag itself wrapped in brackets
 		if( not cachedFunc ) then
 			functionPool[tag] = functionPool[tag] or function() return string.format("[%s-error]", tag) end
 			cachedFunc = functionPool[tag]
@@ -206,7 +230,7 @@ local function createTagFunction(tags, resetCache)
 
 	frequencyCache[tags] = lowestFrequency < 9999 and lowestFrequency or nil
 	tagPool[tags] = function(fontString, frame, event, unit, powerType)
-
+		-- we can only run on frames with units set
 		if not fontString.parent.unitSUF or (not fontString.parent.configMode and not UnitExists(fontString.parent.unitSUF)) then
 			return
 		end
@@ -228,10 +252,11 @@ local function createTagFunction(tags, resetCache)
 	return tagPool[tags], frequencyCache[tags]
 end
 
+-- Shared tier-based tag monitor: 3 buckets instead of per-fontstring tickers
 local tierBuckets = {
-	fast   = {fontStrings = {}, ticker = nil},
-	normal = {fontStrings = {}, ticker = nil},
-	slow   = {fontStrings = {}, ticker = nil},
+	fast   = {fontStrings = {}, ticker = nil},  -- <= 0.25s
+	normal = {fontStrings = {}, ticker = nil},  -- <= 0.50s
+	slow   = {fontStrings = {}, ticker = nil},  -- > 0.50s
 }
 
 local tierRateKeys = {
@@ -272,7 +297,7 @@ local function stopTierTicker(tierName)
 end
 
 local function createMonitorTimer(fontString, frequency)
-
+	-- Remove from previous tier if any
 	if fontString.monitorTier then
 		local oldTier = fontString.monitorTier
 		tierBuckets[oldTier].fontStrings[fontString] = nil
@@ -294,6 +319,7 @@ local function cancelMonitorTimer(fontString)
 	end
 end
 
+-- Rebuild tier tickers when rates change via Performance UI
 for tierName, rateKey in pairs(tierRateKeys) do
 	ShadowUF.Performance:RegisterCallback(rateKey, function(newRate)
 		local bucket = tierBuckets[tierName]
@@ -305,7 +331,7 @@ for tierName, rateKey in pairs(tierRateKeys) do
 end
 
 function Tags:Register(parent, fontString, tags, resetCache)
-
+	-- Unregister the font string first if we did register it already
 	if( fontString.UpdateTags ) then
 		self:Unregister(fontString)
 	end
@@ -313,6 +339,7 @@ function Tags:Register(parent, fontString, tags, resetCache)
 	fontString.parent = parent
 	regFontStrings[fontString] = tags
 
+	-- And give other frames an easy way to force an update
 	local frequency
 	fontString.UpdateTags, frequency = createTagFunction(tags, resetCache)
 
@@ -322,12 +349,14 @@ function Tags:Register(parent, fontString, tags, resetCache)
 		cancelMonitorTimer(fontString)
 	end
 
+	-- Register any needed event
 	self:RegisterEvents(parent, fontString, tags)
 end
 
 function Tags:Unregister(fontString)
 	regFontStrings[fontString] = nil
 
+	-- Unregister it as using HC
 	for key, module in pairs(self.customEvents) do
 		if( fontString[key] ) then
 			fontString[key] = nil
@@ -335,12 +364,14 @@ function Tags:Unregister(fontString)
 		end
 	end
 
+	-- Kill any tag data
 	cancelMonitorTimer(fontString)
 	fontString.parent:UnregisterAll(fontString)
 	fontString.powerFilters = nil
 	fontString.UpdateTags = nil
 	fontString:SetText("")
 
+	-- See if we need to unregister events
 	local parent = fontString.parent
 	local hasPowerFilter
 	for _, f in pairs(parent.fontStrings) do
@@ -356,6 +387,7 @@ function Tags:Unregister(fontString)
 	end
 end
 
+-- Helper functions for tags, the reason I store it in ShadowUF is it's easier to type ShadowUF than ShadowUF.modules.Tags, and simpler for users who want to implement it.
 function ShadowUF:Hex(r, g, b)
 	if( type(r) == "table" ) then
 		if( r.GenerateHexColorMarkup ) then
@@ -378,68 +410,60 @@ function ShadowUF:Hex(r, g, b)
 	return string.format("|cff%02x%02x%02x", r * 255, g * 255, b * 255)
 end
 
-local largeNumberOptions = {
-	{breakpoint = 100000000, abbreviation = "m", precision = 0},
-	{breakpoint = 1000000, abbreviation = "m", precision = 2},
-	{breakpoint = 1000, abbreviation = "k", precision = 1},
-}
+-- AbbreviateNumbers gives floor(number / significandDivisor) / fractionDivisor with the abbreviation after it
+-- abbreviationIsGlobal defaults to true, which reads the abbreviation as a global string name
+local largeNumberOptions = {config = CreateAbbreviateConfig({
+	{breakpoint = 100000000, abbreviation = "m", significandDivisor = 1000000, fractionDivisor = 1, abbreviationIsGlobal = false},
+	{breakpoint = 1000000, abbreviation = "m", significandDivisor = 10000, fractionDivisor = 100, abbreviationIsGlobal = false},
+	{breakpoint = 10000, abbreviation = "k", significandDivisor = 100, fractionDivisor = 10, abbreviationIsGlobal = false},
+})}
 
 function ShadowUF:FormatLargeNumber(number)
 	if( type(number) ~= "number" ) then return number end
 
-	if (AbbreviateNumbers) then
-		return AbbreviateNumbers(number, largeNumberOptions)
-	end
-
-	local success, result = pcall(function()
-		if( number < 9999 ) then
-			return number
-		elseif( number < 999999 ) then
-			return string.format("%.1fk", number / 1000)
-		elseif( number < 99999999 ) then
-			return string.format("%.2fm", number / 1000000)
-		end
-		return string.format("%dm", number / 1000000)
-	end)
-
-	if( success ) then return result end
-	return string.format("%s", number)
+	return AbbreviateNumbers(number, largeNumberOptions)
 end
 
-local smartNumberOptions = {
-	{breakpoint = 100000000, abbreviation = "m", precision = 0},
-	{breakpoint = 1000000, abbreviation = "m", precision = 2},
-}
+local smartNumberOptions = {config = CreateAbbreviateConfig({
+	{breakpoint = 100000000, abbreviation = "m", significandDivisor = 1000000, fractionDivisor = 1, abbreviationIsGlobal = false},
+	{breakpoint = 1000000, abbreviation = "m", significandDivisor = 10000, fractionDivisor = 100, abbreviationIsGlobal = false},
+})}
 
 function ShadowUF:SmartFormatNumber(number)
 	if( type(number) ~= "number" ) then return number end
 
-	if (AbbreviateNumbers) then
-		return AbbreviateNumbers(number, smartNumberOptions)
-	end
-
-	local success, result = pcall(function()
-		if( number < 999999 ) then
-			return number
-		elseif( number < 99999999 ) then
-			return string.format("%.2fm", number / 1000000)
-		end
-		return string.format("%dm", number / 1000000)
-	end)
-
-	if( success ) then return result end
-	return string.format("%s", number)
+	return AbbreviateNumbers(number, smartNumberOptions)
 end
 
+-- The digits sit in the link data where they're never drawn, the link still needs a text or the client prints its raw markup
+function ShadowUF:HideWhenZero(number, text)
+	return C_StringUtil.WrapString(C_StringUtil.TruncateWhenZero(number), "|H", "|h" .. text .. "|h")
+end
+
+-- At zero both wraps vanish and the fallback is all that's left, otherwise the fallback lands in the link data and the signed number is the text
+function ShadowUF:NumberOrFallback(number, sign, fallback)
+	local digits = C_StringUtil.TruncateWhenZero(number)
+	return C_StringUtil.WrapString(digits, "|H") .. (fallback or "") .. C_StringUtil.WrapString(digits, "|h" .. sign, "|h")
+end
+
+-- Same idea with a formatted text, the second batch of digits needs its own link and the sign is there so the first one has a text
+function ShadowUF:TextOrFallback(number, sign, text, fallback)
+	local digits = C_StringUtil.TruncateWhenZero(number)
+	return C_StringUtil.WrapString(digits, "|H") .. (fallback or "") .. C_StringUtil.WrapString(digits, "|h" .. sign .. "|h|H", "|h" .. text .. "|h")
+end
+
+-- UnitClass returns secrets when the unit's identity is secret (target/focus/boss in combat)
+-- Comparing or table-indexing those errors, class-driven logic treats them as unknown
 function ShadowUF.UnitClassToken(unit)
 	local class = select(2, UnitClass(unit))
 	if( issecretvalue and issecretvalue(class) ) then return nil end
 	return class
 end
 
+-- Compound tokens inherit secrecy from every unit in the chain, so targettarget on a boss is secret even when the ToT is a groupmate
+-- A secret token can't index the profile palette, C_ClassColor takes it but answers with the Blizzard colors
 function ShadowUF:GetClassColor(unit)
-	local resolved, isPlayer = pcall(UnitIsPlayer, unit)
-	if( not resolved or not isPlayer ) then
+	if( not UnitIsPlayer(unit) ) then
 		return nil
 	end
 
@@ -448,8 +472,8 @@ function ShadowUF:GetClassColor(unit)
 		return class and ShadowUF:Hex(ShadowUF.db.profile.classColors[class])
 	end
 
-	local ok, classColor = pcall(C_ClassColor.GetClassColor, class)
-	if( not ok or not classColor ) then
+	local classColor = C_ClassColor.GetClassColor(class)
+	if( not classColor ) then
 		return nil
 	end
 
@@ -458,20 +482,17 @@ end
 
 function ShadowUF:FormatShortTime(seconds)
 	if( type(seconds) ~= "number" ) then return seconds end
+	if( issecretvalue(seconds) ) then return "" end
 
-	local success, result = pcall(function()
-		if( seconds >= 3600 ) then
-			return string.format("%dh", seconds / 3600)
-		elseif( seconds >= 60 ) then
-			return string.format("%dm", seconds / 60)
-		end
-		return string.format("%ds", seconds)
-	end)
-
-	if( success ) then return result end
-	return ""
+	if( seconds >= 3600 ) then
+		return string.format("%dh", seconds / 3600)
+	elseif( seconds >= 60 ) then
+		return string.format("%dm", seconds / 60)
+	end
+	return string.format("%ds", seconds)
 end
 
+-- Name abbreviation
 local function abbreviateName(text)
 	return (string.utf8sub or string.sub)(text, 1, 1) .. "."
 end
@@ -483,24 +504,30 @@ Tags.abbrevCache = setmetatable({}, {
 		return val
 end})
 
+-- Forever has no realms, UnitName returns the surname second
+-- The tags call UnitName themselves so the config mode placeholders keep their fake names, this only shapes the result
 function Tags.Surname(surname)
 	if( not RegionalUniqueNamesEnabled or not RegionalUniqueNamesEnabled() ) then return nil end
 	if( issecretvalue(surname) ) then return surname end
 	return surname ~= "" and surname or nil
 end
 
+-- Going to have to start using an env wrapper for tags I think
 local Druid = {}
 Druid.CatForm = GetSpellName(768)
 Druid.MoonkinForm = GetSpellName(24858)
 Druid.TravelForm = GetSpellName(783)
 Druid.BearForm = GetSpellName(5487)
+Druid.DireBearForm = GetSpellName(9634)
 Druid.TreeForm = GetSpellName(33891)
 Druid.AquaticForm = GetSpellName(1066)
 Druid.SwiftFlightForm = GetSpellName(40120)
 Druid.FlightForm = GetSpellName(33943)
-
-Druid.shortFormKeys = { [1] = "C", [2] = "T", [3] = "T", [4] = "A", [5] = "B", [27] = "F", [29] = "F", [31] = "M", [35] = "M" }
-Druid.formKeys = { [1] = "Cat", [2] = "Tree", [3] = "Travel", [4] = "Aquatic", [5] = "Bear", [27] = "Flight", [29] = "Flight", [31] = "Moonkin", [35] = "Moonkin" }
+-- Shapeshift form IDs (DRUID_*_FORM constants, Blizzard_FrameXMLBase/Constants.lua)
+-- GetShapeshiftFormID() is combat-safe, unlike aura queries (secret/error in combat)
+-- Localization keys resolved through ShadowUF.L at tag runtime
+Druid.shortFormKeys = { [1] = "C", [2] = "T", [3] = "T", [4] = "A", [5] = "B", [8] = "B", [27] = "F", [29] = "F", [31] = "M", [35] = "M" }
+Druid.formKeys = { [1] = "Cat", [2] = "Tree", [3] = "Travel", [4] = "Aquatic", [5] = "Bear", [8] = "Bear", [27] = "Flight", [29] = "Flight", [31] = "Moonkin", [35] = "Moonkin" }
 ShadowUF.Druid = Druid
 
 Tags.defaultTags = {
@@ -536,7 +563,7 @@ Tags.defaultTags = {
 			return ShadowUF.L["T"]
 		elseif( ShadowUF.UnitAuraBySpell(unit, Druid.MoonkinForm) ) then
 			return ShadowUF.L["M"]
-		elseif( ShadowUF.UnitAuraBySpell(unit, Druid.BearForm) ) then
+		elseif( ShadowUF.UnitAuraBySpell(unit, Druid.BearForm) or ShadowUF.UnitAuraBySpell(unit, Druid.DireBearForm) ) then
 			return ShadowUF.L["B"]
 		elseif( ShadowUF.UnitAuraBySpell(unit, Druid.SwiftFlightForm) or ShadowUF.UnitAuraBySpell(unit, Druid.FlightForm) ) then
 			return ShadowUF.L["F"]
@@ -564,7 +591,7 @@ Tags.defaultTags = {
 			return ShadowUF.L["Tree"]
 		elseif( ShadowUF.UnitAuraBySpell(unit, Druid.MoonkinForm) ) then
 			return ShadowUF.L["Moonkin"]
-		elseif( ShadowUF.UnitAuraBySpell(unit, Druid.BearForm) ) then
+		elseif( ShadowUF.UnitAuraBySpell(unit, Druid.BearForm) or ShadowUF.UnitAuraBySpell(unit, Druid.DireBearForm) ) then
 			return ShadowUF.L["Bear"]
 		elseif( ShadowUF.UnitAuraBySpell(unit, Druid.SwiftFlightForm) or ShadowUF.UnitAuraBySpell(unit, Druid.FlightForm) ) then
 			return ShadowUF.L["Flight"]
@@ -575,9 +602,7 @@ Tags.defaultTags = {
 		end
 	end]],
 	["guild"] = [[function(unit, unitOwner)
-		-- GetGuildInfo rejects compound unit tokens (targettarget...)
-		local ok, name = pcall(GetGuildInfo, unitOwner)
-		return ok and name or nil
+		return (GetGuildInfo(unitOwner))
 	end]],
 	["abbrev:name"] = [[function(unit, unitOwner)
 		local name = (UnitName(unitOwner))
@@ -625,7 +650,6 @@ Tags.defaultTags = {
 
 		return state and state >= 3 and ShadowUF:Hex(GetThreatStatusColor(state))
 	end]],
-
 	["scaled:threat"] = [[function(unit, unitOwner)
 		local scaled = select(3, UnitDetailedThreatSituation("player", "target"))
 		return scaled and string.format("%d%%", scaled)
@@ -663,7 +687,7 @@ Tags.defaultTags = {
 		local dnd = UnitIsDND(unitOwner)
 		if( issecretvalue(dnd) ) then dnd = nil end
 		local status = afk and ShadowUF.L["AFK:%s"] or dnd and ShadowUF.L["DND:%s"]
-
+		
 		if( status ) then
 			afkStatus[unitOwner] = afkStatus[unitOwner] or GetTime()
 			return string.format(status, ShadowUF:FormatShortTime(GetTime() - afkStatus[unitOwner]))
@@ -757,7 +781,7 @@ Tags.defaultTags = {
 		elseif( not UnitIsConnected(unit) ) then
 			return ShadowUF.L["Offline"]
 		end
-
+		
 		return string.format("%s/%s", ShadowUF:SafeFormatLargeNumber(UnitHealth(unit)), ShadowUF:SafeFormatLargeNumber(UnitHealthMax(unit)))
 	end]],
 	["smart:curmaxhp"] = [[function(unit, unitOwner)
@@ -917,7 +941,7 @@ Tags.defaultTags = {
 		-- 12.0: Use native API (handles secrets, returns UnitHealthMax - UnitHealth)
 		local missing = UnitHealthMissing(unit)
 		if issecretvalue(missing) then
-			return "-" .. ShadowUF:SafeFormatLargeNumber(missing)
+			return ShadowUF:HideWhenZero(missing, "-" .. ShadowUF:SafeFormatLargeNumber(missing))
 		end
 		if( missing <= 0 ) then return nil end
 		return "-" .. ShadowUF:SafeFormatLargeNumber(missing)
@@ -928,12 +952,27 @@ Tags.defaultTags = {
 		-- 12.0: Use native API (handles secrets, returns UnitPowerMax - UnitPower)
 		local missing = UnitPowerMissing(unit)
 		if issecretvalue(missing) then
-			return "-" .. ShadowUF:SafeFormatLargeNumber(missing)
+			return ShadowUF:HideWhenZero(missing, "-" .. ShadowUF:SafeFormatLargeNumber(missing))
 		end
 		if( missing <= 0 ) then return nil end
 		return "-" .. ShadowUF:SafeFormatLargeNumber(missing)
 	end]],
+	["def:name"] = [[function(unit, unitOwner)
+		if( UnitIsDead(unit) ) then return ShadowUF.L["Dead"]
+		elseif( UnitIsGhost(unit) ) then return ShadowUF.L["Ghost"]
+		elseif( not UnitIsConnected(unit) ) then return ShadowUF.L["Offline"]
+		end
 
+		local missing = UnitHealthMissing(unit)
+		if issecretvalue(missing) then
+			return ShadowUF:TextOrFallback(missing, "-", ShadowUF:SafeFormatLargeNumber(missing), ShadowUF.tagFunc.name(unit, unitOwner))
+		end
+		if missing > 0 then
+			return "-" .. ShadowUF:SafeFormatLargeNumber(missing)
+		end
+
+		return ShadowUF.tagFunc.name(unit, unitOwner)
+	end]],
 	["name"] = [[function(unit, unitOwner) return (UnitName(unitOwner)) end]],
 	["nsrt:name"] = [[function(unit, unitOwner)
 		local name = (UnitName(unitOwner))
@@ -980,7 +1019,7 @@ Tags.defaultTags = {
 		if percent then
 			return ("%d%%"):format(percent)
 		end
-
+	
 		return "??"
 	end]],
 	["perpp"] = [[function(unit, unitOwner)
@@ -1061,7 +1100,7 @@ Tags.defaultTags = {
 		if percent then
 			return ("%.1f%%"):format(percent)
 		end
-
+		
 		return "0.0%"
 	end]],
 	["classification"] = [[function(unit, unitOwner)
@@ -1189,23 +1228,33 @@ Tags.defaultTags = {
 
 		return UnitPower(unit, Enum.PowerType.Mana)
 	end]],
-
+	-- Requires math on secret values.
+	--[==[
+	["per:incheal"] = [[function(unit, unitOwner, fontString)
+		local heal = UnitGetIncomingHeals(unit)
+		local maxHealth = UnitHealthMax(unit)
+		local success, result = pcall(function()
+			return heal and heal > 0 and maxHealth > 0 and (heal / maxHealth) * 100
+		end)
+		return success and result and string.format("%d%%", result)
+	end]],
+	]==]--
 	["abs:incheal"] = [[function(unit, unitOwner, fontString)
 		local heal = UnitGetIncomingHeals(unit)
 		if not heal then return nil end
-		if issecretvalue(heal) then return string.format("%d", heal) end
+		if issecretvalue(heal) then return C_StringUtil.TruncateWhenZero(heal) end
 		return heal > 0 and string.format("%d", heal)
 	end]],
 	["incheal"] = [[function(unit, unitOwner, fontString)
 		local heal = UnitGetIncomingHeals(unit)
 		if not heal then return nil end
-		if issecretvalue(heal) then return ShadowUF:FormatLargeNumber(heal) end
+		if issecretvalue(heal) then return ShadowUF:HideWhenZero(heal, ShadowUF:FormatLargeNumber(heal)) end
 		return heal > 0 and ShadowUF:FormatLargeNumber(heal)
 	end]],
 	["incheal:name"] = [[function(unit, unitOwner, fontString)
 		local heal = UnitGetIncomingHeals(unit)
 		if heal then
-			if issecretvalue(heal) then return string.format("+%d", heal) end
+			if issecretvalue(heal) then return ShadowUF:NumberOrFallback(heal, "+", ShadowUF.tagFunc.name(unit, unitOwner, fontString)) end
 			if heal > 0 then return string.format("+%d", heal) end
 		end
 		return ShadowUF.tagFunc.name(unit, unitOwner, fontString)
@@ -1225,19 +1274,19 @@ Tags.defaultTags = {
 	["abs:incabsorb"] = [[function(unit, unitOwner, fontString)
 		local absorb = UnitGetTotalAbsorbs(unit)
 		if not absorb then return nil end
-		if issecretvalue(absorb) then return absorb end
+		if issecretvalue(absorb) then return C_StringUtil.TruncateWhenZero(absorb) end
 		return absorb > 0 and absorb
 	end]],
 	["incabsorb"] = [[function(unit, unitOwner, fontString)
 		local absorb = UnitGetTotalAbsorbs(unit)
 		if not absorb then return nil end
-		if issecretvalue(absorb) then return ShadowUF:FormatLargeNumber(absorb) end
+		if issecretvalue(absorb) then return ShadowUF:HideWhenZero(absorb, ShadowUF:FormatLargeNumber(absorb)) end
 		return absorb > 0 and ShadowUF:FormatLargeNumber(absorb)
 	end]],
 	["incabsorb:name"] = [[function(unit, unitOwner, fontString)
 		local absorb = UnitGetTotalAbsorbs(unit)
 		if absorb then
-			if issecretvalue(absorb) then return string.format("+%d", absorb) end
+			if issecretvalue(absorb) then return ShadowUF:NumberOrFallback(absorb, "+", ShadowUF.tagFunc.name(unit, unitOwner, fontString)) end
 			if absorb > 0 then return string.format("+%d", absorb) end
 		end
 		return ShadowUF.tagFunc.name(unit, unitOwner, fontString)
@@ -1245,28 +1294,61 @@ Tags.defaultTags = {
 	["abs:healabsorb"] = [[function(unit, unitOwner, fontString)
 		local absorb = UnitGetTotalHealAbsorbs(unit)
 		if not absorb then return nil end
-		if issecretvalue(absorb) then return absorb end
+		if issecretvalue(absorb) then return C_StringUtil.TruncateWhenZero(absorb) end
 		return absorb > 0 and absorb
 	end]],
 	["healabsorb"] = [[function(unit, unitOwner, fontString)
 		local absorb = UnitGetTotalHealAbsorbs(unit)
 		if not absorb then return nil end
-		if issecretvalue(absorb) then return ShadowUF:FormatLargeNumber(absorb) end
+		if issecretvalue(absorb) then return ShadowUF:HideWhenZero(absorb, ShadowUF:FormatLargeNumber(absorb)) end
 		return absorb > 0 and ShadowUF:FormatLargeNumber(absorb)
 	end]],
+	-- UnitGUID is SecretWhenUnitIdentityRestricted, GUID comparisons crash in combat. No workaround.
+	--[==[
+	["unit:raid:targeting"] = [[function(unit, unitOwner, fontString)
+		if( GetNumGroupMembers() == 0 ) then return nil end
+		local guid = UnitGUID(unit)
+		if( not guid ) then return "0" end
 
+		local total = 0
+		for i=1, GetNumGroupMembers() do
+			local unit = ShadowUF.raidUnits[i]
+			if( UnitGUID(ShadowUF.unitTarget[unit]) == guid ) then
+				total = total + 1
+			end
+		end
+		return total
+	end]],
+	["unit:raid:assist"] = [[function(unit, unitOwner, fontString)
+		if( GetNumGroupMembers() == 0 ) then return nil end
+		local guid = UnitGUID(ShadowUF.unitTarget[unit])
+		if( not guid ) then return "--" end
+
+		local total = 0
+		for i=1, GetNumGroupMembers() do
+			local unit = ShadowUF.raidUnits[i]
+			if( UnitGUID(ShadowUF.unitTarget[unit]) == guid ) then
+				total = total + 1
+			end
+		end
+		return total
+	end]],
+	]==]--
 }
 
+-- Forever has none of these resources, the tags leave the wizard and render empty in texts imported from retail
 if( ShadowUF.isForever ) then
 	for _, tag in ipairs({"sshards", "hpower", "monk:chipoints", "monk:stagger", "monk:abs:stagger", "rune:timer"}) do
 		Tags.defaultTags[tag] = nil
 	end
 end
 
+-- Retail names carry a realm in that slot instead of a surname, the tag leaves the wizard and renders empty in texts imported from Forever
 if( not ShadowUF.isForever ) then
 	Tags.defaultTags["surname"] = nil
 end
 
+-- Default tag events
 Tags.defaultEvents = {
 	["totem:timer"]				= "SUF_TOTEM_TIMER",
 	["rune:timer"]				= "SUF_RUNE_TIMER",
@@ -1274,7 +1356,7 @@ Tags.defaultEvents = {
 	["short:druidform"]			= "UNIT_AURA UPDATE_SHAPESHIFT_FORM",
 	["druidform"]				= "UNIT_AURA UPDATE_SHAPESHIFT_FORM",
 	["guild"]					= "UNIT_NAME_UPDATE",
-
+	-- ["per:incheal"]			= "UNIT_HEAL_PREDICTION", -- 12.0: Disabled
 	["abs:incheal"]				= "UNIT_HEAL_PREDICTION",
 	["incheal:name"]			= "UNIT_HEAL_PREDICTION",
 	["incheal"]					= "UNIT_HEAL_PREDICTION",
@@ -1283,8 +1365,10 @@ Tags.defaultEvents = {
 	["incabsorb:name"]			= "UNIT_ABSORB_AMOUNT_CHANGED",
 	["abs:healabsorb"]			= "UNIT_HEAL_ABSORB_AMOUNT_CHANGED",
 	["healabsorb"]				= "UNIT_HEAL_ABSORB_AMOUNT_CHANGED",
-
-	["afk"]						= "PLAYER_FLAGS_CHANGED",
+	-- ["crtabs"]				= "CRTABS",
+	-- ["abs:crtabs"]			= "CRTABS",
+	-- ["crtabs:name"]			= "CRTABS",
+	["afk"]						= "PLAYER_FLAGS_CHANGED", -- Yes, I know it's called PLAYER_FLAGS_CHANGED, but arg1 is the unit including non-players.
 	["afk:time"]				= "PLAYER_FLAGS_CHANGED UNIT_CONNECTION",
 	["status:time"]				= "UNIT_POWER_FREQUENT UNIT_CONNECTION",
 	["pvp:time"]				= "PLAYER_FLAGS_CHANGED",
@@ -1312,7 +1396,7 @@ Tags.defaultEvents = {
 	["levelcolor"]				= "UNIT_LEVEL UNIT_FACTION PLAYER_LEVEL_UP",
 	["lvldifficulty"]			= "UNIT_LEVEL UNIT_FACTION PLAYER_LEVEL_UP",
 	["maxhp"]               	= "UNIT_MAXHEALTH",
-
+	["def:name"]				= "UNIT_NAME_UPDATE UNIT_MAXHEALTH UNIT_HEALTH",
 	["absmaxhp"]				= "UNIT_MAXHEALTH",
 	["maxpp"]               	= "SUF_POWERTYPE:CURRENT UNIT_MAXPOWER",
 	["absmaxpp"]				= "SUF_POWERTYPE:CURRENT UNIT_MAXPOWER",
@@ -1343,24 +1427,27 @@ Tags.defaultEvents = {
 	["scaled:threat"]			= "UNIT_THREAT_SITUATION_UPDATE",
 	["general:sit"]				= "UNIT_THREAT_SITUATION_UPDATE",
 	["color:gensit"]			= "UNIT_THREAT_SITUATION_UPDATE",
-	["unit:scaled:threat"]		= "UNIT_THREAT_SITUATION_UPDATE",
 	["unit:color:sit"]			= "UNIT_THREAT_SITUATION_UPDATE",
 	["unit:situation"]			= "UNIT_THREAT_SITUATION_UPDATE",
 	["monk:chipoints"]			= "SUF_POWERTYPE:CHI UNIT_POWER_FREQUENT",
 }
 
+-- Default update frequencies for tag updating, used if it's needed to override the update speed
+-- or it can't be purely event based
 Tags.defaultFrequents = {
 	["afk"] = 1,
 	["afk:time"] = 1,
 	["status:time"] = 1,
 	["pvp:time"] = 1,
 	["scaled:threat"] = 1,
-	["unit:scaled:threat"] = 1,
-
+	-- 12.0: Disabled
+	--["unit:raid:targeting"] = 0.50,
+	--["unit:raid:assist"] = 0.50,
 	["monk:stagger"] = 0.25,
 	["monk:abs:stagger"] = 0.25
 }
 
+-- Default tag categories
 Tags.defaultCategories = {
 	["totem:timer"]				= "classtimer",
 	["rune:timer"]				= "classtimer",
@@ -1368,10 +1455,12 @@ Tags.defaultCategories = {
 	["abs:incabsorb"]			= "health",
 	["incabsorb"]				= "health",
 	["incabsorb:name"]			= "health",
-
+	-- ["per:incheal"]			= "health", -- 12.0: Disabled
 	["abs:incheal"]				= "health",
 	["incheal"]					= "health",
 	["incheal:name"]			= "health",
+	["abs:healabsorb"]			= "health",
+	["healabsorb"]				= "health",
 	["smart:curmaxhp"]			= "health",
 	["smart:curmaxpp"]			= "health",
 	["afk"]						= "status",
@@ -1411,7 +1500,7 @@ Tags.defaultCategories = {
 	["curmaxpp"]				= "power",
 	["levelcolor"]				= "classification",
 	["lvldifficulty"]			= "classification",
-
+	["def:name"]				= "health",
 	["faction"]					= "classification",
 	["colorname"]				= "misc",
 	["nsrt:name"]				= "misc",
@@ -1444,16 +1533,18 @@ Tags.defaultCategories = {
 	["general:sit"]				= "playerthreat",
 	["color:gensit"]			= "playerthreat",
 	["color:aggro"]				= "playerthreat",
-	["unit:scaled:threat"]		= "threat",
 	["unit:color:sit"]			= "threat",
 	["unit:situation"]			= "threat",
 	["unit:color:aggro"]		= "threat",
-
+	-- 12.0: Disabled
+	--["unit:raid:assist"]		= "raid",
+	--["unit:raid:targeting"] 	= "raid",
 	["monk:chipoints"]			= "classspec",
 	["monk:stagger"]			= "classspec",
 	["monk:abs:stagger"]		= "classspec"
 }
 
+-- Default tag help
 Tags.defaultHelp = {
 	["totem:timer"]				= L["How many seconds a totem has left before disappearing."],
 	["rune:timer"]				= L["How many seconds before a rune recharges."],
@@ -1464,7 +1555,7 @@ Tags.defaultHelp = {
 	["guild"]					= L["Show's the units guild name if they are in a guild."],
 	["short:druidform"]			= L["Short version of [druidform], C = Cat, B = Bear, F = Flight and so on."],
 	["druidform"]				= L["Returns the units current form if they are a druid, Cat for Cat Form, Moonkin for Moonkin and so on."],
-
+	-- ["per:incheal"]			= L["..."], -- 12.0: Disabled
 	["abs:incheal"]				= L["Absolute incoming heal value, if 10,000 healing is incoming it will show 10,000."],
 	["incheal"]					= L["Shorten incoming heal value, if 13,000 healing is incoming it will show 13k."],
 	["abs:healabsorb"]			= L["Absolute heal absorb value, if 16,000 healing will be absorbed, it will show 16,000."],
@@ -1492,8 +1583,8 @@ Tags.defaultHelp = {
 	["level"]					= L["Level without any coloring."],
 	["maxhp"]					= L["Max health, uses a short format, 17750 is formatted as 17.7k, values below 10000 are formatted as is."],
 	["maxpp"]					= L["Max power, uses a short format, 16000 is formatted as 16k, values below 10000 are formatted as is."],
-	["missinghp"]				= L["Amount of health missing, if none is missing nothing is shown. Uses a short format, -18500 is shown as -18.5k, values below 10000 are formatted as is.|n|nIn combat, may show -0 at full health due to secret values."],
-	["missingpp"]				= L["Amount of power missing,  if none is missing nothing is shown. Uses a short format, -13850 is shown as 13.8k, values below 10000 are formatted as is.|n|nIn combat, may show -0 at full power due to secret values."],
+	["missinghp"]				= L["Amount of health missing, if none is missing nothing is shown. Uses a short format, -18500 is shown as -18.5k, values below 10000 are formatted as is."],
+	["missingpp"]				= L["Amount of power missing,  if none is missing nothing is shown. Uses a short format, -13850 is shown as 13.8k, values below 10000 are formatted as is."],
 	["name"]					= L["Unit name"],
 	["server"]					= L["Unit server, if they are from your server then nothing is shown."],
 	["surname"]					= L["Unit surname, empty when the game has no surnames."],
@@ -1508,7 +1599,7 @@ Tags.defaultHelp = {
 	["curmaxpp"]				= L["Current and maximum power, formatted as [curpp]/[maxpp]."],
 	["levelcolor"]				= L["Returns the color code based off of the units level compared to yours. If you cannot attack them then no color is returned."],
 	["lvldifficulty"]			= L["Level colored by the difficulty the game assigns to the unit for your character, like the default target frame. If you cannot attack them then no color is returned."],
-
+	["def:name"]				= L["When the unit is missing health, the [missinghp] tag is shown, when they are at full health then the [name] tag is shown. This lets you see -1000 when they are missing 1000 HP, but their name when they are not missing any."],
 	["faction"]					= L["Units alignment, Thrall will return Horde, Magni Bronzebeard will return Alliance."],
 	["colorname"]				= L["Unit name colored by class.|n|nIn combat, shows uncolored name on enemy units."],
 	["absolutepp"]				= L["Shows current and maximum power in absolute form, 18000 power will be showed as 18000 power."],
@@ -1538,12 +1629,13 @@ Tags.defaultHelp = {
 	["scaled:threat"]			= L["Returns a scaled threat percent of your aggro on your current target, always 0 - 100%."],
 	["general:sit"]				= L["Returns text based on your general threat situation on all units: Aggro for Aggro, High for being near to pulling aggro and Medium as a general warning."],
 	["color:gensit"]			= L["Returns a color code of your general threat situation on all units: Red for Aggro, Orange for High threat and Yellow to watch out."],
-	["unit:scaled:threat"]		= L["Returns the scaled threat percentage for the unit, if you put this on a party member you would see the percentage of how close they are to getting any from any hostile mobs. Always 0 - 100%.|nThis cannot be used on target of target or focus target types of units."],
 	["unit:color:sit"]			= L["Returns the color code for the units threat situation in general: Red for Aggro, Orange for High threat and Yellow to watch out.|nThis cannot be used on target of target or focus target types of units."],
 	["unit:situation"]			= L["Returns text based on the units general threat situation: Aggro for Aggro, High for being close to taking aggro, and Medium as a warning to be wary.|nThis cannot be used on target of target or focus target types of units."],
 	["unit:color:aggro"]		= L["Same as [unit:color:sit] except it only returns red if the unit has aggro, rather than transiting from yellow -> orange -> red."],
 	["color:aggro"]				= L["Same as [color:sit] except it only returns red if you have aggro, rather than transiting from yellow -> orange -> red."],
-
+	-- 12.0: Disabled
+	--["unit:raid:targeting"]		= L["How many people in your raid are targeting the unit, for example if you put this on yourself it will show how many people are targeting you. This includes you in the count!|n|nDisabled - unit identity comparisons are restricted in combat."],
+	--["unit:raid:assist"]		= L["How many people are assisting the unit, for example if you put this on yourself it will show how many people are targeting your target. This includes you in the count!|n|nDisabled - unit identity comparisons are restricted in combat."],
 	["monk:chipoints"]			= L["How many Chi points you currently have."],
 	["monk:stagger"]			= L["Shows the current staggered damage, if 12,000 damage is staggered, shows 12k."],
 	["monk:abs:stagger"]		= L["Shows the absolute staggered damage, if 16,000 damage is staggered, shows 16,000."]
@@ -1555,11 +1647,10 @@ Tags.defaultNames = {
 	["abs:incabsorb"]			= L["Damage absorption (Absolute)"],
 	["incabsorb"]				= L["Damage absorption (Short)"],
 	["incabsorb:name"]			= L["Damage absorption/Name"],
-
+	-- ["per:incheal"]			= L["Incoming heal (Percent)"], -- 12.0: Disabled
 	["incheal:name"]			= L["Incoming heal/Name"],
 	["abs:healabsorb"]			= L["Heal Absorb (Absolute)"],
 	["healabsorb"]				= L["Heal Absorb (Short)"],
-	["unit:scaled:threat"]		= L["Unit scaled threat"],
 	["unit:color:sit"]			= L["Unit colored situation"],
 	["unit:situation"]			= L["Unit situation name"],
 	["hp:color"]				= L["Health color"],
@@ -1610,7 +1701,7 @@ Tags.defaultNames = {
 	["curmaxpp"]				= L["Cur/Max Power (Short)"],
 	["levelcolor"]				= L["Level (Colored)"],
 	["lvldifficulty"]			= L["Level (Colored by difficulty)"],
-
+	["def:name"]				= L["Deficit/Unit Name"],
 	["faction"]					= L["Unit faction"],
 	["colorname"]				= L["Unit name (Class colored)"],
 	["absolutepp"]				= L["Cur/Max power (Absolute)"],
@@ -1638,12 +1729,15 @@ Tags.defaultNames = {
 	["color:gensit"]			= L["Color code for general situation"],
 	["color:aggro"]				= L["Color code on aggro"],
 	["unit:color:aggro"]		= L["Unit color code on aggro"],
-
+	-- 12.0: Disabled
+	--["unit:raid:targeting"]		= L["Raid targeting unit"],
+	--["unit:raid:assist"]		= L["Raid assisting unit"],
 	["monk:chipoints"]			= L["Chi Points"],
 	["monk:stagger"]			= L["Stagger (Monk)"],
 	["monk:abs:stagger"]		= L["Stagger (Monk/Absolute)"]
 }
 
+-- NSRT nickname callback, refresh nsrt tags when nicknames change
 local nsrtFrame = CreateFrame("Frame")
 nsrtFrame:RegisterEvent("PLAYER_LOGIN")
 nsrtFrame:SetScript("OnEvent", function()
@@ -1657,6 +1751,7 @@ nsrtFrame:SetScript("OnEvent", function()
 	end, Tags)
 end)
 
+-- List of event types
 Tags.eventType = {
 	["UNIT_POWER_FREQUENT"] = "power",
 	["UNIT_MAXPOWER"] = "power",
@@ -1685,10 +1780,12 @@ Tags.eventType = {
 	["UPDATE_FACTION"] = "unitless",
 }
 
+-- Tag groups that have a special filter that can't be used on certain units, like the threat API's
 Tags.unitBlacklist = {
 	["threat"]	= "%w+target",
 }
 
+-- Single tags that can only be used on a single unit
 Tags.unitRestrictions = {
 	["pvp:time"] = "player",
 	["totem:timer"] = "player",
@@ -1700,6 +1797,7 @@ Tags.anchorRestriction = {
 	["rune:timer"] = "$runeBar"
 }
 
+-- Event scanner to automatically figure out what events a tag will need
 local function loadAPIEvents()
 	if( Tags.APIEvents ) then return end
 	Tags.APIEvents = {
@@ -1749,12 +1847,13 @@ local function loadAPIEvents()
 	}
 end
 
+-- Scan the actual tag code to find the events it uses
 local alreadyScanned = {}
 function Tags:IdentifyEvents(code, parentTag)
-
+	-- Already scanned this tag, prevents infinite recursion
 	if( parentTag and alreadyScanned[parentTag] ) then
 		return ""
-
+	-- Flagged that we already took care of this
 	elseif( parentTag ) then
 		alreadyScanned[parentTag] = true
 	else
@@ -1762,6 +1861,7 @@ function Tags:IdentifyEvents(code, parentTag)
 		loadAPIEvents()
 	end
 
+	-- Scan our function list to see what APIs are used
 	local eventList = ""
 	for func, events in pairs(self.APIEvents) do
 		if( string.match(code, func) ) then
@@ -1769,11 +1869,13 @@ function Tags:IdentifyEvents(code, parentTag)
 		end
 	end
 
+	-- Scan if they use any tags, if so we need to check them as well to see what content is used
 	for tag in string.gmatch(code, "tagFunc%.(%w+)%(") do
 		local c = ShadowUF.Tags.defaultTags[tag] or ShadowUF.db.profile.tags[tag] and ShadowUF.db.profile.tags[tag].func
 		eventList = eventList .. " " .. self:IdentifyEvents(c, tag)
 	end
 
+	-- Remove any duplicate events
 	if( not parentTag ) then
 		local tagEvents = {}
 		for event in string.gmatch(string.trim(eventList), "%S+") do
@@ -1786,5 +1888,55 @@ function Tags:IdentifyEvents(code, parentTag)
 		end
 	end
 
+	-- And give them our nicely outputted data
 	return string.trim(eventList or "")
 end
+
+
+-- Checker function, makes sure tags are all happy
+--[==[@debug@
+function Tags:Verify()
+	local fine = true
+	for tag, events in pairs(self.defaultEvents) do
+		if( not self.defaultTags[tag] ) then
+			print(string.format("Found event for %s, but no tag associated with it.", tag))
+			fine = nil
+		end
+	end
+
+	for tag, data in pairs(self.defaultTags) do
+		if( not self.defaultTags[tag] ) then
+			print(string.format("Found tag for %s, but no event associated with it.", tag))
+			fine = nil
+		end
+
+		if( not self.defaultHelp[tag] ) then
+			print(string.format("Found tag for %s, but no help text associated with it.", tag))
+			fine = nil
+		end
+
+		if( not self.defaultNames[tag] ) then
+			print(string.format("Found tag for %s, but no name associated with it.", tag))
+			fine = nil
+		end
+
+		if( not self.defaultCategories[tag] ) then
+			print(string.format("Found tag for %s, but no category associated with it.", tag))
+			fine = nil
+		end
+
+		local funct, msg = loadstring("return " .. data)
+		if( not funct and msg ) then
+			print(string.format("Failed to load tag %s.", tag))
+			print(msg)
+			fine = nil
+		else
+			funct("player")
+		end
+	end
+
+	if( fine ) then
+		print("Verified tags, everything is fine.")
+	end
+end
+--@end-debug@]==]

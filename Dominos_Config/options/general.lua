@@ -1,8 +1,12 @@
-﻿
+﻿-- general options for Dominos
+
 local _, Addon = ...
 local ParentAddon = Addon:GetParent()
 local L = Addon:GetLocale()
 
+-- bar count x length. all line up with Blizzard's 12 button pages, except
+-- 8: a controller layer (d-pad and face buttons). other sizes come from
+-- /dom abs
 local ACTION_BAR_SIZES = {
     { 8, 12 },
     { 10, 12 },
@@ -17,6 +21,7 @@ local function sizeKey(count, length)
     return count .. 'x' .. length
 end
 
+-- the presets, then the current size if it isn't one: values, and their order
 local function getSizeChoices()
     local values, order = {}, {}
 
@@ -56,6 +61,7 @@ local actionBarSizeOption = {
     end
 }
 
+-- covers slash commands and profile changes
 local function onActionBarSizeChanged()
     LibStub('AceConfigRegistry-3.0'):NotifyChange(ParentAddon:GetName())
 end
@@ -115,32 +121,6 @@ Addon:AddOptionsPanelOptions("general", {
                 ParentAddon:SetShowMinimap(enable)
             end,
             width = "full",
-        },
-
-        {
-            type = "toggle",
-            name = L.StickyBars,
-
-            get = function()
-                return ParentAddon:Sticky()
-            end,
-
-            set = function(_, enable)
-                ParentAddon:SetSticky(enable)
-            end,
-            width = 1.5,
-        },
-
-        {
-            type = "toggle",
-            name = L.LinkedOpacity,
-            get = function()
-                return ParentAddon:IsLinkedOpacityEnabled()
-            end,
-            set = function(_, enable)
-                ParentAddon:SetLinkedOpacity(enable)
-            end,
-            width = 1.5,
         },
 
         { type = "header", name = L.ActionBarBehavior },

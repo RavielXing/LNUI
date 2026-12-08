@@ -7,6 +7,8 @@ BaseActivity:InitAttr{
     'ActivityID',
     'GroupID',
     'VoiceChat',
+    -- 语音模式（Enum.LFGEntryVoiceMode）：0无、1旧版、2Discord、3自定义。列表的喇叭图标和提示框那行都按它判。
+    'VoiceMode',
     'ItemLevel',
     'HonorLevel',
     'Name',

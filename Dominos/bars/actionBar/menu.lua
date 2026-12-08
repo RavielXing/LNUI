@@ -1,11 +1,14 @@
+-- the context menu for an action bar in config mode
 local _, Addon = ...
 
+-- which parts of a button to show
 local function getAppearanceControls(bar)
     local controls = {}
 
     for _, prop in ipairs(bar.ButtonProps) do
         tinsert(controls, {
             type = 'check',
+            -- a hack to work around naming consistency on my part
             name = (prop == 'Counts' and 'ShowCountText') or ('Show' .. prop),
             get = 'Showing' .. prop,
             set = 'SetShow' .. prop

@@ -62,7 +62,7 @@ CURRENT_SEASON_RAIDS = {
     429, -- 潮缚石窟
 }
 
-
+-- App
 
 MIN_PLAYER_LEVEL = 10
 
@@ -410,11 +410,11 @@ CATEGORY = {
         },
     },
 }
-
-
-
-
-
+--/run a=LFGListFrame.EntryCreation dump(C_LFGList.GetAvailableActivityGroups(a.selectedCategory, bit.bor(a.baseFilters, a.selectedFilters)))
+--/dump C_LFGList.GetActivityGroupInfo(251)
+--/run a=LFGListFrame.EntryCreation dump(C_LFGList.GetAvailableActivities(a.selectedCategory, 0, bit.bor(a.baseFilters, a.selectedFilters)))
+--/dump C_LFGList.GetActivityInfo(657)
+--/dump C_LFGList.GetAvailableActivityGroups(302)
 
 RAID_CLASS_COLORS = {}
 CLASS_ICON_TCOORDS = {}

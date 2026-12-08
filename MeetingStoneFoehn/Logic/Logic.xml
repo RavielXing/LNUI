@@ -15,4 +15,6 @@
     <Script file="CharacterLink.lua"/>
     <!-- 队友钥石的通讯和缓存；界面在Module\PartyKeystoneFrame.lua -->
     <Script file="PartyKeystone.lua"/>
+    <!-- 给扩展插件的门面（页签、设置分类、队友钥石只读）：加载时只建表，方法里才用MainPanel、SettingPanel、PartyKeystone -->
+    <Script file="Extension.lua"/>
 </Ui>

@@ -56,7 +56,8 @@ function GetFullName(name, realm)
     return format('%s-%s', name, realm)
 end
 
-function UnitFullName(unit)
+-- 不叫UnitFullName：共享命名空间里同名会遮住暴雪那个（暴雪返回名字、服务器两个值），本体别处按暴雪用法调就静默拿错。
+function GetUnitFullName(unit)
     return GetFullName(UnitName(unit))
 end
 
@@ -153,10 +154,14 @@ function GetActivityName(activityId, customId)
 end
 
 -- 玩家数据：装等、PvP分数、团队进度
--- 平均装等取GetAverageItemLevel的第一个返回值，暴雪LFGList.lua算“我的装等”也是这个（12.1.5里没有C_PlayerInfo.GetAverageItemLevel）。
+-- GetAverageItemLevel返回平均、装备、PvP三个装等；PvP活动要用第三个，跟暴雪PVP界面一致。
 function GetPlayerItemLevel(isPvP)
-    local avg = GetAverageItemLevel()
-    return floor(avg or 0)
+    local avg, _, pvp = GetAverageItemLevel()
+    local value = isPvP and pvp or avg
+    if issecretvalue(value) then
+        return 0
+    end
+    return floor(value or 0)
 end
 
 local PVP_INDEXS = {[6] = 1, [7] = 1, [8] = 1, [19] = 2}
@@ -249,7 +254,7 @@ GetAutoCompleteItem = setmetatable({}, {
     end,
 })
 
-
+-- ColorMixin
 -- 别删：C_ChallengeMode.GetDungeonScoreRarityColor内部按名字找ColorMixin，插件跑在自己的命名空间里，
 -- 没有这个键就报"unable to find mixin or metatable (ColorMixin)"。
 -- 暴雪的Color.lua在Blizzard_SharedXMLBase里，比所有插件都先加载，_G.ColorMixin一定在。
@@ -311,8 +316,8 @@ function GetSpecificDungeonOverallScoreRarityHex(score)
     return MemoScoreHex(overallScoreHex, C_ChallengeMode.GetSpecificDungeonOverallScoreRarityColor, score)
 end
 
-
-
+-- code from nga
+-- originally sourced from Blizzard_Deprecated/Deprecated_10_1_5.lua
 function GetTexCoordsForRoleSmallCircle(role)
     if (role == 'TANK') then
         return 0, 19 / 64, 22 / 64, 41 / 64

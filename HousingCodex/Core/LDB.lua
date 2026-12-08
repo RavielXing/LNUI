@@ -1,11 +1,11 @@
-
-
-
-
+--[[
+    Housing Codex - LDB.lua
+    LibDataBroker support for broker display addons
+]]
 
 local ADDON_NAME, addon = ...
 
-
+-- Create LDB module
 addon.LDB = {}
 local LDB = addon.LDB
 
@@ -14,9 +14,9 @@ local dataObject = nil
 local libDBIcon = nil
 local brokerPopup = nil
 
-
-
-
+-- ============================================================================
+-- Broker Display Popup (Alt-click configuration)
+-- ============================================================================
 
 local function CreateBrokerPopup()
     if brokerPopup then return brokerPopup end
@@ -31,16 +31,16 @@ local function CreateBrokerPopup()
     popup:SetClampedToScreen(true)
     popup:EnableMouse(true)
 
-    
+    -- ESC closes
     tinsert(UISpecialFrames, "HousingCodexBrokerPopup")
 
-    
+    -- Title
     local title = addon:CreateFontString(popup, "OVERLAY", "GameFontNormal")
     title:SetPoint("TOP", 0, -10)
     title:SetText(L["LDB_POPUP_TITLE"])
     title:SetTextColor(1, 0.82, 0, 1)
 
-    
+    -- Checkbox helper
     local function CreatePopupCheckbox(parent, yOffset, label, settingsKey)
         local check = CreateFrame("CheckButton", nil, parent, "UICheckButtonTemplate")
         check:SetPoint("TOPLEFT", 12, yOffset)
@@ -80,12 +80,12 @@ local function ToggleBrokerPopup(anchorFrame)
     end
 
     local popup = CreateBrokerPopup()
-    
+    -- Refresh checkbox states
     for _, check in ipairs(popup.checks) do
         check:SetChecked(addon.db.settings[check.settingsKey])
     end
 
-    
+    -- Anchor below the clicked frame, or at cursor
     popup:ClearAllPoints()
     if anchorFrame and anchorFrame.GetCenter then
         popup:SetPoint("TOP", anchorFrame, "BOTTOM", 0, -5)
@@ -98,11 +98,11 @@ local function ToggleBrokerPopup(anchorFrame)
     popup:Show()
 end
 
+-- ============================================================================
+-- Click and Tooltip Handlers
+-- ============================================================================
 
-
-
-
-
+-- Shared click handler for LDB and AddonCompartment
 local function HandleClick(clickedFrame, button)
     if button == "LeftButton" then
         if IsAltKeyDown() then
@@ -128,7 +128,7 @@ local function HandleClick(clickedFrame, button)
     end
 end
 
-
+-- Shared tooltip builder for LDB and AddonCompartment
 local function ShowTooltip(tooltip)
     if not tooltip or not tooltip.AddLine then return end
     tooltip:AddLine(L["ADDON_NAME"])
@@ -156,21 +156,21 @@ local function ShowTooltip(tooltip)
     tooltip:AddLine(L["LDB_TOOLTIP_ALT"], 0.5, 0.5, 0.5)
 end
 
-
-
-
+-- ============================================================================
+-- LDB Core
+-- ============================================================================
 
 function LDB:Initialize()
     if dataObject then return end
 
-    
+    -- Check for LibDataBroker availability (provided by broker display addons)
     local LibStub = _G.LibStub
     if not LibStub then return end
 
     local LDBLib = LibStub:GetLibrary("LibDataBroker-1.1", true)
     if not LDBLib then return end
 
-    
+    -- Create data object
     dataObject = LDBLib:NewDataObject(ADDON_NAME, {
         type = "data source",
         icon = "Interface\\AddOns\\HousingCodex\\HC",
@@ -181,12 +181,12 @@ function LDB:Initialize()
 
     addon:Debug("LDB data object created")
 
-    
+    -- Register with LibDBIcon for standalone minimap button
     libDBIcon = LibStub("LibDBIcon-1.0", true)
     if libDBIcon then
         addon.db.minimap = addon.db.minimap or {}
         libDBIcon:Register(ADDON_NAME, dataObject, addon.db.minimap)
-        
+        -- Apply saved visibility setting
         local showButton = addon.db.settings and addon.db.settings.showMinimapButton
         self:SetMinimapShown(showButton)
         addon:Debug("LibDBIcon registered")
@@ -243,11 +243,11 @@ function LDB:UpdateText()
         end
     end
 
-    
+    -- Join segments with "/" or empty for icon-only
     dataObject.text = table.concat(segments, "/")
 end
 
-
+-- Debounced refresh: update broker text (indexes already patched by Data.lua)
 local updatePending = false
 local function DebouncedRefresh()
     if updatePending then return end
@@ -258,7 +258,7 @@ local function DebouncedRefresh()
     end)
 end
 
-
+-- Event handlers
 addon:RegisterInternalEvent("DATA_LOADED", function()
     LDB:UpdateText()
 end)
@@ -271,9 +271,9 @@ addon:RegisterInternalEvent(addon.Events.DECOR_VISIBILITY_CHANGED, function()
     DebouncedRefresh()
 end)
 
-
-
-
+-- ============================================================================
+-- Addon Compartment (built-in minimap dropdown, no libs required)
+-- ============================================================================
 
 function HousingCodex_OnAddonCompartmentClick(addonInfo, button)
     HandleClick(nil, button)

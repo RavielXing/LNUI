@@ -77,10 +77,10 @@ local INSPECT_ATTEMPTS = 3    -- 一个人最多来几轮，观察槽只有一�
 -- 排队时存名字，轮到他再找单位，中间队伍可能已经变了。
 local function FindUnitByName(name)
     for _, unit in IterateGroupUnits() do
-        -- 先判原始名字：UnitFullName（API.lua）里会对名字做字符串处理，secret名字到那一步就报错了。
+        -- 先判原始名字：GetUnitFullName（API.lua）里会对名字做字符串处理，secret名字到那一步就报错了。
         local raw = UnitName(unit)
         if raw and not issecretvalue(raw) then
-            local unitName = UnitFullName(unit)
+            local unitName = GetUnitFullName(unit)
             if not issecretvalue(unitName) and unitName == name then
                 return unit
             end
@@ -208,7 +208,7 @@ function Recent:OnInspectWait()
 end
 
 -- 邀请的那一刻从申请列表抄一份装等记着：等对方点接受进组时，申请人记录早没了。
--- 名字统一用GetFullName的“名字-服务器”写法，跟UnitFullName(unit)对得上。
+-- 名字统一用GetFullName的“名字-服务器”写法，跟GetUnitFullName(unit)对得上。
 local INVITED_KEEP = 1800
 
 function Recent:RememberItemLevel(name, itemLevel)
@@ -337,7 +337,7 @@ function Recent:CacheRecent()
             local role = UnitGroupRolesAssigned(unit)
             local isLeader = UnitIsGroupLeader(unit, LE_PARTY_CATEGORY_HOME)
             if not (issecretvalue(realm) or issecretvalue(class) or issecretvalue(role) or issecretvalue(isLeader)) then
-                local name = UnitFullName(unit)
+                local name = GetUnitFullName(unit)
                 local player = manager:GetUnit(name) or RecentPlayer:New(manager)
 
                 player:SetName(name)

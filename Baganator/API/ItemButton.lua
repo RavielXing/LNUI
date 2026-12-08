@@ -1,4 +1,4 @@
-
+---@class addonTableBaganator
 local addonTable = select(2, ...)
 local iconSettings = {}
 
@@ -7,24 +7,24 @@ local IsEquipment = Syndicator and Syndicator.Utilities.IsEquipment
 local function HasItemLevel(details)
   local classID = select(6, C_Item.GetItemInfoInstant(details.itemLink))
   return
-
+    -- Regular equipment
     classID == Enum.ItemClass.Armor or classID == Enum.ItemClass.Weapon
-
+    -- Profession equipment (retail only)
     or classID == Enum.ItemClass.Profession
-
+    -- Legion Artifact relics (retail only)
     or (classID == Enum.ItemClass.Gem and C_ItemSocketInfo.IsArtifactRelicItem and C_ItemSocketInfo.IsArtifactRelicItem(details.itemLink))
 end
 
 local qualityColors = {
-  [0] = CreateColor(157/255, 157/255, 157/255),
-  [1] = CreateColor(240/255, 240/255, 240/255),
-  [2] = CreateColor(30/255, 178/255, 0/255),
-  [3] = CreateColor(0/255, 112/255, 221/255),
-  [4] = CreateColor(163/255, 53/255, 238/255),
-  [5] = CreateColor(225/255, 96/255, 0/255),
-  [6] = CreateColor(229/255, 204/255, 127/255),
-  [7] = CreateColor(79/255, 196/255, 225/255),
-  [8] = CreateColor(79/255, 196/255, 225/255),
+  [0] = CreateColor(157/255, 157/255, 157/255), -- Poor
+  [1] = CreateColor(240/255, 240/255, 240/255), -- Common
+  [2] = CreateColor(30/255, 178/255, 0/255), -- Uncommon
+  [3] = CreateColor(0/255, 112/255, 221/255), -- Rare
+  [4] = CreateColor(163/255, 53/255, 238/255), -- Epic
+  [5] = CreateColor(225/255, 96/255, 0/255), -- Legendary
+  [6] = CreateColor(229/255, 204/255, 127/255), -- Artifact
+  [7] = CreateColor(79/255, 196/255, 225/255), -- Heirloom
+  [8] = CreateColor(79/255, 196/255, 225/255), -- Blizzard
 }
 
 local expansionIDToText = {
@@ -85,7 +85,7 @@ Baganator.API.RegisterCornerWidget(addonTable.Locales.ITEM_LEVEL, "item_level", 
 end, textInit)
 
 do
-
+  -- Level up (as heirlooms may change ilvl) or timewalking raid begin/end
   local frame = CreateFrame("Frame")
   frame:RegisterEvent("PLAYER_LEVEL_UP")
   frame:RegisterEvent("PLAYER_ENTERING_WORLD")
@@ -102,7 +102,7 @@ do
         addonTable.Utilities.ResetItemLevelCache()
       end
       Baganator.API.RequestItemButtonsRefresh({Baganator.Constants.RefreshReason.ItemWidgets})
-
+    -- Detect entering or leaving a timewalking raid instance
     elseif eventName == "PLAYER_ENTERING_WORLD" then
       local newDifficultyID = GetDungeonDifficultyID()
       if lastDifficultyID ~= nil and lastDifficultyID ~= newDifficultyID and (
@@ -446,6 +446,25 @@ if C_Engraving and C_Engraving.IsEngravingEnabled() then
 end
 
 if addonTable.Constants.IsRetail then
+  -- Baganator.API.RegisterCornerWidget(addonTable.Locales.KEYSTONE_LEVEL, "keystone_level", function(KeystoneText, details)
+    -- local level = details.itemLink:match("keystone:[^:]*:[^:]*:(%d+)")
+    -- if not level then
+      -- return false
+    -- end
+
+    -- KeystoneText:SetText(level)
+    -- local color
+    -- if iconSettings.useQualityColors then
+      -- color = C_ChallengeMode.GetKeystoneLevelRarityColor(tonumber(level))
+    -- end
+
+    -- if color then
+      -- KeystoneText:SetTextColor(color.r, color.g, color.b)
+    -- else
+      -- KeystoneText:SetTextColor(1,1,1)
+    -- end
+    -- return true
+  -- end, textInit, {corner = "top_left", priority = 3})
 
   Baganator.API.RegisterCornerWidget(addonTable.Locales.WARBOUND_ONLY, "warbound_only", function(BindingText, details)
     if IsWarboundOnly(details) then

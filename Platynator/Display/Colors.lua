@@ -1,4 +1,4 @@
-
+---@class addonTablePlatynator
 local addonTable = select(2, ...)
 
 local IsTapped = addonTable.Display.Utilities.IsTappedUnit
@@ -130,7 +130,7 @@ function addonTable.Display.RegisterForColorEvents(frame, settings, defaultColor
         if not frame.colorState.caches[c] then
           frame.colorState.caches[c] = true
           addonTable.Cache:RegisterCallback(frame.unit, c, function()
-            if frame.unit then 
+            if frame.unit then -- Shield against deactivation of the widget
               frame:ColorEventHandler("FORCED")
             end
           end)
@@ -150,7 +150,7 @@ function addonTable.Display.RegisterForColorEvents(frame, settings, defaultColor
     end
   end
 
-  
+  -- Set the color at least once
   frame:ColorEventHandler("FORCED")
 end
 

@@ -1,4 +1,4 @@
-
+-- Adapters/ElvUIAdapter.lua – Dedicated ElvUI cooldown registration
 
 local _, addon = ...
 local C = addon.Constants

@@ -346,6 +346,7 @@ function Activity:Update()
         censored = censored == true
     end
     local voiceChat = info.voiceChat
+    local voiceMode = info.voiceMode
     local iLvl = info.requiredItemLevel
     local honorLevel = info.requiredHonorLevel
     local age = info.age
@@ -355,7 +356,7 @@ function Activity:Update()
     local isDelisted = info.isDelisted
     local leader = info.leaderName
     local numMembers = info.numMembers
-    
+    -- 9.1
     local leaderOverallDungeonScore = info.leaderOverallDungeonScore
     -- 当前副本评分子表跟别的字段一样在出口清洗：表或mapScore、finishedSuccess、bestRunLevel里有secret，
     -- 或者mapScore不是数字，整张当读不到（nil），提示框走“无信息”那行。
@@ -371,7 +372,7 @@ function Activity:Update()
         end
     end
 
-	
+	-- 9.1.5
 	-- 队长PvP评分子表照上面那张一样清洗：表或第1项是secret（首领战/PvP对局里会）就当读不到，评分留0。
 	-- 直接取下标会报错，这一轮后面的队伍都收不进来。rating本身是secret的，下面跟别的字段一起清。
 	local leaderPvpRatingInfo = info.leaderPvpRatingInfo
@@ -421,6 +422,7 @@ function Activity:Update()
         end
     end
     if issecretvalue(voiceChat) then voiceChat = nil end
+    if issecretvalue(voiceMode) then voiceMode = nil end
     if issecretvalue(iLvl) then iLvl = 0 end
     if issecretvalue(honorLevel) then honorLevel = 0 end
     if issecretvalue(age) then age = 0 end
@@ -506,6 +508,7 @@ function Activity:Update()
     self.activityInfo = activityInfo
     self:SetActivityID(put(self:GetActivityID(), activityId))
     self:SetVoiceChat(put(self:GetVoiceChat(), voiceChat ~= '' and voiceChat or nil))
+    self:SetVoiceMode(put(self:GetVoiceMode(), voiceMode))
     self:SetItemLevel(put(self:GetItemLevel(), iLvl))
     self:SetHonorLevel(put(self:GetHonorLevel(), honorLevel or 0))
     -- 年龄只记不比：每次读都在涨，比了revision就每次都涨，列表也就每条单条更新都整屏重画（见Update前changed那段）。
@@ -783,7 +786,22 @@ function Activity:IsItemLevelValid()
     return equipLevel >= required
 end
 
+-- “保留过期队伍”开着时，过期/下架/满员的队伍不从列表里拿掉，标成过期留在原位（LfgService:ExpireActivity），
+-- 字段停在最后一次读到的样子，直到下一次整轮搜索。只在过期时写true，平时不占键。
+function Activity:IsExpired()
+    return self.expired == true
+end
+
+-- 改版本号：提示框、状态图标缓存都按它判要不要重画。排序键不作废，过期行留在原来的位置。
+function Activity:SetExpired()
+    self.expired = true
+    self.revision = (self.revision or 0) + 1
+end
+
 function Activity:IsUnusable()
+    if self.expired then
+        return true
+    end
     local delisted, finished = self:IsDelisted(), self:IsApplicationFinished()
     if issecretvalue(delisted) then delisted = false end
     if issecretvalue(finished) then finished = false end

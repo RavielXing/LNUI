@@ -21,6 +21,7 @@ local function CreateTextureSelector()
     textureSelector:SetPoint("TOPRIGHT", P.Scale(-1), -100)
     textureSelector:SetHeight(235)
 
+    -- add
     local addEB = Cell.CreateEditBox(textureSelector, 355, 20)
     addEB:SetPoint("TOPLEFT", 5, -5)
     addEB.tip = addEB:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
@@ -42,15 +43,16 @@ local function CreateTextureSelector()
     addBtn:SetPoint("TOPLEFT", addEB, "TOPRIGHT", -1, 0)
     addBtn:SetScript("OnClick", function()
         local path = strtrim(addEB:GetText())
-
+        -- check whether exists
         if path ~= "" and not F.TContains(CellDB["customTextures"], path) then
-
+            -- update db
             tinsert(CellDB["customTextures"], path)
-
+            -- reload
             LoadTextures()
         end
     end)
 
+    -- cancel
     local cancelBtn = Cell.CreateButton(textureSelector, L["Cancel"], "red", {70, 20})
     cancelBtn:SetPoint("BOTTOMRIGHT")
     cancelBtn:SetBackdropBorderColor(unpack(Cell.GetAccentColorTable()))
@@ -58,10 +60,12 @@ local function CreateTextureSelector()
         textureSelector:Hide()
     end)
 
+    -- OK
     confirmBtn = Cell.CreateButton(textureSelector, L["Confirm"], "green", {70, 20})
     confirmBtn:SetPoint("BOTTOMRIGHT", cancelBtn, "BOTTOMLEFT", P.Scale(1), 0)
     confirmBtn:SetBackdropBorderColor(unpack(Cell.GetAccentColorTable()))
 
+    -- textures
     local texFrame = Cell.CreateFrame(nil, textureSelector)
     texFrame:Show()
     texFrame:SetPoint("TOPLEFT", addEB, "BOTTOMLEFT", 0, -10)
@@ -69,12 +73,14 @@ local function CreateTextureSelector()
     scrollFrame = Cell.CreateScrollFrame(texFrame, -5, 5)
     scrollFrame:SetScrollStep(55)
 
+    -- current path
     currentTexturePath = textureSelector:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
     currentTexturePath:SetPoint("BOTTOMLEFT", 5, 5)
     currentTexturePath:SetPoint("RIGHT", confirmBtn, "LEFT", -5, 0)
     currentTexturePath:SetJustifyH("LEFT")
     currentTexturePath:SetWordWrap(false)
 
+    -- OnHide
     textureSelector:SetScript("OnHide", function()
         Cell.frames.indicatorsTab.mask:Hide()
         textureSelector:Hide()
@@ -83,12 +89,16 @@ local function CreateTextureSelector()
     end)
 end
 
+-------------------------------------------------
+-- load
+-------------------------------------------------
 LoadTextures = function()
     scrollFrame:Reset()
 
     local builtIns, textures = F.GetTextures()
     textureNum = #textures
 
+    -- create buttons
     for i, path in pairs(textures) do
         local b = buttons[i]
         if not b then
@@ -126,15 +136,16 @@ LoadTextures = function()
                 b:GetScript("OnLeave")(b)
             end)
             b.delBtn:SetScript("OnClick", function()
-
+                -- update db
                 F.TRemove(CellDB["customTextures"], b.path)
-
+                -- reload
                 LoadTextures()
             end)
         end
 
         b.path = path
 
+        -- point
         b:ClearAllPoints()
         b:SetParent(scrollFrame.content)
         b:Show()
@@ -146,12 +157,14 @@ LoadTextures = function()
             b:SetPoint("TOPLEFT", buttons[i-1], "TOPRIGHT", 5, 0)
         end
 
+        -- texture
         if strfind(strlower(path), "^interface") then
             b.tex:SetTexture(path)
         else
             b.tex:SetAtlas(path)
         end
 
+        -- onclick
         b:SetScript("OnClick", function(self, button)
             selectedPath = path
             for j, bb in pairs(buttons) do
@@ -161,12 +174,14 @@ LoadTextures = function()
             end
         end)
 
+        -- delete
         if i > builtIns then
             b.delBtn:Show()
         else
             b.delBtn:Hide()
         end
 
+        -- highlight selected
         if selectedPath == path then
             b:SetBackdropBorderColor(unpack(Cell.GetAccentColorTable()))
         else
@@ -174,15 +189,20 @@ LoadTextures = function()
         end
     end
 
+    -- hide others
     for i = textureNum+1, #buttons do
         buttons[i]:SetParent(nil)
         buttons[i]:ClearAllPoints()
         buttons[i]:Hide()
     end
 
+    -- update height
     scrollFrame:SetContentHeight(50, math.ceil(textureNum/7), 5)
 end
 
+-------------------------------------------------
+-- functions
+-------------------------------------------------
 function F.ShowTextureSelector(selected, callback)
     if not textureSelector then
         CreateTextureSelector()

@@ -12,8 +12,9 @@ local SAVE_VERSION = 1
 -- 对外留着的只读常量：仓库里没人读，外部插件可能按这个名字取，不删。
 Profile.SAVE_VERSION = SAVE_VERSION
 -- 屏蔽名单要留着。IGNORE_LIST是现在的格式；filters是更老的格式，NormBlockList会把它并进IGNORE_LIST再删掉，
--- 这里先删了它，还没归一过的老名单就丢了。关注名单（FOLLOW_LIST，FollowList.lua）跟屏蔽名单一样是玩家攒的名单，也留着。
-local KEEP_ACCOUNT_KEYS = { IGNORE_LIST = true, filters = true, FOLLOW_LIST = true }
+-- 这里先删了它，还没归一过的老名单就丢了。关注名单（FOLLOW_LIST，FollowList.lua）跟屏蔽名单一样是玩家攒的名单，也留着；
+-- 说明模板（DESC_TEMPLATES，Module\DescriptionTemplates.lua）是玩家自己写的文字，同样留着。
+local KEEP_ACCOUNT_KEYS = { IGNORE_LIST = true, filters = true, FOLLOW_LIST = true, DESC_TEMPLATES = true }
 -- 设置页「恢复全部默认设置」点了确认只在账号存档根上记这个标记、重载界面，清理留到下次加载在下面做，范围跟老存档重置一样，只多留最近玩友。
 -- 不当场清：重载下线时还可能有人往存档里写（主面板OnHide记坐标、最近玩友在MEETINGSTONE_DB_SHUTDOWN里落盘），清完又被写回一部分。
 local RESET_ALL_KEY = 'RESET_ALL_PENDING'

@@ -1,3 +1,8 @@
+-- array: List of objects
+-- typeStr: Type to ensure every item is
+--
+-- Returns a new array with only valid entries
+
 
 function Auctionator.Utilities.VerifyListTypes(list, requiredTypeString)
   if list == nil or type(list) ~= "table" then

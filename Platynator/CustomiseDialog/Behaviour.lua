@@ -1,4 +1,4 @@
-
+---@class addonTablePlatynator
 local addonTable = select(2, ...)
 
 local function GetCommonOptions(parent)
@@ -99,7 +99,7 @@ local function GetCommonOptions(parent)
     addonTable.Config.Set(addonTable.Config.Options.SHOW_FRIENDLY_IN_INSTANCES, value)
     addonTable.CallbackRegistry:TriggerEvent("RefreshStateChange", {
       [addonTable.Constants.RefreshReason.ShowBehaviour] = true,
-      
+      --[addonTable.Constants.RefreshReason.Design] = true,
     })
   end)
   friendlyInInstancesDropdown:SetPoint("TOP", allFrames[#allFrames], "BOTTOM", 0, -30)

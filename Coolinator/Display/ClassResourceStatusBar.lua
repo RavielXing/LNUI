@@ -1,4 +1,4 @@
-
+---@class addonTableCoolinator
 local addonTable = select(2, ...)
 
 local LSM = LibStub("LibSharedMedia-3.0")
@@ -600,7 +600,7 @@ local function GenerateEssenceResource(label)
       self.statusBar:SetValue(partial)
       self:SetScript("OnUpdate", function()
         partial = UnitPartialPower("player", secondaryResource)
-        if partial < self.statusBar:GetValue() then 
+        if partial < self.statusBar:GetValue() then -- Gone backwards, so we're done
           self.statusBar:SetValue(1000, Enum.StatusBarInterpolation.ExponentialEaseOut)
           self.border:SetVertexColor(self.details.border.readyColor.r, self.details.border.readyColor.g, self.details.border.readyColor.b)
           self:SetScript("OnUpdate", nil)

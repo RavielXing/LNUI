@@ -1,4 +1,5 @@
-
+-- Copy-and-pasted from -- Interface/AddOns/Blizzard_UIPanels_Game/Mainline/ContainerFrame.lua
+---@class addonTableBaganator
 local addonTable = select(2, ...)
 
 local function ContainerFrame_IsMainBank(id)
@@ -60,6 +61,7 @@ local function AddButtons_BagCleanup(description, bagID)
     checkbox:SetResponse(MenuResponse.Close);
   end
 
+  -- ignore junk selling from this bag or backpack
   if not ContainerFrame_IsMainBank(bagID) then
     local function IsSelected()
       if ContainerFrame_IsBackpack(bagID) then

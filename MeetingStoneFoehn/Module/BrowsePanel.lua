@@ -182,7 +182,7 @@ local function InitActivityColumns(ActivityList)
             sortHandler = ActivityList:GetSortHandler(),
         }, {
         key = 'Title',
-        text = L['活动标题'],
+        text = L['队伍标题'],
         style = 'LEFT',
         width = 180,
         showHandler = function(activity)
@@ -200,7 +200,7 @@ local function InitActivityColumns(ActivityList)
         end,
     }, {
         key = 'ActivityName',
-        text = L['活动类型'],
+        text = L['队伍类型'],
         style = 'LEFT',
         width = 190,
         showHandler = function(activity)
@@ -223,7 +223,8 @@ local function InitActivityColumns(ActivityList)
             return activity:GetTypeSortValue()
         end,
         formatHandler = function(grid, activity)
-            if activity:IsDelisted() or activity:IsApplication() then
+            -- 过期留着的行（保留过期队伍）也不能选中。
+            if activity:IsDelisted() or activity:IsApplication() or activity:IsExpired() then
                 grid:GetParent():SetSelectable(false)
 
                 if activity == ActivityList:GetSelectedItem() then
@@ -431,6 +432,10 @@ local function InitActivityListCallbacks(self, ActivityList)
         if not Private_EnableQuickJoin or not activity then
             return
         end
+        -- 过期留着的行双击什么都不做（行是灰的、提示框写着已过期）。
+        if activity:IsExpired() then
+            return
+        end
         if self.pressedBefore ~= activity or self.pressedLast ~= activity then
             Restriction:NotifyBlocked(L['列表刚刷新，这一行换了队伍，请重新双击'])
             return
@@ -459,6 +464,10 @@ local function InitActivityListCallbacks(self, ActivityList)
         MainPanel:CloseTooltip()
     end)
     ActivityList:SetCallback('OnItemMenu', function(_, itemButton, activity)
+        -- 过期留着的行没有右键菜单。
+        if activity and activity:IsExpired() then
+            return
+        end
         self:ToggleActivityMenu(itemButton, activity)
     end)
     -- 图标列自己不弹提示；老农粉丝那行提示由BrowseFanIcon挂OnGridEnter_@，离开时这里统一收。
@@ -579,7 +588,7 @@ local function CreateResultBlockers(self, ActivityList)
         do
             Button:SetPoint('CENTER', 0, -20)
             Button:SetSize(120, 22)
-            Button:SetText(L['创建活动'])
+            Button:SetText(L['创建队伍'])
             Button:SetScript('OnClick', function()
                 CreatePanel:OpenFor(self.ActivityDropdown:GetValue())
             end)
@@ -650,7 +659,7 @@ local function CreateActivityDropdown(self)
     local ActivityLabel = self:CreateFontString(nil, 'ARTWORK', 'GameFontHighlight')
     do
         ActivityLabel:SetPoint('TOPLEFT', MainPanel, 'TOPLEFT', 70, -30)
-        ActivityLabel:SetText(L['活动类型'])
+        ActivityLabel:SetText(L['队伍类型'])
     end
 
     local ActivityDropdown = UI:GetClass('Dropdown'):New(self)
@@ -659,7 +668,7 @@ local function CreateActivityDropdown(self)
         ActivityDropdown:SetSize(170, 26)
         ActivityDropdown:SetMaxItem(20)
         ActivityDropdown:SetDefaultValue(0)
-        ActivityDropdown:SetDefaultText(L['请选择活动类型'])
+        ActivityDropdown:SetDefaultText(L['请选择队伍类型'])
         ActivityDropdown:SetCallback('OnSelectChanged', function(_, data, ...)
             -- 跟着活动类型变的功能（过滤面板换模式、队友钥石按钮显隐）各自收这条消息，浏览页不用知道有哪些。
             -- 放在InSet()外面：SetValue重入那次data不全，但GetItem()已经是新的。收消息的那边还没装上时（登录前恢复上次搜索）没人收。
@@ -763,7 +772,7 @@ local function CreateAdvFilterPanel(self, ActivityList)
         declinedCheckBox:SetPoint('TOPLEFT', self.filters[#self.filters], 'BOTTOMLEFT')
         declinedCheckBox:SetText(L['过滤已拒绝队伍'])
         UI:Embed(declinedCheckBox, 'Tooltip')
-        declinedCheckBox:SetTooltip(L['过滤已拒绝队伍'], L['隐藏我申请过、被队长拒绝了的队伍，所有活动类型都生效。'])
+        declinedCheckBox:SetTooltip(L['过滤已拒绝队伍'], L['隐藏我申请过、被队长拒绝了的队伍，所有队伍类型都生效。'])
         declinedCheckBox:SetTooltipAnchor('ANCHOR_RIGHT')
         declinedCheckBox:SetScript('OnClick', function()
             Profile:SetExtra('HIDE_DECLINED', declinedCheckBox:GetChecked() and true or false)
@@ -801,7 +810,7 @@ local function CreateAdvFilterPanel(self, ActivityList)
         initialSpecCheckBox:SetText(L['过滤所有包含初始职业的队伍'])
         UI:Embed(initialSpecCheckBox, 'Tooltip')
         initialSpecCheckBox:SetTooltip(L['过滤所有包含初始职业的队伍'],
-            L['队伍里只要有人还没选专精（客户端显示“初始”）就隐藏这支队伍，所有活动类型都生效。'])
+            L['队伍里只要有人还没选专精（客户端显示“初始”）就隐藏这支队伍，所有队伍类型都生效。'])
         initialSpecCheckBox:SetTooltipAnchor('ANCHOR_RIGHT')
         initialSpecCheckBox:SetScript('OnClick', function()
             Profile:SetExtra('HIDE_INITIAL_SPEC', initialSpecCheckBox:GetChecked() and true or false)
@@ -893,7 +902,7 @@ local function CreateFooter(self)
     do
         -- 右下角让出拉伸把手（14宽，见FoehnUI的ResizeGrip.lua），只往左挪，高度不动。
         ActivityTotals:SetPoint('BOTTOMRIGHT', MainPanel, -20, 7)
-        ActivityTotals:SetFormattedText(L['活动总数：%d/%d'], 0, 0)
+        ActivityTotals:SetFormattedText(L['队伍总数：%d/%d'], 0, 0)
     end
 
     -- 图例（左下角“图示”，悬停列出各状态图标）
@@ -924,19 +933,19 @@ local function CreateFooter(self)
             GameTooltip:SetText(L['图示'])
             GameTooltip:AddLine(
                 format([[|TInterface\AddOns\MeetingStoneFoehn\Media\Icons:20:20:0:0:256:32:64:96:0:32|t %s]],
-                    L['我的活动']), 1, 1, 1)
+                    L['我的队伍']), 1, 1, 1)
             GameTooltip:AddLine(format(
                 [[|TInterface\AddOns\MeetingStoneFoehn\Media\Icons:20:20:0:0:256:32:96:128:0:32|t %s]],
-                L['已加入活动']), 1, 1, 1)
+                L['已加入队伍']), 1, 1, 1)
             GameTooltip:AddLine(format(
                 [[|TInterface\AddOns\MeetingStoneFoehn\Media\Icons:20:20:0:0:256:32:128:160:0:32|t %s]],
-                L['申请中活动']), 1, 1, 1)
+                L['申请中队伍']), 1, 1, 1)
             GameTooltip:AddLine(format([[|TInterface\AddOns\MeetingStoneFoehn\Media\Icons:20:20:0:0:256:32:0:32:0:32|t %s]],
-                L['好友或公会成员参与的活动']), 1, 1, 1)
+                L['好友或公会成员参与的队伍']), 1, 1, 1)
             -- 没装整合包时粉丝整套关着（FanList.Enabled），这行也不列。
             if Addon.FanList.Enabled() then
                 GameTooltip:AddLine(format([[|TInterface\AddOns\MeetingStoneFoehn\Media\laonong.tga:20:20:0:0:256:256:0:256:0:256|t %s]],
-                    L['老农粉丝参与的活动']), 1, 1, 1)
+                    L['老农粉丝参与的队伍']), 1, 1, 1)
             end
             GameTooltip:Show()
         end)
@@ -993,7 +1002,7 @@ end
 function BrowsePanel:OnInitialize()
     -- 语言筛选归玩家自己管：暴雪预创建队伍搜索页的筛选菜单自带语言勾选（LFGListSearchPanel_SetupLanguageFilter），
     -- 存的就是我们搜索时读的那份（C_LFGList.GetLanguageSearchFilter），这里不替玩家改。
-    MainPanel:RegisterPanel(L['查找活动'], self, 5, 100)
+    MainPanel:RegisterPanel(L['查找队伍'], self, 5, 100)
 
     self.filters = {}
 
@@ -1228,10 +1237,10 @@ end
 -- 右下角活动总数那行：受限时在后面挂一句黄字，不另加控件、不动布局。用短文案，分数过滤挪到底栏后空间不够。
 function BrowsePanel:UpdateActivityTotals()
     if Restriction:IsRestricted() then
-        self.ActivityTotals:SetFormattedText(L['活动总数：%d/%d'] .. '  |cffffd200%s|r',
+        self.ActivityTotals:SetFormattedText(L['队伍总数：%d/%d'] .. '  |cffffd200%s|r',
             self.ActivityList:GetItemCount(), LfgService:GetActivityCount(), L['受限·暂停'])
     else
-        self.ActivityTotals:SetFormattedText(L['活动总数：%d/%d'],
+        self.ActivityTotals:SetFormattedText(L['队伍总数：%d/%d'],
             self.ActivityList:GetItemCount(), LfgService:GetActivityCount())
     end
 end
@@ -1394,7 +1403,7 @@ end
 -- 暴雪的LFGListApplicationDialog_Show一上来就拿GetSearchResultInfo(id).activityIDs[1]去比较：
 -- 表没了（队伍撤了）或受限场景里是secret，由插件调起的这段执行就报错、申请框打不开。先自己读一遍，读不到就提示，不调它。
 function BrowsePanel:SignUp(activity)
-    if not activity then
+    if not activity or activity:IsExpired() then
         return
     end
     local id = activity:GetID()
@@ -1965,7 +1974,7 @@ end
 -- 拿它比会把“从英雄放宽到英雄+普通”当成没变，放宽就永远不提示。
 -- 头一下有变化就提示并开FILTER_COOLDOWN秒冷却，基准另记一份（filterCooldownBase）；冷却里只记shownPush、不再提示，
 -- 到点再比一次（OnFilterCooldown）。参数没变的不提示也不开冷却；没有shownPush（还没搜过、刚接过任务搜索）时这一下只记基准，从下一次变化起才比。
-
+--
 -- 被节流的退避冷却里（throttleCooldown）这一下搜不出去、按钮灰着也不闪（见Search）：参数变了就记一笔throttleFilterHint，
 -- 冷却结束时再看要不要闪（OnRefreshTimer）。
 -- 改回了最后一次真搜的那份（sentPush）：撤掉过滤引起的闪和想搜、退避期间那笔（UndoFilterHint），不再提示也不开冷却。

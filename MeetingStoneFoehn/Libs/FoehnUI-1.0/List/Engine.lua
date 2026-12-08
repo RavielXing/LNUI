@@ -2,17 +2,17 @@
 -- 第i个可滚行固定由池里第(i-1)%池大小+1个行来画，行挂在行摞上第i行的位置，滚动时整摞一起挪。
 -- 往下滚一行，顶上那行出去、底下进来一行，进来的正好接上出去那行的槽位：只给它挂新位置、画一遍，
 -- 还露着的行内容和位置都不用动。
-
+--
 -- 两条路：
 --   数据刷新（Refresh）：推迟到下一帧，判令牌→排序→过滤→对选中→量尺寸和滚动范围→摆行；
 --   滚动（滚轮、拖滑块、SetOffset）：推迟到下一帧，只摆行，不排序、不过滤、不重算滚动范围。
 -- 两条路都推迟到同一个OnUpdate里跑，同一帧里有数据刷新就只跑数据刷新（它本身也摆行）。
-
+--
 -- 位置按像素算（top：滚动区顶边对着数据第几个像素）。对外仍是行号：offset是"顶上那一整行"，
 -- 业务调ScrollToRow/SetOffset、点箭头、滚轮都落在整行上；只有拖滚动条按像素停在哪算哪（pixelTop）。
 -- 滚轮不一帧跳到位：drawTop是正在画的位置，每帧往目标挪一截（UI:Glide），这期间只挪行摞、同步滑块，
 -- 有行进出才补画进来的那几行。
-
+--
 -- 一行换画另一条时，SetID、SetHeight、SetChecked、Show、FireFormat一个都不能省：
 -- 行的点击、提示框、双击报名都是拿GetID()去取数据的，省掉一次行号就停在上一条上。
 -- 量过数据（数据刷新、改尺寸）以后所有露着的行都重画，跟以前一样；分组列表有行进出时，
@@ -345,7 +345,7 @@ function Engine:GetSingularAdapter()
     return self.singularAdapter
 end
 
--- 只有一个引擎。业务已经不调这几个了，留着给调试脚本和外部脚本按老名字调不报错。
+-- 只有一个引擎。业务已经不调这几个了，留着给外部脚本按老名字调不报错。
 function Engine:SetEngine()
 end
 
@@ -822,7 +822,7 @@ function Engine:LayoutRows()
             shown = last - first + 1
         end
 
-        -- 行摞跟着top走（行挂在它上面固定的位置）；stackShift是不足一行的那段，调试和台子按它还原位置。
+        -- 行摞跟着top走（行挂在它上面固定的位置）；stackShift是不足一行的那段，用来还原滚动位置。
         self.stackShift = top - (first - 1) * step
         if top ~= self.stackTop then
             local stack = self.rowStack
@@ -934,7 +934,7 @@ function Engine:ApplyGroups(first, shown)
     end
 end
 
--- 可见行（皮肤、"无结果"遮罩定位、调试脚本都读这些）
+-- 可见行（皮肤、"无结果"遮罩定位、外部脚本都读这些）
 function Engine:GetShownCount()
     local buttons = self.buttons
     for i = #buttons, 1, -1 do

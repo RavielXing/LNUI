@@ -1,7 +1,7 @@
-
+---@class addonTableCoolinator
 local addonTable = select(2, ...)
 
-
+-- Needed to prevent multi-selected widgets breaking
 local function Apply(tbl, to)
   for key, val in pairs(tbl) do
     if type(val) == "table" then
@@ -143,6 +143,16 @@ function addonTable.Core.DeletePreset(label, details)
   for specID, designs in pairs(addonTable.Config.Get(addonTable.Config.Options.DESIGNS)) do
     for _, d in pairs(designs) do
       RemovePresetFromDesign(label, details, d)
+    end
+  end
+
+  for specID, designs in pairs(addonTable.Config.Get(addonTable.Config.Options.ACTION_BARS)) do
+    for _, associations in pairs(designs) do
+      for key, kindMapping in pairs(associations.mapping) do
+        for _, d in pairs(kindMapping) do
+          RemovePresetFromDesign(label, details, {entries = {d}})
+        end
+      end
     end
   end
 

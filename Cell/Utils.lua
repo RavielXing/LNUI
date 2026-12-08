@@ -1,15 +1,23 @@
-
+---@class Cell
 local Cell = select(2, ...)
 local L = Cell.L
-
+---@class CellFuncs
 local F = Cell.funcs
-
+---@type CellIndicatorFuncs
 local I = Cell.iFuncs
 
 Cell.vars.playerFaction = UnitFactionGroup("player")
 
+-------------------------------------------------
+-- game version
+-------------------------------------------------
 Cell.isAsian = LOCALE_zhCN or LOCALE_zhTW or LOCALE_koKR
 
+-- 2026-08-11: this fork is RETAIL ONLY. Every Classic support file (TOCs, Core_*,
+-- UnitButton_*, per-flavour defaults and loaders) has been deleted; the flavour flags are
+-- pinned so the ~156 remaining `if Cell.isVanilla ...` branches are unreachable dead code
+-- rather than a live code path nobody tests. Fold them out opportunistically when touching
+-- the surrounding code -- do NOT reintroduce a Classic branch.
 Cell.isRetail = true
 Cell.isVanilla = false
 Cell.isTBC = false
@@ -26,10 +34,15 @@ Cell.isMists = false
 Cell.isForever = (WOW_PROJECT_CAMELOT ~= nil and WOW_PROJECT_ID == WOW_PROJECT_CAMELOT)
     or (WOW_PROJECT_FOREVER ~= nil and WOW_PROJECT_ID == WOW_PROJECT_FOREVER) or false
 
+-- still real version checks WITHIN retail, keep them honest
 -- (永恆的 build 是 1.60.1，但秘密值規則跟 Midnight 一樣，直接算 Midnight；正式服這行跟原本等價)
 Cell.isMidnight = Cell.isForever or select(4, GetBuildInfo()) >= 120000
 Cell.isTWW = LE_EXPANSION_LEVEL_CURRENT == LE_EXPANSION_WAR_WITHIN
 
+-------------------------------------------------
+-- 12.0+ API compatibility shims
+-------------------------------------------------
+-- IsEncounterInProgress moved to C_InstanceEncounter namespace in 12.0
 if not IsEncounterInProgress and C_InstanceEncounter and C_InstanceEncounter.IsEncounterInProgress then
     IsEncounterInProgress = C_InstanceEncounter.IsEncounterInProgress
 end
@@ -48,6 +61,9 @@ elseif Cell.isVanilla then
     Cell.flavor = "vanilla"
 end
 
+-------------------------------------------------
+-- class
+-------------------------------------------------
 local localizedClass
 if Cell.isRetail then
     localizedClass = LocalizedClassList()
@@ -61,7 +77,20 @@ local classFileToID = {}
 local classIDToFile = {}
 
 do
-
+    -- WARRIOR = 1,
+    -- PALADIN = 2,
+    -- HUNTER = 3,
+    -- ROGUE = 4,
+    -- PRIEST = 5,
+    -- DEATHKNIGHT = 6,
+    -- SHAMAN = 7,
+    -- MAGE = 8,
+    -- WARLOCK = 9,
+    -- MONK = 10,
+    -- DRUID = 11,
+    -- DEMONHUNTER = 12,
+    -- EVOKER = 13,
+    --! GetNumClasses returns the highest class ID (NOT IN CLASSIC)
     local highestClassID = GetNumClasses()
     if highestClassID < 11 then highestClassID = 11 end
     for i = 1, highestClassID do
@@ -102,6 +131,9 @@ function F.GetSortedClasses()
     return F.Copy(sortedClasses)
 end
 
+-------------------------------------------------
+-- Classic
+-------------------------------------------------
 if Cell.isCata then
     function F.GetActiveTalentInfo()
         local which = GetActiveTalentGroup() == 1 and L["Primary Talents"] or L["Secondary Talents"]
@@ -121,7 +153,8 @@ elseif Cell.isWrath or Cell.isTBC or Cell.isVanilla then
                 maxPoints = pointsSpent
                 specIcon = icon
                 specName = name
-
+            -- elseif pointsSpent == maxPoints then
+            --     specIcon = 132148
             end
         end
 
@@ -129,6 +162,55 @@ elseif Cell.isWrath or Cell.isTBC or Cell.isVanilla then
     end
 end
 
+-- local specRoles = {
+--     ["DeathKnightBlood"] = "DAMAGER",
+--     ["DeathKnightFrost"] = "TANK",
+--     ["DeathKnightUnholy"] = "DAMAGER",
+
+--     ["DruidRestoration"] = "HEALER",
+--     ["DruidBalance"] = "DAMAGER",
+--     -- ["DruidFeralCombat"] = nil,
+
+--     ["HunterBeastMastery"] = "DAMAGER",
+--     ["HunterSurvival"] = "DAMAGER",
+--     ["HunterMarksmanship"] = "DAMAGER",
+
+--     ["MageFrost"] = "DAMAGER",
+--     ["MageArcane"] = "DAMAGER",
+--     ["MageFire"] = "DAMAGER",
+
+--     ["PaladinHoly"] = "HEALER",
+--     ["PaladinCombat"] = "DAMAGER",
+--     ["PaladinProtection"] = "TANK",
+
+--     ["PriestShadow"] = "DAMAGER",
+--     ["PriestHoly"] = "HEALER",
+--     ["PriestDiscipline"] = "HEALER",
+
+--     ["RogueCombat"] = "DAMAGER",
+--     ["RogueSubtlety"] = "DAMAGER",
+--     ["RogueAssassination"] = "DAMAGER",
+
+--     ["ShamanElementalCombat"] = "DAMAGER",
+--     ["ShamanEnhancement"] = "DAMAGER",
+--     ["ShamanRestoration"] = "HEALER",
+
+--     ["WarlockSummoning"] = "DAMAGER",
+--     ["WarlockDestruction"] = "DAMAGER",
+--     ["WarlockCurses"] = "DAMAGER",
+
+--     ["WarriorArms"] = "DAMAGER",
+--     ["WarriorFury"] = "DAMAGER",
+--     ["WarriorProtection"] = "TANK",
+-- }
+
+-- function F.GetPlayerRole()
+
+-- end
+
+-------------------------------------------------
+-- color
+-------------------------------------------------
 function F.ConvertRGB(r, g, b, desaturation)
     if not desaturation then desaturation = 1 end
     r = r / 255 * desaturation
@@ -171,6 +253,21 @@ function F.ConvertHEXToRGB(hex)
     return tonumber("0x"..hex:sub(1,2)), tonumber("0x"..hex:sub(3,4)), tonumber("0x"..hex:sub(5,6))
 end
 
+-- https://wowpedia.fandom.com/wiki/ColorGradient
+-- function F.ColorGradient(perc, r1,g1,b1, r2,g2,b2, r3,g3,b3)
+--     perc = perc or 1
+--     if perc >= 1 then
+--         return r3, g3, b3
+--     elseif perc <= 0 then
+--         return r1, g1, b1
+--     end
+
+--     local segment, relperc = math.modf(perc * 2)
+--     local rr1, rg1, rb1, rr2, rg2, rb2 = select((segment * 3) + 1, r1,g1,b1, r2,g2,b2, r3,g3,b3)
+
+--     return rr1 + (rr2 - rr1) * relperc, rg1 + (rg2 - rg1) * relperc, rb1 + (rb2 - rb1) * relperc
+-- end
+
 function F.ColorGradient(perc, c1, c2, c3, lowBound, highBound)
     local r1, g1, b1 = c1[1], c1[2], c1[3]
     local r2, g2, b2 = c2[1], c2[2], c2[3]
@@ -212,12 +309,25 @@ function F.ColorThreshold(perc, c1, c2, c3, lowBound, highBound, useThresholdCol
     end
 end
 
+--! From ColorPickerAdvanced by Feyawen-Llane
+--[[ Convert RGB to HSV ---------------------------------------------------
+    Inputs:
+        r = Red [0, 1]
+        g = Green [0, 1]
+        b = Blue [0, 1]
+    Outputs:
+        H = Hue [0, 360]
+        S = Saturation [0, 1]
+        B = Brightness [0, 1]
+]]--
 function F.ConvertRGBToHSB(r, g, b)
     local colorMax = max(max(r, g), b)
     local colorMin = min(min(r, g), b)
     local delta = colorMax - colorMin
     local H, S, B
 
+    -- WoW's LUA doesn't handle floating point numbers very well (Somehow 1.000000 != 1.000000   WTF?)
+    -- So we do this weird conversion of, Number to String back to Number, to make the IF..THEN work correctly!
     colorMax = tonumber(format("%f", colorMax))
     r = tonumber(format("%f", r))
     g = tonumber(format("%f", g))
@@ -252,6 +362,16 @@ function F.ConvertRGBToHSB(r, g, b)
     return H, S, B
 end
 
+--[[ Convert HSB to RGB ---------------------------------------------------
+    Inputs:
+        h = Hue [0, 360]
+        s = Saturation [0, 1]
+        b = Brightness [0, 1]
+    Outputs:
+        R = Red [0,1]
+        G = Green [0,1]
+        B = Blue [0,1]
+]]--
 function F.ConvertHSBToRGB(h, s, b)
     local chroma = b * s
     local prime = (h / 60) % 6
@@ -300,6 +420,9 @@ function F.InvertColor(r, g, b)
     return 1 - r, 1 - g, 1 - b
 end
 
+-------------------------------------------------
+-- number
+-------------------------------------------------
 function F.Round(num, numDecimalPlaces)
     if numDecimalPlaces and numDecimalPlaces >= 0 then
         local mult = 10 ^ numDecimalPlaces
@@ -353,6 +476,9 @@ else
     end
 end
 
+-------------------------------------------------
+-- string
+-------------------------------------------------
 function F.UpperFirst(str, lowerOthers)
     if lowerOthers then
         str = strlower(str)
@@ -365,7 +491,7 @@ function F.SplitToNumber(sep, str)
 
     local ret = {strsplit(sep, str)}
     for i, v in ipairs(ret) do
-        ret[i] = tonumber(v) or ret[i]
+        ret[i] = tonumber(v) or ret[i] -- keep non number
     end
     return unpack(ret)
 end
@@ -421,6 +547,9 @@ function F.FitWidth(fs, text, alignment)
     end
 end
 
+-------------------------------------------------
+-- table
+-------------------------------------------------
 function F.Getn(t)
     local count = 0
     for _ in next, t do
@@ -547,19 +676,19 @@ function F.Sort(t, k1, order1, k2, order2, k3, order3)
         if a[k1] ~= b[k1] then
             if order1 == "ascending" then
                 return a[k1] < b[k1]
-            else
+            else -- "descending"
                 return a[k1] > b[k1]
             end
         elseif k2 and order2 and a[k2] ~= b[k2] then
             if order2 == "ascending" then
                 return a[k2] < b[k2]
-            else
+            else -- "descending"
                 return a[k2] > b[k2]
             end
         elseif k3 and order3 and a[k3] ~= b[k3] then
             if order3 == "ascending" then
                 return a[k3] < b[k3]
-            else
+            else -- "descending"
                 return a[k3] > b[k3]
             end
         end
@@ -691,7 +820,7 @@ function F.FilterInvalidSpells(t)
         local spellId
         if type(t[i]) == "number" then
             spellId = t[i]
-        else
+        else -- table
             spellId = t[i][1]
         end
         if not F.GetSpellInfo(spellId) then
@@ -700,9 +829,22 @@ function F.FilterInvalidSpells(t)
     end
 end
 
+-------------------------------------------------
+-- general
+-------------------------------------------------
+-- function F.GetRealmName()
+--     return string.gsub(GetRealmName(), " ", "")
+-- end
+
 function F.UnitFullName(unit)
     if not unit or not UnitIsPlayer(unit) then return end
 
+    -- fix from MiliUI: read UnitName directly instead of going through GetUnitName. 12.1 hands
+    -- back a SECRET name and realm for players whose identity is restricted (eg. a target outside
+    -- the group), and GetUnitName tests `server ~= ""` -- Blizzard's code, but running on our
+    -- tainted stack, so the comparison is blamed on Cell.
+    -- A full name only exists to be a lookup key (nicknames, supporters, blacklist), and a secret
+    -- can never be a key, so an unreadable identity has no full name: return nil.
     local name, server = UnitName(unit)
     if not name or F.IsSecretValue(name) or F.IsSecretValue(server) then return end
 
@@ -711,12 +853,33 @@ function F.UnitFullName(unit)
     end
 
     server = GetNormalizedRealmName()
-
+    --? server might be nil in some cases?
     if server then
         name = name.."-"..server
     end
 
     return name
+end
+
+-- fix from MiliUI: 《魔獸世界：永恆》的角色有姓氏、沒有伺服器。UnitName 的第二個回傳在永恆是姓氏、
+-- 在正式服是伺服器名 ⇒ 正式服一律回 nil；沒姓氏（NPC、空字串）也回 nil。
+-- 受限單位的姓氏可能是秘密字串：只判 nil、明文才比空字串，秘密的原樣交回（串接與 SetText 都吃秘密字串）。
+-- 這裡只取資料，要不要顯示由 F.AppendSurname 在畫的時候判斷。
+function F.UnitSurname(unit)
+    if not Cell.isForever or not unit then return end
+    local _, surname = UnitName(unit)
+    if surname == nil then return end
+    if F.IsValueNonSecret(surname) and surname == "" then return end
+    return surname
+end
+
+-- fix from MiliUI: 名字後面接姓氏（「一般 → 其他」的「名字顯示姓氏」，預設開；鍵不存在也算開）。
+-- 跟 MiliUI_UnitFrames 的 [name] 同一套規則：名＋空格＋姓（暴雪自己的顯示也是空格）。
+-- name／surname 都可能是秘密字串，直接串接，不做比較。
+function F.AppendSurname(name, surname)
+    if name == nil or surname == nil then return name end
+    if CellDB and CellDB["general"] and CellDB["general"]["showSurname"] == false then return name end
+    return name .. " " .. surname
 end
 
 function F.ToShortName(fullName)
@@ -733,6 +896,12 @@ function F.FormatTime(s)
     end
     return "%ds", floor(s)
 end
+
+-- function F.SecondsToTime(seconds)
+--     local m = seconds / 60
+--     local s = seconds % 60
+--     return format("%d:%02d", m, s)
+-- end
 
 local SEC = _G.SPELL_DURATION_SEC
 local MIN = _G.SPELL_DURATION_MIN
@@ -758,17 +927,37 @@ function F.SecondsToTime(seconds)
     end
 end
 
+-------------------------------------------------
+-- unit buttons
+-------------------------------------------------
 local combinedHeader = "CellRaidFrameHeader0"
 local separatedHeaders = {"CellRaidFrameHeader1", "CellRaidFrameHeader2", "CellRaidFrameHeader3", "CellRaidFrameHeader4", "CellRaidFrameHeader5", "CellRaidFrameHeader6", "CellRaidFrameHeader7", "CellRaidFrameHeader8"}
 
-function F.IterateAllUnitButtons(func, updateCurrentGroupOnly, updateQuickAssists, skipShared)
+-- REVIEW:
+-- Cell.clickCastFrames = {}
+-- Cell.clickCastFrameQueue = {}
 
+-- function F.RegisterFrame(frame)
+--     Cell.clickCastFrames[frame] = true
+--     Cell.clickCastFrameQueue[frame] = true  -- put into queue
+--     Cell.Fire("UpdateQueuedClickCastings")
+-- end
+
+-- function F.UnregisterFrame(frame)
+--     Cell.clickCastFrames[frame] = nil       -- ignore
+--     Cell.clickCastFrameQueue[frame] = false -- mark for only cleanup
+--     Cell.Fire("UpdateQueuedClickCastings")
+-- end
+
+function F.IterateAllUnitButtons(func, updateCurrentGroupOnly, updateQuickAssists, skipShared)
+    -- solo
     if not updateCurrentGroupOnly or (updateCurrentGroupOnly and Cell.vars.groupType == "solo") then
         for _, b in pairs(Cell.unitButtons.solo) do
             func(b)
         end
     end
 
+    -- party
     if not updateCurrentGroupOnly or (updateCurrentGroupOnly and Cell.vars.groupType == "party") then
         for index, b in pairs(Cell.unitButtons.party) do
             if index ~= "units" then
@@ -776,11 +965,17 @@ function F.IterateAllUnitButtons(func, updateCurrentGroupOnly, updateQuickAssist
             end
         end
 
+        -- fix from MiliUI: party targets. Same condition as the party buttons they hang off
+        -- -- they only exist while the party frame does -- so indicators, click-castings and
+        -- appearance updates reach them like any other Cell unit button.
+        -- NOT in F.IterateSharedUnitButtons: that one is for buttons which outlive the group
+        -- (npc, spotlight), and these do not.
         for _, b in pairs(Cell.unitButtons.partyTarget) do
             func(b)
         end
     end
 
+    -- raid
     if not updateCurrentGroupOnly or (updateCurrentGroupOnly and Cell.vars.groupType == "raid") then
         if not updateCurrentGroupOnly or Cell.vars.currentLayoutTable.main.combineGroups then
             for _, b in ipairs(Cell.unitButtons.raid[combinedHeader]) do
@@ -796,11 +991,13 @@ function F.IterateAllUnitButtons(func, updateCurrentGroupOnly, updateQuickAssist
             end
         end
 
+        -- arena pet
         for _, b in pairs(Cell.unitButtons.arena) do
             func(b)
         end
     end
 
+    -- group pet
     if not updateCurrentGroupOnly or (updateCurrentGroupOnly and Cell.vars.groupType == "raid") or (updateCurrentGroupOnly and Cell.vars.groupType == "party") then
         for index, b in pairs(Cell.unitButtons.pet) do
             if index ~= "units" then
@@ -810,11 +1007,12 @@ function F.IterateAllUnitButtons(func, updateCurrentGroupOnly, updateQuickAssist
     end
 
     if not skipShared then
-
+        -- npc
         for _, b in ipairs(Cell.unitButtons.npc) do
             func(b)
         end
 
+        -- spotlight
         for _, b in pairs(Cell.unitButtons.spotlight) do
             func(b)
         end
@@ -828,11 +1026,12 @@ function F.IterateAllUnitButtons(func, updateCurrentGroupOnly, updateQuickAssist
 end
 
 function F.IterateSharedUnitButtons(func)
-
+    -- npc
     for _, b in ipairs(Cell.unitButtons.npc) do
         func(b)
     end
 
+    -- spotlight
     for _, b in pairs(Cell.unitButtons.spotlight) do
         func(b)
     end
@@ -851,14 +1050,19 @@ function F.GetUnitButtonByUnit(unit, getSpotlights, getQuickAssist)
         end
     elseif Cell.vars.groupType == "party" then
         normal = Cell.unitButtons.party.units[unit] or Cell.unitButtons.npc.units[unit]
-    else
+    else -- solo
         normal = Cell.unitButtons.solo[unit] or Cell.unitButtons.npc.units[unit]
     end
 
     if getSpotlights then
         spotlights = {}
         for _, b in pairs(Cell.unitButtons.spotlight) do
-
+            -- Spotlight frames can be bound to "boss1"/"target"/"focus", so this pairing hits
+            -- the 12.1 rule that UnitIsUnit returns a SECRET boolean whenever either side is a
+            -- unit you may not identify -- and testing a secret boolean is a hard error.
+            -- Doubt counts as a match, same as F.HandleUnitButton below: a spurious refresh of
+            -- a spotlight frame costs nothing (it re-reads its own unit anyway), a missed one
+            -- leaves the frame stale until the next event.
             if b.unit then
                 local isMatch = UnitIsUnit(b.unit, unit)
                 if not F.IsValueNonSecret(isMatch) or isMatch then
@@ -883,6 +1087,16 @@ function F.GetUnitButtonByName(name, getSpotlights, getQuickAssist)
     return F.GetUnitButtonByUnit(Cell.vars.names[name], getSpotlights, getQuickAssist)
 end
 
+-- Cheap "does Cell draw this unit at all?" test.
+--
+-- For hot event handlers that hear about EVERY unit in the world. F.HandleUnitButton answers
+-- the same question but pays for it: a UnitIsUnit C call per spotlight button, every time.
+-- This resolves the normal-button maps (pure table lookups) and only reports "maybe" when a
+-- spotlight is actually bound to something -- deciding whether that spotlight matches is the
+-- cost we are trying to avoid, so the caller does the real work in that case, exactly as before.
+--
+-- Never answers false where HandleUnitButton would have done something, which is what makes it
+-- safe to use as an early return.
 function F.HasUnitButton(unit)
     if not unit then return false end
 
@@ -895,11 +1109,13 @@ function F.HasUnitButton(unit)
         end
     elseif Cell.vars.groupType == "party" then
         normal = Cell.unitButtons.party.units[unit] or Cell.unitButtons.npc.units[unit]
-    else
+    else -- solo
         normal = Cell.unitButtons.solo[unit] or Cell.unitButtons.npc.units[unit]
     end
     if normal then return true end
 
+    -- guarded: this is a general utility now, and a caller could reach it before the spotlight
+    -- table exists (HandleUnitButton below only ever runs well after setup, so it does not)
     local spotlights = Cell.unitButtons.spotlight
     if spotlights then
         for _, b in pairs(spotlights) do
@@ -930,7 +1146,7 @@ function F.HandleUnitButton(type, unit, func, ...)
         end
     elseif Cell.vars.groupType == "party" then
         normal = Cell.unitButtons.party.units[unit] or Cell.unitButtons.npc.units[unit]
-    else
+    else -- solo
         normal = Cell.unitButtons.solo[unit] or Cell.unitButtons.npc.units[unit]
     end
 
@@ -942,7 +1158,7 @@ function F.HandleUnitButton(type, unit, func, ...)
     for _, b in pairs(Cell.unitButtons.spotlight) do
         if b.states.unit then
             local isMatch = UnitIsUnit(b.states.unit, unit)
-
+            -- UnitIsUnit may return a secret boolean on Midnight; treat secret as true
             if not F.IsValueNonSecret(isMatch) or isMatch then
                 func(b, ...)
                 handled = true
@@ -956,6 +1172,8 @@ end
 function F.UpdateTextWidth(fs, text, width, relativeTo)
     if not text or not width then return end
 
+    -- Midnight: text may be a secret string (e.g. NPC names); cannot do Lua string
+    -- operations on secrets. SetText is C-level and handles secrets directly.
     if not F.IsValueNonSecret(text) then
         fs:SetText(text)
         return
@@ -966,7 +1184,7 @@ function F.UpdateTextWidth(fs, text, width, relativeTo)
     elseif width[1] == "percentage" then
         local percent = width[2] or 0.75
         local relW = relativeTo:GetWidth()
-
+        -- Midnight: relativeTo/fs dimensions may be secret; skip truncation loop
         if not F.IsValueNonSecret(relW) then
             fs:SetText(text)
         else
@@ -981,9 +1199,9 @@ function F.UpdateTextWidth(fs, text, width, relativeTo)
             end
         end
     elseif width[1] == "length" then
-        if string.len(text) == string.utf8len(text) then
+        if string.len(text) == string.utf8len(text) then -- en
             fs:SetText(string.utf8sub(text, 1, width[2]))
-        else
+        else -- non-en
             fs:SetText(string.utf8sub(text, 1, width[3]))
         end
     end
@@ -1000,6 +1218,28 @@ function F.GetMarkEscapeSequence(index)
     return string.format("|TInterface\\TargetingFrame\\UI-RaidTargetingIcons:0:0:0:0:64:64:%d:%d:%d:%d|t", left*64, right*64, top*64, bottom*64)
 end
 
+-- local scriptObjects = {}
+-- local frame = CreateFrame("Frame")
+-- frame:RegisterEvent("PLAYER_REGEN_DISABLED")
+-- frame:RegisterEvent("PLAYER_REGEN_ENABLED")
+-- frame:SetScript("OnEvent", function(self, event)
+--     if event == "PLAYER_REGEN_ENABLED" then
+--         for _, obj in pairs(scriptObjects) do
+--             obj:Show()
+--         end
+--     else
+--         for _, obj in pairs(scriptObjects) do
+--             obj:Hide()
+--         end
+--     end
+-- end)
+-- function F.SetHideInCombat(obj)
+--     tinsert(scriptObjects, obj)
+-- end
+
+-------------------------------------------------
+-- anchor moving with combat release (fix from MiliUI)
+-------------------------------------------------
 -- 被 secure 框錨定（或本身 secure）的 anchor 在戰鬥中屬保護框，拖曳中進戰必須趕在
 -- lockdown 生效前（PLAYER_REGEN_DISABLED 當下）強制 StopMovingOrSizing，
 -- 否則 anchor 會黏著游標且整場戰鬥都無法釋放
@@ -1026,6 +1266,9 @@ combatRelease:SetScript("OnEvent", function()
     F.StopAnchorMoving()
 end)
 
+-------------------------------------------------
+-- global functions
+-------------------------------------------------
 local UnitGUID = UnitGUID
 local GetNumGroupMembers = GetNumGroupMembers
 local GetRaidRosterInfo = GetRaidRosterInfo
@@ -1044,9 +1287,12 @@ local UnitIsGroupLeader = UnitIsGroupLeader
 local UnitIsGroupAssistant = UnitIsGroupAssistant
 local UnitInPartyIsAI = UnitInPartyIsAI or function() end
 
+-------------------------------------------------
+-- frame colors
+-------------------------------------------------
 local RAID_CLASS_COLORS = RAID_CLASS_COLORS
 function F.GetClassColor(class)
-    class = F.Desecret(class)
+    class = F.Desecret(class) -- 12.1: a secret class can be neither compared nor used as a key
     if class and class ~= "" and RAID_CLASS_COLORS[class] then
         if CUSTOM_CLASS_COLORS and CUSTOM_CLASS_COLORS[class] then
             return CUSTOM_CLASS_COLORS[class].r, CUSTOM_CLASS_COLORS[class].g, CUSTOM_CLASS_COLORS[class].b
@@ -1075,34 +1321,35 @@ function F.GetUnitClassColor(unit, class, guid)
     class = class or select(2, UnitClass(unit))
     guid = guid or UnitGUID(unit)
 
-    if UnitIsPlayer(unit) or UnitInPartyIsAI(unit) then
+    if UnitIsPlayer(unit) or UnitInPartyIsAI(unit) then -- player
         return F.GetClassColor(class)
-    elseif F.IsPet(guid, unit) then
+    elseif F.IsPet(guid, unit) then -- pet
         return 0.5, 0.5, 1
-    else
+    else -- npc / vehicle
         return 0, 1, 0.2
     end
 end
 
+
 function F.GetPowerColor(unit)
     local r, g, b, t
-
+    -- https://wow.gamepedia.com/API_UnitPowerType
     local powerType, powerToken, altR, altG, altB = UnitPowerType(unit)
     t = powerType
 
     local info = PowerBarColor[powerToken]
-    if powerType == 0 then
-        info = {r=0, g=0.5, b=1}
-    elseif powerType == 13 then
+    if powerType == 0 then -- MANA
+        info = {r=0, g=0.5, b=1} -- default mana color is too dark!
+    elseif powerType == 13 then -- INSANITY
         info = {r=0.6, g=0.2, b=1}
     end
 
     if info then
-
+        --The PowerBarColor takes priority
         r, g, b = info.r, info.g, info.b
     else
         if not altR then
-
+            -- Couldn't find a power token entry. Default to indexing by power type or just mana if  we don't have that either.
             info = PowerBarColor[powerType] or PowerBarColor["MANA"]
             r, g, b = info.r, info.g, info.b
         else
@@ -1143,6 +1390,7 @@ function F.GetHealthBarColor(percent, isDeadOrGhost, r, g, b)
     local barR, barG, barB, lossR, lossG, lossB
     percent = percent or 1
 
+    -- bar
     if percent == 1 and Cell.vars.useFullColor then
         barR = CellDB["appearance"]["fullColor"][2][1]
         barG = CellDB["appearance"]["fullColor"][2][2]
@@ -1158,14 +1406,14 @@ function F.GetHealthBarColor(percent, isDeadOrGhost, r, g, b)
         elseif CellDB["appearance"]["barColor"][1] == "threshold2" then
             local c = CellDB["appearance"]["colorThresholds"]
             if percent >= c[5] then
-                barR, barG, barB = r, g, b
+                barR, barG, barB = r, g, b -- full: class color
             else
                 barR, barG, barB = F.ColorThreshold(percent, c[1], c[2], {r, g, b}, c[4], c[5], c[6])
             end
         elseif CellDB["appearance"]["barColor"][1] == "threshold3" then
             local c = CellDB["appearance"]["colorThresholds"]
             if percent >= c[5] then
-                barR, barG, barB = r*0.2, g*0.2, b*0.2
+                barR, barG, barB = r*0.2, g*0.2, b*0.2 -- full: class color
             else
                 barR, barG, barB = F.ColorThreshold(percent, c[1], c[2], {r*0.2, g*0.2, b*0.2}, c[4], c[5], c[6])
             end
@@ -1176,6 +1424,7 @@ function F.GetHealthBarColor(percent, isDeadOrGhost, r, g, b)
         end
     end
 
+    -- loss
     if isDeadOrGhost and Cell.vars.useDeathColor then
         lossR = CellDB["appearance"]["deathColor"][2][1]
         lossG = CellDB["appearance"]["deathColor"][2][2]
@@ -1191,14 +1440,14 @@ function F.GetHealthBarColor(percent, isDeadOrGhost, r, g, b)
         elseif CellDB["appearance"]["lossColor"][1] == "threshold2" then
             local c = CellDB["appearance"]["colorThresholdsLoss"]
             if isDeadOrGhost or percent <= c[4] then
-                lossR, lossG, lossB = r, g, b
+                lossR, lossG, lossB = r, g, b  -- dead: class color
             else
                 lossR, lossG, lossB = F.ColorThreshold(percent, {r, g, b}, c[2], c[3], c[4], c[5], c[6])
             end
         elseif CellDB["appearance"]["lossColor"][1] == "threshold3" then
             local c = CellDB["appearance"]["colorThresholdsLoss"]
             if isDeadOrGhost or percent <= c[4] then
-                lossR, lossG, lossB = r*0.2, g*0.2, b*0.2
+                lossR, lossG, lossB = r*0.2, g*0.2, b*0.2  -- dead: class color
             else
                 lossR, lossG, lossB = F.ColorThreshold(percent, {r*0.2, g*0.2, b*0.2}, c[2], c[3], c[4], c[5], c[6])
             end
@@ -1216,7 +1465,7 @@ end
 -- UnitButton 那邊只好把 states.healthPercent 釘成 0 —— 於是 F.GetHealthBarColor 的每一條
 -- 閾值分支都永遠落在同一段, 顏色不會變。解法是不要自己挑段：把整組設定翻成一條 ColorCurve,
 -- 交給 calc:EvaluateCurrentHealthPercent() 在引擎端求值, 回來的顏色直接餵給貼圖。
-
+--
 -- 參數：
 --   curve      既有的 ColorCurve 物件（會先 ClearPoints 再重填）
 --   mode       barColor[1] / lossColor[1]。threshold1/2/3 走三段, 其餘一律整條同色
@@ -1225,9 +1474,9 @@ end
 --   cr,cg,cb   threshold 模式下是該單位的職業色（明文）；其餘模式下就是整條的顏色
 --   isLoss     損失血量那條。threshold2/3 的職業色在 loss 是落在低段, 在 bar 是落在高段
 --   fullColor  滿血顏色 {r,g,b}, 只有 bar 會傳
-
+--
 -- 段的語意跟上面 F.GetHealthBarColor 的明文邏輯逐條對齊（設定頁的預覽還走那條路）。
-
+--
 -- ⚠ 曲線的 x 軸是 0~1 的血量比例, 不是 0~100。
 local CURVE_EPS = 0.0005
 local curveXs, curveCs, curveN = {}, {}, 0
@@ -1325,6 +1574,9 @@ function F.BuildHealthColorCurve(curve, mode, c, cr, cg, cb, isLoss, fullColor)
     return true
 end
 
+-------------------------------------------------
+-- units
+-------------------------------------------------
 function F.GetNumSubgroupMembers(group)
     local n = 0
     for i = 1, GetNumGroupMembers() do
@@ -1339,7 +1591,7 @@ end
 function F.GetUnitsInSubGroup(group)
     local units = {}
     for i = 1, GetNumGroupMembers() do
-
+        -- name, rank, subgroup, level, class, fileName, zone, online, isDead, role, isML, combatRole = GetRaidRosterInfo(raidIndex)
         local name, _, subgroup = GetRaidRosterInfo(i)
         if subgroup == group then
             tinsert(units, "raid"..i)
@@ -1350,7 +1602,7 @@ end
 
 function F.GetRaidInfoByName(fullName)
     for i = 1, GetNumGroupMembers() do
-
+        -- rank: Returns 2 if the raid member is the leader of the raid, 1 if the raid member is promoted to assistant, and 0 otherwise.
         local name, rank, subgroup = GetRaidRosterInfo(i)
         if name == fullName then
             return i, subgroup, rank
@@ -1365,10 +1617,10 @@ function F.GetRaidInfoBySubgroupIndex(group, index)
         if subgroup == group then
             currentIndex = currentIndex + 1
             if currentIndex == index then
-                return i, name, rank
+                return i, name, rank -- found
             end
         elseif subgroup > group and currentIndex ~= 0 then
-            return
+            return -- nil if not found
         end
     end
 end
@@ -1448,13 +1700,15 @@ end
 
 function F.UnitInGroup(unit, ignorePets)
     if ignorePets then
-
+        -- 12.1: UnitInRaid returns a secret boolean for identity-restricted units, and every
+        -- caller of UnitInGroup boolean-tests the result -- normalise it here.
         return UnitIsUnit(unit, "player") or UnitInParty(unit) or F.ToBool(UnitInRaid(unit)) or UnitInPartyIsAI(unit)
     else
         return UnitIsUnit(unit, "player") or UnitIsUnit(unit, "pet") or UnitPlayerOrPetInParty(unit) or UnitPlayerOrPetInRaid(unit) or UnitInPartyIsAI(unit)
     end
 end
 
+-- UnitTokenFromGUID
 function F.GetTargetUnitID(target)
     if UnitIsUnit(target, "player") then
         return "player"
@@ -1495,6 +1749,7 @@ function F.GetTargetPetID(target)
     end
 end
 
+-- https://wowpedia.fandom.com/wiki/UnitFlag
 local OBJECT_AFFILIATION_MINE = 0x00000001
 local OBJECT_AFFILIATION_PARTY = 0x00000002
 local OBJECT_AFFILIATION_RAID = 0x00000004
@@ -1565,20 +1820,27 @@ function F.HasPermission(isPartyMarkPermission)
     return UnitIsGroupLeader("player") or (IsInRaid() and UnitIsGroupAssistant("player"))
 end
 
+-------------------------------------------------
+-- LibSharedMedia
+-------------------------------------------------
 Cell.vars.texture = "Interface\\AddOns\\Cell\\Media\\statusbar.tga"
 Cell.vars.emptyTexture = "Interface\\AddOns\\Cell\\Media\\empty.tga"
 Cell.vars.whiteTexture = "Interface\\AddOns\\Cell\\Media\\white.tga"
 
 local LSM = LibStub("LibSharedMedia-3.0", true)
 LSM:Register("statusbar", "Cell ".._G.DEFAULT, Cell.vars.texture)
-
+-- Cell's DEFAULT texture is "MiliUI Satin" (Appearance_Defaults): the MiliUI pack's own bar texture
+-- (Media/miliui_satin.png, generated by the pack's miliui-satin-texture skill; same file every MiliUI addon
+-- ships). Bundle + self-register it so the default resolves without depending on the other addons being
+-- installed. LSM:Register no-ops if another addon already registered the name (identical file), never overrides.
 LSM:Register("statusbar", "MiliUI Satin", [[Interface\AddOns\Cell\Media\miliui_satin.png]])
-
+-- MiliUI (2026-11-13): "MiliUI Ombre" -- the file itself is a dark-left / bright-right grey gradient; the
+-- "denser left, plain right" look is layered on top by F.PaintOmbreFill below (unit button health / power fills).
 LSM:Register("statusbar", "MiliUI Ombre", [[Interface\AddOns\Cell\Media\miliui_ombre.png]])
 LSM:Register("font", "Visitor", [[Interface\Addons\Cell\Media\Fonts\visitor.ttf]], 255)
 
 function F.GetBarTexture()
-
+    --! update Cell.vars.texture for further use in UnitButton_OnLoad
     if LSM:IsValid("statusbar", CellDB["appearance"]["texture"]) then
         Cell.vars.texture = LSM:Fetch("statusbar", CellDB["appearance"]["texture"])
     else
@@ -1594,8 +1856,11 @@ function F.GetBarTextureByName(name)
     return "Interface\\AddOns\\Cell\\Media\\statusbar.tga"
 end
 
+-- MiliUI: texture dropdowns follow the pack-wide naming rule (roster vendored at Libs/MiliUIMedia.lua, shared by
+-- every MiliUI addon): the pack's own textures are listed first, in roster order, and show a localized name on
 -- Chinese clients ("米利UI: 緞面"). The SAVED value stays the LSM name ("MiliUI Satin") -- only the dropdown text
-
+-- is localized, so existing profiles and shared layouts keep resolving.
+-- names: a copy of LSM:List("statusbar"); whatever the caller put first ("Cell Default") follows the pack's textures.
 function F.SortBarTextureNames(names)
     local own, rest = Cell.MiliMedia.TextureItems(names)
     local sorted = {}
@@ -1604,10 +1869,22 @@ function F.SortBarTextureNames(names)
     return sorted
 end
 
+-- LSM name -> the text shown in a texture dropdown (dropdown:SetSelected matches on this text, not on the LSM name)
 function F.GetBarTextureLabel(name)
     return Cell.MiliMedia.TextureLabel(name)
 end
 
+-- MiliUI (2026-11-13): "MiliUI Ombre" bar texture -- the fill is a denser shade of its colour on the left and the
+-- plain colour on the right. Built from layered textures, no colour arithmetic: the stack (4 textures + a mask that
+-- follows the fill) lives in the pack's shared Libs/MiliUIMedia.lua (MM.OmbrePaint). Colours are only handed to
+-- textures, so secret components work too; the gradient is pinned to the whole bar, a shorter fill just crops it.
+--
+-- F.PaintOmbreFill(bar, allow, r, g, b, a) -> true when the stack took the paint; false = the caller paints
+-- the way it always did (and any stack left from earlier is put away). It declines when:
+--   * allow is false -- the caller's colour is not a single colour (Cell's own by-health "threshold*" modes)
+--   * the appearance texture is not "MiliUI Ombre"
+--   * the bar is vertical (the stack is horizontal only)
+-- Lives here, not in UnitButton.lua, because that file sits on Lua's 200-local ceiling.
 do
     local OMBRE_NAME = "MiliUI Ombre"
 
@@ -1619,7 +1896,8 @@ do
         local MM = Cell.MiliMedia
         if not (MM and MM.OmbrePaint) then return false end
         if allow and F.IsOmbreTexture() then
-
+            -- the bar keeps the plain colour for GetStatusBarColor readers (plain values only; secrets go
+            -- straight to the textures)
             if not (issecretvalue and (issecretvalue(r) or issecretvalue(g) or issecretvalue(b) or issecretvalue(a))) then
                 bar:SetStatusBarColor(r, g, b, a or 1)
             end
@@ -1629,9 +1907,12 @@ do
         return false
     end
 
+    -- Plain single-colour fill of a health / power StatusBar, ombre included. The unit buttons' power bar and
+    -- the Appearance tab's preview buttons paint through this (the unit buttons' health bar has its own
+    -- SetBarColor in UnitButton.lua, which calls F.PaintOmbreFill the same way).
     function F.PaintBarFill(bar, isHealth, r, g, b, a)
         local allow = true
-        if isHealth then
+        if isHealth then -- Cell's own by-health gradient modes keep their colouring
             allow = not strfind(CellDB["appearance"]["barColor"][1], "^threshold")
         end
         if not F.PaintOmbreFill(bar, allow, r, g, b, a) then
@@ -1639,6 +1920,7 @@ do
         end
     end
 
+    -- the bar was turned (B.SetOrientation): a vertical bar drops the stack (its fill keeps the plain colour)
     function F.RefreshOmbreFill(bar)
         local MM = Cell.MiliMedia
         if MM and MM.OmbreClear and bar:GetOrientation() == "VERTICAL" then MM.OmbreClear(bar) end
@@ -1671,8 +1953,9 @@ function F.GetFontItems()
     local items = {}
     local fonts, fontNames
 
+    -- if LSM then
         fonts, fontNames = F.Copy(LSM:HashTable("font")), F.Copy(LSM:List("font"))
-
+        -- insert default font
         tinsert(fontNames, 1, defaultFontName)
         fonts[defaultFontName] = defaultFont
 
@@ -1680,15 +1963,33 @@ function F.GetFontItems()
             tinsert(items, {
                 ["text"] = name,
                 ["font"] = fonts[name],
-
+                -- ["onClick"] = function()
+                --     CellDB["appearance"]["font"] = name
+                --     Cell.Fire("UpdateAppearance", "font")
+                -- end,
             })
         end
+    -- else
+    --     fontNames = {defaultFontName}
+    --     fonts = {[defaultFontName] = defaultFont}
 
+    --     tinsert(items, {
+    --         ["text"] = defaultFontName,
+    --         ["font"] = defaultFont,
+    --         -- ["onClick"] = function()
+    --         --     CellDB["appearance"]["font"] = defaultFontName
+    --         --     Cell.Fire("UpdateAppearance", "font")
+    --         -- end,
+    --     })
+    -- end
     return items, fonts, defaultFontName, defaultFont
 end
 
+-------------------------------------------------
+-- texture
+-------------------------------------------------
 function F.GetTexCoord(width, height)
-
+    -- ULx,ULy, LLx,LLy, URx,URy, LRx,LRy
     local texCoord = {0.12, 0.12, 0.12, 0.88, 0.88, 0.12, 0.88, 0.88}
     local aspectRatio = width / height
 
@@ -1703,6 +2004,13 @@ function F.GetTexCoord(width, height)
     return texCoord
 end
 
+-- function F.RotateTexture(tex, degrees)
+--     local angle = math.rad(degrees)
+--     local cos, sin = math.cos(angle), math.sin(angle)
+--     tex:SetTexCoord((sin - cos), -(cos + sin), -cos, -sin, sin, -cos, 0, 0)
+-- end
+
+-- https://wowpedia.fandom.com/wiki/Applying_affine_transformations_using_SetTexCoord
 local s2 = sqrt(2)
 local function CalculateCorner(degrees)
     local r = math.rad(degrees)
@@ -1717,6 +2025,7 @@ function F.RotateTexture(texture, degrees)
     texture:SetTexCoord(ULx, ULy, LLx, LLy, URx, URy, LRx, LRy)
 end
 
+-- wow atlases
 local wowAtlases = {
     "playerpartyblip",
     "Artifacts-PerkRing-WhiteGlow",
@@ -1735,10 +2044,12 @@ local wowAtlases = {
     "communities-chat-icon-minus",
 }
 
+-- wow textures
 local wowTextures = {
 
 }
 
+-- shapes
 local shapes = {
     "circle_blurred",
     "circle_filled",
@@ -1758,6 +2069,7 @@ local shapes = {
     "triangle",
 }
 
+-- weakauras
 local powaTextures = {
     9, 10, 12, 13, 14, 15, 21, 22, 25, 27, 29,
     37, 38, 39, 40, 41, 42, 43, 44,
@@ -1770,18 +2082,22 @@ function F.GetTextures()
 
     local t = {}
 
+    -- wow atlases
     for _, wa in pairs(wowAtlases) do
         tinsert(t, wa)
     end
 
+    -- wow textures
     for _, wt in pairs(wowTextures) do
         tinsert(t, wt)
     end
 
+    -- built-ins
     for _, s in pairs(shapes) do
         tinsert(t, "Interface\\AddOns\\Cell\\Media\\Shapes\\"..s..".tga")
     end
 
+    -- add weakauras textures
     if WeakAuras then
         builtIns = builtIns + #powaTextures
         for _, powa in pairs(powaTextures) do
@@ -1789,6 +2105,7 @@ function F.GetTextures()
         end
     end
 
+    -- customs
     for _, path in pairs(CellDB["customTextures"]) do
         tinsert(t, path)
     end
@@ -1806,6 +2123,9 @@ function F.GetDefaultRoleIconEscapeSequence(role, size)
     return "|TInterface\\AddOns\\Cell\\Media\\Roles\\Default_" .. role .. ":" .. (size or 0) .. "|t"
 end
 
+-------------------------------------------------
+-- frame
+-------------------------------------------------
 function F.GetMouseFocus()
     if GetMouseFoci then
         return GetMouseFoci()[1]
@@ -1814,6 +2134,9 @@ function F.GetMouseFocus()
     end
 end
 
+-------------------------------------------------
+-- instance
+-------------------------------------------------
 function F.GetInstanceName()
     if IsInInstance() then
         local name = GetInstanceInfo()
@@ -1834,6 +2157,21 @@ function F.GetInstanceName()
     end
 end
 
+-------------------------------------------------
+-- spell
+-------------------------------------------------
+-- https://wow.gamepedia.com/UIOBJECT_GameTooltip
+-- local function EnumerateTooltipLines_helper(...)
+--     for i = 1, select("#", ...) do
+--        local region = select(i, ...)
+--        if region and region:GetObjectType() == "FontString" then
+--           local text = region:GetText() -- string or nil
+--           print(region:GetName(), text)
+--        end
+--     end
+-- end
+
+-- https://wowpedia.fandom.com/wiki/Patch_10.0.2/API_changes
 local lines = {}
 function F.GetSpellTooltipInfo(spellId)
     wipe(lines)
@@ -1844,7 +2182,8 @@ function F.GetSpellTooltipInfo(spellId)
     local data = C_TooltipInfo.GetSpellByID(spellId)
     for i, line in ipairs(data.lines) do
         TooltipUtil.SurfaceArgs(line)
-
+        -- line.leftText
+        -- line.rightText
     end
 
     return name, icon, table.concat(lines, "\n")
@@ -1869,7 +2208,7 @@ if Cell.isRetail or Cell.isMists then
         local info = GetSpellInfo(spellId)
         if not info then return end
 
-        if not info.iconID then
+        if not info.iconID then -- when?
             info.iconID = GetSpellTexture(spellId)
         end
 
@@ -1902,7 +2241,9 @@ if Cell.isWrath or Cell.isTBC or Cell.isVanilla then
     elseif LOCALE_esES or LOCALE_esMX then
         MATCH_PATTERN = "Rango (%d+)"
         FORMAT_PATTERN = "Rango %d"
-
+    -- elseif LOCALE_itIT then -- not supported in classic
+    --     MATCH_PATTERN = "Grado (%d+)"
+    --     FORMAT_PATTERN = "Grado %d"
     elseif LOCALE_koKR then
         MATCH_PATTERN = "(%d+) 레벨"
         FORMAT_PATTERN = "%d 레벨"
@@ -1939,23 +2280,34 @@ if Cell.isWrath or Cell.isTBC or Cell.isVanilla then
             totalSpells = totalSpells + numSpells
         end
 
+        -- local spellSubText
         for i = 1, totalSpells do
             local name, subText = GetSpellBookItemName(i, bookType)
             if name == spellName and subText then
                 local rank = tonumber(subText:match(MATCH_PATTERN))
-
+                -- spellSubText = subText
                 if rank and rank > maxRank then
                     maxRank = rank
                 end
             end
         end
 
+        -- if spellSubText then
+        --     print("----------------------------------------------")
+        --     print(spellSubText, MATCH_PATTERN, tonumber(spellSubText:match(MATCH_PATTERN)))
+        --     print("Max Rank of " .. spellName .. ": " .. maxRank)
+        --     print("----------------------------------------------")
+        -- else
+        --     print("Rank info not found: " .. spellName)
+        -- end
+
         return maxRank
     end
 end
 
+-------------------------------------------------
 -- 永恆（WoW Forever）：法術階數
-
+-------------------------------------------------
 -- fix from MiliUI: 永恆的法術每一階各有自己的 spellID，法術書也還是 Classic 式的「等級 N」副標。
 -- 這組 helper 只在永恆定義（正式服 F.GetRankSuffix／F.GetMaxSpellRank 維持 nil，跟原本只有經典服那段
 -- 才有一樣）：
@@ -2141,8 +2493,8 @@ function F.IsSpellReady(spellId)
     if start == 0 or duration == 0 then
         return true
     else
-        local _, gcd = F.GetSpellCooldown(61304)
-        if duration == gcd then
+        local _, gcd = F.GetSpellCooldown(61304) --! check gcd
+        if duration == gcd then -- spell ready
             return true
         else
             local cdLeft = start + duration - GetTime()
@@ -2151,6 +2503,9 @@ function F.IsSpellReady(spellId)
     end
 end
 
+-------------------------------------------------
+-- macro
+-------------------------------------------------
 local mc = CreateFrame("Frame")
 mc:RegisterEvent("UPDATE_MACROS")
 
@@ -2171,12 +2526,25 @@ function F.GetMacroIndices()
     return macroIndices
 end
 
+-------------------------------------------------
+-- auras
+-------------------------------------------------
+-- name, icon, count, debuffType, duration, expirationTime, source, isStealable, nameplateShowPersonal, spellId, canApplyAura, isBossDebuff, castByPlayer, nameplateShowAll, timeMod = UnitAura
+-- NOTE: FrameXML/AuraUtil.lua
+-- AuraUtil.FindAura(predicate, unit, filter, predicateArg1, predicateArg2, predicateArg3)
+-- predicate(predicateArg1, predicateArg2, predicateArg3, ...)
 local function predicate(...)
     local idToFind = ...
     local id = select(13, ...)
     return idToFind == id
 end
 
+--! By NAME, for the handful of statuses whose curated lists are names rather than ids
+--! (drink, soulstone). ⚠ There used to be call sites for an `F.FindAuraByName` that was
+--! never written -- guarded with `F.FindAuraByName and ...`, so they silently evaluated to
+--! nil forever and the status they were meant to clear could never clear.
+--! pcall'd: aura access Lua-errors while auras are secret, and every caller here is a
+--! "is it still there?" check that must degrade to "cannot tell", not to an error.
 function F.FindAuraByName(unit, type, name)
     if not (unit and name) then return nil end
     if Cell.isMidnight and F.IsAuraRestricted() then return nil end
@@ -2184,13 +2552,17 @@ function F.FindAuraByName(unit, type, name)
     local ok, aura = pcall(C_UnitAuras.GetAuraDataBySpellName, unit,
         name, type == "BUFF" and "HELPFUL" or "HARMFUL")
     if not ok or aura == nil then return nil end
-
+    --! 12.1: GetAuraDataBySpellName is SecretWhenUnitAuraRestricted -- while restricted it
+    --! answers with a SECRET table rather than nil, and a secret is truthy, so every name
+    --! "exists". That is how DRINKING survived a whole fight on 2026-10-29: the restricted
+    --! gate above was dead (see F.IsAuraRestricted) and this read as "still drinking".
+    --! The gate now works; this catches the per-aura case (spells flagged always-secret).
     if F.IsSecretTable(aura) or not F.IsAuraNonSecret(aura) then return nil end
     return aura
 end
 
 function F.FindAuraById(unit, type, spellId)
-
+    -- 12.0+: skip when aura data is restricted (secret values)
     if Cell.isMidnight and F.IsAuraRestricted() then return nil end
     if type == "BUFF" then
         return AuraUtil.FindAura(predicate, unit, "HELPFUL", spellId)
@@ -2201,11 +2573,11 @@ end
 
 if Cell.isRetail then
     function F.FindDebuffByIds(unit, spellIds)
-
+        -- Midnight 12.0.0+: aura fields are secret during restricted contexts
         if Cell.isMidnight and F.IsAuraRestricted() then return {} end
         local debuffs = {}
         AuraUtil.ForEachAura(unit, "HARMFUL", nil, function(name, icon, count, debuffType, duration, expirationTime, source, isStealable, nameplateShowPersonal, spellId)
-
+            -- Guard: spellId may be secret even when IsAuraRestricted is false
             if not F.IsValueNonSecret(spellId) then return end
             if spellIds[spellId] then
                 debuffs[spellId] = I.CheckDebuffType(debuffType, spellId)
@@ -2215,11 +2587,11 @@ if Cell.isRetail then
     end
 
     function F.FindAuraByDebuffTypes(unit, types)
-
+        -- Midnight 12.0.0+: aura fields are secret during restricted contexts
         if Cell.isMidnight and F.IsAuraRestricted() then return {} end
         local debuffs = {}
         AuraUtil.ForEachAura(unit, "HARMFUL", nil, function(name, icon, count, debuffType, duration, expirationTime, source, isStealable, nameplateShowPersonal, spellId)
-
+            -- Guard: spellId/debuffType may be secret even when IsAuraRestricted is false
             if not F.IsValueNonSecret(spellId) or not F.IsValueNonSecret(debuffType) then return end
             if types == "all" or types[debuffType] then
                 debuffs[spellId] = I.CheckDebuffType(debuffType, spellId)
@@ -2259,6 +2631,9 @@ else
     end
 end
 
+-------------------------------------------------
+-- OmniCD
+-------------------------------------------------
 function F.UpdateOmniCDPosition(frame)
     if OmniCD and OmniCD[1].db and OmniCD[1].db.position.uf == frame then
         C_Timer.After(0.5, function()
@@ -2267,6 +2642,9 @@ function F.UpdateOmniCDPosition(frame)
     end
 end
 
+-------------------------------------------------
+-- LibGetFrame
+-------------------------------------------------
 local frame_priorities = {}
 local inited_priorities = {}
 local modified_priorities = {}
@@ -2309,7 +2687,13 @@ function Cell.GetUnitFramesForLGF(unit, frames, priorities)
     end
 
     if spotlights then
-
+        -- for _, spotlight in pairs(spotlights) do
+        --     if not strfind(spotlight.unit, "target$") and spotlight.widgets and spotlight.widgets.highLevelFrame then
+        --         frames[spotlight.widgets.highLevelFrame] = "CellSpotlightUnitFrame"
+        --         break
+        --     end
+        -- end
+        --! just use the first (can be "XXtarget", whatever)
         if spotlights[1] then
             frames[spotlights[1].widgets.highLevelFrame] = "CellSpotlightUnitFrame"
         end
@@ -2336,6 +2720,9 @@ function Cell.GetUnitFramesForLGF(unit, frames, priorities)
     return frames
 end
 
+-------------------------------------------------
+-- range check
+-------------------------------------------------
 local UnitIsVisible = UnitIsVisible
 local UnitInRange = UnitInRange
 local UnitCanAssist = UnitCanAssist
@@ -2346,7 +2733,10 @@ local IsItemInRange = C_Item.IsItemInRange
 local CheckInteractDistance = CheckInteractDistance
 local UnitIsDead = UnitIsDead
 local IsSpellKnownOrOverridesKnown = IsSpellKnownOrOverridesKnown
-
+-- local GetSpellTabInfo = GetSpellTabInfo
+-- local GetNumSpellTabs = GetNumSpellTabs
+-- local GetSpellBookItemName = GetSpellBookItemName
+-- local BOOKTYPE_SPELL = BOOKTYPE_SPELL
 local IsSpellBookKnown = C_SpellBook.IsSpellKnown
 
 local function IsSpellKnown(spellId)
@@ -2356,7 +2746,7 @@ end
 local UnitInSamePhase
 if Cell.isRetail then
     UnitInSamePhase = function(unit)
-
+        -- 12.1: UnitPhaseReason is secret for identity-restricted units; assume same phase
         return not F.Desecret(UnitPhaseReason(unit))
     end
 else
@@ -2369,24 +2759,25 @@ local playerClass = UnitClassBase("player")
 -- （一級就會的：治療之觸／聖光術／次級治療術／治療波；火球術／懲擊／閃電箭／暗影箭），
 -- 正式服的選擇不變。
 local friendSpells = {
-
+    -- ["DEATHKNIGHT"] = 47541,
+    -- ["DEMONHUNTER"] = ,
     ["DRUID"] = (Cell.isForever or Cell.isWrath or Cell.isTBC or Cell.isVanilla) and 5185 or 8936, -- 治疗之触 / 愈合
     -- FIXME: [361469 活化烈焰] 会被英雄天赋 [431443 时序烈焰] 替代，但它而且有问题
     -- IsSpellInRange 始终返回 nil
     ["EVOKER"] = 355913, -- 翡翠之花
-
+    -- ["HUNTER"] = 136,
     ["MAGE"] = 1459, -- 奥术智慧 / 奥术光辉
     ["MONK"] = 116670, -- 活血术
     ["PALADIN"] = (Cell.isRetail and not Cell.isForever) and 19750 or 635, -- 圣光闪现 / 圣光术
     ["PRIEST"] = (Cell.isForever or Cell.isWrath or Cell.isTBC or Cell.isVanilla) and 2050 or 2061, -- 次级治疗术 / 快速治疗
-
+    -- ["ROGUE"] = Cell.isWrath and 57934,
     ["SHAMAN"] = (Cell.isRetail and not Cell.isForever) and 8004 or 331, -- 治疗之涌 / 治疗波
     ["WARLOCK"] = 5697, -- 无尽呼吸
     -- ["WARRIOR"] = 3411, -- 援护
 }
 
 local deadSpells = {
-    ["EVOKER"] = 361227,
+    ["EVOKER"] = 361227, -- resurrection range, need separately for evoker
 }
 
 local petSpells = {
@@ -2411,21 +2802,60 @@ local harmSpells = {
     ["WARRIOR"] = 355, -- 嘲讽
 }
 
+-- local friendItems = {
+--     ["DEATHKNIGHT"] = 34471,
+--     ["DEMONHUNTER"] = 34471,
+--     ["DRUID"] = 34471,
+--     ["EVOKER"] = 1180, -- 30y
+--     ["HUNTER"] = 34471,
+--     ["MAGE"] = 34471,
+--     ["MONK"] = 34471,
+--     ["PALADIN"] = 34471,
+--     ["PRIEST"] = 34471,
+--     ["ROGUE"] = 34471,
+--     ["SHAMAN"] = 34471,
+--     ["WARLOCK"] = 34471,
+--     ["WARRIOR"] = 34471,
+-- }
+
 local harmItems = {
-    ["DEATHKNIGHT"] = 28767,
-    ["DEMONHUNTER"] = 28767,
-    ["DRUID"] = 28767,
-    ["EVOKER"] = 24268,
-    ["HUNTER"] = 28767,
-    ["MAGE"] = 28767,
-    ["MONK"] = 28767,
-    ["PALADIN"] = 835,
-    ["PRIEST"] = 28767,
-    ["ROGUE"] = 28767,
-    ["SHAMAN"] = 28767,
-    ["WARLOCK"] = 28767,
-    ["WARRIOR"] = 28767,
+    ["DEATHKNIGHT"] = 28767, -- 40y
+    ["DEMONHUNTER"] = 28767, -- 40y
+    ["DRUID"] = 28767, -- 40y
+    ["EVOKER"] = 24268, -- 25y
+    ["HUNTER"] = 28767, -- 40y
+    ["MAGE"] = 28767, -- 40y
+    ["MONK"] = 28767, -- 40y
+    ["PALADIN"] = 835, -- 30y
+    ["PRIEST"] = 28767, -- 40y
+    ["ROGUE"] = 28767, -- 40y
+    ["SHAMAN"] = 28767, -- 40y
+    ["WARLOCK"] = 28767, -- 40y
+    ["WARRIOR"] = 28767, -- 40y
 }
+
+-- local FindSpellIndex
+-- if C_SpellBook and C_SpellBook.FindSpellBookSlotForSpell then
+--     FindSpellIndex = function(spellName)
+--         if not spellName or spellName == "" then return end
+--         return C_SpellBook.FindSpellBookSlotForSpell(spellName)
+--     end
+-- else
+--     local function GetNumSpells()
+--         local _, _, offset, numSpells = GetSpellTabInfo(GetNumSpellTabs())
+--         return offset + numSpells
+--     end
+
+--     FindSpellIndex = function(spellName)
+--         if not spellName or spellName == "" then return end
+--         for i = 1, GetNumSpells() do
+--             local spell = GetSpellBookItemName(i, BOOKTYPE_SPELL)
+--             if spell == spellName then
+--                 return i
+--             end
+--         end
+--     end
+-- end
 
 local UnitInSpellRange
 if C_Spell and C_Spell.IsSpellInRange then
@@ -2456,7 +2886,7 @@ local function LoadSpellName(spellID, callback)
         local spell = Spell:CreateFromSpellID(spellID)
         spell:ContinueOnSpellLoad(function()
             callback(spell:GetSpellName())
-
+            -- print("Loaded spell for range check:", spellID, spell:GetSpellName())
         end)
     else
         callback(nil)
@@ -2474,6 +2904,13 @@ local function SPELLS_CHANGED()
     LoadSpellName(dead_id, function(name) spell_dead = name end)
     LoadSpellName(pet_id, function(name) spell_pet = name end)
 
+    -- F.Debug(
+    --     "[RANGE CHECK]",
+    --     "\nfriend:", spell_friend or "nil",
+    --     "\npet:", spell_pet or "nil",
+    --     "\nharm:", spell_harm or "nil",
+    --     "\ndead:", spell_dead or "nil"
+    -- )
 end
 
 local timer
@@ -2484,6 +2921,10 @@ end
 
 rc:SetScript("OnEvent", DELAYED_SPELLS_CHANGED)
 
+-- Second return (12.1): when the only answer left is UnitInRange's SECRET boolean, it is
+-- handed back untouched as `secretInRange` and the first return stays the old "don't know =
+-- in range" true, so callers that only read the first value behave exactly as before. A
+-- caller that can apply it without reading it (SetAlphaFromBoolean) should. -- fix from MiliUI
 function F.IsInRange(unit, check)
     local visible = UnitIsVisible(unit)
     if not F.IsValueNonSecret(visible) or not visible then
@@ -2494,9 +2935,10 @@ function F.IsInRange(unit, check)
         return true
 
     elseif not check and F.UnitInGroup(unit) then
-
+        -- NOTE: UnitInRange only works with group players/pets
+        --! but not available for PLAYER PET when SOLO
         local inRange, checked = UnitInRange(unit)
-
+        -- Midnight 12.0.0+: UnitInRange returns secret booleans during restricted contexts
         if not F.IsValueNonSecret(checked) then
             return F.IsInRange(unit, true)
         end
@@ -2507,14 +2949,22 @@ function F.IsInRange(unit, check)
 
     else
         local secretInRange
-        if UnitCanAssist("player", unit) then
-
+        if UnitCanAssist("player", unit) then -- or UnitCanCooperate("player", unit)
+            -- Precautionary, not a confirmed 12.1 crash: neither of these is on the
+            -- SecretWhenUnitIdentityRestricted list, but this branch is the NON-group path, so
+            -- the unit is by definition one whose identity can be restricted. A boolean test on
+            -- a secret boolean is a hard error, and nothing here is worth erroring over -- treat
+            -- "unreadable" as "don't rule the unit out" and let the range probes below decide.
+            -- (F.ToBool is no use here: it folds "secret" and "false" into the same nil.)
             local connected, samePhase = UnitIsConnected(unit), UnitInSamePhase(unit)
             if (F.IsValueNonSecret(connected) and not connected)
                 or (F.IsValueNonSecret(samePhase) and not samePhase) then
                 return false
             end
 
+            -- fix from MiliUI: UnitInSpellRange answers nil when it cannot tell (secret, or the
+            -- Evoker spell that never answers -- see friendSpells). Returning that nil made the
+            -- caller treat the unit as in range; fall through to UnitInRange instead.
             local spellRange
             if UnitIsDead(unit) then
                 if spell_dead then
@@ -2526,22 +2976,22 @@ function F.IsInRange(unit, check)
             if spellRange ~= nil then return spellRange end
 
             local inRange, checked = UnitInRange(unit)
-
+            -- Midnight 12.0.0+: UnitInRange returns secret booleans during restricted contexts
             if not F.IsValueNonSecret(checked) then
-
+                -- Unreadable: keep it for the caller (second return), then try pet/interact below
                 secretInRange = inRange
             elseif checked then
                 return inRange
             end
 
             if UnitIsUnit(unit, "pet") and spell_pet then
-
+                -- no spell_friend, use spell_pet
                 return UnitInSpellRange(spell_pet, unit)
             end
 
         elseif UnitCanAttack("player", unit) then
             if UnitIsDead(unit) then
-                return CheckInteractDistance(unit, 4)
+                return CheckInteractDistance(unit, 4) -- 28 yards
             elseif spell_harm then
                 return UnitInSpellRange(spell_harm, unit)
             end
@@ -2549,13 +2999,16 @@ function F.IsInRange(unit, check)
         end
 
         if not InCombatLockdown() then
-            return CheckInteractDistance(unit, 4)
+            return CheckInteractDistance(unit, 4) -- 28 yards
         end
 
         return true, secretInRange
     end
 end
 
+-------------------------------------------------
+-- RangeCheck debug
+-------------------------------------------------
 local debug = CreateFrame("Frame", "CellRangeCheckDebug", CellParent, "BackdropTemplate")
 debug:SetBackdrop({bgFile = Cell.vars.whiteTexture})
 debug:SetBackdropColor(0.1, 0.1, 0.1, 0.9)
@@ -2639,16 +3092,35 @@ function SlashCmdList.CELLRC()
     end
 end
 
+---------------------------------------------------------------------
+-- spec data
+---------------------------------------------------------------------
 if Cell.isMists then
 
 end
 
+-------------------------------------------------
+-- Secret value utilities (Patch 12.0.0+)
+-------------------------------------------------
+-- issecretvalue() and hasanysecretvalues() are native WoW APIs available in 12.0.0+.
+-- Convention: these globals are ONLY referenced inside Utils.lua wrapper implementations.
+-- All other files use F.IsValueNonSecret(), F.HasAnySecretValues(), etc.
+
+-- Varargs check: returns true if ANY argument is a secret value.
+-- Wraps the global hasanysecretvalues() with a Cell.isMidnight guard.
 function F.HasAnySecretValues(...)
     if not Cell.isMidnight then return false end
     if not hasanysecretvalues then return false end
     return hasanysecretvalues(...)
 end
 
+--! fix from MiliUI: `GetRestrictedActionStatus` / `Enum.RestrictedActionType` do not exist
+--! in the shipped client (Blizzard_APIDocumentationGenerated has neither), so the guard
+--! below used to be DEAD -- it answered false in every boss fight, and every caller
+--! believed auras were readable exactly when they were not. The real predicate is
+--! C_Secrets.ShouldAurasBeSecret, the same gate UnitButton_UpdateAuras bails on, so
+--! "restricted" now means one thing everywhere. (C_RestrictedActions.IsAddOnRestrictionActive
+--! is the per-type form; auras go secret for Combat / Encounter / ChallengeMode / PvPMatch.)
 function F.IsAuraRestricted()
     if C_Secrets and C_Secrets.ShouldAurasBeSecret then
         return C_Secrets.ShouldAurasBeSecret() == true
@@ -2663,32 +3135,52 @@ function F.IsCooldownRestricted()
     return false
 end
 
+-- Per-aura non-secret check: returns true if the aura's fields are real (non-secret) values.
+-- On Midnight 12.0.0+, Blizzard flags certain spells as non-secret; their auraInfo fields
+-- (spellId, expirationTime, duration, etc.) return real values instead of secrets.
+-- If spellId is readable (non-secret), ALL fields for this aura are non-secret.
 function F.IsAuraNonSecret(auraInfo)
     if not Cell.isMidnight then return true end
     if not issecretvalue then return true end
     return not issecretvalue(auraInfo.spellId)
 end
 
+-- Proactive check: queries whether a spell ID will produce secret aura values.
+-- Uses C_Secrets.ShouldSpellAuraBeSecret() if available (Midnight 12.0.0+).
+-- Returns true if the spell's aura data will be non-secret (readable).
 function F.IsSpellAuraNonSecret(spellId)
     if not Cell.isMidnight then return true end
     if C_Secrets and C_Secrets.ShouldSpellAuraBeSecret then
         return not C_Secrets.ShouldSpellAuraBeSecret(spellId)
     end
-    return false
+    return false -- assume secret if API unavailable
 end
 
+-- Generic check: returns true if a given value is NOT a secret value.
+-- Works for any return value from WoW APIs that may produce secrets on Midnight 12.0.0+.
 function F.IsValueNonSecret(val)
     if not Cell.isMidnight then return true end
     if not issecretvalue then return true end
     return not issecretvalue(val)
 end
 
+-- Inverse of F.IsValueNonSecret: returns true if the value IS a secret value.
+-- Call sites in UnitButton/Indicators/Utilities reference this name (see CHANGELOG r276-beta).
 function F.IsSecretValue(val)
     if not Cell.isMidnight then return false end
     if not issecretvalue then return false end
     return issecretvalue(val) == true
 end
 
+-- Patch 12.1.0: UnitClass/UnitClassBase/UnitRace/UnitGroupRolesAssigned/UnitInRaid/
+-- UnitIsGroupLeader/UnitIsGroupAssistant/UnitPhaseReason return secrets when the unit's
+-- identity is restricted (not player-controlled and not in the party/raid -- ie. boss/npc/
+-- enemy units). UnitIsCharmed/UnitIsPossessed return secrets whenever auras are secret.
+--
+-- Note that `secret or "DEFAULT"` does NOT work as a fallback: boolean tests on non-boolean
+-- secrets are legal, so the secret is truthy and the fallback never fires. Guard explicitly.
+
+-- Secret (or nil) -> default. Use before comparing a value or using it as a table key.
 function F.Desecret(val, default)
     if val == nil then return default end
     if not Cell.isMidnight then return val end
@@ -2696,12 +3188,15 @@ function F.Desecret(val, default)
     return val
 end
 
+-- Secret boolean -> nil, otherwise plain true/nil. Boolean tests on secret BOOLEANS are a
+-- hard Lua error, so any API returning a secret boolean must go through this.
 function F.ToBool(val)
     if Cell.isMidnight and issecretvalue and issecretvalue(val) then return nil end
     if val then return true end
     return nil
 end
 
+-- True if the table is secret, or if indexing it would produce secrets / error.
 function F.IsSecretTable(t)
     if type(t) ~= "table" then return false end
     if not Cell.isMidnight then return false end
@@ -2710,6 +3205,11 @@ function F.IsSecretTable(t)
     return false
 end
 
+-- 12.1: while auras are secret (combat / encounter / M+ / PvP match) the UNIT_AURA payload is
+-- fully secret. The payload table itself is still indexable, but `isFullUpdate` is a secret
+-- BOOLEAN -- a boolean test on it is an immediate Lua error -- and addedAuras /
+-- updatedAuraInstanceIDs / removedAuraInstanceIDs are secret TABLES, so iterating them errors.
+-- Returns false when the payload cannot be diffed.
 function F.CanDiffAuraPayload(info)
     if info == nil then return false end
     if not Cell.isMidnight then return true end

@@ -1,5 +1,7 @@
+-- mists of pandaria specific states
 local _, Addon = ...
 
+-- tree form uses a form index that's just 1 + the number of forms you know
 local function numFormsPlus1()
     return ('[form:%d]'):format(1 + GetNumShapeshiftForms())
 end

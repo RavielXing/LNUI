@@ -1,67 +1,67 @@
-
-
-
+-----------------------------------------------------------------------
+-- AddOn namespace.
+-----------------------------------------------------------------------
 local ADDON_NAME, private = ...
 
 local RSConstants = private.NewLib("RareScannerConstants")
 
-
+-- Locales
 local AL = LibStub("AceLocale-3.0"):GetLocale("RareScanner");
 
-
+-- RareScanner general libraries
 local RSTextTags = private.ImportLib("RareScannerTextTags")
 
-
-
-
+---============================================================================
+-- DEBUG MODE
+---============================================================================
 
 RSConstants.DEBUG_MODE = false
 RSConstants.DEBUG_ATLAS_VIGNETTE = false
 RSConstants.DEBUG_SHOW_COMPLETED_GLYPHS = false
 
 
-
-
+-- Use this constant to logger information about an specific entity while
+-- displaying on the map. This is handy to find bugs in the POI filters
 RSConstants.MAP_ENTITY_ID = nil
 
-
-
-
+-- Use this constant to logger information about an specific item whie
+-- displaying on the loot bar under the main button or the map. This is handy to find bugs
+-- with the loot filters
 RSConstants.LOOT_ITEM_ID = nil
 
-
-
-
+---============================================================================
+-- Current versions
+---============================================================================
 
 RSConstants.CURRENT_DB_VERSION = 234
 RSConstants.CURRENT_LOOT_DB_VERSION = 201
 
+---============================================================================
+-- Current maps (newer)
+---============================================================================
 
+RSConstants.CURRENT_MAP_ID = 2537 -- Quel'Thalas
+RSConstants.CURRENT_SUBMAP_ID = 2512 -- The Coiled Isle
 
-
-
-RSConstants.CURRENT_MAP_ID = 2537 
-RSConstants.CURRENT_SUBMAP_ID = 2512 
-
-
-
-
+---============================================================================
+-- Default filtered entities by version
+---============================================================================
 
 RSConstants.DEFAULT_FILTERED_ENTITIES = {
 	version = 67,
 	containers = {382029, 383733, 383734, 383735, 376386, 376587}
 }
 
-
-
-
+---============================================================================
+-- Other fixes
+---============================================================================
 
 RSConstants.FIX_RINGING_DEEPS_X_OFFSET_VERSION = 172
 RSConstants.FIX_RINGING_DEEPS_X_OFFSET = 0.0416
 
-
-
-
+---============================================================================
+-- Special events
+---============================================================================
 
 RSConstants.SHADOWLANDS_PRE_PATCH_EVENT = 1
 RSConstants.GREEDY_EMISSARY_EVENT = 2
@@ -75,22 +75,22 @@ RSConstants.MIDNIGHT_PRE_PATCH_EVENT = 9
 RSConstants.OLD_DELVE_NPCS = 10
 
 RSConstants.EVENTS = {
-	
+	-- [RareScanner_EVENTID] = true|false|holidayTextureID|{ holidayTextureIDs };	
 	[RSConstants.SHADOWLANDS_PRE_PATCH_EVENT] = false;
 	[RSConstants.GREEDY_EMISSARY_EVENT] = 5212619;
 	[RSConstants.WARCRAFT_RUMBLE_CROSSOVER_EVENT] = true;
 	[RSConstants.HEARTHSTONE_10TH_EVENT] = false;
 	[RSConstants.NOBLEGARDEN_EVENT] = 235477;
 	[RSConstants.WARWITHIN_PRE_PATCH_EVENT] = false;
-	[RSConstants.WOW_ANNIVERSARY_EVENT] = 6238552;
+	[RSConstants.WOW_ANNIVERSARY_EVENT] = { 6238552, 6238551 };
 	[RSConstants.LEGION_REMIX_EVENT] = 5788368;
 	[RSConstants.MIDNIGHT_PRE_PATCH_EVENT] = false;
 	[RSConstants.OLD_DELVE_NPCS] = false;
 }
 
-
-
-
+---============================================================================
+-- Mini events
+---============================================================================
 
 RSConstants.DRAGONFLIGHT_DREAMSURGE_MINIEVENT = 1
 RSConstants.DRAGONFLIGHT_STORM_INVASTION_FIRE_MINIEVENT = 2
@@ -155,71 +155,71 @@ RSConstants.MIDNIGHT_STUDENT_HISSTORY_MINIEVENT = 60
 RSConstants.MIDNIGHT_TREASURES_COILED_ISLE_MINIEVENT = 61
 RSConstants.MIDNIGHT_HONORED_DEAD_MINIEVENT = 62
 
-
+-- Minievents that will have an option to filter/unfilter the icons from the worldmap
 RSConstants.MINIEVENTS_WORLDMAP_FILTERS = {
-	[RSConstants.LEGION_HIGHMOUNTAIN_MINIEVENT] = { active = true, containers = true, mapIDs = { 650, 651, 652, 654, 655, 657, 658, 659, 750 }, atlas = "Auctioneer", text = AL["MAP_MENU_SHOW_TREASURES_HIGHMOUNTAIN_CONTAINERS"] };
-	[RSConstants.LEGION_VALSHARAH_MINIEVENT] = { active = true, containers = true, mapIDs = { 641, 642 }, atlas = "Auctioneer", text = AL["MAP_MENU_SHOW_TREASURES_VALSHARAH_CONTAINERS"] };
-	[RSConstants.LEGION_STORMHEIM_MINIEVENT] = { active = true, containers = true, mapIDs = { 634, 636, 649 }, atlas = "Auctioneer", text = AL["MAP_MENU_SHOW_TREASURES_STORMHEIM_CONTAINERS"] };
-	[RSConstants.LEGION_SURAMAR_MINIEVENT] = { active = true, containers = true, mapIDs = { 680, 682, 683, 684, 685, 686 }, atlas = "Auctioneer", text = AL["MAP_MENU_SHOW_TREASURES_SURAMAR_CONTAINERS"] };
-	[RSConstants.LEGION_AZSUNA_MINIEVENT] = { active = true, containers = true, mapIDs = { 630, 631 }, atlas = "Auctioneer", text = AL["MAP_MENU_SHOW_TREASURES_AZSUNA_CONTAINERS"] };
-	[RSConstants.LEGION_SHOOT_FIRST_LOOT_LATER_MINIEVENT] = { active = true, containers = true, mapIDs = { 830, 882, 885 }, atlas = "Auctioneer", text = AL["MAP_MENU_SHOW_SHOOT_FIRST_LOOT_LATER_CONTAINERS"] };
-	[RSConstants.DRAGONFLIGHT_DREAMSURGE_MINIEVENT] = { active = true, npcs = true, mapIDs = { 2025, 2024, 2023, 2022 }, atlas = "dreamsurge_hub-icon", text = AL["MAP_MENU_SHOW_DREAMSURGE_RARE_NPCS"] };
-	[RSConstants.DRAGONFLIGHT_STORM_INVASTION_FIRE_MINIEVENT] = { active = true, npcs = true, mapIDs = { 2025, 2024, 2023, 2022 }, atlas = "ElementalStorm-Lesser-Fire", text = AL["MAP_MENU_SHOW_FIRE_PRIMALSTORM_RARE_NPCS"] };
-	[RSConstants.DRAGONFLIGHT_STORM_INVASTION_WATER_MINIEVENT] = { active = true, npcs = true, mapIDs = { 2025, 2024, 2023, 2022 }, atlas = "ElementalStorm-Lesser-Water", text = AL["MAP_MENU_SHOW_WATER_PRIMALSTORM_RARE_NPCS"] };
-	[RSConstants.DRAGONFLIGHT_STORM_INVASTION_EARTH_MINIEVENT] = { active = true, npcs = true, mapIDs = { 2025, 2024, 2023, 2022 }, atlas = "ElementalStorm-Lesser-Earth", text = AL["MAP_MENU_SHOW_EARTH_PRIMALSTORM_RARE_NPCS"] };
-	[RSConstants.DRAGONFLIGHT_STORM_INVASTION_AIR_MINIEVENT] = { active = true, npcs = true, mapIDs = { 2025, 2024, 2023, 2022 }, atlas = "ElementalStorm-Lesser-Air", text = AL["MAP_MENU_SHOW_AIR_PRIMALSTORM_RARE_NPCS"] };
-	[RSConstants.DRAGONFLIGHT_HUNTING_PARTY_MINIEVENT] = { active = true, npcs = true, mapIDs = { 2025, 2024, 2023, 2022 }, atlas = "Vehicle-Trap-Gold", text = AL["MAP_MENU_SHOW_HUNTING_PARTY_RARE_NPCS"] };
-	[RSConstants.DRAGONFLIGHT_FYRAKK_MINIEVENT] = { active = true, npcs = true, mapIDs = { 2023, 2024}, atlas = "Fyrakk-Head-Icon-Grey", text = AL["MAP_MENU_SHOW_FYRAKK_RARE_NPCS"] };
-	[RSConstants.WARWITHIN_RARES_WORLDSOUL_MINIEVENT] = { active = true, npcs = true, mapIDs = { 2248, 2214, 2215, 2255, 2213, 2346 }, atlas = "echoes-icon", text = AL["MAP_MENU_SHOW_WORLDSOUL_RARE_NPCS"] };
-	[RSConstants.WARWITHIN_FIGHTER_NIGHTMAN_MINIEVENT] = { active = true, npcs = true, mapIDs = { 2215, 2255, 2256, 2213, 2256 }, atlas = "renown-flame", text = AL["MAP_MENU_SHOW_FIGHTER_NIGHTMAN_RARE_NPCS"] };
+	[RSConstants.LEGION_HIGHMOUNTAIN_MINIEVENT] = { active = true, containers = true, mapIDs = { 650, 651, 652, 654, 655, 657, 658, 659, 750 }, atlas = "Auctioneer", text = "{achievement:11257}" };
+	[RSConstants.LEGION_VALSHARAH_MINIEVENT] = { active = true, containers = true, mapIDs = { 641, 642 }, atlas = "Auctioneer", text = "{achievement:11258}" };
+	[RSConstants.LEGION_STORMHEIM_MINIEVENT] = { active = true, containers = true, mapIDs = { 634, 636, 649 }, atlas = "Auctioneer", text = "{achievement:11259}" };
+	[RSConstants.LEGION_SURAMAR_MINIEVENT] = { active = true, containers = true, mapIDs = { 680, 682, 683, 684, 685, 686 }, atlas = "Auctioneer", text = "{achievement:11260}" };
+	[RSConstants.LEGION_AZSUNA_MINIEVENT] = { active = true, containers = true, mapIDs = { 630, 631 }, atlas = "Auctioneer", text = "{achievement:11256}" };
+	[RSConstants.LEGION_SHOOT_FIRST_LOOT_LATER_MINIEVENT] = { active = true, containers = true, mapIDs = { 830, 882, 885 }, atlas = "Auctioneer", text = "{achievement:12074}" };
+	[RSConstants.DRAGONFLIGHT_DREAMSURGE_MINIEVENT] = { active = true, npcs = true, mapIDs = { 2025, 2024, 2023, 2022 }, atlas = "dreamsurge_hub-icon", text = AL["MAP_MENU_MINIEVENT_DREAMSURGE"] };
+	[RSConstants.DRAGONFLIGHT_STORM_INVASTION_FIRE_MINIEVENT] = { active = true, npcs = true, mapIDs = { 2025, 2024, 2023, 2022 }, atlas = "ElementalStorm-Lesser-Fire", text = AL["MAP_MENU_MINIEVENT_FIRE_PRIMALSTORM"] };
+	[RSConstants.DRAGONFLIGHT_STORM_INVASTION_WATER_MINIEVENT] = { active = true, npcs = true, mapIDs = { 2025, 2024, 2023, 2022 }, atlas = "ElementalStorm-Lesser-Water", text = AL["MAP_MENU_MINIEVENT_WATER_PRIMALSTORM"] };
+	[RSConstants.DRAGONFLIGHT_STORM_INVASTION_EARTH_MINIEVENT] = { active = true, npcs = true, mapIDs = { 2025, 2024, 2023, 2022 }, atlas = "ElementalStorm-Lesser-Earth", text = AL["MAP_MENU_MINIEVENT_EARTH_PRIMALSTORM"] };
+	[RSConstants.DRAGONFLIGHT_STORM_INVASTION_AIR_MINIEVENT] = { active = true, npcs = true, mapIDs = { 2025, 2024, 2023, 2022 }, atlas = "ElementalStorm-Lesser-Air", text = AL["MAP_MENU_MINIEVENT_AIR_PRIMALSTORM"] };
+	[RSConstants.DRAGONFLIGHT_HUNTING_PARTY_MINIEVENT] = { active = true, npcs = true, mapIDs = { 2025, 2024, 2023, 2022 }, atlas = "Vehicle-Trap-Gold", text = AL["MAP_MENU_MINIEVENT_HUNTING_PARTY"] };
+	[RSConstants.DRAGONFLIGHT_FYRAKK_MINIEVENT] = { active = true, npcs = true, mapIDs = { 2023, 2024}, atlas = "Fyrakk-Head-Icon-Grey", text = AL["MAP_MENU_MINIEVENT_FYRAKK"] };
+	[RSConstants.WARWITHIN_RARES_WORLDSOUL_MINIEVENT] = { active = true, npcs = true, mapIDs = { 2248, 2214, 2215, 2255, 2213, 2346 }, atlas = "echoes-icon", text = AL["MAP_MENU_MINIEVENT_WORLDSOUL"] };
+	[RSConstants.WARWITHIN_FIGHTER_NIGHTMAN_MINIEVENT] = { active = true, npcs = true, mapIDs = { 2215, 2255, 2256, 2213, 2256 }, atlas = "renown-flame", text = "{achievement:41999}" };
 
-	[RSConstants.DRAGONFLIGHT_WARCRAFT_RUMBLE_MINIEVENT] = { active = true, containers = true, mapIDs = { 2025, 2024, 2023, 2022, 2199, 2112, 1, 84, 85 }, atlas = "Battlenet-ClientIcon-GRY", text = AL["MAP_MENU_SHOW_WARCRAFT_RUMBLE_CONTAINERS"] };
-	[RSConstants.DRAGONFLIGHT_DREAMSEED_MINIEVENT] = { active = true, containers = true, mapIDs = { 2200 }, atlas = "SeedPlanting-Full", text = AL["MAP_MENU_SHOW_DREAMSEED_CONTAINERS"] };
-	[RSConstants.WARWITHIN_ROCKED_SLEEP_MINIEVENT] = { active = true, containers = true, mapIDs = { 2214 }, atlas = "Class", text = AL["MAP_MENU_SHOW_ROCKED_SLEEP_CONTAINERS"] };
-	[RSConstants.WARWITHIN_TREASURES_ISLE_DORN_MINIEVENT] = { active = true, containers = true, mapIDs = { 2248, 2339 }, atlas = "Auctioneer", text = AL["MAP_MENU_SHOW_TREASURES_ISLE_DORN_CONTAINERS"] };
-	[RSConstants.WARWITHIN_TREASURES_RINGING_DEEPS_MINIEVENT] = { active = true, containers = true, mapIDs = { 2214 }, atlas = "Auctioneer", text = AL["MAP_MENU_SHOW_TREASURES_RINGING_DEEPS_CONTAINERS"] };
-	[RSConstants.WARWITHIN_NOTABLE_MACHINES_MINIEVENT] = { active = true, containers = true, mapIDs = { 2214 }, atlas = "mechagon-projects", text = AL["MAP_MENU_SHOW_NOTABLE_MACHINE_CONTAINERS"] };
-	[RSConstants.WARWITHIN_BIBLO_ARCHIVIST_MINIEVENT] = { active = true, containers = true, mapIDs = { 2215 }, atlas = "Class", text = AL["MAP_MENU_SHOW_BIBLO_ARCHIVIST_CONTAINERS"] };
-	[RSConstants.WARWITHIN_KHAZALGAR_LORE_MINIEVENT] = { active = true, containers = true, mapIDs = { 2248, 2214, 2215, 2255, 2213 }, atlas = "loreobject-32x32", text = AL["MAP_MENU_SHOW_KHAZALGAR_LORE_CONTAINERS"] };
-	[RSConstants.WARWITHIN_TREASURES_HALLOWFALL_MINIEVENT] = { active = true, containers = true, mapIDs = { 2215 }, atlas = "Auctioneer", text = AL["MAP_MENU_SHOW_TREASURES_HALLOWFALL_CONTAINERS"] };
-	[RSConstants.WARWITHIN_TREASURES_AZJKAHET_MINIEVENT] = { active = true, containers = true, mapIDs = { 2255, 2213, 2256 }, atlas = "Auctioneer", text = AL["MAP_MENU_SHOW_TREASURES_AZJKAHET_CONTAINERS"] };
-	[RSConstants.WARWITHIN_BOOKWORM_MINIEVENT] = { active = true, containers = true, mapIDs = { 2255 }, atlas = "Class", text = AL["MAP_MENU_SHOW_BOOKWORM_CONTAINERS"] };
-	[RSConstants.WARWITHIN_NO_SO_QUICK_MINIEVENT] = { active = true, containers = true, mapIDs = { 2214 }, atlas = "poi-scrapper", text = AL["MAP_MENU_SHOW_NO_SO_QUICK_CONTAINERS"] };
-	[RSConstants.WARWITHIN_SMELLING_HISTORY_MINIEVENT] = { active = true, containers = true, mapIDs = { 2255, 2256, 2213, 2216 }, atlas = "Profession", text = AL["MAP_MENU_SMELLING_HISTORY_CONTAINERS"] };
-	[RSConstants.WARWITHIN_TREASURES_UNDERMINE_MINIEVENT] = { active = true, containers = true, mapIDs = { 2346 }, atlas = "Auctioneer", text = AL["MAP_MENU_SHOW_TREASURES_UNDERMINE_CONTAINERS"] };
-	[RSConstants.WARWITHIN_READ_BETWEEN_LINES_MINIEVENT] = { active = true, containers = true, mapIDs = { 2214, 2346 }, atlas = "Profession", text = AL["MAP_MENU_SHOW_READ_BETWEEN_LINES_CONTAINERS"] };
-	[RSConstants.WARWITHIN_NINE_TENTHS_LAW_MINIEVENT] = { active = true, containers = true, mapIDs = { 2346 }, atlas = "Soulbind-32x32", text = AL["MAP_MENU_SHOW_NINE_TENTHS_LAW_CONTAINERS"] };
-	[RSConstants.PANDARIA_IS_ANOTHER_MANS_TREASURE_MINIEVENT] = { active = true, containers = true, mapIDs = { 371, 379, 422, 418, 376, 388 }, atlas = "Auctioneer", text = AL["MAP_MENU_SHOW_IS_ANOTHER_MANS_TREASURE_CONTAINERS"] };
-	[RSConstants.PANDARIA_RICHES_OF_PANDARIA_MINIEVENT] = { active = true, containers = true, mapIDs = { 371, 379, 418, 376, 388 }, atlas = "Banker", text = AL["MAP_MENU_SHOW_RICHES_OF_PANDARIA_CONTAINERS"] };
-	[RSConstants.PANDARIA_HOZEN_IN_THE_MIST_MINIEVENT] = { active = true, containers = true, mapIDs = { 371, 379, 418, 376 }, atlas = "Vehicle-TempleofKotmogu-CyanBall", text = AL["MAP_MENU_SHOW_HOZEN_IN_THE_MIST_CONTAINERS"] };
-	[RSConstants.PANDARIA_WHAT_WORTH_FIGHITING_MINIEVENT] = { active = true, containers = true, mapIDs = { 371, 379, 390, 418, 376 }, atlas = "Vehicle-TempleofKotmogu-GreenBall", text = AL["MAP_MENU_SHOW_WHAT_WORTH_FIGHITING_CONTAINERS"] };
-	[RSConstants.PANDARIA_LEGEND_BREWFATHERS_MINIEVENT] = { active = true, containers = true, mapIDs = { 371, 379, 418 }, atlas = "Class", text = AL["MAP_MENU_SHOW_LEGEND_BREWFATHERS_CONTAINERS"] };
-	[RSConstants.PANDARIA_DARK_HEART_MOGU_MINIEVENT] = { active = true, containers = true, mapIDs = { 371, 379, 390, 418 }, atlas = "Vehicle-TempleofKotmogu-PurpleBall", text = AL["MAP_MENU_SHOW_DARK_HEART_MOGU_CONTAINERS"] };
-	[RSConstants.PANDARIA_BETWEEN_SAUROK_HARD_PLACE_MINIEVENT] = { active = true, containers = true, mapIDs = { 371, 418, 422, 433 }, atlas = "Profession", text = AL["MAP_MENU_SHOW_BETWEEN_SAUROK_HARD_PLACE_CONTAINERS"] };
-	[RSConstants.PANDARIA_SEVEN_BUDENS_SHAOHAO_MINIEVENT] = { active = true, containers = true, mapIDs = { 371, 379, 390, 376, 388, 418 }, atlas = "poi-workorders", text = AL["MAP_MENU_SHOW_SEVEN_BUDENS_SHAOHAO_CONTAINERS"] };
-	[RSConstants.PANDARIA_FISH_TALES_MINIEVENT] = { active = true, containers = true, mapIDs = { 371, 379, 376, 418 }, atlas = "Fishing-Hole", text = AL["MAP_MENU_SHOW_FISH_TALES_CONTAINERS"] };
-	[RSConstants.PANDARIA_BALLAD_LIU_LANG_MINIEVENT] = { active = true, containers = true, mapIDs = { 376, 418 }, atlas = "PathofAscension-32x32", text = AL["MAP_MENU_SHOW_BALLAD_LIU_LANG_CONTAINERS"] };
-	[RSConstants.PANDARIA_SONG_YAUNGOL_MINIEVENT] = { active = true, containers = true, mapIDs = { 379, 388 }, atlas = "dragon-rostrum", text = AL["MAP_MENU_SHOW_SONG_YAUNGOL_CONTAINERS"] };
-	[RSConstants.PANDARIA_HEART_MANTID_SWARM_MINIEVENT] = { active = true, containers = true, mapIDs = { 422 }, atlas = "nazjatar-nagaevent", text = AL["MAP_MENU_SHOW_HEART_MANTID_SWARM_CONTAINERS"] };
-	[RSConstants.PANDARIA_ZANDALARI_PROFECY_MINIEVENT] = { active = true, containers = true, mapIDs = { 504 }, atlas = "Profession", text = AL["MAP_MENU_SHOW_ZANDALARI_PROFECY_CONTAINERS"] };
-	[RSConstants.PANDARIA_RUMBLES_THUNDER_MINIEVENT] = { active = true, containers = true, mapIDs = { 504 }, atlas = "Class", text = AL["MAP_MENU_SHOW_RUMBLES_THUNDER_CONTAINERS"] };
-	[RSConstants.PANDARIA_GODS_MONSTERS_MINIEVENT] = { active = true, containers = true, mapIDs = { 504 }, atlas = "Vehicle-Mogu", text = AL["MAP_MENU_SHOW_GODS_MONSTERS_CONTAINERS"] };
-	[RSConstants.WARWITHIN_SECRETS_KARESHI_MINIEVENT] = { active = true, containers = true, mapIDs = { 2371, 2472 }, atlas = "Profession", text = AL["MAP_MENU_SHOW_SECRETS_KARESHI_CONTAINERS"] };
-	[RSConstants.WARWITHIN_TREASURES_KARESH_MINIEVENT] = { active = true, containers = true, mapIDs = { 2371, 2472 }, atlas = "Auctioneer", text = AL["MAP_MENU_SHOW_TREASURES_KARESH_CONTAINERS"] };
-	[RSConstants.MIDNIGHT_TREASURES_EVERSONG_WOODS_MINIEVENT] = { active = true, containers = true, mapIDs = { 2393, 2395 }, atlas = "Auctioneer", text = AL["MAP_MENU_SHOW_EVERSONG_WOODS_CONTAINERS"] };
-	[RSConstants.MIDNIGHT_LORE_HUNTER_MINIEVENT] = { active = true, containers = true, mapIDs = { 2393, 2395, 2405, 2437, 2413 }, atlas = "Class", text = AL["MAP_MENU_SHOW_MIDNIGHT_LORE_HUNTER_CONTAINERS"] };
-	[RSConstants.MIDNIGHT_TREASURES_ZUL_AMAN_MINIEVENT] = { active = true, containers = true, mapIDs = { 2437 }, atlas = "Auctioneer", text = AL["MAP_MENU_SHOW_TREASURES_ZUL_AMAN_CONTAINERS"] };
-	[RSConstants.MIDNIGHT_TREASURES_VOIDSTORM_MINIEVENT] = { active = true, containers = true, mapIDs = { 2405 }, atlas = "Auctioneer", text = AL["MAP_MENU_SHOW_TREASURES_VOIDSTORM_CONTAINERS"] };
-	[RSConstants.MIDNIGHT_TREASURES_HARANDAR_MINIEVENT] = { active = true, containers = true, mapIDs = { 2413 }, atlas = "Auctioneer", text = AL["MAP_MENU_SHOW_TREASURES_HARANDAR_CONTAINERS"] };
-	[RSConstants.MIDNIGHT_EVERSONG_WOODS_HIGH_PEAKS_MINIEVENT] = { active = true, containers = true, mapIDs = { 2393, 2395 }, atlas = "Warfronts-FieldMapIcons-Empty-Banner-Minimap", text = AL["MAP_MENU_SHOW_HIGH_PEAKS_EVERSONG_WOODS_CONTAINERS"] };
-	[RSConstants.MIDNIGHT_DUST_EM_OFF_MINIEVENT] = { active = true, containers = true, mapIDs = { 2413, 2576 }, atlas = "AncientMana", text = AL["MAP_MENU_SHOW_DUST_EM_OFF_CONTAINERS"] };
-	[RSConstants.MIDNIGHT_CHRONICLER_HARANIR_MINIEVENT] = { active = true, containers = true, mapIDs = { 2413 }, atlas = "housing-map-deed", text = AL["MAP_MENU_SHOW_CHRONICLER_HARANIR_CONTAINERS"] };
-	[RSConstants.MIDNIGHT_ZUL_AMAN_HIGH_PEAKS_MINIEVENT] = { active = true, containers = true, mapIDs = { 2437, 2536, 2395 }, atlas = "Warfronts-FieldMapIcons-Empty-Banner-Minimap", text = AL["MAP_MENU_SHOW_HIGH_PEAKS_ZUL_AMAN_CONTAINERS"] };
-	[RSConstants.MIDNIGHT_HARANDAR_HIGH_PEAKS_MINIEVENT] = { active = true, containers = true, mapIDs = { 2413 }, atlas = "Warfronts-FieldMapIcons-Empty-Banner-Minimap", text = AL["MAP_MENU_SHOW_HIGH_PEAKS_HARANDAR_CONTAINERS"] };
-	[RSConstants.MIDNIGHT_VOIDSTORM_HIGH_PEAKS_MINIEVENT] = { active = true, containers = true, mapIDs = { 2405 }, atlas = "Warfronts-FieldMapIcons-Empty-Banner-Minimap", text = AL["MAP_MENU_SHOW_HIGH_PEAKS_VOIDSTORM_CONTAINERS"] };
-	[RSConstants.MIDNIGHT_STUDENT_HISSTORY_MINIEVENT] = { active = true, containers = true, mapIDs = { 2512, 2509 }, atlas = "Class", text = AL["MAP_MENU_SHOW_STUDENT_HISSTORY_CONTAINERS"] };
-	[RSConstants.MIDNIGHT_TREASURES_COILED_ISLE_MINIEVENT] = { active = true, containers = true, mapIDs = { 2512 }, atlas = "Auctioneer", text = AL["MAP_MENU_SHOW_TREASURES_COILED_ISLE_CONTAINERS"] };
-	[RSConstants.MIDNIGHT_HONORED_DEAD_MINIEVENT] = { active = true, containers = true, mapIDs = { 2509, 2636 }, atlas = "TeleportationNetwork-Revendreth-32x32", text = AL["MAP_MENU_SHOW_HONORED_DEAD_CONTAINERS"] };
+	[RSConstants.DRAGONFLIGHT_WARCRAFT_RUMBLE_MINIEVENT] = { active = true, containers = true, mapIDs = { 2025, 2024, 2023, 2022, 2199, 2112, 1, 84, 85 }, atlas = "Battlenet-ClientIcon-GRY", text = AL["MAP_MENU_MINIEVENT_WARCRAFT_RUMBLE"] };
+	[RSConstants.DRAGONFLIGHT_DREAMSEED_MINIEVENT] = { active = true, containers = true, mapIDs = { 2200 }, atlas = "SeedPlanting-Full", text = AL["MAP_MENU_MINIEVENT_DREAMSEED"] };
+	[RSConstants.WARWITHIN_ROCKED_SLEEP_MINIEVENT] = { active = true, containers = true, mapIDs = { 2214 }, atlas = "Class", text = "{achievement:40504}" };
+	[RSConstants.WARWITHIN_TREASURES_ISLE_DORN_MINIEVENT] = { active = true, containers = true, mapIDs = { 2248, 2339 }, atlas = "Auctioneer", text = "{achievement:40434}" };
+	[RSConstants.WARWITHIN_TREASURES_RINGING_DEEPS_MINIEVENT] = { active = true, containers = true, mapIDs = { 2214 }, atlas = "Auctioneer", text = "{achievement:40724}" };
+	[RSConstants.WARWITHIN_NOTABLE_MACHINES_MINIEVENT] = { active = true, containers = true, mapIDs = { 2214 }, atlas = "mechagon-projects", text = "{achievement:40628}" };
+	[RSConstants.WARWITHIN_BIBLO_ARCHIVIST_MINIEVENT] = { active = true, containers = true, mapIDs = { 2215 }, atlas = "Class", text = "{achievement:40622}" };
+	[RSConstants.WARWITHIN_KHAZALGAR_LORE_MINIEVENT] = { active = true, containers = true, mapIDs = { 2248, 2214, 2215, 2255, 2213 }, atlas = "loreobject-32x32", text = "{achievement:40762}" };
+	[RSConstants.WARWITHIN_TREASURES_HALLOWFALL_MINIEVENT] = { active = true, containers = true, mapIDs = { 2215 }, atlas = "Auctioneer", text = "{achievement:40848}" };
+	[RSConstants.WARWITHIN_TREASURES_AZJKAHET_MINIEVENT] = { active = true, containers = true, mapIDs = { 2255, 2213, 2256 }, atlas = "Auctioneer", text = "{achievement:40828}" };
+	[RSConstants.WARWITHIN_BOOKWORM_MINIEVENT] = { active = true, containers = true, mapIDs = { 2255 }, atlas = "Class", text = "{achievement:40629}" };
+	[RSConstants.WARWITHIN_NO_SO_QUICK_MINIEVENT] = { active = true, containers = true, mapIDs = { 2214 }, atlas = "poi-scrapper", text = "{achievement:40473}" };
+	[RSConstants.WARWITHIN_SMELLING_HISTORY_MINIEVENT] = { active = true, containers = true, mapIDs = { 2255, 2256, 2213, 2216 }, atlas = "Profession", text = "{achievement:40542}" };
+	[RSConstants.WARWITHIN_TREASURES_UNDERMINE_MINIEVENT] = { active = true, containers = true, mapIDs = { 2346 }, atlas = "Auctioneer", text = "{achievement:41217}" };
+	[RSConstants.WARWITHIN_READ_BETWEEN_LINES_MINIEVENT] = { active = true, containers = true, mapIDs = { 2214, 2346 }, atlas = "Profession", text = "{achievement:41588}" };
+	[RSConstants.WARWITHIN_NINE_TENTHS_LAW_MINIEVENT] = { active = true, containers = true, mapIDs = { 2346 }, atlas = "Soulbind-32x32", text = "{achievement:40948}" };
+	[RSConstants.PANDARIA_IS_ANOTHER_MANS_TREASURE_MINIEVENT] = { active = true, containers = true, mapIDs = { 371, 379, 422, 418, 376, 388 }, atlas = "Auctioneer", text = "{achievement:7284}" };
+	[RSConstants.PANDARIA_RICHES_OF_PANDARIA_MINIEVENT] = { active = true, containers = true, mapIDs = { 371, 379, 418, 376, 388 }, atlas = "Banker", text = "{achievement:7997}" };
+	[RSConstants.PANDARIA_HOZEN_IN_THE_MIST_MINIEVENT] = { active = true, containers = true, mapIDs = { 371, 379, 418, 376 }, atlas = "Vehicle-TempleofKotmogu-CyanBall", text = "{achievement:6850}" };
+	[RSConstants.PANDARIA_WHAT_WORTH_FIGHITING_MINIEVENT] = { active = true, containers = true, mapIDs = { 371, 379, 390, 418, 376 }, atlas = "Vehicle-TempleofKotmogu-GreenBall", text = "{achievement:6858}" };
+	[RSConstants.PANDARIA_LEGEND_BREWFATHERS_MINIEVENT] = { active = true, containers = true, mapIDs = { 371, 379, 418 }, atlas = "Class", text = "{achievement:7230}" };
+	[RSConstants.PANDARIA_DARK_HEART_MOGU_MINIEVENT] = { active = true, containers = true, mapIDs = { 371, 379, 390, 418 }, atlas = "Vehicle-TempleofKotmogu-PurpleBall", text = "{achievement:6754}" };
+	[RSConstants.PANDARIA_BETWEEN_SAUROK_HARD_PLACE_MINIEVENT] = { active = true, containers = true, mapIDs = { 371, 418, 422, 433 }, atlas = "Profession", text = "{achievement:6716}" };
+	[RSConstants.PANDARIA_SEVEN_BUDENS_SHAOHAO_MINIEVENT] = { active = true, containers = true, mapIDs = { 371, 379, 390, 376, 388, 418 }, atlas = "poi-workorders", text = "{achievement:6855}" };
+	[RSConstants.PANDARIA_FISH_TALES_MINIEVENT] = { active = true, containers = true, mapIDs = { 371, 379, 376, 418 }, atlas = "Fishing-Hole", text = "{achievement:6846}" };
+	[RSConstants.PANDARIA_BALLAD_LIU_LANG_MINIEVENT] = { active = true, containers = true, mapIDs = { 376, 418 }, atlas = "PathofAscension-32x32", text = "{achievement:6856}" };
+	[RSConstants.PANDARIA_SONG_YAUNGOL_MINIEVENT] = { active = true, containers = true, mapIDs = { 379, 388 }, atlas = "dragon-rostrum", text = "{achievement:6847}" };
+	[RSConstants.PANDARIA_HEART_MANTID_SWARM_MINIEVENT] = { active = true, containers = true, mapIDs = { 422 }, atlas = "nazjatar-nagaevent", text = "{achievement:6857}" };
+	[RSConstants.PANDARIA_ZANDALARI_PROFECY_MINIEVENT] = { active = true, containers = true, mapIDs = { 504 }, atlas = "Profession", text = "{achievement:8049}" };
+	[RSConstants.PANDARIA_RUMBLES_THUNDER_MINIEVENT] = { active = true, containers = true, mapIDs = { 504 }, atlas = "Class", text = "{achievement:8050}" };
+	[RSConstants.PANDARIA_GODS_MONSTERS_MINIEVENT] = { active = true, containers = true, mapIDs = { 504 }, atlas = "Vehicle-Mogu", text = "{achievement:8051}" };
+	[RSConstants.WARWITHIN_SECRETS_KARESHI_MINIEVENT] = { active = true, containers = true, mapIDs = { 2371, 2472 }, atlas = "Profession", text = "{achievement:60890}" };
+	[RSConstants.WARWITHIN_TREASURES_KARESH_MINIEVENT] = { active = true, containers = true, mapIDs = { 2371, 2472 }, atlas = "Auctioneer", text = "{achievement:42741}" };
+	[RSConstants.MIDNIGHT_TREASURES_EVERSONG_WOODS_MINIEVENT] = { active = true, containers = true, mapIDs = { 2393, 2395 }, atlas = "Auctioneer", text = "{achievement:61960}" };
+	[RSConstants.MIDNIGHT_LORE_HUNTER_MINIEVENT] = { active = true, containers = true, mapIDs = { 2393, 2395, 2405, 2437, 2413 }, atlas = "Class", text = "{achievement:62104}" };
+	[RSConstants.MIDNIGHT_TREASURES_ZUL_AMAN_MINIEVENT] = { active = true, containers = true, mapIDs = { 2437 }, atlas = "Auctioneer", text = "{achievement:62125}" };
+	[RSConstants.MIDNIGHT_TREASURES_VOIDSTORM_MINIEVENT] = { active = true, containers = true, mapIDs = { 2405 }, atlas = "Auctioneer", text = "{achievement:62126}" };
+	[RSConstants.MIDNIGHT_TREASURES_HARANDAR_MINIEVENT] = { active = true, containers = true, mapIDs = { 2413 }, atlas = "Auctioneer", text = "{achievement:61263}" };
+	[RSConstants.MIDNIGHT_EVERSONG_WOODS_HIGH_PEAKS_MINIEVENT] = { active = true, containers = true, mapIDs = { 2393, 2395 }, atlas = "Warfronts-FieldMapIcons-Empty-Banner-Minimap", text = "{achievement:62288}" };
+	[RSConstants.MIDNIGHT_DUST_EM_OFF_MINIEVENT] = { active = true, containers = true, mapIDs = { 2413, 2576 }, atlas = "AncientMana", text = "{achievement:61052}" };
+	[RSConstants.MIDNIGHT_CHRONICLER_HARANIR_MINIEVENT] = { active = true, containers = true, mapIDs = { 2413 }, atlas = "housing-map-deed", text = "{achievement:61344}" };
+	[RSConstants.MIDNIGHT_ZUL_AMAN_HIGH_PEAKS_MINIEVENT] = { active = true, containers = true, mapIDs = { 2437, 2536, 2395 }, atlas = "Warfronts-FieldMapIcons-Empty-Banner-Minimap", text = "{achievement:62289}" };
+	[RSConstants.MIDNIGHT_HARANDAR_HIGH_PEAKS_MINIEVENT] = { active = true, containers = true, mapIDs = { 2413 }, atlas = "Warfronts-FieldMapIcons-Empty-Banner-Minimap", text = "{achievement:62290}" };
+	[RSConstants.MIDNIGHT_VOIDSTORM_HIGH_PEAKS_MINIEVENT] = { active = true, containers = true, mapIDs = { 2405 }, atlas = "Warfronts-FieldMapIcons-Empty-Banner-Minimap", text = "{achievement:62291}" };
+	[RSConstants.MIDNIGHT_STUDENT_HISSTORY_MINIEVENT] = { active = true, containers = true, mapIDs = { 2512, 2509 }, atlas = "Class", text = "{achievement:63662}" };
+	[RSConstants.MIDNIGHT_TREASURES_COILED_ISLE_MINIEVENT] = { active = true, containers = true, mapIDs = { 2512 }, atlas = "Auctioneer", text = "{achievement:63359}" };
+	[RSConstants.MIDNIGHT_HONORED_DEAD_MINIEVENT] = { active = true, containers = true, mapIDs = { 2509, 2636 }, atlas = "TeleportationNetwork-Revendreth-32x32", text = "{achievement:63610}" };
 }
 
 if (RSTextTags) then
@@ -230,33 +230,33 @@ if (RSTextTags) then
 	end
 end
 
-
-
-
+---============================================================================
+-- World events
+---============================================================================
 
 RSConstants.ULDUM_INVASSION_QUESTS = {57157,55350,56308}
 RSConstants.VALLEY_BLOSSOMS_INVASSION_QUESTS = {56064,57728,57008}
 
+---============================================================================
+-- Timers
+---============================================================================
 
+RSConstants.CHECK_RESET_RECENTLY_SEEN_TIMER = 5 --5 seconds
+RSConstants.RECENTLY_SEEN_RESET_TIMER = 120 --2 minutes
+RSConstants.RECENTLY_SEEN_INSTANCE_RESET_TIMER = 120 * 15 --30 minutes
+RSConstants.RECENTLY_SEEN_PING_ANIMATION_TIMER = 5 --5 seconds
+RSConstants.CACHE_ALL_COMPLETED_QUEST_IDS_TIMER = 60 --1 minute
+RSConstants.FIND_HIDDEN_QUESTS_TIMER = 5 --5 seconds after killing a NPC or opening a container
+RSConstants.CHECK_RESPAWN_THRESHOLD = 150 --2.5 minutes
+RSConstants.CHECK_RESPAWN_TIMER = 60 --1 minute
+RSConstants.CHECK_RESET_NOTIFICATIONS_TIMER = 10 --10 seconds
+RSConstants.CHECK_TARGETS_TIMER = 1 --1 seconds
+RSConstants.BUTTON_TIMER = 1 --1 seconds
+RSConstants.PREFOUND_TIMER = 5 --5 seconds
 
-
-
-RSConstants.CHECK_RESET_RECENTLY_SEEN_TIMER = 5 
-RSConstants.RECENTLY_SEEN_RESET_TIMER = 120 
-RSConstants.RECENTLY_SEEN_INSTANCE_RESET_TIMER = 120 * 15 
-RSConstants.RECENTLY_SEEN_PING_ANIMATION_TIMER = 5 
-RSConstants.CACHE_ALL_COMPLETED_QUEST_IDS_TIMER = 60 
-RSConstants.FIND_HIDDEN_QUESTS_TIMER = 5 
-RSConstants.CHECK_RESPAWN_THRESHOLD = 150 
-RSConstants.CHECK_RESPAWN_TIMER = 60 
-RSConstants.CHECK_RESET_NOTIFICATIONS_TIMER = 10 
-RSConstants.CHECK_TARGETS_TIMER = 1 
-RSConstants.BUTTON_TIMER = 1 
-RSConstants.PREFOUND_TIMER = 5 
-
-
-
-
+---============================================================================
+-- Collections enumerators
+---============================================================================
 
 RSConstants.ITEM_SOURCE = {
 	NPC = 1,
@@ -274,33 +274,41 @@ RSConstants.ITEM_TYPE = {
 	CUSTOM = "c%s"
 }
 
-
-
-
+---============================================================================
+-- Types of entity by map (used in MapEntitiesTables)
+---============================================================================
 
 RSConstants.MAP_ENTITY_NPC = 1
 RSConstants.MAP_ENTITY_CONTAINER = 2
 RSConstants.MAP_ENTITY_EVENT = 3
 
-
-
-
+---============================================================================
+-- Types of entity filters
+---============================================================================
 
 RSConstants.ENTITY_FILTER_ALL = 1
 RSConstants.ENTITY_FILTER_WORLDMAP = 2
 RSConstants.ENTITY_FILTER_ALERTS = 3
 
-
-
-
+---============================================================================
+-- Events when adding animations to the world map
+---============================================================================
 
 RSConstants.MAP_ANIMATIONS_ON_FOUND = 1
 RSConstants.MAP_ANIMATIONS_ON_CLICK = 2
 RSConstants.MAP_ANIMATIONS_ON_BOTH = 3
 
+---============================================================================
+-- Order of the loot in the tooltips and the loot bar
+---============================================================================
 
+RSConstants.LOOT_ORDER_UPGRADE = 1
+RSConstants.LOOT_ORDER_QUALITY = 2
+RSConstants.LOOT_ORDER_DROP_CHANCE = 3
 
-
+---============================================================================
+-- Tracking systems
+---============================================================================
 
 RSConstants.TRACKING_SYSTEM = {
 	VIGNETTE = 1,
@@ -313,14 +321,14 @@ RSConstants.TRACKING_SYSTEM = {
 	CLASS_SKILL_TRACKING = 8
 }
 
-
-
-
+---============================================================================
+-- Addons default settings
+---============================================================================
 
 RSConstants.PROFILE_DEFAULTS = {
 	profile = {
 		general = {
-			telemetry = true,
+			telemetry = false, --lnui 默认关闭遥测（不再记录/分享刷新时间数据）
 			rescanTimer = 5,
 			scanRares = true,
 			scanContainers = true,
@@ -381,12 +389,14 @@ RSConstants.PROFILE_DEFAULTS = {
 		},
 		rareFilters = {
 			defaultNpcFilterType = RSConstants.ENTITY_FILTER_ALL,
-			filterWeeklyRep = false
+			filterWeeklyRep = false,
+			filteredMinievents = {}
 		},
 		containerFilters = {
 			defaultContainerFilterType = RSConstants.ENTITY_FILTER_ALL,
 			filterAchievements = false,
-			filterRepeatable = false
+			filterRepeatable = false,
+			filteredMinievents = {}
 		},
 		eventFilters = {
 			defaultEventFilterType = RSConstants.ENTITY_FILTER_ALL
@@ -523,6 +533,7 @@ RSConstants.PROFILE_DEFAULTS = {
 			showingMissingDecors = true,
 			numItems = 10,
 			numItemsPerRow = 10,
+			lootOrder = RSConstants.LOOT_ORDER_UPGRADE,
 			tooltipsCommands = true,
 			tooltipsCanImogit = false,
 			tooltipsTSM = true,
@@ -547,25 +558,25 @@ RSConstants.PROFILE_DEFAULTS = {
 	}
 }
 
-
-
-
+---============================================================================
+-- Macro settings
+---============================================================================
 
 RSConstants.RARESCANNER_MACRO_NAME = "RS_MACRO"
 RSConstants.RARESCANNER_MACRO_ICON = "Interface/Icons/Icon_upgradestone_rare"
 RSConstants.RARESCANNER_MACRO_TARGET_DISTANCE_YARDS = 200
 RSConstants.RARESCANNER_MACRO_UPDATE_NPCS_DISTANCE_YARDS = 40
-RSConstants.RARESCANNER_MACRO_REFRESH_TIMER = 2 
+RSConstants.RARESCANNER_MACRO_REFRESH_TIMER = 2 --seconds
 
-
-
-
+---============================================================================
+-- Name of the RareScanner's button
+---============================================================================
 
 RSConstants.RS_BUTTON_NAME = "RARESCANNER_BUTTON"
 
-
-
-
+---============================================================================
+-- Sounds
+---============================================================================
 
 RSConstants.DEFAULT_SOUNDS = {
 	["Achievement Sound"] = "Interface\\AddOns\\RareScanner\\Media\\achievmentsound1-4.ogg",
@@ -581,12 +592,12 @@ RSConstants.DEFAULT_SOUNDS = {
 }
 
 RSConstants.EXTERNAL_SOUND_FOLDER = "Interface\\AddOns\\%s\\%s"
-RSConstants.ERROR_SOUND_CLOSE_ID = 567464 
-RSConstants.ERROR_SOUND_OPEN_ID = 567490 
+RSConstants.ERROR_SOUND_CLOSE_ID = 567464 --(close), 567490 (open)
+RSConstants.ERROR_SOUND_OPEN_ID = 567490 --(close), 567490 (open)
 
-
-
-
+---============================================================================
+-- CMD commands
+---============================================================================
 
 RSConstants.CMD_HELP = "help"
 RSConstants.CMD_TOGGLE_MAP_ICONS = "tmi"
@@ -616,9 +627,9 @@ RSConstants.CMD_TELEMETRY_SIMSYNC_CLEAR = "simsync clear"
 RSConstants.CMD_TELEMETRY_SYNC = "sync"
 RSConstants.CMD_TELEMETRY_EXPORT = "export"
 
-
-
-
+---============================================================================
+-- AtlasNames
+---============================================================================
 
 RSConstants.NPC_VIGNETTE = "VignetteKill"
 RSConstants.NPC_VIGNETTE_ELITE = "VignetteKillElite"
@@ -646,21 +657,21 @@ RSConstants.EVENT_TORMENTORS_VIGNETTE = "Tormentors-Event"
 RSConstants.EVENT_HORN = "minimap-genericevent-hornicon-small"
 RSConstants.EVENT_SCRAP_VIGNETTE = "SCRAP-deactivated"
 
-
-
-
+---============================================================================
+-- SpellIDs
+---============================================================================
 
 RSConstants.RACING_SPELL_ID = 369968
 
-
-
-
+---============================================================================
+-- FileIDs
+---============================================================================
 
 RSConstants.DUNDUN_EVENT_ICON = 647701
 
-
-
-
+---============================================================================
+-- MapIDS
+---============================================================================
 
 RSConstants.ALL_ZONES_CUSTOM_NPC = 0
 RSConstants.ALL_ZONES = "all"
@@ -686,8 +697,8 @@ RSConstants.AZJ_KAHET3 = 2213
 RSConstants.AZJ_KAHET4 = 2216
 RSConstants.MAPS_WITHOUT_WARBAND_REPUTATION = { 2369, 2375 }
 RSConstants.CONTINENTS_WARBAND_REPUTATION = { 2274 }
-RSConstants.INSTANCE_CONTINENTS = { 9997, 9996, 9994, 9993 } 
-RSConstants.EXPLORER_OWN_SECTION_CONTINENTS = { 9997, 9993 } 
+RSConstants.INSTANCE_CONTINENTS = { 9997, 9996, 9994, 9993 } -- Dungeons, raids, expedition islands and delves: the zone filters don't apply
+RSConstants.EXPLORER_OWN_SECTION_CONTINENTS = { 9997, 9993 } -- Dungeons and delves
 RSConstants.UNDERMINE = 2346
 RSConstants.RINGING_DEEPS = 2214
 RSConstants.EASTERN_KINGDOMS_MIDNIGHT_CONTINENT = 2537
@@ -696,9 +707,9 @@ RSConstants.EVERSONG_WOODS = 2395
 RSConstants.MAPS_TRACK_EVENT_HORNS = { 2133 }
 RSConstants.IGNORE_HIGH_PEAK_ICON_MAPS = { 2509, 2636 }
 
-
-
-
+---============================================================================
+-- Entity IDs
+---============================================================================
 
 RSConstants.DUNDUN_DELVES = 266751
 RSConstants.CATACOMBS_CACHE = 358040
@@ -743,7 +754,7 @@ RSConstants.CACHES_SWAGSNOUT_GROMIT = { 369292, 369294, 369310, 369297, 369295, 
 RSConstants.STOLEN_ANIMA_VESSEL = { 368946, 368947, 368948, 368949, 368950, 368951, 368952, 368953 }
 RSConstants.STOLEN_ANIMA_VESSEL_RIFT = { 369227, 369235, 369236 }
 RSConstants.DISTURBED_DIRT = { 382029, 376386, 383733, 383734, 383735 }
-RSConstants.OMINOUS_CONCHS_NPCS = { 193735, 193634, 193710, 197371, 193708, 193706 } 
+RSConstants.OMINOUS_CONCHS_NPCS = { 193735, 193634, 193710, 197371, 193708, 193706 } --197411
 RSConstants.CONTAINERS_WITHOUT_VIGNETTE = { 376582, 376583, 376585, 376579, 376584, 378010, 376580 }
 RSConstants.MAGIC_BOUND_CHEST = { 376426, 385075, 385074 }
 RSConstants.CONTAINER_WITH_NPC_VIGNETTE = { 192243, 222381, 222369, 253957 }
@@ -848,21 +859,21 @@ RSConstants.RARES_TEMPLE_INCURSION = {260898,260900,260897,260903}
 RSConstants.ANCIENT_TREASURES = {676585,659517,676624,676625,676628,676629,676661,676663,676653,676657,676760,676759,676648,676649,676645,676643,676640,676639,676660,676658,676646,676647,676623,676622,676632,676630,676651,676637,676621,676666,676631,676641,676642,676627,676626,676652,676650,676668,676664,676633,676636,676635}
 RSConstants.ANCIENT_TREASURES_SECRET = {676651,676637,676621,676666,676631}
 
-
+-- NPCs that spawn after completing an event
 RSConstants.NPCS_WITH_PRE_EVENT = {
-	
-	
+	-- EVENTID = NPCID
+	-- Vol'dun
 	[136390] = 136393;
-	
+	-- Zuldazar
 	[281130] = 134782;
-	
+	-- Drustvar
 	[277389] = 129904;
 	[127652] = 127651;
 	[137180] = 137183;
-	
+	-- Mechagon
 	[154342] = 151934;
 	[152932] = 153000;
-	
+	-- Korthia
 	[179759] = 179760;
 	[180145] = 179859;
 	[369247] = 179859;
@@ -875,7 +886,7 @@ RSConstants.NPCS_WITH_PRE_EVENT = {
 	[180028] = 180032;
 	[180009] = 180014;
 	[180013] = 180014;
-	
+	-- Zereth Mortis
 	[183505] = 183516;
 	[183781] = 183764;
 	[182156] = 182155;
@@ -883,7 +894,7 @@ RSConstants.NPCS_WITH_PRE_EVENT = {
 	[182120] = 182114;
 	[182161] = 182158;
 	[185836] = 180924;
-	
+	-- Bastion
 	[176543] = 171008;
 	[171012] = 171040;
 	[356756] = 167078;
@@ -891,7 +902,7 @@ RSConstants.NPCS_WITH_PRE_EVENT = {
 	[6896] = 167078;
 	[6894] = 156339;
 	[170548] = 170439;
-	
+	-- Revendredth
 	[165230] = 165206;
 	[166483] = 166521;
 	[176347] = 160675;
@@ -899,47 +910,47 @@ RSConstants.NPCS_WITH_PRE_EVENT = {
 	[169253] = 155779;
 	[6912] = 165290;
 	[6913] = 159496;
-	
+	-- Ardenweald
 	[164102] = 164093;
 	[167874] = 167851;
 	[168053] = 167721;
 	[6910] = 168647;
-	
+	-- Maldraxxus
 	[6901] = 162741;
-	
+	-- Talador
 	[84037] = 88494;
 	[77764] = 77750;
-	
+	-- Tanaan Jungle
 	[90524] = 90519;
 	[243386] = 91227;
-	
+	-- Shadowlands (Draenor)
 	[82426] = 75434;
-	
+	-- Spires of Arak
 	[82084] = 82050;
 	[84918] = 84912;
 	[84821] = 84833;
 	[85758] = 85037;
-	
+	-- Nagrand (Draenor)
 	[84275] = 84263;
-	
+	-- Frostfire Ridge
 	[75235] = 72156;
 	[74970] = 74971;
-	
+	-- Timeless Isle
 	[71944] = 71919;
 	[55421] = 72048;
 	[220815] = 71864;
-	
+	-- The Maw
 	[170315] = 170302;
 	[169828] = 169827;
 	[170305] = 170301;
-	
+	-- The Azure Span
 	[379234] = 194270;
-	
+	-- Ohn'ahran Plains
 	[193166] = 187559;
-	
+	-- The Azure Span
 	[192747] = 192749;
 	[190971] = 189822;
-	
+	-- The Forbidden Reach
 	[386342] = 200619;
 	[386343] = 200620;
 	[386344] = 200621;
@@ -954,7 +965,7 @@ RSConstants.NPCS_WITH_PRE_EVENT = {
 	[386340] = 200742;
 	[386338] = 200743;
 	[205722] = 205490;
-	
+	--Emerald Dream
 	[209264] = 209113;
 	[210300] = 209936;
 	[210516] = 209893;
@@ -964,11 +975,11 @@ RSConstants.NPCS_WITH_PRE_EVENT = {
 	[210155] = 209898;
 	[210083] = 209912;
 	[210063] = 209915;
-	
+	--Noblegarden
 	[218619] = 213665;
 	[219928] = 213665;
 	[219936] = 213665;
-	
+	-- Azsuna
 	[243009] = 89816;
 	[90775] = 89816;
 	[91113] = 91115;
@@ -979,7 +990,7 @@ RSConstants.NPCS_WITH_PRE_EVENT = {
 	[91580] = 91579;
 	[90804] = 90803;
 	[90507] = 90505;
-	
+	--Val'Sharah
 	[93677] = 93686;
 	[92334] = 93654;
 	[92111] = 92117;
@@ -988,33 +999,33 @@ RSConstants.NPCS_WITH_PRE_EVENT = {
 	[94194] = 92423;
 	[243099] = 94414;
 	[112472] = 93679;
-	
+	--Suramar
 	[103859] = 103827;
-	
+	--Stormheim
 	[241528] = 92685;
 	[241568] = 92763;
 	[92343] = 91780;
-	
+	--Highmountain
 	[97584] = 97593;
 	[97215] = 97220;
 	[244667] = 97793;
 	[98754] = 98311;
 	[97543] = 100495;
-	
+	--Hallowfall
 	[225404] = 207802;
-	
+	--Valley of the Four Winds
 	[334785] = 157468;
-	
+	--Uldum
 	[158754] = 157593;
-	
+	-- Undermine
 	[234819] = 234480;
 	[234911] = 233471;
 	[234889] = 233472;
 	[234751] = 234499;
 	[231336] = 231310;
-	
+	--Tazavesh
 	[517436] = 238540;
-	
+	--K'aresh
 	[234967] = 234970;
 	[246163] = 245998;
 	[235085] = 235087;
@@ -1026,71 +1037,71 @@ RSConstants.NPCS_WITH_PRE_EVENT = {
 	[241987] = 241956;
 	[516961] = 238384;
 	[527868] = 241920;
-	
+	--Eversong Woods
 	[250788] = 250780;
-	
+	--Zul'Aman
 	[246122] = 245691;
 	[246074] = 242034;
 	[249712] = 242034;
-	
+	--Voidstorm
 	[617692] = 256926;
 	[248907] = 248823;
 	[248825] = 248823;
-	
+	--Twilight Highlands
 	[253605] = 253378;
-	
+	--The Coiled Isle
 	[258250] = 258254;
 }
 
-
+-- Contains that spawn after completing an event
 RSConstants.CONTAINERS_WITH_PRE_EVENT = {
-	
-	
+	-- EVENTID = CONTAINERID
+	-- PVP crate
 	[135238] = 433369;
 	[135181] = 433369;
 	[290129] = 433369;
 	[244215] = 433369;
-	
+	-- Vol'dun
 	[132662] = 280951;
-	
+	-- Tiragarde Sound
 	[131453] = 279750;
-	
+	-- Stormsong Valley
 	[154944] = 328883;
 	[155069] = 328883;
-	
+	-- Ardenweald
 	[171475] = 354662;
 	[356821] = 356820;
-	
+	-- Bastion
 	[163460] = 344588;
 	[6899] = 356819;
-	
+	-- Zereth Mortis
 	[185265] = 375403;
 	[185502] = 375403;
 	[185285] = 375413;
 	[180507] = 369757;
 	[185416] = 375493;
-	
+	-- Talador
 	[77664] = 227793;
-	
+	-- Shadowlands (Draenor)
 	[79805] = 230664;
-	
+	-- Frostfire Ridge
 	[229366] = 229367;
-	
+	-- Dragonflight
 	[191861] = 385074;
 	[203225] = 396339;
 	[191905] = 385075;
 	[192012] = 377540;
 	[192243] = 377587;
-	
+	--Emerald Dream
 	[212009] = 411065;
 	[210732] = 409222;
 	[212012] = 411067;
 	[210538] = 408719;
 	[212011] = 411066;
 	[210060] = 407739;
-	
+	--Hallowfall
 	[453359] = 453374;
-	
+	--Isle of Dorn
 	[223104] = 223143;
 	[222847] = 444215;
 	[222956] = 222963;
@@ -1107,7 +1118,7 @@ RSConstants.CONTAINERS_WITH_PRE_EVENT = {
 	[446100] = 446151;
 	[453283] = 453274;
 	[225948] = 453167;
-	
+	--Revendreth
 	[166680] = 349796;
 	[173786] = 358298;
 	[173607] = 173603;
@@ -1116,45 +1127,45 @@ RSConstants.CONTAINERS_WITH_PRE_EVENT = {
 	[6908] = 356820;
 	[356758] = 356757;
 	[6915] = 356757;
-	
+	--Maldraxxus
 	[165037] = 348521;
 	[6900] = 355035;
-	
+	--Korthia
 	[164542] = 369200;
 	[179772] = 369200;
-	
+	--Torghast
 	[164674] = 291046;
-	
+	--The Waking Shores
 	[194874] = 380598;
-	
+	--Azsuna
 	[101532] = 240638;
-	
+	--Highmountain
 	[97653] = 244628;
 	[251125] = 251124;
-	
+	--Val'Sharah
 	[241127] = 241128;
 	[93758] = 242350;
-	
+	--Suramar
 	[113368] = 255341;
-	
+	-- Undermine
 	[233720] = 499090;
 	[233775] = 499207;
 	[493307] = 493305;
 	[234564] = 478443;
-	
+	--Tazavesh
 	[503837] = 503823;
-	
+	--K'aresh
 	[499334] = 500046;
-	
+	--Voidstorm
 	[254756] = 612891;
 	[254811] = 612891;
 	[257141] = 618016;
-	
+	--Zul'Aman
 	[613727] = 539046;
 	[261867] = 642205;
 }
 
-
+-- NPCs that spawn after killing another NPC
 RSConstants.NPCS_WITH_PRE_NPCS = {
 	[165175] = 165152;
 	[165206] = 165230;
@@ -1162,8 +1173,8 @@ RSConstants.NPCS_WITH_PRE_NPCS = {
 	[160675] = 176347;
 }
 
-
-
+-- 156480 Next door entity inside Torghast
+-- 155660 Summons from the Depths
 RSConstants.IGNORED_VIGNETTES_NPCS = { 156480, 155660, 163373, 182160, 182668, 182667, 185261, 200002, 190034, 191125, 210081, 210084, 210544, 210550, 226647, 226657, 226528, 221630, 206978, 206980, 206981, 209780, 209781, 127025, 136466, 136472, 136144, 136109, 128660, 128661, 128662, 128665, 98141, 92600, 227481, 147188, 171743, 219827, 90173, 92682, 92703, 247220, 256569, 155796, 157718, 193681, 9046, 158037, 265828, 269526, 269595, 269599, 269600, 258262, 673863, 653064, 261514, 261586, 263576, 263573, 152612, 173293, 156158, 181265, 181656, 184238, 185381, 185382, 185383, 185384, 185897, 185918, 186168, 186463, 186466, 186837, 187026, 187056, 187298, 187603, 188024, 188025, 188033, 188387, 188388, 190465, 190518, 190520, 190521, 190713, 191130, 191151, 191462, 191649, 191650, 191651, 193124, 193167, 193272, 193381, 193412, 193629, 193690, 193693, 193836, 199163, 199210, 200980, 202874, 202932, 203326, 203611, 203630, 203642, 203674, 203868, 203869, 203870, 203871, 204096, 205791, 206471, 207004, 207011, 207543, 208379, 209864, 209916, 211684, 211754, 212410, 212852, 214575, 214613, 215031, 215740, 215935, 215994, 216040, 216075, 216117, 216118, 216119, 216120, 216121, 216122, 216123, 216153, 216919, 219007, 220159, 220697, 220700, 221034, 221446, 222059, 222980, 223209, 223428, 223537, 223539, 223540, 223549, 223550, 223551, 223552, 223553, 223554, 223555, 223556, 228026, 228150, 228202, 229244, 229536, 229635, 229781, 229970, 230082, 230673, 230839, 230842, 231366, 231369, 234529, 234541, 234848, 235422, 235423, 236083, 236966, 237791, 238032, 238119, 238137, 238144, 239183, 239186, 239812, 240967, 241146, 241919, 242030, 242701, 242713, 242734, 244264, 246312, 246316, 246321, 246366, 247097, 247099, 247100, 247510, 247511, 247512, 248688, 252471, 252897, 255084, 256817, 259813, 262163, 262320, 263358, 263921, 264213, 265932, 272050 }
 RSConstants.IGNORED_VIGNETTES_CONTAINERS = { 370467, 370466, 376210, 250642, 239887, 253216, 253224, 253228, 267925, 267927, 500687 }
 RSConstants.IGNORED_FRIENDLY_NPCS = { 227984 }
@@ -1176,51 +1187,51 @@ RSConstants.NPCS_WITH_MULTIPLE_SPAWNS = { 69768, 69769, 69841, 69842, 70323, 205
 RSConstants.FIRIM_EXILE_OBJECTS = { 375973, 375982, 375983, 375984, 375985, 375986, 375987 }
 RSConstants.IGNORED_TRACKING_SYSTEMS_NOT_VIGNETTE = { 205490 }
 
-
-
-
+---============================================================================
+-- Custom NPCs
+---============================================================================
 
 RSConstants.DEFAULT_GROUP = 0
 
-
-
-
+---============================================================================
+-- ItemIDs
+---============================================================================
 
 RSConstants.ITEMS_REQUIRE_NECROLORD = { 181815, 182080, 186489 }
 RSConstants.ITEMS_REQUIRE_NIGHT_FAE = { 180730, 186492 }
 RSConstants.ITEMS_REQUIRE_VENTHYR = { 180581, 180461, 186479 }
 RSConstants.ITEMS_REQUIRE_KYRIAN = { 186483 }
 
-
-
-
+---============================================================================
+-- Achievements
+---============================================================================
 
 RSConstants.TALES_OF_EXILE_ACHIEVEMENT_ID = 15509
 
-
-
-
+---============================================================================
+-- Garrison cache
+---============================================================================
 
 RSConstants.GARRISON_CACHE_IDS = { 236916, 237191, 237724, 237722, 237723, 237720 }
 
-
-
-
+---============================================================================
+-- TSM
+---============================================================================
 
 RSConstants.TSM_SOURCES = { "DBMinBuyout", "DBMarket", "DBRegionMarketAvg" }
 
-
-
-
+---============================================================================
+-- Eternal states
+---============================================================================
 
 RSConstants.ETERNAL_DEATH = -1
 RSConstants.ETERNAL_OPENED = -1
 RSConstants.ETERNAL_COMPLETED = -1
 RSConstants.ETERNAL_COLLECTED = -1
 
-
-
-
+---============================================================================
+-- Textures
+---============================================================================
 
 RSConstants.TEXTURE_PATH = "Interface\\AddOns\\RareScanner\\Media\\Icons\\%s.blp"
 RSConstants.GROUP_TOP_TEXTURE_FILE = "GroupT"
@@ -1337,9 +1348,9 @@ RSConstants.GUIDE_STEP8_TEXTURE = string.format(RSConstants.TEXTURE_PATH, RSCons
 RSConstants.GUIDE_STEP9_TEXTURE = string.format(RSConstants.TEXTURE_PATH, RSConstants.GUIDE_STEP9_FILE);
 RSConstants.DRAGON_GLYPH_TEXTURE = string.format(RSConstants.TEXTURE_PATH, RSConstants.DRAGON_GLYFH_FILE);
 
-
-
-
+---============================================================================
+-- Guide constants
+---============================================================================
 
 RSConstants.TRANSPORT = "T"
 RSConstants.ENTRANCE = "E"
@@ -1354,9 +1365,9 @@ RSConstants.STEP5 = "5"
 RSConstants.STEP6 = "6"
 RSConstants.STEP7 = "7"
 
-
-
-
+---============================================================================
+-- Dialogs
+---============================================================================
 
 RSConstants.APPLY_COLLECTIONS_LOOT_FILTERS = "RARESCANNER_APPLY_COLLECTIONS_LOOT_FILTERS"
 RSConstants.EXPLORER_FILTERING_DIALOG = "RARESCANNER_EXPLORER_FILTERING_DIALOG"
@@ -1366,9 +1377,9 @@ RSConstants.ITEM_LIST_WRONG_IDS_ERROR = "RARESCANNER_ITEM_LIST_WRONG_IDS_ERROR"
 RSConstants.DELETE_GROUP_CONFIRMATION = "RARESCANNER_DELETE_GROUP_CONFIRMATION"
 RSConstants.RESET_ROUTE_CONFIRMATION = "RARESCANNER_RESET_ROUTE_CONFIRMATION"
 
-
-
-
+---============================================================================
+-- Explorer filters
+---============================================================================
 
 RSConstants.EXPLORER_FILTER_DROP_MOUNTS = 1
 RSConstants.EXPLORER_FILTER_DROP_PETS = 2
@@ -1388,19 +1399,19 @@ RSConstants.EXPLORER_FILTER_TYPE_CONTAINER = 13
 RSConstants.EXPLORER_FILTER_FAVOURITES = 15
 RSConstants.EXPLORER_FILTER_NOT_FAVOURITES = 16
 
-
-
-
+---============================================================================
+-- Others
+---============================================================================
 
 RSConstants.RAID_WARNING_SHOWING_TIME = 3
 RSConstants.MINIMUM_DISTANCE_PINS_WORLD_MAP = 0.005
 RSConstants.TOOLTIP_MAX_WIDTH = 300
-RSConstants.LOOT_DEFAULT_DROP_CHANCE = 0.1 
+RSConstants.LOOT_DEFAULT_DROP_CHANCE = 0.1 -- Drop chance (%) of the items without a known one
 RSConstants.TOOLTIP_MIN_WIDTH = 100
 
-
-
-
+---============================================================================
+-- Auxiliar functions
+---============================================================================
 
 function RSConstants.IsScanneableAtlas(atlasName)
 	return RSConstants.IsEventAtlas(atlasName) or RSConstants.IsNpcAtlas(atlasName) or RSConstants.IsContainerAtlas(atlasName)
@@ -1426,75 +1437,74 @@ function RSConstants.IsContainerPvpAtlas(atlasName)
 	return atlasName == RSConstants.CONTAINER_PVP_AIRPLANE_OBJECT or atlasName == RSConstants.CONTAINER_PVP_FLAGS_OBJECT
 end
 
+---============================================================================
+-- Telemetry. These values are not meant to be changed
+---============================================================================
 
+RSConstants.DEBUG_TELEMETRY_LOOPBACK = false -- Processes the own messages, to test the communications without other players
 
-
-
-RSConstants.DEBUG_TELEMETRY_LOOPBACK = false 
-
-
-RSConstants.TELEMETRY_VERSION = 4 
+-- Telemetry limits (in seconds, except the sample limits)
+RSConstants.TELEMETRY_VERSION = 4 -- 4: the samples with the offline gap are marked, so the data of the version 3 (without the mark) is discarded
 RSConstants.TELEMETRY_MIN_RESPAWN_SECONDS = 30
-RSConstants.TELEMETRY_MAX_RESPAWN_SECONDS = 604800 
+RSConstants.TELEMETRY_MAX_RESPAWN_SECONDS = 604800 -- 7 days
 RSConstants.TELEMETRY_MAX_SAMPLES_PER_NPC = 50
-RSConstants.TELEMETRY_MIN_SAMPLES_MAX_FILTER = 6 
-RSConstants.TELEMETRY_MAX_FILTER_FACTOR = 1.5 
-RSConstants.TELEMETRY_MIN_FILTER_DIVISOR = 3 
-RSConstants.TELEMETRY_IGNORED_CONTINENTS = { 9997, 9996, 9994, 9993 } 
-RSConstants.TELEMETRY_OBFUSCATED_GUID_TIME = 1796083200 
-RSConstants.TELEMETRY_SESSION_BREAK_SECONDS = 15 
-RSConstants.TELEMETRY_MAX_SEEN_GUIDS = 300 
-RSConstants.TELEMETRY_OFFLINE_MIN_SECONDS = 60 
-RSConstants.TELEMETRY_OFFLINE_GAP_SECONDS = 1800 
-RSConstants.TELEMETRY_OFFLINE_GAP_RATIO = 0.5 
-RSConstants.TELEMETRY_HEARTBEAT_SECONDS = 300 
-RSConstants.TELEMETRY_MAX_SAMPLES_PER_SENDER = 5 
-RSConstants.TELEMETRY_MAX_SAMPLES_PER_SENDER_SAVED = 15 
+RSConstants.TELEMETRY_MIN_SAMPLES_MAX_FILTER = 6 -- respawns needed to ignore the maximums that are too far from the median
+RSConstants.TELEMETRY_MAX_FILTER_FACTOR = 1.5 -- the maximums above the median multiplied by this are ignored
+RSConstants.TELEMETRY_MIN_FILTER_DIVISOR = 3 -- the minimums below the median divided by this are ignored
+RSConstants.TELEMETRY_IGNORED_CONTINENTS = { 9997, 9996, 9994, 9993 } -- Dungeons, raids, expedition islands and delves: their rares don't have a respawn time
+RSConstants.TELEMETRY_OBFUSCATED_GUID_TIME = 1796083200 -- 2026-12-01 00:00 UTC, before the launch of 12.1.7 in every region: the samples with a death after it and without the live mark come from an old version of the addon and their spawn time is garbage
+RSConstants.TELEMETRY_SESSION_BREAK_SECONDS = 15 -- the time offline that ends a session of the game (a reload is shorter, a restart is longer)
+RSConstants.TELEMETRY_MAX_SEEN_GUIDS = 300 -- creatures remembered in a session to know which ones are new
+RSConstants.TELEMETRY_OFFLINE_MIN_SECONDS = 60 -- the offline time shorter than this is not saved (quick reconnections)
+RSConstants.TELEMETRY_OFFLINE_GAP_SECONDS = 1800 -- offline time between a death and a spawn that always makes the respawn unreliable (the samples are marked and not used for the estimation)
+RSConstants.TELEMETRY_OFFLINE_GAP_RATIO = 0.5 -- it is also unreliable if the player was offline at least this part of the respawn measured
+RSConstants.TELEMETRY_HEARTBEAT_SECONDS = 300 -- the last time online is saved every 5 minutes, in case the game closes badly
+RSConstants.TELEMETRY_MAX_SAMPLES_PER_SENDER = 5 -- samples of a NPC in an answer of the sync (and the most that are saved from one sender if they are not live)
+RSConstants.TELEMETRY_MAX_SAMPLES_PER_SENDER_SAVED = 15 -- live samples of a NPC that are saved from the same sender
 RSConstants.TELEMETRY_OVERDUE_GRACE_SECONDS = 300
 RSConstants.TELEMETRY_STALE_RESPAWN_FACTOR = 2
-RSConstants.TELEMETRY_STATIC_TOLERANCE_FACTOR = 2 
+RSConstants.TELEMETRY_STATIC_TOLERANCE_FACTOR = 2 -- samples must be between min / 2 and max * 2 of the database
 RSConstants.TELEMETRY_MIN_SAMPLES_PROPOSAL = 5
-RSConstants.TELEMETRY_CLOCK_TOLERANCE_SECONDS = 60 
-RSConstants.TELEMETRY_SHARD_UPDATE_SECONDS = 1
+RSConstants.TELEMETRY_CLOCK_TOLERANCE_SECONDS = 60 -- a creature that just spawned can be a bit ahead of the clock of the player
 
-
+-- Telemetry communications
 RSConstants.TELEMETRY_COMM_PREFIX = "RSTelemetry2"
-RSConstants.TELEMETRY_COMM_SEND_DELAY = 3 
-RSConstants.TELEMETRY_COMM_SEND_JITTER = 6 
-RSConstants.TELEMETRY_COMM_MAX_LENGTH = 230 
+RSConstants.TELEMETRY_COMM_SEND_DELAY = 3 -- seconds before sending, to group several items in one message
+RSConstants.TELEMETRY_COMM_SEND_JITTER = 6 -- random seconds added, so players that see the same event don't all send it at once
+RSConstants.TELEMETRY_COMM_MAX_LENGTH = 230 -- the limit of a message is 255 characters
 RSConstants.TELEMETRY_COMM_MAX_QUEUE = 40
-RSConstants.TELEMETRY_COMM_MAX_ITEMS_PER_MINUTE = 40 
-RSConstants.TELEMETRY_COMM_MAX_ITEMS_PER_SECOND = 60 
+RSConstants.TELEMETRY_COMM_MAX_ITEMS_PER_MINUTE = 40 -- per sender
+RSConstants.TELEMETRY_COMM_MAX_ITEMS_PER_SECOND = 60 -- in total, no matter how many players send them
 RSConstants.TELEMETRY_COMM_MAX_ERRORS = 5
 RSConstants.TELEMETRY_HOOK_MAX_ERRORS = 5
 RSConstants.TELEMETRY_MAX_RECENT_KILLS = 300
 
-
-RSConstants.TELEMETRY_SYNC_START_DELAY = 30 
-RSConstants.TELEMETRY_SYNC_COOLDOWN = 1800 
-RSConstants.TELEMETRY_SYNC_GROUP_DELAY = 5 
-RSConstants.TELEMETRY_SYNC_GROUP_COOLDOWN = 60 
-RSConstants.TELEMETRY_SYNC_GROUP_DEBUG_COOLDOWN = 5 
-RSConstants.TELEMETRY_SYNC_GROUP_RETRY_INTERVAL = 10 
+-- Synchronization with the guild when the player connects
+RSConstants.TELEMETRY_SYNC_START_DELAY = 30 -- seconds after connecting before asking, to not ask while loading
+RSConstants.TELEMETRY_SYNC_COOLDOWN = 1800 -- the player asks at most once every 30 minutes
+RSConstants.TELEMETRY_SYNC_GROUP_DELAY = 5 -- seconds after joining a group before asking its members
+RSConstants.TELEMETRY_SYNC_GROUP_COOLDOWN = 60 -- seconds between the requests to groups
+RSConstants.TELEMETRY_SYNC_GROUP_DEBUG_COOLDOWN = 5 -- the same in debug mode
+RSConstants.TELEMETRY_SYNC_GROUP_RETRY_INTERVAL = 10 -- seconds to try again if the chat is restricted when joining a group
 RSConstants.TELEMETRY_SYNC_GROUP_MAX_ATTEMPTS = 6
-RSConstants.TELEMETRY_SYNC_RESPONSE_DELAY = 1 
-RSConstants.TELEMETRY_SYNC_RESPONSE_JITTER = 5 
-RSConstants.TELEMETRY_SYNC_SECOND_CHANCE_DELAY = 12 
-RSConstants.TELEMETRY_SYNC_SECOND_CHANCE_MAX_JITTER = 60 
-RSConstants.TELEMETRY_SYNC_MAX_ITEMS = 30 
-RSConstants.TELEMETRY_SYNC_EXPECTED_RESPONDERS = 3 
-RSConstants.TELEMETRY_SYNC_MESSAGE_INTERVAL = 2 
+RSConstants.TELEMETRY_SYNC_RESPONSE_DELAY = 1 -- the guild members wait a random time before answering, so only a few of them answer
+RSConstants.TELEMETRY_SYNC_RESPONSE_JITTER = 5 -- the members with more samples answer in the first half of this time, the rest in the second half
+RSConstants.TELEMETRY_SYNC_SECOND_CHANCE_DELAY = 12 -- seconds that a member that was not chosen waits to answer if nobody has claimed the request
+RSConstants.TELEMETRY_SYNC_SECOND_CHANCE_MAX_JITTER = 60 -- maximum seconds that the second chance is spread when many members are online
+RSConstants.TELEMETRY_SYNC_MAX_ITEMS = 30 -- samples sent in an answer
+RSConstants.TELEMETRY_SYNC_EXPECTED_RESPONDERS = 3 -- members that should answer, no matter how many are online
+RSConstants.TELEMETRY_SYNC_MESSAGE_INTERVAL = 2 -- seconds between the messages of an answer
 RSConstants.TELEMETRY_SYNC_MAX_RESPONSES_PER_MINUTE = 2
-RSConstants.TELEMETRY_SYNC_REQUEST_MEMORY = 600 
-RSConstants.TELEMETRY_SYNC_RECEIVE_WINDOW = 180 
-RSConstants.TELEMETRY_MIN_SAMPLES_SCHEDULE = 6 
+RSConstants.TELEMETRY_SYNC_REQUEST_MEMORY = 600 -- a player can't ask again to the same member in 10 minutes
+RSConstants.TELEMETRY_SYNC_RECEIVE_WINDOW = 180 -- seconds after asking where the answers are accepted
+RSConstants.TELEMETRY_MIN_SAMPLES_SCHEDULE = 6 -- more than the samples that a sender can add to a NPC
 RSConstants.TELEMETRY_SCHEDULE_MATCH_RATIO = 0.8
 RSConstants.TELEMETRY_MAX_SCHEDULE_MINUTES = 8
 RSConstants.TELEMETRY_MIN_SAMPLES_PERIOD = 8
-RSConstants.TELEMETRY_MIN_SAMPLES_EXACT = 6 
-RSConstants.TELEMETRY_MIN_SAMPLES_RELIABLE = 6 
+RSConstants.TELEMETRY_MIN_SAMPLES_EXACT = 6 -- more than the samples that a sender can add to a NPC
+RSConstants.TELEMETRY_MIN_SAMPLES_RELIABLE = 6 -- respawns needed to trust the maximum and discard the lost cycles (more than the samples that one sender can add)
 RSConstants.TELEMETRY_EXACT_TOLERANCE_SECONDS = 60
 RSConstants.TELEMETRY_PORTAL_URL = "https://rarescanner-telemetry.pages.dev/"
-RSConstants.TELEMETRY_GAME = "retail" 
-RSConstants.TELEMETRY_EXPORT_VERSION = 2 
-RSConstants.TELEMETRY_EXPORT_MAX_LINES = 200000 
+RSConstants.TELEMETRY_GAME = "retail" -- game of the data in the export (the version of WoW Forever uses "forever")
+RSConstants.TELEMETRY_EXPORT_VERSION = 2 -- version of the format that the portal reads
+RSConstants.TELEMETRY_EXPORT_MAX_LINES = 200000 -- 50 samples x all the rares fit (the portal accepts 200000); the newest ones go first if there are more

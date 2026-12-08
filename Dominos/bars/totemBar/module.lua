@@ -16,6 +16,7 @@ function TotemBarModule:OnFirstLoad()
     frame:SetParent(Addon.ShadowUIParent)
     frame:EnableMouse(false)
 
+    -- shared button event frames still drive its buttons
     frame:UnregisterAllEvents()
 
     for i = 1, NUM_MULTI_CAST_PAGES * NUM_MULTI_CAST_BUTTONS_PER_PAGE do
@@ -49,6 +50,10 @@ function TotemBarModule:Unload()
     self.reloadBarsAfterCombat = nil
 end
 
+--------------------------------------------------------------------------------
+-- Events
+--------------------------------------------------------------------------------
+
 function TotemBarModule:SPLIT_TOTEM_BARS_CHANGED()
     if InCombatLockdown() then
         self.reloadBarsAfterCombat = true
@@ -75,6 +80,10 @@ function TotemBarModule:SPELL_UPDATE_USABLE()
     self:ForSpellButtons('UpdateUsable')
 end
 
+--------------------------------------------------------------------------------
+-- Bars
+--------------------------------------------------------------------------------
+
 function TotemBarModule:LoadBars()
     if not Addon:SplittingTotemBars() then
         bars[1] = Addon.TotemBar:New()
@@ -97,6 +106,7 @@ function TotemBarModule:ReloadBars()
     self:FreeBars()
     self:LoadBars()
 
+    -- config mode's drag frames need new owners
     Addon.callbacks:Fire('ACTIONBARS_UPDATED')
 end
 

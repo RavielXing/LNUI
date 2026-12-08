@@ -1,4 +1,4 @@
-
+---@class addonTableBaganator
 local addonTable = select(2, ...)
 local itemIDToStackSize = {}
 
@@ -24,7 +24,7 @@ local function DoMovement(stacks)
       local targetStacks = math.ceil(total / stackSize)
 
       if #stacksForItem > targetStacks or fullStacks ~= targetFullStacks then
-
+        -- Get incomplete stacks sorting in ascending order
         local partials = tFilter(stacksForItem, function(a) return a.item.itemCount ~= stackSize end, true)
         table.sort(partials, function(a, b) return a.item.itemCount < b.item.itemCount end)
 
@@ -33,7 +33,8 @@ local function DoMovement(stacks)
         local sourceLocation = ItemLocation:CreateFromBagAndSlot(source.bagID, source.slotID)
         local targetLocation = ItemLocation:CreateFromBagAndSlot(target.bagID, target.slotID)
         if not C_Item.IsLocked(sourceLocation) and not C_Item.IsLocked(targetLocation) then
-
+          -- No need to split the stack as the Blizzard engine will do that
+          -- for us to combine the stacks
           C_Container.PickupContainerItem(source.bagID, source.slotID)
           C_Container.PickupContainerItem(target.bagID, target.slotID)
           ClearCursor()
@@ -58,13 +59,15 @@ local function GetBagStacks(bags, bagIDs, callback)
   local loopComplete = false
   local stacks = {}
 
+  -- Keep lists of all possible stacks to combine for each item ID
   for index, bag in ipairs(bags) do
     local bagID = bagIDs[index]
     for slot, item in ipairs(bag) do
       if item.itemLink then
         stacks[item.itemID] = stacks[item.itemID] or {}
         local location = ItemLocation:CreateFromBagAndSlot(bagID, slot)
-
+        -- Existence check in case bag data is out of sync (e.g. for a
+        -- bank-to-bag transfer)
         if C_Item.DoesItemExist(location) then
           table.insert(stacks[item.itemID], {item = item, bagID = bagID, slotID = slot})
         end
@@ -90,7 +93,7 @@ local function GetBagStacks(bags, bagIDs, callback)
 end
 
 function addonTable.Sorting.CombineStacks(bags, bagIDs, callback)
-  if InCombatLockdown() then
+  if InCombatLockdown() then -- Sorting breaks during combat due to Blizzard restrictions
     return addonTable.Constants.SortStatus.Complete
   end
 

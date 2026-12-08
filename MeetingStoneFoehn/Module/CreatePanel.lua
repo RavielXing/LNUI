@@ -89,7 +89,7 @@ local function CreateViewBoard(self, panelWidth)
         end)
     end
 
-    
+    --- frames
     local InfoWidget = CreateFrame('Frame', nil, ViewBoardWidget) do
         InfoWidget:SetPoint('TOPLEFT')
         InfoWidget:SetSize(panelWidth, 120)
@@ -262,18 +262,18 @@ local function CreateActivityOptions(self, panelWidth)
         end)
     end
 
-    
+    --- options
     local ActivityOptions = UI:GetClass('TitleWidget'):New(CreateWidget) do
         ActivityOptions:SetPoint('TOPLEFT')
         ActivityOptions:SetSize(panelWidth, 96)
-        ActivityOptions:SetText(L['请选择活动属性'])
+        ActivityOptions:SetText(L['请选择队伍属性'])
     end
 
     local ActivityType = UI:GetClass('Dropdown'):New(ActivityOptions) do
         ActivityType:SetPoint('TOP', 0, -30)
         -- 跟着左栏宽（左栏169、框170时两边各多出半像素，照这个比例）。
         ActivityType:SetSize(panelWidth + 1, 26)
-        ActivityType:SetDefaultText(L['请选择活动类型'])
+        ActivityType:SetDefaultText(L['请选择队伍类型'])
         ActivityType:SetMaxItem(20)
         ActivityType:SetCallback('OnSelectChanged', function(_, item)
             -- 玩家自己换了活动类型就退出任务建队（OpenQuestCreate自己选的那一下不算）。
@@ -327,7 +327,7 @@ local function CreateTitleArea(self, CreateWidget, ActivityOptions)
         TitleWidget:SetPoint('TOPLEFT', ActivityOptions, 'BOTTOMLEFT', 0, -3)
         TitleWidget:SetPoint('TOPRIGHT', ActivityOptions, 'BOTTOMRIGHT', 0, -3)
         TitleWidget:SetHeight(94)
-        TitleWidget:SetText(L['活动标题'])
+        TitleWidget:SetText(L['队伍标题'])
         TitleWidget:SetScript('OnShow', function(TitleWidget)
             TitleWidget:SetObject(TitleBox, 10, 10, 15, 10)
             -- SetObject会把框Show出来，任务模式下要接着藏回去（见UpdateQuestBanner）。
@@ -373,7 +373,7 @@ local function CreateTitleArea(self, CreateWidget, ActivityOptions)
 end
 
 local function CreateVoiceItemLevel(self, CreateWidget, panelWidth)
-    
+    --- voice and item level
     local VoiceItemLevelWidget = UI:GetClass('TitleWidget'):New(CreateWidget) do
         VoiceItemLevelWidget:SetPoint('BOTTOMLEFT')
         VoiceItemLevelWidget:SetSize(panelWidth, 100)
@@ -655,17 +655,32 @@ local function CreateSummaryAndButtons(self, CreateWidget, TitleWidget, VoiceIte
     local SummaryWidget = UI:GetClass('TitleWidget'):New(CreateWidget) do
         SummaryWidget:SetPoint('TOPLEFT', TitleWidget, 'BOTTOMLEFT', 0, -3)
         SummaryWidget:SetPoint('BOTTOMRIGHT', VoiceItemLevelWidget, 'TOPRIGHT', 0, 3)
-        SummaryWidget:SetText(L['活动说明'])
+        SummaryWidget:SetText(L['队伍说明'])
         SummaryWidget:SetScript('OnShow', function(SummaryWidget)
             SummaryWidget:SetObject(LFGListFrame.EntryCreation.Description, 10, 10, 15, 10)
             FitDescriptionWidth(LFGListFrame.EntryCreation.Description)
+        end)
+        -- 表单收起（切页签、关主窗、交还暴雪）时模板窗口跟着关，没保存的输入一起丢掉。
+        SummaryWidget:HookScript('OnHide', function()
+            DescriptionTemplates:Hide()
+        end)
+    end
+
+    -- “模板设置”：说明区标题行最右边一颗深色小按钮，只在创建/编辑表单里（挂在说明区上，跟表单一起显隐）。
+    -- 按钮在标题行里（说明框从标题行下面才开始），不压标题字和说明框。
+    local TemplateButton = UI:CreatePressButton(SummaryWidget) do
+        TemplateButton:SetSize(72, 20)
+        TemplateButton:SetPoint('TOPRIGHT', SummaryWidget, 'TOPRIGHT', -4, -2)
+        TemplateButton:SetText(L['模板设置'])
+        TemplateButton:SetScript('OnClick', function()
+            DescriptionTemplates:Toggle()
         end)
     end
 
     local DisbandButton = CreateFrame('Button', nil, self, 'UIPanelButtonTemplate') do
         DisbandButton:SetPoint('BOTTOM', ManagerPanel:GetOwner(), 'BOTTOM', 60, 4)
         DisbandButton:SetSize(120, 22)
-        DisbandButton:SetText(L['解散活动'])
+        DisbandButton:SetText(L['撤下队伍'])
         DisbandButton:Disable()
         DisbandButton:SetScript('OnClick', function()
             self:DisbandActivity()
@@ -676,7 +691,7 @@ local function CreateSummaryAndButtons(self, CreateWidget, TitleWidget, VoiceIte
     local CreateButton = CreateFrame('Button', nil, self, 'UIPanelButtonTemplate') do
         CreateButton:SetPoint('RIGHT', DisbandButton, 'LEFT')
         CreateButton:SetSize(120, 22)
-        CreateButton:SetText(L['创建活动'])
+        CreateButton:SetText(L['创建队伍'])
         CreateButton:Disable()
         CreateButton:SetScript('OnClick', function(CreateButton)
             self:CreateActivity()
@@ -992,23 +1007,23 @@ function CreatePanel:UpdateControlState()
         self:UpdateValueRanges(activityItem)
     end
 
-    self.CreateButton:SetText(isCreated and L['更新活动'] or L['创建活动'])
+    self.CreateButton:SetText(isCreated and L['更新队伍'] or L['创建队伍'])
 end
 
 -- 必须先设上下限再填存档值：框越界会把值收回上限，反过来的话新活动的分数会按上一个活动的上限截断
 -- （大秘境分0时切到3v3，存的1800变0），还会被存回活动存档。
 function CreatePanel:UpdateValueRanges(activityItem)
-    self.ItemLevel:SetMinMaxValues(0, GetPlayerItemLevel())
+    self.ItemLevel:SetMinMaxValues(0, GetPlayerItemLevel(IsUseHonorLevel(activityItem and activityItem.activityId)))
 
 	if IsMythicPlusActivity(activityItem and activityItem.activityId) then
 		self.Score:SetMinMaxValues(0, C_ChallengeMode.GetOverallDungeonScore())
 	end
 	-- 某一档没数据时GetPersonalRatedInfo返回nil，直接塞给SetMinMaxValues会报错，走API.lua按0算的那个。
 	if IsRatedPvpActivity(activityItem and activityItem.activityId) then
-		if activityItem.activityId == 6 then 
+		if activityItem.activityId == 6 then -- 2v2
 			self.Score:SetMinMaxValues(0, GetPlayerBracketPvPRating(1))
 		end
-		if activityItem.activityId == 7 then 
+		if activityItem.activityId == 7 then -- 3v3
 			self.Score:SetMinMaxValues(0, GetPlayerBracketPvPRating(2))
 		end
 		if activityItem.activityId == 19 then -- 评级战场
@@ -1048,7 +1063,7 @@ function CreatePanel:InitProfile()
         if activityInfo then
             local suggested = activityInfo.ilvlSuggestion;
 
-            iLvl = min(suggested, GetPlayerItemLevel())
+            iLvl = min(suggested, GetPlayerItemLevel(IsUseHonorLevel(activityId)))
         end
     end
 
@@ -1183,16 +1198,16 @@ local function ListingRejectedReason()
     local _, numActiveApplications = C_LFGList.GetNumApplications()
     if issecretvalue(numActiveApplications) then numActiveApplications = 0 end
     if (numActiveApplications or 0) > 0 then
-        return L['你还有正在申请的队伍，先取消申请再创建活动。']
+        return L['你还有正在申请的队伍，先取消申请再创建队伍。']
     end
     local reason = LFGListUtil_GetActiveQueueMessage(false)
     if reason then
         return reason
     end
     if C_LFGList.HasActiveEntryInfo() then
-        return L['活动更新失败，请重试。']
+        return L['队伍更新失败，请重试。']
     end
-    return L['活动创建失败，请重试。']
+    return L['队伍创建失败，请重试。']
 end
 
 function CreatePanel:CreateActivity()
@@ -1210,7 +1225,7 @@ function CreatePanel:CreateActivity()
     -- 任务建队：任务交了、放弃了或映射变了就说清楚，不把任务丢掉当普通队挂出去；任务模式留着，玩家自己取消。
     local quest = self.questCreate
     if quest and not QuestStillListable(quest) then
-        System:Error(L['这个任务现在不能找组（已完成、已放弃或没有找组活动）。'])
+        System:Error(L['这个任务现在不能找组（已完成、已放弃或没有对应的队伍类型）。'])
         return
     end
 	local mScore,pScore = 0,0
@@ -1263,9 +1278,9 @@ function CreatePanel:ConvertBeforeQuestListing(activity)
     end
     if ApplicantAuto:PartyConvertible(false) then
         C_PartyInfo.ConvertToRaid()
-        System:Log(L['小队已满5人，任务活动要转成团队才能挂：已转为团队，转好后再点一次「创建活动」。'])
+        System:Log(L['小队已满5人，任务队伍要转成团队才能挂：已转为团队，转好后再点一次「创建队伍」。'])
     else
-        System:Error(L['小队已满5人，任务活动要先转为团队才能挂（战斗中、任务同步时转不了）。'])
+        System:Error(L['小队已满5人，任务队伍要先转为团队才能挂（战斗中、任务同步时转不了）。'])
     end
     return true
 end
@@ -1322,7 +1337,14 @@ function CreatePanel:Create(activity, isSelf, profileKey)
     end
     local handler = entry and C_LFGList.UpdateListing or C_LFGList.CreateListing
 
-    if handler(activity:GetCreateArguments(autoAccept)) then
+    -- 语音模式（无/旧版/Discord/自定义）在暴雪创建页那套状态里，我们自己的下拉框调的也是它；
+    -- 不显式带上，服务端按默认“无”处理，选了语音也等于没选。
+    local args = activity:GetCreateArguments(autoAccept)
+    if LFGListEntryCreation_GetVoiceMode then
+        args.voiceMode = LFGListEntryCreation_GetVoiceMode(LFGListFrame.EntryCreation)
+    end
+
+    if handler(args) then
         -- 挂上了才清记录：当场被拒（handler返回假）时，用户重试还能带上任务和自动接受。
         -- 服务端事后回报的失败（LFG_LIST_ENTRY_CREATION_FAILED）由那边清掉，免得反复带同一份旧任务。
         if relist then
@@ -1365,6 +1387,7 @@ function CreatePanel:TakeOverNativeAutoAccept()
         requiredDungeonScore = entry.requiredDungeonScore,
         requiredItemLevel = entry.requiredItemLevel,
         requiredPvpRating = entry.requiredPvpRating,
+        voiceMode = entry.voiceMode,
     }
     for _, v in pairs(createData) do
         if issecretvalue(v) then
@@ -1382,7 +1405,7 @@ end
 -- 不能在这次点击里接着CreateListing：同一次点击里第二个受限的队伍变更会被拒（暴雪编辑模式能连做，是因为跑在安全代码里）。
 -- 记录分两段，各有时限：remove是撤下已发出、等事件确认，repost是已确认、等用户再点创建。code用来认活动没换，换了就不带任务。
 function CreatePanel:BeginRelist(activity, autoAccept)
-    System:Log(L['跨阵营设置要重新挂牌才能生效：现在先撤下原活动（申请人会清空），撤下后请再点一次「创建活动」。'])
+    System:Log(L['跨阵营设置要重新挂牌才能生效：现在先撤下原队伍（申请人会清空），撤下后请再点一次「创建队伍」。'])
     self.pendingRelist = {
         stage = 'remove',
         at = GetTime(),
@@ -1488,7 +1511,16 @@ function CreatePanel:UpdateActivityView()
     self.InfoWidget.Title:SetText(activity:GetName())
     self.InfoWidget.Summary:SetText(activity:GetSummary() or '')
     self.MemberWidget.Member:SetShown(self.MemberWidget.Member:SetMember(activity))
-    self.MiscWidget.Voice:SetText(activity:GetVoiceChat())
+    -- 语音：自己挂牌那份现在带的是模式（无/旧版/Discord/自定义），文本字段是空的，先按模式显示。
+    local voice
+    local entry = C_LFGList.GetActiveEntryInfo()
+    if entry and not issecretvalue(entry) then
+        local mode = entry.voiceMode
+        if not issecretvalue(mode) and mode and mode ~= 0 then
+            voice = LFGVoiceChatUtil.GetVoiceModeLabel(mode)
+        end
+    end
+    self.MiscWidget.Voice:SetText(voice or activity:GetVoiceChat())
     self.MiscWidget.ItemLevel:SetText(activity:GetItemLevel())
 
     -- 队伍说明。受限时缓存里的说明清成了nil，原始值是secret：只原样交给SetText（允许显示），
@@ -1684,7 +1716,7 @@ function CreatePanel:RestoreExpiredListing()
         self.ActivityType:SetValue(last.code)
     end
     self:UpdateControlState()
-    System:Log(L['任务活动在小队满5人时被撤下了（任务挂牌要转成团队才能超过5人），已把活动填回表单，点「创建活动」即可重挂。'])
+    System:Log(L['任务队伍在小队满5人时被撤下了（任务挂牌要转成团队才能超过5人），已把队伍设置填回表单，点「创建队伍」即可重挂。'])
 end
 
 -- 有意不做：队长转给自己时把装等要求调到不高于自己再重发。这会对所有队伍生效（包括别人用暴雪界面挂的），
@@ -1715,11 +1747,11 @@ end
 -- 已经挂着牌、任务不能找组了：说一句，不进任务模式。任务只记在内存里，不进存档；从管理页正常进来不带任务。
 function CreatePanel:OpenQuestCreate(quest)
     if self:IsActivityCreated() then
-        System:Error(L['已经挂着活动，先解散再按任务建队。'])
+        System:Error(L['已经挂着队伍，先撤下再按任务建队。'])
         return false
     end
     if not QuestStillListable(quest) then
-        System:Error(L['这个任务现在不能找组（已完成、已放弃或没有找组活动）。'])
+        System:Error(L['这个任务现在不能找组（已完成、已放弃或没有对应的队伍类型）。'])
         return false
     end
     self:SetQuestCreate(quest)
@@ -1802,16 +1834,16 @@ function CreatePanel:DisbandActivity()
     C_LFGList.RemoveListing()
 end
 
--- 按身上的钥石选副本，照暴雪创建页的做法（LFGList.lua的LFGListEntryCreation_Show）：先找普通钥石，没有再找时光钥石。
--- 只选活动类型（走SelectActivity，跟“没有找到”里的“创建活动”同一条路），选上以后InitProfile照常按这个活动填装等、分数。
--- 没有钥石、菜单里找不到这个副本，都在聊天框说一句，不动当前选择。
+-- 按身上的钥石选副本，照暴雪创建页的做法（LFGList.lua的LFGListEntryCreation_SetEditMode）：先找普通钥石，没有再找时光钥石。
+-- 先选活动类型（走SelectActivity，跟“没有找到”里的“创建活动”同一条路），选上以后InitProfile照常按这个副本填装等、分数；
+-- 选上了再填一次暴雪预置标题（FillPrebuiltTitle）。没有钥石、菜单里找不到这个副本，都在聊天框说一句，不动当前选择、不写标题。
 function CreatePanel:UseOwnedKeystone()
     if self:IsActivityCreated() then
         return
     end
-    local activityID = C_LFGList.GetOwnedKeystoneActivityAndGroupAndLevel()
+    local activityID, groupID = C_LFGList.GetOwnedKeystoneActivityAndGroupAndLevel()
     if issecretvalue(activityID) or not activityID then
-        activityID = C_LFGList.GetOwnedKeystoneActivityAndGroupAndLevel(true)
+        activityID, groupID = C_LFGList.GetOwnedKeystoneActivityAndGroupAndLevel(true)
     end
     if issecretvalue(activityID) or type(activityID) ~= 'number' then
         System:Log(L['你身上没有钥石'])
@@ -1820,9 +1852,35 @@ function CreatePanel:UseOwnedKeystone()
     local value = GetActivityCode(activityID)
     self:SelectActivity(value)
     if self.ActivityType:GetValue() ~= value then
-        System:Log(L['活动列表里没有你钥石的副本'])
+        System:Log(L['队伍类型列表里没有你钥石的副本'])
+        return
     end
+    self:FillPrebuiltTitle(activityID, groupID)
 end
+
+-- 标题框受保护（securityDisableSetText），插件写不进自定义字，只能让暴雪按活动填它自己的预置标题（一般是“+层数”，
+-- 带游戏风格时多一段风格字），跟暴雪创建页的LFGListEntryCreation_SetTitleFromActivityInfo同一个接口。只在点钥石按钮这一下填，
+-- 之后玩家照常改，不反复覆盖。任务建队（标题框藏着、标题归服务端）、框交还给暴雪时不填；
+-- 未绑安全令的号（自定义文字锁着）照填：暴雪自己对锁着的号也是填预置标题，那是它唯一能用的标题。
+-- 风格用表单上当前选的，没选按“无”。groupID读不到时按活动表里的组补。接口当场出错不往外抛（不报错、标题不动）。
+function CreatePanel:FillPrebuiltTitle(activityID, groupID)
+    if self.questCreate or self.boxesReleased or not C_LFGList.SetEntryTitle then
+        return false
+    end
+    if issecretvalue(groupID) or type(groupID) ~= 'number' then
+        local info = C_LFGList.GetActivityInfoTable(activityID)
+        groupID = info and info.groupFinderActivityGroupID
+        if issecretvalue(groupID) or type(groupID) ~= 'number' then
+            return false
+        end
+    end
+    local playstyle = self.GeneralPlaystyle:GetValue()
+    if type(playstyle) ~= 'number' then
+        playstyle = Enum.LFGEntryGeneralPlaystyle and Enum.LFGEntryGeneralPlaystyle.None
+    end
+    return (pcall(C_LFGList.SetEntryTitle, activityID, groupID, nil, playstyle))
+end
+
 
 function CreatePanel:SelectActivity(value, summary)
     if not self:IsActivityCreated() then

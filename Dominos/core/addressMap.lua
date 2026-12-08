@@ -1,8 +1,44 @@
+-- Translates action slot addresses into Blizzard's action slots.
+--
+-- Action bars and paging work in addresses: bar N covers the addresses right
+-- after bar N - 1, and paging moves a bar to other addresses. The map reorders
+-- Blizzard's slots so that those addresses line up with Blizzard's own bars
+-- (bar 2 is Blizzard's Action Bar 2), followed by everything else a bar can
+-- page to: the main bar's pages, totems, and gamepad storage.
+--
+-- Addresses whose slots can't hold actions on this client map to slot 0, so
+-- they show as empty instead of something unexpected. The map also groups
+-- addresses into labeled regions ("Bonus Bar 1"), for anything that shows
+-- slots to players.
+--
+--   Addresses  Slots      Region
+--   ---------  ---------  --------------------------------------------------
+--   1-12       1-12       Action Bar 1
+--   13-24      61-72      Action Bar 2
+--   25-36      49-60      Action Bar 3
+--   37-48      25-36      Action Bar 4
+--   49-60      37-48      Action Bar 5
+--   61-72      145-156    Action Bar 6
+--   73-84      157-168    Action Bar 7
+--   85-96      169-180    Action Bar 8
+--   97-108     13-24      Action Page 2
+--   109-156    73-120     Bonus Bars 1-4
+--   157-168    121-132    Bonus Bar 5 (Skyriding on retail)
+--   169-180    133-144    Totems: one set of 4 per summon spell
+--                         (Cata, Wrath and Forever only)
+--   181-264    181-264    Gamepad Pages 1-3: a D-pad, then LT, RT and LT + RT,
+--                         each a D-pad and buttons (gamepad UI only)
+--   265-304    265-304    Gamepad Stance Bars 1-5: a D-pad and buttons each
+--   305-360    305-360    Unused
+--
+-- Bars cover addresses 1-168. The rest is only reached by paging.
 local AddonName, Addon = ...
 local L = LibStub('AceLocale-3.0'):GetLocale(AddonName)
 local PAGE_SIZE = 12
 local NUM_ADDRESSES = 360
 
+-- all 15 action pages, in address order. totems (12) last, past the bars.
+-- anything after maps straight to slots
 local PAGE_ORDER = { 1, 6, 5, 3, 4, 13, 14, 15, 2, 7, 8, 9, 10, 11, 12 }
 local LAST_ORDERED = #PAGE_ORDER * PAGE_SIZE
 
@@ -28,12 +64,27 @@ local function getAddress(slot)
     return remap(slot, addressPages)
 end
 
+-- address order, parents first
 local regions = {}
 
+-- address -> innermost region
 local regionAt = {}
 
+-- address -> outermost region starting there
 local regionStartingAt = {}
 
+-- region fields:
+--   label      shown inside its parent ("Button")
+--   name       shown on its own ("Gamepad Page 1 - LT + Button"), default: label
+--   address    first address
+--   size       number of addresses
+--   available  can its slots hold actions? default: true
+--   unnamed    names its addresses by slot ("Slot 305"), not by region
+--   addressNames  a name for each address, if they have their own (gamepad
+--                 buttons)
+--   section    only groups other regions, so never names an address
+--   parent     containing region, if any
+--   children   contained regions, in address order. set here
 local function addRegion(region)
     region.name = region.name or region.label
     region.available = region.available ~= false
@@ -46,6 +97,7 @@ local function addRegion(region)
         parent.children[#parent.children + 1] = region
     end
 
+    -- parents come first
     if not region.section then
         regionStartingAt[region.address] = regionStartingAt[region.address] or region
     end
@@ -57,6 +109,10 @@ local function addRegion(region)
     return region
 end
 
+--------------------------------------------------------------------------------
+-- Action pages
+--------------------------------------------------------------------------------
+
 local TOTEM_PAGE = 12
 
 local function actionBar(n)
@@ -67,6 +123,7 @@ local function bonusBar(n)
     return L.BonusBarRegion:format(n)
 end
 
+-- by slot page
 local PAGE_LABELS = {
     [1] = actionBar(1),
     [6] = actionBar(2),
@@ -111,6 +168,8 @@ local function addTotemSets(totemPage)
 end
 
 local function addActionPages()
+    -- only where there's a totem bar. by game type, not class, so it's the
+    -- same for every character
     local hasTotems = Addon:IsGameType('cata', 'wrath', 'forever')
 
     local section = addRegion {
@@ -135,6 +194,10 @@ local function addActionPages()
     end
 end
 
+--------------------------------------------------------------------------------
+-- Gamepad storage
+--------------------------------------------------------------------------------
+
 local function addGamepadRegions()
     local K = Constants and Constants.GamepadActionBarConstants
     if not (C_GamepadUI and C_GamepadUI.GetFirstGamepadActionStorageSlotIndex and K) then
@@ -144,6 +207,7 @@ local function addGamepadRegions()
     local GROUP_SIZE = K.NUM_SLOTS_PER_GAMEPAD_ACTION_BAR_GROUP
     local BAR_SIZE = GROUP_SIZE * 2
 
+    -- as action buttons show them, in the player's controller style (A, Cross)
     local function keyName(key)
         return GetBindingText(key, true)
     end
@@ -151,11 +215,14 @@ local function addGamepadRegions()
     local lt = keyName('PADLTRIGGER')
     local rt = keyName('PADRTRIGGER')
 
+    -- each group's buttons, in slot order: left, top, right, bottom
     local DPAD_KEYS = { 'PADDLEFT', 'PADDUP', 'PADDRIGHT', 'PADDDOWN' }
     local FACE_KEYS = { 'PAD3', 'PAD4', 'PAD2', 'PAD1' }
 
+    -- past the action pages, address == slot
     local address = C_GamepadUI.GetFirstGamepadActionStorageSlotIndex()
 
+    -- "Gamepad Page 1 - LT + Button", or "Gamepad Page 1 - LT + X"
     local function getName(owner, modifier, label)
         return L.GamepadBarKeys:format(owner, modifier and L.GamepadModifiersRegion:format(modifier, label) or label)
     end
@@ -188,6 +255,8 @@ local function addGamepadRegions()
         addGroup(parent, owner, modifier, L.GamepadFaceRegion, FACE_KEYS)
     end
 
+    -- a bar per modifier. no modifier is D-pad only: its face buttons are
+    -- reserved for UI actions
     for i = 1, K.NUM_STANDARD_PAGES_PER_GAMEPAD_ACTION_BAR_PAGE_UNIT do
         local owner = L.GamepadPageRegion:format(i)
         local page = addRegion { label = owner, address = address, size = GROUP_SIZE + 3 * BAR_SIZE }
@@ -235,8 +304,13 @@ for _, region in ipairs(regions) do
     end
 end
 
+--------------------------------------------------------------------------------
+-- API
+--------------------------------------------------------------------------------
+
 local AddressMap = {}
 
+-- 0 if unavailable or out of range
 function AddressMap:GetSlot(address)
     local region = regionAt[address]
 
@@ -247,14 +321,17 @@ function AddressMap:GetAddress(slot)
     return getAddress(slot)
 end
 
+-- address order, parents first. don't modify
 function AddressMap:GetRegions()
     return regions
 end
 
+-- innermost region, or nil
 function AddressMap:GetRegion(address)
     return regionAt[address]
 end
 
+-- "Gamepad Page 1 - D-Pad Slot 2", or "Slot 305"
 local function getSlotName(address)
     local region = regionAt[address]
     if not region or region.unnamed then
@@ -264,6 +341,8 @@ local function getSlotName(address)
     return L.RegionSlotName:format(region.name, address - region.address + 1)
 end
 
+-- what starts here, for runs of addresses: "Gamepad Page 1", else
+-- "Gamepad Page 1 - D-Pad Slot 2", else "Slot 305"
 function AddressMap:GetName(address)
     local region = regionStartingAt[address]
     if region and not region.unnamed then
@@ -273,6 +352,8 @@ function AddressMap:GetName(address)
     return getSlotName(address)
 end
 
+-- one address, as its button if it has one: "Gamepad Page 1 - LT + X",
+-- else "Action Bar 2 Slot 3"
 function AddressMap:GetAddressName(address)
     local region = regionAt[address]
     local names = region and region.addressNames
@@ -284,6 +365,7 @@ function AddressMap:GetNumAddresses()
     return NUM_ADDRESSES
 end
 
+-- last slot that can hold an action
 function AddressMap:GetMaxSlot()
     return maxSlot
 end

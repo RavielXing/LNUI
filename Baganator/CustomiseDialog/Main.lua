@@ -1,4 +1,4 @@
-
+---@class addonTableBaganator
 local addonTable = select(2, ...)
 
 local IsRetailCheck = function()
@@ -177,7 +177,7 @@ local LAYOUT_BUTTON_OPTIONS = {
   GetButtonsOption(addonTable.Locales.ALL_CHARACTERS, "allCharacters"),
   GetButtonsOption(addonTable.Locales.BAG_SLOTS, "bagSlots"),
   { type = "spacing" },
-
+  --GetButtonsOption(addonTable.Locales.LOCK_ITEMS, "lockItems"),
   GetButtonsOption(addonTable.Locales.SWAP_LAYOUT, "swap"),
   GetButtonsOption(addonTable.Locales.GROUP_IDENTICAL_ITEMS,  "toggleGrouping"),
   GetButtonsOption(addonTable.Locales.TRANSFER, "transfer"),
@@ -389,7 +389,7 @@ local function GenerateFrames(options, parent)
       if option.type == "checkbox" then
         frame = addonTable.CustomiseDialog.Components.GetCheckbox(parent, option.text, 20, function(checked)
           addonTable.Config.Set(option.option, checked)
-        end)
+        end, option.rightText)
         frame:SetPoint("TOP", lastFrame, "BOTTOM", 0, offsetY)
         frame:SetPoint("LEFT", parent, 40, 0)
         frame:SetPoint("RIGHT", parent, -40, 0)
@@ -881,7 +881,7 @@ function BaganatorCustomiseDialogMixin:SetupGeneral()
     DynamicResizeButton_Resize(button)
     button:SetPoint("LEFT", tooltipButtonFrame, "CENTER", -35, 0)
     button:SetScript("OnClick", function()
-      Settings.OpenToCategory(Syndicator.OptionsCategory and Syndicator.OptionsCategory:GetID() or SYNDICATOR_L_SYNDICATOR)
+      Settings.OpenToCategory(Syndicator.OptionsCategory:GetID())
     end)
     addonTable.Skins.AddFrame("Button", button)
     table.insert(allFrames, tooltipButtonFrame)
@@ -1330,7 +1330,7 @@ function BaganatorCustomiseDialogMixin:SetupCategoriesOptions()
     addonTable.Config.Set(addonTable.Config.Options.DEBUG_KEYWORDS, prevTooltips.keywords)
     frame:UnregisterEvent("PLAYER_LOGOUT")
   end)
-
+  -- Ensure the setting resets if the player does /reload  or /logout
   frame:SetScript("OnEvent", function()
     addonTable.Config.Set(addonTable.Config.Options.DEBUG_KEYWORDS, prevTooltips.keywords)
   end)

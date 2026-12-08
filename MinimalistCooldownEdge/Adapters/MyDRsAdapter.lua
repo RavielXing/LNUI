@@ -1,10 +1,10 @@
-
-
-
-
-
-
-
+-- Adapters/MyDRsAdapter.lua - MyDRs diminishing-returns cooldown discovery
+--
+-- MyDRs creates one named Button per DR category (MyDRsIconTracker<N>) inside
+-- MyDRsContainer.iconsContainer and attaches an unnamed Cooldown to each one.
+-- MyDRs also parents its own DR state label ("50%" / "IMM") to that cooldown,
+-- so StyleEngine restricts this category to the countdown FontString and the
+-- label keeps MyDRs' font, anchor, and text.
 
 local _, addon = ...
 local C = addon.Constants
@@ -22,9 +22,9 @@ local MYDRS = C.Adapter.MyDRs
 local Registry
 local updateConfigHookInstalled = false
 
-
-
-
+-- =========================================================================
+-- FRAME IDENTITY HELPERS
+-- =========================================================================
 
 local function GetParentSafe(frame)
     local getParent = MCE:SafeTableGet(frame, "GetParent")
@@ -49,14 +49,14 @@ local function GetMyDRsProfile()
     return type(profile) == "table" and profile or nil
 end
 
+-- =========================================================================
+-- MYDRS OPTION SYNC
+-- =========================================================================
 
-
-
-
-
-
-
-
+-- MyDRs routes every option and profile change through this one entry point,
+-- including its own "Show countdown text" toggle. Restyle from there so MiniCE
+-- re-reads the setting instead of enforcing the state it applied earlier.
+-- The refresh is debounced because MyDRs calls this on every slider step.
 local function InstallUpdateConfigHook()
     if updateConfigHookInstalled then return end
 
@@ -71,9 +71,9 @@ local function InstallUpdateConfigHook()
     end)
 end
 
-
-
-
+-- =========================================================================
+-- ADAPTER API
+-- =========================================================================
 
 local function RegisterIconButton(button)
     if not IsMyDRsIconButton(button) then return end
@@ -94,7 +94,7 @@ function Adapter:Rebuild()
 
     InstallUpdateConfigHook()
 
-    
+    -- MyDRs keeps its own category -> icon button map on the icons container.
     local container = MCE:SafeTableGet(_G, MYDRS.ContainerName)
     local iconsContainer = container and MCE:SafeTableGet(container, "iconsContainer") or nil
     local framesByCategory = iconsContainer
@@ -107,8 +107,8 @@ function Adapter:Rebuild()
         return
     end
 
-    
-    
+    -- Fallback: every icon button is globally named, so a bounded lookup finds
+    -- them even when the container field is not exposed yet.
     for index = 1, MYDRS.MaxIconIndex do
         RegisterIconButton(MCE:SafeTableGet(_G, MYDRS.IconButtonPrefix .. index))
     end
@@ -125,8 +125,8 @@ function Adapter:TryClaim(cooldown)
     return CATEGORY.MyDRs
 end
 
-
-
+--- MyDRs owns whether its DR icons show countdown numbers at all.
+--- Returns nil when the setting cannot be read.
 function Adapter:IsCountdownTextEnabled()
     local profile = GetMyDRsProfile()
     if not profile then return nil end

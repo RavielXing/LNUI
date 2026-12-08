@@ -11,6 +11,9 @@ local deflateConfig = {level = 9}
 local toLayout, toLayoutName
 local imported
 
+-------------------------------------------------
+-- import frame
+-------------------------------------------------
 local importFrame, title, textArea
 
 local function CreateIndicatorsImportFrame()
@@ -24,9 +27,11 @@ local function CreateIndicatorsImportFrame()
     Cell.StylizeFrame(importFrame, nil, Cell.GetAccentColorTable())
     importFrame:SetPoint("BOTTOMLEFT", P.Scale(1), 24)
 
+    -- title
     title = importFrame:CreateFontString(nil, "OVERLAY", "CELL_FONT_CLASS")
     title:SetPoint("TOPLEFT", 5, -5)
 
+    -- list
     local listFrame = CreateFrame("Frame", nil, importFrame, "BackdropTemplate")
     Cell.StylizeFrame(listFrame, {0, 0, 0, 0}, Cell.GetAccentColorTable())
     listFrame:SetPoint("TOPLEFT", 5, -20)
@@ -34,11 +39,12 @@ local function CreateIndicatorsImportFrame()
     Cell.CreateScrollFrame(listFrame)
     listFrame.scrollFrame:SetScrollStep(19)
 
+    -- buttons
     local importBtn = Cell.CreateButton(importFrame, L["Import"], "green", {67, 20})
     importBtn:SetPoint("BOTTOMLEFT", 5, 5)
     importBtn:SetEnabled(false)
     importBtn:SetScript("OnClick", function()
-
+        -- lower frame level
         importFrame:SetFrameLevel(Cell.frames.indicatorsTab:GetFrameLevel() + 20)
 
         local text = L["Import"].." > "..Cell.GetAccentColorString()..toLayoutName.."|r\n"
@@ -47,28 +53,34 @@ local function CreateIndicatorsImportFrame()
 
         local popup = Cell.CreateConfirmPopup(Cell.frames.indicatorsTab, 250, text, function(self)
             local toLayoutTable = CellDB["layouts"][toLayout]
-
+            -- last custom index
             local lastIndex
             local last = #toLayoutTable["indicators"]
             lastIndex = last - Cell.defaults.builtIns
 
+            -- local toLayoutTable = { ["indicators"] = {} }
+
+            -- indicators
             for i, t in pairs(imported.indicators) do
                 if t["type"] == "built-in" then
-
+                    -- filter invalid
                     if Cell.defaults.indicatorIndices[t.indicatorName] then
-
+                        -- NOTE: overwrite built-in
                         toLayoutTable.indicators[Cell.defaults.indicatorIndices[t.indicatorName]] = t
                     end
                 else
-
+                    -- NOTE: add customs
                     lastIndex = lastIndex + 1
                     t["indicatorName"] = "indicator"..lastIndex
-
+                    -- NOTE: remove invalid spells from custom indicators
                     F.FilterInvalidSpells(t["auras"])
                     tinsert(toLayoutTable["indicators"], t)
                 end
             end
 
+            -- texplore(toLayoutTable)
+
+            -- related
             for k, v in pairs(imported.related) do
                 if k ~= "cleuGlow" and k ~= "targetedSpellsGlow" then
                     F.FilterInvalidSpells(v)
@@ -86,7 +98,16 @@ local function CreateIndicatorsImportFrame()
                     I.UpdateExternals(CellDB[k])
                 elseif k == "offensives" then
                     I.UpdateOffensives(CellDB[k])
-
+                -- elseif k == "cleuAuras" then
+                --     if Cell.isRetail then
+                --         I.UpdateCleuAuras(CellDB[k])
+                --     elseif Cell.isCata then
+                --         CellDB[k] = nil
+                --     end
+                -- elseif k == "cleuGlow" then
+                --     if Cell.isCata then
+                --         CellDB[k] = nil
+                --     end
                 elseif k == "targetedSpellsList" then
                     Cell.vars.targetedSpellsList = F.ConvertTable(CellDB[k])
                 elseif k == "targetedSpellsGlow" then
@@ -96,6 +117,7 @@ local function CreateIndicatorsImportFrame()
                 end
             end
 
+            -- fire events
             Cell.Fire("UpdateIndicators", toLayout)
             Cell.Fire("IndicatorsChanged", toLayout)
 
@@ -114,6 +136,7 @@ local function CreateIndicatorsImportFrame()
         importFrame:Hide()
     end)
 
+    -- content
     local function Failed(reason)
         title:SetText(L["Import"].." > "..toLayoutName..": |cffff2222"..reason)
         importBtn:SetEnabled(false)
@@ -124,7 +147,7 @@ local function CreateIndicatorsImportFrame()
         if userChanged then
             listFrame.scrollFrame:Reset()
             local text = eb:GetText()
-
+            -- check
             local version, count, data = string.match(text, "^!CELL:(%d+):INDICATOR:(%d+)!(.+)$")
             version = tonumber(version)
             count = tonumber(count)
@@ -132,12 +155,12 @@ local function CreateIndicatorsImportFrame()
             if version and count and data then
                 if version >= Cell.MIN_INDICATORS_VERSION then
                     local success
-                    data = LibDeflate:DecodeForPrint(data)
-                    success, data = pcall(LibDeflate.DecompressDeflate, LibDeflate, data)
-                    success, data = Serializer:Deserialize(data)
+                    data = LibDeflate:DecodeForPrint(data) -- decode
+                    success, data = pcall(LibDeflate.DecompressDeflate, LibDeflate, data) -- decompress
+                    success, data = Serializer:Deserialize(data) -- deserialize
 
                     if success and data then
-
+                        -- check data
                         local builtIn, custom = 0, 0
                         for i, t in pairs(data["indicators"]) do
                             if t["type"] == "built-in" then
@@ -152,6 +175,7 @@ local function CreateIndicatorsImportFrame()
                             importBtn:SetEnabled(true)
                             imported = data
 
+                            -- create buttons, update list
                             local last
                             for i, t in pairs(data["indicators"]) do
                                 local b
@@ -199,7 +223,7 @@ local function CreateIndicatorsImportFrame()
                     else
                         Failed(L["Error"])
                     end
-                else
+                else -- incompatible version
                     Failed(L["Incompatible Version"])
                 end
             else
@@ -211,6 +235,7 @@ local function CreateIndicatorsImportFrame()
     textArea:SetPoint("TOPLEFT", listFrame, "TOPRIGHT", 5, 0)
     textArea:SetPoint("BOTTOMRIGHT", -5, 5)
 
+    -- highlight text
     textArea.eb:SetScript("OnEditFocusGained", function() textArea.eb:HighlightText() end)
     textArea.eb:SetScript("OnMouseUp", function()
         if not isImport then
@@ -218,6 +243,7 @@ local function CreateIndicatorsImportFrame()
         end
     end)
 
+    -- scripts
     importFrame:SetScript("OnHide", function()
         importFrame:Hide()
         Cell.frames.indicatorsTab.mask:Hide()
@@ -227,12 +253,15 @@ local function CreateIndicatorsImportFrame()
     end)
 
     importFrame:SetScript("OnShow", function()
-
+        -- raise frame level
         importFrame:SetFrameLevel(Cell.frames.indicatorsTab:GetFrameLevel() + 50)
         Cell.frames.indicatorsTab.mask:Show()
     end)
 end
 
+-------------------------------------------------
+-- functions
+-------------------------------------------------
 local init
 function F.ShowIndicatorsImportFrame(layout)
     if not init then

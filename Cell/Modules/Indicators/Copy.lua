@@ -11,6 +11,15 @@ local selectedIndicators = {}
 
 local copyFrame, fromDropdown, toDropdown, fromList, copyBtn, closeBtn, allBtn, invertBtn
 
+-- local function GetCustomIndicatorNames(indicators)
+--     local names = {}
+--     for i = Cell.defaults.builtIns+1, #indicators do
+--         local iTbl = indicators[i]
+--         names[iTbl["name"]] = {i, iTbl["indicatorName"]}
+--     end
+--     return names
+-- end
+
 local function CreateIndicatorsCopyFrame()
     if not Cell.frames.indicatorsTab.mask then
         Cell.CreateMask(Cell.frames.indicatorsTab, nil, {1, -1, -1, 1})
@@ -18,12 +27,13 @@ local function CreateIndicatorsCopyFrame()
     end
 
     copyFrame = Cell.CreateFrame("CellOptionsFrame_IndicatorsCopy", Cell.frames.indicatorsTab, 136, 520)
-
+    -- Cell.frames.indicatorsCopyFrame = copyFrame
     Cell.StylizeFrame(copyFrame, nil, Cell.GetAccentColorTable())
     copyFrame:SetFrameLevel(Cell.frames.indicatorsTab:GetFrameLevel() + 50)
     copyFrame:SetPoint("BOTTOMLEFT", 5, 24)
     copyFrame:Hide()
 
+    -- dropdowns
     fromDropdown = Cell.CreateDropdown(copyFrame, 126)
     fromDropdown:SetPoint("TOPLEFT", 5, -24)
 
@@ -38,16 +48,18 @@ local function CreateIndicatorsCopyFrame()
     toText:SetPoint("BOTTOMLEFT", toDropdown, "TOPLEFT", 0, 1)
     toText:SetText(L["To"])
 
+    -- list
     fromList = CreateFrame("Frame", nil, copyFrame, "BackdropTemplate")
     Cell.StylizeFrame(fromList)
     fromList:SetPoint("TOPLEFT", toDropdown, "BOTTOMLEFT", 0, -5)
     fromList:SetPoint("TOPRIGHT", toDropdown, "BOTTOMRIGHT", 0, -5)
-
+    -- fromList:SetPoint("BOTTOM", 0, 34)
     fromList:SetHeight(381)
 
     Cell.CreateScrollFrame(fromList)
     fromList.scrollFrame:SetScrollStep(19)
 
+    -- buttons
     copyBtn = Cell.CreateButton(copyFrame, L["Copy"], "green", {64, 20})
     copyBtn:SetPoint("BOTTOMLEFT", 5, 5)
     copyBtn:SetEnabled(false)
@@ -56,9 +68,9 @@ local function CreateIndicatorsCopyFrame()
         last = tonumber(string.match(CellDB["layouts"][to]["indicators"][last]["indicatorName"], "%d+")) or last
 
         for i in pairs(selectedIndicators) do
-            if i <= Cell.defaults.builtIns then
+            if i <= Cell.defaults.builtIns then -- built-in
                 CellDB["layouts"][to]["indicators"][i] = F.Copy(CellDB["layouts"][from]["indicators"][i])
-            else
+            else -- user-created
                 last = last + 1
                 local indicator = F.Copy(CellDB["layouts"][from]["indicators"][i])
                 indicator["indicatorName"] = "indicator"..last
@@ -98,6 +110,7 @@ local function CreateIndicatorsCopyFrame()
         Validate()
     end)
 
+    -- scripts
     copyFrame:SetScript("OnShow", function()
         Cell.frames.indicatorsTab.mask:Show()
     end)
@@ -114,6 +127,9 @@ local function CreateIndicatorsCopyFrame()
     end)
 end
 
+-------------------------------------------------
+-- functions
+-------------------------------------------------
 Validate = function()
     from, to = fromDropdown:GetSelected(), toDropdown:GetSelected()
     if from and to and F.Getn(selectedIndicators) ~= 0 then
@@ -124,7 +140,7 @@ Validate = function()
 end
 
 Toggle = function(index, isSelect, unhighlight)
-    local b = indicatorButtons[index]
+    local b = indicatorButtons[index] --! was a global write: one letter, addon-wide
     if isSelect then
         selectedIndicators[index] = true
         b:SetBackdropColor(unpack(b.hoverColor))
@@ -161,7 +177,7 @@ local function LoadIndicators(layout)
                 Validate()
             end)
         else
-
+            -- reset
             b:Show()
             b:SetParent(fromList.scrollFrame.content)
             b.selected = false
@@ -203,10 +219,11 @@ end
 local function LoadToDropdown(from)
     local masters, slaves = {}, {}
 
+    -- update master-slave
     for l, t in pairs(CellDB["layouts"]) do
         local master = t["syncWith"]
         if master then
-            if CellDB["layouts"][master] then
+            if CellDB["layouts"][master] then -- master exists
                 if not masters[master] then masters[master] = {} end
                 masters[master][l] = true
                 slaves[l] = master
@@ -216,10 +233,10 @@ local function LoadToDropdown(from)
 
     local indices = {}
 
-    if slaves[from] then
+    if slaves[from] then -- if FROM is a slave
         local master = slaves[from]
         for l, t in pairs(CellDB["layouts"]) do
-
+            -- not FROM, not its master, and its siblings
             if l ~= from and l ~= master and not masters[master][l] then
                 if l == "default" then
                     tinsert(indices, 1, "default")
@@ -228,9 +245,9 @@ local function LoadToDropdown(from)
                 end
             end
         end
-    elseif masters[from] then
+    elseif masters[from] then -- if FROM is a master
         for l, t in pairs(CellDB["layouts"]) do
-
+            -- not FROM, not its slaves
             if l ~= from and not masters[from][l] then
                 if l == "default" then
                     tinsert(indices, 1, "default")
@@ -241,7 +258,7 @@ local function LoadToDropdown(from)
         end
     else
         for l, t in pairs(CellDB["layouts"]) do
-
+            -- not FROM
             if l ~= from then
                 if l == "default" then
                     tinsert(indices, 1, "default")
@@ -298,6 +315,9 @@ local function LoadFromDropdown()
     fromDropdown:SetItems(fromItems)
 end
 
+-------------------------------------------------
+-- scripts
+-------------------------------------------------
 local init
 function F.ShowIndicatorsCopyFrame()
     if not init then
@@ -305,6 +325,7 @@ function F.ShowIndicatorsCopyFrame()
         CreateIndicatorsCopyFrame()
     end
 
+    -- texplore(selectedIndicators)
     LoadFromDropdown()
     toDropdown:ClearItems()
     copyFrame:Show()

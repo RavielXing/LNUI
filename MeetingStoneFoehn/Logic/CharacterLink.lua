@@ -1,4 +1,4 @@
--- 英雄榜、WCL链接：浏览页队长右键和管理页申请人右键用（BrowseFilter.lua、ApplicantPanel.lua）。
+-- 英雄榜、WCL链接：浏览页队长右键和管理页申请人右键用（BrowseFilter.lua、ApplicantPanel.lua），扩展接口也转给扩展插件用（Extension.lua）。
 -- 插件不能直接写剪贴板（CopyToClipboard是受保护的），统一弹UI:CallUrlDialog，文本已选中，玩家自己Ctrl+C。
 -- 英雄榜只支持国服，要英文slug，表在RealmSlugs.lua；WCL是全球的，按当前地区拼域名和路径，不查slug。
 BuildEnv(...)

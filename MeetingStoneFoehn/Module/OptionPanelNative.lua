@@ -6,6 +6,8 @@ BuildEnv(...)
 
 local NAV_WIDTH = 150
 local NAV_ITEM_HEIGHT = 32
+-- 扩展插件的分类排在本插件分类下面，中间多空这么多，看得出是另一组。
+local NAV_EXTERNAL_GAP = 8
 -- 不按order的摆法：
 -- NATIVE_FIRST：排到所在分类的最前面；NATIVE_PINNED：不进滚动列表、不进搜索，固定在设置页底栏。
 local NATIVE_FIRST = { ['col1.ui.uiScale'] = true }
@@ -169,6 +171,7 @@ function SettingPanel:BeginNativeLayout()
         shown[i]:Hide()
         shown[i] = nil
     end
+    self.nativeLastToggle = nil
     local colors = self.nativeLabelColor
     for key, row in pairs(self.nativeRowByPath) do
         local color = colors[row.label]
@@ -279,6 +282,10 @@ function SettingPanel:AddNativeToggle(option, path, key, y)
     if disabled then
         box.Text:SetTextColor(0.5, 0.5, 0.5)
     end
+    -- 紧跟着的下拉框（select带inline）要挂在这一行右边，记下这一行；别的类型一摆出来就清掉（AddNativeOption）。
+    self.nativeLastToggle = self.nativeLastToggle or {}
+    local last = self.nativeLastToggle
+    last.box, last.parent = box, table.concat(path, '.', 1, #path - 1)
 
     local labelHeight = box.Text.GetStringHeight and box.Text:GetStringHeight() or 14
     y = y + math.max(24, math.ceil(labelHeight) + 8)
@@ -602,6 +609,88 @@ function SettingPanel:CreateNativeKeyButton(option, path, parent)
     return b
 end
 
+-- 下拉框（select）：values是{值=显示的字}（或返回它的函数），sorting是值的顺序（不给就按显示的字排）。
+-- 带inline=true、前一项是同一组里的开关时，挂在那个开关那一行的右边（名字在前、框在后），不另占一行；
+-- 搜索结果里前一项不是它的开关时，自己占一行。dropdownWidth是框宽，不给按100。
+local SELECT_GAP = 16
+local SELECT_LABEL_GAP = 6
+local SELECT_DEFAULT_WIDTH = 100
+
+local function SelectChoiceChecked(item, owner)
+    return owner:GetValue() == item.value
+end
+
+function SettingPanel:AddNativeSelect(option, path, key, y)
+    local content = self.nativeContent
+    local name = self:OptionText(path, 'name') or path[#path]
+    local desc = self:OptionText(path, 'desc')
+    local disabled = self:OptionFlag(path, 'disabled')
+
+    local row = self:NativeWidget('option:' .. key, function()
+        local f = CreateFrame('Frame', nil, content)
+        f:SetSize(1, 24)
+        f.Label = f:CreateFontString(nil, 'ARTWORK', 'GameFontHighlight')
+        f.Label:SetPoint('LEFT', 0, 0)
+        local drop = UI:GetClass('Dropdown'):New(f)
+        drop:SetHeight(24)
+        drop:SetPoint('LEFT', f.Label, 'RIGHT', SELECT_LABEL_GAP, 0)
+        drop:SetCallback('OnSelectChanged', function(_, item)
+            if not f.filling and item then
+                self:OptionSet(path, item.value)
+                self:RefreshNative()
+            end
+        end)
+        f.Drop = drop
+        return f
+    end)
+
+    local values = option.values
+    if type(values) == 'function' then
+        values = values(path)
+    end
+    local order = option.sorting
+    if type(order) ~= 'table' then
+        order = {}
+        for value in pairs(values or {}) do
+            order[#order + 1] = value
+        end
+        table.sort(order, function(a, b)
+            return tostring(values[a]) < tostring(values[b])
+        end)
+    end
+    local items = {}
+    for _, value in ipairs(order) do
+        if values and values[value] ~= nil then
+            items[#items + 1] = { text = tostring(values[value]), value = value, checkable = true, checked = SelectChoiceChecked }
+        end
+    end
+    local drop = row.Drop
+    drop:SetWidth(type(option.dropdownWidth) == 'number' and option.dropdownWidth or SELECT_DEFAULT_WIDTH)
+    drop:SetMenuTable(items)
+    row.filling = true
+    drop:SetValue(self:OptionValue(path))
+    row.filling = false
+    drop:SetEnabled(not disabled)
+    row.Label:SetText(name)
+    row:SetWidth(math.ceil(row.Label:GetStringWidth()) + SELECT_LABEL_GAP + drop:GetWidth())
+    self:RegisterNativeRow(key, row.Label, y)
+    if disabled then
+        row.Label:SetTextColor(0.5, 0.5, 0.5)
+    end
+
+    local last = self.nativeLastToggle
+    if option.inline and last and last.box and last.parent == table.concat(path, '.', 1, #path - 1) then
+        -- 跟开关同一行：挂在开关字的右边，跟它竖直居中；行高、说明都算在开关那一行里，这里不往下推。
+        local label = last.box.Text
+        row:SetPoint('LEFT', label, 'LEFT', math.ceil(label:GetStringWidth()) + SELECT_GAP, 0)
+        row:SetFrameLevel(last.box:GetFrameLevel() + 2)
+        return y
+    end
+    row:SetPoint('TOPLEFT', 0, -y)
+    y = y + 28
+    return self:AddNativeDescription(key, desc, y, 0) + 8
+end
+
 function SettingPanel:AddNativeOption(option, path, y)
     local key = table.concat(path, '.')
     -- 固定在底栏的项不进列表（底栏自己摆，见BuildNativeKeyBar）。
@@ -616,6 +705,11 @@ function SettingPanel:AddNativeOption(option, path, y)
         bottom = self:AddNativeExecute(option, path, key, y)
     elseif option.type == 'range' then
         bottom = self:AddNativeRange(option, path, key, y)
+    elseif option.type == 'select' then
+        bottom = self:AddNativeSelect(option, path, key, y)
+    end
+    if option.type ~= 'toggle' and self.nativeLastToggle then
+        self.nativeLastToggle.box = nil
     end
     return bottom
 end
@@ -704,7 +798,7 @@ function SettingPanel:BuildNativeSearchIndex()
                 walk(childPath, child, category)
             elseif NATIVE_PINNED[table.concat(childPath, '.')] then
                 -- 固定在底栏、所有分类和搜索时都看得见，不进搜索：搜“按键”不出命中，也不会出两份控件。
-            elseif child.type == 'toggle' or child.type == 'execute' or child.type == 'range' then
+            elseif child.type == 'toggle' or child.type == 'execute' or child.type == 'range' or child.type == 'select' then
                 local name = self:OptionText(childPath, 'name') or key
                 local desc = self:OptionText(childPath, 'desc') or ''
                 entries[#entries + 1] = {
@@ -790,7 +884,7 @@ end
 
 -- 底栏：按键设置固定在设置页底部的边框带里，所有分类、搜索时都在，不跟列表滚。
 -- 底栏是个普通框，不设OnKeyDown/OnMouseWheel、不开键盘；按钮建好即StopCapture（CreateNativeKeyButton），
--- 重排开头和设置页OnHide照样经StopNativeKeyCapture释放（缓存键还是option:col1.ui.key，调试脚本按它找）。
+-- 重排开头和设置页OnHide照样经StopNativeKeyCapture释放（缓存键仍是option:col1.ui.key）。
 function SettingPanel:BuildNativeKeyBar()
     local path = KEY_BAR_PATH
     local option = self:OptionNode(path)
@@ -865,6 +959,74 @@ local function OnSettingWheel(scroll, delta)
     scroll:SetScript('OnUpdate', GlideSettingScroll)
 end
 
+-- 搜索时点导航（包括当前这一个）= 取消搜索、进这个分类。
+function SettingPanel:SelectNativeCategory(index)
+    if self.nativeSearching then
+        self.nativeCategory = index
+        self:CancelNativeSearch()
+        return
+    end
+    if self.nativeCategory == index then
+        return
+    end
+    self.nativeCategory = index
+    self:RenderNativeCategory(index)
+end
+
+-- 左边导航的第index颗按钮。扩展插件的分类（category.external）跟本插件的六个之间多空NAV_EXTERNAL_GAP。
+function SettingPanel:AddNativeNavButton(index, category)
+    local nav = self.nativeNavFrame
+    local button = CreateFrame('Button', nil, nav)
+    button:SetSize(NAV_WIDTH, 28)
+    button:SetPoint('TOPLEFT', 0, -((index - 1) * NAV_ITEM_HEIGHT + (category.external and NAV_EXTERNAL_GAP or 0)))
+    if not UI:IsArtMissing('menuNative') then
+        button:SetHighlightTexture([[Interface\Buttons\WHITE8X8]], 'ADD')
+        local highlight = button:GetHighlightTexture()
+        highlight:SetVertexColor(1, 1, 1, 0.06)
+        highlight:SetAllPoints(button)
+    else
+        button:SetHighlightTexture([[Interface\QuestFrame\UI-QuestTitleHighlight]], 'ADD')
+    end
+
+    local text = button:CreateFontString(nil, 'ARTWORK', 'GameFontNormal')
+    text:SetPoint('LEFT', 14, 0)
+    text:SetText(category.name)
+    text:SetTextColor(1, 1, 1)
+
+    local bar = button:CreateTexture(nil, 'ARTWORK')
+    bar:SetColorTexture(0.85, 0.7, 0.25, 1)
+    bar:SetSize(3, 18)
+    bar:SetPoint('LEFT', 0, 0)
+    bar:Hide()
+
+    local divider = nav:CreateTexture(nil, 'ARTWORK')
+    divider:SetColorTexture(0.65, 0.65, 0.65, 0.28)
+    divider:SetHeight(1)
+    divider:SetPoint('BOTTOMLEFT', button, 'BOTTOMLEFT', 14, 0)
+    divider:SetPoint('BOTTOMRIGHT', button, 'BOTTOMRIGHT', -8, 0)
+
+    button:SetScript('OnClick', function()
+        self:SelectNativeCategory(index)
+    end)
+
+    self.nativeNav[index] = { button = button, text = text, bar = bar }
+end
+
+-- 扩展插件的设置分类（经Logic/Extension.lua的RegisterSettings进来，组已经校验过）：
+-- 组挂在options.args['ext_'..id]下，导航加一颗按钮，搜索索引重建一次。不装扩展插件时不会走到这里。
+function SettingPanel:AddExternalCategory(id, title, group)
+    local key = 'ext_' .. id
+    self.options.args[key] = group
+    local categories = self.nativeCategories
+    local index = #categories + 1
+    categories[index] = { name = title, path = { key }, external = true }
+    self:AddNativeNavButton(index, categories[index])
+    self:BuildNativeSearchIndex()
+    if self:IsVisible() then
+        self:RefreshNative()
+    end
+end
+
 function SettingPanel:BuildNativeOptions(options, reloadMark)
     self.options = options
     self.nativeCategories = {
@@ -886,58 +1048,11 @@ function SettingPanel:BuildNativeOptions(options, reloadMark)
     nav:SetPoint('TOPLEFT', 0, -5)
     nav:SetPoint('BOTTOMLEFT', 0, 5)
     nav:SetWidth(NAV_WIDTH)
+    self.nativeNavFrame = nav
     self.nativeNav = {}
 
-    -- 搜索时点导航（包括当前这一个）= 取消搜索、进这个分类。
-    local function SelectCategory(index)
-        if self.nativeSearching then
-            self.nativeCategory = index
-            self:CancelNativeSearch()
-            return
-        end
-        if self.nativeCategory == index then
-            return
-        end
-        self.nativeCategory = index
-        self:RenderNativeCategory(index)
-    end
-
     for i, category in ipairs(self.nativeCategories) do
-        local index = i
-        local button = CreateFrame('Button', nil, nav)
-        button:SetSize(NAV_WIDTH, 28)
-        button:SetPoint('TOPLEFT', 0, -(i - 1) * NAV_ITEM_HEIGHT)
-        if not UI:IsArtMissing('menuNative') then
-            button:SetHighlightTexture([[Interface\Buttons\WHITE8X8]], 'ADD')
-            local highlight = button:GetHighlightTexture()
-            highlight:SetVertexColor(1, 1, 1, 0.06)
-            highlight:SetAllPoints(button)
-        else
-            button:SetHighlightTexture([[Interface\QuestFrame\UI-QuestTitleHighlight]], 'ADD')
-        end
-
-        local text = button:CreateFontString(nil, 'ARTWORK', 'GameFontNormal')
-        text:SetPoint('LEFT', 14, 0)
-        text:SetText(category.name)
-        text:SetTextColor(1, 1, 1)
-
-        local bar = button:CreateTexture(nil, 'ARTWORK')
-        bar:SetColorTexture(0.85, 0.7, 0.25, 1)
-        bar:SetSize(3, 18)
-        bar:SetPoint('LEFT', 0, 0)
-        bar:Hide()
-
-        local divider = nav:CreateTexture(nil, 'ARTWORK')
-        divider:SetColorTexture(0.65, 0.65, 0.65, 0.28)
-        divider:SetHeight(1)
-        divider:SetPoint('BOTTOMLEFT', button, 'BOTTOMLEFT', 14, 0)
-        divider:SetPoint('BOTTOMRIGHT', button, 'BOTTOMRIGHT', -8, 0)
-
-        button:SetScript('OnClick', function()
-            SelectCategory(index)
-        end)
-
-        self.nativeNav[i] = { button = button, text = text, bar = bar }
+        self:AddNativeNavButton(i, category)
     end
 
     local pane = CreateFrame('Frame', nil, self)

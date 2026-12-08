@@ -1,4 +1,4 @@
-
+---@class addonTableCoolinator
 local addonTable = select(2, ...)
 
 addonTable.Display.TotemIconMixin = {}
@@ -57,6 +57,8 @@ function addonTable.Display.TotemIconMixin:Setup(details)
 
   self:Update()
   addonTable.Display.StyleIcon({id  = details.style}, self, self.Icon, nil, nil, {self.Icon}, {{text = true, swipe = true, widget = self.BaseCooldown}})
+
+  PixelUtil.SetRoundLayoutToNearestPixelRecursively(self, true)
 end
 
 function addonTable.Display.TotemIconMixin:ApplyPadding(horizontal, vertical)

@@ -1,4 +1,4 @@
-
+---@class addonTableBaganator
 local addonTable = select(2, ...)
 
 function addonTable.CategoryViews.ComputeGamepadGrid(layouts, upButton, bottomLeftButtons, bottomRightCallback)

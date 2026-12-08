@@ -390,6 +390,8 @@ function ApplicantPanel:OnInitialize()
     self:RegisterEvent('LFG_LIST_APPLICANT_LIST_UPDATED')
     -- 挂牌撤了：新申请提示看要不要熄。自动邀请、自动拒绝的账由ApplicantAuto自己收这个事件作废。
     self:RegisterEvent('LFG_LIST_ACTIVE_ENTRY_UPDATE', function()
+        -- 当前挂牌缓存由创建面板/最近玩友收同一个事件时作废，AceEvent派发先后没保证；这里要重画操作列，先自己作废一次（只涨版本号）。
+        CurrentActivity:InvalidateActive()
         if not C_LFGList.HasActiveEntryInfo() then
             self:ClearNewPendingIfIdle()
         end
@@ -823,8 +825,9 @@ function ApplicantPanel:ToggleEventMenu(button, applicant)
                 -- 存档和浏览列表过滤读的内存表一起写，他挂的队马上就藏，不用/reload。
                 Profile:Block(name, Profile.BLOCK_LEADER, L['玩家'])
                 -- 不是队长/助理时只屏蔽，不拒（拒了暴雪也不认）。
+                -- 跟拒绝按钮同一条路：已结束的（取消、超时、已拒）是移除，不是拒绝。
                 if CanManageApplicants() then
-                    C_LFGList.DeclineApplicant(applicant:GetID())
+                    self:Decline(applicant:GetID(), applicant:GetStatus())
                 end
             end,
             disabled = not name,

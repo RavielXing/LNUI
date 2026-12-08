@@ -1,17 +1,17 @@
-
-
-
+-----------------------------------------------------------------------
+-- AddOn namespace.
+-----------------------------------------------------------------------
 local ADDON_NAME, private = ...
 
 local LibStub = _G.LibStub
 local ADDON_NAME, private = ...
 
-
+-- RareScanner libraries
 local RSConstants = private.ImportLib("RareScannerConstants")
 local RSUtils = private.ImportLib("RareScannerUtils")
 local RSTextTags = private.ImportLib("RareScannerTextTags")
 
-
+-- RareScanner database libraries
 local RSConfigDB = private.ImportLib("RareScannerConfigDB")
 local RSNpcDB = private.ImportLib("RareScannerNpcDB")
 local RSGeneralDB = private.ImportLib("RareScannerGeneralDB")
@@ -20,14 +20,80 @@ local RSAchievementDB =  private.ImportLib("RareScannerAchievementDB")
 local RSEventDB = private.ImportLib("RareScannerEventDB")
 local RSMapDB =  private.ImportLib("RareScannerMapDB")
 
-
+-- RareScanner service libraries
 local RSMinimap = private.ImportLib("RareScannerMinimap")
 local RSProvider = private.ImportLib("RareScannerProvider")
 local RSTooltip = private.ImportLib("RareScannerTooltip")
 local RSRoute = private.ImportLib("RareScannerRoute")
 
-
+-- Locales
 local AL = LibStub("AceLocale-3.0"):GetLocale("RareScanner");
+
+---============================================================================
+-- Menu helpers
+---============================================================================
+
+local function GetMinieventMenuText(minieventData, textFormat)
+	local eventText = string.format(textFormat, RSTextTags.ParseText(minieventData.text))
+	if (minieventData.atlas) then
+		return "|A:"..minieventData.atlas..":18:18::::|a "..eventText
+	end
+
+	return "|T"..minieventData.texture..":18:18::::|t "..eventText
+end
+
+local function CreateTitleWithTooltip(submenu, title, tooltipText)
+	local titleDescription = submenu:CreateTitle(title)
+	-- Tooltip at the left of the title (the menu hides it on leave)
+	titleDescription:SetOnEnter(function(frame, elementDescription)
+		local tooltip = elementDescription:GetTooltipFrame()
+		tooltip:SetOwner(frame, "ANCHOR_NONE")
+		tooltip:SetPoint("RIGHT", frame, "LEFT", -10, 0)
+		tooltip:SetWindow(frame:GetWindow())
+		GameTooltip_SetTitle(tooltip, title)
+		GameTooltip_AddNormalLine(tooltip, tooltipText, true)
+		tooltip:Show()
+	end)
+end
+
+local function CreateShowTitle(submenu)
+	CreateTitleWithTooltip(submenu, AL["MAP_MENU_SHOW"], AL["MAP_MENU_SHOW_DESC"])
+end
+
+local function CreateFilterTitle(submenu)
+	CreateTitleWithTooltip(submenu, AL["MAP_MENU_FILTER"], AL["MAP_MENU_FILTER_DESC"])
+end
+
+-- Entities disabled in the list (isEnabled returns false) are ignored
+local function CreateFilterAllButton(submenu, entityIDsWithNames, getFiltered, setFiltered, deleteFiltered, isEnabled)
+	local desSel = submenu:CreateButton(AL["MAP_MENU_FILTER_ALL"])
+	desSel:SetResponder(function(data, menuInputData, menu)
+		local entityIDs = {}
+		for entityID, _ in pairs (entityIDsWithNames) do
+			if (not isEnabled or isEnabled(entityID)) then
+				tinsert(entityIDs, entityID)
+			end
+		end
+
+		local anySelected = true
+		for _, entityID in ipairs (entityIDs) do
+			if (not getFiltered(entityID)) then
+				anySelected = false
+				break
+			end
+		end
+
+		for _, entityID in ipairs (entityIDs) do
+			if (anySelected) then
+				deleteFiltered(entityID)
+			else
+				setFiltered(entityID)
+			end
+		end
+
+		return MenuResponse.Refresh;
+	end)
+end
 
 RSWorldMapButtonMixin = CreateFromMixins(WowStyle2IconButtonMixin);
 
@@ -84,9 +150,9 @@ function RSWorldMapButtonMixin:SetupMenu()
 
 		local mapID = self:GetParent():GetMapID();
 
-		
+		-- Rare NPCs
 		local npcsSubmenu =	rootDescription:CreateButton("|T"..RSConstants.NORMAL_NPC_TEXTURE..":18:18:::::0:32:0:32|t "..AL["MAP_MENU_RARE_NPCS"]);		
-    	npcsSubmenu:CreateTitle(AL["MAP_MENU_SHOW"])
+    	CreateShowTitle(npcsSubmenu)
 		npcsSubmenu:CreateCheckbox(AL["MAP_MENU_SHOW_RARE_NPCS"], function() return RSConfigDB.IsShowingNpcs() end, 
 			function()
 				if (RSConfigDB.IsShowingNpcs()) then
@@ -96,7 +162,7 @@ function RSWorldMapButtonMixin:SetupMenu()
 				end
 			end)
 
-		
+		-- Show Rare NPCs
     	local npcsLastSeen = npcsSubmenu:CreateCheckbox("|T"..RSConstants.NORMAL_NPC_TEXTURE..":18:18:::::0:32:0:32|t "..AL["MAP_MENU_DISABLE_LAST_SEEN_FILTER"], 
     		function() return not RSConfigDB.IsMaxSeenTimeFilterEnabled() end, 
 			function()
@@ -199,15 +265,7 @@ function RSWorldMapButtonMixin:SetupMenu()
 		
 		for minieventID, minieventData in pairs (RSConstants.MINIEVENTS_WORLDMAP_FILTERS) do
 			if (minieventData.npcs and RSUtils.Contains(minieventData.mapIDs, mapID)) then
-				local eventText = RSTextTags.ParseText(minieventData.text)
-				local text
-				if (minieventData.atlas) then
-					text = "|A:"..minieventData.atlas..":18:18::::|a "..eventText
-				else
-					text = "|T"..minieventData.texture..":18:18::::|a "..eventText
-				end
-				
-				local npcsMinievents = npcsSubmenu:CreateCheckbox(text, 
+				local npcsMinievents = npcsSubmenu:CreateCheckbox(GetMinieventMenuText(minieventData, AL["MAP_MENU_SHOW_MINIEVENT"]),
 		    		function() return not RSConfigDB.IsMinieventFiltered(minieventID) end, 
 					function()
 						if (RSConfigDB.IsMinieventFiltered(minieventID)) then
@@ -244,7 +302,7 @@ function RSWorldMapButtonMixin:SetupMenu()
 			npcRenown:SetEnabled(function() return RSConfigDB.IsShowingNpcs() end)
 		end
 		
-		
+		-- Routes
 		local npcIDsWithNames = RSNpcDB.GetActiveNpcIDsWithNamesByMapID(mapID)
 		local numNpcs = RSUtils.GetTableLength(npcIDsWithNames)
 		local inInstance = IsInInstance()
@@ -283,10 +341,10 @@ function RSWorldMapButtonMixin:SetupMenu()
 			end)
 		end
 
-		
+		-- Filter NPCs
 		if (numNpcs > 0) then
 			npcsSubmenu:CreateDivider()
-			npcsSubmenu:CreateTitle(AL["MAP_MENU_FILTER"])
+			CreateFilterTitle(npcsSubmenu)
 			
 			if (mapInfo and mapInfo.mapType ~= Enum.UIMapType.Dungeon and not RSUtils.Contains(RSConstants.MAPS_WITHOUT_WARBAND_REPUTATION, mapID) and RSUtils.Contains(RSConstants.CONTINENTS_WARBAND_REPUTATION, RSMapDB.GetContinentOfMap(mapID))) then
 		    	npcsSubmenu:CreateCheckbox(AL["MAP_MENU_FILTER_WEEKLY_REP_FILTER"], function() return RSConfigDB.IsWeeklyRepNpcFilterEnabled() end, 
@@ -298,62 +356,76 @@ function RSWorldMapButtonMixin:SetupMenu()
 						end
 					end)
 			end
-		
+
+			for minieventID, minieventData in pairs (RSConstants.MINIEVENTS_WORLDMAP_FILTERS) do
+				if (minieventData.npcs and RSUtils.Contains(minieventData.mapIDs, mapID)) then
+					npcsSubmenu:CreateCheckbox(GetMinieventMenuText(minieventData, AL["MAP_MENU_FILTER_MINIEVENT"]), function() return RSConfigDB.IsMinieventNpcFilterEnabled(minieventID) end,
+						function()
+							if (RSConfigDB.IsMinieventNpcFilterEnabled(minieventID)) then
+								RSConfigDB.SetMinieventNpcFilterEnabled(minieventID, false)
+							else
+								RSConfigDB.SetMinieventNpcFilterEnabled(minieventID, true)
+							end
+						end)
+				end
+			end
+
 	    	local npcsFilterSubmenu = npcsSubmenu:CreateButton(AL["MAP_MENU_FILTER_NPCS"])
 			npcsFilterSubmenu:SetScrollMode(500)
 			npcsFilterSubmenu:CreateTitle(AL["MAP_MENU_FILTER_DESELECT"])
 			
-			
-			local npcDesSel = npcsFilterSubmenu:CreateButton(AL["MAP_MENU_FILTER_ALL"])
-			npcDesSel:SetResponder(function(data, menuInputData, menu)
-	    		local anySelected = true
-    			for npcID, _ in pairs (npcIDsWithNames) do
-    				if (not RSConfigDB.GetNpcFiltered(npcID)) then
-    					anySelected = false
-    					break
-    				end
-    			end
-    			
-    			if (anySelected) then
-    				for npcID, _ in pairs (npcIDsWithNames) do
-	    				RSConfigDB.DeleteNpcFiltered(npcID)
-	    			end
-    			else
-    				for npcID, _ in pairs (npcIDsWithNames) do
-	    				RSConfigDB.SetNpcFiltered(npcID)
-	    			end
-    			end
-    
-				return MenuResponse.Refresh;
-			end)
-			
-			
+			-- Disabled if filtered by another filter
+			local function IsNpcFilterEnabled(npcID)
+				local npcInfo = RSNpcDB.GetInternalNpcInfo(npcID)
+				if (npcInfo and RSConfigDB.IsMinieventNpcFilterEnabled(npcInfo.minieventID)) then
+					return false
+				end
+
+				if (npcInfo and RSConfigDB.IsWeeklyRepNpcFilterEnabled() and mapInfo and mapInfo.mapType ~= Enum.UIMapType.Dungeon and not RSUtils.Contains(RSConstants.IGNORE_NPCS_REPUTATION, npcID) and not RSUtils.Contains(RSConstants.MAPS_WITHOUT_WARBAND_REPUTATION, mapID) and RSUtils.Contains(RSConstants.CONTINENTS_WARBAND_REPUTATION, RSMapDB.GetContinentOfMap(mapID))) then
+					return false
+				end
+
+				return true
+			end
+
+			-- Select/deselect all
+			CreateFilterAllButton(npcsFilterSubmenu, npcIDsWithNames, RSConfigDB.GetNpcFiltered, RSConfigDB.SetNpcFiltered, RSConfigDB.DeleteNpcFiltered, IsNpcFilterEnabled)
+
+			-- Select/deselect by group
 		    if (RSUtils.GetTableLength(groups) > 0) then
 				for _, group in ipairs(groups) do
-			    	local npcDesSelGroup = npcsFilterSubmenu:CreateButton(string.format(AL["MAP_MENU_FILTER_ALL_GROUP"], RSNpcDB.GetCustomNpcGroupByKey(group))) 
-			    	npcDesSelGroup:SetResponder(function(data, menuInputData, menu)
+					local groupNpcIDsWithNames = {}
+					for npcID, npcName in pairs (npcIDsWithNames) do
+						if (RSNpcDB.IsCustomNpcInGroup(npcID, group)) then
+							groupNpcIDsWithNames[npcID] = npcName
+						end
+					end
+
+					local npcDesSelGroup = npcsFilterSubmenu:CreateButton(string.format(AL["MAP_MENU_FILTER_ALL_GROUP"], RSNpcDB.GetCustomNpcGroupByKey(group)))
+					npcDesSelGroup:SetResponder(function(data, menuInputData, menu)
+						local npcIDs = {}
+						for npcID, _ in pairs (groupNpcIDsWithNames) do
+							if (IsNpcFilterEnabled(npcID)) then
+								tinsert(npcIDs, npcID)
+							end
+						end
+
 			    		local anySelected = true
-		    			for npcID, _ in pairs (npcIDsWithNames) do
-		    				if (RSNpcDB.IsCustomNpcInGroup(npcID, group) and not RSConfigDB.GetNpcFiltered(npcID)) then
+		    			for _, npcID in ipairs (npcIDs) do
+		    				if (not RSConfigDB.GetNpcFiltered(npcID)) then
 		    					anySelected = false
 		    					break
 		    				end
 		    			end
-		    			
-		    			if (anySelected) then
-		    				for npcID, _ in pairs (npcIDsWithNames) do
-		    					if (RSNpcDB.IsCustomNpcInGroup(npcID, group)) then
-			    					RSConfigDB.DeleteNpcFiltered(npcID)
-			    				end
-			    			end
-		    			else
-		    				for npcID, _ in pairs (npcIDsWithNames) do
-		    					if (RSNpcDB.IsCustomNpcInGroup(npcID, group)) then
-			    					RSConfigDB.SetNpcFiltered(npcID)
-			    				end
-			    			end
+
+		    			for _, npcID in ipairs (npcIDs) do
+		    				if (anySelected) then
+		    					RSConfigDB.DeleteNpcFiltered(npcID)
+		    				else
+		    					RSConfigDB.SetNpcFiltered(npcID)
+		    				end
 		    			end
-		    
+
 						return MenuResponse.Refresh;
 					end)
 				end
@@ -387,7 +459,7 @@ function RSWorldMapButtonMixin:SetupMenu()
 					text = text..npcName
 				end
 				
-				local npcFilter = npcsFilterSubmenu:CreateCheckbox(text, 
+				local npcFilter = npcsFilterSubmenu:CreateCheckbox(text,
 		    		function() return RSConfigDB.GetNpcFiltered(npcID) == nil end, 
 					function()
 						if (RSConfigDB.GetNpcFiltered(npcID)) then
@@ -396,20 +468,13 @@ function RSWorldMapButtonMixin:SetupMenu()
 							RSConfigDB.SetNpcFiltered(npcID)
 						end
 					end)
-				npcFilter:SetEnabled(function() 
-					local npcInfo = RSNpcDB.GetInternalNpcInfo(npcID)
-					if (npcInfo and RSConfigDB.IsWeeklyRepNpcFilterEnabled() and mapInfo and mapInfo.mapType ~= Enum.UIMapType.Dungeon and not RSUtils.Contains(RSConstants.IGNORE_NPCS_REPUTATION, npcID) and not RSUtils.Contains(RSConstants.MAPS_WITHOUT_WARBAND_REPUTATION, mapID) and RSUtils.Contains(RSConstants.CONTINENTS_WARBAND_REPUTATION, RSMapDB.GetContinentOfMap(mapID))) then
-						return false
-					end
-					
-					return true				
-				end)
+				npcFilter:SetEnabled(function() return IsNpcFilterEnabled(npcID) end)
 			end
 		end
-		
-		
+
+		-- Containers
 	    local containersSubmenu = rootDescription:CreateButton("|TInterface\\AddOns\\RareScanner\\Media\\Icons\\OriginalChest:18:18:::::0:32:0:32|t "..AL["MAP_MENU_CONTAINERS"])
-    	containersSubmenu:CreateTitle(AL["MAP_MENU_SHOW"])
+    	CreateShowTitle(containersSubmenu)
     	containersSubmenu:CreateCheckbox(AL["MAP_MENU_SHOW_CONTAINERS"], function() return RSConfigDB.IsShowingContainers() end, 
 			function()
 				if (RSConfigDB.IsShowingContainers()) then
@@ -419,7 +484,7 @@ function RSWorldMapButtonMixin:SetupMenu()
 				end
 			end)
 			
-		
+		-- Show Containers
     	local containersLastSeen = containersSubmenu:CreateCheckbox("|TInterface\\AddOns\\RareScanner\\Media\\Icons\\OriginalChest:18:18:::::0:32:0:32|t "..AL["MAP_MENU_DISABLE_LAST_SEEN_CONTAINER_FILTER"], 
     		function() return not RSConfigDB.IsMaxSeenTimeContainerFilterEnabled() end, 
 			function()
@@ -490,15 +555,7 @@ function RSWorldMapButtonMixin:SetupMenu()
 	
 		for minieventID, minieventData in pairs (RSConstants.MINIEVENTS_WORLDMAP_FILTERS) do
 			if (minieventData.containers and RSUtils.Contains(minieventData.mapIDs, mapID)) then
-				local eventText = RSTextTags.ParseText(minieventData.text)
-				local text
-				if (minieventData.atlas) then
-					text = "|A:"..minieventData.atlas..":18:18::::|a "..eventText
-				else
-					text = "|T"..minieventData.texture..":18:18::::|a "..eventText
-				end
-				
-				local containerMinievent = containersSubmenu:CreateCheckbox(text, 
+				local containerMinievent = containersSubmenu:CreateCheckbox(GetMinieventMenuText(minieventData, AL["MAP_MENU_SHOW_MINIEVENT"]),
 		    		function() return not RSConfigDB.IsMinieventFiltered(minieventID) end, 
 					function()
 						if (RSConfigDB.IsMinieventFiltered(minieventID)) then
@@ -535,11 +592,11 @@ function RSWorldMapButtonMixin:SetupMenu()
 			containerRenown:SetEnabled(function() return RSConfigDB.IsShowingContainers() end)
 		end
 
-		
+		-- Filter Containers
 		local containerIDsWithNames = RSContainerDB.GetActiveContainerIDsWithNamesByMapID(mapID)
 		if (RSUtils.GetTableLength(containerIDsWithNames) > 0) then
 			containersSubmenu:CreateDivider()
-			containersSubmenu:CreateTitle(AL["MAP_MENU_FILTER"])
+			CreateFilterTitle(containersSubmenu)
 			
 			local containersAchievementFilter = containersSubmenu:CreateCheckbox(AL["MAP_MENU_FILTER_CONTAINERS_ACHIEVEMENT"], function() return RSConfigDB.IsAchievementContainerFilterEnabled() end, 
 				function()
@@ -558,34 +615,44 @@ function RSWorldMapButtonMixin:SetupMenu()
 						RSConfigDB.SetRepeatableContainerFilterEnabled(true)
 					end
 				end)
-			
+
+			for minieventID, minieventData in pairs (RSConstants.MINIEVENTS_WORLDMAP_FILTERS) do
+				if (minieventData.containers and RSUtils.Contains(minieventData.mapIDs, mapID)) then
+					containersSubmenu:CreateCheckbox(GetMinieventMenuText(minieventData, AL["MAP_MENU_FILTER_MINIEVENT"]), function() return RSConfigDB.IsMinieventContainerFilterEnabled(minieventID) end,
+						function()
+							if (RSConfigDB.IsMinieventContainerFilterEnabled(minieventID)) then
+								RSConfigDB.SetMinieventContainerFilterEnabled(minieventID, false)
+							else
+								RSConfigDB.SetMinieventContainerFilterEnabled(minieventID, true)
+							end
+						end)
+				end
+			end
+
 	    	local containersFilterSubmenu = containersSubmenu:CreateButton(AL["MAP_MENU_FILTER_CONTAINERS"])
 			containersFilterSubmenu:SetScrollMode(500)
 			containersFilterSubmenu:CreateTitle(AL["MAP_MENU_FILTER_DESELECT"])
 			
-			local containerDesSel = containersFilterSubmenu:CreateButton(AL["MAP_MENU_FILTER_ALL"])
-			containerDesSel:SetResponder(function(data, menuInputData, menu)
-	    		local anySelected = true
-    			for containerID, _ in pairs (containerIDsWithNames) do
-    				if (not RSConfigDB.GetContainerFiltered(containerID)) then
-    					anySelected = false
-    					break
-    				end
-    			end
-    			
-    			if (anySelected) then
-    				for containerID, _ in pairs (containerIDsWithNames) do
-	    				RSConfigDB.DeleteContainerFiltered(containerID)
-	    			end
-    			else
-    				for containerID, _ in pairs (containerIDsWithNames) do
-	    				RSConfigDB.SetContainerFiltered(containerID)
-	    			end
-    			end
-    
-				return MenuResponse.Refresh;
-			end)
-	
+			-- Disabled if filtered by another filter
+			local function IsContainerFilterEnabled(containerID)
+				local containerInfo = RSContainerDB.GetInternalContainerInfo(containerID)
+				if (not containerInfo) then
+					return true
+				end
+
+				if (RSConfigDB.IsAchievementContainerFilterEnabled() and containerInfo.achievementID and RSUtils.GetTableLength(RSAchievementDB.GetNotCompletedAchievementIDsByMap(containerID, mapID, containerInfo.achievementID, containerInfo.questID, containerInfo.criteria, true)) == 0) then
+					return false
+				elseif (RSConfigDB.IsRepeatableContainerFilterEnabled() and containerInfo.repeatable and not containerInfo.prof) then
+					return false
+				elseif (RSConfigDB.IsMinieventContainerFilterEnabled(containerInfo.minieventID)) then
+					return false
+				end
+
+				return true
+			end
+
+			CreateFilterAllButton(containersFilterSubmenu, containerIDsWithNames, RSConfigDB.GetContainerFiltered, RSConfigDB.SetContainerFiltered, RSConfigDB.DeleteContainerFiltered, IsContainerFilterEnabled)
+
 			for _, containerID in ipairs (RSUtils.GetSortedKeysByValue(containerIDsWithNames, function(a, b) return a < b end)) do
 				local containerName = containerIDsWithNames[containerID]
 				local containerInfo = RSContainerDB.GetInternalContainerInfo(containerID)
@@ -617,7 +684,7 @@ function RSWorldMapButtonMixin:SetupMenu()
 					text = text..containerName
 				end
 				
-				local containerFilter = containersFilterSubmenu:CreateCheckbox(text, 
+				local containerFilter = containersFilterSubmenu:CreateCheckbox(text,
 		    		function() return RSConfigDB.GetContainerFiltered(containerID) == nil end, 
 					function()
 						if (RSConfigDB.GetContainerFiltered(containerID)) then
@@ -626,26 +693,13 @@ function RSWorldMapButtonMixin:SetupMenu()
 							RSConfigDB.SetContainerFiltered(containerID)
 						end
 					end)
-				containerFilter:SetEnabled(function() 
-					local containerInfo = RSContainerDB.GetInternalContainerInfo(containerID)
-					if (not containerInfo) then
-						return true
-					end
-					
-					if (RSConfigDB.IsAchievementContainerFilterEnabled() and containerInfo.achievementID and RSUtils.GetTableLength(RSAchievementDB.GetNotCompletedAchievementIDsByMap(containerID, mapID, containerInfo.achievementID, containerInfo.questID, containerInfo.criteria, true)) == 0) then
-						return false
-					elseif (RSConfigDB.IsRepeatableContainerFilterEnabled() and containerInfo.repeatable and not containerInfo.prof) then
-						return false
-					end
-					
-					return true				
-				end)
+				containerFilter:SetEnabled(function() return IsContainerFilterEnabled(containerID) end)
 			end
 		end
-		
-		
+
+		-- Events
 	    local eventsSubmenu = rootDescription:CreateButton("|TInterface\\AddOns\\RareScanner\\Media\\Icons\\OriginalStar:18:18:::::0:32:0:32|t "..AL["MAP_MENU_EVENTS"])
-    	eventsSubmenu:CreateTitle(AL["MAP_MENU_SHOW"])
+    	CreateShowTitle(eventsSubmenu)
     	eventsSubmenu:CreateCheckbox(AL["MAP_MENU_SHOW_EVENTS"], function() return RSConfigDB.IsShowingEvents() end, 
 			function()
 				if (RSConfigDB.IsShowingEvents()) then
@@ -655,7 +709,7 @@ function RSWorldMapButtonMixin:SetupMenu()
 				end
 			end)
 		
-		
+		-- Show events
     	local eventsLastSeen = eventsSubmenu:CreateCheckbox("|TInterface\\AddOns\\RareScanner\\Media\\Icons\\OriginalStar:18:18:::::0:32:0:32|t "..AL["MAP_MENU_DISABLE_LAST_SEEN_EVENT_FILTER"], 
     		function() return not RSConfigDB.IsMaxSeenTimeEventFilterEnabled() end, 
 			function()
@@ -689,39 +743,18 @@ function RSWorldMapButtonMixin:SetupMenu()
 			end)
 		eventsNotDiscovered:SetEnabled(function() return RSConfigDB.IsShowingEvents() end)
 		
-		
+		-- Filter Events
 		local eventIDsWithNames = RSEventDB.GetActiveEventIDsWithNamesByMapID(mapID, false)
 		if (RSUtils.GetTableLength(eventIDsWithNames) > 0) then
 			eventsSubmenu:CreateDivider()
-			eventsSubmenu:CreateTitle(AL["MAP_MENU_FILTER"])
+			CreateFilterTitle(eventsSubmenu)
 			
 	    	local eventsFilterSubmenu = eventsSubmenu:CreateButton(AL["MAP_MENU_FILTER_EVENTS"])
 			eventsFilterSubmenu:SetScrollMode(500)
 			eventsFilterSubmenu:CreateTitle(AL["MAP_MENU_FILTER_DESELECT"])
 			
-			local eventDesSel = eventsFilterSubmenu:CreateButton(AL["MAP_MENU_FILTER_ALL"])
-			eventDesSel:SetResponder(function(data, menuInputData, menu)
-	    		local anySelected = true
-    			for eventID, _ in pairs (eventIDsWithNames) do
-    				if (not RSConfigDB.GetEventFiltered(eventID)) then
-    					anySelected = false
-    					break
-    				end
-    			end
-    			
-    			if (anySelected) then
-    				for eventID, _ in pairs (eventIDsWithNames) do
-	    				RSConfigDB.DeleteEventFiltered(eventID)
-	    			end
-    			else
-    				for eventID, _ in pairs (eventIDsWithNames) do
-	    				RSConfigDB.SetEventFiltered(eventID)
-	    			end
-    			end
-    
-				return MenuResponse.Refresh;
-			end)
-	
+			CreateFilterAllButton(eventsFilterSubmenu, eventIDsWithNames, RSConfigDB.GetEventFiltered, RSConfigDB.SetEventFiltered, RSConfigDB.DeleteEventFiltered)
+
 			for _, eventID in ipairs (RSUtils.GetSortedKeysByValue(eventIDsWithNames, function(a, b) return a < b end)) do
 				local eventName = eventIDsWithNames[eventID]
 				local text
@@ -748,8 +781,8 @@ function RSWorldMapButtonMixin:SetupMenu()
 					text = text..eventName
 				end
 				
-				local eventFilter = eventsFilterSubmenu:CreateCheckbox(text, 
-		    		function() return RSConfigDB.GetEventFiltered(eventID) == nil end, 
+				eventsFilterSubmenu:CreateCheckbox(text,
+		    		function() return RSConfigDB.GetEventFiltered(eventID) == nil end,
 					function()
 						if (RSConfigDB.GetEventFiltered(eventID)) then
 							RSConfigDB.DeleteEventFiltered(eventID)
@@ -760,7 +793,7 @@ function RSWorldMapButtonMixin:SetupMenu()
 			end
 		end
 	    
-	    
+	    -- Others
 	   	local othersSubmenu = rootDescription:CreateButton("|TInterface\\AddOns\\RareScanner\\Media\\Icons\\DragonGlyphSmall:18:18:::::0:32:0:32|t "..AL["MAP_MENU_OTHERS"])
 	   	othersSubmenu:CreateCheckbox("|TInterface\\AddOns\\RareScanner\\Media\\Icons\\DragonGlyphSmall:18:18:::::0:32:0:32|t "..AL["MAP_MENU_SHOW_DRAGON_GLYPHS"], 
 	   		function() return RSConfigDB.IsShowingDragonGlyphs() end, 
@@ -772,7 +805,7 @@ function RSWorldMapButtonMixin:SetupMenu()
 				end
 			end)
 			
-		
+		-- Not discovered old expansions
 	 	rootDescription:CreateCheckbox(AL["MAP_MENU_SHOW_NOT_DISCOVERED_OLD"], 
 	    	function() return RSConfigDB.IsShowingOldNotDiscoveredMapIcons() end,
 	    	function() 
@@ -783,10 +816,10 @@ function RSWorldMapButtonMixin:SetupMenu()
 				end
 			end)
 			
-		
+		-- Filter zone
 		local mapIDsWithNames = RSMapDB.GetActiveMapIDsWithNamesByMapID(mapID, true)
 
-		
+		-- Filtering a map filters every map inside it
 		local function SetMapFiltered(filteredMapID, filtered)
 			local filteredMapIDs = RSMapDB.GetSubMapIDs(filteredMapID)
 			tinsert(filteredMapIDs, filteredMapID)
@@ -801,7 +834,7 @@ function RSWorldMapButtonMixin:SetupMenu()
 
 		if (RSUtils.GetTableLength(mapIDsWithNames) > 0) then
 			rootDescription:CreateDivider()
-			rootDescription:CreateTitle(AL["MAP_MENU_FILTER"])
+			CreateFilterTitle(rootDescription)
 			
 	    	local mapsFilterSubmenu = rootDescription:CreateButton(AL["MAP_MENU_FILTER_MAPS"])
 			mapsFilterSubmenu:SetScrollMode(500)
@@ -835,6 +868,6 @@ function RSWorldMapButtonMixin:SetupMenu()
 		end
 	end);
 	
-	
+	-- Avoids reconstructing if no changes
 	self.mapID = self:GetParent():GetMapID()
 end

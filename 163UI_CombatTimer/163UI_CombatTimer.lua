@@ -242,15 +242,15 @@ function U1CT_ApplyAnimTiming()
 end
 
 function U1CT_ApplyScale()
-    U1CT:SetScale(Cfg("timer_scale", 1))
+    U1CT:SetScale(Cfg("timer/timer_scale", 1))
 end
 
 function U1CT_UpdateVisibility()
-    if not Cfg("timer", true) then
+    if not Cfg("timer/timer", true) then
         U1CT:Hide()
         return
     end
-    if U1CT.start or Cfg("show_idle", true) then
+    if U1CT.start or Cfg("timer/show_idle", true) then
         U1CT:Show()
     else
         U1CT:Hide()
@@ -313,8 +313,9 @@ function U1CT_SaveRecord(seconds)
     end
 end
 
+-- lnui: 计时精度等选项位于 timer 分组内，路径必须带 "timer/" 前缀，否则永远取到默认值
 function U1CT_ApplyPrecision()
-    if (tonumber(Cfg("timer_precision", 0.01)) or 0.01) >= 0.1 then
+    if (tonumber(Cfg("timer/timer_precision", 0.01)) or 0.01) >= 0.1 then
         precision = 0.1
         U1CT.interval = 0.1
     else
@@ -322,6 +323,9 @@ function U1CT_ApplyPrecision()
         U1CT.interval = TIMER_INTERVAL
     end
     U1CT.lastText = nil
+    if not U1CT.start then
+        U1CT.text:SetText(FormatCombatTime(0))
+    end
 end
 
 U1CT.onUpdate = function(self, elapsed)
@@ -345,7 +349,7 @@ function U1CT_StartTimer(start)
         U1CT.acc = 0
         U1CT.lastText = nil
         U1CT.text:SetTextColor(classColor.r, classColor.g, classColor.b)
-        U1CT.text:SetText("0.00")
+        U1CT.text:SetText(FormatCombatTime(0))
         U1CT:SetScript("OnUpdate", U1CT.onUpdate)
         if U1CT.Anim then U1CT.Anim:Play() end
     else

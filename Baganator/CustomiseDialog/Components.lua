@@ -1,7 +1,7 @@
-
+---@class addonTableBaganator
 local addonTable = select(2, ...)
 
-function addonTable.CustomiseDialog.Components.GetCheckbox(parent, label, spacing, callback)
+function addonTable.CustomiseDialog.Components.GetCheckbox(parent, label, spacing, callback, rightLabel)
   spacing = spacing or 0
   local holder = CreateFrame("Frame", nil, parent)
   holder:SetHeight(40)
@@ -16,6 +16,12 @@ function addonTable.CustomiseDialog.Components.GetCheckbox(parent, label, spacin
   checkBox:GetFontString():SetPoint("RIGHT", holder, "CENTER", -30 - spacing, 0)
   checkBox:GetFontString():SetPoint("LEFT", holder)
   checkBox:GetFontString():SetJustifyH("RIGHT")
+
+  if rightLabel then
+    local rightLabelFontString = holder:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    rightLabelFontString:SetPoint("LEFT", checkBox, "RIGHT", 15, 0)
+    rightLabelFontString:SetText(rightLabel)
+  end
 
   addonTable.Skins.AddFrame("CheckBox", checkBox)
 
@@ -137,7 +143,7 @@ function addonTable.CustomiseDialog.GetDraggable(callback, movedCallback)
   local frame = CreateFrame("Frame", nil, UIParent)
   frame:SetSize(80, 20)
   frame.background = frame:CreateTexture(nil, "OVERLAY", nil)
-
+  --frame.background:SetColorTexture(0.5, 0, 0.5, 0.5)
   frame.background:SetAtlas("auctionhouse-nav-button-highlight")
   frame.background:SetAllPoints()
   frame.text = frame:CreateFontString(nil, nil, "GameFontNormal")
@@ -220,6 +226,7 @@ function addonTable.CustomiseDialog.GetDropdown(parent)
   return dropdown
 end
 
+-- Dropdown for selecting and storing an option
 function addonTable.CustomiseDialog.GetBasicDropdown(parent)
   local frame = CreateFrame("Frame", nil, parent)
   local dropdown = CreateFrame("DropdownButton", nil, frame, "WowStyle1DropdownTemplate")
@@ -246,7 +253,7 @@ function addonTable.CustomiseDialog.GetBasicDropdown(parent)
   end
   frame.SetValue = function(_, _)
     dropdown:GenerateMenu()
-
+    -- don't need to do anything as dropdown's onshow handles this
   end
   frame.Label = label
   frame.DropDown = dropdown

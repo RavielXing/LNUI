@@ -1,4 +1,4 @@
-
+---@class addonTablePlatynator
 local addonTable = select(2, ...)
 addonTable.Config = {}
 
@@ -30,18 +30,18 @@ local settings = {
   AURA_FILTERS = {key = "aura_filters", default = {crowdControl = {include = {}, exclude = {}}}},
   AURA_FILTERS_GLOBAL = {key = "aura_filters_global", default = false, refresh = {addonTable.Constants.RefreshReason.Design}},
   AURA_DEDUPLICATE = {key = "aura_deduplicate", default = {["DEATHKNIGHT"] = {55078}}},
-  AURA_HIGHLIGHTS = {key = "aura_highlights", default = {
-
-
-
-
-
-
-
-
-
-
-}},
+  AURA_HIGHLIGHTS = {key = "aura_highlights", default = {--[[ [265] = { -- Affliction Warlock
+    buffs = {
+      showAll = {color = GetColor("ff0000"), enabled = false},
+      showNone = {color = GetColor("ff0000"), enabled = false},
+      showIndividualColors = true,
+      auras = {
+        {spellID = 2830, color = GetColor("ff11ff"), enabled = true}
+      }
+    debuffs = {
+      -- Just like buffs
+    }
+  }]]}},
 
   TARGET_SCALE = {key = "target_scale", default = 1.2, refresh = {addonTable.Constants.RefreshReason.TargetBehaviour}},
   CAST_SCALE = {key = "cast_scale", default = 1, refresh = {addonTable.Constants.RefreshReason.TargetBehaviour}},
@@ -157,8 +157,8 @@ function addonTable.Config.Set(name, value)
   end
 end
 
-
-
+-- Set multiple settings at once and after all are set fire the setting changed
+-- events
 function addonTable.Config.MultiSet(nameValueMap)
   local changed = {}
   for name, value in pairs(nameValueMap) do
@@ -334,7 +334,7 @@ function addonTable.Config.ChangeProfile(newProfileName, comparisonData)
 end
 
 function addonTable.Config.Get(name)
-  
+  -- This is ONLY if a config is asked for before variables are loaded
   if addonTable.Config.CurrentProfile == nil then
     return addonTable.Config.Defaults[name]
   elseif name:find("%.", nil, true) == nil then

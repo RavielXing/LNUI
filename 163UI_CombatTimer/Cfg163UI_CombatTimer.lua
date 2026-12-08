@@ -275,7 +275,7 @@ U1RegisterAddon("163UI_CombatTimer", {
                 LOCALE_zhCN and "0.01 秒（百分之一）" or "0.01 秒（百分之一）", 0.01,
                 LOCALE_zhCN and "0.1 秒（十分之一）" or "0.1 秒（十分之一）", 0.1,
             },
-            default = 0.01,
+            default = 0.1,
             tip = LOCALE_zhCN and "说明`0.01 秒刷新更细腻，0.1 秒更省性能`只影响小数位的显示" or "說明`0.01 秒刷新更細膩，0.1 秒更省效能`只影響小數位的顯示",
             callback = function(cfg, v, loading)
                 if U1CT_ApplyPrecision then U1CT_ApplyPrecision() end

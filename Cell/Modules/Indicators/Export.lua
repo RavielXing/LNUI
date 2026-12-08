@@ -13,11 +13,17 @@ local indicatorButtons = {}
 local selectedIndicators = {}
 local Toggle, Validate
 
+-------------------------------------------------
+-- parent
+-------------------------------------------------
 local exportParent = CreateFrame("Frame", "CellOptionsFrame_IndicatorsExport", Cell.frames.indicatorsTab)
 exportParent:Hide()
 exportParent:SetAllPoints(Cell.frames.indicatorsTab)
 exportParent:SetFrameLevel(Cell.frames.indicatorsTab:GetFrameLevel() + 50)
 
+-------------------------------------------------
+-- export
+-------------------------------------------------
 local from, listFrame, exportFrame, textArea, exportBtn
 
 local function CreateIndicatorsExportFrame()
@@ -26,11 +32,13 @@ local function CreateIndicatorsExportFrame()
         Cell.frames.indicatorsTab.mask:Hide()
     end
 
+    -- list
     local listParent = Cell.CreateFrame(nil, exportParent, 136, 525)
     Cell.StylizeFrame(listParent, nil, Cell.GetAccentColorTable())
     listParent:SetPoint("BOTTOMLEFT", 5, 24)
     listParent:Show()
 
+    -- from
     from = listParent:CreateFontString(nil, "OVERLAY", "CELL_FONT_CLASS")
     from:SetPoint("TOPLEFT", 5, -5)
 
@@ -43,18 +51,22 @@ local function CreateIndicatorsExportFrame()
     Cell.CreateScrollFrame(listFrame)
     listFrame.scrollFrame:SetScrollStep(19)
 
+    -- export area
     exportFrame = Cell.CreateFrame(nil, exportParent, 281, 273)
     Cell.StylizeFrame(exportFrame, nil, Cell.GetAccentColorTable())
     exportFrame:SetPoint("BOTTOMLEFT", listParent, "BOTTOMRIGHT", 5, 0)
 
+    -- title
     local title = exportFrame:CreateFontString(nil, "OVERLAY", "CELL_FONT_CLASS")
     title:SetPoint("TOPLEFT", 5, -5)
 
+    -- textArea
     textArea = Cell.CreateScrollEditBox(exportFrame)
     Cell.StylizeFrame(textArea.scrollFrame, {0, 0, 0, 0}, Cell.GetAccentColorTable())
     textArea:SetPoint("TOPLEFT", 5, -20)
     textArea:SetPoint("BOTTOMRIGHT", -5, 5)
 
+    -- highlight text
     textArea.eb:SetScript("OnEditFocusGained", function() textArea.eb:HighlightText() end)
     textArea.eb:SetScript("OnMouseUp", function()
         if not isImport then
@@ -62,6 +74,7 @@ local function CreateIndicatorsExportFrame()
         end
     end)
 
+    -- list buttons
     exportBtn = Cell.CreateButton(listParent, L["Export"], "green", {64, 20})
     exportBtn:SetPoint("BOTTOMLEFT", 5, 5)
     exportBtn:SetEnabled(false)
@@ -75,15 +88,17 @@ local function CreateIndicatorsExportFrame()
         }
 
         for index in pairs(selectedIndicators) do
-
+            -- count
             if indicatorButtons[index].isBuiltIn then
                 builtIn = builtIn + 1
             else
                 custom = custom + 1
             end
 
+            -- data.indicators
             data["indicators"][index] = CellDB["layouts"][fromLayout]["indicators"][index]
 
+            -- data.related
             local name = CellDB["layouts"][fromLayout]["indicators"][index]["indicatorName"]
             if name == "defensiveCooldowns" or name == "allCooldowns" then
                 data["related"]["defensives"] = CellDB["defensives"]
@@ -98,7 +113,11 @@ local function CreateIndicatorsExportFrame()
             if name == "debuffs" then
                 data["related"]["debuffBlacklist"] = CellDB["debuffBlacklist"]
                 data["related"]["bigDebuffs"] = CellDB["bigDebuffs"]
-
+            -- elseif name == "raidDebuffs" then
+            --     if Cell.isRetail then
+            --         data["related"]["cleuAuras"] = CellDB["cleuAuras"]
+            --         data["related"]["cleuGlow"] = CellDB["cleuGlow"]
+            --     end
             elseif name == "targetedSpells" then
                 data["related"]["targetedSpellsList"] = CellDB["targetedSpellsList"]
                 data["related"]["targetedSpellsGlow"] = CellDB["targetedSpellsGlow"]
@@ -106,14 +125,16 @@ local function CreateIndicatorsExportFrame()
                 data["related"]["actions"] = CellDB["actions"]
             end
         end
+        -- texplore(data)
 
         title:SetText(L["Export"]..": ".."|cff90EE90"..builtIn.." "..L["built-in(s)"].."|r, |cffFFB5C5"..custom.." "..L["custom(s)"].."|r")
 
+        -- prepare string
         local prefix = "!CELL:"..Cell.versionNum..":INDICATOR:"..(builtIn+custom).."!"
 
-        local exported = Serializer:Serialize(data)
-        exported = LibDeflate:CompressDeflate(exported, deflateConfig)
-        exported = LibDeflate:EncodeForPrint(exported)
+        local exported = Serializer:Serialize(data) -- serialize
+        exported = LibDeflate:CompressDeflate(exported, deflateConfig) -- compress
+        exported = LibDeflate:EncodeForPrint(exported) -- encode
         exported = prefix..exported
 
         textArea:SetText(exported)
@@ -148,6 +169,9 @@ local function CreateIndicatorsExportFrame()
     end)
 end
 
+-------------------------------------------------
+-- functions
+-------------------------------------------------
 Validate = function()
     if F.Getn(selectedIndicators) ~= 0 then
         exportBtn:SetEnabled(true)
@@ -157,7 +181,7 @@ Validate = function()
 end
 
 Toggle = function(index, isSelect, unhighlight)
-    local b = indicatorButtons[index]
+    local b = indicatorButtons[index] --! was a global write: one letter, addon-wide
     if isSelect then
         selectedIndicators[index] = true
         b:SetBackdropColor(unpack(b.hoverColor))
@@ -194,6 +218,7 @@ local function LoadIndicators(layout)
             end)
         end
 
+        -- reset
         b:Show()
         b:SetParent(listFrame.scrollFrame.content)
         b.selected = false

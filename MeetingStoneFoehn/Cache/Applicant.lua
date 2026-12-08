@@ -99,6 +99,7 @@ function Applicant:Constructor(id, index, activityId, isMythicPlusActivity, info
     -- 装等读没读到另记一笔（下面secret会清成0，列表照旧显示0）：申请人过滤只认读到的装等，0不是真装等，
     -- 拿它去比下限会把受限场景里的人全藏掉。0也当没读到：满级角色不会是0。
     local itemLevelKnown = not issecretvalue(itemLevel) and type(itemLevel) == 'number' and itemLevel > 0
+    local pvpItemLevelKnown = not issecretvalue(pvpItemLevel) and type(pvpItemLevel) == 'number' and pvpItemLevel > 0
 
     -- 受限场景里申请信息会是secret，不能当表键、比较、判真假、做算术，下面正好全干了，面板层的判断都在构造之后。
     -- 按档清成默认值：状态清成''（两张表都查不到，跟新申请同一档；清成nil不行，下面还拿它当表键），
@@ -106,7 +107,8 @@ function Applicant:Constructor(id, index, activityId, isMythicPlusActivity, info
     if issecretvalue(status) then status = '' end
     if issecretvalue(pendingStatus) then pendingStatus = '' end
     if issecretvalue(numMembers) then numMembers = 0 end
-    if issecretvalue(itemLevel) then itemLevel = 0 end
+    if issecretvalue(itemLevel) or type(itemLevel) ~= 'number' then itemLevel = 0 end
+    if issecretvalue(pvpItemLevel) or type(pvpItemLevel) ~= 'number' then pvpItemLevel = 0 end
     if issecretvalue(tank) then tank = nil end
     if issecretvalue(healer) then healer = nil end
     if issecretvalue(damage) then damage = nil end
@@ -125,6 +127,10 @@ function Applicant:Constructor(id, index, activityId, isMythicPlusActivity, info
 		local activeEntryInfo = C_LFGList.GetActiveEntryInfo()
 		activityID = activeEntryInfo and activeEntryInfo.activityIDs[1]
 	end
+    -- PvP活动用PvP装等；和暴雪申请人列表、装等过滤同一口径。
+    local usePvPItemLevel = IsUseHonorLevel(activityID) and true or false
+    local shownItemLevel = usePvPItemLevel and pvpItemLevel or itemLevel
+    local shownItemLevelKnown = usePvPItemLevel and pvpItemLevelKnown or itemLevelKnown
 	
 	local bestDungeonScoreForEntry = C_LFGList.GetApplicantDungeonScoreForListing(id, index, activityID);
 	local pvpRatingInfo = C_LFGList.GetApplicantPvpRatingInfoForListing(id, index, activityID);
@@ -145,8 +151,8 @@ function Applicant:Constructor(id, index, activityId, isMythicPlusActivity, info
     self:SetClass(class)
     self:SetLocalizedClass(localizedClass)
     self:SetLevel(level)
-    self:SetItemLevel(floor(itemLevel))
-    self.itemLevelKnown = itemLevelKnown
+    self:SetItemLevel(floor(shownItemLevel or 0))
+    self.itemLevelKnown = shownItemLevelKnown
     self:SetHonorLevel(honorLevel)
     self:SetIsTank(tank)
     self:SetIsHealer(healer)

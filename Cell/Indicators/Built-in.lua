@@ -1,12 +1,12 @@
 local _, Cell = ...
 local L = Cell.L
-
+---@type CellFuncs
 local F = Cell.funcs
-
+---@class CellIndicatorFuncs
 local I = Cell.iFuncs
-
+---@type CellAnimations
 local A = Cell.animations
-
+---@type PixelPerfectFuncs
 local P = Cell.pixelPerfectFuncs
 
 local LCG = Cell.MiliUIGlow
@@ -14,6 +14,9 @@ local LibTranslit = LibStub("LibTranslit-1.0")
 
 local function noop() end
 
+-------------------------------------------------
+-- shared functions
+-------------------------------------------------
 function I.Cooldowns_SetSize(self, width, height)
     self.width = width
     self.height = height
@@ -26,9 +29,9 @@ function I.Cooldowns_SetSize(self, width, height)
 end
 
 function I.Cooldowns_UpdateSize(self, iconsShown)
-    if not (self.width and self.height and self.orientation) then return end
+    if not (self.width and self.height and self.orientation) then return end -- not init
 
-    if iconsShown then
+    if iconsShown then -- call from I.UnitButton_UpdateBuffs or preview
         for i = iconsShown + 1, #self do
             self[i]:Hide()
         end
@@ -53,9 +56,9 @@ function I.Cooldowns_UpdateSize(self, iconsShown)
 end
 
 function I.Cooldowns_UpdateSize_WithSpacing(self, iconsShown)
-    if not (self.width and self.height and self.orientation) then return end
+    if not (self.width and self.height and self.orientation) then return end -- not init
 
-    if iconsShown then
+    if iconsShown then -- call from I.UnitButton_UpdateBuffs or preview
         for i = iconsShown + 1, #self do
             self[i]:Hide()
         end
@@ -200,6 +203,19 @@ function I.Cooldowns_SetOrientation_WithSpacing(self, orientation)
     self:UpdateSize()
 end
 
+-------------------------------------------------
+-- CreateDefensiveCooldowns
+-------------------------------------------------
+-------------------------------------------------
+-- Container-backed indicators are driven from UnitButton_UpdateAuras (SetContainerUnit).
+-- Registering them per button keeps that hot path from walking every indicator.
+-------------------------------------------------
+-- The built-in indicators no longer build a legacy icon pool at all. Custom indicators
+-- still do -- I.CreateAura_Icons is shared with the effect types (colour/glow/bar/...)
+-- that genuinely need the manual path -- so for the icon types an AuraContainer takes over,
+-- throw the pool away here instead. Those frames live on widgets.indicatorFrame, BELOW the
+-- container, so anything that showed one painted a second layer under the real icons.
+-- maxNum = 0 makes every Icons_* loop a no-op afterwards.
 function I.DiscardFallbackIcons(indicator)
     if not indicator then return end
     for i = 1, (indicator.maxNum or #indicator) do
@@ -218,6 +234,15 @@ function I.RegisterContainerIndicator(parent, indicator)
     parent._containerIndicators = parent._containerIndicators or {}
     tinsert(parent._containerIndicators, indicator)
 
+    -- SetEnabled only registers aura events while the container is VISIBLE, so every
+    -- container has to re-assert when its button shows.
+    --
+    -- ⚠ ONE hook per button, ever, and it walks the registry instead of capturing an
+    -- indicator. Hooking from each attach site looked equivalent but was not: CUSTOM
+    -- indicators are destroyed and rebuilt on every layout apply, and HookScript cannot
+    -- unhook -- so that path added a fresh closure holding a now-dead indicator on every
+    -- single apply, forever. The built-ins happened to be safe only because they are
+    -- created once.
     if not parent._containerOnShowHooked then
         parent._containerOnShowHooked = true
         parent:HookScript("OnShow", function(self)
@@ -229,6 +254,9 @@ function I.RegisterContainerIndicator(parent, indicator)
     end
 end
 
+-- Custom indicators are created/removed on the fly (layout switch, user edit). Their
+-- container is parented to the BUTTON, so dropping the indicator alone would leave a live
+-- container rendering ghost icons -- tear it down explicitly.
 function I.UnregisterContainerIndicator(parent, indicator)
     if not indicator then return end
     if indicator.container then
@@ -243,26 +271,47 @@ function I.UnregisterContainerIndicator(parent, indicator)
     end
 end
 
+-------------------------------------------------
+-- AuraContainer backing for BUFF indicators (12.1 "Route A")
+-- Friendly-unit BUFFS may still be filtered by spell ID (the 12.1 ban covers debuffs on
+-- friendly units only), so Cell's curated + custom lists carry over as
+-- candidateFilters.includeSpellIDs. Blizzard drives the buttons, so these keep updating
+-- in combat -- the manual aura scan cannot, because auras are secret there.
+-- getSpellIDs(t) returns the numeric-keyed set for the indicator's current config.
+-------------------------------------------------
+-- Preview buttons (CellIndicatorsPreviewButton and friends) are mock frames that never get
+-- a unit, so an AuraContainer on one renders nothing at all -- the preview would be blank.
+-- They keep the legacy icon pool instead: on a preview button that pool IS the preview.
+-- Real unit buttons get the container and never build a pool.
 local function IsPreviewButton(frame)
     local name = frame and frame.GetName and frame:GetName()
     return name ~= nil and name:find("PreviewButton", 1, true) ~= nil
 end
 
+-- ⚠ Resolved at CALL time, never at file scope: this file loads before AuraDisplay.lua
+-- (Cell.toc), so Cell.AuraDisplay is still nil here. A file-scope copy would be an empty
+-- table forever and every effect indicator would silently fall through to the icon path.
 local function IsEffectStyle(style)
     local AD = Cell.AuraDisplay
     local set = AD and AD.EFFECT_SLOT_STYLES
     return style ~= nil and set ~= nil and set[style] == true
 end
 
+-- The unit's class colour as an {r,g,b,a} array. F.GetClassColor desecrets and falls back to
+-- white on its own, so this is safe on a teammate whose identity is restricted.
 local function ClassColorFor(parent)
     local cls = parent and parent.states and parent.states.class
     local r, g, b = F.GetClassColor(cls)
     return { r, g, b, 1 }
 end
 
+-- EFFECT SLOT anchoring. These styles are not a row of icons -- they ARE the frame they
+-- cover -- so the container's holder is stretched over whatever the indicator is meant to
+-- tint, and the whole chain (holder -> AuraContainer -> slot button -> our texture) rides
+-- along. Returns true when it placed the frame; false = use the ordinary position/size path.
 local function AnchorEffectFrame(cfr, parent, style, t)
     if style == "color" then
-
+        -- mirrors Color_SetAnchor: the four things a colour indicator can cover
         local anchorTo = t["anchor"]
         local w = parent.widgets
         local target
@@ -276,7 +325,7 @@ local function AnchorEffectFrame(cfr, parent, style, t)
         cfr:ClearAllPoints()
         if target then
             cfr:SetAllPoints(target)
-        else
+        else -- "unitbutton" (and any unknown value): the button inside its own border
             cfr:SetPoint("TOPLEFT", parent, "TOPLEFT", CELL_BORDER_SIZE, -CELL_BORDER_SIZE)
             cfr:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", -CELL_BORDER_SIZE, CELL_BORDER_SIZE)
         end
@@ -287,9 +336,14 @@ local function AnchorEffectFrame(cfr, parent, style, t)
         cfr:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", -CELL_BORDER_SIZE, CELL_BORDER_SIZE)
         return true
     end
-    return false
+    return false -- rect / texture are ordinary positioned boxes
 end
 
+-- Per-spell colours for the effect styles whose colour belongs to the SPELL rather than to
+-- the indicator (border, bars). The layout stores those lists as {spellID, {r,g,b,a}} rows;
+-- AuraDisplay turns the result into one single-spell slot (border) or row (bars) each.
+-- Second return: the spell IDs in LIST order, for bars, where the rows' order is visible
+-- and the options page promises "priority decreases from top to bottom".
 local function EffectSpellColors(t)
     local out, order = nil, {}
     for _, row in ipairs(t["auras"] or {}) do
@@ -302,6 +356,11 @@ local function EffectSpellColors(t)
     return out, order
 end
 
+-- The icon grid the preview draws (Icons_SetOrientation): per-line wrap, the X/Y gaps and
+-- the anchor corner the row grows away from. Only the custom icons type has numPerLine and
+-- spacing settings; the rest send `false` and keep AuraDisplay's defaults.
+-- ⚠ `false`, never nil, for anything absent: SetOptions only walks the keys that are
+-- present, so a nil would leave the previous value standing.
 local function GridOpts(opts, t)
     local sp, pos = t.spacing, t.position
     opts.numPerLine = type(t.numPerLine) == "number" and t.numPerLine or false
@@ -311,7 +370,8 @@ local function GridOpts(opts, t)
 end
 
 -- The 邊框顏色 option. A fixed colour also drops the dispel-school tint, and that tint is a
-
+-- bind made while the button is being styled -- so fixedRing is the structural half (a
+-- rebuild) and borderColor the cosmetic half (a restyle, cheap while the picker drags).
 local function RingOpts(opts, t, fallback)
     local fixed = I.GetFixedBorderColor(t.borderColor)
     opts.fixedRing = fixed and true or false
@@ -319,7 +379,8 @@ local function RingOpts(opts, t, fallback)
 end
 
 -- useConfigColor: take the ring colour from the indicator's own 顏色 setting instead of
-
+-- the default green. Only custom indicators have such a setting; the three built-in
+-- cooldown rows keep the default.
 -- fix from MiliUI: 永恆（WoW Forever）的法術每一階各有 spellID、容器只認 ID —— 把玩家法術書裡同名各階
 -- 補進集合（F.ExpandSpellRanks，Utils.lua 的永恆區塊；學到新的一階時那邊會重推指示器）。
 -- 正式服原表回傳，不複製。
@@ -337,22 +398,29 @@ local function AttachBuffContainer(parent, indicator, getSpellIDs, defaultNum, u
     local container = Cell.AuraDisplay.Create(parent, {
         mode = "buff",
         num = defaultNum or 2,
-
+        -- 1.5 matches I.CreateAura_BorderIcon, which is what the preview button draws
         border = 1.5,
-
+        -- "block"/"text" for effect-type custom buff indicators; nil = the default icon look
         customStyle = customStyle,
     })
     if not container then return end
 
     indicator.container = container
-
+    -- The container's frame is parented to the BUTTON, not to this indicator, so the
+    -- indicator frame is no longer part of the display at all. Keep it hidden: the
+    -- single-icon custom types (CreateAura_BarIcon) carry their own artwork, and showing
+    -- an empty one paints a blank icon next to the real container icon.
     indicator:Hide()
 
     function indicator:ConfigureContainer(t)
         if not self.container then return end
-
+        -- ⚠ Anchor the container's frame to the BUTTON, never to the indicator frame:
+        -- Cooldowns_SetSize only records width/height, so the indicator frame stays
+        -- rect-less while its (now unused) fallback icons are hidden -- and children of a
+        -- rect-less frame never render, even though IsVisible() reports true.
         local cfr = self.container:GetFrame()
-
+        -- colour / border stretch over the health bar or the whole button; rect / texture
+        -- are ordinary boxes and fall through to position + size like every icon display.
         if not AnchorEffectFrame(cfr, parent, customStyle, t) then
             local pos = t.position
             local rel = (pos and pos[2] == "healthBar" and parent.widgets and (parent.widgets.healthArea or parent.widgets.healthBar))
@@ -370,16 +438,21 @@ local function AttachBuffContainer(parent, indicator, getSpellIDs, defaultNum, u
             spellIDs = ExpandRanks(getSpellIDs(t)),
             showDuration = t.showDuration,
             showStack = t.showStack,
-
+            -- cooldown animation: "clock" / "vertical" / "none" (see StyleButton).
+            -- Both carried through as-is so nil stays nil -- AuraDisplay falls back to
+            -- the old showAnimation boolean for layouts saved before the style existed.
             animationStyle = t.animationStyle,
             showAnimation = t.showAnimation,
             onlyMine = (t.castBy == "me") or nil,
             orientation = t.orientation,
         }
         -- glow (發光): the style goes over as-is minus the colour (structural -- fresh
-
+        -- textures need the initializeFrame window), the colour on its own (cosmetic -- a
+        -- colour drag repaints, no rebuild). Sent as false when off, never left out: an
+        -- absent key would keep the last glow (same lesson as durationColors below).
         -- Glow timing (every indicator with a 發光 section; a layout the options page has not
-
+        -- normalised yet may have no key): "none" = no glow at all. A layout without the key reads the old "None" glow type as
+        -- "none" -- the same rule the options page normalises with and Base.lua's manual path.
         local g = t.glowOptions
         local timing = t.glowTiming
         if timing ~= "aura" and timing ~= "pandemic" and timing ~= "none" then
@@ -392,33 +465,64 @@ local function AttachBuffContainer(parent, indicator, getSpellIDs, defaultNum, u
             opts.glowStyle = false
             opts.glowColor = false
         end
-
+        -- when it glows: structural -- the two timings hand the engine different things
+        -- (AddAuraShownAnimation vs AddPandemicRegion), so a change is fresh buttons. Not in
+        -- COSMETIC_KEYS.
         opts.glowTiming = timing
-
+        -- icon rows only: an effect frame is positioned by AnchorEffectFrame / its own size,
+        -- and handing it an anchor corner would move a single block by the size mismatch.
+        -- bars is a row grid like icons (one row per spell), so it takes the grid too.
         if not customStyle or customStyle == "bars" then GridOpts(opts, t) end
-
+        -- EFFECT SLOTS (colour/border/rect/texture): the visual is built from the
+        -- indicator's own settings, and everything Lua-timed is dropped -- the fade-out and
+        -- colour's change-over-time all needed a countdown that is now secret. (rect is the
+        -- exception: its Pandemic fill and its two colour bands are timed by the ENGINE, see
+        -- below.)
+        -- (Fonts fall through to the icon/block branch below: rect stores t.font in the same
+        -- {stackFont, durationFont} shape.)
+        -- (bars is not a slot style -- it is a flow of one-row groups -- but its colours
+        -- are built the same way: per spell, like border's.)
         if IsEffectStyle(customStyle) or customStyle == "bars" then
-
+            -- only the colour style has a live, unit-derived tint; everything else is baked
+            -- at style time, so SetContainerUnit can skip the lookup entirely
             self._effWantsClassColor = customStyle == "color"
                 and type(t["colors"]) == "table" and t["colors"][1] == "class-color"
             opts.effectColors = t["colors"]
             opts.effectThickness = t["thickness"]
             opts.effectTexture = t["texture"]
             if customStyle == "border" or customStyle == "bars" then
-
+                -- the colour is per SPELL, so the display splits into one slot (border) /
+                -- one row (bars) per spell. bars also sends the list order: its rows are
+                -- declared in it (border's slots overlap, so order means nothing there).
                 local perSpell, order = EffectSpellColors(t)
                 opts.effectSpellColors = perSpell
                 opts.effectSpellOrder = customStyle == "bars" and order or false
-
+                -- the fallback when the list is over the split cap: the first row's colour
                 local first = t["auras"] and t["auras"][1]
                 opts.effectColors = (type(first) == "table" and first[2]) or t["colors"]
             end
             if customStyle == "rect" or customStyle == "bar" then
-
+                -- rect and bar keep their number and stack (Blizzard renders both blind),
+                -- and both get the two colour bands below. The Pandemic fill is rect's
+                -- alone: a bar has no pandemicColor setting, so the key stays off for it.
+                -- Pandemic fill: the one time-based colour a rect can still have, because the
+                -- ENGINE decides when to show it (AddPandemicRegion). The switch is structural
+                -- (the region is handed over in the initializeFrame window, so turning it on
+                -- or off needs fresh buttons); the colour is cosmetic (a repaint of our own
+                -- texture). Absent = off.
                 local pc = t["pandemicColor"]
                 opts.pandemicOn = type(pc) == "table" and pc[1] == true
                 opts.pandemicColor = type(pc) == "table" and pc[2] or nil
-
+                -- The two colour bands, colors[2] = {en, fraction, col} ("remaining < N% of
+                -- the duration") and colors[3] = {en, seconds, col} ("remaining < N sec") --
+                -- the same two slots in rect's and bar's colours tables.
+                -- Each becomes a companion slot whose fill is a |T escape the ENGINE picks
+                -- against the secret remaining time (AuraDisplay's BuildBandSlot). A band that
+                -- is off is not sent at all.
+                -- ⚠ Structural, NOT a cosmetic key: the threshold and the colour are baked
+                -- into a formatter that is frozen once bound, so any change needs fresh
+                -- buttons -- the table's signature changing is exactly the rebuild wanted.
+                -- Both off = false, never nil (SetOptions only walks the keys it is given).
                 local c = t["colors"]
                 local bands = {}
                 if type(c) == "table" then
@@ -432,28 +536,45 @@ local function AttachBuffContainer(parent, indicator, getSpellIDs, defaultNum, u
                 end
                 opts.effectBands = (bands.pct or bands.sec) and bands or false
             elseif customStyle ~= "bars" then
-
+                -- a fill or a ring has nowhere to put a number. bars keeps its number and
+                -- stack at the fonts' own anchors, like bar -- no bands and no Pandemic fill
+                -- (it has no colours table), so nothing else to send.
                 opts.showDuration = false
                 opts.showStack = false
             end
         end
-
+        -- a text-style indicator with no explicit duration toggle still shows its countdown
+        -- (a text indicator that renders nothing is useless); an explicit false is respected.
         if customStyle == "text" and opts.showDuration == nil then
             opts.showDuration = true
         end
         if customStyle == "text" then
-
+            -- text's settings have DIFFERENT shapes from the icon/block keys: a single FLAT
+            -- font {name,size,outline,shadow} (NOT {stackFont,durationFont} -- reading
+            -- t.font[2] fed ApplyFont a bare size number, the number rendered with a broken
+            -- font = invisible, which is why a text indicator showed nothing); the base colour
+            -- lives in colors[1] (not t.color); stack is {show,circled}. Threshold colours
+            -- can't work (secret remaining time) -- only the base is carried.
+            -- ⚠ ONLY the duration number carries the text's flat font. The duration path is
+            -- forceCenter (reads font[1..4] + a hardcoded CENTER anchor) so a flat
+            -- {name,size,outline,shadow} works. The STACK path is NON-forceCenter and
+            -- re-anchors from font[5..7], which a flat text font lacks -> SetPoint(nil) THREW
+            -- every style pass, aborting BindDurStack BEFORE SetDurationText -> the number
+            -- never bound = the "text invisible" bug. Leave stackFont unset so ApplyFont bails;
+            -- an enabled stack then just uses the default CELL_FONT_STATUS at its corner.
             if type(t.font) == "table" then
                 opts.durationFont = t.font
             end
             opts.showStack = (t.stack and t.stack[1]) and true or false
         else
-
+            -- icon / block: font is {stackFont, durationFont}
             if t.font then
                 opts.stackFont = t.font[1]
                 opts.durationFont = t.font[2]
             end
-
+            -- icon only: single per-aura colour (block's colour comes from t.colors below).
+            -- Typed check: the colour-per-aura types store colours inside t.auras, so t.color
+            -- is then something else entirely.
             if not customStyle then
                 local configColor
                 if useConfigColor and type(t.color) == "table" and type(t.color[1]) == "number" then
@@ -462,15 +583,29 @@ local function AttachBuffContainer(parent, indicator, getSpellIDs, defaultNum, u
                 RingOpts(opts, t, configColor)
             end
         end
-
+        -- ⚠ block's raw colours table is NOT rect's layout: it prepends a "Color By" slot, so
+        -- it is [1]="duration"/"stack", [2]=fill, [3]={en,frac,col}, [4]={en,sec,col},
+        -- [5]=border (rect: [1]=fill, [2]/[3] bands, [4]=border).
+        -- BLOCK fill = blockColors Normal (colors[2]); its countdown colour-by-time is the
+        -- unified durationColor now (handled below), not the old colours-table thresholds.
+        -- TEXT uses durationColor only -- with the option OFF the text stays plain white.
+        -- BLOCK also gets rect's other two engine-driven time layers (see the rect branch
+        -- above): the Pandemic fill and the two remaining-time colour bands, plus its border
+        -- (colors[5]). Same key rules as rect: pandemicOn / effectBands are structural,
+        -- pandemicColor / blockBorderColor cosmetic; a band that is off is not sent, both off
+        -- = false.
         if customStyle == "block" and type(t.colors) == "table" then
             local c = t.colors
-            opts.borderColor = type(c[2]) == "table" and c[2] or nil
+            opts.borderColor = type(c[2]) == "table" and c[2] or nil        -- the fill (old key name)
             opts.blockBorderColor = type(c[5]) == "table" and c[5] or nil
             local pc = t["pandemicColor"]
             opts.pandemicOn = type(pc) == "table" and pc[1] == true
             opts.pandemicColor = type(pc) == "table" and pc[2] or nil
-
+            -- Bands only in "colour by duration" mode: in "stack" mode [3]/[4] are STACK
+            -- thresholds, and reading them as a fraction / seconds would light the wrong band.
+            -- (Colour-by-stack cannot exist here at all: the stack count is secret and
+            -- SetApplicationCount takes no formatter -- see BindDurStack. The settings page
+            -- normalises a buff block saved in stack mode back to duration.)
             local bands = {}
             if c[1] == "duration" then
                 local p, sb = c[3], c[4]
@@ -483,7 +618,8 @@ local function AttachBuffContainer(parent, indicator, getSpellIDs, defaultNum, u
             end
             opts.effectBands = (bands.pct or bands.sec) and bands or false
         end
-
+        -- unified durationColor { en, base, {en,sec,col}, {en,sec,col} }: takes precedence and is
+        -- the countdown-colour source for icon / defensive types (no per-type colours table).
         if type(t.durationColor) == "table" and t.durationColor[1] then
             local d = t.durationColor
             local thresholds = {}
@@ -495,17 +631,22 @@ local function AttachBuffContainer(parent, indicator, getSpellIDs, defaultNum, u
             end
             opts.durationColors = { base = d[2], thresholds = thresholds }
         else
-
+            -- ⚠ Sent as false, not left out: SetOptions only walks the keys it is given, so
+            -- an absent key kept the curve from when the option was on -- turning it off did
+            -- nothing until a /reload. false = "no curve" everywhere durationColors is read.
             opts.durationColors = false
         end
         if t.size then opts.size = t.size[1]; opts.sizeH = t.size[2] end
         if t.num then opts.num = t.num end
-
+        -- keep the AuraContainer at the indicator's frameLevel (self = the indicator frame,
+        -- already moved to indicatorFrame + t.frameLevel), else its icons sit at the default
+        -- level and the name text covers them no matter what the frameLevel option says.
         if self.container.SetContainerLevel then
             self.container:SetContainerLevel(self:GetFrameLevel())
         end
         if self._effWantsClassColor then
-
+            -- stamped BEFORE SetOptions: a structural change rebuilds inside that call, and
+            -- the rebuild styles its fresh buttons from the handle's stored colour
             self.container._effClassColor = ClassColorFor(parent)
         end
         self.container:SetOptions(opts)
@@ -516,21 +657,23 @@ local function AttachBuffContainer(parent, indicator, getSpellIDs, defaultNum, u
         if not self.container then return end
         self.container:SetUnit(unit)
         self.container:ReassertEnable()
-
+        -- A class-coloured effect follows the PERSON, not the config, so the tint is
+        -- repainted here rather than through SetOptions -- see Handle:RefreshEffectTint for
+        -- why routing it through the option channel would rebuild on every roster update.
         if self._effWantsClassColor and self.container.SetEffectClassColor then
             self.container:SetEffectClassColor(ClassColorFor(parent))
         end
     end
 
-    I.DiscardFallbackIcons(indicator)
+    I.DiscardFallbackIcons(indicator) -- no legacy pool under the container
     I.RegisterContainerIndicator(parent, indicator)
 end
-I.AttachBuffContainer = AttachBuffContainer
+I.AttachBuffContainer = AttachBuffContainer -- also used by custom buff indicators
 
 function I.CreateDefensiveCooldowns(parent)
     local defensiveCooldowns = CreateFrame("Frame", parent:GetName().."DefensiveCooldownParent", parent.widgets.indicatorFrame)
     parent.indicators.defensiveCooldowns = defensiveCooldowns
-
+    -- defensiveCooldowns:SetSize(20, 10)
     defensiveCooldowns:Hide()
 
     defensiveCooldowns._SetSize = defensiveCooldowns.SetSize
@@ -556,6 +699,9 @@ function I.CreateDefensiveCooldowns(parent)
     AttachBuffContainer(parent, defensiveCooldowns, I.GetDefensiveSpellIDs, 2)
 end
 
+-------------------------------------------------
+-- CreateExternalCooldowns
+-------------------------------------------------
 function I.CreateExternalCooldowns(parent)
     local externalCooldowns = CreateFrame("Frame", parent:GetName().."ExternalCooldownParent", parent.widgets.indicatorFrame)
     parent.indicators.externalCooldowns = externalCooldowns
@@ -584,6 +730,9 @@ function I.CreateExternalCooldowns(parent)
     AttachBuffContainer(parent, externalCooldowns, I.GetExternalSpellIDs, 2)
 end
 
+-------------------------------------------------
+-- CreateAllCooldowns
+-------------------------------------------------
 function I.CreateAllCooldowns(parent)
     local allCooldowns = CreateFrame("Frame", parent:GetName().."AllCooldownParent", parent.widgets.indicatorFrame)
     parent.indicators.allCooldowns = allCooldowns
@@ -612,6 +761,9 @@ function I.CreateAllCooldowns(parent)
     AttachBuffContainer(parent, allCooldowns, I.GetAllCooldownSpellIDs, 2)
 end
 
+-------------------------------------------------
+-- CreateOffensiveCooldowns
+-------------------------------------------------
 function I.CreateOffensiveCooldowns(parent)
     local offensiveCooldowns = CreateFrame("Frame", parent:GetName().."OffensiveCooldownParent", parent.widgets.indicatorFrame)
     parent.indicators.offensiveCooldowns = offensiveCooldowns
@@ -637,9 +789,15 @@ function I.CreateOffensiveCooldowns(parent)
         end
     end
 
+    -- Offensives are HELPFUL auras on a friendly unit, which is exactly the pool 12.1 still
+    -- lets us filter by spell ID -- so the curated list survives on the container path the
+    -- same way the defensive/external rows do.
     AttachBuffContainer(parent, offensiveCooldowns, I.GetOffensiveSpellIDs, 2)
 end
 
+-------------------------------------------------
+-- CreateTankActiveMitigation
+-------------------------------------------------
 function I.CreateTankActiveMitigation(parent)
     local bar = Cell.CreateStatusBar(parent:GetName().."TanckActiveMitigation", parent.widgets.indicatorFrame, 20, 6, 100)
     parent.indicators.tankActiveMitigation = bar
@@ -666,7 +824,7 @@ function I.CreateTankActiveMitigation(parent)
 
     function bar:SetCooldown(start, duration)
         if bar.cType == "class_color" then
-            if not parent.states.class then parent.states.class = F.Desecret(UnitClassBase(parent.states.unit)) end
+            if not parent.states.class then parent.states.class = F.Desecret(UnitClassBase(parent.states.unit)) end --? why sometimes parent.states.class == nil ???
             tex:SetColorTexture(F.GetClassColor(parent.states.class))
         else
             tex:SetColorTexture(bar.cTable[1], bar.cTable[2], bar.cTable[3])
@@ -682,6 +840,12 @@ function I.CreateTankActiveMitigation(parent)
     end
 end
 
+-------------------------------------------------
+-- CreateDebuffs
+-------------------------------------------------
+-- 12.1: the debuff row is AuraContainer-backed and its setting is a plain size now (a
+-- container group has ONE element size, and bigDebuffs is gone with the spell-ID ban).
+-- Only preview buttons still own an icon pool, so the loops below are pool-driven.
 local function Debuffs_SetSize(self, width, height)
     self.width = width
     self.height = height
@@ -695,7 +859,7 @@ local function Debuffs_SetSize(self, width, height)
 end
 
 local function Debuffs_UpdateSize(self, iconsShown)
-    if not (self.width and self.height and self.orientation) then return end
+    if not (self.width and self.height and self.orientation) then return end -- not init
 
     if iconsShown then
         for i = iconsShown + 1, #self do
@@ -709,7 +873,7 @@ local function Debuffs_UpdateSize(self, iconsShown)
             size = size + (self[i].width or self.width)
         end
     end
-    if size == 0 then return end
+    if size == 0 then return end -- container-backed: nothing in the pool to size around
 
     if self.orientation == "left-to-right" or self.orientation == "right-to-left" then
         self:_SetSize(P.Scale(size), P.Scale(self.height))
@@ -747,9 +911,13 @@ local function Debuffs_SetPoint(self, point, relativeTo, relativePoint, x, y)
         self.vAlignment = "CENTER"
     end
 
+    -- self[1]:ClearAllPoints()
+    -- self[1]:SetPoint(self.vAlignment..self.hAlignment)
+    -- --! update icons
     self:SetOrientation(self.orientation or "left-to-right")
 end
 
+--! NOTE: SetPoint must be invoked before SetOrientation
 local function Debuffs_SetOrientation(self, orientation)
     orientation = I.SafeOrientation(orientation)
     self.orientation = orientation
@@ -799,6 +967,7 @@ local function Debuffs_ShowTooltip(debuffs, show)
                 GameTooltip:Hide()
             end)
 
+            -- https://warcraft.wiki.gg/wiki/API_ScriptRegion_EnableMouse
             if not debuffs.enableBlacklistShortcut then
                 debuffs[i]:SetMouseClickEnabled(false)
             end
@@ -822,16 +991,16 @@ local function Debuffs_EnableBlacklistShortcut(debuffs, enabled)
             debuffs[i]:SetScript("OnMouseUp", function(self, button, isInside)
                 if button == "RightButton" and isInside and IsLeftAltKeyDown() and IsLeftControlKeyDown()
                     and self.spellId and not F.TContains(CellDB["debuffBlacklist"], self.spellId) then
-
+                    -- print msg
                     local name, icon = F.GetSpellInfo(self.spellId)
                     if name and icon then
                         F.Print(L["Added |T%d:0|t|cFFFF3030%s(%d)|r into debuff blacklist."]:format(icon, name, self.spellId))
                     end
-
+                    -- update db
                     tinsert(CellDB["debuffBlacklist"], self.spellId)
                     Cell.vars.debuffBlacklist = F.ConvertTable(CellDB["debuffBlacklist"])
                     Cell.Fire("UpdateIndicators", Cell.vars.currentLayout, "", "debuffBlacklist")
-
+                    -- refresh
                     F.ReloadIndicatorOptions(Cell.defaults.indicatorIndices.debuffs)
                 end
             end)
@@ -871,6 +1040,10 @@ function I.CreateDebuffs(parent)
     debuffs.ShowTooltip = Debuffs_ShowTooltip
     debuffs.EnableBlacklistShortcut = Debuffs_EnableBlacklistShortcut
 
+    -- 12.1 "Route A": back the debuff row with a Blizzard AuraContainer. The manual scan
+    -- (GetAuraSlots) throws once auras are secret, so a fallback icon pool would freeze at
+    -- whatever was up when combat started -- the container keeps updating throughout.
+    -- Only preview buttons keep a pool; on a preview button that pool IS the preview.
     if IsPreviewButton(parent) then
         for i = 1, 10 do
             local n = parent:GetName().."Debuff"..i
@@ -885,16 +1058,18 @@ function I.CreateDebuffs(parent)
     local container = Cell.AuraDisplay.Create(parent, {
         mode = "debuff",
         num = 4,
-        border = 1.5,
+        border = 1.5, -- matches I.CreateAura_BorderIcon, which is what the preview draws
     })
     if not container then return end
 
     debuffs.container = container
-    debuffs:Show()
+    debuffs:Show() -- static host; the container owns which icons are visible
 
     function debuffs:ConfigureContainer(t)
         if not self.container then return end
-
+        -- ⚠ Anchor to the BUTTON, never to the debuffs frame: Debuffs_SetSize only records
+        -- width/height, so with no icon pool the frame stays rect-less forever and children
+        -- anchored to it never resolve (IsVisible() still reports true).
         local cfr = self.container:GetFrame()
         local pos = t.position
         local rel = (pos and pos[2] == "healthBar" and parent.widgets and (parent.widgets.healthArea or parent.widgets.healthBar))
@@ -907,6 +1082,15 @@ function I.CreateDebuffs(parent)
         end
         cfr:SetSize((t.size and t.size[1]) or 20, (t.size and t.size[2]) or 20)
 
+        -- ⚠ Reads ANOTHER indicator's settings, on purpose. The Important Debuffs display
+        -- owns the definition of "important"; this row just subtracts whatever that one is
+        -- currently claiming, so no aura is ever drawn in both places. Reading its five
+        -- toggles directly is what keeps them from drifting apart.
+        --
+        -- Gated on that indicator being ENABLED: if it is off it claims nothing, and
+        -- subtracting anyway would make those debuffs vanish from the frame entirely.
+        -- `false`, never nil, when there is nothing to subtract -- an absent key would
+        -- leave the container's previous value in place and the row could never go back.
         local excludeImportant = false
         if t.excludeImportant then
             local lt = Cell.vars.currentLayoutTable
@@ -915,7 +1099,12 @@ function I.CreateDebuffs(parent)
                     if it["enabled"] then
                         local rf = it["filters"] or {}
                         local function claimed(k) return rf[k] == nil or rf[k] and true or false end
-
+                        -- With the long-debuff limit on, boss/role and priority only claim
+                        -- what is SHORT enough, and "short enough" cannot be subtracted here
+                        -- (there is no minDuration). Subtracting the whole category would make
+                        -- the long ones vanish from both rows, so stop subtracting it: the
+                        -- short ones are drawn twice instead. Visible beats vanished.
+                        -- The short category itself cannot be subtracted either -- same reason.
                         local limited = rf["limit"] == true
                         excludeImportant = {
                             bossRole     = claimed("bossRole") and not limited,
@@ -938,10 +1127,13 @@ function I.CreateDebuffs(parent)
             orientation = t.orientation,
             animationStyle = t.animationStyle,
             showAnimation = t.showAnimation,
-
+            -- ⚠ The blacklist only bites on spells flagged NeverSecret: ID filtering is
+            -- banned for harmful auras on assistable units. That still covers what it is
+            -- actually for -- the noisy always-on debuffs (Exhaustion/Sated and friends).
             excludeSpellIDs = Cell.vars.debuffBlacklist,
         }
-
+        -- the categories are separate groups, so a busy unit can still overflow `num` onto a
+        -- second line -- which has to grow away from the anchor, not off the frame
         GridOpts(opts, t)
         RingOpts(opts, t)
         if t.font then
@@ -963,6 +1155,9 @@ function I.CreateDebuffs(parent)
     I.RegisterContainerIndicator(parent, debuffs)
 end
 
+-------------------------------------------------
+-- CreateDispels
+-------------------------------------------------
 local function Dispels_SetSize(self, width, height)
     self.width = width
     self.height = height
@@ -983,7 +1178,7 @@ local function Dispels_UpdateSize(self, iconsShown)
     if not (self.orientation and self.width and self.height) then return end
 
     local width, height = self.width, self.height
-    if iconsShown then
+    if iconsShown then -- SetDispels
         if self.orientation == "horizontal"  then
             width = self.width + (iconsShown - 1) * floor(self.width / 2)
             height = self.height
@@ -1021,7 +1216,7 @@ local function Dispels_SetDispels(self, dispelTypes)
     for _, dispelType in ipairs(dispelOrder) do
         local showHighlight = dispelTypes[dispelType]
         if type(showHighlight) == "boolean" then
-
+            -- highlight
             if not found and self.highlightType ~= "none" and dispelType and showHighlight then
                 found = true
                 local r, g, b = I.GetDebuffTypeColor(dispelType)
@@ -1037,7 +1232,7 @@ local function Dispels_SetDispels(self, dispelTypes)
                 end
                 self.highlight:Show()
             end
-
+            -- icons (the pool is empty once an AuraContainer owns this indicator)
             if self.showIcons and self[i + 1] then
                 i = i + 1
                 self[i]:SetDispel(dispelType)
@@ -1047,6 +1242,7 @@ local function Dispels_SetDispels(self, dispelTypes)
 
     self:UpdateSize(i)
 
+    -- hide unused
     for j = i+1, #self do
         self[j]:Hide()
     end
@@ -1068,13 +1264,14 @@ local function Dispels_SetIconStyle(self, style)
     for i = 1, #self do
         if style == "rhombus" then
             self[i].SetDispel = Dispels_SetDispel_Rhombus
-        else
+        else -- blizzard
             self[i].SetDispel = Dispels_SetDispel_Blizzard
             self[i]:SetVertexColor(1, 1, 1, 1)
         end
     end
 end
 
+--! SetSize must be invoked before this
 local function Dispels_SetOrientation(self, orientation)
     orientation = I.SafeOrientation(orientation)
     self._orientation = orientation
@@ -1120,32 +1317,32 @@ local function Dispels_UpdateHighlight(self, highlightType)
     if highlightType == "none" then
         self.highlight:Hide()
     elseif highlightType == "gradient" then
-
+        -- self.highlight:SetParent(self.parent.widgets.indicatorFrame)
         self.highlight:ClearAllPoints()
         self.highlight:SetAllPoints(self.parent.widgets.healthBar)
         self.highlight:SetTexture(Cell.vars.whiteTexture)
         self.highlight:SetDrawLayer("ARTWORK", 0)
     elseif highlightType == "gradient-half" then
-
+        -- self.highlight:SetParent(self.parent.widgets.indicatorFrame)
         self.highlight:ClearAllPoints()
         self.highlight:SetPoint("BOTTOMLEFT", self.parent.widgets.healthBar)
         self.highlight:SetPoint("TOPRIGHT", self.parent.widgets.healthBar, "RIGHT")
         self.highlight:SetTexture(Cell.vars.whiteTexture)
         self.highlight:SetDrawLayer("ARTWORK", 0)
     elseif highlightType == "entire" then
-
+        -- self.highlight:SetParent(self.parent.widgets.indicatorFrame)
         self.highlight:ClearAllPoints()
         self.highlight:SetAllPoints(self.parent.widgets.healthBar)
         self.highlight:SetTexture(Cell.vars.whiteTexture)
         self.highlight:SetDrawLayer("ARTWORK", 0)
     elseif highlightType == "current" then
-
+        -- self.highlight:SetParent(self.parent.widgets.healthBar)
         self.highlight:ClearAllPoints()
         self.highlight:SetAllPoints(self.parent.widgets.healthBar:GetStatusBarTexture())
         self.highlight:SetTexture(Cell.vars.texture)
         self.highlight:SetDrawLayer("ARTWORK", -7)
     elseif highlightType == "current+" then
-
+        -- self.highlight:SetParent(self.parent.widgets.healthBar)
         self.highlight:ClearAllPoints()
         self.highlight:SetAllPoints(self.parent.widgets.healthBar:GetStatusBarTexture())
         self.highlight:SetTexture(Cell.vars.texture)
@@ -1175,6 +1372,9 @@ function I.CreateDispels(parent)
     dispels.SetIconStyle = Dispels_SetIconStyle
     dispels.SetOrientation = Dispels_SetOrientation
 
+    -- 12.1 "Route A": back the dispel display with a Blizzard AuraContainer. The dispel
+    -- SCHOOL is secret, so the type symbol/colour can only be rendered blind by an
+    -- AuraButton -- the old manual path can't classify at all in restricted content.
     if IsPreviewButton(parent) then
         for i = 1, 5 do
             local icon = dispels:CreateTexture(parent:GetName().."Dispel"..i, "ARTWORK")
@@ -1186,20 +1386,21 @@ function I.CreateDispels(parent)
     end
 
     if not IsPreviewButton(parent) and Cell.AuraDisplay and Cell.AuraDisplay.IsSupported() then
-
+        -- (1) dispel-type ICONS at the indicator's own anchor (bottom-right)
         local iconC = Cell.AuraDisplay.Create(dispels, {
             mode = "dispel",
             num = 3,
-            dispelIcon = true,
+            dispelIcon = true,   -- Blizzard renders the dispel-type icon art (Magic/Curse/...)
         })
-
+        -- (2) dispel HIGHLIGHT: a tint overlay covering the health bar, vertex-tinted by
+        --     dispel type blind. Anchored to the health bar, not the indicator anchor.
         local hlC = Cell.AuraDisplay.Create(parent.widgets.healthBar, {
             mode = "overlay",
             tintAlpha = 0.5,
         })
 
         if iconC or hlC then
-            dispels.container = iconC
+            dispels.container = iconC -- kept for the "is container-backed?" checks
             dispels.highlightContainer = hlC
             if iconC then iconC:GetFrame():SetAllPoints(dispels) end
             if hlC then hlC:GetFrame():SetAllPoints(parent.widgets.healthBar) end
@@ -1207,7 +1408,7 @@ function I.CreateDispels(parent)
 
             function dispels:ConfigureContainer(t)
                 local f = t.filters or {}
-
+                -- checked per-type toggles -> includeDispelTypes for "all" mode
                 local types
                 for _, k in ipairs({"Magic", "Curse", "Disease", "Poison", "Bleed"}) do
                     if f[k] then types = types or {}; types[k] = true end
@@ -1225,9 +1426,9 @@ function I.CreateDispels(parent)
                     self.highlightContainer:SetOptions({
                         dispelByMe = base.dispelByMe,
                         dispelTypes = base.dispelTypes,
-                        highlightStyle = t.highlightType,
+                        highlightStyle = t.highlightType,   -- gradient / gradient-half / entire / current
                     })
-
+                    -- highlight follows the indicator AND highlightType ("none" = off)
                     self.highlightContainer:SetEnabled(on and t.highlightType ~= "none")
                 end
             end
@@ -1242,6 +1443,9 @@ function I.CreateDispels(parent)
     end
 end
 
+-------------------------------------------------
+-- CreateRaidDebuffs
+-------------------------------------------------
 local currentAreaDebuffs = {}
 local eventFrame = CreateFrame("Frame")
 eventFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
@@ -1262,7 +1466,8 @@ eventFrame:SetScript("OnEvent", function()
 end)
 
 local function CheckCondition(operator, checkedValue, currentValue)
-
+    -- Midnight 12.0.0+: applications (count) may be secret even when spellId is not;
+    -- comparisons on secret values throw errors
     if issecretvalue and (issecretvalue(currentValue) or issecretvalue(checkedValue)) then return end
     if operator == "=" then
         if currentValue == checkedValue then return true end
@@ -1274,21 +1479,22 @@ local function CheckCondition(operator, checkedValue, currentValue)
         if currentValue < checkedValue then return true end
     elseif operator == "<=" then
         if currentValue <= checkedValue then return true end
-    else
+    else -- ~=
         if currentValue ~= checkedValue then return true end
     end
 end
 
 function I.GetDebuffOrder(spellName, spellId, count)
-
+    -- Midnight 12.0.0+: spellId/spellName may be secret; cannot use as table key
     if issecretvalue and (issecretvalue(spellId) or issecretvalue(spellName)) then return end
     local t = currentAreaDebuffs[spellId] or currentAreaDebuffs[spellName]
     if not t then return end
 
+    -- check condition
     local show
     if t["condition"][1] == "Stack" then
         show = CheckCondition(t["condition"][2], t["condition"][3], count)
-    else
+    else -- no condition
         show = true
     end
 
@@ -1296,7 +1502,7 @@ function I.GetDebuffOrder(spellName, spellId, count)
 end
 
 function I.GetDebuffGlow(spellName, spellId, count)
-
+    -- Midnight 12.0.0+: spellId/spellName may be secret; cannot use as table key
     if issecretvalue and (issecretvalue(spellId) or issecretvalue(spellName)) then return end
     local t = currentAreaDebuffs[spellId] or currentAreaDebuffs[spellName]
     if not t then return end
@@ -1318,7 +1524,7 @@ function I.GetDebuffGlow(spellName, spellId, count)
 end
 
 function I.IsDebuffUseElapsedTime(spellName, spellId)
-
+    -- Midnight 12.0.0+: spellId/spellName may be secret; cannot use as table key
     if issecretvalue and (issecretvalue(spellId) or issecretvalue(spellName)) then return end
     local t = currentAreaDebuffs[spellId] or currentAreaDebuffs[spellName]
     if not t then return end
@@ -1340,7 +1546,7 @@ local function RaidDebuffs_ShowGlow(self, glowType, glowOptions, noHiding)
             LCG.AutoCastGlow_Stop(self.parent)
             LCG.ProcGlow_Stop(self.parent)
         end
-
+        -- color, N, frequency, length, thickness
         LCG.PixelGlow_Start(self.parent, glowOptions[1], glowOptions[2], glowOptions[3], glowOptions[4], glowOptions[5])
     elseif glowType == "Shine" then
         if not noHiding then
@@ -1348,7 +1554,7 @@ local function RaidDebuffs_ShowGlow(self, glowType, glowOptions, noHiding)
             LCG.PixelGlow_Stop(self.parent)
             LCG.ProcGlow_Stop(self.parent)
         end
-
+        -- color, N, frequency, scale
         LCG.AutoCastGlow_Start(self.parent, glowOptions[1], glowOptions[2], glowOptions[3], glowOptions[4])
     elseif glowType == "Proc" then
         if not noHiding then
@@ -1356,7 +1562,7 @@ local function RaidDebuffs_ShowGlow(self, glowType, glowOptions, noHiding)
             LCG.PixelGlow_Stop(self.parent)
             LCG.AutoCastGlow_Stop(self.parent)
         end
-
+        -- color, duration
         LCG.ProcGlow_Start(self.parent, {color=glowOptions[1], duration=glowOptions[2], startAnim=false})
     else
         LCG.ButtonGlow_Stop(self.parent)
@@ -1411,6 +1617,7 @@ function I.CreateRaidDebuffs(parent)
     raidDebuffs.parent = parent
 
     hooksecurefunc(raidDebuffs, "Hide", RaidDebuffs_HideGlow)
+    -- raidDebuffs:SetScript("OnHide", RaidDebuffs_HideGlow)
 
     raidDebuffs._SetSize = raidDebuffs.SetSize
     raidDebuffs.SetSize = I.Cooldowns_SetSize
@@ -1427,6 +1634,11 @@ function I.CreateRaidDebuffs(parent)
 
     raidDebuffs.ShowTooltip = RaidDebuffs_ShowTooltip
 
+    -- 12.1 "Route A": back the central raid-debuff display with a Blizzard
+    -- AuraContainer so classification is done secret-safe / Blizzard-side
+    -- (boss/role/priority/cc/raid/dispel via candidateFilters) instead of
+    -- matching a curated spell-ID list. nil on Classic / unsupported -> the
+    -- 3-icon fallback above stays in charge.
     if IsPreviewButton(parent) then
         for i = 1, 3 do
             tinsert(raidDebuffs, I.CreateAura_BorderIcon(parent:GetName().."RaidDebuff"..i, raidDebuffs, 2))
@@ -1436,15 +1648,25 @@ function I.CreateRaidDebuffs(parent)
     if not IsPreviewButton(parent) and Cell.AuraDisplay and Cell.AuraDisplay.IsSupported() then
         local container = Cell.AuraDisplay.Create(raidDebuffs, {})
         if container then
-
+            -- ⚠ Do NOT SetAllPoints(raidDebuffs): Cooldowns_SetSize only stores
+            -- width/height -- the raidDebuffs frame itself is sized in UpdateSize and
+            -- ONLY when its (permanently hidden) fallback icons show, so in container
+            -- mode it is rect-less forever and children anchored to it never resolve
+            -- (IsVisible stays true, nothing renders). Anchor the container's frame
+            -- directly to the unit button; ConfigureContainer refines from t.position.
             container:GetFrame():SetPoint("CENTER", parent, "CENTER", 0, 3)
             raidDebuffs.container = container
-
+            -- the anchor frame is now a static host; the container child manages
+            -- which icons are visible. Keep the host shown (the manual Show/Hide
+            -- path is skipped in UnitButton when a container backs the indicator).
             raidDebuffs:Show()
 
+            -- push Cell layout values into the container (called from UnitButton
+            -- config apply); category toggles default true when absent.
             function raidDebuffs:ConfigureContainer(t)
                 if not self.container then return end
-
+                -- re-anchor to the unit button per the configured position (never to
+                -- the rect-less raidDebuffs frame -- see the creation-time note)
                 local cfr = self.container:GetFrame()
                 cfr:ClearAllPoints()
                 local pos = t.position
@@ -1456,6 +1678,9 @@ function I.CreateRaidDebuffs(parent)
                 end
                 cfr:SetSize((t.size and t.size[1]) or 18, (t.size and t.size[2]) or 18)
 
+                -- the category toggles, from the indicator's ["filters"] table.
+                -- Absent means ON: a layout saved before the toggles existed must keep
+                -- showing everything, not suddenly show nothing.
                 local f = t.filters or {}
                 local function on(k) return f[k] == nil or f[k] and true or false end
                 local secs = Cell.defaults.importantDebuffSeconds
@@ -1466,26 +1691,28 @@ function I.CreateRaidDebuffs(parent)
                     filterCrowdControl  = on("crowdControl"),
                     filterRaid          = on("raid"),
                     filterDispellable   = on("dispellable"),
-
+                    -- ⚠ The two duration options are the toggles where absent means OFF.
+                    -- The options widget reads them the same way (== true).
                     filterShort         = f.short == true,
                     shortSeconds        = f.shortSeconds or secs.short,
-
+                    -- `false`, never nil, so switching it off clears the container's value
                     importantMaxDuration = f.limit == true and (f.limitSeconds or secs.limit) or false,
                     -- 首領技能驚嘆號. Absent = off, same as the options checkbox shows it;
-
+                    -- Revise writes true into every layout that predates the option.
                     bossBadge           = t.bossBadge == true,
                     -- 可驅散加號: the schools THIS spec can dispel, or false (never nil -- a nil
-
+                    -- would never reach SetOptions, so switching it off would not clear it).
+                    -- Re-pushed on "DispellableChanged" (see UnitButton.lua).
                     dispelBadge         = t.dispelBadge == true
                         and Cell.AuraContainerCore.GetMyDispelTypes() or false,
-
+                    -- true = always; number N = only when remaining < N s; false = never
                     showDuration        = t.showDuration,
                     orientation         = t.orientation,
                     animationStyle      = t.animationStyle,
                     showAnimation       = t.showAnimation,
                 }
                 RingOpts(opts, t)
-
+                -- Cell font tables: [1] = stack, [2] = duration
                 if t.font then
                     opts.stackFont = t.font[1]
                     opts.durationFont = t.font[2]
@@ -1497,29 +1724,38 @@ function I.CreateRaidDebuffs(parent)
                 self.container:SetEnabled(t.enabled and true or false)
             end
 
+            -- driven by UnitButton on displayedUnit change
             function raidDebuffs:SetContainerUnit(unit)
                 if not self.container then return end
                 self.container:SetUnit(unit)
                 self.container:ReassertEnable()
             end
 
+            -- SetEnabled only registers aura events while the container is VISIBLE. The
+            -- button may be hidden when the container is first built, so re-assert when the
+            -- button becomes shown.
             I.RegisterContainerIndicator(parent, raidDebuffs)
         end
     end
 end
 
+-------------------------------------------------
+-- private auras
+-------------------------------------------------
 local function PrivateAuras_UpdatePrivateAuraAnchor(self, unit)
-
+    -- remove old
     if self.auraAnchorID then
         C_UnitAuras.RemovePrivateAuraAnchor(self.auraAnchorID)
         self.unit = nil
         self.auraAnchorID = nil
     end
 
+    -- add new
     if unit then
-
+        -- FORCED: ignore user privateAuraOptions. {true, true} = "style 1" -> the countdown
         -- number is shown centered ON the icon. (The separate below-icon "X秒" text is always
-
+        -- rendered by Blizzard regardless of params -- confirmed by the PA Lab experiment -- and
+        -- cannot be disabled or moved; we accept it.)
         local _showCountdownFrame, _showCountdownNumbers = true, true
 
         self.unit = unit
@@ -1540,7 +1776,10 @@ local function PrivateAuras_UpdatePrivateAuraAnchor(self, unit)
                     offsetX = 0,
                     offsetY = 0,
                 },
-
+                -- borderScale: -1000 fully removes the border (and the category/type badge with
+                -- it); the unscaled default is too big (huge gap). DBM uses Width/16 -- a small
+                -- proportional border that avoids the gap AND keeps Blizzard's type badge / border
+                -- edge visible on the icon. Match DBM so the "type" indicator shows.
                 borderScale = self:GetWidth() / 16,
             },
         })
@@ -1567,8 +1806,13 @@ function I.CreatePrivateAuras(parent)
     end
 end
 
+-------------------------------------------------
+-- player raid icon
+-------------------------------------------------
 function I.CreatePlayerRaidIcon(parent)
-
+    -- local playerRaidIcon = parent.widgets.indicatorFrame:CreateTexture(parent:GetName().."PlayerRaidIcon", "ARTWORK", nil, -7)
+    -- parent.indicators.playerRaidIcon = playerRaidIcon
+    -- playerRaidIcon:SetTexture("Interface\\TargetingFrame\\UI-RaidTargetingIcons")
     local playerRaidIcon = CreateFrame("Frame", parent:GetName().."PlayerRaidIcon", parent.widgets.indicatorFrame)
     parent.indicators.playerRaidIcon = playerRaidIcon
     playerRaidIcon.tex = playerRaidIcon:CreateTexture(nil, "ARTWORK")
@@ -1577,6 +1821,9 @@ function I.CreatePlayerRaidIcon(parent)
     playerRaidIcon:Hide()
 end
 
+-------------------------------------------------
+-- target raid icon
+-------------------------------------------------
 function I.CreateTargetRaidIcon(parent)
     local targetRaidIcon = CreateFrame("Frame", parent:GetName().."TargetRaidIcon", parent.widgets.indicatorFrame)
     parent.indicators.targetRaidIcon = targetRaidIcon
@@ -1586,16 +1833,19 @@ function I.CreateTargetRaidIcon(parent)
     targetRaidIcon:Hide()
 end
 
+-------------------------------------------------
+-- name text
+-------------------------------------------------
 local font_name = CreateFont("CELL_FONT_NAME")
 font_name:SetFont(GameFontNormal:GetFont(), 13, "")
-
+--! NOTE: VERY IMPORTANT, if not set, shadows will DISAPPER when wow window size changed
 font_name:SetTextColor(1, 1, 1, 1)
 font_name:SetShadowColor(0, 0, 0)
 font_name:SetShadowOffset(1, -1)
 
 local font_status = CreateFont("CELL_FONT_STATUS")
 font_status:SetFont(GameFontNormal:GetFont(), 11, "")
-
+--! NOTE: VERY IMPORTANT, if not set, shadows will DISAPPER when wow window size changed
 font_status:SetTextColor(1, 1, 1, 1)
 font_status:SetShadowColor(0, 0, 0)
 font_status:SetShadowOffset(1, -1)
@@ -1656,18 +1906,21 @@ function I.CreateNameText(parent)
 
     nameText._SetPoint = nameText.SetPoint
     function nameText:SetPoint(point, relativeTo, relativePoint, x, y)
-
+        -- override relativeTo
         nameText:_SetPoint(point, relativeTo, relativePoint, x, y)
 
+        -- update name
         nameText.name:ClearAllPoints()
         nameText.name:SetPoint(point)
 
+        -- update vehicle
         local vp, _, vrp, _, vy = nameText.vehicle:GetPoint(1)
-
+        -- Midnight: GetPoint may return secret values; the flip below does string.find/concat
+        -- on the point name, which errors on secrets. Skip it (cosmetic) when secret.
         if vp and vrp and vy and F.IsValueNonSecret(vp) and F.IsValueNonSecret(vrp) then
             if string.find(vp, "TOP") then
                 vp, vrp = "TOP", "BOTTOM"
-            else
+            else -- BOTTOM
                 vp, vrp = "BOTTOM", "TOP"
             end
 
@@ -1676,7 +1929,7 @@ function I.CreateNameText(parent)
                 nameText.vehicle:SetPoint(vp.."LEFT", nameText.name, vrp.."LEFT", 0, vy)
             elseif string.find(point, "RIGHT") then
                 nameText.vehicle:SetPoint(vp.."RIGHT", nameText.name, vrp.."RIGHT", 0, vy)
-            else
+            else -- "CENTER"
                 nameText.vehicle:SetPoint(vp, nameText.name, vrp, 0, vy)
             end
         end
@@ -1685,14 +1938,32 @@ function I.CreateNameText(parent)
     function nameText:UpdateName()
         local name
 
-        if not F.IsValueNonSecret(parent.states.name) then
-            name = parent.states.name
+        -- supporter rainbow
+        -- if nameText.name.rainbow then
+        --     nameText.name.updater:SetScript("OnUpdate", nil)
+        --     if nameText.name.timer then
+        --         nameText.name.timer:Cancel()
+        --         nameText.name.timer = nil
+        --     end
+        -- end
 
+        -- fix from MiliUI: a secret name (12.1, players outside the group) can be neither a
+        -- nickname key nor transliterated -- both read it. SetText takes it as is, so pass it
+        -- straight through; UpdateTextWidth already does the same.
+        -- fix from MiliUI: 永恆的姓氏只接在本名後面（F.AppendSurname 看「名字顯示姓氏」）；
+        -- 秘密的名字不能查暱稱，姓氏照樣直接串接。有暱稱就只顯示暱稱。
+        if not F.IsValueNonSecret(parent.states.name) then
+            name = F.AppendSurname(parent.states.name, parent.states.surname)
+
+        -- only check nickname for players
         elseif parent.states.isPlayer then
             if CELL_NICKTAG_ENABLED and Cell.NickTag then
                 name = Cell.NickTag:GetNickname(parent.states.name, nil, true)
             end
             name = name or F.GetNickname(parent.states.name, parent.states.fullName)
+            if name == parent.states.name then
+                name = F.AppendSurname(name, parent.states.surname)
+            end
         else
             name = parent.states.name
         end
@@ -1723,7 +1994,7 @@ function I.CreateNameText(parent)
                     local raidIndex = UnitInRaid(parent.states.unit)
                     if raidIndex then
                         local subgroup = select(3, GetRaidRosterInfo(raidIndex))
-
+                        -- nameText.name:SetText("|TInterface\\AddOns\\Cell\\Media\\Icons\\group"..subgroup..":0:0:0:-1:64:64:6:58:6:58|t"..nameText.name:GetText())
                         nameText.name:SetText("|cffbbbbbb"..subgroup.."-|r"..nameText.name:GetText())
                     end
                 end
@@ -1731,7 +2002,7 @@ function I.CreateNameText(parent)
         end
 
         local nW, nH = nameText.name:GetWidth(), nameText.name:GetHeight()
-
+        -- Midnight: FontString dimensions may be secret values; skip SetSize if so
         if F.IsValueNonSecret(nW) and F.IsValueNonSecret(nH) then
             nameText:SetSize(nW, nH)
         end
@@ -1747,7 +2018,7 @@ function I.CreateNameText(parent)
             p = "LEFT"
         elseif string.find(p, "RIGHT") then
             p = "RIGHT"
-        else
+        else -- "CENTER"
             p = ""
         end
 
@@ -1760,7 +2031,7 @@ function I.CreateNameText(parent)
             nameText.vehicle:Show()
             nameText.vehicle:SetPoint("TOP"..p, nameText.name, "BOTTOM"..p, 0, pTable[2])
             nameText.vehicleEnabled = true
-        else
+        else -- Hide
             nameText.vehicle:Hide()
             nameText.vehicleEnabled = false
         end
@@ -1804,6 +2075,9 @@ function I.CreateNameText(parent)
     end)
 end
 
+-------------------------------------------------
+-- status text
+-------------------------------------------------
 local function StatusText_SetFont(self, font, size, outline, shadow)
     font = F.GetFont(font)
 
@@ -1840,7 +2114,7 @@ local function StatusText_GetStatus(self)
 end
 
 local function StatusText_SetStatus(self, status)
-
+    -- print("status: " .. (status or "nil"))
     self.status = status
     if status and self.colors then
         self.text:SetText(L[status])
@@ -1899,6 +2173,8 @@ local function StatusText_SetPosition(self, point, yOffset, justify)
     self:SetHeight(self.text:GetHeight()+P.Scale(1)*2)
 end
 
+-- status timer format: mm:ss (hh:mm:ss past an hour), matching DandersFrames' AFK timer
+-- instead of Cell's default coarse "4m" / "12s" buckets
 local function FormatStatusTime(s)
     s = math.floor(s)
     if s >= 3600 then
@@ -1916,6 +2192,7 @@ local function StatusText_ShowTimer(self)
 
     self.timer:Show()
 
+    -- Midnight 12.0.0+: guid may be secret for NPC/boss units
     local showGuid = self.parent.states.guid
     if not (issecretvalue and issecretvalue(showGuid)) then
         if showGuid and not startTimeCache[showGuid] then startTimeCache[showGuid] = GetTime() end
@@ -1924,7 +2201,7 @@ local function StatusText_ShowTimer(self)
     -- UpdateStatusText 每次重繪都會再叫一次；已有 ticker 就沿用，否則舊的蓋掉後永遠取消不到、越疊越多
     if self.ticker then return end
     self.ticker = C_Timer.NewTicker(1, function()
-        if not self.parent.states.guid and self.parent.states.unit then
+        if not self.parent.states.guid and self.parent.states.unit then -- ElvUI AFK mode
             self.parent.states.guid = UnitGUID(self.parent.states.unit)
         end
         local tickGuid = self.parent.states.guid
@@ -1944,7 +2221,7 @@ local function StatusText_HideTimer(self, reset)
         self.ticker = nil
     end
     if reset then
-
+        -- Midnight 12.0.0+: guid may be secret for NPC/boss units
         local guid = self.parent.states.guid
         if guid and not (issecretvalue and issecretvalue(guid)) then
             startTimeCache[guid] = nil
@@ -1962,7 +2239,7 @@ function I.CreateStatusText(parent)
 
     statusText.bg = statusText:CreateTexture(nil, "ARTWORK")
     statusText.bg:SetTexture(Cell.vars.whiteTexture)
-
+    -- statusText.bg:SetGradient("HORIZONTAL", CreateColor(0, 0, 0, 0.777), CreateColor(0, 0, 0, 0))
     statusText.bg:SetAllPoints(statusText)
 
     local text = statusText:CreateFontString(nil, "ARTWORK", "CELL_FONT_STATUS")
@@ -1982,6 +2259,9 @@ function I.CreateStatusText(parent)
     statusText.HideTimer = StatusText_HideTimer
 end
 
+-------------------------------------------------
+-- health text
+-------------------------------------------------
 local sub = string.sub
 local gsub = string.gsub
 local find = string.find
@@ -1993,6 +2273,7 @@ local formatter = {
         return ""
     end,
 
+    -- health
     ["health"] = function(pattern, hideIfEmptyOrFull, health, maxHealth, absorbs, healAbsorbs)
         if hideIfEmptyOrFull and (health == 0 or health == maxHealth) then return "" end
         return pattern:format(health)
@@ -2018,6 +2299,7 @@ local formatter = {
         return pattern:format(F.Round((health - maxHealth) / maxHealth * 100))
     end,
 
+    -- effective health
     ["effective"] = function(pattern, hideIfEmptyOrFull, health, maxHealth, absorbs, healAbsorbs)
         if hideIfEmptyOrFull and (health == 0 or health == maxHealth) and absorbs == 0 and healAbsorbs == 0 then return "" end
         return pattern:format(health + absorbs - healAbsorbs)
@@ -2031,6 +2313,7 @@ local formatter = {
         return pattern:format(F.Round((health + absorbs - healAbsorbs) / maxHealth * 100))
     end,
 
+    -- shields
     ["shields"] = function(pattern, health, maxHealth, absorbs, healAbsorbs)
         if absorbs == 0 then return "" end
         return pattern:format(absorbs)
@@ -2044,6 +2327,7 @@ local formatter = {
         return pattern:format(F.Round(absorbs / maxHealth * 100))
     end,
 
+    -- heal absorbs
     ["healabsorbs"] = function(pattern, health, maxHealth, absorbs, healAbsorbs)
         if healAbsorbs == 0 then return "" end
         return pattern:format(healAbsorbs)
@@ -2079,6 +2363,7 @@ local function BuildPattern(config)
     end
 end
 
+-- Fallback width when GetStringWidth returns a secret-tainted value (rejected by SetWidth).
 local function SafeTextWidth(fontString, fontSize)
     local w = fontString:GetStringWidth()
     if Cell.isMidnight and F.IsSecretValue and F.IsSecretValue(w) then
@@ -2086,6 +2371,12 @@ local function SafeTextWidth(fontString, fontSize)
     end
     return w
 end
+
+-- 12.0.5 secret-safe formatters. HealPredictionCalculator returns secret numbers even
+-- in normal gameplay; Lua arithmetic and comparisons throw. Values go through calculator
+-- methods and C-implemented pass-throughs (string.format, AbbreviateNumbers,
+-- BreakUpLargeNumbers). effective_* and *_percent variants without a calc method fall
+-- back to the closest supported format.
 
 local _pct01to100, _pct01toNeg100
 local function GetMidnightCurves()
@@ -2100,6 +2391,10 @@ local function GetMidnightCurves()
     return _pct01to100, _pct01toNeg100
 end
 
+-- fix from MiliUI: "is this secret number zero?" without reading it. TruncateWhenZero turns a
+-- secret 0 into an empty string; written into a hidden FontString, GetText() then comes back
+-- nil exactly when the value was zero (EUI's field-tested probe). The answer is a secret-free
+-- truthiness test on a non-boolean, which is legal. Unknown (no API) = non-zero, the old output.
 local TruncateWhenZero = C_StringUtil and C_StringUtil.TruncateWhenZero
 local function NonZero(probe, value)
     if not (TruncateWhenZero and probe) then return true end
@@ -2107,6 +2402,7 @@ local function NonZero(probe, value)
     return probe:GetText() and true or false
 end
 
+-- hideIfEmptyOrFull on the secret path: empty = current 0, full = missing 0.
 local function HideEmptyOrFull(hide, probe, calc)
     return hide and not (NonZero(probe, calc:GetCurrentHealth()) and NonZero(probe, calc:GetMissingHealth()))
 end
@@ -2122,13 +2418,15 @@ local midnightFormatter = {
         if HideEmptyOrFull(hide, probe, calc) then return "" end
         return pattern:format(AbbreviateNumbers(calc:GetCurrentHealth()))
     end,
-
+    -- Percent formatters round via %.0f since F.Round would do arithmetic on a secret.
     health_percent = function(pattern, calc, hide, probe)
         if HideEmptyOrFull(hide, probe, calc) then return "" end
         local pos = GetMidnightCurves()
         return pattern:format(string.format("%.0f", calc:EvaluateCurrentHealthPercent(pos)))
     end,
 
+    -- Sign is embedded in the string (can't negate a secret), so it is only added when the
+    -- deficit is non-zero -- a full unit used to read "-0".
     deficit = function(pattern, calc, hide, probe)
         if HideEmptyOrFull(hide, probe, calc) then return "" end
         local missing = calc:GetMissingHealth()
@@ -2147,6 +2445,7 @@ local midnightFormatter = {
         return pattern:format(string.format("%.0f", calc:EvaluateMissingHealthPercent(neg)))
     end,
 
+    -- effective_* degrades to health_* (no calc method for effective health).
     effective = function(pattern, calc, hide, probe)
         if HideEmptyOrFull(hide, probe, calc) then return "" end
         return pattern:format(calc:GetCurrentHealth())
@@ -2161,6 +2460,7 @@ local midnightFormatter = {
         return pattern:format(string.format("%.0f", calc:EvaluateCurrentHealthPercent(pos)))
     end,
 
+    -- Shields / heal absorbs: blank at zero like the plain path (every frame used to read "0").
     shields = function(pattern, calc, _, probe)
         local v = calc:GetTotalDamageAbsorbs()
         if not NonZero(probe, v) then return "" end
@@ -2171,7 +2471,7 @@ local midnightFormatter = {
         if not NonZero(probe, v) then return "" end
         return pattern:format(AbbreviateNumbers(v))
     end,
-
+    -- *_percent variants degrade to short absolute (no calc method for absorbs percent).
     shields_percent = function(pattern, calc, _, probe)
         local v = calc:GetTotalDamageAbsorbs()
         if not NonZero(probe, v) then return "" end
@@ -2206,6 +2506,7 @@ local function HealthText_SetFormat(self, format)
     self.GetShields = formatter[sh]
     self.GetHealAbsorbs = formatter[ha]
 
+    -- Names kept for the Midnight secret path to look up a different formatter table.
     self._health1_format = h1
     self._health2_format = h2
     self._shields_format = sh
@@ -2220,7 +2521,7 @@ local function HealthText_SetFormat(self, format)
 end
 
 local function HealthText_SetValue(self, health, maxHealth, shields, healAbsorbs, calc)
-
+    -- Secret path routes the user's format through calculator methods; calc is the unit's HealPredictionCalculator.
     if Cell.isMidnight and calc and F.IsSecretValue and (F.IsSecretValue(health) or F.IsSecretValue(maxHealth)) then
         local f1 = midnightFormatter[self._health1_format or "none"] or midnightFormatter.none
         local f2 = midnightFormatter[self._health2_format or "none"] or midnightFormatter.none
@@ -2290,9 +2591,11 @@ local function HealthText_SetColor(self, r, g, b)
 end
 
 local function HealthText_UpdatePreviewColor(self, color)
-
+    -- if color[1] == "class_color" then
         self.text:SetTextColor(F.GetClassColor(Cell.vars.playerClass))
-
+    -- else
+    --     self.text:SetTextColor(unpack(color[2]))
+    -- end
 end
 
 function I.CreateHealthText(parent)
@@ -2303,6 +2606,7 @@ function I.CreateHealthText(parent)
     local text = healthText:CreateFontString(nil, "OVERLAY", "CELL_FONT_STATUS")
     healthText.text = text
 
+    -- fix from MiliUI: never shown, only read back -- see NonZero
     local zeroProbe = healthText:CreateFontString(nil, "OVERLAY", "CELL_FONT_STATUS")
     zeroProbe:Hide()
     healthText.zeroProbe = zeroProbe
@@ -2321,6 +2625,14 @@ function I.CreateHealthText(parent)
     healthText.UpdatePreviewColor = HealthText_UpdatePreviewColor
 end
 
+-------------------------------------------------
+-- power text
+-------------------------------------------------
+-- Power values come back secret from within Cell's tainted execution context (no
+-- power-side calculator exists). hideIfEmptyOrFull is a no-op in the secret path
+-- because it needs comparisons. The non-secret paths use SafeTextWidth because a
+-- FontString that ever held secret text returns a secret GetStringWidth thereafter.
+
 local function SetPower_SecretWidth(self)
     local _, fontSize = self.text:GetFont()
     self:SetWidth(fontSize and fontSize * 4 or 60)
@@ -2328,7 +2640,9 @@ local function SetPower_SecretWidth(self)
 end
 
 local function SetPower_Percentage(self, current, max, unit)
-
+    -- Preferred path on Midnight: UnitPowerPercent(unit, powerType, useCurve, curve) returns
+    -- a plain 0-100 number directly from the C layer, bypassing the secret-value restriction
+    -- on UnitPower. pcall because the API can throw in some restricted contexts.
     if unit and Cell.isMidnight and UnitPowerPercent and CurveConstants and CurveConstants.ScaleTo100 then
         local ok, pct = pcall(UnitPowerPercent, unit, nil, true, CurveConstants.ScaleTo100)
         if ok and type(pct) == "number" then
@@ -2339,7 +2653,7 @@ local function SetPower_Percentage(self, current, max, unit)
             return
         end
     end
-
+    -- Fallback when the UnitPowerPercent path isn't available or fails: abbreviated if secret, else arithmetic.
     if Cell.isMidnight and F.IsSecretValue and (F.IsSecretValue(current) or F.IsSecretValue(max)) then
         self.text:SetText(AbbreviateNumbers and AbbreviateNumbers(current) or tostring(current))
         return SetPower_SecretWidth(self)
@@ -2371,7 +2685,7 @@ end
 
 local function SetPower_Number_Short(self, current, max)
     if Cell.isMidnight and F.IsSecretValue and (F.IsSecretValue(current) or F.IsSecretValue(max)) then
-
+        -- F.FormatNumber does comparisons that would throw on secrets.
         self.text:SetText(AbbreviateNumbers and AbbreviateNumbers(current) or tostring(current))
         return SetPower_SecretWidth(self)
     end
@@ -2470,6 +2784,9 @@ function I.CreatePowerText(parent)
     powerText.SetValue = noop
 end
 
+-------------------------------------------------
+-- role icon
+-------------------------------------------------
 local ICON_PATH = "Interface\\AddOns\\Cell\\Media\\Roles\\"
 
 local function GetTexCoordsForRole(role)
@@ -2554,6 +2871,8 @@ end
 function I.CreateRoleIcon(parent)
     local roleIcon = CreateFrame("Frame", parent:GetName().."RoleIcon", parent.widgets.indicatorFrame)
     parent.indicators.roleIcon = roleIcon
+    -- roleIcon:SetPoint("TOPLEFT", indicatorFrame)
+    -- roleIcon:SetSize(11, 11)
 
     roleIcon.tex = roleIcon:CreateTexture(nil, "ARTWORK")
     roleIcon.tex:SetAllPoints()
@@ -2564,6 +2883,9 @@ function I.CreateRoleIcon(parent)
     roleIcon.UpdatePixelPerfect = RoleIcon_UpdatePixelPerfect
 end
 
+-------------------------------------------------
+-- party assignment icon
+-------------------------------------------------
 function I.CreatePartyAssignmentIcon(parent)
     local partyAssignmentIcon = parent.widgets.indicatorFrame:CreateTexture(parent:GetName().."PartyAssignmentIcon", "ARTWORK", nil, -7)
     parent.indicators.partyAssignmentIcon = partyAssignmentIcon
@@ -2587,10 +2909,15 @@ function I.CreatePartyAssignmentIcon(parent)
     end
 end
 
+-------------------------------------------------
+-- leader icon
+-------------------------------------------------
 function I.CreateLeaderIcon(parent)
     local leaderIcon = parent.widgets.indicatorFrame:CreateTexture(parent:GetName().."LeaderIcon", "ARTWORK", nil, -7)
     parent.indicators.leaderIcon = leaderIcon
-
+    -- leaderIcon:SetPoint("TOPLEFT", roleIcon, "BOTTOM")
+    -- leaderIcon:SetPoint("TOPLEFT", 0, -11)
+    -- leaderIcon:SetSize(11, 11)
     leaderIcon:Hide()
 
     function leaderIcon:SetIcon(isLeader, isAssistant)
@@ -2611,6 +2938,19 @@ function I.CreateLeaderIcon(parent)
     end
 end
 
+-------------------------------------------------
+-- ready check icon
+-------------------------------------------------
+-- READY_CHECK_WAITING_TEXTURE = "Interface\\RaidFrame\\ReadyCheck-Waiting"
+-- READY_CHECK_READY_TEXTURE = "Interface\\RaidFrame\\ReadyCheck-Ready"
+-- READY_CHECK_NOT_READY_TEXTURE = "Interface\\RaidFrame\\ReadyCheck-NotReady"
+-- READY_CHECK_AFK_TEXTURE = "Interface\\RaidFrame\\ReadyCheck-NotReady"
+-- ↓↓↓ since 10.1.5
+-- READY_CHECK_WAITING_TEXTURE = "UI-LFG-PendingMark"
+-- READY_CHECK_READY_TEXTURE = "UI-LFG-ReadyMark"
+-- READY_CHECK_NOT_READY_TEXTURE = "UI-LFG-DeclineMark"
+-- READY_CHECK_AFK_TEXTURE = "UI-LFG-DeclineMark"
+
 local READY_CHECK_STATUS = {
     ready = {t = "Interface\\AddOns\\Cell\\Media\\Icons\\readycheck-ready", c = {0, 1, 0, 1}},
     waiting = {t = "Interface\\AddOns\\Cell\\Media\\Icons\\readycheck-waiting", c = {1, 1, 0, 1}},
@@ -2628,12 +2968,15 @@ function I.CreateReadyCheckIcon(parent)
 
     function readyCheckIcon:SetStatus(status)
         readyCheckIcon.tex:SetTexture(READY_CHECK_STATUS[status].t)
-
+        -- readyCheckIcon.tex:SetAtlas(READY_CHECK_STATUS[status].t)
         readyCheckIcon:Show()
 
     end
 end
 
+-------------------------------------------------
+-- aggro border
+-------------------------------------------------
 function I.CreateAggroBorder(parent)
     local aggroBorder = CreateFrame("Frame", parent:GetName().."AggroBorder", parent, "BackdropTemplate")
     parent.indicators.aggroBorder = aggroBorder
@@ -2691,10 +3034,14 @@ function I.CreateAggroBorder(parent)
     end
 end
 
+-------------------------------------------------
+-- aggro blink
+-------------------------------------------------
 function I.CreateAggroBlink(parent)
     local aggroBlink = CreateFrame("Frame", parent:GetName().."AggroBlink", parent.widgets.indicatorFrame, "BackdropTemplate")
     parent.indicators.aggroBlink = aggroBlink
-
+    -- aggroBlink:SetPoint("TOPLEFT")
+    -- aggroBlink:SetSize(10, 10)
     aggroBlink:SetBackdrop({bgFile = Cell.vars.whiteTexture, edgeFile = Cell.vars.whiteTexture, edgeSize = P.Scale(1)})
     aggroBlink:SetBackdropColor(1, 0, 0, 1)
     aggroBlink:SetBackdropBorderColor(0, 0, 0, 1)
@@ -2732,6 +3079,9 @@ function I.CreateAggroBlink(parent)
     end
 end
 
+-------------------------------------------------
+-- shield bar
+-------------------------------------------------
 local function ShieldBar_SetHorizontalValue(bar, percent)
     local maxWidth = bar.parentHealthBar:GetWidth()
     local barWidth
@@ -2754,6 +3104,11 @@ local function ShieldBar_SetVerticalValue(bar, percent)
     bar:SetHeight(max(barHeight, 3))
 end
 
+-- Midnight: absorbs and maxHealth are SECRET, so the width-from-percent math above is
+-- impossible (the comparison, the multiply and Frame:SetWidth all reject secrets). Keep the
+-- frame at full health-bar width and let the native StatusBar fill resolve the fraction --
+-- SetMinMaxValues/SetValue are the only setters that accept secrets.
+-- maxValue is nil for the options preview, which still passes a plain 0-1 percent.
 local function ShieldBar_SetSecretValue(bar, value, maxValue)
     bar:SetWidth(bar.parentHealthBar:GetWidth())
     bar:SetMinMaxValues(0, maxValue or 1)
@@ -2761,14 +3116,21 @@ local function ShieldBar_SetSecretValue(bar, value, maxValue)
 end
 
 local function ShieldBar_SetPoint(bar, point, anchorTo, anchorPoint, x, y)
-
+    -- if point == "HEALTH_BAR_HORIZONTAL" then
+    --     bar:_SetPoint("TOPLEFT", b.widgets.healthBar)
+    --     bar:_SetPoint("BOTTOMLEFT", b.widgets.healthBar)
+    --     bar.SetValue = ShieldBar_SetHorizontalValue
+    -- elseif point == "HEALTH_BAR_VERTICAL" then
+    --     bar:_SetPoint("TOPLEFT", b.widgets.healthBar)
+    --     bar:_SetPoint("BOTTOMLEFT", b.widgets.healthBar)
+    --     bar.SetValue = ShieldBar_SetVerticalValue
     if point == "HEALTH_BAR" then
         bar:_SetPoint("TOPLEFT", bar.parentHealthBar, P.Scale(-1), P.Scale(1))
         bar:_SetPoint("BOTTOMLEFT", bar.parentHealthBar, P.Scale(-1), P.Scale(-1))
     else
         bar:_SetPoint(point, anchorTo, anchorPoint, x, y)
     end
-
+    -- On Midnight SetValue stays ShieldBar_SetSecretValue -- the percent variants would crash.
     if not Cell.isMidnight then
         bar.SetValue = ShieldBar_SetHorizontalValue
     end
@@ -2777,7 +3139,9 @@ end
 function I.CreateShieldBar(parent)
     local shieldBar
     if Cell.isMidnight then
-
+        -- StatusBar: only the native fill can size itself from a secret absorb value.
+        -- No backdrop border here -- the frame spans the whole health bar, so an outline
+        -- would frame the empty part too instead of hugging the shield.
         shieldBar = CreateFrame("StatusBar", parent:GetName().."ShieldBar", parent.widgets.indicatorFrame)
         shieldBar:SetStatusBarTexture(Cell.vars.whiteTexture)
         shieldBar:GetStatusBarTexture():SetDrawLayer("BORDER", -7)
@@ -2790,7 +3154,7 @@ function I.CreateShieldBar(parent)
         end
     else
         shieldBar = CreateFrame("Frame", parent:GetName().."ShieldBar", parent.widgets.indicatorFrame, "BackdropTemplate")
-
+        -- shieldBar:SetSize(4, 4)
         shieldBar:SetBackdrop({edgeFile=Cell.vars.whiteTexture, edgeSize=P.Scale(1)})
         shieldBar:SetBackdropBorderColor(0, 0, 0, 1)
 
@@ -2818,6 +3182,9 @@ function I.CreateShieldBar(parent)
     end
 end
 
+-------------------------------------------------
+-- health threshold
+-------------------------------------------------
 function I.CreateHealthThresholds(parent)
     local healthThresholds = CreateFrame("Frame", parent:GetName().."HealthThresholds", parent.widgets.highLevelFrame)
     parent.indicators.healthThresholds = healthThresholds
@@ -2863,13 +3230,27 @@ function I.CreateHealthThresholds(parent)
         end
     end
 
+    -- ⚠ 12.x: health percent is a SECRET number, so CheckThreshold's "which threshold is this
+    -- unit under" loop cannot run in Lua at all -- `percent < t[1]` on a secret throws. The
+    -- branch therefore moves into the engine: one texture per threshold, all of them placed and
+    -- coloured up front, each one's ALPHA driven by a curve that is 1 inside that threshold's
+    -- band and 0 outside. The engine evaluates the curve against the secret percent and we never
+    -- compare anything. Same trick as CELL_FADE_OUT_HEALTH_PERCENT in UnitButton.lua.
+    --
+    -- Bands, not "below this line": the legacy loop picks the FIRST threshold ABOVE current
+    -- health, so threshold i owns [t(i-1), t(i)) with t(0) = 0. Independent "health < t(i)"
+    -- curves would light every threshold above the unit at once.
+    --
+    -- ⚠ This method was CALLED from UnitButton_UpdateHealth but never defined -- enabling the
+    -- indicator on 12.x threw "attempt to call a nil value" on every health event.
     local mnTextures, mnCurves, mnSignature
 
     local function BuildMidnightBands()
         local list = Cell.vars.healthThresholds or {}
         local bar = parent.widgets.healthBar
         local horizontal = healthThresholds.orientation ~= "vertical"
-
+        -- the bar's own extent is part of the signature: it is 0 until the layout settles, and a
+        -- cached build from that moment would pin every line at offset 0 forever
         local extent = horizontal and bar:GetWidth() or bar:GetHeight()
         local sig = table.concat({tostring(healthThresholds.orientation), tostring(healthThresholds.thickness),
             tostring(extent), tostring(#list)}, "|")
@@ -2903,9 +3284,11 @@ function I.CreateHealthThresholds(parent)
                 tex:SetPoint("RIGHT")
                 tex:SetPoint("BOTTOM", 0, percent * extent)
             end
-            tex:SetAlpha(0)
+            tex:SetAlpha(0) -- until a curve says otherwise
             tex:Show()
 
+            -- a duplicate or out-of-order threshold has an empty band: leave it dark rather
+            -- than feeding the engine a curve that walks backwards
             if C_CurveUtil and percent > prev then
                 local c = C_CurveUtil.CreateCurve()
                 local eps = 0.0005
@@ -2938,12 +3321,12 @@ function I.CreateHealthThresholds(parent)
             healthThresholds:Hide()
             return
         end
-
+        -- the legacy path shares this frame with a single tex; it has no place on this one
         healthThresholds.tex:SetAlpha(0)
         for i, tex in ipairs(mnTextures) do
             local curve = mnCurves[i]
             if curve then
-
+                -- alpha comes back SECRET for a teammate; SetAlpha takes secrets on 12.x
                 local ok, alpha = pcall(calc.EvaluateCurrentHealthPercent, calc, curve)
                 if ok then
                     pcall(tex.SetAlpha, tex, alpha)
@@ -2963,6 +3346,7 @@ function I.CreateHealthThresholds(parent)
                 healthThresholds[i] = healthThresholds[i] or healthThresholds:CreateTexture(nil, "ARTWORK")
                 P.Size(healthThresholds[i], healthThresholds.thickness, healthThresholds.thickness)
                 healthThresholds[i]:SetColorTexture(unpack(t[2]))
+                -- healthThresholds[i]:SetBlendMode("ADD")
 
                 healthThresholds[i]:ClearAllPoints()
                 if healthThresholds.orientation == "horizontal" then
@@ -2976,7 +3360,7 @@ function I.CreateHealthThresholds(parent)
                 end
                 healthThresholds[i]:Show()
             end
-
+            -- hide unused
             for i = #Cell.vars.healthThresholds+1, #healthThresholds do
                 if healthThresholds[i] then
                     healthThresholds[i]:Hide()
@@ -2986,13 +3370,15 @@ function I.CreateHealthThresholds(parent)
     end
 end
 
+-- sort and save
 function I.UpdateHealthThresholds()
     Cell.vars.healthThresholds = Cell.vars.currentLayoutTable.indicators[Cell.defaults.indicatorIndices.healthThresholds].thresholds
     F.Sort(Cell.vars.healthThresholds, 1, "ascending")
 end
 
+-------------------------------------------------
 -- power word : shield 怀旧服API太落后，蛋疼！
-
+-------------------------------------------------
 function I.CreatePowerWordShield(parent)
     local powerWordShield = CreateFrame("Frame", parent:GetName().."PowerWordShield", parent.widgets.indicatorFrame, "BackdropTemplate")
     parent.indicators.powerWordShield = powerWordShield
@@ -3001,41 +3387,45 @@ function I.CreatePowerWordShield(parent)
     powerWordShield:SetBackdrop({bgFile = [[Interface\AddOns\Cell\Media\Shapes\circle_filled.tga]]})
     powerWordShield:SetBackdropColor(0, 0, 0, 0.75)
 
+    --! shield amount
     local shieldAmount = CreateFrame("Cooldown", parent:GetName().."PowerWordShieldAmount", powerWordShield)
-
+    -- shieldAmount:SetAllPoints(powerWordShield)
     shieldAmount:SetSwipeTexture([[Interface\AddOns\Cell\Media\Shapes\circle_filled.tga]])
-
+    -- shieldAmount:SetSwipeTexture(Cell.vars.whiteTexture)
     shieldAmount:SetSwipeColor(1, 1, 0)
-    shieldAmount.noCooldownCount = true
+    shieldAmount.noCooldownCount = true -- disable omnicc
     shieldAmount:SetHideCountdownNumbers(true)
 
+    --! innerBG
     local innerBG = shieldAmount:CreateTexture(nil, "OVERLAY")
     innerBG:SetPoint("CENTER")
     innerBG:SetTexture([[Interface\AddOns\Cell\Media\Shapes\circle_filled.tga]], "CLAMP", "CLAMP", "TRILINEAR")
     innerBG:SetVertexColor(0, 0, 0, 1)
 
+    --! shield duration
     local shieldCooldown = CreateFrame("Cooldown", parent:GetName().."PowerWordShieldDuration", powerWordShield)
     shieldCooldown:SetFrameLevel(shieldAmount:GetFrameLevel() + 1)
-
+    -- shieldCooldown:SetPoint("CENTER")
     shieldCooldown:SetPoint("TOPLEFT", P.Scale(1), P.Scale(-1))
     shieldCooldown:SetPoint("BOTTOMRIGHT", P.Scale(-1), P.Scale(1))
     shieldCooldown:SetSwipeTexture([[Interface\AddOns\Cell\Media\Shapes\circle_filled.tga]])
     shieldCooldown:SetSwipeColor(0, 1, 0)
-    shieldCooldown.noCooldownCount = true
+    shieldCooldown.noCooldownCount = true -- disable omnicc
     shieldCooldown:SetHideCountdownNumbers(true)
     shieldCooldown:Hide()
     shieldCooldown:SetScript("OnCooldownDone", function()
         shieldCooldown:Hide()
     end)
 
+    --! weakened soul duration
     local weakendedSoulCooldown = CreateFrame("Cooldown", parent:GetName().."WeakenedSoulDuration", powerWordShield)
     weakendedSoulCooldown:SetFrameLevel(shieldAmount:GetFrameLevel() + 2)
-
+    -- weakendedSoulCooldown:SetPoint("CENTER")
     weakendedSoulCooldown:SetPoint("TOPLEFT", P.Scale(1), P.Scale(-1))
     weakendedSoulCooldown:SetPoint("BOTTOMRIGHT", P.Scale(-1), P.Scale(1))
     weakendedSoulCooldown:SetSwipeTexture([[Interface\AddOns\Cell\Media\Shapes\circle_filled.tga]])
     weakendedSoulCooldown:SetSwipeColor(1, 0, 0)
-    weakendedSoulCooldown.noCooldownCount = true
+    weakendedSoulCooldown.noCooldownCount = true -- disable omnicc
     weakendedSoulCooldown:SetHideCountdownNumbers(true)
     weakendedSoulCooldown:Hide()
     weakendedSoulCooldown:SetScript("OnCooldownDone", function()
@@ -3078,6 +3468,7 @@ function I.CreatePowerWordShield(parent)
         elseif max then
             powerWordShield.max = max
         end
+        -- print("remain:", value, "max:", powerWordShield.max, resetMax and "(reset)" or "")
 
         shieldCooldown:ClearAllPoints()
         weakendedSoulCooldown:ClearAllPoints()
@@ -3127,6 +3518,9 @@ function I.CreatePowerWordShield(parent)
     end
 end
 
+-------------------------------------------------
+-- crowd controls
+-------------------------------------------------
 function I.CreateCrowdControls(parent)
     local crowdControls = CreateFrame("Frame", parent:GetName().."CrowdControlsParent", parent.widgets.indicatorFrame)
     parent.indicators.crowdControls = crowdControls
@@ -3146,10 +3540,14 @@ function I.CreateCrowdControls(parent)
     for i = 1, 3 do
         local frame = I.CreateAura_BorderIcon(parent:GetName().."CrowdControl"..i, crowdControls, 2)
         tinsert(crowdControls, frame)
-
+        -- frame:SetScript("OnShow", crowdControls.UpdateSize)
+        -- frame:SetScript("OnHide", crowdControls.UpdateSize)
     end
 end
 
+--------------------------------------------------
+-- Combat Icon
+--------------------------------------------------
 local function CombatIcon_UpdatePixelPerfect(self)
     P.Resize(self)
     P.Repoint(self)
@@ -3164,11 +3562,12 @@ function I.CreateCombatIcon(parent)
     combatIcon.tex = combatIcon:CreateTexture(nil, "ARTWORK", nil, 0)
     combatIcon.tex:SetAllPoints()
     combatIcon.tex:SetTexture("Interface\\AddOns\\Cell\\Media\\Icons\\combat", nil, nil, "TRILINEAR")
+    -- combatIcon.tex:SetAtlas("combat_swords-dynamicIcon")
 
     combatIcon.flashTex = combatIcon:CreateTexture(nil, "ARTWORK", nil, -5)
     combatIcon.flashTex:SetAllPoints()
     combatIcon.flashTex:SetTexture("Interface\\AddOns\\Cell\\Media\\Icons\\combat_glow", nil, nil, "TRILINEAR")
-
+    -- combatIcon.flashTex:SetAtlas("combat_swords-flash")
     combatIcon.flashTex:SetBlendMode("ADD")
 
     A.CreateBlinkAnimation(combatIcon.flashTex, nil, true)
@@ -3180,6 +3579,9 @@ function I.CreateCombatIcon(parent)
     return combatIcon
 end
 
+-------------------------------------------------
+-- missing buffs
+-------------------------------------------------
 function I.CreateMissingBuffs(parent)
     local missingBuffs = CreateFrame("Frame", parent:GetName().."MissingBuffParent", parent.widgets.indicatorFrame)
     parent.indicators.missingBuffs = missingBuffs

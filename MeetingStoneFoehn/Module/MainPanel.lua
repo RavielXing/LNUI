@@ -171,6 +171,7 @@ end
 function MainPanel:SetUIScale(scale)
     self:SetScale(scale)
     self:ClampToScreen()
+    self:SendMessage('MEETINGSTONE_UI_SCALE_CHANGED', scale)
 end
 
 function MainPanel:OnEnable()

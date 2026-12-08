@@ -60,6 +60,7 @@ function AuctionatorCancellingFrameMixin:ReceiveEvent(eventName, ...)
     local auctionData = ...
     Auctionator.Debug.Message("Executing cancel request", auctionData)
 
+    -- Prevent cancelling auctions which someone has bid on
     local cancelCost = math.floor((auctionData.bidAmount * AUCTION_CANCEL_COST) / 100)
     if cancelCost > 0 then
       local dialog = StaticPopup_Show(ConfirmBidPricePopup)

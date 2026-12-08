@@ -1,10 +1,10 @@
-
-
-
-
-
-
-
+-- HookBridge.lua – Cooldown metatable hooks
+--
+-- Installs permanent hooksecurefunc hooks on the Cooldown widget metatable.
+-- Routes cooldown lifetime events to TargetRegistry, DurationColorController,
+-- and BatchProcessor.
+-- Also installs enforcement hooks that prevent Blizzard from silently reverting
+-- visual state (edge, swipe, hideNums) between style passes.
 
 local _, addon = ...
 local C = addon.Constants
@@ -41,9 +41,9 @@ for _, parentName in ipairs(BLACKLIST_PARENT_NAMES) do
     hookBlacklistParentNameLookup[parentName] = true
 end
 
-
-
-
+-- =========================================================================
+-- SECRET / FORBIDDEN GUARDS
+-- =========================================================================
 
 local IsSecretValue = addon.IsSecretValue
 local CanAccessAllValues = addon.CanAccessAllValues
@@ -105,16 +105,16 @@ local function IsUnmanagedAuraClaimRetryPending(cooldown, now)
     return type(retryAt) == "number" and retryAt > (now or GetTime())
 end
 
-
-
-
+-- =========================================================================
+-- NUMERIC COMPARISON
+-- =========================================================================
 
 local IsNearlyEqual = addon.IsNearlyEqual
 local IsSameSwipeColor = addon.IsSameSwipeColor
 
-
-
-
+-- Shared comparator for enforcement hooks: comparing a tainted incoming value
+-- can error, so callers wrap this in pcall. Predefined to avoid allocating a
+-- closure on every hooked Set* call.
 local function ShouldRestoreValue(saved, incoming)
     return saved ~= nil and saved ~= incoming
 end
@@ -136,9 +136,9 @@ local function IsLossOfControlCooldown(cooldown)
     return MCE:IsLossOfControlCooldownCached(cooldown)
 end
 
-
-
-
+-- =========================================================================
+-- HOOK REGISTRATION
+-- =========================================================================
 
 local hooksInstalled = false
 local cooldownHookAPI
@@ -194,9 +194,9 @@ end
 
 local function IsAuraRetryCategory(category, cooldown)
     if category == CATEGORY.Unitframe then
-        
-        
-        
+        -- MiniCE creates and captures every required public output during the
+        -- AuraContainer initialize callback. Once that atomic path has begun,
+        -- there is no unresolved parent/context state for a next-frame retry.
         return not IsManagedUnitFrameAura(cooldown)
     end
     if category == CATEGORY.Nameplate then
@@ -406,9 +406,9 @@ local function ProcessClaimedCooldownUpdate(cooldown, category, inputKind, value
     end
 
     if category == CATEGORY.Unitframe and IsManagedUnitFrameAura(cooldown) then
-        
-        
-        
+        -- Blizzard is updating a duration already bound to MiniCE's persistent
+        -- AuraButton output. Structural style, native duration text, and count
+        -- metadata are stable; the AuraContainer owns the dynamic update.
         return
     end
 
@@ -484,18 +484,18 @@ local function ProcessCooldownUpdate(cooldown, inputKind, value1, value2, value3
         return
     end
 
-    
-    
-    
+    -- Aura ownership can become inspectable after its provider finishes
+    -- initialization. Keep the existing throttled retry semantics for this
+    -- structurally unstable subset instead of pinning a negative verdict.
     MarkUnmanagedAuraClaimRetry(cooldown, UNMANAGED_AURA_RETRY_INTERVAL)
     ScheduleAuraRetry(cooldown, false)
 end
 
 local function ProcessCooldownClear(cooldown)
-    
-    
-    
-    
+    -- Clear is housekeeping, never discovery. Hidden action bars can broadcast
+    -- thousands of clears per spell; walking their ancestors on each one stalls
+    -- the UI. Clearing our own records is safe even after ownership changes and
+    -- must not install a negative claim that could prevent later discovery.
     if IsRestrictedCooldown(cooldown) or not EnsureDependencies() then return end
     ClearUnmanagedAuraClaimRetry(cooldown)
     DurationColor:ClearTrackedDurationColor(cooldown)
@@ -507,9 +507,9 @@ function HookBridge:SetupHooks()
     local cooldownAPI = GetCooldownHookAPI()
     if not cooldownAPI then return end
 
-    
-    
-    
+    -- =====================================================================
+    -- COOLDOWN LIFETIME HOOKS
+    -- =====================================================================
 
     if type(cooldownAPI.SetCooldown) == "function" then
         hooksecurefunc(cooldownAPI, "SetCooldown", function(cooldown, startTime, duration, modRate)
@@ -544,12 +544,12 @@ function HookBridge:SetupHooks()
         end)
     end
 
-    
-    
-    
-    
-    
-    
+    -- =====================================================================
+    -- ENFORCEMENT HOOKS
+    -- Reordered: try the tracked frameState lookup first, which still lets
+    -- unmanaged frames short-circuit quickly while safely ignoring secret
+    -- cooldown objects that cannot be used as table keys.
+    -- =====================================================================
 
     if type(cooldownAPI.SetDrawEdge) == "function" then
         hooksecurefunc(cooldownAPI, "SetDrawEdge", function(cooldown, enabled)
@@ -605,7 +605,7 @@ function HookBridge:SetupHooks()
                or not CanAccessAllValues(r, g, b, a) then
                 return
             end
-            
+            -- Let BT4 cast VFX hide the swipe without triggering a revert loop.
             if fs.bt4Supported and type(a) == "number" and a == 0 then return end
             if not fs.swipeColor or IsSameSwipeColor(fs.swipeColor, r, g, b, a) then return end
             fs.suppressSwipe = true
@@ -619,12 +619,12 @@ function HookBridge:SetupHooks()
             local fs = GetTrackedFrameState(cooldown)
             if not fs or fs.suppressHideNums then return end
             if fs.hideNums == nil then return end
-            
-            
-            
-            
-            
-            
+            -- hide can be a tainted boolean (MiniCE-written value flowing back through Blizzard);
+            -- issecretvalue() does not detect taint, so wrap the comparison in pcall instead.
+            -- Blizzard nameplate aura icons (Blizzard_NamePlateAuras) derive it from
+            -- the secret aura duration, which makes the comparison error out on every
+            -- aura refresh. MiniCE owns this property once it has set it, so an
+            -- unreadable incoming value is treated as a change and reapplied.
             local ok, shouldRestore = pcall(ShouldRestoreValue, fs.hideNums, hide)
             if ok and not shouldRestore then return end
             fs.suppressHideNums = true
@@ -661,7 +661,7 @@ function HookBridge:SetupHooks()
         hooksecurefunc(cooldownAPI, "SetDrawSwipe", function(cooldown, enabled)
             local fs = GetTrackedFrameState(cooldown)
             if not fs or fs.suppressSwipeDraw then return end
-            
+            -- enabled can be tainted for the same reason as hide above.
             local ok, shouldRestore = pcall(ShouldRestoreValue, fs.drawSwipe, enabled)
             if not ok or not shouldRestore then return end
             fs.suppressSwipeDraw = true
@@ -674,7 +674,7 @@ function HookBridge:SetupHooks()
         hooksecurefunc(cooldownAPI, "SetReverse", function(cooldown, reverse)
             local fs = GetTrackedFrameState(cooldown)
             if not fs or fs.suppressReverseSwipe then return end
-            
+            -- reverse can be tainted for the same reason as hide above.
             local ok, shouldRestore = pcall(ShouldRestoreValue, fs.reverseSwipe, reverse)
             if not ok or not shouldRestore then return end
             fs.suppressReverseSwipe = true
@@ -694,9 +694,9 @@ function HookBridge:HandleCooldownClear(cooldown)
     ProcessCooldownClear(cooldown)
 end
 
-
-
-
+-- =========================================================================
+-- LIFECYCLE
+-- =========================================================================
 
 function HookBridge:OnEnable()
     EnsureDependencies()

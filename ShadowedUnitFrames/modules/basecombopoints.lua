@@ -43,6 +43,7 @@ local function createBlocks(config, pointsFrame)
 	if pointsConfig.max == 0 then return end
 	pointsFrame.visibleBlocks = pointsConfig.max
 
+	-- Position bars, the 5 accounts for borders
 	local blockWidth = (pointsFrame:GetWidth() - ((pointsConfig.max / (pointsConfig.grouping or 1)) - 1)) / pointsConfig.max
 	for id=1, pointsConfig.max do
 		pointsFrame.blocks[id] = pointsFrame.blocks[id] or pointsFrame:CreateTexture(nil, "OVERLAY")
@@ -99,12 +100,14 @@ function Combo:OnLayoutApplied(frame, config)
 	local pointsConfig = pointsFrame.cpConfig
 	config = config[key]
 
+	-- Not a bar so set the containers frame configuration
 	if( config and not config.isBar ) then
 		ShadowUF.Layout:ToggleVisibility(pointsFrame, frame.visibility[key])
 	end
 
 	if( not frame.visibility[key] ) then return end
 
+	-- Hide the active combo points
 	if( pointsFrame.points ) then
 		for _, texture in pairs(pointsFrame.points) do
 			texture:Hide()
@@ -112,18 +115,21 @@ function Combo:OnLayoutApplied(frame, config)
 		end
 	end
 
+	-- Setup for bar display!
 	if( config.isBar ) then
 		pointsFrame.blocks = pointsFrame.blocks or {}
 		pointsFrame.points = pointsFrame.blocks
 
 		createBlocks(config, pointsFrame, pointsConfig.max)
 
+	-- guess not, will have to do icons :(
 	else
 		pointsFrame.icons = pointsFrame.icons or {}
 		pointsFrame.points = pointsFrame.icons
 
 		createIcons(config, pointsFrame, pointsConfig.max)
 
+		-- Position the main frame
 		pointsFrame:SetSize(0.1, 0.1)
 
 		ShadowUF.Layout:AnchorFrame(frame, pointsFrame, config)
@@ -168,11 +174,12 @@ end
 
 function Combo:Update(frame, event, unit, powerType)
 	local key = self:GetComboPointType()
-
+	-- Anything power based will have an eventType to filter on
 	if( event and frame[key].cpConfig.eventType and frame[key].cpConfig.eventType ~= powerType ) then return end
 
 	local points = self:GetPoints(unit)
 
+	-- Bar display, hide it if we don't have any combo points
 	if( ShadowUF.db.profile.units[frame.unitType][key].isBar ) then
 		ShadowUF.Layout:SetBarVisibility(frame, key, ShadowUF.db.profile.units[frame.unitType][key].showAlways or (points and points > 0))
 	end

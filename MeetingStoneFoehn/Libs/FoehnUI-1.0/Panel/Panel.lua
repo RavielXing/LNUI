@@ -195,13 +195,13 @@ end
 
 -- 两种写法：
 --   RegisterPanel(名字, 页面, 内边距, 上留白, 下留白)，后三个可省；
---   RegisterPanel(名字, 页面, {after = 另一页的名字, padding=, topHeight=, bottomHeight=})。
--- 省掉的上下留白取登记那一刻窗口的值；内边距默认10。
+--   RegisterPanel(名字, 页面, {after = 另一页的名字, padding=, topHeight=, bottomHeight=, footer=})。
+-- 省掉的上下留白取登记那一刻窗口的值；内边距默认10。footer是只在这一页显示的页脚文字。
 function PanelMixin:RegisterPanel(name, panel, padding, topHeight, bottomHeight)
-    local after
+    local after, footer
     if type(padding) == 'table' then
         local opts = padding
-        padding, topHeight, bottomHeight, after = opts.padding, opts.topHeight, opts.bottomHeight, opts.after
+        padding, topHeight, bottomHeight, after, footer = opts.padding, opts.topHeight, opts.bottomHeight, opts.after, opts.footer
     end
     local pages = self.pages
     if FindPage(pages, name, 'name') then
@@ -214,6 +214,13 @@ function PanelMixin:RegisterPanel(name, panel, padding, topHeight, bottomHeight)
         topHeight = topHeight or self:GetTopHeight(),
         bottomHeight = bottomHeight or self:GetBottomHeight(),
     }
+    if footer then
+        local text = panel:CreateFontString(nil, 'OVERLAY', 'GameFontNormalSmall')
+        text:SetPoint('BOTTOMLEFT', self, 'BOTTOMLEFT', 20, 6)
+        text:SetTextColor(1, 0.82, 0)
+        text:SetText(footer)
+        page.footer = text
+    end
     local at = after and FindPage(pages, after, 'name')
     tinsert(pages, at and at + 1 or #pages + 1, page)
 

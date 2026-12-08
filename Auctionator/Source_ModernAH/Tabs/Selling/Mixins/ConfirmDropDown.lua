@@ -56,7 +56,7 @@ function AuctionatorConfirmDropDownMixin:ReceiveEvent(event, ...)
       C_AuctionHouse.StartCommoditiesPurchase(self.data.itemID, self.data.quantity)
       FrameUtil.RegisterFrameForEvents(self, COMMODITY_PURCHASE_EVENTS)
 
-    else
+    else --Auctionator.Constants.ITEM_TYPES.ITEM
       self.totalPrice = self.data.price
       self.unitPrice = self.data.price
       self:Toggle()

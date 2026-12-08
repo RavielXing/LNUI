@@ -331,6 +331,13 @@ function MainPanel:OpenActivityTooltip(activity, tooltip)
     end
     tooltip:AddHeader(activity:GetName(), 1, 1, 1)
 
+    -- 过期留着的行（保留过期队伍）：只写“已过期”，人数、标题、说明这些会变的都不显示（存的是最后一次看到的，已经不准了）。
+    if activity:IsExpired() then
+        tooltip:AddLine(L['已过期'], GRAY_FONT_COLOR.r, GRAY_FONT_COLOR.g, GRAY_FONT_COLOR.b)
+        tooltip:Show()
+        return
+    end
+
     -- 这三个字段按有没有内容判，别按真假判：游戏风格没设时是0（在Lua里是真），说明没写时是空串。
     -- 文本为空时暴雪不会真加一行，包装层却按NumLines()染色，颜色会染到上一行（活动名变绿、队伍名变灰）。
     local playstyle = GEMERALPLAYSTYLE[activity:GetGeneralPlaystyle()]

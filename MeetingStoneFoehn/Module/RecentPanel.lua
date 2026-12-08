@@ -18,7 +18,7 @@ function RecentPanel:OnInitialize()
 
     local ActivityLabel = self:CreateFontString(nil, 'ARTWORK', 'GameFontHighlight') do
         ActivityLabel:SetPoint('TOPLEFT', MainPanel, 'TOPLEFT', 70, -30)
-        ActivityLabel:SetText(L['活动类型'])
+        ActivityLabel:SetText(L['队伍类型'])
     end
 
     local ActivityDropdown = UI:GetClass('Dropdown'):New(self) do
@@ -26,7 +26,7 @@ function RecentPanel:OnInitialize()
         ActivityDropdown:SetSize(180, 26)
         ActivityDropdown:SetMaxItem(20)
         ActivityDropdown:SetDefaultValue(0)
-        ActivityDropdown:SetDefaultText(L['请选择活动类型'])
+        ActivityDropdown:SetDefaultText(L['请选择队伍类型'])
         ActivityDropdown:SetCallback('OnSelectChanged', function(_, data)
             self:SetActivity(data.value)
         end)
@@ -230,7 +230,7 @@ function RecentPanel:OnInitialize()
             },
             {
                 key = 'Activity',
-                text = L['活动'],
+                text = L['队伍'],
                 width = 230,
                 style = 'LEFT',
                 textHandler = function(player)

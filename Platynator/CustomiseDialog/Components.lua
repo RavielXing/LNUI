@@ -1,4 +1,4 @@
-
+---@class addonTablePlatynator
 local addonTable = select(2, ...)
 
 addonTable.CustomiseDialog.Components = {}
@@ -103,7 +103,7 @@ function addonTable.CustomiseDialog.Components.GetBasicDropdown(parent, labelTex
   end
   frame.SetValue = function(_, _)
     dropdown:GenerateMenu()
-    
+    -- don't need to do anything as dropdown's onshow handles this
   end
   frame.Label = label
   frame.DropDown = dropdown
@@ -216,7 +216,7 @@ function addonTable.CustomiseDialog.Components.GetColorSwatch(parent, callback)
       colorSwatch.currentColor = {r = colorSwatch.pendingColor.r, g = colorSwatch.pendingColor.g, b = colorSwatch.pendingColor.b, a = hasAlpha and colorSwatch.pendingColor.a or nil}
       colorSwatch:SetColorRGB(1, 1, 1)
       callback({r = colorSwatch.pendingColor.r, g = colorSwatch.pendingColor.g, b = colorSwatch.pendingColor.b, a = hasAlpha and colorSwatch.pendingColor.a or nil})
-      
+      -- Update tooltip to hide text about resetting the color
       colorSwatch:GetScript("OnLeave")(colorSwatch)
       colorSwatch:GetScript("OnEnter")(colorSwatch)
       colorSwatch.pendingColor = nil

@@ -1,4 +1,8 @@
-﻿
+﻿--[[
+	KeyBound localization file
+		Simplified Chinese
+--]]
+
 if (GetLocale() ~= "zhCN") then
 	return
 end
@@ -23,6 +27,7 @@ LibKeyBoundLocale10 = {
 	CombatBindingsDisabled = "进入战斗状态，按键绑定模式已禁用";
 	BindingsHelp = "将鼠标停留在按钮上，然后按下欲指定快捷键之后就能绑定。要清除目前绑定的按钮请按%s。";
 
+	-- This is the short display version you see on the Button
 	["Alt"] = "A",
 	["Ctrl"] = "C",
 	["Shift"] = "S",

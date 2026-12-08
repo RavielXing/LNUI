@@ -1,4 +1,4 @@
-
+---@class addonTableCoolinator
 local addonTable = select(2, ...)
 
 addonTable.Display.AuraIconNextMixin = {}
@@ -212,9 +212,6 @@ function addonTable.Display.AuraIconNextMixin:TriggerLayout()
     self.helpfulPetButton:SetAlpha(self:GetEffectiveAlpha())
     self.harmfulButton:SetAlpha(self:GetEffectiveAlpha())
   end
-end
-
-function addonTable.Display.AuraIconNextMixin:ApplySize()
 end
 
 function addonTable.Display.AuraIconNextMixin:OnShow()

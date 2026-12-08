@@ -45,22 +45,22 @@
     <Binding name="LNUICHAT_BTN_READY" category="BINDING_HEADER_LNUICHAT" header="LNUICHAT_TOOL">
         LNuiChat_Binding_PressButton("ready", "LeftButton")
     </Binding>
-    <Binding name="LNUICHAT_BTN_COUNTDOWN" category="BINDING_HEADER_LNUICHAT" header="LNUICHAT_TOOL">
+    <Binding name="LNUICHAT_BTN_COUNTDOWN" category="BINDING_HEADER_LNUICHAT">
         LNuiChat_Binding_PressButton("countdown", "LeftButton")
     </Binding>
-    <Binding name="LNUICHAT_BTN_ROLL" category="BINDING_HEADER_LNUICHAT" header="LNUICHAT_TOOL">
+    <Binding name="LNUICHAT_BTN_ROLL" category="BINDING_HEADER_LNUICHAT">
         LNuiChat_Binding_PressButton("roll", "LeftButton")
     </Binding>
-    <Binding name="LNUICHAT_BTN_COPY" category="BINDING_HEADER_LNUICHAT" header="LNUICHAT_TOOL">
+    <Binding name="LNUICHAT_BTN_COPY" category="BINDING_HEADER_LNUICHAT">
         LNuiChat_Binding_PressButton("copy", "LeftButton")
     </Binding>
-    <Binding name="LNUICHAT_BTN_EMOTE" category="BINDING_HEADER_LNUICHAT" header="LNUICHAT_TOOL">
+    <Binding name="LNUICHAT_BTN_EMOTE" category="BINDING_HEADER_LNUICHAT">
         LNuiChat_Binding_PressButton("emote", "LeftButton")
     </Binding>
-    <Binding name="LNUICHAT_BTN_STATS" category="BINDING_HEADER_LNUICHAT" header="LNUICHAT_TOOL">
+    <Binding name="LNUICHAT_BTN_STATS" category="BINDING_HEADER_LNUICHAT">
         LNuiChat_Binding_PressButton("stats", "LeftButton")
     </Binding>
-    <Binding name="LNUICHAT_BTN_RELOAD" category="BINDING_HEADER_LNUICHAT" header="LNUICHAT_TOOL">
+    <Binding name="LNUICHAT_BTN_RELOAD" category="BINDING_HEADER_LNUICHAT">
         LNuiChat_Binding_PressButton("reload", "LeftButton")
     </Binding>
 </Bindings>

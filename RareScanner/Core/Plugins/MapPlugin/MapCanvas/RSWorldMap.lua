@@ -1,6 +1,6 @@
-
-
-
+-----------------------------------------------------------------------
+-- AddOn namespace.
+-----------------------------------------------------------------------
 local LibStub = _G.LibStub
 local ADDON_NAME, private = ...
 
@@ -47,9 +47,9 @@ function RSWorldMap:GetMapFrame()
         self.mapFrame:SetAllPoints(canvas)
         self.mapFrame:SetFrameLevel(canvas:GetFrameLevel() + 10)
         
-        
+        -- OnMapChanged
         EventRegistry:RegisterCallback("MapCanvas.MapSet", function(_, mapID)
-            
+            -- Every map canvas fires this event (flight map, battlefield map...), ignore the ones that aren't the world map
             if (WorldMapFrame:GetMapID() ~= mapID) then
                 return
             end
@@ -69,7 +69,7 @@ function RSWorldMap:GetMapFrame()
             RSRoute.RefreshRoute()
         end)
         
-        
+        -- Helper para refrescar la escala de todas las pins activas
         local function UpdateAllPinsScale()
             for pinTemplate, pool in pairs(RSWorldMap.pinPools) do
                 for pin in pool:EnumerateActive() do
@@ -78,19 +78,19 @@ function RSWorldMap:GetMapFrame()
             end
         end
 
-        
+        -- OnSizeChanged (maximize, minimize)
         hooksecurefunc(WorldMapFrame, "OnFrameSizeChanged", function(self)
             if (WorldMapFrame:IsShown()) then
                 UpdateAllPinsScale()
             end
         end)
         
-        
+        -- OnCanvasScaleChanged (zoom)
         if WorldMapFrame.OnCanvasScaleChanged then
             hooksecurefunc(WorldMapFrame, "OnCanvasScaleChanged", function()
                 UpdateAllPinsScale()
             end)
-        
+        -- Just in case the event fails
         else
             local function OnZoomUpdate(self)
                 local scale = canvas:GetScale()
@@ -117,7 +117,7 @@ function RSWorldMap:GetMapFrame()
             RSWorldMap:OnHide()
         end)
         
-        
+        -- DEBUG info
         if (RSConstants.DEBUG_MODE) then
             self.mapFrame.debugText = self.mapFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
             self.mapFrame.debugText:SetFont("Fonts\\FRIZQT__.TTF", 30, "OUTLINE")
@@ -271,7 +271,7 @@ function RSWorldMap:CreatePlayerPin()
             lastX, lastY = x, y
         end
 
-        
+        -- Rotación según facing
         local facing = GetPlayerFacing()
         if (facing and facing ~= lastFacing) then
             self.Texture:SetRotation(facing)

@@ -1,29 +1,32 @@
 local _, Cell = ...
 local F = Cell.funcs
 
+-------------------------------------------------
+-- fix from MiliUI: ping marker on unit buttons
+-------------------------------------------------
 -- 有人 ping 一個隊友時，暴雪會在自己的精簡團隊框那一格畫一顆標記。這裡把它鏡射到 Cell 的按鈕上。
 -- 做法照成熟的同類團隊框（2026-11-28 對照過兩家，寫法取不在暴雪框上寫欄位的那一家）。
-
+--
 -- 沒有直接管道：
 --   * UNIT_PING_PIN_ADDED / _REMOVED 對插件是受限事件 —— RegisterEvent 不會報錯，但一次都收不到
 --     （2026-11-28 實機探針：ping 自己、隊友、敵人，只來 CHAT_MSG_PING）。
 --   * 唯一的消費者 UnitPingIconFrameTemplate 是 forbidden，插件建不出來。
 --   * 聊天那一行（CHAT_MSG_PING）只有組好的文字、沒有 GUID，而且首領戰／傳奇鑰石中是秘密值。
 --     試過拿文字對名字，沒有意義，已經拿掉。
-
+--
 -- 碰得到的是：暴雪已經建在**它自己**每一格精簡框上的那顆圖示（cuf.pingIconFrame）是普通物件。
 -- 暴雪的處理流程會把被 ping 的 GUID 對到那一格、檢查 showPingsOnRaidFrames，再呼叫圖示的
 -- ShowPing(kit)／ClearPing()。在這兩個方法後面接 secure post-hook，就拿得到標記種類與那一格的
 -- 單位 token，再對到我們的按鈕、畫同一組 atlas。事件是暴雪自己收的，所以不受聊天限制。
-
+--
 -- ⚠ 前提：暴雪的精簡框要在背景活著（名冊變動時照樣排版、每一格有正確的單位）。
 --   所以這個功能開著時，HideBlizzard.lua 只把團隊管理員面板搬到隱藏的父層、**不解它的事件**，
 --   由它繼續帶著容器排版（見那邊 PingMarkerOn 的說明）。關掉這個選項就回到原本整組停掉的做法，
 --   暴雪框不在背景跑。開關要重載才生效（停掉是單向的）。
-
+--
 -- ⚠ 對暴雪框**只讀不寫**：掛過哪顆圖示、哪顆圖示點亮了哪些按鈕，全記在自己的弱鍵表裡。
 --   hook 本體跑在暴雪的執行流程裡，只取值、把工作丟到下一幀。
-
+-------------------------------------------------
 local issecretvalue = issecretvalue or function() return false end
 
 -- 圖示的原生大小是 30；按鈕通常比暴雪團隊框矮，縮一點
@@ -34,7 +37,7 @@ local lit = setmetatable({}, {__mode = "k"})    -- 暴雪圖示 -> { 我們點�
 local overlays = setmetatable({}, {__mode = "k"}) -- 我們的按鈕 -> 標記框
 
 -- 給 /run 看的診斷（實機確認「暴雪圖示有沒有在被呼叫」用）：
-
+--   /dump Cell.pingStats
 Cell.pingStats = {hooked = 0, shown = 0, cleared = 0, lit = 0}
 
 local function Enabled()

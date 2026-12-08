@@ -1,4 +1,4 @@
-
+---@class addonTableBaganator
 local addonTable = select(2, ...)
 local GW
 
@@ -169,12 +169,12 @@ local skinners = {
       frame.SlotBackground:SetParent(GW.HiddenFrame)
     end
     frame.SlotBackground:SetTexCoord(0.07, 0.93, 0.07, 0.93)
-
+    -- Fix for GW2 assuming named frames have a named cooldown
     if frame:GetName() and not _G[frame:GetName().."Cooldown"] then
       CreateFrame("Cooldown", frame:GetName().."Cooldown", frame)
     end
     GW.SkinBagItemButton(frame, 37)
-
+    -- Ensure item icon and border is set GW2 style
     if frame.SetItemButtonQuality then
       hooksecurefunc(frame, "SetItemButtonQuality", GW.SetBagItemButtonQualitySkin)
     end
@@ -184,7 +184,7 @@ local skinners = {
         questTexture:SetParent(hidden)
       end
     end
-
+    -- Show white border if none is shown, like default GW2
     if Baganator.Constants.IsClassic and frame.SetItemDetails then
       hooksecurefunc(frame, "SetItemDetails", function(_, details)
         if details.itemID and not frame.IconBorder:IsShown() then
@@ -273,7 +273,8 @@ local skinners = {
       frame:GwStripTextures()
       frame:GwSkinButton(false, true, false, false, false, false)
       if Baganator.Constants.IsRetail then
-
+        -- Work around GW2 bug on retail where the hover texture doesn't hide
+        -- properly
         frame:HookScript("OnDisable", function()
           frame.hover:SetAlpha(0)
         end)
@@ -293,7 +294,8 @@ local skinners = {
       frame:GwStripTextures()
       frame:GwSkinButton(false, true, false, false, false, false)
       if Baganator.Constants.IsRetail then
-
+        -- Work around GW2 bug on retail where the hover texture doesn't hide
+        -- properly
         frame:HookScript("OnDisable", function()
           frame.hover:SetAlpha(0)
         end)
@@ -304,7 +306,7 @@ local skinners = {
     end
   end,
   SideTabButton = function(_)
-
+    --Not available in GW2
   end,
   TrimScrollBar = function(frame)
     GW.HandleTrimScrollBar(frame)
@@ -357,7 +359,7 @@ local skinners = {
   end,
   Dropdown = function(button)
     button:GwHandleDropDownBox(nil, nil, nil)
-    button:OnEnter()
+    button:OnEnter() -- Fix text colour
     button.Text:SetPoint("LEFT", 10, -2)
     button.backdrop:SetPoint("TOPLEFT", -5, 0)
     button:SetHitRectInsets(-5, 0, 0, 0)
@@ -386,7 +388,7 @@ local function DisableGW2Defaults()
   GW.settings.BAG_SHOW_EQUIPMENT_SET_NAME =  false
   GW.settings.BAG_ITEM_JUNK_ICON_SHOW =  false
   GW.settings.BAG_ITEM_UPGRADE_ICON_SHOW =  false
-
+  -- needs to be on otherwise hides border used in Baganator
   GW.settings.BAG_ITEM_QUALITY_BORDER_SHOW =  true
   GW.settings.BAG_PROFESSION_BAG_COLOR =  false
   GW.settings.BAG_SHOW_ILVL =  false

@@ -46,7 +46,22 @@ if display and display.HeaderText then
     end
 end
 
-U1ChangeLogFrame.ContentText:SetText([[|cff19CCF9[2026年12月6日更新内容][628版]：|r
+U1ChangeLogFrame.ContentText:SetText([[|cff19CCF9[2026年12月9日更新内容][629版]：|r
+1.Cell团队框架(Cell)升级到323_MiliUI
+2.冷却管理器(Coolinator)升级到191
+3.多米诺动作条(Dominos)升级到12.2.0
+4.家宅装饰清单(HousingCodex)升级到3.8.0
+5.全职业天赋汇总(MurlokExport) 升级到20261207.060455
+6.技能栏保存(Myslot)升级到6.3.3
+7.姓名板助手(Platynator)升级到554
+8.SUF头像增强(ShadowedUnitFrames)升级到4.6.17
+9.拍卖小助手(Auctionator)升级到359
+10.背包增强插件(Baganator)升级到872
+11.技能冷却计时(MinimalistCooldownEdge)升级到4.7.8
+12.战斗计时(163UI_CombatTimer)升级到20261208
+13.稀有精英探测(RareScanner)升级到12.1.7.2
+
+|cff19CCF9[2026年12月6日更新内容][628版]：|r
 1.新增新年限定版Logo
 2.客人订单助手(DFCN_PatronOffers)升级到1.100
 3.库文件(!!!Libs)升级到20261205
@@ -60,6 +75,7 @@ U1ChangeLogFrame.ContentText:SetText([[|cff19CCF9[2026年12月6日更新内容][
 11.技能冷却计时(MinimalistCooldownEdge)升级到4.7.7
 12.老农工具箱(LNui)升级到20261206
 13.家宅装饰清单(HousingCodex)升级到3.6.15
+14.集合石(MeetingStoneFoehn)升级到2.3.0
 
 |cff19CCF9[2026年12月3日更新内容][627版]：|r
 1.拍卖小助手(Auctionator)升级到358

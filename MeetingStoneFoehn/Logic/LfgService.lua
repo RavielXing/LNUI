@@ -1,4 +1,4 @@
-
+-- LfgService.lua
 
 BuildEnv(...)
 
@@ -69,6 +69,7 @@ function LfgService:OnInitialize()
     self:RegisterEvent('GROUP_LEFT', 'OnOwnPartyChanged')
 
     self:RegisterMessage('MEETINGSTONE_LFG_DATALOCK_RELEASED', 'OnDataLockReleased')
+    self:RegisterMessage('MEETINGSTONE_EXTRA_CHANGED')
 end
 
 function LfgService:BumpGroupGeneration()
@@ -169,6 +170,7 @@ function LfgService:GetActivity(id)
     return self.activityHash[id]
 end
 
+-- 置灰留着的过期行也在列表里、也算数（跟浏览页“队伍总数：显示/全部”的左边那个数同口径），刷新后归零。
 function LfgService:GetActivityCount()
     return #self.activityList
 end
@@ -191,6 +193,52 @@ end
 
 function LfgService:IsActivityRemoved(id)
     return self.activityRemoved[id]
+end
+
+-- 设置页“保留过期队伍”（KEEP_EXPIRED_GROUPS，账号级，默认关）。正在进行的申请不留：申请状态还要跟着暴雪走，
+-- 冻结条/置顶靠它放手，按原来的样子拿掉。
+function LfgService:ShouldKeepExpired(activity)
+    if not MEETINGSTONE_UI_DB.KEEP_EXPIRED_GROUPS then
+        return false
+    end
+    return not (activity:IsApplication() and not activity:IsApplicationFinished())
+end
+
+-- 队伍过期/下架/满员：行留在列表原位、置灰，不能点。记成已删除，这一轮后面的单条更新不会再改它、也不会把它当新队伍加回来；
+-- 下一次整轮搜索（刷新、重新搜、换分类）列表整个重建，过期行跟着清空。同一支队伍只有一个对象，不会重复留。
+function LfgService:ExpireActivity(id, activity)
+    self.activityRemoved[id] = true
+    if activity:IsExpired() then
+        return
+    end
+    activity:SetExpired()
+    self.expiredCount = (self.expiredCount or 0) + 1
+    self:BumpListVersion()
+end
+
+-- 开关关掉：留着的过期行当场拿掉，跟没开过一样。
+function LfgService:PurgeExpired()
+    if not self.expiredCount or self.expiredCount == 0 then
+        return
+    end
+    local list = self.activityList
+    for i = #list, 1, -1 do
+        local activity = list[i]
+        if activity:IsExpired() then
+            table.remove(list, i)
+            self.activityHash[activity:GetID()] = nil
+        end
+    end
+    self.expiredCount = 0
+    self:BumpListVersion()
+    self:SendMessage('MEETINGSTONE_ACTIVITIES_COUNT_UPDATED', self:GetActivityCount())
+    self:NotifyListUpdated()
+end
+
+function LfgService:MEETINGSTONE_EXTRA_CHANGED(_, key, value)
+    if key == 'KEEP_EXPIRED_GROUPS' and not value then
+        self:PurgeExpired()
+    end
 end
 
 function LfgService:UpdateActivity(id)
@@ -244,7 +292,11 @@ function LfgService:UpdateActivity(id)
         end
         if result == false then
             self.perf.removed = self.perf.removed + 1
-            self:RemoveActivity(id)
+            if self:ShouldKeepExpired(activity) then
+                self:ExpireActivity(id, activity)
+            else
+                self:RemoveActivity(id)
+            end
         elseif itemLevelWasValid and not activity:IsItemLevelValid()
             and not (activity:IsApplication() and not activity:IsApplicationFinished())
             and not activity:IsSelf() and not activity:IsInActivity() then
@@ -293,6 +345,12 @@ function LfgService:_CacheActivity(id, onlyApplication)
     -- 同职业同职责换了人的话，用户点刷新也还是旧名单。读不到（UNSET）的不换，换了成员缓存会去读secret的成员表。
     if pooled and result == true then
         activity:BumpRosterVersion()
+    end
+    -- 上一轮留着的过期行，这一轮又读到了正常的（重新挂上）：去掉过期标记，按正常行显示。
+    -- 版本号也要涨：SetExpired涨过一次，状态图标/提示框按版本号缓存的是过期时的样子，字段没变的话Update不会再涨。
+    if activity.expired then
+        activity.expired = nil
+        activity.revision = (activity.revision or 0) + 1
     end
     self.activityPool[id] = activity
     self.activityPoolSeen[id] = self.activityPoolGen
@@ -352,6 +410,8 @@ function LfgService:LFG_LIST_SEARCH_RESULTS_RECEIVED(event, reason)
     table.wipe(self.activityList)
     table.wipe(self.activityHash)
     table.wipe(self.activityRemoved)
+    -- 整轮重建：留着的过期行一起清掉。
+    self.expiredCount = 0
     local roundIds = self.roundResultIds
     table.wipe(roundIds)
     -- 上一轮攒下的待更新项作废，搜索在途时记下的也一样：整轮重建会按现在的状态全部重读。
@@ -370,7 +430,7 @@ function LfgService:LFG_LIST_SEARCH_RESULTS_RECEIVED(event, reason)
     self.inSearch = false
     local applications = C_LFGList.GetApplications()
 
-    self.activityApps = self.activityApps or {} 
+    self.activityApps = self.activityApps or {} --abyui 9.1.5 applications also in SearchResults
     table.wipe(self.activityApps)
 
     for _, id in ipairs(applications) do

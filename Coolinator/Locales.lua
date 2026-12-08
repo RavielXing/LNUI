@@ -1,4 +1,4 @@
-
+---@class addonTableCoolinator
 local addonTable = select(2, ...)
 local Locales = {
   enUS = {},
@@ -237,6 +237,8 @@ L["SELECT"] = "Select"
 L["TICKS"] = "Ticks"
 L["SPELL_COST_X"] = "Spell cost %d"
 L["STACK_COSTS"] = "Stack costs"
+L["TARGET_WIDTH"] = "Target width"
+L["TARGET_HEIGHT"] = "Target height"
 
 L["SETTING_CHANGED_THAT_REQUIRES_A_RELOAD"] = "Setting changed that requires a reload."
 
@@ -342,7 +344,7 @@ L["ADD"] = "新增"
 L["ADD_ID"] = "新增 ID"
 L["ALIGN_X"] = "對齊%s"
 L["ALIGNMENT"] = "對齊方式"
-
+--[[Translation missing --]]
 L["APPLICATIONS"] = "Applications"
 L["ARCANE_FLURRY"] = "秘法亂舞"
 L["ARE_YOU_SURE_CLEAR_ANCHORS"] = "確認要清除定位點嗎？"
@@ -375,11 +377,11 @@ L["CENTER"] = "置中"
 L["CENTER_HORIZONTAL"] = "水平置中"
 L["CENTER_VERTICAL"] = "垂直置中"
 L["CHANNELING"] = "引導中"
-
+--[[Translation missing --]]
 L["CHARGED_BORDER_COLOR"] = "Charged border color"
-
+--[[Translation missing --]]
 L["CHARGED_FOREGROUND_COLOR"] = "Charged foreground color"
-
+--[[Translation missing --]]
 L["CHARGES"] = "Charges"
 L["CHOOSE_A_NEW_DESIGN_NAME"] = "輸入新設計名稱"
 L["CHOOSE_ABILITY"] = "選擇技能"
@@ -452,9 +454,9 @@ L["GLOW_COLOR"] = "發光顏色"
 L["GROUP"] = "群組"
 L["GROW_FROM"] = "增長方向"
 L["HAS_TARGET"] = "有目標時"
-
+--[[Translation missing --]]
 L["HAS_TARGET_ASSIST"] = "Has Target (Assist)"
-
+--[[Translation missing --]]
 L["HAS_TARGET_ATTACK"] = "Has Target (Attack)"
 L["HEIGHT"] = "高度"
 L["HIDE"] = "隱藏"
@@ -487,7 +489,7 @@ L["MAELSTROM_WEAPON"] = "漩渦武器"
 L["MAIN_HAND"] = "主手"
 L["MAKE_NEW"] = "新建"
 L["MARCHING_ANTS_GLOW"] = "虛線發光"
-
+--[[Translation missing --]]
 L["MAX"] = "Max"
 L["MISSING_DESIGN_X"] = "\"%s\" 設計不存在"
 L["MOUNT"] = "坐騎"
@@ -497,16 +499,16 @@ L["NEW_DESIGN"] = "新設計"
 L["NEW_PROFILE_BLANK"] = "新設定（空白）"
 L["NEW_PROFILE_CLONE"] = "新設定（複製目前）"
 L["NO_TARGET"] = "無目標"
-
+--[[Translation missing --]]
 L["NO_TARGET_ASSIST"] = "No Target (Assist)"
-
+--[[Translation missing --]]
 L["NO_TARGET_ATTACK"] = "No Target (Attack)"
 L["NONE"] = "無"
 L["NONE_SET"] = "未設定"
-
+--[[Translation missing --]]
 L["NOTHING"] = "Nothing"
 L["NOTHING_IN_SLOT"] = "格子為空"
-
+--[[Translation missing --]]
 L["NUMBER_PAD_X"] = "N%s"
 L["OFF_HAND"] = "副手"
 L["OFF_MOUNT"] = "不在坐騎上"
@@ -528,9 +530,9 @@ L["PROFILE"] = "設定檔"
 L["PROFILES"] = "設定檔"
 L["PVP"] = "PvP"
 L["RAID"] = "團隊副本"
-
+--[[Translation missing --]]
 L["RANGE_CHECKING"] = "Range checking"
-
+--[[Translation missing --]]
 L["RANGED"] = "Ranged"
 L["READY_BORDER_COLOR"] = "準備就緒的邊框顏色"
 L["READY_FOREGROUND_COLOR"] = "準備就緒的前景顏色"
@@ -541,7 +543,7 @@ L["RESTED"] = "休息狀態"
 L["REVERSE"] = "反轉"
 L["REVERSE_GLOW"] = "反向發光"
 L["RIGHT"] = "右"
-
+--[[Translation missing --]]
 L["ROTATE"] = "Rotate"
 L["SAFE"] = "安全"
 L["SAFE_COLOR"] = "安全顏色"
@@ -556,7 +558,7 @@ L["SHOW_GCD_SWIPE"] = "顯示公共冷卻動畫"
 L["SHOW_ICON"] = "顯示圖示"
 L["SHOW_KEYBINDINGS"] = "顯示快捷鍵"
 L["SHOW_OUTLINE"] = "顯示邊框"
-
+--[[Translation missing --]]
 L["SHOW_PANDEMIC"] = "Show pandemic"
 L["SHOW_SHADOW"] = "顯示陰影"
 L["SHOW_SWIPE"] = "顯示過渡動畫"
@@ -573,7 +575,7 @@ L["SLASH_REGEN_HELP"] = "在目前角色上套用你的設計重新開始"
 L["SLASH_RESET"] = "重置"
 L["SLASH_RESET_HELP"] = "重置所有 Coolinator 的設定檔，然後重新載入。"
 L["SLASH_UNKNOWN_COMMAND"] = "未知指令 '%s'"
-
+--[[Translation missing --]]
 L["SPACER"] = "Spacer"
 L["SPEC_MISMATCH_IN_BLIZZARD_CDM"] = "暴雪冷卻管理器中的專精資料不符"
 L["SPELL_RANK"] = "法術等級"
@@ -584,7 +586,7 @@ L["STACKS_PIPS"] = "疊層 (點狀)"
 L["START"] = "起始"
 L["STATIC_GLOW"] = "靜態發光"
 L["STYLE"] = "樣式"
-
+--[[Translation missing --]]
 L["SWING"] = "Swing"
 L["SWIPE_COLOR"] = "過渡動畫顏色"
 L["TARGET"] = "目標"

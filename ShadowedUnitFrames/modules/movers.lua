@@ -1,4 +1,4 @@
-﻿
+﻿-- I am undecided if this is a brilliant idea or an insane one
 local L = ShadowUF.L
 local Movers = {}
 local originalEnvs = {}
@@ -11,6 +11,7 @@ local testConfigEnv
 local testOriginalEnvs = {}
 ShadowUF:RegisterModule(Movers, "movers")
 
+-- This is the fun part, the env to fake units and make them show up as examples
 local function getValue(func, unit, value)
 	unit = string.gsub(unit, "(%d+)", "")
 	if( unitConfig[func .. unit] == nil ) then unitConfig[func .. unit] = value end
@@ -25,7 +26,7 @@ local function createConfigEnv()
 		GetComboPoints = function() return MAX_COMBO_POINTS end,
 		HasPetUI = function() return true, true end,
 		C_PetInfo = (C_PetInfo and C_PetInfo.GetPetHappiness) and setmetatable({
-
+			-- Table fakes skip the test env's unit gate, so this one keeps the gate itself
 			GetPetHappiness = function(unit)
 				if( Movers.isEnabled or Movers.testModeUnits[unit] ) then
 					return getValue("GetPetHappiness", "pet", math.random(1, 3)), 100, 0
@@ -117,7 +118,7 @@ local function createConfigEnv()
 		UnitThreatSituation = function() return 0 end,
 		UnitDetailedThreatSituation = function() return nil end,
 		UnitCastingInfo = function(unit)
-
+			-- 1 -> 10: spell, displayName, icon, startTime, endTime, isTradeSkill, castID, notInterruptible, spellID
 			local data = unitConfig["UnitCastingInfo" .. unit] or {}
 			if( not data[5] or GetTime() < data[5] ) then
 				data[1] = L["Test spell"]
@@ -165,10 +166,10 @@ local function createConfigEnv()
 			local auraType = mod == 0 and "Magic" or mod == 1 and "Curse" or mod == 2 and "Poison" or mod == 3 and "Disease" or "none"
 			return L["Test Aura"], texture, id, auraType, 0, 0, "player", id % 6 == 0
 		end,
-
+		-- Modern WoW 11.0+ aura API mock
 		AuraUtil = setmetatable({
 			ForEachAura = function(unit, filter, maxCount, func, usePackedAura)
-
+				-- Generate mock auras for preview
 				local count = math.min(maxCount or 8, 8)
 				for i = 1, count do
 					local mod = i % 5
@@ -221,6 +222,8 @@ local function createConfigEnv()
 	})
 end
 
+-- Child units have to manually be added to the list to make sure they function properly
+-- For the party header in placeholder mode, the 5th SGH child is always created (via startingIndex=-4) and represents the player slot when units.party.showPlayer is on.
 local function prepareChildUnits(header, ...)
 	local isParty = header.unitType == "party"
 	local showPlayer = isParty and ShadowUF.db.profile.units.party.showPlayer
@@ -229,7 +232,8 @@ local function prepareChildUnits(header, ...)
 		local frame = select(i, ...)
 		if( frame.unitType ) then
 			if( isParty and i == 5 ) then
-
+				-- The extra slot used to mirror the live showPlayer behavior.
+				-- We use a fake "party5" unit so testConfigEnv's digit-stripping routes API calls through the "party" testModeUnits entry and the standalone player frame stays unaffected.
 				ShadowUF.Units.frameList[frame] = true
 				frame.placeholderUnit = "party5"
 				frame:SetAttribute("unit", "party5")
@@ -272,6 +276,8 @@ local function OnLeave(self)
 	GameTooltip:Hide()
 end
 
+-- Unlocking every frame at once blows past one execution's CPU budget
+-- Steps are queued per module (unit type) and drained over as many ticks as needed
 local STAGE_BUDGET = 6
 local stageQueue, stageHead, stageTail, stageDriver = {}, 1, 0
 
@@ -281,7 +287,7 @@ local function queueStage(step)
 end
 
 local function runStages()
-
+	-- Combat can start mid drain, the remaining steps are protected calls and the lock watcher restores everything anyway
 	if( InCombatLockdown() ) then
 		stageQueue, stageHead, stageTail = {}, 1, 0
 		stageDriver:Hide()
@@ -294,12 +300,14 @@ local function runStages()
 		stageQueue[stageHead] = nil
 		stageHead = stageHead + 1
 
+		-- A step with more work than fits a slice hands back a continuation, it goes in front to keep phase order
 		local continuation = step()
 		if( continuation ) then
 			stageHead = stageHead - 1
 			stageQueue[stageHead] = continuation
 		end
 
+		-- Another addon can restart the profiler under us, a negative delta just ends the slice
 		local elapsed = debugprofilestop() - started
 		if( elapsed < 0 or elapsed >= STAGE_BUDGET ) then return end
 	end
@@ -308,6 +316,7 @@ local function runStages()
 	stageDriver:Hide()
 end
 
+-- Teardown steps cannot be dropped, run everything now (continuations included)
 local function flushStages()
 	while( stageHead <= stageTail ) do
 		local step = stageQueue[stageHead]
@@ -328,6 +337,7 @@ local function flushStages()
 	end
 end
 
+-- armFlush is set by teardown drains, their protected calls must complete inside the regen window if combat starts
 local function startStages(armFlush)
 	if( not stageDriver ) then
 		stageDriver = CreateFrame("Frame")
@@ -344,6 +354,7 @@ local function startStages(armFlush)
 	stageDriver:Show()
 end
 
+-- Anything still queued belongs to the state we are leaving
 local function cancelStages()
 	stageQueue, stageHead, stageTail = {}, 1, 0
 	if( stageDriver ) then
@@ -352,6 +363,8 @@ local function cancelStages()
 	end
 end
 
+-- The combat auto-lock keeps only the protected teardown inside the regen window, the per-type reloads replay here
+-- Bounded drain no matter how big the setup grows; if combat re-enters mid replay the queue drops and the next config action re-lays out
 local lockReloadWatcher
 local function armLockReloads()
 	if( not lockReloadWatcher ) then
@@ -367,6 +380,7 @@ local function armLockReloads()
 	lockReloadWatcher:RegisterEvent("PLAYER_REGEN_ENABLED")
 end
 
+-- Test mode mirrors the unlock auto-lock: protected teardown inside the regen window, reloads replay at regen
 local testLockWatcher
 local function armTestLock()
 	if( not testLockWatcher ) then
@@ -399,6 +413,7 @@ local function disarmTestLock()
 	end
 end
 
+-- Split and single raid headers both survive a mode switch, only the set the config asks for may be shown
 local function isHeaderConfigured(header)
 	if( header.splitParent ) then
 		local config = ShadowUF.db.profile.units[header.splitParent]
@@ -410,6 +425,7 @@ local function isHeaderConfigured(header)
 	return true
 end
 
+-- Raid may be spread over one header per group, the alias key is skipped so each header comes up once
 local function getUnitHeaders(unitType, configuredOnly)
 	local headers = {}
 	for key, header in pairs(ShadowUF.Units.headerFrames) do
@@ -422,7 +438,8 @@ local function getUnitHeaders(unitType, configuredOnly)
 end
 
 local function setupConfigHeader(header, movable)
-
+	-- Force show headers hidden by state monitors
+	-- so SecureGroupHeaderTemplate creates children with negative startingIndex
 	if( ShadowUF.db.profile.units[header.unitType].enabled and not header:IsShown() ) then
 		header:Show()
 	end
@@ -446,7 +463,7 @@ local function setupConfigHeader(header, movable)
 
 		header:SetAttribute("startingIndex", -math.min(config.maxColumns * config.unitsPerColumn, maxUnits) + 1)
 	elseif( ShadowUF[header.unitType .. "Units"] ) then
-
+		-- Party gets an extra slot to host the placeholder player frame
 		local extra = (header.unitType == "party") and 1 or 0
 		header:SetAttribute("startingIndex", -#(ShadowUF[header.unitType .. "Units"]) + 1 - extra)
 	end
@@ -458,11 +475,12 @@ end
 
 local function setupConfigFrame(frame)
 	if( frame.configMode ) then
-
+		-- Units visible, but it's not supposed to be
 		if( frame:IsVisible() and ( not ShadowUF.db.profile.units[frame.unitType].enabled or frame.isPlaceholderHidden ) ) then
 			RegisterUnitWatch(frame, frame.hasStateWatch)
 			if( not UnitExists(frame.unitSUF) ) then frame:Hide() end
 
+		-- Unit's not visible and it's enabled so it should
 		elseif( not frame.isPlaceholderHidden and not frame:IsVisible() and ShadowUF.db.profile.units[frame.unitType].enabled ) then
 			UnregisterUnitWatch(frame)
 
@@ -523,7 +541,7 @@ local function setupUnits(unitType)
 end
 
 function Movers:Enable()
-
+	-- Header attributes are protected, unlocking has to wait for the regen
 	if( InCombatLockdown() ) then
 		ShadowUF.db.profile.locked = true
 		ShadowUF:Print(L["Unit frames cannot be unlocked while in combat."])
@@ -532,13 +550,14 @@ function Movers:Enable()
 		return
 	end
 
+	-- Clear any active test modes before entering full config mode
 	if( next(self.testModeUnits) ) then
 		disarmTestLock()
 		for func, env in pairs(testOriginalEnvs) do
 			setfenv(func, env)
 			testOriginalEnvs[func] = nil
 		end
-
+		-- Full teardown, not just flag clearing: the config setup re-snapshots originalUnit/originalOnUpdate and must not capture faked values
 		for frame in pairs(ShadowUF.Units.frameList) do
 			if( self.testModeUnits[frame.unitType] and frame.configMode ) then
 				teardownTestFrame(frame)
@@ -553,6 +572,7 @@ function Movers:Enable()
 
 	createConfigEnv()
 
+	-- Setup the test env
 	if( not self.isEnabled ) then
 		for _, func in pairs(ShadowUF.tagFunc) do
 			if( type(func) == "function" ) then
@@ -573,9 +593,11 @@ function Movers:Enable()
 		end
 	end
 
+	-- Config mode is on from here, the display streams in over the next few ticks
 	self.isEnabled = true
 	cancelStages()
 
+	-- One step per header: zone headers are force created here, then the secure template spawns its children
 	local headerKeys, seenHeader = {}, {}
 	for key in pairs(ShadowUF.Units.headerFrames) do
 		if( key ~= "raidParent" ) then
@@ -600,6 +622,7 @@ function Movers:Enable()
 		end)
 	end
 
+	-- Then the frames themselves, one module at a time, time-boxed per frame so a 6+6 aura profile cannot overflow a slice
 	for _, unitType in ipairs(ShadowUF.unitList) do
 		local pending
 		local function step()
@@ -627,6 +650,7 @@ function Movers:Enable()
 		queueStage(step)
 	end
 
+	-- Child units are created along the way, one last sweep picks up whatever appeared
 	queueStage(function() setupUnits() end)
 
 	queueStage(function()
@@ -640,6 +664,7 @@ function Movers:Enable()
 
 	startStages()
 
+	-- Don't show the dialog if the configuration is opened through the configmode spec
 	if( not self.isConfigModeSpec ) then
 		self:CreateInfoFrame()
 		self.infoFrame:Show()
@@ -692,7 +717,7 @@ teardownTestFrame = function(frame)
 		frame:SetAttribute("statehidden", nil)
 		frame:Show()
 	end
-
+	-- Restore before clearing placeholderUnit, the attribute cascade must still see the flag to skip ghost children
 	frame:SetAttribute("unit", frame.originalUnit)
 	frame.placeholderUnit = nil
 	frame:SetScript("OnEvent", frame:IsVisible() and ShadowUF.Units.OnEvent or nil)
@@ -723,7 +748,7 @@ local function teardownConfigFrame(frame)
 	frame.menu = frame.originalMenu
 	frame.originalMenu = nil
 	frame.Hide = frame.originalHide
-
+	-- Restore before clearing placeholderUnit, the attribute cascade must still see the flag to skip ghost children
 	frame:SetAttribute("unit", frame.originalUnit)
 	frame.placeholderUnit = nil
 	frame:SetScript("OnDragStop", nil)
@@ -747,6 +772,7 @@ function Movers:Disable(immediate, deferReloads)
 	if( not self.isEnabled ) then return nil end
 	immediate = immediate or InCombatLockdown()
 
+	-- Whatever is left of the unlock belongs to the state we are leaving
 	cancelStages()
 
 	for func, env in pairs(originalEnvs) do
@@ -793,6 +819,7 @@ function Movers:Disable(immediate, deferReloads)
 
 	queueStage(function() ShadowUF.Units:CheckPlayerZone(true) end)
 
+	-- Defer heavy Layout, reload until combat ends
 	if( deferReloads ) then
 		armLockReloads()
 	else
@@ -802,10 +829,11 @@ function Movers:Disable(immediate, deferReloads)
 	end
 
 	queueStage(function()
-
+		-- Don't store these so everything can be GCed
 		unitConfig = {}
 	end)
 
+	-- The auto-lock watcher fires inside the regen window, protected teardown must finish before the lockdown
 	if( immediate ) then
 		flushStages()
 	else
@@ -819,11 +847,14 @@ function Movers:Disable(immediate, deferReloads)
 	self.isConfigModeSpec = nil
 	self.isEnabled = nil
 
+	-- Clear any active test modes since config mode restores everything
 	disarmTestLock()
 	wipe(self.testModeUnits)
 	self.testModeEnvActive = false
 end
 
+-- Shows a full placeholder frame for a specific unit type
+-- Uses a separate testConfigEnv that only fakes data for test mode unit types
 Movers.testModeUnits = {}
 Movers.testModeEnvActive = false
 
@@ -831,15 +862,17 @@ local function createTestConfigEnv()
 	if( testConfigEnv ) then return end
 	createConfigEnv()
 
+	-- Build an env that delegates to configEnv fakes only for test mode unit types and to _G for everything else.
 	local cache = {}
 	testConfigEnv = setmetatable({}, {
 		__index = function(tbl, key)
-
+			-- Check cache first
 			if( cache[key] ~= nil ) then return cache[key] end
 
 			local fakeVal = rawget(configEnv, key)
 			local realVal = _G[key]
 
+			-- If the fake is a function and so is the real one, create a smart wrapper
 			if( type(fakeVal) == "function" and type(realVal) == "function" ) then
 				cache[key] = function(firstArg, ...)
 					if( type(firstArg) == "string" ) then
@@ -853,6 +886,7 @@ local function createTestConfigEnv()
 				return cache[key]
 			end
 
+			-- For non-functions or fake-only values, use fake if available
 			local val = fakeVal ~= nil and fakeVal or realVal
 			cache[key] = val
 			return val
@@ -860,6 +894,7 @@ local function createTestConfigEnv()
 		__newindex = function(tbl, key, value) _G[key] = value end,
 	})
 
+	-- UnitExists must always be overridden (no first-arg unit type matching needed for some calls)
 	cache["UnitExists"] = function(unit)
 		if( type(unit) == "string" ) then
 			local ut = string.gsub(unit, "(%d+)", "")
@@ -876,6 +911,7 @@ function Movers:EnableTestMode(unitType)
 	armTestLock()
 	createTestConfigEnv()
 
+	-- setfenv all modules/tags into testConfigEnv (once, shared across test mode units)
 	if( not self.testModeEnvActive ) then
 		for _, func in pairs(ShadowUF.tagFunc) do
 			if( type(func) == "function" ) then
@@ -898,9 +934,11 @@ function Movers:EnableTestMode(unitType)
 		self.testModeEnvActive = true
 	end
 
+	-- One step for the header, then the frames trickle in like the global unlock does
 	queueStage(function()
 		if( not Movers.testModeUnits[unitType] ) then return end
 
+		-- For header-based units, force-create and show the header
 		if( ShadowUF.Units.headerUnits[unitType] or ShadowUF.Units.zoneUnits[unitType] ) then
 			if( ShadowUF.Units.zoneUnits[unitType] ) then
 				ShadowUF.Units:InitializeFrame(unitType)
@@ -912,6 +950,7 @@ function Movers:EnableTestMode(unitType)
 		end
 	end)
 
+	-- Activate placeholders on frames of this unit type, time-boxed per frame
 	local pending
 	local function frameStep()
 		if( not Movers.testModeUnits[unitType] ) then return end
@@ -948,6 +987,7 @@ function Movers:DisableTestMode(unitType, immediate, deferReloads)
 	self.testModeUnits[unitType] = nil
 	if( not next(self.testModeUnits) ) then disarmTestLock() end
 
+	-- Restore frames of this unit type, time-boxed per frame
 	local pending
 	local function frameStep()
 		if( not pending ) then
@@ -973,6 +1013,7 @@ function Movers:DisableTestMode(unitType, immediate, deferReloads)
 	end
 	queueStage(frameStep)
 
+	-- Restore every header of the unit type, a parked one may still carry the placeholders of an earlier mode
 	queueStage(function()
 		local headers = getUnitHeaders(unitType)
 		for _, header in ipairs(headers) do
@@ -985,6 +1026,8 @@ function Movers:DisableTestMode(unitType, immediate, deferReloads)
 		end
 	end)
 
+	-- If no more test mode units, restore all setfenv
+	-- Steps re-check the state, a test mode re-enabled during the drain keeps its environment
 	if( not next(self.testModeUnits) and self.testModeEnvActive ) then
 		queueStage(function()
 			if( next(Movers.testModeUnits) ) then return end
@@ -997,6 +1040,7 @@ function Movers:DisableTestMode(unitType, immediate, deferReloads)
 			unitConfig = {}
 		end)
 
+		-- The full reload is the heaviest part, one unit type per step; on combat entry it replays at regen instead
 		if( deferReloads ) then
 			armLockReloads()
 		else
@@ -1040,10 +1084,13 @@ OnDragStop = function(self)
 	self.isMoving = nil
 	self:StopMovingOrSizing()
 
+	-- When dragging the frame around, Blizzard changes the anchoring based on the closet portion of the screen
+	-- When a widget is near the top left it uses top left, near the left it uses left and so on, which messes up positioning for header frames
 	local scale = (self:GetScale() * UIParent:GetScale()) or 1
 	local position = ShadowUF.db.profile.positions[self.unitType]
 	local point, _, relativePoint, x, y = self:GetPoint()
 
+	-- Figure out the horizontal anchor
 	if( self.isHeaderFrame ) then
 		if( ShadowUF.db.profile.units[self.unitType].attribAnchorPoint == "RIGHT" ) then
 			x = self:GetRight()
@@ -1076,10 +1123,12 @@ OnDragStop = function(self)
 
 	ShadowUF.Layout:AnchorFrame(UIParent, self, ShadowUF.db.profile.positions[self.unitType])
 
+	-- Unlock the parent frame from the mover now too
 	if( self.parent ) then
 		ShadowUF.Layout:AnchorFrame(UIParent, self.parent, ShadowUF.db.profile.positions[self.parent.unitType])
 	end
 
+	-- Notify the configuration it can update itself now
 	local ACR = LibStub("AceConfigRegistry-3.0", true)
 	if( ACR ) then
 		ACR:NotifyChange("ShadowedUF")
@@ -1106,6 +1155,7 @@ end
 function Movers:CreateInfoFrame()
 	if( self.infoFrame ) then return end
 
+	-- Show an info frame that users can lock the frames through
 	local frame = CreateFrame("Frame", nil, UIParent, BackdropTemplateMixin and "BackdropTemplate" or nil)
 	frame:SetClampedToScreen(true)
 	frame:SetWidth(300)
@@ -1117,7 +1167,7 @@ function Movers:CreateInfoFrame()
 	frame:SetScript("OnEvent", function(f)
 		if( not ShadowUF.db.profile.locked and f:IsVisible() ) then
 			ShadowUF.db.profile.locked = true
-
+			-- Combat is starting, the protected teardown must run inside this event's window, the reloads replay at regen
 			Movers:Disable(true, true)
 
 			DEFAULT_CHAT_FRAME:AddMessage(L["You have entered combat, unit frames have been locked."])

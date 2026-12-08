@@ -1,12 +1,12 @@
+--[[
+    Housing Codex - DropsTab.lua
+    Drop sources tab with Category > Source hierarchy.
+    Left panel: source categories (Drops, Bosses, Treasure)
+    Right panel: source entries with decor items
 
-
-
-
-
-
-
-
-
+    Shared framework lives in TabBaseMixin (TabBase.lua).
+    This file provides config and the per-tab SetupSourceRow override.
+]]
 
 local _, addon = ...
 
@@ -43,7 +43,7 @@ DropsTab.cfg = {
     searchFallbackToVisibleCategory = true,
 }
 
-
+-- Instance state (must be per-tab, not on mixin)
 DropsTab.frame = nil
 DropsTab.toolbar = nil
 DropsTab.categoryPanel = nil
@@ -63,9 +63,9 @@ DropsTab.selectedDecorId = nil
 DropsTab.toolbarLayout = nil
 DropsTab.filterContainer = nil
 
-
-
-
+--------------------------------------------------------------------------------
+-- SetupSourceRow (per-tab override — simple drop source display)
+--------------------------------------------------------------------------------
 
 local function CopySourceDataWithDecorIds(sourceData, decorIds)
     local copy = {}
@@ -120,7 +120,7 @@ function DropsTab:SetupSourceRow(frame, elementData)
     frame.sourceName:SetTextColor(unpack(COLORS.SOURCE_NAME_GOLD))
     addon:SetFontSize(frame.sourceName, 14, "")
 
-    
+    -- Progress
     local owned = self:GetVisibleSourceCollectionProgress(elementData)
     frame.sourceProgress:SetText(string.format("%d/%d", owned, decorCount))
     local progressComplete = owned == decorCount and decorCount > 0
@@ -162,9 +162,9 @@ function DropsTab:GetVisibleSourceElement(sourceData, category, filter, searchTe
     return nil
 end
 
-
-
-
+--------------------------------------------------------------------------------
+-- Event Handlers
+--------------------------------------------------------------------------------
 
 DropsTab:RegisterTabVisibility("DROPS")
 

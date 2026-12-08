@@ -1,4 +1,4 @@
-
+-- Locale
 local AceLocale = LibStub:GetLibrary("AceLocale-3.0");
 local AL = AceLocale:NewLocale("RareScanner", "zhCN", false);
 
@@ -2163,8 +2163,20 @@ AL["MAP_MENU_FILTER_CONTAINERS_REPEATABLE"] = "过滤可重复宝箱"
 AL["MAP_MENU_FILTER_DESELECT"] = "取消选择过滤："
 AL["MAP_MENU_FILTER_EVENTS"] = "此地图中的事件"
 AL["MAP_MENU_FILTER_MAPS"] = "此地图中的地图"
+AL["MAP_MENU_FILTER_MINIEVENT"] = "过滤 %s 图标"
 AL["MAP_MENU_FILTER_NPCS"] = "此地图中的NPC"
 AL["MAP_MENU_FILTER_WEEKLY_REP_FILTER"] = "过滤今日不给声望的稀有 NPC"
+AL["MAP_MENU_MINIEVENT_AIR_PRIMALSTORM"] = "空气原始风暴稀有 NPC"
+AL["MAP_MENU_MINIEVENT_DREAMSEED"] = "梦境之种宝箱"
+AL["MAP_MENU_MINIEVENT_DREAMSURGE"] = "梦涌稀有 NPC"
+AL["MAP_MENU_MINIEVENT_EARTH_PRIMALSTORM"] = "大地原始风暴稀有 NPC"
+AL["MAP_MENU_MINIEVENT_FACTION_LIBRARIAN"] = "[阵营图书管理员]"
+AL["MAP_MENU_MINIEVENT_FIRE_PRIMALSTORM"] = "火焰原始风暴稀有 NPC"
+AL["MAP_MENU_MINIEVENT_FYRAKK"] = "菲莱克突袭稀有 NPC"
+AL["MAP_MENU_MINIEVENT_HUNTING_PARTY"] = "洪荒狩猎稀有 NPC"
+AL["MAP_MENU_MINIEVENT_WARCRAFT_RUMBLE"] = "魔兽大作战联动宝箱"
+AL["MAP_MENU_MINIEVENT_WATER_PRIMALSTORM"] = "冰霜原始风暴稀有 NPC"
+AL["MAP_MENU_MINIEVENT_WORLDSOUL"] = "[世界之魂的回忆] 稀有 NPC"
 AL["MAP_MENU_OTHERS"] = "其它图标"
 AL["MAP_MENU_RARE_NPCS"] = "稀有 NPC 图标"
 AL["MAP_MENU_REFRESH_ROUTE"] = "重新计算稀有路径"
@@ -2173,90 +2185,28 @@ AL["MAP_MENU_ROUTES_TITLE"] = "路径："
 AL["MAP_MENU_SHOW"] = "显示："
 AL["MAP_MENU_SHOW_ACHIEVEMENT_CONTAINERS"] = "在地图上显示未完成的成就容器图标"
 AL["MAP_MENU_SHOW_ACHIEVEMENT_RARE_NPCS"] = "在地图上显示未完成的成就稀有 NPC 图标"
-AL["MAP_MENU_SHOW_AIR_PRIMALSTORM_RARE_NPCS"] = "在地图上显示空气原始风暴稀有 NPC 图标"
-AL["MAP_MENU_SHOW_BALLAD_LIU_LANG_CONTAINERS"] = "在地图上显示 [刘浪之歌] 图标"
-AL["MAP_MENU_SHOW_BETWEEN_SAUROK_HARD_PLACE_CONTAINERS"] = "在地图上显示 [蜥蜴人与困境] 图标"
-AL["MAP_MENU_SHOW_BIBLO_ARCHIVIST_CONTAINERS"] = "在地图上显示 [书目管理员] 图标"
-AL["MAP_MENU_SHOW_BOOKWORM_CONTAINERS"] = "在地图上显示 [书虫] 图标"
-AL["MAP_MENU_SHOW_CHRONICLER_HARANIR_CONTAINERS"] = "在地图上显示 [哈籁尼尔史学家] 图标"
 AL["MAP_MENU_SHOW_COMPLETED_EVENTS"] = "在地图上显示已完成的事件图标"
 AL["MAP_MENU_SHOW_CONTAINERS"] = "在地图上显示宝箱图标"
 AL["MAP_MENU_SHOW_CUSTOM_NPC_GROUP"] = "在地图上显示自定义 NPC 分组 '%s' 的图标。"
-AL["MAP_MENU_SHOW_DARK_HEART_MOGU_CONTAINERS"] = "在地图上显示 [魔古的黑心] 图标"
 AL["MAP_MENU_SHOW_DEAD_RARE_NPCS"] = "在地图上显示击杀的稀有 NPC 图标"
 AL["MAP_MENU_SHOW_DRAGON_GLYPHS"] = "显示地图上巨龙魔符图标"
-AL["MAP_MENU_SHOW_DREAMSEED_CONTAINERS"] = "在地图上显示梦境之种宝箱图标"
-AL["MAP_MENU_SHOW_DREAMSURGE_RARE_NPCS"] = "在地图上显示梦涌稀有 NPC 图标。"
-AL["MAP_MENU_SHOW_DUST_EM_OFF_CONTAINERS"] = "在地图上显示 [掸去蛾尘] 图标"
-AL["MAP_MENU_SHOW_EARTH_PRIMALSTORM_RARE_NPCS"] = "在地图上显示大地原始风暴稀有 NPC 图标"
 AL["MAP_MENU_SHOW_EVENTS"] = "在地图上显示事件图标"
-AL["MAP_MENU_SHOW_EVERSONG_WOODS_CONTAINERS"] = "在地图上显示 [永歌森林的宝藏] 图标"
-AL["MAP_MENU_SHOW_FACTION_LIBRARIAN_CONTAINERS"] = "在地图上显示[阵营图书管理员]图标"
-AL["MAP_MENU_SHOW_FIGHTER_NIGHTMAN_RARE_NPCS"] = "在地图上显示[夜幕斗士]图标"
-AL["MAP_MENU_SHOW_FIRE_PRIMALSTORM_RARE_NPCS"] = "在地图上显示火焰原始风暴稀有 NPC 图标"
-AL["MAP_MENU_SHOW_FISH_TALES_CONTAINERS"] = "在地图上显示 [锦鱼传] 图标"
 AL["MAP_MENU_SHOW_FRIENDLY_RARE_NPCS"] = "在地图上显示友善稀有 NPC 图标"
-AL["MAP_MENU_SHOW_FYRAKK_RARE_NPCS"] = "在地图上显示菲莱克突袭稀有 NPC 图标"
-AL["MAP_MENU_SHOW_GODS_MONSTERS_CONTAINERS"] = "在地图上显示[神祇与妖魔]图标"
-AL["MAP_MENU_SHOW_HEART_MANTID_SWARM_CONTAINERS"] = "在地图上显示 [螳螂群之心] 图标"
-AL["MAP_MENU_SHOW_HIGH_PEAKS_EVERSONG_WOODS_CONTAINERS"] = "在地图上显示 [永歌森林：最高峰] 图标"
-AL["MAP_MENU_SHOW_HIGH_PEAKS_HARANDAR_CONTAINERS"] = "在地图上显示 [哈籁恩达尔：最高峰] 图标"
-AL["MAP_MENU_SHOW_HIGH_PEAKS_VOIDSTORM_CONTAINERS"] = "在地图上显示 [虚影风暴：最高峰] 图标"
-AL["MAP_MENU_SHOW_HIGH_PEAKS_ZUL_AMAN_CONTAINERS"] = "在地图上显示 [祖阿曼：最高峰] 图标"
-AL["MAP_MENU_SHOW_HONORED_DEAD_CONTAINERS"] = "在地图上显示 [受敬仰的亡者] 图标"
-AL["MAP_MENU_SHOW_HOZEN_IN_THE_MIST_CONTAINERS"] = "在地图上显示 [雾锁猢狲] 图标"
-AL["MAP_MENU_SHOW_HUNTING_PARTY_RARE_NPCS"] = "在地图上显示洪荒狩猎稀有 NPC 图标"
-AL["MAP_MENU_SHOW_IS_ANOTHER_MANS_TREASURE_CONTAINERS"] = "在地图上显示 [我之蜜糖] 图标"
-AL["MAP_MENU_SHOW_KHAZALGAR_LORE_CONTAINERS"] = "在地图上显示 [卡兹阿加剧情猎人] 图标"
-AL["MAP_MENU_SHOW_LEGEND_BREWFATHERS_CONTAINERS"] = "在地图上显示 [酒中仙传奇] 图标"
-AL["MAP_MENU_SHOW_MIDNIGHT_LORE_HUNTER_CONTAINERS"] = "在地图上显示 [至暗之夜剧情猎人] 图标"
-AL["MAP_MENU_SHOW_NINE_TENTHS_LAW_CONTAINERS"] = "在地图上显示 [十有八九为物权] 图标"
-AL["MAP_MENU_SHOW_NO_SO_QUICK_CONTAINERS"] = "在地图上显示 [慢速修复] 图标"
+AL["MAP_MENU_SHOW_MINIEVENT"] = "在地图上显示 %s 图标"
 AL["MAP_MENU_SHOW_NOT_DISCOVERED"] = "未发现的实体"
 AL["MAP_MENU_SHOW_NOT_DISCOVERED_CONTAINERS"] = "在地图上显示未发现容器图标"
 AL["MAP_MENU_SHOW_NOT_DISCOVERED_EVENTS"] = "在地图上显示未发现事件图标"
 AL["MAP_MENU_SHOW_NOT_DISCOVERED_OLD"] = "未发现的实体（旧资料片）"
 AL["MAP_MENU_SHOW_NOT_DISCOVERED_RARE_NPCS"] = "在地图上显示未发现稀有 NPC 图标"
 AL["MAP_MENU_SHOW_NOT_TRACKABLE_CONTAINERS"] = "在地图上显示不可追踪容器图标"
-AL["MAP_MENU_SHOW_NOTABLE_MACHINE_CONTAINERS"] = "在地图上显示 [知名机器] 图标"
 AL["MAP_MENU_SHOW_OPEN_CONTAINERS"] = "在地图上显示已打开容器图标"
 AL["MAP_MENU_SHOW_OTHER_CONTAINERS"] = "在地图上显示其他容器图标"
 AL["MAP_MENU_SHOW_OTHER_RARE_NPCS"] = "在地图上显示其他稀有 NPC 图标"
 AL["MAP_MENU_SHOW_PROFESSION_CONTAINERS"] = "在地图上显示专业容器图标"
 AL["MAP_MENU_SHOW_PROFESSION_RARE_NPCS"] = "在地图上显示专业稀有 NPC 图标"
 AL["MAP_MENU_SHOW_RARE_NPCS"] = "在地图上显示稀有 NPC 图标"
-AL["MAP_MENU_SHOW_READ_BETWEEN_LINES_CONTAINERS"] = "在地图上显示 [字里行间] 图标"
 AL["MAP_MENU_SHOW_RENOWN_CONTAINERS"] = "在地图上显示需要名望等级才能获得的宝箱图标"
 AL["MAP_MENU_SHOW_RENOWN_NPCS"] = "在地图上显示需要名望等级才能获得的稀有NPC图标"
-AL["MAP_MENU_SHOW_RICHES_OF_PANDARIA_CONTAINERS"] = "在地图上显示 [潘达利亚的财富] 图标"
-AL["MAP_MENU_SHOW_ROCKED_SLEEP_CONTAINERS"] = "在地图上显示 [石头摇篮曲] 图标"
-AL["MAP_MENU_SHOW_RUMBLES_THUNDER_CONTAINERS"] = "在地图上显示[雷电轰鸣]图标"
-AL["MAP_MENU_SHOW_SECRETS_KARESHI_CONTAINERS"] = "在地图上显示[卡雷什的秘密]图标"
-AL["MAP_MENU_SHOW_SEVEN_BUDENS_SHAOHAO_CONTAINERS"] = "在地图上显示 [少昊的七罪责] 图标"
-AL["MAP_MENU_SHOW_SHOOT_FIRST_LOOT_LATER_CONTAINERS"] = "在地图上显示 [打砸抢] 图标"
-AL["MAP_MENU_SHOW_SONG_YAUNGOL_CONTAINERS"] = "在地图上显示 [野牛人之歌] 图标"
-AL["MAP_MENU_SHOW_STUDENT_HISSTORY_CONTAINERS"] = "在地图上显示 [嘶语史学徒] 图标"
-AL["MAP_MENU_SHOW_TREASURES_AZJKAHET_CONTAINERS"] = "在地图上显示 [艾基-卡赫特的宝藏] 图标"
-AL["MAP_MENU_SHOW_TREASURES_AZSUNA_CONTAINERS"] = "在地图上显示 [阿苏纳的宝藏] 图标"
-AL["MAP_MENU_SHOW_TREASURES_COILED_ISLE_CONTAINERS"] = "在地图上显示 [盘卷之岛的宝藏] 图标"
-AL["MAP_MENU_SHOW_TREASURES_HALLOWFALL_CONTAINERS"] = "在地图上显示 [陨圣峪的宝藏] 图标"
-AL["MAP_MENU_SHOW_TREASURES_HARANDAR_CONTAINERS"] = "在地图上显示 [哈籁恩达尔的宝藏] 图标"
-AL["MAP_MENU_SHOW_TREASURES_HIGHMOUNTAIN_CONTAINERS"] = "在地图上显示 [至高岭的宝藏] 图标"
-AL["MAP_MENU_SHOW_TREASURES_ISLE_DORN_CONTAINERS"] = "在地图上显示 [多恩岛的宝藏] 图标"
-AL["MAP_MENU_SHOW_TREASURES_KARESH_CONTAINERS"] = "在地图上显示[卡雷什的宝藏]图标"
-AL["MAP_MENU_SHOW_TREASURES_RINGING_DEEPS_CONTAINERS"] = "在地图上显示 [喧鸣深窟宝藏] 图标"
-AL["MAP_MENU_SHOW_TREASURES_STORMHEIM_CONTAINERS"] = "在地图上显示 [风暴峡湾的宝藏] 图标"
-AL["MAP_MENU_SHOW_TREASURES_SURAMAR_CONTAINERS"] = "在地图上显示 [苏拉玛的宝藏] 图标"
-AL["MAP_MENU_SHOW_TREASURES_UNDERMINE_CONTAINERS"] = "在地图上显示 [安德麦宝藏] 图标"
-AL["MAP_MENU_SHOW_TREASURES_VALSHARAH_CONTAINERS"] = "在地图上显示 [瓦尔莎拉的宝藏] 图标"
-AL["MAP_MENU_SHOW_TREASURES_VOIDSTORM_CONTAINERS"] = "在地图上显示 [虚影风暴的宝藏] 图标"
-AL["MAP_MENU_SHOW_TREASURES_ZUL_AMAN_CONTAINERS"] = "在地图上显示 [祖阿曼的宝藏] 图标"
-AL["MAP_MENU_SHOW_WARCRAFT_RUMBLE_CONTAINERS"] = "在地图上显示魔兽大作战联动宝箱图标"
-AL["MAP_MENU_SHOW_WATER_PRIMALSTORM_RARE_NPCS"] = "在地图上显示冰霜原始风暴稀有 NPC 图标"
-AL["MAP_MENU_SHOW_WHAT_WORTH_FIGHITING_CONTAINERS"] = "在地图上显示 [为何而战] 图标"
-AL["MAP_MENU_SHOW_WORLDSOUL_RARE_NPCS"] = "显示在 [世界之魂的回忆] 中刷新的稀有 NPC。"
-AL["MAP_MENU_SHOW_ZANDALARI_PROFECY_CONTAINERS"] = "在地图上显示[赞达拉预言书]图标"
-AL["MAP_MENU_SMELLING_HISTORY_CONTAINERS"] = "在地图上显示 [嗅闻历史] 图标"
 AL["MAP_MENU_START_ROUTE"] = "显示稀有路径"
 AL["MAP_NEVER"] = "从不"
 AL["MAP_NOT_DISCOVERED_ICONS"] = "未发现实体"
@@ -3830,6 +3780,15 @@ AL["TELEMETRY_EXPORT_NO_DATA"] = "没有可导出的遥测数据。"
 AL["TELEMETRY_EXPORT_PORTAL"] = "遥测门户（点击选择）："
 AL["TELEMETRY_EXPORT_SUMMARY"] = "%d 条样本，%d 次击杀"
 AL["TELEMETRY_EXPORT_TITLE"] = "RareScanner 遥测数据导出"
+AL["TELEMETRY_INVITATION_ACCEPT"] = "现在上传"
+AL["TELEMETRY_INVITATION_TEXT"] = [=[自 12.1.7 补丁起，收集重生数据变得非常困难，因此您这几个月收集的数据非常宝贵。
+
+如果您能将这些数据上传到遥测门户，我们将不胜感激，这样就可以利用它们来优化重生时间。
+
+如果您现在不想上传，可以稍后使用命令 /rs telemetry export 来完成。
+
+非常感谢您的协作！]=]
+AL["TELEMETRY_INVITATION_TITLE"] = "RareScanner 遥测"
 AL["TELEMETRY_LAST_RESPAWN"] = "最后测量到的刷新：%s"
 AL["TELEMETRY_LEARNED_SCHEDULE"] = "学习到的时间表：每小时的 %s 分（服务器时间）"
 AL["TELEMETRY_NEXT_RESPAWN"] = "下次预计刷新：%s 后 (%s 服务器时间)"
@@ -3904,14 +3863,14 @@ AL["ZONE_943"] = "%s（战争前线）"
 AL["ZONES_FILTER"] = "地区过滤器"
 AL["ZONES_FILTERS_SEARCH_DESC"] = "输入地区名称过滤以下列表"
 
-	
+	-- CONTINENT names
 	AL["ZONES_CONTINENT_LIST"] = {
-		[9999] = "职业大厅"; 
-		[9998] = "暗月岛"; 
-		[9997] = "副本/场景战役"; 
-		[9996] = "团队副本"; 
-		[9995] = "未知"; 
-		[9994] = "海岛探险"; 
-		[9993] = "地下堡"; 
+		[9999] = "职业大厅"; --Class Halls
+		[9998] = "暗月岛"; --Darkmoon Island
+		[9997] = "副本/场景战役"; --Dungeons/Scenarios
+		[9996] = "团队副本"; --Raids
+		[9995] = "未知"; --Unknown
+		[9994] = "海岛探险"; --Expedition islands
+		[9993] = "地下堡"; --Delves
 	}
 end

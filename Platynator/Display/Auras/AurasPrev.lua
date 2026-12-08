@@ -1,4 +1,4 @@
-
+---@class addonTablePlatynator
 local addonTable = select(2, ...)
 
 local auraFormatter, _auraPlainFormatter = addonTable.Display.Utilities.GetAuraNumericFormatter()
@@ -228,7 +228,7 @@ function addonTable.Display.SetupLegacyAuras(self)
         xOffset = -step
       elseif details.direction == "RIGHT" then
         xOffset = step
-      else 
+      else -- CENTER
         xOffset = step
         currentX = -(math.min(#data, details.limit) - 1) * step / 2
       end

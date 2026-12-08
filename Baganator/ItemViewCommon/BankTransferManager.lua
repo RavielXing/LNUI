@@ -1,4 +1,4 @@
-
+---@class addonTableBaganator
 local addonTable = select(2, ...)
 
 addonTable.BankTransferManagerMixin = {}
@@ -99,6 +99,7 @@ function addonTable.BankTransferManagerMixin:Queue(bagID, slotID)
     end
   end
 
+  -- Tabs with specific items in them prioritised
   for tabIndex, tabDetails in ipairs(tabData) do
     local targets = addonTable.Transfers.GetBagsSlots({tabDetails.slots}, {indexes[tabIndex]})
     CheckStackTargets(targets)
@@ -106,7 +107,7 @@ function addonTable.BankTransferManagerMixin:Queue(bagID, slotID)
       break
     end
   end
-
+  -- Then scan for tabs with matching settings
   if not match then
     for tabIndex, tabDetails in ipairs(tabData) do
       local targets = addonTable.Transfers.GetBagsSlots({tabDetails.slots}, {indexes[tabIndex]})
@@ -119,6 +120,7 @@ function addonTable.BankTransferManagerMixin:Queue(bagID, slotID)
     end
   end
 
+  -- Fallback to current view
   if not match then
     local targets = addonTable.Transfers.GetCurrentBankSlots()
     CheckTargets(targets)

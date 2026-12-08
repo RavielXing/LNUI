@@ -3,6 +3,7 @@ local Dominos = LibStub('AceAddon-3.0'):GetAddon('Dominos')
 local CastBar = Addon.CastBar
 local TimerBarMenu = Addon.TimerBarMenu
 
+-- for demo spells without a cast time
 local DEMO_CAST_TIME = 3
 
 local function getSpellInfo(spellID)
@@ -12,8 +13,10 @@ local function getSpellInfo(spellID)
     end
 end
 
+-- in case the spellbook is mostly flyouts and future spells
 local RANDOM_SPELL_TRIES = 100
 
+-- some classic clients still have the old spellbook api
 local getRandomSpellID
 
 if C_SpellBook and C_SpellBook.GetSpellBookSkillLineInfo then
@@ -43,6 +46,7 @@ else
     end
 end
 
+-- a random spell, cast on repeat while the menu is open
 function CastBar:StartDemo()
     local spellID = getRandomSpellID()
     if not spellID then

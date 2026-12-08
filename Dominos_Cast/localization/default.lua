@@ -1,4 +1,5 @@
-﻿local L = LibStub("AceLocale-3.0"):NewLocale("Dominos-CastBar", "enUS", true)
+﻿-- Translations for Dominos Cast (English - Default Version)
+local L = LibStub("AceLocale-3.0"):NewLocale("Dominos-CastBar", "enUS", true)
 
 L.Border_FLAT = 'Flat'
 L.CastBarDisplayName = HUD_EDIT_MODE_CAST_BAR_LABEL

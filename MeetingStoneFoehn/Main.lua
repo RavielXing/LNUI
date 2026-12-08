@@ -138,6 +138,10 @@ DEFAULT_CONFIG = {
         PIN_APPLIED_GROUP = true,
         -- 老农粉丝的金色跑马灯（设置页叫“老农粉丝队伍流光效果”），浏览页和申请人列表都用（BrowseFanIcon.lua），默认开；没装老农时设置页不显示这一项。
         LAONONG_MARQUEE = true,
+        -- 设置页“界面”：悬浮窗申请摘要（DataBroker.lua）。队长挂着队伍、主窗关着时悬浮窗往下伸出申请人数和三个职责数，默认开。
+        BROKER_APPLICANT_SUMMARY = true,
+        -- 设置页“列表显示”：保留过期队伍（LfgService:ExpireActivity）。开着时过期/下架/满员的队伍置灰留在原位，刷新、重新搜索后清空，默认关。
+        KEEP_EXPIRED_GROUPS = false,
         -- 管理活动页的申请人过滤。specs是选中的专精（specID → true），职责圈、职业圈都按它推出来，不另存。
         -- mode：need只留选中的，avoid藏掉选中的，默认avoid。declineLog：自动拒绝时要不要在聊天框出一行，面板上不放开关。
         APPLICANT_FILTER = {
@@ -226,7 +230,7 @@ function Addon:OnInitialize()
     local lfgTooManyDialog = _G.StaticPopupDialogs['LFG_LIST_ENTRY_EXPIRED_TOO_MANY_PLAYERS']
     -- 只在简中客户端换成插件这句（说清楚是人数到上限自动解散）；暴雪原文本来就有各语言版本，别的语言照用暴雪的。
     if lfgTooManyDialog and lfgTooManyDialog.text and GetLocale() == 'zhCN' then
-        lfgTooManyDialog.text = L['你的队伍成员已经达到当前活动的人数上限，活动已经自动解散。']
+        lfgTooManyDialog.text = L['你的队伍成员已经达到当前队伍类型的人数上限，队伍已经自动撤下。']
     end
     InitMeetingStoneClass()
 

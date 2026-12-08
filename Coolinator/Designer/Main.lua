@@ -1,4 +1,4 @@
-
+---@class addonTableCoolinator
 local addonTable = select(2, ...)
 
 function addonTable.Designer.GenerateEditable(callback)
@@ -136,7 +136,7 @@ function addonTable.Designer.Initialize()
 end
 
 function addonTable.Designer.ConvertAnchorToCorner(targetCorner, frame, parent)
-  local _ = frame:GetRect() 
+  local _ = frame:GetRect() -- Force evaluation of the position of the frame
   if targetCorner == "TOPLEFT" then
     return "TOPLEFT", frame:GetLeft(), frame:GetTop() - parent:GetTop()/frame:GetScale()
   elseif targetCorner == "TOPRIGHT" then

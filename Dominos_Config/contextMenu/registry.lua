@@ -1,9 +1,16 @@
+-- the options shared by bars' context menus, by name. definitions are tables
+-- of widget settings; get, set, available, enabled, min, max and items are a
+-- method name on the bar or a function of the bar, and min, max and items can
+-- also be plain values. softLimits is explained in controls/slider.lua
 
 local _, Addon = ...
+local ParentAddon = Addon:GetParent()
 local L = Addon:GetLocale()
 
 local MAX_BAR_HEIGHT_PIXELS = 64
 
+-- combines the left to right and top to bottom settings into the direction
+-- buttons fill the grid in
 local LAYOUT_DIRECTION_ITEMS = {
     { value = "TOPLEFT", text = L.LayoutRightDown, leftToRight = true, topToBottom = true },
     { value = "TOPRIGHT", text = L.LayoutLeftDown, leftToRight = false, topToBottom = true },
@@ -11,6 +18,8 @@ local LAYOUT_DIRECTION_ITEMS = {
     { value = "BOTTOMRIGHT", text = L.LayoutLeftUp, leftToRight = false, topToBottom = false }
 }
 
+-- common show state macro conditionals, so that people don't need to write
+-- them by hand
 local SHOW_PRESET_ITEMS = {
     { value = "ALWAYS", text = L.ShowAlways, conditions = "" },
     { value = "NEVER", text = L.ShowNever, conditions = "hide" },
@@ -35,20 +44,24 @@ local function getShowPreset(bar)
     return SHOW_PRESET_CUSTOM
 end
 
+-- layout settings have no effect on a bar that can only have one button
 local function canHaveMultipleButtons(bar)
     return bar:MaxLength() > 1
 end
 
+-- width and height are shown as screen pixels but stored in ui units, so the
+-- same stored size shows a different number when the bar's scale changes
 local function toPixels(bar, uiUnits)
     return Round(uiUnits * bar:GetEffectiveScale() / PixelUtil.GetPixelToUIUnitFactor())
 end
 
 local function fromPixels(bar, pixels)
-    return pixels * PixelUtil.GetPixelToUIUnitFactor() / bar:GetEffectiveScale()
+    return ParentAddon:PixelsToUI(bar, pixels)
 end
 
 local Controls = {}
 
+-- the General panel
 Controls.ColumnsSlider = {
     type = 'slider',
     name = L.NumColumns,
@@ -138,9 +151,12 @@ Controls.HeightSlider = {
     set = function(bar, value) bar:SetDesiredHeight(fromPixels(bar, value)) end
 }
 
+-- the Visibility panel
 Controls.ShowPresetDropdown = {
     type = 'dropdown',
     name = L.Preset,
+    -- custom is only listed while the bar's conditions match no preset, to
+    -- describe what is in the custom conditions box. it can't be picked
     items = function(bar)
         if getShowPreset(bar) == SHOW_PRESET_CUSTOM then
             local items = { unpack(SHOW_PRESET_ITEMS) }
@@ -168,6 +184,8 @@ Controls.ShowStatesText = {
     name = L.CustomConditions,
     tooltip = L.ShowStatesDescription,
     numLines = 3,
+    -- a malformed conditional parses to nil. appending a catch-all clause (;_)
+    -- means a well formed one always returns something, even if nothing matches
     validate = function(text)
         return text == '' or SecureCmdOptionParse(text .. ';_') ~= nil
     end,
@@ -227,6 +245,7 @@ Controls.FadeOutTimeSlider = {
     set = function(bar, value) bar:SetFadeOutDuration(value) end
 }
 
+-- the Advanced panel
 Controls.LayoutDirectionDropdown = {
     type = 'dropdown',
     name = L.LayoutDirection,
@@ -265,18 +284,19 @@ Controls.ShowInOverrideUICheck = {
     type = 'check',
     name = L.ShowInOverrideUI,
     available = 'CanShowInOverrideUI',
-    get = 'ShowingInOverrideUI',
-    set = 'ShowInOverrideUI'
+    get = 'GetShowInOverrideUI',
+    set = 'SetShowInOverrideUI'
 }
 
 Controls.ShowInPetBattleUICheck = {
     type = 'check',
     name = L.ShowInPetBattleUI,
     available = 'CanShowInPetBattleUI',
-    get = 'ShowingInPetBattleUI',
-    set = 'ShowInPetBattleUI'
+    get = 'GetShowInPetBattleUI',
+    set = 'SetShowInPetBattleUI'
 }
 
+-- headers in the Advanced panel that other menus insert controls next to
 Controls.BehaviorHeader = {
     type = 'header',
     name = 'Behavior'
@@ -309,6 +329,8 @@ Controls.FrameLevelSlider = {
     set = 'SetDisplayLevel'
 }
 
+-- fonts, for bars with Get/SetFontID, Get/SetFontSize and Get/SetFontOutline.
+-- the default entry is the stock font
 Controls.FontDropdown = {
     type = 'font',
     name = L.Font,

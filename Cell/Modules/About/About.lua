@@ -12,6 +12,9 @@ local authorText, specialThanksText, supportersText1, supportersText2
 local translatorsTextCN, translatorsTextKR, translatorsTextPT, translatorsTextDE, translatorsTextRU, translatorsTextFR, translatorsTextES, translatorsTextIT
 local UpdateFont
 
+-------------------------------------------------
+-- description
+-------------------------------------------------
 local descriptionPane
 local function CreateDescriptionPane()
     descriptionPane = Cell.CreateTitledPane(aboutTab, "Cell", 422, 120)
@@ -37,6 +40,11 @@ local function CreateDescriptionPane()
     descText:SetText(L["ABOUT"])
 end
 
+
+
+-------------------------------------------------
+-- author
+-------------------------------------------------
 local function CreateAuthorPane()
     local authorPane = Cell.CreateTitledPane(aboutTab, L["Author"], 205, 50)
     authorPane:SetPoint("TOPLEFT", aboutTab, "TOPLEFT", 5, -130)
@@ -50,6 +58,9 @@ local function CreateAuthorPane()
     authorText:SetText("篠崎-影之哀伤 (CN)")
 end
 
+-------------------------------------------------
+-- slash
+-------------------------------------------------
 local function CreateSlashPane()
     local slashPane = Cell.CreateTitledPane(aboutTab, L["Slash Commands"], 205, 50)
     slashPane:SetPoint("TOPLEFT", aboutTab, "TOPLEFT", 222, -130)
@@ -59,10 +70,14 @@ local function CreateSlashPane()
     commandText:SetText("/cell")
 end
 
+-------------------------------------------------
+-- translators
+-------------------------------------------------
 local function CreateTranslatorsPane()
     local translatorsPane = Cell.CreateTitledPane(aboutTab, L["Translators"], 422, 120)
     translatorsPane:SetPoint("TOPLEFT", aboutTab, "TOPLEFT", 5, -185)
 
+    -- zhTW
     translatorsTextCN = translatorsPane:CreateFontString(nil, "OVERLAY")
     translatorsTextCN.font = UNIT_NAME_FONT_CHINESE
     translatorsTextCN.size = 13
@@ -73,6 +88,7 @@ local function CreateTranslatorsPane()
     translatorsTextCN:SetJustifyH("LEFT")
     translatorsTextCN:SetText("|cff999999zhTW:|r RainbowUI, BNS333, Mili")
 
+    -- koKR
     translatorsTextKR = translatorsPane:CreateFontString(nil, "OVERLAY")
     translatorsTextKR.font = UNIT_NAME_FONT_KOREAN
     translatorsTextKR.size = 12
@@ -83,6 +99,7 @@ local function CreateTranslatorsPane()
     translatorsTextKR:SetJustifyH("LEFT")
     translatorsTextKR:SetText("|cff999999koKR:|r 007bb, netaras")
 
+    -- ptBR
     translatorsTextPT = translatorsPane:CreateFontString(nil, "OVERLAY")
     translatorsTextPT.font = UNIT_NAME_FONT_ROMAN
     translatorsTextPT.size = 12
@@ -93,6 +110,7 @@ local function CreateTranslatorsPane()
     translatorsTextPT:SetJustifyH("LEFT")
     translatorsTextPT:SetText("|cff999999ptBR:|r cathtail")
 
+    -- deDE
     translatorsTextDE = translatorsPane:CreateFontString(nil, "OVERLAY")
     translatorsTextDE.font = UNIT_NAME_FONT_ROMAN
     translatorsTextDE.size = 12
@@ -103,6 +121,7 @@ local function CreateTranslatorsPane()
     translatorsTextDE:SetJustifyH("LEFT")
     translatorsTextDE:SetText("|cff999999deDE:|r CheersItsJulian")
 
+    -- ruRU
     translatorsTextRU = translatorsPane:CreateFontString(nil, "OVERLAY")
     translatorsTextRU.font = UNIT_NAME_FONT_ROMAN
     translatorsTextRU.size = 12
@@ -113,6 +132,7 @@ local function CreateTranslatorsPane()
     translatorsTextRU:SetJustifyH("LEFT")
     translatorsTextRU:SetText("|cff999999ruRU:|r KnewOne, Lucenn, MORROSION")
 
+    -- frFR
     translatorsTextFR = translatorsPane:CreateFontString(nil, "OVERLAY")
     translatorsTextFR.font = UNIT_NAME_FONT_ROMAN
     translatorsTextFR.size = 12
@@ -123,6 +143,7 @@ local function CreateTranslatorsPane()
     translatorsTextFR:SetJustifyH("LEFT")
     translatorsTextFR:SetText("|cff999999frFR:|r epino46, elated_kalam86")
 
+    -- itIT
     translatorsTextIT = translatorsPane:CreateFontString(nil, "OVERLAY")
     translatorsTextIT.font = UNIT_NAME_FONT_ROMAN
     translatorsTextIT.size = 12
@@ -133,6 +154,7 @@ local function CreateTranslatorsPane()
     translatorsTextIT:SetJustifyH("LEFT")
     translatorsTextIT:SetText("|cff999999itIT:|r CeleDev")
 
+    -- esES / esMX
     translatorsTextES = translatorsPane:CreateFontString(nil, "OVERLAY")
     translatorsTextES.font = UNIT_NAME_FONT_ROMAN
     translatorsTextES.size = 12
@@ -144,6 +166,9 @@ local function CreateTranslatorsPane()
     translatorsTextES:SetText("|cff999999esES:|r Zurent, maylisdalan, F3R_Lv72    |cff999999esMX:|r maylisdalan")
 end
 
+-------------------------------------------------
+-- special thanks
+-------------------------------------------------
 local function CreateSpecialThanksPane()
     local specialThanksPane = Cell.CreateTitledPane(aboutTab, L["Special Thanks"], 422, 120)
     specialThanksPane:SetPoint("TOPLEFT", aboutTab, "TOPLEFT", 5, -320)
@@ -165,6 +190,9 @@ local function CreateSpecialThanksPane()
     )
 end
 
+-------------------------------------------------
+-- supporters
+-------------------------------------------------
 local function GetSupporters(t)
     local str = ""
     local n = #t
@@ -255,7 +283,7 @@ local function CreateButton(w, h, tex)
 end
 
 local function CreateSupportersPane()
-
+    -- pane
     local supportersPane = Cell.CreateTitledPane(aboutTab, "", 100, 100)
     supportersPane:SetPoint("TOPLEFT", aboutTab, "TOPRIGHT", 6, -5)
     supportersPane:SetPoint("BOTTOMLEFT", aboutTab, "BOTTOMRIGHT", 6, 5)
@@ -306,6 +334,7 @@ local function CreateSupportersPane()
     supportersText2:SetJustifyH("LEFT")
     supportersText2:SetText(Getsupporters2(Cell.supporters2))
 
+    -- update width
     local elapsedTime = 0
     local function updateFunc(self, elapsed)
         elapsedTime = elapsedTime + elapsed
@@ -325,17 +354,27 @@ local function CreateSupportersPane()
         supportersPane:SetScript("OnUpdate", updateFunc)
     end)
 
+    -- button
     local supportersBtn1 = CreateButton(17, 157, [[Interface\AddOns\Cell\Media\Icons\right]])
     supportersBtn1:SetPoint("TOPLEFT", aboutTab, "TOPRIGHT", 1, -5)
 
     local label = supportersBtn1:GetFontString()
-
+    -- if Cell.isRetail then
         label:ClearAllPoints()
         label:SetPoint("CENTER", 6, -5)
         label:SetRotation(-math.pi/2)
+    -- else
+    --     Cell.StopRainbowText(label)
+    --     label:SetWordWrap(true)
+    --     label:SetSpacing(0)
+    --     label:ClearAllPoints()
+    --     label:SetPoint("CENTER")
+    --     label:SetText("P\na\nt\nr\no\nn\ns")
+    --     Cell.StartRainbowText(label)
+    -- end
 
     local supportersBtn2 = CreateButton(17, 17, [[Interface\AddOns\Cell\Media\Icons\left]])
-
+    -- supportersBtn2:SetPoint("TOPLEFT", aboutTab, "TOPRIGHT", 6, -5)
     supportersBtn2:SetPoint("TOPLEFT", supportersPane)
     supportersBtn2:SetPoint("TOPRIGHT", supportersPane, P.Scale(-20), 0)
     supportersBtn2:Hide()
@@ -355,6 +394,9 @@ local function CreateSupportersPane()
     end)
 end
 
+-------------------------------------------------
+-- links
+-------------------------------------------------
 local links = {}
 local function CreateLink(parent, id, icon, onEnter)
     local f = CreateFrame("Frame", nil, parent, "BackdropTemplate")
@@ -406,6 +448,11 @@ local function CreateLinksPane()
         linksEB:HighlightText()
     end)
 
+    --! github
+    -- MiliUI: points at this build's download page, not upstream's repo. A player who
+    -- follows the link from inside a MiliUI Cell should get a MiliUI Cell -- sending them
+    -- to stock Cell means they overwrite this build with one that lacks every fix here.
+    -- The community and donation links below are deliberately left pointing at enderneko.
     local github = CreateLink(linksPane, "github", "Interface\\AddOns\\Cell\\Media\\Links\\github.tga", function()
         current = "https://addons.miliui.com/wow/cell"
         linksEB:SetText(current)
@@ -417,6 +464,7 @@ local function CreateLinksPane()
         github:GetScript("OnEnter")()
     end)
 
+    --! discord
     local discord = CreateLink(linksPane, "discord", "Interface\\AddOns\\Cell\\Media\\Links\\discord.tga", function()
         current = "https://discord.gg/9PSe3fKQGJ"
         linksEB:SetText(current)
@@ -424,6 +472,7 @@ local function CreateLinksPane()
     end)
     discord:SetPoint("TOPLEFT", github, "TOPRIGHT", 7, 0)
 
+    --! kook
     local kook = CreateLink(linksPane, "kook", "Interface\\AddOns\\Cell\\Media\\Links\\kook.tga", function()
         current = "https://kook.top/q4T7yp"
         linksEB:SetText(current)
@@ -431,6 +480,7 @@ local function CreateLinksPane()
     end)
     kook:SetPoint("TOPLEFT", discord, "TOPRIGHT", 7, 0)
 
+    --! nga
     local nga = CreateLink(linksPane, "nga", "Interface\\AddOns\\Cell\\Media\\Links\\nga.tga", function()
         current = "https://bbs.nga.cn/read.php?tid=23488341"
         linksEB:SetText(current)
@@ -438,6 +488,7 @@ local function CreateLinksPane()
     end)
     nga:SetPoint("TOPLEFT", kook, "TOPRIGHT", 7, 0)
 
+    --! afdian
     local afdian = CreateLink(linksPane, "afdian", "Interface\\AddOns\\Cell\\Media\\Links\\afdian.tga", function()
         current = "https://afdian.com/a/enderneko"
         linksEB:SetText(current)
@@ -445,6 +496,7 @@ local function CreateLinksPane()
     end)
     afdian:SetPoint("TOPRIGHT", linksEB, "BOTTOMRIGHT", 0, -7)
 
+    --! ko-fi
     local kofi = CreateLink(linksPane, "kofi", "Interface\\AddOns\\Cell\\Media\\Links\\ko-fi.tga", function()
         current = "https://ko-fi.com/enderneko"
         linksEB:SetText(current)
@@ -453,6 +505,9 @@ local function CreateLinksPane()
     kofi:SetPoint("TOPRIGHT", afdian, "TOPLEFT", -7, 0)
 end
 
+-------------------------------------------------
+-- import & export
+-------------------------------------------------
 local function CreateImportExportPane()
     local iePane = Cell.CreateTitledPane(aboutTab, L["Import & Export All Settings"], 422, 50)
     iePane:SetPoint("TOPLEFT", 5, -595)
@@ -473,6 +528,9 @@ local function CreateImportExportPane()
     backupBtn:SetTexture("Interface\\AddOns\\Cell\\Media\\Icons\\backup", {16, 16}, {"LEFT", 2, 0})
 end
 
+-------------------------------------------------
+-- functions
+-------------------------------------------------
 local init
 local function ShowTab(tab)
     if tab == "about" then

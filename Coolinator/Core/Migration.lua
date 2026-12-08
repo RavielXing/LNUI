@@ -1,4 +1,4 @@
-
+---@class addonTableCoolinator
 local addonTable = select(2, ...)
 
 local function GetColor(rgb, a)
@@ -169,7 +169,7 @@ local function BarTextsv13(group)
       color = GetColor("cfcfcf"),
       visible = true,
       widthLimit = 0.6,
-      display = {"elapsed", "duration"}, 
+      display = {"elapsed", "duration"}, -- elapsed/remaining and duration, with duration being optional
     },
     duration = {
       anchor = {"RIGHT", -8, 0},
@@ -712,7 +712,7 @@ function addonTable.Core.MigrateSettings()
     presets.migrated = 2
   end
   local presetsGrouped = addonTable.Core.GetPresetsGrouped(presets)
-  if presetsGrouped.version < 48 then
+  if presetsGrouped.version < 48 and presets["icon"] and presets["aura"] and presets["aura"]["ACTION_BAR"] then
     presets["icon"]["aura"]["ACTION_BAR"].scale = 1
   end
   addonTable.Core.UpgradeDesign(presetsGrouped)

@@ -1,8 +1,8 @@
-
-
-
-
-
+-- TargetRegistry.lua – Central registry for tracked cooldowns
+--
+-- Every styled cooldown must be explicitly registered here by an adapter.
+-- The registry is the single source of truth for category routing.
+-- No global frame scanning is used to populate this registry.
 
 local _, addon = ...
 local C = addon.Constants
@@ -14,21 +14,21 @@ local weakMeta = addon.weakMeta
 local frameState = addon.frameState
 local INTERNAL_VISUAL_COOLDOWN_KEY = "MCEPlayerAuraVisualOnly"
 
-
+-- cooldown -> { category, subtype }
 local entries = setmetatable({}, weakMeta)
 
-
-
+-- cooldown -> ownership generation in which every adapter rejected it.
+-- Values are deliberately tiny scalars; weak keys let discarded UI frames die.
 local negativeOwnership = setmetatable({}, weakMeta)
 local ownershipGeneration = 1
 
-
+-- category -> weak set of cooldowns
 local categoryIndex = {}
 
-
+-- category -> ordered adapter modules (set by adapters at enable time)
 local adapters = {}
 
-
+-- ordered adapter list for TryClaim fallback
 local adapterOrder = {}
 
 local function InsertUnique(list, value)
@@ -97,7 +97,7 @@ local function ReadOwnershipState(cooldown)
     return entries[cooldown], negativeOwnership[cooldown]
 end
 
-
+-- Pre-create index sets for known categories
 for _, cat in pairs(C.Categories) do
     EnsureCategorySet(cat)
 end
@@ -111,9 +111,9 @@ function Registry:Register(cooldown, category, subtype)
 
     negativeOwnership[cooldown] = nil
 
-    
-    
-    
+    -- Registration is also the structural invalidation signal for action
+    -- buttons. Adapters register again when a button is constructed/restyled,
+    -- while ordinary cooldown broadcasts use the existing registry entry.
     InvalidateActionbarStructure(cooldown, category)
 
     local existing = entries[cooldown]
@@ -227,8 +227,8 @@ function Registry:GetAdapter(category)
     return categoryAdapters[#categoryAdapters]
 end
 
-
-
+--- Ask each adapter to try claiming an unregistered cooldown.
+--- Returns category, subtype if claimed; nil otherwise.
 function Registry:TryClaim(cooldown)
     if not MCE:CanUseFrameAsTableKey(cooldown) then return nil end
     if IsInternalVisualCooldown(cooldown) then

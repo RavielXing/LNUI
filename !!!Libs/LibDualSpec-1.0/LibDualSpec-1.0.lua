@@ -1,7 +1,44 @@
+--[[
+LibDualSpec-1.0 - Adds dual spec support to individual AceDB-3.0 databases
+Copyright (C) 2009-2024 Adirelle
+
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+    * Redistributions of source code must retain the above copyright notice,
+      this list of conditions and the following disclaimer.
+    * Redistributions in binary form must reproduce the above copyright notice,
+      this list of conditions and the following disclaimer in the documentation
+      and/or other materials provided with the distribution.
+    * Redistribution of a stand alone version is strictly prohibited without
+      prior written authorization from the LibDualSpec project manager.
+    * Neither the name of the LibDualSpec authors nor the names of its contributors
+      may be used to endorse or promote products derived from this software without
+      specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR
+CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
+PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
+LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
+NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+--]]
+
 local MAJOR, MINOR = "LibDualSpec-1.0", 35
 assert(LibStub, MAJOR.." requires LibStub")
 local lib, minor = LibStub:NewLibrary(MAJOR, MINOR)
 if not lib then return end
+
+-- ----------------------------------------------------------------------------
+-- Library data
+-- ----------------------------------------------------------------------------
 
 lib.eventFrame = lib.eventFrame or CreateFrame("Frame")
 
@@ -18,6 +55,10 @@ if minor and minor < 15 then
 	wipe(lib.options)
 end
 
+-- ----------------------------------------------------------------------------
+-- Locals
+-- ----------------------------------------------------------------------------
+
 local registry = lib.registry
 local options = lib.options
 local mixin = lib.mixin
@@ -28,7 +69,7 @@ local AceDBOptions3 = LibStub("AceDBOptions-3.0", true)
 local AceConfigRegistry3 = LibStub("AceConfigRegistry-3.0", true)
 
 local isSpecBased = ClassicExpansionAtLeast(LE_EXPANSION_MISTS_OF_PANDARIA)
-do
+do -- XXX ClassicExpansionAtLeast is always true in Forever, which uses Dual Specialization
 	local version = select(4, GetBuildInfo())
 	if version > 16000 and version < 20000 then
 		isSpecBased = false
@@ -38,6 +79,7 @@ end
 local numSpecs
 local specNames = {}
 if isSpecBased then
+	-- Class id specialization functions don't require player data to be loaded
 	local _, _, classId = UnitClass("player")
 	numSpecs = C_SpecializationInfo.GetNumSpecializationsForClassID(classId)
 	for i = 1, numSpecs do
@@ -45,10 +87,15 @@ if isSpecBased then
 		specNames[i] = name
 	end
 else
+	-- Primary/secondary system
 	numSpecs = 2
 	specNames[1] = TALENT_SPEC_PRIMARY
 	specNames[2] = TALENT_SPEC_SECONDARY
 end
+
+-- ----------------------------------------------------------------------------
+-- Localization
+-- ----------------------------------------------------------------------------
 
 local L_ENABLED = "Enable spec profiles"
 local L_ENABLED_DESC = "When enabled, your profile will be set to the specified profile when you change specialization."
@@ -110,26 +157,47 @@ do
 	end
 end
 
+-- ----------------------------------------------------------------------------
+-- Mixin
+-- ----------------------------------------------------------------------------
+
+--- Get dual spec feature status.
+-- @return (boolean) true is dual spec feature enabled.
+-- @name enhancedDB:IsDualSpecEnabled
 function mixin:IsDualSpecEnabled()
 	return lib.currentSpec > 0 and registry[self].db.char.enabled
 end
 
+--- Enable/disabled dual spec feature.
+-- @param enabled (boolean) true to enable dual spec feature, false to disable it.
+-- @name enhancedDB:SetDualSpecEnabled
 function mixin:SetDualSpecEnabled(enabled)
 	local db = registry[self].db.char
 	db.enabled = not not enabled
 
 	local currentProfile = self:GetCurrentProfile()
 	for i = 1, numSpecs do
+		-- nil out entries on disable, set nil entries to the current profile on enable
 		db[i] = enabled and (db[i] or currentProfile) or nil
 	end
 
 	self:CheckDualSpecState()
 end
 
+--- Get the profile assigned to a specialization.
+-- Defaults to the current profile.
+-- @param spec (number) the specialization index.
+-- @return (string) the profile name.
+-- @name enhancedDB:GetDualSpecProfile
 function mixin:GetDualSpecProfile(spec)
 	return registry[self].db.char[spec or lib.currentSpec] or self:GetCurrentProfile()
 end
 
+--- Set the profile assigned to a specialization.
+-- No validation are done to ensure the profile is valid.
+-- @param profileName (string) the profile name to use.
+-- @param spec (number) the specialization index.
+-- @name enhancedDB:SetDualSpecProfile
 function mixin:SetDualSpecProfile(profileName, spec)
 	spec = spec or lib.currentSpec
 	if spec < 1 or spec > numSpecs then return end
@@ -138,6 +206,10 @@ function mixin:SetDualSpecProfile(profileName, spec)
 	self:CheckDualSpecState()
 end
 
+--- Check if a profile swap should occur.
+-- There is normally no reason to call this method directly as LibDualSpec
+-- takes care of calling it at the appropriate time.
+-- @name enhancedDB:CheckDualSpecState
 function mixin:CheckDualSpecState()
 	if not registry[self].db.char.enabled then return end
 	if lib.currentSpec == 0 then return end
@@ -148,12 +220,19 @@ function mixin:CheckDualSpecState()
 	end
 end
 
+-- ----------------------------------------------------------------------------
+-- AceDB-3.0 support
+-- ----------------------------------------------------------------------------
+
 local function EmbedMixin(target)
 	for k,v in next, mixin do
 		rawset(target, k, v)
 	end
 end
 
+-- Upgrade settings from current/alternate system.
+-- This sets the current profile as the profile for your current spec and your
+-- swapped profile as the profile for the rest of your specs.
 local function UpgradeDatabase(target)
 	if lib.currentSpec == 0 then
 		upgrades[target] = true
@@ -174,6 +253,7 @@ local function UpgradeDatabase(target)
 	end
 end
 
+-- Reset a spec profile to the current one if its profile is deleted.
 function lib:OnProfileDeleted(event, target, profileName)
 	local db = registry[target].db.char
 	if not db.enabled then return end
@@ -185,12 +265,19 @@ function lib:OnProfileDeleted(event, target, profileName)
 	end
 end
 
+-- Actually enhance the database
+-- This is used on first initialization and everytime the database is reset using :ResetDB
 function lib:_EnhanceDatabase(event, target)
 	registry[target].db = target:GetNamespace(MAJOR, true) or target:RegisterNamespace(MAJOR)
 	EmbedMixin(target)
 	target:CheckDualSpecState()
 end
 
+--- Embed dual spec feature into an existing AceDB-3.0 database.
+-- LibDualSpec specific methods are added to the instance.
+-- @name LibDualSpec:EnhanceDatabase
+-- @param target (table) the AceDB-3.0 instance.
+-- @param name (string) a user-friendly name of the database (best bet is the addon name).
 function lib:EnhanceDatabase(target, name)
 	AceDB3 = AceDB3 or LibStub("AceDB-3.0", true)
 	if type(target) ~= "table" then
@@ -210,6 +297,10 @@ function lib:EnhanceDatabase(target, name)
 	target.RegisterCallback(lib, "OnDatabaseReset", "_EnhanceDatabase")
 	target.RegisterCallback(lib, "OnProfileDeleted")
 end
+
+-- ----------------------------------------------------------------------------
+-- AceDBOptions-3.0 support
+-- ----------------------------------------------------------------------------
 
 options.new = {
 	name = "New",
@@ -253,7 +344,7 @@ options.enabled = {
 			if isSpecBased then
 				local _, reason = C_SpecializationInfo.CanPlayerUseTalentUI()
 				if not reason or reason == "" or reason == "LEVEL_TOO_LOW" then
-					reason = TALENT_MICRO_BUTTON_NO_SPEC
+					reason = TALENT_MICRO_BUTTON_NO_SPEC -- You have not chosen a class specialization.
 				end
 				desc = desc .. "\n\n" .. RED_FONT_COLOR:WrapTextInColorCode(reason)
 			else
@@ -282,7 +373,7 @@ for i = 1, numSpecs do
 			if lib.currentSpec == 0 then
 				return nil
 			end
-			if ClassicExpansionAtMost(LE_EXPANSION_CATACLYSM) then
+			if ClassicExpansionAtMost(LE_EXPANSION_CATACLYSM) then -- Pre-5.0
 				local specIndex = tonumber(info[#info]:sub(-1))
 				local highPointsSpentIndex = nil
 				for treeIndex = 1, 3 do
@@ -301,7 +392,7 @@ for i = 1, numSpecs do
 					points[highPointsSpentIndex] = GREEN_FONT_COLOR:WrapTextInColorCode(points[highPointsSpentIndex])
 				end
 				return ("|cffffffff%s / %s / %s|r"):format(unpack(points))
-			elseif C_SpecializationInfo.GetSpecialization then
+			elseif C_SpecializationInfo.GetSpecialization then -- 5.0 - 9.x
 				local specGroup = tonumber(info[#info]:sub(-1))
 				local specIndex = C_SpecializationInfo.GetSpecialization(nil, nil, specGroup)
 				if specIndex then
@@ -327,6 +418,10 @@ for i = 1, numSpecs do
 	}
 end
 
+--- Embed dual spec options into an existing AceDBOptions-3.0 option table.
+-- @name LibDualSpec:EnhanceOptions
+-- @param optionTable (table) The option table returned by AceDBOptions-3.0.
+-- @param target (table) The AceDB-3.0 the options operate on.
 function lib:EnhanceOptions(optionTable, target)
 	AceDBOptions3 = AceDBOptions3 or LibStub("AceDBOptions-3.0", true)
 	AceConfigRegistry3 = AceConfigRegistry3 or LibStub("AceConfigRegistry-3.0", true)
@@ -342,21 +437,28 @@ function lib:EnhanceOptions(optionTable, target)
 		error("Usage: LibDualSpec:EnhanceOptions(optionTable, target): EnhanceDatabase should be called before EnhanceOptions(optionTable, target).", 2)
 	end
 
+	-- localize our replacements
 	options.new.name = optionTable.args.new.name
 	options.new.desc = optionTable.args.new.desc
 	options.choose.name = optionTable.args.choose.name
 	options.choose.desc = optionTable.args.choose.desc
 
+	-- copy properties
 	options.new.validate = optionTable.args.new.validate
 	options.new.usage = optionTable.args.new.usage
 	options.new.width = optionTable.args.new.width
 	options.choose.width = optionTable.args.choose.width
 
+	-- add our new options
 	if not optionTable.plugins then
 		optionTable.plugins = {}
 	end
 	optionTable.plugins[MAJOR] = options
 end
+
+-- ----------------------------------------------------------------------------
+-- Upgrade existing
+-- ----------------------------------------------------------------------------
 
 for target in next, registry do
 	UpgradeDatabase(target)
@@ -368,6 +470,10 @@ for target in next, registry do
 	end
 end
 
+-- ----------------------------------------------------------------------------
+-- Inspection
+-- ----------------------------------------------------------------------------
+
 do
 	local function iterator(t, key)
 		local data
@@ -377,16 +483,26 @@ do
 		end
 	end
 
+	--- Iterate through enhanced AceDB3.0 instances.
+	-- The iterator returns (instance, name) pairs where instance and name are the
+	-- arguments that were provided to lib:EnhanceDatabase.
+	-- @name LibDualSpec:IterateDatabases
+	-- @return Values to be used in a for .. in .. do statement.
 	function lib:IterateDatabases()
 		return iterator, lib.registry
 	end
 end
+
+-- ----------------------------------------------------------------------------
+-- Switching logic
+-- ----------------------------------------------------------------------------
 
 local GetProfileSpecialization do
 	if isSpecBased then
 		function GetProfileSpecialization()
 			local spec = C_SpecializationInfo.GetSpecialization()
 			if not spec or not C_SpecializationInfo.CanPlayerUseTalentUI() or spec > GetNumSpecializations() then
+				-- Player is loading, can't use talents, or is in initial spec.
 				spec = 0
 			end
 			return spec
@@ -394,13 +510,15 @@ local GetProfileSpecialization do
 	elseif ClassicExpansionAtMost(LE_EXPANSION_CATACLYSM) then
 		function GetProfileSpecialization()
 			if GetNumTalentGroups() > 1 then
+				-- Player has dual specialization unlocked.
 				return C_SpecializationInfo.GetActiveSpecGroup()
 			end
 			return 0
 		end
-	else
+	else -- Forever
 		function GetProfileSpecialization()
 			if GetNumSpecGroups() > 1 then
+				-- Player has dual specialization unlocked.
 				return C_SpecializationInfo.GetActiveSpecGroup()
 			end
 			return 0
@@ -435,6 +553,10 @@ local function OnEvent(self, event)
 	end
 
 	if AceConfigRegistry3 and next(registry) then
+		-- Update the "Current" text in options
+		-- We don't get the key for the actual registered options table, and we can't
+		-- really check for our enhanced options without walking every options table,
+		-- so just refresh anything.
 		for appName in AceConfigRegistry3:IterateOptionsTables() do
 			AceConfigRegistry3:NotifyChange(appName)
 		end
@@ -447,3 +569,4 @@ if IsLoggedIn() then
 else
 	lib.eventFrame:RegisterEvent("PLAYER_LOGIN")
 end
+

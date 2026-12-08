@@ -1,19 +1,19 @@
-
-
-
+-----------------------------------------------------------------------
+-- AddOn namespace.
+-----------------------------------------------------------------------
 local ADDON_NAME, private = ...
 
-
+-- RareScanner libraries
 local RSConstants = private.ImportLib("RareScannerConstants")
 
-
+-- RareScanner database libraries
 local RSGeneralDB = private.ImportLib("RareScannerGeneralDB")
 local RSConfigDB = private.ImportLib("RareScannerConfigDB")
 
-
+-- RareScanner service libraries
 local RSMinimap = private.ImportLib("RareScannerMinimap")
 
-
+-- RareScanner general libraries
 local RSUtils = private.ImportLib("RareScannerUtils")
 local RSTooltip = private.ImportLib("RareScannerTooltip")
 
@@ -28,8 +28,8 @@ function RSOverlayMixin:OnAcquired(x, y, r, g, b, poi, groupPin)
 	self:SetFrameStrata("HIGH")
 	self:SetFrameLevel(self:GetParent():GetFrameLevel() + 1)
 
-	
-	
+	-- Set attributes
+	-- Group pins pass the child POI and the group pin itself
 	self.pin = groupPin or poi
 	self.childPOI = groupPin and poi or nil
 	self.x = RSUtils.FixCoord(x)
@@ -75,7 +75,7 @@ function RSOverlayMixin:OnMouseDown(button)
 		self:GetMap():RemovePin(self)
 		RSGeneralDB.RemoveOverlayActive(self:GetEntityID())
 
-		
+		-- Refresh minimap
 		RSMinimap.RefreshAllData(true)
 	end
 end

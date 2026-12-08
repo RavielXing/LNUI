@@ -1,7 +1,7 @@
-
-
-
-
+--[[
+    Housing Codex - Waypoints.lua
+    Central waypoint dispatch: routes through TomTom or native Blizzard waypoints
+]]
 
 local _, addon = ...
 local L = addon.L
@@ -13,14 +13,14 @@ local WAYPOINT_OWNER_GENERIC = addon.CONSTANTS.WAYPOINT_OWNER_GENERIC
 local _, _, _, interfaceVersion = GetBuildInfo()
 local SET_USER_WAYPOINT_RETURNS_RESULT = type(interfaceVersion) == "number" and interfaceVersion >= 120100
 
-
+-- State
 local tomtomAvailable = false
 local activeTomTomUid = nil
-local activeWaypoint = nil  
-local ownsNativeWaypoint = false  
-local isSettingWaypoint = false  
-local isClearingWaypoint = false  
-local waypointEventRegistered = false  
+local activeWaypoint = nil  -- { mapID, x, y, title, owner }
+local ownsNativeWaypoint = false  -- true when this addon placed the native waypoint
+local isSettingWaypoint = false  -- guards against self-triggered USER_WAYPOINT_UPDATED
+local isClearingWaypoint = false  -- guards against self-triggered USER_WAYPOINT_UPDATED
+local waypointEventRegistered = false  -- never reset: survives DATA_LOADED re-fires on /hc retry
 
 local function GetWaypointOwner(options)
     return type(options) == "table" and options.owner or WAYPOINT_OWNER_GENERIC
@@ -90,25 +90,25 @@ function Waypoints:Set(mapID, normX, normY, title, options)
             FireWaypointChanged("set", owner)
             return true
         end
-        
+        -- TomTom failed, fall through to native
         addon:Debug("Waypoints: TomTom AddWaypoint failed, falling back to native")
     end
 
-    
+    -- Native path: validate BEFORE clearing old waypoint
     if not C_Map.CanSetUserWaypointOnMap(mapID) then
         ShowInvalidMapFeedback()
         return false
     end
 
-    
+    -- Validation passed — safe to clear previous addon waypoint and place new one
     self:Clear(options)
     local point = UiMapPoint.CreateFromCoordinates(mapID, normX, normY)
     isSettingWaypoint = true
     local callSucceeded, wasSet = pcall(C_Map.SetUserWaypoint, point)
     isSettingWaypoint = false
     if not callSucceeded or wasSet == false or (SET_USER_WAYPOINT_RETURNS_RESULT and wasSet ~= true) then
-        
-        
+        -- The previous addon waypoint was deliberately cleared before replacement.
+        -- Keep that cleared state on failure rather than restoring stale ownership.
         ShowInvalidMapFeedback()
         return false
     end
@@ -139,7 +139,7 @@ function Waypoints:GetHyperlink()
     return C_Map.HasUserWaypoint() and C_Map.GetUserWaypointHyperlink() or nil
 end
 
-
+-- Drop native ownership when external changes occur
 local function ReconcileOwnership()
     if isSettingWaypoint or isClearingWaypoint or not ownsNativeWaypoint then return end
 
@@ -154,8 +154,8 @@ local function ReconcileOwnership()
     local point = C_Map.GetUserWaypoint()
     if not point or not point.position or not activeWaypoint then return DropOwnership() end
 
-    
-    
+    -- GetUserWaypoint() positions expose x/y directly. Calling the Vector2D
+    -- mixin method can route through Blizzard's error handler on 12.1.
     local x, y = point.position.x, point.position.y
     local EPSILON = addon.CONSTANTS.WAYPOINT_MATCH_EPSILON
     if x == nil or y == nil
@@ -166,7 +166,7 @@ local function ReconcileOwnership()
     end
 end
 
-
+-- Detection at DATA_LOADED
 addon:RegisterInternalEvent("DATA_LOADED", function()
     tomtomAvailable = (TomTom ~= nil
         and type(TomTom.AddWaypoint) == "function"

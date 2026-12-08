@@ -1,9 +1,9 @@
-
-
-
-
-
-
+-- Classifier.lua – Blacklist filter (AceModule)
+--
+-- Provides IsBlacklisted, a lightweight check used by Styler and HookBridge
+-- to skip known-irrelevant frames (character equipment slots, PVP queue
+-- frames, etc.).  All primary classification is adapter-driven through
+-- TargetRegistry:TryClaim.  There is no fallback classification path.
 
 local _, addon = ...
 local C = addon.Constants
@@ -29,9 +29,9 @@ for _, parentName in ipairs(BLACKLIST_PARENT_NAMES) do
     blacklistParentNameLookup[parentName] = true
 end
 
-
-
-
+-- =========================================================================
+-- BLACKLIST
+-- =========================================================================
 
 function Classifier:IsBlacklisted(frame, knownFrameName)
     if not frame then return false end

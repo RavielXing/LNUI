@@ -55,6 +55,19 @@ local function BuildUiColumn(order)
                             return not Profile:GetSetting('panel')
                         end
                     },
+                    -- 存档根上的键（BROKER_APPLICANT_SUMMARY，账号级），改了当场收/伸（DataBroker收MEETINGSTONE_EXTRA_CHANGED）。
+                    brokerApplicantSummary = {
+                        type = 'toggle',
+                        name = L['悬浮窗显示申请摘要'],
+                        desc = L['自己是队长、挂着队伍、集合石主窗关着时，悬浮窗往下伸出申请人数和坦克/治疗/输出人数；有新申请时边框发亮。'],
+                        width = 'full',
+                        order = order(),
+                        disabled = function()
+                            return not Profile:GetSetting('panel')
+                        end,
+                        get = function() return Profile:GetExtra('BROKER_APPLICANT_SUMMARY') end,
+                        set = function(_, v) Profile:SetExtra('BROKER_APPLICANT_SUMMARY', v and true or false) end,
+                    },
                     globalPanelPos = {
                         type = 'toggle',
                         name = L['悬浮窗位置全角色统一'] .. RELOAD_MARK,
@@ -245,6 +258,16 @@ local function BuildListColumn(order)
                         get = function() return Profile:GetExtra('PIN_APPLIED_GROUP') end,
                         set = function(_, v) Profile:SetExtra('PIN_APPLIED_GROUP', v and true or false) end,
                     },
+                    -- 存档根上的键（KEEP_EXPIRED_GROUPS，账号级，默认关）。关掉时LfgService当场拿掉留着的过期行。
+                    keepExpiredGroups = {
+                        type = 'toggle',
+                        name = L['保留过期队伍'],
+                        desc = L['队伍过期、下架或满员后不从列表里消失，整行置灰留在原位、不能申请；点刷新或重新搜索后清空。'],
+                        width = 'full',
+                        order = order(),
+                        get = function() return Profile:GetExtra('KEEP_EXPIRED_GROUPS') end,
+                        set = function(_, v) Profile:SetExtra('KEEP_EXPIRED_GROUPS', v and true or false) end,
+                    },
                     -- 只有装了老农/163UI的用户能看到这一项（FanList.Enabled），默认开。
                     laonongMarquee = {
                         type = 'toggle',
@@ -283,7 +306,7 @@ local function BuildFilterColumn(order)
                 args = {
                     packedPvp = {
                         type = 'toggle',
-                        name = L['活动类型过滤器整合PvP活动'],
+                        name = L['队伍类型过滤器整合PvP队伍'],
                         width = 'full',
                         order = order(),
                     },
@@ -306,7 +329,7 @@ local function BuildFilterColumn(order)
                 args = {
                     sound = {
                         type = 'toggle',
-                        name = L['启用活动申请提示音'],
+                        name = L['启用队伍申请提示音'],
                         width = 'full',
                         order = order(),
                     },
@@ -325,7 +348,7 @@ local function BuildFilterColumn(order)
                     joinedNotice = {
                         type = 'toggle',
                         name = L['进组提示'],
-                        desc = L['进组后在本机聊天框显示活动名、队长和标题；只自己看得到，不发聊天消息。'],
+                        desc = L['进组后在本机聊天框显示队伍类型、队长和标题；只自己看得到，不发聊天消息。'],
                         width = 'full',
                         order = order(),
                         get = function() return Profile:GetExtra('JOINED_NOTICE') end,

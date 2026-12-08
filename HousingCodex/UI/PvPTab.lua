@@ -1,13 +1,13 @@
+--[[
+    Housing Codex - PvPTab.lua
+    PvP sources tab aggregating achievements, vendors, and drops.
+    Left panel: source categories (Achievements, Vendors, Drops)
+    Right panel: source entries with decor items
 
-
-
-
-
-
-
-
-
-
+    Shared framework lives in TabBaseMixin (TabBase.lua).
+    This file provides config and per-tab overrides for source row display,
+    search matching (vendor NPC names, zones), and progress calculation.
+]]
 
 local _, addon = ...
 
@@ -44,7 +44,7 @@ PvPTab.cfg = {
     emptyNoResultsKey     = "PVP_EMPTY_NO_RESULTS",
 }
 
-
+-- Instance state (must be per-tab, not on mixin)
 PvPTab.frame = nil
 PvPTab.toolbar = nil
 PvPTab.categoryPanel = nil
@@ -64,11 +64,11 @@ PvPTab.selectedDecorId = nil
 PvPTab.toolbarLayout = nil
 PvPTab.filterContainer = nil
 
-
-
-
-
-
+--------------------------------------------------------------------------------
+-- SetupSourceRow (per-tab override — complex PvP source display)
+-- Handles vendor NPC names, zone suffixes, achievement completion checkmarks,
+-- and manual progress counting.
+--------------------------------------------------------------------------------
 
 function PvPTab:SetupSourceRow(frame, elementData)
     local L = addon.L
@@ -123,9 +123,9 @@ function PvPTab:SetupSourceRow(frame, elementData)
     self:UpdateSourceSelectionVisual(frame, isSourceSelected)
 end
 
-
-
-
+--------------------------------------------------------------------------------
+-- SourceMatchesSearch (per-tab override — adds vendor NPC name + zone matching)
+--------------------------------------------------------------------------------
 
 function PvPTab:SourceMatchesSearch(sourceData, searchText, category)
     if searchText == "" then return true end
@@ -134,7 +134,7 @@ function PvPTab:SourceMatchesSearch(sourceData, searchText, category)
         return true
     end
 
-    
+    -- Vendor NPC name vs generic localized name
     local localizedName
     if sourceData.sourceCategory == "vendors" and sourceData.npcId then
         localizedName = addon:GetLocalizedNPCName(sourceData.npcId, sourceData.sourceName)
@@ -145,7 +145,7 @@ function PvPTab:SourceMatchesSearch(sourceData, searchText, category)
         return true
     end
 
-    
+    -- Zone name for vendors (raw + localized)
     if sourceData.zoneName then
         if addon:NormalizeSearchText(sourceData.zoneName):find(searchText, 1, true) then
             return true
@@ -156,7 +156,7 @@ function PvPTab:SourceMatchesSearch(sourceData, searchText, category)
         end
     end
 
-    
+    -- Category label
     local catInfo = self.cfg.getCategoryInfo(category)
     if catInfo then
         local catLabel = addon:NormalizeSearchText(addon.L[catInfo.labelKey] or "")
@@ -173,9 +173,9 @@ function PvPTab:SourceMatchesSearch(sourceData, searchText, category)
     return false
 end
 
-
-
-
+--------------------------------------------------------------------------------
+-- Event Handlers
+--------------------------------------------------------------------------------
 
 PvPTab:RegisterTabVisibility("PVP")
 

@@ -13,12 +13,16 @@ local Callback
 local oR, oG, oB, oA
 local H, S, B, A
 
+-------------------------------------------------
+-- update functions
+-------------------------------------------------
 local function UpdateColor_RGBA(r, g, b, a)
-
+    -- update current & original
     current:SetColor(r, g, b, a)
 
     r, g, b = math.floor(r * 255), math.floor(g * 255), math.floor(b * 255)
 
+    -- update editboxes
     rEB:SetText(r)
     gEB:SetText(g)
     bEB:SetText(b)
@@ -57,6 +61,9 @@ local function UpdateAll(use, v1, v2, v3, a, updateBrightness, updatePickers)
     end
 end
 
+-------------------------------------------------
+-- create color picker
+-------------------------------------------------
 local function CreateEB(label, width, height, isNumeric, group)
     local eb = Cell.CreateEditBox(colorPicker, width, height, false, false, isNumeric)
     eb.label = eb:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
@@ -106,7 +113,7 @@ local function CreateEB(label, width, height, isNumeric, group)
                 H, S, B = h_EB:GetNumber(), s_EB:GetNumber()/100, b_EB:GetNumber()/100
                 UpdateAll("hsb", H, S, B, A, true, true)
 
-            else
+            else -- alpha
                 if aEB:GetNumber() > 100 then
                     aEB:SetText(100)
                 end
@@ -116,9 +123,9 @@ local function CreateEB(label, width, height, isNumeric, group)
                 UpdateAll("hsb", H, S, B, A)
             end
 
-        else
+        else -- hex
             local text = strtrim(hexEB:GetText())
-
+            -- print(text, hexEB.oldText)
             if strlen(text) ~= 6 or not strmatch(text, "^[0-9a-fA-F]+$") then
                 hexEB:SetText(hexEB.oldText)
             end
@@ -142,6 +149,9 @@ local function CreateColorPicker()
     colorPicker:SetPoint("CENTER")
     colorPicker.header.closeBtn:Hide()
 
+    --------------------------------------------------
+    -- current
+    --------------------------------------------------
     current = CreateFrame("Frame", name.."Current", colorPicker, "BackdropTemplate")
     Cell.StylizeFrame(current)
     P.Size(current, 97, 27)
@@ -160,6 +170,9 @@ local function CreateColorPicker()
         current.alpha:SetColorTexture(r, g, b, a)
     end
 
+    --------------------------------------------------
+    -- original
+    --------------------------------------------------
     original = CreateFrame("Frame", name.."Original", colorPicker, "BackdropTemplate")
     Cell.StylizeFrame(original)
     P.Size(original, 97, 27)
@@ -178,6 +191,9 @@ local function CreateColorPicker()
         original.alpha:SetColorTexture(r, g, b, a)
     end
 
+    --------------------------------------------------
+    -- hue, saturation
+    --------------------------------------------------
     hueSaturationBG = CreateFrame("Frame", name.."HueSaturation", colorPicker, "BackdropTemplate")
     Cell.StylizeFrame(hueSaturationBG)
     P.Size(hueSaturationBG, 130, 130)
@@ -187,24 +203,28 @@ local function CreateColorPicker()
     hueSaturation:SetPoint("TOPLEFT", P.Scale(1), P.Scale(-1))
     hueSaturation:SetPoint("BOTTOMRIGHT", P.Scale(-1), P.Scale(1))
 
+    -- fill color
     local sectionSize = hueSaturation:GetWidth() / 6
     local color = {
-        { r=1, g=0, b=0 },
-        { r=1, g=1, b=0 },
-        { r=0, g=1, b=0 },
-        { r=0, g=1, b=1 },
-        { r=0, g=0, b=1 },
-        { r=1, g=0, b=1 },
-        { r=1, g=0, b=0 },
+        { r=1, g=0, b=0 },    -- Red
+        { r=1, g=1, b=0 },    -- Yellow
+        { r=0, g=1, b=0 },    -- Green
+        { r=0, g=1, b=1 },    -- Cyan
+        { r=0, g=0, b=1 },    -- Blue
+        { r=1, g=0, b=1 },    -- Purple
+        { r=1, g=0, b=0 },    -- back to Red
     }
     for i = 1, 6 do
         hueSaturation[i] = hueSaturation:CreateTexture(name.."HS_Gradient"..i, "ARTWORK", nil, 0)
         hueSaturation[i]:SetTexture(Cell.vars.whiteTexture)
-
+        -- hueSaturation[i]:SetColorTexture(1, 1, 1, 1)
+        -- hueSaturation[i]:SetVertexColor(1, 1, 1, 1)
         hueSaturation[i]:SetGradient("HORIZONTAL", CreateColor(color[i].r, color[i].g, color[i].b, 1), CreateColor(color[i+1].r, color[i+1].g, color[i+1].b, 1))
 
+        -- width
         hueSaturation[i]:SetWidth(sectionSize)
 
+        -- point
         if i == 1 then
             hueSaturation[i]:SetPoint("TOPLEFT")
         else
@@ -213,12 +233,16 @@ local function CreateColorPicker()
         hueSaturation[i]:SetPoint("BOTTOM")
     end
 
+    -- add saturation
     local saturation = hueSaturation:CreateTexture(name.."HS_Saturation", "ARTWORK", nil, 1)
     saturation:SetBlendMode("BLEND")
     saturation:SetTexture(Cell.vars.whiteTexture)
     saturation:SetGradient("VERTICAL", CreateColor(1, 1, 1, 1), CreateColor(1, 1, 1, 0))
     saturation:SetAllPoints(hueSaturation)
 
+    --------------------------------------------------
+    -- brightness
+    --------------------------------------------------
     brightness = CreateFrame("Slider", nil, colorPicker, "BackdropTemplate")
     Cell.StylizeFrame(brightness)
     brightness:SetValueStep(0.01)
@@ -235,6 +259,7 @@ local function CreateColorPicker()
         if brightness.prev == B then return end
         brightness.prev = B
 
+        -- update
         UpdateAll("hsb", H, S, B, A)
     end)
 
@@ -244,7 +269,7 @@ local function CreateColorPicker()
     brightness.tex:SetTexture(Cell.vars.whiteTexture)
 
     brightness.thumb1 = brightness:CreateTexture(nil, "ARTWORK")
-
+    -- brightness.thumb1:SetColorTexture(0, 1, 0, 1)
     P.Size(brightness.thumb1, 17, 1)
     brightness:SetThumbTexture(brightness.thumb1)
 
@@ -253,6 +278,9 @@ local function CreateColorPicker()
     P.Size(brightness.thumb2, 16, 16)
     brightness.thumb2:SetPoint("LEFT", brightness.thumb1, "RIGHT", -5, 0)
 
+    --------------------------------------------------
+    -- alpha
+    --------------------------------------------------
     alpha = CreateFrame("Slider", nil, colorPicker, "BackdropTemplate")
     Cell.StylizeFrame(alpha)
     alpha:SetValueStep(0.01)
@@ -277,6 +305,7 @@ local function CreateColorPicker()
         if alpha.prev == A then return end
         alpha.prev = A
 
+        -- update
         UpdateAll("hsb", H, S, B, A)
     end)
 
@@ -295,6 +324,9 @@ local function CreateColorPicker()
     P.Size(alpha.thumb2, 16, 16)
     alpha.thumb2:SetPoint("LEFT", alpha.thumb1, "RIGHT", -5, 0)
 
+    --------------------------------------------------
+    -- picker
+    --------------------------------------------------
     picker = CreateFrame("Frame", name.."HSPicker", hueSaturation, "BackdropTemplate")
     P.Size(picker, 10, 10)
     picker:SetPoint("CENTER", hueSaturation, "BOTTOMLEFT")
@@ -319,13 +351,13 @@ local function CreateColorPicker()
             local newX = x + (newMouseX - mouseX) / scale
             local newY = y + (newMouseY - mouseY) / scale
 
-            if newX < 0 then
+            if newX < 0 then -- left
                 newX = 0
-            elseif newX > hueSaturation:GetWidth() then
+            elseif newX > hueSaturation:GetWidth() then -- right
                 newX = hueSaturation:GetWidth()
             end
 
-            if newY < 0 then
+            if newY < 0 then -- top
                 newY = 0
             elseif newY > hueSaturation:GetHeight() then
                 newY = hueSaturation:GetHeight()
@@ -333,9 +365,11 @@ local function CreateColorPicker()
 
             picker:SetPoint("CENTER", hueSaturation, "BOTTOMLEFT", newX, newY)
 
+            -- update HSV
             H = (newX / hueSaturation:GetWidth()) * 360
             S = newY / hueSaturation:GetHeight()
 
+            -- update
             UpdateAll("hsb", H, S, B, A, true)
         end)
     end
@@ -352,6 +386,7 @@ local function CreateColorPicker()
         self:SetScript("OnUpdate", nil)
     end)
 
+    -- click & drag
     hueSaturation:SetScript("OnMouseDown", function(self, button)
         if button ~= 'LeftButton' then return end
         local hueSaturationX, hueSaturationY = hueSaturation:GetLeft(), hueSaturation:GetBottom()
@@ -360,6 +395,7 @@ local function CreateColorPicker()
         local scale = picker:GetEffectiveScale()
         mouseX, mouseY = mouseX/scale, mouseY/scale
 
+        -- start dragging
         local x, y = select(4, picker:GetPoint(1))
         picker:StartMoving(mouseX/scale-hueSaturationX, mouseY/scale-hueSaturationY, mouseX, mouseY)
     end)
@@ -368,30 +404,44 @@ local function CreateColorPicker()
         picker:SetScript("OnUpdate", nil)
     end)
 
+    --------------------------------------------------
+    -- editboxes
+    --------------------------------------------------
+    -- red
     rEB = CreateEB("R", 40, 20, true, "rgb")
     rEB:SetPoint("TOPLEFT", hueSaturationBG, "BOTTOMLEFT", 0, -25)
 
+    -- green
     gEB = CreateEB("G", 40, 20, true, "rgb")
     gEB:SetPoint("TOPLEFT", rEB, "TOPRIGHT", 7, 0)
 
+    -- blue
     bEB = CreateEB("B", 40, 20, true, "rgb")
     bEB:SetPoint("TOPLEFT", gEB, "TOPRIGHT", 7, 0)
 
+    -- alpha
     aEB = CreateEB("A", 61, 20, true)
     aEB:SetPoint("TOPLEFT", bEB, "TOPRIGHT", 7, 0)
 
+    -- hue
     h_EB = CreateEB("H", 40, 20, true, "hsb")
     h_EB:SetPoint("TOPLEFT", rEB, "BOTTOMLEFT", 0, -25)
 
+    -- saturation
     s_EB = CreateEB("S", 40, 20, true, "hsb")
     s_EB:SetPoint("TOPLEFT", h_EB, "TOPRIGHT", 7, 0)
 
+    -- brightness
     b_EB = CreateEB("B", 40, 20, true, "hsb")
     b_EB:SetPoint("TOPLEFT", s_EB, "TOPRIGHT", 7, 0)
 
+    -- hex
     hexEB = CreateEB("Hex", 61, 20, false, "rgb")
     hexEB:SetPoint("TOPLEFT", b_EB, "TOPRIGHT", 7, 0)
 
+    --------------------------------------------------
+    -- buttons
+    --------------------------------------------------
     confirmBtn = Cell.CreateButton(colorPicker, L["Confirm"], "green", {97, 20})
     confirmBtn:SetPoint("BOTTOMLEFT", 7, 7)
 
@@ -399,22 +449,29 @@ local function CreateColorPicker()
     cancelBtn:SetPoint("BOTTOMRIGHT", -7, 7)
 end
 
+-------------------------------------------------
+-- show
+-------------------------------------------------
 function Cell.ShowColorPicker(callback, onConfirm, hasAlpha, r, g, b, a)
     if not colorPicker then
         CreateColorPicker()
     end
 
+    -- clear previous
     brightness.prev = nil
     alpha.prev = nil
 
+    -- already shown, restore previous
     if colorPicker:IsShown() then
         if Callback then
             Callback(oR, oG, oB, oA)
         end
     end
 
+    -- backup for restore
     oR, oG, oB, oA = r or 1, g or 1, b or 1, a or 1
 
+    -- data & callback
     H, S, B = F.ConvertRGBToHSB(oR, oG, oB)
     A = oA
     Callback = callback
@@ -432,8 +489,10 @@ function Cell.ShowColorPicker(callback, onConfirm, hasAlpha, r, g, b, a)
         if callback then callback(oR, oG, oB, oA) end
     end)
 
+    -- update original
     original:SetColor(oR, oG, oB, oA)
 
+    -- update all
     UpdateAll("rgb", oR, oG, oB, oA, true, true)
     Cell.SetEnabled(hasAlpha, alpha, aEB, aEB.label)
 

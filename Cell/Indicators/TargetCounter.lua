@@ -1,30 +1,34 @@
 local _, Cell = ...
 local L = Cell.L
-
+---@type CellFuncs
 local F = Cell.funcs
-
+---@class CellIndicatorFuncs
 local I = Cell.iFuncs
 
 local UnitGUID = UnitGUID
 local UnitCanAttack = UnitCanAttack
 local UnitIsOtherPlayersPet = UnitIsOtherPlayersPet
 
+-------------------------------------------------
+-- events
+-------------------------------------------------
 local nameplates = {
-
+    -- nameplateUnitId = true,
 }
 
 local nameplateTargets = {
-
+    -- nameplateUnitId = targetGUID,
 }
 
 local counter = {
-
+    -- friendGUID = {enemyGUID=true, ...},
 }
 
 local eventFrame = CreateFrame("Frame")
 eventFrame:SetScript("OnEvent", function(self, event, ...)
     self[event](self, ...)
 end)
+
 
 function eventFrame:NAME_PLATE_UNIT_REMOVED(unit)
     nameplates[unit] = nil
@@ -50,19 +54,21 @@ local ticker
 local function StartTicker()
     if ticker then ticker:Cancel() end
     ticker = C_Timer.NewTicker(0.25, function()
-
+        -- reset
         for _, ct in pairs(counter) do
             wipe(ct)
         end
 
+        -- check & calculate
         for unit in pairs(nameplates) do
             local target = UnitGUID(unit.."target")
 
+            -- Midnight 12.0.0+: UnitGUID for nameplate targets may return secret strings
             if not F.IsValueNonSecret(target) then
                 nameplateTargets[unit] = nil
-            elseif not target then
+            elseif not target then -- no target
                 nameplateTargets[unit] = nil
-            elseif not Cell.vars.guids[target] then
+            elseif not Cell.vars.guids[target] then -- target doesn't exists in player's group
                 nameplateTargets[unit] = nil
                 counter[target] = nil
             else
@@ -70,12 +76,13 @@ local function StartTicker()
             end
 
             target = nameplateTargets[unit]
-            if target and Cell.vars.guids[target] then
-                if not counter[target] then counter[target] = {} end
+            if target and Cell.vars.guids[target] then -- valid target exists
+                if not counter[target] then counter[target] = {} end -- init
                 counter[target][unit] = true
             end
         end
 
+        -- update indicator
         for guid in pairs(Cell.vars.guids) do
             F.HandleUnitButton("guid", guid, SetCount, counter[guid] and F.Getn(counter[guid]) or 0)
         end
@@ -89,7 +96,7 @@ end
 
 local counterEnabled, zoneFilters = false, {}
 function eventFrame:PLAYER_ENTERING_WORLD()
-
+    -- reset
     wipe(nameplates)
     wipe(counter)
     F.IterateAllUnitButtons(function(b)
@@ -103,7 +110,7 @@ function eventFrame:PLAYER_ENTERING_WORLD()
         isValidZone = zoneFilters["outdoor"]
     elseif iType == "pvp" or iType == "arena" then
         isValidZone = zoneFilters["pvp"]
-    else
+    else -- party, raid, scenario
         isValidZone = zoneFilters["pve"]
     end
 
@@ -127,8 +134,8 @@ function I.EnableTargetCounter(enabled)
         eventFrame:UnregisterEvent("PLAYER_ENTERING_WORLD")
         counterEnabled = false
     end
-    eventFrame:PLAYER_ENTERING_WORLD()
-
+    eventFrame:PLAYER_ENTERING_WORLD() -- check now
+    -- texplore(nameplateTargets)
 end
 
 function I.UpdateTargetCounterFilters(filters, noUpdate)
@@ -138,6 +145,9 @@ function I.UpdateTargetCounterFilters(filters, noUpdate)
     end
 end
 
+-------------------------------------------------
+-- CreateTargetCounter
+-------------------------------------------------
 function I.CreateTargetCounter(parent)
     local targetCounter = CreateFrame("Frame", parent:GetName().."TargetCounter", parent)
     parent.indicators.targetCounter = targetCounter
@@ -145,7 +155,7 @@ function I.CreateTargetCounter(parent)
 
     local text = targetCounter:CreateFontString(nil, "OVERLAY", "CELL_FONT_STATUS")
     targetCounter.text = text
-
+    -- stack:SetJustifyH("RIGHT")
     text:SetPoint("CENTER", 1, 0)
 
     function targetCounter:SetFont(font, size, outline, shadow)

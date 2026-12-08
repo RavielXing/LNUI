@@ -1,33 +1,33 @@
-
-
-
+-----------------------------------------------------------------------
+-- AddOn namespace.
+-----------------------------------------------------------------------
 local ADDON_NAME, private = ...
 
 local RSGroupPOI = private.NewLib("RareScannerGroupPOI")
 
-
+-- RareScanner general libraries
 local RSConstants = private.ImportLib("RareScannerConstants")
 local RSLogger = private.ImportLib("RareScannerLogger")
 local RSUtils = private.ImportLib("RareScannerUtils")
 
-
-
-
-
-
-
-
-
-
-
-
+---============================================================================
+-- Utils to set the correct textures depending on the group entities
+--- Textures are ordered by importance:
+--- 1. RecentlySeen (pink)
+--- 2. Achievement not discovered
+--- 3. Not discovered (red)
+--- 4. Achievement discovered (green)
+--- 5. Normal state
+--- 6. Dead (blue)
+--- 7. Friendly (light blue); only NPCs
+---============================================================================
 
 local function GetNumOfEntities(POIs)
 	local npcs = 0
 	local events = 0
 	local containers = 0
 	for _, POI in ipairs(POIs) do
-		
+		-- Usually we will set rare NPCs in the top position, containers in the left and events in the right
 		if (POI.isNpc) then
 			npcs = npcs + 1;
 		elseif (POI.isContainer) then
@@ -40,9 +40,9 @@ local function GetNumOfEntities(POIs)
 	return npcs, events, containers
 end
 
-
-
-
+---============================================================================
+-- Container textures
+---============================================================================
 
 local function GetContainerLeftTexture(POI)
 	if (RSUtils.Contains(POI.Texture, RSConstants.PINK_CONTAINER_TEXTURE_FILE)) then
@@ -103,9 +103,9 @@ local function GetContainerTextures(POIs)
 	return top, right, left
 end
 
-
-
-
+---============================================================================
+-- Event textures
+---============================================================================
 
 local function GetEventLeftTexture(POI)
 	if (RSUtils.Contains(POI.Texture, RSConstants.PINK_EVENT_TEXTURE_FILE)) then
@@ -160,9 +160,9 @@ local function GetEventTextures(POIs)
 	return top, right, left
 end
 
-
-
-
+---============================================================================
+-- Npc textures
+---============================================================================
 
 local function GetNpcLeftTexture(POI)
 	if (RSUtils.Contains(POI.Texture, RSConstants.PINK_NPC_TEXTURE_FILE)) then
@@ -229,31 +229,31 @@ local function GetNpcTextures(POIs)
 	return top, right, left
 end
 
-
-
-
+---============================================================================
+-- POI Utils
+---============================================================================
 
 function RSGroupPOI.GetGroupPOI(POIs)
 	local groupPOI = {}
 	groupPOI.isGroup = true
 	groupPOI.POIs = POIs
-	
+	-- Take the coordinates of one of the POIs, it doesnt matter because they are toGether
 	groupPOI.x = RSUtils.FixCoord(POIs[1].x)
 	groupPOI.y = RSUtils.FixCoord(POIs[1].y)
 
 	if (POIs) then
-		
+		-- Usually we will set rare NPCs in the top position, containers in the left and events in the right
 		local numNpcs, numEvents, numContainers = GetNumOfEntities(POIs)
 
-		
+		-- If only events
 		if (numNpcs == 0 and numContainers == 0 and numEvents > 0) then
 			groupPOI.TopTexture, groupPOI.RightTexture, groupPOI.LeftTexture = GetEventTextures(POIs)
-			
+			-- If only containers
 		elseif (numNpcs == 0 and numContainers > 0 and numEvents == 0) then
 			groupPOI.TopTexture, groupPOI.RightTexture, groupPOI.LeftTexture = GetContainerTextures(POIs)
-			
+			-- If only containers and events
 		elseif (numNpcs == 0 and numContainers > 0 and numEvents > 0) then
-			
+			-- Show more containers than events (if there are more than 2 containers)
 			for _, POI in ipairs (POIs) do
 				if (not groupPOI.TopTexture and POI.isContainer) then
 					groupPOI.TopTexture = GetContainerTopTexture(POI)
@@ -267,12 +267,12 @@ function RSGroupPOI.GetGroupPOI(POIs)
 					break;
 				end
 			end
-			
+			-- If only npcs
 		elseif (numNpcs > 0 and numContainers == 0 and numEvents == 0) then
 			groupPOI.TopTexture, groupPOI.RightTexture, groupPOI.LeftTexture = GetNpcTextures(POIs)
-			
+			-- If only npcs and events
 		elseif (numNpcs > 0 and numContainers == 0 and numEvents > 0) then
-			
+			-- Show more npcs than events (if there are more than 2 npcs)
 			for _, POI in ipairs (POIs) do
 				if (not groupPOI.TopTexture and POI.isNpc) then
 					groupPOI.TopTexture = GetNpcTopTexture(POI)
@@ -286,9 +286,9 @@ function RSGroupPOI.GetGroupPOI(POIs)
 					break;
 				end
 			end
-			
+			-- If only npcs and containers
 		elseif (numNpcs > 0 and numContainers > 0 and numEvents == 0) then
-			
+			-- Show more npcs than containers (if there are more than 2 npcs)
 			for _, POI in ipairs (POIs) do
 				if (not groupPOI.TopTexture and POI.isNpc) then
 					groupPOI.TopTexture = GetNpcTopTexture(POI)
@@ -302,7 +302,7 @@ function RSGroupPOI.GetGroupPOI(POIs)
 					break;
 				end
 			end
-			
+			-- If everything
 		else
 			for _, POI in ipairs (POIs) do
 				if (not groupPOI.TopTexture and POI.isNpc) then
@@ -317,7 +317,7 @@ function RSGroupPOI.GetGroupPOI(POIs)
 			end
 		end
 		
-		
+		-- If proffesions
 		for _, POI in ipairs(POIs) do
 			if (POI.iconAtlas) then
 				groupPOI.iconAtlas = POI.iconAtlas

@@ -1,4 +1,4 @@
-
+---@class addonTablePlatynator
 local addonTable = select(2, ...)
 local Locales = {
   enUS = {},
@@ -6,7 +6,7 @@ local Locales = {
   zhCN = {},
 }
 
-PLATYNATOR_LOCALES = Locales
+addonTable.AllLocales = Locales
 
 local L = Locales.enUS
 

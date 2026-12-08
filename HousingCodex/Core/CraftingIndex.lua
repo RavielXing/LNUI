@@ -1,11 +1,11 @@
+--[[
+    Housing Codex - CraftingIndex.lua
+    Profession-to-decor index building and progress helpers.
 
-
-
-
-
-
-
-
+    Index entries carry scraped values verbatim: skillLine, professionName, and
+    recipeSource stay in English here (search matches the English spelling). The display layer localizes them --
+    see BuildSkillText / BuildRecipeSourceText in UI/ProfessionsTab.lua.
+]]
 
 local _, addon = ...
 
@@ -86,8 +86,8 @@ function addon:BuildCraftingIndex()
     self.craftingIndexBuilt = true
     self:InvalidateProgressCache()
 
-    
-    
+    -- ResolveRecord calls above may have grown fallbackRecords. Invalidate the
+    -- word index and GetAllRecordIDs cache so next search covers the new entries.
     self.byWordIndexBuilt = false
     self.cachedAllRecordIDs = nil
 
@@ -149,9 +149,9 @@ addon:RegisterInternalEvent("RECORD_OWNERSHIP_UPDATED", function()
     wipe(addon.craftingProgressCache)
 end)
 
-
-
-
+-- Eagerly resolve crafting-only decorIds at data load so hidden-catalog items
+-- (e.g. HiddenInCatalog-flagged recipes) land in fallbackRecords before the
+-- main search word index is first built.
 addon:RegisterInternalEvent("DATA_LOADED", function()
     addon:BuildCraftingIndex()
 end)
