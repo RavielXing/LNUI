@@ -226,6 +226,7 @@ U1RegisterAddon("163UI_CombatTimer", {
             else
                 CoreUIShowOrHide(U1CT, v)
             end
+            if U1CT_UpdateTimerScript then U1CT_UpdateTimerScript() end
         end,
 
         {

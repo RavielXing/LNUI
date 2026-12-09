@@ -2,7 +2,7 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 629
+    local version = 630
     local minVersion = 1.0
 
     local function InitDB()
@@ -244,7 +244,7 @@
         content:SetMouseClickEnabled(false)
         content:SetMouseMotionEnabled(false)
 
-        content:SetText([[|cff19CCF9[2026年12月9日更新内容][629版]：|r
+        content:SetText([[|cff19CCF9[2026年12月9日更新内容][630版]：|r
 1.Cell团队框架(Cell)升级到323_MiliUI
 2.冷却管理器(Coolinator)升级到191
 3.多米诺动作条(Dominos)升级到12.2.0
@@ -258,6 +258,7 @@
 11.技能冷却计时(MinimalistCooldownEdge)升级到4.7.8
 12.战斗计时(163UI_CombatTimer)升级到20261208
 13.稀有精英探测(RareScanner)升级到12.1.7.2
+14.老农聊天条(LNuiChat)升级到20261208
 
 |cffFF7D00温馨提示：更多历史更新，可通过[|r |cff19CCF9老|cffffb300农|cffD56AFF插|cffFF6BED件|cffFF2AA5中|cff96ff00心|r |CFFFFFFFF-|r |cffFFD100更新记录|r |cffFF7D00]查看。|r]])
 

@@ -412,11 +412,29 @@ end
 
 -- AbbreviateNumbers gives floor(number / significandDivisor) / fractionDivisor with the abbreviation after it
 -- abbreviationIsGlobal defaults to true, which reads the abbreviation as a global string name
+-- lnui: 中文客户端恢复 万/亿 单位缩写，英文客户端仍用 k/m
+local isChineseClient = (GetLocale() == "zhCN" or GetLocale() == "zhTW")
+local wanUnit, yiUnit = "万", "亿"
+if( GetLocale() == "zhTW" ) then
+	wanUnit, yiUnit = "萬", "億"
+end
+
+local chineseNumberOptions = {config = CreateAbbreviateConfig({
+	{breakpoint = 1000000000000, abbreviation = wanUnit .. yiUnit, significandDivisor = 10000000000, fractionDivisor = 100, abbreviationIsGlobal = false},
+	{breakpoint = 10000000000, abbreviation = yiUnit, significandDivisor = 100000000, fractionDivisor = 1, abbreviationIsGlobal = false},
+	{breakpoint = 100000000, abbreviation = yiUnit, significandDivisor = 1000000, fractionDivisor = 100, abbreviationIsGlobal = false},
+	{breakpoint = 1000000, abbreviation = wanUnit, significandDivisor = 10000, fractionDivisor = 1, abbreviationIsGlobal = false},
+	{breakpoint = 10000, abbreviation = wanUnit, significandDivisor = 1000, fractionDivisor = 10, abbreviationIsGlobal = false},
+})}
+
 local largeNumberOptions = {config = CreateAbbreviateConfig({
 	{breakpoint = 100000000, abbreviation = "m", significandDivisor = 1000000, fractionDivisor = 1, abbreviationIsGlobal = false},
 	{breakpoint = 1000000, abbreviation = "m", significandDivisor = 10000, fractionDivisor = 100, abbreviationIsGlobal = false},
 	{breakpoint = 10000, abbreviation = "k", significandDivisor = 100, fractionDivisor = 10, abbreviationIsGlobal = false},
 })}
+if( isChineseClient ) then
+	largeNumberOptions = chineseNumberOptions
+end
 
 function ShadowUF:FormatLargeNumber(number)
 	if( type(number) ~= "number" ) then return number end
@@ -428,6 +446,9 @@ local smartNumberOptions = {config = CreateAbbreviateConfig({
 	{breakpoint = 100000000, abbreviation = "m", significandDivisor = 1000000, fractionDivisor = 1, abbreviationIsGlobal = false},
 	{breakpoint = 1000000, abbreviation = "m", significandDivisor = 10000, fractionDivisor = 100, abbreviationIsGlobal = false},
 })}
+if( isChineseClient ) then
+	smartNumberOptions = chineseNumberOptions
+end
 
 function ShadowUF:SmartFormatNumber(number)
 	if( type(number) ~= "number" ) then return number end

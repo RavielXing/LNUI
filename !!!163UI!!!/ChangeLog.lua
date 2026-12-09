@@ -46,7 +46,7 @@ if display and display.HeaderText then
     end
 end
 
-U1ChangeLogFrame.ContentText:SetText([[|cff19CCF9[2026年12月9日更新内容][629版]：|r
+U1ChangeLogFrame.ContentText:SetText([[|cff19CCF9[2026年12月9日更新内容][630版]：|r
 1.Cell团队框架(Cell)升级到323_MiliUI
 2.冷却管理器(Coolinator)升级到191
 3.多米诺动作条(Dominos)升级到12.2.0
@@ -60,8 +60,9 @@ U1ChangeLogFrame.ContentText:SetText([[|cff19CCF9[2026年12月9日更新内容][
 11.技能冷却计时(MinimalistCooldownEdge)升级到4.7.8
 12.战斗计时(163UI_CombatTimer)升级到20261208
 13.稀有精英探测(RareScanner)升级到12.1.7.2
+14.老农聊天条(LNuiChat)升级到20261208
 
-|cff19CCF9[2026年12月6日更新内容][628版]：|r
+|cff19CCF9[2026年12月6日更新内容][628、629版]：|r
 1.新增新年限定版Logo
 2.客人订单助手(DFCN_PatronOffers)升级到1.100
 3.库文件(!!!Libs)升级到20261205

@@ -245,8 +245,9 @@ function U1CT_ApplyScale()
     U1CT:SetScale(Cfg("timer/timer_scale", 1))
 end
 
+-- lnui："启用计时器"开关是顶层配置项，路径为 timer；写成 timer/timer 会取不到值并回退为 true，导致关闭后依旧显示
 function U1CT_UpdateVisibility()
-    if not Cfg("timer/timer", true) then
+    if not Cfg("timer", true) then
         U1CT:Hide()
         return
     end
@@ -343,6 +344,15 @@ U1CT.onUpdate = function(self, elapsed)
     end
 end
 
+-- lnui：计时器关闭时不挂 OnUpdate，省掉不可见时每 0.04 秒的取时间与字符串格式化开销；战斗计时、记录和进出战斗提示不受影响
+function U1CT_UpdateTimerScript()
+    if U1CT.start and Cfg("timer", true) then
+        U1CT:SetScript("OnUpdate", U1CT.onUpdate)
+    else
+        U1CT:SetScript("OnUpdate", nil)
+    end
+end
+
 function U1CT_StartTimer(start)
     if start then
         U1CT.start = GetTime()
@@ -350,7 +360,7 @@ function U1CT_StartTimer(start)
         U1CT.lastText = nil
         U1CT.text:SetTextColor(classColor.r, classColor.g, classColor.b)
         U1CT.text:SetText(FormatCombatTime(0))
-        U1CT:SetScript("OnUpdate", U1CT.onUpdate)
+        U1CT_UpdateTimerScript()
         if U1CT.Anim then U1CT.Anim:Play() end
     else
         U1CT.start = nil
