@@ -1,13 +1,10 @@
 local AddonName, KeystoneLoot = ...;
-
 local DB = KeystoneLoot.DB;
-
 KeystoneLootEntryFrameMixin = {};
 
 function KeystoneLootEntryFrameMixin:OnLoad()
     local top, bottom, left, right, spacing = 0, 0, 6, 6, 10;
     local view = CreateScrollBoxListLinearView(top, bottom, left, right, spacing);
-
     view:SetVirtualized(false);
     view:SetHorizontal(true);
     view:SetElementExtent(28);
@@ -17,7 +14,6 @@ function KeystoneLootEntryFrameMixin:OnLoad()
 
     self.IconScrollBox:Init(view);
     self.IconScrollBox:RegisterCallback(BaseScrollBoxEvents.OnScroll, self.OnScroll, self);
-
     self.BackButton.Pulse:Play();
     self.NextButton.Pulse:Play();
 end
@@ -26,7 +22,6 @@ function KeystoneLootEntryFrameMixin:OnScroll(offset)
     local hasScrollableExtent = self.IconScrollBox:HasScrollableExtent();
     local showLeft = hasScrollableExtent and offset > ScrollBoxConstants.ScrollBegin;
     local showRight = hasScrollableExtent and offset < ScrollBoxConstants.ScrollEnd;
-
     self.BackButton:SetShown(showLeft);
     self.NextButton:SetShown(showRight);
 end
@@ -49,7 +44,6 @@ function KeystoneLootEntryFrameMixin:Init(index, instance, lootTable, isLastEntr
     self.Background:SetShown(index % 2 == 0);
     self.Divider:SetShown(not isLastEntry);
 
-    
     if (#lootTable == 0) then
         self.Text:SetTextColor(GRAY_FONT_COLOR:GetRGB());
         self.Text:SetAlpha(0.8);
@@ -64,13 +58,11 @@ function KeystoneLootEntryFrameMixin:Init(index, instance, lootTable, isLastEntr
 
     local width = DB:Get("settings.windowWidth");
     local numSlots = 6 + (width - 500) / 38;
-
     self:SetWidth(width - 14);
     self.IconScrollBox:SetWidth(width - 270);
     self.Divider:SetWidth(width - 40);
-
-    
     local dataProvider = CreateDataProvider();
+
     for i = #lootTable, numSlots - 1 do
         table.insert(lootTable, { itemId = 0 });
     end

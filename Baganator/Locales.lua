@@ -1,22 +1,16 @@
----@class addonTableBaganator
 local addonTable = select(2, ...)
 local Locales = {
   enUS = {},
   zhTW = {},
   zhCN = {},
 }
-
 addonTable.AllLocales = Locales
-
 local L = Locales.enUS
-
 L["THANKS_FOR_USING_BAGANATOR_DONATE"] = "Thanks for using Baganator. Consider donating to support development"
-
 L["BAGANATOR"] = "Baganator"
 L["TO_OPEN_OPTIONS_X"] = "Access options with /bgr"
 L["VERSION_COLON_X"] = "Version: %s"
 L["OPEN_OPTIONS"] = "Open Options"
-
 L["BANK"] = "Bank"
 L["REAGENTS"] = "Reagents"
 L["KEYS"] = "Keys"
@@ -44,7 +38,6 @@ L["CTRL_CLICK_TO_TRANSFER"] = "<Ctrl-click to transfer>"
 L["SHOW_TRANSFERABLE_ONLY"] = "Show transferable only"
 L["TRACKED"] = "Tracked"
 L["ACTION_TO_TRACK_TEXT"] = "Shift-click currency or drop item"
-
 L["CUSTOMISE_BAGANATOR"] = "Customise Baganator"
 L["CUSTOMISE"] = "Customise"
 L["BAG_VIEW_TYPE"] = "Bag view type"
@@ -121,14 +114,10 @@ L["BY_PLUSMOUSE"] = "by plusmouse"
 L["DEVELOPMENT_IS_DONE_BY_A_HUMAN"] = "|cff04cca4Development is done by a hardworking human (no AI)|r"
 L["DONATE"] = "Donate"
 L["LINK"] = "Link"
-
 L["NO_STACK_TO_SPLIT"] = "No stack to split"
-
 L["DEPOSIT_REAGENTS"] = "Deposit Reagents"
 L["BUY_REAGENT_BANK"] = "Buy Reagent Bank"
-
 L["MANAGE_CHARACTERS"] = "Manage Characters"
-
 L["BOE"] = "BoE"
 L["BIND_ON_EQUIP"] = "Bind on Equip"
 L["BOA"] = "BoA"
@@ -148,7 +137,6 @@ L["ENGRAVED_RUNE"] = "Engraved Rune"
 L["KEYSTONE_LEVEL"] = "Keystone Level"
 L["ADD_ITEM"] = "Add item"
 L["BAG_TYPE_CATEGORIES"] = "Bag Type (Categories)"
-
 L["SORT"] = "Sort"
 L["USING_X"] = "Using %s"
 L["SORTING"] = "Sorting"
@@ -161,9 +149,7 @@ L["SORT_ON_OPEN"] = "Sort on open"
 L["GUILD_BANK_SORT_METHOD"] = "Guild Bank Sort Method"
 L["CANNOT_YOU_ARE_IN_COMBAT"] = "Cannot: You are in combat"
 L["CANNOT_OPEN_BAGS_IN_COMBAT"] = "Cannot open bags in combat"
-
 L["SEARCH_TRY_X"] = "Search, try %s"
-
 L["GENERAL"] = "General"
 L["ICONS"] = "Icons"
 L["TOOLTIP_SETTINGS"] = "Tooltip settings"
@@ -171,13 +157,11 @@ L["OPEN_SYNDICATOR"] = "Open Syndicator"
 L["GREY_JUNK_ITEMS"] = "Grey out junk items"
 L["JUNK_DETECTION_2"] = "Junk detection"
 L["UPGRADE_DETECTION"] = "Upgrade detection"
-
 L["REALM_WIDE_GOLD_X"] = "Realm-wide gold: %s"
 L["FACTION_REALM_WIDE_GOLD_X"] = "Faction/realm-wide gold: %s"
 L["ACCOUNT_GOLD_X"] = "Account gold: %s"
 L["REALM_X_X_X"] = "%s (x%s)"
 L["HOLD_SHIFT_TO_SHOW_ACCOUNT_TOTAL"] = "<Hold shift to show account total>"
-
 L["CRAFTING_WINDOW"] = "Crafting Window"
 L["AUCTION_HOUSE"] = "Auction House"
 L["MAIL"] = "Mail"
@@ -191,7 +175,6 @@ L["FORGE_OF_BONDS"] = "Forge of Bonds"
 L["CHARACTER_PANEL"] = "Character Panel"
 L["ITEM_UPGRADE"] = "Item Upgrade"
 L["CATALYST"] = "Catalyst"
-
 L["TRANSFER"] = "Transfer"
 L["TRANSFER_BANK_VIEW_TOOLTIP_TEXT"] = "Move searched for items out from the bank into the bags."
 L["TRANSFER_MAIN_VIEW_BANK_TOOLTIP_TEXT"] = "Move searched for items out from the bags into the bank."
@@ -201,7 +184,6 @@ L["TRANSFER_MAIN_VIEW_VENDOR_TOOLTIP_TEXT"] = "Sell searched for items to the ve
 L["TRANSFER_MAIN_VIEW_TRADE_TOOLTIP_TEXT"] = "Add searched for items to the trade window (up to 6 items)."
 L["TRANSFER_MAIN_VIEW_GUILD_TOOLTIP_TEXT"] = "Move searched for items out from the bags into the guild bank.\n\nTransfers are slow due to the underlying guild bank being slow."
 L["TRANSFER_GUILD_VIEW_TOOLTIP_TEXT"] = "Move searched for items out from the guild bank into the bags.\n\nTransfers are slow due to the underlying guild bank being slow."
-
 L["CONFIRM_TRANSFER_ALL_ITEMS_FROM_BAG"] = "Do you want to transfer ALL items in your bags?"
 L["CONFIRM_TRANSFER_ITEMS"] = "Do you want to transfer the selected items?"
 L["CONFIRM_TRANSFER_ALL_ITEMS_FROM_BANK"] = "Do you want to transfer ALL items from the bank?"
@@ -210,7 +192,6 @@ L["THE_MERCHANT_DOESNT_WANT_ANY_OF_THOSE_ITEMS"] = "The merchant doesn't want an
 L["CANNOT_ADD_ANY_MORE_ITEMS_TO_THIS_TRADE"] = "Cannot add any more items to this trade"
 L["CANNOT_WITHDRAW_ANY_MORE_ITEMS_FROM_THE_GUILD_BANK"] = "Cannot withdraw any more items from the guild bank"
 L["CANNOT_MOVE_ITEMS_AS_NO_SPACE_LEFT"] = "Cannot move items as no space left"
-
 L["UNLIMITED"] = "Unlimited"
 L["GUILD_WITHDRAW_DEPOSIT_X_X"] = "Items - Withdraw: %s | Deposit: %s"
 L["GUILD_MONEY_WITHDRAW_X"] = "Gold - Withdraw: %s"
@@ -231,7 +212,6 @@ L["MULTIPLE_TABS"] = "Multiple tabs"
 L["BUY_GUILD_BANK_TAB"] = "Buy Guild Bank Tab?"
 L["RIGHT_CLICK_FOR_SETTINGS"] = "<Right-click for settings>"
 L["COST_X"] = "Cost: %s"
-
 L["BUY_WARBAND_BANK_TAB"] = "Buy Warband Bank Tab?"
 L["BUY_CHARACTER_BANK_TAB"] = "Buy Character Bank Tab?"
 L["BUY_BANK_BAG_SLOT"] = "Buy Bank Bag Slot?"
@@ -239,14 +219,12 @@ L["DEPOSIT_WARBOUND"] = "Deposit Warbound Items"
 L["INCLUDE_REAGENTS"] = "Include Reagents"
 L["DEPOSIT_REAGENTS"] = "Deposit Reagents"
 L["EVERYTHING"] = "Everything"
-
 L["SEARCH_EVERYWHERE"] = "Search Everywhere"
 L["SEARCH_EVERYWHERE_TOOLTIP_TEXT_2"] = "Will print the search results to your chat."
 L["THAT_ITEM_IS_EQUIPPED"] = "That item is equipped"
 L["THAT_ITEM_IS_LISTED_ON_THE_AUCTION_HOUSE"] = "That item is listed on the auction house"
 L["THAT_ITEM_IS_IN_A_MAILBOX"] = "That item is in a mailbox"
 L["THAT_ITEM_IS_IN_VOID_STORAGE"] = "That item is in void storage"
-
 L["SOUL"] = "Soul"
 L["HERBALISM"] = "Herbalism"
 L["ENCHANTING"] = "Enchanting"
@@ -258,7 +236,6 @@ L["INSCRIPTION"] = "Inscription"
 L["FISHING"] = "Fishing"
 L["COOKING"] = "Cooking"
 L["JEWELCRAFTING"] = "Jewelcrafting"
-
 L["CATEGORY_BAG"] = "Bag"
 L["CATEGORY_HEARTHSTONE"] = "Hearthstone"
 L["CATEGORY_OTHER"] = "Other"
@@ -297,7 +274,6 @@ L["GROUPING_ERA_7_9"] = "Herb"
 L["GROUPING_ERA_7_10"] = "Elemental"
 L["GROUPING_ERA_7_12"] = "Enchanting"
 L["CRAFTED"] = "Crafted"
-
 L["CATEGORY_SPACING"] = "Category spacing"
 L["EDIT"] = "Edit"
 L["CTRL_C_TO_COPY"] = "Ctrl+C to copy"
@@ -362,7 +338,6 @@ L["SHOW_IN"] = "Show in"
 L["BACKPACK"] = "Backpack"
 L["CHARACTER_BANK"] = "Character Bank"
 L["WARBAND_BANK"] = "Warband Bank"
-
 L["HELP_COLON_SEARCH"] = "Help: Search"
 L["HELP"] = "Help"
 L["HELP_SEARCH_OPERATORS"] = "Operators"
@@ -375,40 +350,33 @@ L["HELP_SEARCH_ITEM_LEVEL_LINE_2"] = "Example: #gear&>242"
 L["HELP_SEARCH_KEYWORDS"] = "Keywords"
 L["HELP_SEARCH_KEYWORDS_LINE_1"] = "Your search will look for matches in two places: within a set of specified keywords and within the item name and tooltip descriptions. To search for an exact keyword only, use a hashtag (#) before the keyword."
 L["HELP_SEARCH_KEYWORDS_LINE_2"] = "Example: #gear&explorer"
-
 L["ATTACHED_DIRECTLY_TO_X"] = "Attached directly %s"
-
 L["WELCOME_TO_BAGANATOR"] = "Welcome to Baganator"
 L["WELCOME_DESCRIPTION"] = "Decide which kind of bags you want. This can be changed later."
 L["CHOOSE"] = "Choose"
 L["SINGLE_BAG_DESCRIPTION_2"] = "Arrange items by slot. Keeps your items in one large container."
 L["CATEGORY_GROUPS_DESCRIPTION"] = "Group items by type, with features to add new custom categories."
-
 L["CATEGORIES_FAILED_WARNING"] = "Something went wrong when displaying the categories.\n\nFailed search was \"%s\". The following items failed:\n%s\n\nScreenshot this and visit the discord:"
 L["RIGHT_CLICK_TO_TRANSFER"] = "<Right-click to transfer>"
 L["RIGHT_CLICK_TO_VENDOR_6"] = "<Right-click to vendor (limit of 6 items)>"
 L["SHIFT_CLICK_TO_VENDOR_ALL"] = "<Use Shift to bypass limit>"
 L["CLICK_TO_CLEAR_RECENT"] = "<Click to clear recent>"
-
 L["BINDING_TOGGLE_BANK"] = "Toggle Bank"
 L["BINDING_TOGGLE_WARBAND_BANK"] = "Toggle Warband Bank"
 L["BINDING_TOGGLE_GUILD_BANK"] = "Toggle Guild Bank"
 L["BINDING_TOGGLE_CURRENCY_PANEL"] = "Toggle Currency Panel"
 L["BINDING_QUICK_SEARCH"] = "Quick Search"
-
 L["KEYWORDS_IN_TOOLTIPS_X"] = "Keywords in bag item tooltips now %s"
 L["CATEGORIES_IN_TOOLTIPS_X"] = "Category matches in bag item tooltips now %s"
 L["ENABLED"] = "enabled"
 L["DISABLED"] = "disabled"
 L["REMOVED_UNUSED_CATEGORIES"] = "All unused custom categories removed"
-
 L["BLIZZARD"] = "Blizzard"
 L["BLIZZARD_BLACK"] = "Blizzard Black"
 L["DARK"] = "Dark"
 L["GW2_UI"] = "GW2 UI"
 L["ELVUI"] = "ElvUI"
 L["NDUI"] = "NDui"
-
 L["REMOVE_BORDERS"] = "Remove borders"
 L["HIDE_ICON_BACKGROUNDS"] = "Hide icon backgrounds"
 L["TRANSPARENCY"] = "Transparency"
@@ -416,18 +384,15 @@ L["SQUARE_ICONS"] = "Square icons"
 L["USE_EXPRESSWAY_FONT_ON_ITEMS"] = "Use EXPRESSWAY font on items"
 L["RELOAD_REQUIRED"] = "Reload required"
 L["THEME"] = "Theme"
-
 L["ENTER_PROFILE_NAME"] = "Enter Profile Name:"
 L["PROFILES"] = "Profiles"
 L["NEW_PROFILE_CLONE"] = "New Profile (clone current)"
 L["NEW_PROFILE_BLANK"] = "New Profile (blank)"
 L["CONFIRM_DELETE_PROFILE_X"] = "Are you sure you want to delete profile \"%s\"?"
-
 L["SAVED_SEARCHES"] = "Saved Searches"
 L["SAVE_SEARCH"] = "Save Search"
 L["CHOOSE_A_LABEL_FOR_THIS_SEARCH"] = "Choose a label for this search"
 L["NOTHING_TO_SAVE"] = "Nothing to save"
-
 L["ENTER_THE_NEW_PROFILE_NAME"] = "Enter the new profile name"
 L["THAT_STYLE_NAME_ALREADY_EXISTS"] = "That style name already exists"
 L["THAT_PROFILE_NAME_ALREADY_EXISTS"] = "That profile name already exists"
@@ -435,12 +400,9 @@ L["OVERWRITE_CURRENT_PROFILE"] = "Overwrite current profile?"
 L["OVERWRITE"] = "Overwrite"
 L["MAKE_NEW"] = "Make new"
 L["INVALID_IMPORT"] = "Invalid import"
-
 L["REAGENT_BAG"] = "Reagent Bag"
-
 L["SYNDICATOR_ENABLE_MESSAGE"] = "|cffd1b219Syndicator|r is required to use Baganator."
 L["SYNDICATOR_INSTALL_MESSAGE"] = "Use your addon website/client to install |cffd1b219Syndicator|r in order to use Baganator."
-
 L["SLASH_RESET"] = "reset"
 L["SLASH_RESET_HELP"] = "Reset all Baganator settings, then reload."
 L["SLASH_RESETCATEGORIES"] = "resetcategories"
@@ -459,10 +421,8 @@ L["SLASH_CATEGORIES"] = "categories"
 L["SLASH_CATEGORIES_HELP"] = "Show categories matching or not matching items in their tooltips."
 L["SLASH_UNKNOWN_COMMAND"] = "Unknown command '%s'"
 L["CATEGORY_SETTINGS_HAVE_BEEN_RESET"] = "Category settings have been reset"
-
 L["TOGGLE"] = "Toggle"
 L["CLEAR_RECENTS"] = "Clear Recents"
-
 local L = Locales.zhTW
 L["ACCOUNT_GOLD_X"] = "帳號金幣：%s"
 L["ACTION_TO_TRACK_TEXT"] = "Shift-點擊 兌換通貨或掉落物品"
@@ -879,8 +839,6 @@ L["XS_BAGS"] = "%s 的背包"
 L["XS_BANK"] = "%s 的銀行"
 L["XS_BANK_AND_BAGS"] = "%s 的銀行和背包"
 L["XS_GUILD_BANK"] = "%s 的公會銀行"
-
-
 local L = Locales.zhCN
 L["ACCOUNT_GOLD_X"] = "帐号金币：%s"
 L["ACTION_TO_TRACK_TEXT"] = "按住 Shift-点击 货币或掉落物品"

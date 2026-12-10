@@ -6,13 +6,14 @@ local playerDeaths = {}
 
 local function OnTooltipSetUnit(tooltip)
 	local scenarioType = select(10, C_Scenario.GetInfo())
-	if scenarioType == LE_SCENARIO_TYPE_CHALLENGE_MODE and Addon.Config.progressTooltip then
 
+	if scenarioType == LE_SCENARIO_TYPE_CHALLENGE_MODE and Addon.Config.progressTooltip then
 		local actualValue, percentValue, percentValueString = C_ScenarioInfo.GetUnitCriteriaProgressValues("mouseover")
 
 		if actualValue and percentValueString then
 			local forcesFormat = "(%s)"
 			local text
+
 			if Addon.Config.progressFormat == 1 or Addon.Config.progressFormat == 4 then
 				text = format( format(forcesFormat, "+%s%%"), percentValueString)
 			elseif Addon.Config.progressFormat == 2 or Addon.Config.progressFormat == 5 then
@@ -22,30 +23,27 @@ local function OnTooltipSetUnit(tooltip)
 			end
 
 			local tiptext = _G["GameTooltipTextLeft6"]
-			if tiptext then
 
+			if tiptext then
 				tiptext:SetText(text)
 			else
-
 				tooltip:AddLine(text, 1, 1, 1)
 			end
 
 			tooltip:Show()
-
 		end
 	end
 end
 
 local function ProgressBar_SetValue(self, percent)
 	local scenarioType = select(10, C_Scenario.GetInfo())
-
 	if scenarioType ~= LE_SCENARIO_TYPE_CHALLENGE_MODE then return end
-
 	local numCriteria = select(3, C_Scenario.GetStepInfo())
 	local criteriaInfo
 
 	for criteriaIndex = 1, numCriteria do
 		local cInfo = C_ScenarioInfo.GetCriteriaInfo(criteriaIndex)
+
 		if cInfo and cInfo.isWeightedProgress then
 			criteriaInfo = cInfo
 			break
@@ -53,7 +51,6 @@ local function ProgressBar_SetValue(self, percent)
 	end
 
 	if not criteriaInfo then return end
-
 	local totalQuantity = criteriaInfo.totalQuantity
 	local quantityString = criteriaInfo.quantityString
 	local currentQuantity = quantityString and tonumber( quantityString:match("%d+") )
@@ -76,9 +73,7 @@ local function ProgressBar_SetValue(self, percent)
 end
 
 local function FindProgressBar()
-
 	if progressBar then return end
-
 	local usedBars = ScenarioObjectiveTracker.usedProgressBars or {}
 
 	for _, bar in pairs(usedBars) do
@@ -94,19 +89,19 @@ hooksecurefunc(ScenarioObjectiveTracker.ObjectivesBlock, "AddProgressBar", FindP
 
 local function DeathCount_OnEnter(self)
 	local parent = self:GetParent()
-
 	GameTooltip:SetOwner(self, "ANCHOR_LEFT")
 	GameTooltip:SetText(CHALLENGE_MODE_DEATH_COUNT_TITLE:format(parent.deathCount), 1, 1, 1)
 	GameTooltip:AddLine(CHALLENGE_MODE_DEATH_COUNT_DESCRIPTION:format(SecondsToClock(parent.timeLost, false)))
 	GameTooltip:AddLine(" ")
-
 	local list = {}
+
 	for playerGUID, count in pairs(playerDeaths) do
 		local _, classFileName, _, _, _, name = GetPlayerInfoByGUID(playerGUID)
 		table.insert(list, { count = count, name = name, classFileName = classFileName })
 	end
 
 	table.sort(list, function(a, b)
+
 		if a.count ~= b.count then
 			return a.count > b.count
 		else
@@ -124,12 +119,12 @@ end
 
 local function StorePlayerGUIDs()
 	wipe(playerGUIDs)
-
 	playerGUIDs[UnitGUID("player")] = "player"
 
 	for i = 1, 4 do
 		local unit = "party"..i
 		local playerGUID = UnitGUID(unit)
+
 		if playerGUID then
 			playerGUIDs[playerGUID] = unit
 		end
@@ -153,12 +148,11 @@ function Mod:UNIT_DIED(unitGUID)
 	if not C_ChallengeMode.IsChallengeModeActive() then return end
 	if issecretvalue(unitGUID) then return end
 	if not playerGUIDs[unitGUID] then return end
-
 	local unit = playerGUIDs[unitGUID]
+
 	if UnitIsPlayer(unit) and not UnitIsFeignDeath(unit) then
 		playerDeaths[unitGUID] = playerDeaths[unitGUID] and playerDeaths[unitGUID]+1 or 1
 	end
-
 end
 
 function Mod:Blizzard_ObjectiveTracker()
@@ -166,14 +160,18 @@ function Mod:Blizzard_ObjectiveTracker()
 end
 
 function Mod:Startup()
+
 	if not AngryKeystones_Data then
 		AngryKeystones_Data = {}
 	end
+
 	if not AngryKeystones_Data.progress then
 		AngryKeystones_Data = { progress = AngryKeystones_Data }
 	end
+
 	if not AngryKeystones_Data.state then AngryKeystones_Data.state = {} end
 	local mapID = C_ChallengeMode.GetActiveChallengeMapID()
+
 	if select(10, C_Scenario.GetInfo()) == LE_SCENARIO_TYPE_CHALLENGE_MODE and mapID and mapID == AngryKeystones_Data.state.mapID and AngryKeystones_Data.state.playerDeaths then
 		playerDeaths = AngryKeystones_Data.state.playerDeaths
 	else
@@ -187,8 +185,8 @@ function Mod:Startup()
 	self:RegisterEvent("UNIT_DIED")
 	self:RegisterAddOnLoaded("Blizzard_ObjectiveTracker")
 	TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Unit, OnTooltipSetUnit)
-
 	Addon.Config:RegisterCallback('progressFormat', function()
+
 		if progressBar then
 			ProgressBar_SetValue(progressBar)
 		end

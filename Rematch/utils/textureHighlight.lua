@@ -2,7 +2,6 @@ local _,rematch = ...
 local L = rematch.localization
 local C = rematch.constants
 rematch.textureHighlight = {}
-
 local highlightFrame = CreateFrame("Frame",nil,UIParent,"RematchUseParentLevelTemplate")
 highlightFrame:Hide()
 local highlightPool = {}
@@ -11,9 +10,11 @@ function rematch.textureHighlight:Show(...)
     local numHighlights = select("#",...)
     local texture = select(1,...)
     local parentFrame = texture and texture:GetParent()
+
     if not parentFrame then
         return
     end
+
     highlightFrame:SetParent(parentFrame)
     highlightFrame:SetFrameStrata(parentFrame:GetFrameStrata())
     highlightFrame:SetFrameLevel(parentFrame:GetFrameLevel())
@@ -21,12 +22,15 @@ function rematch.textureHighlight:Show(...)
     highlightFrame:SetPoint("TOPLEFT",parentFrame,"TOPLEFT")
     highlightFrame:SetPoint("BOTTOMRIGHT",parentFrame,"BOTTOMRIGHT")
     local index = 1
+
     for i=1,numHighlights do
         local texture = select(i,...)
+
         if texture then
             if not highlightPool[index] then
                 highlightPool[index] = highlightFrame:CreateTexture(nil,"ARTWORK")
             end
+
             local highlight = highlightPool[index]
             local drawLayer,textureSubLevel = texture:GetDrawLayer()
             highlight:ClearAllPoints()
@@ -42,14 +46,17 @@ function rematch.textureHighlight:Show(...)
             index = index + 1
         end
     end
+
     for i=index+1,#highlightPool do
         highlightPool[i]:Hide()
     end
+
     highlightFrame:Show()
 end
 
 function rematch.textureHighlight:Hide()
     highlightFrame:Hide()
+
     for _,highlight in ipairs(highlightPool) do
         highlight:Hide()
     end

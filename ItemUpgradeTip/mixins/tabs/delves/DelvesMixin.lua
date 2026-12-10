@@ -31,19 +31,16 @@ local DELVES_DATA_PROVIDER_LAYOUT = {
         cellParameters = { "crestReward" }
     }
 }
-
 ItemUpgradeTipBountifulDelvesDataProviderMixin = CreateFromMixins(ItemUpgradeTipDisplayDataProviderMixin)
 
 function ItemUpgradeTipBountifulDelvesDataProviderMixin:Refresh()
     self.onPreserveScroll()
     self:Reset()
-
     local results = {}
 
     for index, delveTier in ipairs(ItemUpgradeTip:GetBountifulDelvesInfo()) do
         local currencyInfo = ItemUpgradeTip:GetCurrencyInfo(delveTier.currency.currencyId)
         local icon = currencyInfo.iconFileID and CreateTextureMarkup(currencyInfo.iconFileID, 64, 64, 0, 0, 0.1, 0.9, 0.1, 0.9) or ""
-
         local keyRange = {
             tier = delveTier.tier,
             lootDrops = _G["ITEMUPGRADETIP_L_DELVE_REWARD_X_Y"]:format(delveTier.loot.itemLevel, delveTier.loot.upgradeTrack),
@@ -53,9 +50,9 @@ function ItemUpgradeTipBountifulDelvesDataProviderMixin:Refresh()
             selected = self:IsSelected(index),
             crestRewardCurrencyId = delveTier.currency.currencyId
         }
-
         table.insert(results, keyRange)
     end
+
     self:AppendEntries(results)
 end
 

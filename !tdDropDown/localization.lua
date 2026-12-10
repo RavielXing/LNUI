@@ -1,9 +1,8 @@
 tdDropDown_Locale = {}
 tdDropDown_Option = {}
-
 local L = tdDropDown_Locale
-
 local locale = GetLocale()
+
 if locale == "zhCN" then
 	L.Add = "|cff00ff00添加选项: |r%s"
 	L.Del = "|cffff0000删除选项: |r%s"

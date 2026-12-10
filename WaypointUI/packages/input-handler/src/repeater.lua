@@ -1,7 +1,6 @@
 local env = select(2, ...)
 local InputHandler_Handler = env.modules:Import("packages\\input-handler\\handler")
 local InputHandler_Repeater = env.modules:New("packages\\input-handler\\repeater")
-
 local RepeaterMixin = {}
 
 function RepeaterMixin:Start(key, binding, onRepeat, isActive)
@@ -27,8 +26,10 @@ function RepeaterMixin:IsRepeatingKey(key)
 end
 
 function RepeaterMixin:OnUpdate(elapsed)
+
     if not self.onRepeat or not self.isActive() or InputHandler_Handler.GetKeyChord(self.key) ~= self.binding then
         self:Stop()
+
         return
     end
 
@@ -42,5 +43,6 @@ function InputHandler_Repeater.New(initialDelay, interval)
     local repeater = Mixin(CreateFrame("Frame"), RepeaterMixin)
     repeater.initialDelay = initialDelay
     repeater.interval = interval
+
     return repeater
 end

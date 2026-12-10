@@ -9,11 +9,11 @@ local NOT_THREADS_OF_FATE_RESTRICTION = BtWQuests.Constant.Restrictions.NOTDrago
 local CONTINENT_ID = 1978
 local ACHIEVEMENT_ID_1 = 16808
 local LEVEL_RANGE = {70, 70}
-
 Database:AddChain(Chain.TheChieftainsDuty, {
     name = function ()
         return GetAchievementCriteriaInfoByID(ACHIEVEMENT_ID_1, 57034)
     end,
+
     questline = 1385,
     category = CATEGORY_ID,
     expansion = EXPANSION_ID,
@@ -44,7 +44,7 @@ Database:AddChain(Chain.TheChieftainsDuty, {
             id = 68863,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -52,7 +52,7 @@ Database:AddChain(Chain.TheChieftainsDuty, {
             id = 68640,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -60,7 +60,7 @@ Database:AddChain(Chain.TheChieftainsDuty, {
             id = 66409,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -68,7 +68,7 @@ Database:AddChain(Chain.TheChieftainsDuty, {
             id = 66410,
             x = 0,
             connections = {
-                1, 2, 
+                1, 2,
             },
         },
         {
@@ -76,14 +76,14 @@ Database:AddChain(Chain.TheChieftainsDuty, {
             id = 66411,
             x = -1,
             connections = {
-                2, 
+                2,
             },
         },
         {
             type = "quest",
             id = 66417,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -91,7 +91,7 @@ Database:AddChain(Chain.TheChieftainsDuty, {
             id = 66418,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -99,7 +99,7 @@ Database:AddChain(Chain.TheChieftainsDuty, {
             id = 66414,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -107,7 +107,7 @@ Database:AddChain(Chain.TheChieftainsDuty, {
             id = 66440,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -115,7 +115,7 @@ Database:AddChain(Chain.TheChieftainsDuty, {
             id = 66431,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -123,7 +123,7 @@ Database:AddChain(Chain.TheChieftainsDuty, {
             id = 66415,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -131,7 +131,7 @@ Database:AddChain(Chain.TheChieftainsDuty, {
             id = 66443,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -157,6 +157,7 @@ Database:AddChain(Chain.AMysterySealed, {
     name = function ()
         return GetAchievementCriteriaInfoByID(ACHIEVEMENT_ID_1, 57032)
     end,
+
     questline = 1386,
     category = CATEGORY_ID,
     expansion = EXPANSION_ID,
@@ -187,7 +188,7 @@ Database:AddChain(Chain.AMysterySealed, {
             id = 69093,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -195,7 +196,7 @@ Database:AddChain(Chain.AMysterySealed, {
             id = 66012,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -203,7 +204,7 @@ Database:AddChain(Chain.AMysterySealed, {
             id = 66013,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -211,7 +212,7 @@ Database:AddChain(Chain.AMysterySealed, {
             id = 66673,
             x = 0,
             connections = {
-                1, 2, 3, 
+                1, 2, 3,
             },
         },
         {
@@ -219,21 +220,21 @@ Database:AddChain(Chain.AMysterySealed, {
             id = 66094,
             x = -2,
             connections = {
-                3, 
+                3,
             },
         },
         {
             type = "quest",
             id = 70784,
             connections = {
-                3, 
+                3,
             },
         },
         {
             type = "quest",
             id = 70785,
             connections = {
-                3, 
+                3,
             },
         },
         {
@@ -241,21 +242,21 @@ Database:AddChain(Chain.AMysterySealed, {
             id = 70507,
             x = -2,
             connections = {
-                3, 
+                3,
             },
         },
         {
             type = "quest",
             id = 70503,
             connections = {
-                2, 
+                2,
             },
         },
         {
             type = "quest",
             id = 66814,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -269,6 +270,7 @@ Database:AddChain(Chain.TheSilverPurpose, {
     name = function ()
         return GetAchievementCriteriaInfoByID(ACHIEVEMENT_ID_1, 57037)
     end,
+
     questline = 1389,
     category = CATEGORY_ID,
     expansion = EXPANSION_ID,
@@ -303,7 +305,7 @@ Database:AddChain(Chain.TheSilverPurpose, {
             id = 68794,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -311,7 +313,7 @@ Database:AddChain(Chain.TheSilverPurpose, {
             id = 67074,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -319,7 +321,7 @@ Database:AddChain(Chain.TheSilverPurpose, {
             id = 70703,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -327,7 +329,7 @@ Database:AddChain(Chain.TheSilverPurpose, {
             id = 67075,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -335,7 +337,7 @@ Database:AddChain(Chain.TheSilverPurpose, {
             id = 67076,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -343,7 +345,7 @@ Database:AddChain(Chain.TheSilverPurpose, {
             id = 67077,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -351,7 +353,7 @@ Database:AddChain(Chain.TheSilverPurpose, {
             id = 67078,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -359,7 +361,7 @@ Database:AddChain(Chain.TheSilverPurpose, {
             id = 67079,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -367,7 +369,7 @@ Database:AddChain(Chain.TheSilverPurpose, {
             id = 67081,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -381,6 +383,7 @@ Database:AddChain(Chain.InTheHallsOfTitans, {
     name = function ()
         return GetAchievementCriteriaInfoByID(ACHIEVEMENT_ID_1, 57033)
     end,
+
     questline = 1384,
     category = CATEGORY_ID,
     expansion = EXPANSION_ID,
@@ -415,7 +418,7 @@ Database:AddChain(Chain.InTheHallsOfTitans, {
             id = 69097,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -423,7 +426,7 @@ Database:AddChain(Chain.InTheHallsOfTitans, {
             id = 67722,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -431,7 +434,7 @@ Database:AddChain(Chain.InTheHallsOfTitans, {
             id = 66636,
             x = 0,
             connections = {
-                1, 2, 
+                1, 2,
             },
         },
         {
@@ -439,14 +442,14 @@ Database:AddChain(Chain.InTheHallsOfTitans, {
             id = 66173,
             x = -1,
             connections = {
-                2, 
+                2,
             },
         },
         {
             type = "quest",
             id = 66174,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -454,7 +457,7 @@ Database:AddChain(Chain.InTheHallsOfTitans, {
             id = 71152,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -462,7 +465,7 @@ Database:AddChain(Chain.InTheHallsOfTitans, {
             id = 66546,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -470,7 +473,7 @@ Database:AddChain(Chain.InTheHallsOfTitans, {
             id = 66547,
             x = 0,
             connections = {
-                2, 
+                2,
             },
         },
         {
@@ -493,7 +496,7 @@ Database:AddChain(Chain.InTheHallsOfTitans, {
             },
             aside = true,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -508,6 +511,7 @@ Database:AddChain(Chain.GardenOfSecrets, {
     name = function ()
         return GetAchievementCriteriaInfoByID(ACHIEVEMENT_ID_1, 57035)
     end,
+
     questline = 1387,
     category = CATEGORY_ID,
     expansion = EXPANSION_ID,
@@ -550,7 +554,7 @@ Database:AddChain(Chain.GardenOfSecrets, {
             },
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -558,7 +562,7 @@ Database:AddChain(Chain.GardenOfSecrets, {
             id = 66178,
             x = 0,
             connections = {
-                1, 2, 
+                1, 2,
             },
         },
         {
@@ -566,14 +570,14 @@ Database:AddChain(Chain.GardenOfSecrets, {
             id = 66179,
             x = -1,
             connections = {
-                2, 
+                2,
             },
         },
         {
             type = "quest",
             id = 66180,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -581,7 +585,7 @@ Database:AddChain(Chain.GardenOfSecrets, {
             id = 66182,
             x = 0,
             connections = {
-                1, 2, 
+                1, 2,
             },
         },
         {
@@ -589,14 +593,14 @@ Database:AddChain(Chain.GardenOfSecrets, {
             id = 66183,
             x = -1,
             connections = {
-                2, 
+                2,
             },
         },
         {
             type = "quest",
             id = 66181,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -604,7 +608,7 @@ Database:AddChain(Chain.GardenOfSecrets, {
             id = 66184,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -612,7 +616,7 @@ Database:AddChain(Chain.GardenOfSecrets, {
             id = 66393,
             x = 0,
             connections = {
-                1, 2, 
+                1, 2,
             },
         },
         {
@@ -620,14 +624,14 @@ Database:AddChain(Chain.GardenOfSecrets, {
             id = 66395,
             x = -1,
             connections = {
-                2, 
+                2,
             },
         },
         {
             type = "quest",
             id = 66396,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -635,7 +639,7 @@ Database:AddChain(Chain.GardenOfSecrets, {
             id = 66190,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -649,6 +653,7 @@ Database:AddChain(Chain.TheDreamer, {
     name = function ()
         return GetAchievementCriteriaInfoByID(ACHIEVEMENT_ID_1, 57036)
     end,
+
     questline = 1388,
     category = CATEGORY_ID,
     expansion = EXPANSION_ID,
@@ -691,7 +696,7 @@ Database:AddChain(Chain.TheDreamer, {
             id = 187561,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -699,7 +704,7 @@ Database:AddChain(Chain.TheDreamer, {
             id = 66392,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -707,7 +712,7 @@ Database:AddChain(Chain.TheDreamer, {
             id = 66185,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -715,7 +720,7 @@ Database:AddChain(Chain.TheDreamer, {
             id = 66186,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -723,7 +728,7 @@ Database:AddChain(Chain.TheDreamer, {
             id = 66188,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -731,7 +736,7 @@ Database:AddChain(Chain.TheDreamer, {
             id = 66189,
             x = 0,
             connections = {
-                1, 2, 
+                1, 2,
             },
         },
         {
@@ -739,14 +744,14 @@ Database:AddChain(Chain.TheDreamer, {
             id = 66394,
             x = -1,
             connections = {
-                2, 
+                2,
             },
         },
         {
             type = "quest",
             id = 66397,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -754,7 +759,7 @@ Database:AddChain(Chain.TheDreamer, {
             id = 66635,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -762,7 +767,7 @@ Database:AddChain(Chain.TheDreamer, {
             id = 66398,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -770,7 +775,7 @@ Database:AddChain(Chain.TheDreamer, {
             id = 66399,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -778,7 +783,7 @@ Database:AddChain(Chain.TheDreamer, {
             id = 66400,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -786,7 +791,7 @@ Database:AddChain(Chain.TheDreamer, {
             id = 66401,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -796,7 +801,6 @@ Database:AddChain(Chain.TheDreamer, {
         },
     },
 })
-
 Database:AddChain(Chain.EmbedChain01, {
     questline = 1388,
     category = CATEGORY_ID,
@@ -828,7 +832,7 @@ Database:AddChain(Chain.EmbedChain01, {
             id = 384405,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -838,7 +842,6 @@ Database:AddChain(Chain.EmbedChain01, {
         },
     }
 })
-
 Database:AddCategory(CATEGORY_ID, {
     name = BtWQuests_GetAchievementNameDelayed(ACHIEVEMENT_ID_1),
     expansion = EXPANSION_ID,
@@ -876,7 +879,6 @@ BtWQuestsDatabase:AddExpansionItems(EXPANSION_ID, {
         id = CATEGORY_ID,
     },
 })
-
 Database:AddContinentItems(CONTINENT_ID, {
     {
         type = "chain",

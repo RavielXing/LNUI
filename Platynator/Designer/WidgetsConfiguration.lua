@@ -1,18 +1,15 @@
----@class addonTablePlatynator
 local addonTable = select(2, ...)
-
 local LSM = LibStub("LibSharedMedia-3.0")
-
 local textureHeight = 20
 
 local function GetLabelsValues(allAssets, filter, showName, widthMod)
   widthMod = widthMod or 1
   local labels, values = {}, {}
-
   local allKeys = GetKeysArray(allAssets)
   table.sort(allKeys, function(a, b)
     local aGroup, bGroup = allAssets[a].group, allAssets[b].group
     local aOrder, bOrder = allAssets[a].order or 0, allAssets[b].order or 0
+
     if aOrder then
       if aGroup == bGroup then
         return aOrder < bOrder
@@ -20,6 +17,7 @@ local function GetLabelsValues(allAssets, filter, showName, widthMod)
         return aGroup < bGroup
       end
     end
+
     return a < b
   end)
 
@@ -28,20 +26,26 @@ local function GetLabelsValues(allAssets, filter, showName, widthMod)
       local details = allAssets[key]
       local height = textureHeight
       local width = details.width * height/details.height * widthMod
+
       if width > 180 then
         height = 180/width * height
         width = 180
       end
+
       local text = "|T".. (details.preview or details.file or details.horizontal) .. ":" .. (height - 1) .. ":" .. (width - 1) .. "|t"
+
       if details.text then
         text = text .. " " .. details.text
       end
+
       if showName then
         text = text .. " " ..  (key:gsub("Platy: ", ""))
       end
+
       if details.isTransparent then
         text = addonTable.Locales.NONE
       end
+
       if details.mode == addonTable.Assets.Mode.Special then
         text = text .. " " .. addonTable.Locales.SPECIAL_BRACKETS
       end
@@ -57,15 +61,15 @@ end
 local function GetLabelsValuesBackgrounds()
   local labels, values = {}, {}
   local assets = LSM:List("statusbar")
-
   local height = textureHeight
   local width = addonTable.Assets.BarBordersSize.width * height / addonTable.Assets.BarBordersSize.height
-
   local mouseAssets = tFilter(assets, function(a) return a:match("^MM: ") end, true)
   table.sort(mouseAssets)
+
   for _, key in ipairs(mouseAssets) do
     local file = LSM:Fetch("statusbar", key)
     local text = "|T".. file .. ":" .. (height - 1) .. ":" .. (width - 1) .. "|t " .. (key:gsub("MM: ", ""))
+
     if key == "MM: Solid Transparency" then
       text = addonTable.Locales.NONE
     end
@@ -76,10 +80,10 @@ local function GetLabelsValuesBackgrounds()
 
   local otherAssets = tFilter(assets, function(a) return not a:match("^MM: ") end, true)
   table.sort(otherAssets)
+
   for _, key in ipairs(otherAssets) do
     local file = LSM:Fetch("statusbar", key)
     local text = "|T".. file .. ":" .. (height - 1) .. ":" .. (width - 1) .. "|t [Custom] " .. key
-
     table.insert(labels, text)
     table.insert(values, key)
   end
@@ -90,14 +94,14 @@ end
 local function GetLabelsValuesBorders()
   local labels, values = {}, {}
   local assets = LSM:List("ninesliceborder")
-
   local height = textureHeight
-
   local mouseAssets = tFilter(assets, function(a) return a:match("^MM: ") end, true)
   table.sort(mouseAssets)
+
   for _, key in ipairs(mouseAssets) do
     local file = LSM:Fetch("nineslice", LSM:Fetch("ninesliceborder", key).nineslice).file
     local text = "|T".. file .. ":" .. (height - 1) .. ":" .. (height - 1) .. "|t " .. (key:gsub("MM: ", ""))
+
     if key == "MM: Transparent" then
       text = addonTable.Locales.NONE
     end
@@ -108,13 +112,14 @@ local function GetLabelsValuesBorders()
 
   local otherAssets = tFilter(assets, function(a) return not a:match("^MM: ") end, true)
   table.sort(otherAssets)
+
   for _, key in ipairs(otherAssets) do
     local border = LSM:Fetch("ninesliceborder", key)
     local slice = LSM:Fetch("nineslice", border.nineslice)
+
     if slice then
       local file = slice.file
       local text = "|T".. file .. ":" .. (height - 1) .. ":" .. (height - 1) .. "|t [Custom] " .. key
-
       table.insert(labels, text)
       table.insert(values, key)
     end
@@ -125,21 +130,18 @@ end
 
 local function GetLabelsValuesHighlightsAnimated()
   local labels, values = {}, {}
-
   local height = textureHeight - 1
   local width = addonTable.Assets.BarBordersSize.width * height / addonTable.Assets.BarBordersSize.height
-
   local allKeys = tFilter(GetKeysArray(addonTable.Assets.Highlights), function(a)
     local assetDetails = addonTable.Assets.Highlights[a]
+
     return assetDetails.kind and assetDetails.kind:match("^animated")
   end, true)
-
   table.sort(allKeys)
 
   for _, key in ipairs(allKeys) do
     local file = addonTable.Assets.Highlights[key].preview
     local text = "|T".. file .. ":" .. height .. ":" .. width .. "|t " .. (key:gsub("Platy: ", ""))
-
     table.insert(labels, text)
     table.insert(values, {sliced = nil, asset = key})
   end
@@ -151,49 +153,48 @@ local function GetLabelsValuesHighlightsNotAnimated()
   local labels, values = {}, {}
   local slicedAssets = LSM:List("nineslice")
   local regularAssets = LSM:List("platynator/sizedtexture")
-
   local mouseSlicedAssets = tFilter(slicedAssets, function(a) return a:match("^MM: ") end, true)
   local mouseRegularAssets = tFilter(regularAssets, function(a) return a:match("^MM: ") end, true)
-
   local together = {}
+
   for _, key in ipairs(mouseSlicedAssets) do
     table.insert(together, {sliced = true, asset = key})
   end
+
   for _, key in ipairs(mouseRegularAssets) do
     table.insert(together, {sliced = false, asset = key})
   end
+
   table.sort(together, function(a, b)
     return a.asset < b.asset
   end)
 
   local height = textureHeight - 1
-
   local seen = {}
 
   for _, keyDetails in ipairs(together) do
     seen[keyDetails.asset] = true
+
     if keyDetails.sliced then
       if keyDetails.asset ~= "MM: Transparent" then
         local assetDetails = LSM:Fetch("nineslice", keyDetails.asset)
         assert(assetDetails)
         local width = assetDetails.previewWidth * height/assetDetails.previewHeight
         local text = "|T".. assetDetails.file .. ":" .. height .. ":" .. width .. "|t " .. (keyDetails.asset:gsub("MM: ", ""))
-
         table.insert(labels, text)
         table.insert(values, {sliced = true, asset = keyDetails.asset})
       end
     else
       local details = LSM:Fetch("platynator/sizedtexture", keyDetails.asset)
       assert(details)
-
       local width = details.width * height/details.height
+
       if width > 180 then
         height = 180/width * height
         width = 180
       end
 
       local text = "|T".. details.file .. ":" .. height .. ":" .. width .. "|t " .. (keyDetails.asset:gsub("MM: ", ""))
-
       table.insert(labels, text)
       table.insert(values, {sliced = false, asset = keyDetails.asset})
     end
@@ -203,7 +204,6 @@ local function GetLabelsValuesHighlightsNotAnimated()
     if not seen[key] then
       local file = LSM:Fetch("nineslice", key).file
       local text = "|T".. file .. ":" .. height .. ":" .. height .. "|t [Custom] " .. key
-
       table.insert(labels, text)
       table.insert(values, {sliced = true, asset = key})
     end
@@ -213,15 +213,14 @@ local function GetLabelsValuesHighlightsNotAnimated()
     if not seen[key] then
       local details = LSM:Fetch("platynator/sizedtexture", key)
       assert(details)
-
       local width = details.width * height/details.height
+
       if width > 180 then
         height = 180/width * height
         width = 180
       end
 
       local text = "|T".. details.file .. ":" .. height .. ":" .. width .. "|t [Custom] " .. key
-
       table.insert(labels, text)
       table.insert(values, {sliced = false, asset = key})
     end
@@ -233,20 +232,17 @@ end
 local function GetLabelsValuesSparks()
   local labels, values = {}, {}
   local regularAssets = LSM:List("spark")
-
   local mouseRegularAssets = tFilter(regularAssets, function(a) return a:match("^MM: ") end, true)
   table.sort(mouseRegularAssets)
-
   local height = textureHeight - 1
-
   local seen = {}
 
   for _, asset in ipairs(mouseRegularAssets) do
     seen[asset] = true
     local details = LSM:Fetch("spark", asset)
     assert(details)
-
     local width = details.width * height/(125/8)
+
     if width > 180 then
       height = 180/width * height
       width = 180
@@ -266,15 +262,14 @@ local function GetLabelsValuesSparks()
     if not seen[key] then
       local details = LSM:Fetch("spark", key)
       assert(details)
-
       local width = details.width * height/(125/8)
+
       if width > 180 then
         height = 180/width * height
         width = 180
       end
 
       local text = "|T".. details.file .. ":" .. height .. ":" .. width .. "|t [Custom] " .. key
-
       table.insert(labels, text)
       table.insert(values, key)
     end
@@ -286,21 +281,16 @@ end
 local function GetLabelsValuesClassIcons()
   local labels, values = {}, {}
   local regularAssets = LSM:List("classicon")
-
   local mouseRegularAssets = tFilter(regularAssets, function(a) return a:match("^MM: ") end, true)
   table.sort(mouseRegularAssets)
-
   local height = textureHeight - 3
-
   local seen = {}
 
   for _, asset in ipairs(mouseRegularAssets) do
     seen[asset] = true
     local details = LSM:Fetch("classicon", asset)
     assert(details)
-
     local text = CreateTextureMarkup(details.file, details.width, details.height, height, height, 0, 1/details.columns, 0, 1/details.rows) .. " " .. (asset:gsub("MM: ", ""))
-
     table.insert(labels, text)
     table.insert(values, asset)
   end
@@ -309,9 +299,7 @@ local function GetLabelsValuesClassIcons()
     if not seen[key] then
       local details = LSM:Fetch("classicon", key)
       assert(details)
-
       local text = CreateTextureMarkup(details.file, details.width, details.height, height, height, 0, 1/details.columns * details.width, 0, 1/details.rows * details.height) .." [Custom] " .. key
-
       table.insert(labels, text)
       table.insert(values, key)
     end
@@ -327,7 +315,6 @@ end
 local markerVisualsGenerator = {
   ["class"] = GetLabelsValuesClassIcons
 }
-
 local multipleValuesDisplay = {
   label = addonTable.Locales.MULTIPLE_VALUES_DISPLAY,
   kind = "dropdown",
@@ -344,14 +331,15 @@ local multipleValuesDisplay = {
         "%s %s",
       }
   end,
+
   setter = function(details, value)
     details.formatMultiple = value
   end,
+
   getter = function(details)
     return details.formatMultiple
   end
 }
-
 local energyTypes = {
   {
     label = addonTable.Locales.ENERGY,
@@ -359,6 +347,7 @@ local energyTypes = {
     setter = function(details, value)
       details.powerTypes.energy = value
     end,
+
     getter = function(details)
       return details.powerTypes.energy
     end,
@@ -369,6 +358,7 @@ local energyTypes = {
     setter = function(details, value)
       details.powerTypes.mana = value
     end,
+
     getter = function(details)
       return details.powerTypes.mana
     end,
@@ -379,6 +369,7 @@ local energyTypes = {
     setter = function(details, value)
       details.powerTypes.rage = value
     end,
+
     getter = function(details)
       return details.powerTypes.rage
     end,
@@ -391,6 +382,7 @@ local energyMobs = {
     setter = function(details, value)
       details.mobTypes.boss = value
     end,
+
     getter = function(details)
       return details.mobTypes.boss
     end,
@@ -401,12 +393,12 @@ local energyMobs = {
     setter = function(details, value)
       details.mobTypes.miniboss = value
     end,
+
     getter = function(details)
       return details.mobTypes.miniboss
     end,
   },
 }
-
 local defaultHighlight = {
   label = addonTable.Locales.GENERAL,
   entries = {
@@ -418,6 +410,7 @@ local defaultHighlight = {
       setter = function(details, value)
         details.height = value / 100
       end,
+
       getter = function(details)
         return details.height * 100
       end,
@@ -430,6 +423,7 @@ local defaultHighlight = {
       setter = function(details, value)
         details.width = value / 100
       end,
+
       getter = function(details)
         return details.width * 100
       end,
@@ -438,17 +432,21 @@ local defaultHighlight = {
       label = addonTable.Locales.VISUAL,
       kind = "dropdown",
       getInitData = function(details)
+
         if details.kind:match("^animated") then
           return GetLabelsValuesHighlightsAnimated()
         else
           return GetLabelsValuesHighlightsNotAnimated()
         end
       end,
+
       setter = function(details, value)
         details.sliced = value.sliced
         details.asset = value.asset
       end,
+
       getter = function(details)
+
         if details.kind:match("^animated") then
           return {asset = details.asset}
         else
@@ -462,13 +460,13 @@ local defaultHighlight = {
       setter = function(details, value)
         details.color = value
       end,
+
       getter = function(details)
         return details.color
       end,
     },
   }
 }
-
 local mouseoverHighlight = CopyTable(defaultHighlight)
 table.insert(mouseoverHighlight.entries, { kind = "spacer" })
 table.insert(mouseoverHighlight.entries,
@@ -478,6 +476,7 @@ table.insert(mouseoverHighlight.entries,
     setter = function(details, value)
       details.includeTarget = value
     end,
+
     getter = function(details)
       return details.includeTarget
     end,
@@ -495,6 +494,7 @@ table.insert(animatedBorderHighlight.entries,
     setter = function(details, value)
       details.borderWidth = value / 100
     end,
+
     getter = function(details)
       return details.borderWidth * 100
     end,
@@ -512,6 +512,7 @@ table.insert(flashingHighlight.entries,
     setter = function(details, value)
       details.speed = value / 100
     end,
+
     getter = function(details)
       return details.speed * 100
     end,
@@ -532,6 +533,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.scale = value / 100
             end,
+
             getter = function(details)
               return details.scale * 100
             end,
@@ -544,6 +546,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.layer = value
             end,
+
             getter = function(details)
               return details.layer
             end,
@@ -557,6 +560,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.border.height = value / 100
             end,
+
             getter = function(details)
               return details.border.height * 100
             end,
@@ -569,6 +573,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.border.width = value / 100
             end,
+
             getter = function(details)
               return details.border.width * 100
             end,
@@ -584,9 +589,11 @@ addonTable.Designer.WidgetsConfig = {
             getInitData = function(details)
               return GetLabelsValuesBorders()
             end,
+
             setter = function(details, value)
               details.border.asset = value
             end,
+
             getter = function(details)
               return details.border.asset
             end
@@ -597,6 +604,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.border.color = value
             end,
+
             getter = function(details)
               return details.border.color
             end,
@@ -607,9 +615,11 @@ addonTable.Designer.WidgetsConfig = {
             getInitData = function()
               return GetLabelsValuesBackgrounds()
             end,
+
             setter = function(details, value)
               details.foreground.asset = value
             end,
+
             getter = function(details)
               return details.foreground.asset
             end
@@ -620,9 +630,11 @@ addonTable.Designer.WidgetsConfig = {
             getInitData = function()
               return GetLabelsValuesBackgrounds()
             end,
+
             setter = function(details, value)
               details.background.asset = value
             end,
+
             getter = function(details)
               return details.background.asset
             end
@@ -634,6 +646,7 @@ addonTable.Designer.WidgetsConfig = {
               details.background.color = value.color
               details.background.applyColor = not value.enabled
             end,
+
             getter = function(details)
               return {color = details.background.color, enabled = not details.background.applyColor}
             end,
@@ -644,9 +657,11 @@ addonTable.Designer.WidgetsConfig = {
             getInitData = function(details)
               return GetLabelsValuesSparks()
             end,
+
             setter = function(details, value)
               details.marker.asset = value
             end,
+
             getter = function(details)
               return details.marker.asset
             end,
@@ -658,6 +673,7 @@ addonTable.Designer.WidgetsConfig = {
               details.marker.color = value.color
               details.marker.applyColor = not value.enabled
             end,
+
             getter = function(details)
               return {color = details.marker.color, enabled = not details.marker.applyColor}
             end,
@@ -675,6 +691,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.animate = value
             end,
+
             getter = function(details)
               return details.animate
             end,
@@ -690,9 +707,11 @@ addonTable.Designer.WidgetsConfig = {
             getInitData = function()
               return GetLabelsValuesBackgrounds()
             end,
+
             setter = function(details, value)
               details.absorb.asset = value
             end,
+
             getter = function(details)
               return details.absorb.asset
             end
@@ -703,6 +722,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.absorb.color = value
             end,
+
             getter = function(details)
               return details.absorb.color
             end,
@@ -734,9 +754,11 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.interruptMarker.asset = value and "MM: Glow" or "MM: Transparency"
             end,
+
             getter = function(details)
               return details.interruptMarker.asset ~= "MM: Transparency"
             end,
+
             hide = addonTable.Constants.IsMidnightNext,
           },
           {
@@ -745,9 +767,11 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.interruptMarker.color = value
             end,
+
             getter = function(details)
               return details.interruptMarker.color
             end,
+
             hide = addonTable.Constants.IsMidnightNext,
           },
         },
@@ -805,6 +829,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.scale = value / 100
             end,
+
             getter = function(details)
               return details.scale * 100
             end,
@@ -817,6 +842,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.layer = value
             end,
+
             getter = function(details)
               return details.layer
             end,
@@ -830,6 +856,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.maxWidth = value / 100
             end,
+
             getter = function(details)
               return details.maxWidth * 100
             end,
@@ -848,9 +875,11 @@ addonTable.Designer.WidgetsConfig = {
                 "RIGHT",
               }
             end,
+
             setter = function(details, value)
               details.align = value
             end,
+
             getter = function(details)
               return details.align
             end
@@ -861,6 +890,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.truncate = value
             end,
+
             getter = function(details)
               return details.truncate
             end,
@@ -871,6 +901,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.color = value
             end,
+
             getter = function(details)
               return details.color
             end,
@@ -888,6 +919,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.hideWhen01 = value
             end,
+
             getter = function(details)
               return details.hideWhen01
             end,
@@ -901,15 +933,18 @@ addonTable.Designer.WidgetsConfig = {
             label = addonTable.Locales.ABSOLUTE,
             kind = "checkbox",
             setter = function(details, value)
+
               if value and tIndexOf(details.displayTypes, "absolute") == nil then
                 table.insert(details.displayTypes, 1, "absolute")
               elseif not value then
                 local index = tIndexOf(details.displayTypes, "absolute")
+
                 if index then
                   table.remove(details.displayTypes, index)
                 end
               end
             end,
+
             getter = function(details)
               return tIndexOf(details.displayTypes, "absolute") ~= nil
             end,
@@ -920,6 +955,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.abbreviate = value
             end,
+
             getter = function(details)
               return details.abbreviate
             end,
@@ -929,15 +965,18 @@ addonTable.Designer.WidgetsConfig = {
             label = addonTable.Locales.PERCENTAGE,
             kind = "checkbox",
             setter = function(details, value)
+
               if value and tIndexOf(details.displayTypes, "percentage") == nil then
                 table.insert(details.displayTypes, 1, "percentage")
               elseif not value then
                 local index = tIndexOf(details.displayTypes, "percentage")
+
                 if index then
                   table.remove(details.displayTypes, index)
                 end
               end
             end,
+
             getter = function(details)
               return tIndexOf(details.displayTypes, "percentage") ~= nil
             end,
@@ -947,20 +986,25 @@ addonTable.Designer.WidgetsConfig = {
             kind = "slider",
             min = 0, max = 4,
             formatter = function(value)
+
               if value == 0 then
                 return addonTable.Locales.ROUNDED
               else
                 return tostring(value + 1)
               end
             end,
+
             setter = function(details, value)
+
               if value == 0 then
                 details.significantFigures = value
               else
                 details.significantFigures = value + 1
               end
             end,
+
             getter = function(details)
+
               if details.significantFigures == 0 then
                 return details.significantFigures
               else
@@ -974,6 +1018,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.showPercentSymbol = value
             end,
+
             getter = function(details)
               return details.showPercentSymbol
             end,
@@ -993,6 +1038,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.abbreviate = value
             end,
+
             getter = function(details)
               return details.abbreviate
             end,
@@ -1010,6 +1056,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.showWhenWowDoes = value
             end,
+
             getter = function(details)
               return details.showWhenWowDoes
             end,
@@ -1020,9 +1067,11 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.showFirstNameOnly = value
             end,
+
             getter = function(details)
               return details.showFirstNameOnly
             end,
+
             hide = not addonTable.Constants.IsForever,
           },
         }
@@ -1052,6 +1101,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.applyClassColors = value
             end,
+
             getter = function(details)
               return details.applyClassColors
             end,
@@ -1069,6 +1119,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.showInterrupted = value
             end,
+
             getter = function(details)
               return details.showInterrupted
             end,
@@ -1086,6 +1137,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.applyClassColors = value
             end,
+
             getter = function(details)
               return details.applyClassColors
             end,
@@ -1103,6 +1155,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.applyClassColors = value
             end,
+
             getter = function(details)
               return details.applyClassColors
             end,
@@ -1120,6 +1173,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.showModifiers = value
             end,
+
             getter = function(details)
               return details.showModifiers
             end,
@@ -1151,6 +1205,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.showWhenWowDoes = value
             end,
+
             getter = function(details)
               return details.showWhenWowDoes
             end,
@@ -1166,6 +1221,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.playerGuild = value
             end,
+
             getter = function(details)
               return details.playerGuild
             end,
@@ -1176,6 +1232,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.npcRole = value
             end,
+
             getter = function(details)
               return details.npcRole
             end,
@@ -1205,15 +1262,18 @@ addonTable.Designer.WidgetsConfig = {
             label = addonTable.Locales.ABSOLUTE,
             kind = "checkbox",
             setter = function(details, value)
+
               if value and tIndexOf(details.displayTypes, "absolute") == nil then
                 table.insert(details.displayTypes, 1, "absolute")
               elseif not value then
                 local index = tIndexOf(details.displayTypes, "absolute")
+
                 if index then
                   table.remove(details.displayTypes, index)
                 end
               end
             end,
+
             getter = function(details)
               return tIndexOf(details.displayTypes, "absolute") ~= nil
             end,
@@ -1223,15 +1283,18 @@ addonTable.Designer.WidgetsConfig = {
             label = addonTable.Locales.PERCENTAGE,
             kind = "checkbox",
             setter = function(details, value)
+
               if value and tIndexOf(details.displayTypes, "percentage") == nil then
                 table.insert(details.displayTypes, 1, "percentage")
               elseif not value then
                 local index = tIndexOf(details.displayTypes, "percentage")
+
                 if index then
                   table.remove(details.displayTypes, index)
                 end
               end
             end,
+
             getter = function(details)
               return tIndexOf(details.displayTypes, "percentage") ~= nil
             end,
@@ -1242,6 +1305,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.showPercentSymbol = value
             end,
+
             getter = function(details)
               return details.showPercentSymbol
             end,
@@ -1261,6 +1325,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.showPercentSymbol = value
             end,
+
             getter = function(details)
               return details.showPercentSymbol
             end,
@@ -1286,6 +1351,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.showWhenGrouped = value
             end,
+
             getter = function(details)
               return details.showWhenGrouped
             end,
@@ -1307,9 +1373,11 @@ addonTable.Designer.WidgetsConfig = {
                 "scaled",
               }
             end,
+
             setter = function(details, value)
               details.value = value
             end,
+
             getter = function(details)
               return details.value
             end
@@ -1320,6 +1388,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.showPercentSymbol = value
             end,
+
             getter = function(details)
               return details.showPercentSymbol
             end,
@@ -1351,6 +1420,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.showWhenGrouped = value
             end,
+
             getter = function(details)
               return details.showWhenGrouped
             end,
@@ -1386,6 +1456,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.scale = value / 100
             end,
+
             getter = function(details)
               return details.scale * 100
             end,
@@ -1398,6 +1469,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.layer = value
             end,
+
             getter = function(details)
               return details.layer
             end,
@@ -1409,9 +1481,11 @@ addonTable.Designer.WidgetsConfig = {
             getInitData = function(details)
               return (markerVisualsGenerator[details.kind] or DefaultMarkerVisuals)(details)
             end,
+
             setter = function(details, value)
               details.asset = value
             end,
+
             getter = function(details)
               return details.asset
             end
@@ -1422,6 +1496,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.color = value
             end,
+
             getter = function(details)
               return details.color
             end,
@@ -1439,6 +1514,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.square = value
             end,
+
             getter = function(details)
               return details.square
             end,
@@ -1456,6 +1532,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.openWorldOnly = value
             end,
+
             getter = function(details)
               return details.openWorldOnly
             end,
@@ -1473,6 +1550,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.includeElites = value
             end,
+
             getter = function(details)
               return details.includeElites
             end,
@@ -1490,6 +1568,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.showForPvPFlagged = value
             end,
+
             getter = function(details)
               return details.showForPvPFlagged
             end,
@@ -1511,6 +1590,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.scale = value / 100
             end,
+
             getter = function(details)
               return details.scale * 100
             end,
@@ -1523,6 +1603,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.layer = value
             end,
+
             getter = function(details)
               return details.layer
             end,
@@ -1536,6 +1617,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.height = value / 100
             end,
+
             getter = function(details)
               return details.height * 100
             end,
@@ -1548,6 +1630,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.padding = value / 100
             end,
+
             getter = function(details)
               return details.padding * 100
             end,
@@ -1566,9 +1649,11 @@ addonTable.Designer.WidgetsConfig = {
                 "RIGHT",
               }
             end,
+
             setter = function(details, value)
               details.direction = value
             end,
+
             getter = function(details)
               return details.direction
             end
@@ -1581,6 +1666,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.limit = value
             end,
+
             getter = function(details)
               return details.limit
             end,
@@ -1591,6 +1677,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.showTooltips = value
             end,
+
             getter = function(details)
               return details.showTooltips
             end,
@@ -1606,6 +1693,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.showType = value
             end,
+
             getter = function(details)
               return details.showType
             end,
@@ -1616,6 +1704,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.showSwipe = value
             end,
+
             getter = function(details)
               return details.showSwipe
             end,
@@ -1641,9 +1730,11 @@ addonTable.Designer.WidgetsConfig = {
                 "duration",
               }
             end,
+
             setter = function(details, value)
               details.sorting.kind = value
             end,
+
             getter = function(details)
               return details.sorting.kind
             end
@@ -1654,6 +1745,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.sorting.reversed = value
             end,
+
             getter = function(details)
               return details.sorting.reversed
             end,
@@ -1685,9 +1777,11 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.filters.important = value
             end,
+
             getter = function(details)
               return details.filters.important
             end,
+
             hide = addonTable.Constants.IsClassic,
           },
           {
@@ -1696,6 +1790,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.filters.fromYou = value
             end,
+
             getter = function(details)
               return details.filters.fromYou
             end,
@@ -1707,6 +1802,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.filters.includeExtras = value
             end,
+
             getter = function(details)
               return details.filters.includeExtras
             end,
@@ -1722,6 +1818,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.pandemic.show = value
             end,
+
             getter = function(details)
               return details.pandemic.show
             end,
@@ -1732,6 +1829,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.pandemic.color = value
             end,
+
             getter = function(details)
               return details.pandemic.color
             end,
@@ -1763,6 +1861,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.filters.important = value
             end,
+
             getter = function(details)
               return details.filters.important
             end,
@@ -1773,6 +1872,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.filters.enrage = value
             end,
+
             getter = function(details)
               return details.filters.enrage
             end,
@@ -1783,6 +1883,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.filters.magic = value
             end,
+
             getter = function(details)
               return details.filters.magic
             end,
@@ -1793,6 +1894,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.filters.dispellable = value
             end,
+
             getter = function(details)
               return details.filters.dispellable
             end,
@@ -1804,9 +1906,11 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.filters.defensive = value
             end,
+
             getter = function(details)
               return details.filters.defensive
             end,
+
             hide = addonTable.Constants.IsClassic,
           },
           { kind = "spacer" },
@@ -1816,9 +1920,11 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.filters.friendlyFromYou = value
             end,
+
             getter = function(details)
               return details.filters.friendlyFromYou
             end,
+
             hide = addonTable.Constants.IsClassic,
           },
           {
@@ -1827,9 +1933,11 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.filters.showLongDurations = value
             end,
+
             getter = function(details)
               return details.filters.showLongDurations
             end,
+
             hide = addonTable.Constants.IsClassic,
           },
         }
@@ -1843,6 +1951,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.purgeable.show = value
             end,
+
             getter = function(details)
               return details.purgeable.show
             end,
@@ -1853,6 +1962,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.purgeable.color = value
             end,
+
             getter = function(details)
               return details.purgeable.color
             end,
@@ -1884,6 +1994,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.filters.fromYou = value
             end,
+
             getter = function(details)
               return details.filters.fromYou
             end,
@@ -1895,6 +2006,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.filters.includeExtras = value
             end,
+
             getter = function(details)
               return details.filters.includeExtras
             end,
@@ -1916,6 +2028,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.scale = value / 100
             end,
+
             getter = function(details)
               return details.scale * 100
             end,
@@ -1928,6 +2041,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.layer = value
             end,
+
             getter = function(details)
               return details.layer
             end,
@@ -1983,6 +2097,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.border.height = value / 100
             end,
+
             getter = function(details)
               return details.border.height * 100
             end,
@@ -1995,6 +2110,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.border.width = value / 100
             end,
+
             getter = function(details)
               return details.border.width * 100
             end,
@@ -2010,9 +2126,11 @@ addonTable.Designer.WidgetsConfig = {
             getInitData = function(details)
               return GetLabelsValuesBorders()
             end,
+
             setter = function(details, value)
               details.border.asset = value
             end,
+
             getter = function(details)
               return details.border.asset
             end
@@ -2023,6 +2141,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.border.color = value
             end,
+
             getter = function(details)
               return details.border.color
             end,
@@ -2033,9 +2152,11 @@ addonTable.Designer.WidgetsConfig = {
             getInitData = function()
               return GetLabelsValuesBackgrounds()
             end,
+
             setter = function(details, value)
               details.background.asset = value
             end,
+
             getter = function(details)
               return details.background.asset
             end
@@ -2046,6 +2167,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.background.color = value
             end,
+
             getter = function(details)
               return details.background.color
             end,
@@ -2103,6 +2225,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.scale = value / 100
             end,
+
             getter = function(details)
               return details.scale * 100
             end,
@@ -2115,6 +2238,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.layer = value
             end,
+
             getter = function(details)
               return details.layer
             end,
@@ -2126,9 +2250,11 @@ addonTable.Designer.WidgetsConfig = {
             getInitData = function()
               return GetLabelsValues(addonTable.Assets.PowerBars, nil, true, 2)
             end,
+
             setter = function(details, value)
               details.asset = value
             end,
+
             getter = function(details)
               return details.asset
             end
@@ -2140,6 +2266,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.useSpecColors = not value
             end,
+
             getter = function(details)
               return not details.useSpecColors
             end
@@ -2150,6 +2277,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.fixedColor = value
             end,
+
             getter = function(details)
               return details.fixedColor
             end,
@@ -2169,6 +2297,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.scale = value / 100
             end,
+
             getter = function(details)
               return details.scale * 100
             end,
@@ -2181,6 +2310,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.layer = value
             end,
+
             getter = function(details)
               return details.layer
             end,
@@ -2193,6 +2323,7 @@ addonTable.Designer.WidgetsConfig = {
               details.background.color = value.color
               details.background.applyColor = not value.enabled
             end,
+
             getter = function(details)
               return {color = details.background.color, enabled = not details.background.applyColor}
             end,
@@ -2204,6 +2335,7 @@ addonTable.Designer.WidgetsConfig = {
               details.absorb.color = value.color
               details.absorb.applyColor = value.enabled
             end,
+
             getter = function(details)
               return {color = details.absorb.color, enabled = details.absorb.applyColor}
             end,
@@ -2215,6 +2347,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.showWhenWowDoes = value
             end,
+
             getter = function(details)
               return details.showWhenWowDoes
             end,
@@ -2225,9 +2358,11 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.showFirstNameOnly = value
             end,
+
             getter = function(details)
               return details.showFirstNameOnly
             end,
+
             hide = not addonTable.Constants.IsForever,
           },
           { kind = "spacer" },
@@ -2237,6 +2372,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.animate = value
             end,
+
             getter = function(details)
               return details.animate
             end,
@@ -2270,6 +2406,7 @@ addonTable.Designer.WidgetsConfig = {
             setter = function(details, value)
               details.autoSized = value
             end,
+
             getter = function(details)
               return details.autoSized
             end
@@ -2286,13 +2423,14 @@ addonTable.Designer.WidgetsConfig = {
               local newRect = {left = rect.left, bottom = rect.bottom - (newHeight - currentHeight) / 2, width = rect.width, height = newHeight}
               local newDetails = addonTable.Utilities.ConvertRectToWidget(newRect)
               details.anchor = newDetails.anchor
-
               local old = details.height
               details.height = value / 100
+
               if details.height ~= old then
                 details.autoSized = false
               end
             end,
+
             getter = function(details)
               return details.height * 100
             end,
@@ -2309,13 +2447,14 @@ addonTable.Designer.WidgetsConfig = {
               local newRect = {left = rect.left - (newWidth - currentWidth) / 2, bottom = rect.bottom, width = newWidth, height = rect.height}
               local newDetails = addonTable.Utilities.ConvertRectToWidget(newRect)
               details.anchor = newDetails.anchor
-
               local old = details.width
               details.width = value / 100
+
               if details.width ~= old then
                 details.autoSized = false
               end
             end,
+
             getter = function(details)
               return details.width * 100
             end,
@@ -2325,7 +2464,6 @@ addonTable.Designer.WidgetsConfig = {
     }
   }
 }
-
 addonTable.CustomiseDialog.AurasTextsConfig = {
   ["countdown"] = {
     {
@@ -2334,6 +2472,7 @@ addonTable.CustomiseDialog.AurasTextsConfig = {
       setter = function(details, value)
         details.visible = value
       end,
+
       getter = function(details)
         return details.visible
       end,
@@ -2346,6 +2485,7 @@ addonTable.CustomiseDialog.AurasTextsConfig = {
       setter = function(details, value)
         details.scale = value / 100
       end,
+
       getter = function(details)
         return details.scale * 100
       end,
@@ -2356,6 +2496,7 @@ addonTable.CustomiseDialog.AurasTextsConfig = {
       setter = function(details, value)
         details.color = value
       end,
+
       getter = function(details)
         return details.color
       end,
@@ -2367,6 +2508,7 @@ addonTable.CustomiseDialog.AurasTextsConfig = {
       setter = function(details, value)
         details.showFractions = value
       end,
+
       getter = function(details)
         return details.showFractions
       end,
@@ -2379,6 +2521,7 @@ addonTable.CustomiseDialog.AurasTextsConfig = {
       setter = function(details, value)
         details.visible = value
       end,
+
       getter = function(details)
         return details.visible
       end,
@@ -2391,6 +2534,7 @@ addonTable.CustomiseDialog.AurasTextsConfig = {
       setter = function(details, value)
         details.scale = value / 100
       end,
+
       getter = function(details)
         return details.scale * 100
       end,
@@ -2401,6 +2545,7 @@ addonTable.CustomiseDialog.AurasTextsConfig = {
       setter = function(details, value)
         details.color = value
       end,
+
       getter = function(details)
         return details.color
       end,

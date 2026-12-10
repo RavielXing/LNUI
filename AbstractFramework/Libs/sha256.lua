@@ -3,19 +3,16 @@ local MINOR_VERSION = 1
 if not LibStub then error(MAJOR_VERSION .. " requires LibStub.") end
 local lib, oldversion = LibStub:NewLibrary(MAJOR_VERSION, MINOR_VERSION)
 if not lib then return end
-
 local band = bit.band
 local bor = bit.bor
 local rshift = bit.rshift
 local lshift = bit.lshift
 local bxor = bit.bxor
 local bnot = bit.bnot
-
 local char = string.char
 local byte = string.byte
 local rep = string.rep
 local format = string.format
-
 local insert = table.insert
 local unpack = unpack
 
@@ -25,7 +22,6 @@ end
 
 lib.hash = function(message)
     message = tostring(message)
-
     local k = {
         0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
         0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
@@ -41,12 +37,9 @@ lib.hash = function(message)
         local len = #message
         local bitLen = len * 8
         message = message .. "\128"
-
         local zeroPad = (56 - (len + 1) % 64) % 64
         message = message .. rep("\0", zeroPad)
-
         message = message .. char(0, 0, 0, 0)
-
         message = message .. char(
             band(rshift(bitLen, 24), 0xFF),
             band(rshift(bitLen, 16), 0xFF),
@@ -59,9 +52,11 @@ lib.hash = function(message)
 
     local function chunkify(message)
         local chunks = {}
+
         for i = 1, #message, 64 do
             insert(chunks, message:sub(i, i + 63))
         end
+
         return chunks
     end
 
@@ -93,7 +88,6 @@ lib.hash = function(message)
             local S0 = bxor(bit_ror(a, 2), bxor(bit_ror(a, 13), bit_ror(a, 22)))
             local maj = bxor(band(a, b), bxor(band(a, c), band(b, c)))
             local temp2 = band((S0 + maj), 0xFFFFFFFF)
-
             h = g
             g = f
             f = e
@@ -118,7 +112,6 @@ lib.hash = function(message)
 
     message = preprocess(message)
     local chunks = chunkify(message)
-
     local hash = {0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19}
 
     for _, chunk in ipairs(chunks) do
@@ -126,6 +119,7 @@ lib.hash = function(message)
     end
 
     local result = ""
+
     for _, h in ipairs(hash) do
         result = result .. format("%08x", h)
     end

@@ -3,13 +3,13 @@ local L = rematch.localization
 local C = rematch.constants
 local settings = rematch.settings
 rematch.breedInfo = {}
-
 local breedSource
 local breedSourceName
 local breedLib
 local breedNames = {nil,nil,"B/B","P/P","S/S","H/H","H/P","P/S","H/S","P/B","S/B","H/B"}
 
 function rematch.breedInfo:GetBreedSource()
+
     if breedSource==nil then
         if settings.BreedSource=="BattlePetBreedID" and C_AddOns.IsAddOnLoaded("BattlePetBreedID") then
             breedSource = "BattlePetBreedID"
@@ -24,15 +24,18 @@ function rematch.breedInfo:GetBreedSource()
             breedSource = "PetTracker"
             settings.BreedSource = breedSource
         end
+
         if breedSource then
             breedSourceName = C_AddOns.GetAddOnMetadata(breedSource,"Title")
         else
             breedSource = false
         end
     end
+
     if breedSource~="PetTracker" and settings.BreedFormat==C.BREED_FORMAT_ICONS then
         settings.BreedFormat = C.BREED_FORMAT_LETTERS
     end
+
     return breedSource,breedSourceName
 end
 
@@ -45,16 +48,20 @@ function rematch.breedInfo:ResetBreedSource()
 end
 
 function rematch.breedInfo:GetBreedFormat()
+
     if breedSource~="PetTracker" and settings.BreedFormat==C.BREED_FORMAT_ICONS then
         settings.BreedFormat = C.BREED_FORMAT_LETTERS
     end
+
     return settings.BreedFormat
 end
 
 function rematch.breedInfo:GetBreedNameByID(breedID,full)
+
     if breedSource~="PetTracker" and settings.BreedFormat==C.BREED_FORMAT_ICONS then
         settings.BreedFormat = C.BREED_FORMAT_LETTERS
     end
+
     if settings.BreedFormat==C.BREED_FORMAT_NUMBERS then
         return breedNames[breedID] and breedID
     elseif settings.BreedFormat==C.BREED_FORMAT_LETTERS then
@@ -69,12 +76,15 @@ function rematch.breedInfo:GetBreedNameByID(breedID,full)
 end
 
 local breedTable = {}
+
 function rematch.breedInfo:GetBreedTable(speciesID)
     wipe(breedTable)
     local petInfo = rematch.altInfo:Fetch(speciesID)
+
     if petInfo.numPossibleBreeds then
         if breedSource=="BattlePetBreedID" then
             local data = BPBID_Arrays
+
             for _,breed in ipairs(petInfo.possibleBreedIDs) do
                 local health = ceil((data.BasePetStats[speciesID][1] + data.BreedStats[breed][1]) * 25 * ((data.RealRarityValues[4] - 0.5) * 2 + 1) * 5 + 100 - 0.5)
                 local power = ceil((data.BasePetStats[speciesID][2] + data.BreedStats[breed][2]) * 25 * ((data.RealRarityValues[4] - 0.5) * 2 + 1) - 0.5)
@@ -84,6 +94,7 @@ function rematch.breedInfo:GetBreedTable(speciesID)
         elseif breedSource=="PetTracker" then
             local breedsTable = PetTracker.SpecieBreeds
             local statsTable = PetTracker.Predict.BreedStats
+
             if breedsTable[speciesID] then
                 for _,breed in pairs(breedsTable[speciesID]) do
                     local health, power, speed = unpack(statsTable[breed])
@@ -95,5 +106,6 @@ function rematch.breedInfo:GetBreedTable(speciesID)
             end
         end
     end
+
     return breedTable
 end

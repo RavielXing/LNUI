@@ -1,20 +1,19 @@
-
 local _, MDT = ...
 local L = MDT.L
-
 local CreateFrame, tonumber, pairs, ipairs = CreateFrame, tonumber, pairs, ipairs
-
 _G["BINDING_NAME_CLICK MDTFocusMarkerButton:LeftButton"] = L["MDT Set Focus Macro"]
-
 local db
 
 function MDT:IsInRestrictedEnvironment(shouldWarn)
+
   if C_Secrets and C_Secrets.ShouldAurasBeSecret and C_Secrets.ShouldAurasBeSecret() then
     if shouldWarn then
       print('MDT: '..(L["Action blocked: Restricted environment"] or "Action blocked: Restricted environment"))
     end
+
     return true
   end
+
   return false
 end
 
@@ -26,6 +25,7 @@ end
 
 function MDT:CreateContextMenu(owner, items)
   if self:IsInRestrictedEnvironment(true) then return end
+
   return MDT.UI.Menu.OpenContext(items, owner)
 end
 
@@ -33,9 +33,9 @@ function MDT:InitializeRuntime()
   db = MDT:InitializeSavedVariables()
   if not db then return end
   db.uiScale = MDT.UI.SetUserScale(db.uiScale)
-
   if not MDT.CreateDevPanel then db.devMode = false end
   MDT:InitializeFadeFrame()
+
   return db
 end
 
@@ -59,6 +59,7 @@ function MDT:GetLocaleIndex()
     ["zhCN"] = 10,
     ["zhTW"] = 11,
   }
+
   return localeToIndex[GetLocale()] or 1
 end
 
@@ -70,7 +71,6 @@ MDT.dungeonEnemies = {}
 MDT.mapPOIs = {}
 MDT.dungeonSubLevels = {}
 MDT.dungeonList = {
-
   [14] = "-",
   [27] = "-",
   [28] = "-",
@@ -78,9 +78,11 @@ MDT.dungeonList = {
 }
 
 function MDT:GetDungeonName(idx, forceEnglish)
+
   if forceEnglish and MDT.mapInfo[idx] and MDT.mapInfo[idx].englishName then
     return MDT.mapInfo[idx].englishName
   end
+
   return MDT.dungeonList[idx]
 end
 
@@ -89,36 +91,40 @@ function MDT:GetDungeonSublevels()
 end
 
 function MDT:FormatEnemyForces(forces, forcesmax, progressbar)
+
   if not forcesmax then
     forcesmax = MDT.dungeonTotalCount[db.currentDungeonIdx].normal
   end
+
   local percent = forcesmax > 0 and (forces / forcesmax) * 100 or 0
   if progressbar then return string.format((forces.."/"..forcesmax.." (%.2f%%)"), percent) end
+
   return string.format(forces.." (%.2f%%)", percent)
 end
 
 local function round(number, decimals)
   return tonumber((("%%.%df"):format(decimals)):format(number))
 end
-
 do
   local fortMult = 1.2
   local tyrMult = 1.25
   local scalingNormal = 1.07
   local scalingExtra = 1.1
   local extraScalingLevel = 11
-
   local getFortTyrMult = function(level, boss, fortified, tyrannical, ignoreFortified)
     local mult = 1
+
     if level >= 10 then
       if not boss and (fortified and not ignoreFortified) then mult = mult * fortMult end
       if boss and tyrannical then mult = mult * tyrMult end
     end
+
     return mult
   end
 
   local function getScaling(mult, level)
     local scaling = mult * (scalingNormal ^ math.min(level - 1, extraScalingLevel - 2)) * (scalingExtra ^ math.max(0, level - extraScalingLevel + 1))
+
     return round(scaling, 2)
   end
 
@@ -126,13 +132,11 @@ do
     local fortified = true
     local tyrannical = true
     local mult = 1
-
     mult = getFortTyrMult(level, boss, fortified, tyrannical, ignoreFortified)
     mult = getScaling(mult, level)
 
     return round(mult * baseHealth, 0)
   end
-
 end
 
 function MDT:FormatEnemyHealth(amount)
@@ -140,7 +144,6 @@ function MDT:FormatEnemyHealth(amount)
   if not amount then return "" end
 
   if self:GetLocaleIndex() == 9 then
-
     if amount >= 1e16 then
       return string.format("%.3f경", amount / 1e16)
     elseif amount >= 1e12 then
@@ -183,10 +186,12 @@ function MDT:RGBToHex(r, g, b)
   r = r * 255
   g = g * 255
   b = b * 255
+
   return ("%.2x%.2x%.2x"):format(r, g, b)
 end
 
 function MDT:HexToRGB(rgb)
+
   if string.len(rgb) == 6 then
     local r, g, b
     r, g, b = tonumber('0x'..strsub(rgb, 0, 2)), tonumber('0x'..strsub(rgb, 3, 4)), tonumber('0x'..
@@ -194,6 +199,7 @@ function MDT:HexToRGB(rgb)
     if not r then r = 0 else r = r / 255 end
     if not g then g = 0 else g = g / 255 end
     if not b then b = 0 else b = b / 255 end
+
     return r, g, b
   else
     return
@@ -202,5 +208,6 @@ end
 
 function MDT:IsPlayerInGroup()
   local inGroup = (UnitInRaid("player") and "RAID") or (IsInGroup() and "PARTY")
+
   return inGroup
 end

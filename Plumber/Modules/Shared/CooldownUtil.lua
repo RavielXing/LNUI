@@ -1,10 +1,7 @@
-
 local _, addon = ...
 local API = addon.API;
-
 local CooldownUtil = {};
 addon.CooldownUtil = CooldownUtil;
-
 local GetSpellCooldown = API.GetSpellCooldown;
 local GetSpellCharges = API.GetSpellCharges;
 local GetItemCooldown = C_Container.GetItemCooldown;
@@ -12,8 +9,8 @@ local GetItemCooldown = C_Container.GetItemCooldown;
 if not (addon.IS_MODERN and C_Spell.GetSpellCooldownDuration) then
 	function CooldownUtil.SetSpellCooldown(cooldownFrame, spellID, hideCountdownNumbers)
 		local startTime, duration, modRate, fromChargeCooldown;
-
 		local chargeInfo = GetSpellCharges(spellID);
+
 		if chargeInfo and chargeInfo.currentCharges > 0 then
 			if chargeInfo.cooldownStartTime > 0 and chargeInfo.cooldownDuration > 0 then
 				startTime = chargeInfo.cooldownStartTime;
@@ -25,6 +22,7 @@ if not (addon.IS_MODERN and C_Spell.GetSpellCooldownDuration) then
 
 		if not (startTime and duration) then
 			local cooldownInfo = GetSpellCooldown(spellID);
+
 			if cooldownInfo and cooldownInfo.isEnabled and cooldownInfo.startTime > 0 and cooldownInfo.duration > 0 then
 				startTime = cooldownInfo.startTime;
 				duration = cooldownInfo.duration;
@@ -35,6 +33,7 @@ if not (addon.IS_MODERN and C_Spell.GetSpellCooldownDuration) then
 		if startTime and duration then
 			cooldownFrame:SetCooldown(startTime, duration, modRate);
 			cooldownFrame:Show();
+
 			if fromChargeCooldown or hideCountdownNumbers then
 				cooldownFrame:SetHideCountdownNumbers(true);
 			else
@@ -49,8 +48,8 @@ else
 	local GetSpellCooldownDuration = C_Spell.GetSpellCooldownDuration;
 
 	function CooldownUtil.SetSpellCooldown(cooldownFrame, spellID, hideCountdownNumbers)
-
 		local duo = GetSpellCooldownDuration(spellID);
+
 		if duo then
 			cooldownFrame:SetCooldownFromDurationObject(duo);
 			cooldownFrame:SetHideCountdownNumbers(hideCountdownNumbers or false);
@@ -63,8 +62,8 @@ else
 end
 
 function CooldownUtil.SetItemCooldown(cooldownFrame, itemID)
-
 	local startTime, duration, enable = GetItemCooldown(itemID);
+
 	if enable == 1 and startTime and startTime > 0 and duration and duration > 0 then
 		cooldownFrame:SetCooldown(startTime, duration);
 		cooldownFrame:Show();
@@ -77,6 +76,7 @@ end
 
 function CooldownUtil.UpdateSpellButtonCooldowns(buttons)
 	if not buttons then return end;
+
 	for _, button in ipairs(buttons) do
 		if button.id and button.actionType == "spell" then
 			CooldownUtil.SetSpellCooldown(button.Cooldown, button.id);
@@ -86,6 +86,7 @@ end
 
 function CooldownUtil.UpdateItemButtonCooldowns(buttons)
 	if not buttons then return end;
+
 	for _, button in ipairs(buttons) do
 		if button.id and button.actionType == "item" then
 			CooldownUtil.SetItemCooldown(button.Cooldown, button.id);

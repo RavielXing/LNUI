@@ -1,8 +1,7 @@
----@class addonTableCoolinator
 local addonTable = select(2, ...)
 
--- Needed to prevent multi-selected widgets breaking
 local function Apply(tbl, to)
+
   for key, val in pairs(tbl) do
     if type(val) == "table" then
       to[key] = CopyTable(val)
@@ -18,17 +17,21 @@ function addonTable.Core.ApplyPresetToDetails(details)
   new.resource = nil
   new.index = nil
   new.entries = nil
+
   if not hasAnchor and details.kind == "group" then
     new.anchor = nil
   end
+
   Apply(new, details)
 end
 
 function addonTable.Core.ApplyPresets(design)
+
   for _, entry in ipairs(design.entries) do
     if entry.preset then
       addonTable.Core.ApplyPresetToDetails(entry)
     end
+
     if entry.kind == "group" or entry.kind == "stack" then
       addonTable.Core.ApplyPresets(entry)
     end
@@ -38,28 +41,34 @@ end
 function addonTable.Core.SavePreset(label, details, overwrite)
   local presets = addonTable.Config.Get(addonTable.Config.Options.PRESETS)
   local new = CopyTable(details)
+
   if details.kind == "group" then
     presets[details.kind] = presets[details.kind] or {}
     new.entries = {}
+
     if overwrite or not presets["group"][label] then
       presets["group"][label] = new
     end
   elseif details.kind == "spacer" then
     presets[details.kind] = presets[details.kind] or {}
+
     if overwrite or not presets["spacer"][label] then
       presets["spacer"][label] = new
     end
   elseif details.kind == "icon" then
     presets[details.kind] = presets[details.kind] or {}
     presets[details.kind][details.resource.kind] = presets[details.kind][details.resource.kind] or {}
+
     if overwrite or not presets["icon"][details.resource.kind][label] then
       presets["icon"][details.resource.kind][label] = new
     end
   elseif details.kind == "bar" then
     presets[details.kind] = presets[details.kind] or {}
     presets[details.kind][details.resource.kind] = presets[details.kind][details.resource.kind] or {}
+
     if details.resource.kind == "class" then
       presets[details.kind][details.resource.kind][details.resource.resource] = presets[details.kind][details.resource.kind][details.resource.resource] or {}
+
       if overwrite or not presets[details.kind][details.resource.kind][details.resource.resource][label] then
         presets[details.kind][details.resource.kind][details.resource.resource][label] = new
       end
@@ -72,10 +81,13 @@ function addonTable.Core.SavePreset(label, details, overwrite)
 end
 
 function addonTable.Core.GetPreset(details)
+
   if not details.preset then
     return
   end
+
   local presets = addonTable.Config.Get(addonTable.Config.Options.PRESETS)
+
   if details.kind == "group" or details.kind == "spacer" then
     return presets[details.kind][details.preset]
   elseif details.kind == "icon" then
@@ -91,6 +103,7 @@ end
 
 function addonTable.Core.GetApplicablePresets(details)
   local presets = addonTable.Config.Get(addonTable.Config.Options.PRESETS)
+
   if details.kind == "group" or details.kind == "spacer" then
     return presets[details.kind] or {}
   elseif details.kind == "icon" then
@@ -102,14 +115,17 @@ function addonTable.Core.GetApplicablePresets(details)
       return presets[details.kind] and presets[details.kind][details.resource.kind] or {}
     end
   end
+
   return {}
 end
 
 function addonTable.Core.GeneratePresetsFromDesign(design, overwrite)
+
   for _, entry in ipairs(design.entries) do
     if entry.preset then
       addonTable.Core.SavePreset(entry.preset, entry, overwrite)
     end
+
     if entry.kind == "group" or entry.kind == "stack" then
       addonTable.Core.GeneratePresetsFromDesign(entry, overwrite)
     end
@@ -117,6 +133,7 @@ function addonTable.Core.GeneratePresetsFromDesign(design, overwrite)
 end
 
 local function RemovePresetFromDesign(label, details, design)
+
   for _, entry in ipairs(design.entries) do
     if entry.preset and entry.preset == label then
       if entry.kind == details.kind then
@@ -133,6 +150,7 @@ local function RemovePresetFromDesign(label, details, design)
         end
       end
     end
+
     if entry.kind == "group" or entry.kind == "stack" then
       RemovePresetFromDesign(label, details, entry)
     end
@@ -140,6 +158,7 @@ local function RemovePresetFromDesign(label, details, design)
 end
 
 function addonTable.Core.DeletePreset(label, details)
+
   for specID, designs in pairs(addonTable.Config.Get(addonTable.Config.Options.DESIGNS)) do
     for _, d in pairs(designs) do
       RemovePresetFromDesign(label, details, d)
@@ -157,6 +176,7 @@ function addonTable.Core.DeletePreset(label, details)
   end
 
   local presets = addonTable.Config.Get(addonTable.Config.Options.PRESETS)
+
   if details.kind == "group" or details.kind == "spacer" then
     presets[details.kind][label] = nil
   elseif details.kind == "bar" then
@@ -172,11 +192,13 @@ end
 
 function addonTable.Core.GetPresetsGrouped(presets)
   local group = CopyTable(addonTable.Designer.Defaults.Group)
+
   if presets.version == -1 then
     group.version = addonTable.Constants.CurrentLayoutVersion
   else
     group.version = presets.version or 13
   end
+
   group.layout = "standalone"
 
   for _, details in pairs(presets["group"] or {}) do

@@ -1,16 +1,16 @@
 local AddonName, KeystoneLoot = ...;
-
 local DB = KeystoneLoot.DB;
-
 KeystoneLootClassDropdownMixin = {};
 
 function KeystoneLootClassDropdownMixin:Init()
     self:SetSelectionText(function(selections)
+
         if (#selections == 0) then
             return CLASS;
         end
 
         local data = selections[1].data;
+
         if (not data or not data.classId) then
             return CLASS;
         end
@@ -18,13 +18,14 @@ function KeystoneLootClassDropdownMixin:Init()
         local classInfo = C_CreatureInfo.GetClassInfo(data.classId);
         local classColor = C_ClassColor.GetClassColor(classInfo.classFile);
         local className = classColor:WrapTextInColorCode(classInfo.className);
-
         local specId = data.specId;
+
         if (specId == 0) then
             return className;
         end
 
         local _, specName = GetSpecializationInfoForSpecID(specId);
+
         return string.format(RECENT_ALLY_RAID_NAME_STRING_FORMAT, className, specName);
     end);
 
@@ -43,7 +44,6 @@ function KeystoneLootClassDropdownMixin:Init()
         for classId = 1, GetNumClasses() do
             local classInfo = C_CreatureInfo.GetClassInfo(classId);
             local classColor = C_ClassColor.GetClassColor(classInfo.classFile);
-
             local classMenu = rootDescription:CreateButton(classColor:WrapTextInColorCode(classInfo.className));
             classMenu:CreateRadio(ALL_SPECS, IsSelected, SetSelected, { classId = classId, specId = 0 });
 

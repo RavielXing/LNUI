@@ -21,10 +21,8 @@ function AuctionatorConfigRadioButtonGroupMixin:SetupRadioButtons()
   for _, child in ipairs(children) do
     if child.isAuctionatorRadio then
       table.insert(self.radioButtons, child)
-
       child:SetPoint("TOPLEFT", 0, size * -1)
       child.RadioButton.Label:SetPoint("TOPLEFT", 20, -2)
-
       child.onSelectedCallback = function()
         self:RadioSelected(child)
       end
@@ -33,7 +31,6 @@ function AuctionatorConfigRadioButtonGroupMixin:SetupRadioButtons()
     size = size + (child:GetHeight() or 20)
   end
 
-  -- 8 is for bottom padding
   self:SetHeight(size + 8)
 end
 
@@ -49,7 +46,6 @@ end
 function AuctionatorConfigRadioButtonGroupMixin:RadioSelected(radio)
   self.selectedValue = radio:GetValue()
   self.radioButtonGroupOnChangeEvent(self.selectedValue)
-
   self:Refresh()
 end
 

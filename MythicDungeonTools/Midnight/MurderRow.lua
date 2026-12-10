@@ -9,23 +9,18 @@ MDT.mapInfo[dungeonIndex] = {
   englishName = "Murder Row",
   mapID = 587
 };
-
 MDT:RegisterDungeonLocation(dungeonIndex, {
   zoneIds = { 2393, 2433, 2434, 2435 },
   subzoneAreaIDs = { 16082 },
 })
-
 MDT.dungeonMaps[dungeonIndex] = {
   [0] = "",
   [1] = { customTextures = 'Interface\\AddOns\\'..addonName..'\\Midnight\\Textures\\MurderRow' },
 }
-
 MDT.dungeonSubLevels[dungeonIndex] = {
   [1] = L["MurderRow"],
 }
-
 MDT.dungeonTotalCount[dungeonIndex] = { normal = 655 }
-
 MDT.mapPOIs[dungeonIndex] = {
   [1] = {
     [1] = {
@@ -200,7 +195,6 @@ MDT.mapPOIs[dungeonIndex] = {
     },
   },
 };
-
 MDT.dungeonEnemies[dungeonIndex] = {
   [1] = {
     ["name"] = "Felwyrm",

@@ -1,10 +1,7 @@
 if select(2, UnitClass("player")) ~= "MAGE" then return end
-
 local UnitExists = UnitExists
-
 local _, addon = ...
 local L = addon.L
-
 local button = addon:CreateActionButton("MageWaterElement", L["pets"], nil, nil, "DUAL")
 button:SetSpell(31687)
 button:SetAttribute("spell1", button.spell)

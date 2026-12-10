@@ -1,8 +1,7 @@
----@class addonTableBaganator
 local addonTable = select(2, ...)
 
 local function AddBankTabSettingsToTooltip(tooltip, depositFlags)
-  -- Copied Blizzard function
+
   if not tooltip or not depositFlags then
     return;
   end
@@ -14,6 +13,7 @@ local function AddBankTabSettingsToTooltip(tooltip, depositFlags)
   end
 
   local filterList = ContainerFrameUtil_ConvertFilterFlagsToList(depositFlags);
+
   if filterList then
     local wrapText = true;
     GameTooltip_AddNormalLine(tooltip, BANK_TAB_DEPOSIT_ASSIGNMENTS:format(filterList), wrapText);
@@ -26,21 +26,19 @@ function BaganatorItemViewCommonBankViewCharacterTabsViewMixin:OnLoad()
   self.tabsPool = addonTable.ItemViewCommon.GetSideTabButtonPool(self)
   self.currentTab = addonTable.Config.Get(addonTable.Config.Options.CHARACTER_BANK_CURRENT_TAB)
   self.updateTabs = true
-
   self.bankType = Enum.BankType.Character
-
-  addonTable.Utilities.AddBagSortManager(self) -- self.sortManager
-  addonTable.Utilities.AddBagTransferManager(self) -- self.transferManager
-
+  addonTable.Utilities.AddBagSortManager(self)
+  addonTable.Utilities.AddBagTransferManager(self)
   addonTable.Utilities.AddScrollBar(self)
-
   addonTable.CallbackRegistry:RegisterCallback("SearchTextChanged",  function(_, text)
+
     if self:IsVisible() then
       self:ApplySearch(text)
     end
   end)
 
   self.refreshState = {}
+
   for _, value in pairs(addonTable.Constants.RefreshReason) do
     self.refreshState[value] = true
   end
@@ -48,20 +46,25 @@ function BaganatorItemViewCommonBankViewCharacterTabsViewMixin:OnLoad()
   Syndicator.CallbackRegistry:RegisterCallback("BagCacheUpdate",  function(_, character, updates)
     self:SetLiveCharacter(character)
     self:NotifyBagUpdate(updates)
+
     if updates.containerBags.bank then
       self.updateTabs = true
     end
+
     if self.tabsSearchCache[index] then
       for bagID in pairs(updates.bank) do
         self.tabsSearchCache[index][tIndexOf(Syndicator.Constants.AllBankIndexes, bagID)] = nil
       end
     end
+
     if next(updates.bank) then
       self.refreshState[addonTable.Constants.RefreshReason.ItemData] = true
     end
+
     if updates.containerBags.bank then
       self.refreshState[addonTable.Constants.RefreshReason.Layout] = true
     end
+
     if character == self.liveCharacter and self:IsVisible() and next(self.refreshState) ~= nil then
       self:GetParent():UpdateView()
     end
@@ -80,9 +83,11 @@ function BaganatorItemViewCommonBankViewCharacterTabsViewMixin:OnLoad()
   end)
 
   Syndicator.CallbackRegistry:RegisterCallback("CharacterDeleted", function(_, character)
+
     if self.lastCharacter == character then
       self.lastCharacter = self.liveCharacter
     end
+
     if self:IsVisible() then
       self:GetParent():UpdateView()
     end
@@ -90,10 +95,12 @@ function BaganatorItemViewCommonBankViewCharacterTabsViewMixin:OnLoad()
 
   addonTable.CallbackRegistry:RegisterCallback("CharacterSelect", function(_, character)
     self.updateTabs = true
+
     if character ~= self.lastCharacter then
       self.refreshState[addonTable.Constants.RefreshReason.ItemData] = true
       self.refreshState[addonTable.Constants.RefreshReason.Layout] = true
       self.refreshState[addonTable.Constants.RefreshReason.Character] = true
+
       if self:IsVisible() then
         self.lastCharacter = character
         self:GetParent():UpdateView()
@@ -105,23 +112,26 @@ function BaganatorItemViewCommonBankViewCharacterTabsViewMixin:OnLoad()
 
   self.searchMonitors = {}
   self.tabsSearchCache = {}
-
   self.purchaseButton = CreateFrame("Button", nil, self, "BaganatorRightSideTabButtonTemplate,BankPanelPurchaseButtonScriptTemplate")
   self.purchaseButton:SetAttribute("overrideBankType", Enum.BankType.Character)
   self.purchaseButton:HookScript("OnClick", function()
     PlaySound(SOUNDKIT.IG_MAINMENU_OPTION);
   end)
+
   self.purchaseButton:SetScript("OnEnter", function()
     GameTooltip:SetOwner(self.purchaseButton, "ANCHOR_RIGHT")
     GameTooltip:SetText(LINK_FONT_COLOR:WrapTextInColorCode(addonTable.Locales.BUY_CHARACTER_BANK_TAB))
     local cost = C_Bank.FetchNextPurchasableBankTabData(Enum.BankType.Character).tabCost
+
     if cost > GetMoney() then
       GameTooltip:AddLine(addonTable.Locales.COST_X:format(RED_FONT_COLOR:WrapTextInColorCode(addonTable.Utilities.GetMoneyString(cost, true))))
     else
       GameTooltip:AddLine(addonTable.Locales.COST_X:format(WHITE_FONT_COLOR:WrapTextInColorCode(addonTable.Utilities.GetMoneyString(cost, true))))
     end
+
     GameTooltip:Show()
   end)
+
   self.purchaseButton:SetScript("OnLeave", function()
     GameTooltip:Hide()
   end)
@@ -132,10 +142,13 @@ end
 
 local function GetUnifiedSortData()
   local bagData = {}
+
   for _, tab in ipairs(Syndicator.API.GetCharacter(Syndicator.API.GetCurrentCharacter()).bankTabs) do
     table.insert(bagData, tab.slots)
   end
+
   local indexesToUse, sortOrder = {}, {}
+
   for index, bagID in ipairs(Syndicator.Constants.AllBankIndexes) do
     indexesToUse[index] = true
     sortOrder[bagID] = 250
@@ -149,6 +162,7 @@ function BaganatorItemViewCommonBankViewCharacterTabsViewMixin:SetLiveCharacter(
 end
 
 function BaganatorItemViewCommonBankViewCharacterTabsViewMixin:ApplySearch(text)
+
   if not self:IsVisible() then
     return
   end
@@ -163,6 +177,7 @@ function BaganatorItemViewCommonBankViewCharacterTabsViewMixin:ApplySearch(text)
 end
 
 function BaganatorItemViewCommonBankViewCharacterTabsViewMixin:ApplyTabButtonSearch(text)
+
   if not self:IsShown() or not self.Tabs then
     return
   end
@@ -191,6 +206,7 @@ function BaganatorItemViewCommonBankViewCharacterTabsViewMixin:ApplyTabButtonSea
     end
 
     self.searchMonitors[index]:StartSearch(self.tabsSearchCache[self.lastCharacter][index], text, function(matches)
+
       if #matches > 0 then
         self.Tabs[index + 1].Icon:SetAlpha(1)
       else
@@ -201,9 +217,11 @@ function BaganatorItemViewCommonBankViewCharacterTabsViewMixin:ApplyTabButtonSea
 end
 
 function BaganatorItemViewCommonBankViewCharacterTabsViewMixin:DoSort(isReverse)
+
   if self.currentTab > 0 then
     local tab = self.currentTab
     local bagID = Syndicator.Constants.AllBankIndexes[self.currentTab]
+
     local function DoSortInternal()
       local status = addonTable.Sorting.ApplyBagOrdering(
         { Syndicator.API.GetCharacter(self.liveCharacter).bankTabs[tab].slots },
@@ -214,8 +232,10 @@ function BaganatorItemViewCommonBankViewCharacterTabsViewMixin:DoSort(isReverse)
         false,
         0
       )
+
       self.sortManager:Apply(status, DoSortInternal, function() end)
     end
+
     DoSortInternal()
   else
     local function DoSortInternal()
@@ -229,8 +249,10 @@ function BaganatorItemViewCommonBankViewCharacterTabsViewMixin:DoSort(isReverse)
         false,
         0
       )
+
       self.sortManager:Apply(status, DoSortInternal, function() end)
     end
+
     DoSortInternal()
   end
 end
@@ -256,6 +278,7 @@ function BaganatorItemViewCommonBankViewCharacterTabsViewMixin:CombineStacks(cal
 end
 
 function BaganatorItemViewCommonBankViewCharacterTabsViewMixin:CombineStacksAndSort(isReverse)
+
   if not Syndicator.API.GetCharacter(self.liveCharacter).bankTabs[self.currentTab] and self.currentTab ~= 0 then
     return
   end
@@ -271,6 +294,7 @@ function BaganatorItemViewCommonBankViewCharacterTabsViewMixin:CombineStacksAndS
     if addonTable.Config.Get(addonTable.Config.Options.SORT_START_AT_BOTTOM) then
       isReverse = not isReverse
     end
+
     addonTable.API.ExternalContainerSorts[sortMethod].callback(isReverse, Baganator.API.Constants.ContainerType.CharacterBank, self.currentTab ~= 0 and self.currentTab or nil)
   elseif sortMethod == "combine_stacks_only" then
     self:CombineStacks(function() end)
@@ -283,14 +307,12 @@ end
 
 function BaganatorItemViewCommonBankViewCharacterTabsViewMixin:RemoveSearchMatches(getItems)
   local matches = (getItems and getItems()) or self:GetSearchMatches()
-
   local bagSlots = addonTable.Transfers.GetBagsSlots(
     Syndicator.API.GetCharacter(Syndicator.API.GetCurrentCharacter()).bags,
     Syndicator.Constants.AllBagIndexes
   )
 
   local status = addonTable.Transfers.FromBagsToBags(matches, Syndicator.Constants.AllBagIndexes, bagSlots)
-
   self.transferManager:Apply(status, {"BagCacheUpdate"}, function()
     self:RemoveSearchMatches(getItems)
   end, function()
@@ -299,12 +321,10 @@ function BaganatorItemViewCommonBankViewCharacterTabsViewMixin:RemoveSearchMatch
 end
 
 function BaganatorItemViewCommonBankViewCharacterTabsViewMixin:SetupBlizzardFramesForTab()
-  if self.isLive then
 
+  if self.isLive then
     local tabInfo = Syndicator.API.GetCharacter(self.lastCharacter).bankTabs[self.currentTab]
     local bagID = Syndicator.Constants.AllBankIndexes[self.currentTab]
-
-    -- Workaround so that the tab edit UI shows the details for the current tab
     self.TabSettingsMenu.GetBankPanel = function()
       return {
         GetTabData = function(tabID)
@@ -330,21 +350,21 @@ function BaganatorItemViewCommonBankViewCharacterTabsViewMixin:SetupBlizzardFram
 end
 
 function BaganatorItemViewCommonBankViewCharacterTabsViewMixin:UpdateTabs()
+
   if not self.updateTabs and (not self.purchaseTabAdded or self.isLive) then
     return
   end
 
   self.updateTabs = false
-
   local tabScaleFactor = 37
+
   if addonTable.Config.Get(addonTable.Config.Options.REDUCE_SPACING) then
     tabScaleFactor = 40
   end
-  local tabScale = math.min(1, addonTable.Config.Get(addonTable.Config.Options.BAG_ICON_SIZE) / tabScaleFactor)
 
+  local tabScale = math.min(1, addonTable.Config.Get(addonTable.Config.Options.BAG_ICON_SIZE) / tabScaleFactor)
   self.tabsPool:ReleaseAll()
   self.purchaseButton:Hide()
-
   local characterData = Syndicator.API.GetCharacter(self.lastCharacter)
 
   if not characterData.bankTabs then
@@ -364,6 +384,7 @@ function BaganatorItemViewCommonBankViewCharacterTabsViewMixin:UpdateTabs()
       self:SetCurrentTab(0)
       self:GetParent():UpdateView()
     end)
+
     tabButton:SetPoint("TOPLEFT", self, "TOPRIGHT", 2, -20)
     tabButton.SelectedTexture:Hide()
     tabButton:SetScale(tabScale)
@@ -372,9 +393,11 @@ function BaganatorItemViewCommonBankViewCharacterTabsViewMixin:UpdateTabs()
       GameTooltip:SetText(LINK_FONT_COLOR:WrapTextInColorCode(addonTable.Locales.EVERYTHING))
       GameTooltip:Show()
     end)
+
     tabButton:SetScript("OnLeave", function()
       GameTooltip:Hide()
     end)
+
     tabButton:Show()
     lastTab = tabButton
     table.insert(tabs, tabButton)
@@ -395,20 +418,25 @@ function BaganatorItemViewCommonBankViewCharacterTabsViewMixin:UpdateTabs()
         self.TabSettingsMenu:OnOpenTabSettingsRequested(Syndicator.Constants.AllBankIndexes[index])
       end
     end)
+
     tabButton:SetScript("OnEnter", function()
       GameTooltip:SetOwner(tabButton, "ANCHOR_RIGHT")
       GameTooltip:SetText(tabInfo.name)
       AddBankTabSettingsToTooltip(GameTooltip, tabInfo.depositFlags)
+
       if self.isLive then
         GameTooltip:AddLine(addonTable.Locales.RIGHT_CLICK_FOR_SETTINGS, GREEN_FONT_COLOR.r, GREEN_FONT_COLOR.g, GREEN_FONT_COLOR.b)
       end
+
       GameTooltip:Show()
       addonTable.CallbackRegistry:TriggerEvent("HighlightBagItems", {[Syndicator.Constants.AllBankIndexes[index]] = true})
     end)
+
     tabButton:SetScript("OnLeave", function()
       GameTooltip:Hide()
       addonTable.CallbackRegistry:TriggerEvent("ClearHighlightBag")
     end)
+
     tabButton:SetPoint("TOPLEFT", lastTab, "BOTTOMLEFT", 0, -12)
     tabButton.SelectedTexture:Hide()
     tabButton:SetScale(tabScale)
@@ -426,11 +454,13 @@ function BaganatorItemViewCommonBankViewCharacterTabsViewMixin:UpdateTabs()
     addonTable.Skins.AddFrame("SideTabButton", tabButton)
     tabButton.Icon:SetTexture("Interface\\GuildBankFrame\\UI-GuildBankFrame-NewTab")
     tabButton.Icon:SetAlpha(1)
+
     if not lastTab then
       tabButton:SetPoint("TOPLEFT", self, "TOPRIGHT", 2, -20)
     else
       tabButton:SetPoint("TOPLEFT", lastTab, "BOTTOMLEFT", 0, -12)
     end
+
     tabButton.SelectedTexture:Hide()
     tabButton:SetScale(tabScale)
     tabButton:Show()
@@ -451,15 +481,16 @@ function BaganatorItemViewCommonBankViewCharacterTabsViewMixin:SetCurrentTab(ind
 end
 
 function BaganatorItemViewCommonBankViewCharacterTabsViewMixin:HighlightCurrentTab()
+
   if not self.Tabs then
     return
   end
+
   for tabIndex, tab in ipairs(self.Tabs) do
     tab.SelectedTexture:SetShown(tabIndex == self.currentTab + 1)
   end
 end
 
--- Used to ensure translated button text doesn't cause buttons to overlap
 function BaganatorItemViewCommonBankViewCharacterTabsViewMixin:GetButtonsWidth(sideSpacing)
   return addonTable.Constants.ButtonFrameOffset + sideSpacing - 2
 end
@@ -473,47 +504,46 @@ function BaganatorItemViewCommonBankViewCharacterTabsViewMixin:UpdateView()
 end
 
 function BaganatorItemViewCommonBankViewCharacterTabsViewMixin:ShowTab(character, tabIndex, isLive)
+
   if tabIndex ~= self.lastTab or self.isLive ~= isLive or character ~= self.lastCharacter then
     self.refreshState[addonTable.Constants.RefreshReason.ItemData] = true
     self.refreshState[addonTable.Constants.RefreshReason.Character] = true
   end
+
   self.lastCharacter = character
   self.lastTab = tabIndex
-
   self.isLive = isLive
-
   self.searchToApply = self.searchToApply or self.refreshState[addonTable.Constants.RefreshReason.Searches] or self.refreshState[addonTable.Constants.RefreshReason.ItemData] or self.refreshState[addonTable.Constants.RefreshReason.ItemWidgets]
-
   self:GetParent().ButtonsManager:AddButton("topLeft", "allCharacters")
+
   if self.isLive then
     self:GetParent().ButtonsManager:AddButton(self.DepositReagents)
   end
 
   local characterData = Syndicator.API.GetCharacter(self.lastCharacter)
-
   addonTable.Utilities.AddGeneralDropSlot(self, function()
     local bagData = {}
+
     for index, tab in ipairs(Syndicator.API.GetCharacter(self.lastCharacter).bankTabs) do
       if index == self.currentTab or self.currentTab == 0 then
         table.insert(bagData, tab.slots)
-      -- mark tabs as unavailable for dropping into if they aren't the current
-      -- one
       else
         table.insert(bagData, {})
       end
     end
+
     return bagData
   end, Syndicator.Constants.AllBankIndexes)
 
   if not characterData then
     self:GetParent():SetTitle("")
+
     return
   else
     self:GetParent():SetTitle(addonTable.Locales.XS_BANK:format(characterData.details.character))
   end
 
   local characterBank = characterData.bankTabs and characterData.bankTabs[self.currentTab ~= 0 and self.currentTab or 1]
-
   local isBankData = characterBank and #characterBank.slots ~= 0
   self.BankMissingHint:SetShown(not isBankData)
   self:GetParent().SearchWidget:SetShown(addonTable.Config.Get(addonTable.Config.Options.SHOW_SEARCH_BOX) and isBankData)
@@ -529,12 +559,11 @@ function BaganatorItemViewCommonBankViewCharacterTabsViewMixin:ShowTab(character
   end
 
   local sideSpacing, topSpacing = addonTable.Utilities.GetSpacing()
-
   self:UpdateTabs()
   self:SetupBlizzardFramesForTab()
   self:HighlightCurrentTab()
-
   self.DepositReagentsButton:SetShown(self.isLive)
+
   if self.isLive then
     self.buttonsWidth = self.DepositReagentsButton:GetWidth() + 10
     self.DepositReagentsButton:ClearAllPoints()
@@ -563,38 +592,35 @@ function BaganatorItemViewCommonBankViewCharacterTabsViewMixin:ShowTab(character
     )
 
     self.CurrencyWidget:UpdateCurrencyTextPositions(self.BankMissingHint:GetWidth())
-
     addonTable.CallbackRegistry:TriggerEvent("ViewComplete")
-
     self:GetParent():OnTabFinished()
   end
 end
 
 function BaganatorItemViewCommonBankViewCharacterTabsViewMixin:OnFinished(character, isLive)
+
   if self.BankMissingHint:IsShown() then
     return
   end
 
   local sideSpacing, topSpacing, searchSpacing = addonTable.Utilities.GetSpacing()
-
   local buttonPadding = 3
-
   self:SetSize(10, 10)
   local externalVerticalSpacing = self:GetParent().Tabs[1] and self:GetParent().Tabs[1]:IsShown() and (self:GetParent():GetBottom() - self:GetParent().Tabs[1]:GetBottom() + 5) or 0
   local tabHeight = 0
+
   if #self.Tabs > 0 then
     tabHeight = #self.Tabs * (self.Tabs[1]:GetHeight() + 12) * self.Tabs[1]:GetScale() + 20 * self.Tabs[1]:GetScale()
   end
+
   local screenHeightSpace = UIParent:GetHeight() / self:GetParent():GetScale() - externalVerticalSpacing
   local spaceOccupied = self.Container:GetHeight() + 50 + searchSpacing + topSpacing / 2 + buttonPadding + self.CurrencyWidget:GetExtraHeight()
-
   self:SetSize(
     self.Container:GetWidth() + sideSpacing * 2 + addonTable.Constants.ButtonFrameOffset - 2,
     math.max(tabHeight, math.min(spaceOccupied, screenHeightSpace))
   )
 
   self.Container:SetHeight(math.max(self.Container:GetHeight(), self:GetHeight() - spaceOccupied + self.Container:GetHeight()))
-
   self:UpdateScroll(50 + searchSpacing + topSpacing * 1/4 + externalVerticalSpacing + buttonPadding + self.CurrencyWidget:GetExtraHeight(), self:GetParent():GetScale())
 end
 

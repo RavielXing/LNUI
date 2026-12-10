@@ -2,18 +2,20 @@ local _,rematch = ...
 local L = rematch.localization
 local C = rematch.constants
 local settings = rematch.settings
-
 RematchCommonPetListButtonMixin = {}
 
 function RematchCommonPetListButtonMixin:OnEnter()
     rematch.textureHighlight:Show(self.Back)
     rematch.cardManager:OnEnter(rematch.petCard,self,self.petID)
+
     if self.forQueue then
         local petID,canLevel = rematch.utils:GetPetCursorInfo(true)
+
         if petID and not canLevel then
             rematch.tooltip:ShowSimpleTooltip(self,nil,L["This pet cannot level.\n\nIt can't be added to the leveling queue."],"cursor")
         end
     end
+
     if rematch.petHerder:IsTargeting() then
         rematch.petHerder:SetCursorForPetID(self.petID)
     end
@@ -21,9 +23,11 @@ end
 
 function RematchCommonPetListButtonMixin:OnLeave()
     rematch.textureHighlight:Hide()
+
     if GetMouseFoci()[1]~=self.Icon then
         rematch.cardManager:OnLeave(rematch.petCard,self,self.petID)
     end
+
     SetCursor(nil)
     rematch.dialog.Canvas.PetHerderPicker.petID = nil
     rematch.tooltip:Hide()
@@ -34,12 +38,14 @@ function RematchCommonPetListButtonMixin:OnMouseDown()
 end
 
 function RematchCommonPetListButtonMixin:OnMouseUp(button)
+
     if self:IsMouseMotionFocus() then
         rematch.textureHighlight:Show(self.Back)
     end
 end
 
 function RematchCommonPetListButtonMixin:OnClick(button)
+
     if rematch.petHerder:IsTargeting() then
         if button=="RightButton" then
             rematch.dialog:Hide()
@@ -52,6 +58,7 @@ function RematchCommonPetListButtonMixin:OnClick(button)
             rematch.petCard:Configure()
             rematch.petCard:Update()
         end
+
         rematch.cardManager:OnClick(rematch.petCard,self,self.petID)
     elseif button=="RightButton" and not self.noPickup then
         rematch.menus:Show("PetMenu",self,self.petID,"cursor")
@@ -61,12 +68,15 @@ function RematchCommonPetListButtonMixin:OnClick(button)
 end
 
 function RematchCommonPetListButtonMixin:OnDoubleClick()
+
     if self.forQueue and settings.QueueDoubleClick then
         local oldIndex = rematch.queue:GetPetIndex(self.petID)
+
         if oldIndex and #settings.LevelingQueue>1 then
             rematch.queue:MoveIndex(oldIndex,1)
             rematch.queue:BlingPetID(self.petID)
         end
+
         rematch.petCard:Hide()
     elseif not settings.NoSummonOnDblClick and rematch.petInfo:Fetch(self.petID).isOwned then
         C_PetJournal.SummonPetByGUID(self.petID)
@@ -76,6 +86,7 @@ end
 
 function RematchCommonPetListButtonMixin:OnDragStart()
     local petInfo = rematch.petInfo:Fetch(self.petID)
+
     if petInfo.isOwned and petInfo.idType=="pet" and not self.noPickup then
         C_PetJournal.PickupPet(self.petID)
     end
@@ -88,10 +99,10 @@ function RematchNormalPetListButtonMixin:Fill(petID,dim)
     self.petID = petID
     local notesWidth, breedWidth = 0,0
     local tint = dim and "grey" or petInfo.tint
-
     self.Icon.petID = petID
     self:FillPet(petID,dim)
     local petType = petInfo.petType
+
     if petType then
 		local x = ((petType-1)%4)*0.25
 		local y = floor((petType-1)/4)*0.25
@@ -121,14 +132,11 @@ function RematchNormalPetListButtonMixin:Fill(petID,dim)
 
     local badgeXoff = -1-notesWidth
     local badgesWidth = rematch.badges:AddBadges(self.Badges,"pets",petID,"TOPRIGHT",self,"TOPRIGHT",badgeXoff,-8,-1)
-
     local left = 50
     local right = -(4 + max(notesWidth+badgesWidth,breedWidth))
-
     self.PetName:SetPoint("TOPLEFT",left,-2)
     self.PetName:SetPoint("TOPRIGHT",right,-2)
     self.PetName:SetText(petInfo.name)
-
     local height = self.PetName:GetStringHeight()
 
     if petInfo.customName then
@@ -160,11 +168,11 @@ function RematchCompactPetListButtonMixin:Fill(petID,dim)
     self.petID = petID
     local right = -37
     local tint = dim and "grey" or petInfo.tint
-
     self.petID = petID
     self.Icon.petID = petID
     self:FillPet(petID,dim)
     local petType = petInfo.petType
+
     if petType then
 		local x = ((petType-1)%4)*0.25
 		local y = floor((petType-1)/4)*0.25
@@ -194,9 +202,7 @@ function RematchCompactPetListButtonMixin:Fill(petID,dim)
 
     local badgeXoff = right
     local badgesWidth = rematch.badges:AddBadges(self.Badges,"pets",petID,"TOPRIGHT",self,"TOPRIGHT",badgeXoff,-7,-1)
-
     right = right - badgesWidth
-
     self.PetName:SetPoint("RIGHT",right,0)
     self.PetName:SetText(petInfo.name)
 
@@ -220,9 +226,11 @@ end
 
 function RematchPetPickupIconMixin:OnLeave()
     rematch.textureHighlight:Hide()
+
     if GetMouseFoci()[1]~=self:GetParent() then
         rematch.cardManager:OnLeave(rematch.petCard,self:GetParent(),self.petID)
     end
+
     if rematch.textureDrag:IsDragging() and not GetCursorInfo() then
         C_PetJournal.PickupPet(self.petID)
     end
@@ -233,6 +241,7 @@ function RematchPetPickupIconMixin:OnMouseDown(button)
 end
 
 function RematchPetPickupIconMixin:OnMouseUp(button)
+
     if self:IsMouseMotionFocus() then
         rematch.textureHighlight:Show(self,self:GetParent().Back)
         local parent = self:GetParent()
@@ -245,14 +254,18 @@ function RematchPetPickupIconMixin:OnMouseUp(button)
                 rematch.petCard:Configure()
                 rematch.petCard:Update()
             end
+
             rematch.cardManager:OnClick(rematch.petCard,self,self.petID)
+
             return
         end
 
         if not rematch.textureDrag:IsDragging() then
             local cursorPetID,cursorCanLevel = rematch.utils:GetPetCursorInfo(true)
+
             if parent.forQueue and cursorPetID and cursorCanLevel then
                 parent.OnReceiveDrag(parent)
+
                 return
             end
         end
@@ -263,6 +276,7 @@ function RematchPetPickupIconMixin:OnMouseUp(button)
             if rematch.utils:HandleSpecialPetClicks(petID) then
                 return
             end
+
             C_PetJournal.PickupPet(petID)
         end
     end

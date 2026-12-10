@@ -1,5 +1,4 @@
 local AF = select(2, ...)
-
 local BNGetInfo = BNGetInfo
 local UnitName = UnitName
 local UnitClass = UnitClass
@@ -24,7 +23,6 @@ AF.player.localizedClass, AF.player.class, AF.player.classID = UnitClass("player
 local function PLAYER_LOGIN()
     local battleTag = select(2, BNGetInfo())
     AF.player.battleTagMD5 = AF.MD5(battleTag or "")
-
     AF.player.name = UnitName("player")
     AF.player.fullName = AF.UnitFullName("player")
     AF.player.level = UnitLevel("player")
@@ -42,11 +40,11 @@ local function PLAYER_LOGIN()
 
     AF.connectedRealms = AF.TransposeTable(GetAutoCompleteRealms())
     AF.connectedRealms[AF.player.normalizedRealm] = true
-
     AF.Fire("AF_PLAYER_SPEC_UPDATE", AF.player.specID)
     AF.Fire("AF_PLAYER_DATA_UPDATE", true)
     AF.Fire("AF_PLAYER_LOGIN_DELAYED")
 end
+
 AF.RegisterCallback("AF_PLAYER_LOGIN", PLAYER_LOGIN, "high")
 
 if AF.isRetail or AF.isMists then
@@ -54,10 +52,12 @@ if AF.isRetail or AF.isMists then
         local lastSpecID = AF.player.specID
         AF.player.specIndex = GetSpecialization()
         AF.player.specID, AF.player.specName, _, AF.player.specIcon, AF.player.specRole = GetSpecializationInfo(AF.player.specIndex)
+
         if AF.player.specID ~= lastSpecID then
             AF.Fire("AF_PLAYER_SPEC_UPDATE", AF.player.specID, lastSpecID)
             AF.Fire("AF_PLAYER_DATA_UPDATE")
         end
     end
+
     AF.CreateBasicEventHandler(AF.GetDelayedInvoker(0.1, UpdateSpecData), "ACTIVE_TALENT_GROUP_CHANGED", "PLAYER_SPECIALIZATION_CHANGED")
 end

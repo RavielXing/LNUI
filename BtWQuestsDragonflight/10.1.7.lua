@@ -8,12 +8,10 @@ local L = BtWQuests.L
 local EXPANSION_ID = BtWQuests.Constant.Expansions.Dragonflight
 local Chain = BtWQuests.Constant.Chain.Dragonflight
 local LEVEL_RANGE = {70, 70}
-    
 Chain.TheCoalitionOfFlames = 100013
 Chain.Reconciliation = 100014
 Chain.BronzeReconciliation = 100015
 Chain.ReforgingTheTyrsGuard = 100016
-
 Database:AddChain(Chain.TheCoalitionOfFlames, {
     name = L["THE_COALITION_OF_FLAMES"],
     questline = 5381,
@@ -40,7 +38,7 @@ Database:AddChain(Chain.TheCoalitionOfFlames, {
             id = 205067,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -48,7 +46,7 @@ Database:AddChain(Chain.TheCoalitionOfFlames, {
             id = 75918,
             x = 0,
             connections = {
-                1, 2, 
+                1, 2,
             },
         },
         {
@@ -56,14 +54,14 @@ Database:AddChain(Chain.TheCoalitionOfFlames, {
             id = 75919,
             x = -1,
             connections = {
-                2, 
+                2,
             },
         },
         {
             type = "quest",
             id = 75920,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -71,7 +69,7 @@ Database:AddChain(Chain.TheCoalitionOfFlames, {
             id = 75921,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -79,7 +77,7 @@ Database:AddChain(Chain.TheCoalitionOfFlames, {
             id = 75922,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -115,7 +113,7 @@ Database:AddChain(Chain.Reconciliation, {
             id = 207790,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -123,7 +121,7 @@ Database:AddChain(Chain.Reconciliation, {
             id = 76592,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -131,7 +129,7 @@ Database:AddChain(Chain.Reconciliation, {
             id = 77098,
             x = 0,
             connections = {
-                1, 2, 3, 
+                1, 2, 3,
             },
         },
         {
@@ -139,21 +137,21 @@ Database:AddChain(Chain.Reconciliation, {
             id = 77163,
             x = -2,
             connections = {
-                3, 
+                3,
             },
         },
         {
             type = "quest",
             id = 76593,
             connections = {
-                2, 
+                2,
             },
         },
         {
             type = "quest",
             id = 76594,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -161,7 +159,7 @@ Database:AddChain(Chain.Reconciliation, {
             id = 76595,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -171,7 +169,6 @@ Database:AddChain(Chain.Reconciliation, {
         },
     },
 })
-
 Database:AddChain(Chain.BronzeReconciliation, {
     name = L["BRONZE_ECONCILIATION"],
     questline = 5508,
@@ -198,7 +195,7 @@ Database:AddChain(Chain.BronzeReconciliation, {
             id = 208035,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -206,7 +203,7 @@ Database:AddChain(Chain.BronzeReconciliation, {
             id = 76423,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -214,7 +211,7 @@ Database:AddChain(Chain.BronzeReconciliation, {
             id = 77417,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -222,7 +219,7 @@ Database:AddChain(Chain.BronzeReconciliation, {
             id = 76407,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -230,7 +227,7 @@ Database:AddChain(Chain.BronzeReconciliation, {
             id = 76419,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -238,7 +235,7 @@ Database:AddChain(Chain.BronzeReconciliation, {
             id = 76420,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -246,7 +243,7 @@ Database:AddChain(Chain.BronzeReconciliation, {
             id = 76421,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -286,7 +283,7 @@ Database:AddChain(Chain.ReforgingTheTyrsGuard, {
             id = 187669,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -294,7 +291,7 @@ Database:AddChain(Chain.ReforgingTheTyrsGuard, {
             id = 75632,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -302,7 +299,7 @@ Database:AddChain(Chain.ReforgingTheTyrsGuard, {
             id = 75633,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -310,7 +307,7 @@ Database:AddChain(Chain.ReforgingTheTyrsGuard, {
             id = 75634,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -318,7 +315,7 @@ Database:AddChain(Chain.ReforgingTheTyrsGuard, {
             id = 76171,
             x = 0,
             connections = {
-                1, 2, 3, 4, 
+                1, 2, 3, 4,
             },
         },
         {
@@ -326,28 +323,28 @@ Database:AddChain(Chain.ReforgingTheTyrsGuard, {
             id = 75950,
             x = -3,
             connections = {
-                4, 
+                4,
             },
         },
         {
             type = "quest",
             id = 75951,
             connections = {
-                3, 
+                3,
             },
         },
         {
             type = "quest",
             id = 75952,
             connections = {
-                2, 
+                2,
             },
         },
         {
             type = "quest",
             id = 75953,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -355,7 +352,7 @@ Database:AddChain(Chain.ReforgingTheTyrsGuard, {
             id = 75635,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -363,7 +360,7 @@ Database:AddChain(Chain.ReforgingTheTyrsGuard, {
             id = 76176,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -371,7 +368,7 @@ Database:AddChain(Chain.ReforgingTheTyrsGuard, {
             id = 75636,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -379,7 +376,7 @@ Database:AddChain(Chain.ReforgingTheTyrsGuard, {
             id = 75637,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -389,7 +386,6 @@ Database:AddChain(Chain.ReforgingTheTyrsGuard, {
         },
     },
 })
-
 BtWQuestsDatabase:AddExpansionItems(EXPANSION_ID, {
     {
         type = "chain",

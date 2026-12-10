@@ -3,11 +3,8 @@ local Dominos = LibStub("AceAddon-3.0"):GetAddon("Dominos")
 local ProgressBarModule = Dominos:NewModule("ProgressBars", "AceEvent-3.0")
 local L = LibStub("AceLocale-3.0"):GetLocale("Dominos-Progress")
 
---------------------------------------------------------------------------------
--- Lifecycle
---------------------------------------------------------------------------------
-
 function ProgressBarModule:Load()
+
 	if not Dominos:IsGameType("standard") then
 		self.bars = {
 			Addon.ProgressBar:New("exp", {"xp", "reputation", "gold"})
@@ -36,17 +33,14 @@ function ProgressBarModule:Unload()
 end
 
 function ProgressBarModule:OnFirstLoad()
-	-- remove UI components we're replacing
+
 	if StatusTrackingBarManager then
 		StatusTrackingBarManager:UnregisterAllEvents()
 		StatusTrackingBarManager:Hide()
 	end
 
 	Addon.Config:Init()
-
-	-- register events. anything that changes what a bar shows just refreshes it
 	self:RegisterEvent("PLAYER_ENTERING_WORLD")
-
 	self:RegisterEvent("PLAYER_UPDATE_RESTING", "RefreshAllBars")
 	self:RegisterEvent("UPDATE_EXHAUSTION", "RefreshAllBars")
 	self:RegisterEvent("PLAYER_XP_UPDATE", "RefreshAllBars")
@@ -79,10 +73,6 @@ function ProgressBarModule:OnFirstLoad()
 	LibStub("LibSharedMedia-3.0").RegisterCallback(self, 'LibSharedMedia_Registered')
 end
 
---------------------------------------------------------------------------------
--- Events
---------------------------------------------------------------------------------
-
 function ProgressBarModule:OPTIONS_MENU_LOADING()
 	self:AddOptionsPanel()
 end
@@ -93,19 +83,15 @@ function ProgressBarModule:PLAYER_ENTERING_WORLD()
 end
 
 function ProgressBarModule:UNIT_INVENTORY_CHANGED(event, unit)
+
 	if unit == "player" then
 		self:RefreshAllBars()
 	end
 end
 
--- only bars using the media that just showed up need to restyle
 function ProgressBarModule:LibSharedMedia_Registered(event, mediaType, key)
 	self:ForAllBars("OnMediaRegistered", mediaType, key)
 end
-
---------------------------------------------------------------------------------
--- Bars
---------------------------------------------------------------------------------
 
 function ProgressBarModule:RefreshAllBars()
 	self:ForAllBars("Refresh")
@@ -113,6 +99,7 @@ end
 
 function ProgressBarModule:ForAllBars(method, ...)
 	local bars = self.bars
+
 	if bars then
 		for _, bar in pairs(bars) do
 			bar[method](bar, ...)
@@ -120,19 +107,15 @@ function ProgressBarModule:ForAllBars(method, ...)
 	end
 end
 
---------------------------------------------------------------------------------
--- Options
---------------------------------------------------------------------------------
-
 function ProgressBarModule:AddOptionsPanel()
 	local colors = { }
+
 	for i, key in ipairs(Addon.Config.COLOR_KEYS) do
 		colors[key] = {
 			type = "color",
 			name = L["Color_" .. key],
 			order = i,
 			hasAlpha = true,
-
 			get = function()
 				return Addon.Config:GetColor(key):GetRGBA()
 			end,
@@ -151,7 +134,6 @@ function ProgressBarModule:AddOptionsPanel()
 		type = "execute",
 		name = L.ResetColors,
 		order = #Addon.Config.COLOR_KEYS + 1,
-
 		func = function()
 			Addon.Config:ResetColors()
 
@@ -162,7 +144,6 @@ function ProgressBarModule:AddOptionsPanel()
 			LibStub("AceConfigRegistry-3.0"):NotifyChange(Dominos:GetName())
 		end
 	}
-
 	Dominos.Options:AddOptionsPanelOptions("progress", {
 		type = "group",
 		name = L.Progress,
@@ -172,7 +153,6 @@ function ProgressBarModule:AddOptionsPanel()
 				name = L.OneBarMode,
 				order = 1,
 				width = "double",
-
 				get = function()
 					return Addon.Config:OneBarMode()
 				end,
@@ -183,13 +163,11 @@ function ProgressBarModule:AddOptionsPanel()
 					self:Load()
 				end
 			},
-
 			skipInactiveModes = {
 				type = "toggle",
 				name = L.SkipInactiveModes,
 				order = 2,
 				width = "double",
-
 				get = function()
 					return Addon.Config:SkipInactiveModes()
 				end,
@@ -198,30 +176,25 @@ function ProgressBarModule:AddOptionsPanel()
 					Addon.Config:SetSkipInactiveModes(enable)
 				end
 			},
-
 			colors = {
 				type = "group",
 				name = Dominos.Options:GetLocale().Colors,
 				order = 3,
 				width = "full",
-
 				inline = true,
 				args = colors
 			},
-
 			goldGoal = {
 				type = "range",
 				name = L.GoldGoal,
 				order = 4,
 				width = "full",
-
 				min = 0,
 				max = 10000000,
 				softMin = 0,
 				softMax = 100000,
 				step = 100,
 				bigStep = 1000,
-
 				get = function()
 					return Addon.Config:GoldGoal()
 				end,

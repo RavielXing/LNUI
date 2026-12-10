@@ -1,23 +1,26 @@
 SYSTEM_EVENTS = {
-  "CHAT_MSG_SYSTEM", --ERR_AUCTION_STARTED "Auction created"
-  "UI_ERROR_MESSAGE", --ERR_AUCTION_DATABASE_ERROR "Internal auction error"
+  "CHAT_MSG_SYSTEM", 
+  "UI_ERROR_MESSAGE", 
 }
-
 AuctionatorPostWatchMixin = {}
 
 function AuctionatorPostWatchMixin:StopWatching()
   self.details = nil
+
   if self.waitingForConfirmation then
     FrameUtil.UnregisterFrameForEvents(self, SYSTEM_EVENTS)
   end
+
   self.waitingForConfirmation = false
 end
 
 function AuctionatorPostWatchMixin:ReceiveEvent(eventName, details)
+
   if eventName == Auctionator.Selling.Events.PostAttempt then
     self.details = details
     self.details.numStacksReached = 0
     Auctionator.Debug.Message("post attempt", self.details.itemInfo.itemLink)
+
     if not self.waitingForConfirmation then
       self.waitingForConfirmation = true
       FrameUtil.RegisterFrameForEvents(self, SYSTEM_EVENTS)
@@ -26,6 +29,7 @@ function AuctionatorPostWatchMixin:ReceiveEvent(eventName, details)
 end
 
 function AuctionatorPostWatchMixin:OnEvent(eventName, eventData1, eventData2)
+
   if eventName == "CHAT_MSG_SYSTEM" and eventData1 == ERR_AUCTION_STARTED then
     self.details.numStacksReached = self.details.numStacksReached + 1
 

@@ -1,7 +1,6 @@
 local Postal = LibStub("AceAddon-3.0"):NewAddon("Postal", "AceEvent-3.0", "AceHook-3.0")
 local L = LibStub("AceLocale-3.0"):GetLocale("Postal")
 _G["Postal"] = Postal
-
 local defaults = {
 	profile = {
 		ModuleEnabledState = {
@@ -70,14 +69,12 @@ local _G = getfenv(0)
 local t = {}
 Postal3DB = {}
 Postal.keepFreeOptions = {0, 1, 2, 3, 5, 10, 15, 20, 25, 30}
-
 Postal.WOWClassic = false
 Postal.WOWBCClassic = false
 Postal.WOWWotLKClassic = false
 Postal.WOWCataClassic = false
 Postal.WOWMists = false
 Postal.WOWRetail = false
-
 local Postal_DropDownMenu = CreateFrame("Frame", "Postal_DropDownMenu")
 Postal_DropDownMenu.displayMode = "MENU"
 Postal_DropDownMenu.info = {}
@@ -86,7 +83,9 @@ Postal_DropDownMenu.UncheckHack = function(dropdownbutton)
 	_G[dropdownbutton:GetName().."Check"]:Hide()
 	_G[dropdownbutton:GetName().."UnCheck"]:Hide()
 end
+
 Postal_DropDownMenu.HideMenu = function()
+
 	if UIDROPDOWNMENU_OPEN_MENU == Postal_DropDownMenu then
 		CloseDropDownMenus()
 	end
@@ -94,12 +93,14 @@ end
 
 local function subjectHoverIn(self)
 	local s = _G["MailItem"..self:GetID().."Subject"]
+
 	if s:GetStringWidth() + 25 > s:GetWidth() then
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
 		GameTooltip:SetText(s:GetText())
 		GameTooltip:Show()
 	end
 end
+
 local function subjectHoverOut(self)
 	GameTooltip:Hide()
 end
@@ -110,7 +111,6 @@ function Postal:PLAYER_INTERACTION_MANAGER_FRAME_HIDE(eventName, ...)
 end
 
 function Postal:OnInitialize()
-
 	if _G.WOW_PROJECT_ID == _G.WOW_PROJECT_CLASSIC then Postal.WOWClassic = true end
 	if _G.WOW_PROJECT_ID == _G.WOW_PROJECT_BURNING_CRUSADE_CLASSIC then Postal.WOWBCClassic = true end
 	if _G.WOW_PROJECT_ID == _G.WOW_PROJECT_WRATH_CLASSIC then Postal.WOWWotLKClassic = true end
@@ -119,22 +119,25 @@ function Postal:OnInitialize()
 	if _G.WOW_PROJECT_ID == _G.WOW_PROJECT_MAINLINE then Postal.WOWRetail = true end
 	if _G.WOW_PROJECT_ID == _G.LE_EXPANSION_11_0 then Postal.WOWRetail = true end
 	if not self.version then self.version = C_AddOns.GetAddOnMetadata("Postal", "Version") end
-
 	local EnableDefault = false
+
 	if Postal3DB and Postal3DB.global then
 		EnableDefault = Postal3DB.global.EnableDefault and true or false
 	end
+
 	if EnableDefault == true then
 		self.db = LibStub("AceDB-3.0"):New("Postal3DB", defaults, true)
 	else
 		self.db = LibStub("AceDB-3.0"):New("Postal3DB", defaults)
 	end
+
 	self.db.RegisterCallback(self, "OnProfileChanged", "OnProfileChanged")
 	self.db.RegisterCallback(self, "OnProfileCopied", "OnProfileChanged")
 	self.db.RegisterCallback(self, "OnProfileReset", "OnProfileChanged")
 
 	for name, module in self:IterateModules() do
 		module:SetEnabledState(self.db.profile.ModuleEnabledState[name] or false)
+
 		if module.OnEnable then
 			hooksecurefunc(module, "OnEnable", self.OnModuleEnable_Common)
 		end
@@ -156,12 +159,15 @@ function Postal:OnInitialize()
 	Postal_ModuleMenuButton:SetDisabledTexture("Interface\\ChatFrame\\UI-ChatIcon-ScrollDown-Disabled")
 	Postal_ModuleMenuButton:SetPushedTexture("Interface\\ChatFrame\\UI-ChatIcon-ScrollDown-Down")
 	Postal_ModuleMenuButton:SetScript("OnClick", function(self, button, down)
+
 		if Postal_DropDownMenu.initialize ~= Postal.Menu then
 			CloseDropDownMenus()
 			Postal_DropDownMenu.initialize = Postal.Menu
 		end
+
 		ToggleDropDownMenu(1, nil, Postal_DropDownMenu, self:GetName(), 0, 0)
 	end)
+
 	Postal_ModuleMenuButton:SetScript("OnHide", Postal_DropDownMenu.HideMenu)
 
 	for i = 1, 7 do
@@ -171,10 +177,12 @@ function Postal:OnInitialize()
 		b:SetScript("OnEnter", subjectHoverIn)
 		b:SetScript("OnLeave", subjectHoverOut)
 	end
+
 	self.OnInitialize = nil
 end
 
 function Postal:OnProfileChanged(event, database, newProfileKey)
+
 	for name, module in self:IterateModules() do
 		if self.db.profile.ModuleEnabledState[name] then
 			module:Enable()
@@ -185,15 +193,18 @@ function Postal:OnProfileChanged(event, database, newProfileKey)
 end
 
 function Postal:OnModuleEnable_Common()
+
 	if self.MAIL_SHOW and MailFrame:IsVisible() then
 		self:MAIL_SHOW()
 	end
 end
 
 function Postal:MAIL_CLOSED()
+
 	for i = 1, GetInboxNumItems() do
 		if not select(9, GetInboxHeaderInfo(i)) then return end
 	end
+
 	if Postal.WOWClassic or Postal.WOWBCClassic or Postal.WOWWotLKClassic or Postal.WOWCataClassic or Postal.WOWMists then
 		MiniMapMailFrame:Hide()
 	else
@@ -204,6 +215,7 @@ end
 function Postal:Print(...)
     local LNicon = "|TInterface/AddOns/!!!163UI!!!/Textures/UI2-logo-small.blp:20|t"--lnui
 	local text = LNicon .. "|cff19CCF9[老农整合包]|r:"--lnui
+
 	for i = 1, select("#", ...) do
 		text = text.." "..tostring(select(i, ...))
 	end
@@ -211,7 +223,9 @@ function Postal:Print(...)
 	if not self:IsChatFrameActive(self.db.profile.ChatOutput) then
 		self.db.profile.ChatOutput = 1
 	end
+
 	local chatFrame = _G["ChatFrame"..self.db.profile.ChatOutput]
+
 	if chatFrame then
 		chatFrame:AddMessage(text)
 	end
@@ -220,11 +234,13 @@ end
 function Postal:IsChatFrameActive(i)
 	local _, _, _, _, _, _, shown = FCF_GetChatWindowInfo(i);
 	local chatFrame = _G["ChatFrame"..i]
+
 	if chatFrame then
 		if shown or chatFrame.isDocked then
 			return true
 		end
 	end
+
 	return false
 end
 
@@ -250,11 +266,13 @@ function Postal.EnableDefault(dropdownbutton, arg1, arg2, checked)
 end
 
 function Postal.ProfileFunc(dropdownbutton, arg1, arg2, checked)
+
 	if arg1 == "NewProfile" then
 		StaticPopup_Show("POSTAL_NEW_PROFILE")
 	else
 		Postal.db[arg1](Postal.db, arg2)
 	end
+
 	CloseDropDownMenus()
 end
 
@@ -270,10 +288,12 @@ StaticPopupDialogs["POSTAL_NEW_PROFILE"] = {
 		if name == "" then return true end
 		Postal.db:SetProfile(name)
 	end,
+
 	OnShow = function(self)
 		StaticPopup1EditBox:SetText(Postal.db:GetCurrentProfile())
 		StaticPopup1EditBox:SetFocus()
 	end,
+
 	OnHide = StaticPopupDialogs["SET_GUILDPLAYERNOTE"].OnHide,
 	EditBoxOnEnterPressed = function(self)
 		local parent = self:GetParent()
@@ -282,6 +302,7 @@ StaticPopupDialogs["POSTAL_NEW_PROFILE"] = {
 		Postal.db:SetProfile(name)
 		parent:Hide()
 	end,
+
 	EditBoxOnEscapePressed = StaticPopupDialogs["SET_GUILDPLAYERNOTE"].EditBoxOnEscapePressed,
 	timeout = 0,
 	exclusive = 1,
@@ -293,18 +314,18 @@ function Postal.Menu(self, level)
 	if not level then return end
 	local info = self.info
 	wipe(info)
+
 	if level == 1 then
 		info.isTitle = 1
 		info.text = "Postal"
 		info.notCheckable = 1
 		UIDropDownMenu_AddButton(info, level)
-
 		info.disabled = nil
 		info.isTitle = nil
 		info.notCheckable = nil
-
 		info.keepShownOnClick = 1
 		info.isNotRadio = 1
+
 		for name, module in Postal:IterateModules() do
 			info.text = L[name]
 			info.func = Postal.ToggleModule
@@ -320,7 +341,6 @@ function Postal.Menu(self, level)
 		info.disabled = 1
 		UIDropDownMenu_AddButton(info, level)
 		info.disabled = nil
-
 		info.text = L["Opening Speed"]
 		info.func = self.UncheckHack
 		info.notCheckable = 1
@@ -328,7 +348,6 @@ function Postal.Menu(self, level)
 		info.hasArrow = 1
 		info.value = "OpenSpeed"
 		UIDropDownMenu_AddButton(info, level)
-
 		info.text = L["Chat Output"]
 		info.func = self.UncheckHack
 		info.notCheckable = 1
@@ -336,32 +355,28 @@ function Postal.Menu(self, level)
 		info.hasArrow = 1
 		info.value = "ChatOutput"
 		UIDropDownMenu_AddButton(info, level)
-
 		info.text = L["Profile"]
 		info.func = self.UncheckHack
 		info.value = "Profile"
 		UIDropDownMenu_AddButton(info, level)
-
 		wipe(info)
 		info.notCheckable = 1
 		info.text = L["Help"]
 		info.func = Postal.About
 		UIDropDownMenu_AddButton(info, level)
-
 		info.disabled = 1
 		info.text = nil
 		info.func = nil
 		UIDropDownMenu_AddButton(info, level)
-
 		info.disabled = nil
 		info.text = CLOSE
 		info.func = self.HideMenu
 		info.tooltipTitle = CLOSE
 		UIDropDownMenu_AddButton(info, level)
-
 	elseif level == 2 then
 		if UIDROPDOWNMENU_MENU_VALUE == "OpenSpeed" then
 			local speed = Postal.db.profile.OpenSpeed
+
 			for i = 0, 0 do
 				local s = 0
 				info.text = format("%0.2f", s)
@@ -370,6 +385,7 @@ function Postal.Menu(self, level)
 				info.arg1 = s
 				UIDropDownMenu_AddButton(info, level)
 			end
+
 			for i = 0, 13 do
 				local s = 0.3 + i*0.05
 				info.text = format("%0.2f", s)
@@ -378,6 +394,7 @@ function Postal.Menu(self, level)
 				info.arg1 = s
 				UIDropDownMenu_AddButton(info, level)
 			end
+
 			for i = 0, 8 do
 				local s = 1 + i*0.5
 				info.text = format("%0.2f", s)
@@ -386,9 +403,9 @@ function Postal.Menu(self, level)
 				info.arg1 = s
 				UIDropDownMenu_AddButton(info, level)
 			end
-
 		elseif UIDROPDOWNMENU_MENU_VALUE == "ChatOutput" then
 			local selectedFrame = Postal.db.profile.ChatOutput
+
 			for i = 1, NUM_CHAT_WINDOWS do
 				if Postal:IsChatFrameActive(i) then
 					info.text = format("%d. %s", i, _G["ChatFrame"..i.."Tab"]:GetText())
@@ -398,38 +415,31 @@ function Postal.Menu(self, level)
 					UIDropDownMenu_AddButton(info, level)
 				end
 			end
-
 		elseif UIDROPDOWNMENU_MENU_VALUE == "Profile" then
 			info.hasArrow = 1
 			info.keepShownOnClick = 1
 			info.func = self.UncheckHack
 			info.notCheckable = 1
-
 			info.text = L["Choose"]
 			info.value = "SetProfile"
 			UIDropDownMenu_AddButton(info, level)
-
 			info.text = L["Copy From"]
 			info.value = "CopyProfile"
 			UIDropDownMenu_AddButton(info, level)
-
 			info.text = L["Delete"]
 			info.value = "DeleteProfile"
 			UIDropDownMenu_AddButton(info, level)
-
 			info.hasArrow = nil
 			info.keepShownOnClick = nil
 			info.func = Postal.ProfileFunc
 			info.arg1 = "NewProfile"
 			info.text = L["New Profile"]
 			UIDropDownMenu_AddButton(info, level)
-
 			info.text = L["Reset Profile"]
 			info.func = Postal.ProfileFunc
 			info.arg1 = "ResetProfile"
 			info.arg2 = nil
 			UIDropDownMenu_AddButton(info, level)
-
 			info.keepShownOnClick = 1
 			info.isNotRadio = 1
 			info.notCheckable = nil
@@ -437,14 +447,12 @@ function Postal.Menu(self, level)
 			info.func = Postal.EnableDefault
 			info.checked = Postal.db.global.EnableDefault
 			UIDropDownMenu_AddButton(info, level)
-
 		elseif type(UIDROPDOWNMENU_MENU_VALUE) == "table" and UIDROPDOWNMENU_MENU_VALUE.ModuleMenu then
 			self.levelAdjust = 1
 			UIDROPDOWNMENU_MENU_VALUE.ModuleMenu(self, level)
 			self.levelAdjust = 0
 			self.module = UIDROPDOWNMENU_MENU_VALUE
 		end
-
 	elseif level == 3 then
 		if UIDROPDOWNMENU_MENU_VALUE == "SetProfile" then
 			local cur = Postal.db:GetCurrentProfile()
@@ -452,6 +460,7 @@ function Postal.Menu(self, level)
 			table.sort(t)
 			info.func = Postal.ProfileFunc
 			info.arg1 = "SetProfile"
+
 			for i = 1, #t do
 				local s = t[i]
 				info.text = s
@@ -459,7 +468,6 @@ function Postal.Menu(self, level)
 				info.checked = cur == s
 				UIDropDownMenu_AddButton(info, level)
 			end
-
 		elseif UIDROPDOWNMENU_MENU_VALUE == "CopyProfile" or UIDROPDOWNMENU_MENU_VALUE == "DeleteProfile" then
 			local cur = Postal.db:GetCurrentProfile()
 			Postal.db:GetProfiles(t)
@@ -467,37 +475,38 @@ function Postal.Menu(self, level)
 			info.func = Postal.ProfileFunc
 			info.arg1 = UIDROPDOWNMENU_MENU_VALUE
 			info.notCheckable = 1
+
 			for i = 1, #t do
 				local s = t[i]
+
 				if s ~= cur then
 					info.text = s
 					info.arg2 = s
 					UIDropDownMenu_AddButton(info, level)
 				end
 			end
-
 		elseif self.module and self.module.ModuleMenu then
 			self.levelAdjust = 1
 			self.module.ModuleMenu(self, level)
 			self.levelAdjust = 0
 		end
-
 	elseif level > 3 then
 		if self.module and self.module.ModuleMenu then
 			self.levelAdjust = 1
 			self.module.ModuleMenu(self, level)
 			self.levelAdjust = 0
 		end
-
 	end
 end
 
 function Postal:CreateAboutFrame()
 	local aboutFrame = Postal.aboutFrame
+
 	if not aboutFrame and Chatter and ChatterCopyFrame then
 		aboutFrame = ChatterCopyFrame
 		aboutFrame.editBox = Chatter:GetModule("Chat Copy").editBox
 	end
+
 	if not aboutFrame or not aboutFrame.editBox then
 		aboutFrame = CreateFrame("Frame", "PostalAboutFrame", UIParent, BackdropTemplateMixin and "BackdropTemplate")
 		tinsert(UISpecialFrames, "PostalAboutFrame")
@@ -514,11 +523,9 @@ function Postal:CreateAboutFrame()
 		aboutFrame:Hide()
 		aboutFrame:SetFrameStrata("DIALOG")
 		aboutFrame:SetToplevel(true)
-
 		local scrollArea = CreateFrame("ScrollFrame", "PostalAboutScroll", aboutFrame, "UIPanelScrollFrameTemplate")
 		scrollArea:SetPoint("TOPLEFT", aboutFrame, "TOPLEFT", 8, -30)
 		scrollArea:SetPoint("BOTTOMRIGHT", aboutFrame, "BOTTOMRIGHT", -30, 8)
-
 		local editBox = CreateFrame("EditBox", nil, aboutFrame)
 		editBox:SetMultiLine(true)
 		editBox:SetMaxLetters(99999)
@@ -529,12 +536,11 @@ function Postal:CreateAboutFrame()
 		editBox:SetHeight(270)
 		editBox:SetScript("OnEscapePressed", function() aboutFrame:Hide() end)
 		aboutFrame.editBox = editBox
-
 		scrollArea:SetScrollChild(editBox)
-
 		local close = CreateFrame("Button", nil, aboutFrame, "UIPanelCloseButton")
 		close:SetPoint("TOPRIGHT", aboutFrame, "TOPRIGHT")
 	end
+
 	Postal.aboutFrame = aboutFrame
 	Postal.CreateAboutFrame = nil
 end
@@ -546,17 +552,22 @@ function Postal.About()
 	tinsert(t, "|cFFFFCC00"..C_AddOns.GetAddOnMetadata("Postal", "Title").." v"..version.."|r")
 	tinsert(t, "-----")
 	tinsert(t, "")
+
 	for name, module in Postal:IterateModules() do
 		tinsert(t, "|cffffcc00"..L[name].."|r")
+
 		if module.description then
 			tinsert(t, module.description)
 		end
+
 		if module.description2 then
 			tinsert(t, "")
 			tinsert(t, module.description2)
 		end
+
 		tinsert(t, "")
 	end
+
 	tinsert(t, "-----")
 	tinsert(t, L["Please post bugs or suggestions at the CurseForge forums thread at |cFF00FFFFhttp://www.curseforge.com/wow/addons/postal/issues|r. When posting bugs, indicate your locale and Postal's version number v%s."]:format(version))
 	tinsert(t, "")
@@ -568,10 +579,13 @@ function Postal.About()
 end
 
 local function noop() end
+
 function Postal:DisableInbox(disable)
+
 	if disable then
 		if not self:IsHooked("InboxFrame_OnClick") then
 			self:RawHook("InboxFrame_OnClick", noop, true)
+
 			for i = 1, 7 do
 				_G["MailItem" .. i .. "ButtonIcon"]:SetDesaturated(true)
 			end
@@ -579,6 +593,7 @@ function Postal:DisableInbox(disable)
 	else
 		if self:IsHooked("InboxFrame_OnClick") then
 			self:Unhook("InboxFrame_OnClick")
+
 			for i = 1, 7 do
 				_G["MailItem" .. i .. "ButtonIcon"]:SetDesaturated(false)
 			end
@@ -593,12 +608,15 @@ local SubjectPatterns = {
 	AHSuccess = gsub(AUCTION_SOLD_MAIL_SUBJECT, "%%s", ".*"),
 	AHWon = gsub(AUCTION_WON_MAIL_SUBJECT, "%%s", ".*"),
 }
+
 function Postal:GetMailType(msgSubject)
+
 	if msgSubject then
 		for k, v in pairs(SubjectPatterns) do
 			if msgSubject:find(v) then return k end
 		end
 	end
+
 	return "NonAHMail"
 end
 
@@ -606,6 +624,7 @@ function Postal:GetMoneyString(money)
 	local gold = floor(money / 10000)
 	local silver = floor((money - gold * 10000) / 100)
 	local copper = mod(money, 100)
+
 	if gold > 0 then
 		return format(GOLD_AMOUNT_TEXTURE.." "..SILVER_AMOUNT_TEXTURE.." "..COPPER_AMOUNT_TEXTURE, gold, 0, 0, silver, 0, 0, copper, 0, 0)
 	elseif silver > 0 then
@@ -619,6 +638,7 @@ function Postal:GetMoneyStringPlain(money)
 	local gold = floor(money / 10000)
 	local silver = floor((money - gold * 10000) / 100)
 	local copper = mod(money, 100)
+
 	if gold > 0 then
 		return gold..GOLD_AMOUNT_SYMBOL.." "..silver..SILVER_AMOUNT_SYMBOL.." "..copper..COPPER_AMOUNT_SYMBOL
 	elseif silver > 0 then
@@ -631,10 +651,12 @@ end
 function Postal:CountItemsAndMoney()
 	local numAttach = 0
 	local numGold = 0
+
 	for i = 1, GetInboxNumItems() do
 		local msgMoney, _, _, msgItem = select(5, GetInboxHeaderInfo(i))
 		numAttach = numAttach + (msgItem or 0)
 		numGold = numGold + msgMoney
 	end
+
 	return numAttach, numGold
 end

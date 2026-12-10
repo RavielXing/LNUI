@@ -1,10 +1,7 @@
 BuildEnv(...)
-
 -- 成员列：集合石列表里的成员格（MemberDisplay），以及挂在暴雪枚举更新上的职责、职业图标自绘。
-
 -- 成员格（集合石自己的列表）
 MemberDisplay = Addon:NewClass('MemberDisplay', UI:GetClass('ListCell'))
-
 -- 浏览列表成员格的枚举帧。头像上的逃兵三角只在这些帧上藏（见ReplaceGroupRoles）。
 -- 别拿“不在LFGListFrame下”来认：建队页的“队伍配置”（CreatePanel）也用这个模板、也走钩子，那里显示的是自己队伍，三角是对的。
 local browseEnumerates = {}
@@ -27,15 +24,19 @@ end
 -- 121具体是哪一类官方文档没写，它的活动ID跟地下堡是同一批。
 local function ResolveDisplayType(activity, activityID)
     local info = GetActivityInfo(activityID)
+
     if info and info.categoryID == 121 then
         return Enum.LFGListDisplayType.RoleEnumerate, info
     end
+
     if activity and type(activity.GetDisplayType) == 'function' then
         local dt = activity:GetDisplayType()
+
         if dt then
             return dt, info
         end
     end
+
     if info then
         return info.displayType, info
     end
@@ -43,13 +44,17 @@ end
 
 -- 显示类型由调用方先算好传进来（MemberDisplay:SetActivity要靠它决定读不读成员表）。
 local function LFGListGroupDataDisplay_Update(self, displayType, info, displayData, disabled)
+
     if not displayType then
         self.RoleCount:Hide()
         self.Enumerate:Hide()
         self.PlayerCount:Hide()
+
         return
     end
+
     local maxPlayers = (info and info.maxNumPlayers) or 5
+
     if displayType == Enum.LFGListDisplayType.RoleCount or displayType == Enum.LFGListDisplayType.HideAll then
         self.RoleCount:Show()
         self.Enumerate:Hide()
@@ -81,20 +86,22 @@ function MemberDisplay:SetActivity(activity)
     local resultID = activity:GetID()
     -- 走活动对象的缓存取计数表（过滤器同一轮刚取过那张），别在这另建一张。
     local displayData
+
     if type(activity.GetMemberCounts) == 'function' then
         displayData = activity:GetMemberCounts()
     else
         displayData = C_LFGList.GetSearchResultMemberCounts(resultID)
     end
+
     if not displayData then
         self.DataDisplay:Hide()
+
         return
     end
 
     -- 别加"签名没变就跳过重画"的守卫：同一支队伍连续渲染时签名不变，下面LFGListGroupDataDisplay_Update
     -- 就一次都不跑，成员列只画第一次。开销大头是现建计数表，上面走GetMemberCounts已经省掉了。
     local disabled = activity:IsDelisted() or activity:IsApplicationFinished() or activity:IsExpired()
-
     self.resultID = resultID
     -- 给ReplaceGroupRoles备一份整队成员缓存，省得每次重画现读5个成员（每个都要过一次C接口建表）。
     -- 钩子从收到的帧往上找带activity的祖先，DataDisplay和它的父帧（就是这一格，见Constructor）各挂一份：
@@ -107,10 +114,12 @@ function MemberDisplay:SetActivity(activity)
         and type(activity.GetMemberRoles) == 'function' then
         memberRows = activity:GetMemberRoles()
     end
+
     if self.DataDisplay then
         self.DataDisplay.activity = activity
         self.DataDisplay.memberRows = memberRows
     end
+
     self.activity = activity
     self.memberRows = memberRows
     LFGListGroupDataDisplay_Update(self.DataDisplay, displayType, info, displayData, disabled)
@@ -120,7 +129,6 @@ end
 -- 成员列自绘（挂在暴雪的枚举更新上）
 local IsAddOnLoaded = C_AddOns.IsAddOnLoaded
 local wipe = wipe
-
 -- 来自社区
 local RoleIconTextures = {
 	[1] = "Interface/AddOns/MeetingStoneFoehn/Media/SunUI/TANK.tga",
@@ -129,11 +137,14 @@ local RoleIconTextures = {
 }
 local classNameToSpecIcon = {}
 local classNameToSpecId = {}
+
 for classID = 1, 13 do
-	local classFile = select(2, GetClassInfo(classID)) -- "WARRIOR"
+	local classFile = select(2, GetClassInfo(classID))
+
 	if classFile then
 		for specIndex = 1, 4 do
 			local specId, localizedSpecName, _, icon = GetSpecializationInfoForClassID(classID, specIndex)
+
 			if specId and localizedSpecName and icon then
 				classNameToSpecIcon[classFile..localizedSpecName] = icon
 				classNameToSpecId[classFile..localizedSpecName] = specId
@@ -145,14 +156,12 @@ end
 -- 下面画职责圈、职业图标和队长王冠，写法来自NDui。
 local select = select
 local sort = sort
-
 local UnitClass = UnitClass
 local UnitGroupRolesAssigned = UnitGroupRolesAssigned
 -- 12.1没有GetSearchResultMemberInfo了，只有CVar loadDeprecationFallbacks开着时Blizzard_DeprecatedLFG才补上，
 -- 暴雪注释说将来会删。直接读替代接口，字段照那层兼容的写法取。
 local C_LFGList_GetSearchResultPlayerInfo = C_LFGList.GetSearchResultPlayerInfo
 local hooksecurefunc = hooksecurefunc
-
 local roleCache = {}
 -- 一个成员一张条目表，固定这5张轮着用：UpdateGroupRoles每次先清roleCache，条目留在这里，不用每画一行给每个成员新建一张。
 local rolePool = { {}, {}, {}, {}, {} }
@@ -166,7 +175,6 @@ local roleAtlas = {
     [2] = "groupfinder-icon-role-large-heal",
     [3] = "groupfinder-icon-role-large-dps",
 }
-
 -- 暴雪加了新专精或职业时Media里会缺图，缺了要退回暴雪自己的图标，不然那格是空白。
 -- GetFileIDFromPath不一定查得了插件里的文件，所以先拿一个肯定在的文件试，试不通就整个不查（全当存在），
 -- 免得把好文件全判成缺图。
@@ -174,46 +182,55 @@ local mediaCheckUsable
 local mediaFileCache = {}
 
 local function CanCheckMediaFile()
+
     if mediaCheckUsable ~= nil then
         return mediaCheckUsable
     end
 
     if not GetFileIDFromPath then
         mediaCheckUsable = false
+
         return false
     end
 
     local probe = "Interface/AddOns/MeetingStoneFoehn/Media/ClassIcon/warrior_flatborder2"
     local fileID = GetFileIDFromPath(probe)
+
     if fileID == nil or fileID == 0 then
         fileID = GetFileIDFromPath(probe .. ".tga")
     end
 
     mediaCheckUsable = fileID ~= nil and fileID ~= 0
+
     return mediaCheckUsable
 end
 
 local function MediaFileExists(path)
+
     if not CanCheckMediaFile() then
         return true
     end
 
     local cached = mediaFileCache[path]
+
     if cached ~= nil then
         return cached
     end
 
     local fileID = GetFileIDFromPath(path)
+
     if fileID == nil or fileID == 0 then
         fileID = GetFileIDFromPath(path .. ".tga")
     end
 
     local exists = fileID ~= nil and fileID ~= 0
     mediaFileCache[path] = exists
+
     return exists
 end
 
 local function sortRoleOrder(a, b)
+
     if a and b then
         return a[1] < b[1]
     end
@@ -222,7 +239,6 @@ end
 local function GetPartyMemberInfo(index)
     local unit = "player"
     if index > 1 then unit = "party" .. (index - 1) end
-
     local class = select(2, UnitClass(unit))
     local role = UnitGroupRolesAssigned(unit)
     -- 受限场景里这两个可能是secret：原样交回，UpdateGroupRoles看到secret会把整列交还暴雪。
@@ -230,13 +246,16 @@ local function GetPartyMemberInfo(index)
     if issecretvalue(class) or issecretvalue(role) then
         return role, class
     end
+
     if not class then return end
     if role == "NONE" then role = "DAMAGER" end
     -- 第7个返回值是这人是不是队长（第5、6位是搜索结果那条路的isLeader、locked，这里不占）。
     -- 挂牌后助理或队员打开预创建页看到的也是招募页，第1格的自己不是队长，"第1个就是队长"只对搜索结果成立。
     local isLeader
+
     if IsInGroup() then
         isLeader = UnitIsGroupLeader(unit)
+
         if issecretvalue(isLeader) then
             isLeader = nil
         end
@@ -244,22 +263,27 @@ local function GetPartyMemberInfo(index)
         -- 单人挂牌：不在队伍里时UnitIsGroupLeader对自己也是false，但这时只有自己一格，挂牌人就是自己。
         isLeader = index == 1
     end
+
     return role, class, nil, nil, nil, nil, isLeader and true or false
 end
 
 -- 第6个返回值为真表示整张成员表是secret（受限场景），一个字段都不能取。
 local function GetSearchResultRoleInfo(resultID, i)
     local info = C_LFGList_GetSearchResultPlayerInfo(resultID, i)
+
     if not info then
         return
     end
+
     if issecrettable(info) then
         return nil, nil, nil, nil, nil, true
     end
+
     return info.assignedRole, info.classFilename, info.className, info.specName, info.isLeader
 end
 
 local function GetCorrectRoleInfo(frame, i)
+
     if frame.resultID then
         return GetSearchResultRoleInfo(frame.resultID, i)
     -- 自己队伍那栏（暴雪招募页）：枚举帧往上两级是LFGListFrame.ApplicationViewer。
@@ -273,6 +297,7 @@ end
 -- 只有地下城那条路走这里，团本走RoleCount（职责图标）不经过它，所以换板块后调用次数会从上百次变成零。
 local function UpdateGroupRoles(self, rows, cachedActivity)
     wipe(roleCache)
+
     if not self.__owner then
         self.__owner = self:GetParent():GetParent()
     end
@@ -286,6 +311,7 @@ local function UpdateGroupRoles(self, rows, cachedActivity)
             -- 别用break：中间的false只是第i个读不到，后面的成员还在，break会把后面的人丢掉（点位少画）。
             if m then
                 local roleIndex = roleOrder[m.role]
+
                 if roleIndex then
                     count = count + 1
                     roleCache[count] = rolePool[count]
@@ -296,13 +322,14 @@ local function UpdateGroupRoles(self, rows, cachedActivity)
                 end
             end
         end
+
         sort(roleCache, sortRoleOrder)
+
         return true
     end
 
     for i = 1, 5 do
         local role, class, classCN, spec, _, locked, partyLeader = GetCorrectRoleInfo(self.__owner, i)
-
         -- 受限场景（副本、战斗）里成员数据可能是secret，当表键直接报错。
         -- 这时整个成员列原样交回暴雪（调用处看返回值早退），我们不画。
         if locked or issecretvalue(role) or issecretvalue(class) or issecretvalue(spec) then
@@ -310,6 +337,7 @@ local function UpdateGroupRoles(self, rows, cachedActivity)
         end
 
         local roleIndex = role and roleOrder[role]
+
         if roleIndex then
             count = count + 1
             roleCache[count] = rolePool[count]
@@ -321,11 +349,13 @@ local function UpdateGroupRoles(self, rows, cachedActivity)
             else
                 roleCache[count][3] = i == 1
             end
+
             roleCache[count][4] = spec
         end
     end
 
     sort(roleCache, sortRoleOrder)
+
     return true
 end
 
@@ -334,20 +364,22 @@ end
 local function IsWindRoleIconEnabled()
     local priv = WindTools and WindTools[3] and WindTools[3].private
     local lfg = priv and priv.WT and priv.WT.misc and priv.WT.misc.lfgList
+
     return (lfg and lfg.enable) and true or false
 end
 
 local function CheckShowIcons(frame)
     local isLFGList
+
     while true do
         if frame == LFGListFrame then
             isLFGList = true
             break
-        -- There is no such frame named MeetingStoneFrame
         elseif frame == nil then
             isLFGList = false
             break
         end
+
         frame = frame:GetParent()
     end
 
@@ -355,7 +387,6 @@ local function CheckShowIcons(frame)
         if not Profile:GetShowClassIco() then
             return "orig"
         elseif IsAddOnLoaded("ElvUI_WindTools") and Profile:GetShowWindClassIco() then
-            -- Module LFGList does not initialize when PremadeGroupsFilter is loaded
             if not IsAddOnLoaded("PremadeGroupsFilter") and IsWindRoleIconEnabled() then
                 return "wind"
             else
@@ -381,11 +412,14 @@ end
 -- 别写死层级：父子关系是暴雪模板定的，钩子收到的是更内层的枚举帧，差一级缓存就永远取不到。
 local function FindCachedMemberRows(frame)
     local f = frame
+
     for _ = 1, 4 do
         if type(f) ~= 'table' then break end
+
         if f.activity then
             return f.memberRows, f.activity
         end
+
         f = f:GetParent()
     end
 end
@@ -394,8 +428,10 @@ end
 -- 浏览列表的逃兵只看“特殊”列和提示框（都按这一队成员的isLeaver），头像上一律不挂。
 -- 空槽、读不全、画法早退的各条路都要盖住，所以放在入口、按全部图标藏。
 local function HideBrowseLeaverIcons(self)
+
     for i = 1, #self.Icons do
         local leaver = self.Icons[i].LeaverIcon
+
         if leaver then
             leaver:Hide()
         end
@@ -404,16 +440,19 @@ end
 
 local function ReplaceGroupRoles(self, numPlayers, _, disabled)
     local isBrowse = browseEnumerates[self]
+
     if isBrowse then
         HideBrowseLeaverIcons(self)
     end
 
     local flagCheckShowIcons = CheckShowIcons(self)
+
     if flagCheckShowIcons == "orig" then
         return
     elseif flagCheckShowIcons == "wind" then
         -- 同样是别人的私有模块，取不到就什么也不做（暴雪原样显示），别报错。
         local windModule = WindTools and WindTools[1] and WindTools[1].GetModule and WindTools[1]:GetModule("LFGList")
+
         if windModule and windModule.UpdateEnumerate then
             windModule:UpdateEnumerate(self)
             -- 它画完可能还会挂回LeaverIcon，调用后再盖一遍。
@@ -421,13 +460,14 @@ local function ReplaceGroupRoles(self, numPlayers, _, disabled)
                 HideBrowseLeaverIcons(self)
             end
         end
+
         return
     end
 
 	local flagCheckShowSpecIcon = Profile:GetShowSpecIco()
-	local flagCheckShowSmRoleIcon = Profile:GetShowSmRoleIco()  
-
+	local flagCheckShowSmRoleIcon = Profile:GetShowSmRoleIco()
     local cachedRows, cachedActivity = FindCachedMemberRows(self)
+
     if not UpdateGroupRoles(self, cachedRows, cachedActivity) then
         return
     end
@@ -439,15 +479,18 @@ local function ReplaceGroupRoles(self, numPlayers, _, disabled)
 
     for i = 1, 5 do
         local icon = self.Icons[i]
+
         if not icon.role then
             icon.role = self:CreateTexture(nil, "OVERLAY")
             icon.role:SetSize(24, 24)
+
             if i == 1 then
                 icon.role:SetPoint("RIGHT", -5, -2)
             else
                 icon.role:ClearAllPoints()
                 icon.role:SetPoint("RIGHT", self.Icons[i - 1].role, "LEFT", 0, 0)
             end
+
             icon.leader = self:CreateTexture(nil, "OVERLAY")
             icon.leader:SetTexture("Interface\\GroupFrame\\UI-Group-LeaderIcon")
             icon.leader:SetRotation(rad(-15))
@@ -462,14 +505,18 @@ local function ReplaceGroupRoles(self, numPlayers, _, disabled)
             icon.leader:SetDesaturated(disabled)
             icon.leader:SetAlpha(disabled and .5 or 1)
         end
+
         icon.leader:Hide()
     end
 
     local iconIndex = numPlayers
+
     for i = 1, #roleCache do
         local roleInfo = roleCache[i]
+
         if roleInfo then
             local icon = self.Icons[iconIndex]
+
             if flagCheckShowSmRoleIcon then
                 icon:SetSize(15, 15)
                 icon:SetPoint("TOPLEFT", icon.role, -4, 6)
@@ -485,27 +532,32 @@ local function ReplaceGroupRoles(self, numPlayers, _, disabled)
             -- 专精图标查不到（“初始”专精：专精接口给不出它的名字和图标，表里没有；还有表里没收的阴阳性称呼）就退到下面画职业图标，
             -- 别SetTexture(nil)留一个空格。只改画法，认不认“初始”还是GroupFilter.IsInitialSpecMember的事，这里不判。
             local specTexture
+
             if roleInfo[4] and flagCheckShowSpecIcon then
                 local specKey = roleInfo[2] .. roleInfo[4]
                 local spec_id = classNameToSpecId[specKey]
                 local specPath = spec_id and ("Interface/AddOns/MeetingStoneFoehn/Media/SpellIcon/circular_" .. spec_id)
+
                 if specPath and MediaFileExists(specPath) then
                     specTexture = specPath
                 else
                     specTexture = classNameToSpecIcon[specKey]
                 end
             end
+
             if specTexture then
                 icon.role:SetTexture(specTexture)
                 -- 这个槽可能刚画过职业徽章（整张职业图取一块），坐标得清掉，不然专精图标只露一角。
                 icon.role:SetTexCoord(0, 1, 0, 1)
             else
                 local classPath = "Interface/AddOns/MeetingStoneFoehn/Media/ClassIcon/" .. string.lower(roleInfo[2]) .. "_flatborder2"
+
                 if MediaFileExists(classPath) then
                     icon.role:SetTexture(classPath)
                     icon.role:SetTexCoord(0, 1, 0, 1)      -- 这个贴图可能被上一个槽拿去画过职业徽章，坐标得清掉。
                 else
                     local coords = CLASS_ICON_TCOORDS and (CLASS_ICON_TCOORDS[roleInfo[2]] or CLASS_ICON_TCOORDS[string.upper(roleInfo[2])])
+
                     if coords then
                         icon.role:SetTexture([[Interface\GLUES\CHARACTERCREATE\UI-CharacterCreate-Classes]])
                         icon.role:SetTexCoord(coords[1], coords[2], coords[3], coords[4])
@@ -518,6 +570,7 @@ local function ReplaceGroupRoles(self, numPlayers, _, disabled)
             if roleInfo[1] and RoleIconTextures[roleInfo[1]] then
                 icon.RoleIconWithBackground:SetAtlas(roleAtlas[roleInfo[1]])
             end
+
             icon.leader:SetShown(roleInfo[3])
             iconIndex = iconIndex - 1
         end
@@ -531,6 +584,7 @@ local function ReplaceGroupRoles(self, numPlayers, _, disabled)
     -- 尺寸上面SetSize已经定死，清锚点不会撑变形。
     for i = 1, iconIndex do
         local icon = self.Icons[i]
+
         if icon and icon.role then
             icon:ClearAllPoints()
             icon:SetPoint("CENTER", icon.role, "CENTER", 0, 0)
@@ -549,6 +603,7 @@ function InitMeetingStoneClass()
         -- 拿不到就退回自己挂钩子，跟本文件其它皮肤分支一样。
         local W, _, E = unpack(WindTools)
         local windModule = W and W.GetModule and W:GetModule("LFGList", true)
+
         if windModule then
             E:Delay(0, function ()
                 if windModule:IsHooked(F) then windModule:Unhook(F) end

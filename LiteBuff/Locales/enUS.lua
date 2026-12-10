@@ -1,4 +1,3 @@
-
 local _, addon = ...
 BINDING_HEADER_LITEBUFF_MOUNT = "Intelli Mount";
 BINDING_NAME_LITEBUFF_MOUNT_NORMAL = "Intelli Favorite Mount";
@@ -10,7 +9,6 @@ BINDING_NAME_LITEBUFF_MOUNT_NOFLY = "GroundOnly if not flyable";
 BINDING_NAME_LITEBUFF_MOUNT_AUCTION = "Auction Mount";
 BINDING_NAME_LITEBUFF_MOUNT_TRANSMOG = "Transmog Mount"
 BINDING_NAME_LITEBUFF_MOUNT_MAIL = "Mail Mount";
-
 addon.L = {
 	["lock frames"] = "Lock frames",
 	["scale"] = "Frame scale",

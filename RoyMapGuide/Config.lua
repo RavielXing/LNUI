@@ -11,8 +11,10 @@ local function CreateCheckbox(category, opt)
         function() return RoyMapGuideDB[opt.key] end,
         function(value) RoyMapGuideDB[opt.key] = value end
     )
+
     local init = Settings.CreateCheckbox(category, setting, opt.tooltip)
     if opt.onChange then setting:SetValueChangedCallback(opt.onChange) end
+
     return init
 end
 
@@ -23,12 +25,15 @@ local function CreateSlider(category, opt)
         category, opt.key, Settings.VarType.Number, opt.name, opt.default,
         getter, setter
     )
+
     local options = Settings.CreateSliderOptions(opt.min, opt.max, opt.step)
     options:SetLabelFormatter(MinimalSliderWithSteppersMixin.Label.Right, function(v)
         if opt.step and opt.step < 1 then return string.format("%.1f", v) else return string.format("%d", v) end
     end)
+
     local init = Settings.CreateSlider(category, setting, options, opt.tooltip)
     if opt.onChange then setting:SetValueChangedCallback(opt.onChange) end
+
     return init
 end
 
@@ -41,8 +46,10 @@ local function CreateDropdown(category, opt)
         category, opt.key, varType, opt.name, opt.default,
         getter, setter
     )
+
     local init = Settings.CreateDropdown(category, setting, opt.options, opt.tooltip)
     if opt.onChange then setting:SetValueChangedCallback(opt.onChange) end
+
     return init
 end
 
@@ -52,8 +59,10 @@ local function CreateColorSwatch(category, opt)
         function() return RoyMapGuideDB[opt.key] end,
         function(value) RoyMapGuideDB[opt.key] = value end
     )
+
     local init = Settings.CreateColorSwatch(category, setting, opt.tooltip)
     if opt.onChange then setting:SetValueChangedCallback(opt.onChange) end
+
     return init
 end
 
@@ -63,24 +72,30 @@ local function CreateCheckBoxSlider(category, layout, opt)
         function() return RoyMapGuideDB[opt.key] end,
         function(value) RoyMapGuideDB[opt.key] = value end
     )
+
     local sliderSetting = Settings.RegisterProxySetting(
         category, opt.sliderKey, Settings.VarType.Number, opt.sliderLabel, opt.sliderDefault,
         function() return RoyMapGuideDB[opt.sliderKey] end,
         function(value) RoyMapGuideDB[opt.sliderKey] = value end
     )
+
     local sliderOptions = Settings.CreateSliderOptions(opt.sliderMin, opt.sliderMax, opt.sliderStep)
     sliderOptions:SetLabelFormatter(MinimalSliderWithSteppersMixin.Label.Right, function(v)
         if opt.sliderStep and opt.sliderStep < 1 then return string.format("%.1f", v) else return string.format("%d", v) end
     end)
+
     if opt.onChange then
         cbSetting:SetValueChangedCallback(opt.onChange)
         sliderSetting:SetValueChangedCallback(opt.onChange)
     end
+
     local initializer = CreateSettingsCheckboxSliderInitializer(
         cbSetting, opt.cbLabel, opt.cbTooltip,
         sliderSetting, sliderOptions, opt.sliderLabel, opt.sliderTooltip
     )
+
     layout:AddInitializer(initializer)
+
     return initializer
 end
 
@@ -90,6 +105,7 @@ local function CreateCheckBoxDropdown(category, layout, opt)
         function() return RoyMapGuideDB[opt.key] end,
         function(value) RoyMapGuideDB[opt.key] = value end
     )
+
     local varType = type(opt.dropdownDefault) == "number"
                     and Settings.VarType.Number or Settings.VarType.String
     local dropdownSetting = Settings.RegisterProxySetting(
@@ -97,15 +113,19 @@ local function CreateCheckBoxDropdown(category, layout, opt)
         function() return RoyMapGuideDB[opt.dropdownKey] end,
         function(value) RoyMapGuideDB[opt.dropdownKey] = value end
     )
+
     if opt.onChange then
         cbSetting:SetValueChangedCallback(opt.onChange)
         dropdownSetting:SetValueChangedCallback(opt.onChange)
     end
+
     local initializer = CreateSettingsCheckboxDropdownInitializer(
         cbSetting, opt.cbLabel, opt.cbTooltip,
         dropdownSetting, opt.options, opt.dropdownLabel, opt.dropdownTooltip
     )
+
     layout:AddInitializer(initializer)
+
     return initializer
 end
 
@@ -115,6 +135,7 @@ local function CreateCheckBoxColor(category, layout, opt)
         function() return RoyMapGuideDB[opt.key] end,
         function(value) RoyMapGuideDB[opt.key] = value end
     )
+
     if opt.onChange then cbSetting:SetValueChangedCallback(opt.onChange) end
 
     local function OnSwatchClick()
@@ -128,17 +149,20 @@ local function CreateCheckBoxColor(category, layout, opt)
             RoyMapGuideDB[opt.colorKey] = newHex
             if opt.onChange then opt.onChange(nil, newHex) end
         end
+
         info.cancelFunc = function()
             local r, g, b = ColorPickerFrame:GetPreviousValues()
             local prevHex = CreateColor(r, g, b):GenerateHexColor()
             RoyMapGuideDB[opt.colorKey] = prevHex
             if opt.onChange then opt.onChange(nil, prevHex) end
         end
+
         ColorPickerFrame:SetupColorPickerAndShow(info)
     end
 
     local function GetSwatchColor()
         local hex = RoyMapGuideDB[opt.colorKey] or opt.colorDefault or "FFFFFFFF"
+
         return CreateColorFromHexString(hex)
     end
 
@@ -147,13 +171,17 @@ local function CreateCheckBoxColor(category, layout, opt)
         OnSwatchClick, nil, nil,
         GetSwatchColor, opt.colorLabel, nil
     )
+
     layout:AddInitializer(initializer)
+
     return initializer
 end
 
 local function CreateControl(category, layout, opt)
+
     if opt.type == "header" then
         CreateHeader(layout, opt)
+
         return nil
     elseif opt.type == "checkbox" then
         return CreateCheckbox(category, opt)
@@ -170,53 +198,46 @@ local function CreateControl(category, layout, opt)
     elseif opt.type == "CheckBoxColor" then
         return CreateCheckBoxColor(category, layout, opt)
     end
+
     return nil
 end
 
 local function CreateMainFrame()
     local frame = CreateFrame("Frame")
-
     local title = frame:CreateFontString(nil, "ARTWORK")
     title:SetFont(STANDARD_TEXT_FONT, 30, "OUTLINE")
     title:SetPoint("TOP", 0, -20)
     title:SetText("RoyMapGuide")
     title:SetTextColor(1, 0.8, 0)
-
     local subtitle = frame:CreateFontString(nil, "ARTWORK")
     subtitle:SetFont(STANDARD_TEXT_FONT, 20, "OUTLINE")
     subtitle:SetPoint("TOP", title, "BOTTOM", 0, -10)
     subtitle:SetText(L["全地图NPC标记"])
     subtitle:SetTextColor(0.6, 0.8, 1)
-
     local line = frame:CreateLine()
     line:SetColorTexture(0.8, 0.6, 0, 0.6)
     line:SetThickness(1.5)
     line:SetStartPoint("TOPLEFT", 20, -90)
     line:SetEndPoint("TOPRIGHT", -20, -90)
-
     local changelogTitle = frame:CreateFontString(nil, "ARTWORK", "GameFontNormal")
     changelogTitle:SetPoint("TOP", line, "BOTTOM", 0, -15)
     changelogTitle:SetWidth(600)
     changelogTitle:SetJustifyH("LEFT")
     changelogTitle:SetText(L["更新记录"])
     changelogTitle:SetTextColor(1, 0.8, 0)
-
     local scrollFrame = CreateFrame("ScrollFrame", nil, frame, "ScrollFrameTemplate")
     scrollFrame:SetPoint("TOP", changelogTitle, "BOTTOM", 0, -10)
     scrollFrame:SetPoint("LEFT", frame, "LEFT", 30, 0)
     scrollFrame:SetPoint("RIGHT", frame, "RIGHT", -50, 0)
     scrollFrame:SetHeight(400)
-
     local bg = CreateFrame("Frame", nil, scrollFrame, "BackdropTemplate")
     bg:SetAllPoints(scrollFrame)
     bg:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8" })
     bg:SetBackdropColor(0, 0, 0, 0.8)
     bg:SetFrameLevel(scrollFrame:GetFrameLevel() - 1)
-
     local scrollChild = CreateFrame("Frame")
     scrollFrame:SetScrollChild(scrollChild)
     scrollChild:SetWidth(570)
-
     local changelog = scrollChild:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
     changelog:SetPoint("TOPLEFT", scrollChild, "TOPLEFT", 10, -10)
     changelog:SetWidth(570)
@@ -328,8 +349,8 @@ local function CreateMainFrame()
 ・发布插件版
         ]]
     end
-    changelog:SetText(L["changelog"])
 
+    changelog:SetText(L["changelog"])
     scrollChild:SetHeight(changelog:GetStringHeight() + 30)
 
     return frame
@@ -338,16 +359,16 @@ end
 local function InitializeSettings()
     local mainFrame = CreateMainFrame()
     local mainCategory = Settings.RegisterCanvasLayoutCategory(mainFrame, "RoyMapGuide")
-
     local mapCategory, mapLayout = Settings.RegisterVerticalLayoutSubcategory(mainCategory, L["地图设置"])
-
     Settings.RegisterAddOnCategory(mainCategory)
     ns.categoryID = mainCategory:GetID()
-
     local initializers = {}
+
     local function BuildControls(optList, category, layout)
+
         for _, opt in ipairs(optList) do
             local init = CreateControl(category, layout, opt)
+
             if init and opt.key then
                 initializers[opt.key] = init
             end
@@ -358,10 +379,12 @@ local function InitializeSettings()
 
     for parentKey, groups in pairs(ns.OptionDependencies) do
         local parentInit = initializers[parentKey]
+
         if parentInit then
             for _, group in ipairs(groups) do
                 for _, childKey in ipairs(group.children) do
                     local childInit = initializers[childKey]
+
                     if childInit then
                         childInit:SetParentInitializer(parentInit, group.enabled)
                         childInit:AddShownPredicate(group.enabled)

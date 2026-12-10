@@ -1,7 +1,6 @@
 local GlobalAddonName, MRT = ...
 local D = {}
 MRT.Data = D
-
 D.ReminderTimeline = {
 [2921] = {
 m = true,
@@ -321,7 +320,6 @@ d={3,605},
 [99934]={53.8,61.4,69.8,76.4,82.9,89.4,116.6,124.7,131.1,139.2,147.4,155.5,163.6,170,176.5,176.9,183.4,189.8,196.3,204.4,212.5,220.6,227.4,233.9,239.9,240.3,245.2,253.3,259.8,266.3,274.4,282.5},
 d={3,410},
 },
-
 [2397]={
 m=true,
 {
@@ -993,7 +991,6 @@ d={8,104.7},
 d={8,88.2},
 },
 },
-
 [3010]={
 m=true,
 {
@@ -1206,7 +1203,6 @@ m=true,
 	d={4,590.0},
 },
 },
-
 [3129]={
 m=true,
 {
@@ -1396,7 +1392,6 @@ m=true,
 	d={4,620.0},
 },
 },
-
 [1395]={
 	[115840]={86,160,210.5,289.8,391.9},
 	[115842]={53.6,136.1,185.9,262.4,312.5,364.3},
@@ -1616,7 +1611,6 @@ m=true,
 	[129378]={282},
 	d={3,927},
 },
-
 [1577]={
 	[137162]={9.6,44,72.7,111.6,135.9,165.1,202.4,225},
 	[137180]={34.2,124.5,215.2},
@@ -1800,7 +1794,6 @@ m=true,
 	[139072]={339.2,355.4,372,387,404.8},
 	d={3,420},
 },
-
 [2366]={
 [331618]={10.9,41.3,76.5,106.9,142.0,172.4,207.6},
 [339415]={{24.3,c=2.5},{68.4,c=2.5},{91.2,c=2.5},{129.4,c=2.5},{164.3,c=2.5},{192.0,c=2.6},{222.3,c=2.4}},
@@ -2117,7 +2110,6 @@ d={8,172.9},
 [438971]={20.4,19.2,53.6,54.8,{56.3,c=3.9},83.9,87.6,116.7,153.2,154.4,{155.9,c=3.9}},
 d={8,176.7},
 },
-
 [2401]={
 [339235]={0},
 [322936]={{7.7,c=2.5},{21,c=2.5},{57.4,c=2.5},{70.7,c=2.5},{107.2,c=2.5},{120.5,c=2.5},{157,c=2.5},{170.3,c=2.5},{206.7,c=2.5}},
@@ -2244,7 +2236,6 @@ d={8,228.8},
 [1225221]={28,115.4,202.7},
 d={8,205.3},
 },
-
 [3456]={
 [1296058]={{56.1,c=3},{111.3,c=3},{170.3,c=3},{229.4,c=3}},
 [1307894]={{3,c=3},{66.1,c=3},{121.3,c=3},{180.3,c=3},{239.3,c=3}},
@@ -2270,7 +2261,6 @@ d={8,212.7},
 [1299130]={{33.1,c=3},{85.8,c=3},{124.8,c=3},{170.4,c=3}},
 d={8,177.3},
 },
-
 [1292]={
 	[103176]={63.1,163.4},
 	[103414]={19.3,30.8,36,45.3,50.6,103.5,108.8,118.1,123.3,131,136.3,145.6,150.9,203.9,209.2,218.4,223.7,231.4,236.6,245.9,251.2},
@@ -2368,7 +2358,6 @@ d={8,177.3},
 	[110628]={604.5},
 	d={3,893},
 },
-
 [3176]={
 m=true,
 {
@@ -2837,7 +2826,6 @@ m=true,
 	d={4,320},
 },
 },
-
 [1593]={
 	[142232]={433.2,517.3,550.9},
 	[142315]={283.8,293.1,302.8,312.6},
@@ -3075,7 +3063,6 @@ m=true,
 	[146823]={38,{115.3,c=2},{193.4,c=2},{270.8,c=2},{319.8,c=2},{407.2,c=2}},
 	d={3,419},
 },
-
 [3159]={
 m=true,
 {
@@ -3098,7 +3085,6 @@ m=true,
 	d={3,344},
 },
 },
-
 [3379]={
 m=true,
 {
@@ -3126,7 +3112,6 @@ m=true,
 	d={4,392},
 },
 },
-
 [3470]={
 m=true,
 {
@@ -3182,7 +3167,6 @@ m=true,
 	d={4,391},
 },
 },
-
 [3445]={
 m=true,
 {
@@ -3214,7 +3198,6 @@ m=true,
 	d={4,378},
 },
 },
-
 [3455]={
 m=true,
 {
@@ -3235,7 +3218,6 @@ m=true,
 	d={4,388},
 },
 },
-
 [3420]={
 m=true,
 {
@@ -3267,7 +3249,6 @@ m=true,
 	d={4,374},
 },
 },
-
 [3497]={
 m=true,
 {
@@ -3333,7 +3314,6 @@ m=true,
 	d={4,346},
 },
 },
-
 [3421]={
 m=true,
 {
@@ -3377,7 +3357,6 @@ m=true,
 	d={4,451},
 },
 },
-
 [3429]={
 m=true,
 {
@@ -3446,7 +3425,6 @@ m=true,
 	d={4,629},
 },
 },
-
 [3492]={
 m=true,
 {
@@ -3513,9 +3491,7 @@ m=true,
 	d={4,595},
 },
 },
-
 }
-
 D.SubzoneTextToBossID = {
 itIT={["Sentiero dei Titani"]=1292,["Terrazza del Terrore"]=1463,["Enclave Celeste"]=1560,["Balconata dei Venti"]=1498,["Maelstrom"]=1299,["Crollo dei Mortali"]=1200,["Porto Ombrale"]=3134,["Antro di Beth'tilac"]=1197,["Incudine del Vincolamento"]=3130,["Frangipietra"]=1206,["Terrazza dell'Imperatore"]=1434,["Cripta di Y'shaarj"]=1604,["Forgia dell'Eternità"]=1407,["Altopiano di Rhyolith"]=1204,["Pozzo Tetro"]=3183,["Serraglio"]=1599,["Vestibolo Segreto"]=1436,["Afflusso"]=3129,["Approdo Dranosh'ar"]=1622,["Cortile della Fortezza di Sulfuron"]=1185,["Pozzo Spiranima"]=3470,["Tomba di Mor'zahi"]=3497,["Davanti ai Cancelli"]=1600,["Altare dei Sei Venti"]=3420,["Valle della Forza"]=1606,["Grande Corte"]=1559,["Telaio"]=3131,["Fortezza di Sulfuron"]=1203,["Cuore della Paura"]=1501,["Sala delle Statue in Rovina"]=1577,["Maelstrom"]=1299,["Tomba di Ula'tek"]=3492,["Cuore Fortunato"]=3014,["Ricerca e Distruzione"]=3013,["Casa del Cromo"]=3016,["Nucleo della Forgia"]=3135,["Occhio dell'Eternità"]=1296,["Distese di K'aresh"]=3122,["Demolitorium"]=3010,["Officina Bellica"]=1601,["Sopra il Mare Ghiacciato"]=1298,["Pinnacolo delle Tempeste"]=1579,["Ingresso della Cripta"]=3176,["Camera della Purificazione"]=1624,["Maelstrom"]=1299,["Fonte del Potere"]=1602,["Magazzino delle Spoglie di Guerra"]=1594,["Corona d'Ombre"]=2922,["Sentiero dei Titani"]=1292,["Fauci di Shu'ma"]=1295,["Cuore della Paura"]=1501,["Sentiero dei Titani"]=1292,["Sommità del Tempio"]=1297,["Maelstrom"]=1299,["Cumuli"]=3012,["Sala degli Eletti"]=1593,["Cuore della Vera Orda"]=1623,["Caserma dei Kor'kron"]=1595,["Vallata Sfregiata"]=1598,["Demolitorium"]=3010,["Valle della Forza"]=1606,["Distesa Vitrea"]=3133,["Antro del Mai Sognato"]=3306,["Sale dei Plasmatori di Carne"]=1576,["Antro di Beth'tilac"]=1197,["Corte della Fenice"]=3182,["Cortile della Fortezza di Sulfuron"]=1185,["Fortezza di Sulfuron"]=1203,["Pozza della Coagulazione"]=2917,["Fossa di Creazione dei Saurok"]=1574,["Nido di Ji-Kun"]=1573,["Arena di Kili-Zar"]=2898,["Vastità Oscillanti"]=2918,["Profondità Dimenticate"]=1578,["Crollo dei Mortali"]=1200,["Recinti della Stirpe"]=2919,["Anfiteatro Reale"]=1575,["Sala dei Sussurri"]=2920,["Frangipietra"]=1206,["Operazioni Centrali"]=3132,["Antro di Tortos"]=1565,["Santuario del Guardiano"]=1572,["Gran Bastione"]=2902,["Santuario di Ricerca dell'Ambra"]=1499,["Altopiano di Rhyolith"]=1204,["Vestibolo dell'Oratore"]=1507,["Sala Dorata"]=1395,["Torre di Picche"]=3015,["Cumuli"]=3012,["Piattaforma dei Conquistatori"]=1390,["Fauci di Go'rath"]=1294,["Maelstrom"]=1299,["Terrazza del Fulmine"]=1570,["Camera della Virulenza"]=3455,["Altare Serpeggiante"]=3429,["Condotti Venefici"]=3445,["Cumuli"]=3012,["Maelstrom"]=1299,["Fossa delle Zanne"]=3421,["Laboratori della Fenditura"]=3179,["Altura del Behemoth"]=3177,["Demolitorium"]=3010,["Corte della Fenice"]=3182,["Appartamenti degli Acqualorda"]=3011,["Grotta Vincolata alla Marea"]=3379,["Antro di Beth'tilac"]=1197,["Quartieri d'Addestramento"]=1504,["Generatore di Nalak'sha"]=1500,["Baratro di Fiamma Furente"]=1603,["Maelstrom"]=1299,["Maelstrom"]=1299,["Crollo dei Mortali"]=1200,["Conca di Funggor"]=3159,["Corte della Seta"]=2921,["Sentiero dei Titani"]=1292,["Cortile della Fortezza di Sulfuron"]=1185,["Alamorte"]=1291,["Fortezza di Sulfuron"]=1203,["Altopiano di Rhyolith"]=1204,["Cella Nascosta"]=1580,["Sentiero dei Titani"]=1292,["Maelstrom"]=1299,["Appartamenti degli Acqualorda"]=3011,["Frangipietra"]=1206},
 ptBR={["Caminho dos Titãs"]=1292,["Terraço do Medo"]=1463,["Enclave Celestial"]=1560,["Plataforma de Comando"]=1498,["Voragem"]=1299,["Fronteira da Morte"]=1200,["Docas Sombrias"]=3134,["Covil de Beth'tilac"]=1197,["Bigorna de Atamento"]=3130,["Rachapedra"]=1206,["Domínio do Imperador"]=1434,["Salão de Y'Shaarj"]=1604,["Forja dos Eternos"]=1407,["Platô de Rhyolith"]=1204,["Nascente da Sombra"]=3183,["O Viveiro"]=1599,["O Repositório"]=1436,["Influxo"]=3129,["Ancoradouro Dranosh'ar"]=1622,["Pátio da Fortaleza de Sulfuron"]=1185,["O Poço dos Enrosca-alma"]=3470,["Tumba de Mor'zahi"]=3497,["Diante dos Portões"]=1600,["Altar dos Seis Ventos"]=3420,["Vale da Força"]=1606,["Grande Pátio"]=1559,["A Fiação"]=3131,["Fortaleza de Sulfuron"]=1203,["Coração do Medo"]=1501,["Estatuaria Exuberante"]=1577,["Voragem"]=1299,["A Tumba de Ula'tek"]=3492,["Coração de Sorte"]=3014,["Pesquisa e Destruição"]=3013,["Casa do Cromo"]=3016,["Núcleo da Forja"]=3135,["Olho da Eternidade"]=1296,["Deserto de K'aresh"]=3122,["Domo da Demolição"]=3010,["Área de Cerco"]=1601,["Acima do Mar Congelado"]=1298,["Pináculo das Tempestades"]=1579,["Acesso da Câmara"]=3176,["Câmara da Purificação"]=1624,["Voragem"]=1299,["Águas de Poder"]=1602,["Estoque de Artefatos"]=1594,["Coroa das Sombras"]=2922,["Caminho dos Titãs"]=1292,["Gorja de Shu'ma"]=1295,["Coração do Medo"]=1501,["Caminho dos Titãs"]=1292,["Topo do Repouso das Serpes"]=1297,["Voragem"]=1299,["Montoeiras"]=3012,["Câmara dos Paragões"]=1593,["Santuário Interno"]=1623,["Guarnição Kor'kron"]=1595,["Vale Escarioso"]=1598,["Domo da Demolição"]=3010,["Vale da Força"]=1606,["Vastidão Vítrea"]=3133,["Covil do Insonhado"]=3306,["Salões da Carne Moldada"]=1576,["Covil de Beth'tilac"]=1197,["Corte da Fênix"]=3182,["Pátio da Fortaleza de Sulfuron"]=1185,["Fortaleza de Sulfuron"]=1203,["Poço Congelante"]=2917,["Vala de Criação Saurok"]=1574,["Aposentos de Ji-Kun"]=1573,["Arena de Kili-zar"]=2898,["Vastidão Oscilante"]=2918,["Profundezas Abandonadas"]=1578,["Fronteira da Morte"]=1200,["Baias de Ninhada"]=2919,["Anfiteatro Real"]=1575,["Salão dos Sussurros"]=2920,["Rachapedra"]=1206,["Central de Operações"]=3132,["Covil de Tórtus"]=1565,["Sacrário do Observador"]=1572,["Grande Muralha"]=2902,["Câmara de Pesquisas em Âmbar"]=1499,["Platô de Rhyolith"]=1204,["Tribuna da Voz"]=1507,["Salão Dourado"]=1395,["Torre de Espadas"]=3015,["Montoeiras"]=3012,["Tribuna dos Conquistadores"]=1390,["Gorja de Go'rath"]=1294,["Voragem"]=1299,["Passeio do Relâmpago"]=1570,["A Câmara da Virulência"]=3455,["O Altar Enrolado"]=3429,["Os Venodutos"]=3445,["Montoeiras"]=3012,["Voragem"]=1299,["Fosso das Presas"]=3421,["Os Fissuratórios"]=3179,["Ascensão de Beemote"]=3177,["Domo da Demolição"]=3010,["Corte da Fênix"]=3182,["Condomínio Borraquilha"]=3011,["Gruta Marejante"]=3379,["Covil de Beth'tilac"]=1197,["Salões de Treino"]=1504,["Engenho de Nalak'sha"]=1500,["Cavernas Ígneas"]=1603,["Voragem"]=1299,["Voragem"]=1299,["Fronteira da Morte"]=1200,["Grota Fungor"]=3159,["Corte Sedosa"]=2921,["Caminho dos Titãs"]=1292,["Pátio da Fortaleza de Sulfuron"]=1185,["Asa da Morte"]=1291,["Fortaleza de Sulfuron"]=1203,["Platô de Rhyolith"]=1204,["Cela Oculta"]=1580,["Caminho dos Titãs"]=1292,["Voragem"]=1299,["Condomínio Borraquilha"]=3011,["Rachapedra"]=1206},
@@ -3529,9 +3505,7 @@ esES={["Senda de los Titanes"]=1292,["Tribuna del Terror"]=1463,["Enclave Celest
 zhTW={["泰坦之途"]=1292,["悚然露臺"]=1463,["天尊宮"]=1560,["閱兵臺"]=1498,["大漩渦"]=1299,["凡人逝亡"]=1200,["暗影碼頭"]=3134,["貝絲堤拉克巢穴"]=1197,["束縛鐵砧"]=3130,["碎石"]=1206,["帝王之境"]=1434,["亞煞拉懼穹殿"]=1604,["無盡熔爐"]=1407,["萊爾利斯高原"]=1204,["黑暗之井"]=3183,["展示廳"]=1599,["寶庫"]=1436,["匯流區"]=3129,["薩魯法爾灘頭"]=1622,["薩弗隆要塞中庭"]=1185,["纏魂之井"]=3470,["莫沙伊之墓"]=3497,["正門前方"]=1600,["六風祭壇"]=3420,["力量谷"]=1606,["御宏場"]=1559,["編織間"]=3131,["薩弗隆要塞"]=1203,["恐懼之心"]=1501,["廢棄的神像殿"]=1577,["大漩渦"]=1299,["烏拉特克之墓"]=3492,["幸運之心"]=3014,["研究與毀滅"]=3013,["閃亮亮之家"]=3016,["熔爐核心"]=3135,["永恆之眼"]=1296,["凱瑞西荒地"]=3122,["爆鬥場"]=3010,["攻城器工坊"]=1601,["冰凍之海上方"]=1298,["風暴之巔"]=1579,["牢獄通路"]=3176,["淨化大廳"]=1624,["大漩渦"]=1299,["力量之池"]=1602,["文物倉庫"]=1594,["暗影之冠"]=2922,["泰坦之途"]=1292,["鬚瑪之顎"]=1295,["恐懼之心"]=1501,["泰坦之途"]=1292,["龍眠議會"]=1297,["大漩渦"]=1299,["垃圾場"]=3012,["聖螳大殿"]=1593,["聖殿內廳"]=1623,["柯爾克隆兵營"]=1595,["殤之谷"]=1598,["爆鬥場"]=3010,["力量谷"]=1606,["玻璃廣場"]=3133,["夢境巢穴"]=3306,["血肉塑形大廳"]=1576,["貝絲堤拉克巢穴"]=1197,["鳳凰之廷"]=3182,["薩弗隆要塞中庭"]=1185,["薩弗隆要塞"]=1203,["凝結之池"]=2917,["薩烏洛克誕生坑"]=1574,["稷坤的窩巢"]=1573,["基利札爾競技場"]=2898,["晃蕩大橋"]=2918,["遺忘深淵"]=1578,["凡人逝亡"]=1200,["育幼圍欄"]=2919,["御尊試武場"]=1575,["低語大廳"]=2920,["碎石"]=1206,["中央操作室"]=3132,["托爾托斯巢穴"]=1565,["看守者聖所"]=1572,["宏偉堡壘"]=2902,["琥珀研究聖所"]=1499,["萊爾利斯高原"]=1204,["聖言殿"]=1507,["黃金大廳"]=1395,["黑桃塔"]=3015,["垃圾場"]=3012,["征服者之座"]=1390,["苟拉斯之顎"]=1294,["大漩渦"]=1299,["電光漫步庭園"]=1570,["惡疾之廳"]=3455,["盤蛇祭壇"]=3429,["毒液管道"]=3445,["垃圾場"]=3012,["大漩渦"]=1299,["毒牙深淵"]=3421,["裂隙實驗區"]=3179,["巨獸高地"]=3177,["爆鬥場"]=3010,["鳳凰之廷"]=3182,["污水淺灘"]=3011,["浪縛岩窟"]=3379,["貝絲堤拉克巢穴"]=1197,["鍛鍊之間"]=1504,["納拉卡煞引擎"]=1500,["怒焰裂谷"]=1603,["大漩渦"]=1299,["大漩渦"]=1299,["凡人逝亡"]=1200,["方格谷地"]=3159,["絲綢宮廷"]=2921,["泰坦之途"]=1292,["薩弗隆要塞中庭"]=1185,["死亡之翼"]=1291,["薩弗隆要塞"]=1203,["萊爾利斯高原"]=1204,["秘密牢房"]=1580,["泰坦之途"]=1292,["大漩渦"]=1299,["污水淺灘"]=3011,["碎石"]=1206},
 esMX={["Senda de los Titanes"]=1292,["Tribuna del Terror"]=1463,["Enclave Celestial"]=1560,["Balcón de Metamorfosis"]=1498,["La Vorágine"]=1299,["Óbito del Mortal"]=1200,["Los Muelles Sombríos"]=3134,["Guarida de Beth'tilac"]=1197,["El Yunque de Vinculación"]=3130,["Ruina Pétrea"]=1206,["Tramo del Emperador"]=1434,["Cámara de Y'Shaarj"]=1604,["Forja del Infinito"]=1407,["Meseta de Piroclasto"]=1204,["La Fuente Oscura"]=3183,["La Sala de las Fieras"]=1599,["El Repositorio"]=1436,["El Influjo"]=3129,["Desembarco Dranosh'ar"]=1622,["Patio de la Fortaleza de Sulfuron"]=1185,["El Pozo Enrollaalmas"]=3470,["Tumba de Mor'zahi"]=3497,["Ante las Puertas"]=1600,["Altar de los Seis Vientos"]=3420,["Valle de la Fuerza"]=1606,["Gran Patio"]=1559,["El Telar"]=3131,["Fortaleza de Sulfuron"]=1203,["Corazón del Miedo"]=1501,["Recinto de las Grandes Estatuas"]=1577,["La Vorágine"]=1299,["La Tumba de Ula'tek"]=3492,["El Corazón de la Suerte"]=3014,["Investigación y Destrucción"]=3013,["La Casa del Cromado"]=3016,["El Núcleo de la Forja"]=3135,["Ojo de la Eternidad"]=1296,["Páramos de K'aresh"]=3122,["Domo de Demolición"]=3010,["La Cadena de Montaje"]=1601,["Sobre El Mar Gélido"]=1298,["Pináculo de las Tormentas"]=1579,["El Trayecto de la Bóveda"]=3176,["Cámara de la Purificación"]=1624,["La Vorágine"]=1299,["Pozas de Poder"]=1602,["Depósito de Artefactos"]=1594,["La Corona de Sombras"]=2922,["Senda de los Titanes"]=1292,["Fauces de Shu'ma"]=1295,["Corazón del Miedo"]=1501,["Senda de los Titanes"]=1292,["Cima del Reposo del Dragón"]=1297,["La Vorágine"]=1299,["El Basural"]=3012,["Cámara de los Dechados"]=1593,["El Sagrario"]=1623,["Cuartel Kor'kron"]=1595,["Valle Arrasado"]=1598,["Domo de Demolición"]=3010,["Valle de la Fuerza"]=1606,["La Extensión Acristalada"]=3133,["Guarida del Jamás Soñado"]=3306,["Cámaras de Modelado de Carne"]=1576,["Guarida de Beth'tilac"]=1197,["Corte del Fénix"]=3182,["Patio de la Fortaleza de Sulfuron"]=1185,["Fortaleza de Sulfuron"]=1203,["El Estanque Coagulante"]=2917,["Foso de Producción de Saurok"]=1574,["Nidal de Ji Kun"]=1573,["Arena Kili-zar"]=2898,["El Puente Pendulante"]=2918,["Abismo de la Desidia"]=1578,["Óbito del Mortal"]=1200,["Corrales de Crianza"]=2919,["Anfiteatro Real"]=1575,["Sala de Susurros"]=2920,["Ruina Pétrea"]=1206,["Operaciones Centrales"]=3132,["Guarida de Tortos"]=1565,["Sagrario del Vigía"]=1572,["Gran Muralla"]=2902,["Sagrario de Investigación Ámbar"]=1499,["Meseta de Piroclasto"]=1204,["Oratorio de la Voz"]=1507,["El Pasillo Dorado"]=1395,["La Torre de Espadas"]=3015,["El Basural"]=3012,["Estrado de los Conquistadores"]=1390,["Fauces de Go'rath"]=1294,["La Vorágine"]=1299,["Paseo del Relámpago"]=1570,["La Cámara de la Virulencia"]=3455,["El Altar Serpenteante"]=3429,["Los Toxiductos"]=3445,["El Basural"]=3012,["La Vorágine"]=1299,["Foso de los Colmillos"]=3421,["Los Laboratorios de la Falla"]=3179,["Alto de Behemoth"]=3177,["Domo de Demolición"]=3010,["Corte del Fénix"]=3182,["Distrito Pantoque"]=3011,["La Gruta Mareal"]=3379,["Guarida de Beth'tilac"]=1197,["Salas de Entrenamiento"]=1504,["Motor de Nalak'sha"]=1500,["Sima Ígnea"]=1603,["La Vorágine"]=1299,["La Vorágine"]=1299,["Óbito del Mortal"]=1200,["Hondonada Funggor"]=3159,["Corte de Seda"]=2921,["Senda de los Titanes"]=1292,["Patio de la Fortaleza de Sulfuron"]=1185,["Alamuerte"]=1291,["Fortaleza de Sulfuron"]=1203,["Meseta de Piroclasto"]=1204,["Celda Oculta"]=1580,["Senda de los Titanes"]=1292,["La Vorágine"]=1299,["Distrito Pantoque"]=3011,["Ruina Pétrea"]=1206},
 }
-
 D.SubzoneTextToBossID.enGB=D.SubzoneTextToBossID.enUS
-
 D.SubzoneBossIDInctanceReq = {
 [1197]=720,[1204]=720,[1206]=720,[1200]=720,[1185]=720,[1203]=720,[3010]=2769,[3011]=2769,[3012]=2769,[1292]=967,[1296]=967,[1297]=967,[1298]=967,[1291]=967,[1299]=967,[1501]=1009,[3122]=2810,[3133]=2810,[3177]=2912,[3179]=2912,[3306]=2939,[3182]=2913,[3183]=2913,[1622]=1136,[1600]=1136,[1606]=1136,[3159]=1592,[3470]=3004,[3445]=3004,[3497]=3004,[3455]=3004,[3420]=3004,[3421]=3004,[3429]=3004,[3492]=3004,[3379]=2987,[1295]=967,[1294]=967,[1395]=1008,[1390]=1008,[1434]=1008,[1436]=1008,[1500]=1008,[1407]=1008,[1507]=1009,[1504]=1009,[1463]=1009,[1498]=1009,[1499]=1009,[3129]=2810,[3131]=2810,[3130]=2810,[3132]=2810,[3134]=2810,[3135]=2810,[1577]=1098,[1575]=1098,[1570]=1098,[1565]=1098,[1578]=1098,[1573]=1098,[1572]=1098,[1574]=1098,[1576]=1098,[1559]=1098,[1560]=1098,[1579]=1098,[1580]=1098,[3176]=2912,[1602]=1136,[1598]=1136,[1624]=1136,[1604]=1136,[1603]=1136,[1595]=1136,[1594]=1136,[1599]=1136,[1601]=1136,[1593]=1136,[1623]=1136
 }

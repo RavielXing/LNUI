@@ -1,4 +1,3 @@
-
 local _, addon = ...
 addon.L = setmetatable({
 	["wear set"] = "Wear set",
@@ -31,10 +30,10 @@ addon.L = setmetatable({
 	["hide toolbar"] = "Hide toolbar",
 	["show toolbar"] = "Show toolbar",
 	["reset toolbar"] = "Reset toolbar",
-
     ["create new"] = "创建套装方案",
     ["tooltip replace"] = "<ALT点击左键替换此套方案>",
 }, { __index = function(t, i)
     t[i] = i
+
     return i
 end})

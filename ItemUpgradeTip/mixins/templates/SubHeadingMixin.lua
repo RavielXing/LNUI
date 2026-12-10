@@ -1,6 +1,7 @@
 ItemUpgradeTipSubHeadingMixin = {}
 
 function ItemUpgradeTipSubHeadingMixin:InitializeSubHeading()
+
     if self.subHeadingTextKeyValue ~= nil then
         self.HeadingText:SetText(self.subHeadingTextKeyValue)
     end

@@ -1,18 +1,12 @@
-
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local L = ns.locale
-
 local Rare = ns.node.Rare
 local Safari = ns.node.Safari
-
 local Transmog = ns.reward.Transmog
-
 local POI = ns.poi.POI
-
 local map = ns.Map({id = 10, settings = true})
 local wc = ns.Map({id = 11, settings = true, secret = true})
-
 wc.nodes[62204200] = Rare({
     id = 3652,
     location = L['in_cave'],
@@ -22,7 +16,6 @@ wc.nodes[62204200] = Rare({
     },
     parent = {id = map.id, pois = {POI({38936911})}}
 })
-
 local Boahn = Class('Boahn', Rare, {
     id = 3672,
     location = L['in_cave'],
@@ -32,9 +25,7 @@ local Boahn = Class('Boahn', Rare, {
     },
     pois = {POI({68205900, 74002560})}
 })
-
 wc.nodes[78404080] = Boahn({parent = {id = map.id, pois = {POI({38936911})}}})
-
 map.nodes[40007487] = Rare({
     id = 3398,
     location = L['in_water'],
@@ -43,7 +34,6 @@ map.nodes[40007487] = Rare({
         Transmog({item = 5183, type = L['offhand']})
     }
 })
-
 map.nodes[42203840] = Rare({
     id = 3470,
     rewards = {
@@ -51,7 +41,6 @@ map.nodes[42203840] = Rare({
         Transmog({item = 5112, type = L['dagger']})
     }
 })
-
 local Stonearm = Class('Stonearm', Rare, {
     id = 5837,
     fgroup = 'stonearm',
@@ -60,9 +49,7 @@ local Stonearm = Class('Stonearm', Rare, {
     },
     pois = {POI({32004860, 32405300})}
 })
-
 map.nodes[40004560] = Stonearm()
-
 local Razorsnout = Class('Razorsnout', Rare, {
     id = 3270,
     fgroup = 'razorsnout',
@@ -72,9 +59,7 @@ local Razorsnout = Class('Razorsnout', Rare, {
     },
     pois = {POI({56405160, 61605320})}
 })
-
 map.nodes[58204960] = Razorsnout()
-
 local Brokespear = Class('Brokespear', Rare, {
     id = 5838,
     fgroup = 'brokespear',
@@ -83,9 +68,7 @@ local Brokespear = Class('Brokespear', Rare, {
     },
     pois = {POI({58607760, 57808220, 53808700, 51408380})}
 })
-
 map.nodes[52207580] = Brokespear()
-
 map.nodes[60403680] = Safari.Adder({
     pois = {
         POI({
@@ -99,7 +82,6 @@ map.nodes[60403680] = Safari.Adder({
         })
     }
 })
-
 map.nodes[51204820] = Safari.CheetahCub({
     pois = {
         POI({
@@ -117,7 +99,6 @@ map.nodes[51204820] = Safari.CheetahCub({
         })
     }
 })
-
 map.nodes[40807100] = Safari.EmeraldBoa({
     pois = {
         POI({
@@ -134,7 +115,6 @@ map.nodes[40807100] = Safari.EmeraldBoa({
         })
     }
 })
-
 map.nodes[54802080] = Safari.PrairieDog({
     pois = {
         POI({
@@ -167,7 +147,6 @@ map.nodes[54802080] = Safari.PrairieDog({
         })
     }
 })
-
 map.nodes[40207260] = Safari.SmallFrog({
     pois = {
         POI({

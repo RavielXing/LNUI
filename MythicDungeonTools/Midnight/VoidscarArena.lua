@@ -9,23 +9,18 @@ MDT.mapInfo[dungeonIndex] = {
   englishName = "Voidscar Arena",
   mapID = 585
 };
-
 MDT:RegisterDungeonLocation(dungeonIndex, {
   zoneIds = { 2405, 2444, 2572, 2573, 2574 },
   subzoneAreaIDs = { 15959 },
 })
-
 MDT.dungeonMaps[dungeonIndex] = {
   [0] = "",
   [1] = { customTextures = 'Interface\\AddOns\\'..addonName..'\\Midnight\\Textures\\VoidscarArena' },
 }
-
 MDT.dungeonSubLevels[dungeonIndex] = {
   [1] = L["VoidscarArena"],
 }
-
 MDT.dungeonTotalCount[dungeonIndex] = { normal = 738 }
-
 MDT.mapPOIs[dungeonIndex] = {
   [1] = {
     [1] = {
@@ -66,7 +61,6 @@ MDT.mapPOIs[dungeonIndex] = {
     },
   },
 };
-
 MDT.dungeonEnemies[dungeonIndex] = {
   [1] = {
     ["name"] = "Lost Sethrak",

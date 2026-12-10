@@ -1,7 +1,6 @@
 local _,rematch = ...
 local L = rematch.localization
 local C = rematch.constants
-
 RematchTooltipScriptsMixin = {}
 
 function RematchTooltipScriptsMixin:TooltipOnEnter()
@@ -19,33 +18,40 @@ function RematchPanelButtonMixin:SetText(text)
 end
 
 function RematchPanelButtonMixin:OnEnter()
+
     if self:IsEnabled() then
         for i=1,3 do
             self.Highlight[i]:Show()
         end
+
         self.Text:SetTextColor(1,1,1)
     end
 end
 
 function RematchPanelButtonMixin:OnLeave()
+
     if self:IsEnabled() then
         for i=1,3 do
             self.Highlight[i]:Hide()
         end
+
         self.Text:SetTextColor(1,0.82,0)
     end
 end
 
 function RematchPanelButtonMixin:OnMouseDown()
+
     if self:IsEnabled() then
         for i=1,3 do
             self.Back[i]:SetTexture("Interface\\Buttons\\UI-Panel-Button-Down")
         end
+
         self.Text:SetPoint("CENTER",-1,-2)
     end
 end
 
 function RematchPanelButtonMixin:OnMouseUp()
+
     if self:IsEnabled() then
         for i=1,3 do self.Back[i]:SetTexture("Interface\\Buttons\\UI-Panel-Button-Up") end
         self.Text:SetPoint("CENTER")
@@ -53,23 +59,28 @@ function RematchPanelButtonMixin:OnMouseUp()
 end
 
 function RematchPanelButtonMixin:DeferredOnClick(button)
+
     if self:IsEnabled() and self.OnClick then
         self.OnClick(self,button)
     end
 end
 
 function RematchPanelButtonMixin:OnDisable()
+
     for i=1,3 do
         self.Back[i]:SetTexture("Interface\\Buttons\\UI-Panel-Button-Disabled")
     end
+
     self.Text:SetPoint("CENTER")
     self.Text:SetTextColor(0.5,0.5,0.5)
 end
 
 function RematchPanelButtonMixin:OnEnable()
+
     for i=1,3 do
         self.Back[i]:SetTexture("Interface\\Buttons\\UI-Panel-Button-Up")
     end
+
     self.Text:SetTextColor(1,0.82,0)
 end
 
@@ -81,16 +92,20 @@ function RematchCheckButtonMixin:SetText(text)
 end
 
 function RematchCheckButtonMixin:OnEnter()
+
     if self:IsEnabled() then
         self.Text:SetTextColor(1,1,1)
     end
+
     rematch.tooltip:ShowSimpleTooltip(self)
 end
 
 function RematchCheckButtonMixin:OnLeave()
+
     if self:IsEnabled() then
         self.Text:SetTextColor(1,0.82,0)
     end
+
     rematch.tooltip:Hide()
 end
 
@@ -103,14 +118,15 @@ function RematchCheckButtonMixin:OnEnable()
 end
 
 function RematchCheckButtonMixin:DeferredOnClick()
+
     if self.OnClick then
         self.OnClick(self)
     end
+
     PlaySound(C.SOUND_CHECKBUTTON)
 end
 
 RematchTitlebarButtonMixin = {}
-
 local texCoords = {
     close = {0.00390625,0.14453125,0.01171875,0.15234375},
     minimize = {0.15234375,0.29296875,0.01171875,0.15234375},
@@ -128,20 +144,24 @@ function RematchTitlebarButtonMixin:OnLoad()
 end
 
 function RematchTitlebarButtonMixin:DeferredOnClick()
+
     if self.OnClick then
         self:OnClick()
     end
 end
 
 function RematchTitlebarButtonMixin:SetIcon(icon)
+
     if icon and texCoords[icon] then
         self.icon = icon
     end
+
     self:Update()
 end
 
 function RematchTitlebarButtonMixin:Update()
     local coords = texCoords[self.icon]
+
     if coords then
         local disableOff = 41/256
         local pushedOff = (41/256)*2
@@ -152,7 +172,6 @@ function RematchTitlebarButtonMixin:Update()
 end
 
 RematchAllButtonMixin = {}
-
 local allButtonTexCoords = {
     plus = {
         up = {0,1,0,0.1875},
@@ -171,6 +190,7 @@ function RematchAllButtonMixin:SetExpanded(isExpanded)
 end
 
 function RematchAllButtonMixin:Update()
+
     if self:IsEnabled() then
         local coords = allButtonTexCoords[self.isExpanded and "minus" or "plus"][self.isDown and "down" or "up"]
         self.Back:SetTexCoord(coords[1],coords[2],coords[3],coords[4])
@@ -192,6 +212,7 @@ function RematchAllButtonMixin:OnLeave()
 end
 
 function RematchAllButtonMixin:OnMouseDown()
+
     if self:IsEnabled() then
         self.isDown = true
         self:Update()
@@ -241,6 +262,7 @@ function RematchEditBoxMixin:OnLoad()
         self:GetParent():SetText("")
         self:GetParent():ClearFocus()
         self:Hide()
+
         if self:GetParent().Instructions then
             self:GetParent().Instructions:Show()
         end
@@ -253,9 +275,11 @@ end
 
 function RematchEditBoxMixin:OnEditFocusLost()
     self.Clear:SetShown(self:GetText():len()>0)
+
     if self.SearchIcon then
         self.SearchIcon:SetVertexColor(0.6,0.6,0.6)
     end
+
     if self.Instructions then
         self.Instructions:SetShown(self:GetText():len()==0)
     end
@@ -263,9 +287,11 @@ end
 
 function RematchEditBoxMixin:OnEditFocusGained()
     self.Clear:Show()
+
     if self.SearchIcon then
         self.SearchIcon:SetVertexColor(1.0,1.0,1.0)
     end
+
     if self.Instructions then
         self.Instructions:Hide()
     end
@@ -274,9 +300,11 @@ end
 RematchSmallGreyButtonMixin = {}
 
 function RematchSmallGreyButtonMixin:OnLoad()
+
     if self.icon then
         if self.coords then
             local left,right,top,bottom = self.coords:match("^(.+),(.+),(.+),(.+)$")
+
             if tonumber(left) then
                 self:SetIcon(self.icon,tonumber(left),tonumber(right),tonumber(top),tonumber(bottom))
             end
@@ -287,9 +315,11 @@ function RematchSmallGreyButtonMixin:OnLoad()
 end
 
 function RematchSmallGreyButtonMixin:SetIcon(icon,left,right,top,bottom)
+
     if icon then
         self.Icon:SetTexture(icon)
     end
+
     if left then
         self.Icon:SetTexCoord(left,right,top,bottom)
     else
@@ -299,6 +329,7 @@ end
 
 function RematchSmallGreyButtonMixin:SetDirection(direction)
     self.direction = direction
+
     if direction=="up" then
         self:SetIcon("Interface\\AddOns\\Rematch\\textures\\texticons",0.5,0.625,0.25,0.375)
     elseif direction=="down" then
@@ -311,6 +342,7 @@ function RematchSmallGreyButtonMixin:SetDirection(direction)
 end
 
 function RematchSmallGreyButtonMixin:OnEnter()
+
     if self:IsEnabled() then
         rematch.textureHighlight:Show(self.Back,self.Icon)
     end
@@ -321,6 +353,7 @@ function RematchSmallGreyButtonMixin:OnLeave()
 end
 
 function RematchSmallGreyButtonMixin:OnMouseDown()
+
     if self:IsEnabled() then
         self.Icon:SetPoint("CENTER",-1,-2)
         self.Back:SetTexCoord(0.375,0.46875,0.359375,0.453125)
@@ -330,16 +363,19 @@ function RematchSmallGreyButtonMixin:OnMouseDown()
 end
 
 local function delayedSmallGreyButtonHighlight(self)
+
     if self:IsEnabled() then
         rematch.textureHighlight:Show(self.Back,self.Icon)
     end
 end
 
 function RematchSmallGreyButtonMixin:OnMouseUp()
+
     if self:IsEnabled() then
         self.Icon:SetPoint("CENTER")
         self.Back:SetTexCoord(0.375,0.46875,0.25,0.34375)
         self.Icon:SetVertexColor(1,1,1)
+
         if self:IsMouseMotionFocus() then
             rematch.timer:Start(0,delayedSmallGreyButtonHighlight,self)
         end
@@ -365,6 +401,7 @@ function RematchGreyPanelButtonMixin:SetText(text)
 end
 
 function RematchGreyPanelButtonMixin:OnEnter()
+
     if self:IsEnabled() then
         self.Highlight:Show()
     end
@@ -375,11 +412,13 @@ function RematchGreyPanelButtonMixin:OnLeave()
 end
 
 function RematchGreyPanelButtonMixin:OnMouseDown()
+
     if self:IsEnabled() then
         local coord = self.coord and C.GREY_BUTTON_COORDS[self.coord] or C.GREY_BUTTON_COORDS["80x24"]
         self.Back:SetTexCoord(coord.Down[1],coord.Down[2],coord.Down[3],coord.Down[4])
         self.Highlight:SetTexCoord(coord.Down[1],coord.Down[2],coord.Down[3],coord.Down[4])
         self.Text:SetPoint("CENTER",-1,-2)
+
         if self.Arrow then
             self.Arrow:SetPoint("RIGHT",-6,-2)
         end
@@ -391,6 +430,7 @@ function RematchGreyPanelButtonMixin:OnMouseUp()
     self.Back:SetTexCoord(coord.Up[1],coord.Up[2],coord.Up[3],coord.Up[4])
     self.Highlight:SetTexCoord(coord.Up[1],coord.Up[2],coord.Up[3],coord.Up[4])
     self.Text:SetPoint("CENTER")
+
     if self.Arrow then
         self.Arrow:SetPoint("RIGHT",-5,0)
         self.Arrow:SetShown(not self.noArrow)
@@ -409,6 +449,7 @@ RematchTextureMouseMixin = {}
 
 function RematchTextureMouseMixin:OnEnter()
     rematch.textureHighlight:Show(self)
+
     if self.tooltipTitle or self.tooltipBody then
         rematch.tooltip:ShowSimpleTooltip(self,self.tooltipTitle,self.tooltipBody)
     end
@@ -416,6 +457,7 @@ end
 
 function RematchTextureMouseMixin:OnLeave()
     rematch.textureHighlight:Hide()
+
     if self.tooltipTitle or self.tooltipBody then
         rematch.tooltip:Hide()
     end
@@ -426,8 +468,10 @@ function RematchTextureMouseMixin:OnMouseDown()
 end
 
 function RematchTextureMouseMixin:OnMouseUp()
+
     if self:IsMouseMotionFocus() then
         rematch.textureHighlight:Show(self)
+
         if self.OnClick then
             self.OnClick(self,GetMouseButtonClicked())
         end
@@ -453,6 +497,7 @@ function RematchColorSwatchMixin:OnMouseDown()
 end
 
 function RematchColorSwatchMixin:OnMouseUp()
+
     if self:IsMouseMotionFocus() then
         rematch.textureHighlight:Show(self.Border)
     end
@@ -460,8 +505,10 @@ end
 
 function RematchColorSwatchMixin:SetColor(color)
     self.color = color
+
     if color then
         local r,g,b = rematch.utils:HexToRGB(color)
+
         if r and g and b then
             self.Color:SetTexture("Interface\\ChatFrame\\ChatFrameBackground")
             self.Color:SetVertexColor(r,g,b)
@@ -479,10 +526,12 @@ RematchRoundButtonMixin = {}
 function RematchRoundButtonMixin:OnLoad()
     self.SetTexture = function(self,texture)
         self.Texture:SetTexture(texture)
+
         if self.Highlight then
             self.Highlight:SetTexture(texture)
         end
     end
+
     if self.icon then
         self:SetTexture(self.icon)
     end
@@ -507,6 +556,7 @@ function RematchNotesButtonMixin:OnMouseDown()
 end
 
 function RematchNotesButtonMixin:OnMouseUp()
+
     if self:IsMouseMotionFocus() then
         local parent = self:GetParent()
         rematch.textureHighlight:Show(self,parent.Back)
@@ -520,6 +570,7 @@ end
 RematchHeaderListButtonMixin = {}
 
 function RematchHeaderListButtonMixin:SetBack()
+
     if rematch.layout:GetMode(C.CURRENT)==1 then
         self.Back:SetTexCoord(0,0.611328125,0.5,0.90625)
     else
@@ -529,6 +580,7 @@ end
 
 function RematchHeaderListButtonMixin:SetExpanded(isExpanded,isSearching)
     local desaturate,left,right,top,bottom = false
+
     if isSearching then
         left,right,top,bottom = 0.8515625,0.902343750,0,0.40625
         desaturate = true
@@ -537,6 +589,7 @@ function RematchHeaderListButtonMixin:SetExpanded(isExpanded,isSearching)
     else
         left,right,top,bottom = 0.75,0.80078125,0,0.40625
     end
+
     self.ExpandIcon:SetTexCoord(left,right,top,bottom)
     self.ExpandIcon:SetDesaturated(desaturate)
 end
@@ -545,11 +598,13 @@ RematchStretchTabMixin = {}
 
 function RematchStretchTabMixin:SetSelected(isSelected)
     self.isSelected = isSelected
+
     if isSelected then
         self.Left:SetTexCoord(0.375,0.40625,0.75,0.84375)
         self.Mid:SetTexCoord(0.40625,0.48828125,0.75,0.84375)
         self.Right:SetTexCoord(0.48828125,0.51953125,0.75,0.84375)
         self.Text:SetTextColor(1,1,1)
+
         for i=1,3 do
             self.Highlights[i]:Hide()
         end
@@ -571,8 +626,10 @@ function RematchStretchTabMixin:SetText(text)
 end
 
 function RematchStretchTabMixin:OnEnter()
+
     if not self.isSelected then
         self.Text:SetTextColor(1,1,1)
+
         for i=1,3 do
             self.Highlights[i]:Show()
         end
@@ -580,8 +637,10 @@ function RematchStretchTabMixin:OnEnter()
 end
 
 function RematchStretchTabMixin:OnLeave()
+
     if not self.isSelected then
         self.Text:SetTextColor(1,0.82,0)
+
         for i=1,3 do
             self.Highlights[i]:Hide()
         end
@@ -589,6 +648,7 @@ function RematchStretchTabMixin:OnLeave()
 end
 
 function RematchStretchTabMixin:OnMouseDown()
+
     if not self.isSelected then
         self.Text:SetPoint("CENTER",-1,-2)
     end
@@ -615,10 +675,13 @@ function RematchPetTextureMixin:OnMouseDown()
 end
 
 function RematchPetTextureMixin:OnMouseUp(button)
+
     if self:IsMouseMotionFocus() then
         rematch.textureHighlight:Show(self)
+
         if button~="RightButton" then
             local petInfo = rematch.petInfo:Fetch(self.petID)
+
             if petInfo.isValid then
                 rematch.cardManager:OnClick(rematch.petCard,self,self.petID)
             end

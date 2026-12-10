@@ -1,20 +1,6 @@
-
-
-
-
-
-
-
-
-
-
-
-
 local ACEHOOK_MAJOR, ACEHOOK_MINOR = "AceHook-3.0", 9
 local AceHook, oldminor = LibStub:NewLibrary(ACEHOOK_MAJOR, ACEHOOK_MINOR)
-
-if not AceHook then return end 
-
+if not AceHook then return end
 AceHook.embeded = AceHook.embeded or {}
 AceHook.registry = AceHook.registry or setmetatable({}, {__index = function(tbl, key) tbl[key] = {} return tbl[key] end })
 AceHook.handlers = AceHook.handlers or {}
@@ -22,32 +8,20 @@ AceHook.actives = AceHook.actives or {}
 AceHook.scripts = AceHook.scripts or {}
 AceHook.onceSecure = AceHook.onceSecure or {}
 AceHook.hooks = AceHook.hooks or {}
-
-
 local registry = AceHook.registry
 local handlers = AceHook.handlers
 local actives = AceHook.actives
 local scripts = AceHook.scripts
 local onceSecure = AceHook.onceSecure
-
-
 local pairs, next, type = pairs, next, type
 local format = string.format
 local assert, error = assert, error
-
-
 local issecurevariable, hooksecurefunc = issecurevariable, hooksecurefunc
 local _G = _G
-
-
 local donothing, createHook, hook
-
 local protectedScripts = {
 	OnClick = true,
 }
-
-
-
 local mixins = {
 	"Hook", "SecureHook",
 	"HookScript", "SecureHookScript",
@@ -56,24 +30,17 @@ local mixins = {
 	"RawHook", "RawHookScript"
 }
 
-
-
-
-
 function AceHook:Embed( target )
+
 	for k, v in pairs( mixins ) do
 		target[v] = self[v]
 	end
+
 	self.embeded[target] = true
-	
 	target.hooks = target.hooks or {}
+
 	return target
 end
-
-
-
-
-
 
 function AceHook:OnEmbedDisable( target )
 	target:UnhookAll()
@@ -82,9 +49,10 @@ end
 function createHook(self, handler, orig, secure, failsafe)
 	local uid
 	local method = type(handler) == "string"
+
 	if failsafe and not secure then
-		
 		uid = function(...)
+
 			if actives[uid] then
 				if method then
 					self[handler](self, ...)
@@ -92,24 +60,24 @@ function createHook(self, handler, orig, secure, failsafe)
 					handler(...)
 				end
 			end
+
 			return orig(...)
 		end
-		
 	else
-		
 		uid = function(...)
+
 			if actives[uid] then
 				if method then
 					return self[handler](self, ...)
 				else
 					return handler(...)
 				end
-			elseif not secure then 
+			elseif not secure then
 				return orig(...)
 			end
 		end
-		
 	end
+
 	return uid
 end
 
@@ -117,41 +85,45 @@ function donothing() end
 
 function hook(self, obj, method, handler, script, secure, raw, forceSecure, usage)
 	if not handler then handler = method end
-
-	
 	assert(not script or type(script) == "boolean")
 	assert(not secure or type(secure) == "boolean")
 	assert(not raw or type(raw) == "boolean")
 	assert(not forceSecure or type(forceSecure) == "boolean")
 	assert(usage)
 
-	
 	if obj and type(obj) ~= "table" then
 		error(format("%s: 'object' - nil or table expected got %s", usage, type(obj)), 3)
 	end
+
 	if type(method) ~= "string" then
 		error(format("%s: 'method' - string expected got %s", usage, type(method)), 3)
 	end
+
 	if type(handler) ~= "string" and type(handler) ~= "function" then
 		error(format("%s: 'handler' - nil, string, or function expected got %s", usage, type(handler)), 3)
 	end
+
 	if type(handler) == "string" and type(self[handler]) ~= "function" then
 		error(format("%s: 'handler' - Handler specified does not exist at self[handler]", usage), 3)
 	end
+
 	if script then
 		if not obj or not obj.GetScript or not obj:HasScript(method) then
 			error(format("%s: You can only hook a script on a frame object", usage), 3)
 		end
+
 		if not secure and obj.IsProtected and obj:IsProtected() and protectedScripts[method] then
 			error(format("Cannot hook secure script %q; Use SecureHookScript(obj, method, [handler]) instead.", method), 3)
 		end
 	else
 		local issecure
+
 		if obj then
 			issecure = onceSecure[obj] and onceSecure[obj][method] or issecurevariable(obj, method)
 		else
 			issecure = onceSecure[method] or issecurevariable(method)
 		end
+
 		if issecure then
 			if forceSecure then
 				if obj then
@@ -167,6 +139,7 @@ function hook(self, obj, method, handler, script, secure, raw, forceSecure, usag
 	end
 
 	local uid
+
 	if obj then
 		uid = registry[self][obj] and registry[self][obj][method]
 	else
@@ -175,29 +148,31 @@ function hook(self, obj, method, handler, script, secure, raw, forceSecure, usag
 
 	if uid then
 		if actives[uid] then
-			
-			
-			
 		end
 
-		if handlers[uid] == handler then 
+		if handlers[uid] == handler then
 			actives[uid] = true
+
 			return
-		elseif obj then 
+		elseif obj then
 			if self.hooks and self.hooks[obj] then
 				self.hooks[obj][method] = nil
 			end
+
 			registry[self][obj][method] = nil
 		else
 			if self.hooks then
 				self.hooks[method] = nil
 			end
+
 			registry[self][method] = nil
 		end
+
 		handlers[uid], actives[uid], scripts[uid] = nil, nil, nil
 	end
 
 	local orig
+
 	if script then
 		orig = obj:GetScript(method) or donothing
 	elseif obj then
@@ -248,29 +223,8 @@ function hook(self, obj, method, handler, script, secure, raw, forceSecure, usag
 	actives[uid], handlers[uid], scripts[uid] = true, handler, script and true or nil
 end
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 function AceHook:Hook(object, method, handler, hookSecure)
+
 	if type(object) == "string" then
 		method, handler, hookSecure, object = object, method, handler, nil
 	end
@@ -282,34 +236,8 @@ function AceHook:Hook(object, method, handler, hookSecure)
 	hook(self, object, method, handler, false, false, false, hookSecure or false, "Usage: Hook([object], method, [handler], [hookSecure])")
 end
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 function AceHook:RawHook(object, method, handler, hookSecure)
+
 	if type(object) == "string" then
 		method, handler, hookSecure, object = object, method, handler, nil
 	end
@@ -321,18 +249,8 @@ function AceHook:RawHook(object, method, handler, hookSecure)
 	hook(self, object, method, handler, false, false, true, hookSecure or false,  "Usage: RawHook([object], method, [handler], [hookSecure])")
 end
 
-
-
-
-
-
-
-
-
-
-
-
 function AceHook:SecureHook(object, method, handler)
+
 	if type(object) == "string" then
 		method, handler, object = object, method, nil
 	end
@@ -340,82 +258,21 @@ function AceHook:SecureHook(object, method, handler)
 	hook(self, object, method, handler, false, true, false, false,  "Usage: SecureHook([object], method, [handler])")
 end
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 function AceHook:HookScript(frame, script, handler)
 	hook(self, frame, script, handler, true, false, false, false,  "Usage: HookScript(object, method, [handler])")
 end
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 function AceHook:RawHookScript(frame, script, handler)
 	hook(self, frame, script, handler, true, false, true, false, "Usage: RawHookScript(object, method, [handler])")
 end
 
-
-
-
-
-
-
-
-
-
-
-
 function AceHook:SecureHookScript(frame, script, handler)
 	hook(self, frame, script, handler, true, true, false, false, "Usage: SecureHookScript(object, method, [handler])")
 end
 
-
-
-
-
 function AceHook:Unhook(obj, method)
 	local usage = "Usage: Unhook([obj], method)"
+
 	if type(obj) == "string" then
 		method, obj = obj, nil
 	end
@@ -423,11 +280,13 @@ function AceHook:Unhook(obj, method)
 	if obj and type(obj) ~= "table" then
 		error(format("%s: 'obj' - expecting nil or table got %s", usage, type(obj)), 2)
 	end
+
 	if type(method) ~= "string" then
 		error(format("%s: 'method' - expeting string got %s", usage, type(method)), 2)
 	end
 
 	local uid
+
 	if obj then
 		uid = registry[self][obj] and registry[self][obj][method]
 	else
@@ -435,7 +294,6 @@ function AceHook:Unhook(obj, method)
 	end
 
 	if not uid or not actives[uid] then
-		
 		return false
 	end
 
@@ -444,14 +302,12 @@ function AceHook:Unhook(obj, method)
 	if obj then
 		registry[self][obj][method] = nil
 		registry[self][obj] = next(registry[self][obj]) and registry[self][obj] or nil
-
-		
 		if not self.hooks[obj] or not self.hooks[obj][method] then return true end
 
-		if scripts[uid] and obj:GetScript(method) == uid then  
+		if scripts[uid] and obj:GetScript(method) == uid then
 			obj:SetScript(method, self.hooks[obj][method] ~= donothing and self.hooks[obj][method] or nil)
 			scripts[uid] = nil
-		elseif obj and self.hooks[obj] and self.hooks[obj][method] and obj[method] == uid then 
+		elseif obj and self.hooks[obj] and self.hooks[obj][method] and obj[method] == uid then
 			obj[method] = self.hooks[obj][method]
 		end
 
@@ -459,21 +315,20 @@ function AceHook:Unhook(obj, method)
 		self.hooks[obj] = next(self.hooks[obj]) and self.hooks[obj] or nil
 	else
 		registry[self][method] = nil
-
-		
 		if not self.hooks[method] then return true end
 
-		if self.hooks[method] and _G[method] == uid then 
+		if self.hooks[method] and _G[method] == uid then
 			_G[method] = self.hooks[method]
 		end
 
 		self.hooks[method] = nil
 	end
+
 	return true
 end
 
-
 function AceHook:UnhookAll()
+
 	for key, value in pairs(registry[self]) do
 		if type(key) == "table" then
 			for method in pairs(value) do
@@ -485,12 +340,8 @@ function AceHook:UnhookAll()
 	end
 end
 
-
-
-
-
 function AceHook:IsHooked(obj, method)
-	
+
 	if type(obj) == "string" then
 		if registry[self][obj] and actives[registry[self][obj]] then
 			return true, handlers[registry[self][obj]]
@@ -503,7 +354,6 @@ function AceHook:IsHooked(obj, method)
 
 	return false, nil
 end
-
 
 for target, v in pairs( AceHook.embeded ) do
 	AceHook:Embed( target )

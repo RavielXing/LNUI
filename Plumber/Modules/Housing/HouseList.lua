@@ -1,8 +1,6 @@
 local _, addon = ...
-
 local Def = {
 	FrameName = "PlumberHouseListFrame",
-
 	CardWidth = 480,
 	CardHeight = 120,
 	BackgroundWidth = 512,
@@ -10,32 +8,29 @@ local Def = {
 	CardTextPadding = 22,
 	CardSpacing = 10,
 	TextureFile = "Interface/AddOns/Plumber/Art/Housing/HouseListFrame.png",
-
 	CardEffectiveWidth = 368,
 	CardEffectiveHeight = 92,
 };
-
 local Module = {};
-
 do
 	local NeighborhoodMapXTexCoord = {
-
 		[0] = {304/512, 456/512},
 		[2351] = {0/512, 152/512},
 		[2352] = {152/512, 304/512},
 	};
-
 	local HouseListEntryMixin = {};
 
 	function HouseListEntryMixin:SetHouseInfo(houseInfo)
+
 		if houseInfo then
 			self.HouseNameText:SetText(houseInfo.houseName);
 			self.HouseOwnerText:SetText(houseInfo.ownerName);
-
 			local uiMapID = C_Housing.GetUIMapIDForNeighborhood(houseInfo.neighborhoodGUID);
+
 			if not (uiMapID and NeighborhoodMapXTexCoord[uiMapID]) then
 				uiMapID = 0;
 			end
+
 			self.Background:SetTexCoord(0, 1, NeighborhoodMapXTexCoord[uiMapID][1], NeighborhoodMapXTexCoord[uiMapID][2]);
 			self.VisitHouseButton:Show();
 			self.VisitHouseButton:SetupAction(houseInfo.neighborhoodGUID, houseInfo.houseGUID, houseInfo.plotID);
@@ -47,6 +42,7 @@ do
 	local VisitHouseButtonMixin = {};
 
 	function VisitHouseButtonMixin:OnEvent(event)
+
 		if event == "PLAYER_REGEN_ENABLED" then
 			self:Enable();
 		elseif event == "PLAYER_REGEN_DISABLED" then
@@ -61,6 +57,7 @@ do
 	function VisitHouseButtonMixin:OnShow()
 		self:RegisterEvent("PLAYER_REGEN_ENABLED");
 		self:RegisterEvent("PLAYER_REGEN_DISABLED");
+
 		if InCombatLockdown() then
 			self:Disable();
 		else
@@ -83,6 +80,7 @@ do
 			local propagateMouseMotion = true;
 			local propagateMouseClicks = true;
 			local actionButton = addon.AcquireSecureActionButton("HouseList", propagateMouseMotion, propagateMouseClicks);
+
 			if actionButton then
 				actionButton:SetParent(self);
 				actionButton:CoverParent();
@@ -119,35 +117,33 @@ do
 	function Module.CreateEntry(parent)
 		local f = CreateFrame("Frame", nil, parent, "PlumberHouseListFrameEntryTemplate");
 		Mixin(f, HouseListEntryMixin);
-
 		local effectiveWidth = Def.CardEffectiveWidth;
 		local scale = effectiveWidth / Def.CardWidth;
-
 		f:SetSize(effectiveWidth, scale * Def.CardHeight);
 		f.Background:SetTexture(Def.TextureFile);
 		f.Background:SetSize(scale * Def.BackgroundWidth, scale * Def.BackgroundHeight);
 		local offset = 12;
 		f.HouseNameText:SetPoint("TOPLEFT", f, "TOPLEFT", offset + 1, -offset);
 		f.VisitHouseButton:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", offset, offset);
-
 		Mixin(f.VisitHouseButton, VisitHouseButtonMixin);
 		f.VisitHouseButton:OnLoad();
 
 		return f
 	end
 end
-
 do
 	local MainFrame;
 	local MainFrameMixin = {};
 
 	function MainFrameMixin:Release()
+
 		for _, card in ipairs(self.cards) do
 			card:Hide();
 		end
 	end
 
 	function MainFrameMixin:InitWithContextData(name, guid, bnetID, isGuildMember)
+
 		if (not self:IsShown()) and InCombatLockdown() then
 			addon.API.DisplayErrorMessage(addon.L["View Houses In Combat Warning"]);
 		end
@@ -179,6 +175,7 @@ do
 	end
 
 	function MainFrameMixin:OnEvent(event, ...)
+
 		if event == "VIEW_HOUSES_LIST_RECIEVED" then
 			local houseInfoList = ...;
 			self:OnHouseListUpdated(houseInfoList);
@@ -191,23 +188,26 @@ do
 		local headerHeight = 32;
 
 		if houseInfoList and #houseInfoList > 0 then
-
 			for i = 1, 2 do
 				if houseInfoList[i] then
 					local card = self.cards[i];
+
 					if not card then
 						card = Module.CreateEntry(self);
 						self.cards[i] = card;
+
 						if i == 1 then
 							card:SetPoint("TOP", self, "TOP", 0, -headerHeight -Def.CardSpacing);
 						else
 							card:SetPoint("TOP", self.cards[i - 1], "BOTTOM", 0, -Def.CardSpacing);
 						end
 					end
+
 					card:SetHouseInfo(houseInfoList[i]);
 					card:Show();
 				end
 			end
+
 			self.NoHousesText:Hide();
 		else
 			self:Release();
@@ -215,12 +215,12 @@ do
 		end
 
 		local extraHeight = 0;
+
 		if self.ReloadHelper:IsShown() then
 			extraHeight = self.ReloadHelper:GetHeight() + 14;
 		end
 
 		self:SetHeight(headerHeight + numEntries * (Def.CardEffectiveHeight + Def.CardSpacing) + Def.CardSpacing + 7 + extraHeight);
-
 		self:Raise();
 	end
 
@@ -231,6 +231,7 @@ do
 
 	function MainFrameMixin:UpdatePosition()
 		local relativeTo, offset;
+
 		for frameName, offsetX in pairs(FrameCandidates) do
 			if _G[frameName] and _G[frameName]:IsShown() then
 				relativeTo = _G[frameName];
@@ -238,7 +239,9 @@ do
 				break;
 			end
 		end
+
 		self:ClearAllPoints();
+
 		if relativeTo then
 			self:SetPoint("TOPLEFT", relativeTo, "TOPRIGHT", offset, 0);
 		else
@@ -247,6 +250,7 @@ do
 	end
 
 	function Module.InitMainFrame()
+
 		if not MainFrame then
 			MainFrame = CreateFrame("Frame", Def.FrameName, UIParent, "PlumberHouseListFrameTemplate");
 			table.insert(UISpecialFrames, Def.FrameName);
@@ -265,6 +269,7 @@ do
 	end
 
 	function Module.RemoveMainFrame()
+
 		if MainFrame then
 			MainFrame:Hide();
 			MainFrame:Release();
@@ -277,40 +282,35 @@ do
 		MainFrame:InitWithContextData(...);
 	end
 end
-
 do
 	local function OverrideOnClick(self, contextData)
 		local name = UnitPopupSharedUtil.GetFullPlayerName(contextData);
 		local guid = UnitPopupSharedUtil.GetGUID(contextData);
 		local bnetID = contextData.bnetIDAccount;
 		local isGuildMember = contextData.isGuildMember;
-
 		Module.InitWithContextData(name, guid, bnetID, isGuildMember);
 	end
 
 	local function RegisterFrame()
-
 		C_AddOns.LoadAddOn("Blizzard_HouseList");
-
 		UIPanelWindows[Def.FrameName] = {
 			area = "left",
 			pushable = 1,
 		};
-
 		Module.InitMainFrame();
+
 		if _G[Def.FrameName] then
 			_G.HouseListFrame = _G[Def.FrameName];
 		end
 	end
 
 	local function EnableModule(state)
+
 		if state then
 			Module.enabled = true;
-
 			RegisterFrame();
 		elseif Module.enabled then
 			Module.enabled = false;
-
 		end
 	end
 
@@ -327,6 +327,5 @@ do
 			"Housing",
 		},
 	};
-
 	addon.ControlCenter:AddModule(moduleData);
 end

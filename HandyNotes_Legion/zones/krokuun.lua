@@ -1,12 +1,9 @@
-
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local L = ns.locale
 local Map = ns.Map
-
 local Treasure = ns.node.Treasure
 local RareElite = ns.node.RareElite
-
 local Achievement = ns.reward.Achievement
 local Item = ns.reward.Item
 local Mount = ns.reward.Mount
@@ -14,17 +11,13 @@ local Pet = ns.reward.Pet
 local Section = ns.reward.Section
 local Toy = ns.reward.Toy
 local Transmog = ns.reward.Transmog
-
 local POI = ns.poi.POI
-
 local map = Map({id = 830, settings = true})
-
 map.nodes[33307620] = RareElite({
     id = 122912,
     quest = 48562,
     rewards = {Achievement({id = 12078, criteria = 37644})}
 })
-
 map.nodes[38305980] = RareElite({
     id = 122911,
     quest = 48563,
@@ -41,7 +34,6 @@ map.nodes[38305980] = RareElite({
         Transmog({item = 152947, slot = L['plate']})
     }
 })
-
 map.nodes[44000700] = RareElite({
     id = 125824,
     quest = 48561,
@@ -59,13 +51,11 @@ map.nodes[44000700] = RareElite({
     },
     pois = {POI({50201710})}
 })
-
 map.nodes[42406990] = RareElite({
     id = 125820,
     quest = 48666,
     rewards = {Achievement({id = 12078, criteria = 37650})}
 })
-
 map.nodes[45305890] = RareElite({
     id = 124775,
     quest = 48564,
@@ -82,7 +72,6 @@ map.nodes[45305890] = RareElite({
         Transmog({item = 152947, slot = L['plate']})
     }
 })
-
 map.nodes[52803110] = RareElite({
     id = 123464,
     quest = 48565,
@@ -90,7 +79,6 @@ map.nodes[52803110] = RareElite({
         Achievement({id = 12078, criteria = 37641}), Toy({item = 153124})
     }
 })
-
 map.nodes[54708120] = RareElite({
     id = 123689,
     quest = 48628,
@@ -107,13 +95,11 @@ map.nodes[54708120] = RareElite({
         Transmog({item = 152947, slot = L['plate']})
     }
 })
-
 map.nodes[58407610] = RareElite({
     id = 120393,
     quest = 48627,
     rewards = {Achievement({id = 12078, criteria = 37659})}
 })
-
 map.nodes[60901960] = RareElite({
     id = 125388,
     quest = 48629,
@@ -121,7 +107,6 @@ map.nodes[60901960] = RareElite({
         Achievement({id = 12078, criteria = 37652}), Item({item = 153114})
     }
 })
-
 map.nodes[69405740] = RareElite({
     id = 124804,
     quest = 48664,
@@ -139,13 +124,11 @@ map.nodes[69405740] = RareElite({
     },
     pois = {POI({69305940})}
 })
-
 map.nodes[70108140] = RareElite({
     id = 125479,
     quest = 48665,
     rewards = {Achievement({id = 12078, criteria = 37651})}
 })
-
 map.nodes[70503370] = RareElite({
     id = 126419,
     quest = 48667,
@@ -161,7 +144,6 @@ map.nodes[70503370] = RareElite({
         Pet({item = 153055, id = 2119})
     }
 })
-
 map.nodes[51307620] = Treasure({
     quest = 48884,
     requires = ns.requirement.Quest(47994),
@@ -171,21 +153,18 @@ map.nodes[51307620] = Treasure({
         Transmog({item = 153304, slot = L['1h_axe']})
     }
 })
-
 map.nodes[48505890] = Treasure({
     quest = 48886,
     requires = ns.requirement.Quest(47287),
     note = L['lights_judgement_treasure_note'],
     rewards = {Achievement({id = 12074, criteria = 37594})}
 })
-
 map.nodes[62803760] = Treasure({
     quest = 48885,
     requires = ns.requirement.Quest(47287),
     note = L['lights_judgement_treasure_note'],
     rewards = {Achievement({id = 12074, criteria = 37593})}
 })
-
 map.nodes[55907410] = Treasure({
     quest = 49156,
     requires = ns.requirement.Quest(48107),
@@ -195,7 +174,6 @@ map.nodes[55907410] = Treasure({
         Transmog({item = 153283, slot = L['cloth']})
     }
 })
-
 map.nodes[75106980] = Treasure({
     quest = 49154,
     requires = ns.requirement.Quest(48107),
@@ -205,7 +183,6 @@ map.nodes[75106980] = Treasure({
         Transmog({item = 153284, slot = L['cloth']})
     }
 })
-
 local EWSupplies = Class('EWSupplies', Treasure, {
     group = ns.groups.EREDAR_WAR_SUPPLIES,
     label = L['eredar_war_supplies'],
@@ -222,7 +199,6 @@ local EWSupplies = Class('EWSupplies', Treasure, {
         Transmog({item = 152947, slot = L['plate']})
     }
 })
-
 local EWS1 = EWSupplies({quest = 48339, icon = 'chest_pp'})
 local EWS2 = EWSupplies({quest = 47999, icon = 'chest_yw'})
 local EWS3 = EWSupplies({quest = 48000, icon = 'chest_bl'})
@@ -230,7 +206,6 @@ local EWS4 = EWSupplies({quest = 47753, icon = 'chest_rd'})
 local EWS5 = EWSupplies({quest = 47752, icon = 'chest_gn'})
 local EWS6 = EWSupplies({quest = 48336, icon = 'chest_tl'})
 local EWS7 = EWSupplies({quest = 47997, icon = 'chest_pk'})
-
 map.nodes[73503450] = EWS1
 map.nodes[70503080] = EWS1
 map.nodes[66003520] = EWS1
@@ -332,7 +307,6 @@ map.nodes[46508520] = EWS7
 map.nodes[44208640] = EWS7
 map.nodes[42508770] = EWS7
 map.nodes[41608380] = EWS7
-
 map.nodes[66607260] = ns.node.AnomalousAnimal(128007, 1)
 map.nodes[51606380] = ns.node.AnomalousAnimal(128008, 2)
 map.nodes[43005200] = ns.node.AnomalousAnimal(128009, 3)

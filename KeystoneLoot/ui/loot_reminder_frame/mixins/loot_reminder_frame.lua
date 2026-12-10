@@ -1,12 +1,10 @@
 local AddonName, KeystoneLoot  = ...;
-
 local Keystone                 = KeystoneLoot.Keystone;
 local Favorites                = KeystoneLoot.Favorites;
 local Query                    = KeystoneLoot.Query;
 local Character                = KeystoneLoot.Character;
 local DB                       = KeystoneLoot.DB;
 local L                        = KeystoneLoot.L;
-
 local SPEC_FRAME_WIDTH         = 180;
 local SPEC_FRAME_HEIGHT        = 90;
 local SPEC_FRAME_SPACING       = 20;
@@ -14,29 +12,24 @@ local FRAME_PADDING            = 20;
 local FRAME_HEADER_HEIGHT      = 80;
 local SPEC_TITLE_HEIGHT        = 24;
 local SPEC_BUTTON_HEIGHT       = 30;
-
 local FULL_GROUP_SIZE          = 5;
 local ADDON_PREFIX             = "KeystoneLoot";
 local MSG_ENTER                = "E";
 local MSG_REPLY                = "R";
 local SEND_DELAY               = 0.5;
 local EVALUATE_DELAY           = 10;
-
 KeystoneLootReminderFrameMixin = {};
 
 function KeystoneLootReminderFrameMixin:OnLoad()
     self:RegisterEvent("PLAYER_ENTERING_WORLD");
     self:RegisterEvent("GROUP_ROSTER_UPDATE");
     self:RegisterForDrag("LeftButton");
-
     C_ChatInfo.RegisterAddonMessagePrefix(ADDON_PREFIX);
-
     self.Inset:Hide();
     self.Bg:SetPoint("TOPLEFT", 0, -6);
     self.Bg:SetPoint("BOTTOMRIGHT", -4, 3);
     self.HeadlineBg:SetVertexColor(0.1, 0.1, 0.1, 1);
     self.AddonLabel:SetText(AddonName);
-
     self.specPool = CreateFramePool("Frame", self.Container, "KeystoneLootReminderSpecTemplate");
     self.groupGuids = {};
     self.partyFavorites = {};
@@ -60,6 +53,7 @@ function KeystoneLootReminderFrameMixin:OnDragStop()
 end
 
 function KeystoneLootReminderFrameMixin:OnEvent(event, ...)
+
     if (event == "PLAYER_ENTERING_WORLD") then
         self:Hide();
         self.challengeMapId = Keystone:GetCurrentChallengeMapId();
@@ -82,6 +76,7 @@ function KeystoneLootReminderFrameMixin:OnEvent(event, ...)
             self:UnregisterEvent("CHALLENGE_MODE_START");
             self:UnregisterEvent("ZONE_CHANGED_NEW_AREA");
             self:RestoreLootSpec();
+
             return;
         end
 
@@ -90,6 +85,7 @@ function KeystoneLootReminderFrameMixin:OnEvent(event, ...)
 
         if (C_ChallengeMode.IsChallengeModeActive()) then
             self.isLocked = true;
+
             return;
         end
 
@@ -103,6 +99,7 @@ function KeystoneLootReminderFrameMixin:OnEvent(event, ...)
         if (not IsInGroup()) then
             self:UnregisterEvent("CHAT_MSG_ADDON");
             self.groupGuids = {};
+
             return;
         end
 
@@ -139,6 +136,7 @@ function KeystoneLootReminderFrameMixin:OnEvent(event, ...)
         end
     elseif (event == "CHAT_MSG_ADDON") then
         local prefix, text, _, sender = ...;
+
         if (prefix == ADDON_PREFIX) then
             self:OnAddonMessage(text, sender);
         end
@@ -147,6 +145,7 @@ end
 
 function KeystoneLootReminderFrameMixin:RestoreLootSpec()
     local previousLootSpecId = DB:Get("previousLootSpecId");
+
     if (previousLootSpecId == nil) then
         return;
     end
@@ -165,6 +164,7 @@ function KeystoneLootReminderFrameMixin:GetGroupGuids()
     if (IsInGroup()) then
         for i = 1, GetNumSubgroupMembers() do
             local guid = UnitGUID("party" .. i);
+
             if (guid) then
                 guids[guid] = true;
             end
@@ -175,12 +175,12 @@ function KeystoneLootReminderFrameMixin:GetGroupGuids()
 end
 
 function KeystoneLootReminderFrameMixin:QueueReply()
+
     if (self.pendingSend) then
         return;
     end
 
     self.pendingSend = true;
-
     C_Timer.After(SEND_DELAY, function()
         self.pendingSend = nil;
         self:SendFavorites(MSG_REPLY);
@@ -188,17 +188,20 @@ function KeystoneLootReminderFrameMixin:QueueReply()
 end
 
 function KeystoneLootReminderFrameMixin:SendFavorites(msgType)
+
     if (not IsInGroup()) then
         return;
     end
 
     local groupClassIds = {};
+
     for i = 1, GetNumSubgroupMembers() do
         local _, _, classId = UnitClass("party" .. i);
         groupClassIds[classId] = true;
     end
 
     local itemIds = {};
+
     if (DB:Get("settings.lootReminder.share")) then
         for _, itemInfo in ipairs(Favorites:GetList(self.challengeMapId, 0, true)) do
             for classId in pairs(Query:GetItemInfo(itemInfo.itemId).classes) do
@@ -215,26 +218,31 @@ function KeystoneLootReminderFrameMixin:SendFavorites(msgType)
 end
 
 function KeystoneLootReminderFrameMixin:OnAddonMessage(text, sender)
+
     if (sender == UnitName("player") .. "-" .. GetNormalizedRealmName()) then
         return;
     end
 
     local msgType, challengeMapId, itemList = string.match(text, "^(%a):(%d+):(.*)$");
+
     if (not msgType) then
         return;
     end
 
     local guid = UnitGUID(Ambiguate(sender, "none"));
+
     if (not guid) then
         return;
     end
 
     local itemIds = {};
+
     for itemId in string.gmatch(itemList, "%d+") do
         table.insert(itemIds, tonumber(itemId));
     end
 
     challengeMapId = tonumber(challengeMapId);
+
     if (not self.partyFavorites[challengeMapId]) then
         self.partyFavorites[challengeMapId] = {};
     end
@@ -259,6 +267,7 @@ function KeystoneLootReminderFrameMixin:OnAddonMessage(text, sender)
 end
 
 function KeystoneLootReminderFrameMixin:HasAllMessages()
+
     if (not self.partyFavorites[self.challengeMapId]) then
         return false;
     end
@@ -273,6 +282,7 @@ function KeystoneLootReminderFrameMixin:HasAllMessages()
 end
 
 function KeystoneLootReminderFrameMixin:IsGroupComplete()
+
     if (GetNumGroupMembers() ~= FULL_GROUP_SIZE) then
         return false;
     end
@@ -293,6 +303,7 @@ function KeystoneLootReminderFrameMixin:IsGroupComplete()
 end
 
 function KeystoneLootReminderFrameMixin:CheckGroup()
+
     if (self.isLocked or self.isEvaluated) then
         return;
     end
@@ -313,6 +324,7 @@ function KeystoneLootReminderFrameMixin:CheckGroup()
 
     if (self:HasAllMessages()) then
         self:Evaluate();
+
         return;
     end
 
@@ -355,6 +367,7 @@ function KeystoneLootReminderFrameMixin:GetPartyItems()
 end
 
 function KeystoneLootReminderFrameMixin:Open(itemList, allSpecItems, isParty)
+
     if (not next(itemList)) then
         return;
     end
@@ -362,17 +375,16 @@ function KeystoneLootReminderFrameMixin:Open(itemList, allSpecItems, isParty)
     self.isParty = isParty;
     self.Title:SetText(isParty and L["Your group needs loot from here"] or L["Correct loot specialization set?"]);
     self.specPool:ReleaseAll();
-
     local lootSpecId = Character:GetLootSpecId()
-
-    
     local sortedSpecs = {};
+
     for favoSpecId in pairs(itemList) do
         table.insert(sortedSpecs, favoSpecId);
     end
-    table.sort(sortedSpecs);
 
+    table.sort(sortedSpecs);
     local PrevFrame = nil;
+
     for _, favoSpecId in ipairs(sortedSpecs) do
         local entry = itemList[favoSpecId];
         local SpecFrame = self.specPool:Acquire();
@@ -389,19 +401,18 @@ function KeystoneLootReminderFrameMixin:Open(itemList, allSpecItems, isParty)
         PrevFrame = SpecFrame;
     end
 
-    
     local numSpecs = #sortedSpecs;
     local totalWidth = FRAME_PADDING * 2 + numSpecs * SPEC_FRAME_WIDTH + (numSpecs - 1) * SPEC_FRAME_SPACING;
     local totalHeight = FRAME_HEADER_HEIGHT + SPEC_TITLE_HEIGHT + SPEC_FRAME_HEIGHT + SPEC_BUTTON_HEIGHT;
-
-    
     local numShared = 0;
+
     for _ in pairs(allSpecItems) do
         numShared = numShared + 1;
     end
 
     if (numShared > 0) then
         local text;
+
         if (numShared == 1) then
             text = L["+1 item dropping for all specs."];
         else
@@ -427,12 +438,14 @@ function KeystoneLootReminderFrameMixin:Open(itemList, allSpecItems, isParty)
 end
 
 function KeystoneLootReminderFrameMixin:UpdateLootSpec(lootSpecId)
+
     for SpecFrame in self.specPool:EnumerateActive() do
         SpecFrame:UpdateLootSpec(lootSpecId);
     end
 end
 
 hooksecurefunc("SetLootSpecialization", function(newLootSpecId)
+
     if (not KeystoneLootReminderFrame:IsShown()) then
         return;
     end

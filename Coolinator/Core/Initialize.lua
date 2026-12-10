@@ -1,15 +1,13 @@
-
 local addonTable = select(2, ...)
-
 addonTable.CallbackRegistry = CreateFromMixins(CallbackRegistryMixin)
 addonTable.CallbackRegistry:OnLoad()
 addonTable.CallbackRegistry:GenerateCallbackEvents(addonTable.Constants.Events)
-
 local hidden = CreateFrame("Frame")
 hidden:Hide()
 addonTable.hiddenFrame = hidden
 
 local function ImportExisting()
+
   if not C_CooldownViewer then
     return
   end
@@ -17,19 +15,22 @@ local function ImportExisting()
   local spec = addonTable.Utilities.GetSpecID()
   local existing = addonTable.Core.GetExistingLayoutName()
   local assignments = addonTable.Config.Get(addonTable.Config.Options.DESIGN_ASSIGNMENTS)
-  
+
   if existing and (assignments[spec] == nil or assignments[spec] == addonTable.Constants.DefaultName) then
     local designs = addonTable.Config.Get(addonTable.Config.Options.DESIGNS)[spec]
     local newName = addonTable.Locales.IMPORTED_X:format(existing)
     local new = addonTable.Core.GenerateCoolinatorLayoutFromExisting(existing)
+
     if not new.entries[1] or #new.entries[1].entries == 0 then
       return
     end
+
     designs[newName] = new
     assignments[spec] = newName
 
     return true
   end
+
   return false
 end
 
@@ -37,10 +38,13 @@ function addonTable.Core.AutoGenerateActionBarsLayout(name)
   local spec = addonTable.Utilities.GetSpecID()
   local actionBars = addonTable.Config.Get(addonTable.Config.Options.ACTION_BARS)
   local actionBarsAssignments = addonTable.Config.Get(addonTable.Config.Options.ACTION_BARS_ASSIGNMENTS)
+
   if not actionBars[spec] then
     actionBars[spec] = {}
   end
+
   actionBars[spec][name or addonTable.Constants.DefaultName] = addonTable.Core.GenerateDefaultActionBarAuras()
+
   if actionBarsAssignments[spec] == nil then
     actionBarsAssignments[spec] = addonTable.Constants.DefaultName
   end
@@ -50,10 +54,13 @@ function addonTable.Core.AutoGenerateLayout(name)
   local spec = addonTable.Utilities.GetSpecID()
   local hudDesigns = addonTable.Config.Get(addonTable.Config.Options.DESIGNS)
   local hudAssignments = addonTable.Config.Get(addonTable.Config.Options.DESIGN_ASSIGNMENTS)
+
   if not hudDesigns[spec] then
     hudDesigns[spec] = {}
   end
+
   hudDesigns[spec][name or addonTable.Constants.DefaultName] = addonTable.Core.GenerateDefaultCDMLayout()
+
   if hudAssignments[spec] == nil then
     hudAssignments[spec] = addonTable.Constants.DefaultName
   end
@@ -64,30 +71,24 @@ function addonTable.Core.Initialize()
   -- 布局在帧 OnLoad 时就会构建，先缓存一次按键绑定，避免 State.Bindings 为 nil --lnui
   addonTable.State.Bindings = addonTable.Core.StoreKeyBindings() --lnui
   addonTable.SpellEquivalence = addonTable.Core.GenerateSpellOverrides()
-
   addonTable.Config.InitializeData()
   addonTable.SlashCmd.Initialize()
-
   addonTable.Core.MigrateSettings()
-
   addonTable.CustomiseDialog.Initialize()
   addonTable.Designer.Initialize()
-
   CreateFrame("Frame", "CoolinatorPrimaryGroupAnchor")
-
   addonTable.State.UsingMasque = C_AddOns.IsAddOnLoaded("Masque") and addonTable.Config.Get(addonTable.Config.Options.USE_MASQUE)
-
   addonTable.Skins.Initialize()
 end
 
 local function TriggerUpdate()
   addonTable.CurrentNumberFont = addonTable.Core.GetFont()
-
   addonTable.Core.AutoGenerateLayout()
   addonTable.Core.AutoGenerateActionBarsLayout()
   addonTable.SpellEquivalence = addonTable.Core.GenerateSpellOverrides()
   ImportExisting()
   local layout = addonTable.Core.GetCurrentDesign()
+
   if layout then
     addonTable.Core.ApplyPresets(layout)
     addonTable.State.CDM = {auraMap = addonTable.Core.GetCDMMappingAuras()}
@@ -96,7 +97,9 @@ local function TriggerUpdate()
     addonTable.CallbackRegistry:TriggerEvent("Designer.Layout")
   end
 end
+
 addonTable.CallbackRegistry:RegisterCallback("RefreshStateChange", function(_, refreshState)
+
   if refreshState[addonTable.Constants.RefreshReason.Design] then
     TriggerUpdate()
   elseif refreshState[addonTable.Constants.RefreshReason.Reload] then
@@ -106,7 +109,6 @@ end)
 
 -- 登录后（或游戏内启用插件后）的完整初始化，必须等所有文件加载完毕才能执行 --lnui
 local PostLoginInitialize
-
 local frame = CreateFrame("Frame")
 frame:RegisterEvent("ADDON_LOADED")
 frame:RegisterEvent("SPELLS_CHANGED")
@@ -121,10 +123,13 @@ frame:RegisterEvent("UPDATE_SHAPESHIFT_FORM")
 frame:RegisterEvent("LOADING_SCREEN_ENABLED")
 frame:RegisterEvent("PVP_MATCH_STATE_CHANGED") 
 frame:RegisterUnitEvent("UNIT_PET", "player")
+
 if C_EventUtils.IsEventValid("ACTIVE_TALENT_GROUP_CHANGED") then
   frame:RegisterEvent("ACTIVE_TALENT_GROUP_CHANGED")
 end
+
 frame:SetScript("OnEvent", function(_, eventName, data1, data2)
+
   if eventName == "ADDON_LOADED" and data1 == "Coolinator" then
     addonTable.Core.Initialize()
     -- 游戏内通过插件管理启用时 PLAYER_LOGIN 已触发，此时所有文件才刚加载完，在这里补做初始化 --lnui
@@ -138,6 +143,7 @@ frame:SetScript("OnEvent", function(_, eventName, data1, data2)
   elseif eventName == "PLAYER_ENTERING_WORLD"  then
     C_Timer.After(0, function()
       frame:RegisterUnitEvent("UNIT_INVENTORY_CHANGED", "player")
+
       if not data1 and not data2 then
         addonTable.CallbackRegistry:TriggerEvent("Layout")
         addonTable.CallbackRegistry:TriggerEvent("Designer.Layout")
@@ -151,6 +157,7 @@ frame:SetScript("OnEvent", function(_, eventName, data1, data2)
   elseif eventName == "SPELLS_CHANGED" then
     local layout = addonTable.Core.GetCurrentDesign()
     addonTable.State.CDM = addonTable.Core.GetCDMOrderAurasOnly()
+
     if layout then
       addonTable.CallbackRegistry:TriggerEvent("Update.SpellsDisplay")
     end
@@ -169,14 +176,15 @@ end)
 
 PostLoginInitialize = function()
   addonTable.CurrentNumberFont = addonTable.Core.GetFont()
-
   addonTable.Core.AutoGenerateLayout()
   local layout = addonTable.Core.GetCurrentDesign()
+
   if layout then
     addonTable.Core.ApplyPresets(layout)
   end
 
   local actionBars = addonTable.Core.GetCurrentActionBars()
+
   if actionBars then
     for key, mapping in pairs(actionBars.mapping) do
       for _, details in pairs(mapping) do
@@ -189,7 +197,6 @@ PostLoginInitialize = function()
   addonTable.Display.AbilityTracking = addonTable.Utilities.InitFrameWithMixin(UIParent, addonTable.Display.AbilityTrackingMixin)
   addonTable.Display.LayoutManager = addonTable.Utilities.InitFrameWithMixin(UIParent, addonTable.Display.LayoutManagerNextMixin)
   addonTable.Designer.LayoutManager = addonTable.Utilities.InitFrameWithMixin(UIParent, addonTable.Designer.LayoutManagerMixin)
-
   addonTable.Display.ActionBars = addonTable.Utilities.InitFrameWithMixin(UIParent, addonTable.Display.ActionBarsMixin)
   addonTable.Designer.ActionBarsMixin = addonTable.Utilities.InitFrameWithMixin(UIParent, addonTable.Designer.ActionBarsMixin)
 end
@@ -208,6 +215,7 @@ local seen = 4
 startupFrame:SetScript("OnEvent", function(_, eventName)
   startupFrame:UnregisterEvent(eventName)
   seen = seen - 1
+
   if seen == 0 then
     if ImportExisting() then
       local layout = addonTable.Core.GetCurrentDesign()
@@ -215,7 +223,6 @@ startupFrame:SetScript("OnEvent", function(_, eventName)
     end
 
     addonTable.Utilities.SetCVar("cooldownViewerEnabled", "0")
-
     addonTable.CallbackRegistry:TriggerEvent("Layout")
   end
 end)
@@ -224,9 +231,11 @@ function addonTable.Core.GetCurrentDesign()
   local spec = addonTable.Utilities.GetSpecID()
   local assignment = addonTable.Config.Get(addonTable.Config.Options.DESIGN_ASSIGNMENTS)[spec]
   local designs = addonTable.Config.Get(addonTable.Config.Options.DESIGNS)
+
   if not designs[spec] then
     return
   end
+
   return designs[spec][assignment or addonTable.Constants.DefaultName]
 end
 
@@ -234,9 +243,11 @@ function addonTable.Core.GetCurrentActionBars()
   local spec = addonTable.Utilities.GetSpecID()
   local assignment = addonTable.Config.Get(addonTable.Config.Options.ACTION_BARS_ASSIGNMENTS)[spec]
   local designs = addonTable.Config.Get(addonTable.Config.Options.ACTION_BARS)
+
   if not designs[spec] then
     return
   end
+
   return designs[spec][assignment or addonTable.Constants.DefaultName]
 end
 

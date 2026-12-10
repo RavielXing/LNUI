@@ -9,23 +9,18 @@ MDT.mapInfo[dungeonIndex] = {
   englishName = "Den of Nalorakk",
   mapID = 586
 };
-
 MDT:RegisterDungeonLocation(dungeonIndex, {
   zoneIds = { 2437, 2513, 2514, 2564 },
   subzoneAreaIDs = { 16189 },
 })
-
 MDT.dungeonMaps[dungeonIndex] = {
   [0] = "",
   [1] = { customTextures = 'Interface\\AddOns\\'..addonName..'\\Midnight\\Textures\\DenOfNalorakk' },
 }
-
 MDT.dungeonSubLevels[dungeonIndex] = {
   [1] = L["DenOfNalorakk"],
 }
-
 MDT.dungeonTotalCount[dungeonIndex] = { normal = 729 }
-
 MDT.mapPOIs[dungeonIndex] = {
   [1] = {
     [1] = {
@@ -211,7 +206,6 @@ MDT.mapPOIs[dungeonIndex] = {
     },
   },
 };
-
 MDT.dungeonEnemies[dungeonIndex] = {
   [1] = {
     ["name"] = "Spirit of Hunger",

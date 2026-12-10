@@ -1,17 +1,12 @@
-
 local ADDON_NAME, ns = ...
 local Group = ns.Group
 local L = ns.locale
 local Class = ns.Class
-
 local Collectible = ns.node.Collectible
-
 local Achievement = ns.reward.Achievement
 local Mount = ns.reward.Mount
 local Transmog = ns.reward.Transmog
-
 ns.expansion = 6
-
 ns.groups.ANCIENT_NO_MORE = Group('ancient_no_more', 874578,
     {defaults = ns.GROUP_HIDDEN})
 ns.groups.ARCHAEOLOGY_TREASURE = Group('archaeology_treasure', 'chest_bn',
@@ -42,7 +37,6 @@ ns.groups.OFFERING = Group('offering', 'chest_gn', {defaults = ns.GROUP_HIDDEN})
 ns.groups.PEPE = Group('pepe', 1044996, {defaults = ns.GROUP_HIDDEN})
 ns.groups.PROVE_YOUR_STRENGTH = Group('prove_your_strength', 975743,
     {defaults = ns.GROUP_HIDDEN})
-
 ns.groups.SHRINES_OF_TEROKK = Group('shrines_of_terokk', 'chest_pk',
     {defaults = ns.GROUP_HIDDEN})
 ns.groups.SONG_OF_SILENCE = Group('song_of_silence', 136005,
@@ -59,13 +53,11 @@ ns.groups.WRITING_IN_THE_SNOW = Group('writing_in_the_snow', 133680,
     {defaults = ns.GROUP_HIDDEN})
 ns.groups.YOU_HAVE_BEEN_RYLAKINATED = Group('you_have_been_rylakinated', 894222,
     {defaults = ns.GROUP_HIDDEN})
-
 ns.node.Squirrel = Class('Squirrel', Collectible, {
     group = ns.groups.SQUIRRELS,
     icon = 237182,
     note = L['squirrels_note']
 })
-
 local WORLD_BOSS_ENCOUNTER_IDS = {
     [1291] = {
         Achievement({id = 9423, criteria = 25768}),
@@ -124,14 +116,14 @@ local WORLD_BOSS_ENCOUNTER_IDS = {
         Transmog({item = 115436, slot = L['plate']})
     }
 }
-
 ns.hooks.encounter.Add(nil, WORLD_BOSS_ENCOUNTER_IDS)
-
 hooksecurefunc(EncounterJournalPinMixin, 'OnMouseEnter', function(self)
+
     if self and self.encounterID and self.encounterID == 1262 then
         local template = format('%sWorldMapPinTemplate', ADDON_NAME)
         ns.poi.POI({37183845}):Render(self:GetMap(), template)
     end
+
     GameTooltip:Show()
 end)
 

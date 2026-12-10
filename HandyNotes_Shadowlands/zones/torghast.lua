@@ -1,11 +1,7 @@
-
 local ADDON_NAME, ns = ...
-
 local L = ns.locale
 local Map = ns.Map
-
 local Node = ns.node.Node
-
 local Achievement = ns.reward.Achievement
 local Item = ns.reward.Item
 local Mount = ns.reward.Mount
@@ -15,11 +11,8 @@ local Spacer = ns.reward.Spacer
 local Title = ns.reward.Title
 local Toy = ns.reward.Toy
 local Transmog = ns.reward.Transmog
-
 local NIGHTFAE = ns.covenants.FAE
-
 local map = Map({id = 1911, settings = true, secret = true})
-
 map.nodes[53284528] = Node({
     label = L['torghast_the_tower_of_the_damned'],
     sublabel = L['torghast_reward_sublabel'],
@@ -55,7 +48,6 @@ map.nodes[53284528] = Node({
         Mount({item = 188700, id = 1565})
     }
 })
-
 map.nodes[57284528] = Node({
     label = L['torghast_the_tower_of_the_damned'],
     sublabel = L['torghast_reward_sublabel'],
@@ -79,7 +71,6 @@ map.nodes[57284528] = Node({
         Transmog({item = 187101})
     }
 })
-
 map.nodes[55285000] = Node({
     label = L['torghast_the_tower_of_the_damned'],
     sublabel = L['torghast_reward_sublabel'],
@@ -133,7 +124,6 @@ map.nodes[55285000] = Node({
         Title({id = 450, criteria = 15324, pattern = '{player}, {title}'})
     }
 })
-
 map.nodes[47731915] = Node({
     label = L['skoldus_hall'],
     sublabel = L['torghast_reward_sublabel'],
@@ -169,7 +159,6 @@ map.nodes[47731915] = Node({
         Pet({item = 183194, id = 3033})
     }
 })
-
 map.nodes[55191700] = Node({
     label = L['fracture_chambers'],
     sublabel = L['torghast_reward_sublabel'],
@@ -200,7 +189,6 @@ map.nodes[55191700] = Node({
         Achievement({id = 15322, criteria = 52848})
     }
 })
-
 map.nodes[63001915] = Node({
     label = L['the_soulforges'],
     sublabel = L['torghast_reward_sublabel'],
@@ -236,7 +224,6 @@ map.nodes[63001915] = Node({
         Pet({item = 183194, id = 3033})
     }
 })
-
 map.nodes[73943537] = Node({
     label = L['coldheart_interstitia'],
     sublabel = L['torghast_reward_sublabel'],
@@ -271,7 +258,6 @@ map.nodes[73943537] = Node({
         Pet({item = 183116, id = 3027})
     }
 })
-
 map.nodes[75474699] = Node({
     label = L['mortregar'],
     sublabel = L['torghast_reward_sublabel'],
@@ -304,7 +290,6 @@ map.nodes[75474699] = Node({
         Pet({item = 183195, id = 3034})
     }
 })
-
 map.nodes[73845861] = Node({
     label = L['the_upper_reaches'],
     sublabel = L['torghast_reward_sublabel'],
@@ -339,7 +324,6 @@ map.nodes[73845861] = Node({
         Pet({item = 183194, id = 3033})
     }
 })
-
 map.nodes[62947482] = Node({
     label = L['adamant_vaults'],
     icon = 3853943,
@@ -361,7 +345,6 @@ map.nodes[62947482] = Node({
         Achievement({id = 15324, criteria = 52871})
     }
 })
-
 map.nodes[55197712] = Node({
     label = L['twisting_corridors'],
     icon = 3717273,
@@ -377,7 +360,6 @@ map.nodes[55197712] = Node({
         Achievement({id = 15324, criteria = 52872})
     }
 })
-
 map.nodes[47447453] = Node({
     label = L['the_jailers_gauntlet'],
     note = L['the_jailers_gauntlet_note'],
@@ -393,7 +375,6 @@ map.nodes[47447453] = Node({
         Achievement({id = 15324, criteria = 52873})
     }
 })
-
 map.nodes[36044728] = Node({
     label = L['the_box_of_many_things'],
     note = L['the_box_of_many_things_note'],
@@ -407,7 +388,6 @@ map.nodes[36044728] = Node({
         Section(L['many_many_things_section']), Pet({item = 186551, id = 3132})
     }
 })
-
 map.nodes[15786023] = Node({
     label = L['the_runecarver'],
     icon = 607854,

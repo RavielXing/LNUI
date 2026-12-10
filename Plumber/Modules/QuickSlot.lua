@@ -4,11 +4,9 @@ local API = addon.API;
 local UIFrameFade = API.UIFrameFade;
 local GetDBBool = addon.GetDBBool;
 local CooldownUtil = addon.CooldownUtil;
-
 local ACTION_BUTTON_SIZE = 46;
 local ACTION_BUTTON_GAP = 4;
 local REPOSITION_BUTTON_OFFSET = 46;
-
 local UnitCastingInfo = UnitCastingInfo;
 local UnitChannelInfo = UnitChannelInfo;
 local InCombatLockdown = InCombatLockdown;
@@ -19,7 +17,6 @@ local CreateFrame = CreateFrame;
 local tinsert = table.insert;
 local atan2 = math.atan2;
 local ipairs = ipairs;
-
 local QuickSlot = CreateFrame("Frame", nil, UIParent);
 do
 	addon.QuickSlot = QuickSlot;
@@ -40,6 +37,7 @@ local ContextMenu;
 
 local function ContextMenu_EditMode_OnClick(self, button)
 	QuickSlot:EnableEditMode(true);
+
 	return true
 end
 
@@ -47,6 +45,7 @@ local function ContextMenu_HighContrast_OnClick(self, button)
 	local state = not GetDBBool("QuickSlotHighContrastMode");
 	addon.SetDBValue("QuickSlotHighContrastMode", state);
 	QuickSlot:UseHighContrast(state);
+
 	return false
 end
 
@@ -54,7 +53,6 @@ local ContextMenuData = {
 	{text = L["Quick Slot Reposition"], onClickFunc = ContextMenu_EditMode_OnClick},
 	{text = L["Quick Slot High Contrast Mode"], onClickFunc = ContextMenu_HighContrast_OnClick,},
 };
-
 local Positioner = CreateFrame("Frame", nil, UIParent);
 Positioner.alpha = 0;
 Positioner:Hide();
@@ -64,7 +62,6 @@ Positioner.buttonGap = 8;
 Positioner.fromRadian = 0;
 
 function Positioner:GetButtonGap()
-
 	return 8
 end
 
@@ -76,6 +73,7 @@ function Positioner:GetButtonCenterGap()
 	local radius = self:GetRadius();
 	local gapArc = self.buttonGap + self.buttonSize;
 	local radianGap = gapArc/radius;
+
 	return radianGap
 end
 
@@ -84,6 +82,7 @@ function Positioner:GetButtonSpan(numActiveButtons)
 end
 
 function Positioner:GetCustomPosition()
+
 	if self.db then
 		return self.db.quickslot_PositionX, self.db.quickslot_PositionY
 	end
@@ -99,6 +98,7 @@ function Positioner:GetFromRadian()
 end
 
 function Positioner:SetFromRadian(radian)
+
 	if type(radian) ~= "number" then
 		radian = 0;
 	end
@@ -109,6 +109,7 @@ function Positioner:SetFromRadian(radian)
 		radian = snappedRadian;
 	else
 		snappedRadian = math.rad(-60) + self:GetButtonRadianByIndex(-1);
+
 		if radian < snappedRadian then
 			radian = snappedRadian;
 		end
@@ -116,6 +117,7 @@ function Positioner:SetFromRadian(radian)
 
 	for i = 0, 1 do
 		snappedRadian = self:GetButtonRadianByIndex(i);
+
 		if radian < snappedRadian + 0.043 and radian > snappedRadian - 0.043 then
 			radian = snappedRadian;
 		end
@@ -130,6 +132,7 @@ end
 
 function Positioner:GetEditButtonRadian()
 	local radius = self:GetRadius();
+
 	return self.fromRadian + (self.buttonSize)/radius;
 end
 
@@ -144,6 +147,7 @@ end
 function Positioner:GetRadianPerButton()
 	local radius = self:GetRadius();
 	local radianPerButton = self.buttonSize/radius;
+
 	return radianPerButton
 end
 
@@ -153,10 +157,12 @@ end
 
 function Positioner:OnUpdate_FadeIn(elapsed)
 	self.alpha = self.alpha + elapsed*5;
+
 	if self.alpha >= 1 then
 		self.alpha = 1;
 		self:SetScript("OnUpdate", nil);
 	end
+
 	self:SetAlpha(self.alpha);
 end
 
@@ -167,22 +173,27 @@ function Positioner:FadeInGuideLine()
 end
 
 function Positioner:OnUpdate_FadeOut(elapsed)
+
 	if self.t < 0.5 then
 		self.t = self.t + elapsed;
+
 		return
 	end
 
 	self.alpha = self.alpha - elapsed*2;
+
 	if self.alpha <= 0 then
 		self.alpha = 0;
 		self.t = nil;
 		self:Hide();
 		self:SetScript("OnUpdate", nil);
 	end
+
 	self:SetAlpha(self.alpha);
 end
 
 function Positioner:FadeOutGuideLine()
+
 	if not self.t then
 		if self.alpha >= 0.8 then
 			self.t = 0;
@@ -190,37 +201,36 @@ function Positioner:FadeOutGuideLine()
 			self.t = 1;
 		end
 	end
+
 	self:SetScript("OnUpdate", self.OnUpdate_FadeOut);
 end
 
 function Positioner:ShowGuideLineCircle(state)
 	self.showingGuideLine = state;
+
 	if state then
 		if not self.GuideLineCircle then
 			self.GuideLineCircle = addon.CreateArc(self);
 			self.GuideLineCircle:SetThickness(2);
 			self.GuideLineCircle:SetPoint("CENTER", UIParent, "CENTER", 0, 0);
-
 			local buttonRadian = self:GetRadianPerButton();
 			local toRdian = math.rad(-45.5) + buttonRadian*0.5;
 			local fromRadian = math.rad(30.5) - buttonRadian*0.5;
 			self.GuideLineCircle:SetToRadian(toRdian);
 			self.GuideLineCircle:SetFromRadian(fromRadian);
 			self.GuideLineCircle:SetAlpha(0.5);
-
 		end
 
 		local radius = self:GetRadius();
 		self.GuideLineCircle:SetRadius(radius);
-
 		self:FadeInGuideLine();
 	else
-
 		self:FadeOutGuideLine();
 	end
 end
 
 function Positioner:SetCircleMaskPosition(x, y)
+
 	if self.CircleMask2 then
 		self.CircleMask2:SetPoint("CENTER", UIParent, "BOTTOMLEFT", x, y);
 	end
@@ -233,6 +243,7 @@ function Positioner:HideGuideLine()
 end
 
 local function RealActionButton_OnLeave(self)
+
 	if not InCombatLockdown() then
 		self:SetScript("OnLeave", nil);
 		self:Release();
@@ -260,6 +271,7 @@ local function RealActionButton_PostClick(self, button)
 
 		if button == "LeftButton" and owner:HasCharges() then
 			owner:ShowPostClickEffect();
+
 			return
 		end
 
@@ -267,23 +279,26 @@ local function RealActionButton_PostClick(self, button)
 			if not ContextMenu then
 				ContextMenu = addon.GetSharedContextMenu();
 			end
+
 			local menu = ContextMenu;
+
 			if menu:IsShown() then
 				menu:CloseMenu();
+
 				return
 			end
+
 			menu:SetOwner(owner);
 			menu:ClearAllPoints();
 			menu:SetPoint("LEFT", owner, "RIGHT", 12, 0);
-
 			local menuData;
+
 			if QuickSlot.buttonData.developerInfo then
 				menuData = API.CopyTable(ContextMenuData);
 				tinsert(menuData, {
 					type = "divider",
 				});
 				tinsert(menuData, {
-
 					color = {0.5, 0.5, 0.5},
 					text = L["Quickslot Module Info"];
 					tooltip = QuickSlot.buttonData.developerInfo,
@@ -291,6 +306,7 @@ local function RealActionButton_PostClick(self, button)
 			else
 				menuData = ContextMenuData;
 			end
+
 			menu:SetContent(menuData);
 			menu:Show();
 		end
@@ -298,6 +314,7 @@ local function RealActionButton_PostClick(self, button)
 end
 
 local function RealActionButton_OnMouseDown(self, button)
+
 	if self.owner then
 		if self.owner:HasCharges() then
 			self.owner:SetStatePushed();
@@ -306,12 +323,14 @@ local function RealActionButton_OnMouseDown(self, button)
 end
 
 local function RealActionButton_OnMouseUp(self)
+
 	if self.owner then
 		self.owner:SetStateNormal();
 	end
 end
 
 local function ItemButton_OnEnter(self)
+
 	if self.overrideName then
 		QuickSlot:SetHeaderText(self.overrideName);
 	else
@@ -327,7 +346,6 @@ local function ItemButton_OnEnter(self)
 	end
 
 	QuickSlot:StartShowingDefaultHeaderCountdown(false);
-
 	local privateKey = "QuickSlot";
 	local RealActionButton = addon.AcquireSecureActionButton(privateKey);
 
@@ -346,10 +364,9 @@ local function ItemButton_OnEnter(self)
 		RealActionButton:SetPoint("CENTER", self, "CENTER", 0, 0);
 		RealActionButton:Show();
 		RealActionButton.owner = self;
-
 		local macroText;
-		if self.onClickFunc then
 
+		if self.onClickFunc then
 		elseif self.macroText then
 			macroText = self.macroText;
 		else
@@ -357,15 +374,16 @@ local function ItemButton_OnEnter(self)
 				macroText = string.format("/use item:%s", self.id);
 			elseif self.actionType == "spell" then
 				local spellName = C_Spell.GetSpellName(self.id);
+
 				if spellName then
 					macroText = string.format("/cast %s", spellName);
 				end
 			end
 		end
+
 		RealActionButton:SetAttribute("type1", "macro");
 		RealActionButton:SetMacroText(macroText);
 		RealActionButton:RegisterForClicks("LeftButtonDown", "LeftButtonUp", "RightButtonUp");
-
 		self:LockHighlight();
 		self.hasActionButton = true;
 	end
@@ -374,6 +392,7 @@ local function ItemButton_OnEnter(self)
 		local tooltip = GameTooltip;
 		tooltip:Hide();
 		tooltip:SetOwner(self, "ANCHOR_RIGHT");
+
 		for i, text in ipairs(self.tooltipLines) do
 			if i == 1 then
 				tooltip:SetText(text, 1, 1, 1, 1, true);
@@ -381,11 +400,13 @@ local function ItemButton_OnEnter(self)
 				tooltip:AddLine(text, 1, 1, 1, 1, true);
 			end
 		end
+
 		tooltip:Show();
 	end
 end
 
 local function ItemButton_OnLeave(self)
+
 	if not (self:IsVisible() and self:IsMouseOver()) then
 		QuickSlot:SetHeaderText();
 		QuickSlot:StartShowingDefaultHeaderCountdown(true);
@@ -397,19 +418,16 @@ function QuickSlot:Init()
 	Positioner.db = PlumberDB;
 	Positioner:SetFromRadian(Positioner.db.quickslotFromRadian);
 	self.side = 1;
-
 	local Header = self:CreateFontString(nil, "OVERLAY", "GameTooltipText");
 	self.Header = Header;
 	Header:SetJustifyH("CENTER");
 	Header:SetJustifyV("MIDDLE");
 	Header:SetPoint("BOTTOM", self, "TOP", 0, 8);
 	Header:SetSpacing(2);
-
 	local font, height = GameTooltipText:GetFont();
 	Header:SetFont(font, height, "");
 	Header:SetShadowColor(0, 0, 0);
 	Header:SetShadowOffset(1, -1);
-
 	local HeaderShadow = self:CreateTexture(nil, "ARTWORK");
 	HeaderShadow:SetTexture("Interface/AddOns/Plumber/Art/Frame/NameplateTextShadow");
 	HeaderShadow:SetTextureSliceMargins(40, 24, 40, 24);
@@ -442,6 +460,7 @@ function QuickSlot:Init()
 			end
 
 			local textWidth = Header:GetWrappedWidth() - 2;
+
 			if textWidth > QuickSlot.headerMaxWidth then
 				Header:SetSize(QuickSlot.headerMaxWidth, 64);
 				local numLines = Header:GetNumLines();
@@ -457,12 +476,12 @@ function QuickSlot:Init()
 
 	self.SpellCastOverlay = addon.CreateActionButtonSpellCastOverlay(self);
 	self.SpellCastOverlay:Hide();
-
 	self.Init = nil;
 end
 
 local function ContainerFrame_OnUpdate(self, elapsed)
 	self.t = self.t + elapsed;
+
 	if self.t > 1 then
 		self:SetScript("OnUpdate", nil);
 		self:SetHeaderText(self.defaultHeaderText, true);
@@ -474,6 +493,7 @@ function QuickSlot:SetDefaultHeaderText(text)
 end
 
 function QuickSlot:StartShowingDefaultHeaderCountdown(state)
+
 	if state and not self:IsInEditMode() then
 		self.t = 0;
 		self:SetScript("OnUpdate", ContainerFrame_OnUpdate);
@@ -483,13 +503,13 @@ function QuickSlot:StartShowingDefaultHeaderCountdown(state)
 end
 
 function QuickSlot:SetButtonData(buttonData)
+
 	if buttonData == self.buttonData then
 		return
 	end
 
 	local privateKey = "QuickSlot";
 	addon.HideSecureActionButton(privateKey);
-
 	self.buttonData = buttonData;
 	self.systemName = buttonData.systemName;
 	self.layoutDirty = true;
@@ -499,25 +519,23 @@ function QuickSlot:SetButtonData(buttonData)
 	self.SpellXButton = {};
 	self.ItemButtons = {};
 	self.SpellButtons = {};
-
 	local buttonSize = ACTION_BUTTON_SIZE;
 	local gap = ACTION_BUTTON_GAP;
 	local positionIndex = 0;
 	local trackIndex = 0;
-
 	local anyItemAction;
 	local anySpellAction;
 
 	for i, info in ipairs(buttonData.buttons) do
 		positionIndex = positionIndex + 1;
+
 		if info.spacer then
-
 		elseif info.track then
-
 			positionIndex = 0;
 			trackIndex = trackIndex + 1;
 		else
 			local button = self.Buttons[i];
+
 			if not button then
 				button = addon.CreatePeudoActionButton(self);
 				tinsert(self.Buttons, button);
@@ -525,6 +543,7 @@ function QuickSlot:SetButtonData(buttonData)
 			end
 
 			local spellID = info.spellID;
+
 			if spellID then
 				self.SpellXButton[spellID] = button;
 			end
@@ -588,6 +607,7 @@ function QuickSlot:SetButtonData(buttonData)
 end
 
 function QuickSlot:SetButtonOrder(side)
+
 	if side ~= self.side then
 		self.side = side;
 	else
@@ -602,17 +622,13 @@ function QuickSlot:SetButtonOrder(side)
 	local spells = self.spellData;
 
 	if side > 0 then
-
 	else
-
 	end
-
 end
 
 function QuickSlot:SetFrameLayout(layoutIndex)
 	local buttonSize = Positioner.buttonSize;
 	local buttonGap = Positioner.buttonGap;
-
 	local radius = math.floor( (0.5 * UIParent:GetHeight()*16/9 /3) + (buttonSize*0.5) + 0.5);
 	local track0Radius = radius;
 	local gapArc = buttonGap + buttonSize;
@@ -621,15 +637,13 @@ function QuickSlot:SetFrameLayout(layoutIndex)
 	local radian;
 	local x, y;
 	local cx, cy = UIParent:GetCenter();
-
 	local cos = math.cos;
 	local sin = math.sin;
 
 	if layoutIndex == 1 then
-
 		x, y = Positioner:GetCustomPosition();
-		if not (x and y) then
 
+		if not (x and y) then
 			x = cx + radius;
 			y = cy;
 		end
@@ -658,7 +672,6 @@ function QuickSlot:SetFrameLayout(layoutIndex)
 			self.RepositionButton:SetPoint("CENTER", UIParent, "BOTTOMLEFT", x, y + REPOSITION_BUTTON_OFFSET);
 		end
 	else
-
 		local trackIndex = 0;
 
 		for i, button in ipairs(self.Buttons) do
@@ -685,17 +698,14 @@ function QuickSlot:SetFrameLayout(layoutIndex)
 		radian = fromRadian - (self.numActiveButtons - 1)*radianGap*0.5;
 		x = cx + (radius - headerRadiusOffset) * cos(radian);
 		y = cy + (radius - headerRadiusOffset) * sin(radian);
-
 		self.headerMaxWidth = headerMaxWidth;
 		self.Header:ClearAllPoints();
 		self.Header:SetPoint("CENTER", UIParent, "BOTTOMLEFT", x, y);
 
 		if self.RepositionButton then
-
 			radian = Positioner:GetEditButtonRadian();
 			self.RepositionButton:ClearAllPoints();
 			self.RepositionButton:SetPoint("CENTER", UIParent, "BOTTOMLEFT", cx + radius * cos(radian), cy + radius * sin(radian));
-
 		end
 	end
 end
@@ -705,6 +715,7 @@ function QuickSlot:UpdateFrameLayout()
 end
 
 function QuickSlot:SetInteractable(state, dueToCombat)
+
 	if state then
 		UIFrameFade(self, 0.5, 1);
 	else
@@ -714,7 +725,6 @@ function QuickSlot:SetInteractable(state, dueToCombat)
 				UIFrameFade(self, 0.2, toAlpha);
 			end
 		else
-
 		end
 	end
 
@@ -726,12 +736,14 @@ function QuickSlot:SetInteractable(state, dueToCombat)
 end
 
 function QuickSlot:UpdateItemCount()
+
 	for i, button in ipairs(self.ItemButtons) do
 		button:UpdateCount();
 	end
 end
 
 function QuickSlot:UpdateSpellCharge()
+
 	for i, button in ipairs(self.SpellButtons) do
 		button:UpdateCount();
 	end
@@ -743,15 +755,18 @@ function QuickSlot:OnSpellCastChanged(spellID, isStartCasting)
 	if self.lastSpellTargetButton then
 		self.lastSpellTargetButton.Count:Show();
 	end
+
 	self.lastSpellTargetButton = targetButton;
 
 	if targetButton then
 		if isStartCasting then
 			self.isPlayerMoving = false;
 			self.isChanneling = true;
+
 			for i, button in ipairs(self.Buttons) do
 				if button.spellID == spellID then
 					local _, _, _, startTime, endTime = UnitChannelInfo("player");
+
 					if not _ then
 						_, _, _, startTime, endTime = UnitCastingInfo("player");
 					end
@@ -761,7 +776,6 @@ function QuickSlot:OnSpellCastChanged(spellID, isStartCasting)
 					self.SpellCastOverlay:FadeIn();
 					self.SpellCastOverlay:SetDuration( (endTime - startTime) / 1000);
 					self.SpellCastOverlay:SetFrameStrata("HIGH");
-
 					button.Count:Hide();
 				end
 			end
@@ -781,31 +795,35 @@ function QuickSlot:OnHide()
 	self.isClosing = nil;
 	self:EnableEditMode(false);
 end
+
 QuickSlot:SetScript("OnHide", QuickSlot.OnHide);
 
 local function GetCursorRadianToPoint(cx, cy, uiRatio)
 	local x, y = GetCursorPosition();
 	x = x * uiRatio;
 	y = y * uiRatio;
+
 	return atan2(y - cy, x - cx);
 end
 
 local function RepositionButton_OnUpdate_Radial(self, elapsed)
 	self.t = self.t + elapsed;
+
 	if self.t >= 0.016 then
 		self.t = 0;
 		local radian = GetCursorRadianToPoint(self.cx, self.cy, self.uiRatio);
+
 		if radian ~= self.radian then
 			self.radian = radian;
 			Positioner:SetFromRadian(self.frameRadian + radian - self.selfRadian);
 			QuickSlot:UpdateFrameLayout();
-
 		end
 	end
 end
 
 local function RepositionButton_OnUpdate_FreeMove(self, elapsed)
 	self.t = self.t + elapsed;
+
 	if self.t >= 0.016 then
 		self.t = 0;
 		local x, y = GetCursorPosition();
@@ -817,30 +835,33 @@ local function RepositionButton_OnUpdate_FreeMove(self, elapsed)
 end
 
 local function RepositionButton_OnMouseDown(self, button)
+
 	if button == "RightButton" then
 		if QuickSlot.layoutIndex == 1 then
 			Positioner:SetCustomPosition(nil, nil);
 		else
 			Positioner:SetFromRadian(0);
 		end
+
 		QuickSlot:UpdateFrameLayout();
+
 		return
 	end
+
 	self.t = 0;
 	self.cx, self.cy = UIParent:GetCenter();
 	self.uiRatio = 1/ UIParent:GetEffectiveScale();
 	self.radian = GetCursorRadianToPoint(self.cx, self.cy, self.uiRatio);
 	self.selfRadian = Positioner:GetEditButtonRadian();
 	self.frameRadian = Positioner:GetFromRadian();
-
 	local cx0, cy0 = GetCursorPosition();
 	cx0 = cx0 * self.uiRatio;
 	cy0 = cy0 * self.uiRatio;
 	local x0, y0 = self:GetCenter();
 	self.cxOffset = x0 - cx0;
 	self.cyOffset = y0 - cy0;
-
 	local isRadial = QuickSlot.layoutIndex ~= 1;
+
 	if isRadial then
 		self:SetScript("OnUpdate", RepositionButton_OnUpdate_Radial);
 		Positioner:ShowGuideLineCircle(true);
@@ -848,6 +869,7 @@ local function RepositionButton_OnMouseDown(self, button)
 		self:SetScript("OnUpdate", RepositionButton_OnUpdate_FreeMove);
 		Positioner:ShowGuideLineCircle(false);
 	end
+
 	QuickSlot:SetInteractable(false);
 	self:LockHighlight();
 end
@@ -857,7 +879,6 @@ local function RepositionButton_OnMouseUp(self)
 	self.cx, self.cy = nil, nil;
 	self:SetScript("OnUpdate", nil);
 	self:UnlockHighlight();
-
 	Positioner:ShowGuideLineCircle(false);
 end
 
@@ -882,18 +903,15 @@ end
 local function SetControlNodeAnimation(obj)
 	local ag = obj:CreateAnimationGroup();
 	obj.AnimIn = ag;
-
 	local s1 = ag:CreateAnimation("Scale");
 	s1:SetOrder(1);
 	s1:SetDuration(0);
 	s1:SetScale(0.25, 0.25);
-
 	local s2 = ag:CreateAnimation("Scale");
 	s2:SetOrder(2);
 	s2:SetDuration(0.3);
 	s2:SetScale(6, 6);
 	s2:SetSmoothing("IN_OUT");
-
 	local s3 = ag:CreateAnimation("Scale");
 	s3:SetOrder(3);
 	s3:SetDuration(0.4);
@@ -902,6 +920,7 @@ local function SetControlNodeAnimation(obj)
 end
 
 function QuickSlot:EnableEditMode(state)
+
 	if state then
 		if not self.RepositionButton then
 			local b = CreateFrame("Button", nil, self);
@@ -913,24 +932,18 @@ function QuickSlot:EnableEditMode(state)
 			b:SetClampedToScreen(true);
 			local offset = 46;
 			b:SetClampRectInsets(-offset, offset, offset, -offset);
-
 			local tex = "Interface/AddOns/Plumber/Art/Button/RepositionButton-Circle";
-
 			b.Icon = b:CreateTexture(nil, "ARTWORK");
 			b.Icon:SetSize(16, 16);
 			b.Icon:SetPoint("CENTER", b, "CENTER", 0, 0);
 			b.Icon:SetTexture(tex, nil, nil, "TRILINEAR");
-
 			b.Highlight = b:CreateTexture(nil, "HIGHLIGHT");
 			b.Highlight:SetSize(32, 32);
 			b.Highlight:SetPoint("CENTER", b, "CENTER", 0, 0);
 			b.Highlight:SetTexture(tex.."-Highlight", nil, nil, "TRILINEAR");
-
 			b.SetRotation = RepositionButton_SetRotation;
-
 			b:SetScript("OnMouseDown", RepositionButton_OnMouseDown);
 			b:SetScript("OnMouseUp", RepositionButton_OnMouseUp);
-
 			SetControlNodeAnimation(b);
 		end
 
@@ -943,21 +956,17 @@ function QuickSlot:EnableEditMode(state)
 			b:SetClampedToScreen(true);
 			local offset = 24;
 			b:SetClampRectInsets(-offset, offset, offset, -offset);
-
 			local tex = "Interface/AddOns/Plumber/Art/Button/EditMode-Confirm";
-
 			b.Icon = b:CreateTexture(nil, "ARTWORK");
 			b.Icon:SetSize(32, 32);
 			b.Icon:SetPoint("CENTER", b, "CENTER", 0, 0);
 			b.Icon:SetTexture(tex);
 			API.DisableSharpening(b.Icon);
-
 			b.Highlight = b:CreateTexture(nil, "HIGHLIGHT");
 			b.Highlight:SetSize(32, 32);
 			b.Highlight:SetPoint("CENTER", b, "CENTER", 0, 0);
 			b.Highlight:SetTexture(tex.."-Highlight");
 			API.DisableSharpening(b.Highlight);
-
 			b:SetPoint("CENTER", self.Header, "CENTER", 0, 0);
 			b:SetScript("OnClick", function()
 				self:EnableEditMode(false);
@@ -972,13 +981,15 @@ function QuickSlot:EnableEditMode(state)
 			self:SetInteractable(false);
 			self:SetHeaderText();
 			self:StartShowingDefaultHeaderCountdown(false);
+
 			for i, button in ipairs(self.Buttons) do
 				button.Count:Hide();
 			end
+
 			self.isEditing = true;
 			self:UpdateFrameLayout();
-
 			self.EditModeConfirmButton:ClearAllPoints();
+
 			if self.layoutIndex == 1 then
 				self.EditModeConfirmButton:SetPoint("CENTER", self, "CENTER", -54, 0);
 			else
@@ -992,11 +1003,13 @@ function QuickSlot:EnableEditMode(state)
 			self.RepositionButton:SetScript("OnUpdate", nil);
 			self.EditModeConfirmButton:Hide();
 			Positioner:HideGuideLine();
+
 			for i, button in ipairs(self.Buttons) do
 				if button ~= self.lastSpellTargetButton then
 					button.Count:Show();
 				end
 			end
+
 			if not InCombatLockdown() then
 				self:SetInteractable(true);
 			end
@@ -1016,6 +1029,7 @@ function QuickSlot:CloseUIAfterEditing()
 end
 
 function QuickSlot:ShowUI()
+
 	if self.Init then
 		self:Init();
 	end
@@ -1026,7 +1040,6 @@ function QuickSlot:ShowUI()
 	end
 
 	self:UpdateItemCount();
-
 	self:RegisterEvent("BAG_UPDATE_DELAYED");
 	self:RegisterEvent("PLAYER_REGEN_DISABLED");
 	self:RegisterEvent("PLAYER_REGEN_ENABLED");
@@ -1075,15 +1088,18 @@ function QuickSlot:ShowUI()
 end
 
 function QuickSlot:CloseUI(instant)
+
 	if self:IsShown() then
 		self:EnableEditMode(false);
 		self.isClosing = true;
+
 		if instant then
 			self:Hide();
 			self:SetAlpha(0);
 		else
 			UIFrameFade(self, 0.5, 0);
 		end
+
 		self:UnregisterEvent("PLAYER_REGEN_DISABLED");
 		self:UnregisterEvent("PLAYER_REGEN_ENABLED");
 		self:UnregisterEvent("UI_SCALE_CHANGED");
@@ -1105,6 +1121,7 @@ function QuickSlot:CloseUI(instant)
 end
 
 function QuickSlot:RequestCloseUI(systemName)
+
 	if self:IsInEditMode() then
 		self.closeUIAfterEditing = true;
 	else
@@ -1134,13 +1151,15 @@ function QuickSlot:UpdateItemCooldowns()
 end
 
 function QuickSlot:ExitEditMode()
+
 	if self:IsShown() and self:IsInEditMode() then
 		QuickSlot:CloseUI(true);
+
 		return true
 	end
 end
-addon.AddModuleOptionExitMethod(QuickSlot, QuickSlot.ExitEditMode);
 
+addon.AddModuleOptionExitMethod(QuickSlot, QuickSlot.ExitEditMode);
 do
 	local Throttler = CreateFrame("Frame", nil, QuickSlot);
 	QuickSlot.Throttler = Throttler;
@@ -1151,6 +1170,7 @@ do
 
 	local function Throttler_OnUpdate(self, elapsed)
 		self.t = self.t + elapsed;
+
 		if self.t >= 0.5 then
 			self.t = 0;
 			self:SetScript("OnUpdate", nil);
@@ -1159,6 +1179,7 @@ do
 	end
 
 	function QuickSlot:RequestUpdateSpellCooldowns()
+
 		if Throttler.pauseUpdate then
 			return
 		else
@@ -1175,6 +1196,7 @@ do
 end
 
 function QuickSlot:OnEvent(event, ...)
+
 	if event == "BAG_UPDATE_DELAYED" then
 		self:UpdateItemCount();
 	elseif event == "SPELL_UPDATE_COOLDOWN" then
@@ -1191,7 +1213,6 @@ function QuickSlot:OnEvent(event, ...)
 		local _, _, spellID = ...
 		QuickSlot:OnSpellCastChanged(spellID, true);
 	elseif event == "UNIT_SPELLCAST_CHANNEL_UPDATE" then
-
 	elseif event == "UNIT_SPELLCAST_CHANNEL_STOP" or event == "UNIT_SPELLCAST_STOP" then
 		local _, _, spellID = ...
 		self:OnSpellCastChanged(spellID, false);
@@ -1203,4 +1224,5 @@ function QuickSlot:OnEvent(event, ...)
 		self:UpdateSpellCharge();
 	end
 end
+
 QuickSlot:SetScript("OnEvent", QuickSlot.OnEvent);

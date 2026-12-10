@@ -1,19 +1,15 @@
-
 local ADDON_NAME, ns = ...
 local Map = ns.Map
 local L = ns.locale
 local Class = ns.Class
-
 local SkyridingRace = ns.node.SkyridingRace
 local Vendor = ns.node.Vendor
-
 local Achievement = ns.reward.Achievement
 local Section = ns.reward.Section
 local Spacer = ns.reward.Spacer
 local Transmog = ns.reward.Transmog
 local Item = ns.reward.Item
 local DC = ns.DRAGON_CUSTOMIZATIONS
-
 local AzureSpan = ns.maps[2024]
 local ForbiddenReach = ns.maps[2151]
 local OhnahranPlains = ns.maps[2023]
@@ -21,12 +17,12 @@ local Thaldraszus = ns.maps[2025]
 local WakingShores = ns.maps[2022]
 local ZaralekCavern = ns.maps[2133]
 local EmeraldDream = ns.maps[2200]
-
 local Orgimmar = ns.maps[85] or Map({id = 85, settings = true})
 local Stormwind = ns.maps[84] or Map({id = 84, settings = true})
 local Valdrakken = ns.maps[2112] or Map({id = 2112, settings = true})
 
 local function AddStormRace(r, c)
+
     if SkyridingRace.CanAddRace('stormRace') then
         table.insert(r, Spacer())
         table.insert(r, Section(L['sr_storm_race']))
@@ -76,21 +72,17 @@ local SkyridingVendor = Class('SkyridingVendor', Vendor, {
         Transmog({item = 211888, slot = L['cloak'], count = 5})
     }
 })
-
 Orgimmar.nodes[52006000] = SkyridingVendor({
     id = 212027,
     faction = 'Horde'
 })
-
 Stormwind.nodes[59806620] = SkyridingVendor({
     id = 212027,
     faction = 'Alliance'
 })
-
 Valdrakken.nodes[27004760] = SkyridingVendor({
     id = 206744
 })
-
 local DragonRacersPurse = {
     Spacer(), Section(_G.WORLD_QUEST_REWARD_FILTERS_TITLE),
     Item({item = 199192}),
@@ -123,6 +115,7 @@ local function AzureSpan_Rewards(b, c, r, s)
         unpack(DragonRacersPurse)
     }
     if s then AddStormRace(rewards, s) end
+
     return rewards
 end
 
@@ -135,7 +128,6 @@ AzureSpan.nodes[47914078] = SkyridingRace({
     reverseChallenge = {2451, 72, 69},
     rewards = AzureSpan_Rewards(1, 1, 2)
 })
-
 AzureSpan.nodes[20952262] = SkyridingRace({
     label = '{quest:67002}',
     normal = {2076, 61, 58},
@@ -145,7 +137,6 @@ AzureSpan.nodes[20952262] = SkyridingRace({
     reverseChallenge = {2453, 58, 55},
     rewards = AzureSpan_Rewards(2, 3, 4)
 })
-
 AzureSpan.nodes[71292464] = SkyridingRace({
     label = '{quest:67031}',
     normal = {2078, 61, 58},
@@ -156,7 +147,6 @@ AzureSpan.nodes[71292464] = SkyridingRace({
     stormRace = {2666, nil, 120},
     rewards = AzureSpan_Rewards(3, 5, 6, 3)
 })
-
 AzureSpan.nodes[16584937] = SkyridingRace({
     label = '{quest:67296}',
     normal = {2083, 78, 75},
@@ -166,7 +156,6 @@ AzureSpan.nodes[16584937] = SkyridingRace({
     reverseChallenge = {2457, 82, 79},
     rewards = AzureSpan_Rewards(4, 7, 8)
 })
-
 AzureSpan.nodes[48473579] = SkyridingRace({
     label = '{quest:67565}',
     normal = {2085, 79, 76},
@@ -176,7 +165,6 @@ AzureSpan.nodes[48473579] = SkyridingRace({
     reverseChallenge = {2459, 86, 83},
     rewards = AzureSpan_Rewards(5, 9, 10)
 })
-
 AzureSpan.nodes[42275677] = SkyridingRace({
     label = '{quest:67741}',
     normal = {2089, 94, 91},
@@ -186,7 +174,6 @@ AzureSpan.nodes[42275677] = SkyridingRace({
     reverseChallenge = {2461, 95, 92},
     rewards = AzureSpan_Rewards(6, 11, 12)
 })
-
 local AZURE_SPAN_POIS = {
     [7760] = AzureSpan.nodes[42275677],
     [7756] = AzureSpan.nodes[20952262],
@@ -195,7 +182,6 @@ local AZURE_SPAN_POIS = {
     [7758] = AzureSpan.nodes[16584937],
     [7757] = AzureSpan.nodes[71292464]
 }
-
 ns.hooks.skyridingrace.Add(ns.groups.SKYRIDING_RACE, AZURE_SPAN_POIS,
     {showNote = true, showSublabel = true})
 
@@ -224,6 +210,7 @@ local function ForbiddenReach_Rewards(b, c, r, s)
         DC.HighlandDrake.SweptHorns, DC.CliffsideWylderdrake.FlaredCheek
     }
     if s then AddStormRace(rewards, s) end
+
     return rewards
 end
 
@@ -237,7 +224,6 @@ ForbiddenReach.nodes[76136563] = SkyridingRace({
     stormRace = {2668, nil, 90},
     rewards = ForbiddenReach_Rewards(1, 1, 2, 5)
 })
-
 ForbiddenReach.nodes[31326573] = SkyridingRace({
     label = '{quest:73020}',
     normal = {2202, 55, 52},
@@ -247,7 +233,6 @@ ForbiddenReach.nodes[31326573] = SkyridingRace({
     reverseChallenge = {2477, 53, 50},
     rewards = ForbiddenReach_Rewards(2, 3, 4)
 })
-
 ForbiddenReach.nodes[63095195] = SkyridingRace({
     label = '{quest:73025}',
     normal = {2203, 56, 53},
@@ -257,7 +242,6 @@ ForbiddenReach.nodes[63095195] = SkyridingRace({
     reverseChallenge = {2479, 55, 52},
     rewards = ForbiddenReach_Rewards(3, 5, 6)
 })
-
 ForbiddenReach.nodes[63658406] = SkyridingRace({
     label = '{quest:73029}',
     normal = {2204, 73, 70},
@@ -267,7 +251,6 @@ ForbiddenReach.nodes[63658406] = SkyridingRace({
     reverseChallenge = {2481, 71, 68},
     rewards = ForbiddenReach_Rewards(4, 7, 8)
 })
-
 ForbiddenReach.nodes[41361455] = SkyridingRace({
     label = '{quest:73033}',
     normal = {2205, 61, 58},
@@ -277,7 +260,6 @@ ForbiddenReach.nodes[41361455] = SkyridingRace({
     reverseChallenge = {2483, 56, 53},
     rewards = ForbiddenReach_Rewards(5, 9, 10)
 })
-
 ForbiddenReach.nodes[49426006] = SkyridingRace({
     label = '{quest:73061}',
     normal = {2206, 62, 59},
@@ -287,7 +269,6 @@ ForbiddenReach.nodes[49426006] = SkyridingRace({
     reverseChallenge = {2485, 63, 60},
     rewards = ForbiddenReach_Rewards(6, 11, 12)
 })
-
 local FORBIDDEN_REACH_POIS = {
     [7769] = ForbiddenReach.nodes[63095195],
     [7771] = ForbiddenReach.nodes[41361455],
@@ -296,7 +277,6 @@ local FORBIDDEN_REACH_POIS = {
     [7770] = ForbiddenReach.nodes[63658406],
     [7767] = ForbiddenReach.nodes[76136563]
 }
-
 ns.hooks.skyridingrace.Add(ns.groups.SKYRIDING_RACE, FORBIDDEN_REACH_POIS,
     {showNote = true, showSublabel = true})
 
@@ -322,6 +302,7 @@ local function OhnahranPlains_Rewards(b, c, r, s)
         unpack(DragonRacersPurse)
     }
     if s then AddStormRace(rewards, s) end
+
     return rewards
 end
 
@@ -334,7 +315,6 @@ OhnahranPlains.nodes[63743051] = SkyridingRace({
     reverseChallenge = {2439, 53, 50},
     rewards = OhnahranPlains_Rewards(1, 1, 2)
 })
-
 OhnahranPlains.nodes[86263583] = SkyridingRace({
     label = '{quest:66877}',
     normal = {2062, 51, 44},
@@ -345,7 +325,6 @@ OhnahranPlains.nodes[86263583] = SkyridingRace({
     stormRace = {nil, nil, nil},
     rewards = OhnahranPlains_Rewards(2, 3, 4, 2)
 })
-
 OhnahranPlains.nodes[80897220] = SkyridingRace({
     label = '{quest:66880}',
     normal = {2064, 52, 50},
@@ -355,7 +334,6 @@ OhnahranPlains.nodes[80897220] = SkyridingRace({
     reverseChallenge = {2443, 54, 51},
     rewards = OhnahranPlains_Rewards(3, 5, 6)
 })
-
 OhnahranPlains.nodes[25715508] = SkyridingRace({
     label = '{quest:66885}',
     normal = {2066, 66, 59},
@@ -365,7 +343,6 @@ OhnahranPlains.nodes[25715508] = SkyridingRace({
     reverseChallenge = {2445, 69, 66},
     rewards = OhnahranPlains_Rewards(4, 7, 8)
 })
-
 OhnahranPlains.nodes[59933555] = SkyridingRace({
     label = '{quest:66921}',
     normal = {2069, 28, 25},
@@ -381,7 +358,6 @@ OhnahranPlains.nodes[59933555] = SkyridingRace({
         unpack(DragonRacersPurse)
     }
 })
-
 OhnahranPlains.nodes[47487064] = SkyridingRace({
     label = '{quest:66933}',
     normal = {2070, 29, 26},
@@ -397,7 +373,6 @@ OhnahranPlains.nodes[47487064] = SkyridingRace({
         unpack(DragonRacersPurse)
     }
 })
-
 OhnahranPlains.nodes[43746678] = SkyridingRace({
     label = '{quest:70710}',
     normal = {2119, 51, 46},
@@ -426,7 +401,6 @@ OhnahranPlains.nodes[43746678] = SkyridingRace({
         unpack(DragonRacersPurse)
     }
 })
-
 local OHNAHRAN_PLAINS_POIS = {
     [7751] = OhnahranPlains.nodes[25715508],
     [7749] = OhnahranPlains.nodes[86263583],
@@ -436,7 +410,6 @@ local OHNAHRAN_PLAINS_POIS = {
     [7752] = OhnahranPlains.nodes[43746678],
     [7748] = OhnahranPlains.nodes[63743051]
 }
-
 ns.hooks.skyridingrace.Add(ns.groups.SKYRIDING_RACE, OHNAHRAN_PLAINS_POIS,
     {showNote = true, showSublabel = true})
 
@@ -462,6 +435,7 @@ local function Thaldraszus_Rewards(b, c, r, s)
         unpack(DragonRacersPurse)
     }
     if s then AddStormRace(rewards, s) end
+
     return rewards
 end
 
@@ -474,7 +448,6 @@ Thaldraszus.nodes[57777501] = SkyridingRace({
     reverseChallenge = {2463, 49, 46},
     rewards = Thaldraszus_Rewards(1, 1, 2)
 })
-
 Thaldraszus.nodes[57236690] = SkyridingRace({
     label = '{quest:69957}',
     normal = {2092, 84, 81},
@@ -485,7 +458,6 @@ Thaldraszus.nodes[57236690] = SkyridingRace({
     stormRace = {2667, nil, 80},
     rewards = Thaldraszus_Rewards(2, 3, 4, 4)
 })
-
 Thaldraszus.nodes[37654893] = SkyridingRace({
     label = '{quest:70051}',
     normal = {2096, 72, 69},
@@ -495,7 +467,6 @@ Thaldraszus.nodes[37654893] = SkyridingRace({
     reverseChallenge = {2467, 83, 80},
     rewards = Thaldraszus_Rewards(3, 5, 6)
 })
-
 Thaldraszus.nodes[60294159] = SkyridingRace({
     label = '{quest:70059}',
     normal = {2098, 57, 54},
@@ -505,7 +476,6 @@ Thaldraszus.nodes[60294159] = SkyridingRace({
     reverseChallenge = {2469, 68, 65},
     rewards = Thaldraszus_Rewards(4, 7, 8)
 })
-
 Thaldraszus.nodes[39517619] = SkyridingRace({
     label = '{quest:70157}',
     normal = {2101, 64, 61},
@@ -515,7 +485,6 @@ Thaldraszus.nodes[39517619] = SkyridingRace({
     reverseChallenge = {2471, 67, 64},
     rewards = Thaldraszus_Rewards(5, 9, 10)
 })
-
 Thaldraszus.nodes[58053361] = SkyridingRace({
     label = '{quest:70161}',
     normal = {2103, 53, 50},
@@ -525,7 +494,6 @@ Thaldraszus.nodes[58053361] = SkyridingRace({
     reverseChallenge = {2473, 57, 54},
     rewards = Thaldraszus_Rewards(6, 11, 12)
 })
-
 local THALDRASZUS_POIS = {
     [7764] = Thaldraszus.nodes[60294159],
     [7766] = Thaldraszus.nodes[58053361],
@@ -534,7 +502,6 @@ local THALDRASZUS_POIS = {
     [7765] = Thaldraszus.nodes[39517619],
     [7762] = Thaldraszus.nodes[57236690]
 }
-
 ns.hooks.skyridingrace.Add(ns.groups.SKYRIDING_RACE, THALDRASZUS_POIS,
     {showNote = true, showSublabel = true})
 
@@ -560,6 +527,7 @@ local function WakingShores_Rewards(b, c, r, s)
         unpack(DragonRacersPurse)
     }
     if s then AddStormRace(rewards, s) end
+
     return rewards
 end
 
@@ -573,7 +541,6 @@ WakingShores.nodes[63327090] = SkyridingRace({
     stormRace = {nil, nil, nil},
     rewards = WakingShores_Rewards(1, 1, 2, 1)
 })
-
 WakingShores.nodes[47018558] = SkyridingRace({
     label = '{quest:66721}',
     normal = {2048, 45, 43},
@@ -602,7 +569,6 @@ WakingShores.nodes[47018558] = SkyridingRace({
         unpack(DragonRacersPurse)
     }
 })
-
 WakingShores.nodes[41976730] = SkyridingRace({
     label = '{quest:66727}',
     normal = {2052, 53, 47},
@@ -612,7 +578,6 @@ WakingShores.nodes[41976730] = SkyridingRace({
     reverseChallenge = {2426, 54, 51},
     rewards = WakingShores_Rewards(3, 5, 6)
 })
-
 WakingShores.nodes[23268430] = SkyridingRace({
     label = '{quest:66732}',
     normal = {2054, 56, 48},
@@ -622,7 +587,6 @@ WakingShores.nodes[23268430] = SkyridingRace({
     reverseChallenge = {2428, 56, 53},
     rewards = WakingShores_Rewards(4, 7, 8)
 })
-
 WakingShores.nodes[55454113] = SkyridingRace({
     label = '{quest:66777}',
     normal = {2056, 48, 43},
@@ -632,7 +596,6 @@ WakingShores.nodes[55454113] = SkyridingRace({
     reverseChallenge = {2430, 51, 48},
     rewards = WakingShores_Rewards(5, 9, 10)
 })
-
 WakingShores.nodes[73203393] = SkyridingRace({
     label = '{quest:66786}',
     normal = {2058, 56, 53},
@@ -642,7 +605,6 @@ WakingShores.nodes[73203393] = SkyridingRace({
     reverseChallenge = {2432, 63, 60},
     rewards = WakingShores_Rewards(6, 11, 12)
 })
-
 WakingShores.nodes[62777400] = SkyridingRace({
     label = '{quest:66710}',
     normal = {2046, 66, 63},
@@ -652,7 +614,6 @@ WakingShores.nodes[62777400] = SkyridingRace({
     reverseChallenge = {2434, 74, 69},
     rewards = WakingShores_Rewards(7, 13, 14)
 })
-
 WakingShores.nodes[42599445] = SkyridingRace({
     label = '{quest:66725}',
     normal = {2050, 43, 41},
@@ -681,7 +642,6 @@ WakingShores.nodes[42599445] = SkyridingRace({
         unpack(DragonRacersPurse)
     }
 })
-
 local WAKING_SHORSE_POIS = {
     [7744] = WakingShores.nodes[23268430],
     [7743] = WakingShores.nodes[41976730],
@@ -692,7 +652,6 @@ local WAKING_SHORSE_POIS = {
     [7742] = WakingShores.nodes[47018558],
     [7746] = WakingShores.nodes[73203393]
 }
-
 ns.hooks.skyridingrace.Add(ns.groups.SKYRIDING_RACE, WAKING_SHORSE_POIS,
     {showNote = true, showSublabel = true})
 
@@ -726,6 +685,7 @@ local function ZaralekCavern_Rewards(b, c, r, s)
         DC.WindingSlitherdrake.TripleJawHorns
     }
     if s then AddStormRace(rewards, s) end
+
     return rewards
 end
 
@@ -739,7 +699,6 @@ ZaralekCavern.nodes[38756061] = SkyridingRace({
     stormRace = {nil, nil, nil},
     rewards = ZaralekCavern_Rewards(1, 1, 2, 6)
 })
-
 ZaralekCavern.nodes[39054999] = SkyridingRace({
     label = '{quest:74889}',
     normal = {2247, 80, 75},
@@ -749,7 +708,6 @@ ZaralekCavern.nodes[39054999] = SkyridingRace({
     reverseChallenge = {2489, 75, 72},
     rewards = ZaralekCavern_Rewards(2, 3, 4)
 })
-
 ZaralekCavern.nodes[54502371] = SkyridingRace({
     label = '{quest:74939}',
     normal = {2248, 72, 69},
@@ -759,7 +717,6 @@ ZaralekCavern.nodes[54502371] = SkyridingRace({
     reverseChallenge = {2491, 74, 71},
     rewards = ZaralekCavern_Rewards(3, 5, 6)
 })
-
 ZaralekCavern.nodes[58724503] = SkyridingRace({
     label = '{quest:74951}',
     normal = {2249, 80, 75},
@@ -769,7 +726,6 @@ ZaralekCavern.nodes[58724503] = SkyridingRace({
     reverseChallenge = {2493, 78, 75},
     rewards = ZaralekCavern_Rewards(4, 7, 8)
 })
-
 ZaralekCavern.nodes[58155759] = SkyridingRace({
     label = '{quest:74972}',
     normal = {2250, 60, 55},
@@ -779,7 +735,6 @@ ZaralekCavern.nodes[58155759] = SkyridingRace({
     reverseChallenge = {2495, 55, 52},
     rewards = ZaralekCavern_Rewards(5, 9, 10)
 })
-
 ZaralekCavern.nodes[51264667] = SkyridingRace({
     label = '{quest:75035}',
     normal = {2251, 67, 64},
@@ -789,7 +744,6 @@ ZaralekCavern.nodes[51264667] = SkyridingRace({
     reverseChallenge = {2497, 68, 65},
     rewards = ZaralekCavern_Rewards(6, 11, 12)
 })
-
 local ZARALEK_CAVERN_POIS = {
     [7773] = ZaralekCavern.nodes[38756061],
     [7774] = ZaralekCavern.nodes[39054999],
@@ -798,7 +752,6 @@ local ZARALEK_CAVERN_POIS = {
     [7777] = ZaralekCavern.nodes[58155759],
     [7778] = ZaralekCavern.nodes[51264667]
 }
-
 ns.hooks.skyridingrace.Add(ns.groups.SKYRIDING_RACE, ZARALEK_CAVERN_POIS,
     {showNote = true, showSublabel = true})
 
@@ -842,7 +795,6 @@ EmeraldDream.nodes[59112881] = SkyridingRace({
     reverseChallenge = {2695, 100, 97},
     rewards = EmeraldDream_Rewards(1, 1, 1)
 })
-
 EmeraldDream.nodes[37184408] = SkyridingRace({
     label = '{quest:77983}',
     normal = {2677, 85, 80},
@@ -852,7 +804,6 @@ EmeraldDream.nodes[37184408] = SkyridingRace({
     reverseChallenge = {2697, 83, 80},
     rewards = EmeraldDream_Rewards(2, 2, 2)
 })
-
 EmeraldDream.nodes[35165522] = SkyridingRace({
     label = '{quest:77996}',
     normal = {2678, 83, 78},
@@ -862,7 +813,6 @@ EmeraldDream.nodes[35165522] = SkyridingRace({
     reverseChallenge = {2699, 76, 73},
     rewards = EmeraldDream_Rewards(3, 3, 3)
 })
-
 EmeraldDream.nodes[69625262] = SkyridingRace({
     label = '{quest:78016}',
     normal = {2679, 78, 73},
@@ -872,7 +822,6 @@ EmeraldDream.nodes[69625262] = SkyridingRace({
     reverseChallenge = {2701, 73, 70},
     rewards = EmeraldDream_Rewards(4, 4, 4)
 })
-
 EmeraldDream.nodes[62808812] = SkyridingRace({
     label = '{quest:78102}',
     normal = {2680, 110, 105},
@@ -882,7 +831,6 @@ EmeraldDream.nodes[62808812] = SkyridingRace({
     reverseChallenge = {2703, 108, 105},
     rewards = EmeraldDream_Rewards(5, 5, 5)
 })
-
 EmeraldDream.nodes[32364825] = SkyridingRace({
     label = '{quest:78115}',
     normal = {2681, 89, 84},
@@ -892,7 +840,6 @@ EmeraldDream.nodes[32364825] = SkyridingRace({
     reverseChallenge = {2705, 76, 73},
     rewards = EmeraldDream_Rewards(6, 6, 6)
 })
-
 local EMERALD_DREAM_POIS = {
     [7903] = EmeraldDream.nodes[59112881],
     [7904] = EmeraldDream.nodes[37184408],
@@ -901,10 +848,8 @@ local EMERALD_DREAM_POIS = {
     [7907] = EmeraldDream.nodes[62808812],
     [7908] = EmeraldDream.nodes[32364825]
 }
-
 ns.hooks.skyridingrace.Add(ns.groups.SKYRIDING_RACE, EMERALD_DREAM_POIS,
     {showNote = true, showSublabel = true})
-
 local KalimdorCup = Class('KalimdorCup', SkyridingRace)
 
 local function Kalimdor_Rewards(c)
@@ -929,7 +874,6 @@ Felwood.nodes[58181079] = KalimdorCup({
     reverse = {2372, 65, 62},
     rewards = Kalimdor_Rewards(1)
 })
-
 local Winterspring = ns.maps[83] or Map({id = 83, settings = true})
 Winterspring.nodes[68836804] = KalimdorCup({
     label = '{quest:75310}',
@@ -938,7 +882,6 @@ Winterspring.nodes[68836804] = KalimdorCup({
     reverse = {2373, 73, 70},
     rewards = Kalimdor_Rewards(2)
 })
-
 local Hyjal = ns.maps[198] or Map({id = 198, settings = true})
 Hyjal.nodes[56702790] = KalimdorCup({
     label = '{quest:75317}',
@@ -947,7 +890,6 @@ Hyjal.nodes[56702790] = KalimdorCup({
     reverse = {2374, 46, 41},
     rewards = Kalimdor_Rewards(3)
 })
-
 Hyjal.nodes[21905420] = KalimdorCup({
     label = '{quest:75330}',
     normal = {2315, 75, 70},
@@ -955,7 +897,6 @@ Hyjal.nodes[21905420] = KalimdorCup({
     reverse = {2375, 72, 67},
     rewards = Kalimdor_Rewards(4)
 })
-
 local Azshara = ns.maps[76] or Map({id = 76, settings = true})
 Azshara.nodes[67202617] = KalimdorCup({
     label = '{quest:75347}',
@@ -964,7 +905,6 @@ Azshara.nodes[67202617] = KalimdorCup({
     reverse = {2376, 100, 94},
     rewards = Kalimdor_Rewards(5)
 })
-
 local Ashenvale = ns.maps[63] or Map({id = 63, settings = true})
 Ashenvale.nodes[37043058] = KalimdorCup({
     label = '{quest:75378}',
@@ -973,7 +913,6 @@ Ashenvale.nodes[37043058] = KalimdorCup({
     reverse = {2377, 64, 59},
     rewards = Kalimdor_Rewards(6)
 })
-
 local Durotar = ns.maps[1] or Map({id = 1, settings = true})
 Durotar.nodes[56906286] = KalimdorCup({
     label = '{quest:75385}',
@@ -982,7 +921,6 @@ Durotar.nodes[56906286] = KalimdorCup({
     reverse = {2378, 78, 73},
     rewards = Kalimdor_Rewards(7)
 })
-
 local StonetalonMontains = ns.maps[65] or Map({id = 65, settings = true})
 StonetalonMontains.nodes[66778681] = KalimdorCup({
     label = '{quest:75394}',
@@ -991,7 +929,6 @@ StonetalonMontains.nodes[66778681] = KalimdorCup({
     reverse = {2379, 75, 70},
     rewards = Kalimdor_Rewards(8)
 })
-
 local Desolace = ns.maps[66] or Map({id = 66, settings = true})
 Desolace.nodes[28106328] = KalimdorCup({
     label = '{quest:75409}',
@@ -1000,7 +937,6 @@ Desolace.nodes[28106328] = KalimdorCup({
     reverse = {2380, 75, 70},
     rewards = Kalimdor_Rewards(9)
 })
-
 local SouthernBarrens = ns.maps[199] or Map({id = 199, settings = true})
 SouthernBarrens.nodes[41431300] = KalimdorCup({
     label = '{quest:75412}',
@@ -1009,7 +945,6 @@ SouthernBarrens.nodes[41431300] = KalimdorCup({
     reverse = {2381, 49, 44},
     rewards = Kalimdor_Rewards(10)
 })
-
 SouthernBarrens.nodes[42809308] = KalimdorCup({
     label = '{quest:75437}',
     normal = {2322, 58, 53},
@@ -1017,7 +952,6 @@ SouthernBarrens.nodes[42809308] = KalimdorCup({
     reverse = {2382, 52, 47},
     rewards = Kalimdor_Rewards(11)
 })
-
 local ThousandNeedles = ns.maps[64] or Map({id = 64, settings = true})
 ThousandNeedles.nodes[09731735] = KalimdorCup({
     label = '{quest:75463}',
@@ -1026,7 +960,6 @@ ThousandNeedles.nodes[09731735] = KalimdorCup({
     reverse = {2383, 82, 77},
     rewards = Kalimdor_Rewards(12)
 })
-
 local Feralas = ns.maps[69] or Map({id = 69, settings = true})
 Feralas.nodes[64125435] = KalimdorCup({
     label = '{quest:75468}',
@@ -1035,7 +968,6 @@ Feralas.nodes[64125435] = KalimdorCup({
     reverse = {2384, 89, 84},
     rewards = Kalimdor_Rewards(13)
 })
-
 local Silithus = ns.maps[81] or Map({id = 81, settings = true})
 Silithus.nodes[39548419] = KalimdorCup({
     label = '{quest:75472}',
@@ -1044,7 +976,6 @@ Silithus.nodes[39548419] = KalimdorCup({
     reverse = {2385, 74, 69},
     rewards = Kalimdor_Rewards(14)
 })
-
 local Uldum = ns.maps[249] or Map({id = 249, settings = true})
 Uldum.nodes[55764218] = KalimdorCup({
     label = '{quest:75481}',
@@ -1053,7 +984,6 @@ Uldum.nodes[55764218] = KalimdorCup({
     reverse = {2386, 81, 76},
     rewards = Kalimdor_Rewards(15)
 })
-
 local UngoroCrater = ns.maps[78] or Map({id = 78, settings = true})
 UngoroCrater.nodes[53379308] = KalimdorCup({
     label = '{quest:75485}',
@@ -1062,7 +992,6 @@ UngoroCrater.nodes[53379308] = KalimdorCup({
     reverse = {2387, 96, 91},
     rewards = Kalimdor_Rewards(16)
 })
-
 local KALIMDOR_POIS = {
     [7494] = Felwood.nodes[58181079],
     [7495] = Winterspring.nodes[68836804],
@@ -1081,10 +1010,8 @@ local KALIMDOR_POIS = {
     [7508] = Uldum.nodes[55764218],
     [7509] = UngoroCrater.nodes[53379308]
 }
-
 ns.hooks.skyridingrace.Add(ns.groups.SKYRIDING_RACE, KALIMDOR_POIS,
     {showNote = true, showSublabel = true})
-
 local EasternKingdomsCup = Class('EasternKingdomsCup', SkyridingRace)
 
 local function EasternKingdoms_Rewards(c)
@@ -1109,7 +1036,6 @@ Gilneas.nodes[58611160] = EasternKingdomsCup({
     reverse = {2568, 77, 74},
     rewards = EasternKingdoms_Rewards(1)
 })
-
 local LochModan = ns.maps[48] or Map({id = 48, settings = true})
 LochModan.nodes[46921391] = EasternKingdomsCup({
     label = '{quest:76339}',
@@ -1118,7 +1044,6 @@ LochModan.nodes[46921391] = EasternKingdomsCup({
     reverse = {2569, 66, 63},
     rewards = EasternKingdoms_Rewards(2)
 })
-
 local SearingGorge = ns.maps[32] or Map({id = 32, settings = true})
 SearingGorge.nodes[73244238] = EasternKingdomsCup({
     label = '{quest:76357}',
@@ -1127,7 +1052,6 @@ SearingGorge.nodes[73244238] = EasternKingdomsCup({
     reverse = {2570, 46, 43},
     rewards = EasternKingdoms_Rewards(3)
 })
-
 local TwilightHighlands = ns.maps[241] or Map({id = 241, settings = true})
 TwilightHighlands.nodes[34797786] = EasternKingdomsCup({
     label = '{quest:76364}',
@@ -1136,7 +1060,6 @@ TwilightHighlands.nodes[34797786] = EasternKingdomsCup({
     reverse = {2571, 69, 66},
     rewards = EasternKingdoms_Rewards(4)
 })
-
 local DeadwindPass = ns.maps[42] or Map({id = 42, settings = true})
 DeadwindPass.nodes[46227221] = EasternKingdomsCup({
     label = '{quest:76380}',
@@ -1145,7 +1068,6 @@ DeadwindPass.nodes[46227221] = EasternKingdomsCup({
     reverse = {2572, 62, 59},
     rewards = EasternKingdoms_Rewards(5)
 })
-
 local ElwynnForest = ns.maps[37] or Map({id = 37, settings = true})
 ElwynnForest.nodes[64704879] = EasternKingdomsCup({
     label = '{quest:76397}',
@@ -1154,7 +1076,6 @@ ElwynnForest.nodes[64704879] = EasternKingdomsCup({
     reverse = {2573, 66, 63},
     rewards = EasternKingdoms_Rewards(6)
 })
-
 local StranglethornVale = ns.maps[224] or Map({id = 224, settings = true})
 local NorthernStranglethorn = ns.maps[50] or Map({id = 50, settings = true})
 local GurubashiGala = EasternKingdomsCup({
@@ -1165,9 +1086,7 @@ local GurubashiGala = EasternKingdomsCup({
     rewards = EasternKingdoms_Rewards(7),
     parent = StranglethornVale.id
 })
-
 NorthernStranglethorn.nodes[70102655] = GurubashiGala
-
 local DunMorogh = ns.maps[27] or Map({id = 27, settings = true})
 DunMorogh.nodes[74133398] = EasternKingdomsCup({
     label = '{quest:76445}',
@@ -1176,7 +1095,6 @@ DunMorogh.nodes[74133398] = EasternKingdomsCup({
     reverse = {2575, 63, 60},
     rewards = EasternKingdoms_Rewards(8)
 })
-
 local BlastedLands = ns.maps[17] or Map({id = 17, settings = true})
 BlastedLands.nodes[62662616] = EasternKingdomsCup({
     label = '{quest:76469}',
@@ -1185,7 +1103,6 @@ BlastedLands.nodes[62662616] = EasternKingdomsCup({
     reverse = {2576, 67, 64},
     rewards = EasternKingdoms_Rewards(9)
 })
-
 local EasternPlaguelands = ns.maps[23] or Map({id = 23, settings = true})
 EasternPlaguelands.nodes[34753792] = EasternKingdomsCup({
     label = '{quest:76510}',
@@ -1194,7 +1111,6 @@ EasternPlaguelands.nodes[34753792] = EasternKingdomsCup({
     reverse = {2577, 61, 58},
     rewards = EasternKingdoms_Rewards(10)
 })
-
 local CapeOfStranglethorn = ns.maps[210] or Map({id = 210, settings = true})
 local BootyBayBlast = EasternKingdomsCup({
     label = '{quest:76515}',
@@ -1204,9 +1120,7 @@ local BootyBayBlast = EasternKingdomsCup({
     rewards = EasternKingdoms_Rewards(11),
     parent = StranglethornVale.id
 })
-
 CapeOfStranglethorn.nodes[40417782] = BootyBayBlast
-
 local Badlands = ns.maps[15] or Map({id = 15, settings = true})
 Badlands.nodes[67113676] = EasternKingdomsCup({
     label = '{quest:76523}',
@@ -1215,7 +1129,6 @@ Badlands.nodes[67113676] = EasternKingdomsCup({
     reverse = {2579, 61, 58},
     rewards = EasternKingdoms_Rewards(12)
 })
-
 TwilightHighlands.nodes[72892784] = EasternKingdomsCup({
     label = '{quest:76527}',
     normal = {2548, 76, 71},
@@ -1223,7 +1136,6 @@ TwilightHighlands.nodes[72892784] = EasternKingdomsCup({
     reverse = {2580, 65, 62},
     rewards = EasternKingdoms_Rewards(13)
 })
-
 local RedridgeMountains = ns.maps[49] or Map({id = 49, settings = true})
 RedridgeMountains.nodes[40822500] = EasternKingdomsCup({
     label = '{quest:76536}',
@@ -1232,7 +1144,6 @@ RedridgeMountains.nodes[40822500] = EasternKingdomsCup({
     reverse = {2581, 55, 52},
     rewards = EasternKingdoms_Rewards(14)
 })
-
 local EASTERN_KINGDOMS_POIS = {
     [7571] = Gilneas.nodes[58611160],
     [7572] = LochModan.nodes[46921391],
@@ -1249,10 +1160,8 @@ local EASTERN_KINGDOMS_POIS = {
     [7583] = TwilightHighlands.nodes[72892784],
     [7584] = RedridgeMountains.nodes[40822500]
 }
-
 ns.hooks.skyridingrace.Add(ns.groups.SKYRIDING_RACE, EASTERN_KINGDOMS_POIS,
     {showNote = true, showSublabel = true})
-
 local OutlandCup = Class('OutlandCup', SkyridingRace)
 
 local function Outland_Rewards(c)
@@ -1277,7 +1186,6 @@ HellfirePeninsula.nodes[75514425] = OutlandCup({
     reverse = {2630, 75, 72},
     rewards = Outland_Rewards(1)
 })
-
 local Zangarmarsh = ns.maps[102] or Map({id = 102, settings = true})
 Zangarmarsh.nodes[36923719] = OutlandCup({
     label = '{quest:77169}',
@@ -1286,7 +1194,6 @@ Zangarmarsh.nodes[36923719] = OutlandCup({
     reverse = {2631, 73, 70},
     rewards = Outland_Rewards(2)
 })
-
 local BladesEdge = ns.maps[105] or Map({id = 105, settings = true})
 BladesEdge.nodes[61032759] = OutlandCup({
     label = '{quest:77205}',
@@ -1295,7 +1202,6 @@ BladesEdge.nodes[61032759] = OutlandCup({
     reverse = {2632, 78, 75},
     rewards = Outland_Rewards(3)
 })
-
 local ShadowmoonValley = ns.maps[104] or Map({id = 104, settings = true})
 ShadowmoonValley.nodes[61734841] = OutlandCup({
     label = '{quest:77346}',
@@ -1304,7 +1210,6 @@ ShadowmoonValley.nodes[61734841] = OutlandCup({
     reverse = {2638, 66, 63},
     rewards = Outland_Rewards(9)
 })
-
 ShadowmoonValley.nodes[51014006] = OutlandCup({
     label = '{quest:77684}',
     normal = {2612, 82, 77},
@@ -1312,7 +1217,6 @@ ShadowmoonValley.nodes[51014006] = OutlandCup({
     reverse = {2642, 79, 76},
     rewards = Outland_Rewards(13)
 })
-
 local Nagrand = ns.maps[107] or Map({id = 107, settings = true})
 Nagrand.nodes[58267599] = OutlandCup({
     label = '{quest:77238}',
@@ -1321,7 +1225,6 @@ Nagrand.nodes[58267599] = OutlandCup({
     reverse = {2633, 61, 58},
     rewards = Outland_Rewards(4)
 })
-
 Nagrand.nodes[29472503] = OutlandCup({
     label = '{quest:77589}',
     normal = {2610, 85, 80},
@@ -1329,7 +1232,6 @@ Nagrand.nodes[29472503] = OutlandCup({
     reverse = {2640, 76, 73},
     rewards = Outland_Rewards(11)
 })
-
 local TerokkarForest = ns.maps[108] or Map({id = 108, settings = true})
 local Shattrath = ns.maps[111] or Map({id = 111, settings = true})
 local ShattrathCitySashay = OutlandCup({
@@ -1340,9 +1242,7 @@ local ShattrathCitySashay = OutlandCup({
     rewards = Outland_Rewards(8),
     parent = TerokkarForest.id
 })
-
 Shattrath.nodes[71317061] = ShattrathCitySashay
-
 local RazorthornRiseRush = OutlandCup({
     label = '{quest:77260}',
     normal = {2604, 72, 67},
@@ -1351,9 +1251,7 @@ local RazorthornRiseRush = OutlandCup({
     rewards = Outland_Rewards(5),
     parent = TerokkarForest.id
 })
-
 HellfirePeninsula.nodes[32657707] = RazorthornRiseRush
-
 TerokkarForest.nodes[42256788] = OutlandCup({
     label = '{quest:77264}',
     normal = {2605, 78, 73},
@@ -1361,7 +1259,6 @@ TerokkarForest.nodes[42256788] = OutlandCup({
     reverse = {2635, 73, 70},
     rewards = Outland_Rewards(6)
 })
-
 TerokkarForest.nodes[67256586] = OutlandCup({
     label = '{quest:77645}',
     normal = {2611, 75, 70},
@@ -1369,7 +1266,6 @@ TerokkarForest.nodes[67256586] = OutlandCup({
     reverse = {2641, 66, 63},
     rewards = Outland_Rewards(12)
 })
-
 local Netherstorm = ns.maps[109] or Map({id = 109, settings = true})
 Netherstorm.nodes[51204193] = OutlandCup({
     label = '{quest:77398}',
@@ -1378,7 +1274,6 @@ Netherstorm.nodes[51204193] = OutlandCup({
     reverse = {2639, 113, 110},
     rewards = Outland_Rewards(10)
 })
-
 Netherstorm.nodes[68894774] = OutlandCup({
     label = '{quest:77278}',
     normal = {2606, 105, 100},
@@ -1386,7 +1281,6 @@ Netherstorm.nodes[68894774] = OutlandCup({
     reverse = {2636, 91, 88},
     rewards = Outland_Rewards(7)
 })
-
 local OUTLAND_POIS = {
     [7589] = HellfirePeninsula.nodes[75514425],
     [7590] = Zangarmarsh.nodes[36923719],
@@ -1402,6 +1296,5 @@ local OUTLAND_POIS = {
     [7600] = TerokkarForest.nodes[67256586],
     [7601] = ShadowmoonValley.nodes[51014006]
 }
-
 ns.hooks.skyridingrace.Add(ns.groups.SKYRIDING_RACE, OUTLAND_POIS,
     {showNote = true, showSublabel = true})

@@ -1,5 +1,4 @@
 local ADDON_NAME, AddOn = ...
-
 AddOn.worldBosses = {
     {
         instanceID = 322,
@@ -81,7 +80,6 @@ AddOn.worldBosses = {
         }
     },
     {
-
         instanceID = 1205,
         encounters = {
             { encounterID = 2515, questID = 69929 },
@@ -133,6 +131,7 @@ function AddOn:GetSavedWorldBossInfo(instanceIndex)
     for encounterIndex = 1, numEncounters do
         local encounter = instance.encounters[encounterIndex]
         local isDefeated = C_QuestLog.IsQuestFlaggedCompleted(encounter.questID)
+
         if instanceIndex == 5 then
             if encounterIndex == 4 then
                 isDefeated = isDefeated and self.isStromgardeAvailable
@@ -140,6 +139,7 @@ function AddOn:GetSavedWorldBossInfo(instanceIndex)
                 isDefeated = isDefeated and self.isDarkshoreAvailable
             end
         end
+
         if isDefeated then
             numCompleted = numCompleted + 1
         end
@@ -152,21 +152,25 @@ function AddOn:GetSavedWorldBossEncounterInfo(instanceIndex, encounterIndex)
     local encounter = self.worldBosses[instanceIndex].encounters[encounterIndex]
     local bossName
     local isKilled = C_QuestLog.IsQuestFlaggedCompleted(encounter.questID)
+
     if not encounter.encounterID then
         bossName = select(2, GetAchievementInfo(7333))
     else
         bossName = EJ_GetEncounterInfo(encounter.encounterID)
     end
+
     return bossName, isKilled
 end
 
 function AddOn:GetInstanceLockout(instanceIndex)
     local instanceName, _, _, instanceDifficulty, locked, extended, _, _, _, difficultyName, numEncounters, numCompleted, _, instanceID = GetSavedInstanceInfo(instanceIndex)
+
     if not locked and not extended then
         return
     end
 
     local encounters = {}
+
     for encounterIndex = 1, numEncounters do
         local bossName, _, isKilled = GetSavedInstanceEncounterInfo(instanceIndex, encounterIndex)
         encounters[encounterIndex] = {
@@ -177,6 +181,7 @@ function AddOn:GetInstanceLockout(instanceIndex)
 
     local _, _, isHeroic, _, displayHeroic, displayMythic, _, isLFR = GetDifficultyInfo(instanceDifficulty)
     local difficulty = 2
+
     if displayMythic then
         difficulty = 4
     elseif isHeroic or displayHeroic then
@@ -206,16 +211,20 @@ end
 
 local function IsInvasionBossActive(bossName)
     local zones = C_Map.GetMapChildrenInfo(905, Enum.UIMapType.Zone)
+
     for zoneIndex = 1, #zones do
         local mapID = zones[zoneIndex].mapID
         local poiIDs = C_AreaPoiInfo.GetAreaPOIForMap(mapID)
+
         for poiIndex = 1, #poiIDs do
             local poi = C_AreaPoiInfo.GetAreaPOIInfo(mapID, poiIDs[poiIndex])
+
             if poi.atlasName == "poi-rift2" and string.find(string.lower(poi.description), bossName, 1, true) then
                 return true
             end
         end
     end
+
     return false
 end
 
@@ -223,8 +232,8 @@ function AddOn:GetWorldBossLockout(instanceIndex)
     local instanceName, instanceID, difficultyName, numEncounters, numCompleted, difficulty = self:GetSavedWorldBossInfo(instanceIndex)
     local encounters = {}
     local numAvailableEncounters = 0
-
     local foundActiveInvasionBoss = false
+
     for encounterIndex = 1, numEncounters do
         local bossName, isKilled = self:GetSavedWorldBossEncounterInfo(instanceIndex, encounterIndex)
         local isAvailable = false
@@ -233,11 +242,13 @@ function AddOn:GetWorldBossLockout(instanceIndex)
             isAvailable = true
         elseif instanceIndex == 4 and not foundActiveInvasionBoss then
             isAvailable = IsInvasionBossActive(string.lower(bossName))
+
             if isAvailable then
                 foundActiveInvasionBoss = true
             end
         else
             isAvailable = C_TaskQuest.IsActive(self.worldBosses[instanceIndex].encounters[encounterIndex].questID)
+
             if instanceIndex == 5 then
                 if encounterIndex == 4 then
                     isAvailable = self.isStromgardeAvailable
@@ -276,13 +287,16 @@ end
 function AddOn:UpdateSavedInstances()
     self.instanceLockouts = self.instanceLockouts and wipe(self.instanceLockouts) or {}
     local savedInstances = GetNumSavedInstances()
+
     for instanceIndex = 1, savedInstances + #self.worldBosses do
         local lockout
+
         if instanceIndex <= savedInstances then
             lockout = self:GetInstanceLockout(instanceIndex)
         else
             lockout = self:GetWorldBossLockout(instanceIndex - savedInstances)
         end
+
         if lockout then
             self.instanceLockouts[lockout.instanceID] = self.instanceLockouts[lockout.instanceID] or {}
             tinsert(self.instanceLockouts[lockout.instanceID], lockout)
@@ -293,10 +307,12 @@ end
 local function ShowTooltip(frame)
     GameTooltip:SetOwner(frame, "ANCHOR_RIGHT")
     GameTooltip:SetText(frame.instanceInfo.instanceName .. " (" .. frame.instanceInfo.difficultyName .. ")")
+
     for i = 1, #frame.instanceInfo.encounters do
         local encounter = frame.instanceInfo.encounters[i]
         local r, g, b
         local bossStatus
+
         if encounter.isKilled then
             r, g, b = RED_FONT_COLOR:GetRGB()
             bossStatus = BOSS_DEAD
@@ -307,10 +323,12 @@ local function ShowTooltip(frame)
             r, g, b = GREEN_FONT_COLOR:GetRGB()
             bossStatus = BOSS_ALIVE
         end
+
         if frame.instanceInfo.instanceID ~= 1822 or i ~= 1 and i ~= 2 or encounter.isKilled then
             GameTooltip:AddDoubleLine(encounter.bossName, bossStatus, HIGHLIGHT_FONT_COLOR.r, HIGHLIGHT_FONT_COLOR.g, HIGHLIGHT_FONT_COLOR.b, r, g, b)
         end
     end
+
     GameTooltip:Show()
 end
 
@@ -323,7 +341,6 @@ function AddOn:CreateStatusFrame(button, orderIndex, difficulty)
     statusFrame:SetSize(38, 46)
     statusFrame:SetScript("OnEnter", ShowTooltip)
     statusFrame:SetScript("OnLeave", HideTooltip)
-
     statusFrame.texture = statusFrame:CreateTexture(nil, "ARTWORK")
     statusFrame.texture:SetPoint("CENTER")
     statusFrame.texture:SetTexture("Interface\\Minimap\\UI-DungeonDifficulty-Button")
@@ -339,11 +356,9 @@ function AddOn:CreateStatusFrame(button, orderIndex, difficulty)
 
     local completeFrame = CreateFrame("Frame", nil, statusFrame)
     completeFrame:SetSize(16, 16)
-
     completeFrame.texture = completeFrame:CreateTexture(nil, "ARTWORK", "GreenCheckMarkTemplate")
     completeFrame.texture:ClearAllPoints()
     completeFrame.texture:SetPoint("CENTER")
-
     local progressFrame = statusFrame:CreateFontString(nil, nil, "GameFontNormalSmallLeft")
 
     if difficulty == 1 or difficulty == 2 then
@@ -356,7 +371,6 @@ function AddOn:CreateStatusFrame(button, orderIndex, difficulty)
 
     statusFrame.completeFrame = completeFrame
     statusFrame.progressFrame = progressFrame
-
     self.statusFrames[orderIndex] = self.statusFrames[orderIndex] or {}
     self.statusFrames[orderIndex][difficulty] = statusFrame
 
@@ -365,8 +379,10 @@ end
 
 function AddOn:UpdateStatusFramePosition(orderIndex)
     local numVisible = 0
+
     for difficulty = 4, 1, -1 do
         local statusFrame = self.statusFrames[orderIndex][difficulty]
+
         if statusFrame and statusFrame:IsVisible() then
             statusFrame:SetPoint("BOTTOMRIGHT", 4 + numVisible * -32, difficulty > 2 and -12 or -23)
             numVisible = numVisible + 1
@@ -392,6 +408,7 @@ function AddOn:UpdateInstanceStatusFrame(button, elementData)
     for i = 1, #instances do
         local instance = instances[i]
         local frame = self.statusFrames[orderIndex] and self.statusFrames[orderIndex][instance.difficulty] or self:CreateStatusFrame(button, orderIndex, instance.difficulty)
+
         if instance.complete then
             frame.completeFrame:Show()
             frame.progressFrame:Hide()
@@ -400,6 +417,7 @@ function AddOn:UpdateInstanceStatusFrame(button, elementData)
             frame.progressFrame:SetText(instance.progress)
             frame.progressFrame:Show()
         end
+
         frame.instanceInfo = instance
         frame:Show()
     end
@@ -415,8 +433,8 @@ local frame = CreateFrame("Frame")
 frame:RegisterEvent("ADDON_LOADED")
 frame:RegisterEvent("BOSS_KILL")
 frame:RegisterEvent("UPDATE_INSTANCE_INFO")
-
 local lockoutUpdateTimer = nil
+
 local function QueueLockoutUpdate()
     if lockoutUpdateTimer then return end
     lockoutUpdateTimer = C_Timer.NewTimer(0.5, function()
@@ -427,8 +445,10 @@ local function QueueLockoutUpdate()
 end
 
 frame:SetScript("OnEvent", function(_, event, ...)
+
     if event == "ADDON_LOADED" then
         local addonName = ...
+
         if addonName == ADDON_NAME then
             local playerFaction = UnitFactionGroup("player")
             AddOn.worldBosses[5].encounters[4].encounterID = playerFaction == "Horde" and 2212 or 2213

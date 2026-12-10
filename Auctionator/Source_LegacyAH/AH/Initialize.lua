@@ -1,9 +1,10 @@
 function Auctionator.AH.Initialize()
+
   if Auctionator.AH.Internals ~= nil then
     return
   end
-  Auctionator.AH.Internals = {}
 
+  Auctionator.AH.Internals = {}
   Auctionator.AH.Internals.throttling = CreateFrame(
     "FRAME",
     "AuctionatorAHThrottlingFrame",

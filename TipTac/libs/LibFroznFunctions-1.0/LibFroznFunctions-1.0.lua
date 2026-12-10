@@ -68,7 +68,6 @@ LFF_GEAR_SCORE_ALGORITHM = {
 	TacoTip = 1,
 	TipTac = 2
 };
-
 LibFroznFunctions.hasWoWFlavor = {
 	guildNameInPlayerUnitTip = true,
 	specializationAndClassTextInPlayerUnitTip = true,
@@ -106,55 +105,69 @@ if (LibFroznFunctions.isWoWFlavor.ClassicEra) then
 	LibFroznFunctions.hasWoWFlavor.talentIconAvailable = false;
 	LibFroznFunctions.hasWoWFlavor.realGetSpellLinkAvailable = false;
 end
+
 if (LibFroznFunctions.isWoWFlavor.ClassicEra) or (LibFroznFunctions.isWoWFlavor.TBC) or (LibFroznFunctions.isWoWFlavor.WotLKC) and (LibFroznFunctions.isWoWFlavor.Forever) then
 	LibFroznFunctions.hasWoWFlavor.defaultGearScoreAlgorithm = LFF_GEAR_SCORE_ALGORITHM.TacoTip;
 end
+
 if (LibFroznFunctions.isWoWFlavor.ClassicEra) or (LibFroznFunctions.isWoWFlavor.TBC) or (LibFroznFunctions.isWoWFlavor.WotLKC) or (LibFroznFunctions.isWoWFlavor.CataC) then
 	LibFroznFunctions.hasWoWFlavor.specializationAvailable = false;
 end
+
 if (LibFroznFunctions.isWoWFlavor.ClassicEra) or (LibFroznFunctions.isWoWFlavor.TBC) or (LibFroznFunctions.isWoWFlavor.WotLKC) or (LibFroznFunctions.isWoWFlavor.CataC) and (LibFroznFunctions.isWoWFlavor.Forever) then
 	LibFroznFunctions.hasWoWFlavor.numTalentTrees = 3;
 	LibFroznFunctions.hasWoWFlavor.roleIconAvailable = false;
 end
+
 if (LibFroznFunctions.isWoWFlavor.ClassicEra) or (LibFroznFunctions.isWoWFlavor.TBC) or (LibFroznFunctions.isWoWFlavor.WotLKC) or (LibFroznFunctions.isWoWFlavor.CataC) or (LibFroznFunctions.isWoWFlavor.MoPC) then
 	LibFroznFunctions.hasWoWFlavor.needsSuppressingErrorMessageAndSpeechWhenCallingCanInspect = true;
 	LibFroznFunctions.hasWoWFlavor.GameTooltipSetPaddingWithLeftAndTop = false;
 	LibFroznFunctions.hasWoWFlavor.GameTooltipFadeOutNotBeCalledForWorldFrameUnitTips = true;
 end
+
 if (LibFroznFunctions.isWoWFlavor.ClassicEra) or (LibFroznFunctions.isWoWFlavor.TBC) or (LibFroznFunctions.isWoWFlavor.WotLKC) or (LibFroznFunctions.isWoWFlavor.CataC) or (LibFroznFunctions.isWoWFlavor.MoPC) and (LibFroznFunctions.isWoWFlavor.Forever) then
 	LibFroznFunctions.hasWoWFlavor.relatedExpansionForItemAvailable = false;
 end
+
 if (LibFroznFunctions.isWoWFlavor.WotLKC) or (LibFroznFunctions.isWoWFlavor.SL) then
 	LibFroznFunctions.hasWoWFlavor.optionsSliderTemplate = "OptionsSliderTemplate";
 end
+
 if (LibFroznFunctions.isWoWFlavor.ClassicEra) or (LibFroznFunctions.isWoWFlavor.TBC) or (LibFroznFunctions.isWoWFlavor.WotLKC) or (LibFroznFunctions.isWoWFlavor.CataC) or (LibFroznFunctions.isWoWFlavor.MoPC) or (LibFroznFunctions.isWoWFlavor.SL) then
 	LibFroznFunctions.hasWoWFlavor.specializationAndClassTextInPlayerUnitTip = false;
 	LibFroznFunctions.hasWoWFlavor.experienceBarFrame = (MainMenuExpBar or MainStatusTrackingBarContainer);
 	LibFroznFunctions.hasWoWFlavor.experienceBarDockedToInterfaceBar = true;
 	LibFroznFunctions.hasWoWFlavor.experienceBarMaxLevelBack = (MainMenuExpBar and 1 or MainStatusTrackingBarContainer and 3);
 end
+
 if (LibFroznFunctions.isWoWFlavor.ClassicEra) or (LibFroznFunctions.isWoWFlavor.TBC) or (LibFroznFunctions.isWoWFlavor.WotLKC) or (LibFroznFunctions.isWoWFlavor.CataC) or (LibFroznFunctions.isWoWFlavor.MoPC) or (LibFroznFunctions.isWoWFlavor.SL) or (LibFroznFunctions.isWoWFlavor.DF) then
 	LibFroznFunctions.hasWoWFlavor.rightClickForFrameSettingsTextInUnitTip = false;
 	LibFroznFunctions.hasWoWFlavor.clickForSettingsTextInCurrencyTip = false;
 	LibFroznFunctions.hasWoWFlavor.ShoppingTooltipHasCompareHeader = false;
 end
+
 if (LibFroznFunctions.isWoWFlavor.ClassicEra) or (LibFroznFunctions.isWoWFlavor.TBC) or (LibFroznFunctions.isWoWFlavor.WotLKC) or (LibFroznFunctions.isWoWFlavor.CataC) or (LibFroznFunctions.isWoWFlavor.MoPC) or (LibFroznFunctions.isWoWFlavor.SL) or (LibFroznFunctions.isWoWFlavor.DF) or (LibFroznFunctions.isWoWFlavor.TWW) then
 	LibFroznFunctions.hasWoWFlavor.unitCanBeSecretValue = false;
 	LibFroznFunctions.hasWoWFlavor.GetMountFromSpellNotPossibleInCombat = false;
 	LibFroznFunctions.hasWoWFlavor.aurasCooldownCountAndDebuffTypeNotAvailableInCombat = false;
 end
+
 if (LibFroznFunctions.isWoWFlavor.CataC) or (LibFroznFunctions.isWoWFlavor.MoPC) then
 	LibFroznFunctions.hasWoWFlavor.barMarginAdjustment = -1;
 end
+
 if (LibFroznFunctions.isWoWFlavor.MoPC) or (LibFroznFunctions.isWoWFlavor.SL) then
 	LibFroznFunctions.hasWoWFlavor.numTalentTrees = 0;
 end
+
 if (LibFroznFunctions.isWoWFlavor.Forever) then
 	LibFroznFunctions.hasWoWFlavor.specializationGroupsAvailable = true;
 end
+
 if (LibFroznFunctions.isWoWFlavor.DF) then
 	LibFroznFunctions.hasWoWFlavor.skyriding = (GetAchievementInfo(15794) and true or false)
 end
+
 LibFroznFunctions.hasWoWFlavor.itemLevelOfFirstRaidTierSet =
 	LibFroznFunctions.isWoWFlavor.ClassicEra and  66 or
 	LibFroznFunctions.isWoWFlavor.TBC        and 120 or
@@ -165,7 +178,6 @@ LibFroznFunctions.hasWoWFlavor.itemLevelOfFirstRaidTierSet =
 	LibFroznFunctions.isWoWFlavor.DF         and 395 or
 	LibFroznFunctions.isWoWFlavor.TWW        and 571 or
 	LibFroznFunctions.isWoWFlavor.MN         and 219;
-
 LFF_AURA_FILTERS = (AuraUtil) and (AuraUtil.AuraFilters) or {
 	Helpful = "HELPFUL",
 	Harmful = "HARMFUL",
@@ -176,7 +188,6 @@ LFF_AURA_FILTERS = (AuraUtil) and (AuraUtil.AuraFilters) or {
 	NotCancelable = "NOT_CANCELABLE",
 	Maw = "MAW",
 };
-
 LFF_WORLD_ELAPSED_TIMER_TYPES = Enum.WorldElapsedTimerTypes;
 
 if (not LFF_WORLD_ELAPSED_TIMER_TYPES) then
@@ -188,6 +199,7 @@ if (not LFF_WORLD_ELAPSED_TIMER_TYPES) then
 end
 
 function LibFroznFunctions:IsSecretValue(value)
+
 	if (issecretvalue) then
 		return issecretvalue(value);
 	end
@@ -196,6 +208,7 @@ function LibFroznFunctions:IsSecretValue(value)
 end
 
 function LibFroznFunctions:HasTipTaintedWidgetContainer(tip)
+
 	for _, child in next, { tip:GetChildren() } do
 		if (self:IsSecretValue(child.shownWidgetCount)) then
 			return true;
@@ -206,6 +219,7 @@ function LibFroznFunctions:HasTipTaintedWidgetContainer(tip)
 end
 
 function LibFroznFunctions:UnitIsBattlePet(unitID)
+
 	if (UnitIsBattlePet) then
 		return (not not UnitIsBattlePet(unitID));
 	end
@@ -214,6 +228,7 @@ function LibFroznFunctions:UnitIsBattlePet(unitID)
 end
 
 function LibFroznFunctions:UnitIsWildBattlePet(unitID)
+
 	if (UnitIsWildBattlePet) then
 		return UnitIsWildBattlePet(unitID);
 	end
@@ -222,6 +237,7 @@ function LibFroznFunctions:UnitIsWildBattlePet(unitID)
 end
 
 function LibFroznFunctions:UnitIsBattlePetCompanion(unitID)
+
 	if (UnitIsBattlePetCompanion) then
 		return UnitIsBattlePetCompanion(unitID);
 	end
@@ -230,6 +246,7 @@ function LibFroznFunctions:UnitIsBattlePetCompanion(unitID)
 end
 
 function LibFroznFunctions:UnitIsMercenary(unitID)
+
 	if (UnitIsMercenary) then
 		return UnitIsMercenary(unitID);
 	end
@@ -238,6 +255,7 @@ function LibFroznFunctions:UnitIsMercenary(unitID)
 end
 
 function LibFroznFunctions:CreateColorFromHexString(hexColor)
+
 	if (CreateColorFromHexString) then
 		return CreateColorFromHexString(hexColor);
 	end
@@ -259,6 +277,7 @@ function LibFroznFunctions:SetupColorPickerAndShow(info)
 
 	if (ColorPickerFrame) and (ColorPickerFrame.SetupColorPickerAndShow) then
 		ColorPickerFrame:SetupColorPickerAndShow(info);
+
 		return;
 	end
 
@@ -275,6 +294,7 @@ function LibFroznFunctions:GetColorAlphaFromColorPicker()
 end
 
 function LibFroznFunctions:GetGlobalString(str)
+
 	if (_G[str]) then
 		return _G[str];
 	end
@@ -291,8 +311,8 @@ function LibFroznFunctions:GetUnitFromTooltip(tooltip)
 			local tooltipData = tooltip:GetPrimaryTooltipData();
 			local guid = tooltipData.guid;
 			local unit = guid and UnitTokenFromGUID(guid);
-
 			local name = (not self:IsSecretValue(unit)) and unit and UnitName(unit);
+
 			return name, unit, guid;
 		end
 
@@ -306,11 +326,13 @@ function LibFroznFunctions:HookScriptOnTooltipSetUnit(tip, callback)
 
 	if (tip:HasScript("OnTooltipSetUnit")) then
 		tip:HookScript("OnTooltipSetUnit", callback);
+
 		return;
 	end
 
 	if (TooltipDataProcessor) then
 		TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Unit, function(self, ...)
+
 			if (self == tip) then
 				callback(self, ...);
 			end
@@ -324,8 +346,10 @@ function LibFroznFunctions:GetItemFromTooltip(tooltip)
 		if (tooltip:IsTooltipType(Enum.TooltipDataType.Toy)) then
 			local tooltipData = tooltip:GetTooltipData();
 			local itemLink = C_ToyBox.GetToyLink(tooltipData.id);
+
 			if (itemLink) then
 				local name = C_Item.GetItemInfo(itemLink);
+
 				return name, itemLink, tooltipData.id;
 			end
 		end
@@ -340,7 +364,6 @@ local LFF_ITEM_TOOLTIP_ITEM_LEVEL_MAXLINE = 4;
 local LFF_ITEM_TOOLTIP_ITEM_LEVEL_PATTERN = ITEM_LEVEL:gsub("%%d", "(%%d+)");
 
 function LibFroznFunctions:GetItemLevelByUnitAndInventorySlot(unitID, inventorySlotID)
-
 	local itemTooltipData = LibFroznFunctions:GetTooltipInfo("GetInventoryItem", unitID, inventorySlotID);
 
 	if (not itemTooltipData) or (type(itemTooltipData.lines) ~= "table") then
@@ -364,11 +387,13 @@ function LibFroznFunctions:HookScriptOnTooltipSetItem(tip, callback)
 
 	if (tip:HasScript("OnTooltipSetItem")) then
 		tip:HookScript("OnTooltipSetItem", callback);
+
 		return;
 	end
 
 	if (TooltipDataProcessor) then
 		TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, function(self, ...)
+
 			if (self == tip) then
 				callback(self, ...);
 			end
@@ -389,11 +414,13 @@ function LibFroznFunctions:HookScriptOnTooltipSetSpell(tip, callback)
 
 	if (tip:HasScript("OnTooltipSetSpell")) then
 		tip:HookScript("OnTooltipSetSpell", callback);
+
 		return;
 	end
 
 	if (TooltipDataProcessor) then
 		TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Spell, function(self, ...)
+
 			if (self == tip) then
 				callback(self, ...);
 			end
@@ -416,6 +443,7 @@ function LibFroznFunctions:GetMountFromTooltip(tooltip)
 			local tooltipData = tooltip:GetTooltipData();
 			local id = tooltipData.id;
 			local name = C_MountJournal.GetMountInfoByID(id);
+
 			return name, id;
 		end
 
@@ -621,7 +649,6 @@ function LibFroznFunctions:GetSpellBookItemInfo(index, bookTypeOrSpellBank)
 	end
 
 	local spellType, id = GetSpellBookItemInfo(index, bookTypeOrSpellBank);
-
 	local spellTypeToSpellBookItemTypeLookup = {
 		SPELL = LFF_SPELLBOOK_ITEM_TYPE.Spell,
 		FUTURESPELL = LFF_SPELLBOOK_ITEM_TYPE.FutureSpell,
@@ -724,13 +751,11 @@ function LibFroznFunctions:GetDebuffDisplayInfoTable()
 		local debuffTypeColorDisease = DebuffTypeColor["Disease"];
 		local debuffTypeColorPoison = DebuffTypeColor["Poison"];
 		local debuffTypeColorNone = DebuffTypeColor["none"];
-
 		preMnDebuffDisplayInfo = {
 			["Magic"] = { color = CreateColor(debuffTypeColorMagic.r, debuffTypeColorMagic.g, debuffTypeColorMagic.b, 1), abbreviation = DEBUFF_SYMBOL_MAGIC, basicAtlas = "ui-debuff-border-magic-noicon", dispelAtlas = "ui-debuff-border-magic-icon" },
 			["Curse"] = { color = CreateColor(debuffTypeColorCurse.r, debuffTypeColorCurse.g, debuffTypeColorCurse.b, 1), abbreviation = DEBUFF_SYMBOL_CURSE, basicAtlas = "ui-debuff-border-curse-noicon", dispelAtlas = "ui-debuff-border-curse-icon" },
 			["Disease"] = { color = CreateColor(debuffTypeColorDisease.r, debuffTypeColorDisease.g, debuffTypeColorDisease.b, 1), abbreviation = DEBUFF_SYMBOL_DISEASE, basicAtlas = "ui-debuff-border-disease-noicon", dispelAtlas = "ui-debuff-border-disease-icon" },
 			["Poison"] = { color = CreateColor(debuffTypeColorPoison.r, debuffTypeColorPoison.g, debuffTypeColorPoison.b, 1), abbreviation = DEBUFF_SYMBOL_POISON, basicAtlas = "ui-debuff-border-poison-noicon", dispelAtlas = "ui-debuff-border-poison-icon" },
-
 			["None"] = { color = CreateColor(debuffTypeColorNone.r, debuffTypeColorNone.g, debuffTypeColorNone.b, 1), abbreviation = "", basicAtlas = "ui-debuff-border-default-noicon" },
 		};
 	end
@@ -741,15 +766,12 @@ end
 local dispelTypeColorCurve;
 
 function LibFroznFunctions:GetDispelTypeColor(dispelName, unitIDIfDispelNameIsSecretValue, auraInstanceIDIfDispelNameIsSecretValue)
-
 	local debuffDisplayInfoTable;
 
 	if (self:IsSecretValue(dispelName)) then
 		if (not dispelTypeColorCurve) then
 			debuffDisplayInfoTable = self:GetDebuffDisplayInfoTable();
-
 			dispelTypeColorCurve = C_CurveUtil.CreateColorCurve();
-
 			dispelTypeColorCurve:SetType(Enum.LuaCurveType.Step);
 			dispelTypeColorCurve:AddPoint(0, debuffDisplayInfoTable["None"].color);
 			dispelTypeColorCurve:AddPoint(1, debuffDisplayInfoTable["Magic"].color);
@@ -793,7 +815,6 @@ end
 
 function LibFroznFunctions:RemovePatternFromEndOfTextMultipleTimes(text, pattern)
 	local newText = tostring(text);
-
 	newText = newText:gsub(pattern .. "$", "");
 
 	if (newText == text) then
@@ -819,7 +840,6 @@ function LibFroznFunctions:FormatNumber(number, abbreviate, numberIsSecretValue)
 	local realNumber = tonumber(number);
 
 	if (abbreviate) then
-
 		local BILLION_NUMBER = 10^9;
 		local locale = GetLocale();
 
@@ -979,7 +999,6 @@ function LibFroznFunctions:ChainTables(leadingTable, alternateTable)
 
 	return setmetatable(leadingTable, {
 		__index = function(tab, index)
-
 			local value = alternateTable[index];
 
 			if (value ~= nil) then
@@ -1005,25 +1024,33 @@ local pushArray = {
 			wipe(tab);
 			tab.count = 0;
 		end,
+
 		secretValuesCount = 0,
 		Push = function(tab, value)
 			tab.next = value;
 		end,
+
 		PushUnique = function(tab, value)
+
 			if (tab:Contains(value)) then
 				return;
 			end
+
 			tab.next = value;
 		end,
+
 		PushUniqueOnTop = function(tab, value)
 			tab:Remove(value);
 			tab.next = value;
 		end,
+
 		count = 0,
 		GetCount = function(tab)
 			return tab.count;
 		end,
+
 		Contains = function(tab, value)
+
 			if (not LibFroznFunctions:IsSecretValue(value)) then
 				for _, _value in ipairs(tab) do
 					if (not LibFroznFunctions:IsSecretValue(_value)) and (_value == value) then
@@ -1031,29 +1058,40 @@ local pushArray = {
 					end
 				end
 			end
+
 			return false;
 		end,
+
 		Pop = function(tab)
+
 			if (tab.count > 0) then
 				local value = rawget(tab, tab.count);
 				tab.last = nil;
+
 				return value;
 			end
 		end,
+
 		Remove = function(tab, value)
 			local itemsRemoved = 0;
+
 			if (not LibFroznFunctions:IsSecretValue(value)) then
 				itemsRemoved = LibFroznFunctions:RemoveFromTable(tab, function(_value)
 					return (not LibFroznFunctions:IsSecretValue(_value)) and (_value == value);
 				end);
+
 				tab.count = tab.count - itemsRemoved;
 			end
+
 			return itemsRemoved;
 		end,
+
 		Concat = function(tab, sep)
+
 			if (tab.secretValuesCount > 0) then
 				local str = "";
 				local first = true;
+
 				for _, value in ipairs(tab) do
 					if (first) then
 						str = str .. value;
@@ -1061,13 +1099,16 @@ local pushArray = {
 						str = str .. sep .. value;
 					end
 				end
+
 				return str;
 			end
+
 			return table.concat(tab, sep);
 		end
 	},
 	__newindex = function(tab, key, value)
 		local valueIsSecretValue = LibFroznFunctions:IsSecretValue(value);
+
 		if (key == "next") then
 			if (valueIsSecretValue) or (value ~= nil) then
 				tab.count = tab.count + 1;
@@ -1077,8 +1118,10 @@ local pushArray = {
 			if (tab.count > 0) then
 				local _value = rawget(tab, tab.count);
 				rawset(tab, tab.count, value);
+
 				if (not valueIsSecretValue) and (value == nil) then
 					tab.count = tab.count - 1;
+
 					if (LibFroznFunctions:IsSecretValue(_value)) then
 						tab.secretValuesCount = tab.secretValuesCount - 1;
 					end
@@ -1091,6 +1134,7 @@ local pushArray = {
 		else
 			local _value = rawget(tab, key);
 			rawset(tab, key, value);
+
 			if (not LibFroznFunctions:IsSecretValue(_value)) and (valueIsSecretValue) then
 				tab.secretValuesCount = tab.secretValuesCount + 1;
 			elseif (LibFroznFunctions:IsSecretValue(_value)) and (not valueIsSecretValue) then
@@ -1107,15 +1151,18 @@ end
 function LibFroznFunctions:CreateLinkedTableFromTableWithKey(originalTable, keyFromOriginalTable)
 	local linkedTableMeta = {
 		__index = function(tab, key, arg1)
+
 			if (key == "__GetLinkedTable") then
 				return originalTable[keyFromOriginalTable];
 			end
 
 			return originalTable[keyFromOriginalTable][key];
 		end,
+
 		__newindex = function(tab, key, value)
 			originalTable[keyFromOriginalTable][key] = value;
 		end,
+
 		__call = function(tab, ...)
 			return originalTable(...);
 		end
@@ -1144,6 +1191,7 @@ function LibFroznFunctions:TableEqualsTable(tab, otherTab, shallow)
 	if (type(tab) ~= "table") then
 		return false;
 	end
+
 	if (type(otherTab) ~= "table") then
 		return false;
 	end
@@ -1154,18 +1202,21 @@ function LibFroznFunctions:TableEqualsTable(tab, otherTab, shallow)
 		if (value ~= otherValue) then
 			return false;
 		end
+
 		if (not shallow) and (type(value) == "table") then
 			if (not self:TableEqualsTable(value, otherValue)) then
 				return false;
 			end
 		end
 	end
+
 	for otherKey, otherValue in pairs(otherTab) do
 		local value = tab[otherKey];
 
 		if (otherValue ~= value) then
 			return false;
 		end
+
 		if (type(otherValue) == "table") then
 			if (not shallow) and (not self:TableEqualsTable(otherValue, value)) then
 				return false;
@@ -1183,9 +1234,7 @@ function LibFroznFunctions:CallFunctionAndSuppressErrorMessageAndSpeech(func)
 	end
 
 	UIErrorsFrame:UnregisterEvent("UI_ERROR_MESSAGE");
-
 	local values = { func() };
-
 	UIErrorsFrame:RegisterEvent("UI_ERROR_MESSAGE");
 
 	return unpack(values);
@@ -1206,6 +1255,7 @@ function LibFroznFunctions:GetValueFromObjectByPath(obj, path)
 end
 
 function LibFroznFunctions:MixinMissingObjects(obj, ...)
+
 	for i = 1, select("#", ...) do
 		local mixin = select(i, ...);
 
@@ -1220,6 +1270,7 @@ function LibFroznFunctions:MixinMissingObjects(obj, ...)
 end
 
 function LibFroznFunctions:MixinDifferingObjects(obj, ...)
+
 	for i = 1, select("#", ...) do
 		local mixin = select(i, ...);
 
@@ -1258,6 +1309,7 @@ function LibFroznFunctions:MixinWholeObjects(obj, ...)
 end
 
 function LibFroznFunctions:CallFunctionDelayed(waitSeconds, fn)
+
 	if (waitSeconds) then
 		C_Timer.After(waitSeconds, fn);
 	else
@@ -1284,6 +1336,7 @@ function LibFroznFunctions:HookSecureFuncIfExists(tab, functionName, hookfunc)
 end
 
 function LibFroznFunctions:RegisterEventIfExists(frame, eventName)
+
 	if (not C_EventUtils.IsEventValid(eventName)) then
 		return;
 	end
@@ -1292,6 +1345,7 @@ function LibFroznFunctions:RegisterEventIfExists(frame, eventName)
 end
 
 function LibFroznFunctions:RegisterUnitEventIfExists(frame, eventName, ...)
+
 	if (not C_EventUtils.IsEventValid(eventName)) then
 		return;
 	end
@@ -1300,6 +1354,7 @@ function LibFroznFunctions:RegisterUnitEventIfExists(frame, eventName, ...)
 end
 
 function LibFroznFunctions:UnregisterEventIfExists(frame, eventName)
+
 	if (not C_EventUtils.IsEventValid(eventName)) then
 		return;
 	end
@@ -1318,7 +1373,6 @@ function LibFroznFunctions:RegisterForGroupEvents(group, callbacksForEvent, name
 	local itemGroup;
 
 	if (not groupsWithItemsForGroupEvents[group]) then
-
 		groupsWithItemsForGroupEvents[group] = self:CreatePushArray();
 		itemGroup = groupsWithItemsForGroupEvents[group];
 	else
@@ -1358,7 +1412,6 @@ end
 function LibFroznFunctions:RegisterAddOnCategory(frame, categoryName, parentCategoryName)
 
 	if (Settings) and (Settings.RegisterAddOnCategory) then
-
 		frame.OnCommit = frame.okay;
 		frame.OnDefault = frame.default;
 		frame.OnRefresh = frame.refresh;
@@ -1370,7 +1423,6 @@ function LibFroznFunctions:RegisterAddOnCategory(frame, categoryName, parentCate
 		else
 			local category, layout = Settings.RegisterCanvasLayoutCategory(frame, categoryName, categoryName);
 			category.ID = categoryName;
-
 			Settings.RegisterAddOnCategory(category);
 		end
 
@@ -1379,21 +1431,18 @@ function LibFroznFunctions:RegisterAddOnCategory(frame, categoryName, parentCate
 
 	frame.name = categoryName;
 	frame.parent = parentCategoryName;
-
 	InterfaceOptions_AddCategory(frame);
 end
 
 function LibFroznFunctions:OpenAddOnCategory(categoryName, subcategoryName)
 
 	if (Settings) and (Settings.OpenToCategory) then
-
 		for index, tbl in ipairs(SettingsPanel:GetCategoryList().groups) do
 			local categories = tbl.categories;
 
 			for index, category in ipairs(categories) do
 				if (category:GetName() == categoryName) then
 					Settings.OpenToCategory(category:GetID());
-
 					local categoryList = SettingsPanel:GetCategoryList();
 					local categoryElementData = categoryList:FindCategoryElementData(category)
 
@@ -1407,7 +1456,6 @@ function LibFroznFunctions:OpenAddOnCategory(categoryName, subcategoryName)
 						for index, subcategory in ipairs(subCategories) do
 							if (subcategory:GetName() == subcategoryName) then
 								SettingsPanel:SelectCategory(subcategory);
-
 								local subCategoryElementData = categoryList:FindCategoryElementData(subcategory)
 
 								if (subCategoryElementData) then
@@ -1499,7 +1547,6 @@ function LibFroznFunctions:RegisterNewSlashCommands(modName, slashCommands, call
 			local preparedSlashCommand = slashCommand:gsub(" ", ""):gsub("/", ""):lower();
 
 			if (preparedSlashCommand ~= "") then
-
 				repeat
 					index = index + 1;
 					keyForPreparedSlashCommand = "SLASH_" .. preparedModName .. index;
@@ -1538,7 +1585,6 @@ function LibFroznFunctions:CreateDbWithLibAceDB(tblNameOrObject, defaultConfig)
 	local tbl;
 
 	if (type(tblNameOrObject) == "string") then
-
 		tbl = self:GetValueFromObjectByPath(_G, tblNameOrObject);
 	else
 		tbl = tblNameOrObject;
@@ -1553,21 +1599,17 @@ function LibFroznFunctions:CreateDbWithLibAceDB(tblNameOrObject, defaultConfig)
 	local db = self:GetDbFromLibAceDB(tblNameOrObject);
 
 	if (db) then
-
 		if (defaultConfig) then
 			local newDefaults = db.defaults.profile;
-
 			MergeTable(newDefaults, defaultConfig);
 			db:RegisterDefaults({ profile = newDefaults });
 		end
 	else
-
 		db = LibAceDB:New(tblNameOrObject, (defaultConfig and { profile = defaultConfig } or nil), true);
 	end
 
 	if (orgConfig) then
 		local cfg = db.profile;
-
 		MergeTable(cfg, orgConfig);
 	end
 
@@ -1583,7 +1625,6 @@ function LibFroznFunctions:GetDbFromLibAceDB(tblNameOrObject)
 	local tbl;
 
 	if (type(tblNameOrObject) == "string") then
-
 		tbl = self:GetValueFromObjectByPath(_G, tblNameOrObject);
 	else
 		tbl = tblNameOrObject;
@@ -1603,12 +1644,10 @@ function LibFroznFunctions:GetDbFromLibAceDB(tblNameOrObject)
 end
 
 function LibFroznFunctions:GetProfilesFromDbFromLibAceDB(db, noCurrentProfile, noDefaultProfile)
-
 	local profilesToIgnore = {};
 
 	if (noCurrentProfile) then
 		local currentProfile = db:GetCurrentProfile();
-
 		tinsert(profilesToIgnore, currentProfile);
 	end
 
@@ -1628,6 +1667,7 @@ function LibFroznFunctions:GetProfilesFromDbFromLibAceDB(db, noCurrentProfile, n
 end
 
 function LibFroznFunctions:CreateColorSmart(colorDefinition, asBytes)
+
 	if (type(colorDefinition) == "table") then
 		if (colorDefinition.r) and (colorDefinition.g) and (colorDefinition.b) then
 			return asBytes and CreateColorFromBytes(colorDefinition.r, colorDefinition.g, colorDefinition.b, colorDefinition.a or 255) or CreateColor(colorDefinition.r, colorDefinition.g, colorDefinition.b, colorDefinition.a or 1);
@@ -1662,7 +1702,6 @@ local function getClassColor(classFile, customClassColors)
 		classColor = CUSTOM_CLASS_COLORS[classFile];
 
 		if (classColor) then
-
 			if (type(classColor.WrapTextInColorCode) ~= "function") then
 				classColor = CreateColor(classColor.r, classColor.g, classColor.b, classColor.a);
 			end
@@ -1718,6 +1757,7 @@ if (LFF_ITEM_QUALITY.Standard) then
 	LFF_ITEM_QUALITY.Common = LFF_ITEM_QUALITY.Standard;
 	LFF_ITEM_QUALITY.Standard = nil;
 end
+
 if (LFF_ITEM_QUALITY.Good) then
 	LFF_ITEM_QUALITY.Uncommon = LFF_ITEM_QUALITY.Good;
 	LFF_ITEM_QUALITY.Good = nil;
@@ -1761,7 +1801,6 @@ function LibFroznFunctions:GetDifficultyColorForUnit(unitID)
 
 	local isBattlePet = self:UnitIsBattlePet(unitID);
 	local unitLevel = isBattlePet and UnitBattlePetLevel(unitID) or UnitLevel(unitID) or -1;
-
 	local difficultyColor;
 
 	if (unitLevel == -1) then
@@ -1926,6 +1965,7 @@ function LibFroznFunctions:GetAnchorPointsByAnchorPointAndAlignment(anchorPoint,
 		anchorPointForOuterFrame = anchorPointForOuterFrame .. hAlign;
 		anchorPointForReferenceFrame = self:MirrorAnchorPointHorizontally(anchorPointForOuterFrame);
 	end
+
 	if ((anchorPointForOuterFrame == "LEFT") or (anchorPointForOuterFrame == "RIGHT")) and (vAlign) and (vAlign ~= "MIDDLE") then
 		anchorPointForOuterFrame = vAlign .. anchorPointForOuterFrame;
 		anchorPointForReferenceFrame = self:MirrorAnchorPointVertically(anchorPointForOuterFrame);
@@ -1985,11 +2025,9 @@ function LibFroznFunctions:GetOffsetsForAnchorPoint(anchorPoint, anchorFrame, ta
 	local effectiveScaleTargetFrame = targetFrame:GetEffectiveScale();
 	local effectiveScaleReferenceFrame = referenceFrame:GetEffectiveScale();
 	local UIScale = UIParent:GetEffectiveScale();
-
 	local totalEffectiveScaleAnchorFrame = effectiveScaleAnchorFrame / UIScale;
 	local totalEffectiveScaleTargetFrame = effectiveScaleTargetFrame / UIScale;
 	local totalEffectiveScaleReferenceFrame = effectiveScaleReferenceFrame / UIScale;
-
 	local anchorFrameGetLeft, anchorFrameGetRight, anchorFrameGetTop, anchorFrameGetBottom;
 	local anchorFrameLeftPos, anchorFrameRightPos, anchorFrameTopPos, anchorFrameBottomPos;
 	local referenceFrameGetLeft, referenceFrameGetRight, referenceFrameGetTop, referenceFrameGetBottom;
@@ -2000,7 +2038,6 @@ function LibFroznFunctions:GetOffsetsForAnchorPoint(anchorPoint, anchorFrame, ta
 		anchorFrameGetTop = anchorFrame:GetTop();
 		referenceFrameGetLeft = referenceFrame:GetLeft();
 		referenceFrameGetTop = referenceFrame:GetTop();
-
 		anchorFrameLeftPos = (anchorFrameGetLeft ~= nil) and (not self:IsSecretValue(anchorFrameGetLeft)) and (anchorFrameGetLeft * totalEffectiveScaleAnchorFrame);
 		anchorFrameTopPos = (anchorFrameGetTop ~= nil) and (not self:IsSecretValue(anchorFrameGetTop)) and (anchorFrameGetTop * totalEffectiveScaleAnchorFrame);
 		referenceFrameLeftPos = (referenceFrameGetLeft ~= nil) and (not self:IsSecretValue(referenceFrameGetLeft)) and (referenceFrameGetLeft * totalEffectiveScaleReferenceFrame);
@@ -2014,7 +2051,6 @@ function LibFroznFunctions:GetOffsetsForAnchorPoint(anchorPoint, anchorFrame, ta
 		anchorFrameGetTop = anchorFrame:GetTop();
 		referenceFrameGetRight = referenceFrame:GetRight();
 		referenceFrameGetTop = referenceFrame:GetTop();
-
 		anchorFrameRightPos = (anchorFrameGetRight ~= nil) and (not self:IsSecretValue(anchorFrameGetRight)) and (anchorFrameGetRight * totalEffectiveScaleAnchorFrame);
 		anchorFrameTopPos = (anchorFrameGetTop ~= nil) and (not self:IsSecretValue(anchorFrameGetTop)) and (anchorFrameGetTop * totalEffectiveScaleAnchorFrame);
 		referenceFrameRightPos = (referenceFrameGetRight ~= nil) and (not self:IsSecretValue(referenceFrameGetRight)) and (referenceFrameGetRight * totalEffectiveScaleReferenceFrame);
@@ -2028,7 +2064,6 @@ function LibFroznFunctions:GetOffsetsForAnchorPoint(anchorPoint, anchorFrame, ta
 		anchorFrameGetBottom = anchorFrame:GetBottom();
 		referenceFrameGetLeft = referenceFrame:GetLeft();
 		referenceFrameGetBottom = referenceFrame:GetBottom();
-
 		anchorFrameLeftPos = (anchorFrameGetLeft ~= nil) and (not self:IsSecretValue(anchorFrameGetLeft)) and (anchorFrameGetLeft * totalEffectiveScaleAnchorFrame);
 		anchorFrameBottomPos = (anchorFrameGetBottom ~= nil) and (not self:IsSecretValue(anchorFrameGetBottom)) and (anchorFrameGetBottom * totalEffectiveScaleAnchorFrame);
 		referenceFrameLeftPos = (referenceFrameGetLeft ~= nil) and (not self:IsSecretValue(referenceFrameGetLeft)) and (referenceFrameGetLeft * totalEffectiveScaleReferenceFrame);
@@ -2042,7 +2077,6 @@ function LibFroznFunctions:GetOffsetsForAnchorPoint(anchorPoint, anchorFrame, ta
 		anchorFrameGetBottom = anchorFrame:GetBottom();
 		referenceFrameGetRight = referenceFrame:GetRight();
 		referenceFrameGetBottom = referenceFrame:GetBottom();
-
 		anchorFrameRightPos = (anchorFrameGetRight ~= nil) and (not self:IsSecretValue(anchorFrameGetRight)) and (anchorFrameGetRight * totalEffectiveScaleAnchorFrame);
 		anchorFrameBottomPos = (anchorFrameGetBottom ~= nil) and (not self:IsSecretValue(anchorFrameGetBottom)) and (anchorFrameGetBottom * totalEffectiveScaleAnchorFrame);
 		referenceFrameRightPos = (referenceFrameGetRight ~= nil) and (not self:IsSecretValue(referenceFrameGetRight)) and (referenceFrameGetRight * totalEffectiveScaleReferenceFrame);
@@ -2058,7 +2092,6 @@ function LibFroznFunctions:GetOffsetsForAnchorPoint(anchorPoint, anchorFrame, ta
 		referenceFrameGetLeft = referenceFrame:GetLeft();
 		referenceFrameGetRight = referenceFrame:GetRight();
 		referenceFrameGetTop = referenceFrame:GetTop();
-
 		anchorFrameLeftRightPos = (anchorFrameGetLeft ~= nil) and (not self:IsSecretValue(anchorFrameGetLeft)) and (anchorFrameGetRight ~= nil) and (not self:IsSecretValue(anchorFrameGetRight)) and ((anchorFrameGetLeft + anchorFrameGetRight) * totalEffectiveScaleAnchorFrame);
 		anchorFrameTopPos = (anchorFrameGetTop ~= nil) and (not self:IsSecretValue(anchorFrameGetTop)) and (anchorFrameGetTop * totalEffectiveScaleAnchorFrame);
 		referenceFrameLeftRightPos = (referenceFrameGetLeft ~= nil) and (not self:IsSecretValue(referenceFrameGetLeft)) and (referenceFrameGetRight ~= nil) and (not self:IsSecretValue(referenceFrameGetRight)) and ((referenceFrameGetLeft + referenceFrameGetRight) * totalEffectiveScaleReferenceFrame);
@@ -2074,7 +2107,6 @@ function LibFroznFunctions:GetOffsetsForAnchorPoint(anchorPoint, anchorFrame, ta
 		referenceFrameGetLeft = referenceFrame:GetLeft();
 		referenceFrameGetRight = referenceFrame:GetRight();
 		referenceFrameGetBottom = referenceFrame:GetBottom();
-
 		anchorFrameLeftRightPos = (anchorFrameGetLeft ~= nil) and (not self:IsSecretValue(anchorFrameGetLeft)) and (anchorFrameGetRight ~= nil) and (not self:IsSecretValue(anchorFrameGetRight)) and ((anchorFrameGetLeft + anchorFrameGetRight) * totalEffectiveScaleAnchorFrame);
 		anchorFrameBottomPos = (anchorFrameGetBottom ~= nil) and (not self:IsSecretValue(anchorFrameGetBottom)) and (anchorFrameGetBottom * totalEffectiveScaleAnchorFrame);
 		referenceFrameLeftRightPos = (referenceFrameGetLeft ~= nil) and (not self:IsSecretValue(referenceFrameGetLeft)) and (referenceFrameGetRight ~= nil) and (not self:IsSecretValue(referenceFrameGetRight)) and ((referenceFrameGetLeft + referenceFrameGetRight) * totalEffectiveScaleReferenceFrame);
@@ -2090,7 +2122,6 @@ function LibFroznFunctions:GetOffsetsForAnchorPoint(anchorPoint, anchorFrame, ta
 		referenceFrameGetLeft = referenceFrame:GetLeft();
 		referenceFrameGetTop = referenceFrame:GetTop();
 		referenceFrameGetBottom = referenceFrame:GetBottom();
-
 		anchorFrameLeftPos = (anchorFrameGetLeft ~= nil) and (not self:IsSecretValue(anchorFrameGetLeft)) and (anchorFrameGetLeft * totalEffectiveScaleAnchorFrame);
 		anchorFrameTopBottomPos = (anchorFrameGetTop ~= nil) and (not self:IsSecretValue(anchorFrameGetTop)) and (anchorFrameGetBottom ~= nil) and (not self:IsSecretValue(anchorFrameGetBottom)) and ((anchorFrameGetTop + anchorFrameGetBottom) * totalEffectiveScaleAnchorFrame);
 		referenceFrameLeftPos = (referenceFrameGetLeft ~= nil) and (not self:IsSecretValue(referenceFrameGetLeft)) and (referenceFrameGetLeft * totalEffectiveScaleReferenceFrame);
@@ -2106,7 +2137,6 @@ function LibFroznFunctions:GetOffsetsForAnchorPoint(anchorPoint, anchorFrame, ta
 		referenceFrameGetRight = referenceFrame:GetRight();
 		referenceFrameGetTop = referenceFrame:GetTop();
 		referenceFrameGetBottom = referenceFrame:GetBottom();
-
 		anchorFrameRightPos = (anchorFrameGetRight ~= nil) and (not self:IsSecretValue(anchorFrameGetRight)) and (anchorFrameGetRight * totalEffectiveScaleAnchorFrame);
 		anchorFrameTopBottomPos = (anchorFrameGetTop ~= nil) and (not self:IsSecretValue(anchorFrameGetTop)) and (anchorFrameGetBottom ~= nil) and (not self:IsSecretValue(anchorFrameGetBottom)) and ((anchorFrameGetTop + anchorFrameGetBottom) * totalEffectiveScaleAnchorFrame);
 		referenceFrameRightPos = (referenceFrameGetRight ~= nil) and (not self:IsSecretValue(referenceFrameGetRight)) and (referenceFrameGetRight * totalEffectiveScaleReferenceFrame);
@@ -2124,7 +2154,6 @@ function LibFroznFunctions:GetOffsetsForAnchorPoint(anchorPoint, anchorFrame, ta
 		referenceFrameGetRight = referenceFrame:GetRight();
 		referenceFrameGetTop = referenceFrame:GetTop();
 		referenceFrameGetBottom = referenceFrame:GetBottom();
-
 		anchorFrameLeftRightPos = (anchorFrameGetLeft ~= nil) and (not self:IsSecretValue(anchorFrameGetLeft)) and (anchorFrameGetRight ~= nil) and (not self:IsSecretValue(anchorFrameGetRight)) and ((anchorFrameGetLeft + anchorFrameGetRight) * totalEffectiveScaleAnchorFrame);
 		anchorFrameTopBottomPos = (anchorFrameGetTop ~= nil) and (not self:IsSecretValue(anchorFrameGetTop)) and (anchorFrameGetBottom ~= nil) and (not self:IsSecretValue(anchorFrameGetBottom)) and ((anchorFrameGetTop + anchorFrameGetBottom) * totalEffectiveScaleAnchorFrame);
 		referenceFrameLeftRightPos = (referenceFrameGetLeft ~= nil) and (not self:IsSecretValue(referenceFrameGetLeft)) and (referenceFrameGetRight ~= nil) and (not self:IsSecretValue(referenceFrameGetRight)) and ((referenceFrameGetLeft + referenceFrameGetRight) * totalEffectiveScaleReferenceFrame);
@@ -2141,7 +2170,6 @@ end
 function LibFroznFunctions:RefreshAnchorShoppingTooltips(tip)
 	local primaryTooltip = ShoppingTooltip1;
 	local secondaryTooltip = ShoppingTooltip2;
-
 	local primaryShown = primaryTooltip:IsShown();
 	local secondaryShown = secondaryTooltip:IsShown();
 
@@ -2156,7 +2184,6 @@ function LibFroznFunctions:RefreshAnchorShoppingTooltips(tip)
 	else
 		local primaryTooltipPoint1 = (primaryTooltip:GetNumPoints() >= 1) and select(2, primaryTooltip:GetPoint(1));
 		local secondaryTooltipPoint1 = (secondaryTooltip:GetNumPoints() >= 1) and select(2, secondaryTooltip:GetPoint(1));
-
 		self = {
 			tooltip = primaryTooltip:GetOwner(),
 			anchorFrame = (primaryTooltipPoint1 ~= secondaryTooltip) and primaryTooltipPoint1 or (primaryTooltipPoint1 == secondaryTooltip) and secondaryTooltipPoint1 or primaryTooltip:GetOwner(),
@@ -2169,8 +2196,8 @@ function LibFroznFunctions:RefreshAnchorShoppingTooltips(tip)
 	end
 
 	local tooltip = self.tooltip;
-
 	local sideAnchorFrame = self.anchorFrame;
+
 	if self.anchorFrame.IsEmbedded then
 		sideAnchorFrame = self.anchorFrame:GetParent():GetParent();
 	end
@@ -2187,12 +2214,10 @@ function LibFroznFunctions:RefreshAnchorShoppingTooltips(tip)
 	end
 
 	local anchorType = sideAnchorFrame.GetAnchorType and sideAnchorFrame:GetAnchorType() or tooltip:GetAnchorType();
-
 	local sideAnchorFrameGetLeft = sideAnchorFrame:GetLeft();
 	local sideAnchorFrameGetRight = sideAnchorFrame:GetRight();
 	local leftPos = (sideAnchorFrameGetLeft ~= nil) and (not LibFroznFunctions:IsSecretValue(sideAnchorFrameGetLeft)) and (sideAnchorFrameGetLeft * sideAnchorFrame:GetEffectiveScale());
 	local rightPos = (sideAnchorFrameGetRight ~= nil) and (not LibFroznFunctions:IsSecretValue(sideAnchorFrameGetRight)) and (sideAnchorFrameGetRight * sideAnchorFrame:GetEffectiveScale());
-
 	local tooltipGetLeft = tooltip:GetLeft();
 	local tooltipGetRight = tooltip:GetRight();
 	local selfLeftPos = (tooltipGetLeft ~= nil) and (not LibFroznFunctions:IsSecretValue(tooltipGetLeft)) and (tooltipGetLeft * tooltip:GetEffectiveScale());
@@ -2207,23 +2232,22 @@ function LibFroznFunctions:RefreshAnchorShoppingTooltips(tip)
 	end
 
 	local totalWidth = 0;
-	if primaryShown then
 
+	if primaryShown then
 		local primaryTooltipGetWidth = primaryTooltip:GetWidth();
 		totalWidth = totalWidth + ((not LibFroznFunctions:IsSecretValue(primaryTooltipGetWidth)) and (primaryTooltipGetWidth * primaryTooltip:GetEffectiveScale()) or 0);
 	end
-	if secondaryShown then
 
+	if secondaryShown then
 		local secondaryTooltipGetWidth = secondaryTooltip:GetWidth();
 		totalWidth = totalWidth + ((not LibFroznFunctions:IsSecretValue(secondaryTooltipGetWidth)) and (secondaryTooltipGetWidth * secondaryTooltip:GetEffectiveScale()) or 0);
 	end
 
 	local rightDist = 0;
-
 	local screenWidth = GetScreenWidth() * UIParent:GetEffectiveScale();
 	rightDist = screenWidth - rightPos;
-
 	local side;
+
 	if anchorType and (totalWidth < leftPos) and (anchorType == "ANCHOR_LEFT" or anchorType == "ANCHOR_TOPLEFT" or anchorType == "ANCHOR_BOTTOMLEFT") then
 		side = "left";
 	elseif anchorType and (totalWidth < rightDist) and (anchorType == "ANCHOR_RIGHT" or anchorType == "ANCHOR_TOPRIGHT" or anchorType == "ANCHOR_BOTTOMRIGHT") then
@@ -2236,11 +2260,13 @@ function LibFroznFunctions:RefreshAnchorShoppingTooltips(tip)
 
 	if totalWidth > 0 and (anchorType and anchorType ~= "ANCHOR_PRESERVE") then
 		local slideAmount = 0;
+
 		if ( (side == "left") and (totalWidth > leftPos) ) then
 			slideAmount = totalWidth - leftPos;
 		elseif ( (side == "right") and (rightPos + totalWidth) >  screenWidth ) then
 			slideAmount = screenWidth - (rightPos + totalWidth);
 		end
+
 		if sideAnchorFrame.SetAnchorType then
 			slideAmount = slideAmount / sideAnchorFrame:GetEffectiveScale();
 		else
@@ -2251,20 +2277,14 @@ function LibFroznFunctions:RefreshAnchorShoppingTooltips(tip)
 			local anchorPoints;
 
 			if sideAnchorFrame.SetAnchorType then
-
 				anchorPoints = LibFroznFunctions:GetAnchorPoints(sideAnchorFrame);
-
 				newOriginalSlideAmount = anchorPoints[1][4];
 				anchorPoints[1][4] = anchorPoints[1][4] + slideAmount;
-
 				LibFroznFunctions:SetAnchorPoints(sideAnchorFrame, anchorPoints);
 			else
-
 				anchorPoints = LibFroznFunctions:GetAnchorPoints(tooltip);
-
 				newOriginalSlideAmount = anchorPoints[1][4];
 				anchorPoints[1][4] = anchorPoints[1][4] + slideAmount;
-
 				LibFroznFunctions:SetAnchorPoints(tooltip, anchorPoints);
 			end
 		end
@@ -2274,9 +2294,9 @@ function LibFroznFunctions:RefreshAnchorShoppingTooltips(tip)
 
 	if secondaryShown then
 		secondaryTooltip:ClearAllPoints();
-
 		primaryTooltip:SetPoint("TOP", self.anchorFrame, 0, -10);
 		secondaryTooltip:SetPoint("TOP", self.anchorFrame, 0, -10);
+
 		if side and side == "left" then
 			primaryTooltip:SetPoint("RIGHT", sideAnchorFrame, "LEFT");
 		else
@@ -2290,24 +2310,22 @@ function LibFroznFunctions:RefreshAnchorShoppingTooltips(tip)
 		end
 	else
 		primaryTooltip:SetPoint("TOP", self.anchorFrame, 0, -10);
+
 		if side and side == "left" then
 			primaryTooltip:SetPoint("RIGHT", sideAnchorFrame, "LEFT");
 		else
 			primaryTooltip:SetPoint("LEFT", sideAnchorFrame, "RIGHT");
 		end
 	end
-
 end
 
 function LibFroznFunctions:GetCursorPosition()
-
 	local x, y = GetCursorPosition();
 
 	if (IsMouselooking()) and (GetCVar("CursorFreelookCentering") == "1") then
 		local UIScale = UIParent:GetEffectiveScale();
 		local UIParentWidth = UIParent:GetWidth() * UIScale;
 		local UIParentHeight = UIParent:GetHeight() * UIScale;
-
 		x, y = (UIParentWidth / 2), (UIParentHeight * tonumber(GetCVar("CursorCenteredYPos")));
 	end
 
@@ -2386,7 +2404,6 @@ function LibFroznFunctions:ShowPopupWithTextAndEditBox(params)
 
 	if (not StaticPopupDialogs[popupName]) then
 		local editBoxOnEscapePressed = StaticPopup_StandardEditBoxOnEscapePressed or function(self, data)
-
 			local dialog = self:GetParent();
 			local which = dialog.which;
 
@@ -2417,7 +2434,6 @@ function LibFroznFunctions:ShowPopupWithTextAndEditBox(params)
 			hasEditBox = 1,
 			editBoxWidth = 400,
 			OnShow = function(self, data)
-
 				local which = self.which;
 
 				if (which) then
@@ -2449,7 +2465,6 @@ function LibFroznFunctions:ShowPopupWithTextAndEditBox(params)
 							data.considerEditBoxWidth = true;
 						else
 							local width = self:GetWidth() + (dialogInfo.editBoxWidth - 260);
-
 							self:SetWidth(width);
 							self.maxWidthSoFar = width;
 						end
@@ -2463,7 +2478,6 @@ function LibFroznFunctions:ShowPopupWithTextAndEditBox(params)
 
 					if (alertIcon) then
 						alertIcon:SetTexture(data.iconFile);
-
 						local iconTexCoord = data.iconTexCoord;
 
 						if (iconTexCoord) then
@@ -2482,6 +2496,7 @@ function LibFroznFunctions:ShowPopupWithTextAndEditBox(params)
 
 				editBox:SetFocus();
 			end,
+
 			EditBoxOnTextChanged = function(self, data)
 
 				if (not data) then
@@ -2490,6 +2505,7 @@ function LibFroznFunctions:ShowPopupWithTextAndEditBox(params)
 
 				setAndHighlightLockedEditBoxText(self, data);
 			end,
+
 			selectCallbackByIndex = true,
 			EditBoxOnEnterPressed = function(self, data)
 				local dialog = self:GetParent();
@@ -2498,17 +2514,20 @@ function LibFroznFunctions:ShowPopupWithTextAndEditBox(params)
 					StaticPopup_OnClick(dialog, 1);
 				end
 			end,
+
 			EditBoxOnEscapePressed = editBoxOnEscapePressed,
 			OnAccept = function(self, data)
+
 				if (data.onAcceptHandler) then
 					data.onAcceptHandler(self, data);
 				end
 			end,
+
 			OnCancel = function(self, data)
 				local editBox = (self.GetEditBox and self:GetEditBox() or self.editBox);
-
 				editBoxOnEscapePressed(editBox, data);
 			end,
+
 			hideOnEscape = 1,
 			whileDead = 1
 		};
@@ -2521,7 +2540,6 @@ function LibFroznFunctions:ShowPopupWithTextAndEditBox(params)
 	end
 
 	local staticPopupDialog = StaticPopupDialogs[popupName];
-
 	staticPopupDialog.text = params.prompt;
 
 	if (StaticPopup_SetButtonText) then
@@ -2542,6 +2560,7 @@ function LibFroznFunctions:ShowPopupWithTextAndEditBox(params)
 end
 
 local function WorldFrameEnableMouseMotionFn()
+
 	if (not WorldFrame:IsForbidden()) and ((not WorldFrame:IsProtected()) or (not InCombatLockdown())) and (not WorldFrame:IsMouseMotionEnabled()) then
 		WorldFrame:EnableMouseMotion(true);
 	end
@@ -2549,17 +2568,14 @@ end
 
 local frameForWorldFrameIsMouseMotionFocusOnPlayerLogin = CreateFrame("Frame", LIB_NAME .. "-" .. LIB_MINOR .. "_WorldFrameIsMouseMotionFocus");
 frameForWorldFrameIsMouseMotionFocusOnPlayerLogin:Hide();
-
 frameForWorldFrameIsMouseMotionFocusOnPlayerLogin:SetScript("OnEvent", function(self, event, ...)
 	self[event](self, event, ...);
 end);
 
 function frameForWorldFrameIsMouseMotionFocusOnPlayerLogin:PLAYER_LOGIN(event)
-
 	local highest_LIB_MINOR = LibStub.minors[LIB_NAME];
 
 	if (highest_LIB_MINOR) and (highest_LIB_MINOR > LIB_MINOR) then
-
 		self:UnregisterEvent(event);
 		self[event] = nil;
 
@@ -2567,7 +2583,6 @@ function frameForWorldFrameIsMouseMotionFocusOnPlayerLogin:PLAYER_LOGIN(event)
 	end
 
 	WorldFrameEnableMouseMotionFn();
-
 	self:UnregisterEvent(event);
 	self[event] = nil;
 end
@@ -2575,9 +2590,7 @@ end
 frameForWorldFrameIsMouseMotionFocusOnPlayerLogin:RegisterEvent("PLAYER_LOGIN");
 
 function LibFroznFunctions:WorldFrameIsMouseMotionFocus()
-
 	WorldFrameEnableMouseMotionFn();
-
 	local mouseFocus = self:GetMouseFocus();
 
 	if (mouseFocus == WorldFrame) then
@@ -2640,6 +2653,7 @@ function LibFroznFunctions:GetDoubleLineTextFromGameTooltipByDoubleLine(tipLineL
 		if (self:IsSecretValue(tipLineLeftText)) then
 			tipLineLeftText = nil;
 		end
+
 		if (self:IsSecretValue(tipLineRightText)) then
 			tipLineRightText = nil;
 		end
@@ -2661,6 +2675,7 @@ function LibFroznFunctions:GetDoubleLineTextFromGameTooltip(tip, lineIndex, nilI
 end
 
 function LibFroznFunctions:RecalculateSizeOfGameTooltip(tip)
+
 	if (tip:IsForbidden()) or (type(tip.GetObjectType) ~= "function") or (tip:GetObjectType() ~= "GameTooltip") then
 		return;
 	end
@@ -2692,7 +2707,6 @@ function LibFroznFunctions:GetTooltipInfo(functionName, ...)
 		GetUnitAura = "SetUnitAura",
 		GetInventoryItem = "SetInventoryItem"
 	};
-
 	local tooltipData = LibFroznFunctions:GetTooltipDataFromScanTip("GetTooltipInfo", accessors[functionName], ...);
 
 	return tooltipData;
@@ -2712,13 +2726,11 @@ function LibFroznFunctions:GetTooltipDataFromScanTip(scanTipName, functionName, 
 	if (not scanTip) then
 		scanTip = CreateFrame("GameTooltip", completeScanTipName, nil, "GameTooltipTemplate");
 		getTooltipDataFromScanTipFrames[completeScanTipName] = scanTip;
-
 		scanTip:SetOwner(WorldFrame, "ANCHOR_NONE");
 	end
 
 	scanTip:ClearLines();
 	scanTip[functionName](scanTip, ...);
-
 	local numLines = scanTip:NumLines();
 
 	if (numLines == 0) then
@@ -2731,7 +2743,6 @@ function LibFroznFunctions:GetTooltipDataFromScanTip(scanTipName, functionName, 
 
 	for lineIndex = 1, numLines do
 		local tipLineLeft, tipLineRight = self:GetDoubleLineTextFromGameTooltip(scanTip, lineIndex);
-
 		tinsert(tooltipData.lines, {
 			leftText = tipLineLeft,
 			rightText = tipLineRight
@@ -2747,7 +2758,6 @@ LFF_AURA_DESCRIPTION = {
 };
 
 function LibFroznFunctions:GetAuraDescription(unitID, index, filter, callbackForAuraData)
-
 	local auraData = self:GetAuraDataByIndex(unitID, index, filter);
 	local spellID = (auraData and auraData.spellId);
 
@@ -2767,7 +2777,6 @@ function LibFroznFunctions:GetAuraDescription(unitID, index, filter, callbackFor
 
 	if (type(callbackForAuraData) == "function") then
 		local unitGUID = UnitGUID(unitID);
-
 		spell:ContinueOnSpellLoad(function()
 			LFF_GetAuraDescriptionFromSpellData(unitID, index, filter, callbackForAuraData, unitGUID);
 		end);
@@ -2820,7 +2829,6 @@ LFF_ENCHANT = {
 };
 
 function LibFroznFunctions:GetItemEnchant(enchantID, callbackForEnchantmentData)
-
 	local spellData = LibFroznFunctions:GetSpellDataFromEnchant(enchantID);
 
 	if (not spellData) or (spellData.spellID == 0) then
@@ -2846,7 +2854,6 @@ function LibFroznFunctions:GetItemEnchant(enchantID, callbackForEnchantmentData)
 	if (type(callbackForEnchantData) == "function") then
 		if (not spell:IsSpellDataCached()) then
 			spellCountWaitingForData = spellCountWaitingForData + 1;
-
 			spell:ContinueOnSpellLoad(function()
 				spellCountWaitingForData = spellCountWaitingForData - 1;
 
@@ -2858,7 +2865,6 @@ function LibFroznFunctions:GetItemEnchant(enchantID, callbackForEnchantmentData)
 
 		if (not spellDescription:IsSpellEmpty()) and (not spellDescription:IsSpellDataCached()) then
 			spellCountWaitingForData = spellCountWaitingForData + 1;
-
 			spellDescription:ContinueOnSpellLoad(function()
 				spellCountWaitingForData = spellCountWaitingForData - 1;
 
@@ -2885,9 +2891,7 @@ function LibFroznFunctions:GetItemEnchant(enchantID, callbackForEnchantmentData)
 end
 
 function LFF_GetEnchantFromSpellData(spell, spellDescription, callbackForEnchantData)
-
 	local spellID = spell:GetSpellID();
-
 	local enchant = {
 		spellID = spellID,
 		spellName = spell:GetSpellName(),
@@ -2925,7 +2929,6 @@ function LibFroznFunctions:FontExists(fontFile)
 	end
 
 	fontExistsFont:SetFont(originalTestFontFile, 10, "");
-
 	fontExistsFont:SetFont(fontFile, 10, "");
 
 	return (fontExistsFont:GetFont() ~= originalTestFontFile);
@@ -2953,14 +2956,12 @@ function LibFroznFunctions:TextureExists(textureFile)
 
 	textureExistsTexture:SetTexture("?");
 	textureExistsTexture:SetTexture(textureFile);
-
 	local currentTextureFile = textureExistsTexture:GetTexture();
 
 	return (currentTextureFile) and (currentTextureFile ~= "?");
 end
 
 function LibFroznFunctions:CreateTextureMarkupWithAspectRatio(textureFile, textureWidth, textureHeight, aspectRatio, leftTexel, rightTexel, topTexel, bottomTexel, xOffset, yOffset)
-
 	return ("|T%s:%d:%f:%d:%d:%d:%d:%d:%d:%d:%d|t"):format(
 		  textureFile
 		, 0
@@ -3103,18 +3104,23 @@ function LibFroznFunctions:GetUnitReactionIndex(unitID)
 	if (reaction <= 2) then
 		return LFF_UNIT_REACTION_INDEX.hostile;
 	end
+
 	if (reaction == 3) then
 		return LFF_UNIT_REACTION_INDEX.caution;
 	end
+
 	if (reaction == 4) then
 		return LFF_UNIT_REACTION_INDEX.neutral;
 	end
+
 	if (reaction == 5) then
 		return LFF_UNIT_REACTION_INDEX.friendlyNPC;
 	end
+
 	if (reaction == 6) then
 		return LFF_UNIT_REACTION_INDEX.honoredNPC;
 	end
+
 	if (reaction == 7) then
 		return LFF_UNIT_REACTION_INDEX.reveredNPC;
 	end
@@ -3136,11 +3142,9 @@ end
 LFF_UNIT_RECORD = {
 	SecretValue = 1
 };
-
 local cacheUnitRecords = {};
 
 function LibFroznFunctions:GetUnitRecordFromCache(_unitID, _unitGUID, tryToDetermineUnitIDFromUnitGUID)
-
 	local unitGUID = (not self:IsSecretValue(_unitID)) and (_unitID) and (UnitGUID(_unitID)) or (_unitGUID);
 
 	if (self:IsSecretValue(unitGUID)) then
@@ -3152,7 +3156,6 @@ function LibFroznFunctions:GetUnitRecordFromCache(_unitID, _unitGUID, tryToDeter
 	end
 
 	local unitRecordFromCache = cacheUnitRecords[unitGUID];
-
 	local unitID = (_unitID) or ((tryToDetermineUnitIDFromUnitGUID) and (LibFroznFunctions:GetUnitIDFromGUID(unitGUID)));
 
 	if (not unitID) then
@@ -3194,10 +3197,8 @@ function LibFroznFunctions:CreateUnitRecord(unitID)
 	end
 
 	local unitRecord = {};
-
 	unitRecord.guid = unitGUID;
 	unitRecord.id = unitID;
-
 	unitRecord.isPlayer = UnitIsPlayer(unitID);
 	unitRecord.isSelf = (unitRecord.isPlayer) and UnitIsUnit(unitID, "player");
 	unitRecord.isOtherPlayer = (unitRecord.isPlayer) and (not unitRecord.isSelf);
@@ -3206,30 +3207,24 @@ function LibFroznFunctions:CreateUnitRecord(unitID)
 	unitRecord.isWildBattlePet = self:UnitIsWildBattlePet(unitID);
 	unitRecord.isBattlePetCompanion = self:UnitIsBattlePetCompanion(unitID);
 	unitRecord.isNPC = (not unitRecord.isPlayer) and (not unitRecord.isPet) and (not unitRecord.isBattlePet);
-
 	local name, normalizedForeignRealmName = UnitName(unitID);
-
 	unitRecord.name = name;
 	unitRecord.nameWithForeignRealmSuffix = GetUnitName(unitID);
 	unitRecord.nameWithNormalizedForeignRealmName = GetUnitName(unitID, true);
 	unitRecord.normalizedForeignRealmName = (normalizedForeignRealmName) and (normalizedForeignRealmName ~= "") and (normalizedForeignRealmName);
 	unitRecord.normalizedRealmName = (unitRecord.normalizedForeignRealmName) or (GetNormalizedRealmName());
 	unitRecord.fullPlayerName = (unitRecord.normalizedRealmName) and (FULL_PLAYER_NAME:format(unitRecord.name, unitRecord.normalizedRealmName)) or (unitRecord.name);
-
 	unitRecord.sex = UnitSex(unitID);
 	unitRecord.className, unitRecord.classFile, unitRecord.classID = UnitClass(unitID);
 	unitRecord.classification = UnitClassification(unitID);
 	unitRecord.isTipTacDeveloper = (unitRecord.isPlayer) and (LFF_TIPTAC_DEVELOPER[LFF_CURRENT_REGION_ID]) and (LFF_TIPTAC_DEVELOPER[LFF_CURRENT_REGION_ID][unitRecord.guid]) or false;
-
 	unitRecord.npcID = (unitRecord.isNPC) and self:GetNpcIDFromGUID(unitRecord.guid) or nil;
-
 	self:UpdateUnitRecord(unitRecord);
 
 	return unitRecord;
 end
 
 function LibFroznFunctions:UpdateUnitRecord(unitRecord, newUnitID)
-
 	local unitID = (newUnitID) or (unitRecord.id);
 	local unitGUID = UnitGUID(unitID);
 
@@ -3239,21 +3234,17 @@ function LibFroznFunctions:UpdateUnitRecord(unitRecord, newUnitID)
 
 	local unitPVPName = UnitPVPName(unitID);
 	local mapID = C_Map.GetBestMapForUnit(unitID);
-
 	unitRecord.id = unitID;
 	unitRecord.timestamp = GetTime();
-
 	unitRecord.nameWithTitle = (unitPVPName) and (unitPVPName ~= "") and (unitPVPName) or (unitRecord.name);
 	unitRecord.level = (unitRecord.isBattlePet) and (UnitBattlePetLevel(unitID)) or (UnitLevel(unitID)) or -1;
 	unitRecord.reactionIndex = self:GetUnitReactionIndex(unitID);
-
 	unitRecord.powerType = UnitPowerType(unitID);
 	unitRecord.power = UnitPower(unitID);
 	unitRecord.powerMax = UnitPowerMax(unitID);
 	unitRecord.powerIsSecretValue = (self:IsSecretValue(unitRecord.power));
 	unitRecord.powerPercentIfPowerIsSecretValue = (unitRecord.powerIsSecretValue) and (UnitPowerPercent) and UnitPowerPercent(unitID, nil, nil, CurveConstants.ScaleTo100) or 0;
 	unitRecord.powerMissingIfPowerIsSecretValue = (unitRecord.powerIsSecretValue) and (UnitPowerMissing) and UnitPowerMissing(unitID) or 0;
-
 	local health, healthMax;
 
 	if (RealMobHealth) then
@@ -3275,7 +3266,6 @@ function LibFroznFunctions:UpdateUnitRecord(unitRecord, newUnitID)
 	unitRecord.healthIsSecretValue = (self:IsSecretValue(unitRecord.health));
 	unitRecord.healthPercentIfHealthIsSecretValue = (unitRecord.healthIsSecretValue) and UnitHealthPercent(unitID, true, CurveConstants.ScaleTo100) or 0;
 	unitRecord.healthMissingIfHealthIsSecretValue = (unitRecord.healthIsSecretValue) and UnitHealthMissing(unitID) or 0;
-
 	unitRecord.map = nil;
 	unitRecord.zone = nil;
 	unitRecord.subzone = nil;
@@ -3283,13 +3273,11 @@ function LibFroznFunctions:UpdateUnitRecord(unitRecord, newUnitID)
 	if (unitRecord.isPlayer) then
 		if (mapID) then
 			local mapInfo = C_Map.GetMapInfo(mapID);
-
 			unitRecord.map = (mapInfo) and (mapInfo.name);
 		end
 
 		if (unitRecord.isSelf) then
 			local subzone = GetSubZoneText();
-
 			unitRecord.zone = GetRealZoneText();
 			unitRecord.subzone = (subzone ~= "") and (subzone);
 		end
@@ -3300,7 +3288,6 @@ function LibFroznFunctions:UpdateUnitRecord(unitRecord, newUnitID)
 
 		if (_msp) then
 			local field = "NA";
-
 			_msp:Request(unitRecord.fullPlayerName, field);
 
 			if (_msp.char[unitRecord.fullPlayerName] ~= nil) and (_msp.char[unitRecord.fullPlayerName].field[field] ~= "") then
@@ -3313,7 +3300,6 @@ end
 function LibFroznFunctions:GetAuraDataByIndex(unitID, index, filter)
 
 	if (C_UnitAuras) and (C_UnitAuras.GetAuraDataByIndex) then
-
 		local success = pcall(C_UnitAuras.GetAuraDataByIndex, unitID, index, filter);
 
 		if (not success) then
@@ -3324,7 +3310,6 @@ function LibFroznFunctions:GetAuraDataByIndex(unitID, index, filter)
 	end
 
 	local unitAura = { UnitAura(unitID, index, filter) };
-
 	local name = unitAura[1];
 
 	if (not name) then
@@ -3348,7 +3333,6 @@ function LibFroznFunctions:GetAuraDataByIndex(unitID, index, filter)
 		nameplateShowAll = unitAura[14],
 		timeMod = unitAura[15],
 		points = { select(16, unitAura) },
-
 		auraInstanceID = nil,
 		isHarmful = nil,
 		isHelpful = nil,
@@ -3360,7 +3344,6 @@ function LibFroznFunctions:GetAuraDataByIndex(unitID, index, filter)
 end
 
 function LibFroznFunctions:GetAuraDataByAuraInstanceID(unitID, auraInstanceID)
-
 	local success = pcall(C_UnitAuras.GetAuraDataByAuraInstanceID, unitID, auraInstanceID);
 
 	if (not success) then
@@ -3371,7 +3354,6 @@ function LibFroznFunctions:GetAuraDataByAuraInstanceID(unitID, auraInstanceID)
 end
 
 function LibFroznFunctions:GetAuraApplicationDisplayCount(unitID, auraInstanceID)
-
 	local success = pcall(C_UnitAuras.GetAuraApplicationDisplayCount, unitID, auraInstanceID);
 
 	if (not success) then
@@ -3384,7 +3366,6 @@ end
 function LibFroznFunctions:ForEachAura(unitID, filter, maxCount, func, usePackedAura)
 
 	if (AuraUtil) and (AuraUtil.ForEachAura) then
-
 		local success = pcall(C_UnitAuras.GetAuraSlots, unitID, filter, maxCount);
 
 		if (not success) then
@@ -3392,6 +3373,7 @@ function LibFroznFunctions:ForEachAura(unitID, filter, maxCount, func, usePacked
 		end
 
 		local function callbackFunc(nameOrAuraData, ...)
+
 			if (usePackedAura) then
 				if (not nameOrAuraData) or (not nameOrAuraData.name) then
 					return;
@@ -3406,6 +3388,7 @@ function LibFroznFunctions:ForEachAura(unitID, filter, maxCount, func, usePacked
 		end
 
 		AuraUtil.ForEachAura(unitID, filter, maxCount, callbackFunc, usePackedAura);
+
 		return;
 	end
 
@@ -3417,7 +3400,6 @@ function LibFroznFunctions:ForEachAura(unitID, filter, maxCount, func, usePacked
 
 	while (true) do
 		index = index + 1;
-
 		local unitAuraData = self:GetAuraDataByIndex(unitID, index, filter);
 
 		if (not unitAuraData) or (not unitAuraData.name) then
@@ -3462,14 +3444,12 @@ end
 function LibFroznFunctions:GetUnitCastingSpell(unitID)
 	local name, displayName, textureFile, startTimeMs, endTimeMs, isTradeSkill, castID, notInterruptible, spellID, castBarID = UnitCastingInfo(unitID);
 	local isEmpowered, numEmpowerStages;
-
 	local isCasting, isChanneling, isCharging = false, false, false;
 	local spellIDIsSecretValue = false;
 	local durationIfSpellIDIsSecretValue;
 
 	if (name) then
 		isCasting = true;
-
 		spellIDIsSecretValue = (self:IsSecretValue(spellID));
 
 		if (spellIDIsSecretValue) then
@@ -3481,7 +3461,6 @@ function LibFroznFunctions:GetUnitCastingSpell(unitID)
 		if (name) then
 			if (numEmpowerStages) and (numEmpowerStages > 0) then
 				isCharging = true;
-
 				spellIDIsSecretValue = (self:IsSecretValue(spellID));
 
 				if (spellIDIsSecretValue) then
@@ -3491,7 +3470,6 @@ function LibFroznFunctions:GetUnitCastingSpell(unitID)
 				end
 			else
 				isChanneling = true;
-
 				spellIDIsSecretValue = (self:IsSecretValue(spellID));
 
 				if (spellIDIsSecretValue) then
@@ -3528,10 +3506,8 @@ function LibFroznFunctions:GetUnitFactionGroup(unitID)
 	local englishFaction, localizedFaction = UnitFactionGroup(unitID);
 
 	if (englishFaction) then
-
 		if (englishFaction == "Neutral") then
 			localizedFaction = FACTION_NEUTRAL;
-
 		elseif (self:UnitIsMercenary(unitID)) then
 			if (englishFaction == "Horde") then
 				englishFaction = "Alliance";
@@ -3552,9 +3528,7 @@ local playerGuildClubMemberInfosCache = {};
 function LibFroznFunctions:GetPlayerGuildClubMemberInfo(unitGUID)
 
 	if (not frameForGroupRosterUpdate) then
-
 		local function cachePlayerGuildClubMemberInfosFn()
-
 			playerGuildClubIDCache = nil;
 			wipe(playerGuildClubMemberInfosCache);
 
@@ -3582,10 +3556,8 @@ function LibFroznFunctions:GetPlayerGuildClubMemberInfo(unitGUID)
 		end
 
 		cachePlayerGuildClubMemberInfosFn();
-
 		frameForGroupRosterUpdate = CreateFrame("Frame", LIB_NAME .. "-" .. LIB_MINOR .. "_GetPlayerGuildClubMemberInfo");
 		frameForGroupRosterUpdate:Hide();
-
 		frameForGroupRosterUpdate:SetScript("OnEvent", function(self, event, ...)
 			self[event](self, event, ...);
 		end);
@@ -3598,12 +3570,10 @@ function LibFroznFunctions:GetPlayerGuildClubMemberInfo(unitGUID)
 		end
 
 		function frameForGroupRosterUpdate:PLAYER_GUILD_UPDATE()
-
 			cachePlayerGuildClubMemberInfosFn();
 		end
 
 		function frameForGroupRosterUpdate:GUILD_ROSTER_UPDATE()
-
 			cachePlayerGuildClubMemberInfosFn();
 		end
 
@@ -3622,17 +3592,14 @@ end
 local LFF_INSPECT_TIMEOUT = 2;
 local LFF_INSPECT_FAIL_TIMEOUT = 1;
 local LFF_CACHE_TIMEOUT = 5;
-
 local frameForDelayedInspection = CreateFrame("Frame", LIB_NAME .. "-" .. LIB_MINOR .. "_DelayedInspection");
 frameForDelayedInspection:Hide();
-
 frameForDelayedInspection:SetScript("OnEvent", function(self, event, ...)
 	self[event](self, event, ...);
 end);
 
 local unitCache = {};
 local eventsForInspectingRegistered = false;
-
 LFF_INSPECT_STATUS = {
 	queuedForNextInspect = 1,
 	waitingForInspectData = 2
@@ -3670,10 +3637,8 @@ function LibFroznFunctions:InspectUnit(unitID, callbackForInspectData, removeCal
 
 	if (unitCacheRecord.isSelf) then
 		frameForDelayedInspection:InspectDataAvailable(unitID, unitCacheRecord);
-
 	elseif (not bypassUnitCacheTimeout) and (GetTime() - unitCacheRecord.timestampLastInspect <= LFF_CACHE_TIMEOUT) then
 		frameForDelayedInspection:FinishInspect(unitCacheRecord, true);
-
 	else
 		frameForDelayedInspection:InitiateInspectRequest(unitID, unitCacheRecord, callbackForInspectData);
 	end
@@ -3682,6 +3647,7 @@ function LibFroznFunctions:InspectUnit(unitID, callbackForInspectData, removeCal
 end
 
 function LibFroznFunctions:RemoveCallbackFromQueuedInspectCallbacks(callbackForInspectData)
+
 	for _, unitCacheRecord in ipairs(unitCache) do
 		unitCacheRecord.callbacks:Remove(callbackForInspectData);
 	end
@@ -3694,15 +3660,12 @@ function frameForDelayedInspection:GetUnitCacheRecord(unitID, unitGUID)
 	end
 
 	local unitCacheRecord = unitCache[unitGUID];
-
 	local isValidUnitID = (not LibFroznFunctions:IsSecretValue(unitID)) and (unitID) and (UnitIsPlayer(unitID));
 
 	if (isValidUnitID) then
 		if (unitCacheRecord) then
-
 			unitCacheRecord = LibFroznFunctions:GetUnitRecordFromCache(unitID);
 		else
-
 			unitCacheRecord = frameForDelayedInspection:CreateUnitCacheRecord(unitID, unitGUID);
 		end
 	end
@@ -3713,14 +3676,12 @@ end
 function frameForDelayedInspection:CreateUnitCacheRecord(unitID, unitGUID)
 	local unitCacheRecord = LibFroznFunctions:GetUnitRecordFromCache(unitID);
 	unitCache[unitGUID] = unitCacheRecord;
-
 	unitCacheRecord.needsInspect = false;
 	unitCacheRecord.canInspect = nil;
 	unitCacheRecord.inspectStatus = nil;
 	unitCacheRecord.inspectTimestamp = 0;
 	unitCacheRecord.timestampLastInspect = 0;
 	unitCacheRecord.callbacks = LibFroznFunctions:CreatePushArray();
-
 	unitCacheRecord.talents = LibFroznFunctions:AreTalentsAvailable(unitID, unitCacheRecord.isSelf);
 	unitCacheRecord.averageItemLevel = LibFroznFunctions:IsAverageItemLevelAvailable(unitID);
 
@@ -3732,7 +3693,6 @@ function LibFroznFunctions:IsInspectFrameOpen()
 end
 
 function LibFroznFunctions:CanInspect(unitID)
-
 	local isValidUnitID = (not LibFroznFunctions:IsSecretValue(unitID)) and (unitID) and (UnitIsPlayer(unitID));
 
 	if (not isValidUnitID) then
@@ -3757,7 +3717,6 @@ end
 local unitCacheQueuedForNextInspect = LibFroznFunctions:CreatePushArray();
 
 function frameForDelayedInspection:InitiateInspectRequest(unitID, unitCacheRecord, callbackForInspectData)
-
 	unitCacheRecord.canInspect = LibFroznFunctions:CanInspect(unitID);
 
 	if (not unitCacheRecord.canInspect) then
@@ -3772,16 +3731,13 @@ function frameForDelayedInspection:InitiateInspectRequest(unitID, unitCacheRecor
 
 	unitCacheRecord.needsInspect = true;
 	unitCacheRecord.callbacks:PushUnique(callbackForInspectData);
-
 	unitCacheRecord.inspectStatus = LFF_INSPECT_STATUS.queuedForNextInspect;
 	unitCacheRecord.inspectTimestamp = 0;
-
 	frameForDelayedInspection:AddQueuedInspectRequest(unitCacheRecord);
 end
 
 function frameForDelayedInspection:AddQueuedInspectRequest(unitCacheRecord)
 	unitCacheQueuedForNextInspect:PushUniqueOnTop(unitCacheRecord);
-
 	frameForDelayedInspection:Show();
 end
 
@@ -3789,7 +3745,6 @@ function frameForDelayedInspection:RemoveQueuedInspectRequest(unitCacheRecord)
 	local itemsRemoved = unitCacheQueuedForNextInspect:Remove(unitCacheRecord);
 
 	if (itemsRemoved > 0) then
-
 		if (unitCacheQueuedForNextInspect:GetCount() == 0) then
 			frameForDelayedInspection:Hide();
 		end
@@ -3798,10 +3753,9 @@ end
 
 frameForDelayedInspection.NextNotifyInspectTimestamp = GetTime();
 frameForDelayedInspection.NotifyInspectHooked = false;
-
 frameForDelayedInspection:SetScript("OnUpdate", function(self, elapsed)
-	if (self.NextNotifyInspectTimestamp <= GetTime()) then
 
+	if (self.NextNotifyInspectTimestamp <= GetTime()) then
 		local unitCacheRecord, unitID, unitIDForNotifyInspectFound;
 
 		repeat
@@ -3809,6 +3763,7 @@ frameForDelayedInspection:SetScript("OnUpdate", function(self, elapsed)
 
 			if (not unitCacheRecord) then
 				self:Hide();
+
 				return;
 			end
 
@@ -3826,10 +3781,10 @@ frameForDelayedInspection:SetScript("OnUpdate", function(self, elapsed)
 					unitIDForNotifyInspectFound = false;
 				end
 			end
+
 		until (unitIDForNotifyInspectFound);
 
 		frameForDelayedInspection:HookNotifyInspect();
-
 		NotifyInspect(unitID);
 
 		if (unitCacheQueuedForNextInspect:GetCount() == 0) then
@@ -3845,14 +3800,12 @@ function frameForDelayedInspection:HookNotifyInspect()
 	end
 
 	hooksecurefunc("NotifyInspect", function(unitID)
-
 		local unitGUID = UnitGUID(unitID);
 		local unitCacheRecord = frameForDelayedInspection:GetUnitCacheRecord(unitID, unitGUID);
 
 		if (unitCacheRecord) then
 			unitCacheRecord.inspectStatus = LFF_INSPECT_STATUS.waitingForInspectData;
 			unitCacheRecord.inspectTimestamp = GetTime();
-
 			frameForDelayedInspection:RemoveQueuedInspectRequest(unitCacheRecord);
 		end
 
@@ -3877,18 +3830,17 @@ function frameForDelayedInspection:INSPECT_READY(event, unitGUID)
 end
 
 function frameForDelayedInspection:InspectDataAvailable(unitID, unitCacheRecord)
-
 	local isValidUnitID = (not LibFroznFunctions:IsSecretValue(unitID)) and (unitID);
 
 	if (not isValidUnitID) then
 		frameForDelayedInspection:FinishInspect(unitCacheRecord, true);
+
 		return;
 	end
 
 	unitCacheRecord.talents = LibFroznFunctions:GetTalents(unitID);
 	unitCacheRecord.averageItemLevel = LibFroznFunctions:GetAverageItemLevel(unitID, function(averageItemLevel)
 		unitCacheRecord.averageItemLevel = averageItemLevel;
-
 		frameForDelayedInspection:FinishInspectDataAvailable(unitCacheRecord);
 	end);
 
@@ -3896,12 +3848,12 @@ function frameForDelayedInspection:InspectDataAvailable(unitID, unitCacheRecord)
 end
 
 function frameForDelayedInspection:FinishInspectDataAvailable(unitCacheRecord)
-
 	local numDataIsSet = 0;
 
 	if (unitCacheRecord.talents ~= LFF_TALENTS.available) and (unitCacheRecord.talents ~= LFF_TALENTS.na) then
 		numDataIsSet = numDataIsSet + 1;
 	end
+
 	if (unitCacheRecord.averageItemLevel ~= LFF_AVERAGE_ITEM_LEVEL.available) and (unitCacheRecord.averageItemLevel ~= LFF_AVERAGE_ITEM_LEVEL.na) then
 		numDataIsSet = numDataIsSet + 1;
 	end
@@ -3912,7 +3864,6 @@ function frameForDelayedInspection:FinishInspectDataAvailable(unitCacheRecord)
 		frameForDelayedInspection:FinishInspect(unitCacheRecord, false, true);
 	else
 		unitCacheRecord.timestamp = GetTime();
-
 		frameForDelayedInspection:FinishInspect(unitCacheRecord);
 	end
 end
@@ -3932,7 +3883,6 @@ function frameForDelayedInspection:FinishInspect(unitCacheRecord, noInspectDataA
 	unitCacheRecord.needsInspect = false;
 	unitCacheRecord.inspectStatus = nil;
 	unitCacheRecord.inspectTimestamp = 0;
-
 	frameForDelayedInspection:RemoveQueuedInspectRequest(unitCacheRecord);
 end
 
@@ -3943,7 +3893,6 @@ LFF_TALENTS = {
 };
 
 function LibFroznFunctions:AreTalentsAvailable(unitID, isSelf)
-
 	local isValidUnitID = (not LibFroznFunctions:IsSecretValue(unitID)) and (unitID) and (UnitIsPlayer(unitID));
 
 	if (not isValidUnitID) then
@@ -3964,7 +3913,6 @@ function LibFroznFunctions:AreTalentsAvailable(unitID, isSelf)
 end
 
 function LibFroznFunctions:GetTalents(unitID)
-
 	local isSelf = UnitIsUnit(unitID, "player");
 	local areTalentsAvailable = self:AreTalentsAvailable(unitID, isSelf);
 
@@ -3998,7 +3946,6 @@ function LibFroznFunctions:GetTalents(unitID)
 
 								for _, groupDisplayInfo in ipairs(groupDisplayInfos) do
 									local groupCurrencyInfos = C_Traits.GetGroupCurrencyInfo(configID, { groupDisplayInfo.groupID });
-
 									talentsFound = true;
 
 									if (groupCurrencyInfos) and (#groupCurrencyInfos > 0) then
@@ -4012,7 +3959,6 @@ function LibFroznFunctions:GetTalents(unitID)
 
 												if (self:ExistsInTable(traitCurrencyFlags, { Enum.TraitCurrencyFlag.UseClassIcon, Enum.TraitCurrencyFlag.UseSpecIcon })) then
 													local _pointsSpent = groupCurrencyInfo.spent;
-
 													tinsert(pointsSpent, _pointsSpent);
 
 													if (not maxPointsSpent) or (_pointsSpent > maxPointsSpent) then
@@ -4102,7 +4048,6 @@ function LibFroznFunctions:GetTalents(unitID)
 			talents.pointsSpent = pointsSpent;
 		end
 	else
-
 		local activeTalentGroup = GetActiveTalentGroup and GetActiveTalentGroup(not isSelf);
 		local numTalentTabs = GetNumTalentTabs(not isSelf);
 
@@ -4116,7 +4061,6 @@ function LibFroznFunctions:GetTalents(unitID)
 
 		for tabIndex = 1, numTalentTabs do
 			local _, _talentTabName, _, _talentTabIcon, _pointsSpent = GetTalentTabInfo(tabIndex, not isSelf, nil, activeTalentGroup);
-
 			tinsert(pointsSpent, _pointsSpent);
 
 			if (not maxPointsSpent) or (_pointsSpent > maxPointsSpent) then
@@ -4146,7 +4090,6 @@ LFF_AVERAGE_ITEM_LEVEL = {
 };
 
 function LibFroznFunctions:IsAverageItemLevelAvailable(unitID)
-
 	local isValidUnitID = (not LibFroznFunctions:IsSecretValue(unitID)) and (unitID) and (UnitIsPlayer(unitID));
 
 	if (not isValidUnitID) then
@@ -4163,7 +4106,6 @@ function LibFroznFunctions:IsAverageItemLevelAvailable(unitID)
 end
 
 function LibFroznFunctions:GetAverageItemLevel(unitID, callbackForItemData)
-
 	local isAverageItemLevelAvailable = self:IsAverageItemLevelAvailable(unitID);
 
 	if (isAverageItemLevelAvailable ~= LFF_AVERAGE_ITEM_LEVEL.available) then
@@ -4181,7 +4123,6 @@ function LibFroznFunctions:GetAverageItemLevel(unitID, callbackForItemData)
 
 			if (not item:IsItemEmpty()) and (not item:IsItemDataCached()) then
 				itemCountWaitingForData = itemCountWaitingForData + 1;
-
 				item:ContinueOnItemLoad(function()
 					itemCountWaitingForData = itemCountWaitingForData - 1;
 
@@ -4223,14 +4164,12 @@ function LFF_GetAverageItemLevelFromItemData(unitID, callbackForItemData, unitGU
 				local effectiveILvl = LibFroznFunctions:GetItemLevelByUnitAndInventorySlot(unitID, i) or item:GetCurrentItemLevel();
 				local quality = item:GetItemQuality();
 				local inventoryType = item:GetInventoryType();
-
 				items[i] = {
 					item = item,
 					effectiveILvl = effectiveILvl or 0,
 					quality = quality or 0,
 					inventoryType = inventoryType
 				};
-
 				itemCount = itemCount + 1;
 			end
 		end
@@ -4254,19 +4193,16 @@ function LFF_GetAverageItemLevelFromItemData(unitID, callbackForItemData, unitGU
 	local TacoTipGearScoreQualityColor;
 	local TipTacGearScore = 0;
 	local TipTacGearScoreQualityColor;
-
 	local ignoreInventorySlots = {
 		[INVSLOT_BODY] = true,
 		[INVSLOT_TABARD] = true,
 		[INVSLOT_RANGED] = true
 	};
-
 	local twoHandedInventoryTypes = {
 		[Enum.InventoryType.IndexRangedType] = true,
 		[Enum.InventoryType.IndexRangedrightType] = true,
 		[Enum.InventoryType.Index2HweaponType] = true
 	};
-
 	local slotModForTipTacGearScore = {
 		[Enum.InventoryType.IndexNeckType] = 0.5625,
 		[Enum.InventoryType.IndexShoulderType] = 0.75,
@@ -4283,20 +4219,15 @@ function LFF_GetAverageItemLevelFromItemData(unitID, callbackForItemData, unitGU
 		[Enum.InventoryType.IndexRangedrightType] = 0.3164,
 		[Enum.InventoryType.IndexRelicType] = 0.3164
 	};
-
 	local itemMainHand = items[INVSLOT_MAINHAND];
 	local itemOffHand = items[INVSLOT_OFFHAND];
-
 	local isMainHandOnly = (itemMainHand) and (not itemOffHand);
-
 	local isMainHandArtifact = (itemMainHand) and (itemMainHand.quality == LFF_ITEM_QUALITY.Artifact);
 	local itemMainHandEffectiveILvl = (itemMainHand) and (itemMainHand.effectiveILvl);
-
 	local isOffHandArtifact = (itemOffHand) and (itemOffHand.quality == LFF_ITEM_QUALITY.Artifact);
 	local itemOffHandEffectiveILvl = (itemOffHand) and (itemOffHand.effectiveILvl);
 
 	for i, item in pairs(items) do
-
 		local quality = item.quality;
 
 		if (quality == 7) or (quality == 8) then
@@ -4306,7 +4237,6 @@ function LFF_GetAverageItemLevelFromItemData(unitID, callbackForItemData, unitGU
 		if (not ignoreInventorySlots[i]) then
 			local twoHandedMainHandOnly = false;
 			local iLvlToAdd;
-
 			totalItems = totalItems + 1;
 
 			if (i == INVSLOT_MAINHAND) or (i == INVSLOT_OFFHAND) then
@@ -4336,10 +4266,8 @@ function LFF_GetAverageItemLevelFromItemData(unitID, callbackForItemData, unitGU
 			totalScore = totalScore + iLvlToAdd;
 			totalItemsForQuality = totalItemsForQuality + 1;
 			totalQuality = totalQuality + quality;
-
 			local performancePerILvlForTipTacGearScore = LibFroznFunctions.hasWoWFlavor.itemLevelOfFirstRaidTierSet and math.pow(1.01, (twoHandedMainHandOnly and (iLvlToAdd / 2) or iLvlToAdd) - LibFroznFunctions.hasWoWFlavor.itemLevelOfFirstRaidTierSet) or 1;
 			local qualityModForTipTacGearScore = LibFroznFunctions:ExistsInTable(quality, { 0, 1 }) and 0.005 or (quality == 5) and 1.3 or (quality == 6) and 1.69 or 1;
-
 			TipTacGearScore = TipTacGearScore + (LibFroznFunctions.hasWoWFlavor.itemLevelOfFirstRaidTierSet or iLvlToAdd) * performancePerILvlForTipTacGearScore * (slotModForTipTacGearScore[item.inventoryType] or 1) * (LibFroznFunctions:ExistsInTable(quality, { 0, 1 }) and 0.005 or (quality == 5) and 1.3 or (quality == 6) and 1.69 or 1);
 		end
 	end
@@ -4356,7 +4284,6 @@ function LFF_GetAverageItemLevelFromItemData(unitID, callbackForItemData, unitGU
 
 	if (isSelf) and (GetAverageItemLevel) then
 		local avgItemLevel, avgItemLevelEquipped, avgItemLevelPvP = GetAverageItemLevel();
-
 		averageItemLevel = math.floor(avgItemLevelEquipped);
 
 		if (GetItemLevelColor) then
@@ -4377,7 +4304,6 @@ function LFF_GetAverageItemLevelFromItemData(unitID, callbackForItemData, unitGU
 	TacoTipGearScore, TacoTipGearScoreQualityColor = LFF_GetTacoTipGearScoreFromItemData(unitID, (unitGUID or UnitGUID(unitID)), items);
 	TipTacGearScore = math.floor(TipTacGearScore);
 	TipTacGearScoreQualityColor = totalQualityColor;
-
 	local returnAverageItemLevel = {
 		value = averageItemLevel,
 		qualityColor = totalQualityColor,
@@ -4400,16 +4326,13 @@ function LFF_GetTacoTipGearScoreFromItemData(unitID, unitGUID, items)
 
 	if (LibFroznFunctions.isWoWFlavor.WotLKC) then
 		BRACKET_SIZE = 1000
-
 	elseif (LibFroznFunctions.isWoWFlavor.TBC) then
 		BRACKET_SIZE = 400
-
 	elseif (LibFroznFunctions.isWoWFlavor.ClassicEra) then
 		BRACKET_SIZE = 200
 	end
 
 	local MAX_SCORE = BRACKET_SIZE*6-1
-
 	local GS_ItemTypes = {
 		["INVTYPE_RELIC"] = { ["SlotMOD"] = 0.3164, ["ItemSlot"] = 18, ["Enchantable"] = false},
 		["INVTYPE_TRINKET"] = { ["SlotMOD"] = 0.5625, ["ItemSlot"] = 33, ["Enchantable"] = false },
@@ -4436,7 +4359,6 @@ function LFF_GetTacoTipGearScoreFromItemData(unitID, unitGUID, items)
 		["INVTYPE_CLOAK"] = { ["SlotMOD"] = 0.5625, ["ItemSlot"] = 15, ["Enchantable"] = true },
 		["INVTYPE_BODY"] = { ["SlotMOD"] = 0, ["ItemSlot"] = 4, ["Enchantable"] = false },
 	}
-
 	local GS_Rarity = {
 		[0] = {Red = 0.55, Green = 0.55, Blue = 0.55 },
 		[1] = {Red = 1.00, Green = 1.00, Blue = 1.00 },
@@ -4447,7 +4369,6 @@ function LFF_GetTacoTipGearScoreFromItemData(unitID, unitGUID, items)
 		[6] = {Red = 1.00, Green = 0.00, Blue = 0.00 },
 		[7] = {Red = 0.90, Green = 0.80, Blue = 0.50 },
 	}
-
 	local GS_Formula = {
 		["A"] = {
 			[4] = { ["A"] = 91.4500, ["B"] = 0.6500 },
@@ -4464,7 +4385,6 @@ function LFF_GetTacoTipGearScoreFromItemData(unitID, unitGUID, items)
 			[4] = { ["A"] = 0.2500, ["B"] = 1.6275 }
 		},
 	}
-
 	local GS_Quality = {
 		[BRACKET_SIZE*6] = {
 			["Red"] = { ["A"] = 0.94, ["B"] = BRACKET_SIZE*5, ["C"] = 0.00006, ["D"] = 1 },
@@ -4505,6 +4425,7 @@ function LFF_GetTacoTipGearScoreFromItemData(unitID, unitGUID, items)
 	}
 
 	local function getPlayerGUID(arg)
+
 		if (arg) then
 			if (GUIDIsPlayer(arg)) then
 				return arg
@@ -4512,11 +4433,13 @@ function LFF_GetTacoTipGearScoreFromItemData(unitID, unitGUID, items)
 				return UnitGUID(arg)
 			end
 		end
+
 		return nil
 	end
 
 	local function GetQuality(ItemScore)
 		ItemScore = tonumber(ItemScore)
+
 		if (not ItemScore) then
 			return 0, 0, 0, "Trash"
 		end
@@ -4524,31 +4447,39 @@ function LFF_GetTacoTipGearScoreFromItemData(unitID, unitGUID, items)
 		if (ItemScore > MAX_SCORE) then
 			ItemScore = MAX_SCORE
 		end
+
 		local Red = 0.1
 		local Blue = 0.1
 		local Green = 0.1
 		local GS_QualityDescription = "Legendary"
+
 		for i = 0,6 do
 			if ((ItemScore > i * BRACKET_SIZE) and (ItemScore <= ((i + 1) * BRACKET_SIZE))) then
 				local Red = GS_Quality[( i + 1 ) * BRACKET_SIZE].Red["A"] + (((ItemScore - GS_Quality[( i + 1 ) * BRACKET_SIZE].Red["B"])*GS_Quality[( i + 1 ) * BRACKET_SIZE].Red["C"])*GS_Quality[( i + 1 ) * BRACKET_SIZE].Red["D"])
 				local Blue = GS_Quality[( i + 1 ) * BRACKET_SIZE].Green["A"] + (((ItemScore - GS_Quality[( i + 1 ) * BRACKET_SIZE].Green["B"])*GS_Quality[( i + 1 ) * BRACKET_SIZE].Green["C"])*GS_Quality[( i + 1 ) * BRACKET_SIZE].Green["D"])
 				local Green = GS_Quality[( i + 1 ) * BRACKET_SIZE].Blue["A"] + (((ItemScore - GS_Quality[( i + 1 ) * BRACKET_SIZE].Blue["B"])*GS_Quality[( i + 1 ) * BRACKET_SIZE].Blue["C"])*GS_Quality[( i + 1 ) * BRACKET_SIZE].Blue["D"])
+
 				return Red, Green, Blue, GS_Quality[( i + 1 ) * BRACKET_SIZE].Description
 			end
 		end
+
 		return 0.1, 0.1, 0.1, "Trash"
 	end
 
 	local function GetItemScore(ItemLink)
+
 		if not (ItemLink) then
 			return 0, 0, 0.1, 0.1, 0.1
 		end
+
 		local ItemName, ItemLink, ItemRarity, ItemLevel, ItemMinLevel, ItemType, ItemSubType, ItemStackCount, ItemEquipLoc, ItemTexture = C_Item.GetItemInfo(ItemLink)
+
 		if (ItemLink and ItemRarity and ItemLevel and ItemEquipLoc and GS_ItemTypes[ItemEquipLoc]) then
 			local Table
 			local QualityScale = 1
 			local GearScore = 0
 			local Scale = 1.8618
+
 			if (ItemRarity == 5) then
 				QualityScale = 1.3
 				ItemRarity = 4
@@ -4562,6 +4493,7 @@ function LFF_GetTacoTipGearScoreFromItemData(unitID, unitGUID, items)
 				ItemRarity = 3
 				ItemLevel = 187.05
 			end
+
 			if (ItemLevel < 100 and ItemRarity == 4) then
 				Table = GS_Formula["C"]
 			elseif (ItemLevel < 168 and ItemRarity == 4) then
@@ -4575,59 +4507,63 @@ function LFF_GetTacoTipGearScoreFromItemData(unitID, unitGUID, items)
 			else
 				Table = GS_Formula["A"]
 			end
+
 			if ((ItemRarity >= 2) and (ItemRarity <= 4)) then
 				local Red, Green, Blue = GetQuality((floor(((ItemLevel - Table[ItemRarity].A) / Table[ItemRarity].B) * 1 * Scale)) * 11.25)
 				GearScore = floor(((ItemLevel - Table[ItemRarity].A) / Table[ItemRarity].B) * GS_ItemTypes[ItemEquipLoc].SlotMOD * Scale * QualityScale)
+
 				if (ItemLevel == 187.05) then
 					ItemLevel = 0
 				end
+
 				if (GearScore < 0) then
 					GearScore = 0
 					Red, Green, Blue = GetQuality(1)
 				end
+
 				return GearScore, ItemLevel, Red, Green, Blue, ItemEquipLoc
 			end
 		end
+
 		return 0, 0, 0.1, 0.1, 0.1, 0
 	end
 
 	local function GetItemHunterScore(ItemLink)
 		local GearScore, ItemLevel, Red, Green, Blue, ItemEquipLoc = TT_GS:GetItemScore(ItemLink)
+
 		if ((ItemEquipLoc == "INVTYPE_2HWEAPON") or (ItemEquipLoc == "INVTYPE_WEAPONMAINHAND") or (ItemEquipLoc == "INVTYPE_WEAPONOFFHAND") or (ItemEquipLoc == "INVTYPE_WEAPON") or (ItemEquipLoc == "INVTYPE_HOLDABLE")) then
 			GearScore = floor(GearScore * 0.3164)
 		elseif ((ItemEquipLoc == "INVTYPE_RANGEDRIGHT") or (ItemEquipLoc == "INVTYPE_RANGED")) then
 			GearScore = floor(GearScore * 5.3224)
 		end
+
 		return GearScore, ItemLevel, Red, Green, Blue, ItemEquipLoc
 	end
 
 	local function itemcacheCB(tbl, id)
+
 		for i=1,#tbl.items do
 			if (id == tbl.items[i]) then
 				table.remove(tbl.items, i)
 			end
 		end
-		if (#tbl.items == 0) then
 
+		if (#tbl.items == 0) then
 		end
 	end
 
 	local function GetScore(unitorguid, useCallback)
-
 		local guid = unitorguid
-
 			local PlayerClass, PlayerEnglishClass = GetPlayerInfoByGUID(guid)
 			local GearScore = 0
 			local ItemCount = 0
 			local LevelTotal = 0
 			local TitanGrip = 1
 			local IsReady = true
-
 			local mainHandItem = items[16] and items[16].item
 			local offHandItem = items[17] and items[17].item
 			local mainHandLink
 			local offHandLink
-
 			local cb_table
 
 			if (useCallback) then
@@ -4640,6 +4576,7 @@ function LFF_GetTacoTipGearScoreFromItemData(unitID, unitGUID, items)
 				else
 					IsReady = false
 					local itemID = mainHandItem:GetItemID()
+
 					if (itemID) then
 						if (useCallback) then
 							table.insert(cb_table.items, itemID)
@@ -4652,12 +4589,14 @@ function LFF_GetTacoTipGearScoreFromItemData(unitID, unitGUID, items)
 					end
 				end
 			end
+
 			if (offHandItem) then
 				if (offHandItem:IsItemDataCached()) then
 					offHandLink = offHandItem:GetItemLink()
 				else
 					IsReady = false
 					local itemID = offHandItem:GetItemID()
+
 					if (itemID) then
 						if (useCallback) then
 							table.insert(cb_table.items, itemID)
@@ -4673,6 +4612,7 @@ function LFF_GetTacoTipGearScoreFromItemData(unitID, unitGUID, items)
 
 			if (mainHandLink and offHandLink) then
 				local ItemName, ItemLink, ItemRarity, ItemLevel, ItemMinLevel, ItemType, ItemSubType, ItemStackCount, ItemEquipLoc, ItemTexture = C_Item.GetItemInfo(mainHandLink)
+
 				if (ItemEquipLoc == "INVTYPE_2HWEAPON") then
 					TitanGrip = 0.5
 				end
@@ -4680,13 +4620,17 @@ function LFF_GetTacoTipGearScoreFromItemData(unitID, unitGUID, items)
 
 			if (offHandLink) then
 				local ItemName, ItemLink, ItemRarity, ItemLevel, ItemMinLevel, ItemType, ItemSubType, ItemStackCount, ItemEquipLoc, ItemTexture = C_Item.GetItemInfo(offHandLink)
+
 				if (ItemEquipLoc == "INVTYPE_2HWEAPON") then
 					TitanGrip = 0.5
 				end
+
 				local TempScore, ItemLevel = GetItemScore(offHandLink)
+
 				if (PlayerEnglishClass == "HUNTER") then
 					TempScore = TempScore * 0.3164
 				end
+
 				GearScore = GearScore + TempScore * TitanGrip
 				ItemCount = ItemCount + 1
 				LevelTotal = LevelTotal + ItemLevel
@@ -4694,11 +4638,12 @@ function LFF_GetTacoTipGearScoreFromItemData(unitID, unitGUID, items)
 
 			for i = 1, 18 do
 				if ( i ~= 4 ) and ( i ~= 17 ) then
-
 					local item = items[i] and items[i].item
+
 					if (item) then
 						if (item:IsItemDataCached()) then
 							local TempScore, ItemLevel = GetItemScore(item:GetItemLink())
+
 							if (PlayerEnglishClass == "HUNTER") then
 								if (i == 16) then
 									TempScore = TempScore * 0.3164
@@ -4706,15 +4651,18 @@ function LFF_GetTacoTipGearScoreFromItemData(unitID, unitGUID, items)
 									TempScore = TempScore * 5.3224
 								end
 							end
+
 							if ( i == 16 ) then
 								TempScore = TempScore * TitanGrip
 							end
+
 							GearScore = GearScore + TempScore
 							ItemCount = ItemCount + 1
 							LevelTotal = LevelTotal + ItemLevel
 						else
 							IsReady = false
 							local itemID = item:GetItemID()
+
 							if (itemID) then
 								if (useCallback) then
 									table.insert(cb_table.items, itemID)
@@ -4729,6 +4677,7 @@ function LFF_GetTacoTipGearScoreFromItemData(unitID, unitGUID, items)
 					end
 				end
 			end
+
 			if (IsReady and GearScore > 0 and ItemCount > 0) then
 				return floor(GearScore), floor(LevelTotal/ItemCount)
 			end

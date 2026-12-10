@@ -6,11 +6,6 @@ local function profiles(sv)
 	return pairs(type(sv) == "table" and type(sv.profiles) == "table" and sv.profiles or {})
 end
 
---------------------------------------------------------------------------------
--- Colors
---------------------------------------------------------------------------------
-
--- colors used to be saved as {r, g, b, a}
 local function upgradeColors(db)
 	local oldDefaultColors = {
 		xp = { 0.58, 0, 0.55, 1 },
@@ -23,15 +18,15 @@ local function upgradeColors(db)
 	}
 
 	for _, profile in profiles(db.sv) do
-		-- not saved until a color is changed
 		local colors = profile.colors
+
 		if type(colors) == "table" then
 			for key, color in pairs(colors) do
 				local default = oldDefaultColors[key]
 
 				if type(color) == "table" and default then
-					-- AceDB strips parts matching the default
 					local c = {}
+
 					for i = 1, 4 do
 						c[i] = color[i] or default[i]
 					end
@@ -43,12 +38,8 @@ local function upgradeColors(db)
 	end
 end
 
---------------------------------------------------------------------------------
--- Bars
---------------------------------------------------------------------------------
-
--- the format matching the old display checks. nil when none of them were on
 local function textFormatFromDisplay(display)
+
 	if display.value then
 		local textFormat = display.max and 'valueMax' or 'value'
 
@@ -68,10 +59,7 @@ local function textFormatFromDisplay(display)
 	end
 end
 
--- old saved vars to the current format. textFormat marks ones already done
----@param sets table
 local function upgradeBarSettings(sets)
-	-- before the check, upgraded bars can have it
 	sets.smoothFill = nil
 
 	if sets.textFormat ~= nil then
@@ -80,7 +68,6 @@ local function upgradeBarSettings(sets)
 
 	local display = sets.display or {}
 	local textFormat = textFormatFromDisplay(display)
-
 	sets.textFormat = textFormat or 'valueMax'
 	sets.showText = textFormat ~= nil and (sets.alwaysShowText and true or 'mouseover')
 	sets.showLabel = display.label or false
@@ -92,18 +79,15 @@ local function upgradeBarSettings(sets)
 	end
 
 	display.border = false
-
 	sets.display = display
 	sets.alwaysShowText = nil
 	sets.compressValues = nil
 
-	-- hide at max level grew into auto hide
 	if sets.hideAtMaxLevel ~= nil then
 		sets.autoHide = sets.hideAtMaxLevel
 		sets.hideAtMaxLevel = nil
 	end
 
-	-- the old default
 	if sets.texture == nil or sets.texture == 'blizzard' then
 		sets.texture = 'Blizzard'
 	end
@@ -112,17 +96,17 @@ local function upgradeBarSettings(sets)
 		sets.font = 'Friz Quadrata TT'
 	end
 
-	-- these were never saved until set, getters used to carry the fallbacks
 	local defaults = Addon.ProgressBar:GetDefaults()
 	sets.width = sets.width or defaults.width
 	sets.height = sets.height or defaults.height
+
 	if sets.showTooltip == nil then
 		sets.showTooltip = defaults.showTooltip
 	end
 end
 
--- bar settings live in the core db
 local function upgradeBars()
+
 	for _, profile in profiles(Dominos.db.sv) do
 		local frames = profile.frames
 
@@ -136,11 +120,8 @@ local function upgradeBars()
 	end
 end
 
---------------------------------------------------------------------------------
--- Upgrade
---------------------------------------------------------------------------------
-
 function Config:Upgrade(db, oldVersion)
+
 	if oldVersion < 3 then
 		upgradeColors(db)
 	end

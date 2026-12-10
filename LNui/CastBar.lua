@@ -1,5 +1,4 @@
 U1PLUG["CastBar"] = function()
-
     local PlayerCastingBarFrame = PlayerCastingBarFrame
     local format = string.format
     local GetTime = GetTime
@@ -9,16 +8,12 @@ U1PLUG["CastBar"] = function()
     local GetUnitEmpowerStageDuration = GetUnitEmpowerStageDuration
     local GetUnitEmpowerHoldAtMaxTime = GetUnitEmpowerHoldAtMaxTime
     local GetUnitEmpowerMinHoldTime = GetUnitEmpowerMinHoldTime
-
     local font = STANDARD_TEXT_FONT
-
     local ICON_SCALE = 1.12
-
     local ARCANE_MISSILES_SPELL_ID = 5143
     local ARCANE_MISSILES_TICKS = 4
     local MISSILE_LINE_WIDTH = 3
     local MISSILE_LINE_COLOR = {1.0, 1.0, 1.0, 1.0}
-
     local empowerData = {
         stages = {},
         numStages = 0,
@@ -27,7 +22,6 @@ U1PLUG["CastBar"] = function()
         minHoldTime = 0,
         isEmpowering = false,
     }
-
     local STAGE_COLORS = {
         "|cff00FF00",
         "|cffFFFF00",
@@ -89,9 +83,11 @@ U1PLUG["CastBar"] = function()
         if PlayerCastingBarFrame.TextBorder then
             PlayerCastingBarFrame.TextBorder:SetTexture(nil)
         end
+
         if PlayerCastingBarFrame.BorderMask then
             PlayerCastingBarFrame.BorderMask:SetTexture(1)
         end
+
         if PlayerCastingBarFrame.Background then
             PlayerCastingBarFrame.Background:SetTexture(nil)
             PlayerCastingBarFrame.Background:SetAlpha(0)
@@ -101,6 +97,7 @@ U1PLUG["CastBar"] = function()
 
         if not PlayerCastingBarFrame.MissileDividers then
             PlayerCastingBarFrame.MissileDividers = {}
+
             for i = 1, ARCANE_MISSILES_TICKS - 1 do
                 local line = PlayerCastingBarFrame:CreateTexture(nil, "OVERLAY")
                 line:SetTexture("Interface\\Buttons\\WHITE8X8")
@@ -116,32 +113,33 @@ U1PLUG["CastBar"] = function()
 
     local function UpdateEmpowerData(unit)
         local castInfo = UnitCastingInfo(unit)
+
         if not castInfo then
             empowerData.isEmpowering = false
             empowerData.currentStage = 0
+
             return false
         end
 
         local numStages = castInfo.empowerStages or 0
+
         if numStages == 0 then
             empowerData.isEmpowering = false
             empowerData.currentStage = 0
+
             return false
         end
 
         empowerData.isEmpowering = true
         empowerData.numStages = numStages
-
         local startTime = castInfo.startTime / 1000
         local endTime = castInfo.endTime / 1000
         local currentTime = GetTime()
         local elapsed = currentTime - startTime
-
         wipe(empowerData.stages)
         local stageEnd = startTime
 
         for i = 1, numStages do
-
             local stageDuration = GetUnitEmpowerStageDuration(unit, i - 1) or 0
             stageEnd = stageEnd + (stageDuration / 1000)
             empowerData.stages[i] = stageEnd
@@ -149,8 +147,8 @@ U1PLUG["CastBar"] = function()
 
         empowerData.holdAtMaxTime = (GetUnitEmpowerHoldAtMaxTime(unit) or 0) / 1000
         empowerData.minHoldTime = (GetUnitEmpowerMinHoldTime(unit) or 0) / 1000
-
         empowerData.currentStage = 0
+
         for i = 1, numStages do
             if currentTime >= empowerData.stages[i] then
                 empowerData.currentStage = i
@@ -163,22 +161,26 @@ U1PLUG["CastBar"] = function()
     end
 
     local function GetCooldownText(self)
+
         if not self.Cooldown then
             self.Cooldown = self:CreateFontString(nil, "OVERLAY")
             self.Cooldown:SetFont(font, 14, "OUTLINE")
             self.Cooldown:SetJustifyH("RIGHT")
             self.Cooldown:SetPoint("RIGHT", -5, 0)
         end
+
         return self.Cooldown
     end
 
     local function GetEmpowerStageText(self)
+
         if not self.EmpowerStage then
             self.EmpowerStage = self:CreateFontString(nil, "OVERLAY")
             self.EmpowerStage:SetFont(font, 16, "OUTLINE")
             self.EmpowerStage:SetJustifyH("LEFT")
             self.EmpowerStage:SetPoint("LEFT", 5, 0)
         end
+
         return self.EmpowerStage
     end
 
@@ -186,8 +188,10 @@ U1PLUG["CastBar"] = function()
         local dividers = self.MissileDividers
         if not dividers then return end
         local w = self:GetWidth() or 240
+
         for i = 1, ARCANE_MISSILES_TICKS - 1 do
             local line = dividers[i]
+
             if line then
                 line:ClearAllPoints()
                 local xOffset = w * (i / ARCANE_MISSILES_TICKS)
@@ -198,6 +202,7 @@ U1PLUG["CastBar"] = function()
     end
 
     local function HideMissileDividers(self)
+
         if self.MissileDividers then
             for _, line in pairs(self.MissileDividers) do
                 line:Hide()
@@ -206,6 +211,7 @@ U1PLUG["CastBar"] = function()
     end
 
     local lastCastUpdate = 0
+
     local function ShowMyCasting(self)
         local now = GetTime()
         if now - lastCastUpdate < 0.05 then return end
@@ -215,28 +221,32 @@ U1PLUG["CastBar"] = function()
             if self.Cooldown then
                 self.Cooldown:SetText("")
             end
+
             if self.EmpowerStage then
                 self.EmpowerStage:SetText("")
             end
+
             HideMissileDividers(self)
+
             return
         end
 
         local cooldown = GetCooldownText(self)
         local remaining = self.maxValue - self.value
-
         local castInfo = UnitCastingInfo("player")
         local channelSpellID, channelName
+
         if not castInfo then
             channelSpellID, channelName = GetChannelSpellInfo("player")
         end
+
         local isChanneling = (channelSpellID ~= nil or channelName ~= nil)
 
         if castInfo then
             local numStages = castInfo.empowerStages or 0
+
             if numStages > 0 then
                 UpdateEmpowerData("player")
-
                 local stageText = GetEmpowerStageText(self)
                 local currentStage = empowerData.currentStage
 
@@ -249,8 +259,10 @@ U1PLUG["CastBar"] = function()
 
                 if remaining > 0 then
                     local nextStageTime = 0
+
                     if currentStage < numStages then
                         local nextStageEnd = empowerData.stages[currentStage + 1]
+
                         if nextStageEnd then
                             nextStageTime = nextStageEnd - GetTime()
                         end
@@ -270,17 +282,17 @@ U1PLUG["CastBar"] = function()
                 if self.EmpowerStage then
                     self.EmpowerStage:SetText("")
                 end
+
                 cooldown:SetText(format("|cff19CCF9%.1f|r / %.1f 秒", remaining, self.maxValue))
             end
 
             HideMissileDividers(self)
-
         elseif isChanneling then
             if self.EmpowerStage then
                 self.EmpowerStage:SetText("")
             end
-            cooldown:SetText(format("|cff19CCF9%.1f|r 秒", self.value))
 
+            cooldown:SetText(format("|cff19CCF9%.1f|r 秒", self.value))
             local isArcaneMissiles = (channelSpellID == ARCANE_MISSILES_SPELL_ID)
                 or (channelName == "奥术飞弹")
                 or (channelName == "Arcane Missiles")
@@ -290,11 +302,11 @@ U1PLUG["CastBar"] = function()
             else
                 HideMissileDividers(self)
             end
-
         else
             if self.EmpowerStage then
                 self.EmpowerStage:SetText("")
             end
+
             cooldown:SetText("")
             HideMissileDividers(self)
         end
@@ -302,11 +314,11 @@ U1PLUG["CastBar"] = function()
 
     local function OnCastEvent(_, event, unit, ...)
         if unit ~= "player" then return end
-
         SetupCastBarStyle()
 
         if event == "UNIT_SPELLCAST_CHANNEL_START" then
             local spellID, name = GetChannelSpellInfo("player")
+
             if spellID == ARCANE_MISSILES_SPELL_ID or name == "奥术飞弹" or name == "Arcane Missiles" then
                 ShowMissileDividers(PlayerCastingBarFrame)
             end
@@ -322,13 +334,12 @@ U1PLUG["CastBar"] = function()
         if event == "UNIT_SPELLCAST_EMPOWER_START" then
             empowerData.isEmpowering = true
             UpdateEmpowerData("player")
-
         elseif event == "UNIT_SPELLCAST_EMPOWER_UPDATE" then
             UpdateEmpowerData("player")
-
         elseif event == "UNIT_SPELLCAST_EMPOWER_STOP" then
             empowerData.isEmpowering = false
             empowerData.currentStage = 0
+
             if PlayerCastingBarFrame.EmpowerStage then
                 PlayerCastingBarFrame.EmpowerStage:SetText("")
             end
@@ -336,7 +347,6 @@ U1PLUG["CastBar"] = function()
     end
 
     local castevent = CreateFrame("Frame")
-
     for _, event in ipairs({
         "UNIT_SPELLCAST_START",
         "UNIT_SPELLCAST_STOP",
@@ -354,8 +364,6 @@ U1PLUG["CastBar"] = function()
     end
 
     castevent:SetScript("OnEvent", OnCastEvent)
-
     SetupCastBarStyle()
     PlayerCastingBarFrame:HookScript("OnUpdate", ShowMyCasting)
-
 end

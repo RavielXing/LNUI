@@ -17,5 +17,6 @@ end
 function CreateLinePool(parent, layer, subLayer, textureTemplate, resetterFunc)
     local linePool = CreateFromMixins(LinePoolMixin)
     linePool:OnLoad(parent, layer, subLayer, textureTemplate, resetterFunc or Pool_HideAndClearAnchors)
+
     return linePool
 end

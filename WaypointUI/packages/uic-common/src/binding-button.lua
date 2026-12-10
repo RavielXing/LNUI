@@ -4,9 +4,7 @@ local InputHandler = env.modules:Import("packages\\input-handler")
 local UICCommonButton = env.modules:Import("packages\\uic-common\\button")
 local UICCommonPreload = env.modules:Import("packages\\uic-common\\preload")
 local UICCommonBindingButton = env.modules:New("packages\\uic-common\\binding-button")
-
 local Mixin = Mixin
-
 local UIDEF = {
     UIBindingButton             = UICCommonPreload.ATLAS{ inset = 14, left = 403 / 1024, right = 496 / 1024, top = 7 / 512, bottom = 48 / 512 },
     UIBindingButton_Highlighted = UICCommonPreload.ATLAS{ inset = 14, left = 502 / 1024, right = 595 / 1024, top = 7 / 512, bottom = 48 / 512 },
@@ -14,11 +12,9 @@ local UIDEF = {
     UIBindingButton_Disabled    = UICCommonPreload.ATLAS{ inset = 14, left = 700 / 1024, right = 793 / 1024, top = 7 / 512, bottom = 48 / 512 },
     UIBindingButton_Entry       = UICCommonPreload.ATLAS{ inset = 14, left = 799 / 1024, right = 892 / 1024, top = 7 / 512, bottom = 48 / 512 }
 }
-
 do
     local TEXT_ALPHA_BOUND = 1
     local TEXT_ALPHA_UNBOUND = 0.5
-
     local BindingButtonMixin = {}
 
     function BindingButtonMixin:OnLoad()
@@ -26,7 +22,6 @@ do
         self.bindingFunc = nil
         self.textFormattingFunc = nil
         self.capture = InputHandler.NewCapture(self, function(binding, device) if self.bindingFunc then self.bindingFunc(self, binding, device) end end, function() self:UpdateCaptureAnimation() end)
-
         self:HookButtonStateChange(self.UpdateCaptureAnimation)
         self:HookEnableChange(self.OnEnableChange)
         self:HookClick(self.BindingButton_OnClick)
@@ -51,6 +46,7 @@ do
     end
 
     function BindingButtonMixin:OnEnableChange(isEnabled)
+
         if isEnabled then
             self:UpdateCaptureAnimation()
         else
@@ -93,8 +89,8 @@ do
 
     function BindingButtonMixin:SetBinding(binding)
         self.binding = binding
-
         local text = binding or ""
+
         if binding and self.textFormattingFunc then
             text = self.textFormattingFunc(binding)
         end
@@ -122,7 +118,6 @@ do
 
     UICCommonBindingButton.New = UIKit.Template(function(id, name, children, ...)
         local frame = UICCommonButton.GrayTextButton(name, children)
-
         Mixin(frame, BindingButtonMixin)
         frame:OnLoad()
 

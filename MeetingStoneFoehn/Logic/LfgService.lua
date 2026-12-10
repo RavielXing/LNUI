@@ -1,9 +1,5 @@
--- LfgService.lua
-
 BuildEnv(...)
-
 LfgService = Addon:NewModule('LfgService', 'AceEvent-3.0', 'AceBucket-3.0', 'AceHook-3.0')
-
 -- 一帧最多处理多少条结果变化。攒批会把开销挤进一帧，攒完要摊开做，不然单帧尖峰反而更高。
 local UPDATES_PER_FRAME = 10
 -- 单条更新只改了列表看不见的东西（年龄；同职业同职责换人这类成员构成没变的）时不整屏刷新，
@@ -27,7 +23,6 @@ function LfgService:OnInitialize()
     self.lockedUpdates = {}
     -- 最近一次收下的整轮结果里有哪些ID（含申请），单条更新靠它判断一条不在列表里的队伍该不该补进来。
     self.roundResultIds = {}
-
     -- 性能计数：只加整数，正式逻辑不读。
     self.perf = { shown = 0, hidden = 0, removed = 0, skip = 0, notify = 0, held = 0, flush = 0, rosterBump = 0, rosterSkip = 0, rosterSafety = 0 }
     -- 成员缓存安全门上次生效的时间；第一次通知不额外抬，缓存本来就是新的。
@@ -35,26 +30,22 @@ function LfgService:OnInitialize()
     -- 安全门要作废的队伍：单条更新读到了、但成员构成没变（没换成员版本号）的那些。同职业同职责换人一定伴着
     -- 这支队伍的单条更新，没来更新的队伍客户端那份成员数据也没变，重读读到的还是一样的。弱键，对象丢了自动清。
     self.rosterSuspects = setmetatable({}, { __mode = 'k' })
-
     self:RegisterEvent('LFG_LIST_SEARCH_RESULTS_RECEIVED')
     -- 失败事件单独接，为了拿它带的原因（throttled＝搜得太勤被服务端节流）；处理还是走收到结果那一个函数，只多带原因。
     self:RegisterEvent('LFG_LIST_SEARCH_FAILED')
     -- 结果变化和申请状态变化是逐条来的，攒一个bucket再处理，免得每条都全量刷列表。
     self:RegisterBucketEvent('LFG_LIST_SEARCH_RESULT_UPDATED', 0.2, 'LFG_LIST_SEARCH_RESULT_UPDATED_BUCKET')
     self:RegisterBucketEvent('LFG_LIST_APPLICATION_STATUS_UPDATED', 0.2, 'LFG_LIST_SEARCH_RESULT_UPDATED_BUCKET')
-
     -- 被拒按队伍记（partyGUID）：团长撤下重挂会换一个结果ID、申请状态回到none，但partyGUID不变，
     -- 按结果ID判被拒的话重挂一次就又冒出来。暴雪自己的列表也是这么记的（LFGList.lua的declines）。
     -- 只记这次登录（不进存档），跟“申请状态是暴雪这次登录的数据”同一口径，/reload就清了。
     -- 上面那个0.2秒分桶照旧管刷新；这里另挂一个直连的，只往表里记一笔，不碰分桶。
     self.declinedParties = {}
     self:RegisterEvent('LFG_LIST_APPLICATION_STATUS_UPDATED')
-
     self:SecureHook(C_LFGList, 'Search', 'C_LFGList_Search')
     -- 自己调C_LFGList.Search时被客户端拦下要当场知道（见Search）。别的插件、别的接口被拦也会来，只认“正在调”那一下。
     self:RegisterEvent('ADDON_ACTION_BLOCKED', 'OnActionBlocked')
     self:RegisterEvent('ADDON_ACTION_FORBIDDEN', 'OnActionBlocked')
-
     -- 列表里自己、同队、好友那类判断取决于组队和好友状态，这些事件一来就让相关缓存作废。
     self.groupGeneration = 0
     self:RegisterEvent('GROUP_ROSTER_UPDATE', 'BumpGroupGeneration')
@@ -62,12 +53,10 @@ function LfgService:OnInitialize()
     self:RegisterEvent('PLAYER_ENTERING_WORLD', 'BumpGroupGeneration')
     self:RegisterEvent('FRIENDLIST_UPDATE', 'BumpGroupGeneration')
     self:RegisterEvent('BN_FRIEND_LIST_SIZE_CHANGED', 'BumpGroupGeneration')
-
     -- 自己队伍的partyGUID（见IsOwnParty）。进组/组建带新GUID，离组清掉。
     self:RegisterEvent('GROUP_JOINED', 'OnOwnPartyChanged')
     self:RegisterEvent('GROUP_FORMED', 'OnOwnPartyChanged')
     self:RegisterEvent('GROUP_LEFT', 'OnOwnPartyChanged')
-
     self:RegisterMessage('MEETINGSTONE_LFG_DATALOCK_RELEASED', 'OnDataLockReleased')
     self:RegisterMessage('MEETINGSTONE_EXTRA_CHANGED')
 end
@@ -84,20 +73,25 @@ end
 -- 换队（进组/组建/离组）两份一起作废，学的那份只在跟新GUID相同时留着；/reload后两份都是空的，等下一次能判出来时再学。
 -- 只比字符串，不建表、不问暴雪，过滤和排序热路径上每次两次比较。
 function LfgService:OnOwnPartyChanged(event, category, partyGUID)
+
     if category ~= nil and (issecretvalue(category) or category ~= LE_PARTY_CATEGORY_HOME) then
         return
     end
+
     if issecretvalue(partyGUID) or type(partyGUID) ~= 'string' or partyGUID == '' then
         partyGUID = nil
     end
+
     if event == 'GROUP_LEFT' then
         self.eventGUID, self.learnedGUID = nil, nil
     else
         self.eventGUID = partyGUID
+
         if self.learnedGUID ~= partyGUID then
             self.learnedGUID = nil
         end
     end
+
     self:BumpGroupGeneration()
 end
 
@@ -107,6 +101,7 @@ end
 
 -- guid是搜索结果的partyGUID（Activity:Update只存非secret的非空串）。
 function LfgService:LearnOwnParty(guid)
+
     if guid and guid ~= self.learnedGUID then
         self.learnedGUID = guid
     end
@@ -115,6 +110,7 @@ end
 -- hasSelf读到false、GUID却是学来的那份：学的那份过时了（多半是离组事件没来），丢掉，别把旧队一直当自己。
 -- 进组事件带的那份不动：那是暴雪当场给的。
 function LfgService:ForgetOwnParty(guid)
+
     if guid and guid == self.learnedGUID then
         self.learnedGUID = nil
     end
@@ -122,17 +118,23 @@ end
 
 -- 只认对方拒绝（declined），跟GroupFilter.IsDeclinedHidden同一口径；满员、撤牌被拒不算。
 function LfgService:LFG_LIST_APPLICATION_STATUS_UPDATED(_, id, newStatus)
+
     if issecretvalue(newStatus) or newStatus ~= 'declined' then
         return
     end
+
     local info = C_LFGList.GetSearchResultInfo(id)
+
     if type(info) ~= 'table' or issecrettable(info) then
         return
     end
+
     local guid = info.partyGUID
+
     if issecretvalue(guid) or type(guid) ~= 'string' or guid == '' or self.declinedParties[guid] then
         return
     end
+
     self.declinedParties[guid] = true
     -- 列表里可能还有同一支队伍重挂的那条，让下一轮刷新重跑过滤。
     self:BumpListVersion()
@@ -155,14 +157,18 @@ end
 function LfgService:AbortSearch()
     self.inSearch = false
     local deferred = self.deferredUpdates
+
     if next(deferred) == nil then
         return
     end
+
     local pending = self.pendingUpdates
+
     for id in pairs(deferred) do
         pending[id] = true
         deferred[id] = nil
     end
+
     self:StartUpdateDrain()
 end
 
@@ -181,11 +187,12 @@ end
 
 function LfgService:RemoveActivity(id)
     self.activityRemoved[id] = true
-
     local activity = self:GetActivity(id)
+
     if not activity then
         return
     end
+
     tDeleteItem(self.activityList, activity)
     self.activityHash[id] = nil
     self:BumpListVersion()
@@ -198,9 +205,11 @@ end
 -- 设置页“保留过期队伍”（KEEP_EXPIRED_GROUPS，账号级，默认关）。正在进行的申请不留：申请状态还要跟着暴雪走，
 -- 冻结条/置顶靠它放手，按原来的样子拿掉。
 function LfgService:ShouldKeepExpired(activity)
+
     if not MEETINGSTONE_UI_DB.KEEP_EXPIRED_GROUPS then
         return false
     end
+
     return not (activity:IsApplication() and not activity:IsApplicationFinished())
 end
 
@@ -208,9 +217,11 @@ end
 -- 下一次整轮搜索（刷新、重新搜、换分类）列表整个重建，过期行跟着清空。同一支队伍只有一个对象，不会重复留。
 function LfgService:ExpireActivity(id, activity)
     self.activityRemoved[id] = true
+
     if activity:IsExpired() then
         return
     end
+
     activity:SetExpired()
     self.expiredCount = (self.expiredCount or 0) + 1
     self:BumpListVersion()
@@ -218,17 +229,22 @@ end
 
 -- 开关关掉：留着的过期行当场拿掉，跟没开过一样。
 function LfgService:PurgeExpired()
+
     if not self.expiredCount or self.expiredCount == 0 then
         return
     end
+
     local list = self.activityList
+
     for i = #list, 1, -1 do
         local activity = list[i]
+
         if activity:IsExpired() then
             table.remove(list, i)
             self.activityHash[activity:GetID()] = nil
         end
     end
+
     self.expiredCount = 0
     self:BumpListVersion()
     self:SendMessage('MEETINGSTONE_ACTIVITIES_COUNT_UPDATED', self:GetActivityCount())
@@ -236,18 +252,22 @@ function LfgService:PurgeExpired()
 end
 
 function LfgService:MEETINGSTONE_EXTRA_CHANGED(_, key, value)
+
     if key == 'KEEP_EXPIRED_GROUPS' and not value then
         self:PurgeExpired()
     end
 end
 
 function LfgService:UpdateActivity(id)
+
     if self:IsActivityRemoved(id) then
         self.perf.skip = self.perf.skip + 1
+
         return
     end
 
     local activity = self:GetActivity(id)
+
     if not activity then
         if self.roundResultIds[id] then
             self:CacheActivity(id)
@@ -260,14 +280,18 @@ function LfgService:UpdateActivity(id)
             if not issecretvalue(appStatus) and not issecretvalue(pendingStatus)
                 and (appStatus == nil or appStatus == 'none') and not pendingStatus then
                 self.perf.skip = self.perf.skip + 1
+
                 return
             end
+
             -- 这里没收进来不记成已删除：之后真申请了这支队伍，申请状态的更新还要能把它补进来。
             if not self:_CacheActivity(id, true) then
                 self.perf.skip = self.perf.skip + 1
+
                 return
             end
         end
+
         self:BumpListVersion()
         self:SendMessage('MEETINGSTONE_ACTIVITIES_COUNT_UPDATED', #self.activityList)
     else
@@ -284,14 +308,17 @@ function LfgService:UpdateActivity(id)
             else
                 self.perf.rosterSkip = self.perf.rosterSkip + 1
             end
+
             -- 只要这次读到了、成员版本号没换，就可能是同职业同职责换人。
             -- 不能只在shown=false时记：这次同时改了标题/评分/申请状态的话，shown 为真也照样没有换号。
             if activity:GetRosterVersion() == oldRoster then
                 self.rosterSuspects[activity] = true
             end
         end
+
         if result == false then
             self.perf.removed = self.perf.removed + 1
+
             if self:ShouldKeepExpired(activity) then
                 self:ExpireActivity(id, activity)
             else
@@ -324,6 +351,7 @@ function LfgService:UpdateActivity(id)
 end
 
 function LfgService:CacheActivity(id)
+
     if not self:_CacheActivity(id) then
         self:RemoveActivity(id)
     end
@@ -336,22 +364,27 @@ function LfgService:_CacheActivity(id, onlyApplication)
     local activity = pooled or Activity:New(id)
     -- 只有队伍真没了才放掉池里的对象，受限场景读不到时留在池里等下一轮。
     local result = activity:Update()
+
     if result == false then
         self.activityPool[id] = nil
         self.activityPoolSeen[id] = nil
+
         return
     end
+
     -- 复用的对象这次真读到了，成员缓存也作废：Update只在队长或构成变了时换成员版本号，
     -- 同职业同职责换了人的话，用户点刷新也还是旧名单。读不到（UNSET）的不换，换了成员缓存会去读secret的成员表。
     if pooled and result == true then
         activity:BumpRosterVersion()
     end
+
     -- 上一轮留着的过期行，这一轮又读到了正常的（重新挂上）：去掉过期标记，按正常行显示。
     -- 版本号也要涨：SetExpired涨过一次，状态图标/提示框按版本号缓存的是过期时的样子，字段没变的话Update不会再涨。
     if activity.expired then
         activity.expired = nil
         activity.revision = (activity.revision or 0) + 1
     end
+
     self.activityPool[id] = activity
     self.activityPoolSeen[id] = self.activityPoolGen
 
@@ -378,9 +411,11 @@ function LfgService:_CacheActivity(id, onlyApplication)
 end
 
 function LfgService:LFG_LIST_SEARCH_FAILED(event, reason)
+
     if issecretvalue(reason) or type(reason) ~= 'string' then
         reason = nil
     end
+
     self:LFG_LIST_SEARCH_RESULTS_RECEIVED(event, reason)
 end
 
@@ -393,6 +428,7 @@ function LfgService:LFG_LIST_SEARCH_RESULTS_RECEIVED(event, reason)
         self.dirty = true
         -- 这轮结果不收了，搜索也就不算还在进行。
         self:AbortSearch()
+
         return
     end
 
@@ -404,6 +440,7 @@ function LfgService:LFG_LIST_SEARCH_RESULTS_RECEIVED(event, reason)
         self.dirty = true
         self:AbortSearch()
         self:SendMessage('MEETINGSTONE_ACTIVITIES_RESULT_RECEIVED', event == 'LFG_LIST_SEARCH_FAILED', reason)
+
         return
     end
 
@@ -418,6 +455,7 @@ function LfgService:LFG_LIST_SEARCH_RESULTS_RECEIVED(event, reason)
     table.wipe(self.pendingUpdates)
     table.wipe(self.deferredUpdates)
     table.wipe(self.lockedUpdates)
+
     if self.drainFrame then
         self.drainFrame:Hide()
     end
@@ -426,11 +464,9 @@ function LfgService:LFG_LIST_SEARCH_RESULTS_RECEIVED(event, reason)
     self:BumpListVersion()
     -- 整轮搜索会给读到的复用对象都换成员版本号（_CacheActivity），之前记的嫌疑一并清掉。
     table.wipe(self.rosterSuspects)
-
     self.inSearch = false
     local applications = C_LFGList.GetApplications()
-
-    self.activityApps = self.activityApps or {} --abyui 9.1.5 applications also in SearchResults
+    self.activityApps = self.activityApps or {}
     table.wipe(self.activityApps)
 
     for _, id in ipairs(applications) do
@@ -440,8 +476,10 @@ function LfgService:LFG_LIST_SEARCH_RESULTS_RECEIVED(event, reason)
     end
 
     local _, resultList = C_LFGList.GetSearchResults()
+
     for _, id in ipairs(resultList) do
         roundIds[id] = true
+
         if not self.activityApps[id] then
             self:CacheActivity(id)
         end
@@ -450,6 +488,7 @@ function LfgService:LFG_LIST_SEARCH_RESULTS_RECEIVED(event, reason)
     -- 这一轮没露面的对象放掉。注意：必须放在认领之后，放在开头就等于每次搜索都清空池子，
     -- 同一板块点刷新也复用不上。
     local gen = self.activityPoolGen
+
     for id in pairs(self.activityPool) do
         if self.activityPoolSeen[id] ~= gen then
             self.activityPool[id] = nil
@@ -459,41 +498,49 @@ function LfgService:LFG_LIST_SEARCH_RESULTS_RECEIVED(event, reason)
 
     -- 走到这里就是锁外收全了一轮（锁里那轮在上面整轮跳过、记了skippedFullList）：销掉，之后的锁解除不凭空再搜。
     self.skippedFullList = nil
-
     self:SendMessage('MEETINGSTONE_ACTIVITIES_COUNT_UPDATED', self:GetActivityCount())
     self:SendMessage('MEETINGSTONE_ACTIVITIES_RESULT_RECEIVED', event == 'LFG_LIST_SEARCH_FAILED', reason)
 end
 
 function LfgService:LFG_LIST_SEARCH_RESULT_UPDATED_BUCKET(results)
+
     if Restriction:IsRestricted() then
         return
     end
+
     -- 锁里单条更新读到的也是残缺数据（队长名变nil），整轮都冻了，单条也别动；但要记下来，锁解除时补读。
     -- 这个分桶也接申请状态变化（被拒、受邀、超时），丢了的话锁里没搜过就没有整轮重建兜着，行上一直停在旧状态。
     if Restriction:IsDataLocked() then
         local locked = self.lockedUpdates
+
         for id in pairs(results) do
             locked[id] = true
         end
+
         return
     end
+
     -- 搜索进行中先记下不处理：结果收完会整轮重建，到时作废；搜索被放弃时没有重建，由AbortSearch补刷。
     if self.inSearch then
         local deferred = self.deferredUpdates
+
         for id in pairs(results) do
             deferred[id] = true
         end
+
         return
     end
 
     local pending = self.pendingUpdates
     local added = false
+
     for id in pairs(results) do
         if not pending[id] then
             pending[id] = true
             added = true
         end
     end
+
     if added then
         self:StartUpdateDrain()
     end
@@ -501,6 +548,7 @@ end
 
 function LfgService:StartUpdateDrain()
     local frame = self.drainFrame
+
     if not frame then
         frame = CreateFrame('Frame')
         frame:Hide()
@@ -510,25 +558,32 @@ function LfgService:StartUpdateDrain()
             if Restriction:IsRestricted() then
                 table.wipe(self.pendingUpdates)
                 frame:Hide()
+
                 return
             end
+
             -- 聊天锁开了（首领战）也停手，没处理的挪去锁里那份，解锁后补读（见OnDataLockReleased）。
             if Restriction:IsDataLocked() then
                 local locked = self.lockedUpdates
+
                 for id in pairs(self.pendingUpdates) do
                     locked[id] = true
                 end
+
                 table.wipe(self.pendingUpdates)
                 frame:Hide()
+
                 return
             end
 
             local pending = self.pendingUpdates
             local done = 0
+
             for id in pairs(pending) do
                 self:UpdateActivity(id)
                 pending[id] = nil
                 done = done + 1
+
                 if done >= UPDATES_PER_FRAME then
                     break
                 end
@@ -541,6 +596,7 @@ function LfgService:StartUpdateDrain()
             end
         end)
     end
+
     if not frame:IsShown() then
         frame:Show()
     end
@@ -550,14 +606,19 @@ end
 -- 搜索在途就并进在途那份，结果到了整轮重建会作废它们，被放弃时AbortSearch补刷。
 function LfgService:OnDataLockReleased()
     local locked = self.lockedUpdates
+
     if next(locked) == nil then
         return
     end
+
     local target = self.inSearch and self.deferredUpdates or self.pendingUpdates
+
     for id in pairs(locked) do
         target[id] = true
     end
+
     table.wipe(locked)
+
     if not self.inSearch then
         self:StartUpdateDrain()
     end
@@ -568,37 +629,47 @@ end
 -- 整屏刷新会把可见行全部重画、所有队伍重跑过滤，所以通知一发出去，之前压着的就都跟上了。
 function LfgService:NotifyListUpdated()
     local version = self:GetListVersion()
+
     if version == self.notifiedVersion then
         local since = self.hiddenChangeSince
+
         if not since or GetTime() - since < HIDDEN_CHANGE_MAX_DELAY then
             self.perf.held = self.perf.held + 1
+
             return
         end
+
         self.perf.flush = self.perf.flush + 1
         self:BumpListVersion()
         version = self:GetListVersion()
     end
+
     self.notifiedVersion = version
     self.hiddenChangeSince = nil
     self.perf.notify = self.perf.notify + 1
     -- 安全门：每ROSTER_SAFETY_INTERVAL秒让这段时间里来过更新、成员构成却没变的队伍成员缓存失效一次，
     -- 同职业同职责换人最多陈旧这么久。别全量抬：全部队伍一起作废，下一次刷新要把每支队伍的成员重读一遍。
     local now = GetTime()
+
     if now - self.rosterSafetyAt >= ROSTER_SAFETY_INTERVAL then
         local suspects = self.rosterSuspects
+
         for activity in pairs(suspects) do
             activity:BumpRosterVersion()
         end
+
         table.wipe(suspects)
         self.rosterSafetyAt = now
         self.perf.rosterSafety = self.perf.rosterSafety + 1
     end
+
     self:SendMessage('MEETINGSTONE_ACTIVITIES_RESULT_UPDATED')
 end
 
 -- 性能计数：看得见/只隐藏/删除/跳过，以及通知发/压/超时发。
 function LfgService:GetUpdateStats()
     local p = self.perf
+
     return p.shown, p.hidden, p.removed, p.skip, p.notify, p.held, p.flush, p.rosterBump, p.rosterSkip, p.rosterSafety
 end
 
@@ -612,6 +683,7 @@ end
 -- 拦截事件是当场派发的（暴雪接口文档标了SynchronousEvent），调C_LFGList.Search的那一下里收到，就是这次被拦了。
 -- 被拦报告里C_接口的函数名是UNKNOWN()，按名字认不出来，只靠“正在调”这个标记。
 function LfgService:OnActionBlocked()
+
     if self.callingSearch then
         self.searchBlocked = true
     end
@@ -625,29 +697,35 @@ function LfgService:Search(categoryId, baseFilter, activityId, advancedFilter, a
     local shownActivityId = self.activityId
     self.activityId = activityId
     local filterVal = 0
+
     if categoryId == 2 then
         filterVal = 1
     end
 
-
     local languages = C_LFGList.GetLanguageSearchFilter();
     self.searchBlocked = nil
     self.callingSearch = true
+
     if advancedFilter or activityIDsFilter then
         C_LFGList.Search(categoryId, filterVal, baseFilter, languages, nil, advancedFilter, activityIDsFilter)
     else
         C_LFGList.Search(categoryId, filterVal, baseFilter, languages)
     end
+
     self.callingSearch = nil
+
     if self.searchBlocked then
         self.searchBlocked = nil
         -- 列表里还是上一次搜到的那批：按哪个活动挡新队伍（_CacheActivity）也得还是上一次的，不然之后的单条更新按没发出去的这次挡。
         self.activityId = shownActivityId
         -- 钩子已经当成搜出去了（在途、记脏）。没发出去就等不到结果，在途撤掉；脏留着，下次打开面板照样重搜。
         self:AbortSearch()
+
         return false
     end
+
     self.dirty = false
+
     return true
 end
 
@@ -685,9 +763,11 @@ end
 -- 调用方都按位置取，往后加不影响只取前几个的。
 function LfgService:GetSearchResultMemberInfo(...)
     local info = C_LFGList.GetSearchResultPlayerInfo(...)
+
 	if (not info or issecrettable(info)) then
 		return
 	end
+
 	local role, class, classLocalized, spec, isLeader = info.assignedRole, info.classFilename, info.className, info.specName, info.isLeader
 	if issecretvalue(role) then role = nil end
 	if issecretvalue(class) then class = nil end
@@ -699,17 +779,22 @@ function LfgService:GetSearchResultMemberInfo(...)
 	if issecretvalue(name) or type(name) ~= 'string' or name == '' then name = nil end
 	local isLeaver = info.isLeaver
 	if issecretvalue(isLeaver) then isLeaver = nil end
+
 	return role, class, classLocalized, spec, isLeader, name, isLeaver == true or nil
 end
 
 local function ReadClass(info)
+
     if not info or issecrettable(info) then
         return
     end
+
     local class = info.classFilename
+
     if issecretvalue(class) then
         return
     end
+
     return class
 end
 
@@ -718,15 +803,20 @@ end
 -- isLeader得先判secret再判真假，对secret判真假本身就报错。
 function LfgService:GetSearchResultLeaderClass(id, numMembers)
     local getLeaderInfo = C_LFGList.GetSearchResultLeaderInfo
+
     if getLeaderInfo then
         return ReadClass(getLeaderInfo(id))
     end
+
     for i = 1, numMembers or 0 do
         local info = C_LFGList.GetSearchResultPlayerInfo(id, i)
+
         if not info or issecrettable(info) then
             return
         end
+
         local isLeader = info.isLeader
+
         if not issecretvalue(isLeader) and isLeader then
             return ReadClass(info)
         end

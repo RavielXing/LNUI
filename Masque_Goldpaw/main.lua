@@ -1,20 +1,18 @@
 local GetAddOnMetadata = GetAddOnMetadata or C_AddOns.GetAddOnMetadata
 local ADDON = ...
-
 local MSQ = LibStub and LibStub("Masque", true)
+
 if (not MSQ) then
 	return
 end
 
 local GetAddOnMetadata = GetAddOnMetadata or C_AddOns and C_AddOns.GetAddOnMetadata
-
 local VERSION = GetAddOnMetadata(ADDON, "Version")
 local MASQUE_VERSION = 80100
-
 local path = [[Interface\AddOns\]] .. ADDON .. [[\media\]]
 local BLANK = [[Interface\ChatFrame\ChatFrameBackground]]
-
 local pet_scale, button_scale, masque_scale = 30, 36, 36
+
 local function scale(regionSize, buttonSize)
 	return regionSize / ((buttonSize or button_scale)/masque_scale)
 end
@@ -125,7 +123,6 @@ MSQ:AddSkin("Goldpaw's UI: Normal", {
 		OffsetY = -1
 	}
 }, true)
-
 MSQ:AddSkin("Goldpaw's UI: Small", {
 	Author = "Lars Norberg",
 	Version = VERSION,
@@ -232,7 +229,6 @@ MSQ:AddSkin("Goldpaw's UI: Small", {
 		OffsetY = 0
 	}
 }, true)
-
 MSQ:AddSkin("Goldpaw's UI: PetBar", {
 	Author = "Lars Norberg",
 	Version = VERSION,
@@ -339,7 +335,6 @@ MSQ:AddSkin("Goldpaw's UI: PetBar", {
 		OffsetY = 0
 	}
 }, true)
-
 MSQ:AddSkin("Goldpaw's UI: Normal Bright", {
 	Author = "Lars Norberg",
 	Version = VERSION,
@@ -446,7 +441,6 @@ MSQ:AddSkin("Goldpaw's UI: Normal Bright", {
 		OffsetY = -1
 	}
 }, true)
-
 MSQ:AddSkin("Goldpaw's UI: Small Bright", {
 	Author = "Lars Norberg",
 	Version = VERSION,

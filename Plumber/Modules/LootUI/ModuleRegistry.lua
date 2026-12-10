@@ -4,20 +4,17 @@ local LootUI = addon.LootUI;
 local MainFrame = LootUI.MainFrame;
 local FastLoot = LootUI.FastLoot;
 local EventListeners = LootUI.EventListeners;
-
 local ENABLE_MODULE = nil;
 local STOCK_UI_MUTED = false;
 local IS_RESOLVING_SYSTEM_STATUS = false;
 
 local function ResolveSystemStatus()
 	LootUI.UpdateMasterLooter();
-
 	local isLootUIEnabled = addon.GetDBBool("LootUI");
 	local isPlayerMasterLooter = LootUI.IsMasterLooter();
 
 	if isLootUIEnabled and not isPlayerMasterLooter then
 		ENABLE_MODULE = true;
-
 		EventListeners:Enable();
 
 		if MainFrame.Init then
@@ -31,7 +28,6 @@ local function ResolveSystemStatus()
 		end
 
 		ENABLE_MODULE = false;
-
 		EventListeners:Disable();
 		MainFrame:Disable();
 	end
@@ -51,6 +47,7 @@ local function ResolveSystemStatus()
 	else
 		if STOCK_UI_MUTED then
 			STOCK_UI_MUTED = false;
+
 			if not C_AddOns.IsAddOnLoaded("Xloot") then
 				LootFrame:RegisterEvent("LOOT_OPENED");
 				LootFrame:RegisterEvent("LOOT_CLOSED");
@@ -66,6 +63,7 @@ local function ResolveSystemStatus()
 end
 
 local function TryResolveSystemStatus()
+
 	if not IS_RESOLVING_SYSTEM_STATUS then
 		IS_RESOLVING_SYSTEM_STATUS = true;
 		C_Timer.After(0, function()
@@ -74,11 +72,13 @@ local function TryResolveSystemStatus()
 		end);
 	end
 end
+
 LootUI.TryResolveSystemStatus = TryResolveSystemStatus;
 
 local function SettingChanged_UseStockUI(state, userInput)
 	TryResolveSystemStatus();
 end
+
 addon.CallbackRegistry:RegisterSettingCallback("LootUI_UseStockUI", SettingChanged_UseStockUI);
 
 local function EnableModule(state)
@@ -94,6 +94,7 @@ local function ExitEditMode()
 end
 
 local function LootUI_OptionToggle_OnClick(self, button)
+
 	if MainFrame.OptionFrame and MainFrame.OptionFrame:IsShown() and (MainFrame.OptionFrame:IsOwner(self) or MainFrame.OptionFrame:IsOwner(MainFrame)) then
 		ExitEditMode();
 	else
@@ -106,7 +107,6 @@ local function GetConflictAddOnName()
 	local names = {
 		"SpeedyAutoLoot", "XLoot", "FasterLoot",
 	};
-
 	local name;
 
 	for _, addonName in ipairs(names) do
@@ -125,14 +125,17 @@ end
 
 local function GetFastLootWarningForChangelog()
 	local name = GetConflictAddOnName();
+
 	if name then
 		return "|cffd4641c"..string.format(L["Addon Conflict Format"], name).."|r";
 	end
 end
+
 LootUI.GetFastLootWarningForChangelog = GetFastLootWarningForChangelog;
 
 local function GetModuleConflictWarning()
 	local name = GetConflictAddOnName();
+
 	if name then
 		return string.format("|cffd4641c%s\n- %s|r", L["Generic Addon Conflict"], name);
 	end
@@ -140,6 +143,7 @@ end
 
 local function GetLootUIExtraDescription()
 	local warning = GetModuleConflictWarning();
+
 	if warning then
 		return warning;
 	end
@@ -151,12 +155,14 @@ end
 
 local function GetFastLootExtraDescription()
 	local warning = GetModuleConflictWarning();
+
 	if warning then
 		return warning;
 	end
 
 	if addon.GetDBBool("LootUI") then
 		local lootSpeedTooltip = FastLoot:GetSelectedLootSpeedTooltip();
+
 		return L["FastLoot Always On Reason"].."\n\n"..lootSpeedTooltip;
 	end
 
@@ -189,6 +195,7 @@ local LootUI_ModuleData = {
 addon.ControlCenter:AddModule(LootUI_ModuleData);
 
 local function FastLoot_GetOverrideState()
+
 	if addon.GetDBBool("LootUI") then
 		return true;
 	end
@@ -199,13 +206,10 @@ local function InfoGetter_FastLootSettings()
 		key = "FastLootSettings",
 		independent = true,
 	};
-
 	local widgets = {
 		{type = "Header", text = L["LootUI Option Loot Speed"]},
 	};
-
 	tbl.widgets = widgets;
-
 	local value = FastLoot:GetSelectedLootSpeed();
 
 	for _, v in ipairs(FastLoot.LootSpeedOptions) do
@@ -219,6 +223,7 @@ local function InfoGetter_FastLootSettings()
 				FastLoot:ResolveSystemStatus();
 				addon.CallbackRegistry:Trigger("SettingsPanel.RefreshPreview");
 			end,
+
 			selected = v.value == value,
 		});
 	end
@@ -247,8 +252,8 @@ local FastLoot_ModuleData = {
 	getOverrideState = FastLoot_GetOverrideState;
 };
 addon.ControlCenter:AddModule(FastLoot_ModuleData);
-
 addon.CallbackRegistry:Register("DBPreload", function(db)
+
 	if db.FastLoot == nil and db.LootUI then
 		if db.LootUI_UseStockUI or db.LootUI_WindowHide then
 			db.LootUI = false;

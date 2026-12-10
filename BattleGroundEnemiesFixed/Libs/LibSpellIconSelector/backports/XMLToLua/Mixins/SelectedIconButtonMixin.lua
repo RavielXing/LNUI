@@ -1,7 +1,5 @@
 local AddonName, Data = ...
-
 Data.Mixins = Data.Mixins or {}
-
 local SelectedIconButtonMixin = {};
 
 function SelectedIconButtonMixin:SetIconTexture(iconTexture)
@@ -13,6 +11,7 @@ function SelectedIconButtonMixin:GetIconTexture()
 end
 
 function SelectedIconButtonMixin:OnClick()
+
 	if ( self:GetIconSelectorPopupFrame():GetSelectedIndex() == nil ) then
 		return;
 	end

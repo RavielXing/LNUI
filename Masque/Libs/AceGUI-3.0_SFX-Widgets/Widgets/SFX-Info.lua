@@ -1,10 +1,7 @@
 local Type, Version = "SFX-Info", 2
 local AceGUI = LibStub and LibStub("AceGUI-3.0", true)
-
 if not AceGUI or (AceGUI:GetWidgetVersion(Type) or 0) >= Version then return end
-
 local pairs = pairs
-
 local CreateFrame, UIParent = CreateFrame, UIParent
 
 local function Frame_OnEnter(self)
@@ -17,31 +14,23 @@ end
 
 local function UpdateHeight(self)
 	if self.resizing then return end
-
 	self.resizing = true
-
 	local Frame, Info = self.frame, self.Info
 	local Width = (Frame.width or Frame:GetWidth() or 0) - 83
-
 	Width = (Width > 0 and Width) or 0
-
 	Info:SetWidth(Width)
 	Frame:SetHeight(Info:GetStringHeight())
-
 	self.resizing = nil
 end
 
 local Methods = {
-
 	OnAcquire = function(self)
 		self.resizing = true
-
 		self:SetDisabled(true)
 		self:SetLabel()
 		self:SetColon()
 		self:SetText()
 		self:SetFullWidth(true)
-
 		self.resizing = nil
 		UpdateHeight(self)
 	end,
@@ -82,39 +71,32 @@ local Methods = {
 
 	SetText = function(self, Text)
 		Text = Text or ""
-
 		self.Info:SetText(Text)
 		UpdateHeight(self)
 	end,
-
 }
 
 local function Constructor()
 	local Frame = CreateFrame("Frame", nil, UIParent)
-
 	local Label = Frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 	Label:SetPoint("TOPLEFT", Frame, "TOPLEFT")
 	Label:SetPoint("BOTTOM", Frame, "BOTTOM")
 	Label:SetWidth(75)
 	Label:SetJustifyH("RIGHT")
 	Label:SetJustifyV("TOP")
-
 	local Colon = Frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 	Colon:SetPoint("TOPLEFT", Label, "TOPRIGHT")
 	Colon:SetPoint("BOTTOM", Frame, "BOTTOM")
 	Colon:SetWidth(8)
 	Colon:SetJustifyH("LEFT")
 	Colon:SetJustifyV("TOP")
-
 	local Info = Frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
 	Info:SetPoint("TOPLEFT", Colon, "TOPRIGHT")
 	Info:SetJustifyH("LEFT")
 	Info:SetJustifyV("TOP")
-
 	local Widget = {
 		type  = Type,
 		frame = Frame,
-
 		Label = Label,
 		Colon = Colon,
 		Info = Info,

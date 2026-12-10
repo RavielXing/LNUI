@@ -3,48 +3,51 @@ local HandyNotes = LibStub("AceAddon-3.0"):GetAddon("HandyNotes", true)
 if not HandyNotes then return end
 local L = LibStub("AceLocale-3.0"):GetLocale("HandyNotes_DungeonLocations")
 local version, build, date, tocversion = GetBuildInfo()
-
 icons = { }
 icons["Dungeon"] = "Interface\\MINIMAP\\Dungeon"
 icons["Raid"] = "Interface\\MINIMAP\\Raid"
 icons["Mixed"] = "Interface\\Addons\\HandyNotes_DungeonLocations\\images\\merged.tga"
 icons["Locked"] = "Interface\\Addons\\HandyNotes_DungeonLocations\\images\\gray.tga"
-
 local db
 local nodes = { }
 local minimap = { }
 local alterName = { }
 local extraInfo = { }
 local legionInstancesDiscovered = { }
-
 local LOCKOUTS = { }
+
 local function updateLockouts()
  table.wipe(LOCKOUTS)
+
  for i=1,GetNumSavedInstances() do
   local name, _, _, _, locked, _, _, _, _, difficultyName, numEncounters, encounterProgress = GetSavedInstanceInfo(i)
+
   if (locked) then
    if (not LOCKOUTS[name]) then
     LOCKOUTS[name] = { }
    end
+
    LOCKOUTS[name][difficultyName] = encounterProgress .. "/" .. numEncounters
   end
  end
 end
 
 local pluginHandler = { }
+
 function pluginHandler:OnEnter(uiMapId, coord)
     local nodeData = nil
 
 	if (minimap[uiMapId] and minimap[uiMapId][coord]) then
 	 nodeData = minimap[uiMapId][coord]
 	end
+
 	if (nodes[uiMapId] and nodes[uiMapId][coord]) then
 	 nodeData = nodes[uiMapId][coord]
 	end
 
 	if (not nodeData) then return end
-
 	local tooltip = self:GetParent() == WorldMapButton and WorldMapTooltip or GameTooltip
+
 	if ( self:GetCenter() > UIParent:GetCenter() ) then
 		tooltip:SetOwner(self, "ANCHOR_LEFT")
 	else
@@ -52,9 +55,7 @@ function pluginHandler:OnEnter(uiMapId, coord)
 	end
 
     if (not nodeData.name) then return end
-
 	local instances = { strsplit("\n", nodeData.name) }
-
 	updateLockouts()
 
 	for i, v in pairs(instances) do
@@ -64,6 +65,7 @@ function pluginHandler:OnEnter(uiMapId, coord)
 		tooltip:AddDoubleLine(v, a .. " " .. b, 1, 1, 1, 1, 1, 1)
  	   end
 	  end
+
 	  if (alterName[v] and LOCKOUTS[alterName[v]]) then
 	   for a,b in pairs(LOCKOUTS[alterName[v]]) do
 		tooltip:AddDoubleLine(v, a .. " " .. b, 1, 1, 1, 1, 1, 1)
@@ -73,33 +75,39 @@ function pluginHandler:OnEnter(uiMapId, coord)
 	  tooltip:AddLine(v, nil, nil, nil, false)
 	 end
 	end
+
 	tooltip:Show()
 end
 
 function pluginHandler:OnLeave(mapFile, coord)
+
  if self:GetParent() == WorldMapButton then
   WorldMapTooltip:Hide()
  else
   GameTooltip:Hide()
  end
 end
-
 do
 	local tablepool = setmetatable({}, {__mode = 'k'})
 
 	local function deepCopy(object)
 		local lookup_table = {}
+
 		local function _copy(object)
+
 			if type(object) ~= "table" then
 				return object
 			elseif lookup_table[object] then
 				return lookup_table[object]
 			end
+
 			local new_table = {}
 			lookup_table[object] = new_table
+
 			for index, value in pairs(object) do
 				new_table[_copy(index)] = _copy(value)
 			end
+
 			return setmetatable(new_table, getmetatable(object))
 		end
 			return _copy(object)
@@ -108,16 +116,15 @@ do
 	local function iter(t, prestate)
 		if not t then return end
 		local data = t.data
-
 		local state, value = next(data, prestate)
 
 		while value do
 			local alpha
-
 			local allLocked = true
 			local anyLocked = false
 			if value.name == nil then value.name = value.id end
 			local instances = { strsplit("\n", value.name) }
+
 			for i, v in pairs(instances) do
 				if (not LOCKOUTS[v] and not LOCKOUTS[alterName[v]]) then
 					allLocked = false
@@ -125,10 +132,13 @@ do
 					anyLocked = true
 				end
 			end
+
 			local icon = icons[value.type]
+
 			if ((anyLocked and db.invertlockout) or (allLocked and not db.invertlockout) and db.lockoutgray) then
 				icon = icons["Locked"]
 			end
+
 			if ((anyLocked and db.invertlockout) or (allLocked and not db.invertlockout) and db.uselockoutalpha) then
 				alpha = db.lockoutalpha
 			else
@@ -138,8 +148,10 @@ do
 			if t.minimapUpdate or value.showInZone then
 			 return state, nil, icon, db.zoneScale, alpha
 			end
+
 			state, value = next(data, state)
 		end
+
 		wipe(t)
 		tablepool[t] = true
 	end
@@ -150,16 +162,18 @@ do
 		local zone = t.C[t.Z]
 		local data = nodes[zone]
 		local state, value
+
 		while zone do
 			if data then
 				state, value = next(data, prestate)
+
 				while state do
 					local icon, alpha
-
 					icon = icons[value.type]
 					local allLocked = true
 					local anyLocked = false
 					local instances = { strsplit("\n", value.name) }
+
 					for i, v in pairs(instances) do
 						if (not LOCKOUTS[v] and not LOCKOUTS[alterName[v]]) then
 							allLocked = false
@@ -171,28 +185,34 @@ do
 					if ((anyLocked and db.invertlockout) or (allLocked and not db.invertlockout) and db.lockoutgray) then
 						icon = icons["Locked"]
 					end
+
 					if ((anyLocked and db.invertlockout) or (allLocked and not db.invertlockout) and db.uselockoutalpha) then
 						alpha = db.lockoutalpha
 					else
 						alpha = db.continentAlpha
 					end
+
 					if not value.hideOnContinent and db.continent and db.show[value.type] then
 						return state, zone, icon, db.continentScale, alpha
 					end
+
 					state, value = next(data, state)
 				end
 			end
+
 			t.Z = next(t.C, t.Z)
 			zone = t.C[t.Z]
 			data = nodes[zone]
 			prestate = nil
 		end
+
 		wipe(t)
 		tablepool[t] = true
 	end
 
 	function pluginHandler:GetNodes2(uiMapId, isMinimapUpdate)
 		local C = deepCopy(HandyNotes:GetContinentZoneList(uiMapId))
+
 		if C then
 			table.insert(C, uiMapId)
 			local tbl = next(tablepool) or {}
@@ -200,27 +220,31 @@ do
 			tbl.C = C
 			tbl.Z = next(C)
 			tbl.contId = uiMapId
+
 			return iterCont, tbl, nil
 		else
 			if (nodes[uiMapId] == nil) then return iter end
 			local tbl = next(tablepool) or {}
 			tablepool[tbl] = nil
 			tbl.minimapUpdate = isMinimapUpdate
+
 			if (isMinimapUpdate and minimap[uiMapId]) then
 				tbl.data = minimap[uiMapId]
 			else
 				tbl.data = nodes[uiMapId]
 			end
+
 			return iter, tbl, nil
 		end
 	end
 end
 
 local waypoints = {}
+
 local function setWaypoint(mapFile, coord)
 	local dungeon = nodes[mapFile][coord]
-
 	local waypoint = nodes[dungeon]
+
 	if waypoint and TomTom:IsValidWaypoint(waypoint) then
 		return
 	end
@@ -240,13 +264,17 @@ function pluginHandler:OnClick(button, pressed, uiMapId, coord)
 
  if (button == "RightButton" and db.tomtom and TomTom) then
   setWaypoint(uiMapId, coord)
+
   return
  end
+
  if (button == "LeftButton" and db.journal) then
   if (not EncounterJournal_OpenJournal) then
    C_AddOns.LoadAddOn("Blizzard_EncounterJournal")
   end
+
   local dungeonID
+
   if (type(nodes[uiMapId][coord].id) == "table") then
    dungeonID = nodes[uiMapId][coord].id[1]
   else
@@ -254,7 +282,6 @@ function pluginHandler:OnClick(button, pressed, uiMapId, coord)
   end
 
   if (not dungeonID) then return end
-
   local name, _, _, _, _, _, _, link = EJ_GetInstanceInfo(dungeonID)
   if not link then return end
   local difficulty = string.match(link, 'journal:.-:.-:(.-)|h')
@@ -298,7 +325,6 @@ local defaults = {
   },
  },
 }
-
 local Addon = CreateFrame("Frame")
 Addon:RegisterEvent("PLAYER_LOGIN")
 Addon:SetScript("OnEvent", function(self, event, ...) return self[event](self, ...) end)
@@ -309,6 +335,7 @@ local function updateStuff()
 end
 
 function Addon:PLAYER_ENTERING_WORLD()
+
  if (not self.faction) then
   self.faction = UnitFactionGroup("player")
   self:PopulateTable()
@@ -550,21 +577,21 @@ ns.Addon = Addon
    },
  },
 }
-
  HandyNotes:RegisterPluginDB("DungeonLocations", pluginHandler, options)
  self.db = LibStub("AceDB-3.0"):New("HandyNotes_DungeonLocationsDB", defaults, true)
  db = self.db.profile
-
  Addon:RegisterEvent("PLAYER_ENTERING_WORLD")
 end
 
 function Addon:PopulateMinimap()
  local temp = { }
+
  for k,v in pairs(nodes) do
   if (minimap[k]) then
    for a,b in pairs(minimap[k]) do
 	temp[a] = true
    end
+
    for c,d in pairs(v) do
     if (not temp[c] and not d.hideOnMinimap) then
 	 minimap[k][c] = d
@@ -579,7 +606,6 @@ table.wipe(nodes)
 table.wipe(minimap)
 
 if (not self.db.profile.hideVanilla) then
-
 nodes[12] = {
    [58324232] = { id = 226, type = "Dungeon" },
    [43913301] = { id = 227, type = "Dungeon" },
@@ -601,7 +627,6 @@ nodes[12] = {
    [51102882] = { id = 67, type = "Dungeon" },
    [59228331] = { id = { 187, 750, 279, 255, 251, 184, 185, 186 }, type = "Mixed" }
 }
-
 nodes[13] = {
    [55223303] = { id = 1292, type = "Dungeon" },
    [56740242] = { id = 249, type = "Dungeon" },
@@ -623,7 +648,6 @@ nodes[13] = {
    [50338464] = { id = { 745, 860 }, type = "Mixed" },
    [47173426] = { id = { 311, 316 }, type = "Mixed" },
    [53166646] = { id = { 1197, 239 }, type = "Mixed" },
-
    [58260280] = { id = 1300, type = "Dungeon" },
    [53132565] = { id = 1299, type = "Dungeon" },
    [57591336] = { id = 1304, type = "Dungeon" },
@@ -640,7 +664,6 @@ nodes[13] = {
 }
 
 if self.db.profile.Zone then
-
 nodes[327] = {
  [59001430] = {
   id = 743,
@@ -793,7 +816,6 @@ nodes[69] = {
   showInZone = true,
  },
 }
-
 nodes[85] = {
  [51685848] = {
   id = 226,
@@ -816,7 +838,6 @@ nodes[32] = {
   showInZone = true,
  },
 }
-
 nodes[81] = {
  [36509380] = {
   id = 743,
@@ -886,7 +907,6 @@ nodes[71] = {
   hideOnContinent = true,
   showInZone = true,
  },
-
  [39202130] = {
   id = 241,
   type = "Dungeon",
@@ -932,7 +952,6 @@ nodes[52] = {
   showInZone = true,
  },
 }
-
  minimap[69] = {
   [65503530] = {
    id = 230,
@@ -962,7 +981,6 @@ nodes[52] = {
    showInZone = true,
   },
  }
-
 nodes[33] = {
  [71305340] = {
   id = 66,
@@ -1051,7 +1069,6 @@ nodes[75] = {
   showInZone = true,
  },
 }
-
 nodes[55] = {
  [25505090] = {
   id = 63,
@@ -1077,7 +1094,6 @@ nodes[68] = {
   hideOnContinent = true,
   showInZone = true,
  },
-
  [44307680] = {
   id = 232,
   lfgid = 273,
@@ -1130,13 +1146,10 @@ nodes[11] = {
   showInZone = true,
  },
 }
-
 end
-
 end
 
 if (not self.db.profile.hideOutland) then
-
 nodes[101] = {
    [44487857] = { id = 247, type = "Dungeon" },
    [46027626] = { id = 250, type = "Dungeon" },
@@ -1317,7 +1330,6 @@ end
 end
 
 if (not self.db.profile.hideNorthrend) then
-
 nodes[113] = {
    [77707945] = { id = 285, type = "Dungeon" },
    [77557824] = { id = 286, type = "Dungeon" },
@@ -1484,7 +1496,6 @@ nodes[121] = {
   showInZone = true,
  },
 }
-
 minimap[118] = {
  [54908980] = {
   id = 280,
@@ -1505,14 +1516,11 @@ minimap[118] = {
   showInZone = true,
  },
 }
-
 end
 end
 
 if (not self.db.profile.hideCata) then
-
 if self.db.profile.Zone then
-
 nodes[948] = {
  [51102835] = {
   id = 67,
@@ -1521,7 +1529,6 @@ nodes[948] = {
   showInZone = true,
  },
 }
-
 nodes[207] = {
  [47405210] = {
   id = 67,
@@ -1628,12 +1635,10 @@ nodes[204] = {
   showInZone = true,
  },
 }
-
 end
 end
 
 if (not self.db.profile.hidePandaria) then
-
 nodes[424] = {
    [72275515] = { id = 313, type = "Dungeon" },
    [48117132] = { id = 302, type = "Dungeon" },
@@ -1650,7 +1655,6 @@ nodes[424] = {
 }
 
 if self.db.profile.Zone then
-
 nodes[422] = {
  [38803500] = {
   id = 330,
@@ -1738,7 +1742,6 @@ nodes[1530] = {
   hideOnContinent = true,
   showInZone = true,
  },
-
 }
 nodes[376] = {
  [36106920] = {
@@ -1748,12 +1751,10 @@ nodes[376] = {
   showInZone = true,
  },
 }
-
 end
 end
 
 if (not self.db.profile.hideDraenor) then
-
 nodes[572] = {
    [34102566] = { id = 385, type = "Dungeon" },
    [51322183] = { id = 536, type = "Dungeon" },
@@ -1768,7 +1769,6 @@ nodes[572] = {
 }
 
 if self.db.profile.Zone then
-
 nodes[525] = {
  [49902470] = {
   id = 385,
@@ -1843,12 +1843,10 @@ nodes[534] = {
   showInZone = true,
  },
 }
-
 end
 end
 
 if (not self.db.profile.hideBrokenIsles) then
-
 nodes[619] = {
    [47076690] = { id = 777, type = "Dungeon" },
    [38805780] = { id = 716, type = "Dungeon" },
@@ -1868,14 +1866,12 @@ nodes[619] = {
    [64553903] = { id = 861, type = "Raid" },
    [34982901] = { id = 768, type = "Raid" },
 }
-
 nodes[905] = {
    [32896084] = { id = 946, type = "Raid" },
    [52513071] = { id = 945, type = "Dungeon" },
 }
 
 if self.db.profile.Zone then
-
 nodes[627] = {
  [66406850] = {
   id = 777,
@@ -1904,6 +1900,7 @@ else
   },
  }
 end
+
 if (not legionInstancesDiscovered[945]) then
 nodes[882] = {
  [22205584] = {
@@ -1923,6 +1920,7 @@ minimap[882] = {
  },
 }
 end
+
 if (not legionInstancesDiscovered[716]) then
  nodes[630] = { }
  nodes[630][61204110] = {
@@ -1940,10 +1938,12 @@ else
   showInZone = true,
  }
 end
+
 if (not legionInstancesDiscovered[707]) then
  if (not nodes[630]) then
   nodes[630] = { }
  end
+
  nodes[630][48308030] = {
   id = 707,
   type = "Dungeon",
@@ -1954,6 +1954,7 @@ else
  if (not minimap[630]) then
   minimap[630] = { }
  end
+
  minimap[630][48308030] = {
   id = 707,
   type = "Dungeon",
@@ -1961,7 +1962,6 @@ else
   showInZone = true,
  }
 end
-
  nodes[646] = { }
  nodes[646][64602070] = {
   id = 875,
@@ -1982,6 +1982,7 @@ if (not legionInstancesDiscovered[900]) then
  if (not nodes[646]) then
   nodes[646] = { }
  end
+
  nodes[646][64701660] = {
   id = 900,
   type = "Dungeon",
@@ -1992,6 +1993,7 @@ else
  if (not minimap[646]) then
   minimap[646] = { }
  end
+
  minimap[646][64701660] = {
   id = 900,
   type = "Dungeon",
@@ -1999,6 +2001,7 @@ else
   showInZone = true,
  }
 end
+
 if (not legionInstancesDiscovered[767]) then
  nodes[650] = {
   [49606860] = {
@@ -2018,6 +2021,7 @@ else
   },
  }
 end
+
 if (not legionInstancesDiscovered[861]) then
  nodes[634] = { }
  nodes[634][71107280] = {
@@ -2036,10 +2040,12 @@ else
   },
  }
 end
+
 if (not legionInstancesDiscovered[721]) then
  if (not nodes[634]) then
   nodes[634] = { }
  end
+
  nodes[634][72707050] = {
   id = 721,
   type = "Dungeon",
@@ -2050,6 +2056,7 @@ else
  if (not minimap[634]) then
   minimap[634] = { }
  end
+
  minimap[634][72707050] = {
   id = 721,
   type = "Dungeon",
@@ -2057,10 +2064,12 @@ else
   showInZone = true,
  }
 end
+
 if (not legionInstancesDiscovered[727]) then
  if (not nodes[634]) then
   nodes[634] = { }
  end
+
  nodes[634][52504530] = {
   id = 727,
   type = "Dungeon",
@@ -2071,6 +2080,7 @@ else
  if (not minimap[634]) then
   minimap[634] = { }
  end
+
  minimap[634][52504530] = {
   id = 727,
   type = "Dungeon",
@@ -2078,6 +2088,7 @@ else
   showInZone = true,
  }
 end
+
 if (not legionInstancesDiscovered[726]) then
  nodes[680] = {
   [41106170] = {
@@ -2097,10 +2108,12 @@ else
   },
  }
 end
+
 if (not legionInstancesDiscovered[800]) then
  if (not nodes[680]) then
   nodes[680] = { }
  end
+
  nodes[680][50806550] = {
   id = 800,
   type = "Dungeon",
@@ -2111,6 +2124,7 @@ else
  if (not minimap[680]) then
   minimap[680] = { }
  end
+
  minimap[680][50806550] = {
   id = 800,
   type = "Dungeon",
@@ -2118,10 +2132,12 @@ else
   showInZone = true,
  }
 end
+
 if (not legionInstancesDiscovered[786]) then
  if (not nodes[680]) then
   nodes[680] = { }
  end
+
  nodes[680][44105980] = {
   id = 786,
   type = "Raid",
@@ -2132,6 +2148,7 @@ else
  if (not minimap[680]) then
   minimap[680] = { }
  end
+
  minimap[680][44105980] = {
   id = 786,
   type = "Raid",
@@ -2139,6 +2156,7 @@ else
   showInZone = true,
  }
 end
+
 if (not legionInstancesDiscovered[740]) then
  nodes[641] = {
   [37205020] = {
@@ -2158,10 +2176,12 @@ else
   },
  }
 end
+
 if (not legionInstancesDiscovered[762]) then
  if (not nodes[641]) then
   nodes[641] = { }
  end
+
  nodes[641][59143135] = {
   id = 762,
   type = "Dungeon",
@@ -2172,18 +2192,20 @@ else
  if (not minimap[641]) then
   minimap[641] = { }
  end
+
  minimap[641][59143135] = {
   id = 762,
   type = "Dungeon",
   hideOnContinent = true,
   showInZone = true,
  }
-
 end
+
 if (not legionInstancesDiscovered[768]) then
  if (not nodes[641]) then
   nodes[641] = { }
  end
+
  nodes[641][56673746] = {
   id = 768,
   type = "Raid",
@@ -2194,13 +2216,13 @@ else
 if (not minimap[641]) then
   minimap[641] = { }
  end
+
  minimap[641][56673746] = {
   id = 768,
   type = "Raid",
   hideOnContinent = true,
   showInZone = true,
  }
-
 end
 end
 end
@@ -2217,7 +2239,6 @@ nodes[1169] = { }
 nodes[875] = { }
 nodes[876] = { }
 nodes[1355] = {}
-
 nodes[875] = {
    [45457850] = { name = "ALLIANCE", id = 1012, type = "Dungeon" },
    [57757046] = { name = "HORDE", id = 1012, type = "Dungeon" },
@@ -2229,7 +2250,6 @@ nodes[875] = {
    [59413469] = { id = 1031, type = "Raid" },
    [86731430] = {  id = 1179, type = "Raid" },
 }
-
 nodes[876] = {
    [70406468] = { id = 1023, type = "Dungeon" },
    [61865000] = { id = 1023, type = "Dungeon" },
@@ -2244,21 +2264,18 @@ nodes[876] = {
 }
 
 if self.db.profile.Zone then
-
 nodes[875][86261305] = {
 	id = 1179,
 	type = "Raid",
    hideOnContinent = true,
    showInZone = true,
 }
-
 nodes[1355][50431199] = {
 	id = 1179,
 	type = "Raid",
    hideOnContinent = true,
    showInZone = true,
 }
-
 nodes[862][43323947] = {
  id = 968,
  type = "Dungeon",
@@ -2290,21 +2307,18 @@ nodes[862][37463948] = {
  hideOnContinent = true,
  showInZone = true,
 }
-
 nodes[862][54242984] = {
    id = 1176,
    type = "Raid",
    hideOnContinent = true,
    showInZone = true,
 }
-
 nodes[863][51386483] = {
  id = 1022,
  type = "Dungeon",
  hideOnContinent = true,
  showInZone = true,
 }
-
 nodes[863][53886268] = {
  id = 1031,
  type = "Raid",
@@ -2327,48 +2341,43 @@ nodes[864][51932484] = {
  hideOnContinent = true,
  showInZone = true,
 }
-
 nodes[895][84457887] = {
  id = 1001,
  type = "Dungeon",
  hideOnContinent = true,
  showInZone = true,
 }
-
 nodes[1165][44049256] = {
  id = 1012,
  type = "Dungeon",
  hideOnContinent = true,
  showInZone = true,
 }
-
 nodes[1169][39576833] = {
  id = 1002,
  type = "Dungeon",
  hideOnContinent = true,
  showInZone = true,
 }
-
 nodes[896][33681233] = {
  id = 1021,
  type = "Dungeon",
  hideOnContinent = true,
  showInZone = true,
 }
-
 nodes[942][78932647] = {
  id = 1036,
  type = "Dungeon",
  hideOnContinent = true,
  showInZone = true,
 }
-
 nodes[942][83934677] = {
  id = 1177,
  type = "Raid",
  hideOnContinent = true,
  showInZone = true,
 }
+
 	if (self.faction == "Alliance") then
 		nodes[895][74752350] = {
 		 id = 1023,
@@ -2377,6 +2386,7 @@ nodes[942][83934677] = {
        showInZone = true,
 		}
 	end
+
 	if (self.faction == "Horde") then
 		nodes[895][88305105] = {
 		 id = 1023,
@@ -2391,7 +2401,6 @@ nodes[942][83934677] = {
        showInZone = true,
 		}
    end
-
 end
 
 nodes[1161] = { }
@@ -2411,7 +2420,6 @@ nodes[1533] = { }
 nodes[1565] = { }
 nodes[1543] = { }
 nodes[1550] = { }
-
 nodes[1550]= {
    [69025977] = { id = 1182, type = "Dungeon" },
    [74085251] = { id = 1186, type = "Dungeon" },
@@ -2428,84 +2436,72 @@ nodes[1550]= {
 }
 
 if self.db.profile.Zone then
-
 nodes[1533][40145521] = {
    id = 1182,
    type = "Dungeon",
    hideOnContinent = true,
    showInZone = true,
 }
-
 nodes[1533][58472870] = {
    id = 1186,
    type = "Dungeon",
    hideOnContinent = true,
    showInZone = true,
   }
-
 nodes[1536][59306484] = {
    id = 1183,
    type = "Dungeon",
    hideOnContinent = true,
    showInZone = true,
 }
-
 nodes[1536][53215314] = {
    id = 1187,
    type = "Dungeon",
    hideOnContinent = true,
    showInZone = true,
 }
-
 nodes[1565][35715421] = {
    id = 1184,
    type = "Dungeon",
    hideOnContinent = true,
    showInZone = true,
 }
-
 nodes[1565][68606598] = {
    id = 1188,
    type = "Dungeon",
    hideOnContinent = true,
    showInZone = true,
 }
-
 nodes[1525][77964852] = {
    id = 1185,
    type = "Dungeon",
    hideOnContinent = true,
    showInZone = true,
  }
-
 nodes[1525][51093007] = {
    id = 1189,
    type = "Dungeon",
    hideOnContinent = true,
    showInZone = true,
 }
-
 nodes[1565][00003200] = {
    id = 1194,
    type = "Dungeon",
    hideOnContinent = true,
    showInZone = true,
 }
-
 nodes[1533][99999999] = {
    id = 1195,
    type = "Raid",
    hideOnContinent = true,
    showInZone = true,
 }
-
 nodes[1525][45764149] = {
    id = 1190,
    type = "Raid",
    hideOnContinent = true,
    showInZone = true,
 }
-
 nodes[1543][68688540] = {
    id = 1193,
    type = "Raid",
@@ -2516,7 +2512,6 @@ nodes[1543][68688540] = {
 end
 
 if (not self.db.profile.hideDF) then
-
 nodes[2022] = { }
 nodes[2023] = { }
 nodes[2024] = { }
@@ -2525,7 +2520,6 @@ nodes[2026] = { }
 nodes[2133] = { }
 nodes[1978] = { }
 nodes[2200] = { }
-
 nodes[1978] = {
    [52884168] = { id = 1202, type = "Dungeon" },
    [42163601] = { id = 1199, type = "Dungeon" },
@@ -2540,104 +2534,88 @@ nodes[1978] = {
 }
 
 if self.db.profile.Zone then
-
 nodes[2022][60007577] = {
 	id = 1202,
 	type = "Dungeon",
    hideOnContinent = true,
    showInZone = true,
 }
-
 nodes[2022][25735629] = {
    id = 1199,
    type = "Dungeon",
    hideOnContinent = true,
    showInZone = true,
 }
-
 nodes[2023][60853900] = {
 	id = 1198,
 	type = "Dungeon",
    hideOnContinent = true,
    showInZone = true,
 }
-
 nodes[2024][11574878] = {
 	id = 1196,
 	type = "Dungeon",
    hideOnContinent = true,
    showInZone = true,
 }
-
 nodes[2024][38896476] = {
 	id = 1203,
 	type = "Dungeon",
    hideOnContinent = true,
    showInZone = true,
 }
-
 nodes[2025][58284235] = {
 	id = 1201,
 	type = "Dungeon",
    hideOnContinent = true,
    showInZone = true,
 }
-
 nodes[2025][59246064] = {
 	id = 1204,
 	type = "Dungeon",
    hideOnContinent = true,
    showInZone = true,
 }
-
 nodes[2025][61118443] = {
 	id = 1209,
 	type = "Dungeon",
    hideOnContinent = true,
    showInZone = true,
 }
-
 nodes[2025][73145560] = {
 	id = 1200,
 	type = "Raid",
    hideOnContinent = true,
    showInZone = true,
 }
-
 nodes[2133][48461004] = {
 	id = 1208,
 	type = "Raid",
    hideOnContinent = true,
    showInZone = true,
 }
-
 nodes[1978][87047386] = {
 	id = 1208,
 	type = "Raid",
    hideOnContinent = true,
    showInZone = true,
 }
-
 nodes[2200][27243078] = {
    id = 1207,
    type = "Raid",
    hideOnContinent = true,
    showInZone = true,
 }
-
 nodes[1978][31015550] = {
    id = 1207,
    type = "Raid",
    hideOnContinent = true,
    showInZone = true,
 }
-
    end
-
 end
 
 if (not self.db.profile.hideTWW) then
-
 nodes[2339] = { }
 nodes[2248] = { }
 nodes[2274] = { }
@@ -2650,7 +2628,6 @@ nodes[2214] = { }
 nodes[2346] = { }
 nodes[2371] = { }
 nodes[2472] = { }
-
    nodes[2274] = {
       [56904935] = { id = 1210, type = "Dungeon" },
       [35095289] = { id = 1267, type = "Dungeon" },
@@ -2669,7 +2646,6 @@ nodes[2472] = { }
    }
 
 if self.db.profile.Zone then
-
    nodes[2216] = {
       [52164580] = {
       id = 1271, type = "Dungeon",
@@ -2683,7 +2659,6 @@ if self.db.profile.Zone then
       hideOnContinent = true,
    }
    }
-
    nodes[2214] = {
       [42700856] = {
       id = 1269, type = "Dungeon",
@@ -2703,7 +2678,6 @@ if self.db.profile.Zone then
       hideOnContinent = true,
    },
    }
-
    nodes[2215] = {
       [41324933] = {
          id = 1267,
@@ -2718,7 +2692,6 @@ if self.db.profile.Zone then
          hideOnContinent = true
       },
    }
-
    nodes[2248] = {
       [45234108] = {
          id = 1268,
@@ -2732,7 +2705,6 @@ if self.db.profile.Zone then
          hideOnContinent = true
       },
    }
-
    nodes[2255] = {
       [46746917] = {
          id = 1274,
@@ -2753,7 +2725,6 @@ if self.db.profile.Zone then
          hideOnContinent = true
        }
    }
-
    nodes[2256] = {
       [46746917] = {
          id = 1274,
@@ -2775,7 +2746,6 @@ if self.db.profile.Zone then
          showOnMinimap = false
       }
    }
-
    nodes[2213] = {
       [52164580] = { id = 1271,
          type = "Dungeon",
@@ -2788,7 +2758,6 @@ if self.db.profile.Zone then
          hideOnContinent = true
     }
    }
-
    nodes[2346] = {
       [42045031] = {
          id = 1296,
@@ -2797,7 +2766,6 @@ if self.db.profile.Zone then
          hideOnContinent = true,
        },
    }
-
    nodes[2472] = {
       [43840407] = {
          id = 1303,
@@ -2812,7 +2780,6 @@ if self.db.profile.Zone then
          hideOnContinent = true,
       },
    }
-
    nodes[2371] = {
       [65246841] = {
          id = 1303,
@@ -2833,9 +2800,7 @@ if self.db.profile.Zone then
          hideOnContinent = true,
       }
    }
-
 end
-
 end
 
 if (not self.db.profile.hideMN) then
@@ -2850,7 +2815,6 @@ nodes[2393] = { }
 nodes[2444] = { }
 nodes[2576] = { }
 nodes[2512] = { }
-
    nodes[2537] = {
       [29240810] = { id = 1300, type = "Dungeon" },
       [17817053] = { id = 1299, type = "Dungeon" },
@@ -2868,7 +2832,6 @@ nodes[2512] = { }
    }
 
    if self.db.profile.Zone then
-
       nodes[2393] = {
       [57226104] = {
          id = 1304,
@@ -2877,7 +2840,6 @@ nodes[2512] = { }
          hideOnContinent = true,
       },
       }
-
       nodes[2395] = {
       [35457882] = {
          id = 1299,
@@ -2892,7 +2854,6 @@ nodes[2512] = { }
          hideOnContinent = true,
       }
       }
-
       nodes[2424] = {
       [63461538] = {
          id = 1300,
@@ -2907,7 +2868,6 @@ nodes[2512] = { }
          hideOnContinent = true,
       }
       }
-
       nodes[2437] = {
       [43833950] = {
          id = 1315,
@@ -2922,7 +2882,6 @@ nodes[2512] = { }
          hideOnContinent = true,
       }
       }
-
       nodes[2405] = {
       [64976178] = {
          id = 1316,
@@ -2943,7 +2902,6 @@ nodes[2512] = { }
          hideOnContinent = true,
       }
       }
-
       nodes[2444] = {
       [53653339] = {
          id = 1313,
@@ -2952,7 +2910,6 @@ nodes[2512] = { }
          hideOnContinent = true,
       },
       }
-
       nodes[2413] = {
       [26467804] = {
          id = 1309,
@@ -2973,7 +2930,6 @@ nodes[2512] = { }
          hideOnContinent = true,
       }
       }
-
       nodes[2512] = {
       [88818020] = {
          id = 1320,
@@ -3006,15 +2962,12 @@ nodes[2512] = { }
         showInZone = true,
       },
       }
-
    end
-
 end
 end
 
 function Addon:ProcessTable()
 table.wipe(alterName)
-
 alterName[321] = 1467
 alterName[758] = 280
 alterName[476] = 1010
@@ -3126,10 +3079,8 @@ alterName[239] = 22
 alterName[282] = 1296
 alterName[71] = 1149
 alterName[254] = 1011
-
 alterName[743] = 160
 alterName[749] = 193
-
 alterName[761] = 1502
 alterName[744] = 161
 
@@ -3160,6 +3111,7 @@ function Addon:UpdateInstanceNames(node)
   for i,v in pairs(node.id) do
    local name = dungeonInfo(v)
    self:UpdateAlter(v, name)
+
    if (node.name) then
 	node.name = node.name .. "\n" .. name
    else
@@ -3173,11 +3125,14 @@ function Addon:UpdateInstanceNames(node)
 end
 
 function Addon:UpdateAlter(id, name)
+
  if (alterName[id]) then
   local alternativeName, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, alternativeName2 = GetLFGDungeonInfo(alterName[id])
+
   if (alternativeName2 and alternativeName == name) then
 	alternativeName = alternativeName2
   end
+
   if (alternativeName) then
    if (alternativeName == name) then
    else
@@ -3204,16 +3159,18 @@ function Addon:CheckForPOIs()
  if (WorldMapFrame:IsVisible()) then return end
  local needsUpdate = false
  local LegionBfaInstanceMapIDs = { 627, 630, 634, 641, 646, 650, 680, 862, 863, 864, 895, 896, 942, 1169 }
+
  for k,v in pairs(LegionBfaInstanceMapIDs) do
   WorldMapFrame:SetMapID(v)
+
   for pin in WorldMapFrame:EnumeratePinsByTemplate("DungeonEntrancePinTemplate") do
    local instanceId = pin.journalInstanceID
+
    if not legionInstancesDiscovered[instanceId] then
     legionInstancesDiscovered[instanceId] = true
     needsUpdate = true
   end
  end
 end
-
  if (needsUpdate) then self:FullUpdate() end
 end

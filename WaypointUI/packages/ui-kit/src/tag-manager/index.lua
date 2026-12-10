@@ -1,10 +1,8 @@
 local env = select(2, ...)
 local UIKit_TagManager = env.modules:New("packages\\ui-kit\\tag-manager")
-
 local type = type
 local find = string.find
 local match = string.match
-
 UIKit_TagManager.Id = { Registry = {} }
 UIKit_TagManager.Tag = { Registry = {} }
 
@@ -33,7 +31,6 @@ function UIKit_TagManager.Id.Add(frame, id, groupID)
     local registry = UIKit_TagManager.Id.Registry
     local normalizedId = WithGroup(id, groupID)
     local previousId = frame.uk_tagManager_id
-
     if previousId == normalizedId then return end
 
     if previousId then
@@ -51,8 +48,8 @@ function UIKit_TagManager.Id.Remove(id, groupID)
     local registry = UIKit_TagManager.Id.Registry
     local normalizedId = WithGroup(id, groupID)
     if not normalizedId then return end
-
     local frame = registry[normalizedId]
+
     if frame then
         frame.uk_tagManager_id = nil
         registry[normalizedId] = nil

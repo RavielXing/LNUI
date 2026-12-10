@@ -1,9 +1,7 @@
-
 local _, addon = ...
 local API = addon.API;
 local L = addon.L;
 local CallbackRegistry = addon.CallbackRegistry;
-
 local ipairs = ipairs;
 local time = time;
 local GetQuestID = GetQuestID;
@@ -20,27 +18,21 @@ local GetActiveQuests = C_GossipInfo.GetActiveQuests;
 local function GetDailyResetStartTime()
 	local current = time();
 	local countdown = GetSecondsUntilDailyReset();
+
 	return current + countdown
 end
 
 local DailyUtil = {};
 addon.DailyUtil = DailyUtil;
-
 local QuestStatus = {
-
 };
-
 local AugustCelestialQuests = {
-
 	[31378] = 1,
 	[31379] = 1,
-
 	[31376] = 2,
 	[31377] = 2,
-
 	[31382] = 3,
 	[31383] = 3,
-
 	[31380] = 4,
 	[31381] = 4,
 };
@@ -65,21 +57,21 @@ do
 		if wipeOldData or not PlumberDB_PC.CompletedDailyQuests then
 			PlumberDB_PC.CompletedDailyQuests = {};
 		end
+
 		self.CompletedDailyQuests = PlumberDB_PC.CompletedDailyQuests or {};
 
 		if wipeOldData or (not PlumberDB.DailyQuestStatus_A) then
-
 			PlumberDB.DailyQuestStatus_A = {};
 		end
 
 		if wipeOldData or (not PlumberDB.DailyQuestStatus_H) then
-
 			PlumberDB.DailyQuestStatus_H = {};
 		end
 
 		if wipeOldData then
 			PlumberDB.activeAugustCelestial = nil;
 		end
+
 		self.activeAugustCelestial = PlumberDB.activeAugustCelestial;
 
 		if UnitFactionGroup("player") == "Horde" then
@@ -97,9 +89,11 @@ do
 		end
 
 		local locale = GetLocale();
+
 		if not PlumberDB["QuestTitles_"..locale] then
 			PlumberDB["QuestTitles_"..locale] = {};
 		end
+
 		self.QuestTitleCache = PlumberDB["QuestTitles_"..locale];
 	end
 
@@ -114,14 +108,18 @@ do
 	function SV:CheckDailyResetTime()
 		local nextDailyReset = GetDailyResetStartTime();
 		local delta = math.abs(nextDailyReset - ((self.nextDailyReset or 0)));
+
 		if delta > 60 then
 			self:LoadSavedVariables();
+
 			return true
 		end
+
 		return false
 	end
 
 	function SV:SaveQuestTitle(questID, title)
+
 		if not self.QuestTitleCache[questID] then
 			if title and title ~= "" then
 				self.QuestTitleCache[questID] = title;
@@ -137,30 +135,29 @@ end
 local EL = CreateFrame("Frame");
 do
 	EL:RegisterEvent("PLAYER_ENTERING_WORLD");
-
 	EL:SetScript("OnEvent", function(self)
 		SV:LoadSavedVariables();
 		self:UnregisterEvent("PLAYER_ENTERING_WORLD");
 		self:RegisterEvent("GOSSIP_SHOW");
 		self:RegisterEvent("QUEST_DETAIL");
 		self:RegisterEvent("QUEST_TURNED_IN");
-
 		self:SetScript("OnEvent", EL.OnEvent);
 	end);
 
 	function EL:OnEvent(event, ...)
+
 		if event == "GOSSIP_SHOW" then
 			self:HandleGossip();
 		elseif event == "QUEST_DETAIL" then
 			self:HandleQuestDetail();
 		elseif event == "QUEST_TURNED_IN" then
 			self:HandleQuestTurnedIn(...);
-
 		end
 	end
 
 	function EL:HandleQuestDetail()
 		local questID = GetQuestID();
+
 		if questID then
 			DailyUtil.TryFlagQuestActive(questID);
 		end
@@ -183,7 +180,6 @@ do
 	end
 
 	function EL:HandleQuestGreeting()
-
 		local title, questID;
 
 		for i = 1, GetNumAvailableQuests() do
@@ -203,15 +199,16 @@ do
 		DailyUtil.TryFlagQuestCompleted(questID);
 	end
 end
-
 do
 	function DailyUtil.AddQuestPool(quests)
+
 		for _, questID in ipairs(quests) do
 			QuestStatus[questID] = 0;
 		end
 	end
 
 	function DailyUtil.AddQuestSet(questSet)
+
 		for _, quests in ipairs(questSet) do
 			for _, questID in ipairs(quests) do
 				QuestStatus[questID] = 0;
@@ -220,17 +217,20 @@ do
 	end
 
 	function DailyUtil.TryFlagQuestActive(questID)
+
 		if QuestStatus[questID] and QuestStatus[questID] == 0 then
 			QuestStatus[questID] = 1;
 			SV:SetQuestStatus(questID, 1);
 			CallbackRegistry:Trigger("Classic.QuestLogged", questID);
 		end
+
 		if AugustCelestialQuests[questID] then
 			DailyUtil.TryFlagActiveAugustCelestial(AugustCelestialQuests[questID]);
 		end
 	end
 
 	function DailyUtil.TryFlagQuestCompleted(questID)
+
 		if QuestStatus[questID] then
 			QuestStatus[questID] = 2;
 			SV:SetQuestStatus(questID, 2);
@@ -239,12 +239,10 @@ do
 	end
 
 	function DailyUtil.IsQuestActive(questID)
-
 		return QuestStatus[questID] == 1 or QuestStatus[questID] == 2
 	end
 
 	function DailyUtil.IsQuestCompleted(questID)
-
 		return QuestStatus[questID] == 2
 	end
 
@@ -254,16 +252,20 @@ do
 
 	function DailyUtil.GetQuestTitle(questID)
 		local name = SV:GetQuestTitle(questID);
+
 		if not name then
 			name = API.GetQuestName(questID);
+
 			if name then
 				SV:SaveQuestTitle(questID, name);
 			end
 		end
+
 		return name
 	end
 
 	function DailyUtil.AddAugustCelestialQuests(questPoolOrSet, subFactionID)
+
 		if type(questPoolOrSet[1]) == "table" then
 			for _, questSet in ipairs(questPoolOrSet) do
 				for _, questID in ipairs(questSet) do
@@ -278,6 +280,7 @@ do
 	end
 
 	function DailyUtil.TryFlagActiveAugustCelestial(subFactionID)
+
 		if not SV.activeAugustCelestial then
 			PlumberDB.activeAugustCelestial = subFactionID;
 			SV.activeAugustCelestial = subFactionID;

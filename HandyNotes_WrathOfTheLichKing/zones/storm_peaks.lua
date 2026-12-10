@@ -1,19 +1,13 @@
-
 local ADDON_NAME, ns = ...
 local Map = ns.Map
 local L = ns.locale
-
 local Rare = ns.node.Rare
 local Safari = ns.node.Safari
-
 local Achievement = ns.reward.Achievement
 local Transmog = ns.reward.Transmog
 local Mount = ns.reward.Mount
-
 local POI = ns.poi.POI
-
 local map = Map({id = 120, settings = true})
-
 local tlpd = Rare({
     id = 32491,
     label = '{npc:32491}, {npc:32630}',
@@ -24,12 +18,10 @@ local tlpd = Rare({
         Transmog({item = 44732, slot = L['leather']})
     }
 })
-
 map.nodes[31457000] = tlpd
 map.nodes[35277688] = tlpd
 map.nodes[51217119] = tlpd
 map.nodes[52303492] = tlpd
-
 local Dirkee = Rare({
     id = 32500,
     fgroup = 'dirkee',
@@ -38,23 +30,19 @@ local Dirkee = Rare({
         Transmog({item = 44708, slot = L['2h_mace']})
     }
 })
-
 map.nodes[68204760] = Dirkee
 map.nodes[64904100] = Dirkee
 map.nodes[41604060] = Dirkee
 map.nodes[41005160] = Dirkee
 map.nodes[37805860] = Dirkee
-
 local Skoll = Rare({
     id = 35189,
     fgroup = 'skoll',
     rewards = {Transmog({item = 49227, type = L['dagger']})}
 })
-
 map.nodes[27805080] = Skoll
 map.nodes[30206460] = Skoll
 map.nodes[46206480] = Skoll
-
 map.nodes[41008120] = Safari.ArcticFoxKit({
     pois = {
         POI({
@@ -74,7 +62,6 @@ map.nodes[41008120] = Safari.ArcticFoxKit({
         })
     }
 })
-
 map.nodes[30404920] = Safari.ArcticHare({
     pois = {
         POI({
@@ -89,7 +76,6 @@ map.nodes[30404920] = Safari.ArcticHare({
         })
     }
 })
-
 map.nodes[26604100] = Safari.MountainSkunk({
     pois = {
         POI({

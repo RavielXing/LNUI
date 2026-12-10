@@ -1,19 +1,10 @@
---[[
-    Housing Codex - WorldMapButton.lua
-    HC icon button on the world map (via Krowi_WorldMapButtons library)
-    Left-click opens a dropdown with overlay settings
-]]
-
 local _, addon = ...
-
---------------------------------------------------------------------------------
--- Button Mixin (mixed in via WorldMapButton.xml template)
---------------------------------------------------------------------------------
 HousingCodexWorldMapButtonMixin = {}
 
 local function RefreshVisibleVendorPins()
     local provider = addon.vendorMapProvider
     if not provider then return end
+
     if addon.IsFrameShown(provider:GetMap()) then
         provider:RefreshAllData()
     end
@@ -24,23 +15,17 @@ end
 
 function HousingCodexWorldMapButtonMixin:Refresh()
     if not addon.db then return end
-
     local L = addon.L
     local db = addon.db
-
     self:SetupMenu(function(dropdown, rootDescription)
         rootDescription:SetTag("MENU_WORLD_MAP_HOUSINGCODEX")
-
-        ----------------------------------------------------------------
-        -- Zone Overlay section
-        ----------------------------------------------------------------
         rootDescription:CreateTitle(L["ZONE_OVERLAY_SECTION_HEADER"])
-
         rootDescription:CreateCheckbox(
             L["ZONE_OVERLAY_SHOW"],
             function() return db.settings.showZoneOverlay end,
             function()
                 db.settings.showZoneOverlay = not db.settings.showZoneOverlay
+
                 if addon.ZoneOverlay then
                     addon.ZoneOverlay:UpdateVisibility()
                 end
@@ -66,6 +51,7 @@ function HousingCodexWorldMapButtonMixin:Refresh()
                 if addon.ZoneOverlay then addon.ZoneOverlay:RefreshLayout() end
             end
         )
+
         posSubmenu:CreateRadio(
             L["ZONE_OVERLAY_POS_BOTTOMRIGHT"],
             function() return db.settings.zoneOverlayPosition == "bottomRight" end,
@@ -76,6 +62,7 @@ function HousingCodexWorldMapButtonMixin:Refresh()
         )
 
         local alphaSubmenu = rootDescription:CreateButton(L["ZONE_OVERLAY_TRANSPARENCY"])
+
         for _, pct in ipairs({ 100, 80, 60, 40 }) do
             alphaSubmenu:CreateRadio(
                 pct .. "%",
@@ -88,6 +75,7 @@ function HousingCodexWorldMapButtonMixin:Refresh()
         end
 
         local previewSubmenu = rootDescription:CreateButton(L["ZONE_OVERLAY_PREVIEW_SIZE"])
+
         for _, info in ipairs({ { label = "50%", scale = 0.5 }, { label = "100%", scale = 1.0 }, { label = "150%", scale = 1.5 } }) do
             previewSubmenu:CreateRadio(
                 info.label,
@@ -99,12 +87,8 @@ function HousingCodexWorldMapButtonMixin:Refresh()
             )
         end
 
-        ----------------------------------------------------------------
-        -- Vendor Map Pins section
-        ----------------------------------------------------------------
         rootDescription:CreateDivider()
         rootDescription:CreateTitle(L["VENDOR_PINS_SECTION_HEADER"])
-
         rootDescription:CreateCheckbox(
             L["ZONE_OVERLAY_PINS"],
             function() return db.settings.showVendorMapPins end,
@@ -142,6 +126,7 @@ function HousingCodexWorldMapButtonMixin:Refresh()
         )
 
         local pinAlphaSubmenu = rootDescription:CreateButton(L["VENDOR_PINS_TRANSPARENCY"])
+
         for _, pct in ipairs({ 100, 80, 60, 40 }) do
             pinAlphaSubmenu:CreateRadio(
                 pct .. "%",
@@ -155,6 +140,7 @@ function HousingCodexWorldMapButtonMixin:Refresh()
         end
 
         local pinScaleSubmenu = rootDescription:CreateButton(L["VENDOR_PINS_SCALE"])
+
         for _, info in ipairs({ { label = "60%", scale = 0.6 }, { label = "80%", scale = 0.8 }, { label = "100%", scale = 1.0 }, { label = "120%", scale = 1.2 }, { label = "140%", scale = 1.4 } }) do
             pinScaleSubmenu:CreateRadio(
                 info.label,
@@ -166,7 +152,6 @@ function HousingCodexWorldMapButtonMixin:Refresh()
                 end
             )
         end
-
     end)
 end
 
@@ -188,14 +173,12 @@ end
 
 function HousingCodexWorldMapButtonMixin:OnLeave()
     local tooltip = HousingCodexMapTooltip
+
     if tooltip:GetOwner() == self then
         tooltip:Hide()
     end
 end
 
---------------------------------------------------------------------------------
--- Deferred initialization (WorldMapFrame may not be loaded yet)
---------------------------------------------------------------------------------
 local buttonCreated = false
 local waitingForWorldMap = false
 local hooksInstalled = false
@@ -208,12 +191,14 @@ local function UpdateWorldMapButtonVisibility()
     if addon.IsFrameShown(WorldMapFrame) then
         if InCombatLockdown() then return end
         button:Show()
+
         if button.Refresh then
             button:Refresh()
         end
     else
         button:Hide()
     end
+
     if worldMapButtonsLib and worldMapButtonsLib.SetPoints then
         worldMapButtonsLib.SetPoints()
     end
@@ -222,7 +207,6 @@ end
 local function InstallWorldMapButtonHooks()
     if hooksInstalled then return end
     hooksInstalled = true
-
     hooksecurefunc(WorldMapFrame, "Show", function()
         C_Timer.After(0, UpdateWorldMapButtonVisibility)
     end)
@@ -239,14 +223,12 @@ end
 local function CreateWorldMapButton()
     if buttonCreated then return end
     buttonCreated = true
-
     local rwm = LibStub("Krowi_WorldMapButtons-1.4")
     worldMapButtonsLib = rwm
     addon.worldMapButton = rwm:Add("HousingCodexWorldMapButtonTemplate", "DropdownButton")
     addon.worldMapButton:Hide()
     InstallWorldMapButtonHooks()
     UpdateWorldMapButtonVisibility()
-
     addon:Debug("World map button created")
 end
 
@@ -257,13 +239,16 @@ addon:RegisterInternalEvent("DATA_LOADED", function()
         CreateWorldMapButton()
     elseif not waitingForWorldMap then
         waitingForWorldMap = true
+
         local function onAddonLoaded(loadedAddon)
+
             if loadedAddon == "Blizzard_WorldMap" then
                 waitingForWorldMap = false
                 CreateWorldMapButton()
                 addon:UnregisterWoWEvent("ADDON_LOADED", onAddonLoaded)
             end
         end
+
         addon:RegisterWoWEvent("ADDON_LOADED", onAddonLoaded)
     end
 end)

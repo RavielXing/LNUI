@@ -1,66 +1,36 @@
-
-
-
-
-
-
-
 local _, MCLcore = ...
-
 MCLcore.Widgets = {}
 local W = MCLcore.Widgets
 local C = MCLcore.C
-local L   
-
+local L
 
 local function GetL()
     if not L then L = MCLcore.L or {} end
+
     return L
 end
 
-
-
-
-
 function W:GetStatusBarTexture()
     local tex = C.TEXTURES.STATUS_BAR
-    
-    
+
     if not MCLcore.media then
         local ok, media = pcall(LibStub, "LibSharedMedia-3.0", true)
         if ok and media then MCLcore.media = media end
     end
+
     if MCL_SETTINGS and MCL_SETTINGS.statusBarTexture and MCLcore.media then
         local custom = MCLcore.media:Fetch("statusbar", MCL_SETTINGS.statusBarTexture)
         if custom then tex = custom end
     end
+
     return tex
 end
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 function W:CreateCheckbox(opts)
     local parent = opts.parent
     local cb = CreateFrame("CheckButton", nil, parent)
     cb:SetSize(C.DIMS.CB_SIZE, C.DIMS.CB_SIZE)
 
-    
     if opts.anchorPoint then
         cb:SetPoint(unpack(opts.anchorPoint))
     else
@@ -69,7 +39,6 @@ function W:CreateCheckbox(opts)
         cb:SetPoint("TOPLEFT", parent, "TOPLEFT", x, y)
     end
 
-    
     local settingKey = opts.settingKey
     local defaultOn = opts.defaultOn
     if defaultOn == nil then defaultOn = true end
@@ -77,6 +46,7 @@ function W:CreateCheckbox(opts)
 
     if settingKey then
         local raw = MCL_SETTINGS[settingKey]
+
         if raw == nil then
             cb:SetChecked(defaultOn)
         else
@@ -86,19 +56,17 @@ function W:CreateCheckbox(opts)
         cb:SetChecked(defaultOn)
     end
 
-    
     cb.originalOnClick = function(self)
         local checked = self:GetChecked()
+
         if settingKey then
             MCL_SETTINGS[settingKey] = invertLogic and not checked or checked
         end
+
         if opts.onClick then opts.onClick(self, checked) end
     end
 
-    
     self:StyleCheckbox(cb)
-
-    
     local lbl = parent:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     lbl:SetPoint("LEFT", cb, "RIGHT", C.DIMS.CB_LABEL_OFFSET, 0)
     lbl:SetText(GetL()[opts.label] or opts.label or "")
@@ -107,28 +75,20 @@ function W:CreateCheckbox(opts)
     return cb, lbl
 end
 
-
-
-
-
-
 function W:StyleCheckbox(checkbox)
     checkbox:SetNormalTexture("")
     checkbox:SetPushedTexture("")
     checkbox:SetHighlightTexture("")
     checkbox:SetCheckedTexture("")
-
     local bg = checkbox:CreateTexture(nil, "BACKGROUND")
     bg:SetAllPoints()
     bg:SetColorTexture(unpack(C.COLORS.CB_BG_OFF))
-
     local border = CreateFrame("Frame", nil, checkbox, "BackdropTemplate")
     border:SetPoint("TOPLEFT", -1, 1)
     border:SetPoint("BOTTOMRIGHT", 1, -1)
     border:SetBackdrop(MCL_PixelBackdrop(border, C.BACKDROP.BORDER_ONLY))
     border:SetBackdropBorderColor(unpack(C.COLORS.CB_BORDER_OFF))
     checkbox.borderFrame = border
-
     local check = checkbox:CreateTexture(nil, "OVERLAY")
     check:SetSize(C.DIMS.CB_CHECK_SIZE, C.DIMS.CB_CHECK_SIZE)
     check:SetPoint("CENTER")
@@ -139,6 +99,7 @@ function W:StyleCheckbox(checkbox)
     checkbox.checkMark = check
 
     local function updateVisuals()
+
         if checkbox:GetChecked() then
             bg:SetColorTexture(unpack(C.COLORS.CB_BG_ON))
             border:SetBackdropBorderColor(unpack(C.COLORS.CB_BORDER_ON))
@@ -154,45 +115,30 @@ function W:StyleCheckbox(checkbox)
         updateVisuals()
         if self.originalOnClick then self.originalOnClick(self) end
     end)
+
     checkbox:SetScript("OnEnter", function()
         border:SetBackdropBorderColor(unpack(C.COLORS.CB_BORDER_HOVER))
     end)
+
     checkbox:SetScript("OnLeave", function()
         updateVisuals()
     end)
 
     updateVisuals()
+
     return updateVisuals
 end
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 function W:CreateProgressBar(opts)
     local parent = opts.parent
     local pBar = CreateFrame("StatusBar", nil, parent, "BackdropTemplate")
-
-    
     pBar:SetBackdrop(MCL_PixelBackdrop(pBar, C.BACKDROP.PANEL))
     pBar:SetBackdropColor(unpack(C.COLORS.PB_BG))
     pBar:SetBackdropBorderColor(unpack(C.COLORS.PB_BORDER))
-
-    
     local tex = self:GetStatusBarTexture()
     pBar:SetStatusBarTexture(tex)
     local barTex = pBar:GetStatusBarTexture()
+
     if barTex then
         barTex:SetHorizTile(false)
         barTex:SetVertTile(false)
@@ -201,43 +147,35 @@ function W:CreateProgressBar(opts)
     pBar:SetMinMaxValues(0, 100)
     pBar:SetValue(0)
 
-    
     if opts.width then
         pBar:SetWidth(opts.width)
     end
+
     pBar:SetHeight(opts.height or C.DIMS.PB_HEIGHT)
 
     if opts.anchor then
         pBar:SetPoint(unpack(opts.anchor))
     elseif not opts.width then
-        
         pBar:SetAllPoints(parent)
     end
 
-    
     if opts.showText ~= false then
         pBar.Text = pBar:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
         pBar.Text:SetPoint("CENTER", pBar, "CENTER", 0, 0)
         pBar.Text:SetTextColor(unpack(C.COLORS.PB_TEXT))
     end
 
-    
     if opts.registerGlobal ~= false then
         MCLcore.statusBarFrames = MCLcore.statusBarFrames or {}
         table.insert(MCLcore.statusBarFrames, pBar)
     end
 
-    
     if opts.total and opts.collected then
         self:UpdateProgressBar(pBar, opts.total, opts.collected)
     end
 
     return pBar
 end
-
-
-
-
 
 function W:UpdateProgressBar(frame, total, collected)
     if not frame then return frame end
@@ -249,6 +187,7 @@ function W:UpdateProgressBar(frame, total, collected)
         frame:SetValue(0)
         if frame.Text then frame.Text:SetText("0/0 (0%)") end
         frame:SetStatusBarColor(unpack(C.COLORS.PB_GRAY))
+
         return frame
     end
 
@@ -258,11 +197,9 @@ function W:UpdateProgressBar(frame, total, collected)
     local pct = (collected / total) * 100
     frame.val = pct
 
-    
-    
-    
     if MCLcore.Anim and previousPct ~= nil and MCLcore.Anim:CanAnimateBar(frame) then
         MCLcore.Anim:BarTo(frame, pct)
+
         if pct > previousPct + 0.01 then
             MCLcore.Anim:BarSweep(frame)
         end
@@ -275,10 +212,9 @@ function W:UpdateProgressBar(frame, total, collected)
         frame.Text:SetText(collected .. "/" .. total .. " (" .. math.floor(pct) .. "%)")
     end
 
-    
     local colors = MCL_SETTINGS and MCL_SETTINGS.progressColors
+
     if not colors then
-        
         if pct < C.PROGRESS_THRESHOLDS.LOW then
             frame:SetStatusBarColor(unpack(C.PROGRESS_FALLBACK.LOW))
         elseif pct < C.PROGRESS_THRESHOLDS.MEDIUM then
@@ -300,10 +236,10 @@ function W:UpdateProgressBar(frame, total, collected)
         end
     end
 
-    
     local tex = self:GetStatusBarTexture()
     frame:SetStatusBarTexture(tex)
     local barTex = frame:GetStatusBarTexture()
+
     if barTex then
         barTex:SetHorizTile(false)
         barTex:SetVertTile(false)
@@ -312,25 +248,6 @@ function W:UpdateProgressBar(frame, total, collected)
     return frame
 end
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 function W:CreateWaypointButton(opts)
     local parent = opts.parent
     local mapID  = opts.mapID
@@ -338,9 +255,8 @@ function W:CreateWaypointButton(opts)
     local wy     = opts.y
     local title  = opts.title or "Mount"
     local style  = opts.style or "blue"
-
-    
     local borderColor, borderHover, iconColor, textColor, textFlash
+
     if style == "quest" then
         borderColor = C.COLORS.WP_QUEST_BORDER
         borderHover = C.COLORS.WP_QUEST_BORDER_HOVER
@@ -361,12 +277,10 @@ function W:CreateWaypointButton(opts)
     btn:SetBackdropColor(unpack(C.COLORS.WP_BG))
     btn:SetBackdropBorderColor(unpack(borderColor))
 
-    
     if opts.anchor then
         btn:SetPoint(unpack(opts.anchor))
     end
 
-    
     if opts.showIcon ~= false then
         local icon = btn:CreateTexture(nil, "ARTWORK")
         icon:SetSize(C.DIMS.WP_ICON_SIZE, C.DIMS.WP_ICON_SIZE)
@@ -376,31 +290,31 @@ function W:CreateWaypointButton(opts)
         btn.icon = icon
     end
 
-    
     local wpText = btn:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+
     if btn.icon then
         wpText:SetPoint("LEFT", btn.icon, "RIGHT", 3, 0)
     else
         wpText:SetPoint("CENTER")
     end
+
     wpText:SetText(GetL()["Waypoint"] or "Waypoint")
     wpText:SetTextColor(unpack(textColor))
     btn.label = wpText
-
-    
     btn:SetScript("OnEnter", function(self)
         self:SetBackdropBorderColor(unpack(borderHover))
         self:SetBackdropColor(unpack(C.COLORS.WP_BG_HOVER))
     end)
+
     btn:SetScript("OnLeave", function(self)
         self:SetBackdropBorderColor(unpack(borderColor))
         self:SetBackdropColor(unpack(C.COLORS.WP_BG))
     end)
 
-    
     btn:SetScript("OnClick", function()
         local normX = wx / 100
         local normY = wy / 100
+
         if TomTom and TomTom.AddWaypoint then
             TomTom:AddWaypoint(mapID, normX, normY, {
                 title      = title,
@@ -413,11 +327,12 @@ function W:CreateWaypointButton(opts)
             C_Map.SetUserWaypoint(UiMapPoint.CreateFromVector2D(mapID, vector))
             C_SuperTrack.SetSuperTrackedUserWaypoint(true)
         end
+
         OpenWorldMap(mapID)
-        
         wpText:SetTextColor(unpack(textFlash))
         wpText:SetText(GetL()["Set!"] or "Set!")
         C_Timer.After(C.TIMING.WAYPOINT_FLASH, function()
+
             if wpText then
                 wpText:SetTextColor(unpack(textColor))
                 wpText:SetText(GetL()["Waypoint"] or "Waypoint")
@@ -427,18 +342,6 @@ function W:CreateWaypointButton(opts)
 
     return btn
 end
-
-
-
-
-
-
-
-
-
-
-
-
 
 function W:CreateSettingsCard(opts)
     local parent = opts.parent
@@ -456,13 +359,11 @@ function W:CreateSettingsCard(opts)
         card:SetPoint("TOPRIGHT", parent, "TOPRIGHT", -15, opts.yOffset or 0)
     end
 
-    
     local header = card:CreateTexture(nil, "ARTWORK")
     header:SetColorTexture(unpack(C.COLORS.HEADER_BG))
     header:SetHeight(24)
     header:SetPoint("TOPLEFT", card, "TOPLEFT", 1, -1)
     header:SetPoint("TOPRIGHT", card, "TOPRIGHT", -1, -1)
-
     local titleText = card:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     titleText:SetPoint("LEFT", header, "LEFT", 10, 0)
     titleText:SetText(GetL()[opts.title] or opts.title or "")

@@ -1,18 +1,8 @@
-
-
-
-
-
-
-
 local BattleGroundEnemies = BattleGroundEnemies
-
 local Data = select(2, ...)
 local LibSpellIconSelector = LibStub("LibSpellIconSelector")
 local L = Data.L
-
 local CTimerNewTicker = C_Timer.NewTicker
-
 local generalDefaults = {
   Combat = {
     Enabled = true,
@@ -24,7 +14,6 @@ local generalDefaults = {
   },
   UpdatePeriod = 5,
 }
-
 local defaultSettings = {
   Enabled = false,
   Parent = "SpecClassPriority",
@@ -41,14 +30,13 @@ local defaultSettings = {
     },
   },
 }
-
-local Icons = { 
+local Icons = {
   "Combat",
   "OutOfCombat",
 }
-
 local generalOptions = function(location)
   local t = {}
+
   for i = 1, #Icons do
     t[Icons[i]] = {
       type = "group",
@@ -58,9 +46,11 @@ local generalOptions = function(location)
       get = function(option)
         return Data.GetOption(location[Icons[i]], option)
       end,
+
       set = function(option, ...)
         return Data.SetOption(location[Icons[i]], option, ...)
       end,
+
       args = {
         Enabled = {
           type = "toggle",
@@ -73,24 +63,28 @@ local generalOptions = function(location)
           image = function()
             return location[Icons[i]].Icon
           end,
+
           func = function(option)
             local locationn = location[Icons[i]]
-            local optiontable = {} 
+            local optiontable = {}
             Mixin(optiontable, option)
             LibSpellIconSelector:Show(locationn.Icon, function(spelldata)
               Data.SetOption(locationn, optiontable, spelldata.icon)
               BattleGroundEnemies:NotifyChange()
             end)
           end,
+
           disabled = function()
             return not location[Icons[i]].Enabled
           end,
+
           width = "half",
           order = 2,
         },
       },
     }
   end
+
   t.UpdatePeriod = {
     type = "range",
     name = L.UpdatePeriod,
@@ -99,20 +93,21 @@ local generalOptions = function(location)
     max = 30,
     step = 0.05,
     order = 3,
-    
-    
-    
     get = function(option)
       local v = Data.GetOption(location, option)
+
       if type(v) ~= "number" or v < 1.0 then
         return 1.0
       end
+
       return v
     end,
+
     set = function(option, value)
       return Data.SetOption(location, option, value)
     end,
   }
+
   return t
 end
 
@@ -128,6 +123,7 @@ local combatIndicator = BattleGroundEnemies:NewButtonModule({
 })
 
 local function getState(inCombat)
+
   if inCombat == nil then
     return 0
   elseif inCombat then
@@ -137,23 +133,24 @@ local function getState(inCombat)
   end
 end
 
-
 local sharedTicker = nil
-
-
-
 local lastKnownPeriod = 5
 
 local function UpdateAllCombatIndicators()
+
   if not BattleGroundEnemies.enabled then
     return
   end
+
   local containers = { BattleGroundEnemies.Enemies, BattleGroundEnemies.Allies }
+
   for c = 1, #containers do
     local container = containers[c]
+
     if container and container.Players then
       for _, playerButton in pairs(container.Players) do
         local ci = playerButton.CombatIndicator
+
         if ci and ci.Enabled and ci.config and not ci.testmodeEnabled then
           ci:Update()
         end
@@ -163,28 +160,25 @@ local function UpdateAllCombatIndicators()
 end
 
 local function StartSharedTicker(updatePeriod)
+
   if sharedTicker then
     sharedTicker:Cancel()
   end
-  
-  
-  
+
   if type(updatePeriod) ~= "number" or updatePeriod < 1.0 then
     updatePeriod = 1.0
   end
+
   lastKnownPeriod = updatePeriod
   sharedTicker = CTimerNewTicker(updatePeriod, UpdateAllCombatIndicators)
 end
-
-
-
-
 
 function BattleGroundEnemies:StartCombatIndicatorTicker()
   StartSharedTicker(lastKnownPeriod)
 end
 
 function BattleGroundEnemies:StopCombatIndicatorTicker()
+
   if sharedTicker then
     sharedTicker:Cancel()
     sharedTicker = nil
@@ -197,23 +191,20 @@ function combatIndicator:AttachToPlayerButton(playerButton)
 
   for i = 1, #Icons do
     local type = Icons[i]
-
     local iconFrame = CreateFrame("Frame", nil, playerButton.CombatIndicator)
     iconFrame:SetAllPoints()
     iconFrame:Hide()
-
     iconFrame.type = type
     iconFrame.texture = iconFrame:CreateTexture(nil, "BACKGROUND")
     iconFrame.texture:SetAllPoints()
-    
     iconFrame:SetFrameLevel(playerButton:GetFrameLevel() + 1)
-
     playerButton.CombatIndicator[type] = iconFrame
   end
 
   function playerButton.CombatIndicator:ShowIconForState(newState)
     local showCombat = false
     local showOutOfCombat = false
+
     if newState ~= 0 then
       if newState == 1 then
         if self.config.Combat.Enabled then
@@ -228,7 +219,6 @@ function combatIndicator:AttachToPlayerButton(playerButton)
 
     self.Combat:SetShown(showCombat)
     self.OutOfCombat:SetShown(showOutOfCombat)
-
     self.currentState = newState
   end
 
@@ -236,15 +226,15 @@ function combatIndicator:AttachToPlayerButton(playerButton)
     local inCombat
     local newState
 
-    
-
     if forceState ~= nil then
       newState = forceState
     else
       local unitID = playerButton:GetUnitID()
+
       if unitID then
         inCombat = UnitAffectingCombat(unitID)
       end
+
       newState = getState(inCombat)
     end
 
@@ -254,6 +244,7 @@ function combatIndicator:AttachToPlayerButton(playerButton)
   end
 
   function playerButton.CombatIndicator:CallFuncOnAllIconFrames(func)
+
     for i = 1, #Icons do
       local type = Icons[i]
       local iconFrame = self[type]
@@ -262,7 +253,6 @@ function combatIndicator:AttachToPlayerButton(playerButton)
   end
 
   function playerButton.CombatIndicator:Disable()
-    
   end
 
   function playerButton.CombatIndicator:OnTestmodeEnabled()
@@ -275,32 +265,31 @@ function combatIndicator:AttachToPlayerButton(playerButton)
   end
 
   function playerButton.CombatIndicator:OnTestmodeTick()
+
     if not self.testmodeEnabled then
       self.testmodeEnabled = true
     end
+
     local newState = math.random(1, 2)
     self:Update(newState)
   end
 
   function playerButton.CombatIndicator:ApplyAllSettings()
+
     if not self.config then
       return
     end
+
     self:CallFuncOnAllIconFrames(function(iconFrame)
       iconFrame.texture:SetTexture(self.config[iconFrame.type].Icon)
     end)
 
-    
-    
-    
-    
     if BattleGroundEnemies:IsTestmodeActive() then
       self:Update(self.currentState, true)
     else
       self:Update(nil, true)
     end
 
-    
     if self.config.UpdatePeriod then
       StartSharedTicker(self.config.UpdatePeriod)
     end

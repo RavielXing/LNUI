@@ -1,29 +1,25 @@
-
 -- 术士召唤恶魔常驻按钮
-
 if select(2, UnitClass("player")) ~= "WARLOCK" then return end
-
 local _, addon = ...
 local GetSpecialization = addon.GetSpecialization
 local GetSpecializationInfo = addon.GetSpecializationInfo
 local IsSpellKnown = addon.IsSpellKnown
 local L = addon.L
-
 local wipe = wipe
-
 local spellList = {}
 local button
 
 local function RebuildSpellList()
     wipe(spellList)
-
     local specID
     local index = GetSpecialization()
+
     if index then
         specID = GetSpecializationInfo(index)
     end
 
     local order
+
     if specID == 266 then
         -- 恶魔术：恶魔卫士优先，其他按常见顺序
         order = { 30146, 691, 688, 697, 366222 }
@@ -54,7 +50,6 @@ button = addon:CreateActionButton("WarlockPets", "召唤恶魔", nil, nil, "DUAL
 button:SetFlyProtect()
 button:RequireSpell(688)
 button:SetScrollable(spellList, "spell1")
-
 RebuildSpellList()
 
 function button:OnSpellUpdate()

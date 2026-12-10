@@ -1,18 +1,12 @@
-
 local ADDON_NAME, ns = ...
 local Map = ns.Map
 local L = ns.locale
-
 local Rare = ns.node.Rare
 local Safari = ns.node.Safari
-
 local Achievement = ns.reward.Achievement
 local Transmog = ns.reward.Transmog
-
 local POI = ns.poi.POI
-
 local map = Map({id = 102, settings = true})
-
 map.nodes[86009120] = Rare({
     id = 18682,
     rewards = {
@@ -29,7 +23,6 @@ map.nodes[86009120] = Rare({
         })
     }
 })
-
 map.nodes[74807700] = Rare({
     id = 18681,
     rewards = {
@@ -48,7 +41,6 @@ map.nodes[74807700] = Rare({
         })
     }
 })
-
 map.nodes[78805360] = Rare({
     id = 18680,
     rewards = {
@@ -75,7 +67,6 @@ map.nodes[78805360] = Rare({
         })
     }
 })
-
 map.nodes[51008220] = Safari.SmallFrog({
     pois = {
         POI({
@@ -86,7 +77,6 @@ map.nodes[51008220] = Safari.SmallFrog({
         })
     }
 })
-
 map.nodes[62804520] = Safari.Snake({
     pois = {
         POI({
@@ -96,7 +86,6 @@ map.nodes[62804520] = Safari.Snake({
         })
     }
 })
-
 map.nodes[19205040] = Safari.SporelingSprout({
     pois = {
         POI({
@@ -107,12 +96,10 @@ map.nodes[19205040] = Safari.SporelingSprout({
         })
     }
 })
-
 local ScavengerPool = ns.Class('scavengerpool', ns.node.Collectible, {
     icon = 132765,
     rewards = {Achievement({id = 1257, criteria = 3872})}
 })
-
 map.nodes[11704910] = ScavengerPool()
 map.nodes[12605450] = ScavengerPool()
 map.nodes[14104660] = ScavengerPool()

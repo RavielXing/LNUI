@@ -1,15 +1,14 @@
----@class addonTablePlatynator
 local addonTable = select(2, ...)
 
 local function GetColor(rgb, a)
   local color = CreateColorFromRGBHexString(rgb)
+
   return {r = color.r, g = color.g, b = color.b, a = a}
 end
 
 local threatForDifferential = CopyTable(addonTable.Designer.ColorsConfig["threat"].default)
 threatForDifferential.enabled.safe = true
 threatForDifferential.colors.safe = GetColor("00FF00")
-
 addonTable.Designer.DesignWidgets = {
   {
     name = addonTable.Locales.BARS,
@@ -521,7 +520,7 @@ addonTable.Designer.DesignWidgets = {
       scale = 0.98,
       layer = 2,
       anchor = {"TOPLEFT", -140, 50},
-      displayTypes = {"percentage"}, -- or "absolute", or both
+      displayTypes = {"percentage"}, 
       maxWidth = 0,
       color = GetColor("FFFFFF"),
       align = "CENTER",
@@ -560,7 +559,6 @@ addonTable.Designer.DesignWidgets = {
       maxWidth = 0,
       align = "CENTER",
       shorten = "NONE",
-
       showPercentSymbol = true,
       powerTypes = {
         mana = false,
@@ -728,7 +726,7 @@ addonTable.Designer.DesignWidgets = {
       scale = 1,
       layer = 2,
       anchor = {"TOPLEFT", -140, 50},
-      displayTypes = {"percentage"}, -- or "absolute", or both
+      displayTypes = {"percentage"}, 
       color = GetColor("FFFFFF"),
       maxWidth = 0,
       align = "CENTER",

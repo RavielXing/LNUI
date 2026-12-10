@@ -2,20 +2,19 @@ local _, addon = ...
 local API = addon.API;
 local L = addon.L;
 local LandingPageUtil = addon.LandingPageUtil;
-
 local C_WeeklyRewards = C_WeeklyRewards;
 local GetDetailedItemLevelInfo = C_Item.GetDetailedItemLevelInfo;
-
 local GreatVaultFrame;
-
 local BUTTON_WIDTH, BUTTON_HEIGHT = 64, 32;
 local GAP_H = 2;
 local GAP_V = 8;
 
 local function ShowGreatVaultUI()
+
 	if API.CheckAndDisplayErrorIfInCombat() then
 		return
 	end
+
 	WeeklyRewards_ShowUI();
 end
 
@@ -42,9 +41,7 @@ do
 	end
 
 	local WORLD_MAX_LEVEL = addon.WeeklyRewardsConstant.GreatVaultWorldActivityMaxLevel;
-
 	local ActivityMaxLevels = {
-
 		[196] = WORLD_MAX_LEVEL,
 		[197] = WORLD_MAX_LEVEL,
 		[198] = WORLD_MAX_LEVEL,
@@ -52,8 +49,8 @@ do
 
 	function GreatVaultButtonMixin:IsRewardAtHighestTier()
 		if not self.info then return end;
-
 		local maxLevel = ActivityMaxLevels[self.info.id];
+
 		if maxLevel then
 			return self.info.level >= maxLevel
 		end
@@ -66,9 +63,9 @@ do
 		end
 
 		if self.info.type == Enum.WeeklyRewardChestThresholdType.Raid then
-
 		else
 			local hasData, nextActivityTierID, nextLevel, nextItemLevel = C_WeeklyRewards.GetNextActivitiesIncrease(self.info.activityTierID, self.info.level);
+
 			if hasData then
 				upgradeItemLevel = nextItemLevel;
 			end
@@ -79,6 +76,7 @@ do
 
 	function GreatVaultButtonMixin:OnEnter()
 		GreatVaultFrame:HighlightButton(self);
+
 		if self.ShowTooltip then
 			self:ShowTooltip();
 		end
@@ -103,18 +101,15 @@ local function CreateButton(parent)
 	local f = CreateFrame("Button", nil, parent);
 	f:SetSize(BUTTON_WIDTH, BUTTON_HEIGHT);
 	API.Mixin(f, GreatVaultButtonMixin);
-
 	f.Text = f:CreateFontString(nil, "OVERLAY", "GameFontNormal");
 	f.Text:SetPoint("CENTER", f, "CENTER", 0, 0);
 	f.Text:SetJustifyH("CENTER");
 	f.Text:SetTextColor(1, 1, 1);
 	f.Text:SetText("0/0");
-
 	f.Background = f:CreateTexture(nil, "BACKGROUND");
 	f.Background:SetAllPoints(true);
 	f.Background:SetTexture("Interface/AddOns/Plumber/Art/ExpansionLandingPage/ExpansionBorder_TWW");
 	f.Background:SetTexCoord(700/1024, 828/1024, 112/1024, 176/1024);
-
 	f:SetScript("OnEnter", f.OnEnter);
 	f:SetScript("OnLeave", f.OnLeave);
 	f:SetScript("OnClick", f.OnClick);
@@ -129,7 +124,6 @@ do
 		Enum.WeeklyRewardChestThresholdType.Activities,
 		Enum.WeeklyRewardChestThresholdType.World,
 	};
-
 	local DynamicEvents = {
 		"WEEKLY_REWARDS_UPDATE",
 		"CHALLENGE_MODE_COMPLETED",
@@ -137,6 +131,7 @@ do
 	};
 
 	function GreatVaultFrameMixin:Refresh()
+
 		local function SortFunc_Index(a, b)
 			return a.index < b.index
 		end
@@ -150,8 +145,10 @@ do
 
 		for row, type in ipairs(Layout) do
 			activities = C_WeeklyRewards.GetActivities(type);
+
 			if activities then
 				table.sort(activities, SortFunc_Index);
+
 				for i = 1, 3 do
 					n = n + 1;
 					activityInfo = activities[i];
@@ -170,7 +167,6 @@ do
 						end
 
 						if itemLink then
-
 							itemLevel = GetDetailedItemLevelInfo(itemLink);
 						end
 
@@ -180,6 +176,7 @@ do
 							button:SetUnlockedState();
 							button.Text:SetText(itemLevel);
 							button.progressDelta = 0;
+
 							if not itemLevel then
 								self:RequestFullUpdate();
 							end
@@ -189,7 +186,6 @@ do
 							button.progressDelta = progressDelta;
 						end
 					else
-
 						button:SetLockedState();
 						button.Text:SetText("0/0");
 						button.progressDelta = 0;
@@ -208,6 +204,7 @@ do
 
 	function GreatVaultFrameMixin:OnUpdate(elapsed)
 		self.t = self.t + elapsed;
+
 		if self.t > 0.5 then
 			self.t = nil;
 			self:SetScript("OnUpdate", nil);
@@ -218,6 +215,7 @@ do
 	function GreatVaultFrameMixin:HighlightButton(button)
 		self.Highlight:Hide();
 		self.Highlight:ClearAllPoints();
+
 		if button then
 			self.Highlight:SetParent(button);
 			self.Highlight:SetPoint("CENTER", button, "CENTER", 0, 0);
@@ -237,19 +235,23 @@ do
 	end
 
 	function GreatVaultFrameMixin:OnEvent(event, ...)
+
 		if event == "WEEKLY_REWARDS_UPDATE" then
 			self:Refresh();
 		elseif event == "CHALLENGE_MODE_COMPLETED" then
 			C_MythicPlus.RequestMapInfo();
 		elseif event == "CHALLENGE_MODE_MAPS_UPDATE" then
 			local tooltipOwner = GameTooltip:GetOwner();
+
 			if tooltipOwner then
 				for i = 4, 6 do
 					local frame = self.buttons[i];
+
 					if frame == tooltipOwner then
 						if frame:CanShowPreviewItemTooltip() then
 							frame:ShowPreviewItemTooltip();
 						end
+
 						break
 					end
 				end
@@ -258,6 +260,7 @@ do
 	end
 
 	function GreatVaultFrameMixin:TryShowChestAlert()
+
 		if C_WeeklyRewards.HasAvailableRewards() then
 			self.ClaimChestAlert:Show();
 			self.ClaimChestAlert.AnimSwirl:Play();
@@ -273,19 +276,15 @@ end
 function LandingPageUtil.CreateGreatVaultFrame(parent)
 	C_AddOns.LoadAddOn("Blizzard_WeeklyRewards");
 	local BlizzardMixin = WeeklyRewardsActivityMixin;
-
 	local f = CreateFrame("Frame", nil, parent);
 	GreatVaultFrame = f;
-
 	local ButtonContainer = CreateFrame("Frame", nil, f);
 	f.ButtonContainer = ButtonContainer;
-
 	local offsetX = 0;
 	local offsetY = 0;
 	local n = 0;
 	local buttons = {};
 	f.buttons = buttons;
-
 	local inheritMethods = {
 		"ShowPreviewItemTooltip",
 		"ShowIncompleteTooltip",
@@ -302,14 +301,13 @@ function LandingPageUtil.CreateGreatVaultFrame(parent)
 
 	local function ShowTooltip(self)
 		if not self.info then return end;
-
 		local tooltip = GameTooltip;
 
 		if self.info.type == Enum.WeeklyRewardChestThresholdType.World then
 			tooltip:SetOwner(self, "ANCHOR_RIGHT", 0, 0);
 			API.DisplayDelvesGreatVaultTooltip(self, tooltip, self.col, self.info.level, self.info.id, self.progressDelta);
-			if API.AddGreatVaultWorldProgressToTooltip(tooltip, self.info.threshold) then
 
+			if API.AddGreatVaultWorldProgressToTooltip(tooltip, self.info.threshold) then
 				tooltip:Show();
 			end
 		else
@@ -331,27 +329,27 @@ function LandingPageUtil.CreateGreatVaultFrame(parent)
 			button.col = col;
 			button:SetPoint("TOPLEFT", f, "TOPLEFT", offsetX, -offsetY);
 			offsetX = offsetX + BUTTON_WIDTH + GAP_H;
+
 			if BlizzardMixin then
 				for _, method in ipairs(inheritMethods) do
 					button[method] = BlizzardMixin[method];
 				end
+
 				button.ShowTooltip = ShowTooltip;
 			end
 		end
+
 		offsetX = 0;
 		offsetY = offsetY + BUTTON_HEIGHT + GAP_V;
 	end
 
 	local width = 3 * (BUTTON_WIDTH + GAP_H) - GAP_H;
 	local height = 3 * (BUTTON_HEIGHT + GAP_V) - GAP_V;
-
 	f:SetSize(width, height);
-
 	API.Mixin(f, GreatVaultFrameMixin);
 	f:SetScript("OnShow", f.OnShow);
 	f:SetScript("OnHide", f.OnHide);
 	f:SetScript("OnEvent", f.OnEvent);
-
 	local Highlight = CreateFrame("Frame", nil, f);
 	f.Highlight = Highlight;
 	Highlight:Hide();
@@ -361,12 +359,10 @@ function LandingPageUtil.CreateGreatVaultFrame(parent)
 	Highlight.Texture:SetTexture("Interface/AddOns/Plumber/Art/ExpansionLandingPage/ExpansionBorder_TWW");
 	Highlight.Texture:SetTexCoord(700/1024, 828/1024, 176/1024, 240/1024);
 	Highlight.Texture:SetBlendMode("ADD");
-
 	local ClaimChestAlert = CreateFrame("Button", nil, f);
 	f.ClaimChestAlert = ClaimChestAlert;
 	ClaimChestAlert:Hide();
 	ClaimChestAlert:SetAllPoints(true);
-
 	local chestTex = "Interface/AddOns/Plumber/Art/ExpansionLandingPage/GreatVault";
 	local ChestIcon = ClaimChestAlert:CreateTexture(nil, "OVERLAY");
 	ChestIcon:SetSize(64, 64);
@@ -384,7 +380,6 @@ function LandingPageUtil.CreateGreatVaultFrame(parent)
 	r:SetDuration(4);
 	ag:SetLooping("REPEAT");
 	ClaimChestAlert.AnimSwirl = ag;
-
 	local AlertText = ClaimChestAlert:CreateFontString(nil, "OVERLAY", "GameFontNormal");
 	ClaimChestAlert.AlertText = AlertText;
 	AlertText:SetWidth(208);
@@ -393,7 +388,6 @@ function LandingPageUtil.CreateGreatVaultFrame(parent)
 	AlertText:SetPoint("BOTTOM", f, "BOTTOM", 0, 16);
 	AlertText:SetText(WEEKLY_REWARDS_UNCLAIMED_TITLE);
 	AlertText:SetTextColor(0.098, 1.000, 0.098);
-
 	ClaimChestAlert:SetScript("OnEnter", function()
 		local tooltip = GameTooltip;
 		tooltip:SetOwner(ChestIcon, "ANCHOR_RIGHT");

@@ -1,13 +1,10 @@
 local AF = select(2, ...)
 local L = AF.L
-
 local format = string.format
 local date, time = date, time
-
 local weekdays = {
     _G.WEEKDAY_SUNDAY, _G.WEEKDAY_MONDAY, _G.WEEKDAY_TUESDAY, _G.WEEKDAY_WEDNESDAY, _G.WEEKDAY_THURSDAY, _G.WEEKDAY_FRIDAY, _G.WEEKDAY_SATURDAY
 }
-
 local months = {
     _G.MONTH_JANUARY, _G.MONTH_FEBRUARY, _G.MONTH_MARCH, _G.MONTH_APRIL, _G.MONTH_MAY, _G.MONTH_JUNE,
     _G.MONTH_JULY, _G.MONTH_AUGUST, _G.MONTH_SEPTEMBER, _G.MONTH_OCTOBER, _G.MONTH_NOVEMBER, _G.MONTH_DECEMBER
@@ -15,6 +12,7 @@ local months = {
 
 function AF.FormatTime(sec, format)
     format = format or "%Y/%m/%d %H:%M:%S"
+
     return date(format, sec)
 end
 
@@ -24,9 +22,9 @@ end
 
 function AF.GetDateSeconds(dateStr)
     if type(dateStr) ~= "string" then return end
-
     local year, month, day = dateStr:match("(%d%d%d%d)(%d%d)(%d%d)")
     if not (year and month and day) then return end
+
     return time({year = year, month = month, day = day, hour = 0, min = 0, sec = 0})
 end
 
@@ -34,12 +32,12 @@ function AF.GetDateTable(sec)
     local t = date("*t", sec)
     t.weekdayName = weekdays[t.wday]
     t.monthName = months[t.month]
+
     return t
 end
 
 function AF.GetNextDaySeconds(asRemaining)
     local now = time()
-
     local tomorrow = date("*t", now)
     tomorrow.day = tomorrow.day + 1
     tomorrow.hour = 0
@@ -54,11 +52,14 @@ function AF.GetNextDaySeconds(asRemaining)
 end
 
 function AF.IsToday(sec, useServerTime)
+
     if type(sec) ~= "number" then
         return false
     end
+
     local today = date("%Y%m%d", useServerTime and time() or GetServerTime())
     local dateStr = date("%Y%m%d", sec)
+
     return today == dateStr
 end
 
@@ -66,13 +67,13 @@ local SEC = _G.SPELL_DURATION_SEC
 local MIN = _G.SPELL_DURATION_MIN
 local HOURS = _G.SPELL_DURATION_HOURS
 local DAYS = _G.SPELL_DURATION_DAYS
-
 local INT_SEC = _G.INT_SPELL_DURATION_SEC
 local INT_MIN = _G.INT_SPELL_DURATION_MIN
 local INT_HOURS = _G.INT_SPELL_DURATION_HOURS
 local INT_DAYS = _G.INT_SPELL_DURATION_DAYS
 
 function AF.FormatDuration(sec)
+
     if sec > 86400 then
         return format(DAYS, AF.RoundToDecimal(sec / 86400, 1))
     elseif sec > 3600 then
@@ -85,6 +86,7 @@ function AF.FormatDuration(sec)
 end
 
 function AF.FormatDurationInt(sec)
+
     if sec > 86400 then
         return format(INT_DAYS, AF.Round(sec / 86400))
     elseif sec > 3600 then
@@ -98,7 +100,6 @@ end
 
 function AF.FormatRelativeTime(sec)
     sec = time() - sec
-
     local suffix = sec < 0 and L["%s from now"] or L["%s ago"]
     sec = abs(sec)
 
@@ -119,5 +120,6 @@ function AF.FormatRelativeTime(sec)
     else
         sec = suffix:format(L["%d years"]:format(sec / 29030400))
     end
+
     return sec
 end

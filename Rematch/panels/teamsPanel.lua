@@ -4,13 +4,10 @@ local C = rematch.constants
 local settings = rematch.settings
 rematch.teamsPanel = rematch.frame.TeamsPanel
 rematch.frame:Register("teamsPanel")
-
 local teamList = {}
-
 rematch.events:Register(rematch.teamsPanel,"PLAYER_LOGIN",function(self)
     self.Top.SearchBox.Instructions:SetText(L["Search Teams"])
     self.Top.TeamsButton:SetText(L["Teams"])
-
     self.List:Setup({
         allData = teamList,
         normalTemplate = "RematchNormalTeamListButtonTemplate",
@@ -38,9 +35,9 @@ rematch.events:Register(rematch.teamsPanel,"PLAYER_LOGIN",function(self)
         searchHit = self.SearchHit,
         onScroll = rematch.menus.Hide,
     })
-
     self.Top.SearchBox:HookScript("OnTextChanged",function(self)
         local text = self:GetText()
+
         if text and text:match(C.PET_ID_PATTERN) then
             self:SetTextColor(0.5,0.5,0.5)
         else
@@ -49,14 +46,15 @@ rematch.events:Register(rematch.teamsPanel,"PLAYER_LOGIN",function(self)
     end)
 
     self.List.CaptureButton:SetScript("OnClick",function(self) rematch.dragFrame:HandleReceiveDrag(self) end)
-
 end)
 
 function rematch.teamsPanel:PopulateTeamList(otable)
     wipe(otable)
+
     for _,groupID in ipairs(settings.GroupOrder) do
         tinsert(otable,groupID)
         local group = rematch.savedGroups[groupID]
+
         if group then
             if #group.teams>0 then
                 for _,teamID in ipairs(group.teams) do
@@ -80,10 +78,12 @@ function rematch.teamsPanel:Refresh()
 end
 
 function rematch.teamsPanel:OnShow()
+
     if self.List.needsRefresh then
         self.List:Refresh()
         self.List.needsRefresh = nil
     end
+
     rematch.events:Register(self,"REMATCH_TEAM_LOADED",self.SelectLoadedTeam)
 end
 
@@ -105,6 +105,7 @@ function rematch.teamsPanel:FillHeader(id)
 end
 
 function rematch.teamsPanel:FillPlaceholder(id)
+
     if id=="placeholder:group:favorites" then
         self.Text:SetText(L["No favorite teams"])
     elseif id=="placeholder:group:none" then
@@ -131,10 +132,12 @@ function rematch.teamsPanel:IsPlaceholder(id)
 end
 
 function rematch.teamsPanel:SearchHit(mask,data)
+
     if rematch.savedGroups[data] then
         return rematch.utils:match(mask,rematch.savedGroups[data].name)
     else
         local team = rematch.savedTeams[data]
+
         if team then
             if mask:match(C.PET_ID_PATTERN) then
                 for i=1,3 do
@@ -142,16 +145,21 @@ function rematch.teamsPanel:SearchHit(mask,data)
                         return true
                     end
                 end
+
                 return false
             end
+
             if rematch.utils:match(mask,team.name) then
                 return true
             end
+
             for i=1,3 do
                 local petInfo = rematch.petInfo:Fetch(team.pets[i])
+
                 if petInfo.customName and rematch.utils:match(mask,petInfo.customName) then
                     return true
                 end
+
                 if petInfo.speciesName then
                     if rematch.utils:match(mask,petInfo.speciesName) then
                         return true
@@ -159,14 +167,17 @@ function rematch.teamsPanel:SearchHit(mask,data)
                 else
                     local speciesID = rematch.petTags:GetSpecies(team.tags[i])
                     petInfo = rematch.petInfo:Fetch(speciesID)
+
                     if petInfo.speciesName and rematch.utils:match(mask,petInfo.speciesName) then
                         return true
                     end
                 end
             end
+
             if team.targets then
                 for _,targetID in ipairs(team.targets) do
                     local name = rematch.targetInfo:GetNpcName(targetID,true)
+
                     if rematch.utils:match(mask,name) then
                         return true
                     end
@@ -174,10 +185,12 @@ function rematch.teamsPanel:SearchHit(mask,data)
             end
         end
     end
+
     return false
 end
 
 function rematch.teamsPanel.List:HeaderOnClick(button)
+
     if rematch.dragFrame:HandleReceiveDrag(self,button) then
         return
     elseif button=="RightButton" and not self.noPickup then
@@ -190,12 +203,14 @@ function rematch.teamsPanel.List:HeaderOnClick(button)
 end
 
 function rematch.teamsPanel.List:HeaderOnDragStart()
+
     if self.groupID and settings.EnableDrag and not self.noPickup then
         rematch.dragFrame:PickupGroup(self.groupID,true)
     end
 end
 
 function rematch.teamsPanel.List:TeamOnClick(button)
+
     if rematch.dragFrame:HandleReceiveDrag(self,button) then
         return
     elseif button=="RightButton" and not self.noPickup then
@@ -208,6 +223,7 @@ function rematch.teamsPanel.List:TeamOnClick(button)
 end
 
 function rematch.teamsPanel.List:TeamOnDragStart()
+
     if self.teamID and settings.EnableDrag and not self.noPickup then
         rematch.dragFrame:PickupTeam(self.teamID,true)
     end

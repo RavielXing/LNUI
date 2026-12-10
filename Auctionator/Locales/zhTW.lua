@@ -1,6 +1,5 @@
 AUCTIONATOR_LOCALES.zhTW = function()
   local L = {}
-
   L["ADD_FAVOURITE"] = "加入最愛"
 L["ADD_ITEM"] = "加入物品"
 L["ADD_TERM_TO_LIST_DIALOG"] = "輸入搜尋關鍵字來加入:"
@@ -452,7 +451,5 @@ L["X_STACKS_OF_X"] = "%s 組的 %s"
 L["YOU"] = "你的"
 L["YOU_COLUMN"] = "你的?"
 L["YOUR_HISTORY"] = "你的歷史記錄"
-
-
   return L
 end

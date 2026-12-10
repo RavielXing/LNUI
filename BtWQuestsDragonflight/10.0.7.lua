@@ -8,7 +8,6 @@ local L = BtWQuests.L
 local EXPANSION_ID = BtWQuests.Constant.Expansions.Dragonflight
 local Chain = BtWQuests.Constant.Chain.Dragonflight
 local LEVEL_RANGE = {70, 70}
-
 Database:AddChain(Chain.OldHatreds, {
     name = L["OLD_HATREDS"],
     questline = 1407,
@@ -35,7 +34,7 @@ Database:AddChain(Chain.OldHatreds, {
             id = 202656,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -43,7 +42,7 @@ Database:AddChain(Chain.OldHatreds, {
             id = 72591,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -51,7 +50,7 @@ Database:AddChain(Chain.OldHatreds, {
             id = 72592,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -59,7 +58,7 @@ Database:AddChain(Chain.OldHatreds, {
             id = 72593,
             x = 0,
             connections = {
-                1, 2, 
+                1, 2,
             },
         },
         {
@@ -67,14 +66,14 @@ Database:AddChain(Chain.OldHatreds, {
             id = 72595,
             x = -1,
             connections = {
-                2, 
+                2,
             },
         },
         {
             type = "quest",
             id = 72662,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -82,7 +81,7 @@ Database:AddChain(Chain.OldHatreds, {
             id = 74946,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -90,7 +89,7 @@ Database:AddChain(Chain.OldHatreds, {
             id = 72594,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -98,7 +97,7 @@ Database:AddChain(Chain.OldHatreds, {
             id = 72663,
             x = 0,
             connections = {
-                1, 2, 
+                1, 2,
             },
         },
         {
@@ -106,14 +105,14 @@ Database:AddChain(Chain.OldHatreds, {
             id = 72599,
             x = -1,
             connections = {
-                2, 
+                2,
             },
         },
         {
             type = "quest",
             id = 72600,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -121,7 +120,7 @@ Database:AddChain(Chain.OldHatreds, {
             id = 72601,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -129,7 +128,7 @@ Database:AddChain(Chain.OldHatreds, {
             id = 72602,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -137,7 +136,7 @@ Database:AddChain(Chain.OldHatreds, {
             id = 72603,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -145,7 +144,7 @@ Database:AddChain(Chain.OldHatreds, {
             id = 72604,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -153,7 +152,7 @@ Database:AddChain(Chain.OldHatreds, {
             id = 72605,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -161,7 +160,7 @@ Database:AddChain(Chain.OldHatreds, {
             id = 72606,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -169,7 +168,7 @@ Database:AddChain(Chain.OldHatreds, {
             id = 72607,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -177,7 +176,7 @@ Database:AddChain(Chain.OldHatreds, {
             id = 72609,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -185,7 +184,7 @@ Database:AddChain(Chain.OldHatreds, {
             id = 72611,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -224,7 +223,7 @@ Database:AddChain(Chain.ReturnToTheReach, {
             id = 74381,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -232,7 +231,7 @@ Database:AddChain(Chain.ReturnToTheReach, {
             id = 73076,
             x = 0,
             connections = {
-                1, 2, 3, 
+                1, 2, 3,
             },
         },
         {
@@ -240,21 +239,21 @@ Database:AddChain(Chain.ReturnToTheReach, {
             id = 73157,
             x = -2,
             connections = {
-                3, 
+                3,
             },
         },
         {
             type = "quest",
             id = 74769,
             connections = {
-                2, 
+                2,
             },
         },
         {
             type = "quest",
             id = 75050,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -263,7 +262,7 @@ Database:AddChain(Chain.ReturnToTheReach, {
             x = 0,
             breadcrumb = true,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -271,7 +270,7 @@ Database:AddChain(Chain.ReturnToTheReach, {
             id = 72712,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -279,7 +278,7 @@ Database:AddChain(Chain.ReturnToTheReach, {
             id = 72713,
             x = 0,
             connections = {
-                2, 
+                2,
             },
         },
         {
@@ -292,7 +291,7 @@ Database:AddChain(Chain.ReturnToTheReach, {
             id = 72545,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -300,7 +299,7 @@ Database:AddChain(Chain.ReturnToTheReach, {
             id = 73094,
             x = 0,
             connections = {
-                1, 2, 
+                1, 2,
             },
         },
         {
@@ -308,14 +307,14 @@ Database:AddChain(Chain.ReturnToTheReach, {
             id = 72715,
             x = -1,
             connections = {
-                2, 
+                2,
             },
         },
         {
             type = "quest",
             id = 72714,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -323,7 +322,7 @@ Database:AddChain(Chain.ReturnToTheReach, {
             id = 73137,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -331,7 +330,7 @@ Database:AddChain(Chain.ReturnToTheReach, {
             id = 72717,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -380,7 +379,7 @@ Database:AddChain(Chain.ZskeraVaults, {
             id = 199201,
             x = -1,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -388,7 +387,7 @@ Database:AddChain(Chain.ZskeraVaults, {
             id = 73160,
             x = -1,
             connections = {
-                2, 
+                2,
             },
         },
         {
@@ -397,7 +396,7 @@ Database:AddChain(Chain.ZskeraVaults, {
             x = -3,
             aside = true,
             connections = {
-                4, 
+                4,
             },
         },
         {
@@ -405,14 +404,14 @@ Database:AddChain(Chain.ZskeraVaults, {
             id = 73159,
             x = -1,
             connections = {
-                3, 4, 5, 
+                3, 4, 5,
             },
         },
         {
             type = "object",
             id = 385952,
             connections = {
-                4, 
+                4,
             },
         },
         {
@@ -421,7 +420,7 @@ Database:AddChain(Chain.ZskeraVaults, {
             x = 3,
             aside = true,
             connections = {
-                4, 
+                4,
             },
         },
         {
@@ -434,14 +433,14 @@ Database:AddChain(Chain.ZskeraVaults, {
             type = "quest",
             id = 72953,
             connections = {
-                3, 
+                3,
             },
         },
         {
             type = "quest",
             id = 73155,
             connections = {
-                3, 
+                3,
             },
         },
         {
@@ -449,7 +448,7 @@ Database:AddChain(Chain.ZskeraVaults, {
             id = 74442,
             aside = true,
             connections = {
-                3, 
+                3,
             },
         },
         {
@@ -467,7 +466,7 @@ Database:AddChain(Chain.ZskeraVaults, {
             id = 74443,
             aside = true,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -513,7 +512,7 @@ Database:AddChain(Chain.AcademicAcquisitions, {
             id = 189401,
             x = 0,
             connections = {
-                1, 2, 
+                1, 2,
             },
         },
         {
@@ -521,14 +520,14 @@ Database:AddChain(Chain.AcademicAcquisitions, {
             id = 72588,
             x = -1,
             connections = {
-                2, 
+                2,
             },
         },
         {
             type = "quest",
             id = 72589,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -538,7 +537,6 @@ Database:AddChain(Chain.AcademicAcquisitions, {
         },
     },
 })
-
 BtWQuestsDatabase:AddExpansionItems(EXPANSION_ID, {
     {
         type = "chain",
@@ -557,4 +555,3 @@ BtWQuestsDatabase:AddExpansionItems(EXPANSION_ID, {
         id = Chain.AcademicAcquisitions,
     },
 })
-

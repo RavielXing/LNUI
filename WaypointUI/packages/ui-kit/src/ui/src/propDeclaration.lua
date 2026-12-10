@@ -8,11 +8,9 @@ local UIKit_Primitives_Frame = env.modules:Import("packages\\ui-kit\\primitives\
 local UIKit_UI_Scanner = env.modules:Import("packages\\ui-kit\\ui\\scanner")
 local UIKit_Renderer_Background = env.modules:Import("packages\\ui-kit\\renderer\\background")
 local React = env.modules:Import("packages\\react")
-
 local type = type
 local unpack = unpack
 local FrameProps = UIKit_Primitives_Frame.FrameProps
-
 local reactKeyCache = setmetatable({}, {
     __index = function(self, propName)
         local keys = {
@@ -21,17 +19,20 @@ local reactKeyCache = setmetatable({}, {
             index = "uk_prop_REACT_" .. propName .. "_INDEX"
         }
         self[propName] = keys
+
         return keys
     end
 })
 
 local function ResolveFrameReference(frameOrId)
+
     if type(frameOrId) ~= "string" then
         return frameOrId
     end
 
     if UIKit_TagManager.IsGroupCaptureString(frameOrId) then
         local resolvedId, resolvedGroupId = UIKit_TagManager.ReadGroupCaptureString(frameOrId)
+
         return UIKit_TagManager.GetElementById(resolvedId, resolvedGroupId)
     end
 
@@ -53,11 +54,14 @@ local function HandleReact(frame, value, propName, argumentIndex)
             end
 
             local changeIndex = value:OnChange(function(self)
+
                 if argumentIndex then
                     local args = frame[keyArgs] or {}
+
                     for i = 1, argumentIndex do
                         args[i] = nil
                     end
+
                     args[argumentIndex] = self
                     frame[propName](unpack(args))
                 else
@@ -72,6 +76,7 @@ local function HandleReact(frame, value, propName, argumentIndex)
     end
 
     local existingReactVar = frame[keyProp]
+
     if existingReactVar and frame[keyIndex] then
         existingReactVar:OffChange(frame[keyIndex])
     end
@@ -94,7 +99,6 @@ end
 local function IsScrollContainerExtension(frameType)
     return frameType == "ScrollBar" or frameType == "ScrollContainerEdge"
 end
-
 do
     FrameProps["id"] = function(frame, value, groupID)
         UIKit_TagManager.Id.Add(frame, value, groupID)
@@ -108,11 +112,10 @@ do
     FrameProps["parent"] = function(frame, targetFrame)
         assert(targetFrame, "Invalid variable `parent`: target frame is required")
         targetFrame = ResolveFrameReference(targetFrame)
-
         local currentParent = frame:GetFrameParent()
         if currentParent == targetFrame then return end
-
         local actualParent = frame:GetParent()
+
         if actualParent and actualParent.uk_type then
             actualParent:RemoveFrameChild(frame)
         end
@@ -123,7 +126,6 @@ do
 
         frame:SetFrameParent(targetFrame)
         frame:SetParent(targetFrame)
-
         if frame.uk_prop_frameStrata then frame:frameStrata(frame.uk_prop_frameStrata) end
         if frame.uk_prop_frameLevel then frame:frameLevel(frame.uk_prop_frameLevel) end
     end
@@ -143,7 +145,6 @@ do
     FrameProps["frameStrata"] = function(frame, strata, level)
         assert(type(strata) == "string", "Invalid variable `frameStrata`: Must be of type `string`")
         if level then assert(type(level) == "number", "Invalid variable `frameLevel`: Must be of type `number`") end
-
         frame.uk_prop_frameStrata = strata
         frame:SetFrameStrata(strata)
         if level then frame:frameLevel(level) end
@@ -257,7 +258,6 @@ do
         assert(type(ignore) == "boolean", "Invalid variable `ignoreParentAlpha`: Must be of type `boolean`")
         frame:SetIgnoreParentAlpha(ignore)
     end
-
     do
         local function EnsureHandleTarget(frame)
             if frame.uk_prop_handleTarget then return end
@@ -334,6 +334,7 @@ do
         widthValue = HandleReact(frame, widthValue, "width")
         assert(type(widthValue) == "number" or widthValue == UIKit_Define.Percentage or widthValue == UIKit_Define.Fit or widthValue == UIKit_Define.Fill, "Invalid variable `width`: Must be of type `number`, `UIKit.Define.Percentage`, `UIKit.Define.Fit` or `UIKit.Define.Fill`")
         frame.uk_prop_width = widthValue
+
         if type(widthValue) == "number" then
             frame:SetWidth(widthValue)
             UIKit_UI_Scanner.ScanFrameFromUserUpdate(frame)
@@ -344,6 +345,7 @@ do
         heightValue = HandleReact(frame, heightValue, "height")
         assert(type(heightValue) == "number" or heightValue == UIKit_Define.Percentage or heightValue == UIKit_Define.Fit or heightValue == UIKit_Define.Fill, "Invalid variable `height`: Must be of type `number`, `UIKit.Define.Percentage`, `UIKit.Define.Fit` or `UIKit.Define.Fill`")
         frame.uk_prop_height = heightValue
+
         if type(heightValue) == "number" then
             frame:SetHeight(heightValue)
             UIKit_UI_Scanner.ScanFrameFromUserUpdate(frame)
@@ -352,40 +354,52 @@ do
 
     FrameProps["minWidth"] = function(frame, minWidthValue)
         minWidthValue = HandleReact(frame, minWidthValue, "minWidth")
+
         if minWidthValue == nil then
             frame.uk_prop_minWidth = nil
+
             return
         end
+
         assert(type(minWidthValue) == "number" or minWidthValue == UIKit_Define.Percentage, "Invalid variable `minWidth`: Must be of type `number` or `UIKit.Define.Percentage`")
         frame.uk_prop_minWidth = minWidthValue
     end
 
     FrameProps["minHeight"] = function(frame, minHeightValue)
         minHeightValue = HandleReact(frame, minHeightValue, "minHeight")
+
         if minHeightValue == nil then
             frame.uk_prop_minHeight = nil
+
             return
         end
+
         assert(type(minHeightValue) == "number" or minHeightValue == UIKit_Define.Percentage, "Invalid variable `minHeight`: Must be of type `number` or `UIKit.Define.Percentage`")
         frame.uk_prop_minHeight = minHeightValue
     end
 
     FrameProps["maxWidth"] = function(frame, maxWidthValue)
         maxWidthValue = HandleReact(frame, maxWidthValue, "maxWidth")
+
         if maxWidthValue == nil then
             frame.uk_prop_maxWidth = nil
+
             return
         end
+
         assert(type(maxWidthValue) == "number" or maxWidthValue == UIKit_Define.Percentage, "Invalid variable `maxWidth`: Must be of type `number` or `UIKit.Define.Percentage`")
         frame.uk_prop_maxWidth = maxWidthValue
     end
 
     FrameProps["maxHeight"] = function(frame, maxHeightValue)
         maxHeightValue = HandleReact(frame, maxHeightValue, "maxHeight")
+
         if maxHeightValue == nil then
             frame.uk_prop_maxHeight = nil
+
             return
         end
+
         assert(type(maxHeightValue) == "number" or maxHeightValue == UIKit_Define.Percentage, "Invalid variable `maxHeight`: Must be of type `number` or `UIKit.Define.Percentage`")
         frame.uk_prop_maxHeight = maxHeightValue
     end
@@ -401,10 +415,13 @@ do
     end
 
     FrameProps["size"] = function(frame, widthValue, heightValue)
+
         if widthValue == UIKit_Define.Fill then
             frame.uk_prop_fill = widthValue
+
             return
         end
+
         frame:width(widthValue)
         frame:height(heightValue)
     end
@@ -502,23 +519,26 @@ do
     end
 
     FrameProps["_Render"] = function(frame)
+
         if not frame.uk_prop_rendered then
             frame.uk_prop_rendered = true
             UIKit_UI_Scanner.SetupFrame(frame)
             UIKit_UI_Scanner.SetupFrameRecursive(frame)
         end
+
         UIKit_Renderer.Scanner.ScanFrame(frame)
     end
 
     FrameProps["_Rerender"] = function(frame)
+
         if not frame.uk_prop_rendered then
             frame.uk_prop_rendered = true
             UIKit_UI_Scanner.SetupFrame(frame)
         end
+
         UIKit_Renderer.Scanner.ScanFrameOnly(frame)
     end
 end
-
 do
     FrameProps["layoutGrow"] = function(frame, growValue)
         growValue = HandleReact(frame, growValue, "layoutGrow")
@@ -531,7 +551,6 @@ do
         assert(type(push) == "boolean", "Invalid variable `layoutPushH`: Must be of type `boolean`")
         if frame.uk_prop_layoutPushH == push then return end
         frame.uk_prop_layoutPushH = push
-
         local parent = frame.uk_parent
         if parent and parent.uk_type == "LayoutHorizontal" then parent:_Render() end
     end
@@ -541,7 +560,6 @@ do
         assert(type(push) == "boolean", "Invalid variable `layoutPushV`: Must be of type `boolean`")
         if frame.uk_prop_layoutPushV == push then return end
         frame.uk_prop_layoutPushV = push
-
         local parent = frame.uk_parent
         if parent and parent.uk_type == "LayoutVertical" then parent:_Render() end
     end
@@ -606,12 +624,10 @@ do
         frame.uk_LayoutGridRows = rowCount
     end
 end
-
 do
     FrameProps["scrollDirection"] = function(frame, scrollDir)
         local frameType = frame.uk_type
         assert(IsScrollContainerExtension(frameType) or IsScrollContainer(frameType), "Invalid variable `scrollDirection`: Must be called on `ScrollBar` or `ScrollContainerEdge` or `ScrollContainer` or `LazyScrollContainer`")
-
         local isVertical = scrollDir == "VERTICAL" or scrollDir == "BOTH"
         local isHorizontal = scrollDir == "HORIZONTAL" or scrollDir == "BOTH"
 
@@ -688,7 +704,6 @@ do
         frame:SetLinkedScrollContainer(targetFrame)
     end
 end
-
 do
     FrameProps["text"] = function(frame, textValue)
         textValue = HandleReact(frame, textValue, "text")
@@ -701,6 +716,7 @@ do
         fontPath = HandleReact(frame, fontPath, "font")
         assert(IsTextOrInput(frame.uk_type), "Invalid variable `font`: Must be called on `Text` or `Input`")
         assert(type(fontPath) == "string", "Invalid variable `font`: Must be a string")
+
         if frame.uk_type == "Input" then
             local _, fontSize, fontFlags = frame:GetFont()
             frame:SetFont(fontPath, fontSize, fontFlags)
@@ -894,7 +910,6 @@ do
         frame:SetPlaceholderFontFlags(fontFlags)
     end
 end
-
 do
     FrameProps["linearSliderOrientation"] = function(frame, sliderOrientation)
         sliderOrientation = HandleReact(frame, sliderOrientation, "linearSliderOrientation")
@@ -933,7 +948,6 @@ do
         thumb:AwaitSetPropagateMouseMotion(propagate)
     end
 end
-
 do
     FrameProps["onEnter"] = function(frame, callback)
         assert(frame.uk_type == "HitRect", "Invalid variable `onEnter`: Must be called on `HitRect`")
@@ -955,7 +969,6 @@ do
         frame:AddOnMouseUp(callback)
     end
 end
-
 do
     local function IsPoolableView(frameType)
         return frameType == "List" or frameType == "LazyScrollContainer"
@@ -989,6 +1002,7 @@ end
 local function MakeChainable(handler)
     return function(frame, ...)
         handler(frame, ...)
+
         return frame
     end
 end

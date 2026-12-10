@@ -1,13 +1,4 @@
-﻿
-
-
-
-
-
-
-
-
-local function PawnUseThisLocalization()
+﻿local function PawnUseThisLocalization()
 PawnLocal =
 {
 	["AverageItemLevelIgnoringRarityTooltipLine"] = "平均物品等级",
@@ -65,11 +56,11 @@ PawnLocal =
 	["UnusableStatMessage"] = "   -- %s 为无用的, 所以停止.",
 	["Usage"] = [=[Pawn 作者： Vger-Azjol-Nerub
 网址：www.vgermods.com
- 
+
 /pawn -- 显示或隐藏Pawn的界面
 /pawn debug [ on | off ] -- 调试信息
 /pawn backup -- 备份你的所有属性权重项目数据
- 
+
 想查看更多关于Pawn的信息，请查看Pawn插件文件夹里的(Readme.md) 文件。]=],
 	["ValueCalculationMessage"] = "   %g %s x %g each = %g",
 	["VisibleScalesHeader"] = "%s的属性权重",
@@ -470,7 +461,6 @@ Pawn插件默认已经参考AskMrRobot给所有职业的专精建立了标准评
 		["ValuesWelcomeReadOnly"] = "已被选择的该属性权重不能被更改.若你想改变这些数值,请去属性权重页面生成一份备份或者启用一个新的属性权重.",
 	}
 }
-
 PawnLocal.TooltipParsing = {
 	["Agility"] = "^%+?# 敏捷$",
 	["AllResist"] = "^%+?# 所有抗性$",
@@ -712,10 +702,7 @@ PawnLocal.TooltipParsing = {
 	["WeaponDamageShadowExact"] = "^# 点暗影伤害$",
 }
 
-
-
 if PawnCore.IsClassic or PawnCore.IsForever or PawnCore.IsBurningCrusade or PawnCore.IsWrath or PawnCore.IsCataclysm or PawnCore.IsMists then
-
 	local TooltipParsing_Classic =
 	{
 		["WeaponDamage"] = "^# %- #伤害$",
@@ -733,30 +720,28 @@ if PawnCore.IsClassic or PawnCore.IsForever or PawnCore.IsBurningCrusade or Pawn
 		["WeaponDamageShadow"] = "^# %- #暗影伤害$",
 		["WeaponDamageShadowExact"] = "^# 暗影伤害$",
 	}
-
 	local Key, NewString
+
 	for Key, NewString in pairs(TooltipParsing_Classic) do
 		PawnLocal.TooltipParsing[Key] = NewString
 	end
 end
 
 if PawnCore.IsBurningCrusade or PawnCore.IsWrath or PawnCore.IsCataclysm or PawnCore.IsMists then
-
 	local TooltipParsing_BurningCrusade =
 	{
 		["Block"] = "^#格挡$",
 		["BlockValue"] = "^装备： 使你的盾牌格挡值提高#点。$",
 		["SpellHit"] = "^装备： 法术命中等级提高#点。$",
 	}
-
 	local Key, NewString
+
 	for Key, NewString in pairs(TooltipParsing_BurningCrusade) do
 		PawnLocal.TooltipParsing[Key] = NewString
 	end
 end
 
 if PawnCore.IsForever then
-
 	local TooltipParsing_Forever =
 	{
 		["ArcaneSpellDamage2"] = "^装备：使奥术法术和效果所造成的伤害提高最多#点。$",
@@ -773,8 +758,8 @@ if PawnCore.IsForever then
 		["SpellDamageAndHealing"] = "^装备：使所有法术和魔法效果造成的治疗效果提高最多#点，伤害提高最多#点。$",
 		["SpellDamage3"] = "^装备：提高法术和魔法效果所造成的伤害和治疗效果，最多#点。$",
 	}
-
 	local Key, NewString
+
 	for Key, NewString in pairs(TooltipParsing_Forever) do
 		PawnLocal.TooltipParsing[Key] = NewString
 	end
@@ -849,9 +834,7 @@ PawnLocal.Specs =
         { Name="增辉", Icon=5198700, Role="DAMAGER" },
     },
 }
-
 end
-
 
 PawnUseThisLocalization()
 PawnUseThisLocalization = nil

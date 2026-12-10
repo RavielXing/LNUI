@@ -1,7 +1,6 @@
 local BFBM = select(2, ...)
 local L = BFBM.L
 local AF = _G.AbstractFramework
-
 local mainFrame = AF.CreateHeaderedFrame(AF.UIParent, "BFBMMainFrame", L["BFBlackMarket"], 300, 375)
 mainFrame:SetPoint("CENTER")
 
@@ -14,7 +13,6 @@ local function InitFrameWidgets()
         local qrCodeButton = AF.CreateButton(BFBMMainFrame.header, nil, "accent", 20, 20)
         AF.SetPoint(qrCodeButton, "BOTTOMRIGHT", BFBMMainFrame.header.closeBtn, "BOTTOMLEFT", 1, 0)
         AF.SetPoint(aboutButton, "BOTTOMRIGHT", qrCodeButton, "BOTTOMLEFT", 1, 0)
-
         qrCodeButton:SetTexture(AF.GetIcon("QR_Code"), {14, 14})
         qrCodeButton:SetOnClick(function()
             BFBM_DB.qrCodeViewed = true
@@ -63,11 +61,14 @@ local function InitFrameWidgets()
 end
 
 local init
+
 function BFBM.ToggleMainFrame()
+
     if not init then
         mainFrame:UpdatePixels()
         InitFrameWidgets()
         init = true
     end
+
     mainFrame:Toggle()
 end

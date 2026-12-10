@@ -1,11 +1,7 @@
-
 local ADDON_NAME, ns = ...
 local Map = ns.Map
-
 local SkyridingRace = ns.node.SkyridingRace
-
 local Achievement = ns.reward.Achievement
-
 local HellfirePeninsula = ns.maps[100] or Map({id = 100, settings = true})
 local Zangarmarsh = ns.maps[102] or Map({id = 102, settings = true})
 local BladesEdge = ns.maps[105] or Map({id = 105, settings = true})
@@ -36,7 +32,6 @@ HellfirePeninsula.nodes[75514425] = SkyridingRace({
     reverse = {2630, 75, 72},
     rewards = Outland_Rewards(1)
 })
-
 Zangarmarsh.nodes[36923719] = SkyridingRace({
     label = '{quest:77169}',
     normal = {2601, 80, 75},
@@ -44,7 +39,6 @@ Zangarmarsh.nodes[36923719] = SkyridingRace({
     reverse = {2631, 73, 70},
     rewards = Outland_Rewards(2)
 })
-
 BladesEdge.nodes[61032759] = SkyridingRace({
     label = '{quest:77205}',
     normal = {2602, 80, 75},
@@ -52,7 +46,6 @@ BladesEdge.nodes[61032759] = SkyridingRace({
     reverse = {2632, 78, 75},
     rewards = Outland_Rewards(3)
 })
-
 ShadowmoonValley.nodes[61734841] = SkyridingRace({
     label = '{quest:77346}',
     normal = {2608, 75, 70},
@@ -60,7 +53,6 @@ ShadowmoonValley.nodes[61734841] = SkyridingRace({
     reverse = {2638, 66, 63},
     rewards = Outland_Rewards(9)
 })
-
 ShadowmoonValley.nodes[51014006] = SkyridingRace({
     label = '{quest:77684}',
     normal = {2612, 82, 77},
@@ -68,7 +60,6 @@ ShadowmoonValley.nodes[51014006] = SkyridingRace({
     reverse = {2642, 79, 76},
     rewards = Outland_Rewards(13)
 })
-
 Nagrand.nodes[58267599] = SkyridingRace({
     label = '{quest:77238}',
     normal = {2603, 69, 64},
@@ -76,7 +67,6 @@ Nagrand.nodes[58267599] = SkyridingRace({
     reverse = {2633, 61, 58},
     rewards = Outland_Rewards(4)
 })
-
 Nagrand.nodes[29472503] = SkyridingRace({
     label = '{quest:77589}',
     normal = {2610, 85, 80},
@@ -84,7 +74,6 @@ Nagrand.nodes[29472503] = SkyridingRace({
     reverse = {2640, 76, 73},
     rewards = Outland_Rewards(11)
 })
-
 local ShattrathCitySashay = SkyridingRace({
     label = '{quest:77322}',
     normal = {2607, 80, 75},
@@ -93,9 +82,7 @@ local ShattrathCitySashay = SkyridingRace({
     rewards = Outland_Rewards(8),
     parent = TerokkarForest.id
 })
-
 Shattrath.nodes[71317061] = ShattrathCitySashay
-
 local RazorthornRiseRush = SkyridingRace({
     label = '{quest:77260}',
     normal = {2604, 72, 67},
@@ -104,9 +91,7 @@ local RazorthornRiseRush = SkyridingRace({
     rewards = Outland_Rewards(5),
     parent = TerokkarForest.id
 })
-
 HellfirePeninsula.nodes[32657707] = RazorthornRiseRush
-
 TerokkarForest.nodes[42256788] = SkyridingRace({
     label = '{quest:77264}',
     normal = {2605, 78, 73},
@@ -114,7 +99,6 @@ TerokkarForest.nodes[42256788] = SkyridingRace({
     reverse = {2635, 73, 70},
     rewards = Outland_Rewards(6)
 })
-
 TerokkarForest.nodes[67256586] = SkyridingRace({
     label = '{quest:77645}',
     normal = {2611, 75, 70},
@@ -122,7 +106,6 @@ TerokkarForest.nodes[67256586] = SkyridingRace({
     reverse = {2641, 66, 63},
     rewards = Outland_Rewards(12)
 })
-
 Netherstorm.nodes[51204193] = SkyridingRace({
     label = '{quest:77398}',
     normal = {2609, 120, 115},
@@ -130,7 +113,6 @@ Netherstorm.nodes[51204193] = SkyridingRace({
     reverse = {2639, 113, 110},
     rewards = Outland_Rewards(10)
 })
-
 Netherstorm.nodes[68894774] = SkyridingRace({
     label = '{quest:77278}',
     normal = {2606, 105, 100},
@@ -138,7 +120,6 @@ Netherstorm.nodes[68894774] = SkyridingRace({
     reverse = {2636, 91, 88},
     rewards = Outland_Rewards(7)
 })
-
 local OUTLAND_POIS = {
     [7589] = HellfirePeninsula.nodes[75514425],
     [7590] = Zangarmarsh.nodes[36923719],
@@ -154,6 +135,5 @@ local OUTLAND_POIS = {
     [7600] = TerokkarForest.nodes[67256586],
     [7601] = ShadowmoonValley.nodes[51014006]
 }
-
 ns.hooks.skyridingrace.Add(ns.groups.SKYRIDING_RACE, OUTLAND_POIS,
     {showNote = true})

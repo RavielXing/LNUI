@@ -4,9 +4,7 @@ local C = rematch.constants
 local settings = rematch.settings
 rematch.titlebar = rematch.frame.TitleBar
 rematch.frame:Register("titlebar")
-
 local collapseOnEscLists = {}
-
 rematch.events:Register(rematch.titlebar,"PLAYER_LOGIN",function(self)
     self.Title:SetText(L["Rematch"])
 end)
@@ -22,6 +20,7 @@ function rematch.titlebar:Configure()
     self.PrevModeButton:SetShown(showView)
     self.NextModeButton:SetShown(showView)
     self.MinimizeButton:SetShown(showMinimize)
+
     if settings.Anchor=="BOTTOMRIGHT" or settings.Anchor=="TOPRIGHT" then
         self.PrevModeButton:SetEnabled(mode>0 and mode<3)
         self.NextModeButton:SetEnabled(mode>1 and mode<4)
@@ -29,6 +28,7 @@ function rematch.titlebar:Configure()
         self.PrevModeButton:SetEnabled(mode>1 and mode<4)
         self.NextModeButton:SetEnabled(mode>0 and mode<3)
     end
+
     self.CloseButton:SetScript("OnKeyDown",self.CloseButton.OnKeyDown)
 end
 
@@ -53,9 +53,11 @@ end
 
 function rematch.titlebar.PrevModeButton:OnClick()
     local mode = rematch.layout:GetMode(C.CURRENT)
+
     if not mode then
         return
     end
+
     if (settings.Anchor=="BOTTOMRIGHT" or settings.Anchor=="TOPRIGHT") and mode<3 then
         rematch.layout:ChangeMode(mode + 1)
         PlaySound(C.SOUND_PANEL_TAB)
@@ -67,9 +69,11 @@ end
 
 function rematch.titlebar.NextModeButton:OnClick()
     local mode = rematch.layout:GetMode(C.CURRENT)
+
     if not mode then
         return
     end
+
     if (settings.Anchor=="BOTTOMRIGHT" or settings.Anchor=="TOPRIGHT") and mode>1 then
         rematch.layout:ChangeMode(mode-1)
         PlaySound(C.SOUND_PANEL_TAB)
@@ -81,6 +85,7 @@ end
 
 function rematch.titlebar.CloseButton:OnKeyDown(key)
     local propagate = true
+
     if key==GetBindingKey("TOGGLEGAMEMENU") then
         if settings.CollapseOnEsc then
             if #collapseOnEscLists==0 then
@@ -88,6 +93,7 @@ function rematch.titlebar.CloseButton:OnKeyDown(key)
                 tinsert(collapseOnEscLists,rematch.teamsPanel.List)
                 tinsert(collapseOnEscLists,rematch.targetsPanel.List)
             end
+
             for _,list in ipairs(collapseOnEscLists) do
                 if list:IsVisible() and list:IsAnyExpanded() then
                     list:ToggleAllHeaders()
@@ -95,6 +101,7 @@ function rematch.titlebar.CloseButton:OnKeyDown(key)
                 end
             end
         end
+
         if propagate and not rematch.journal:IsActive() then
             if rematch.layout:GetMode(C.CURRENT)~=0 and not settings.LockDrawer then
                 rematch.frame:ToggleMinimized()
@@ -105,5 +112,6 @@ function rematch.titlebar.CloseButton:OnKeyDown(key)
             end
         end
     end
+
     self:SetPropagateKeyboardInput(propagate)
 end

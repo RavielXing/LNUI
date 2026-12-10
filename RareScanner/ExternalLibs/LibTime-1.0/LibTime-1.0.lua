@@ -1,18 +1,6 @@
-
---[[
-Name: LibTime-1.0
-Revision: $Revision: r41 $
-Author: Hizuro (hizuro@gmx.net)
-Description: A little library around date, time and GetGameTime and more...
-Dependencies: LibStub
-License: GPL v3
-]]
-
 local MAJOR, MINOR = "LibTime-1.0", tonumber((gsub("r41","r",""))) or 999;
 local lib = LibStub:NewLibrary(MAJOR, MINOR);
-
 if not lib then return; end
-
 local GetGameTime, date, time, _G = GetGameTime, date, time, _G;
 local RequestTimePlayed,strsplit,ipairs = RequestTimePlayed,strsplit,ipairs;
 local tonumber,tinsert,unpack = tonumber,tinsert,unpack;
@@ -22,9 +10,7 @@ local IsPlayerLoggedIn,IsPlayedTimeRequested = false,false;
 local playedTotal, playedLevel, playedSession;
 local realmTimeSyncTicker,chatFrames,UnregisterEvent,RegisterEvent
 local events = {};
-
-lib.countryLocalizedNames = {}; -- filled on end of the file
-
+lib.countryLocalizedNames = {};
 local countries = {};
 local countryNames = {};
 local countryList = {
@@ -44,22 +30,23 @@ local countryList = {
 	"Western European;0;1","Western Indonesian;7;0","Western Kazakhstan;5;0","West Samoa;13;1","Yakutsk;10;0","Yap;10;0","Yekaterinburg;6;0"
 };
 
-
---[[ internal event and update functions ]]--
-
 local function toggleChatFramesTimePlayedMsgEvent()
+
 	if not UnregisterEvent then
 		local mt = getmetatable(_G["ChatFrame1"]).__index;
+
 		if mt and mt.UnregisterEvent then
 			UnregisterEvent = mt.UnregisterEvent;
 			RegisterEvent = mt.RegisterEvent;
 		end
 	end
+
 	if not chatFrames then
-		-- unregister TIME_PLAYED_MSG to hide played time message in chat
 		chatFrames = {};
+
 		for i=1, 10 do
 			local frame = _G["ChatFrame"..i];
+
 			if frame and frame.messageTypeList then
 				for _, group in ipairs(frame.messageTypeList) do
 					if group=="SYSTEM" then
@@ -70,24 +57,24 @@ local function toggleChatFramesTimePlayedMsgEvent()
 			end
 		end
 	else
-		-- re register event TIME_PLAYED_MSG
 		for i=1, #chatFrames do
 			if _G["ChatFrame"..chatFrames[i]] then
 				RegisterEvent(_G["ChatFrame"..chatFrames[i]],"TIME_PLAYED_MSG");
 			end
 		end
+
 		chatFrames = nil
 	end
 end
 
 local function DoRequestTimePlayed()
-	-- played time already known
+
 	if playedTotal then
 		return
 	end
-	-- disable played message output in chat windows
+
 	toggleChatFramesTimePlayedMsgEvent();
-	-- request /played if event PLAYER_LOGIN already fired
+
 	if IsPlayerLoggedIn then
 		RequestTimePlayed();
 	end
@@ -95,6 +82,7 @@ end
 
 local function realmTimeSyncTickerFunc()
 	local hours, minutes, seconds = GetGameTime();
+
 	if minute~=minutes then
 		minute = nil;
 		local t = date("*t");
@@ -105,23 +93,26 @@ local function realmTimeSyncTickerFunc()
 end
 
 function events.PLAYER_LOGIN()
+
 	for index,data in ipairs(countryList) do
 		local name,shift,dst = strsplit(";",data);
 		countries[index] = {name=lib.countryLocalizedNames[name] or name,timeshift=tonumber(shift),dst=dst==1};
 		countryNames[index] = lib.countryLocalizedNames[name] or name;
 	end
-	countryList=nil;
 
+	countryList=nil;
 	local hours, minutes, seconds = GetGameTime();
 	playedSession = time();
+
 	if tonumber(seconds) then
-		-- YEAH! Surprise! GetGameTime returns time "with seconds"... [maybe in future? ^_^]
 		lib.GetGameTime = GetGameTime;
 	else
 		minute = minutes;
 		realmTimeSyncTicker = C_Timer.NewTicker(0.5,realmTimeSyncTickerFunc);
 	end
+
 	IsPlayerLoggedIn=true;
+
 	if IsPlayedTimeRequested then
 		DoRequestTimePlayed()
 	end
@@ -129,14 +120,16 @@ end
 
 function events.TIME_PLAYED_MSG(...)
 	playedTotal, playedLevel = ...;
+
 	if chatFrames and #chatFrames>0 then
-		-- reenable played time messages in chat windows
 		toggleChatFramesTimePlayedMsgEvent();
 	end
+
 	UIParent:UnregisterEvent("TIME_PLAYED_MSG");
 end
 
 UIParent:HookScript("OnEvent",function(self,event,...)
+
 	if events[event] then
 		events[event](...);
 		events[event]=nil;
@@ -145,128 +138,113 @@ end);
 
 UIParent:RegisterEvent("TIME_PLAYED_MSG");
 
-
---[[ library functions ]]--
 local function get_date(timeval,b24h,bUTC)
 	local datestr = (bUTC and "!" or "") .. (b24h and "%H:%M:%S" or "%I:%M:%S:%p");
 	local t = {strsplit(":",date(datestr,timeval))};
+
 	return tonumber(t[1]),tonumber(t[2]),tonumber(t[3]), t[4];
 end
 
-
---- GetGameTime
--- @param b24hours [bool]
--- @param inSeconds [bool]
--- @return hours, minutes, seconds, boolSecondsSynced
 function lib.GetGameTime(b24hours,inSeconds)
+
 	if realmTime then
 		local t = time()-realmTime;
+
 		if inSeconds==true then
 			return t,(minute==nil);
 		end
+
 		local H,M,S,P = get_date(t,b24hours);
+
 		return H,M,S,P,(minute==nil)
 	end
+
 	if inSeconds==true then
 		return time();
 	end
+
 	return lib.GetLocalTime(b24hours);
 end
 
-
---- GetLocalTime
--- @param b24hours [bool]
--- @return hours, minutes, seconds
 function lib.GetLocalTime(b24hours)
 	return get_date(nil,b24hours);
 end
 
-
---- GetUTCTime
--- @param b24hours [bool]
--- @param inSeconds [bool]
--- @return hours, minutes, seconds
 function lib.GetUTCTime(b24hours,inSeconds)
+
 	if inSeconds==true then
 		return time(date("!*t"));
 	end
+
 	return get_date(nil,b24hours,true);
 end
 
-
---- GetCountryTime
--- @param country [string|number]
--- @param b24hours [bool]
--- @param inSeconds [bool]
--- @return hour, minute, second, country name
 function lib.GetCountryTime(countryId,b24hours,inSeconds)
 	assert(countryId and countries[countryId], "usage: <LibTime-1.0>.GetCountryTime(<iCountryId>[,<bInSeconds>])");
 	local country = countries[countryId];
 	local t = lib.GetUTCTime(true);
 	local l = date("*t");
+
 	if (l.isdst==true and country.dst==0) then
 		t = t - 3600;
 	elseif (l.isdst==false and country.dst==1) then
 		t = t + 3600;
 	end
+
 	t = t+(3600*country.timeshift);
+
 	if inSeconds==true then
 		return t, country.name;
 	end
+
 	local H,M,S,P = get_date(t,b24hours);
+
 	return H,M,S,P,country.name;
 end
 
-
---- ListCountries - plain list of countries. table index corresponding with neccessary countryId in other functions of this library
--- @return [table]
 function lib.iterateCountryList()
 	return ipairs(countryNames);
 end
 
-
---- GetPlayedTime - Get played time. Requires use of RequestPlayedTime.
--- @return playedTotal, playedLevel, playedSession
 function lib.GetPlayedTime()
 	local session = time()-playedSession;
+
 	if (playedTotal) then
 		return playedTotal+session, playedLevel+session, session;
 	end
+
 	return 0, 0, session;
 end
 
-
---- RequestPlayedTime - Now it is required to request played time before get it.
--- @return nil
 function lib.RequestPlayedTime()
+
 	if playedTotal then
-		return -- played time already known
+		return
 	end
-	-- request /played if event PLAYER_LOGIN already fired
+
 	if IsPlayerLoggedIn then
 		DoRequestTimePlayed();
-	else -- wait on event PLAYER_LOGIN for request from client api
+	else
 		IsPlayedTimeRequested = true;
 	end
 end
 
-
---- GetTimeString
--- @param name of time   <GameTime|LocalTime|UTCTime|CountryTime>
--- @param 24hours        [boolean] - optional, default = true
--- @param displaySeconds [boolean] - optional, default = false
--- @param countryId      [number]  - only for use with GetCountryTime
 function lib.GetTimeString(name,b24hours,displaySeconds,countryId)
 	assert(lib["Get"..name],"Usage: <LibTime-1.0>.GetTimeString(<GameTime|LocalTime|UTCTime|CountryTime>[,<b24hours>[,<bDisplaySeconds>[,<iCountryId>]]])");
+
 	if b24hours==nil then
 		b24hours = true;
 	end
+
 	local params = {b24hours};
+
 	if countryId then
 		tinsert(params,1,countryId);
 	end
+
 	local h,m,s,p,synced = lib["Get"..name](unpack(params));
 	local suffix = p and " "..p or "";
+
 	if (displaySeconds==true) then
 		if name=="GameTime" and not synced then
 			suffix = ":−−"..suffix;
@@ -274,25 +252,16 @@ function lib.GetTimeString(name,b24hours,displaySeconds,countryId)
 			return hms:format(h,m,s)..suffix;
 		end
 	end
+
 	return hm:format(h,m)..suffix;
 end
 
-
---- SuppressAllPlayedForSeconds - Deprecated!
 function lib.SuppressAllPlayedForSeconds()
 	print("LibTime-1.0:", " Warning. SuppressAllPlayedForSeconds function is deprecated. Will be removed soon.")
 end
-
-
---- Localizations
--- Do you want to help localize this library?
--- https://legacy.curseforge.com/wow/addons/libtime-1-0/localization
-
--- [Info]:
--- I don't like it really but this localization was made with google translation.
--- Do you found wrong translations please go to the curseforge localization page and add the correct translation.
 do
 	local L = lib.countryLocalizedNames;
+
 	if _G["LOCALE_deDE"] then
 		L["Afghanistan"] = "Afghanistan"
 		L["Alaska"] = "Alaska"
@@ -508,7 +477,6 @@ do
 		L["Tuvalu"] = "Tuvalu"
 		L["Ulaanbaatar"] = "Ulán Bator"
 		L["Uruguay"] = "Uruguay"
-		--L["US Central Standart Time (CST)"] = "EE.UU. Hora Estándar Central (CST)"
 		L["Uzbekistan"] = "Uzbekistán"
 		L["Vanuatu"] = "Vanuatu"
 		L["Venezuela"] = "Venezuela"
@@ -623,7 +591,6 @@ do
 		L["Tuvalu"] = "Tuvalu"
 		L["Ulaanbaatar"] = "Oulan-Bator"
 		L["Uruguay"] = "Uruguay"
-		--L["US Central Standart Time (CST)"] = "Heure normale du centre des États-Unis (CST)"
 		L["Uzbekistan"] = "Ouzbékistan"
 		L["Vanuatu"] = "Vanuatu"
 		L["Venezuela"] = "Venezuela"
@@ -738,7 +705,6 @@ do
 		L["Tuvalu"] = "Tuvalù"
 		L["Ulaanbaatar"] = "Ulan Bator"
 		L["Uruguay"] = "Uruguay"
-		--L["US Central Standart Time (CST)"] = "Ora standard centrale degli Stati Uniti (CST)"
 		L["Uzbekistan"] = "Uzbekistan"
 		L["Vanuatu"] = "Vanuatu"
 		L["Venezuela"] = "Venezuela"
@@ -853,7 +819,6 @@ do
 		L["Tuvalu"] = "투발루"
 		L["Ulaanbaatar"] = "울란바토르"
 		L["Uruguay"] = "우루과이"
-		--L["US Central Standart Time (CST)"] = "미국 중부 표준시(CST)"
 		L["Uzbekistan"] = "우즈베키스탄"
 		L["Vanuatu"] = "바누아투"
 		L["Venezuela"] = "베네수엘라"
@@ -968,7 +933,6 @@ do
 		L["Tuvalu"] = "Tuvalu"
 		L["Ulaanbaatar"] = "Ulaanbaatar"
 		L["Uruguay"] = "Uruguai"
-		--L["US Central Standart Time (CST)"] = "Horário Padrão Central dos EUA (CST)"
 		L["Uzbekistan"] = "Uzbequistão"
 		L["Vanuatu"] = "Vanuatu"
 		L["Venezuela"] = "Venezuela"
@@ -1083,7 +1047,6 @@ do
 		L["Tuvalu"] = "Тувалу"
 		L["Ulaanbaatar"] = "Улан-Батор"
 		L["Uruguay"] = "Уругвай"
-		--L["US Central Standart Time (CST)"] = "Центральное стандартное время США (CST)"
 		L["Uzbekistan"] = "Узбекистан"
 		L["Vanuatu"] = "Вануату"
 		L["Venezuela"] = "Венесуэла"

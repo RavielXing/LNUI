@@ -1,133 +1,126 @@
 local GetSpellName = C_Spell.GetSpellName
 
--- Range checks only need the spell in the book, castability would drop it over rage, stance or form at cache time
 local function spellKnown(spell)
 	local info = C_Spell.GetSpellInfo(spell)
+
 	return info and C_SpellBook.IsSpellInSpellBook(info.spellID) or false
 end
+
 local Range = {
 	friendly = {
 		["PRIEST"] = {
-			(GetSpellName(17)), -- Power Word: Shield
-			(GetSpellName(527)), -- Purify
+			(GetSpellName(17)),
+			(GetSpellName(527)),
 		},
 		["DRUID"] = {
-			(GetSpellName(774)), -- Rejuvenation
-			(GetSpellName(2782)), -- Remove Corruption
+			(GetSpellName(774)),
+			(GetSpellName(2782)),
 		},
-		["PALADIN"] = GetSpellName(19750), -- Flash of Light
-		["SHAMAN"] = GetSpellName(8004), -- Healing Surge
-		["WARLOCK"] = GetSpellName(5697), -- Unending Breath
-		--["DEATHKNIGHT"] = GetSpellName(61999), -- Raise Ally (resurrection only, nil on living targets)
-		["MONK"] = GetSpellName(115450), -- Detox
+		["PALADIN"] = GetSpellName(19750), 
+		["SHAMAN"] = GetSpellName(8004), 
+		["WARLOCK"] = GetSpellName(5697), 
+		["MONK"] = GetSpellName(115450), 
 		["MAGE"] = {
-			(GetSpellName(1459)), -- Arcane Intellect (works on any friendly target)
-			(GetSpellName(130)), -- Slow Fall (players only)
+			(GetSpellName(1459)),
+			(GetSpellName(130)),
 		},
-		["WARRIOR"] = GetSpellName(3411), -- Intervene
-		["EVOKER"] = GetSpellName(361469), -- Living Flame
-		--["ROGUE"] = GetSpellName(57934), -- Tricks of the Trade (100yd)
-		--["DEMONHUNTER"] = nil, 
+		["WARRIOR"] = GetSpellName(3411), 
+		["EVOKER"] = GetSpellName(361469), 
 	},
 	hostile = {
 		["DEATHKNIGHT"] = {
-			(GetSpellName(47541)), -- Death Coil
-			(GetSpellName(49576)), -- Death Grip
+			(GetSpellName(47541)),
+			(GetSpellName(49576)),
 		},
-		["DEMONHUNTER"] = GetSpellName(185123), -- Throw Glaive
-		["DRUID"] = GetSpellName(8921),  -- Moonfire
+		["DEMONHUNTER"] = GetSpellName(185123), 
+		["DRUID"] = GetSpellName(8921),  
 		["HUNTER"] = {
-			(GetSpellName(193455)), -- Cobra Shot
-			(GetSpellName(19434)), -- Aimed Short
-			(GetSpellName(193265)), -- Hatchet Toss
+			(GetSpellName(193455)),
+			(GetSpellName(19434)),
+			(GetSpellName(193265)),
 		},
 		["MAGE"] = {
-			(GetSpellName(116)), -- Frostbolt
-			(GetSpellName(30451)), -- Arcane Blast
-			(GetSpellName(133)), -- Fireball
+			(GetSpellName(116)),
+			(GetSpellName(30451)),
+			(GetSpellName(133)),
 		},
-		["MONK"] = GetSpellName(115546), -- Provoke
-		["PALADIN"] = GetSpellName(62124), -- Hand of Reckoning
-		["PRIEST"] = GetSpellName(585), -- Smite
+		["MONK"] = GetSpellName(115546), 
+		["PALADIN"] = GetSpellName(62124), 
+		["PRIEST"] = GetSpellName(585), 
 		["ROGUE"] = {
-			(GetSpellName(185565)), -- Poisoned Knife
-			(GetSpellName(185763)), -- Pistol Shot
-			(GetSpellName(114014)), -- Shuriken Toss
+			(GetSpellName(185565)),
+			(GetSpellName(185763)),
+			(GetSpellName(114014)),
 		},
-		["SHAMAN"] = GetSpellName(188196), -- Lightning Bolt
-		["WARLOCK"] = GetSpellName(686), -- Shadow Bolt
-		["WARRIOR"] = GetSpellName(355), -- Taunt
-		["EVOKER"] = GetSpellName(361469), -- Living Flame
+		["SHAMAN"] = GetSpellName(188196), 
+		["WARLOCK"] = GetSpellName(686), 
+		["WARRIOR"] = GetSpellName(355), 
+		["EVOKER"] = GetSpellName(361469), 
 	},
 }
 
--- Forever runs 1.x spell IDs, the retail lists resolve to nothing there
 local function spellNames(...)
 	local names = {}
+
 	for i = 1, select("#", ...) do
 		local name = GetSpellName((select(i, ...)))
 		if( name ) then table.insert(names, name) end
 	end
+
 	return names
 end
 
 if( ShadowUF.isForever ) then
 	Range.friendly = {
-		["PRIEST"] = spellNames(17, 2050, 139), -- Power Word: Shield, Lesser Heal, Renew
-		["DRUID"] = spellNames(774, 5185), -- Rejuvenation, Healing Touch
-		["PALADIN"] = spellNames(635, 19750), -- Holy Light, Flash of Light
-		["SHAMAN"] = spellNames(331, 8004), -- Healing Wave, Lesser Healing Wave
-		["WARLOCK"] = spellNames(5697), -- Unending Breath
-		["MAGE"] = spellNames(1459, 604), -- Arcane Intellect, Dampen Magic
+		["PRIEST"] = spellNames(17, 2050, 139), 
+		["DRUID"] = spellNames(774, 5185), 
+		["PALADIN"] = spellNames(635, 19750), 
+		["SHAMAN"] = spellNames(331, 8004), 
+		["WARLOCK"] = spellNames(5697), 
+		["MAGE"] = spellNames(1459, 604), 
 	}
-	-- Warriors, rogues and hunters only have melee or 8 yard minimum range abilities in 1.x, the interact fallback measures them better
 	Range.hostile = {
-		["DRUID"] = spellNames(8921), -- Moonfire
-		["MAGE"] = spellNames(133, 116, 5143), -- Fireball, Frostbolt, Arcane Missiles
-		["PALADIN"] = spellNames(879, 20271), -- Exorcism, Judgement
-		["PRIEST"] = spellNames(585, 589), -- Smite, Shadow Word: Pain
-		["SHAMAN"] = spellNames(403), -- Lightning Bolt
-		["WARLOCK"] = spellNames(686), -- Shadow Bolt
+		["DRUID"] = spellNames(8921), 
+		["MAGE"] = spellNames(133, 116, 5143), 
+		["PALADIN"] = spellNames(879, 20271), 
+		["PRIEST"] = spellNames(585, 589), 
+		["SHAMAN"] = spellNames(403), 
+		["WARLOCK"] = spellNames(686), 
 	}
 end
 
 ShadowUF:RegisterModule(Range, "range", ShadowUF.L["Range indicator"])
-
 local LSR = LibStub("SpellRange-1.0")
-
 local playerClass = select(2, UnitClass("player"))
 local rangeSpells = {}
-
 local UnitPhaseReason_o = UnitPhaseReason
 local UnitPhaseReason = function(unit)
 	local phase = UnitPhaseReason_o(unit)
-	-- Secret when the unit's identity is secret, comparing would error
 	if( issecretvalue and issecretvalue(phase) ) then return nil end
+
 	if (phase == Enum.PhaseReason.WarMode or phase == Enum.PhaseReason.ChromieTime or phase == Enum.PhaseReason.TimerunningHwt) and UnitIsVisible(unit) then
 		return nil
 	end
+
 	return phase
 end
 
 local scrub = scrubsecretvalues or function(v) return v end
 
-
 local function SafeIsSpellInRange(spell, unit)
     local ok, res = pcall(LSR.IsSpellInRange, spell, unit)
     if not ok or res == nil then return nil end
-    -- C_Spell.IsSpellInRange never returns secrets; direct comparison is safe.
+
     return res == 1
 end
-
 
 local function checkRange(self)
     local frame = self.parent
     local cfg = ShadowUF.db.profile.units[frame.unitType].range
     local inAlpha, oorAlpha = cfg.inAlpha, cfg.oorAlpha
-
-    -- The character's own spells measure in every context, the reaction helper never yields a secret
     local reaction = ShadowUF.GetUnitReactionState(frame.unitSUF)
     local spell
+
     if reaction == "assist" then
         spell = rangeSpells.friendly
     elseif reaction == "attack" then
@@ -136,36 +129,38 @@ local function checkRange(self)
 
     if (not UnitIsConnected(frame.unitSUF)) or UnitPhaseReason(frame.unitSUF) then
         frame:SetRangeState(false, inAlpha, oorAlpha)
+
         return
     end
 
-    -- Primary: spell-based range check (most accurate)
     if spell then
         local inRange = SafeIsSpellInRange(spell, frame.unitSUF)
+
         if inRange ~= nil then
             frame:SetRangeState(inRange, inAlpha, oorAlpha)
+
             return
         end
-        -- nil = inconclusive (e.g. C_Spell.IsSpellInRange returns nil for raidN tokens)
-        -- Fall through to UnitInRange for group members
     end
 
-    -- Fallback: UnitInRange for group members, a secret boolean passes through and the frame or the fader resolves it natively
     if not ShadowUF.IsUnitIdentitySecret(frame.unitSUF) and (UnitInRaid(frame.unitSUF) or UnitInParty(frame.unitSUF)) then
         local inRange = UnitInRange(frame.unitSUF)
+
         if type(inRange) == "boolean" then
             frame:SetRangeState(inRange, inAlpha, oorAlpha)
         else
             frame:SetRangeState(true, inAlpha, oorAlpha)
         end
+
         return
     end
 
-    -- Interact distance (28 yards) covers units outside the group, Blizzard only allows it on enemies while in combat
     if reaction == "attack" or not InCombatLockdown() then
         local inRange = CheckInteractDistance(frame.unitSUF, 4)
+
         if inRange ~= nil and not (issecretvalue and issecretvalue(inRange)) then
             frame:SetRangeState(inRange, inAlpha, oorAlpha)
+
             return
         end
     end
@@ -175,16 +170,16 @@ end
 
 local function updateSpellCache(category)
 	rangeSpells[category] = nil
+
 	if( ShadowUF.db.profile.range[category .. playerClass] and spellKnown(ShadowUF.db.profile.range[category .. playerClass]) ) then
 		rangeSpells[category] = ShadowUF.db.profile.range[category .. playerClass]
-
 	elseif( ShadowUF.db.profile.range[category .. "Alt" .. playerClass] and spellKnown(ShadowUF.db.profile.range[category .. "Alt" .. playerClass]) ) then
 		rangeSpells[category] = ShadowUF.db.profile.range[category .. "Alt" .. playerClass]
-
 	elseif( Range[category][playerClass] ) then
 		if( type(Range[category][playerClass]) == "table" ) then
 			for i = 1, #Range[category][playerClass] do
 				local spell = Range[category][playerClass][i]
+
 				if( spell and spellKnown(spell) ) then
 					rangeSpells[category] = spell
 					break
@@ -196,11 +191,11 @@ local function updateSpellCache(category)
 	end
 end
 
--- Shared ticker, one single timer iterates all visible range-enabled frames
 local rangeFrames = {}
 local sharedTicker = nil
 
 local function sharedRangeCheck()
+
 	for frame in pairs(rangeFrames) do
 		if frame:IsVisible() and frame.range and frame.range.timer then
 			checkRange(frame.range.timer)
@@ -209,6 +204,7 @@ local function sharedRangeCheck()
 end
 
 local function ensureSharedTicker()
+
 	if not sharedTicker then
 		local rate = ShadowUF.Performance:GetRate("rangeCheck")
 		sharedTicker = C_Timer.NewTicker(rate, sharedRangeCheck)
@@ -216,6 +212,7 @@ local function ensureSharedTicker()
 end
 
 local function stopSharedTicker()
+
 	if sharedTicker and not next(rangeFrames) then
 		sharedTicker:Cancel()
 		sharedTicker = nil
@@ -223,24 +220,27 @@ local function stopSharedTicker()
 end
 
 local function createTimer(frame)
+
 	if not frame.range.timer then
-		-- Lightweight stub compatible with checkRange(self) reading self.parent
 		frame.range.timer = {parent = frame}
 	end
+
 	rangeFrames[frame] = true
 	ensureSharedTicker()
 end
 
 local function cancelTimer(frame)
+
 	if frame.range and frame.range.timer then
 		frame.range.timer = nil
 	end
+
 	rangeFrames[frame] = nil
 	stopSharedTicker()
 end
 
--- Rebuild shared ticker when rate changes via Performance UI
 ShadowUF.Performance:RegisterCallback("rangeCheck", function(newRate)
+
 	if sharedTicker then
 		sharedTicker:Cancel()
 		sharedTicker = C_Timer.NewTicker(newRate, sharedRangeCheck)
@@ -248,8 +248,8 @@ ShadowUF.Performance:RegisterCallback("rangeCheck", function(newRate)
 end)
 
 function Range:ForceUpdate(frame)
-	-- UnitIsUnit answers with a secret boolean on compound tokens
 	local isPlayer = UnitIsUnit(frame.unitSUF, "player")
+
 	if( not issecretvalue(isPlayer) and isPlayer ) then
 		local cfg = ShadowUF.db.profile.units[frame.unitType].range
 		frame:SetRangeState(true, cfg.inAlpha, cfg.oorAlpha)
@@ -261,13 +261,13 @@ function Range:ForceUpdate(frame)
 end
 
 function Range:OnEnable(frame)
+
 	if( not frame.range ) then
 		frame.range = CreateFrame("Frame", nil, frame)
 	end
 
 	frame:RegisterNormalEvent("PLAYER_SPECIALIZATION_CHANGED", self, "SpellChecks")
 	frame:RegisterUpdateFunc(self, "ForceUpdate")
-
 	createTimer(frame)
 end
 
@@ -284,34 +284,38 @@ function Range:OnDisable(frame)
 	end
 end
 
-
 function Range:SpellChecks(frame)
 	updateSpellCache("friendly")
 	updateSpellCache("hostile")
+
 	if( frame.range and ShadowUF.db.profile.units[frame.unitType].range.enabled ) then
 		self:ForceUpdate(frame)
 	end
 end
 
--- Forever has no specialization event, a spell learned after login only reaches the cache through the spellbook change
--- The event can fire in bursts, so one coalesced rebuild out of combat serves every frame
 if( ShadowUF.isForever ) then
 	local dirty, scheduled
+
 	local function rebuildRangeSpells()
 		scheduled = nil
+
 		if( InCombatLockdown() ) then
 			dirty = true
+
 			return
 		end
+
 		dirty = nil
 		updateSpellCache("friendly")
 		updateSpellCache("hostile")
+
 		for frame in pairs(rangeFrames) do
 			if( frame:IsVisible() and frame.range and ShadowUF.db.profile.units[frame.unitType].range.enabled ) then
 				Range:ForceUpdate(frame)
 			end
 		end
 	end
+
 	local function schedule()
 		if( scheduled ) then return end
 		scheduled = true
@@ -322,6 +326,7 @@ if( ShadowUF.isForever ) then
 	spellbookWatcher:RegisterEvent("SPELLS_CHANGED")
 	spellbookWatcher:RegisterEvent("PLAYER_REGEN_ENABLED")
 	spellbookWatcher:SetScript("OnEvent", function(_, event)
+
 		if( event == "SPELLS_CHANGED" ) then
 			if( InCombatLockdown() ) then
 				dirty = true

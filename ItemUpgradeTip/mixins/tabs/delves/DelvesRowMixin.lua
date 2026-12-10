@@ -1,5 +1,4 @@
 ItemUpgradeTipBountifulDelvesRowMixin = CreateFromMixins(ItemUpgradeTipResultsRowTemplateMixin)
-
 ItemUpgradeTipBountifulDelvesRowMixin.Populate = ItemUpgradeTipTableResultsRowMixin.Populate
 ItemUpgradeTipBountifulDelvesRowMixin.OnClick = ItemUpgradeTipTableResultsRowMixin.OnClick
 

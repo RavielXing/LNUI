@@ -1,16 +1,12 @@
 local _, Core = ...
-
 local L = Core.Locale
-
 Core.AddSkin("Zoomed", {
 	Shape = "Square",
 	Template = "Blizzard Classic",
-
 	Authors = Core.Authors,
 	Description = L["A square skin with zoomed icons and a semi-transparent background."],
 	Discord = Core.Discord,
 	Websites = Core.Websites,
-
 	Backdrop = {
 		Color = {0, 0, 0, 0.5},
 		UseColor = true,

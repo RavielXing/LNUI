@@ -6,16 +6,11 @@ local ACR = LibStub("AceConfigRegistry-3.0")
 local ADBO = LibStub("AceDBOptions-3.0")
 local LDB = LibStub("LibDataBroker-1.1")
 local LDBI = LibStub("LibDBIcon-1.0")
-
 local ipairs = ipairs
-
 local Settings = Settings
-
 local C_Timer_After = C_Timer.After
-
 local titleImageConfig = F.GetTitleSize(0.8)
 local isRuleUpdated = false
-
 local options = {
 	type = "group",
 	name = "",
@@ -35,6 +30,7 @@ local options = {
 			image = function()
 				return W.Media.Textures.title
 			end,
+
 			imageWidth = titleImageConfig.width(),
 			imageHeight = titleImageConfig.height(),
 			imageCoords = F.GetTitleTexCoord,
@@ -55,10 +51,12 @@ local options = {
 				L["Apply"],
 				L["The change will not take effect until you apply it!"]
 			),
+
 			width = "full",
 			hidden = function()
 				return not isRuleUpdated
 			end,
+
 			func = function()
 				W:GetModule("Core"):RebuildRules()
 				isRuleUpdated = false
@@ -66,10 +64,9 @@ local options = {
 		},
 	},
 }
-
 ns[6] = options.args
-
 W.postInitFunctions = {}
+
 function W:AddPostInitFunction(func)
 	self.postInitFunctions[#self.postInitFunctions + 1] = func
 end
@@ -77,7 +74,6 @@ end
 function W:BuildOptions()
 	options.args.profiles = ADBO:GetOptionsTable(W.Database)
 	options.args.profiles.order = 1000
-
 	ACR:RegisterOptionsTable(self.AddonNamePlain, options)
 	self.OptionFrame, self.OptionName = ACD:AddToBlizOptions(self.AddonNamePlain, self.AddonName)
 	self.DataBroker = LDB:NewDataObject(L["Wind Chat Filter"], {
@@ -87,12 +83,12 @@ function W:BuildOptions()
 		OnClick = function()
 			W:ShowOptions()
 		end,
+
 		OnTooltipShow = function(tooltip)
 			tooltip:AddLine("|cff00a8ff" .. L["Wind Chat Filter"] .. "|r")
 			tooltip:AddLine(L["Click to toggle config window."])
 		end,
 	})
-
 	LDBI:Register("WindChatFilter", self.DataBroker, self.db.minimapIcon)
 
 	for _, func in ipairs(self.postInitFunctions) do

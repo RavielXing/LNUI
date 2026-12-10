@@ -1,5 +1,4 @@
 local L = LibStub("AceLocale-3.0"):NewLocale("HandyNotes_DungeonLocations", "enUS", true)
-
 L["Show on Zone"] = true
 L["Show icons on zone map"] = true
 L["Allow left click to open journal to dungeon or raid"] = true

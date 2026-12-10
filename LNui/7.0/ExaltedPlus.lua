@@ -1,25 +1,27 @@
 local addonName = ...
-U1PLUG["ExaltedPlus"] = function()
 
+U1PLUG["ExaltedPlus"] = function()
     local MAX_PLAYER_LEVEL = MAX_PLAYER_LEVEL or GetMaxLevelForPlayerExpansion();
     local factions, buln, frame = {}, function(v) return v end, CreateFrame("frame")
     ExaltedPlusFactions = {}
-
     local SetWatchedFactionByID = C_Reputation.SetWatchedFactionByID or C_Reputation.SetWatchedFactionByIndex
-
     local UPDATE_THROTTLE = 0.3
     local lastFullUpdate = 0
     local pendingUpdate = false
 
     function frame.enumfactions()
+
         if not frame.loaded then
             frame.loaded = true
+
             for id in pairs(ExaltedPlusFactions) do
                 factions[id] = factions[id] or {}
             end
         end
+
         for id, faction in pairs(factions) do
             local value, max, _, reward = C_Reputation.GetFactionParagonInfo(id)
+
             if value then
                 faction.timesdone = reward and math.modf(value / max) - 1 or math.modf(value / max)
                 faction.value = mod(value, max)
@@ -34,22 +36,26 @@ U1PLUG["ExaltedPlus"] = function()
 
     local function UpdateRow(row)
         local fact = row.factionID and factions[row.factionID]
+
         if fact and fact.value and fact.max then
             local factionLevel = 0
             local factionData = C_Reputation.GetFactionDataByIndex(row.factionIndex)
+
             if factionData then
                 ExaltedPlusFactions[row.factionID] = factionData.name
                 factionLevel = factionData.reaction
             end
+
             row.rolloverText = " " .. format(REPUTATION_PROGRESS_FORMAT, buln(fact.value), buln(fact.max))
             row.Content.ReputationBar:UpdateBarValues(0, fact.max, fact.value)
-
             local times = fact.timesdone or 0
+
             if fact.reward then
                 row.standingText = CONTRIBUTION_REWARD_TOOLTIP_TITLE .. "" .. (times + 1) .. " +" .. fact.value
             else
                 row.standingText = GetText("FACTION_STANDING_LABEL" .. factionLevel, (UnitSex('player'))) .. (times > 0 and "*" .. times or "+")
             end
+
             row.Content.ReputationBar:UpdateReputationStandingText(row.standingText)
             row.Content.ReputationBar:TryShowReputationStandingText()
         end
@@ -57,10 +63,13 @@ U1PLUG["ExaltedPlus"] = function()
 
     function frame.update(force)
         local now = GetTime()
+
         if not force and (now - lastFullUpdate) < UPDATE_THROTTLE then
             pendingUpdate = true
+
             return
         end
+
         lastFullUpdate = now
         pendingUpdate = false
 
@@ -81,6 +90,7 @@ U1PLUG["ExaltedPlus"] = function()
                 end
             end
         end
+
         frame.enumfactions()
         frame.repframevis = ReputationFrame:IsVisible()
 
@@ -92,12 +102,14 @@ U1PLUG["ExaltedPlus"] = function()
                         break
                     end
                 end
+
                 if frame.watchbar then break end
             end
         end
     end
 
     frame:SetScript("OnUpdate", function(self, elapsed)
+
         if pendingUpdate then
             frame.update()
         end
@@ -107,6 +119,7 @@ U1PLUG["ExaltedPlus"] = function()
         end
 
         local needAnimate = false
+
         if self.repframevis then
             for _, faction in pairs(factions) do
                 if faction.reward and faction.row and faction.row.Content then
@@ -115,17 +128,20 @@ U1PLUG["ExaltedPlus"] = function()
                 end
             end
         end
+
         if self.pulsewatchbar and frame.watchbar then
             needAnimate = true
         end
-        if not needAnimate then return end
 
+        if not needAnimate then return end
         if not self.alpha then self.alpha = 0.3 end
+
         if self.reverse then
             self.alpha = self.alpha - elapsed * 1.5
         else
             self.alpha = self.alpha + elapsed * 1.5
         end
+
         if self.alpha >= 1 then
             self.alpha = 1; self.reverse = true
         elseif self.alpha <= 0.3 then
@@ -141,6 +157,7 @@ U1PLUG["ExaltedPlus"] = function()
                 end
             end
         end
+
         if self.pulsewatchbar and frame.watchbar and frame.watchbar.StatusBar then
             local r, g, b = frame.watchbar.StatusBar:GetStatusBarColor()
             frame.watchbar.StatusBar:SetStatusBarColor(r, g, b, self.alpha)
@@ -148,27 +165,33 @@ U1PLUG["ExaltedPlus"] = function()
     end)
 
     local function gttfind(q, ...)
+
         for i = 1, select("#", ...) do
             local r = select(i, ...)
+
             if r and r.GetText and r:GetText() == q and r.SetText then
                 return r
             end
         end
+
         return { SetText = function(_, t) GameTooltip:AddLine(t) GameTooltip:Show() end }
     end
 
     hooksecurefunc("EmbeddedItemTooltip_SetItemByQuestReward", function()
         frame.enumfactions()
         local mf
+
         if GetMouseFoci then
             local foci = GetMouseFoci()
             mf = foci and foci[1]
         elseif GetMouseFocus then
             mf = GetMouseFocus()
         end
+
         if mf and mf.factionID and factions[mf.factionID] and factions[mf.factionID].timesdone then
             local text = format(ARCHAEOLOGY_COMPLETION, factions[mf.factionID].timesdone)
             local region = gttfind(REWARDS, GameTooltip:GetRegions())
+
             if region and region.SetText then
                 region:SetText(text)
             end
@@ -176,6 +199,7 @@ U1PLUG["ExaltedPlus"] = function()
     end)
 
     hooksecurefunc(ReputationEntryMixin, "Initialize", function(row)
+
         if row.factionID and C_Reputation.IsFactionParagon(row.factionID) then
             factions[row.factionID] = factions[row.factionID] or {}
             factions[row.factionID].row = row
@@ -185,6 +209,7 @@ U1PLUG["ExaltedPlus"] = function()
     end)
 
     local updateTimer
+
     local function QueueUpdate()
         if updateTimer then return end
         updateTimer = C_Timer.NewTimer(0.2, function()
@@ -194,16 +219,18 @@ U1PLUG["ExaltedPlus"] = function()
     end
 
     hooksecurefunc(StatusTrackingBarManager, "UpdateBarsShown", QueueUpdate)
-
     ExaltedPlusLastFactions = {}
     local lastFactionCacheTime = 0
+
     function EP_RefreshAllFactions()
         local now = GetTime()
         if now - lastFactionCacheTime < 1 then return end
         lastFactionCacheTime = now
         wipe(ExaltedPlusLastFactions)
+
         for i = 1, C_Reputation.GetNumFactions() do
             local factionData = C_Reputation.GetFactionDataByIndex(i)
+
             if factionData then
                 ExaltedPlusLastFactions[factionData.name] = { value = factionData.currentStanding, id = factionData.factionID }
             end
@@ -213,24 +240,24 @@ U1PLUG["ExaltedPlus"] = function()
     function EP_FindFaction(faction)
         local isGuild = false
         if faction == GUILD then isGuild = true; faction = GetGuildInfo("player") end
+
         if not ExaltedPlusLastFactions[faction] then
             EP_RefreshAllFactions()
         end
+
         local info = ExaltedPlusLastFactions[faction]
         if not info then return end
-
         local factionData = C_Reputation.GetFactionDataByID(info.id)
         if not factionData then return end
         local barValue = factionData.currentStanding
-
         local reputationInfo = info.id and C_GossipInfo.GetFriendshipReputation(info.id)
+
         if reputationInfo and reputationInfo.friendshipFactionID > 0 then
             barValue = reputationInfo.standing
         end
 
         local watchedFactionData = C_Reputation.GetWatchedFactionData()
         local oldName = watchedFactionData and watchedFactionData.name
-
         local autoTrace = U1GetCfgValue and U1GetCfgValue("LNui", "ExaltedPlus/autotrace", true)
         if autoTrace == nil then autoTrace = true end
 
@@ -240,6 +267,7 @@ U1PLUG["ExaltedPlus"] = function()
             elseif C_Reputation.SetWatchedFactionByIndex then
                 for i = 1, C_Reputation.GetNumFactions() do
                     local fd = C_Reputation.GetFactionDataByIndex(i)
+
                     if fd and fd.name == faction then
                         C_Reputation.SetWatchedFactionByIndex(i)
                         break
@@ -250,29 +278,34 @@ U1PLUG["ExaltedPlus"] = function()
 
         local diff = barValue - info.value
         info.value = barValue
+
         return info, diff
     end
 
     ChatFrame_AddMessageEventFilter('CHAT_MSG_COMBAT_FACTION_CHANGE', function(_, _, msg, ...)
         local kind, name, added = 1, strmatch(msg, gsub(FACTION_STANDING_INCREASED_GENERIC, "%%%d?$?s", "(.+)"))
+
         if not name then
             kind, name, added = 2, strmatch(msg, (gsub(FACTION_STANDING_INCREASED, "%%[ds]", "(.+)")))
         end
+
         if not name then
             kind, name, added = 5, strmatch(msg, (gsub(FACTION_STANDING_INCREASED_ACCOUNT_WIDE, "%%[ds]", "(.+)")))
         end
+
         if not name then
             kind, name, added = 3, strmatch(msg, LOCALE_zhCN and "(.*)现在觉得你更有价值了" or "(.*)現在覺得你更有價值了")
         end
+
         if not name then
             kind, name, added = 4, strmatch(msg, LOCALE_zhCN and "(.*)的奥术能量提升了。" or "(.*)的奧術能量提升了。")
         end
-        if not name then return end
 
+        if not name then return end
         local info, diff = EP_FindFaction(name)
         if not info then return end
-
         local reputationInfo = info.id and C_GossipInfo.GetFriendshipReputation(info.id)
+
         if reputationInfo and reputationInfo.friendshipFactionID > 0 then
             local output = LOCALE_zhCN and "%s%s的声望提高了%s（%s%d/%d）" or "%s%s的聲望提高了%s（%s%d/%d）"
             local curr = reputationInfo.standing - (reputationInfo.reactionThreshold or 0)
@@ -281,9 +314,11 @@ U1PLUG["ExaltedPlus"] = function()
             change = change > 0 and (LOCALE_zhCN and change .. "点" or change .. "點") or ""
             local rankText = ""
             local rankInfo = C_GossipInfo.GetFriendshipReputationRanks(info.id)
+
             if rankInfo and rankInfo.maxLevel > 0 then
                 rankText = "(" .. rankInfo.currentLevel .. "/" .. rankInfo.maxLevel .. ")"
             end
+
             msg = format(output, name, rankText, change, reputationInfo.reaction, curr, cap)
         elseif info.id and C_Reputation.IsMajorFaction(info.id) then
             local output = LOCALE_zhCN and "%s的声望提高了%d点。" or "%s的聲望提高了%d點。"
@@ -297,6 +332,7 @@ U1PLUG["ExaltedPlus"] = function()
             local level, levelMin, levelCurr = factionData.reaction, factionData.currentReactionThreshold, factionData.currentStanding
             local levelLabel = GetText("FACTION_STANDING_LABEL" .. level, (UnitSex('player')))
             local paragonCurr, cap, unknown, reward = C_Reputation.GetFactionParagonInfo(info.id)
+
             if paragonCurr and cap and cap > 0 then
                 local times = math.modf(paragonCurr / cap)
                 local remain = mod(paragonCurr, cap)
@@ -305,6 +341,7 @@ U1PLUG["ExaltedPlus"] = function()
                 msg = format(output, name, added or diff, levelLabel, levelCurr - levelMin)
             end
         end
+
         return false, msg, ...
     end)
 end

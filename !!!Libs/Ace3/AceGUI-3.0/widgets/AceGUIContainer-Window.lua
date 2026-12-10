@@ -1,20 +1,7 @@
 local AceGUI = LibStub("AceGUI-3.0")
-
-
 local pairs, assert, type = pairs, assert, type
-
-
 local PlaySound = PlaySound
 local CreateFrame, UIParent = CreateFrame, UIParent
-
-
-
-
-
-
-
-
-
 do
 	local Type = "Window"
 	local Version = 8
@@ -28,7 +15,7 @@ do
 	end
 
 	local function closeOnClick(this)
-		PlaySound(799) 
+		PlaySound(799)
 		this.obj:Hide()
 	end
 
@@ -76,7 +63,6 @@ do
 	end
 
 	local function SetStatusText(self,text)
-		
 	end
 
 	local function Hide(self)
@@ -97,12 +83,12 @@ do
 
 	local function OnRelease(self)
 		self.status = nil
+
 		for k in pairs(self.localstatus) do
 			self.localstatus[k] = nil
 		end
 	end
 
-	
 	local function SetStatusTable(self, status)
 		assert(type(status) == "table")
 		self.status = status
@@ -114,6 +100,7 @@ do
 		local frame = self.frame
 		self:SetWidth(status.width or 700)
 		self:SetHeight(status.height or 500)
+
 		if status.top and status.left then
 			frame:SetPoint("TOP",UIParent,"BOTTOM",0,status.top)
 			frame:SetPoint("LEFT",UIParent,"LEFT",status.left,0)
@@ -125,20 +112,23 @@ do
 	local function OnWidthSet(self, width)
 		local content = self.content
 		local contentwidth = width - 34
+
 		if contentwidth < 0 then
 			contentwidth = 0
 		end
+
 		content:SetWidth(contentwidth)
 		content.width = contentwidth
 	end
 
-
 	local function OnHeightSet(self, height)
 		local content = self.content
 		local contentheight = height - 57
+
 		if contentheight < 0 then
 			contentheight = 0
 		end
+
 		content:SetHeight(contentheight)
 		content.height = contentheight
 	end
@@ -154,7 +144,6 @@ do
 		local frame = CreateFrame("Frame",nil,UIParent)
 		local self = {}
 		self.type = "Window"
-
 		self.Hide = Hide
 		self.Show = Show
 		self.SetTitle =  SetTitle
@@ -166,9 +155,7 @@ do
 		self.OnWidthSet = OnWidthSet
 		self.OnHeightSet = OnHeightSet
 		self.EnableResize = EnableResize
-
 		self.localstatus = {}
-
 		self.frame = frame
 		frame.obj = self
 		frame:SetWidth(700)
@@ -179,95 +166,83 @@ do
 		frame:SetResizable(true)
 		frame:SetFrameStrata("FULLSCREEN_DIALOG")
 		frame:SetScript("OnMouseDown", frameOnMouseDown)
-
 		frame:SetScript("OnShow",frameOnShow)
 		frame:SetScript("OnHide",frameOnClose)
-		if frame.SetResizeBounds then 
+
+		if frame.SetResizeBounds then
 			frame:SetResizeBounds(240,240)
 		else
 			frame:SetMinResize(240,240)
 		end
-		frame:SetToplevel(true)
 
+		frame:SetToplevel(true)
 		local titlebg = frame:CreateTexture(nil, "BACKGROUND")
-		titlebg:SetTexture(251966) 
+		titlebg:SetTexture(251966)
 		titlebg:SetPoint("TOPLEFT", 9, -6)
 		titlebg:SetPoint("BOTTOMRIGHT", frame, "TOPRIGHT", -28, -24)
-
 		local dialogbg = frame:CreateTexture(nil, "BACKGROUND")
-		dialogbg:SetTexture(137056) 
+		dialogbg:SetTexture(137056)
 		dialogbg:SetPoint("TOPLEFT", 8, -24)
 		dialogbg:SetPoint("BOTTOMRIGHT", -6, 8)
 		dialogbg:SetVertexColor(0, 0, 0, .75)
-
 		local topleft = frame:CreateTexture(nil, "BORDER")
-		topleft:SetTexture(251963) 
+		topleft:SetTexture(251963)
 		topleft:SetWidth(64)
 		topleft:SetHeight(64)
 		topleft:SetPoint("TOPLEFT")
 		topleft:SetTexCoord(0.501953125, 0.625, 0, 1)
-
 		local topright = frame:CreateTexture(nil, "BORDER")
-		topright:SetTexture(251963) 
+		topright:SetTexture(251963)
 		topright:SetWidth(64)
 		topright:SetHeight(64)
 		topright:SetPoint("TOPRIGHT")
 		topright:SetTexCoord(0.625, 0.75, 0, 1)
-
 		local top = frame:CreateTexture(nil, "BORDER")
-		top:SetTexture(251963) 
+		top:SetTexture(251963)
 		top:SetHeight(64)
 		top:SetPoint("TOPLEFT", topleft, "TOPRIGHT")
 		top:SetPoint("TOPRIGHT", topright, "TOPLEFT")
 		top:SetTexCoord(0.25, 0.369140625, 0, 1)
-
 		local bottomleft = frame:CreateTexture(nil, "BORDER")
-		bottomleft:SetTexture(251963) 
+		bottomleft:SetTexture(251963)
 		bottomleft:SetWidth(64)
 		bottomleft:SetHeight(64)
 		bottomleft:SetPoint("BOTTOMLEFT")
 		bottomleft:SetTexCoord(0.751953125, 0.875, 0, 1)
-
 		local bottomright = frame:CreateTexture(nil, "BORDER")
-		bottomright:SetTexture(251963) 
+		bottomright:SetTexture(251963)
 		bottomright:SetWidth(64)
 		bottomright:SetHeight(64)
 		bottomright:SetPoint("BOTTOMRIGHT")
 		bottomright:SetTexCoord(0.875, 1, 0, 1)
-
 		local bottom = frame:CreateTexture(nil, "BORDER")
-		bottom:SetTexture(251963) 
+		bottom:SetTexture(251963)
 		bottom:SetHeight(64)
 		bottom:SetPoint("BOTTOMLEFT", bottomleft, "BOTTOMRIGHT")
 		bottom:SetPoint("BOTTOMRIGHT", bottomright, "BOTTOMLEFT")
 		bottom:SetTexCoord(0.376953125, 0.498046875, 0, 1)
-
 		local left = frame:CreateTexture(nil, "BORDER")
-		left:SetTexture(251963) 
+		left:SetTexture(251963)
 		left:SetWidth(64)
 		left:SetPoint("TOPLEFT", topleft, "BOTTOMLEFT")
 		left:SetPoint("BOTTOMLEFT", bottomleft, "TOPLEFT")
 		left:SetTexCoord(0.001953125, 0.125, 0, 1)
-
 		local right = frame:CreateTexture(nil, "BORDER")
-		right:SetTexture(251963) 
+		right:SetTexture(251963)
 		right:SetWidth(64)
 		right:SetPoint("TOPRIGHT", topright, "BOTTOMRIGHT")
 		right:SetPoint("BOTTOMRIGHT", bottomright, "TOPRIGHT")
 		right:SetTexCoord(0.1171875, 0.2421875, 0, 1)
-
 		local close = CreateFrame("Button", nil, frame, "UIPanelCloseButton")
 		close:SetPoint("TOPRIGHT", 2, 1)
 		close:SetScript("OnClick", closeOnClick)
 		self.closebutton = close
 		close.obj = self
-
 		local titletext = frame:CreateFontString(nil, "ARTWORK")
 		titletext:SetFontObject(GameFontNormal)
 		titletext:SetPoint("TOPLEFT", 12, -8)
 		titletext:SetPoint("TOPRIGHT", -32, -8)
 		self.titletext = titletext
-
 		local title = CreateFrame("Button", nil, frame)
 		title:SetPoint("TOPLEFT", titlebg)
 		title:SetPoint("BOTTOMRIGHT", titlebg)
@@ -275,7 +250,6 @@ do
 		title:SetScript("OnMouseDown",titleOnMouseDown)
 		title:SetScript("OnMouseUp", frameOnMouseUp)
 		self.title = title
-
 		local sizer_se = CreateFrame("Frame",nil,frame)
 		sizer_se:SetPoint("BOTTOMRIGHT",frame,"BOTTOMRIGHT",0,0)
 		sizer_se:SetWidth(25)
@@ -284,25 +258,22 @@ do
 		sizer_se:SetScript("OnMouseDown",sizerseOnMouseDown)
 		sizer_se:SetScript("OnMouseUp", sizerOnMouseUp)
 		self.sizer_se = sizer_se
-
 		local line1 = sizer_se:CreateTexture(nil, "BACKGROUND")
 		self.line1 = line1
 		line1:SetWidth(14)
 		line1:SetHeight(14)
 		line1:SetPoint("BOTTOMRIGHT", -8, 8)
-		line1:SetTexture(137057) 
+		line1:SetTexture(137057)
 		local x = 0.1 * 14/17
 		line1:SetTexCoord(0.05 - x, 0.5, 0.05, 0.5 + x, 0.05, 0.5 - x, 0.5 + x, 0.5)
-
 		local line2 = sizer_se:CreateTexture(nil, "BACKGROUND")
 		self.line2 = line2
 		line2:SetWidth(8)
 		line2:SetHeight(8)
 		line2:SetPoint("BOTTOMRIGHT", -8, 8)
-		line2:SetTexture(137057) 
+		line2:SetTexture(137057)
 		x = 0.1 * 8/17
 		line2:SetTexCoord(0.05 - x, 0.5, 0.05, 0.5 + x, 0.05, 0.5 - x, 0.5 + x, 0.5)
-
 		local sizer_s = CreateFrame("Frame",nil,frame)
 		sizer_s:SetPoint("BOTTOMRIGHT",frame,"BOTTOMRIGHT",-25,0)
 		sizer_s:SetPoint("BOTTOMLEFT",frame,"BOTTOMLEFT",0,0)
@@ -311,7 +282,6 @@ do
 		sizer_s:SetScript("OnMouseDown",sizersOnMouseDown)
 		sizer_s:SetScript("OnMouseUp", sizerOnMouseUp)
 		self.sizer_s = sizer_s
-
 		local sizer_e = CreateFrame("Frame",nil,frame)
 		sizer_e:SetPoint("BOTTOMRIGHT",frame,"BOTTOMRIGHT",0,25)
 		sizer_e:SetPoint("TOPRIGHT",frame,"TOPRIGHT",0,0)
@@ -320,15 +290,13 @@ do
 		sizer_e:SetScript("OnMouseDown",sizereOnMouseDown)
 		sizer_e:SetScript("OnMouseUp", sizerOnMouseUp)
 		self.sizer_e = sizer_e
-
-		
 		local content = CreateFrame("Frame",nil,frame)
 		self.content = content
 		content.obj = self
 		content:SetPoint("TOPLEFT",frame,"TOPLEFT",12,-32)
 		content:SetPoint("BOTTOMRIGHT",frame,"BOTTOMRIGHT",-12,13)
-
 		AceGUI:RegisterAsContainer(self)
+
 		return self
 	end
 

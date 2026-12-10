@@ -3,9 +3,7 @@ local L = rematch.localization
 local C = rematch.constants
 local settings = rematch.settings
 rematch.savedTeams = {}
-
 Rematch5SavedTeams = {}
-
 local metaTeams = {
     empty = {teamID="empty",name="",pets={},tags={}},
     sideline = {teamID="sideline",name="",pets={},tags={}},
@@ -14,14 +12,13 @@ local metaTeams = {
     original = {teamID="original",name="",pets={},tags={}},
     counter = {teamID="counter",name=C.COUNTER_TEAM_NAME,pets={},tags={}},
 }
-
 local numPetsByTeamID = {}
 local teamIDsByName = {}
 local numTeams = 0
-
 dispatch = {}
 
 local function validateTeamStructure(team)
+
     if not team or type(team)~="table" then
         return false
     elseif not team.teamID then
@@ -33,6 +30,7 @@ local function validateTeamStructure(team)
     elseif type(team.tags)~="table" then
         return false
     end
+
     return true
 end
 
@@ -40,6 +38,7 @@ local function copyTeam(source,dest)
     assert(type(dest)=="table" and dest.teamID,"Attempt to copy to a malformed team: "..(source.teamID or "nil").." to "..(type(dest)=="table" and "nil" or "non-tabnle"))
     assert(validateTeamStructure(source),"Attempt to copy from a malformed team: "..(source.teamID or "nil").." to "..(dest.teamID or "nil"))
     source.name = source.name:trim()
+
     for k,v in pairs(dest) do
         if k=="teamID" then
         elseif k=="pets" or k=="tags" then
@@ -48,6 +47,7 @@ local function copyTeam(source,dest)
             dest[k] = nil
         end
     end
+
     for k,v in pairs(source) do
         if k=="teamID" then
         elseif type(v)=="table" then
@@ -56,6 +56,7 @@ local function copyTeam(source,dest)
             dest[k] = v
         end
     end
+
     if not dest.groupID and not metaTeams[dest.teamID] then
         dest.groupID = "group:none"
     end
@@ -63,13 +64,16 @@ end
 
 local function getNewUniqueTeamID()
     local teamID = 1
+
     while Rematch5SavedTeams["team:"..teamID] do
         teamID = teamID + 1
     end
+
     return "team:"..teamID
 end
 
 local function getter(self,key)
+
     if metaTeams[key] then
         return metaTeams[key]
     else
@@ -78,6 +82,7 @@ local function getter(self,key)
 end
 
 local function setter(self,key,value)
+
     if key=="empty" then
         return
     elseif value==nil then
@@ -90,6 +95,7 @@ local function setter(self,key,value)
         end
     elseif validateTeamStructure(value) then
         value.name = value.name:trim()
+
         if metaTeams[key] then
             copyTeam(value,metaTeams[key])
         elseif Rematch5SavedTeams[key] then
@@ -104,10 +110,13 @@ local function updatePets()
     local pets = numPetsByTeamID
     wipe(pets)
     numTeams = 0
+
     for teamID,team in rematch.savedTeams:AllTeams() do
         numTeams = numTeams + 1
+
         for i=1,3 do
             local petID = team.pets[i]
+
             if petID then
                 if type(petID)=="number" and ((i==2 and petID==team.pets[1]) or (i==3 and (petID==team.pets[1] or petID==team.pets[2]))) then
                 elseif not pets[petID] then
@@ -122,6 +131,7 @@ end
 
 local function updateNames()
     wipe(teamIDsByName)
+
     for teamID,team in rematch.savedTeams:AllTeams() do
         teamIDsByName[team.name:lower()] = teamID
     end
@@ -132,13 +142,17 @@ local function afterTeamsChanged()
     rematch.savedGroups:Update()
     updatePets()
     updateNames()
+
     if #dispatch>0 then
         for _,info in ipairs(dispatch) do
             rematch.events:Fire(info[1],info[2],info[3],info[4])
         end
+
         wipe(dispatch)
     end
+
     rematch.events:Fire("REMATCH_TEAMS_CHANGED")
+
     if rematch.frame:IsVisible() then
         rematch.frame:Update()
     end
@@ -156,22 +170,28 @@ end
 function rematch.savedTeams:Create()
     local sideline = metaTeams.sideline
     assert(sideline,"Sideline team is malformed. Can't create a new team.")
+
     if not sideline.name or sideline.name:len()==0 then
         sideline.name = L["New Team"]
     end
+
     local team = CopyTable(sideline)
     team.name = rematch.savedTeams:GetUniqueName(team.name:trim())
     team.teamID = getNewUniqueTeamID()
+
     if not team.groupID then
         team.groupID = "group:none"
     end
+
     Rematch5SavedTeams[team.teamID] = team
     tinsert(dispatch,{"REMATCH_TEAM_CREATED",team.teamID})
     rematch.savedTeams:TeamsChanged()
+
     return team
 end
 
 function rematch.savedTeams:DeleteTeam(teamID)
+
     if teamID and rematch.savedTeams[teamID] then
         rematch.savedTeams[teamID] = nil
         rematch.savedTeams:TeamsChanged()
@@ -180,8 +200,10 @@ end
 
 function rematch.savedTeams:MoveTeam(teamID,groupID)
     local moved = false
+
     if rematch.savedTeams:IsUserTeam(teamID) and groupID and rematch.savedGroups[groupID] then
         local team = rematch.savedTeams[teamID]
+
         if groupID=="group:favorites" and groupID~=team.groupID then
             team.homeID = team.groupID
             team.favorite = true
@@ -194,25 +216,31 @@ function rematch.savedTeams:MoveTeam(teamID,groupID)
             moved = true
         end
     end
+
     if moved then
         rematch.savedTeams:TeamsChanged()
     end
+
     return moved
 end
 
 function rematch.savedTeams:GetUniqueName(name)
     updateNames()
     name = (name or L["New Team"]):trim()
+
     if not teamIDsByName[tostring(name):lower()] then
         return name
     end
+
     name = name:trim():gsub(" %(%d+%)$","")
     local num = 1
     local newName
+
     repeat
         num = num + 1
         newName = format("%s (%d)",name,num)
     until newName and not teamIDsByName[newName:lower()]
+
     return newName
 end
 
@@ -239,6 +267,7 @@ function rematch.savedTeams:Wipe()
 end
 
 function rematch.savedTeams:TeamsChanged(now)
+
     if now then
         afterTeamsChanged()
     else
@@ -247,7 +276,6 @@ function rematch.savedTeams:TeamsChanged(now)
 end
 
 setmetatable(rematch.savedTeams,{__index=getter,__newindex=setter})
-
 rematch.events:Register(rematch.savedTeams,"REMATCH_PETS_LOADED",function()
     tinsert(dispatch,{"REMATCH_TEAMS_READY"})
     rematch.savedTeams:TeamsChanged()

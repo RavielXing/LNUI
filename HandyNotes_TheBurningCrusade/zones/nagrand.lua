@@ -1,19 +1,13 @@
-
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local Map = ns.Map
 local L = ns.locale
-
 local Rare = ns.node.Rare
 local Safari = ns.node.Safari
-
 local Achievement = ns.reward.Achievement
 local Transmog = ns.reward.Transmog
-
 local POI = ns.poi.POI
-
 local map = Map({id = 107, settings = true})
-
 local Goretooth = Class('goretooth', Rare, {
     id = 17144,
     fgroup = 'goretooth',
@@ -25,7 +19,6 @@ local Goretooth = Class('goretooth', Rare, {
         Transmog({item = 31188, slot = L['plate']})
     }
 })
-
 map.nodes[76207800] = Goretooth({
     pois = {POI({74607600, 75807560, 76007960, 76008080})}
 })
@@ -46,7 +39,6 @@ map.nodes[58573094] = Goretooth({
     }
 })
 map.nodes[44004700] = Goretooth({pois = {POI({41404140, 44804040})}})
-
 map.nodes[39607280] = Rare({
     id = 18683,
     rewards = {
@@ -65,9 +57,7 @@ map.nodes[39607280] = Rare({
         })
     }
 })
-
 map.nodes[27204180] = Safari.Adder({pois = {POI({27204180, 47802700})}})
-
 map.nodes[65404760] = Safari.ClefthoofRunt({
     pois = {
         POI({
@@ -105,11 +95,8 @@ map.nodes[65404760] = Safari.ClefthoofRunt({
         })
     }
 })
-
 map.nodes[52403140] = Safari.PrairieDog({pois = {POI({52403140, 63803680})}})
-
 map.nodes[73206840] = Safari.Rat({pois = {POI({43202200, 73206840, 75007120})}})
-
 map.nodes[58803620] = Safari.Squirrel({
     pois = {
         POI({
@@ -119,7 +106,6 @@ map.nodes[58803620] = Safari.Squirrel({
         })
     }
 })
-
 map.nodes[60202500] = Safari.Toad({
     pois = {
         POI({

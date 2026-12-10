@@ -1,6 +1,5 @@
 local env = select(2, ...)
 local UIAnim_Enum = env.modules:New("packages\\ui-anim\\enum")
-
 UIAnim_Enum.Easing = {
     Linear       = "Linear",
     SineIn       = "SineIn",
@@ -36,12 +35,10 @@ UIAnim_Enum.Easing = {
     SmoothStep   = "SmoothStep",
     SmootherStep = "SmootherStep"
 }
-
 UIAnim_Enum.Looping = {
     Reset = 1,
     Yoyo  = 2
 }
-
 UIAnim_Enum.Property = {
     Alpha    = 1,
     Width    = 2,

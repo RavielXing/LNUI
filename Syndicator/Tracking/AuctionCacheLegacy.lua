@@ -1,8 +1,5 @@
-
 local addonTable = select(2, ...)
-
 SyndicatorAuctionCacheLegacyMixin = {}
-
 local AUCTIONS_UPDATED_EVENTS = {
   "AUCTION_OWNED_LIST_UPDATE",
   "PLAYER_INTERACTION_MANAGER_FRAME_SHOW",
@@ -11,10 +8,10 @@ local AUCTIONS_UPDATED_EVENTS = {
 function SyndicatorAuctionCacheLegacyMixin:OnLoad()
   FrameUtil.RegisterFrameForEvents(self, AUCTIONS_UPDATED_EVENTS)
   self.currentCharacter = addonTable.Utilities.GetCharacterFullName()
-
   self.lastBid = nil
   hooksecurefunc("PlaceAuctionBid", function(listType, index, amount)
     local auctionInfo = {GetAuctionItemInfo(listType, index)}
+
     if auctionInfo[10] and auctionInfo[10] == amount then
       self.lastBid = {
         itemID = auctionInfo[17],
@@ -46,12 +43,15 @@ function SyndicatorAuctionCacheLegacyMixin:AddAuction(auctionInfo, itemLink)
         isBound = false,
     }
   )
+
   addonTable.CallbackRegistry:TriggerEvent("AuctionsCacheUpdate", self.currentCharacter)
 end
 
 function SyndicatorAuctionCacheLegacyMixin:OnEvent(eventName, ...)
+
   if eventName == "PLAYER_INTERACTION_MANAGER_FRAME_SHOW" then
     local interactType = ...
+
     if interactType == Enum.PlayerInteractionType.Auctioneer then
       GetOwnerAuctionItems()
     end
@@ -61,6 +61,7 @@ function SyndicatorAuctionCacheLegacyMixin:OnEvent(eventName, ...)
     for index = 1, GetNumAuctionItems("owner") do
       local auctionInfo = { GetAuctionItemInfo("owner", index) }
       local itemID = auctionInfo[17]
+
       if C_Item.IsItemDataCachedByID(itemID) then
         self:AddAuction(auctionInfo, GetAuctionItemLink("owner", index))
       else
@@ -74,9 +75,12 @@ function SyndicatorAuctionCacheLegacyMixin:OnEvent(eventName, ...)
     if GetTimePreciseSec() - self.lastBidTime > 20 then
       self.lastBid = nil
       self:UnregisterEvent("CHAT_MSG_SYSTEM")
+
       return
     end
+
     local message = ...
+
     if message == ERR_AUCTION_BID_PLACED then
       local item = self.lastBid
       self:UnregisterEvent("CHAT_MSG_SYSTEM")

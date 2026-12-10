@@ -3,21 +3,24 @@ local GetNumQuestWatches = C_QuestLog.GetNumQuestWatches
 local GetSuperTrackedQuestID = C_SuperTrack.GetSuperTrackedQuestID
 local GetDistanceSqToQuest = C_QuestLog.GetDistanceSqToQuest
 local QuestHasPOIInfo = QuestHasPOIInfo or C_QuestLog.QuestHasPOIInfo
-
 local questsDis, orderedIndexes = {}, {}
 local CONFIG = "!!!163ui!!!/questWatchSort"
-
 local GetQuestWatchInfo_old
+
 local function SafeGetQuestWatchInfo(index)
+
     if GetQuestWatchInfo_old then
         return GetQuestWatchInfo_old(index)
     end
+
     local questID = C_QuestLog.GetQuestIDForQuestWatchIndex and C_QuestLog.GetQuestIDForQuestWatchIndex(index)
     if not questID then return nil end
     local info = C_QuestLog.GetInfo(C_QuestLog.GetLogIndexForQuestID(questID))
+
     if info then
         return questID, info.title, info.questLogIndex, info.numObjectives, info.requiredMoney, info.isComplete, info.startEvent, info.isAutoComplete, info.failureTime, info.timeElapsed, info.questType, info.isTask, info.isBounty, info.isStory, info.isOnMap, info.hasLocalPOI
     end
+
     return nil
 end
 
@@ -26,6 +29,7 @@ local function ComparatorDist(id1, id2)
     if not d1 or not d2 then return id1 < id2 end
     if d1 < 0 and d2 >= 0 then return false end
     if d2 < 0 and d1 >= 0 then return true end
+
     return d1 < d2
 end
 
@@ -45,17 +49,19 @@ local function UpdateQuestsDistance()
     if numWatches == lastQuestCount and not sortDirty then
         return
     end
+
     lastQuestCount = numWatches
     sortDirty = false
-
     wipe(questsDis)
     wipe(orderedIndexes)
 
     for i = 1, numWatches do
         orderedIndexes[i] = i
         local questID, title, questLogIndex = SafeGetQuestWatchInfo(i)
+
         if questID and (QuestHasPOIInfo and QuestHasPOIInfo(questID)) then
             local distSqr, onContinent = GetDistanceSqToQuest(questLogIndex)
+
             if onContinent then
                 questsDis[i] = distSqr or 999999999
             else
@@ -67,15 +73,16 @@ local function UpdateQuestsDistance()
     end
 
     table.sort(orderedIndexes, ComparatorDist)
-
     local nearestIdx = orderedIndexes[1]
     local nearest = nearestIdx and questsDis[nearestIdx]
 
     if nearest and nearest > 0 then
         local questID, questLogTitle, questLogIndex = SafeGetQuestWatchInfo(nearestIdx)
+
         if questID and GetTime() > protectionTime and questID ~= GetSuperTrackedQuestID() then
             if WorldQuestTrackerAddon and WorldQuestTrackerAddon.SuperTracked == GetSuperTrackedQuestID() then return end
             local currDist = GetDistanceSqToQuest(C_QuestLog.GetLogIndexForQuestID(GetSuperTrackedQuestID()))
+
             if currDist and nearest and currDist - nearest > nearest * 0.07 + 1000 then
                 SetSuperTrackedQuestID(questID)
                 PlaySound(31581)
@@ -88,6 +95,7 @@ local function UpdateQuestsDistance()
                 AbyQuestWatchSortUpdate = 1
                 securecall(ObjectiveTracker_Update, OBJECTIVE_TRACKER_UPDATE_MODULE_QUEST)
                 AbyQuestWatchSortUpdate = nil
+
                 if QuestObjectiveTracker_UpdatePOIs then
                     securecall(QuestObjectiveTracker_UpdatePOIs)
                 elseif QUEST_TRACKER_MODULE and QUEST_TRACKER_MODULE.UpdatePOIs then
@@ -99,6 +107,7 @@ local function UpdateQuestsDistance()
 end
 
 local function GetQuestWatchInfo_new(id)
+
     if orderedIndexes and #orderedIndexes > 0 then
         return SafeGetQuestWatchInfo(orderedIndexes[id] or id)
     else
@@ -120,12 +129,14 @@ frame:RegisterEvent("NEW_WMO_CHUNK")
 frame:RegisterEvent("VARIABLES_LOADED")
 
 local function EnableOrDisable()
+
     if U1DB.configs[CONFIG] then
         if not frame.hooked then
             frame.hooked = 1
             GetQuestWatchInfo_old = GetQuestWatchInfo
             GetQuestWatchInfo = GetQuestWatchInfo_new
         end
+
         protectionTime = 0
         frame:Show()
     else
@@ -134,20 +145,26 @@ local function EnableOrDisable()
 end
 
 frame:SetScript("OnEvent", function(self, event)
+
     if event == "VARIABLES_LOADED" then
         if U1DB.configs[CONFIG] == nil then U1DB.configs[CONFIG] = true end
+
         if QuestWatchSortCheckButton then
             QuestWatchSortCheckButton:SetChecked(U1DB.configs[CONFIG])
         end
+
         EnableOrDisable()
     else
         sortDirty = true
+
         if event == "NEW_WMO_CHUNK" and WorldMapFrame and not WorldMapFrame:IsVisible() then
             local mapId = C_Map.GetBestMapForUnit("player")
+
             if mapId and WorldMapFrame.ScrollContainer and WorldMapFrame.ScrollContainer.currentScale and WorldMapFrame.ScrollContainer.currentScale > 0 then
                 WorldMapFrame:SetMapID(mapId)
             end
         end
+
         UpdateQuestsDistance()
     end
 end)
@@ -155,6 +172,7 @@ end)
 local timer = math.random() * 0.5
 frame:SetScript("OnUpdate", function(self, elapsed)
     timer = timer + elapsed
+
     if timer > 0.8 then
         timer = 0
         UpdateQuestsDistance()
@@ -163,10 +181,12 @@ end)
 
 if ObjectiveTrackerFrame and ObjectiveTrackerFrame.BlocksFrame then
     hooksecurefunc(ObjectiveTrackerFrame.BlocksFrame, "poiOnCreateFunc", function(button)
+
         if not button._hooked then
             button._hooked = 1
             button:HookScript("OnClick", function(self)
                 local questID = self.questID
+
                 if questID and not IsShiftKeyDown() then
                     protectionTime = GetTime() + 5
                 end

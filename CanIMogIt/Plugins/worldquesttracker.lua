@@ -1,4 +1,3 @@
-
 local addon = "WorldQuestTracker"
 
 local function AddWorldQuestTrackerHook()
@@ -8,18 +7,17 @@ end
 local function CheckAndLoadWorldQuestTracker()
     local _, _, _, loadable, _ = C_AddOns.GetAddOnInfo(addon)
     if not loadable then return end
-
     local _, loaded = C_AddOns.IsAddOnLoaded(addon)
+
     if loaded then
         AddWorldQuestTrackerHook()
+
         return
     end
 
     local function WorldQuestTrackerLoader(event, addonName)
         if event ~= "ADDON_LOADED" or addonName ~= addon then return end
-
         CanIMogIt:UnregisterEvent("ADDON_LOADED", WorldQuestTrackerLoader)
-
         AddWorldQuestTrackerHook()
     end
 

@@ -1,18 +1,15 @@
 local Indicators = {list = {"status", "pvp", "leader", "resurrect", "sumPending", "masterLoot", "raidTarget", "ready", "role", "lfdRole", "class", "phase", "questBoss", "petBattle", "arenaSpec", "happiness", "dispel"}}
-
 ShadowUF:RegisterModule(Indicators, "indicators", ShadowUF.L["Indicators"])
 
--- Leader/role/PvP/phase APIs return secrets when the unit's identity is secret (target/focus/boss in combat)
--- A boolean test on a secret is an error, so secret state just hides the indicator
 local function secretToNil(value)
 	if( issecretvalue and issecretvalue(value) ) then return nil end
+
 	return value
 end
 
--- Blizzard's secure delegates answer with display values that stay usable when secret (SetTexture, SetAtlas and SetAlphaFromBoolean take them), nil when the client lacks them
--- Config placeholders keep the legacy path, the movers' fake unit APIs never reach a delegate
 local function unitFrameUtil(frame, name)
 	if( frame.configMode or not UnitFrameUtil ) then return nil end
+
 	return UnitFrameUtil[name]
 end
 
@@ -20,17 +17,12 @@ local ROLE_ATLASES = { TANK = "UI-LFG-RoleIcon-Tank", HEALER = "UI-LFG-RoleIcon-
 local ROLE_ICON_OPTIONS = { displayRoleIcon = true, textureMap = ROLE_ATLASES }
 local RAID_ROLE_TEXTURES = { MAINTANK = "Interface\\GroupFrame\\UI-Group-MainTankIcon", MAINASSIST = "Interface\\GroupFrame\\UI-Group-MainAssistIcon", VEHICLE = "Interface\\Vehicles\\UI-Vehicles-Raid-Icon" }
 local RAID_ROLE_OPTIONS = { displayRaidRoleIcon = true, textureMap = RAID_ROLE_TEXTURES }
--- Past a certain honor level the delegate swaps the faction icon for a prestige portrait, mapping that portrait to the same art keeps the faction icon in every case
 local PVP_TEXTURES = {
 	pvpIconFreeForAll = "Interface\\TargetingFrame\\UI-PVP-FFA", prestigePortraitNeutral = "Interface\\TargetingFrame\\UI-PVP-FFA",
 	pvpIconHorde = "Interface\\TargetingFrame\\UI-PVP-Horde", prestigePortraitHorde = "Interface\\TargetingFrame\\UI-PVP-Horde",
 	pvpIconAlliance = "Interface\\TargetingFrame\\UI-PVP-Alliance", prestigePortraitAlliance = "Interface\\TargetingFrame\\UI-PVP-Alliance",
 }
-
--- Dispel type indicator, a slot shows Blizzard's icon for whichever dispellable aura comes first (purgeable buffs on enemies), or one cell per type
--- The indicator texture is cell 1 and the others hang off it, the slot buttons just copy the cell rects, so anchor/size/x/y still work on buttons we can't touch once they exist
 local DISPEL_CELL_TYPES = {"Magic", "Curse", "Disease", "Poison", "Bleed", "Enrage"}
--- No Enrage icon in the raid frame set, the combat timeline glyph looks like it belongs so it does the job
 local DISPEL_ASSETS = {
 	Magic = { asset = "RaidFrame-Icon-DebuffMagic" },
 	Curse = { asset = "RaidFrame-Icon-DebuffCurse" },
@@ -50,22 +42,27 @@ local MUTE_CANDIDATES = { includeDispelTypes = {} }
 
 local function containersAvailable()
 	local auras = ShadowUF.modules.auras
+
 	return auras and auras.hasContainers
 end
 
 local function getDispelFilters(mode)
 	local health = ShadowUF.modules.healthBar
+
 	return health and health.GetDispelFilters and health.GetDispelFilters(mode)
 end
 
 local pendingDispel = {}
 local dispelRegenWatcher
+
 local function queueDispel(frame)
 	pendingDispel[frame] = true
+
 	if( not dispelRegenWatcher ) then
 		dispelRegenWatcher = CreateFrame("Frame")
 		dispelRegenWatcher:RegisterEvent("PLAYER_REGEN_ENABLED")
 		dispelRegenWatcher:SetScript("OnEvent", function()
+
 			for pendingFrame in pairs(pendingDispel) do
 				pendingDispel[pendingFrame] = nil
 				Indicators:UpdateDispel(pendingFrame)
@@ -75,9 +72,11 @@ local function queueDispel(frame)
 end
 
 local function getDispelCells(frame)
+
 	if( not frame.indicators.dispelCells ) then
 		frame.indicators.dispelCells = { frame.indicators.dispel }
 	end
+
 	return frame.indicators.dispelCells
 end
 
@@ -85,12 +84,15 @@ local function layoutDispelCells(frame, config)
 	local cells = getDispelCells(frame)
 	local count = config.perType and #DISPEL_CELL_TYPES or 1
 	local growth = DISPEL_GROWTH[config.growth] or DISPEL_GROWTH.LEFT
+
 	for index = 2, count do
 		local cell = cells[index]
+
 		if( not cell ) then
 			cell = frame.indicators:CreateTexture(nil, "OVERLAY")
 			cells[index] = cell
 		end
+
 		cell:SetSize(config.size, config.size)
 		cell:ClearAllPoints()
 		cell:SetPoint(growth.point, cells[index - 1], growth.relativePoint, growth.x, growth.y)
@@ -98,6 +100,7 @@ local function layoutDispelCells(frame, config)
 end
 
 local function hideDispelCells(frame)
+
 	for _, cell in ipairs(getDispelCells(frame)) do
 		cell:Hide()
 	end
@@ -119,7 +122,6 @@ local function makeDispelSlotStyler(frame, cell)
 		button:ClearAllPoints()
 		button:SetAllPoints(cell)
 		button:SetFrameLevel(frame.indicators:GetFrameLevel() + 1)
-
 		local icon = button:CreateTexture(nil, "OVERLAY")
 		icon:SetAllPoints(button)
 		pcall(button.AddDispelTypeTexture, button, icon, { style = Enum.CustomAuraButtonDispelTypeTextureStyle and Enum.CustomAuraButtonDispelTypeTextureStyle.CustomAsset or 4, showWhenHarmful = true, showWhenHelpful = true, customDispelAssetMap = DISPEL_ASSETS })
@@ -128,8 +130,10 @@ local function makeDispelSlotStyler(frame, cell)
 end
 
 local function createDispelContainer(frame, config, filter, signature)
+
 	if( InCombatLockdown() ) then
 		queueDispel(frame)
+
 		return false
 	end
 
@@ -141,9 +145,8 @@ local function createDispelContainer(frame, config, filter, signature)
 		if( auras.ApplyContainerDefaults ) then auras:ApplyContainerDefaults(container) end
 		container:SetPoint("TOPLEFT", frame)
 		container:SetSize(1, 1)
-
-		-- Keep each slot's own candidates around, muting swaps them out and unmuting needs them back
 		local slots = {}
+
 		if( config.perType ) then
 			for index, dispelType in ipairs(DISPEL_CELL_TYPES) do
 				local candidates = { includeDispelTypes = { [dispelType] = true } }
@@ -160,14 +163,16 @@ local function createDispelContainer(frame, config, filter, signature)
 		frame.indicators.dispelFilter = filter
 		frame.indicators.dispelSignature = signature
 	end)
+
 	return frame.indicators.dispelContainer ~= nil
 end
 
--- Slots stay quiet in config mode, plain atlases fill in so the thing can still be dragged around
 local function showDispelPlaceholders(frame, config)
 	local cells = getDispelCells(frame)
+
 	for index = 1, (config.perType and #DISPEL_CELL_TYPES or 1) do
 		local cell = cells[index]
+
 		if( cell ) then
 			cell:SetAtlas(DISPEL_ASSETS[DISPEL_CELL_TYPES[index]].asset)
 			cell:Show()
@@ -184,18 +189,20 @@ function Indicators:UpdateDispel(frame)
 
 	if( not filters or frame.configMode or not containersAvailable() ) then
 		if( container ) then container:SetEnabled(false) end
+
 		if( filters and frame.configMode ) then
 			showDispelPlaceholders(frame, config)
 		else
 			hideDispelCells(frame)
 		end
+
 		return
 	end
-	hideDispelCells(frame)
 
-	-- Can't add or drop slots afterwards, so a change throws the container away and builds a fresh one, out of restrictions only
+	hideDispelCells(frame)
 	local auras = ShadowUF.modules.auras
 	local signature = tostring(config.perType)
+
 	if( container and frame.indicators.dispelSignature ~= signature ) then
 		if( InCombatLockdown() or (auras.AurasAreSecret and auras.AurasAreSecret()) ) then
 			queueDispel(frame)
@@ -204,6 +211,7 @@ function Indicators:UpdateDispel(frame)
 			container = nil
 		end
 	end
+
 	if( not container ) then
 		if( not createDispelContainer(frame, config, filters.assist, signature) ) then return end
 		container = frame.indicators.dispelContainer
@@ -212,6 +220,7 @@ function Indicators:UpdateDispel(frame)
 	local dispelFilter = frame.indicators.dispelFilter or filters.assist
 	local muted = frame.indicators.dispelMuted
 	local state = ShadowUF.GetUnitReactionState(frame.unitSUF)
+
 	if( state == "assist" ) then
 		dispelFilter = filters.assist
 		muted = false
@@ -223,18 +232,24 @@ function Indicators:UpdateDispel(frame)
 	end
 
 	local slots = frame.indicators.dispelSlots
+
 	if( frame.indicators.dispelFilter ~= dispelFilter ) then
 		local switched = true
+
 		for key in pairs(slots) do
 			switched = pcall(container.SetAuraSlotFilterString, container, key, dispelFilter) and switched
 		end
+
 		if( switched ) then frame.indicators.dispelFilter = dispelFilter end
 	end
+
 	if( muted ~= frame.indicators.dispelMuted ) then
 		local switched = true
+
 		for key, candidates in pairs(slots) do
 			switched = pcall(container.SetAuraSlotCandidateFilters, container, key, muted and MUTE_CANDIDATES or candidates or nil) and switched
 		end
+
 		if( switched ) then frame.indicators.dispelMuted = muted end
 	end
 
@@ -243,25 +258,26 @@ function Indicators:UpdateDispel(frame)
 	if( ok ) then container:UpdateAllAuras() end
 end
 
--- roleIconTexture is an empty string while the icon is hidden, which the setter may reject, so alpha alone carries the (possibly secret) visibility
--- A crop left by the legacy sheet stays in force under an atlas, so the coordinates go back to full before the atlas lands
 local function applyRoleIcon(texture, info, useAtlas)
 	texture:SetTexCoord(0, 1, 0, 1)
+
 	if( useAtlas ) then
 		pcall(texture.SetAtlas, texture, info.roleIconTexture, false)
 	else
 		pcall(texture.SetTexture, texture, info.roleIconTexture)
 	end
+
 	texture:Show()
 	texture:SetAlphaFromBoolean(info.showRoleIcon)
 end
 
 function Indicators:UpdateArenaSpec(frame)
 	if( not frame.indicators.arenaSpec or not frame.indicators.arenaSpec.enabled ) then return end
-
 	local getInfo = unitFrameUtil(frame, "GetArenaOpponentSpecDisplayInfo")
+
 	if( getInfo ) then
 		local ok, info = pcall(getInfo, frame.unitID)
+
 		if( ok and info ) then
 			pcall(frame.indicators.arenaSpec.SetTexture, frame.indicators.arenaSpec, info.specIcon)
 			frame.indicators.arenaSpec:Show()
@@ -269,12 +285,14 @@ function Indicators:UpdateArenaSpec(frame)
 		else
 			frame.indicators.arenaSpec:Hide()
 		end
+
 		return
 	end
 
 	frame.indicators.arenaSpec:SetAlpha(1)
 	local specID = GetArenaOpponentSpec(frame.unitID)
 	local specIcon = specID and select(4, GetSpecializationInfoByID(specID))
+
 	if( specIcon ) then
 		frame.indicators.arenaSpec:SetTexture(specIcon)
 		frame.indicators.arenaSpec:Show()
@@ -285,9 +303,8 @@ end
 
 function Indicators:UpdateClass(frame)
 	if( not frame.indicators.class or not frame.indicators.class.enabled ) then return end
-
-	-- Arena opponents are always players, and UnitIsPlayer is false during the prep phase
 	local class = frame:UnitClassToken()
+
 	if( class and (frame.unitType == "arena" or UnitIsPlayer(frame.unitSUF)) ) then
 		local coords = CLASS_ICON_TCOORDS[class]
 		frame.indicators.class:SetTexture("Interface\\Glues\\CharacterCreate\\UI-CharacterCreate-Classes")
@@ -322,8 +339,8 @@ end
 
 function Indicators:SummonPending(frame)
 	if( not frame.indicators.sumPending or not frame.indicators.sumPending.enabled ) then return end
-
 	local status = C_IncomingSummon.HasIncomingSummon(frame.unitSUF) and C_IncomingSummon.IncomingSummonStatus(frame.unitSUF)
+
 	if( status == 1 ) then
 		frame.indicators.sumPending:SetAtlas("RaidFrame-Icon-SummonPending")
 		frame.indicators.sumPending:Show()
@@ -338,11 +355,10 @@ function Indicators:SummonPending(frame)
 	end
 end
 
-
 function Indicators:UpdateMasterLoot(frame)
 	if( not frame.indicators.masterLoot or not frame.indicators.masterLoot.enabled ) then return end
-
 	local masterLoot, partyID, raidID
+
 	if C_PartyInfo and C_PartyInfo.GetLootMethod then
 		local lootType
 		lootType, partyID, raidID = C_PartyInfo.GetLootMethod()
@@ -352,6 +368,7 @@ function Indicators:UpdateMasterLoot(frame)
 		lootType, partyID, raidID = GetLootMethod()
 		masterLoot = (lootType == "master")
 	end
+
 	if( not masterLoot ) then
 		frame.indicators.masterLoot:Hide()
 	elseif( ( partyID and partyID == 0 and UnitIsUnit(frame.unitSUF, "player") ) or ( partyID and partyID > 0 and UnitIsUnit(frame.unitSUF, ShadowUF.partyUnits[partyID]) ) or ( raidID and raidID > 0 and UnitIsUnit(frame.unitSUF, ShadowUF.raidUnits[raidID]) ) ) then
@@ -384,30 +401,37 @@ end
 
 function Indicators:UpdateLFDRole(frame, event)
 	if( not frame.indicators.lfdRole or not frame.indicators.lfdRole.enabled ) then return end
-
 	local tex = frame.indicators.lfdRole
 	local role
+
 	if( frame.unitType ~= "arena" ) then
 		local getInfo = unitFrameUtil(frame, "GetUnitRoleIconDisplayInfo")
+
 		if( getInfo ) then
 			local ok, info = pcall(getInfo, frame.unitOwner, ROLE_ICON_OPTIONS)
 			if( ok and info ) then applyRoleIcon(tex, info, true) else tex:Hide() end
+
 			return
 		end
+
 		role = secretToNil(UnitGroupRolesAssigned(frame.unitOwner))
 	else
 		local getInfo = unitFrameUtil(frame, "GetArenaOpponentSpecDisplayInfo")
+
 		if( getInfo ) then
 			local ok, info = pcall(getInfo, frame.unitID, ROLE_ATLASES)
 			if( ok and info ) then applyRoleIcon(tex, info, true) else tex:Hide() end
+
 			return
 		end
+
 		local specID = GetArenaOpponentSpec(frame.unitID)
 		role = specID and select(5, GetSpecializationInfoByID(specID))
 	end
 
 	tex:SetAlpha(1)
 	tex:SetTexture("Interface\\LFGFrame\\UI-LFG-ICON-PORTRAITROLES")
+
 	if( role == "TANK" ) then
 		frame.indicators.lfdRole:SetTexCoord(0, 19/64, 22/64, 41/64)
 		frame.indicators.lfdRole:Show()
@@ -424,15 +448,17 @@ end
 
 function Indicators:UpdateRole(frame, event)
 	if( not frame.indicators.role or not frame.indicators.role.enabled ) then return end
-
 	local getInfo = unitFrameUtil(frame, "GetUnitRoleIconDisplayInfo")
+
 	if( getInfo ) then
 		local ok, info = pcall(getInfo, frame.unitSUF, RAID_ROLE_OPTIONS)
 		if( ok and info ) then applyRoleIcon(frame.indicators.role, info, false) else frame.indicators.role:Hide() end
+
 		return
 	end
 
 	frame.indicators.role:SetAlpha(1)
+
 	if( not secretToNil(UnitInRaid(frame.unitSUF)) and not UnitInParty(frame.unitSUF) ) then
 		frame.indicators.role:Hide()
 	elseif( GetPartyAssignment("MAINTANK", frame.unitSUF) ) then
@@ -459,7 +485,6 @@ function Indicators:UpdateLeader(frame)
 		end
 
 		frame.indicators.leader:Show()
-
 	elseif( secretToNil(UnitIsGroupAssistant(frame.unitSUF)) or ( secretToNil(UnitInRaid(frame.unitSUF)) and IsEveryoneAssistant() ) ) then
 		frame.indicators.leader:SetTexture("Interface\\GroupFrame\\UI-Group-AssistantIcon")
 		frame.indicators.leader:SetTexCoord(0, 1, 0, 1)
@@ -478,9 +503,9 @@ end
 
 function Indicators:UpdatePVPFlag(frame)
 	if( not frame.indicators.pvp or not frame.indicators.pvp.enabled ) then return end
-
 	local pvp = frame.indicators.pvp
 	local update = unitFrameUtil(frame, "UpdateUnitPvPIndicator")
+
 	if( update ) then
 		if( not frame.indicators.pvpPrestige ) then
 			local prestige = frame.indicators:CreateTexture(nil, "OVERLAY")
@@ -489,15 +514,18 @@ function Indicators:UpdatePVPFlag(frame)
 			frame.indicators.pvpPrestige = prestige
 			frame.indicators.pvpElements = { pvpIcon = pvp, prestigePortrait = prestige }
 		end
+
 		if( not pcall(update, frame.indicators.pvpElements, frame.unitSUF, nil, PVP_TEXTURES) ) then
 			pvp:Hide()
 			frame.indicators.pvpPrestige:Hide()
 		end
+
 		return
 	end
 
 	if( frame.indicators.pvpPrestige ) then frame.indicators.pvpPrestige:Hide() end
 	local faction = UnitFactionGroup(frame.unitSUF)
+
 	if( UnitIsPVPFreeForAll(frame.unitSUF) ) then
 		frame.indicators.pvp:SetTexture("Interface\\TargetingFrame\\UI-PVP-FFA")
 		frame.indicators.pvp:SetTexCoord(0,1,0,1)
@@ -512,6 +540,7 @@ function Indicators:UpdatePVPFlag(frame)
 end
 
 function Indicators:UpdatePetBattle(frame)
+
 	if( UnitIsWildBattlePet(frame.unitSUF) or UnitIsBattlePetCompanion(frame.unitSUF) ) then
 		local petType = UnitBattlePetType(frame.unitSUF)
 		frame.indicators.petBattle:SetTexture(string.format("Interface\\TargetingFrame\\PetBadge-%s", PET_TYPE_SUFFIX[petType]))
@@ -521,15 +550,14 @@ function Indicators:UpdatePetBattle(frame)
 	end
 end
 
--- Hunter pet happiness on Forever, one atlas per mood
 local HAPPINESS_ATLAS = {[1] = "UI-PetMad", [2] = "UI-PetNeutral", [3] = "UI-PetHappiness"}
+
 function Indicators:UpdateHappiness(frame)
 	if( not frame.indicators.happiness or not frame.indicators.happiness.enabled ) then return end
-
-	-- Both APIs ignore the unit argument, the placeholder env keys its fakes on it
 	local happiness = C_PetInfo.GetPetHappiness(frame.unitSUF)
 	local _, isHunterPet = HasPetUI(frame.unitSUF)
 	local atlas = isHunterPet and HAPPINESS_ATLAS[happiness]
+
 	if( atlas ) then
 		frame.indicators.happiness:SetAtlas(atlas)
 		frame.indicators.happiness:Show()
@@ -538,12 +566,11 @@ function Indicators:UpdateHappiness(frame)
 	end
 end
 
--- Non-player units do not give events when they enter or leave combat, so polling is necessary
--- Shared ticker, one timer iterates all registered frames
 local combatMonitorFrames = {}
 local combatTicker = nil
 
 local function sharedCombatCheck()
+
 	for frame in pairs(combatMonitorFrames) do
 		if frame:IsVisible() and frame.indicators and frame.indicators.status then
 			if UnitAffectingCombat(frame.unitSUF) then
@@ -556,6 +583,7 @@ local function sharedCombatCheck()
 end
 
 local function ensureCombatTicker()
+
 	if not combatTicker then
 		local rate = ShadowUF.Performance:GetRate("combatIndicator")
 		combatTicker = C_Timer.NewTicker(rate, sharedCombatCheck)
@@ -563,6 +591,7 @@ local function ensureCombatTicker()
 end
 
 local function stopCombatTicker()
+
 	if combatTicker and not next(combatMonitorFrames) then
 		combatTicker:Cancel()
 		combatTicker = nil
@@ -580,14 +609,15 @@ local function unregisterCombatMonitor(frame)
 end
 
 ShadowUF.Performance:RegisterCallback("combatIndicator", function(newRate)
+
 	if combatTicker then
 		combatTicker:Cancel()
 		combatTicker = C_Timer.NewTicker(newRate, sharedCombatCheck)
 	end
 end)
 
--- It looks like the combat check for players is a bit buggy when they are in a vehicle, so swap it to also check polling
 function Indicators:CheckVehicle(frame)
+
 	if frame.inVehicle then
 		registerCombatMonitor(frame)
 	else
@@ -610,23 +640,22 @@ function Indicators:UpdateStatus(frame)
 end
 
 local FADEOUT_TIME = 6
+
 function Indicators:UpdateReadyCheck(frame, event)
 	if( not frame.indicators.ready or not frame.indicators.ready.enabled ) then return end
 
-	-- We're done, and should fade it out if it's shown
 	if( event == "READY_CHECK_FINISHED" ) then
 		if( not frame.indicators.ready:IsShown() ) then return end
 
-		-- Create the central timer frame if ones not already made
 		if( not self.fadeTimer ) then
 			self.fadeTimer = CreateFrame("Frame", nil)
 			self.fadeTimer.fadeList = {}
 			self.fadeTimer:Hide()
 			self.fadeTimer:SetScript("OnUpdate", function(f, elapsed)
 				local hasTimer
+
 				for fadeFrame, timeLeft in pairs(f.fadeList) do
 					hasTimer = true
-
 					f.fadeList[fadeFrame] = timeLeft - elapsed
 
 					if( f.fadeList[fadeFrame] <= 0 ) then
@@ -641,22 +670,22 @@ function Indicators:UpdateReadyCheck(frame, event)
 			end)
 		end
 
-		-- Start the timer
 		self.fadeTimer.fadeList[frame.indicators.ready] = FADEOUT_TIME
 		self.fadeTimer:Show()
 
-		-- Player never responded so they are AFK
 		if( frame.indicators.ready.status == "waiting" ) then
 			frame.indicators.ready:SetAtlas(READY_CHECK_NOT_READY_TEXTURE, TextureKitConstants.IgnoreAtlasSize)
 		end
+
 		return
 	end
 
-	-- Have a state change in ready status
 	local status = GetReadyCheckStatus(frame.unitSUF)
+
 	if( not status ) then
 		frame.indicators.ready.status = nil
 		frame.indicators.ready:Hide()
+
 		return
 	end
 
@@ -680,14 +709,14 @@ function Indicators:UpdateFlags(frame)
 end
 
 function Indicators:OnEnable(frame)
-	-- Forces the indicators to be above the bars/portraits/heal prediction bars, etc
+
 	if( not frame.indicators ) then
 		frame.indicators = CreateFrame("Frame", nil, frame)
 		frame.indicators:SetFrameLevel(frame.topFrameLevel + 6)
 	end
 
-	-- Now lets enable all the indicators
 	local config = ShadowUF.db.profile.units[frame.unitType]
+
 	if( config.indicators.status and config.indicators.status.enabled ) then
 		frame:RegisterUpdateFunc(self, "UpdateStatus")
 		frame.indicators.status = frame.indicators.status or frame.indicators:CreateTexture(nil, "OVERLAY")
@@ -714,8 +743,6 @@ function Indicators:OnEnable(frame)
 	end
 
 	if( config.indicators.phase and config.indicators.phase.enabled ) then
-		-- Player phase changes do not generate a phase change event. This seems to be the best
-		-- TODO: what event does fire here? frame:RegisterNormalEvent("UPDATE_WORLD_STATES", self, "UpdatePhase")
         frame:RegisterUpdateFunc(self, "UpdatePhase")
         frame.indicators.phase = frame.indicators.phase or frame.indicators:CreateTexture(nil, "OVERLAY")
     end
@@ -724,7 +751,6 @@ function Indicators:OnEnable(frame)
 	    frame:RegisterNormalEvent("INCOMING_RESURRECT_CHANGED", self, "UpdateResurrect")
 	    frame:RegisterNormalEvent("UNIT_OTHER_PARTY_CHANGED", self, "UpdateResurrect")
 	    frame:RegisterUpdateFunc(self, "UpdateResurrect")
-
 	    frame.indicators.resurrect = frame.indicators.resurrect or frame.indicators:CreateTexture(nil, "OVERLAY")
 	    frame.indicators.resurrect:SetTexture("Interface\\RaidFrame\\Raid-Icon-Rez")
 	end
@@ -732,14 +758,12 @@ function Indicators:OnEnable(frame)
 	if( config.indicators.sumPending and config.indicators.sumPending.enabled ) then
 		frame:RegisterNormalEvent("INCOMING_SUMMON_CHANGED", self, "SummonPending")
 		frame:RegisterUpdateFunc(self, "SummonPending")
-
 		frame.indicators.sumPending = frame.indicators.sumPending or frame.indicators:CreateTexture(nil, "OVERLAY")
 	end
 
 	if( config.indicators.pvp and config.indicators.pvp.enabled ) then
 		frame:RegisterUnitEvent("UNIT_FACTION", self, "UpdatePVPFlag")
 		frame:RegisterUpdateFunc(self, "UpdatePVPFlag")
-
 		frame.indicators.pvp = frame.indicators.pvp or frame.indicators:CreateTexture(nil, "OVERLAY")
 	end
 
@@ -751,21 +775,18 @@ function Indicators:OnEnable(frame)
 	if( config.indicators.leader and config.indicators.leader.enabled ) then
 		frame:RegisterNormalEvent("PARTY_LEADER_CHANGED", self, "UpdateLeader")
 		frame:RegisterUpdateFunc(self, "UpdateLeader")
-
 		frame.indicators.leader = frame.indicators.leader or frame.indicators:CreateTexture(nil, "OVERLAY")
 	end
 
 	if( config.indicators.masterLoot and config.indicators.masterLoot.enabled ) then
 		frame:RegisterNormalEvent("PARTY_LOOT_METHOD_CHANGED", self, "UpdateMasterLoot")
 		frame:RegisterUpdateFunc(self, "UpdateMasterLoot")
-
 		frame.indicators.masterLoot = frame.indicators.masterLoot or frame.indicators:CreateTexture(nil, "OVERLAY")
 		frame.indicators.masterLoot:SetTexture("Interface\\GroupFrame\\UI-Group-MasterLooter")
 	end
 
 	if( config.indicators.role and config.indicators.role.enabled ) then
 		frame:RegisterUpdateFunc(self, "UpdateRole")
-
 		frame.indicators.role = frame.indicators.role or frame.indicators:CreateTexture(nil, "OVERLAY")
 		frame.indicators.role:SetTexture("Interface\\GroupFrame\\UI-Group-MainAssistIcon")
 	end
@@ -773,7 +794,6 @@ function Indicators:OnEnable(frame)
 	if( config.indicators.raidTarget and config.indicators.raidTarget.enabled ) then
 		frame:RegisterNormalEvent("RAID_TARGET_UPDATE", self, "UpdateRaidTarget")
 		frame:RegisterUpdateFunc(self, "UpdateRaidTarget")
-
 		frame.indicators.raidTarget = frame.indicators.raidTarget or frame.indicators:CreateTexture(nil, "OVERLAY")
 		frame.indicators.raidTarget:SetTexture("Interface\\TargetingFrame\\UI-RaidTargetingIcons")
 	end
@@ -783,14 +803,12 @@ function Indicators:OnEnable(frame)
 		frame:RegisterNormalEvent("READY_CHECK_CONFIRM", self, "UpdateReadyCheck")
 		frame:RegisterNormalEvent("READY_CHECK_FINISHED", self, "UpdateReadyCheck")
 		frame:RegisterUpdateFunc(self, "UpdateReadyCheck")
-
 		frame.indicators.ready = frame.indicators.ready or frame.indicators:CreateTexture(nil, "OVERLAY")
 	end
 
 	if( config.indicators.lfdRole and config.indicators.lfdRole.enabled ) then
 		frame:RegisterNormalEvent("PLAYER_ROLES_ASSIGNED", self, "UpdateLFDRole")
 		frame:RegisterUpdateFunc(self, "UpdateLFDRole")
-
 		frame.indicators.lfdRole = frame.indicators.lfdRole or frame.indicators:CreateTexture(nil, "OVERLAY")
 		frame.indicators.lfdRole:SetTexture("Interface\\LFGFrame\\UI-LFG-ICON-PORTRAITROLES")
 	end
@@ -798,7 +816,6 @@ function Indicators:OnEnable(frame)
 	if( config.indicators.questBoss and config.indicators.questBoss.enabled ) then
 		frame:RegisterUnitEvent("UNIT_CLASSIFICATION_CHANGED", self, "UpdateQuestBoss")
 		frame:RegisterUpdateFunc(self, "UpdateQuestBoss")
-
 		frame.indicators.questBoss = frame.indicators.questBoss or frame.indicators:CreateTexture(nil, "OVERLAY")
 		frame.indicators.questBoss:SetTexture("Interface\\TargetingFrame\\PortraitQuestBadge")
 	end
@@ -811,20 +828,17 @@ function Indicators:OnEnable(frame)
 	if( config.indicators.happiness and config.indicators.happiness.enabled and C_PetInfo and C_PetInfo.GetPetHappiness ) then
 		frame:RegisterUnitEvent("UNIT_HAPPINESS", self, "UpdateHappiness")
 		frame:RegisterUpdateFunc(self, "UpdateHappiness")
-
 		frame.indicators.happiness = frame.indicators.happiness or frame.indicators:CreateTexture(nil, "OVERLAY")
 	end
 
 	if( config.indicators.dispel and config.indicators.dispel.enabled ) then
 		frame:RegisterUpdateFunc(self, "UpdateDispel")
 		frame:RegisterUnitEvent("UNIT_FACTION", self, "UpdateDispel")
-
 		frame.indicators.dispel = frame.indicators.dispel or frame.indicators:CreateTexture(nil, "OVERLAY")
 	elseif( frame.indicators.dispelContainer ) then
 		frame.indicators.dispelContainer:SetEnabled(false)
 	end
 
-	-- As they all share the function, register it as long as one is active
 	if( frame.indicators.leader or frame.indicators.masterLoot or frame.indicators.role or ( frame.unitSUF ~= "player" and frame.indicators.lfdRole ) ) then
 		frame:RegisterNormalEvent("GROUP_ROSTER_UPDATE", self, "GroupRosterUpdate")
 	end
@@ -844,20 +858,22 @@ function Indicators:OnDisable(frame)
 			frame.indicators[key]:Hide()
 		end
 	end
-	if( frame.indicators.pvpPrestige ) then frame.indicators.pvpPrestige:Hide() end
 
+	if( frame.indicators.pvpPrestige ) then frame.indicators.pvpPrestige:Hide() end
 	pendingDispel[frame] = nil
 	if( frame.indicators.dispelContainer ) then frame.indicators.dispelContainer:SetEnabled(false) end
 	if( frame.indicators.dispel ) then hideDispelCells(frame) end
 end
 
 function Indicators:OnLayoutApplied(frame, config)
+
 	if( frame.visibility.indicators ) then
 		self:OnDisable(frame)
 		self:OnEnable(frame)
 
 		for _, key in pairs(self.list) do
 			local indicator = frame.indicators[key]
+
 			if( indicator and config.indicators[key] and config.indicators[key].enabled and config.indicators[key].size ) then
 				indicator.enabled = true
 				indicator:SetHeight(config.indicators[key].size)
@@ -870,11 +886,11 @@ function Indicators:OnLayoutApplied(frame, config)
 		end
 
 		local dispelConfig = config.indicators.dispel
+
 		if( frame.indicators.dispel and dispelConfig and dispelConfig.enabled and dispelConfig.size ) then
 			layoutDispelCells(frame, dispelConfig)
 		end
 
-		-- Disable the polling
 		if( config.indicators.status and not config.indicators.status.enabled and frame.indicators.status ) then
 			unregisterCombatMonitor(frame)
 		end

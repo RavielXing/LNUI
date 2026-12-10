@@ -1,6 +1,7 @@
 local _, T = ...
 local locale = GetLocale()
 local L = {}
+
 if locale == "zhCN" then
 	L["Order Name"] = "订单名称"
 	L["Est. Profit"] = "估算利润"
@@ -178,7 +179,6 @@ if locale == "zhCN" then
 	L["Max Quality Concentration"] = "当前专注不足，无法制造最高品质"
 	L["Enabled"] = "|cff66DD66启用|r"
 elseif locale == "zhTW" then
-	
 	L["Order Name"] = "訂單名稱"
 	L["Est. Profit"] = "預估利潤"
 	L["Order Reward"] = "訂單獎勵"
@@ -355,7 +355,6 @@ elseif locale == "zhTW" then
 	L["Max Quality Concentration"] = "當前專注不足，無法製造最高品質"
 	L["Enabled"] = "|cff66DD66啟用|r"
 else
-	
 	L["Order Name"] = "Order Name"
 	L["Est. Profit"] = "Est. Profit"
 	L["Order Reward"] = "Reward"
@@ -532,4 +531,5 @@ else
 	L["Max Quality Concentration"] = "Not enough Concentration to craft at maximum quality"
 	L["Enabled"] = "|cff66DD66Enabled|r"
 end
+
 T.L = L

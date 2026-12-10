@@ -1,12 +1,13 @@
----@class addonTablePlatynator
 local addonTable = select(2, ...)
 
 local function GetColor(rgb)
   local color = CreateColorFromRGBHexString(rgb)
+
   return {r = color.r, g = color.g, b = color.b}
 end
 
 function addonTable.CustomiseDialog.AddAlphaToColors(details)
+
   for _, c in pairs(details.colors) do
     c.a = 1
   end
@@ -30,6 +31,7 @@ addonTable.Designer.ColorsConfig = {
         setter = function(details, value)
           details.colors.tapped = value
         end,
+
         getter = function(details)
           return details.colors.tapped
         end,
@@ -51,6 +53,7 @@ addonTable.Designer.ColorsConfig = {
         setter = function(details, value)
           details.colors.target = value
         end,
+
         getter = function(details)
           return details.colors.target
         end,
@@ -72,6 +75,7 @@ addonTable.Designer.ColorsConfig = {
         setter = function(details, value)
           details.colors.notTarget = value
         end,
+
         getter = function(details)
           return details.colors.notTarget
         end,
@@ -93,6 +97,7 @@ addonTable.Designer.ColorsConfig = {
         setter = function(details, value)
           details.colors.softTarget = value
         end,
+
         getter = function(details)
           return details.colors.softTarget
         end,
@@ -114,6 +119,7 @@ addonTable.Designer.ColorsConfig = {
         setter = function(details, value)
           details.colors.focus = value
         end,
+
         getter = function(details)
           return details.colors.focus
         end,
@@ -148,6 +154,7 @@ addonTable.Designer.ColorsConfig = {
           details.colors.safe = value.color
           details.enabled.safe = value.enabled
         end,
+
         getter = function(details)
           return {color = details.colors.safe, enabled = details.enabled.safe}
         end,
@@ -159,6 +166,7 @@ addonTable.Designer.ColorsConfig = {
           details.colors.offtank = value.color
           details.enabled.offtank = value.enabled
         end,
+
         getter = function(details)
           return {color = details.colors.offtank, enabled = details.enabled.offtank}
         end,
@@ -170,6 +178,7 @@ addonTable.Designer.ColorsConfig = {
           details.colors.transition = value.color
           details.enabled.transition = value.enabled
         end,
+
         getter = function(details)
           return {color = details.colors.transition, enabled = details.enabled.transition}
         end,
@@ -181,6 +190,7 @@ addonTable.Designer.ColorsConfig = {
           details.colors.warning = value.color
           details.enabled.warning = value.enabled
         end,
+
         getter = function(details)
           return {color = details.colors.warning, enabled = details.enabled.warning}
         end,
@@ -192,6 +202,7 @@ addonTable.Designer.ColorsConfig = {
         setter = function(details, value)
           details.combatOnly = value
         end,
+
         getter = function(details)
           return details.combatOnly
         end,
@@ -202,6 +213,7 @@ addonTable.Designer.ColorsConfig = {
         setter = function(details, value)
           details.instancesOnly = value
         end,
+
         getter = function(details)
           return details.instancesOnly
         end,
@@ -212,6 +224,7 @@ addonTable.Designer.ColorsConfig = {
         setter = function(details, value)
           details.tanksOnly = value
         end,
+
         getter = function(details)
           return details.tanksOnly
         end,
@@ -241,6 +254,7 @@ addonTable.Designer.ColorsConfig = {
           details.colors.noThreat = value.color
           details.useNoThreatColor = value.enabled
         end,
+
         getter = function(details)
           return {color = details.colors.noThreat, enabled = details.useNoThreatColor}
         end,
@@ -252,6 +266,7 @@ addonTable.Designer.ColorsConfig = {
           details.colors.offtank = value.color
           details.useOffTankColor = value.enabled
         end,
+
         getter = function(details)
           return {color = details.colors.offtank, enabled = details.useOffTankColor}
         end,
@@ -262,6 +277,7 @@ addonTable.Designer.ColorsConfig = {
         setter = function(details, value)
           details.colors.transition = value
         end,
+
         getter = function(details)
           return details.colors.transition
         end,
@@ -272,6 +288,7 @@ addonTable.Designer.ColorsConfig = {
         setter = function(details, value)
           details.colors.hasThreat = value
         end,
+
         getter = function(details)
           return details.colors.hasThreat
         end,
@@ -283,6 +300,7 @@ addonTable.Designer.ColorsConfig = {
         setter = function(details, value)
           details.combatOnly = value
         end,
+
         getter = function(details)
           return details.combatOnly
         end,
@@ -293,6 +311,7 @@ addonTable.Designer.ColorsConfig = {
         setter = function(details, value)
           details.instancesOnly = value
         end,
+
         getter = function(details)
           return details.instancesOnly
         end,
@@ -315,6 +334,7 @@ addonTable.Designer.ColorsConfig = {
         setter = function(details, value)
           details.colors.rare = value
         end,
+
         getter = function(details)
           return details.colors.rare
         end,
@@ -325,6 +345,7 @@ addonTable.Designer.ColorsConfig = {
         setter = function(details, value)
           details.colors.rareElite = value
         end,
+
         getter = function(details)
           return details.colors.rareElite
         end,
@@ -360,6 +381,7 @@ addonTable.Designer.ColorsConfig = {
           details.colors.boss = value.color
           details.enabled.boss = value.enabled
         end,
+
         getter = function(details)
           return {color = details.colors.boss, enabled = details.enabled.boss}
         end,
@@ -371,9 +393,11 @@ addonTable.Designer.ColorsConfig = {
           details.colors.miniboss = value.color
           details.enabled.miniboss = value.enabled
         end,
+
         getter = function(details)
           return {color = details.colors.miniboss, enabled = details.enabled.miniboss}
         end,
+
         hide = not addonTable.Constants.IsRetail,
       },
       {
@@ -383,6 +407,7 @@ addonTable.Designer.ColorsConfig = {
           details.colors.caster = value.color
           details.enabled.caster = value.enabled
         end,
+
         getter = function(details)
           return {color = details.colors.caster, enabled = details.enabled.caster}
         end,
@@ -394,6 +419,7 @@ addonTable.Designer.ColorsConfig = {
           details.colors.melee = value.color
           details.enabled.melee = value.enabled
         end,
+
         getter = function(details)
           return {color = details.colors.melee, enabled = details.enabled.melee}
         end,
@@ -405,6 +431,7 @@ addonTable.Designer.ColorsConfig = {
           details.colors.trivial = value.color
           details.enabled.trivial = value.enabled
         end,
+
         getter = function(details)
           return {color = details.colors.trivial, enabled = details.enabled.trivial}
         end,
@@ -416,6 +443,7 @@ addonTable.Designer.ColorsConfig = {
         setter = function(details, value)
           details.instancesOnly = value
         end,
+
         getter = function(details)
           return details.instancesOnly
         end,
@@ -426,6 +454,7 @@ addonTable.Designer.ColorsConfig = {
         setter = function(details, value)
           details.applyCasterAlways = value
         end,
+
         getter = function(details)
           return details.applyCasterAlways
         end,
@@ -463,6 +492,7 @@ addonTable.Designer.ColorsConfig = {
           details.colors.boss = value.color
           details.enabled.boss = value.enabled
         end,
+
         getter = function(details)
           return {color = details.colors.boss, enabled = details.enabled.boss}
         end,
@@ -474,6 +504,7 @@ addonTable.Designer.ColorsConfig = {
           details.colors.elite = value.color
           details.enabled.elite = value.enabled
         end,
+
         getter = function(details)
           return {color = details.colors.elite, enabled = details.enabled.elite}
         end,
@@ -485,6 +516,7 @@ addonTable.Designer.ColorsConfig = {
           details.colors.rare = value.color
           details.enabled.rare = value.enabled
         end,
+
         getter = function(details)
           return {color = details.colors.rare, enabled = details.enabled.rare}
         end,
@@ -496,6 +528,7 @@ addonTable.Designer.ColorsConfig = {
           details.colors.caster = value.color
           details.enabled.caster = value.enabled
         end,
+
         getter = function(details)
           return {color = details.colors.caster, enabled = details.enabled.caster}
         end,
@@ -507,6 +540,7 @@ addonTable.Designer.ColorsConfig = {
           details.colors.melee = value.color
           details.enabled.melee = value.enabled
         end,
+
         getter = function(details)
           return {color = details.colors.melee, enabled = details.enabled.melee}
         end,
@@ -518,6 +552,7 @@ addonTable.Designer.ColorsConfig = {
           details.colors.trivial = value.color
           details.enabled.trivial = value.enabled
         end,
+
         getter = function(details)
           return {color = details.colors.trivial, enabled = details.enabled.trivial}
         end,
@@ -528,6 +563,7 @@ addonTable.Designer.ColorsConfig = {
         setter = function(details, value)
           details.delves = value
         end,
+
         getter = function(details)
           return details.delves
         end,
@@ -538,6 +574,7 @@ addonTable.Designer.ColorsConfig = {
         setter = function(details, value)
           details.outsideInstances = value
         end,
+
         getter = function(details)
           return details.outsideInstances
         end,
@@ -561,6 +598,7 @@ addonTable.Designer.ColorsConfig = {
         setter = function(details, value)
           details.colors.friendly = value
         end,
+
         getter = function(details)
           return details.colors.friendly
         end,
@@ -571,6 +609,7 @@ addonTable.Designer.ColorsConfig = {
         setter = function(details, value)
           details.colors.neutral = value
         end,
+
         getter = function(details)
           return details.colors.neutral
         end,
@@ -581,6 +620,7 @@ addonTable.Designer.ColorsConfig = {
         setter = function(details, value)
           details.colors.hostile = value
         end,
+
         getter = function(details)
           return details.colors.hostile
         end,
@@ -602,6 +642,7 @@ addonTable.Designer.ColorsConfig = {
         setter = function(details, value)
           details.colors.guild = value
         end,
+
         getter = function(details)
           return details.colors.guild
         end,
@@ -623,7 +664,9 @@ addonTable.Designer.ColorsConfig = {
         setter = function(details, value)
         details.colors.recent = value
         end,
+
         getter = function(details)
+
         return details.colors.recent
         end,
       },
@@ -663,6 +706,7 @@ addonTable.Designer.ColorsConfig = {
         setter = function(details, value)
           details.colors.friendly = value
         end,
+
         getter = function(details)
           return details.colors.friendly
         end,
@@ -673,6 +717,7 @@ addonTable.Designer.ColorsConfig = {
         setter = function(details, value)
           details.colors.neutral = value
         end,
+
         getter = function(details)
           return details.colors.neutral
         end,
@@ -683,6 +728,7 @@ addonTable.Designer.ColorsConfig = {
         setter = function(details, value)
           details.colors.unfriendly = value
         end,
+
         getter = function(details)
           return details.colors.unfriendly
         end,
@@ -693,6 +739,7 @@ addonTable.Designer.ColorsConfig = {
         setter = function(details, value)
           details.colors.hostile = value
         end,
+
         getter = function(details)
           return details.colors.hostile
         end,
@@ -718,6 +765,7 @@ addonTable.Designer.ColorsConfig = {
         setter = function(details, value)
           details.colors.trivial = value
         end,
+
         getter = function(details)
           return details.colors.trivial
         end,
@@ -728,6 +776,7 @@ addonTable.Designer.ColorsConfig = {
         setter = function(details, value)
           details.colors.standard = value
         end,
+
         getter = function(details)
           return details.colors.standard
         end,
@@ -738,6 +787,7 @@ addonTable.Designer.ColorsConfig = {
         setter = function(details, value)
           details.colors.difficult = value
         end,
+
         getter = function(details)
           return details.colors.difficult
         end,
@@ -748,6 +798,7 @@ addonTable.Designer.ColorsConfig = {
         setter = function(details, value)
           details.colors.verydifficult = value
         end,
+
         getter = function(details)
           return details.colors.verydifficult
         end,
@@ -758,6 +809,7 @@ addonTable.Designer.ColorsConfig = {
         setter = function(details, value)
           details.colors.impossible = value
         end,
+
         getter = function(details)
           return details.colors.impossible
         end,
@@ -779,6 +831,7 @@ addonTable.Designer.ColorsConfig = {
         setter = function(details, value)
           details.colors.fixed = value
         end,
+
         getter = function(details)
           return details.colors.fixed
         end,
@@ -800,6 +853,7 @@ addonTable.Designer.ColorsConfig = {
         setter = function(details, value)
           details.colors.ready = value
         end,
+
         getter = function(details)
           return details.colors.ready
         end,
@@ -821,6 +875,7 @@ addonTable.Designer.ColorsConfig = {
         setter = function(details, value)
           details.colors.notReady = value
         end,
+
         getter = function(details)
           return details.colors.notReady
         end,
@@ -842,6 +897,7 @@ addonTable.Designer.ColorsConfig = {
         setter = function(details, value)
           details.colors.targeted = value
         end,
+
         getter = function(details)
           return details.colors.targeted
         end,
@@ -869,6 +925,7 @@ addonTable.Designer.ColorsConfig = {
           details.colors.cast = value.color
           details.enabled.cast = value.enabled
         end,
+
         getter = function(details)
           return {color = details.colors.cast, enabled = details.enabled.cast}
         end,
@@ -880,6 +937,7 @@ addonTable.Designer.ColorsConfig = {
           details.colors.channel = value.color
           details.enabled.channel = value.enabled
         end,
+
         getter = function(details)
           return {color = details.colors.channel, enabled = details.enabled.channel}
         end,
@@ -904,6 +962,7 @@ addonTable.Designer.ColorsConfig = {
         setter = function(details, value)
           details.colors.cast = value
         end,
+
         getter = function(details)
           return details.colors.cast
         end,
@@ -914,6 +973,7 @@ addonTable.Designer.ColorsConfig = {
         setter = function(details, value)
           details.colors.channel = value
         end,
+
         getter = function(details)
           return details.colors.channel
         end,
@@ -924,6 +984,7 @@ addonTable.Designer.ColorsConfig = {
         setter = function(details, value)
           details.colors.empowered = value
         end,
+
         getter = function(details)
           return details.colors.empowered
         end,
@@ -934,6 +995,7 @@ addonTable.Designer.ColorsConfig = {
         setter = function(details, value)
           details.colors.interrupted = value
         end,
+
         getter = function(details)
           return details.colors.interrupted
         end,
@@ -955,6 +1017,7 @@ addonTable.Designer.ColorsConfig = {
         setter = function(details, value)
           details.colors.notCast = value
         end,
+
         getter = function(details)
           return details.colors.notCast
         end,
@@ -976,6 +1039,7 @@ addonTable.Designer.ColorsConfig = {
         setter = function(details, value)
           details.colors.isCast = value
         end,
+
         getter = function(details)
           return details.colors.isCast
         end,
@@ -997,6 +1061,7 @@ addonTable.Designer.ColorsConfig = {
         setter = function(details, value)
           details.colors.uninterruptable = value
         end,
+
         getter = function(details)
           return details.colors.uninterruptable
         end,
@@ -1019,6 +1084,7 @@ addonTable.Designer.ColorsConfig = {
         setter = function(details, value)
           details.colors.execute = value
         end,
+
         getter = function(details)
           return details.colors.execute
         end,
@@ -1029,6 +1095,7 @@ addonTable.Designer.ColorsConfig = {
         setter = function(details, value)
           details.colors.inCombat = value
         end,
+
         getter = function(details)
           return details.colors.inCombat
         end,
@@ -1050,6 +1117,7 @@ addonTable.Designer.ColorsConfig = {
         setter = function(details, value)
           details.colors.mouseover = value
         end,
+
         getter = function(details)
           return details.colors.mouseover
         end,
@@ -1061,6 +1129,7 @@ addonTable.Designer.ColorsConfig = {
         setter = function(details, value)
           details.includeTarget = value
         end,
+
         getter = function(details)
           return details.includeTarget
         end,
@@ -1082,6 +1151,7 @@ addonTable.Designer.ColorsConfig = {
         setter = function(details, value)
           details.colors.notMouseover = value
         end,
+
         getter = function(details)
           return details.colors.notMouseover
         end,
@@ -1093,6 +1163,7 @@ addonTable.Designer.ColorsConfig = {
         setter = function(details, value)
           details.includeTarget = value
         end,
+
         getter = function(details)
           return details.includeTarget
         end,
@@ -1114,6 +1185,7 @@ addonTable.Designer.ColorsConfig = {
         setter = function(details, value)
           details.colors.inCombat = value
         end,
+
         getter = function(details)
           return details.colors.inCombat
         end,
@@ -1137,6 +1209,7 @@ addonTable.Designer.ColorsConfig = {
         setter = function(details, value)
           details.colors.energy = value
         end,
+
         getter = function(details)
           return details.colors.energy
         end,
@@ -1147,6 +1220,7 @@ addonTable.Designer.ColorsConfig = {
         setter = function(details, value)
           details.colors.rage = value
         end,
+
         getter = function(details)
           return details.colors.rage
         end,
@@ -1157,6 +1231,7 @@ addonTable.Designer.ColorsConfig = {
         setter = function(details, value)
           details.colors.mana = value
         end,
+
         getter = function(details)
           return details.colors.mana
         end,
@@ -1178,6 +1253,7 @@ addonTable.Designer.ColorsConfig = {
         setter = function(details, value)
           details.colors.inRange = value
         end,
+
         getter = function(details)
           return details.colors.inRange
         end,
@@ -1199,6 +1275,7 @@ addonTable.Designer.ColorsConfig = {
         setter = function(details, value)
           details.colors.outOfRange = value
         end,
+
         getter = function(details)
           return details.colors.outOfRange
         end,
@@ -1220,6 +1297,7 @@ addonTable.Designer.ColorsConfig = {
         setter = function(details, value)
           details.colors.inRange = value
         end,
+
         getter = function(details)
           return details.colors.inRange
         end,
@@ -1241,6 +1319,7 @@ addonTable.Designer.ColorsConfig = {
         setter = function(details, value)
           details.colors.outOfRange = value
         end,
+
         getter = function(details)
           return details.colors.outOfRange
         end,
@@ -1264,6 +1343,7 @@ addonTable.Designer.ColorsConfig = {
         setter = function(details, value)
           details.colors.damage = value
         end,
+
         getter = function(details)
           return details.colors.damage
         end,
@@ -1274,6 +1354,7 @@ addonTable.Designer.ColorsConfig = {
         setter = function(details, value)
           details.colors.healer = value
         end,
+
         getter = function(details)
           return details.colors.healer
         end,
@@ -1284,6 +1365,7 @@ addonTable.Designer.ColorsConfig = {
         setter = function(details, value)
           details.colors.tank = value
         end,
+
         getter = function(details)
           return details.colors.tank
         end,
@@ -1305,6 +1387,7 @@ addonTable.Designer.ColorsConfig = {
         setter = function(details, value)
           details.colors.friend = value
         end,
+
         getter = function(details)
           return details.colors.friend
         end,
@@ -1326,6 +1409,7 @@ addonTable.Designer.ColorsConfig = {
         setter = function(details, value)
           details.colors.flagged = value
         end,
+
         getter = function(details)
           return details.colors.flagged
         end,
@@ -1333,7 +1417,6 @@ addonTable.Designer.ColorsConfig = {
     },
   },
 }
-
 addonTable.Designer.ColorsConfigOrder = {
   "tapped",
   "target",

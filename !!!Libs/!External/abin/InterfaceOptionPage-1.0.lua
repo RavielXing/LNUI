@@ -15,12 +15,10 @@ local strtrim = strtrim
 local strupper = strupper
 local MenuUtil = MenuUtil
 local hooksecurefunc = hooksecurefunc
-
 local GetCurrentKeyBoardFocus = GetCurrentKeyBoardFocus
 local strmatch = strmatch
 local _G = _G
 local UISpecialFrames = UISpecialFrames
-
 local InterfaceOptions_AddCategory = InterfaceOptions_AddCategory or function(frame)
 	frame.OnCommit = frame.okay
 	frame.OnDefault = frame.default
@@ -30,18 +28,22 @@ local InterfaceOptions_AddCategory = InterfaceOptions_AddCategory or function(fr
 		local category = Settings.GetCategory(frame.parent.categoryID)
 		local subcategory = Settings.RegisterCanvasLayoutSubcategory(category, frame, frame.name)
 		frame.categoryID = subcategory.ID
+
 		return subcategory, category
 	else
 		local category = Settings.RegisterCanvasLayoutCategory(frame, frame.name)
 		frame.categoryID = category.ID
 		Settings.RegisterAddOnCategory(category)
+
 		return category
 	end
 end
 
 local InterfaceOptionsFrame_OpenToCategory = InterfaceOptionsFrame_OpenToCategory or function(categoryIDOrFrame)
+
 	if type(categoryIDOrFrame) == "table" then
 		local categoryID = categoryIDOrFrame.categoryID
+
 		return Settings.OpenToCategory(categoryID)
 	else
 		return Settings.OpenToCategory(categoryIDOrFrame)
@@ -50,13 +52,12 @@ end
 
 local MAJOR_VERSION = 1
 local MINOR_VERSION = 86
-
 if type(UICreateInterfaceOptionPage_IsNewerVersion) == "function" and not UICreateInterfaceOptionPage_IsNewerVersion(MAJOR_VERSION, MINOR_VERSION) then return end
 
 local function NOOP() end
-
 local GUID = "{FF87CB54-703B-432B-A8E3-1DF612BFC3D0}"
 local frame = _G[GUID]
+
 if not frame then
 	frame = CreateFrame("Frame")
 	_G[GUID] = frame
@@ -66,6 +67,7 @@ if not frame then
 end
 
 frame:SetScript("OnEvent", function(self, event)
+
 	if event == "PLAYER_REGEN_ENABLED" then
 		for item in pairs(self.items) do
 			if type(item) == "table" and item.__flag_combatDisabled == GUID then
@@ -77,6 +79,7 @@ frame:SetScript("OnEvent", function(self, event)
 		for item in pairs(self.items) do
 			if type(item) == "table" then
 				local _, enabled = pcall(item.IsEnabled, item)
+
 				if enabled then
 					item.__flag_combatDisabled = GUID
 					pcall(item.Disable, item)
@@ -92,19 +95,23 @@ local function ClearAndHook(self, script, func)
 end
 
 local function AddCombatDisableItem(self, item)
+
 	if type(item) == "table" and type(item.GetObjectType) == "function" then
 		frame.items[item] = 1
+
 		return 1
 	end
 end
 
 local function GetNextControlName(self, prefix)
 	self.subControlId = (self.subControlId or 0) + 1
+
 	return format("%s_%s_%d", self:GetName(), prefix or "SubControl", self.subControlId)
 end
 
 local function SubControl_OnShow(self)
 	pcall(self.OnShow, self)
+
 	if not self._firstShownDone then
 		self._firstShownDone = 1
 		pcall(self.OnInitShow, self)
@@ -113,6 +120,7 @@ end
 
 local function SubControl_OnEnter(self)
 	local func = self.OnTooltipRequest
+
 	if type(func) ~= "function" then
 		func = nil
 	end
@@ -162,15 +170,18 @@ local function CreateSubControl(self, frameType, text, template, disableInCombat
 	ClearAndHook(frame, "OnShow", SubControl_OnShow)
 	ClearAndHook(frame, "OnEnter", SubControl_OnEnter)
 	ClearAndHook(frame, "OnLeave", SubControl_OnLeave)
+
 	return frame
 end
 
 local function CreatePanel(self, frame, noBackground, noEdge)
+
 	if type(frame) ~= "table" then
 		frame = CreateSubControl(self, "Frame", nil, "BackdropTemplate")
 	end
 
 	local backdrop = {}
+
 	if not noEdge then
 		backdrop.edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border"
 		backdrop.edgeSize = 16
@@ -184,6 +195,7 @@ local function CreatePanel(self, frame, noBackground, noEdge)
 	end
 
 	frame:SetBackdrop(backdrop)
+
 	if not noEdge then
 		frame:SetBackdropBorderColor(0.75, 0.75, 0.75, 0.75)
 	end
@@ -192,6 +204,7 @@ local function CreatePanel(self, frame, noBackground, noEdge)
 end
 
 local function CheckButton_GetChecked(self)
+
 	if self:GetChecked() then
 		return 1
 	end
@@ -221,13 +234,16 @@ local function CreateCheckButton(self, text, disableInCombat)
 	button:SetScript("OnClick", nil)
 	hooksecurefunc(button, "Enable", CheckButton_OnEnable)
 	hooksecurefunc(button, "Disable", CheckButton_OnDisable)
+
 	return button
 end
 
 local function CheckGroup_OnShow(self)
 	local valid, value = pcall(self.group.OnCheckInit, self.group, self.value, self)
+
 	if valid then
 		self:SetChecked(value)
+
 		if value then
 			self.group._recentSelection = self.value
 		end
@@ -239,9 +255,11 @@ local function CheckGroup_OnClick(self)
 end
 
 local function CheckGroup_GetButton(self, idx)
+
 	if type(idx) ~= "number" or idx < 1 then
 		return self[-1]
 	end
+
 	return self.buttons[idx] or self[-1]
 end
 
@@ -249,8 +267,8 @@ local function CheckGroup_AddBasicButton(self, text, disableInCombat)
 	local button = CreateCheckButton(self:GetParent(), text, disableInCombat)
 	button.group = self
 	tinsert(self.buttons, button)
-
 	local anchor = self[-1]
+
 	if anchor and self.horiz then
 		anchor = anchor.text
 	end
@@ -263,17 +281,19 @@ local function CheckGroup_AddBasicButton(self, text, disableInCombat)
 
 	tinsert(self, button)
 	self[-1] = button
+
 	return button
 end
 
 local function CheckGroup_AddButton(self, text, value, disableInCombat, ...)
 	local button = CheckGroup_AddBasicButton(self, text, disableInCombat)
 	button.value = value
-
 	local pairCount = select("#", ...)
+
 	for i = 1, pairCount, 2 do
 		local key = select(i, ...)
 		local val = select(i + 1, ...)
+
 		if type(key) == "string" then
 			button[key] = val
 		end
@@ -281,6 +301,7 @@ local function CheckGroup_AddButton(self, text, value, disableInCombat, ...)
 
 	button.OnShow = CheckGroup_OnShow
 	button:HookScript("OnClick", CheckGroup_OnClick)
+
 	return button
 end
 
@@ -291,25 +312,30 @@ local function CheckGroup_AddDummy(self, text, checked)
 	button.text:SetTextColor(HIGHLIGHT_FONT_COLOR.r, HIGHLIGHT_FONT_COLOR.g, HIGHLIGHT_FONT_COLOR.b)
 	button.SetChecked = NOOP
 	button.Enable = NOOP
+
 	return button
 end
 
 local function MultiGroup_SetChecked(self, value, checked, noNotify)
 	checked = checked and 1 or nil
+
 	for _, button in ipairs(self.buttons) do
 		if button.value == value then
 			if CheckButton_GetChecked(button) ~= checked then
 				button:SetChecked(checked)
+
 				if not noNotify then
 					pcall(self.OnCheckChanged, self, value, checked, button)
 				end
 			end
+
 			return
 		end
 	end
 end
 
 local function MultiGroup_GetChecked(self, value)
+
 	for _, button in ipairs(self.buttons) do
 		if button.value == value then
 			return CheckButton_GetChecked(button)
@@ -327,12 +353,15 @@ local function CreateMultiSelectionGroup(self, title, horizontal)
 	group.GetButton = CheckGroup_GetButton
 	group.SetChecked = MultiGroup_SetChecked
 	group.GetChecked = MultiGroup_GetChecked
+
 	return group
 end
 
 local function SingleGroup_OnCheckChanged(self, value, checked, button)
+
 	if checked then
 		local changed
+
 		for _, other in ipairs(self.buttons) do
 			if other ~= button and CheckButton_GetChecked(other) then
 				other:SetChecked(nil)
@@ -341,6 +370,7 @@ local function SingleGroup_OnCheckChanged(self, value, checked, button)
 		end
 
 		self._recentSelection = button.value
+
 		if changed then
 			pcall(self.OnSelectionChanged, self, value, button)
 		end
@@ -351,6 +381,7 @@ end
 
 local function SingleGroup_SetSelection(self, value, noNotify)
 	local found
+
 	for _, button in ipairs(self.buttons) do
 		if button.value == value then
 			found = button
@@ -375,11 +406,13 @@ local function CreateSingleSelectionGroup(self, ...)
 	group.OnCheckChanged = SingleGroup_OnCheckChanged
 	group.SetSelection = SingleGroup_SetSelection
 	group.GetSelection = SingleGroup_GetSelection
+
 	return group
 end
 
 local function Slider_OnShow(self)
 	local valid, value = pcall(self.OnSliderInit, self)
+
 	if valid and type(value) == "number" then
 		self._pausechange = 1
 		self:SetValue(value)
@@ -389,6 +422,7 @@ end
 
 local function Slider_OnValueChanged(self, value)
 	self.value:SetText(format(self.valueFormat, value))
+
 	if not self._pausechange then
 		pcall(self.OnSliderChanged, self, value)
 	end
@@ -423,24 +457,19 @@ local function CreateSlider(self, text, minVal, maxVal, step, valueFormat, disab
 
 	slider.text:ClearAllPoints()
 	slider.text:SetPoint("BOTTOMLEFT", slider, "TOPLEFT")
-
 	slider.value = slider:CreateFontString(slider:GetName().."Value", "ARTWORK", "GameFontGreen")
 	slider.value:SetPoint("BOTTOMRIGHT", slider, "TOPRIGHT")
-
 	slider.low = _G[slider:GetName().."Low"]
 	slider.low:ClearAllPoints()
 	slider.low:SetPoint("TOPLEFT", slider, "BOTTOMLEFT", 0, 2)
 	slider.low:SetText(format(slider.valueFormat, minVal or 0))
-
 	slider.high = _G[slider:GetName().."High"]
 	slider.high:ClearAllPoints()
 	slider.high:SetPoint("TOPRIGHT", slider, "BOTTOMRIGHT", 0, 2)
 	slider.high:SetText(format(slider.valueFormat, maxVal or 1))
-
 	Slider_OnEnable(slider)
 	hooksecurefunc(slider, "Enable", Slider_OnEnable)
 	hooksecurefunc(slider, "Disable", Slider_OnDisable)
-
 	slider.OnShow = Slider_OnShow
 	ClearAndHook(slider, "OnValueChanged", Slider_OnValueChanged)
 
@@ -452,6 +481,7 @@ local function CreateSmallSlider(self, text, minVal, maxVal, step, valueFormat, 
 	slider:SetWidth(180)
 	slider:SetHeight(15)
 	slider:SetScale(0.9)
+
 	return slider
 end
 
@@ -460,6 +490,7 @@ local function ComboBox_SetText(self, text)
 end
 
 local function ComboBox_SetTextColor(self, r, g, b)
+
 	if type(r) == "table" then
 		self.dropdown.text:SetTextColor(r.r, r.g, r.b)
 	else
@@ -468,13 +499,16 @@ local function ComboBox_SetTextColor(self, r, g, b)
 end
 
 local VOID_LINE = {}
+
 local function ComboBox_UpdateSelection(self, line, noNotify)
+
 	if not line then
 		line = VOID_LINE
 	end
 
 	if not line.notCheckable then
 		ComboBox_SetText(self, line.text)
+
 		if self:IsEnabled() then
 			ComboBox_SetTextColor(self, line.r or HIGHLIGHT_FONT_COLOR.r, line.g or HIGHLIGHT_FONT_COLOR.g, line.b or HIGHLIGHT_FONT_COLOR.b)
 		else
@@ -487,6 +521,7 @@ local function ComboBox_UpdateSelection(self, line, noNotify)
 	if not noNotify then
 		pcall(self.OnComboChanged, self, line.value, line.text)
 	end
+
 	return self.value
 end
 
@@ -500,6 +535,7 @@ end
 
 local function ComboBox_SetSelection(self, value, noNotify)
 	local found
+
 	for _, line in ipairs(self.dropdown.lines) do
 		if line.value == value then
 			found = line
@@ -511,6 +547,7 @@ local function ComboBox_SetSelection(self, value, noNotify)
 end
 
 local function ComboBox_SetSelectionByPosition(self, position, noNotify)
+
 	if position == -1 then
 		position = #self.dropdown.lines
 	end
@@ -523,6 +560,7 @@ local function ComboBox_GetLineData(self, position)
 end
 
 local function ComboBox_FindLineData(self, value)
+
 	for i, line in ipairs(self.dropdown.lines) do
 		if line.value == value then
 			return i, line
@@ -532,19 +570,22 @@ end
 
 local function ComboBox_AddLine(self, text, value, icon, flags, r, g, b, position)
 	local line
+
 	if type(text) == "table" then
 		line = text
 	else
 		line = { text = text, value = value, icon = icon }
+
 		if type(flags) == "string" then
 			local symbols = { strsplit(",", flags) }
+
 			for _, flag in ipairs(symbols) do
 				flag = strtrim(flag)
+
 				if flag ~= "" then
 					line[flag] = 1
 				end
 			end
-
 		elseif type(flags) == "number" then
 			if flags == 1 then
 				line.isTitle = 1
@@ -574,6 +615,7 @@ end
 
 local function ComboBox_DeleteLine(self, value, noNotify)
 	local i, line = ComboBox_FindLineData(self, value)
+
 	if not i then
 		return
 	end
@@ -581,9 +623,11 @@ local function ComboBox_DeleteLine(self, value, noNotify)
 	tremove(self.dropdown.lines, i)
 	self.value = nil
 	ComboBox_SetText(self)
+
 	if not noNotify then
 		pcall(self.OnComboChanged, self)
 	end
+
 	return i
 end
 
@@ -591,6 +635,7 @@ local function ComboBox_ClearLines(self, noNotify)
 	wipe(self.dropdown.lines)
 	self.value = nil
 	ComboBox_SetText(self)
+
 	if not noNotify then
 		pcall(self.OnComboChanged, self)
 	end
@@ -602,6 +647,7 @@ end
 
 local function ComboBox_GetValueByPosition(self, position)
 	local line = self.dropdown.lines[position]
+
 	if line then
 		return line.value
 	end
@@ -609,29 +655,35 @@ end
 
 local function ComboBox_OnShow(self)
 	local valid, value = pcall(self.OnComboInit, self)
+
 	if valid then
 		ComboBox_SetSelection(self, value, 1)
 	end
 end
 
 local function ComboBox_OnClick(self)
+
 	if type(self.OnMenuRequest) == "function" then
 		wipe(self.dropdown.lines)
 		self:OnMenuRequest()
 	end
 
 	MenuUtil.CreateContextMenu(self, function(owner, rootDescription)
+
 		for i = 1, #self.dropdown.lines do
 			local line = self.dropdown.lines[i]
+
 			if line.isTitle then
 				rootDescription:CreateTitle(line.text)
 			else
 				local desc = rootDescription:CreateButton(line.text, function()
 					ComboBox_UpdateSelection(self, line)
 				end)
+
 				if line.disabled then
 					desc:SetEnabled(false)
 				end
+
 				if not line.notCheckable then
 					desc:SetChecked(self.value == line.value)
 				end
@@ -658,12 +710,10 @@ local function CreateComboBox(self, text, horizontal, disableInCombat, textColor
 	frame:SetHeight(26)
 	frame:SetMotionScriptsWhileDisabled(true)
 	frame.borderFrame = CreatePanel(self, frame)
-
 	local dropdown = CreateFrame("Frame", frame:GetName().."Dropdown", frame, "BackdropTemplate")
 	dropdown:SetAllPoints(frame)
 	dropdown:SetFrameLevel(frame:GetFrameLevel() + 1)
 	local name = dropdown:GetName()
-
 	local button = CreateFrame("Button", name.."Button", frame, "BackdropTemplate")
 	frame.toggleButton = button
 	button:SetPoint("RIGHT")
@@ -683,7 +733,6 @@ local function CreateComboBox(self, text, horizontal, disableInCombat, textColor
 	dropdown.text:ClearAllPoints()
 	dropdown.text:SetPoint("LEFT", 8, 0)
 	dropdown.text:SetPoint("RIGHT", button, "LEFT")
-
 	frame.dropdown = dropdown
 	frame.text = frame:CreateFontString(name.."Label", "ARTWORK", "GameFontNormalLeft")
 	frame.text:SetText(text)
@@ -702,11 +751,9 @@ local function CreateComboBox(self, text, horizontal, disableInCombat, textColor
 	dropdown.displayMode = "MENU"
 	dropdown.point, dropdown.relativeTo, dropdown.relativePoint, dropdown.xOffset, dropdown.yOffset = "TOPLEFT", frame, "BOTTOMLEFT", 0, 3
 	ComboBox_OnEnable(frame)
-
 	frame:SetScript("OnClick", ComboBox_OnClick)
 	hooksecurefunc(frame, "Enable", ComboBox_OnEnable)
 	hooksecurefunc(frame, "Disable", ComboBox_OnDisable)
-
 	frame.OnShow = ComboBox_OnShow
 	frame.SetText = ComboBox_SetText
 	frame.SetTextColor = ComboBox_SetTextColor
@@ -720,6 +767,7 @@ local function CreateComboBox(self, text, horizontal, disableInCombat, textColor
 	frame.SetSelectionByPosition = ComboBox_SetSelectionByPosition
 	frame.GetSelection = ComboBox_GetSelection
 	frame.GetValueByPosition = ComboBox_GetValueByPosition
+
 	return frame
 end
 
@@ -747,18 +795,21 @@ end
 
 local function EditBox_GetText(self)
 	local text = self:__OrigGetText()
+
 	if self.autoTrim then
 		text = strtrim(text)
 	end
+
 	return text
 end
 
 local function EditBox_CommitText(self)
 	local text = self:GetText()
-
 	local abort, newText
+
 	if type(self.OnTextValidate) == "function" then
 		abort, newText = self:OnTextValidate(text)
+
 		if newText then
 			text = newText
 			self:SetText(text)
@@ -775,8 +826,10 @@ local function EditBox_CommitText(self)
 end
 
 local function EditBox_CancelText(self)
+
 	if type(self.OnTextCancel) == "function" then
 		local newText = self:OnTextCancel()
+
 		if newText then
 			self:SetText(newText)
 		end
@@ -791,6 +844,7 @@ end
 
 local function EditBox_OnEditFocusLost(self)
 	self:HighlightText(0, 0)
+
 	if not self.__contentsNeedCommit then
 		return
 	end
@@ -807,6 +861,7 @@ end
 
 local function EditBox_OnEnterPressed(self)
 	self.__escPressed = nil
+
 	if self:IsMultiLine() and (IsShiftKeyDown() or IsControlKeyDown()) then
 		self:Insert("\n")
 	else
@@ -832,7 +887,6 @@ local function CreateEditBox(self, text, horizontal, disableInCombat, textColor)
 	editbox:SetTextInsets(6, 6, 7, 7)
 	editbox:SetFontObject("GameFontHighlight")
 	editbox.borderFrame = CreatePanel(self, editbox)
-
 	editbox.__OrigGetText = editbox.GetText
 	editbox.GetText = EditBox_GetText
 
@@ -858,12 +912,10 @@ local function CreateEditBox(self, text, horizontal, disableInCombat, textColor)
 	end
 
 	EditBox_Enable(editbox)
-
 	editbox:SetScript("OnEnterPressed", EditBox_OnEnterPressed)
 	editbox:SetScript("OnEscapePressed", EditBox_OnEscapePressed)
 	editbox:SetScript("OnEditFocusGained", EditBox_OnEditFocusGained)
 	editbox:SetScript("OnEditFocusLost", EditBox_OnEditFocusLost)
-
 	editbox.IsEnabled = EditBox_IsEnabled
 	editbox.Enable = EditBox_Enable
 	editbox.Disable = EditBox_Disable
@@ -882,6 +934,7 @@ local function CreatePressButton(self, text, disableInCombat)
 	button:SetSize(96, 24)
 	button:SetMotionScriptsWhileDisabled(true)
 	button:SetScript("OnClick", PressButton_OnClick)
+
 	return button
 end
 
@@ -890,21 +943,17 @@ local function CreateRoundButton(self, name, parent, icon, text, disableInCombat
 	button:SetSize(31, 31)
 	button:SetMotionScriptsWhileDisabled(true)
 	button:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight")
-
 	button:SetScript("OnEnter", SubControl_OnEnter)
 	button:SetScript("OnLeave", SubControl_OnLeave)
-
 	local border = button:CreateTexture(name and name.."Border", "OVERLAY")
 	border:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
 	border:SetSize(53, 53)
 	border:SetPoint("TOPLEFT")
-
 	button.icon = button:CreateTexture(name and name.."Icon", "ARTWORK")
 	button.icon:SetSize(20, 20)
 	button.icon:SetPoint("CENTER", 0, 1)
 	button.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
 	button.icon:SetTexture(icon)
-
 	button.text = button:CreateFontString(name and name.."Text", "ARTWORK", "GameFontHighlight")
 	button.text:SetPoint("LEFT", button, "RIGHT", 1, 0)
 	button.text:SetFont(STANDARD_TEXT_FONT, 13, "")
@@ -920,6 +969,7 @@ local function CreateRoundButton(self, name, parent, icon, text, disableInCombat
 end
 
 local function AnchorToTopLeft(self, control, xOffset, yOffset)
+
 	if type(control) == "table" and type(control.ClearAllPoints) == "function" then
 		control:ClearAllPoints()
 		control:SetPoint("TOPLEFT", self.subTitle, "BOTTOMLEFT", (xOffset or 0), (yOffset or 0) - 12)
@@ -927,6 +977,7 @@ local function AnchorToTopLeft(self, control, xOffset, yOffset)
 end
 
 local function Toggle(self)
+
 	if self:IsShown() then
 		self:Hide()
 	else
@@ -949,7 +1000,6 @@ local DIALOG_STYLES = {
 			self.headerTexture:SetTexture("Interface\\DialogFrame\\UI-DialogBox-Header")
 			self.headerTexture:SetHeight(62)
 			self.headerTexture:SetPoint("TOP", 1, 13)
-
 			self.title.parent = self
 			hooksecurefunc(self.title, "SetText", function(self)
 				self.parent.headerTexture:SetWidth(self:GetWidth() + 200)
@@ -983,6 +1033,7 @@ local DIALOG_STYLES = {
 }
 
 local function IsHideOnEscape(self)
+
 	for k, v in ipairs(UISpecialFrames) do
 		if v == self or v == self:GetName() then
 			return k
@@ -993,6 +1044,7 @@ end
 local function SetDialogStyle(self, style, hideOnEscape)
 	style = type(style) == "string" and strtrim(strupper(style))
 	local func = DIALOG_STYLES[style]
+
 	if not func or style == "NONE" then
 		style = nil
 		func = DIALOG_STYLES.NONE
@@ -1004,7 +1056,6 @@ local function SetDialogStyle(self, style, hideOnEscape)
 
 	self.dialogStyle = style
 	local isDialog = type(style) == "string"
-
 	self:SetFrameStrata(isDialog and "DIALOG" or "MEDIUM")
 	self:SetMovable(isDialog)
 	self:EnableMouse(isDialog)
@@ -1016,6 +1067,7 @@ local function SetDialogStyle(self, style, hideOnEscape)
 		end
 	else
 		local id = IsHideOnEscape(self)
+
 		if id then
 			tremove(UISpecialFrames, id)
 		end
@@ -1034,6 +1086,7 @@ local function SetDialogStyle(self, style, hideOnEscape)
 			self.topClose:SetHeight(24)
 			self.topClose:SetPoint("TOPRIGHT", -5, -5)
 		end
+
 		self.topClose:Show()
 	else
 		self:SetScript("OnDragStart", nil)
@@ -1057,34 +1110,37 @@ local function Frame_OnSizeChanged(self, x, y)
 end
 
 function UICreateInterfaceOptionPage(name, title, subTitle, categoryParent, parentFrame)
+
 	if type(name) ~= "string" then
 		error(format("bad argument #1 to 'UICreateInterfaceOptionPage' (string expected, got %s)", type(name)))
+
 		return
 	end
 
 	if type(title) ~= "string" then
 		error(format("bad argument #2 to 'UICreateInterfaceOptionPage' (string expected, got %s)", type(title)))
+
 		return
 	end
 
 	if subTitle ~= nil and type(subTitle) ~= "string" then
 		error(format("bad argument #3 to 'UICreateInterfaceOptionPage' (nil or string expected, got %s)", type(subTitle)))
+
 		return
 	end
 
 	if parentFrame and categoryParent ~= nil and type(categoryParent) ~= "string" then
 		error(format("bad argument #4 to 'UICreateInterfaceOptionPage' (nil or string expected, got %s)", type(categoryParent)))
+
 		return
 	end
 
 	local page = CreateFrame("Frame", name, parentFrame, "BackdropTemplate")
 	page:Hide()
-
 	page.title = page:CreateFontString(name.."Title", "ARTWORK", "GameFontNormal")
 	page.title:SetText(title)
 	page.title:SetJustifyV("TOP")
 	page.title:SetPoint("TOPLEFT", 16, -16)
-
 	page.subTitle = page:CreateFontString(name.."SubTitle", "ARTWORK", "GameFontHighlightSmallLeftTop")
 	page.subTitle:SetPoint("TOPLEFT", 16, -38)
 	page.subTitle:SetWidth(500)
@@ -1123,6 +1179,7 @@ function UICreateInterfaceOptionPage(name, title, subTitle, categoryParent, pare
 end
 
 function UICreateInterfaceOptionPage_IsNewerVersion(major, minor)
+
 	if type(major) ~= "number" or type(minor) ~= "number" then
 		return false
 	end

@@ -1,14 +1,9 @@
-
 local _, addon = ...
-
 local EL = CreateFrame("Frame");
-
 local match = string.match;
 local UnitName = addon.API.Secret_GetUnitName;
-
 local RACE_TIMES = "^Race Times";
 local Timekeepers = {};
-
 local RankIcons = {
 	[1] = "Interface\\AddOns\\Plumber\\Art\\GossipIcons\\Medal_Gold",
 	[2] = "Interface\\AddOns\\Plumber\\Art\\GossipIcons\\Medal_Silver",
@@ -18,9 +13,9 @@ local RankIcons = {
 
 local function IsDragonRacingNPC()
 	local name = UnitName("npc");
+
 	return name and Timekeepers[name] == true
 end
-
 do
 	local locale = GetLocale();
 
@@ -31,7 +26,6 @@ do
 			["Bronze Timekeeper"] = true,
 			["Om'torid"] = true,
 		};
-
 	elseif locale == "esMX" then
 		RACE_TIMES = "^Tiempos de la carrera";
 		Timekeepers = {
@@ -41,7 +35,6 @@ do
 			["Cronometrador mugriento"] = true,
 			["Om'torid"] = true,
 		};
-
 	elseif locale == "ptBR" then
 		RACE_TIMES = "^Tempos da Corrida";
 		Timekeepers = {
@@ -49,7 +42,6 @@ do
 			["Guarda-tempo Limosa"] = true,
 			["Om'torid"] = true,
 		};
-
 	elseif locale == "deDE" then
 		RACE_TIMES = "^Rennzeiten";
 		Timekeepers = {
@@ -59,7 +51,6 @@ do
 			["Bronzezeithüter"] = true,
 			["Om'torid"] = true,
 		};
-
 	elseif locale == "esES" then
 		RACE_TIMES = "^Tiempos de carrera";
 		Timekeepers = {
@@ -68,7 +59,6 @@ do
 			["Vigilante del tiempo bronce"] = true,
 			["Om'torid"] = true,
 		};
-
 	elseif locale == "frFR" then
 		RACE_TIMES = "^Temps des courses";
 		Timekeepers = {
@@ -78,7 +68,6 @@ do
 			["Chronométreuse de bronze"] = true,
 			["Om'torid"] = true,
 		};
-
 	elseif locale == "itIT" then
 		RACE_TIMES = "^Tempi della Corsa";
 		Timekeepers = {
@@ -88,7 +77,6 @@ do
 			["Custode del Tempo Bronzeo"] = true,
 			["Om'torid"] = true,
 		};
-
 	elseif locale == "ruRU" then
 		RACE_TIMES = "^Время гонки";
 		Timekeepers = {
@@ -98,7 +86,6 @@ do
 			["Закопченная хранительница времени"] = true,
 			["Ом'торид"] = true,
 		};
-
 	elseif locale == "koKR" then
 		RACE_TIMES = "^경주 시간";
 		Timekeepers = {
@@ -106,7 +93,6 @@ do
 			["청동 시간지기"] = true,
 			["옴토리드"] = true,
 		};
-
 	elseif locale == "zhTW" then
 		RACE_TIMES = "^競賽時間";
 		Timekeepers = {
@@ -114,7 +100,6 @@ do
 			["青銅時空守衛者"] = true,
 			["奧姆托利德"] = true,
 		};
-
 	elseif locale == "zhCN" then
 		RACE_TIMES = "^竞速时间";
 		Timekeepers = {
@@ -127,7 +112,6 @@ end
 
 local function UpdateGossipIcons_Default(ranks)
 	local f = GossipFrame;
-
 	if not (f:IsShown() and f.gossipOptions) then return end;
 
 	for i = 1, #ranks do
@@ -141,9 +125,7 @@ end
 
 local function UpdateGossipIcons_Immersion(ranks)
 	local f = ImmersionFrame;
-
 	if not (f and f:IsShown() and f.TitleButtons and f.TitleButtons.Active) then return end;
-
 	local numActive = #f.TitleButtons.Active;
 	if numActive ~= #ranks then return end;
 
@@ -169,6 +151,7 @@ local function ProcessLines(...)
 			i = i + 1;
 			line = select(i, ...);
 			medal = match(line, "medal%-small%-(%a+)");
+
 			if medal then
 				if medal == "gold" then
 					rankID = 1;
@@ -180,13 +163,14 @@ local function ProcessLines(...)
 					rankID = 4;
 				end
 			else
-
 				rankID = 4;
 				i = i + 1;
 			end
+
 			ranks[k] = rankID;
 			k = k + 1;
 		end
+
 		i = i + 1;
 	end
 
@@ -200,17 +184,18 @@ end
 
 local function ProcessAuraByAuraInstanceID(auraInstanceID)
 	local info = C_TooltipInfo.GetUnitBuffByAuraInstanceID("player", auraInstanceID);
+
 	if info and info.lines and info.lines[2] then
 		EL:WatchDataInstanceID(info.dataInstanceID);
 		ProcessLines(strsplit("\r", info.lines[2].leftText));
 	else
-
 		EL:QueryAuraTooltipInto(auraInstanceID)
 	end
 end
 
 local function EL_OnUpdate(self, elapsed)
 	self.t = self.t + elapsed;
+
 	if self.t > 0.25 then
 		self.t = 0;
 		self.queryTimes = self.queryTimes + 1;
@@ -218,7 +203,6 @@ local function EL_OnUpdate(self, elapsed)
 
 		if self.auraInstanceID then
 			ProcessAuraByAuraInstanceID(self.auraInstanceID);
-
 		end
 	end
 end
@@ -228,15 +212,19 @@ function EL:ResetQueryCounter()
 end
 
 function EL:QueryAuraTooltipInto(auraInstanceID)
+
 	if self.queryTimes >= 3 then
 		self:PostDataFullyRetrieved();
+
 		return
 	end
 
 	self.t = 0;
+
 	if auraInstanceID then
 		self.auraInstanceID = auraInstanceID;
 	end
+
 	self:SetScript("OnUpdate", EL_OnUpdate);
 end
 
@@ -250,22 +238,25 @@ end
 
 function EL:WatchDataInstanceID(dataInstanceID)
 	self.dataInstanceID = dataInstanceID;
+
 	if dataInstanceID then
 		self:RegisterUnitEvent("TOOLTIP_DATA_UPDATE");
 	end
 end
 
 local function ProcessFunc(auraInfo)
-	if auraInfo.icon == 237538 then
 
+	if auraInfo.icon == 237538 then
 		if string.find(auraInfo.name, RACE_TIMES) then
 			ProcessAuraByAuraInstanceID(auraInfo.auraInstanceID);
+
 			return true
 		end
 	end
 end
 
 function EL:UpdateRaceTimesFromAura()
+
 	if C_Secrets and C_Secrets.ShouldAurasBeSecret and C_Secrets.ShouldAurasBeSecret() then
 		return;
 	end
@@ -273,11 +264,11 @@ function EL:UpdateRaceTimesFromAura()
 	local unit = "player";
 	local filter = "HELPFUL";
 	local usePackedAura = true;
-
 	AuraUtil.ForEachAura(unit, filter, nil, ProcessFunc, usePackedAura);
 end
 
 local function EL_OnEvent(self, event, ...)
+
 	if event == "GOSSIP_SHOW" then
 		if IsDragonRacingNPC() then
 			self:RegisterUnitEvent("UNIT_AURA", "player");
@@ -286,19 +277,16 @@ local function EL_OnEvent(self, event, ...)
 			EL:ResetQueryCounter();
 			EL:UpdateRaceTimesFromAura();
 		end
-
 	elseif event == "GOSSIP_CLOSED" then
 		self:PostDataFullyRetrieved();
-
 	elseif event == "UNIT_AURA" then
 		EL:UpdateRaceTimesFromAura();
-
 	elseif event == "TOOLTIP_DATA_UPDATE" then
 		local dataInstanceID = ...
+
 		if dataInstanceID == self.dataInstanceID then
 			EL:UpdateRaceTimesFromAura();
 		end
-
 	elseif event == "ADDON_RESTRICTION_STATE_CHANGED" then
 		if not self.pauseUpdate then
 			self.pauseUpdate = true;
@@ -314,10 +302,11 @@ local TEMP_RANKS;
 
 local function SetStorylineDialogButtonIcon(...)
 	if not TEMP_RANKS then return end;
-
 	local button;
+
 	for i = 1, select("#", ...) do
 		button = select(i, ...);
+
 		if button.icon and TEMP_RANKS[i] then
 			button.icon:SetTexture(RankIcons[TEMP_RANKS[i]])
 		end
@@ -327,6 +316,7 @@ end
 local function UdpateGossipIcons_Storyline(ranks)
 	TEMP_RANKS = ranks;
 	C_Timer.After(1, function()
+
 		if Storyline_DialogChoicesScrollFrame:IsVisible() then
 			SetStorylineDialogButtonIcon(Storyline_DialogChoicesScrollFrame.container:GetChildren());
 		end
@@ -334,6 +324,7 @@ local function UdpateGossipIcons_Storyline(ranks)
 end
 
 local function OnCreatureNameReceived(creatureID, creatureName)
+
 	if creatureName and creatureName ~= "" then
 		Timekeepers[creatureName] = true;
 	end
@@ -342,7 +333,6 @@ end
 function EL:EnableModule()
 	self:RegisterEvent("GOSSIP_SHOW");
 	self:SetScript("OnEvent", EL_OnEvent);
-
 	local IsAddOnLoaded = C_AddOns.IsAddOnLoaded;
 
 	if IsAddOnLoaded("Immersion") then
@@ -352,7 +342,6 @@ function EL:EnableModule()
 			UpdateGossipIcons = UdpateGossipIcons_Storyline;
 		end
 	end
-
 end
 
 function EL:DisableModule()
@@ -364,20 +353,18 @@ function EL:DisableModule()
 end
 
 local function EnableModule(state)
+
 	if state then
 		EL:EnableModule();
 	else
 		EL:DisableModule();
 	end
 end
-
 do
 	local L = addon.L;
-
 	local defaultIcon = "|TInterface/AddOns/Plumber/Art/GossipIcons/GossipIcon:16:16:0:0|t";
 	local newIcon = "|TInterface/AddOns/Plumber/Art/GossipIcons/Medal_Gold:16:16:0:0|t";
 	local description = string.format(L["ModuleDescription GossipFrameMedal Format"], defaultIcon, newIcon);
-
 	local moduleData = {
 		name = L["ModuleName GossipFrameMedal"],
 		dbKey = "GossipFrameMedal",
@@ -389,6 +376,5 @@ do
 			"Quest",
 		},
 	};
-
 	addon.ControlCenter:AddModule(moduleData);
 end

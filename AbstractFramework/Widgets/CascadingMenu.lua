@@ -1,8 +1,6 @@
 local AF = select(2, ...)
-
 local owner
 local selection_path = {}
-
 local menus = {}
 
 local function CreateMenu(level)
@@ -12,18 +10,15 @@ local function CreateMenu(level)
     menu:SetFrameStrata("FULLSCREEN_DIALOG")
     menu:EnableMouse(true)
     menu:Hide()
-
     menu.hiddenText = menu:CreateFontString(nil, "OVERLAY", "AF_FONT_NORMAL")
     menu.hiddenText:SetPoint("BOTTOM", menu, "TOP")
     menu.hiddenText:Hide()
-
     menus[level] = menu
     menu.buttons = {}
     menu.createdButtons = {}
 
     if level == 1 then
         tinsert(_G.UISpecialFrames, "AFCascadingMenu1")
-
         menu:SetOnShow(function()
             menu:RegisterEvent("GLOBAL_MOUSE_DOWN")
             menu:SetScale(owner:GetEffectiveScale())
@@ -39,6 +34,7 @@ local function CreateMenu(level)
 
         menu:SetScript("OnEvent", function()
             local isMouseOver
+
             for _, m in next, menus do
                 if m:IsShown() and m:IsMouseOver() then
                     isMouseOver = true
@@ -52,6 +48,7 @@ local function CreateMenu(level)
         end)
 
         menu:SetOnUpdate(function()
+
             if not (owner and owner:IsVisible()) then
                 menu:Hide()
             end
@@ -74,28 +71,26 @@ end
 local function LoadItems(items, maxShownItems, level, parentItem)
     local menu = menus[level] or CreateMenu(level)
     wipe(menu.buttons)
-
     local maxTextWidth = 0
     local hasIcon, hasChildrenSymbol
 
     for i, item in pairs(items) do
         local b
+
         if menu.createdButtons[i] then
             b = menu.createdButtons[i]
         else
             b = AF.CreateButton(menu, "AFCascadingMenu" .. level .. "Button" .. i, "accent_transparent", 18, 18, nil, "", "")
             menu.createdButtons[i] = b
-
             b:EnablePushEffect(false)
             b:SetTextJustifyH("LEFT")
-
             b.childrenSymbol = b:CreateFontString(nil, "OVERLAY", "AF_FONT_NORMAL")
             b.childrenSymbol:SetText(AF.WrapTextInColor(">", "gray"))
             b.childrenSymbol:SetPoint("RIGHT", -2, 0)
             b.childrenSymbol:Hide()
-
             b:HookScript("OnEnter", function()
                 selection_path[level] = b.item
+
                 for i = level + 1, #selection_path do
                     selection_path[i] = nil
                 end
@@ -113,7 +108,6 @@ local function LoadItems(items, maxShownItems, level, parentItem)
 
         b:SetText(item.text)
         b:SetEnabled(not item.disabled)
-
         menu.hiddenText:SetText(item.text:gsub(" ", "_"))
         maxTextWidth = max(maxTextWidth, menu.hiddenText:GetStringWidth())
 
@@ -126,7 +120,6 @@ local function LoadItems(items, maxShownItems, level, parentItem)
 
         b:SetScript("OnClick", function()
             if item.notClickable then return end
-
             local callback = item.callback or item.onClick
             if callback then callback(item.value) end
 
@@ -138,6 +131,7 @@ local function LoadItems(items, maxShownItems, level, parentItem)
         end)
 
         b.item = item
+
         if item.children then
             hasChildrenSymbol = true
             b.childrenItems = item.children
@@ -151,9 +145,11 @@ local function LoadItems(items, maxShownItems, level, parentItem)
     end
 
     local width = 10
+
     if hasIcon then
         width = width + AF.ConvertPixels(18)
     end
+
     if hasChildrenSymbol then
         width = width + 10
     end
@@ -164,6 +160,7 @@ local function LoadItems(items, maxShownItems, level, parentItem)
 end
 
 function AF.CloseCascadingMenu()
+
     if menus[1] then
         menus[1]:Hide()
     end
@@ -180,6 +177,7 @@ end
 local AF_CascadingMenuButtonMixin = {}
 
 function AF_CascadingMenuButtonMixin:SetLabel(label, color, font)
+
     if not self.label then
         self.label = AF.CreateFontString(self, label, color or "white", font)
         self.label:SetJustifyH("LEFT")
@@ -206,6 +204,7 @@ end
 
 function AF_CascadingMenuButtonMixin:OnMenuSelection(item, path)
     self:SetText(item.text)
+
     if item.icon then
         self:SetTexture(item.icon, {14, 14}, {"LEFT", 3, 0}, item.isIconAtlas, item.iconBorderColor)
     else
@@ -214,9 +213,11 @@ function AF_CascadingMenuButtonMixin:OnMenuSelection(item, path)
 end
 
 local function UpdateValueForItem(item)
+
     if not item.value then
         item.value = item.text
     end
+
     if item.children then
         for _, child in ipairs(item.children) do
             UpdateValueForItem(child)
@@ -225,9 +226,11 @@ local function UpdateValueForItem(item)
 end
 
 function AF_CascadingMenuButtonMixin:SetItems(items)
+
     for _, item in ipairs(items) do
         UpdateValueForItem(item)
     end
+
     self.items = items
 end
 
@@ -242,6 +245,7 @@ function AF_CascadingMenuButtonMixin:LoadItems()
 end
 
 function AF_CascadingMenuButtonMixin:ToggleMenu()
+
     if owner == self and menus[1] and menus[1]:IsShown() then
         menus[1]:Hide()
     else
@@ -256,12 +260,10 @@ end
 function AF.CreateCascadingMenuButton(parent, width, maxShownItems)
     local button = AF.CreateButton(parent, "", "accent_hover", width, 20)
     button:SetTextJustifyH("LEFT")
-
     button.maxShownItems = maxShownItems or 10
     button.enabled = true
     button._SetEnabled = button.SetEnabled
     Mixin(button, AF_CascadingMenuButtonMixin)
-
     button:SetScript("OnClick", button.ToggleMenu)
 
     return button

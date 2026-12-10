@@ -1,17 +1,11 @@
-
 local ADDON_NAME, ns = ...
 local L = ns.locale
-
 local Rare = ns.node.Rare
 local Safari = ns.node.Safari
-
 local Transmog = ns.reward.Transmog
-
 local POI = ns.poi.POI
 local Path = ns.poi.Path
-
 local map = ns.Map({id = 48, settings = true})
-
 map.nodes[54605410] = Rare({
     id = 2476,
     rewards = {
@@ -19,7 +13,6 @@ map.nodes[54605410] = Rare({
         Transmog({item = 6197, type = L['leather']})
     }
 })
-
 map.nodes[25103013] = Rare({
     id = 1425,
     rewards = {
@@ -27,7 +20,6 @@ map.nodes[25103013] = Rare({
         Transmog({item = 2284, type = L['cloak']})
     }
 })
-
 map.nodes[70356420] = Rare({
     id = 1398,
     rewards = {
@@ -42,7 +34,6 @@ map.nodes[70356420] = Rare({
         })
     }
 })
-
 map.nodes[30677544] = Rare({
     id = 1399,
     rewards = {
@@ -50,7 +41,6 @@ map.nodes[30677544] = Rare({
         Transmog({item = 3571, type = L['2h_mace']})
     }
 })
-
 map.nodes[24405000] = Safari.LittleBlackRam({
     pois = {
         POI({
@@ -97,11 +87,9 @@ map.nodes[24405000] = Safari.LittleBlackRam({
         })
     }
 })
-
 map.nodes[34807660] = Safari.Rat({
     pois = {POI({24403020, 28408020, 34807660, 35206160, 36005820})}
 })
-
 map.nodes[55205340] = Safari.SmallFrog({
     pois = {
         POI({
@@ -113,11 +101,9 @@ map.nodes[55205340] = Safari.SmallFrog({
         })
     }
 })
-
 map.nodes[51405020] = Safari.Snake({
     pois = {POI({42801980, 51405020, 54801920})}
 })
-
 map.nodes[32201640] = Safari.Squirrel({
     pois = {
         POI({

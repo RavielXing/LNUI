@@ -1,6 +1,5 @@
 local L = LibStub("AceLocale-3.0"):NewLocale("HandyNotes_DungeonLocations", "zhTW")
 if not L then return end
-
 L["Show on Zone"] = "在區域上展示"
 L["Show icons on zone map"] = "在區域卡上顯示符號"
 L["Allow left click to open journal to dungeon or raid"] = "允許使用左鍵打開地城或團隊副本的冒險指南"

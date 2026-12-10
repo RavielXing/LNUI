@@ -2,9 +2,7 @@ local MOD_NAME = ...;
 local PARENT_MOD_NAME = "TipTac";
 local ttt = CreateFrame("Frame", MOD_NAME, nil, BackdropTemplateMixin and "BackdropTemplate");
 ttt:Hide();
-
 local LibFroznFunctions = LibStub:GetLibrary("LibFroznFunctions-1.0");
-
 local TipTac = _G[PARENT_MOD_NAME];
 
 if (TipTac) then
@@ -14,27 +12,22 @@ end
 local configDb, cfg;
 local TT_ExtendedConfig;
 local TT_CacheForFrames;
-
 local TTT_DefaultConfig = {
 	t_enable = true,
 	t_showTalents = true,
 	t_talentOnlyInParty = false,
 	t_talentDontShowOutOfRange = false,
-
 	t_showRoleIcon = true,
 	t_showTalentIcon = true,
-
 	t_showTalentText = true,
 	t_colorTalentTextByClass = true,
 	t_talentFormat = 1,
-
 	t_showAverageItemLevel = true,
 	t_showGearScore = false,
 	t_gearScoreAlgorithm =
 		LibFroznFunctions.hasWoWFlavor.defaultGearScoreAlgorithm,
 	t_colorAILAndGSTextByQuality = true
 };
-
 local TTT_TEXT = {
 	talentsPrefix = ((LibFroznFunctions.hasWoWFlavor.specializationAvailable) and SPECIALIZATION or TALENTS),
 	ailAndGSPrefix = STAT_AVERAGE_ITEM_LEVEL,
@@ -42,9 +35,7 @@ local TTT_TEXT = {
 	loading = SEARCH_LOADING_TEXT,
 	outOfRange = ERR_SPELL_OUT_OF_RANGE:sub(1, -4),
 	none = NONE_KEY,
-
 };
-
 local TTT_COLOR = {
 	text = {
 		default = HIGHLIGHT_FONT_COLOR,
@@ -62,9 +53,7 @@ function ttt:ADDON_LOADED(event, addOnName, containsBindings)
 	end
 
 	self:SetupConfig();
-
 	self:ApplyHooksForInspecting();
-
 	self:UnregisterEvent(event);
 	self[event] = nil;
 end
@@ -76,7 +65,6 @@ end);
 ttt:RegisterEvent("ADDON_LOADED");
 
 function ttt:SetupConfig()
-
 	configDb, cfg = LibFroznFunctions:CreateDbWithLibAceDB("TipTac_Config", TTT_DefaultConfig);
 end
 
@@ -97,7 +85,6 @@ local function GTT_OnTooltipSetUnit(self, ...)
 
 	if (LibFroznFunctions:IsSecretValue(unitID)) or (not unitID) then
 		local mouseFocus = LibFroznFunctions:GetMouseFocus();
-
 		unitID = mouseFocus and mouseFocus.GetAttribute and mouseFocus:GetAttribute("unit");
 	end
 
@@ -111,7 +98,6 @@ local function GTT_OnTooltipSetUnit(self, ...)
 
 	tttTipLineIndexTalents = nil;
 	tttTipLineIndexAILAndGS = nil;
-
 	local unitCacheRecord = LibFroznFunctions:InspectUnit(unitID, TTT_UpdateTooltip, true);
 
 	if (unitCacheRecord) then
@@ -120,9 +106,7 @@ local function GTT_OnTooltipSetUnit(self, ...)
 end
 
 function ttt:ApplyHooksForInspecting()
-
 	LibFroznFunctions:HookScriptOnTooltipSetUnit(GameTooltip, GTT_OnTooltipSetUnit);
-
 	self.ApplyHooksForInspecting = nil;
 end
 
@@ -151,18 +135,14 @@ function TTT_UpdateTooltip(unitCacheRecord)
 			if (unitCacheRecord.canInspect) then
 				specText:Push(TTT_TEXT.loading);
 			else
-
 				if (not cfg.t_talentDontShowOutOfRange) then
 					specText:Push(TTT_TEXT.outOfRange);
 				end
 			end
-
 		elseif (unitCacheRecord.talents == LFF_TALENTS.na) then
 			specText:Clear();
-
 		elseif (unitCacheRecord.talents == LFF_TALENTS.none) then
 			specText:Push(TTT_TEXT.none);
-
 		else
 			local spacer, color;
 			local talentFormat = (cfg.t_talentFormat or 1);
@@ -174,7 +154,6 @@ function TTT_UpdateTooltip(unitCacheRecord)
 
 			if (cfg.t_showTalentIcon) and (unitCacheRecord.talents.iconFileID) then
 				spacer = (specText:GetCount() > 0) and " " or "";
-
 				specText:Push(spacer .. LibFroznFunctions:CreateMarkupForClassIcon(unitCacheRecord.talents.iconFileID));
 			end
 
@@ -225,18 +204,14 @@ function TTT_UpdateTooltip(unitCacheRecord)
 			if (unitCacheRecord.canInspect) then
 				ailAndGSText:Push(TTT_TEXT.loading);
 			else
-
 				if (not cfg.t_talentDontShowOutOfRange) then
 					ailAndGSText:Push(TTT_TEXT.outOfRange);
 				end
 			end
-
 		elseif (unitCacheRecord.averageItemLevel == LFF_AVERAGE_ITEM_LEVEL.na) then
 			ailAndGSText:Clear();
-
 		elseif (unitCacheRecord.averageItemLevel == LFF_AVERAGE_ITEM_LEVEL.none) then
 			ailAndGSText:Push(TTT_TEXT.none);
-
 		elseif (unitCacheRecord.averageItemLevel) then
 			local spacer;
 

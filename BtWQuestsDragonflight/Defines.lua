@@ -1,4 +1,3 @@
-
 local BtWQuests = BtWQuests
 local L = BtWQuests.L
 local Database = BtWQuests.Database
@@ -26,12 +25,10 @@ BtWQuests.Constant.Chain.Dragonflight = {
     TheMotherOathstone = 100003,
     TheSparkOfIngenuity = 100004,
     DragonShardOfKnowledge = 100005,
-
     OldHatreds = 100006,
     ReturnToTheReach = 100007,
     ZskeraVaults = 100008,
     AcademicAcquisitions = 100009,
-
     TheWakingShores = {},
     OhnahranPlains = {},
     TheAzureSpan = {},
@@ -71,19 +68,16 @@ BtWQuests.Constant.Chain.Dragonflight = {
     EmbersOfNeltharion = {},
     GuardiansOfTheDream = {},
 }
-
 BtWQuests.Constant.Restrictions.DragonflightToF = -100001;
 BtWQuests.Constant.Restrictions.NOTDragonflightToF = -100002;
 Database:AddCondition(BtWQuests.Constant.Restrictions.DragonflightToF, { type = "quest", id = 67030 })
 Database:AddCondition(BtWQuests.Constant.Restrictions.NOTDragonflightToF, { type = "quest", id = 67030, status = { "pending" } })
-
 Database:AddExpansion(BtWQuests.Constant.Expansions.Dragonflight, {
     image = {
         texture = "Interface\\AddOns\\BtWQuestsDragonflight\\UI-Expansion",
         texCoords = {0, 0.90625, 0, 0.8125}
     }
 })
-
 Database:AddMapRecursive(1670, {
     type = "expansion",
     id = BtWQuests.Constant.Expansions.Dragonflight,

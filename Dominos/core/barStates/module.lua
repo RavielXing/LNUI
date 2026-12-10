@@ -1,6 +1,4 @@
--- BarStates is a utility defining ids that map to certain macro conditions
 local _, Addon = ...
-
 local statesByType = {
     modifier = {},
     page = {},
@@ -8,13 +6,14 @@ local statesByType = {
     race = {},
     target = {}
 }
-
 local BarStates = {}
 
 local function getFormConditional(state)
     local spells = state.spells
+
     for i = 1, GetNumShapeshiftForms() do
         local _, _, _, spellID = GetShapeshiftFormInfo(i)
+
         for j = 1, #spells do
             if spells[j] == spellID then
                 return ('[form:%d]'):format(i)
@@ -24,8 +23,9 @@ local function getFormConditional(state)
 end
 
 function BarStates:Load(config)
+
     local function addState(state)
-        -- reserved for action bar paging (base) and override bars
+
         if state.id == 'base' or state.id == 'override' then
             error(('Bar state id %q is reserved'):format(state.id), 2)
         end
@@ -34,9 +34,8 @@ function BarStates:Load(config)
         states[#states + 1] = state
     end
 
-    -- label can be text, a spell id, or a list of spell ids to try in order, for
-    -- spells with a different id between game versions
     local function getLabelText(label)
+
         if type(label) == 'number' then
             return C_Spell.GetSpellName(label)
         end
@@ -44,10 +43,12 @@ function BarStates:Load(config)
         if type(label) == 'table' then
             for _, spellID in ipairs(label) do
                 local name = C_Spell.GetSpellName(spellID)
+
                 if name then
                     return name
                 end
             end
+
             return
         end
 
@@ -56,7 +57,6 @@ function BarStates:Load(config)
 
     local function addFormState(stateType, id, spellIDs)
         local spells = type(spellIDs) == 'table' and spellIDs or {spellIDs}
-
         addState{
             id = id,
             type = stateType,
@@ -69,7 +69,6 @@ function BarStates:Load(config)
     local function addEquippedState(stateType, id, itemClass, label)
         local classID, subclassID = unpack(itemClass)
         local conditional = ('[worn:%s]'):format(C_Item.GetItemSubClassInfo(classID, subclassID))
-
         addState{
             id = id,
             type = stateType,
@@ -79,6 +78,7 @@ function BarStates:Load(config)
     end
 
     local function addStates(stateType, values)
+
         for _, state in ipairs(values) do
             local id = state[1] or state.id
 
@@ -109,6 +109,7 @@ function BarStates:Load(config)
         end
 
         local classStates = config.class[UnitClassBase('player')]
+
         if classStates then
             addStates('class', classStates)
         end
@@ -116,6 +117,7 @@ function BarStates:Load(config)
 
     if config.race then
         local raceStates = config.race[select(2, UnitRace('player'))]
+
         if raceStates then
             addStates('race', raceStates)
         end
@@ -131,6 +133,7 @@ function BarStates:Clear(type)
 end
 
 function BarStates:ClearAll()
+
     for stateType in pairs(statesByType) do
         statesByType[stateType] = {}
     end

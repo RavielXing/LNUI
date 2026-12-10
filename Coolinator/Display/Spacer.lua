@@ -1,7 +1,6 @@
----@class addonTableCoolinator
 local addonTable = select(2, ...)
-
 addonTable.Display.SpacerMixin = {}
+
 function addonTable.Display.SpacerMixin:OnLoad()
 end
 

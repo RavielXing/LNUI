@@ -1,20 +1,18 @@
 local _, addon = ...
 local API = addon.API;
-
 local GetNamePlateForUnit = C_NamePlate.GetNamePlateForUnit;
 local UnitWidgetSet = UnitWidgetSet;
 local GetStatusBarWidgetVisualizationInfo = C_UIWidgetManager.GetStatusBarWidgetVisualizationInfo;
 local pairs = pairs;
 local Secret_CanAccess = API.Secret_CanAccess;
-
 local EL = CreateFrame("Frame");
 EL.unitQueue = {};
 EL.unitWidgets = {};
 EL.widgetPool = {};
-
 local WidgetSetInfo = {};
 
 function EL:OnEvent(event, ...)
+
 	if event == "NAME_PLATE_UNIT_ADDED" then
 		local unit = ...
 		self.unitQueue[unit] = true;
@@ -28,13 +26,13 @@ function EL:OnEvent(event, ...)
 end
 
 function EL:EnableModule(state)
+
 	if state then
 		self.enabled = true;
 		self:RegisterEvent("NAME_PLATE_UNIT_ADDED");
 		self:RegisterEvent("NAME_PLATE_UNIT_REMOVED");
 		self:SetScript("OnEvent", self.OnEvent);
 		self:ProcessExistingNameplates();
-
 	elseif self.enabled then
 		self.enabled = nil;
 		self:UnregisterEvent("NAME_PLATE_UNIT_ADDED");
@@ -54,12 +52,13 @@ function EL:EnableModule(state)
 end
 
 function EL:ProcessUnits()
+
 	for unit, active in pairs(self.unitQueue) do
 		if active then
 			self.unitQueue[unit] = false;
 			local widgetSetID = UnitWidgetSet(unit);
-			if widgetSetID then
 
+			if widgetSetID then
 				if WidgetSetInfo[widgetSetID] then
 					self:SetupNameplateWidget(unit, WidgetSetInfo[widgetSetID]);
 				end
@@ -70,6 +69,7 @@ end
 
 function EL:ProcessUnits_OnUpdate(elapsed)
 	self.t = self.t + elapsed;
+
 	if self.t > 0.1 then
 		self.t = 0;
 		self:SetScript("OnUpdate", nil);
@@ -83,6 +83,7 @@ function EL:RequestProcessUnits()
 end
 
 function EL:RemoveUnitWidget(unit)
+
 	if self.unitWidgets[unit] then
 		local widget = self.unitWidgets[unit];
 		self.unitWidgets[unit] = nil;
@@ -94,13 +95,16 @@ end
 function EL:ProcessExistingNameplates()
 	local nameplates = C_NamePlate.GetNamePlates();
 	local unit, anyUnit;
+
 	for _, nameplate in ipairs(nameplates) do
 		unit = nameplate.namePlateUnitToken;
+
 		if unit then
 			anyUnit = true;
 			self.unitQueue[unit] = true;
 		end
 	end
+
 	if anyUnit then
 		self:RequestProcessUnits();
 	end
@@ -108,8 +112,8 @@ end
 
 function EL:SetupNameplateWidget(unit, widgetInfo)
 	if not Secret_CanAccess(unit) then return end;
-
 	local nameplate = GetNamePlateForUnit(unit);
+
 	if nameplate and not nameplate:IsForbidden() then
 		local widget = self:AcquireWidget();
 		self.unitWidgets[unit] = widget;
@@ -129,6 +133,7 @@ function EL:SetupNameplateWidget(unit, widgetInfo)
 		end
 
 		widget.requiredWidgetID = widgetInfo.requiredWidgetID;
+
 		if widget.requiredWidgetID then
 			widget:Show();
 			widget:EvaluateVisibility();
@@ -138,7 +143,6 @@ function EL:SetupNameplateWidget(unit, widgetInfo)
 		end
 	end
 end
-
 do
 	local WidgetMixin = {};
 
@@ -148,8 +152,10 @@ do
 	end
 
 	function WidgetMixin:EvaluateVisibility(info)
+
 		if self.requiredWidgetID then
 			info = info or GetStatusBarWidgetVisualizationInfo(self.requiredWidgetID);
+
 			if info and info.shownState ~= 0 then
 				self.alpha = self:GetAlpha();
 				self:FadeIn();
@@ -165,6 +171,7 @@ do
 
 	function EL:AcquireWidget()
 		local widget;
+
 		if #self.widgetPool > 0 then
 			widget = table.remove(self.widgetPool);
 		else
@@ -173,6 +180,7 @@ do
 			widget:SetStyle(1);
 			API.Mixin(widget, WidgetMixin);
 		end
+
 		return widget
 	end
 end
@@ -180,6 +188,7 @@ end
 local ZoneTriggerModule;
 
 local function EnableModule(state)
+
 	if state then
 		if not ZoneTriggerModule then
 			local module = API.CreateZoneTriggeredModule("hallowfall");
@@ -197,6 +206,7 @@ local function EnableModule(state)
 			module:SetEnterZoneCallback(OnEnterZoneCallback);
 			module:SetLeaveZoneCallback(OnLeaveZoneCallback);
 		end
+
 		ZoneTriggerModule:SetEnabled(true);
 		ZoneTriggerModule:Update();
 	else
@@ -205,7 +215,6 @@ local function EnableModule(state)
 		end
 	end
 end
-
 do
 	local moduleData = {
 		name = addon.L["ModuleName NameplateWidget"],
@@ -219,16 +228,15 @@ do
 			"UnitFrame",
 		},
 	};
-
 	addon.ControlCenter:AddModule(moduleData);
 end
 
 local function AddWidgetInfo(widgetSets, info)
+
 	for _, widgetSetID in ipairs(widgetSets) do
 		WidgetSetInfo[widgetSetID] = info;
 	end
 end
-
 do
 	local Keyflame = {
 		837,
@@ -239,7 +247,6 @@ do
 		848,
 		849,
 		850,
-
 		989,
 		990,
 		991,
@@ -249,16 +256,13 @@ do
 		1059,
 		1081,
 	};
-
 	local widgetInfo = {
 		type = "item",
 		id = 206350,
 		position = "bottom",
 	};
-
 	AddWidgetInfo(Keyflame, widgetInfo);
 end
-
 do
 	WidgetSetInfo[1082] = {
 		type = "item",

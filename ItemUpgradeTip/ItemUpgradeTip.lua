@@ -1,17 +1,11 @@
 local AddOnFolderName = ...
 local private = select(2, ...)
-
 local L = LibStub("AceLocale-3.0"):GetLocale(AddOnFolderName)
-
 ItemUpgradeTip = LibStub("AceAddon-3.0"):NewAddon(AddOnFolderName, "AceConsole-3.0", "AceEvent-3.0")
-
 IUTView = nil
-
 IUTViewLeftPanel = nil
-
 ItemUpgradeTip.Version = C_AddOns.GetAddOnMetadata(AddOnFolderName, "Version");
 ItemUpgradeTip.L = L;
-
 private.allFrames = {}
 ItemUpgradeTip.Skins = {}
 
@@ -20,21 +14,26 @@ function ItemUpgradeTip:GetAllFrames()
 end
 
 function ItemUpgradeTip:RegisterSkinListener(callback)
+
     if not private.skinListeners then
         private.skinListeners = {}
     end
+
     table.insert(private.skinListeners, callback)
 end
 
 function ItemUpgradeTip:AddSkinnableFrame(frameType, frame, extraInfo)
+
     if not frame.added then
         local details = {frameType = frameType, frame = frame, extraInfo = extraInfo}
         table.insert(private.allFrames, details)
+
         if private.skinListeners then
             for _, listener in ipairs(private.skinListeners) do
                 xpcall(listener, CallErrorHandler, details)
             end
         end
+
         frame.added = true
     end
   end
@@ -73,24 +72,20 @@ end
 
 function ItemUpgradeTip:OnInitialize()
     local DB = private.Preferences:InitializeDatabase()
-
     private.DB = DB
-
     private.Preferences:SetupOptions()
-
     self:RegisterChatCommand("itemupgradetip", "ChatCommand")
     self:RegisterChatCommand("iut", "ChatCommand")
 end
 
 function ItemUpgradeTip:OnEnable()
+
     for currencyId, _ in pairs(private.currencyIndexes) do
         private.currencyInfo[currencyId] = C_CurrencyInfo.GetCurrencyInfo(currencyId)
     end
 
     self:RegisterEvent("CURRENCY_DISPLAY_UPDATE")
-
     CreateFrame("Frame", "IUTView", UIParent, "ItemUpgradeTipUpgradeTemplate")
-
     ItemUpgradeTip:AddSkinnableFrame("ContainerFrame", IUTView)
 end
 
@@ -151,6 +146,7 @@ function ItemUpgradeTip_OnAddonCompartmentLeave(addonName, button)
 end
 
 function ItemUpgradeTip_OnAddonCompartmentClick(addonName, button)
+
     if (button == "LeftButton") then
 		ItemUpgradeTip:ToggleView()
 	elseif (button == "RightButton") then

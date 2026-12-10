@@ -7,10 +7,8 @@ local Frame, LayoutGrid, LayoutHorizontal, LayoutVertical, Text, ScrollContainer
 local UICSharedMixin = env.modules:Import("packages\\uic-sharedmixin")
 local UICCommonPreload = env.modules:Import("packages\\uic-common\\preload")
 local UICCommonRange = env.modules:New("packages\\uic-common\\range")
-
 local Mixin = Mixin
 local CreateFromMixins = CreateFromMixins
-
 local UIDEF = {
     UIStepperArrowLeft              = UICCommonPreload.ATLAS{ left = 92/1024, right = 117/1024, top = 415/512, bottom = 440/512 },
     UIStepperArrowLeft_Highlighted  = UICCommonPreload.ATLAS{ left = 115/1024, right = 140/1024, top = 415/512, bottom = 440/512 },
@@ -20,14 +18,12 @@ local UIDEF = {
     UIStepperArrowRight_Highlighted = UICCommonPreload.ATLAS{ left = 113/1024, right = 138/1024, top = 446/512, bottom = 471/512 },
     UIStepperArrowRight_Pushed      = UICCommonPreload.ATLAS{ left = 136/1024, right = 161/1024, top = 446/512, bottom = 471/512 },
     UIStepperArrowRight_Disabled    = UICCommonPreload.ATLAS{ left = 159/1024, right = 184/1024, top = 446/512, bottom = 471/512 },
-
     UIRangeTrack                    = UICCommonPreload.ATLAS{ inset = { 15, 15, 13, 13 }, scale = 1, left = 90/1024, right = 144/1024, top = 474/512, bottom = 499/512 },
     UIRangeThumb                    = UICCommonPreload.ATLAS{ left = 92/1024, right = 128/1024, top = 376/512, bottom = 412/512 },
     UIRangeThumb_Highlighted        = UICCommonPreload.ATLAS{ left = 128/1024, right = 164/1024, top = 376/512, bottom = 412/512 },
     UIRangeThumb_Pushed             = UICCommonPreload.ATLAS{ left = 164/1024, right = 200/1024, top = 376/512, bottom = 412/512 },
     UIRangeThumb_Disabled           = UICCommonPreload.ATLAS{ left = 200/1024, right = 236/1024, top = 376/512, bottom = 412/512 }
 }
-
 do
     local StepperButtonMixin = CreateFromMixins(UICSharedMixin.ButtonMixin)
 
@@ -78,7 +74,6 @@ do
         self:InitButton()
         self.isIncrease = isIncrease
         self.parent = parent
-
         self:RegisterMouseEvents()
         self:HookButtonStateChange(self.UpdateAnimation)
         self:HookEnableChange(self.UpdateAnimation)
@@ -96,33 +91,28 @@ do
             Frame(name)
             :background(UIKit.UI.TEXTURE_NIL)
             :_updateMode(UIKit.Enum.UpdateMode.ExcludeVisibilityChanged)
-
         Mixin(frame, StepperButtonMixin)
 
         return frame
     end)
 end
-
 do
     local THUMB_SIZE = 16
     local STEPPER_SIZE = 16
     local WIDTH = UIKit.Define.Percentage{ value = 100, operator = "-", delta = 28 }
     local HEIGHT = UIKit.Define.Percentage{ value = 100 }
     local TRACK_SIZE = UIKit.Define.Fill{ delta = 6 }
-
     local RangeSliderMixin = CreateFromMixins(UICSharedMixin.SliderButtonMixin)
 
     local function OnEnableChange(self, isEnabled)
         self.parent.ForwardButton:SetEnabled(isEnabled)
         self.parent.BackwardButton:SetEnabled(isEnabled)
-
         self:UpdateAnimation()
     end
 
     function RangeSliderMixin:OnLoad(parent)
         self:InitSliderButton(self:IsEnabled())
         self.parent = parent
-
         self:RegisterMouseEvents()
         self:HookButtonStateChange(self.UpdateAnimation)
         self:HookEnableChange(OnEnableChange)
@@ -167,7 +157,6 @@ do
                         :size(UIKit.UI.FILL)
                         :background(UIDEF.UIRangeThumb)
                         :_updateMode(UIKit.Enum.UpdateMode.ExcludeVisibilityChanged),
-
                     Frame(name .. ".RangeTrack")
                         :id("RangeTrack", id)
                         :frameLevel(1)
@@ -183,26 +172,22 @@ do
                     :linearSliderThumbSize(THUMB_SIZE, THUMB_SIZE)
                     :linearSliderOrientation(UIKit.Enum.Orientation.Horizontal)
                     :_updateMode(UIKit.Enum.UpdateMode.ExcludeVisibilityChanged),
-
                 UICCommonRange.StepperButton(name .. ".ForwardButton")
                     :id("ForwardButton", id)
                     :point(UIKit.Enum.Point.Right)
                     :size(STEPPER_SIZE, STEPPER_SIZE)
                     :_updateMode(UIKit.Enum.UpdateMode.ExcludeVisibilityChanged),
-
                 UICCommonRange.StepperButton(name .. ".BackwardButton")
                     :id("BackwardButton", id)
                     :point(UIKit.Enum.Point.Left)
                     :size(STEPPER_SIZE, STEPPER_SIZE)
                     :_updateMode(UIKit.Enum.UpdateMode.ExcludeVisibilityChanged)
             })
-
         frame.Range = UIKit.GetElementById("Range", id)
         frame.RangeThumb = UIKit.GetElementById("RangeThumb", id)
         frame.RangeTrack = UIKit.GetElementById("RangeTrack", id)
         frame.ForwardButton = UIKit.GetElementById("ForwardButton", id)
         frame.BackwardButton = UIKit.GetElementById("BackwardButton", id)
-
         Mixin(frame.Range, RangeSliderMixin)
         Mixin(frame, RangeMixin)
         frame.Range:OnLoad(frame)
@@ -212,12 +197,10 @@ do
         return frame
     end)
 end
-
 do
     local TEXT_COLOR = GenericEnum.UIColorRGB.NORMAL_FONT_COLOR
     local TEXT_WIDTH = UIKit.Define.Percentage{ value = 34, operator = "-", delta = 5 }
     local RANGE_WIDTH = UIKit.Define.Percentage{ value = 66 }
-
     local RangeWithTextMixin = {}
 
     function RangeWithTextMixin:GetRange()
@@ -243,7 +226,6 @@ do
                     :textAlignment("RIGHT", "MIDDLE")
                     :textColor(TEXT_COLOR)
                     :_updateMode(UIKit.Enum.UpdateMode.ExcludeVisibilityChanged),
-
                 UICCommonRange.New(name .. ".Range")
                     :id("Range", id)
                     :point(UIKit.Enum.Point.Right)
@@ -251,10 +233,8 @@ do
                     :_updateMode(UIKit.Enum.UpdateMode.ExcludeVisibilityChanged)
             })
             :_updateMode(UIKit.Enum.UpdateMode.ExcludeVisibilityChanged)
-
         frame.Text = UIKit.GetElementById("Text", id)
         frame.Range = UIKit.GetElementById("Range", id)
-
         Mixin(frame, RangeWithTextMixin)
 
         return frame

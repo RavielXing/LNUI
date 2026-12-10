@@ -40,24 +40,26 @@ function CanIMogIt.cache:SetBindDataValue(bindData)
 end
 
 function CanIMogIt.cache:DeleteBindDataValue(itemLink, bag, slot)
+
     if itemLink == nil and (bag == nil or slot == nil) then
         return
     end
+
     if itemLink == nil then
         itemLink = C_Container.GetContainerItemLink(bag, slot)
     end
+
     if self.data["bindData"][CanIMogIt.BindData.CalculateKey(itemLink, bag, slot)] ~= nil then
         self.data["bindData"][CanIMogIt.BindData.CalculateKey(itemLink, bag, slot)] = nil
     end
-    if itemLink then
 
+    if itemLink then
         self.data["bindData"][CanIMogIt:CalculateKey(itemLink)] = nil
     end
 end
 
 function CanIMogIt.cache:RemoveItem(itemLink)
     self.data["source"][CanIMogIt:CalculateKey(itemLink)] = nil
-
     self:ClearSetData()
 end
 
@@ -99,6 +101,7 @@ function CanIMogIt.cache:SetSetsSumRatioTextValue(key, value)
 end
 
 local function OnClearCacheEvent(event)
+
     if event == "TRANSMOG_COLLECTION_UPDATED" then
         CanIMogIt.cache:Clear()
     end
@@ -107,11 +110,11 @@ end
 CanIMogIt.eventFrame:AddSmartEvent(OnClearCacheEvent, {"TRANSMOG_COLLECTION_UPDATED"})
 
 local function OnClearBindCacheEvent(event, bag, slot)
+
     if event == "ITEM_LOCK_CHANGED" then
         CanIMogIt.cache:DeleteBindDataValue(nil, bag, slot)
     end
 end
 
 CanIMogIt.eventFrame:AddSmartEvent(OnClearBindCacheEvent, {"ITEM_LOCK_CHANGED"})
-
 CanIMogIt.cache:Clear()

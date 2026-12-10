@@ -1,5 +1,4 @@
 local AF = select(2, ...)
-
 local AF_FontStringMixin = {}
 
 function AF_FontStringMixin:SetColor(color)
@@ -8,6 +7,7 @@ end
 
 function AF_FontStringMixin:AppendText(text)
     local currentText = self:GetText()
+
     if currentText and currentText ~= "" then
         self:SetText(currentText .. text)
     else
@@ -27,7 +27,6 @@ function AF.CreateFontString(parent, text, color, font, layer)
 
     if color then AF.ColorFontString(fs, color) end
     fs:SetText(text)
-
     AF.AddToPixelUpdater_OnShow(fs)
 
     return fs
@@ -36,17 +35,21 @@ end
 local font_string
 
 function AF.GetStringSize(text, fontFile, fontSize, fontFlag, fontShadow)
+
     if not font_string then
         font_string = AF.UIParent:CreateFontString(nil, "OVERLAY")
     end
+
     AF.SetFont(font_string, fontFile, fontSize, fontFlag, fontShadow)
     font_string:SetText(text)
+
     return font_string:GetStringWidth(), font_string:GetStringHeight()
 end
 
 function AF.GetFontStringSize(fs)
     local text = fs:GetText()
     local fontFile, fontSize, fontFlag = fs:GetFont()
+
     return AF.GetStringSize(text, fontFile, fontSize, fontFlag)
 end
 
@@ -54,25 +57,27 @@ local ceil = math.ceil
 
 local function ResizeToFitText(self, frame, fontString, hPadding, vPadding, callback, callbackDelay)
     self.elapsed = 0
-
     hPadding = hPadding and hPadding * 2
     vPadding = vPadding and vPadding * 2
     callbackDelay = callbackDelay or 0.1
-
     self:SetScript("OnUpdate", function(self, elapsed)
+
         if hPadding then
             frame:SetWidth(ceil(fontString:GetStringWidth() + hPadding))
         end
+
         if vPadding then
             frame:SetHeight(ceil(fontString:GetStringHeight() + vPadding))
         end
 
         self.elapsed = self.elapsed + elapsed
+
         if self.elapsed >= callbackDelay then
             self:Hide()
             if callback then callback(frame:GetSize()) end
         end
     end)
+
     self:Show()
 end
 
@@ -83,6 +88,7 @@ local pool = AF.CreateObjectPool(function(pool)
     f:SetScript("OnHide", function()
         pool:Release(f)
     end)
+
     return f
 end)
 
@@ -94,12 +100,15 @@ local utf8len, utf8sub = string.utf8len, string.utf8sub
 
 function AF.TruncateFontStringByWidth(fs, width, alignment, showEllipsis, text)
     text = text or fs:GetText()
+
     if AF.IsBlank(text) then
         fs:SetText("")
+
         return
     end
 
     alignment = alignment or "left"
+
     if not width then
         width = fs:GetParent():GetWidth() - 2
     end
@@ -132,10 +141,13 @@ end
 
 function AF.TruncateFontStringByLength(fs, enChars, nonEnChars, text)
     text = text or fs:GetText()
+
     if AF.IsBlank(text) then
         fs:SetText("")
+
         return
     end
+
     fs:SetText(AF.TruncateStringByLength(text, enChars, nonEnChars))
 end
 
@@ -161,19 +173,15 @@ end
 local function creationFunc()
     local fs = AF.UIParent:CreateFontString(nil, "OVERLAY", "AF_FONT_NORMAL")
     fs:Hide()
-
     fs:SetWordWrap(true)
-
     local ag = fs:CreateAnimationGroup()
     fs.ag = ag
-
     local in_a = ag:CreateAnimation("Alpha")
     ag.in_a = in_a
     in_a:SetOrder(1)
     in_a:SetFromAlpha(0)
     in_a:SetToAlpha(1)
     in_a:SetDuration(0.25)
-
     local out_a = ag:CreateAnimation("Alpha")
     ag.out_a = out_a
     out_a:SetOrder(2)
@@ -181,7 +189,6 @@ local function creationFunc()
     out_a:SetToAlpha(0)
     out_a:SetStartDelay(2)
     out_a:SetDuration(0.25)
-
     fs.ShowUp = ShowUp
     fs.HideOut = HideOut
 
@@ -196,6 +203,7 @@ pool = CreateObjectPool(creationFunc, resetterFunc)
 
 function AF.ShowNotificationText(text, color, width, hideDelay, point, relativeTo, relativePoint, offsetX, offsetY)
     assert(relativeTo, "parent can not be nil!")
+
     if relativeTo._notificationString then
         relativeTo._notificationString:HideOut(relativeTo)
     end
@@ -222,16 +230,16 @@ local AF_ScrollingTextMixin = {}
 
 function AF_ScrollingTextMixin:SetText(str, color)
     self.text:SetText(color and AF.WrapTextInColor(str, color) or str)
+
     if self:IsVisible() then
         self:ShowUp()
     end
 end
 
 local function AF_ScrollingText_OnUpdate_Scroll(self, elapsed)
-
     if self.paused then return end
-
     self.sTime = self.sTime + elapsed
+
     if self.eTime >= self.endDelay then
         self.fadeOutIn:Play()
     elseif self.sTime >= self.startDelay then
@@ -239,6 +247,7 @@ local function AF_ScrollingText_OnUpdate_Scroll(self, elapsed)
             self.eTime = self.eTime + elapsed
         else
             self.elapsedTime = self.elapsedTime + elapsed
+
             if self.elapsedTime >= self.frequency then
                 self.elapsedTime = 0
                 self.scroll = self.scroll + self.step
@@ -249,6 +258,7 @@ local function AF_ScrollingText_OnUpdate_Scroll(self, elapsed)
 end
 
 local function AF_ScrollingText_OnUpdate_Check(self)
+
     if self:GetWidth() ~= 0 then
         self:SetScript("OnUpdate", nil)
 
@@ -262,13 +272,14 @@ local function AF_ScrollingText_OnUpdate_Check(self)
 end
 
 function AF_ScrollingTextMixin:ShowUp(skipFadeIn)
+
     if not skipFadeIn then
         self.fadeIn:Play()
     end
+
     self:SetHorizontalScroll(0)
     self.scroll = 0
     self.sTime, self.eTime, self.elapsedTime = 0, 0, 0
-
     self:SetScript("OnUpdate", AF_ScrollingText_OnUpdate_Check)
 end
 
@@ -288,47 +299,39 @@ end
 function AF.CreateScrollingText(parent, frequency, step, startDelay, endDelay)
     local holder = CreateFrame("ScrollFrame", nil, parent)
     AF.SetHeight(holder, 20)
-
     holder.frequency = frequency or 0.01
     holder.step = step or 1
     holder.startDelay = startDelay or 2
     holder.endDelay = endDelay or 2
     holder.scroll, holder.scrollRange = 0, 0
     holder.sTime, holder.eTime, holder.elapsedTime = 0, 0, 0
-
     local content = CreateFrame("Frame", nil, holder)
     content:SetSize(20, 20)
     holder:SetScrollChild(content)
-
     local text = AF.CreateFontString(content)
     holder.text = text
     text:SetWordWrap(false)
     text:SetJustifyH("LEFT")
     text:SetPoint("LEFT")
-
     local fadeIn = text:CreateAnimationGroup()
     holder.fadeIn = fadeIn
     fadeIn._in = fadeIn:CreateAnimation("Alpha")
     fadeIn._in:SetFromAlpha(0)
     fadeIn._in:SetToAlpha(1)
     fadeIn._in:SetDuration(0.5)
-
     local fadeOutIn = text:CreateAnimationGroup()
     holder.fadeOutIn = fadeOutIn
-
     fadeOutIn._out = fadeOutIn:CreateAnimation("Alpha")
     fadeOutIn._out:SetFromAlpha(1)
     fadeOutIn._out:SetToAlpha(0)
     fadeOutIn._out:SetDuration(0.5)
     fadeOutIn._out:SetOrder(1)
-
     fadeOutIn._in = fadeOutIn:CreateAnimation("Alpha")
     fadeOutIn._in:SetStartDelay(0.1)
     fadeOutIn._in:SetFromAlpha(0)
     fadeOutIn._in:SetToAlpha(1)
     fadeOutIn._in:SetDuration(0.5)
     fadeOutIn._in:SetOrder(2)
-
     fadeOutIn._out:SetScript("OnFinished", function()
         holder:SetHorizontalScroll(0)
         holder.scroll = 0
@@ -340,18 +343,20 @@ function AF.CreateScrollingText(parent, frequency, step, startDelay, endDelay)
 
     Mixin(holder, AF_ScrollingTextMixin)
     holder:SetScript("OnShow", holder.ShowUp)
-
     AF.AddToPixelUpdater_OnShow(holder)
 
     return holder
 end
 
 function AF.SetText(fs, text, length, prefix, suffix, relativeTo)
+
     if length and length > 0 then
         if length <= 1 then
             local width = (relativeTo or fs:GetParent()):GetWidth() - 2
+
             for i = utf8len(text), 0, -1 do
                 fs:SetText(utf8sub(text, 1, i))
+
                 if fs:GetWidth() / width <= length then
                     break
                 end
@@ -379,7 +384,6 @@ local function UpdateRainbow(updater, elapsed)
 
     if updater.elapsed >= updater.interval then
         updater.elapsed = 0
-
         local fs = updater.fs
         local hue = updater.hue
         local step = updater.step
@@ -403,18 +407,20 @@ end
 
 function AF.RainbowText_Start(fs, interval, speed, reverse)
     fs._text = fs:GetText()
-
     local chars = {}
     local charCount = 0
+
     for char in fs._text:gmatch("[%z\1-\127\194-\244][\128-\191]*") do
         charCount = charCount + 1
         chars[charCount] = char
     end
 
     local formatParts = {}
+
     for i = 1, charCount do
         formatParts[i] = "|cff%s" .. chars[i] .. "|r"
     end
+
     local formatString = tconcat(formatParts)
 
     if not fs._rainbow_updater then
@@ -438,8 +444,10 @@ function AF.RainbowText_Start(fs, interval, speed, reverse)
 end
 
 function AF.RainbowText_Stop(fs)
+
     if fs._rainbow_updater then
         fs._rainbow_updater:Hide()
+
         if fs._text then
             fs:SetText(fs._text)
             fs._text = nil
@@ -448,12 +456,14 @@ function AF.RainbowText_Stop(fs)
 end
 
 function AF.RainbowText_Pause(fs)
+
     if fs._rainbow_updater then
         fs._rainbow_updater:Hide()
     end
 end
 
 function AF.RainbowText_Resume(fs)
+
     if fs._rainbow_updater then
         fs._rainbow_updater:Show()
     end
@@ -461,24 +471,20 @@ end
 
 local function UpdateFlow(updater, elapsed)
     updater.elapsed = updater.elapsed + elapsed
+
     if updater.elapsed >= updater.interval then
         updater.elapsed = 0
-
         local fs = updater.fs
         local charCount = updater.charCount
         if charCount <= 0 then return end
-
         updater.flowPos = (updater.flowPos + (updater.reverse and updater.speed or -updater.speed)) % 1
 
         for i = 1, charCount do
             local charPos = ((i - 1) / (charCount * updater.mult) + updater.flowPos) % 1
-
             local ratio = (math.sin(charPos * math.pi * 2 - math.pi/2) + 1) / 2
-
             local r = AF.Lerp(updater.r1, updater.r2, ratio)
             local g = AF.Lerp(updater.g1, updater.g2, ratio)
             local b = AF.Lerp(updater.b1, updater.b2, ratio)
-
             updater.colors[i] = AF.ConvertRGBToHEX(r, g, b)
         end
 
@@ -488,18 +494,20 @@ end
 
 function AF.FlowText_Start(fs, color1, color2, mult, interval, speed, reverse)
     fs._text = fs:GetText()
-
     local chars = {}
     local charCount = 0
+
     for char in fs._text:gmatch("[%z\1-\127\194-\244][\128-\191]*") do
         charCount = charCount + 1
         chars[charCount] = char
     end
 
     local formatParts = {}
+
     for i = 1, charCount do
         formatParts[i] = "|cff%s" .. chars[i] .. "|r"
     end
+
     local formatString = table.concat(formatParts)
 
     if not fs._flow_updater then
@@ -521,13 +529,14 @@ function AF.FlowText_Start(fs, color1, color2, mult, interval, speed, reverse)
     updater.flowPos = 0
     updater.mult = mult or 1
     updater.speed = speed or 0.03
-
     updater:Show()
 end
 
 function AF.FlowText_Stop(fs)
+
     if fs._flow_updater then
         fs._flow_updater:Hide()
+
         if fs._text then
             fs:SetText(fs._text)
             fs._text = nil
@@ -536,12 +545,14 @@ function AF.FlowText_Stop(fs)
 end
 
 function AF.FlowText_Pause(fs)
+
     if fs._flow_updater then
         fs._flow_updater:Hide()
     end
 end
 
 function AF.FlowText_Resume(fs)
+
     if fs._flow_updater then
         fs._flow_updater:Show()
     end

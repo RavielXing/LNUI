@@ -1,17 +1,13 @@
 local ADDON_NAME, ns = ...
 local L = ns.NewLocale('zhCN')
 if not L then return end
-
 L['covenant_required'] = '需要%s盟约成员。'
 L['anima_channeled'] = '心能连接到%s。'
-
 L['squirrels_note'] = '必须使用表情 {emote:/爱}，{emote:/love} 给非战斗宠物的小动物。'
 L['options_icons_squirrels'] = '{achievement:14731}'
 L['options_icons_squirrels_desc'] = '显示 {achievement:14731} 成就中小动物的位置。'
-
 L['options_icons_safari'] = '{achievement:14867}'
 L['options_icons_safari_desc'] = '显示 {achievement:14867} 成就中战斗宠物的位置。'
-
 L['deifir_note'] = '骑上圈内的稀有并使用 {spell:319566} 和 {spell:319575} 使其减速和昏迷。'
 L['faeflayer_note'] = '瀑布后面隐藏的小洞穴内。'
 L['gormbore_note'] = '在颤动地面上击杀 {npc:165420} 稀有出现。'
@@ -39,7 +35,6 @@ L['slumbering_note'] = '跑到迷雾中将昏迷并被带出。使用信号弹�
 L['skuld_vit_note'] = '在被障碍物阻挡的山洞中。法夜必须使用 {spell:310143} 进入洞穴。他进入战斗后，障碍物将消失。'
 L['valfir_note'] = '在路径中途下坡点击 {object:闪光的心能之种} 并使用 {spell:338045} 移除他的 {spell:338038} 增益。'
 L['wrigglemortis_note'] = '拉动 {npc:164179} 稀有出现。'
-
 L['night_mare_note'] = [[
 前往 {location:塞兹仙林}，并沿着西北悬崖的树根路前往破损的车。在那可以在地面上拾取 {item:181243}。
 
@@ -47,14 +42,12 @@ L['night_mare_note'] = [[
 
 接下来，和 {location:森林之心} 的 {npc:160262} 交谈兑换 {item:181242} 为 {item:178675}。如果你不是法夜的话，与守卫交谈让她出来。使用此物品得到 {spell:327083} 增益，可以让你看见 {npc:168135}。
 ]]
-
 L['star_lake'] = '泊星剧场'
 L['star_lake_note'] = [[
 与舞台导演 {npc:171743} 交谈，会开启一场特殊的战斗。战斗每天会更换。
 
 参加全部七场战斗会从 {npc:163714} 解锁 {item:180748}。
 ]]
-
 L['cache_of_the_moon'] = '在 {location:魅夜花园} 收集 {npc:171360} 的五个遗失工具并组合它们制造 {item:180753}。交给她工具包后会施放 {spell:334353} 给你，可以让你看到宝箱。'
 L['cache_of_the_night'] = '在整个区域收集 {item:180656}，{item:180654} 和 {item:180655} 组合它们制造 {item:180652}。'
 L['darkreach_supplies'] = '跳上 {npc:169995} 并滑翔到西南方进入空心山峰到达 {object:魅夜宝箱} 宝藏上面。'
@@ -67,7 +60,6 @@ L['harmonic_chest'] = '需要两名玩家。一名玩家弹琴另一名玩家击
 L['hearty_dragon_plume'] = '在附近瀑布的顶部点击 {spell:333554}，然后用它向下漂浮到树枝上。'
 L['old_ardeite_note'] = '在 {location:烁光林枝} 东南方击杀 {npc:160747} 和 {npc:160748} 得到 {item:174042}。使用此物品飞到附近稀有上面并标记它。'
 L['swollen_anima_seed'] = '在树干里面的一颗大种子。'
-
 L['playful_vulpin_note'] = [[
 在 {npc:171206} 找到并使用正确的表情五次后获得宠物。
 
@@ -77,42 +69,33 @@ L['playful_vulpin_note'] = [[
 · 欢乐地跳舞 = {emote:/跳舞}，{emote:/dance}
 · 孤独悲伤的坐着 = {emote:/亲昵}，{emote:/pet}
 ]]
-
 L['tame_gladerunner'] = '驯服的巡林者'
 L['tame_gladerunner_note'] = [[
 阅读 {object:缠结传说} 并跟随蓝色的灯穿过小径到达 {npc:171767}。击杀他并拾取 {npc:171699}。
 
 如果走错路并且 {npc:171699} 消失当你到达最后，返回开始位置并再次阅读 {object:缠结传说} 尝试。如果 {npc:171767} 不在，需要等待它刷新。
 ]]
-
 L['faryl_note'] = '让空中的生物来引领炽蓝仙野的防御。'
 L['glitterdust_note'] = '炽蓝仙野的生物看起来可能很温顺，但他们会以有史以来最强勇士的力量和勇气来保卫自己的领地。你有那个实力吗？'
-
 L['lost_book_note'] = '把失落的书籍交给 {location:伤忆林地} 的 {npc:165867}。'
 L['options_icons_faerie_tales'] = '{achievement:14788}'
 L['options_icons_faerie_tales_desc'] = '显示 {achievement:14788} 成就中失落的书籍的位置。'
-
 L['options_icons_wild_hunting'] = '{achievement:14779}'
 L['options_icons_wild_hunting_desc'] = '显示 {achievement:14779} 成就中炽蓝仙野的野兽的位置。'
-
 L['options_icons_wildseed_spirits'] = '灵种精魂'
 L['options_icons_wildseed_spirits_desc'] = '灵种精魂的奖励'
-
 L['divine_martial_spirit'] = '神圣尚武精魂'
 L['divine_dutiful_spirit'] = '神圣尽职精魂'
 L['divine_prideful_spirit'] = '神圣骄傲精魂'
 L['divine_untamed_spirit'] = '神圣狂野精魂'
-
 L['martial_spirit_label'] = '{item:178874}'
 L['dutiful_spirit_label'] = '{item:178881}'
 L['prideful_spirit_label'] = '{item:178882}'
 L['untamed_spirit_label'] = '{item:177698}'
-
 L['0x_wildseed_root_grain'] = '0个 {item:176832}'
 L['1x_wildseed_root_grain'] = '1个 {item:176832}'
 L['2x_wildseed_root_grain'] = '2个 或 3个 {item:176832}'
 L['4x_wildseed_root_grain'] = '4个 {item:176832}'
-
 L['soulshape_cat_note'] = [[
 目标为 {npc:181694} 并使用表情 {emote:/安抚}，{emote:/soothe}
 
@@ -138,7 +121,6 @@ L['soulshape_well_fed_cat_note'] = [[
 
 与 {npc:181582} 交谈时将立即可用吃饱的猫之魂选项。
 ]]
-
 L['aegeon_note'] = '杀死周围地区的敌人，直到 {npc:171009} 作为增援出现。'
 L['ascended_council_note'] = '与其他四名玩家，同时点击五个神庙的 {object:暮钟} 召唤 {location:候选者试练场} 的 {npc:170899}。'
 L['aspirant_eolis_note'] = '拾取附近的 {item:180613} 并与 NPC 目标阅读激活他。'
@@ -167,7 +149,6 @@ L['sundancer_note'] = '点击雕像获得 {spell:332309} 增益，然后使用 {
 L['swelling_tear_note'] = '点击 {npc:171012} 召唤三个稀有中的一个。裂隙可以在区域内的多个位置出现。'
 L['unstable_memory_note'] = '当 {npc:171018} 存在时可以出现。拉一个 {npc:171018} 到其它会给它10层堆叠 {spell:333558}，把它变成稀有。'
 L['wingflayer_note'] = '点击附近桌上的 {object:勇气号角} 召唤（东南方，楼梯上）。'
-
 L['broken_flute'] = '击杀附近的 {npc:170009} 直到掉落 {item:180536}，使用此工具修理它。'
 L['cloudwalkers_coffer'] = '云行者的宝匣'
 L['cloudwalkers_coffer_note'] = '使用大型紫色花弹跳到平台上。'
@@ -177,7 +158,6 @@ L['memorial_offering'] = '在 {location:晋升堡垒} 多个位置之一找到 {
 L['scroll_of_aeons'] = '在中心地区拾取2个 {item:173973} 并将它们放在附近的 {object:贡品} 盘上显出宝藏。'
 L['vesper_of_silver_wind'] = '银风暮钟'
 L['vesper_of_silver_wind_note'] = '完成 {achievement:14339} 成就并和 {location:晋升高塔} 入口的 {npc:171732} 交谈铸造 {item:180858}。'
-
 L['gift_of_agthia'] = '点击通往西北方断桥的火炬并携带 {spell:333320} 从火炬到火炬直到到达宝箱。点亮最后的火炬你会受益 {spell:333063}。'
 L['gift_of_chyrus'] = '在宝箱前面跪下将被授予 {spell:333045}。'
 L['gift_of_devos'] = [[
@@ -198,11 +178,9 @@ L['gift_of_thenios'] = [[
 这个宝珠将把你带到真正的 {object:审判熏香}。与它沟通后最终飞行平台让你获得 {spell:333068} 打开宝箱。
 ]]
 L['gift_of_vesiphone'] = '敲钟出现一个 {npc:170849} 并击杀获得 {spell:333239} 负面效果。宝箱正对面的流水将清洁此负面效果，并获得 {spell:332785}。'
-
 L['count_your_blessings_note'] = '放置一个 {item:178915} 在 {object:贡品} 碗内获得祝福。'
 L['options_icons_blessings'] = '{achievement:14767}'
 L['options_icons_blessings_desc'] = '显示 {achievement:14767} 成就中 {object:贡品} 的位置。'
-
 L['vesper_of_courage'] = '勇气暮钟'
 L['vesper_of_humility'] = '谦逊暮钟'
 L['vesper_of_loyalty'] = '忠诚暮钟'
@@ -211,7 +189,6 @@ L['vesper_of_wisdom'] = '历史暮钟'
 L['vespers_ascended_note'] = '与其它四个暮钟同时点击此暮钟召唤 {location:候选者试练场} 的 {npc:170899}。'
 L['options_icons_vespers'] = '{achievement:14734}'
 L['options_icons_vespers_desc'] = '显示 {achievement:14734} 成就中暮钟的位置。'
-
 L['anima_shard'] = '心能水晶碎片'
 L['anima_shard_61225'] = '在桥下的较低平台上。'
 L['anima_shard_61235'] = '在瀑布上方的壁架上。'
@@ -266,17 +243,13 @@ L['anima_shard_61300'] = '挂在中央字体的壁架上。'
 L['anima_shard_spires'] = '三个碎片位于 {location:晋升高塔} 地下城。'
 L['options_icons_anima_shard'] = '{achievement:14339}'
 L['options_icons_anima_shard_desc'] = '显示 {achievement:14339} 成就中全部50个 {object:心能水晶碎片}的位置。'
-
 L['hymn_note'] = '在每个神庙中找到 {object:赞美诗} 并获得它的增益来获得成就。'
 L['options_icons_hymns'] = '{achievement:14768}'
 L['options_icons_hymns_desc'] = '显示 {achievement:14768} 成就中 {object:赞美诗} 的位置。'
-
 L['stratios_note'] = '即便是最小规模的战斗也应该带着荣誉和谨慎而战。准备好以后就展示出你的队伍。'
 L['thenia_note'] = '如此壮丽而开阔的平原。多么光荣的战场。你准备好了吗？'
 L['zolla_note'] = '我们非常重视自身的防御。无论规模大小，我们都将全力维护和训练让晋升堡垒得以稳固的资源。'
-
 L['soulshape_otter_soul'] = '目标为 {npc:181682} 并使用表情 {emote:/拥抱}，{emote:/hug}'
-
 L['carriage_crusher_note'] = '跟随 {npc:180182} 到 {location:噬渊} 并击败直到 {npc:180246} 进攻。'
 L['chamber_note'] = '在 {object:远古传送器} 使用从 {npc:178257} 得到的 {item:186718} 到达宝箱。'
 L['consumption_note'] = [[
@@ -307,14 +280,12 @@ L['spectral_bound_note'] = '点击附近的3个 {object:幽魂钥匙} 解锁宝�
 L['stonecrusher_note'] = '和 {npc:179974} 交谈开始事件。'
 L['towering_exterminator_note'] = '在渊誓传送门事件出现。事件可能在 {location:刻希亚} 许多地方出现。'
 L['worldcracker_note'] = '和 {npc:180028} 交谈触发护送事件。'
-
 L['archivist_key_note'] = '从 {npc:178257} 购买 %s 解锁。'
 L['korthian_shrine_note'] = '点击神龛获得 {spell:352367} 可以看到隐藏的路径到达祭坛。'
 L['num_research'] = '%d 研究'
 L['plus_research'] = '+ 研究'
 L['options_icons_relic'] = '{achievement:15066}'
 L['options_icons_relic_desc'] = '显示成就中全部20个圣物的位置。'
-
 L['rift_portal_note'] = [[
 进入 {location:裂隙}，一个临时的 {location:刻希亚} 和 {location:噬渊} 位面内有额外的稀有，圣物和宝箱。
 
@@ -334,12 +305,10 @@ L['rift_rare_exit_note'] = [[
 ]]
 L['options_icons_rift_portal'] = '{npc:179595}'
 L['options_icons_rift_portal_desc'] = '显示 {npc:179595} 的位置可以进入 {location:裂隙}。'
-
 L['riftbound_cache'] = '隙缚宝箱'
 L['riftbound_cache_note'] = '这4个独立宝箱每个都可以出现在 {location:裂隙} 内的特定位置。'
 L['options_icons_riftbound_cache'] = '隙缚宝箱'
 L['options_icons_riftbound_cache_desc'] = '显示 {location:裂隙} 内 {object:隙缚宝箱} 的位置。'
-
 L['invasive_mawshroom'] = '入侵的渊菇'
 L['invasive_mawshroom_note'] = '这5个独立蘑菇每个都可以出现在特定位置。'
 L['mawsworn_cache'] = '渊誓之箱'
@@ -350,7 +319,6 @@ L['shardhide_stash'] = '碎皮贮藏'
 L['korthia_shared_chest_note'] = '可以拾取5次获得圣物。进度每30分钟重置，使它们有效地不受限制。'
 L['unusual_nest'] = '异常材料之巢'
 L['unusual_nest_note'] = '全部5个巢每天都可以拾取。'
-
 L['options_icons_invasive_mawshroom_desc'] = '显示 {object:入侵的渊菇} 的位置。'
 L['options_icons_invasive_mawshroom'] = '入侵的渊菇'
 L['options_icons_korthia_dailies_desc'] = '显示未标记 {object:圣物宝箱} 的位置。'
@@ -359,7 +327,6 @@ L['options_icons_mawsworn_cache_desc'] = '显示 {object:渊誓之箱} 的位置
 L['options_icons_mawsworn_cache'] = '渊誓之箱'
 L['options_icons_nest_materials_desc'] = '显示 {object:异常材料之巢} 的位置。'
 L['options_icons_nest_materials'] = '异常材料之巢'
-
 L['chelicerae_note'] = '摧毁 {npc:159885} 后激活稀有。'
 L['deepscar_note'] = '可能出现在 {location:伤逝剧场} 的多个入口。'
 L['forgotten_mementos'] = '在宝藏西侧的房间拖拽宝库 {object:闸门之链} 打开大门。'
@@ -389,13 +356,11 @@ L['mixed_pool_note'] = [[
 
 击杀每种稀有一次后获得 {item:183903} 玩具。
 ]]
-
 L['blackhound_cache'] = '黑犬宝箱'
 L['blackhound_cache_note'] = '在 {location:憎恶工厂} 召唤 {npc:157843}，然后护送他到 {location:黑犬岗哨}。'
 L['bladesworn_supply_cache'] = '刃誓补给箱'
 L['cache_of_eyes'] = '锐眼宝箱'
 L['cache_of_eyes_note'] = '在 {location:盲眼堡垒} 有多个出现点。'
-
 L['glutharns_note'] = '在软泥瀑布后面的一个山洞里。击杀 {npc:172485} 和 {npc:172479} 解锁宝箱。'
 L['kyrian_keepsake_note'] = '检查 {npc:169664} 拾取宝藏。'
 L['misplaced_supplies'] = '在巨大的蘑菇顶上。上山后跳上较小的棕色蘑菇，然后上山跳上巨大的蘑菇。'
@@ -410,14 +375,12 @@ L['runespeakers_trove_note'] = '东侧找到 {npc:170563} 并击杀他获得 {it
 L['stolen_jar_note'] = '在多个不同的洞穴出现。'
 L['strange_growth_note'] = '攻击 {npc:165037} 获得宝藏。'
 L['vat_of_slime_note'] = '点击桌上的瓶子，然后点击软泥桶。'
-
 L['giant_cache_of_epic_treasure'] = '巨大的史诗财宝箱'
 L['spinebug_note'] = [[
 快看！{spell:343124}！勇敢的冒险家快过去，这肯定不是诡计。等一下，那是卡拉赞的音乐吗？{npc:174663} 在这里干嘛…？
 
 {spell:343163}！
 ]]
-
 L['oonar_sorrowbane_note'] = [[
 在 {location:伤逝剧场}，可以找到和 {item:181164} 附在一起的 {item:180273} 插在地上。拔出它们：
 
@@ -430,46 +393,33 @@ L['oonar_sorrowbane_note'] = [[
 
 只拉出 {item:181164}，只需要4层 {spell:327367}。
 ]]
-
 L['pet_cat'] = '亲昵该死的猫！'
 L['hairball'] = '{note:只在 {location:凋魂之殇} 地下城内的 {location:腐烂圣所} 出现！}'
 L['lime'] = '位于在大骨头拱顶上。'
 L['moldstopheles'] = '绕到茎秆后面并跳上蘑菇平台。到达最后的平台，使用坐骑并在茎秆上跳来跳去到达。'
 L['pus_in_boots'] = '在桥的下面。'
-
 L['options_icons_slime_cat'] = '{achievement:14634}'
 L['options_icons_slime_cat_desc'] = '显示 {achievement:14634} 成就中猫咪的位置。'
-
 L['dundley_note'] = '我会一直战斗至胜利，并最终获得我应得的尊重！唯一的缺点就是我现在的东西都很黏。所有东西都黏糊糊的。'
 L['maximillian_note'] = '为了一名配得上的对手，我已经等了几十年了。战利品全归胜利者所有！'
 L['rotgut_note'] = '腐肠、残躯、更多碎块。来战吧。'
-
 L['ashen_ink_label'] = '{item:183690}'
 L['ashen_ink_note'] = '{npc:157125} 随机掉落。'
-
 L['jagged_bonesaw_label'] = '{item:183692}'
 L['jagged_bonesaw_note'] = '{npc:159105} 随机掉落。'
-
 L['discarded_grimoire_label'] = '{item:183394}'
 L['discarded_grimoire_note'] = '完成 {quest:62297} 后 {npc:174020} 给予。'
-
 L['sorcerers_blade_label'] = '{item:183397}'
 L['sorcerers_blade_note'] = '完成 {quest:62317} 后 {location:千魂窖} 内的 {object:巫师的笔记} 给予。下楼梯，在书柜的左边。'
-
 L['mucosal_pigment_label'] = '{item:183691}'
 L['mucosal_pigment_note'] = '任意软泥怪，小水滴，污泥，稀有，{location:凋零密院} 或 {npc:162727} 附近的巨怪周围掉落。'
-
 L['amethystine_dye_label'] = '{item:183401}'
 L['amethystine_dye_note'] = '完成 {quest:62320} 后 {npc:174120} 给予。'
-
 L['ritualists_mantle_label'] = '{item:183399}'
 L['ritualists_mantle_note'] = '完成 {quest:62308} 后 {npc:172813} 给予。需要3人召唤 {npc:174127}。'
-
 L['options_icons_crypt_couture'] = '{achievement:14763}'
 L['options_icons_crypt_couture_desc'] = '{achievement:14763} 成就中通灵助祭伪装定制的位置。'
-
 L['soulshape_saurid_note'] = '小洞穴内。目标为 {npc:182105} 并使用表情 {emote:/鞠躬，{emote:/bow}'
-
 L['amalgamation_of_filth_note'] = '当世界任务 {wq:脏活累活：爆破计划} 可做时点击一个 {object:垃圾箱} 并使用 {spell:324115} 进入水里。'
 L['amalgamation_of_light_note'] = '移动全部三个 {object:镜子陷阱} 释放稀有。'
 L['amalgamation_of_sin_note'] = '在世界任务 {wq:唤起罪业} 期间，拾取 {object:能量催化剂} 有机会获得 {item:180376} 并使用它召唤稀有。'
@@ -495,7 +445,6 @@ L['worldedge_gorger_note'] = [[
 
 有几率掉落一个 {item:180583}，然后开始七天任务线获得 {spell:333027} 坐骑。
 ]]
-
 L['dredglaive_note'] = '在 {npc:173671} 尸体的桥下。'
 L['forbidden_chamber_note'] = '在锁着的门前拾取一个 {object:被抛弃的心能之罐} 学习 {spell:340701}。使用它吸取五个附近的 {npc:173838}，然后在 {npc:173786} 前使用 {spell:340866}。'
 L['gilded_plum_chest_note'] = '击杀在路上徘徊的 {npc:166680}。'
@@ -505,11 +454,8 @@ L['remlates_cache_note'] = '在 {location:暗湾镇} 墓穴后面的外墙上。
 L['smuggled_cache_note'] = '{bug:在拾取之前}：确认已完成 {quest:60480} 分支任务否则宝藏和任务将缺少40个 {currency:1820}。'
 L['taskmaster_trove_note'] = '阅读 {object:出入口仪式} 然后小心地走到宝箱。'
 L['the_count_note'] = '在 {location:末日迷沼} 获得99个 {currency:1820} 然后把它带给 {npc:173488}。'
-
 L['forgotten_anglers_rod'] = '被遗忘的渔翁之竿'
-
 L['loyal_gorger_note'] = '到 {location:末日迷沼} 完成 {npc:173498} 的每日任务七次将获得他的坐骑。'
-
 L['sinrunner_note'] = '将食物和补给品给 {npc:173468} 共六天获得她的缰绳。她一次只出现几分钟。'
 L['sinrunner_note_day1'] = '带 {location:西部荒野} 农场的8个 {item:182581} 给 {npc:173468}。'
 L['sinrunner_note_day2'] = '从 {location:暗湾镇} 的 {npc:173570} 获得 {item:182585} 并梳理 {npc:173468}。'
@@ -517,30 +463,25 @@ L['sinrunner_note_day3'] = '在 {location:暗湾镇} 道路周围找到4个 {ite
 L['sinrunner_note_day4'] = '在 {npc:173570} 处拾取 {item:182620} 并填满 {location:晋升堡垒} 或 {location:炽蓝仙野} 的水。把 {item:182599} 给 {npc:173468}。'
 L['sinrunner_note_day5'] = '从 {location:午夜集市} 的 {npc:171808} 用不同的肉换取 {item:182597}，给 {npc:173468} 装配上。'
 L['sinrunner_note_day6'] = '从 {location:城墙巨洞} 的 {npc:167815} 购买3个 {item:179271}，喂食 {npc:173468}。'
-
 L['options_icons_carriages'] = '{achievement:14771}'
 L['options_icons_carriages_desc'] = '显示可骑乘马车的位置和路径。'
 L['options_icons_dredbats'] = '{achievement:14769}'
 L['options_icons_dredbats_desc'] = '显示 {npc:161015} 的位置和路径。'
 L['options_icons_sinrunners'] = '{achievement:14770}'
 L['options_icons_sinrunners_desc'] = '显示 {npc:174032} 的位置和路径。'
-
 L['addius_note'] = '意志薄弱的生灵不该来浪费我的时间，不过如果你坚持的话，我会让你见识下真正的痛苦。'
 L['eyegor_note'] = '艾戈尔准备战斗！'
 L['sylla_note'] = '在这可怕的地方，谁也别指望能打出一场出色的战斗。但是，唉，我们就是在这么个地方。别再浪费我的时间了。'
-
 L['avowed_ritualist_note'] = '把 {npc:160149} 带到这里赦免它们。'
 L['fugitive_soul_note'] = '把此 {npc:160149} 带到 {npc:166150} 附近开始赦罪仪式。'
 L['souls_absolved'] = '灵魂已赦免'
 L['options_icons_fugitives'] = '{achievement:14274}'
 L['options_icons_fugitives_desc'] = '显示 {achievement:14274} 成就中 {npc:160149} 的位置。'
-
 L['grand_inquisitor_note'] = '把10个 {item:180451} 交给 {npc:160248} 有机会获得此罪碑。'
 L['high_inquisitor_note'] = '把250个 {currency:1816} 交给 {npc:160248} 有机会获得此罪碑。'
 L['inquisitor_note'] = '把100个 {currency:1816} 交给 {npc:160248} 有机会获得此罪碑。'
 L['options_icons_inquisitors'] = '审判官'
 L['options_icons_inquisitors_desc'] = '显示 {achievement:14276} 成就中审判官的位置。'
-
 L['bell_of_shame_note'] = '每30分钟，{npc:176006} 旁边会随机生成一个幽灵。\n\n使用30个 {currency:1820} 修复 {npc:176056} 然后敲钟从激活的幽灵那里获得一个增益。\n\n幽灵其中之一，{npc:176043} 给予 {spell:346708} 提供增加 {location:赎罪大厅} 区域范围内 {item:172957} 掉率。'
 L['atonement_crypt_label'] = '赎罪地穴'
 L['atonement_crypt_note'] = '使用一个 {item:172957} 打开 {object:地穴之门}。'
@@ -570,7 +511,6 @@ L['atonement_crypt_key_note'] = [[
 ]]
 L['options_icons_crypt_kicker'] = '{achievement:14273}'
 L['options_icons_crypt_kicker_desc'] = '显示 {achievement:14273} 成就中刷怪的位置。'
-
 L['broken_mirror'] = '残破的镜子'
 L['broken_mirror_note'] = '每天将会激活一组3个 {object:残破的镜子}。使用一个 {item:181363} 修复每个镜子并打开其中的 {object:被遗忘的宝箱}。'
 L['broken_mirror_crypt'] = '墓穴内。'
@@ -582,7 +522,6 @@ L['broken_mirror_61819'] = '小房间内的一层。'
 L['broken_mirror_61827'] = '小房间内。'
 L['options_icons_broken_mirror'] = '残破的镜子'
 L['options_icons_broken_mirror_desc'] = '显示 {object:残破的镜子} 的位置。'
-
 L['soulshape_chicken_note'] = [[
 1. 从 {location:暗湾镇} 收集 {item:187811}
 2. 目标为 {npc:181660} 并使用表情 {emote:/小鸡}，{emote:/chicken}
@@ -597,10 +536,8 @@ L['spectral_feed_note'] = [[
 
 {note:{item:187811} 显示10分钟并需60分钟刷新。}
 ]]
-
 L['return_to_the_maw'] = '重返 {location:噬渊}'
 L['maw_intro_note'] = '从 {npc:162804} 开始指引任务线以解锁 {location:噬渊} 的稀有和事件。'
-
 L['apholeias_note'] = '和3名其他玩家，站在平台的角落并施放 {spell:331783} 召唤稀有。'
 L['dekaris_note'] = '在一块凸起的大岩石上。'
 L['deomen_note'] = '进入密室南边的房间并激活锁控制以接近他。'
@@ -624,7 +561,6 @@ L['sly_note'] = '和 {npc:179068} 交谈获得 {spell:353322} 增益并在3个�
 L['talaporas_note'] = '和3名其他玩家，站在平台的角落并施放 {spell:331800} 召唤稀有。'
 L['valis_note'] = '按正确顺序点击三个 {npc:174810} 召唤稀有。顺序每次点击都会更换并且错误点击符文会受到伤害和负面效果 {spell:343636}。'
 L['yero_note'] = '靠近 {npc:172862} 然后跟着他进入附近的一个山洞，在那里他变为敌对。'
-
 L['exos_note'] = [[
 击杀其他三个悲伤、痛苦和失落先驱收集他们的铭刻。
 
@@ -634,7 +570,6 @@ L['exos_note'] = [[
 
 组合全部三个铭刻制造 {item:182329}，可以用来在 {location:统御祭坛} 召唤稀有。使用 {npc:173892} 到达上层。
 ]]
-
 L['animaflow_teleporter_note'] = '激活即可直接前往 {location:噬渊} 其他位置。'
 L['chaotic_riftstone_note'] = '激活 {spell:344157} 快速穿过 {location:噬渊}。'
 L['venari_note'] = [[
@@ -649,14 +584,11 @@ L['Appreciative'] = '欣赏'
 L['Apprehensive'] = '防备'
 L['Cordial'] = '和善'
 L['Tentative'] = '犹豫'
-
 L['stygian_cache'] = '冥殇宝箱'
 L['stygian_cache_note'] = '每次出现只有一人可以拾取宝箱！'
-
 L['box_of_torments_note'] = '在 {location:特玛库伦} 下面打开 {npc:173837}。'
 L['tormentors_notes_note'] = '拾取 {npc:173811} 的尸体。'
 L['words_of_warden_note'] = '检查一些罐子后面岩石上的 {object:碎纸}。'
-
 L['nexus_area_calcis_branch'] = '位于 {location:白垩之地} 的水晶分叉上（使用锚点）'
 L['nexus_area_calcis_crystals'] = '在 {location:白垩之地} 的一些青色水晶后面'
 L['nexus_area_cradle_bridge'] = '{location:毁灭之源} 的桥下'
@@ -672,7 +604,6 @@ L['nexus_area_torment_rock'] = '{location:折磨平原} 的岩石上'
 L['nexus_area_zone_edge'] = '沿着区域的边缘'
 L['nexus_area_zovaal_edge'] = '{location:佐瓦尔的坩埚} 的边缘'
 L['nexus_area_zovaal_wall'] = '{location:佐瓦尔的坩埚} 下面墙边'
-
 L['nexus_cave_anguish_lower'] = '{location:苦楚之洞} 内（下层）'
 L['nexus_cave_anguish_outside'] = '{location:苦楚之洞} 外'
 L['nexus_cave_anguish_upper'] = '{location:苦楚之洞} 内（上层）'
@@ -687,7 +618,6 @@ L['nexus_cave_ledge'] = '在壁架下方的一个小洞穴中'
 L['nexus_cave_prodigum'] = '{location:浪骸之所} 的小洞穴内'
 L['nexus_cave_soulstained'] = '{location:魂渍原野} 的小洞穴内'
 L['nexus_cave_torturer'] = '{location:折磨者陋居} 内'
-
 L['nexus_npc_akros'] = '{npc:170787} 旁边的楼梯上'
 L['nexus_npc_dekaris'] = '{npc:157964} 处山峰顶上'
 L['nexus_npc_dolos'] = '{npc:170711} 后面的地面上'
@@ -700,13 +630,11 @@ L['nexus_npc_portal'] = '{npc:167531} 后面的小石头上'
 L['nexus_npc_talaporas'] = '{npc:170302} 的平台楼梯上'
 L['nexus_npc_thanassos'] = '{npc:170731} 的平台后面'
 L['nexus_npc_willbreaker'] = '{npc:168233} 后面的角落'
-
 L['nexus_road_below'] = '在主干道下方的地面上'
 L['nexus_road_cave'] = '在路下面的一个小山洞里'
 L['nexus_road_mawrats'] = '在路边的一群噬渊鼠'
 L['nexus_road_next'] = '主路旁'
 L['nexus_room_ramparts'] = '在城墙下的一个小房间里'
-
 L['nexus_misc_crystal_ledge'] = '在一些青色水晶的岩石壁架上'
 L['nexus_misc_floating_cage'] = '再漂浮的笼子上（使用锚点）'
 L['nexus_misc_below_ramparts'] = '沿着城墙的底部'
@@ -714,16 +642,13 @@ L['nexus_misc_grapple_ramparts'] = '在城墙之上（使用锚点）'
 L['nexus_misc_grapple_rock'] = '通过锚点到岩石上'
 L['nexus_misc_ledge_below'] = '在窗台下的地面上'
 L['nexus_misc_three_chains'] = '在地上的三个铁链'
-
 L['stolen_anima_vessel'] = '失窃的心能容器'
 L['hidden_anima_cache'] = '隐藏心能宝箱'
 L['options_icons_anima_vessel'] = '失窃的心能容器'
 L['options_icons_anima_vessel_desc'] = '显示突袭期间 {location:裂隙} 中 {object:失窃的心能容器} 位置。'
-
 L['rift_hidden_cache'] = '隙隐宝箱'
 L['options_icons_rift_hidden_cache'] = '隙隐宝箱'
 L['options_icons_rift_hidden_cache_desc'] = '显示 {location:裂隙} 内 {object:隙隐宝箱} 的位置。'
-
 L['options_icons_bonus_boss'] = '{achievement:14660}'
 L['options_icons_bonus_boss_desc'] = '显示奖励精英位置。'
 L['options_icons_riftstone'] = '{npc:174962}'
@@ -734,18 +659,14 @@ L['options_icons_stygia_nexus'] = '冥殇枢纽'
 L['options_icons_stygia_nexus_desc'] = '显示 {item:184168} 坐骑所需 {object:冥殇枢纽} 的位置。'
 L['options_icons_stygian_caches'] = '冥殇宝箱'
 L['options_icons_stygian_caches_desc'] = '显示获取额外冥殇的 {object:冥殇宝箱} 的位置。'
-
 L['cov_assault_only'] = '只在%s突袭期间可用。'
-
 L['helgarde_supply'] = '冥锋补给箱'
 L['helgarde_supply_note'] = '在 {location:渊狱} 区域各处出现。你的 {npc:180598} 可以帮助你找到它们。'
 L['options_icons_helgarde_cache'] = '冥锋补给箱'
 L['options_icons_helgarde_cache_desc'] = '显示 {object:冥锋补给箱} 在 {location:渊狱} 区域可能出现的位置。'
-
 L['mawsworn_cache_ramparts_note'] = '此宝箱在城墙顶上。使用锚点或 {npc:177093} 到它们那里。'
 L['mawsworn_cache_tower_note'] = '此宝箱位于塔上并需要 {npc:177093} 到达。使用 {spell:349853} 技能爬上去。'
 L['mawsworn_cache_quest_note'] = '{item:186573} 将只在你完成 {quest:63545} 任务后掉落！'
-
 L['nilg_silver_ring_note'] = '在 {location:渊狱} 收集4个 {item:186727} 并使用它们打开 {object:统御封印之箱}。'
 L['nilg_silver_ring_note1'] = '击杀 {npc:177444} 并打开 {item:186970}。'
 L['nilg_silver_ring_note2'] = '拾取 {object:掠心者的钥匙链}，位于地下室房间 {npc:178311} 旁边的墙上。'
@@ -760,32 +681,25 @@ L['nilg_gold_band_note'] = '使用锚点并跟着路径爬到山顶上。'
 L['nilganihmaht_note'] = '你必须收集5个戒指带给位于 {location:裂隙} 的 {npc:179572}。'
 L['calcis'] = '白垩之地'
 L['desmotaeron'] = '渊狱'
-
 L['zovault_note'] = '每天拖拽 {npc:179883} 到 {npc:179904} 必给裂隙石。'
 L['options_icons_zovault'] = '{npc:179883}'
 L['options_icons_zovault_desc'] = '显示 {npc:179883} 可能的位置。'
-
 L['tormentors'] = '托加斯特折磨者'
 L['tormentors_note'] = [[
 折磨者事件每隔2小时整点出现。首领将总是按照下面列表顺序出现。
 
 {item:185972} 每周只可以拾取一次，其中包含50个 {currency:1906}。
 ]]
-
 L['options_icons_mawsworn_blackguard'] = '{achievement:14742}'
 L['options_icons_mawsworn_blackguard_desc'] = '显示 for {achievement:14742} 成就中 {npc:183173} 的位置。'
-
 L['mawsworn_blackguard'] = '渊誓黑衣卫士'
 L['mawsworn_blackguard_note'] = '很容易切换目标为潜行的 {npc:183173}：'
-
 L['options_icons_covenant_assaults'] = '盟约突袭'
 L['options_icons_covenant_assaults_desc'] = '盟约突袭奖励'
-
 L['assault_sublabel_US'] = '突袭更换于太平洋夏令时间周二上午8点和周五下午20点'
 L['assault_sublabel_EU'] = '突袭更换于欧洲中部时间周二上午8点和周五下午20点'
 L['assault_sublabel_CN'] = '突袭更换于中国标准时间周四上午7点和周日下午19点'
 L['assault_sublabel_AS'] = '突袭更换于韩国标准时间周四上午8点和周日下午20点'
-
 L['necrolord_assault'] = '{quest:63543}'
 L['necrolord_assault_note'] = '{item:185992} 可在突袭期间拾取'
 L['necrolord_assault_quantity_note'] = '打开 {object:渊誓之箱}'
@@ -799,7 +713,6 @@ L['kyrian_assault'] = '{quest:63824}'
 L['kyrian_assault_note'] = '{item:185993} 可在突袭期间拾取'
 L['kyrian_assault_quantity_note1'] = '找到 {npc:179096}'
 L['kyrian_assault_quantity_note2'] = '熔炉附近 {emote:/跳舞}，{emote:/dance}'
-
 L['torghast_the_tower_of_the_damned'] = '托加斯特，罪魂之塔'
 L['torghast_reward_sublabel'] = '{note:大多数区域共享奖励}'
 L['torghast_boss_note'] = '{location:托加斯特，罪魂之塔} 各种首领掉落。'
@@ -807,7 +720,6 @@ L['torghast_vendor_note'] = '供应商 {npc:152594} 和 {npc:170257} 出售，�
 L['torghast_reward_note'] = '{location:托加斯特，罪魂之塔} 全程获取'
 L['torghast_soulshape_note'] = '12层以上'
 L['colossal_umbrahide_mawrat_note'] = '13层以上'
-
 L['skoldus_hall'] = '斯科杜斯之厅'
 L['fracture_chambers'] = '断骨密室'
 L['the_soulforges'] = '灵魂熔炉'
@@ -817,28 +729,22 @@ L['the_upper_reaches'] = '上层区域'
 L['adamant_vaults'] = '坚钢宝库'
 L['twisting_corridors'] = '扭曲回廊'
 L['the_jailers_gauntlet'] = '典狱长的挑战'
-
 L['torghast_layer1'] = '完成1层'
 L['torghast_layer2'] = '完成2层'
 L['torghast_layer3'] = '完成3层'
 L['torghast_layer4'] = '完成4层'
 L['torghast_layer6'] = '完成6层'
 L['torghast_layer8'] = '完成8层'
-
 L['phantasma_note'] = '幻灭心能'
 L['bloating_fodder_note'] = '鼓胀饲料爆裂'
 L['flawless_master_note'] = '完成 |cffffff00[{achievement:15322}]|r'
 L['tower_ranger_note'] = '完成 |cffffff00[{achievement:15324}]|r'
-
 L['the_jailers_gauntlet_note'] = '{note:首领不计入} |cffffff00{achievement:14498}|r'
-
 L['the_box_of_many_things'] = '万物之盒'
 L['the_box_of_many_things_note'] = '{currency:1904} 解锁额外的能力'
 L['many_many_things_section'] = '完成 |cffffff00[{achievement:15079}]|r'
-
 L['the_runecarver'] = '{npc:164937}'
 L['clearing_the_fog_suffix'] = '已解锁记忆'
-
 local HIDDEN_ALCOVE = [[
 访问 {location:%s凹室}：
 
@@ -848,13 +754,11 @@ local HIDDEN_ALCOVE = [[
 4. 使用 {location:孕育栖地} 内的 {npc:184329} 访问 {location:内室}。（需要30个 {npc:183569}）
 5. 使用 {npc:184485} 访问 {location:%s凹室}。（需要30 {npc:183569}）
 ]]
-
 L['camber_alcove_note'] = string.format(HIDDEN_ALCOVE, '拱曲', '拱曲', '在 {location:最终位点} 建筑物后面', '拱曲')
 L['dormant_alcove_note'] = string.format(HIDDEN_ALCOVE, '休眠', '休眠', '位于 {location:共振群山}', '休眠')
 L['fulgor_alcove_note'] = string.format(HIDDEN_ALCOVE, '灿烂', '灿烂', '位于 {location:共振群山}', '灿烂')
 L['rondure_alcove_note'] = string.format(HIDDEN_ALCOVE, '圆弧', '圆弧', '在 {location:第三位点} 平台上', '圆弧')
 L['repertory_alcove_note'] = string.format(HIDDEN_ALCOVE, '储备', '储备', '在 {location:陆相宝窟} 洞穴内', '储备')
-
 L['corrupted_architect_note'] = '攻击 {npc:183958} 和 {npc:183961} 激活稀有。'
 L['dune_dominance_note'] = '{achievement:15392} 成就中全部3个稀有精英在此位置出现。'
 L['feasting_note'] = '有时会在返回该地点之前巡逻该区域。'
@@ -885,7 +789,6 @@ L['orixal_note'] = '与在该区域巡逻的 {npc:185487} 共享出现。'
 L['protector_first_ones_note'] = '需要两名玩家。将匹配的符文带到每个控制台（在周围区域找到）来打开屏障。'
 L['the_engulfer_note'] = '保护 {npc:183505} 直到 {npc:183516} 从裂隙中跳出。'
 L['zatojin_note'] = '吸引附近的 {npc:183721} 并让你获得20层 {spell:362976} 直到你有 {spell:362983}。当你瘫痪时必须站在 {npc:183774} 尸体上，{npc:183764} 会注意你。'
-
 L['architects_reserve_note'] = '完成位于 {location:朝圣者的恩典} {npc:180630} 的 {quest:64829} 任务线解锁宝藏。'
 L['bushel_of_produce_note'] = '击杀1个 {npc:182368} 到北边它会被 {spell:360945} 获得自身增益。击杀更多 {npc:182368}（无需增益）直到你获得5层，然后击破门获得宝藏。'
 L['crushed_crate_note'] = '拾取在宝藏上方倒下的柱子上的 {item:189767}。把它交给 {npc:185151} 换取 {item:189768} 可以打破坠落的岩石。'
@@ -909,7 +812,6 @@ L['undulating_foliage_note'] = [[
 · {npc:181652} 南边的房间内
 · 在庭院的东南房间内
 ]]
-
 L['provis_cache'] = '锁住的供给扇区宝箱'
 L['provis_cache_note'] = [[
 完成 {npc:177958} 的 {quest:64717} 日常任务至少一次。
@@ -947,7 +849,6 @@ L['sand_piles_note'] = [[
 ]]
 L['torn_ethereal_drape'] = '破旧的虚渺披风'
 L['torn_ethereal_drape_note'] = '在 {location:灿烂凹室} 内找到。激活 {object:自动体控制台}，然后骑上 {npc:183565} 到达天花板。'
-
 L['cache_avian_nest'] = '元鸟之巢'
 L['cache_cypher_bound'] = '密文束缚的宝箱'
 L['cache_discarded_automa'] = '被抛弃的自动体残片'
@@ -960,13 +861,11 @@ L['cache_shrouded_cypher_note'] = [[
 
 {note:强化 {npc:181059} 的观察力，使其可以发现额外的隐藏宝箱。}
 ]]
-
 L['cache_cantaric'] = '声乐宝箱'
 L['cache_fugueal'] = '赋格宝箱'
 L['cache_glissandian'] = '滑音宝箱'
 L['cache_mezzonic'] = '中音宝箱'
 L['cache_toccatian'] = '弹奏宝箱'
-
 L['schematic_treasure_note'] = '{note:如果尚未解锁合成，此宝藏将不包含原生体结构图。如果您已经拾取了宝藏，会在附近的地面上找到结构图。}'
 L['schematic_treasure_mount_note'] = '{note:此结构图在附近的一次性宝藏中找到。如果在解锁坐骑合成之前打开宝藏，结构图会在这里找到。}'
 L['schematic_treasure_pet_note'] = '{note:此结构图在附近的一次性宝藏中找到。如果在解锁宠物合成之前打开宝藏，结构图会在这里找到。}'
@@ -1002,21 +901,17 @@ L['schematic_terror_jelly_note'] = '位于坡道旁边的方形塔顶上。'
 L['schematic_tunneling_vombata_note'] = '{location:魂灵音室} 建筑群内一条堵塞的隧道中的一些瓦砾旁边。'
 L['schematic_vespoid_flutterer_note'] = '{location:共振群山} 的 {location:第一位点} 层一堆沙子上延伸。'
 L['schematic_violent_poultrid_note'] = '{daily:65256} 日常任务有几率掉落。'
-
 L['concordance_excitable'] = '可激发的索引台'
 L['concordance_mercurial'] = '善变索引台'
 L['concordance_tranquil'] = '宁静索引台'
 L['concordance_note'] = '阅读每个索引解锁位于 {location:流亡洞穴} 的 {object:知识控制台} 条目。'
-
 L['echoed_jiro_note'] = '耗费 {npc:181059} 能量获得临时增益。需要 {npc:181397} 的 {object:创音词} 研究。'
-
 L['bygone_elemental_note'] = '{npc:181221} 可以代替区域内的任何 {npc:179007} 位置出现。'
 L['dominated_irregular_note'] = '{npc:184819} 可以代替该区域内的任何 {npc:183184} 出现。'
 L['gaiagantic_note'] = '只在 {npc:177958} 提供 {quest:64785} 日常任务时出现。'
 L['misaligned_enforcer_note'] = '在此出现，巡逻该地区，然后在路线尽头消失。'
 L['overcharged_vespoid_note'] = '可以代替区域内任何群体的一部分出现。'
 L['runethief_xylora_note'] = '{location:朝圣者的恩典} 区域内潜伏出现。'
-
 local proto_area = '有机会在周围的锻炉中找到 {object:%s}。'
 L['proto_material_zone_chance'] = '有机会在该区域的精选锻炉中找到。'
 L['anima_charged_yolk_note'] = '收集 {item:187728} 从任意锻炉并组合它们为一个 {item:187787}，有机会包含一个 {item:187890}。'
@@ -1027,7 +922,6 @@ L['pollinated_extraction_note'] = string.format(proto_area, '不羁芳绿')
 L['serene_pigment_note'] = '在 {location:流亡洞穴} 入口上方的锻炉中。可能需要多次尝试。'
 L['volatile_precursor_note'] = '在顶部的较小锻炉中找到。可能需要多次尝试。'
 L['wayward_essence_note'] = '{location:流亡洞穴} 后面浮空锻炉中。需站在锻炉凹处。'
-
 L['patient_bufonid_note'] = '{location:扎雷殁提斯} 故事的进展直到 {npc:180950} 提供 {quest:65727}。每天完成任务，将 {npc:185798} 引出池塘。'
 L['patient_bufonid_note_day1'] = '从区域内的元蜂收集15个 {item:190852}。'
 L['patient_bufonid_note_day2'] = '从拍卖行购买30个 {item:172053}。'
@@ -1036,16 +930,12 @@ L['patient_bufonid_note_day4'] = '从拍卖行购买10个 {item:173037}。'
 L['patient_bufonid_note_day5'] = '从区域内的怪物收集5个 {item:187704}。'
 L['patient_bufonid_note_day6'] = '从 {location:朝圣者的恩典} 附近的 {npc:185748} 购买5个 {item:190880}。'
 L['patient_bufonid_note_day7'] = '从 {location:塔扎维什} 地下城的 {npc:180114} 购买1个 {item:187171}。'
-
 L['lost_comb'] = '失落的蜂巢'
 L['soulshape_penguin_note'] = '位于浮空锻炉顶部。'
-
 L['coreless_automa'] = '无核自动体'
 L['coreless_automa_note'] = '装备一个 {spell:364480} 物品将赋予 {npc:181059} 不消耗能量就能控制生物的能力，这将会获得成就更加快速。'
 L['coreless_automa_warning'] = '{note:等待自动机真正开始跟随你然后让 {npc:181059} 离开，以避免导致需要你重新登录的错误。}'
-
 L['olea_manu'] = '用 {currency:1979} 换取出售的收藏和食谱。'
-
 L['venaris_fate_sublabel'] = '位于 {location:造物化生台}'
 L['venaris_fate_note'] = [[
 1. 在 {location:噬渊} 的 {location:威·娜莉的庇护所} 的虚体化 {npc:162804} 对话。
@@ -1053,7 +943,6 @@ L['venaris_fate_note'] = [[
 3. 在 {location:扎雷殁提斯} 的 {location:造物化生台} 和 {npc:162804} 的尸体互动。
 4. 5天后，将收到一封来自 {npc:162804} 的邮件以及 {item:192485}。
 ]]
-
 L['options_icons_code_creature'] = '{achievement:15211}'
 L['options_icons_code_creature_desc'] = '显示 {achievement:15211} 成就中生物的位置。'
 L['options_icons_concordances'] = '知识索引'
@@ -1076,7 +965,6 @@ L['options_icons_mawsworn_supply_cache'] = '渊誓补给宝箱'
 L['options_icons_mawsworn_supply_cache_desc'] = '显示 {object:渊誓补给宝箱} 可能的位置。'
 L['options_icons_coreless_automa'] = '{achievement:15542}'
 L['options_icons_coreless_automa_desc'] = '显示 {achievement:15542} 成就中无核自动体的位置。'
-
 L['ponderers_portal_label'] = '沉思者的传送门'
 L['ponderers_portal_note'] = [[{item:190196} 可以在 {item:190177} 的帮助下找到，而 {item:190177} 可以从 {faction:开悟者} 声望的巅峰宝箱 {item:187780} 中拾取。
 

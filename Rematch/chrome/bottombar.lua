@@ -4,17 +4,14 @@ local C = rematch.constants
 local settings = rematch.settings
 rematch.bottombar = rematch.frame.BottomBar
 rematch.frame:Register("bottombar")
-
 rematch.events:Register(rematch.bottombar,"PLAYER_LOGIN",function(self)
     self.SummonButton:SetText(SUMMON)
     self.FindBattleButton:SetText(FIND_BATTLE)
     self.SaveAsButton:SetText(L["Save As"])
     self.SaveButton:SetText(SAVE)
-
     self.UseRematchCheckButton:SetText(L["Rematch"])
     self.UseRematchCheckButton.tooltipTitle = L["Remove Rematch From Journal"]
     self.UseRematchCheckButton.tooltipBody = L["Uncheck this to restore the default pet journal.\n\nYou can still use Rematch in its standlone window, accessed via key binding, /rematch command or from the Minimap button if enabled in options."]
-
     self.SummonButton.tooltipTitle = SUMMON
     self.SummonButton.tooltipBody = format("%s\n\n%s",BATTLE_PETS_SUMMON_TOOLTIP,L["You can also double-click a pet to summon or dismiss it."])
     self.FindBattleButton.tooltipTitle = FIND_BATTLE
@@ -28,6 +25,7 @@ end)
 function rematch.bottombar:Configure()
     local mode = rematch.layout:GetMode(C.CURRENT)
     local barWidth = self:GetWidth()
+
     if mode==3 then
         self.SummonButton:SetWidth(160)
         self.SummonButton:Show()
@@ -48,14 +46,17 @@ function rematch.bottombar:Configure()
         rematch.bottombar.SaveAsButton:SetWidth(width)
         rematch.bottombar.FindBattleButton:SetWidth(width)
     end
+
     rematch.bottombar.UseRematchCheckButton:SetShown(mode==3 and rematch.journal:IsActive())
     rematch.bottombar.UseRematchCheckButton:SetChecked(true)
 end
 
 function rematch.bottombar:Update()
+
     if rematch.petCard:IsVisible() and rematch.cardManager:IsCardLocked(rematch.petCard) then
         local petID = C_PetJournal.GetSummonedPetGUID()
         self.SummonButton:Enable()
+
         if rematch.petCard.petID==petID then
             self.SummonButton:SetText(PET_DISMISS)
             self.SummonButton.tooltipTitle = PET_DISMISS
@@ -70,11 +71,13 @@ function rematch.bottombar:Update()
         self.SummonButton:Disable()
         self.SummonButton.tooltipTitle = BATTLE_PET_SUMMON
     end
+
     if C_PetBattles.GetPVPMatchmakingInfo() then
         self.FindBattleButton:SetText(LEAVE_QUEUE)
     else
         self.FindBattleButton:SetText(FIND_BATTLE)
     end
+
     self.SaveButton:SetEnabled(rematch.savedTeams:IsUserTeam(settings.currentTeamID))
 end
 
@@ -94,6 +97,7 @@ end
 
 function rematch.bottombar.SummonButton:OnClick()
     self:GetScript("OnLeave")(self)
+
     if rematch.petCard.petID then
         C_PetJournal.SummonPetByGUID(rematch.petCard.petID)
         rematch.petCard:Hide()
@@ -102,6 +106,7 @@ end
 
 function rematch.bottombar.SaveAsButton:OnClick()
     rematch.saveDialog:SidelineLoadouts()
+
     if rematch.savedTeams:IsUserTeam(settings.currentTeamID) then
         rematch.dialog:ShowDialog("SaveTeam",{saveMode=C.SAVE_MODE_SAVEAS, teamID=settings.currentTeamID})
     else
@@ -110,10 +115,13 @@ function rematch.bottombar.SaveAsButton:OnClick()
 end
 
 function rematch.bottombar.SaveButton:OnClick()
+
     if not rematch.savedTeams:IsUserTeam(settings.currentTeamID) then
         return
     end
+
     rematch.saveDialog:SidelineLoadouts()
+
     if rematch.utils:AreSame(rematch.savedTeams.sideline.pets,rematch.savedTeams[settings.currentTeamID].pets) then
         rematch.savedTeams[settings.currentTeamID] = rematch.savedTeams.sideline
         rematch.saveDialog:BlingLoadedTeam()
@@ -133,6 +141,7 @@ end
 
 function rematch.bottombar.FindBattleButton:OnClick()
     local queueState = C_PetBattles.GetPVPMatchmakingInfo()
+
     if queueState=="proposal" then
         C_PetBattles.DeclineQueuedPVPMatch()
     elseif queueState then

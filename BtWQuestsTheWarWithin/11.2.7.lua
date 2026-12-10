@@ -10,9 +10,7 @@ local Chain = BtWQuests.Constant.Chain.TheWarWithin.TheWarning
 local CATEGORY_ID_1 = BtWQuests.Constant.Category.TheWarWithin.VisionsOfAShadowedSun
 local ACHIEVEMENT_ID_1 = 42299
 local CATEGORY_ID_2 = BtWQuests.Constant.Category.TheWarWithin.Lorewalking
-
 local LEVEL_RANGE = {80, 80}
-
 Chain.RadiantVisions = 110801
 Chain.AMeetingwithMinnda = 110802
 Chain.PathsForward = 110803
@@ -21,7 +19,6 @@ Chain.LorewalkingTheLichKing = 110811
 Chain.LorewalkingEtherealWisdom = 110812
 Chain.LorewalkingTheElvesOfQuelthalas = 110813
 Chain.TheWarWithinRecap = 110820
-
 Database:AddChain(Chain.RadiantVisions, {
     name = BtWQuests_GetAchievementCriteriaNameDelayed(ACHIEVEMENT_ID_1, 1),
     questline = 5707,
@@ -49,7 +46,7 @@ Database:AddChain(Chain.RadiantVisions, {
             id = 250839,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -57,7 +54,7 @@ Database:AddChain(Chain.RadiantVisions, {
             id = 92405,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -65,7 +62,7 @@ Database:AddChain(Chain.RadiantVisions, {
             id = 84996,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -73,7 +70,7 @@ Database:AddChain(Chain.RadiantVisions, {
             id = 84997,
             x = 0,
             connections = {
-                1, 2, 
+                1, 2,
             },
         },
         {
@@ -81,14 +78,14 @@ Database:AddChain(Chain.RadiantVisions, {
             id = 84998,
             x = -1,
             connections = {
-                2, 
+                2,
             },
         },
         {
             type = "quest",
             id = 85001,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -129,7 +126,7 @@ Database:AddChain(Chain.AMeetingwithMinnda, {
             id = 231266,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -137,7 +134,7 @@ Database:AddChain(Chain.AMeetingwithMinnda, {
             id = 85011,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -145,7 +142,7 @@ Database:AddChain(Chain.AMeetingwithMinnda, {
             id = 85804,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -153,7 +150,7 @@ Database:AddChain(Chain.AMeetingwithMinnda, {
             id = 85151,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -161,7 +158,7 @@ Database:AddChain(Chain.AMeetingwithMinnda, {
             id = 85155,
             x = 0,
             connections = {
-                1, 2, 
+                1, 2,
             },
         },
         {
@@ -169,14 +166,14 @@ Database:AddChain(Chain.AMeetingwithMinnda, {
             id = 85184,
             x = -1,
             connections = {
-                2, 
+                2,
             },
         },
         {
             type = "quest",
             id = 85185,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -184,7 +181,7 @@ Database:AddChain(Chain.AMeetingwithMinnda, {
             id = 85186,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -192,7 +189,7 @@ Database:AddChain(Chain.AMeetingwithMinnda, {
             id = 85196,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -200,7 +197,7 @@ Database:AddChain(Chain.AMeetingwithMinnda, {
             id = 85212,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -208,7 +205,7 @@ Database:AddChain(Chain.AMeetingwithMinnda, {
             id = 85213,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -254,7 +251,7 @@ Database:AddChain(Chain.PathsForward, {
             id = 231030,
             x = 0,
             connections = {
-                1, 2, 
+                1, 2,
             },
         },
         {
@@ -262,14 +259,14 @@ Database:AddChain(Chain.PathsForward, {
             id = 84935,
             x = -1,
             connections = {
-                2, 
+                2,
             },
         },
         {
             type = "quest",
             id = 84936,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -277,7 +274,7 @@ Database:AddChain(Chain.PathsForward, {
             id = 84937,
             x = 0,
             connections = {
-                1, 2, 
+                1, 2,
             },
         },
         {
@@ -285,14 +282,14 @@ Database:AddChain(Chain.PathsForward, {
             id = 84938,
             x = -1,
             connections = {
-                2, 
+                2,
             },
         },
         {
             type = "quest",
             id = 84939,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -300,7 +297,7 @@ Database:AddChain(Chain.PathsForward, {
             id = 84942,
             x = 0,
             connections = {
-                1, 2, 
+                1, 2,
             },
         },
         {
@@ -308,14 +305,14 @@ Database:AddChain(Chain.PathsForward, {
             id = 84943,
             x = -1,
             connections = {
-                2, 
+                2,
             },
         },
         {
             type = "quest",
             id = 84944,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -323,7 +320,7 @@ Database:AddChain(Chain.PathsForward, {
             id = 84945,
             x = 0,
             connections = {
-                1, 2, 
+                1, 2,
             },
         },
         {
@@ -331,14 +328,14 @@ Database:AddChain(Chain.PathsForward, {
             id = 84947,
             x = -1,
             connections = {
-                2, 
+                2,
             },
         },
         {
             type = "quest",
             id = 84946,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -348,7 +345,6 @@ Database:AddChain(Chain.PathsForward, {
         },
     }
 })
-
 Database:AddCategory(CATEGORY_ID_1, {
     name = BtWQuests_GetAchievementName(ACHIEVEMENT_ID_1),
     expansion = EXPANSION_ID,
@@ -367,7 +363,6 @@ Database:AddCategory(CATEGORY_ID_1, {
         },
     },
 })
-
 Database:AddChain(Chain.LorewalkingBladesBane, {
     name = BtWQuests_GetAchievementName(42188),
     expansion = EXPANSION_ID,
@@ -394,7 +389,7 @@ Database:AddChain(Chain.LorewalkingBladesBane, {
             id = 230246,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -402,7 +397,7 @@ Database:AddChain(Chain.LorewalkingBladesBane, {
             id = 84371,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -410,7 +405,7 @@ Database:AddChain(Chain.LorewalkingBladesBane, {
             id = 84779,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -418,7 +413,7 @@ Database:AddChain(Chain.LorewalkingBladesBane, {
             id = 84782,
             x = 0,
             connections = {
-                1, 2, 
+                1, 2,
             },
         },
         {
@@ -426,14 +421,14 @@ Database:AddChain(Chain.LorewalkingBladesBane, {
             id = 85871,
             x = -1,
             connections = {
-                2, 
+                2,
             },
         },
         {
             type = "quest",
             id = 84784,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -469,7 +464,7 @@ Database:AddChain(Chain.LorewalkingTheLichKing, {
             id = 230246,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -478,7 +473,7 @@ Database:AddChain(Chain.LorewalkingTheLichKing, {
             breadcrumb = true,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -486,7 +481,7 @@ Database:AddChain(Chain.LorewalkingTheLichKing, {
             id = 85862,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -499,7 +494,7 @@ Database:AddChain(Chain.LorewalkingTheLichKing, {
             },
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -507,7 +502,7 @@ Database:AddChain(Chain.LorewalkingTheLichKing, {
             id = 12291,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -515,7 +510,7 @@ Database:AddChain(Chain.LorewalkingTheLichKing, {
             id = 12301,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -523,7 +518,7 @@ Database:AddChain(Chain.LorewalkingTheLichKing, {
             id = 12305,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -531,7 +526,7 @@ Database:AddChain(Chain.LorewalkingTheLichKing, {
             id = 12478,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -544,7 +539,7 @@ Database:AddChain(Chain.LorewalkingTheLichKing, {
             },
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -553,7 +548,7 @@ Database:AddChain(Chain.LorewalkingTheLichKing, {
             breadcrumb = true,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -561,7 +556,7 @@ Database:AddChain(Chain.LorewalkingTheLichKing, {
             id = 85875,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -574,7 +569,7 @@ Database:AddChain(Chain.LorewalkingTheLichKing, {
             },
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -582,7 +577,7 @@ Database:AddChain(Chain.LorewalkingTheLichKing, {
             id = 85878,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -622,7 +617,7 @@ Database:AddChain(Chain.LorewalkingEtherealWisdom, {
             id = 230246,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -631,7 +626,7 @@ Database:AddChain(Chain.LorewalkingEtherealWisdom, {
             breadcrumb = true,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -639,7 +634,7 @@ Database:AddChain(Chain.LorewalkingEtherealWisdom, {
             id = 10339,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -647,7 +642,7 @@ Database:AddChain(Chain.LorewalkingEtherealWisdom, {
             id = 10384,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -655,7 +650,7 @@ Database:AddChain(Chain.LorewalkingEtherealWisdom, {
             id = 10385,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -663,7 +658,7 @@ Database:AddChain(Chain.LorewalkingEtherealWisdom, {
             id = 10406,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -671,7 +666,7 @@ Database:AddChain(Chain.LorewalkingEtherealWisdom, {
             id = 10408,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -684,7 +679,7 @@ Database:AddChain(Chain.LorewalkingEtherealWisdom, {
             },
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -692,7 +687,7 @@ Database:AddChain(Chain.LorewalkingEtherealWisdom, {
             id = 10437,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -700,7 +695,7 @@ Database:AddChain(Chain.LorewalkingEtherealWisdom, {
             id = 10439,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -712,7 +707,7 @@ Database:AddChain(Chain.LorewalkingEtherealWisdom, {
             },
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -721,7 +716,7 @@ Database:AddChain(Chain.LorewalkingEtherealWisdom, {
             breadcrumb = true,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -729,7 +724,7 @@ Database:AddChain(Chain.LorewalkingEtherealWisdom, {
             id = 47203,
             x = 0,
             connections = {
-                1, 2, 
+                1, 2,
             },
         },
         {
@@ -737,14 +732,14 @@ Database:AddChain(Chain.LorewalkingEtherealWisdom, {
             id = 47217,
             x = -1,
             connections = {
-                2, 
+                2,
             },
         },
         {
             type = "quest",
             id = 47218,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -752,7 +747,7 @@ Database:AddChain(Chain.LorewalkingEtherealWisdom, {
             id = 47219,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -764,7 +759,7 @@ Database:AddChain(Chain.LorewalkingEtherealWisdom, {
             },
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -773,7 +768,7 @@ Database:AddChain(Chain.LorewalkingEtherealWisdom, {
             breadcrumb = true,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -781,7 +776,7 @@ Database:AddChain(Chain.LorewalkingEtherealWisdom, {
             id = 63976,
             x = 0,
             connections = {
-                1, 2, 
+                1, 2,
             },
         },
         {
@@ -789,14 +784,14 @@ Database:AddChain(Chain.LorewalkingEtherealWisdom, {
             id = 63977,
             x = -1,
             connections = {
-                2, 
+                2,
             },
         },
         {
             type = "quest",
             id = 63979,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -805,7 +800,7 @@ Database:AddChain(Chain.LorewalkingEtherealWisdom, {
             breadcrumb = true,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -813,7 +808,7 @@ Database:AddChain(Chain.LorewalkingEtherealWisdom, {
             id = 63982,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -821,7 +816,7 @@ Database:AddChain(Chain.LorewalkingEtherealWisdom, {
             id = 63983,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -829,7 +824,7 @@ Database:AddChain(Chain.LorewalkingEtherealWisdom, {
             id = 63984,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -837,7 +832,7 @@ Database:AddChain(Chain.LorewalkingEtherealWisdom, {
             id = 63985,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -850,7 +845,7 @@ Database:AddChain(Chain.LorewalkingEtherealWisdom, {
             },
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -858,7 +853,7 @@ Database:AddChain(Chain.LorewalkingEtherealWisdom, {
             id = 63855,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -866,7 +861,7 @@ Database:AddChain(Chain.LorewalkingEtherealWisdom, {
             id = 63895,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -878,7 +873,7 @@ Database:AddChain(Chain.LorewalkingEtherealWisdom, {
             },
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -886,7 +881,7 @@ Database:AddChain(Chain.LorewalkingEtherealWisdom, {
             id = 85035,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -922,7 +917,7 @@ Database:AddChain(Chain.LorewalkingTheElvesOfQuelthalas, {
             id = 230246,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -931,7 +926,7 @@ Database:AddChain(Chain.LorewalkingTheElvesOfQuelthalas, {
             breadcrumb = true,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -939,7 +934,7 @@ Database:AddChain(Chain.LorewalkingTheElvesOfQuelthalas, {
             id = 53882,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -947,7 +942,7 @@ Database:AddChain(Chain.LorewalkingTheElvesOfQuelthalas, {
             id = 53735,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -955,7 +950,7 @@ Database:AddChain(Chain.LorewalkingTheElvesOfQuelthalas, {
             id = 53737,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -963,7 +958,7 @@ Database:AddChain(Chain.LorewalkingTheElvesOfQuelthalas, {
             id = 54096,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -976,7 +971,7 @@ Database:AddChain(Chain.LorewalkingTheElvesOfQuelthalas, {
             },
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -985,7 +980,7 @@ Database:AddChain(Chain.LorewalkingTheElvesOfQuelthalas, {
             breadcrumb = true,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -993,7 +988,7 @@ Database:AddChain(Chain.LorewalkingTheElvesOfQuelthalas, {
             id = 49354,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1006,7 +1001,7 @@ Database:AddChain(Chain.LorewalkingTheElvesOfQuelthalas, {
             },
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1014,7 +1009,7 @@ Database:AddChain(Chain.LorewalkingTheElvesOfQuelthalas, {
             id = 49787,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1022,7 +1017,7 @@ Database:AddChain(Chain.LorewalkingTheElvesOfQuelthalas, {
             id = 48962,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1037,7 +1032,6 @@ Database:AddChain(Chain.LorewalkingTheElvesOfQuelthalas, {
         },
     }
 })
-
 Database:AddCategory(CATEGORY_ID_2, {
     name = {
         type = "quest",
@@ -1063,7 +1057,6 @@ Database:AddCategory(CATEGORY_ID_2, {
         },
     },
 })
-
 Database:AddChain(Chain.TheWarWithinRecap, {
     name = "The War Within Recap",
     expansion = EXPANSION_ID,
@@ -1089,7 +1082,7 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             id = 248948,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1098,7 +1091,7 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             breadcrumb = true,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1107,7 +1100,7 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             breadcrumb = true,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1115,7 +1108,7 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             id = 79105,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1123,7 +1116,7 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             id = 79106,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1131,7 +1124,7 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             id = 80321,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1139,7 +1132,7 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             id = 78529,
             x = 0,
             connections = {
-                1, 2, 3, 
+                1, 2, 3,
             },
         },
         {
@@ -1147,7 +1140,7 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             id = 211993,
             x = -2,
             connections = {
-                3, 
+                3,
             },
         },
         {
@@ -1167,7 +1160,7 @@ Database:AddChain(Chain.TheWarWithinRecap, {
                 },
             },
             connections = {
-                3, 
+                3,
             },
         },
         {
@@ -1187,7 +1180,7 @@ Database:AddChain(Chain.TheWarWithinRecap, {
                 },
             },
             connections = {
-                3, 
+                3,
             },
         },
         {
@@ -1195,21 +1188,21 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             id = 78531,
             x = -2,
             connections = {
-                3, 
+                3,
             },
         },
         {
             type = "quest",
             id = 78530,
             connections = {
-                2, 
+                2,
             },
         },
         {
             type = "quest",
             id = 78532,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1217,7 +1210,7 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             id = 78533,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1230,7 +1223,7 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             },
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1238,7 +1231,7 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             id = 78459,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1246,7 +1239,7 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             id = 78461,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1254,7 +1247,7 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             id = 78462,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1267,7 +1260,7 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             },
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1275,7 +1268,7 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             id = 80022,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1288,7 +1281,7 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             },
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1296,7 +1289,7 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             id = 78544,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1304,7 +1297,7 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             id = 78545,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1312,7 +1305,7 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             id = 78546,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1320,7 +1313,7 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             id = 80434,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1328,7 +1321,7 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             id = 78837,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1341,7 +1334,7 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             },
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1349,7 +1342,7 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             id = 78704,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1357,7 +1350,7 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             id = 78705,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1365,7 +1358,7 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             id = 78706,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1378,7 +1371,7 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             },
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1386,7 +1379,7 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             id = 78761,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1399,7 +1392,7 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             },
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1408,7 +1401,7 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             breadcrumb = true,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1416,7 +1409,7 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             id = 78658,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1424,7 +1417,7 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             id = 78659,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1437,7 +1430,7 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             },
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1445,7 +1438,7 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             id = 78671,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1458,7 +1451,7 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             },
             x = 0,
             connections = {
-                1, 2, 
+                1, 2,
             },
         },
         {
@@ -1466,14 +1459,14 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             id = 78620,
             x = -1,
             connections = {
-                2, 
+                2,
             },
         },
         {
             type = "quest",
             id = 78621,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1481,7 +1474,7 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             id = 78624,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1494,7 +1487,7 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             },
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1502,7 +1495,7 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             id = 78630,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1515,7 +1508,7 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             },
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1523,7 +1516,7 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             id = 78348,
             x = 0,
             connections = {
-                1, 2, 
+                1, 2,
             },
         },
         {
@@ -1531,14 +1524,14 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             id = 78353,
             x = -1,
             connections = {
-                2, 
+                2,
             },
         },
         {
             type = "quest",
             id = 78352,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1548,13 +1541,13 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             active = {
                 type = "quest",
                 ids = {
-                    78353, 78352, 
+                    78353, 78352,
                 },
                 count = 2,
             },
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1562,7 +1555,7 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             id = 78226,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1570,7 +1563,7 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             id = 78228,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1583,7 +1576,7 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             },
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1591,7 +1584,7 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             id = 78244,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1604,7 +1597,7 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             },
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1612,7 +1605,7 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             id = 79156,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1625,7 +1618,7 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             },
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1633,7 +1626,7 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             id = 78948,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1641,7 +1634,7 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             id = 83503,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1654,7 +1647,7 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             },
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1663,7 +1656,7 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             breadcrumb = true,
             x = 0,
             connections = {
-                1, 2, 
+                1, 2,
             },
         },
         {
@@ -1671,14 +1664,14 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             id = 83126,
             x = -1,
             connections = {
-                2, 
+                2,
             },
         },
         {
             type = "quest",
             id = 85449,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1686,7 +1679,7 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             id = 85450,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1694,7 +1687,7 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             id = 83127,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1702,7 +1695,7 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             id = 83128,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1710,7 +1703,7 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             id = 83129,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1723,7 +1716,7 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             },
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1731,7 +1724,7 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             id = 84967,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1740,7 +1733,7 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             breadcrumb = true,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1753,7 +1746,7 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             },
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1761,7 +1754,7 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             id = 86495,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1769,7 +1762,7 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             id = 84856,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1777,7 +1770,7 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             id = 84857,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1790,7 +1783,7 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             },
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1798,7 +1791,7 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             id = 84862,
             x = 0,
             connections = {
-                1, 2, 3, 
+                1, 2, 3,
             },
         },
         {
@@ -1806,21 +1799,21 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             id = 84864,
             x = -2,
             connections = {
-                3, 
+                3,
             },
         },
         {
             type = "quest",
             id = 84865,
             connections = {
-                2, 
+                2,
             },
         },
         {
             type = "quest",
             id = 84863,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1828,7 +1821,7 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             id = 84866,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1836,7 +1829,7 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             id = 86946,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1844,7 +1837,7 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             id = 90517,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1857,7 +1850,7 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             },
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1865,7 +1858,7 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             id = 85037,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1873,7 +1866,7 @@ Database:AddChain(Chain.TheWarWithinRecap, {
             id = 86820,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1887,7 +1880,6 @@ Database:AddChain(Chain.TheWarWithinRecap, {
         },
     }
 })
-
 BtWQuestsDatabase:AddExpansionItems(EXPANSION_ID, {
     {
         type = "category",
@@ -1898,8 +1890,6 @@ BtWQuestsDatabase:AddExpansionItems(EXPANSION_ID, {
         id = CATEGORY_ID_2,
     }
 })
-
 BtWQuestsDatabase:AddQuestItemsForChain(Chain.RadiantVisions)
 BtWQuestsDatabase:AddQuestItemsForChain(Chain.AMeetingwithMinnda)
 BtWQuestsDatabase:AddQuestItemsForChain(Chain.PathsForward)
-

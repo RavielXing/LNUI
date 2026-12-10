@@ -1,15 +1,11 @@
 local _, Core = ...
-
 local Hidden = {Hide = true}
-
 local PATH_BASE = [[Interface\AddOns\Masque\Textures\]]
 local PATH_BACKDROP = PATH_BASE..[[Backdrop\]]
 local PATH_SQUARE = PATH_BASE..[[Square\]]
-
 local BACKDROP_ACTION = PATH_BACKDROP.."Action"
 local BACKDROP_AURA = PATH_BACKDROP.."Aura"
 local BACKDROP_ITEM = PATH_BACKDROP.."Action"
-
 local STR_ADD = "ADD"
 local STR_ARTWORK = "ARTWORK"
 local STR_BOTTOM = "BOTTOM"
@@ -22,7 +18,6 @@ local STR_RIGHT = "RIGHT"
 local STR_TOP = "TOP"
 local STR_TOPLEFT = "TOPLEFT"
 local STR_TOPRIGHT = "TOPRIGHT"
-
 local Defaults = {
 	BlendMode = "BLEND",
 	WrapMode = "CLAMPTOBLACKADDITIVE",
@@ -32,7 +27,6 @@ local Defaults = {
 	RelPoint = STR_CENTER,
 	OffsetX = 0,
 	OffsetY = 0,
-
 	Backdrop = {
 		Texture = PATH_BACKDROP.."Slot-Modern",
 		Textures = {
@@ -280,6 +274,5 @@ local Defaults = {
 		},
 	},
 }
-
 Core._Hidden = Hidden
 Core.SKIN_BASE = Defaults

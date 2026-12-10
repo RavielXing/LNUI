@@ -19,6 +19,7 @@ local function CityEntry(labelKey, keyPrefix, tooltip)
             if ns.OnMapMarkersChanged then ns.OnMapMarkersChanged() end
         end,
     }
+
     return t
 end
 
@@ -28,7 +29,6 @@ ns.MapOptions = {
         key = "mapBaseHeader",
         name = L["基础功能"],
     },
-
     {
         type = "CheckBoxSlider",
         key = "isMapScale",
@@ -46,7 +46,6 @@ ns.MapOptions = {
             if ns.OnMapScaleChanged then ns.OnMapScaleChanged() end
         end,
     },
-
     {
         type = "checkbox",
         key = "isMapID",
@@ -106,7 +105,6 @@ ns.MapOptions = {
             if ns.OnMapIDPositionChanged then ns.OnMapIDPositionChanged() end
         end,
     },
-
     {
         type = "checkbox",
         key = "isCoords",
@@ -179,13 +177,11 @@ ns.MapOptions = {
             if ns.OnCoordsPositionChanged then ns.OnCoordsPositionChanged() end
         end,
     },
-
     {
         type = "header",
         key = "mapMarkersHeader",
         name = L["全地图NPC标记"],
     },
-
     {
         type = "checkbox",
         key = "isMapMarkers",
@@ -378,7 +374,6 @@ ns.MapOptions = {
             if ns.OnMapMarkersChanged then ns.OnMapMarkersChanged() end
         end,
     },
-
     {
         type = "header",
         key = "mapMarkersConfigHeader",
@@ -394,8 +389,10 @@ ns.MapOptions = {
             local c = Settings.CreateControlTextContainer()
             c:Add("TEXT", L["文本"])
             c:Add("ICON", L["图标"])
+
             return c:GetData()
         end,
+
         onChange = function(_, _)
             if ns.OnMapMarkersChanged then ns.OnMapMarkersChanged() end
         end,
@@ -424,8 +421,10 @@ ns.MapOptions = {
             c:Add("", L["无"])
             c:Add("OUTLINE", L["细轮廓"])
             c:Add("THICKOUTLINE", L["粗轮廓"])
+
             return c:GetData()
         end,
+
         onChange = function(_, _)
             if ns.OnMapMarkersChanged then ns.OnMapMarkersChanged() end
         end,
@@ -453,8 +452,10 @@ ns.MapOptions = {
             local c = Settings.CreateControlTextContainer()
             c:Add("", L["无"])
             c:Add("GLOW", L["发光"])
+
             return c:GetData()
         end,
+
         onChange = function(_, _)
             if ns.OnMapMarkersChanged then ns.OnMapMarkersChanged() end
         end,
@@ -538,7 +539,6 @@ ns.MapOptions = {
             if ns.OnMapMarkersButtonChanged then ns.OnMapMarkersButtonChanged() end
         end,
     },
-
     {
         type = "header",
         key = "mapMarkersCityHeader",
@@ -614,7 +614,6 @@ ns.MapOptions = {
     CityEntry("卡兹阿加", "KhazAlgar", L["多恩岛/喧鸣深窟/陨圣峪/艾基-卡赫特/卡雷什"]),
     CityEntry("奎尔萨拉斯", "QuelThalas", L["奎尔丹纳斯岛/永歌森林/祖阿曼/哈籁恩达尔/虚影风暴/盘卷蛇岛"]),
 }
-
 ns.OptionDependencies = {
     isMapID = {
         {
@@ -628,7 +627,6 @@ ns.OptionDependencies = {
             enabled = function() return RoyMapGuideDB.isCoords == true end,
         },
     },
-
     isMapMarkers = {
         {
             children = {
@@ -641,7 +639,6 @@ ns.OptionDependencies = {
             enabled = function() return RoyMapGuideDB.isMapMarkers == true end,
         }
     },
-
     mapMarkersMode = {
         {
             children = { "mapMarkersTextSize", "mapMarkersTextOutline" },
@@ -652,7 +649,6 @@ ns.OptionDependencies = {
             enabled = function() return RoyMapGuideDB.mapMarkersMode == "ICON" end,
         },
     },
-
     showAllianceGroup = {
         {
             children = {
@@ -689,15 +685,16 @@ ns.OptionDependencies = {
         },
     },
 }
-
 ns.defaults = {}
 
 local function CollectDefaults(optList)
+
     for _, opt in ipairs(optList) do
         if opt.type == "CheckBoxColor" then
             if opt.key and opt.cbDefault ~= nil then
                 ns.defaults[opt.key] = opt.cbDefault
             end
+
             if opt.colorKey and opt.colorDefault ~= nil then
                 ns.defaults[opt.colorKey] = opt.colorDefault
             end
@@ -705,6 +702,7 @@ local function CollectDefaults(optList)
             if opt.key and opt.cbDefault ~= nil then
                 ns.defaults[opt.key] = opt.cbDefault
             end
+
             if opt.sliderKey and opt.sliderDefault ~= nil then
                 ns.defaults[opt.sliderKey] = opt.sliderDefault
             end
@@ -712,6 +710,7 @@ local function CollectDefaults(optList)
             if opt.key and opt.cbDefault ~= nil then
                 ns.defaults[opt.key] = opt.cbDefault
             end
+
             if opt.dropdownKey and opt.dropdownDefault ~= nil then
                 ns.defaults[opt.dropdownKey] = opt.dropdownDefault
             end

@@ -1,13 +1,13 @@
--- Add a info to the tradeskill frame for reagent prices
 local addedFunctionality = false
+
 function Auctionator.CraftingInfo.InitializeCustomerOrdersFrame()
+
   if addedFunctionality then
     return
   end
 
   if ProfessionsCustomerOrdersFrame then
     addedFunctionality = true
-
     local buttonFrame = CreateFrame("BUTTON", "AuctionatorTradeSkillSearch", ProfessionsCustomerOrdersFrame.Form, "AuctionatorCraftingInfoCustomerOrdersFrameTemplate");
   end
 end
@@ -39,9 +39,7 @@ function Auctionator.CraftingInfo.GetCustomerOrdersInfoText(customerOrdersForm)
 
   local result = ""
   local lines = 0
-
   local recipeSchematic = transaction:GetRecipeSchematic()
-
   do
     local cost = Auctionator.CraftingInfo.CalculateCraftCost(recipeSchematic, transaction)
 
@@ -57,6 +55,7 @@ function Auctionator.CraftingInfo.GetCustomerOrdersInfoText(customerOrdersForm)
     if lines > 0 then
       result = result .. "\n"
     end
+
     result = result .. CheapestQualityCostString(recipeSchematic)
     lines = lines + 1
   end

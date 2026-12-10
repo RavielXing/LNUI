@@ -1,5 +1,4 @@
 local _, addon = ...
-
 local FLASK_ENTRIES = {
     { id = 241321, quality = "silver" },
     { id = 241320, quality = "gold" },
@@ -10,7 +9,6 @@ local FLASK_ENTRIES = {
     { id = 241325, quality = "silver" },
     { id = 241324, quality = "gold" },
 }
-
 local OIL_STONE_ENTRIES = {
     { id = 243735, quality = "silver" },
     { id = 243736, quality = "gold" },
@@ -25,23 +23,30 @@ local OIL_STONE_ENTRIES = {
 }
 
 local function GetQualityAtlas(itemID)
+
     if C_TradeSkillUI and C_TradeSkillUI.GetItemReagentQualityInfo then
         local info = C_TradeSkillUI.GetItemReagentQualityInfo(itemID)
+
         if info and info.iconInventory then
             return info.iconInventory
         end
     end
+
     local link = select(2, C_Item.GetItemInfo(itemID))
+
     if link then
         local fullAtlas = link:match("|A:([^|]+)|a")
+
         if fullAtlas then
             return fullAtlas:match("^[^:]+")
         end
     end
+
     return nil
 end
 
 local function UpdateQualityMark(btn, entry)
+
     if not btn.icon.qualityTex then
         local tex = btn.icon:CreateTexture(nil, "OVERLAY")
         tex:SetSize(36, 36)
@@ -49,8 +54,10 @@ local function UpdateQualityMark(btn, entry)
         tex:SetDrawLayer("OVERLAY", 7)
         btn.icon.qualityTex = tex
     end
+
     local tex = btn.icon.qualityTex
     local atlas = GetQualityAtlas(entry.id)
+
     if atlas then
         tex:SetAtlas(atlas, false)
         tex:Show()

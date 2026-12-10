@@ -1,7 +1,5 @@
----@class addonTableBaganator
 local addonTable = select(2, ...)
 BaganatorCharacterSelectMixin = {}
-
 local arrowLeft = CreateTextureMarkup("Interface\\AddOns\\Baganator\\Assets\\arrow", 22, 22, 18, 18, 0, 1, 0, 1)
 
 local function SetRaceIcon(frame)
@@ -23,7 +21,6 @@ function BaganatorCharacterSelectMixin:OnLoad()
   ButtonFrameTemplate_HideButtonBar(self)
   self.Inset:Hide()
   self:SetClampedToScreen(true)
-
   self:RegisterForDrag("LeftButton")
   self:SetMovable(true)
   self:SetUserPlaced(false)
@@ -35,10 +32,10 @@ function BaganatorCharacterSelectMixin:OnLoad()
 
   addonTable.Skins.AddFrame("ButtonFrame", self)
   addonTable.Skins.AddFrame("Button", self.ManageCharactersButton)
-
   self:SetTitle(addonTable.Locales.ALL_CHARACTERS)
 
   local function UpdateForSelection(frame)
+
     if frame.fullName ~= self.selectedCharacter then
       frame:Enable()
       frame.ArrowIcon:SetText("")
@@ -49,12 +46,12 @@ function BaganatorCharacterSelectMixin:OnLoad()
   end
 
   local isOnRow = false
-
   local view = CreateScrollBoxListLinearView()
   view:SetElementExtent(20)
   view:SetElementInitializer("Button", function(frame, elementData)
     frame:SetHighlightAtlas("search-highlight")
     frame:SetNormalFontObject(GameFontHighlight)
+
     if not frame.RealmName then
       frame.RealmName = frame:CreateFontString(nil, "BACKGROUND", "GameFontHighlightSmall")
       frame.RealmName:SetTextColor(0.75, 0.75, 0.75)
@@ -62,18 +59,24 @@ function BaganatorCharacterSelectMixin:OnLoad()
       frame.RealmName:SetJustifyH("RIGHT")
       frame.RealmName:SetJustifyV("MIDDLE")
     end
+
     frame.fullName = elementData.fullName
+
     if not frame.RaceIcon then
       SetRaceIcon(frame)
     end
+
     if not frame.ArrowIcon then
       SetArrowIcon(frame)
     end
+
     if elementData.race then
       frame.RaceIcon:SetText(Syndicator.Utilities.GetCharacterIcon(elementData.race, elementData.sex))
     end
+
     frame:SetText(elementData.name)
     local factionIcon = ""
+
     if addonTable.Constants.IsForever or addonTable.Constants.IsClassic then
       if elementData.faction == "Horde" then
         factionIcon = " |A:charcreatetest-logo-horde:25:21|a"
@@ -81,37 +84,46 @@ function BaganatorCharacterSelectMixin:OnLoad()
         factionIcon = " |A:charcreatetest-logo-alliance:25:21|a"
       end
     end
+
     frame.RealmName:SetText(elementData.realm .. factionIcon)
     frame:GetFontString():SetPoint("LEFT", 48, 0)
     frame:GetFontString():SetPoint("RIGHT", -15, 0)
     frame:GetFontString():SetJustifyH("LEFT")
+
     if elementData.className then
       local classColor = (CUSTOM_CLASS_COLORS or RAID_CLASS_COLORS)[elementData.className]
       frame:GetFontString():SetTextColor(classColor.r, classColor.g, classColor.b)
     else
       frame:GetFontString():SetTextColor(1, 1, 1)
     end
+
     frame:SetScript("OnClick", function()
       addonTable.CallbackRegistry:TriggerEvent("CharacterSelect", elementData.fullName)
     end)
+
     function frame:OnSmartNavSelect()
       isOnRow = true
     end
+
     function frame:OnSmartNavDeselect()
       isOnRow = false
     end
+
     UpdateForSelection(frame)
   end)
-  ScrollUtil.InitScrollBoxListWithScrollBar(self.ScrollBox, self.ScrollBar, view)
 
+  ScrollUtil.InitScrollBoxListWithScrollBar(self.ScrollBox, self.ScrollBar, view)
   addonTable.CallbackRegistry:RegisterCallback("CharacterSelect", function(_, character)
     self.selectedCharacter = character
+
     for _, frame in self.ScrollBox:EnumerateFrames() do
       UpdateForSelection(frame)
     end
   end)
+
   Syndicator.CallbackRegistry:RegisterCallback("CharacterDeleted", function(_, character)
     self:UpdateList()
+
     if character == self.selectedCharacter then
       addonTable.CallbackRegistry:TriggerEvent("CharacterSelect", Syndicator.API.GetCurrentCharacter())
     end
@@ -120,6 +132,7 @@ function BaganatorCharacterSelectMixin:OnLoad()
   self.SearchBox:HookScript("OnTextChanged", function()
     self:UpdateList()
   end)
+
   addonTable.Skins.AddFrame("SearchBox", self.SearchBox)
 
   if addonTable.Constants.IsGamepadInUse then
@@ -145,6 +158,7 @@ function BaganatorCharacterSelectMixin:UpdateList()
   local connectedRealms = Syndicator.Utilities.GetConnectedRealms()
   local currentRealms = {}
   local everythingElse = {}
+
   for _, data in ipairs(characters) do
     if data.fullName == currentCharacter then
       table.insert(currentRealms, 1, data)
@@ -154,14 +168,15 @@ function BaganatorCharacterSelectMixin:UpdateList()
       table.insert(everythingElse, data)
     end
   end
+
   tAppendAll(currentRealms, everythingElse)
-
   self.ScrollBox:SetDataProvider(CreateDataProvider(currentRealms), true)
-
   local frames = self.ScrollBox:GetFrames()
+
   for i = 2, #frames do
     addonTable.Gamepad.LinkButtons(frames[i], "Up", frames[i - 1])
   end
+
   addonTable.Gamepad.LinkButtons(frames[1], "Up", self.SearchBox)
   addonTable.Gamepad.LinkButtons(frames[#frames], "Down", self.ManageCharactersButton)
 end
@@ -170,6 +185,7 @@ function BaganatorCharacterSelectMixin:OnShow()
   self:UpdateList()
   addonTable.Gamepad.AnnounceShow(self)
   local first = self.ScrollBox:GetFrames()[1]
+
   if first then
     C_Timer.After(0, function()
       addonTable.Gamepad.SetTargetButton(self, first)
@@ -182,6 +198,7 @@ function BaganatorCharacterSelectMixin:OnHide()
 end
 
 function BaganatorCharacterSelectMixin:OnDragStart()
+
   if not addonTable.Config.Get(addonTable.Config.Options.LOCK_FRAMES) then
     self:StartMoving()
     self:SetUserPlaced(false)

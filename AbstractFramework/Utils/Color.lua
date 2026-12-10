@@ -6,6 +6,7 @@ function AF.ConvertToRGB(r, g, b, a, saturation)
     g = AF.RoundToDecimal(g / 255 * saturation, 5)
     b = AF.RoundToDecimal(b / 255 * saturation, 5)
     a = a and AF.RoundToDecimal(a / 255, 5)
+
     return r, g, b, a
 end
 
@@ -15,12 +16,12 @@ function AF.ConvertToRGB256(r, g, b, a, saturation)
     g = floor(g * 255 * saturation)
     b = floor(b * 255 * saturation)
     a = a and floor(a * 255 * saturation)
+
     return r, g, b, a
 end
 
 function AF.ConvertRGB256ToHEX(r, g, b, a)
     local result = ""
-
     local t = a and {a, r, g, b} or {r, g, b}
 
     for key, value in pairs(t) do
@@ -50,6 +51,7 @@ end
 
 function AF.ConvertHEXToRGB256(hex)
     hex = hex:gsub("#", "")
+
     if strlen(hex) == 6 then
         return tonumber("0x" .. hex:sub(1, 2)), tonumber("0x" .. hex:sub(3, 4)), tonumber("0x" .. hex:sub(5, 6))
     else
@@ -66,7 +68,6 @@ function AF.ConvertRGBToHSB(r, g, b)
     local colorMin = min(r, g, b)
     local delta = colorMax - colorMin
     local H, S, B
-
     colorMax = tonumber(format("%f", colorMax))
     r = tonumber(format("%f", r))
     g = tonumber(format("%f", g))
@@ -136,6 +137,7 @@ function AF.ScaleColor(r, g, b, factor)
     r = AF.Clamp(r * factor, 0, 1)
     g = AF.Clamp(g * factor, 0, 1)
     b = AF.Clamp(b * factor, 0, 1)
+
     return r, g, b
 end
 
@@ -143,6 +145,7 @@ function AF.ScaleColorHex(color, factor, alpha)
     local r, g, b, a = AF.ConvertHEXToRGB(color)
     factor = factor or 1
     alpha = alpha or a or 1
+
     return AF.ConvertRGBToHEX(r * factor, g * factor, b * factor, alpha)
 end
 
@@ -153,6 +156,7 @@ end
 function AF.InvertColorHex(hex)
     local r, g, b, a = AF.ConvertHEXToRGB(hex)
     local invR, invG, invB = AF.InvertColor(r, g, b)
+
     return AF.ConvertRGBToHEX(invR, invG, invB, a)
 end
 
@@ -160,12 +164,14 @@ function AF.GetComplementColor(r, g, b, a)
     local h, s, v = AF.ConvertRGBToHSB(r, g, b)
     h = (h + 180) % 360
     local cr, cg, cb = AF.ConvertHSBToRGB(h, s, v)
+
     return cr, cg, cb, a
 end
 
 function AF.GetComplementColorHex(hex)
     local r, g, b, a = AF.ConvertHEXToRGB(hex)
     local cr, cg, cb, ca = AF.GetComplementColor(r, g, b, a)
+
     return AF.ConvertRGBToHEX(cr, cg, cb, ca)
 end
 
@@ -173,11 +179,13 @@ function AF.AdjustColorSaturationBrightness(r, g, b, saturation, brightness)
     local _h, _s, _b = AF.ConvertRGBToHSB(r, g, b)
     _s = AF.Clamp(_s * saturation, 0, 1)
     _b = AF.Clamp(_b * brightness, 0, 1)
+
     return AF.ConvertHSBToRGB(_h, _s, _b)
 end
 
 function AF.ConvertToGrayscale(r, g, b, a)
     local v = 0.299 * r + 0.587 * g + 0.114 * b
+
     return v, v, v, a
 end
 
@@ -185,7 +193,6 @@ function AF.ColorGradient(perc, c1, c2, c3, lowBound, highBound)
     local r1, g1, b1 = c1[1], c1[2], c1[3]
     local r2, g2, b2 = c2[1], c2[2], c2[3]
     local r3, g3, b3 = c3[1], c3[2], c3[3]
-
     lowBound = lowBound or 0
     highBound = highBound or 1
     perc = perc or 1
@@ -197,6 +204,7 @@ function AF.ColorGradient(perc, c1, c2, c3, lowBound, highBound)
     end
 
     local segment, relperc = math.modf(perc * 2)
+
     if segment == 0 then
         return r1 + (r2 - r1) * relperc, g1 + (g2 - g1) * relperc, b1 + (b2 - b1) * relperc
     else

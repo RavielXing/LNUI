@@ -1,12 +1,11 @@
-
 local GetTime = GetTime
-
 local _, addon = ...
 local L = addon.L
 local templates = addon.templates
 local GROUP_TICK = addon.TUNING.groupTick
 
 local function Button_OnTick(self)
+
 	if self.timersChanged then
 		self.timersChanged = nil
 		self.lastUpdated = GetTime()
@@ -14,6 +13,7 @@ local function Button_OnTick(self)
 	else
 		local lastUpdated = self.lastUpdated
 		local now = GetTime()
+
 		if not lastUpdated or now - lastUpdated > GROUP_TICK then
 			self.lastUpdated = now
 			self.timersChanged = nil
@@ -32,15 +32,18 @@ local VALID_FLAGS = { SPELL_AURA_APPLIED = 1, SPELL_AURA_REFRESH = 1, SPELL_AURA
 
 local function Button_OnCombatLogEvent(self)
     local _, flag, _, _, _, _, _, _, _, _, _, _, aura = CombatLogGetCurrentEventInfo()
+
 	if VALID_FLAGS[flag] and self:CompareAura(aura) then
 		Button_OnRosterChanged(self)
 	end
 end
 
 local function Button_OnEnable(self)
+
 	if select(4, GetBuildInfo()) < 120000 then
 		self:RegisterEvent("COMBAT_LOG_EVENT_UNFILTERED")
 	end
+
 	Button_OnRosterChanged(self)
 end
 

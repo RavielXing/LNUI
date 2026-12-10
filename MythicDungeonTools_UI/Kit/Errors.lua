@@ -1,6 +1,5 @@
 local _, MDT = ...
 local UI = MDT.UI
-
 local handler
 
 function UI.SetErrorHandler(fn)
@@ -12,6 +11,7 @@ function UI.GetErrorHandler()
 end
 
 function UI.ReportError(err)
+
   if handler then
     handler(tostring(err), debugstack(3) or "")
   else
@@ -21,6 +21,7 @@ end
 
 local function onError(err)
   UI.ReportError(err)
+
   return err
 end
 
@@ -34,6 +35,7 @@ end
 
 local function protect(fn)
   if not fn then return nil end
+
   return function(...) return results(xpcall(fn, onError, ...)) end
 end
 

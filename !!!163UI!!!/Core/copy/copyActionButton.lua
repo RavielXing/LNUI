@@ -1,19 +1,21 @@
 local ActionButton_GetOverlayGlow, ActionButton_ShowOverlayGlow, ActionButton_HideOverlayGlow, ActionButton_OverlayGlowAnimOutFinished, ActionButton_OverlayGlowOnUpdate
-
 local AnimateTexCoords = TextureUtil and TextureUtil.AnimateTexCoords or AnimateTexCoords or function() end
-
 local unusedOverlayGlows = {};
 local numOverlays = 0;
+
 function ActionButton_GetOverlayGlow()
 	local overlay = tremove(unusedOverlayGlows);
+
 	if ( not overlay ) then
 		numOverlays = numOverlays + 1;
 		overlay = CreateFrame("Frame", "abyuiActionButtonOverlay"..numOverlays, UIParent, "abyuiActionBarButtonSpellActivationAlert");
 	end
+
 	return overlay;
 end
 
 function ActionButton_ShowOverlayGlow(self)
+
 	if ( self.abyui_overlay ) then
 		if ( self.abyui_overlay.animOut:IsPlaying() ) then
 			self.abyui_overlay.animOut:Stop();
@@ -32,10 +34,12 @@ function ActionButton_ShowOverlayGlow(self)
 end
 
 function ActionButton_HideOverlayGlow(self)
+
 	if ( self.abyui_overlay ) then
 		if ( self.abyui_overlay.animIn:IsPlaying() ) then
 			self.abyui_overlay.animIn:Stop();
 		end
+
 		if ( self:IsVisible() ) then
 			self.abyui_overlay.animOut:Play();
 		else
@@ -55,6 +59,7 @@ end
 function ActionButton_OverlayGlowOnUpdate(self, elapsed)
 	AnimateTexCoords(self.ants, 256, 256, 48, 48, 22, elapsed, 0.01);
 	local cooldown = self:GetParent().cooldown;
+
 	if(cooldown and cooldown:IsShown() and cooldown:GetCooldownDuration() > 3000) then
 		self:SetAlpha(0.5);
 	else

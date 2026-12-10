@@ -1,8 +1,6 @@
 local addon, ns = ...
 local L = LibStub("AceLocale-3.0"):NewLocale(addon, "zhCN")
-
 if not L then return end
-
 L["Dropdown.FrameStrata.BACKGROUND.Desc"] = "BACKGROUND"
 L["Dropdown.FrameStrata.DIALOG.Desc"] = "DIALOG"
 L["Dropdown.FrameStrata.FULLSCREEN.Desc"] = "FULLSCREEN"

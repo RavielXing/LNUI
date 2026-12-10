@@ -2,9 +2,7 @@
 -- 哪一行是粉丝、开关改了刷哪两个列表是业务那边的事：浏览页在Module\BrowseFanIcon.lua，申请人列表在Module\ApplicantPanel.lua。
 -- 放在Widget里，比所有模块先加载，Addon.LaonongMarquee在模块文件跑之前就有了。
 BuildEnv(...)
-
 local Profile = Addon:GetModule('Profile')
-
 -- 粉丝行的金色跑马灯
 -- 四条金色描线把整行框起来，上下两条光带一正一反来回跑，合起来就是跑马灯。
 -- 没用LNuiChat那套幻化循环图集（transmog-itemSlot-flipbook-loop-*，ChannelBar.lua的AttachTransmogPendingFX）：
@@ -16,14 +14,12 @@ local MARQUEE_RIM_ALPHA = 0.55        -- 行框描线的不透明度
 local MARQUEE_SWEEP_SECONDS = 2.4     -- 光带跑一趟的时间
 local MARQUEE_BAR_HEIGHT = 5          -- 光带高度（像素）
 local MARQUEE_BAR_ALPHA = 0.95        -- 光带最亮处的不透明度
-
 -- 摆位：行宽行高变了（列表换宽、换列宽、换行高）都要重摆，所以挂在OnSizeChanged上。
 -- 描线贴着行的四条边；光带从行的左边外头起步，跑到右边外头，来回算一趟的距离在这里改。
 local function LayoutMarquee(fx)
     local row = fx:GetParent()
     local width, height = row:GetWidth(), row:GetHeight()
     if width <= 0 or height <= 0 then return end
-
     fx.RimTop:ClearAllPoints()
     fx.RimTop:SetSize(width, 1)
     fx.RimTop:SetPoint('TOPLEFT', row, 'TOPLEFT', 0, 0)
@@ -36,11 +32,10 @@ local function LayoutMarquee(fx)
     fx.RimRight:ClearAllPoints()
     fx.RimRight:SetSize(1, height)
     fx.RimRight:SetPoint('TOPRIGHT', row, 'TOPRIGHT', 0, 0)
-
     local barWidth = math.max(60, width * 0.28)
     local travel = width + barWidth
-
     local top, bottom = fx.TopSweep, fx.BottomSweep
+
     if top then
         top:ClearAllPoints()
         top:SetSize(barWidth, MARQUEE_BAR_HEIGHT)
@@ -49,6 +44,7 @@ local function LayoutMarquee(fx)
         for i = 1, #top.Steps do top.Steps[i]:SetWidth(stepWidth) end
         if top.Move then top.Move:SetOffset(travel, 0) end
     end
+
     if bottom then
         bottom:ClearAllPoints()
         bottom:SetSize(barWidth, MARQUEE_BAR_HEIGHT)
@@ -63,6 +59,7 @@ end
 local function AddRim(fx)
     local texture = fx:CreateTexture(nil, 'OVERLAY', nil, 0)
     texture:SetColorTexture(MARQUEE_R, MARQUEE_G, MARQUEE_B, MARQUEE_RIM_ALPHA)
+
     return texture
 end
 
@@ -70,24 +67,21 @@ end
 local function AddSweep(fx, key)
     local bar = CreateFrame('Frame', nil, fx)
     bar:SetHeight(MARQUEE_BAR_HEIGHT)
-
     local highlight = CreateColor(MARQUEE_R, MARQUEE_G, MARQUEE_B, MARQUEE_BAR_ALPHA)
     local clear = CreateColor(MARQUEE_R, MARQUEE_G, MARQUEE_B, 0)
-
     local leftHalf = bar:CreateTexture(nil, 'OVERLAY', nil, 1)
     leftHalf:SetColorTexture(1, 1, 1, 1)
     leftHalf:SetGradient('HORIZONTAL', clear, highlight)
     leftHalf:SetPoint('TOPLEFT')
     leftHalf:SetPoint('BOTTOMLEFT')
-
     local rightHalf = bar:CreateTexture(nil, 'OVERLAY', nil, 1)
     rightHalf:SetColorTexture(1, 1, 1, 1)
     rightHalf:SetGradient('HORIZONTAL', highlight, clear)
     rightHalf:SetPoint('TOPLEFT', leftHalf, 'TOPRIGHT')
     rightHalf:SetPoint('BOTTOMLEFT', leftHalf, 'BOTTOMRIGHT')
-
     bar.Steps = { leftHalf, rightHalf }
     fx[key] = bar
+
     return bar
 end
 
@@ -97,10 +91,12 @@ local runningMarquees = setmetatable({}, { __mode = 'k' })
 local syncTicker
 
 local function RestartRunning()
+
     for fx in pairs(runningMarquees) do
         if fx:IsShown() then
             for i = 1, #fx.Sweeps do
                 local anim = fx.Sweeps[i].Anim
+
                 if anim then
                     anim:Stop()
                     anim:Play()
@@ -112,6 +108,7 @@ end
 
 -- 有灯在跑才开着，一个都不剩就停，空闲时不占定时器。
 local function UpdateTicker()
+
     if next(runningMarquees) then
         if not syncTicker then
             syncTicker = C_Timer.NewTicker(MARQUEE_SWEEP_SECONDS, RestartRunning)
@@ -125,6 +122,7 @@ end
 local function SetMarqueeRunning(fx, running)
     local sweeps = fx.Sweeps
     if not sweeps then return end
+
     if running then
         if fx.Running then return end
         -- 看不见时不置Running（列表整个藏着时设置页改开关、名单就绪也会画行）：动画起不来，同步定时器白跑，
@@ -132,23 +130,29 @@ local function SetMarqueeRunning(fx, running)
         if not fx:IsVisible() then return end
         fx.Running = true
         runningMarquees[fx] = true
+
         for i = 1, #sweeps do
             local anim = sweeps[i].Anim
+
             if anim and not anim:IsPlaying() then
                 anim:Play()
             end
         end
+
         UpdateTicker()
     else
         if not fx.Running then return end
         fx.Running = false
         runningMarquees[fx] = nil
+
         for i = 1, #sweeps do
             local anim = sweeps[i].Anim
+
             if anim and anim:IsPlaying() then
                 anim:Stop()
             end
         end
+
         UpdateTicker()
     end
 end
@@ -161,12 +165,10 @@ local function CreateMarquee(row)
     fx:SetFrameLevel(row:GetFrameLevel() + 2)
     fx:EnableMouse(false)
     fx:Hide()
-
     fx.RimTop, fx.RimBottom = AddRim(fx), AddRim(fx)
     fx.RimLeft, fx.RimRight = AddRim(fx), AddRim(fx)
     local top, bottom = AddSweep(fx, 'TopSweep'), AddSweep(fx, 'BottomSweep')
     fx.Sweeps = { top, bottom }
-
     -- 两条光带一正一反：上边从左跑到右，下边从右跑到左，像光绕着行转。
     -- 跑多远在LayoutMarquee里按行宽算，这里只给时长和匀速。
     for i = 1, #fx.Sweeps do
@@ -187,19 +189,23 @@ local function CreateMarquee(row)
         LayoutMarquee(self)
         SetMarqueeRunning(self, true)
     end)
+
     fx:SetScript('OnHide', function(self)
         SetMarqueeRunning(self, false)
     end)
 
     LayoutMarquee(fx)
+
     return fx
 end
 
 -- 每次画行按这一行的数据重判：亮就给灯（没有就现造），不亮就藏，行被列表换给别的队伍时灯跟着灭。
 local function ApplyMarquee(row, show)
+
     if show and not Profile:GetExtra('LAONONG_MARQUEE') then
         show = false
     end
+
     local fx = row.MSFLaonongFX
 
     if not show then
@@ -208,6 +214,7 @@ local function ApplyMarquee(row, show)
             fx:Hide()
             SetMarqueeRunning(fx, false)
         end
+
         return
     end
 
@@ -215,15 +222,18 @@ local function ApplyMarquee(row, show)
         fx = CreateMarquee(row)
         row.MSFLaonongFX = fx
     end
+
     if not fx:IsShown() then
         fx:Show()
     end
+
     SetMarqueeRunning(fx, true)
 end
 
 -- 把一个列表当前可见的行重画一遍（FireFormat只重算这一行），灯当场亮/灭。别调列表的Refresh()，会滚回顶部。
 local function RefreshVisible(list)
     if not list then return end
+
     for i = 1, list:GetShownCount() do
         local row = list:GetButton(i)
         if row then row:FireFormat() end

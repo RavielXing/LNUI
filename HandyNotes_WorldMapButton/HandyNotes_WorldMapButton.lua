@@ -1,25 +1,17 @@
-
 local AddOnName, AddOn = ...
-
 local IsAddOnLoaded = C_AddOns and C_AddOns.IsAddOnLoaded or IsAddOnLoaded
 if not IsAddOnLoaded('HandyNotes') then return end
-
 local WorldMapTooltip = WorldMapTooltip or GameTooltip;
-
 local isRetail = WOW_PROJECT_ID == WOW_PROJECT_MAINLINE
 local isClassicEra = WOW_PROJECT_ID == WOW_PROJECT_CLASSIC
 local isForever = WOW_PROJECT_ID == WOW_PROJECT_CAMELOT
-
 local isTBC = WOW_PROJECT_ID == WOW_PROJECT_BURNING_CRUSADE_CLASSIC
 local isWOTLK = WOW_PROJECT_ID == WOW_PROJECT_WRATH_CLASSIC
 local isCATA = WOW_PROJECT_ID == WOW_PROJECT_CATACLYSM_CLASSIC
 local isMOP = WOW_PROJECT_ID == WOW_PROJECT_MISTS_CLASSIC
-
 local L = LibStub("AceLocale-3.0"):GetLocale("HandyNotes_WorldMapButton", false);
-
 local iconDefault = [[Interface\AddOns\]] .. AddOnName .. [[\Buttons\Default]];
 local iconDisabled = [[Interface\AddOns\]] .. AddOnName .. [[\Buttons\Disabled]];
-
 local ButtonName = "HandyNotesWorldMapButton"
 local btn = _G[ButtonName] or CreateFrame("Button", ButtonName, WorldMapFrame, "UIPanelButtonTemplate");
 btn:RegisterForClicks("AnyUp");
@@ -28,6 +20,7 @@ btn:SetText("");
 local function SetIconTexture()
 	local btn = _G[ButtonName]
 	if not btn then return end
+
 	if HandyNotes:IsEnabled() then
 		btn:SetNormalTexture(iconDefault);
 	else
@@ -41,11 +34,13 @@ local function SetIconTooltip(ShowTooltip)
 	if not WorldMapTooltip then return end
 	WorldMapTooltip:Hide();
 	WorldMapTooltip:SetOwner(btn, "ANCHOR_BOTTOMLEFT");
+
 	if HandyNotes:IsEnabled() then
 		WorldMapTooltip:AddLine(L["TEXT_TOOLTIP_HIDE_ICONS"], nil, nil, nil, nil, 1 );
 	else
 		WorldMapTooltip:AddLine(L["TEXT_TOOLTIP_SHOW_ICONS"], nil, nil, nil, nil, 1 );
 	end
+
 	if ShowTooltip then
 		WorldMapTooltip:Show();
 	end
@@ -58,6 +53,7 @@ end
 
 local function btnOnLeave(self, motion)
 	SetIconTexture();
+
 	if WorldMapTooltip then
 		WorldMapTooltip:Hide();
 	end
@@ -105,11 +101,9 @@ end)
 btn:SetScript("OnClick", btnOnClick);
 btn:SetScript("OnEnter", btnOnEnter);
 btn:SetScript("OnLeave", btnOnLeave);
-
 WorldMapFrame:HookScript("OnShow", function(self)
 	local btn = _G[ButtonName]
 	if not btn then return end
-
 	local alignmentFrame = _G.WorldMapFrame
 	local parent = _G.WorldMapFrame
 	local x, y = 0, 0
@@ -121,7 +115,6 @@ WorldMapFrame:HookScript("OnShow", function(self)
 		y = 0;
 	elseif isTBCC then
 		alignmentFrame = _G.WorldMapFrame.MaximizeMinimizeFrame or _G.WorldMapFrameCloseButton or _G.WorldMapFrame;
-
 		parent = _G.WorldMapFrame
 		x = 0;
 		y = 0;
@@ -134,9 +127,8 @@ WorldMapFrame:HookScript("OnShow", function(self)
 		alignmentFrame = _G.WorldMapFrame.MaximizeMinimizeFrame.MinimizeButton or _G.WorldMapFrameCloseButton or _G.WorldMapFrame;
 		parent = alignmentFrame:GetParent();
 		x = 0;
-		y = 0;		
+		y = 0;
 	elseif isForever then
-
 		alignmentFrame = _G.WorldMapFrame.BorderFrame.MaximizeMinimizeFrame or _G.WorldMapFrame;
 		parent = alignmentFrame:GetParent();
 		x = -2;
@@ -147,8 +139,8 @@ WorldMapFrame:HookScript("OnShow", function(self)
 		x = -2;
 		y = 0;
 	end
-	if (not alignmentFrame) or (not parent) then return end
 
+	if (not alignmentFrame) or (not parent) then return end
 	btn:ClearAllPoints();
 	btn:SetPoint("RIGHT", alignmentFrame, "LEFT", -4, 0);  --LNui
 	btn:SetFrameStrata("HIGH");
@@ -192,21 +184,17 @@ WorldMapFrame:HookScript("OnShow", function(self)
 				btn:SetSize(18, 18);
 			end
 		else
-
 		end
 	end
 
 	SetIconTexture();
 	SetIconTooltip(false);
-
 	btn:Show();
-
 end)
 
 local function AddButtonToWorldMapMenu()
 	if (not Menu) then return end
 	if (not MenuUtil) then return end
-
 	local button = MenuUtil.CreateCheckbox(L["TEXT_TOOLTIP_SHOW_ICONS"], IsHandyNotesEnabled, function()
 		if not HandyNotes then return end
 		local db = LibStub("AceDB-3.0"):New("HandyNotesDB", defaults);
@@ -221,7 +209,6 @@ local function AddButtonToWorldMapMenu()
 			profile.enabled = true
 			HandyNotes:Enable();
 		end
-
 	end)
 
 	Menu.ModifyMenu("MENU_WORLD_MAP_TRACKING", function(ownerRegion, rootDescription, contextData)
@@ -229,7 +216,6 @@ local function AddButtonToWorldMapMenu()
 		rootDescription:CreateTitle("地图标记: 选项")--lnui
 		rootDescription:Insert(button)
 	end)
-
 end
 
 if isRetail then

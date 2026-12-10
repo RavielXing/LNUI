@@ -2,17 +2,16 @@ ItemUpgradeTipStringCellTemplateMixin = CreateFromMixins(ItemUpgradeTipCellMixin
 
 function ItemUpgradeTipStringCellTemplateMixin:Init(columnName)
     self.columnName = columnName
-
     self.text:SetJustifyH("LEFT")
 end
 
 function ItemUpgradeTipStringCellTemplateMixin:Populate(rowData, index)
     ItemUpgradeTipCellMixin.Populate(self, rowData, index)
-
     self.text:SetText(rowData[self.columnName])
 end
 
 function ItemUpgradeTipStringCellTemplateMixin:ShowTooltip()
+
     if not self.rowData[self.columnName .. "ItemLink"] and not self.rowData[self.columnName .. "CurrencyId"] and not self.rowData[self.columnName .. "ItemId"] then
         return
     end
@@ -32,6 +31,7 @@ function ItemUpgradeTipStringCellTemplateMixin:ShowTooltip()
 end
 
 function ItemUpgradeTipStringCellTemplateMixin:CancelContinuable()
+
     if self.continuableContainer ~= nil then
         self.continuableContainer:Cancel()
         self.continuableContainer = nil
@@ -48,16 +48,17 @@ function ItemUpgradeTipStringCellTemplateMixin:OnShow()
 end
 
 function ItemUpgradeTipStringCellTemplateMixin:OnEnter()
+
     if ItemUpgradeTipCellMixin.OnEnter ~= nil then
         ItemUpgradeTipCellMixin.OnEnter(self)
     end
 
     self:CancelContinuable()
-
     self:ShowTooltip()
 end
 
 function ItemUpgradeTipStringCellTemplateMixin:OnLeave()
+
     if ItemUpgradeTipCellMixin.OnLeave ~= nil then
         ItemUpgradeTipCellMixin.OnLeave(self)
     end

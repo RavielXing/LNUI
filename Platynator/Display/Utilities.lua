@@ -1,14 +1,14 @@
----@class addonTablePlatynator
 local addonTable = select(2, ...)
-
 addonTable.Display.Utilities = {}
 
 local function GetColor(rgb)
   local color = CreateColorFromRGBHexString(rgb)
+
   return {r = color.r, g = color.g, b = color.b}
 end
 
 function addonTable.Display.Utilities.IsNeutralUnit(unit)
+
   if UnitSelectionType then
     return UnitSelectionType(unit) == 2
   else
@@ -17,6 +17,7 @@ function addonTable.Display.Utilities.IsNeutralUnit(unit)
 end
 
 function addonTable.Display.Utilities.IsUnfriendlyUnit(unit)
+
   if UnitSelectionType then
     return UnitSelectionType(unit) == 1
   else
@@ -31,6 +32,7 @@ end
 if addonTable.Constants.IsRetail or addonTable.Constants.IsForever then
   function addonTable.Display.Utilities.GetUnitDifficulty(unit)
     local rawDifficulty = C_PlayerInfo.GetContentDifficultyCreatureForPlayer(unit)
+
     if rawDifficulty == Enum.RelativeContentDifficulty.Trivial then
       return  "trivial"
     elseif rawDifficulty == Enum.RelativeContentDifficulty.Easy then
@@ -49,6 +51,7 @@ else
   function addonTable.Display.Utilities.GetUnitDifficulty(unit)
     local level = UnitLevel(unit)
     local levelDiff = level - UnitEffectiveLevel("player");
+
     if levelDiff >= 5 or level == -1 then
       return "impossible"
     elseif levelDiff >= 3 then
@@ -62,7 +65,6 @@ else
     end
   end
 end
-
 do
   function addonTable.Display.Utilities.IsInCombatWith(unit)
     return addonTable.Cache:Get(unit, "combat")
@@ -81,33 +83,41 @@ local rejectedInstanceTypes = {
 
 function addonTable.Display.Utilities.IsInRelevantInstance(state)
   local _, baseType = IsInInstance()
+
   if rejectedInstanceTypes[baseType] then
     return false
   end
+
   state = state or {dungeon = true}
   local _, instanceType, difficultyID = GetInstanceInfo()
+
   if state.dungeon and (instanceType == "party") then
     return true
   end
+
   if state.raid and (instanceType == "raid") then
     return true
   end
+
   if state.pvp and (instanceType == "arena" or instanceType == "pvp") then
     return true
   end
+
   if state.delve and difficultyID == 208 then
     return true
   end
+
   return false
 end
 
 local interruptMap
+
 if addonTable.Constants.IsClassic or addonTable.Constants.IsForever then
   interruptMap = {
     ["DEATHKNIGHT"] = {47528},
-    ["WARRIOR"] = {1672, --[[Shield Bash, ranks 3-1]] 1671, 72, 6552},
+    ["WARRIOR"] = {1672,  1671, 72, 6552},
     ["WARLOCK"] = {19647, 89766},
-    ["SHAMAN"] = {57994, --[[Earth Shock, ranks 10-1:]] 49231, 49230, 25454, 10414, 10413, 10412, 8046, 8045, 8044, 8042},
+    ["SHAMAN"] = {57994,  49231, 49230, 25454, 10414, 10413, 10412, 8046, 8045, 8044, 8042},
     ["ROGUE"] = {1769, 1768, 1767, 1766},
     ["PRIEST"] = {15487},
     ["PALADIN"] = {31935, 96231},
@@ -135,38 +145,26 @@ else
 end
 
 local executeMap = {
-  -- Hunter
   [5331] = 0.2,
-  -- Warrior (Retail)
-  [163201] = 0.2, -- (Arms/Prot)
-  [5308] = 0.2, -- (Fury)
-  [281001] = 0.35, -- (Massacre, Arms/Prot)
-  [206315] = 0.35, -- (Massacre, Fury)
-  -- Monk (Retail)
+  [163201] = 0.2,
+  [5308] = 0.2,
+  [281001] = 0.35,
+  [206315] = 0.35,
   [322109] = 0.15,
-  --Priest (Retail)
   [32379] = 0.2,
-  [392507] = 0.35, -- (Deathspeaker)
-  -- Death Knight (Retail)
+  [392507] = 0.35,
   [343294] = 0.35,
-  -- Rogue
   [328085] = 0.35,
-  -- Warlock
-  [388667] = 0.2, -- Drain soul
-  [17877] = 0.2, -- Shadowburn
-  [234876] = 0.35, -- Death's Embrace
-
-  --Warrior (Classic ranks)
+  [388667] = 0.2,
+  [17877] = 0.2,
+  [234876] = 0.35,
   [20658] = 0.2,
   [20661] = 0.2,
   [20662] = 0.2,
-  -- Hunter (Classic ranks)
   [53351] = 0.2,
   [61005] = 0.2,
   [61006] = 0.2,
-  -- Monk (MoP)
   [115080] = 0.1,
-  -- Paladin (Classic ranks)
   [24275] = 0.2,
   [24274] = 0.2,
   [24239] = 0.2,
@@ -176,7 +174,7 @@ local executeMap = {
 }
 
 if addonTable.Constants.IsRetail then
-  executeMap[2948] = 0.3 -- Mage: Scorch (critical strike)
+  executeMap[2948] = 0.3
 end
 
 local sootheSpells = {
@@ -184,26 +182,22 @@ local sootheSpells = {
   374346,
   19801,
   5938,
-
-  -- Arcane Torrent (Blood Elf Racial)
   28730, 25046, 202719, 129597, 80483, 69179, 155145, 50613, 232633
 }
-
 local executeCurve = C_CurveUtil.CreateColorCurve()
 executeCurve:SetType(Enum.LuaCurveType.Step)
-
 local currentInterrupt = {}
 local currentExecute = 0
 local isSootheAvailable = false
 do
   local class = UnitClassBase("player")
   local interruptSpells = interruptMap[class] or {}
-
   local frame = CreateFrame("Frame")
   frame:RegisterEvent("PLAYER_LOGIN")
   frame:RegisterEvent("SPELLS_CHANGED")
   frame:SetScript("OnEvent", function()
     currentInterrupt = {}
+
     for _, s in ipairs(interruptSpells) do
       if C_SpellBook.IsSpellKnownOrInSpellBook(s) or C_SpellBook.IsSpellKnownOrInSpellBook(s, Enum.SpellBookSpellBank.Pet) then
         table.insert(currentInterrupt, s)
@@ -211,6 +205,7 @@ do
     end
 
     currentExecute = 0
+
     for s, amount in pairs(executeMap) do
       if C_SpellBook.IsSpellKnown(s) then
         currentExecute = math.max(amount, currentExecute)
@@ -218,6 +213,7 @@ do
     end
 
     isSootheAvailable = false
+
     for _, spellID in ipairs(sootheSpells) do
       if C_SpellBook.IsSpellKnown(spellID) then
         isSootheAvailable = true
@@ -230,16 +226,18 @@ end
 function addonTable.Display.Utilities.GetInterruptSpells()
   return currentInterrupt
 end
-
 do
   local duration
   local lastDurationTime = 0
+
   function addonTable.Display.Utilities.GetInterruptSpellPriority()
     local interrupt = currentInterrupt[1]
+
     if interrupt and lastDurationTime ~= GetTime() then
       duration = C_Spell.GetSpellCooldownDuration(interrupt, true)
       lastDurationTime = GetTime()
     end
+
     return interrupt, duration
   end
 end
@@ -263,6 +261,7 @@ if addonTable.Constants.IsRetail or addonTable.Constants.IsForever then
     frame:RegisterEvent("NAME_PLATE_UNIT_REMOVED")
     frame:RegisterEvent("QUEST_LOG_UPDATE")
     frame:SetScript("OnEvent", function(_, event, unit)
+
       if event == "NAME_PLATE_UNIT_REMOVED" then
         questData[unit] = nil
       elseif event == "QUEST_LOG_UPDATE" then
@@ -281,28 +280,36 @@ if addonTable.Constants.IsRetail or addonTable.Constants.IsForever then
   local playerGUID = UnitGUID("player")
 
   function addonTable.Display.Utilities.GetQuestInfo(unit)
+
     if questData[unit] then
       return questData[unit]
     end
+
     if addonTable.Display.Utilities.IsInRelevantInstance({dungeon = true, raid = true, pvp = true}) or C_Secrets.ShouldUnitIdentityBeSecret(unit) then
       questData[unit] = {}
+
       return questData[unit]
     end
 
     local info = C_TooltipInfo.GetUnit(unit)
+
     if info then
       local lines = tFilter(info.lines, function(l)
         return questLineTypes[l.type]
       end, true)
       local data = {}
       local ignoreUntilTitle = false
+
       for _, l in ipairs(lines) do
         if not ignoreUntilTitle and l.type == Enum.TooltipDataLineType.QuestObjective then
           local count1, count2 = l.leftText:match("(%d+)%/(%d+)")
+
           if count1 ~= count2 then
             table.insert(data, count1 .. "/" .. count2)
           end
+
           local percent = l.leftText:match("(%d+)%%")
+
           if percent and percent ~= "100" then
             table.insert(data, percent .. "%")
           end
@@ -316,6 +323,7 @@ if addonTable.Constants.IsRetail or addonTable.Constants.IsForever then
           end
         end
       end
+
       questData[unit] = data
     else
       questData[unit] = {}
@@ -332,7 +340,6 @@ else
   end)
 
   local QuestieTooltips
-
   addonTable.Utilities.OnAddonLoaded("Questie", function()
     Questie.API.RegisterOnReady(function()
       QuestieTooltips = QuestieLoader:ImportModule("QuestieTooltips")
@@ -345,48 +352,60 @@ else
   end)
 
   function addonTable.Display.Utilities.GetQuestInfo(unit)
+
     if not Questie or not Questie.API.isReady then
       return {}
     end
 
     local npcID = UnitGUID(unit):match("Creature%-%d+%-%d+%-%d+%-%d+%-(%d+)")
+
     if not npcID then
       return {}
     end
+
     local status = pcall(function()
       local data = QuestieTooltips.lookupByKey["m_" .. npcID]
+
       if data then
         local result = {}
+
         for _, tooltip in pairs(data) do
           if not tooltip.name then
             local objective = tooltip.objective
+
             if objective.Collected ~= objective.Needed then
               table.insert(result, objective.Collected .. "/" .. objective.Needed)
             end
           end
         end
+
         questData[unit] = result
       end
     end)
+
     if not status then
       questData[unit] = {Questie.API.GetQuestObjectiveIconForUnit(UnitGUID(unit)) ~= nil and "" or nil}
     end
+
     return questData[unit] or {}
   end
-
 end
 
 function addonTable.Display.Utilities.TintAutoColors(autoColors, mod)
+
   if mod.r ~= 1 or mod.g ~= 1 or mod.b ~= 1 then
     local modColors = CopyTable(autoColors)
+
     for _, s in ipairs(modColors) do
       for l, c in pairs(s.colors) do
         s.colors[l] = {r = mod.r * c.r, g = mod.g * c.g, b = mod.b * c.b, a = mod.a}
       end
+
       if s.kind == "classColors" then
         for class, c in pairs(RAID_CLASS_COLORS) do
           s.colors[class] = {r = mod.r * c.r, g = mod.g * c.g, b = mod.b * c.b, a = mod.a}
         end
+
         s.colors.class = CopyTable(mod)
       end
     end
@@ -394,14 +413,12 @@ function addonTable.Display.Utilities.TintAutoColors(autoColors, mod)
     return modColors
   end
 end
-
 do
   local roleType = {
     Damage = 1,
     Healer = 2,
     Tank = 3,
   }
-
   local role = roleType.Damage
   local isTank = false
   local rangeLimit = 0
@@ -409,7 +426,6 @@ do
   local specializationID = 0
   local harmChecker, harmMeleeChecker
   local _, playerClass = UnitClass("player")
-
   local RangeCheck = LibStub("LibRangeCheck-3.0")
   RangeCheck.RegisterCallback("Platynator", RangeCheck.CHECKERS_CHANGED, function()
     harmChecker = RangeCheck:GetHarmMaxChecker(addonTable.Display.Utilities.GetRangedLimit() or RangeCheck.MeleeRange) or function() return nil end
@@ -417,12 +433,12 @@ do
   end)
 
   local isDiscovery = C_Seasons and C_Seasons.GetActiveSeason() == Enum.SeasonID.SeasonOfDiscovery or false
-
   local GetPlayerRole
+
   if addonTable.Constants.IsEra or addonTable.Constants.IsBC or addonTable.Constants.IsWrath then
     GetPlayerRole = function()
-      -- we're in classic
       local form = GetShapeshiftForm()
+
       if (playerClass == "WARRIOR" and form == 2) or (playerClass == "DRUID" and form == 1) then
         return roleType.Tank
       elseif playerClass == "PALADIN" and (
@@ -437,23 +453,23 @@ do
       elseif isDiscovery and playerClass == "ROGUE" and C_UnitAuras.GetUnitAuraBySpellID("player", 400014) then
         return roleType.Tank
       end
+
       return roleType.Damage
     end
-
   elseif addonTable.Constants.IsForever then
     local roleMap = {
       ["DAMAGER"] = roleType.Damage,
       ["TANK"] = roleType.Tank,
       ["HEALER"] = roleType.Healer,
     }
-
     GetPlayerRole = function()
+
       if UnitHasEffectivelyTankAura("player") then
         return roleType.Tank
       end
+
       return roleMap[UnitGroupRolesAssigned("player")] or roleType.Damage
     end
-
   else
     local roleMap = {
       ["DAMAGER"] = roleType.Damage,
@@ -468,10 +484,12 @@ do
   end
 
   local function AssignRange(isPEW)
+
     if addonTable.Constants.IsEra or addonTable.Constants.IsBC or addonTable.Constants.IsWrath or addonTable.Constants.IsForever then
       rangeLimit = addonTable.Constants.DefaultRange[playerClass]
     else
       rangeLimit = addonTable.Constants.DefaultRange[specializationID]
+
       for spellID, range in pairs(addonTable.Constants.RangeModifier) do
         if C_SpellBook.IsSpellKnown(spellID) then
           rangeLimit = range
@@ -479,10 +497,9 @@ do
         end
       end
     end
+
     local newHarmChecker = RangeCheck:GetHarmMaxChecker(addonTable.Display.Utilities.GetRangedLimit() or RangeCheck.MeleeRange)
     local newHarmMeleeChecker = RangeCheck:GetHarmMaxChecker(RangeCheck.MeleeRange)
-
-    -- Avoid overwriting harm checker when changing zone
 
     if newHarmChecker or not isPEW and not newHarmChecker or not harmChecker then
       harmChecker = newHarmChecker or function() return false end
@@ -495,6 +512,7 @@ do
 
   local function UpdateAuraFilters()
     local allFilters = addonTable.Config.Get(addonTable.Config.Options.AURA_FILTERS)
+
     if not allFilters[specializationID] then
       allFilters[specializationID] = {
         buffs = { include = {}, exclude = {}, includeAllPlayers = {} },
@@ -539,11 +557,11 @@ do
   end
 
   function addonTable.Display.Utilities.MigrateAuraFilters()
+
     if specializationID then
       UpdateAuraFilters()
     end
   end
-
   do
     local specializationMonitor = CreateFrame("Frame")
 
@@ -553,25 +571,24 @@ do
       elseif playerClass == "PALADIN" or isDiscovery and (playerClass == "SHAMAN" or playerClass == "WARLOCK" or playerClass == "ROGUE") then
         specializationMonitor:RegisterUnitEvent("UNIT_AURA", "player")
       end
-
     elseif addonTable.Constants.IsForever then
       if playerClass == "WARRIOR" or playerClass == "DRUID" then
         specializationMonitor:RegisterEvent("UPDATE_SHAPESHIFT_FORM")
       elseif playerClass == "PALADIN" then
         specializationMonitor:RegisterUnitEvent("UNIT_AURA", "player")
       end
+
       specializationMonitor:RegisterEvent("PLAYER_ROLES_ASSIGNED")
       specializationMonitor:RegisterEvent("GROUP_ROSTER_UPDATE")
-
     elseif C_EventUtils.IsEventValid("PLAYER_SPECIALIZATION_CHANGED") then
       specializationMonitor:RegisterEvent("PLAYER_SPECIALIZATION_CHANGED")
     end
 
     specializationMonitor:RegisterEvent("PLAYER_ENTERING_WORLD")
     specializationMonitor:RegisterEvent("SPELLS_CHANGED")
-
     specializationMonitor:SetScript("OnEvent", function(_, e)
       local triggerEvent = false
+
       if not (addonTable.Constants.IsEra or addonTable.Constants.IsBC or addonTable.Constants.IsWrath or addonTable.Constants.IsForever) then
         local specIndex = C_SpecializationInfo.GetSpecialization() or lastSpecializationIndex
         triggerEvent = specIndex ~= lastSpecializationIndex
@@ -584,6 +601,7 @@ do
 
       if e ~= "SPELLS_CHANGED" then
         local newRole = GetPlayerRole()
+
         if newRole ~= role then
           role = newRole
           isTank = role == roleType.Tank
@@ -614,6 +632,7 @@ do
   end
 
   function addonTable.Display.Utilities.GetSpecializationID()
+
     if specializationID == 0 then
       local specIndex = C_SpecializationInfo.GetSpecialization() or lastSpecializationIndex
       lastSpecializationIndex = specIndex
@@ -626,9 +645,9 @@ do
     end
   end
 end
-
 do
   local HasMana
+
   if UnitHasPowerType then
     HasMana = function(unit)
       return UnitHasPowerType(unit, Enum.PowerType.Mana)
@@ -640,7 +659,6 @@ do
   end
 
   local maxLevel = GetMaxLevelForExpansionLevel(GetMaximumExpansionLevel())
-
   local instanceTracker = CreateFrame("Frame")
   instanceTracker:RegisterEvent("PLAYER_ENTERING_WORLD")
   instanceTracker:RegisterEvent("PLAYER_LEVEL_UP")
@@ -648,11 +666,9 @@ do
   instanceTracker:RegisterEvent("INSTANCE_GROUP_SIZE_CHANGED")
   instanceTracker:SetScript("OnEvent", function(_, event)
     local inInstance = addonTable.Display.Utilities.IsInRelevantInstance({dungeon = true, raid = true, delve = true, pvp = true})
-
     local inRaid = addonTable.Display.Utilities.IsInRelevantInstance({raid = true})
     local inDungeon = addonTable.Display.Utilities.IsInRelevantInstance({dungeon = true})
     local inDelve = addonTable.Display.Utilities.IsInRelevantInstance({delve = true})
-
     local _, _, _, _, _, _, _, _, _, lfgDungeonID = GetInstanceInfo()
     if PLATYNATOR_LAST_INSTANCE == nil
       or inInstance ~= PLATYNATOR_LAST_INSTANCE.inInstance
@@ -665,6 +681,7 @@ do
         inDelve = inDelve,
         inDungeon = inDungeon,
       }
+
       if lfgDungeonID and addonTable.Display.Utilities.IsInRelevantInstance({dungeon = true}) then
         PLATYNATOR_LAST_INSTANCE.level = maxLevel
       else
@@ -682,8 +699,8 @@ do
     elite = true,
     rare = true,
   }
-
   local GetDungeonEliteType, GetRaidEliteType
+
   if addonTable.Constants.IsRetail then
     local levelTracker = CreateFrame("Frame")
     levelTracker:RegisterEvent("NAME_PLATE_UNIT_ADDED")
@@ -699,6 +716,7 @@ do
       then
         local level = UnitLevel(unit)
         local prev = PLATYNATOR_LAST_INSTANCE.level
+
         if level < prev and level > 0 then
           PLATYNATOR_LAST_INSTANCE.level = level
           addonTable.CallbackRegistry:TriggerEvent("DungeonLevelUpdate")
@@ -709,9 +727,11 @@ do
     GetDungeonEliteType = function(unit, casterOverride, enabled)
       enabled = enabled or defaultEnabled
       local classification = UnitClassification(unit)
+
       if classification == "elite" then
         local level = UnitEffectiveLevel(unit)
         local dungeonLevel = PLATYNATOR_LAST_INSTANCE.level
+
         if level == dungeonLevel + 1 and enabled.miniboss then
           return "miniboss"
         elseif ((level == dungeonLevel + 2) or level == -1) and enabled.boss then
@@ -727,9 +747,11 @@ do
     GetRaidEliteType = function(unit, casterOverride, enabled)
       enabled = enabled or defaultEnabled
       local classification = UnitClassification(unit)
+
       if classification == "elite" then
         local level = UnitEffectiveLevel(unit)
         local dungeonLevel = PLATYNATOR_LAST_INSTANCE.level
+
         if (level == -1 or UnitIsBossMob and UnitIsBossMob(unit)) and enabled.boss then
           return "boss"
         elseif level >= dungeonLevel + 2 and enabled.miniboss then
@@ -745,8 +767,10 @@ do
     GetDungeonEliteType = function(unit, casterOverride, enabled)
       enabled = enabled or defaultEnabled
       local classification = UnitClassification(unit)
+
       if classification == "elite" then
         local level = UnitEffectiveLevel(unit)
+
         if level == -1 and enabled.boss then
           return "boss"
         else
@@ -760,8 +784,10 @@ do
     GetRaidEliteType = function(unit, casterOverride, enabled)
       enabled = enabled or defaultEnabled
       local classification = UnitClassification(unit)
+
       if classification == "elite" then
         local level = UnitEffectiveLevel(unit)
+
         if level == -1 and enabled.boss then
           return "boss"
         else
@@ -774,6 +800,7 @@ do
   end
 
   function addonTable.Display.Utilities.GetEliteType(...)
+
     if PLATYNATOR_LAST_INSTANCE.inRaid then
       return GetRaidEliteType(...)
     else
@@ -784,10 +811,12 @@ do
   function addonTable.Display.Utilities.GetDelveType(unit, enabled)
     enabled = enabled or defaultEnabled
     local classification = UnitClassification(unit)
+
     if classification == "elite" then
       local level = UnitEffectiveLevel(unit)
       local dungeonLevel = PLATYNATOR_LAST_INSTANCE.level
       local isRetail = addonTable.Constants.IsRetail
+
       if (isRetail and level == dungeonLevel + 2 or level == -1) and enabled.boss then
         return "boss"
       else
@@ -802,7 +831,6 @@ do
     end
   end
 end
-
 do
   local groupTracker = CreateFrame("Frame")
   groupTracker:RegisterEvent("PLAYER_ENTERING_WORLD")
@@ -810,12 +838,11 @@ do
   groupTracker:RegisterEvent("GROUP_ROSTER_UPDATE")
   groupTracker:RegisterEvent("PLAYER_SPECIALIZATION_CHANGED")
   groupTracker:RegisterEvent("UNIT_PET")
-
   local knownTanksAndPetsMap = {}
   local knownTanksAndPetsList = {}
-
   groupTracker:SetScript("OnEvent", function(_, event, unit)
     local inRaid = IsInRaid()
+
     if event == "PLAYER_SPECIALIZATION_CHANGED" then
       if inRaid and unit:match("^raid") or not inRaid and unit:match("^party") then
         local role = UnitGroupRolesAssigned(unit)
@@ -823,6 +850,7 @@ do
       end
     elseif event == "UNIT_PET" then
       local petUnit
+
       if inRaid and unit:match("^raid") then
         petUnit = "raidpet" .. unit:gsub("raid", "")
       elseif not inRaid and unit:match("^party") then
@@ -830,13 +858,16 @@ do
       elseif not inRaid and unit == "player" then
         petUnit = "pet"
       end
+
       if petUnit then
         knownTanksAndPetsMap[petUnit] = UnitExists(petUnit) or nil
       end
     elseif inRaid then
       knownTanksAndPetsMap = {}
+
       for i = 1, 40 do
         local playerUnit = "raid" .. i
+
         if not UnitIsUnit(playerUnit, "player") then
           local role = UnitGroupRolesAssigned(playerUnit)
           local isAssigned = GetPartyAssignment("MAINTANK", playerUnit) or GetPartyAssignment("MAINASSIST", playerUnit)
@@ -847,6 +878,7 @@ do
       end
     else
       knownTanksAndPetsMap = {}
+
       for i = 1, 4 do
         local playerUnit = "party" .. i
         local role = UnitGroupRolesAssigned(playerUnit)
@@ -855,6 +887,7 @@ do
         local petUnit = "partypet" .. i
         knownTanksAndPetsMap[petUnit] = UnitExists(petUnit) or nil
       end
+
       knownTanksAndPetsMap["pet"] = UnitExists("pet") or nil
     end
 
@@ -865,26 +898,21 @@ do
     return knownTanksAndPetsList
   end
 end
-
 do
   local encounterID
   local showEnergy = true
-
   local encountersForNoEnergy = {
-    -- Midnight: Magister's Terrace
-    [3073] = true, -- Gemellus
-    [3074] = true, -- Degentrius
-    -- Midnight: Maisara Caverns
-    [3212] = true, -- Muro'jin
-    [3213] = true, -- Vordaza
-    -- Draenor: Skyreach
-    [1698] = true, -- Ranjit
+    [3073] = true,
+    [3074] = true,
+    [3212] = true,
+    [3213] = true,
+    [1698] = true,
   }
-
   local encounterTracker = CreateFrame("Frame")
   encounterTracker:RegisterEvent("ENCOUNTER_START")
   encounterTracker:RegisterEvent("ENCOUNTER_END")
   encounterTracker:SetScript("OnEvent", function(_, event, newEncounterID)
+
     if event == "ENCOUNTER_START" then
       encounterID = newEncounterID
       showEnergy = encountersForNoEnergy[encounterID] == nil
@@ -900,7 +928,6 @@ do
     return showEnergy
   end
 end
-
 do
   local auraFormatter = C_StringUtil.CreateNumericRuleFormatter()
   auraFormatter:SetBreakpoints({
@@ -928,7 +955,6 @@ do
       }
     }
   })
-
   local auraPlainFormatter = C_StringUtil.CreateNumericRuleFormatter()
   auraPlainFormatter:SetBreakpoints({
     {
@@ -954,7 +980,6 @@ do
     return auraFormatter, auraPlainFormatter
   end
 end
-
 do
   local curve = C_CurveUtil.CreateCurve()
   curve:AddPoint(0.9999999, 1)
@@ -964,7 +989,6 @@ do
     return curve
   end
 end
-
 do
   local inInstanceOrParty = false
   local inInstance = false

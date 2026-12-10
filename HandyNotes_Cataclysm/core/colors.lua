@@ -1,6 +1,4 @@
-
 local _, ns = ...
-
 ns.COLORS = {
     Blue = 'FF0066FF',
     Bronze = 'FFCD7F32',
@@ -13,12 +11,10 @@ ns.COLORS = {
     Silver = 'FFC4D4E4',
     White = 'FFFFFFFF',
     Yellow = 'FFFFFF00',
-
     Heirloom = 'FF00CCFF',
     NPC = 'FFFFFD00',
     Spell = 'FF71D5FF'
 }
-
 ns.color = {}
 ns.status = {}
 
@@ -32,9 +28,12 @@ end
 ns.getARGB = function(color, mul)
     local c = ns.COLORS[color] or 'FFFF00FF'
     local argb = {}
+
     for k, v in pairs({c:match('(%x%x)(%x%x)(%x%x)(%x%x)')}) do
         argb[k] = tonumber(v, 16) / 255 * (mul or 1)
     end
+
     local _, r, g, b = unpack(argb)
+
     return r, g, b
 end

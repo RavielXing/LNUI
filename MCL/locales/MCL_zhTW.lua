@@ -1,6 +1,7 @@
 local MCL, core = ...
 local AceLocale = LibStub("AceLocale-3.0")
 local L = AceLocale:NewLocale("MCL", "zhTW")
+
 if L then
     L["12.0.5 - What's New?"] = "12.0.5 - 新內容？"
     L["12.0.7 - What's New?"] = "12.0.7 - 新內容？"
@@ -193,8 +194,6 @@ if L then
     L["Haranir"] = "哈拉尼爾"
     L["Showdowns"] = "Showdowns"
     L["Midsummer Fire Festival"] = "仲夏火焰節"
-
-    
     L["Ctrl + Right Click to pin uncollected mounts"] = "Ctrl + 右鍵 標記未收藏的坐騎"
     L["Mount Collection Log Settings"] = "坐騎收集日誌設定"
     L["Main Window Options"] = "主視窗選項"
@@ -263,8 +262,6 @@ if L then
     L["How to Use Pinned Mounts"] = "如何使用標記坐騎"
     L["Pin Instructions"] = "• 右鍵任意坐騎圖示以標記/取消標記\n• 標記的坐騎會顯示在此分頁中方便查看\n• 使用標記坐騎來追蹤你的最愛或目標\n• 標記的坐騎上會顯示標記圖示\n• 標記的坐騎會跨遊戲時段保存"
     L["Pin Instructions Text"] = "|cffFF8800|TInterface\\GossipFrame\\AvailableQuestIcon:0:0:0:0:32:32:0:32:0:32|t Ctrl + 右鍵|r 收藏未獲得的坐騎"
-    
-    
     L["Settings"] = "設定"
     L["Theme"] = "主題"
     L["Display Options"] = "顯示選項"
@@ -286,7 +283,6 @@ if L then
     L["Reload Now"] = "立即重新載入"
     L["Later"] = "稍後"
     L["About"] = "關於"
-
     L["Collection Toast"] = "收藏通知"
     L["Toast Sound"] = "通知音效"
     L["Unlock Toast Position"] = "解鎖通知位置"
@@ -309,8 +305,6 @@ if L then
     L["Section Complete Sound"] = "分類完成音效"
     L["mounts collected"] = "坐騎已收集"
     L["Legendary!"] = "傳說！"
-
-    
     L["Source:"] = "來源："
     L["Drop Rate:"] = "掉落率："
     L["NPC:"] = "NPC："
@@ -318,25 +312,18 @@ if L then
     L["Coords:"] = "座標："
     L["Attempts:"] = "嘗試次數："
     L["Faction:"] = "陣營："
-
-    
     L["Current Zone"] = "當前區域"
     L["Waypoint"] = "路徑點"
     L["collected"] = "已收集"
     L["Attempts"] = "嘗試次數"
     L["No drop mounts found for this zone."] = "未找到此區域的Rarity坐騎。"
-
-    
     L["Zone Alert"] = "區域提醒"
     L["Zone Alert Toast"] = "區域提醒"
     L["more"] = "更多"
-
     L["Simple Armory"] = "Simple Armory"
     L["Copy your Simple Armory profile link"] = "複製你的 Simple Armory 個人連結"
     L["Data for Azeroth"] = "Data for Azeroth"
     L["Copy your Data for Azeroth profile link"] = "複製你的 Data for Azeroth 個人連結"
-
-    
     L["Sort:"] = "排序："
     L["Default"] = "預設"
     L["Name A-Z"] = "名稱 A-Z"
@@ -348,8 +335,6 @@ if L then
     L["Filter Collected"] = "篩選已收集"
     L["Currently hiding collected mounts.\nClick to show all mounts."] = "目前隱藏已收集的坐騎。\n點擊以顯示所有坐騎。"
     L["Currently showing all mounts.\nClick to hide collected mounts."] = "目前顯示所有坐騎。\n點擊以隱藏已收集的坐騎。"
-
-    
     L["Report Issue"] = "問題回報"
     L["Report a missing or incorrect mount"] = "回報缺少或不正確的坐騎"
     L["Report"] = "回報"
@@ -358,13 +343,9 @@ if L then
     L["Wowhead"] = "Wowhead"
     L["Click to copy Wowhead URL"] = "點擊複製 Wowhead 連結"
     L["Click to copy"] = "點擊複製"
-
-    
     L["Reputation Mounts"] = "聲望坐騎"
     L["Can Afford"] = "可購買"
     L["Only show mounts you have the currency/gold to purchase right now."] = "只顯示你目前有足夠貨幣/金幣購買的坐騎。"
-
-    
     L["About MCL"] = "關於 MCL"
     L["Version:"] = "版本："
     L["Data Disclaimer"] = "數據聲明"
@@ -374,8 +355,6 @@ if L then
     L["Credits"] = "製作人員"
     L["CREDITS_BODY"] = "由 |cFF1FB7EBCamyam|r 開發\n\n數據來源：Wowhead、wago.tools 及社群貢獻。\n感謝所有提交修正和回報的玩家！"
     L["LibSharedMedia not available"] = "LibSharedMedia 不可用"
-
-    
     L["%s\nwants to compare mount collections."] = "%s\n想要比較坐騎收藏。"
     L["Auto-declining in %ds"] = "將在 %d 秒後自動拒絕"
     L["Select a player to compare with:"] = "選擇要比較的玩家："
@@ -392,8 +371,6 @@ if L then
     L["Declined"] = "已拒絕"
     L["%s declined the compare request."] = "%s 拒絕了比較請求。"
     L["%s did not respond.\nThey may not have the compare feature."] = "%s 沒有回應。\n對方可能沒有比較功能。"
-
-    
     L["Mount information not available"] = "坐騎資訊不可用"
     L["Instructions"] = "說明"
     L["Collapse Instructions"] = "收合說明"
@@ -407,8 +384,6 @@ if L then
     L["Cost:"] = "費用："
     L["LMB: rotate | RMB: pan | Scroll: zoom | MMB: reset"] = "左鍵：旋轉 | 右鍵：平移 | 滾輪：縮放 | 中鍵：重設"
     L["3D Model not available"] = "3D 模型不可用"
-
-    
     L["MCL Zone Mounts"] = "MCL 區域坐騎"
     L["Open the World Map to a zone."] = "開啟世界地圖到某個區域。"
     L["No mounts found for this zone."] = "未找到此區域的坐騎。"
@@ -416,12 +391,8 @@ if L then
     L["Preview"] = "預覽"
     L["Collapse"] = "收合"
     L["MCL - Mount Details"] = "MCL  -  坐騎詳情"
-
-    
     L["Collected"] = "已收集"
     L["Not Collected"] = "未收集"
-
-    
     L["MCL Guide"] = "MCL 指南"
     L["%s mount(s) in zone"] = "%s 個區域坐騎"
     L["Click to collapse"] = "點擊以收合"
@@ -442,9 +413,6 @@ if L then
     L["Ctrl+Click to preview"] = "Ctrl+點擊以預覽"
     L["ON"] = "開"
     L["OFF"] = "關"
-
-
-    
     L["No affordable mounts found. Uncheck 'Can Afford' to see all unlocked mounts."] = "未找到可購買的坐騎。取消勾選「可購買」以查看所有解鎖的坐騎。"
     L["No unlocked uncollected reputation mounts found."] = "未找到解鎖且未收集的聲望坐騎。"
     L["%d unlocked uncollected"] = "%d 個已解鎖未收集"
@@ -460,8 +428,6 @@ if L then
     L["Unknown Item"] = "未知物品"
     L["%d result"] = "%d 個結果"
     L["%d results"] = "%d 個結果"
-
-    
     L["Compare"] = "比較"
     L["Compare Collections"] = "比較收藏"
     L["Compare your mount collection with a party or raid member"] = "與隊伍或團隊成員比較你的坐騎收藏"
@@ -474,8 +440,6 @@ if L then
     L["Requesting"] = "請求中"
     L["Waiting for %s to respond"] = "等待 %s 回應"
     L["Receiving data from %s (%s)"] = "正在接收來自 %s 的資料 (%s)"
-
-    
     L["Ctrl+C:"] = "Ctrl+C："
     L["Mount off requires a target"] = "坐騎對比需要一個目標"
     L["Click to view achievement"] = "點擊查看成就"
@@ -484,13 +448,9 @@ if L then
     L["In progress"] = "進行中"
     L["(Done)"] = "（已完成）"
     L["(Completed)"] = "（已完成）"
-
-    
     L["Mount Collection – Party Check"] = "坐騎收藏 – 隊伍檢查"
     L["No other MCL users responded."] = "沒有其他 MCL 使用者回應。"
     L["Scanning group for MCL users..."] = "正在掃描隊伍中的 MCL 使用者..."
-
-    
     L["MCL_HELP_HEADER"] = "坐騎收藏紀錄指令："
     L["MCL_HELP_SHOW"] = "顯示你的坐騎收藏紀錄"
     L["MCL_HELP_ICON"] = "切換小地圖圖示"
@@ -500,13 +460,9 @@ if L then
     L["MCL_HELP_COMPARE_CLEAR"] = "退出比較模式"
     L["MCL_HELP_HELP"] = "顯示指令"
     L["MCL_SEARCH_FOUND"] = "找到 '%s' 位於 %s > %s"
-
-    
     L["[MCL] Mount data not fully loaded"] = "[MCL] 坐騎資料尚未完全載入"
     L["Try reloading UI or restarting game"] = "請嘗試重新載入介面或重啟遊戲"
     L["[MCL] Mount data not available"] = "[MCL] 坐騎資料不可用"
-
-    
     L["MCL  -  %s"] = "MCL  -  %s"
     L["Left-click: Open mount details"] = "左鍵：查看坐騎詳情"
     L["Right-click: Set waypoint"] = "右鍵：設定路徑點"
@@ -514,8 +470,6 @@ if L then
     L["MCL_GUIDE_PANEL_WILL_SHOW"] = "開啟地圖時將顯示面板。"
     L["MCL_GUIDE_PANEL_ENABLED"] = "面板已啟用——開啟地圖即可查看。"
     L["MCL_GUIDE_PANEL_HIDDEN"] = "面板已隱藏。"
-
-    
     L["Source"] = "來源"
     L["Drop Chance"] = "掉落機率"
     L["(rare!)"] = "（稀有！）"
@@ -601,8 +555,6 @@ if L then
     L["Mount"] = "坐騎"
     L["Spell"] = "法術"
     L["Item"] = "物品"
-
-    
     L["Hated"] = "仇恨"
     L["Hostile"] = "敵對"
     L["Unfriendly"] = "不友善"
@@ -622,8 +574,6 @@ if L then
     L["Friendship:"] = "友好度："
     L["Renown:"] = "名望："
     L["Reputation:"] = "聲望："
-
-    
     L["Rare / NPC Drop"] = "稀有怪/NPC掉落"
     L["Boss Drop"] = "首領掉落"
     L["Zone Drop"] = "區域掉落"
@@ -659,16 +609,12 @@ if L then
     L["Achievement Reward"] = "成就獎勵"
     L["%s Reward"] = "%s獎勵"
     L["Item %d"] = "物品 %d"
-
-    
     L["Heroic"] = "英雄"
     L["Normal"] = "普通"
     L["Mythic"] = "傳奇"
     L["LFR"] = "隨機團隊"
     L["Mythic+"] = "傳奇+"
     L["TW Raid"] = "時光漫遊團隊"
-
-    
     L["Dragon Isles"] = "龍島"
     L["Khaz Algar"] = "卡茲阿爾加"
     L["Kul Tiras / Zandalar"] = "庫爾提拉斯 / 贊達拉"
@@ -682,16 +628,10 @@ if L then
     L["Holiday Event"] = "節日活動"
     L["Promotional"] = "促銷"
     L["Various"] = "各地"
-
-    
     L["Gold"] = "金幣"
     L["Conquest"] = "征服點數"
     L["Residual Memories"] = "殘餘記憶"
     L["Currency"] = "貨幣"
-
-
-
-    
     L["Bonus Rewards"] = "額外獎勵"
     L["January"] = "1月"
     L["February"] = "2月"

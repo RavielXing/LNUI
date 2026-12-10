@@ -1,34 +1,32 @@
 local REVISION = 36;
+
 if (type(AzOptionsFactory) == "table") and (AzOptionsFactory.vers >= REVISION) then
 	return;
 end
 
 AzOptionsFactory = AzOptionsFactory or {};
 local azof = AzOptionsFactory;
-
 azof.vers = REVISION;
 azof.objectNameCount = azof.objectNameCount or {};
 azof.__index = azof;
-
 azof.objects = {};
-
 local PARENT_MOD_NAME = "TipTac";
-
 local LibFroznFunctions = LibStub:GetLibrary("LibFroznFunctions-1.0");
-
 local ReturnZeroMeta = { __index = function() return 0; end };
 
 local function GenerateObjectName(type)
 	azof.objectNameCount[type] = (azof.objectNameCount[type] or 0) + 1;
+
 	return "AzOptionsFactory"..type..azof.objectNameCount[type];
 end
 
 function azof:GetObject(type)
-
 	local obj = self.objects[type];
+
 	if (not obj) then
 		local TipTac = _G[PARENT_MOD_NAME];
 		TipTac:AddMessageToChatFrame("{caption:" .. PARENT_MOD_NAME .. "}: {error:Invalid factory object type {highlight:[%s]}!}");
+
 		return;
 	end
 
@@ -46,12 +44,14 @@ function azof:GetObject(type)
 		self.instances[type][index] = inst;
 		inst.class = obj;
 		inst.factory = self;
+
 		return inst;
 	end
 end
 
 function azof:ResetObjectUse()
 	wipe(self.objectUse);
+
 	for _, types in next, self.instances do
 		for _, inst in ipairs(types) do
 			inst:Hide();
@@ -66,20 +66,27 @@ function azof:New(owner,GetConfigValue,SetConfigValue)
 		objectUse = setmetatable({},ReturnZeroMeta),
 		GetConfigValue = function(self, var)
 			local optionByVar = self:GetOptionByVar(var);
+
 			if (optionByVar) and (optionByVar.get) then
 				return optionByVar.get(self, var);
 			end
+
 			return GetConfigValue(self, var);
 		end,
+
 		SetConfigValue = function(self, var, value, noBuildCategoryPage)
 			local optionByVar = self:GetOptionByVar(var);
+
 			if (optionByVar) and (optionByVar.get) then
 				optionByVar.set(self, var, value, noBuildCategoryPage);
+
 				return;
 			end
+
 			SetConfigValue(self, var, value, noBuildCategoryPage);
 		end
 	};
+
 	return setmetatable(instance,azof);
 end
 
@@ -87,7 +94,6 @@ function azof:BuildOptionsPage(options,anchor,left,top,restrictToken)
 	self.isBuildingOptions = true;
 	self:ResetObjectUse();
 	AzDropDown:HideMenu();
-
 	local lastXOffset = 0;
 	local lastTop = 0;
 	local firstOption = true;
@@ -99,11 +105,11 @@ function azof:BuildOptionsPage(options,anchor,left,top,restrictToken)
 			or (restrictType == "string" and restrictToken == option.restrict)
 			or (restrictType == "table" and tIndexOf(option.restrict,restrictToken))
 		);
+
 		local hidden = (not not option.hidden) and (not not option.hidden(self, option));
 
 		if (option.type) and (allowCreation) and (not hidden) then
 			local obj = self:GetObject(option.type);
-
 			obj.option = option;
 			obj.text:SetText(option.label);
 
@@ -112,7 +118,6 @@ function azof:BuildOptionsPage(options,anchor,left,top,restrictToken)
 			end
 
 			obj:ClearAllPoints();
-
 			local xOffset = (option.x or 0);
 			local yOffset = (option.y or 0);
 
@@ -129,9 +134,7 @@ function azof:BuildOptionsPage(options,anchor,left,top,restrictToken)
 			end
 
 			obj:SetPoint("TOPLEFT",anchor,"TOPLEFT",xFinal,-yFinal);
-
 			top = yFinal + self.objects[option.type].height;
-
 			lastXOffset = xOffset;
 
 			if (xOffset <= lastXOffset) then
@@ -146,6 +149,7 @@ function azof:BuildOptionsPage(options,anchor,left,top,restrictToken)
 end
 
 function azof:GetOptionByVar(var)
+
 	for type, instancesOfType in next, self.instances do
 		local maxIndexPerType = self.objectUse[type];
 
@@ -166,10 +170,13 @@ end
 local function SliderEdit_OnEnter(self)
 	local cfgValue = self.factory:GetConfigValue(self.option.var);
 	local enabled = (not self.option.enabled) or (not not self.option.enabled(self.factory, self, option, cfgValue));
+
 	if (not enabled) then
 		return;
 	end
+
 	self.text:SetTextColor(1,1,1);
+
 	if (self.option.tip) then
 		GameTooltip:SetOwner(self,"ANCHOR_TOP");
 		GameTooltip:AddLine(self.option.label:gsub("\n"," "),1,1,1);
@@ -190,9 +197,11 @@ local function SliderEdit_OnLeave(self)
 
 	local cfgValue = self.factory:GetConfigValue(self.option.var);
 	local enabled = (not self.option.enabled) or (not not self.option.enabled(self.factory, self, option, cfgValue));
+
 	if (not enabled) then
 		return;
 	end
+
 	self.text:SetTextColor(1,0.82,0);
 	GameTooltip:Hide();
 end
@@ -219,7 +228,6 @@ azof.objects.Slider = {
 	Init = function(self,option,cfgValue)
 		self.slider:SetMinMaxValues(option.min,option.max);
 		self.slider:SetValueStep(option.step);
-
 		self.slider:SetValue(cfgValue);
 		self.edit:SetNumber(cfgValue);
 		self.low:SetText(option.min);
@@ -227,6 +235,7 @@ azof.objects.Slider = {
 		local enabled = (not option.enabled) or (not not option.enabled(self.factory, self, option, cfgValue));
 		self.edit:SetEnabled(enabled);
 		self.slider:SetEnabled(enabled);
+
 		if (enabled) then
 			self.edit:SetTextColor(1, 1, 1);
 			self.text:SetTextColor(1, 0.82, 0);
@@ -239,14 +248,13 @@ azof.objects.Slider = {
 			self.high:SetTextColor(0.5, 0.5, 0.5);
 		end
 	end,
+
 	CreateNew = function(self)
 		local f = CreateFrame("Frame",nil,self.owner);
 		f:SetSize(301,32);
 		f:SetHitRectInsets(-2, -2, -2, -2);
-
 		f:SetScript("OnEnter", SliderEdit_OnEnter);
 		f:SetScript("OnLeave", SliderEdit_OnLeave);
-
 		f.edit = CreateFrame("EditBox",GenerateObjectName("EditBox"),f,"InputBoxTemplate");
 		f.edit:SetSize(45,21);
 		f.edit:SetPoint("BOTTOMLEFT", 5, 0);
@@ -254,33 +262,33 @@ azof.objects.Slider = {
 		f.edit:SetAutoFocus(false);
 		f.edit:SetMaxLetters(5);
 		f.edit:SetFontObject("GameFontHighlight");
-
 		f.edit:SetScript("OnEnter", function(self, ...)
 			SliderEdit_OnEnter(self:GetParent(), ...);
 		end);
+
 		f.edit:SetScript("OnLeave", function(self, ...)
 			SliderEdit_OnLeave(self:GetParent(), ...);
 		end);
 
 		local sliderName = GenerateObjectName("Slider");
-
 		f.slider = CreateFrame("Slider", sliderName, f, LibFroznFunctions.hasWoWFlavor.optionsSliderTemplate);
+
 		if ((LibFroznFunctions.hasWoWFlavor.optionsSliderTemplate == "UISliderTemplateWithLabels") and BackdropTemplateMixin and "BackdropTemplate") then
 			Mixin(f.slider, BackdropTemplateMixin);
 			f.slider.backdropInfo = BACKDROP_SLIDER_8_8;
 			f.slider:ApplyBackdrop();
 		end
+
 		f.slider:SetPoint("TOPLEFT",f.edit,"TOPRIGHT",5,-3);
 		f.slider:SetPoint("BOTTOMRIGHT",0,-2);
 		f.slider:SetScript("OnValueChanged",Slider_OnValueChanged);
-
 		f.slider:EnableMouseWheel(true);
 		f.slider:SetObeyStepOnDrag(true);
-
 		f.slider:SetHitRectInsets(0, 0, 0, 0);
 		f.slider:SetScript("OnEnter", function(self, ...)
 			SliderEdit_OnEnter(self:GetParent(), ...);
 		end);
+
 		f.slider:SetScript("OnLeave", function(self, ...)
 			SliderEdit_OnLeave(self:GetParent(), ...);
 		end);
@@ -302,12 +310,13 @@ azof.objects.Slider = {
 local function Header_OnEnter(self)
 	local cfgValue = self.factory:GetConfigValue(self.option.var);
 	local enabled = (not self.option.enabled) or (not not self.option.enabled(self.factory, self, option, cfgValue));
+
 	if (not enabled) then
 		return;
 	end
+
 	if (self.option.tip) then
 		self.text:SetTextColor(1, 1, 1);
-
 		GameTooltip:SetOwner(self, "ANCHOR_TOP");
 		GameTooltip:AddLine(self.option.label:gsub("\n"," "), 1, 1, 1);
 		GameTooltip:AddLine(self.option.tip, nil, nil, nil, 1);
@@ -318,9 +327,11 @@ end
 local function Header_OnLeave(self)
 	local cfgValue = self.factory:GetConfigValue(self.option.var);
 	local enabled = (not self.option.enabled) or (not not self.option.enabled(self.factory, self, option, cfgValue));
+
 	if (not enabled) then
 		return;
 	end
+
 	self.text:SetTextColor(1, 0.82, 0);
 	GameTooltip:Hide();
 end
@@ -332,35 +343,33 @@ azof.objects.Header = {
 	extraPaddingTop = 15,
 	Init = function(self, option, cfgValue)
 		local enabled = (not option.enabled) or (not not option.enabled(self.factory, self, option, cfgValue));
+
 		if (enabled) then
 			self.text:SetTextColor(1, 0.82, 0);
 		else
 			self.text:SetTextColor(0.5, 0.5, 0.5);
 		end
 	end,
+
 	CreateNew = function(self)
 		local f = CreateFrame("Frame", nil, self.owner);
 		f:SetSize(301, 18);
-
 		f.text = f:CreateFontString("ARTWORK", nil, "GameFontNormalSmall");
 		f.text:SetPoint("TOP");
 		f.text:SetPoint("BOTTOM");
 		f.text:SetJustifyH("CENTER");
-
 		f.leftH = f:CreateTexture(nil, "BACKGROUND");
 		f.leftH:SetHeight(8);
 		f.leftH:SetPoint("RIGHT", f.text, "LEFT", -5, 0);
 		f.leftH:SetPoint("LEFT", 3, 0);
 		f.leftH:SetTexture(137057);
 		f.leftH:SetTexCoord(0.81, 0.94, 0.5, 1);
-
 		f.rightH = f:CreateTexture(nil, "BACKGROUND");
 		f.rightH:SetHeight(8);
 		f.rightH:SetPoint("RIGHT", -3, 0);
 		f.rightH:SetPoint("LEFT", f.text, "RIGHT", 5, 0);
 		f.rightH:SetTexture(137057);
 		f.rightH:SetTexCoord(0.81, 0.94, 0.5, 1);
-
 		f:SetScript("OnEnter", Header_OnEnter);
 		f:SetScript("OnLeave", Header_OnLeave);
 
@@ -370,6 +379,7 @@ azof.objects.Header = {
 
 local function CheckButton_OnEnter(self)
 	self.text:SetTextColor(1,1,1);
+
 	if (self.option.tip) then
 		GameTooltip:SetOwner(self,"ANCHOR_RIGHT");
 		GameTooltip:AddLine(self.option.label:gsub("\n"," "),1,1,1);
@@ -397,25 +407,25 @@ azof.objects.Check = {
 		self:SetChecked(cfgValue);
 		local enabled = (not option.enabled) or (not not option.enabled(self.factory, self, option, cfgValue));
 		self:SetEnabled(enabled);
+
 		if (enabled) then
 			self.text:SetTextColor(1, 0.82, 0);
 		else
 			self.text:SetTextColor(0.5, 0.5, 0.5);
 		end
 	end,
+
 	CreateNew = function(self)
 		local f = CreateFrame("CheckButton",nil,self.owner);
 		f:SetSize(26,26);
 		f:SetScript("OnEnter",CheckButton_OnEnter);
 		f:SetScript("OnClick",CheckButton_OnClick);
 		f:SetScript("OnLeave",CheckButton_OnLeave);
-
 		f:SetNormalTexture("Interface\\Buttons\\UI-CheckBox-Up");
 		f:SetPushedTexture("Interface\\Buttons\\UI-CheckBox-Down");
 	 	f:SetHighlightTexture("Interface\\Buttons\\UI-CheckBox-Highlight");
 		f:SetDisabledCheckedTexture("Interface\\Buttons\\UI-CheckBox-Check-Disabled");
 		f:SetCheckedTexture("Interface\\Buttons\\UI-CheckBox-Check");
-
 		f.text = f:CreateFontString("ARTWORK",nil,"GameFontNormalSmall");
 		f.text:SetPoint("LEFT",f,"RIGHT",0,1);
 		f.text:SetJustifyH("LEFT");
@@ -423,7 +433,6 @@ azof.objects.Check = {
 		return f;
 	end,
 };
-
 local cpfState = {
 	prevColor = CreateColor(),
 };
@@ -431,6 +440,7 @@ local CPF = ColorPickerFrame;
 
 local function ColorButton_ColorPickerFunc(prevVal)
 	local r, g, b, a;
+
 	if (prevVal) then
 		r, g, b, a  = prevVal:GetRGBA();
 	else
@@ -473,11 +483,9 @@ local function ColorButton_OnClick(self,button)
 	end
 
 	local opacity = (a or 1);
-
 	cpfState.frame = self;
 	cpfState.option = self.option;
 	cpfState.factory = self.factory;
-
 	LibFroznFunctions:SetupColorPickerAndShow({
 		swatchFunc = ColorButton_ColorPickerFunc,
 		hasOpacity = true,
@@ -488,13 +496,13 @@ local function ColorButton_OnClick(self,button)
 		b = b,
 		cancelFunc = ColorButton_ColorPickerFunc
 	});
-
 	CPF.previousValues = cpfState.prevColor;
 end
 
 local function ColorButton_OnEnter(self)
 	self.text:SetTextColor(1,1,1);
 	self.border:SetVertexColor(1,1,0);
+
 	if (self.option.tip) then
 		GameTooltip:SetOwner(self,"ANCHOR_RIGHT");
 		GameTooltip:AddLine(self.option.label:gsub("\n"," "),1,1,1);
@@ -521,6 +529,7 @@ azof.objects.Color = {
 			CPF.cancelFunc(CPF.previousValues);
 			CPF:Hide();
 		end
+
 		if (option.subType == 2) then
 			local ha, hr, hg, hb = cfgValue:match("^|c(..)(..)(..)(..)");
 			self.color:SetRGBA(
@@ -532,8 +541,10 @@ azof.objects.Color = {
 		else
 			self.color:SetRGBA(unpack(cfgValue));
 		end
+
 		local enabled = (not option.enabled) or (not not option.enabled(self.factory, self, option, cfgValue));
 		self:SetEnabled(enabled);
+
 		if (enabled) then
 			self.texture:SetVertexColor(self.color:GetRGBA());
 			self.text:SetTextColor(1, 0.82, 0);
@@ -544,28 +555,25 @@ azof.objects.Color = {
 			self.text:SetTextColor(0.5, 0.5, 0.5);
 		end
 	end,
+
 	CreateNew = function(self)
 		local f = CreateFrame("Button",nil,self.owner);
 		f:SetSize(19,19);
 		f:SetScript("OnEnter",ColorButton_OnEnter);
 		f:SetScript("OnLeave",ColorButton_OnLeave)
 		f:SetScript("OnClick",ColorButton_OnClick);
-
 		f.texture = f:CreateTexture();
 		f.texture:SetPoint("TOPLEFT",-1,1);
 		f.texture:SetPoint("BOTTOMRIGHT",1,-1);
 		f.texture:SetTexture("Interface\\ChatFrame\\ChatFrameColorSwatch");
 		f:SetNormalTexture(f.texture);
-
 		f.border = f:CreateTexture(nil,"BACKGROUND");
 		f.border:SetPoint("TOPLEFT");
 		f.border:SetPoint("BOTTOMRIGHT");
 		f.border:SetColorTexture(1,1,1,1);
-
 		f.text = f:CreateFontString(nil,"ARTWORK","GameFontNormalSmall");
 		f.text:SetPoint("LEFT",f,"RIGHT",5,0);
 		f.text:SetJustifyH("LEFT");
-
 		f.color = CreateColor();
 
 		return f;
@@ -575,10 +583,13 @@ azof.objects.Color = {
 local function DropDown_OnEnter(self)
 	local cfgValue = self.factory:GetConfigValue(self.option.var);
 	local enabled = (not self.option.enabled) or (not not self.option.enabled(self.factory, self, option, cfgValue));
+
 	if (not enabled) then
 		return;
 	end
+
 	self.text:SetTextColor(1,1,1);
+
 	if (self.option.tip) then
 		GameTooltip:SetOwner(self,"ANCHOR_TOP");
 		GameTooltip:AddLine(self.option.label:gsub("\n"," "),1,1,1);
@@ -599,9 +610,11 @@ local function DropDown_OnLeave(self)
 
 	local cfgValue = self.factory:GetConfigValue(self.option.var);
 	local enabled = (not self.option.enabled) or (not not self.option.enabled(self.factory, self, option, cfgValue));
+
 	if (not enabled) then
 		return;
 	end
+
 	self.text:SetTextColor(1,0.82,0);
 	GameTooltip:Hide();
 end
@@ -612,10 +625,12 @@ end
 
 local function Default_Init(dropDown,list)
 	dropDown.selectValueFunc = Default_SelectValue;
+
 	for text, option in next, dropDown.option.list do
 		local tbl = list[#list + 1]
 		tbl.option = option;
 		tbl.text = text;
+
 		if (type(option) == "table") then
 			tbl.value = option.value;
 			tbl.tip = option.tip;
@@ -627,7 +642,6 @@ local function Default_Init(dropDown,list)
 end
 
 local LSM = LibStub and LibStub:GetLibrary("LibSharedMedia-3.0",1);
-
 azof.LibSharedMediaSubstitute = {
 	font = {
 		["Friz Quadrata TT"] = "Fonts\\FRIZQT__.TTF",
@@ -637,7 +651,6 @@ azof.LibSharedMediaSubstitute = {
 	},
 	background = {
 		["Solid"] = "Interface\\Buttons\\WHITE8X8",
-
 		["Blizzard Tooltip"] = "Interface\\Tooltips\\UI-Tooltip-Background",
 		["Blizzard Parchment"] = "Interface\\AchievementFrame\\UI-Achievement-Parchment-Horizontal",
 		["Blizzard Parchment 2"] = "Interface\\AchievementFrame\\UI-GuildAchievement-Parchment-Horizontal",
@@ -680,34 +693,41 @@ azof.LibSharedMediaSubstitute = {
 
 if (LSM) then
 	LSM:Register("border","Solid","Interface\\Buttons\\WHITE8X8");
+
 	for name, path in next, azof.LibSharedMediaSubstitute.statusbar do
 		LSM:Register("statusbar",name,path);
 	end
+
 	for name, path in next, azof.LibSharedMediaSubstitute.sound do
 		LSM:Register("sound",name,path);
 	end
 end
 
 local function SharedMediaLib_SelectValue(dropDown,entry,index)
+
 	if (dropDown.option.media == "sound") then
 		(C_UIFileAsset.IsKnownFile(entry.value) and PlaySoundFile or PlaySound)(entry.value);
 	end
+
 	Default_SelectValue(dropDown,entry,index);
 end
 
 local function SharedMediaLib_Init(dropDown,list)
 	local query = dropDown.option.media;
 	dropDown.selectValueFunc = SharedMediaLib_SelectValue;
+
 	if (LSM) then
 		for _, name in next, LSM:List(query) do
 			local tbl = list[#list + 1];
 			tbl.text = name;
 			local value = LSM:Fetch(query,name);
 			local tip = value;
+
 			if ((query == "background" or query == "border") and value == nil) then
 				value = "nil";
 				tip = "";
 			end
+
 			tbl.value = value;
 			tbl.tip = tip;
 		end
@@ -716,14 +736,17 @@ local function SharedMediaLib_Init(dropDown,list)
 			local tbl = list[#list + 1];
 			tbl.text = name;
 			local tip = value;
+
 			if ((query == "background" or query == "border") and value == nil) then
 				value = "nil";
 				tip = "";
 			end
+
 			tbl.value = value;
 			tbl.tip = tip;
 		end
 	end
+
 	table.sort(list,function(a,b) return a.text < b.text end);
 end
 
@@ -737,6 +760,7 @@ azof.objects.DropDown = {
 		local enabled = (not option.enabled) or (not not option.enabled(self.factory, self, option, cfgValue));
 		self.button:SetEnabled(enabled);
 		local menuListEntryDisabled = self:InitSelectedItem(cfgValue);
+
 		if (enabled) then
 			if (self.label:GetText() == AzDropDown.selectValueText) then
 				self.label:SetTextColor(0, 1, 0);
@@ -745,26 +769,26 @@ azof.objects.DropDown = {
 			else
 				self.label:SetTextColor(1, 1, 1);
 			end
+
 			self.text:SetTextColor(1, 0.82, 0);
 		else
 			self.label:SetTextColor(0.5, 0.5, 0.5);
 			self.text:SetTextColor(0.5, 0.5, 0.5);
 		end
 	end,
+
 	CreateNew = function(self)
 		local f = AzDropDown:CreateDropDown(self.owner,180,nil,nil,true);
 		f.text = f:CreateFontString(nil,"ARTWORK","GameFontNormalSmall");
 		f.text:SetPoint("LEFT",-301 + f:GetWidth(),0);
 		f.text:SetJustifyH("LEFT");
-
 		f:SetHitRectInsets(-301 + f:GetWidth(),0,0,0);
-
 		f:SetScript("OnEnter", DropDown_OnEnter);
 		f:SetScript("OnLeave", DropDown_OnLeave);
-
 		f.button:SetScript("OnEnter", function(self, ...)
 			DropDown_OnEnter(self:GetParent(), ...);
 		end);
+
 		f.button:SetScript("OnLeave", function(self, ...)
 			DropDown_OnLeave(self:GetParent(), ...);
 		end);
@@ -776,10 +800,13 @@ azof.objects.DropDown = {
 local function TextEdit_OnEnter(self)
 	local cfgValue = self.factory:GetConfigValue(self.option.var);
 	local enabled = (not self.option.enabled) or (not not self.option.enabled(self.factory, self, option, cfgValue));
+
 	if (not enabled) then
 		return;
 	end
+
 	self.text:SetTextColor(1,1,1);
+
 	if (self.option.tip) then
 		GameTooltip:SetOwner(self,"ANCHOR_RIGHT");
 		GameTooltip:AddLine(self.option.label:gsub("\n"," "),1,1,1);
@@ -791,9 +818,11 @@ end
 local function TextEdit_OnLeave(self)
 	local cfgValue = self.factory:GetConfigValue(self.option.var);
 	local enabled = (not self.option.enabled) or (not not self.option.enabled(self.factory, self, option, cfgValue));
+
 	if (not enabled) then
 		return;
 	end
+
 	self.text:SetTextColor(1,0.82,0);
 	GameTooltip:Hide();
 end
@@ -811,9 +840,7 @@ end
 
 local function TextEdit_Button_OnClick(self)
 	local parent = self:GetParent();
-
 	parent:ClearFocus();
-
 	local oldText = parent.factory:GetConfigValue(parent.option.var);
 	local newText = parent:GetText():gsub("||","|");
 
@@ -839,6 +866,7 @@ azof.objects.Text = {
 		self:SetText(cfgValue:gsub("|","||"));
 		local enabled = (not option.enabled) or (not not option.enabled(self.factory, self, option, cfgValue));
 		self:SetEnabled(enabled);
+
 		if (enabled) then
 			self:SetTextColor(1, 1, 1);
 			self.text:SetTextColor(1, 0.82, 0);
@@ -847,6 +875,7 @@ azof.objects.Text = {
 			self.text:SetTextColor(0.5, 0.5, 0.5);
 		end
 	end,
+
 	CreateNew = function(self)
 		local f = CreateFrame("EditBox",nil,self.owner,BackdropTemplateMixin and "BackdropTemplate");
 		f:SetSize(180,24);
@@ -854,6 +883,7 @@ azof.objects.Text = {
 		f:SetScript("OnEnterPressed", function(self)
 			TextEdit_Button_OnClick(self.button);
 		end);
+
 		f:SetScript("OnEscapePressed", function(self)
 			local oldText = self.factory:GetConfigValue(self.option.var);
 			local newText = oldText:gsub("||","|");
@@ -861,24 +891,22 @@ azof.objects.Text = {
 			self.button:Hide();
 			self:ClearFocus();
 		end);
+
 		f:SetScript("OnEnter", TextEdit_OnEnter);
 		f:SetScript("OnLeave", TextEdit_OnLeave);
 		f:SetAutoFocus(false);
 		f:SetFontObject("GameFontHighlight");
-
 		f:SetBackdrop(self.objects.Text.backdrop);
 		f:SetBackdropColor(0.1,0.1,0.1,1);
 		f:SetBackdropBorderColor(0.4,0.4,0.4,1);
 		f:SetTextInsets(6,0,0,0);
 		f:SetHitRectInsets(-301 + f:GetWidth(),0,0,0);
-
 		f.button = CreateFrame("Button", nil, f, "UIPanelButtonTemplate");
 		f.button:SetSize(40, 20);
 		f.button:SetPoint("RIGHT", -1, 0);
 		f.button:SetText(OKAY);
 		f.button:SetScript("OnClick", TextEdit_Button_OnClick);
 		f.button:Hide();
-
 		f.text = f:CreateFontString(nil,"ARTWORK","GameFontNormalSmall");
 		f.text:SetPoint("LEFT",-121,0);
 		f.text:SetJustifyH("LEFT");
@@ -890,12 +918,13 @@ azof.objects.Text = {
 local function TextOnly_OnEnter(self)
 	local cfgValue = self.factory:GetConfigValue(self.option.var);
 	local enabled = (not self.option.enabled) or (not not self.option.enabled(self.factory, self, option, cfgValue));
+
 	if (not enabled) then
 		return;
 	end
+
 	if (self.option.tip) then
 		self.text:SetTextColor(1,1,1);
-
 		GameTooltip:SetOwner(self,"ANCHOR_RIGHT");
 		GameTooltip:AddLine(self.option.label:gsub("\n"," "),1,1,1);
 		GameTooltip:AddLine(self.option.tip,nil,nil,nil,1);
@@ -906,9 +935,11 @@ end
 local function TextOnly_OnLeave(self)
 	local cfgValue = self.factory:GetConfigValue(self.option.var);
 	local enabled = (not self.option.enabled) or (not not self.option.enabled(self.factory, self, option, cfgValue));
+
 	if (not enabled) then
 		return;
 	end
+
 	self.text:SetTextColor(1,0.82,0);
 	GameTooltip:Hide();
 end
@@ -919,22 +950,25 @@ azof.objects.TextOnly = {
 	height = 15,
 	extraPaddingTop = 5,
 	Init = function(self, option, cfgValue)
+
 		if (cfgValue) then
 			self.text:SetText(cfgValue);
 		end
+
 		local enabled = (not option.enabled) or (not not option.enabled(self.factory, self, option, cfgValue));
+
 		if (enabled) then
 			self.text:SetTextColor(1, 0.82, 0);
 		else
 			self.text:SetTextColor(0.5, 0.5, 0.5);
 		end
 	end,
+
 	CreateNew = function(self)
 		local f = CreateFrame("Frame", nil, self.owner);
 		f:SetSize(301, 18);
 		f:SetScript("OnEnter", TextOnly_OnEnter);
 		f:SetScript("OnLeave", TextOnly_OnLeave);
-
 		f.text = f:CreateFontString("ARTWORK", nil, "GameFontNormalSmall");
 		f.text:SetPoint("LEFT");
 		f.text:SetPoint("RIGHT");
@@ -947,9 +981,11 @@ azof.objects.TextOnly = {
 local function Button_OnEnter(self)
 	local cfgValue = self.factory:GetConfigValue(self.option.var);
 	local enabled = (not self.option.enabled) or (not not self.option.enabled(self.factory, self, option, cfgValue));
+
 	if (not enabled) then
 		return;
 	end
+
 	if (self.option.tip) then
 		GameTooltip:SetOwner(self,"ANCHOR_RIGHT");
 		GameTooltip:AddLine(self.option.label:gsub("\n"," "),1,1,1);
@@ -961,9 +997,11 @@ end
 local function Button_OnLeave(self)
 	local cfgValue = self.factory:GetConfigValue(self.option.var);
 	local enabled = (not self.option.enabled) or (not not self.option.enabled(self.factory, self, option, cfgValue));
+
 	if (not enabled) then
 		return;
 	end
+
 	GameTooltip:Hide();
 end
 
@@ -981,6 +1019,7 @@ azof.objects.Button = {
 		local enabled = (not option.enabled) or (not not option.enabled(self.factory, self, option, cfgValue));
 		self:SetEnabled(enabled);
 	end,
+
 	CreateNew = function(self)
 		local f = CreateFrame("Button", nil, self.owner, "UIPanelButtonTemplate");
 		f:SetScript("OnEnter", Button_OnEnter);

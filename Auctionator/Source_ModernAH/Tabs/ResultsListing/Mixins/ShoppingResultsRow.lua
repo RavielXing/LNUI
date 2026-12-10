@@ -5,13 +5,11 @@ function AuctionatorShoppingResultsRowMixin:OnClick(button, ...)
 
   if IsModifiedClick("DRESSUP") then
     AuctionHouseBrowseResultsFrameMixin.OnBrowseResultSelected({}, self.rowData)
-
   elseif button == "RightButton" then
     Auctionator.EventBus
       :RegisterSource(self, "ShoppingResultsRowMixin")
       :Fire(self, Auctionator.Shopping.Tab.Events.ShowHistoricalPrices, self.rowData)
       :UnregisterSource(self)
-
   elseif IsShiftKeyDown() then
     Auctionator.EventBus
       :RegisterSource(self, "ShoppingResultsRowMixin")
@@ -22,6 +20,7 @@ function AuctionatorShoppingResultsRowMixin:OnClick(button, ...)
 
     if C_AuctionHouse.GetItemKeyInfo(self.rowData.itemKey) then
       local itemKeyInfo = C_AuctionHouse.GetItemKeyInfo(self.rowData.itemKey)
+
       if itemKeyInfo.isCommodity then
         Auctionator.EventBus
           :RegisterSource(self, "ShoppingResultsRowMixin")
@@ -33,6 +32,7 @@ function AuctionatorShoppingResultsRowMixin:OnClick(button, ...)
           :Fire(self, Auctionator.Buying.Events.ShowItemBuy, self.rowData, itemKeyInfo)
           :UnregisterSource(self)
       end
+
       Auctionator.EventBus
         :RegisterSource(self, "ShoppingResultsRowMixin")
         :Fire(self, Auctionator.Shopping.Tab.Events.BuyScreenShown)

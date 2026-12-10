@@ -3,6 +3,7 @@ local addonName, addonTable = ...
 local function Log(msg)
     print("|cff00ccff[DiGua/查询]|r " .. tostring(msg))
 end
+
 local function Warn(msg)
     print("|cffff4444[DiGua/查询]|r " .. tostring(msg))
 end
@@ -12,6 +13,7 @@ local function SafeCall(fn, ...)
     local ok, v = pcall(fn, ...)
     if not ok or v == nil then return nil end
     if issecretvalue and issecretvalue(v) then return nil end
+
     return v
 end
 
@@ -26,13 +28,13 @@ local function SpellFlags(spellID)
     local secrecy = SafeCall(C_Secrets and C_Secrets.GetSpellAuraSecrecy, spellID)
     local neverSecret = (secrecy ~= nil and Enum and Enum.SecrecyLevel
         and secrecy == Enum.SecrecyLevel.NeverSecret) or false
+
     return priority, important, secrecy, neverSecret
 end
 
 local function ReportOne(spellID)
     local name = SpellName(spellID)
     local priority, important, secrecy, neverSecret = SpellFlags(spellID)
-
     Log("法术 ID " .. spellID .. "：")
     Log("  名称                = " .. tostring(name or "（查不到，ID 可能不对）"))
     Log("  isPriorityAura      = " .. tostring(priority)
@@ -48,6 +50,7 @@ local function CollectNormalAuraSpellIDs()
     local list, seen = {}, {}
     local root = addonTable and addonTable.NormalAura
     if type(root) ~= "table" then return list end
+
     for _, sub in pairs(root) do
         if type(sub) == "table" then
             for spellID in pairs(sub) do
@@ -58,15 +61,19 @@ local function CollectNormalAuraSpellIDs()
             end
         end
     end
+
     table.sort(list)
+
     return list
 end
 
 local MAX_LINES = 80
 
 local function ReportScan(arg)
+
     if type(addonTable and addonTable.NormalAura) ~= "table" then
         Warn("拿不到 addonTable.NormalAura（NormalAuraSound.lua 没加载？）")
+
         return
     end
 
@@ -75,13 +82,13 @@ local function ReportScan(arg)
     local keyword = (arg ~= "" and arg ~= "all") and arg or nil
     Log("光环表里共 " .. #ids .. " 个技能 ID，逐个查属性…"
         .. (keyword and ("（只看名字含「" .. keyword .. "」的）") or ""))
-
     local hits, shown, skipped = 0, 0, 0
+
     for _, spellID in ipairs(ids) do
         local name = SpellName(spellID)
         local priority, important, secrecy, neverSecret = SpellFlags(spellID)
-
         local matchKeyword = true
+
         if keyword then
             matchKeyword = (type(name) == "string")
                 and name:lower():find(keyword, 1, true) ~= nil
@@ -89,6 +96,7 @@ local function ReportScan(arg)
 
         if matchKeyword and (showAll or priority or important) then
             if priority or important then hits = hits + 1 end
+
             if shown < MAX_LINES then
                 shown = shown + 1
                 Log("  " .. spellID .. "  " .. tostring(name or "?")
@@ -107,6 +115,7 @@ local function ReportScan(arg)
 end
 
 SLASH_DIGUAASQ1 = "/asq"
+
 SlashCmdList["DIGUAASQ"] = function(msg)
     msg = tostring(msg or ""):lower():gsub("%s+", "")
 
@@ -116,6 +125,7 @@ SlashCmdList["DIGUAASQ"] = function(msg)
         ReportScan(msg:sub(5))
     else
         local spellID = tonumber(msg)
+
         if spellID then
             ReportOne(spellID)
         else

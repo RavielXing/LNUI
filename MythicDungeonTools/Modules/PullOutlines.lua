@@ -1,13 +1,12 @@
 local _, MDT = ...
 local tinsert, tremove = table.insert, table.remove
-
 local DIM = 0.4
-
 local TOP_SUBLEVEL = 7
 
 function MDT:PullTone(r, g, b, bright)
   if bright then return r, g, b end
   local fill = MDT.UI.Theme.Rgba("bg.panel")
+
   return r + (fill[1] - r) * DIM, g + (fill[2] - g) * DIM, b + (fill[3] - b) * DIM
 end
 
@@ -17,56 +16,68 @@ end
 
 local function by_x_then_y(a, b)
   if a[1] ~= b[1] then return a[1] < b[1] end
+
   return a[2] < b[2]
 end
 
 local function convex_hull(pts)
   if not pts or #pts == 0 then return end
   local sorted = {}
+
   for i, p in ipairs(pts) do
     if not p[1] or not p[2] then return end
     sorted[i] = p
   end
+
   table.sort(sorted, by_x_then_y)
   local n = #sorted
   if n < 3 then return sorted end
-
   local hull = {}
+
   for i = 1, n do
     while #hull >= 2 and cross(hull[#hull - 1], hull[#hull], sorted[i]) <= 0 do hull[#hull] = nil end
     hull[#hull + 1] = sorted[i]
   end
+
   local lowerSize = #hull + 1
+
   for i = n - 1, 1, -1 do
     while #hull >= lowerSize and cross(hull[#hull - 1], hull[#hull], sorted[i]) <= 0 do hull[#hull] = nil end
     hull[#hull + 1] = sorted[i]
   end
+
   hull[#hull] = nil
+
   return hull
 end
 
 local function centroid(pts)
   local rx = 0
   local ry = 0
+
   for k, v in pairs(pts) do
     if not v[1] or not v[2] then return end
     rx = rx + v[1]
     ry = ry + v[2]
   end
+
   rx = rx / #pts
   ry = ry / #pts
+
   return { rx, ry }
 end
 
 local function expand_polygon(poly, numCirclePoints)
   local res = {}
   local resIndex = 1
+
   for i = 1, #poly do
     local x = poly[i][1]
     local y = poly[i][2]
     local r = poly[i][3] * 10
     local adjustedNumPoints = math.max(1, math.floor(numCirclePoints * poly[i][3]))
     if not x or not y or not r then return end
+
     for j = 1, adjustedNumPoints do
       local cx = x + r * math.cos(2 * math.pi / adjustedNumPoints * j)
       local cy = y + r * math.sin(2 * math.pi / adjustedNumPoints * j)
@@ -80,8 +91,10 @@ end
 
 local activeTextures = {}
 local texturePool = {}
+
 local function getTexture()
   local size = #texturePool
+
   if size == 0 then
     return MDT.main_frame.mapPanelFrame:CreateTexture(nil, "OVERLAY", nil, 0)
   else
@@ -93,6 +106,7 @@ local function getTexture()
     tex.coords = nil
     tex.points = nil
     tex.pullIdx, tex.color, tex.sublevel = nil, nil, nil
+
     return tex
   end
 end
@@ -106,9 +120,11 @@ local function toneTexture(tex, bright)
 end
 
 function MDT:PullClickAreaOnEnter(pullIdx)
+
   for _, tex in pairs(activeTextures) do
     if tex.pullIdx == pullIdx then toneTexture(tex, true) end
   end
+
   MDT:HighlightPullLabel(pullIdx)
 end
 
@@ -120,23 +136,28 @@ end
 
 function MDT:GetPullOutlineTextures(pullIdx)
   local found = {}
+
   for _, tex in ipairs(activeTextures) do
     if tex.pullIdx == pullIdx then found[#found + 1] = tex end
   end
+
   return found
 end
 
 local previousPulls
 
 function MDT:ReleaseHullTextures(pullsToRelease, keepLabels)
+
   for i = #activeTextures, 1, -1 do
     local tex = activeTextures[i]
+
     if not pullsToRelease or pullsToRelease[tex.pullIdx] then
       tex:Hide()
       tinsert(texturePool, tex)
       tremove(activeTextures, i)
     end
   end
+
   if pullsToRelease then
     for pullIdx in pairs(pullsToRelease) do outlines[pullIdx] = nil end
   else
@@ -170,6 +191,7 @@ function MDT:DrawHullLine(x, y, a, b, size, color, bright, smooth, layerSublevel
   line.coords = { x, y, a, b }
   line.pullIdx = pullIdx
   tinsert(activeTextures, line)
+
   if smooth == true then
     MDT:DrawHullCircle(x, y, size * 0.9, color, bright, layerSublevel, pullIdx)
   end
@@ -179,25 +201,27 @@ function MDT:DrawHull(vertices, pullColor, pullIdx)
   local isCurrent = MDT:GetCurrentPull() == pullIdx
   local sizeMultiplier = 0.8
   local hull = convex_hull(vertices)
-  if hull then
 
+  if hull then
     hull = expand_polygon(hull, 30)
     hull = convex_hull(hull)
     if not hull then return end
+
     for i = 1, #hull do
       local a = hull[i]
       local b = hull[1]
       if i ~= #hull then b = hull[i + 1] end
-
       MDT:DrawHullLine(a[1], a[2], b[1], b[2], sizeMultiplier * 3 * (MDT.scaleMultiplier[MDT:GetDB().currentDungeonIdx] or 1), pullColor, isCurrent,
         true, pullIdx % 15 - 8, 1, pullIdx)
     end
   end
+
   return hull
 end
 
 local function getPullVertices(p, blips)
   local vertices = {}
+
   for enemyIdx, clones in pairs(p) do
     if tonumber(enemyIdx) then
       for _, cloneIdx in pairs(clones) do
@@ -213,6 +237,7 @@ local function getPullVertices(p, blips)
       end
     end
   end
+
   return vertices
 end
 
@@ -225,12 +250,11 @@ local function getPullsToDraw(newPulls)
   end
 
   for pullIdx, pull in pairs(newPulls) do
-
     if not previousPulls[pullIdx] then
       changedPulls[pullIdx] = pull
     else
-
       local changed = false
+
       for enemyIdx, clones in pairs(pull) do
         if type(enemyIdx) == "number" then
           if not previousPulls[pullIdx][enemyIdx] then
@@ -239,12 +263,14 @@ local function getPullsToDraw(newPulls)
           else
             for _, cloneIdx in pairs(clones) do
               local found = false
+
               for _, previousCloneIdx in pairs(previousPulls[pullIdx][enemyIdx]) do
                 if cloneIdx == previousCloneIdx then
                   found = true
                   break
                 end
               end
+
               if not found then
                 changed = true
                 break
@@ -253,30 +279,30 @@ local function getPullsToDraw(newPulls)
           end
         end
       end
+
       if changed then
         changedPulls[pullIdx] = pull
       end
-
     end
   end
 
   for pullIdx, pull in pairs(previousPulls) do
-
     if not newPulls[pullIdx] then
       removedPulls[pullIdx] = true
     else
-
       for enemyIdx, clones in pairs(pull) do
         if type(enemyIdx) == "number" then
           if newPulls[pullIdx][enemyIdx] then
             for _, cloneIdx in pairs(clones) do
               local found = false
+
               for _, newCloneIdx in pairs(newPulls[pullIdx][enemyIdx]) do
                 if cloneIdx == newCloneIdx then
                   found = true
                   break
                 end
               end
+
               if not found then
                 changedPulls[pullIdx] = newPulls[pullIdx]
                 break
@@ -296,27 +322,31 @@ end
 function MDT:DrawAllHulls(pulls, force)
   MDT:CancelAsync("DrawAllHulls")
   MDT:Async(function()
-
     local preset = MDT:GetCurrentPreset()
     pulls = pulls or preset.value.pulls
     local pullsToDraw, removedPulls
+
     if force then
       pullsToDraw = pulls
       MDT:ReleaseHullTextures(nil, true)
     else
       pullsToDraw, removedPulls = getPullsToDraw(pulls)
       local pullsToRelease = {}
+
       for pullIdx, _ in pairs(pullsToDraw) do
         pullsToRelease[pullIdx] = true
       end
+
       for pullIdx, _ in pairs(removedPulls) do
         pullsToRelease[pullIdx] = true
       end
+
       MDT:ReleaseHullTextures(pullsToRelease)
     end
 
     local blips = MDT:GetDungeonEnemyBlips()
     local vertices
+
     for pullIdx, p in pairs(pullsToDraw) do
       local r, g, b = MDT:DungeonEnemies_GetPullColor(pullIdx, pullsToDraw)
       vertices = getPullVertices(p, blips)
@@ -359,13 +389,16 @@ function MDT:FindClosestPull(x, y)
 
   local centerDist = math.huge
   local centerIndex
+
   for k, center in pairs(centers) do
     local squaredDist = (x - center[1]) ^ 2 + (y - center[2]) ^ 2
+
     if squaredDist < centerDist then
       centerDist = squaredDist
       centerIndex = k
     end
   end
+
   if centerIndex then
     return centerIndex, centers[centerIndex][1], centers[centerIndex][2]
   end

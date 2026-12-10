@@ -1,31 +1,32 @@
-
 local _, addon = ...
-
 local SpellFaction = {};
 local FactionChildren = {
-
 };
-
 local GetItemSpell = C_Item.GetItemSpell;
 local ItemFaction = {};
 
 local function GetFactionGrantedByItem(itemID)
+
 	if ItemFaction[itemID] then
 		return ItemFaction[itemID]
 	end
 
 	local _, spellID = GetItemSpell(itemID);
+
 	if spellID and SpellFaction[spellID] then
 		local factionID = SpellFaction[spellID];
+
 		if FactionChildren[factionID] then
 			factionID = FactionChildren[factionID];
 		end
+
 		ItemFaction[itemID] = factionID;
+
 		return factionID
 	end
 end
-addon.GetFactionGrantedByItem = GetFactionGrantedByItem;
 
+addon.GetFactionGrantedByItem = GetFactionGrantedByItem;
 FactionChildren[1834] = {
 	2170,
 	2045,
@@ -36,7 +37,6 @@ FactionChildren[1834] = {
 	1894,
 	1948,
 };
-
 SpellFaction = {
 [28303] = 922,
 [28393] = 87,
@@ -473,6 +473,5 @@ SpellFaction = {
 [26162] = 76,
 [27290] = 529,
 };
-
 SpellFaction[1221237] = 2600;
 SpellFaction[1257179] = 1834;

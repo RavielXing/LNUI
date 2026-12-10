@@ -1,7 +1,8 @@
 local coreui_frame = CreateFrame("Frame");
-
 local isDesaturatedSupported = coreui_frame:CreateTexture():SetDesaturated(true)
+
 function CoreUIDesaturateTexture(texture, r, g, b, alpha)
+
     if isDesaturatedSupported == 1 then
         if not texture:IsDesaturated() then
             texture:SetDesaturated(true);
@@ -11,7 +12,9 @@ function CoreUIDesaturateTexture(texture, r, g, b, alpha)
         texture:SetVertexColor(r,g,b,alpha);
     end
 end
+
 function CoreUIUndesaturateTexture(texture)
+
     if isDesaturatedSupported == 1 then
         if texture:IsDesaturated() then
             texture:SetDesaturated(false);
@@ -22,12 +25,14 @@ function CoreUIUndesaturateTexture(texture)
 end
 
 function CoreUIEnableOrDisable(self, enable)
+
     if self then
         if(enable)then self:Enable() else self:Disable(); end
     end
 end
 
 function CoreUIShowOrHide(self, show)
+
     if self then
         if show then self:Show() else self:Hide() end
     end
@@ -38,10 +43,12 @@ function CoreUIGetTextSize(text, fontstring)
     local test = TestFontString
     test:SetFontObject(fontstring:GetFontObject())
     test:SetText(text)
+
     return test:GetStringWidth(), test:GetStringHeight()
 end
 
 local CreateResizeButton_OnMouseDown, CreateResizeButton_OnMouseUp
+
 function CoreUICreateResizeButton(frame, point, resizePoint, offsetX, offsetY, size)
     local btn = CreateFrame("Button", nil, frame);
     local size = size or 16;
@@ -58,25 +65,28 @@ function CoreUICreateResizeButton(frame, point, resizePoint, offsetX, offsetY, s
     btn:GetHighlightTexture():SetTexCoord(ULx,ULy,LLx,LLy,URx,URy,LRx,LRy)
     btn:GetPushedTexture():SetTexCoord(ULx,ULy,LLx,LLy,URx,URy,LRx,LRy)
     btn.resizePoint = resizePoint or point;
-
     CreateResizeButton_OnMouseDown = CreateResizeButton_OnMouseDown or function(self)
         self:SetButtonState("PUSHED", true);
         SetCursor("Interface\\CURSOR\\openhandglow");
         self:GetHighlightTexture():Hide();
         self:GetParent():StartSizing(self.resizePoint);
     end
+
     CreateResizeButton_OnMouseUp = CreateResizeButton_OnMouseUp or function(self)
         self:SetButtonState("NORMAL", false);
         SetCursor(nil);
         self:GetHighlightTexture():Show();
         self:GetParent():StopMovingOrSizing();
     end
+
     btn:SetScript("OnMouseDown", CreateResizeButton_OnMouseDown);
     btn:SetScript("OnMouseUp", CreateResizeButton_OnMouseUp);
+
     return btn;
 end
 
 local EnableTooltip_OnLeave
+
 function CoreUIEnableTooltip(frame, title, content, update)
 	if frame == nil then return end
     frame:EnableMouse(true);
@@ -85,12 +95,12 @@ function CoreUIEnableTooltip(frame, title, content, update)
     if(type(content)=="function") then frame.tooltipText=" "; frame._tooltipText=content; end
     CoreHookScript(frame, "OnEnter",CoreUIShowTooltip);
     if update then frame.UpdateTooltip = CoreUIShowTooltip end
-
     EnableTooltip_OnLeave = EnableTooltip_OnLeave or function(self) GameTooltip:Hide(); end
     CoreHookScript(frame, "OnLeave", EnableTooltip_OnLeave);
 end
 
 function CoreUIAddNewbieTooltip(self, newbieText, r, g, b)
+
     if ( SHOW_NEWBIE_TIPS == "1" ) then
         self:AddLine(" ");
         self:AddLine(newbieText, r or 0, g or 0.82, b or 0, 1);
@@ -98,16 +108,20 @@ function CoreUIAddNewbieTooltip(self, newbieText, r, g, b)
 end
 
 function CoreUIShowTooltip(self, anchor, tip)
+
     if(self.tooltipTitle or self.tooltipText or self.tooltipLines) then
         tip = tip or GameTooltip
         tip:SetOwner(self, (anchor and anchor ~= true) or self.tooltipAnchorPoint);
         tip:ClearLines();
+
         if(self.tooltipLines)then
             if(type(self.tooltipLines)=="string")then
                 self.tooltipLines = {strsplit("`", self.tooltipLines) }
             end
+
             if(type(self.tooltipLines)=="table" and #self.tooltipLines > 0)then
                 tip:AddLine(self.tooltipLines[1],1,1,1)
+
                 for i=2, #self.tooltipLines do
                     tip:AddLine(self.tooltipLines[i],nil,nil,nil,true);
                 end
@@ -128,6 +142,7 @@ end
 
 function CoreUISetTextWithClassColor(buttonString, text, class)
     buttonString:SetText(text);
+
     if ( class ) then
         local classColor = RAID_CLASS_COLORS[class];
         buttonString:SetTextColor(classColor.r, classColor.g, classColor.b);
@@ -142,6 +157,7 @@ function CoreUICreateDialog(name,parent,width,height)
     f:Backdrop("Interface\\DialogFrame\\UI-DialogBox-Background-Dark","Interface\\DialogFrame\\UI-DialogBox-Border",32,{11,11,12,10},32);
     local header = f:Texture(nil, "ARTWORK", "Interface\\DialogFrame\\UI-DialogBox-Header"):Size(300,68):TOP(0,12)
     f.title = f:CreateFontString(nil, "ARTWORK", "GameFontNormal"):TOP(header,0,-14);
+
     return f;
 end
 
@@ -152,6 +168,7 @@ function CoreUICreateCheckButton(parent, name, size, text, font)
     cb:SetSize(size, size);
     cb.text:SetFontObject(font);
     if text then cb.text:SetText(text); end
+
     return cb;
 end
 
@@ -159,12 +176,14 @@ function CoreUICreateCheckButtonWithIcon(parent, name, size, iconSize)
     local cb = CoreUICreateCheckButton(parent, name, size);
     cb:Button():Key("icon"):LEFT(cb.text, "RIGHT", 3, -1):SetSize(iconSize)
     :CreateTexture():Key("tex"):ALL():up():un();
-
     cb.SetIcon = CoreUISetCheckButtonIcon;
     cb.SetText = CoreUISetCheckButtonText;
+
     return cb;
 end
+
 function CoreUISetCheckButtonIcon(self, ...)
+
     if(...==nil) then
         self.icon:Hide();
     else
@@ -172,10 +191,10 @@ function CoreUISetCheckButtonIcon(self, ...)
         self.icon.tex:SetTexture(...);
     end
 end
+
 function CoreUISetCheckButtonText(self, text, left)
     self.text:SetSize(0,0);
     self.text:SetText(text);
-
     local width = (left or 0) + self:GetWidth() * (1-0.183) + self.text:GetWidth();
 
     if(self.icon:IsVisible()) then
@@ -192,6 +211,7 @@ function CoreUISetCheckButtonText(self, text, left)
 end
 
 local Mover_OnMouseDown, Mover_OnMouseUp;
+
 function CoreUICreateMover(frame, height, offsetLeft, offsetRight, offsetTop)
     frame:SetMovable(true)
     local mover = WW(frame):Frame():Size(0,height)
@@ -204,7 +224,9 @@ function CoreUICreateMover(frame, height, offsetLeft, offsetRight, offsetTop)
 end
 
 local CoreUIMakeMovable_OnMouseDown,CoreUIMakeMovable_OnMouseUp;
+
 function CoreUIMakeMovable(f, target)
+
     if(target)then
         f._moveTarget = target;
         target:SetMovable(true);
@@ -213,14 +235,17 @@ function CoreUIMakeMovable(f, target)
         f:SetMovable(true);
         f:SetClampedToScreen(true)
     end
+
     CoreUIMakeMovable_OnMouseDown = CoreUIMakeMovable_OnMouseDown or function(self)
         local frame = self._moveTarget or self;
         if(frame:IsMovable()) then frame:StartMoving(); end
     end
+
     CoreUIMakeMovable_OnMouseUp = CoreUIMakeMovable_OnMouseUp or function(self)
         local frame = self._moveTarget or self;
         frame:StopMovingOrSizing();
     end
+
     f:EnableMouse(true);
     f:SetScript("OnMouseDown", CoreUIMakeMovable_OnMouseDown);
     f:SetScript("OnMouseUp", CoreUIMakeMovable_OnMouseUp);
@@ -233,6 +258,7 @@ function CoreUIDrawBorder(frame, outset, borderTextureTemplatePrefix, borderWidt
     local tr = f:CreateTexture(nil, layer):SetTexture(cornerTextureFile):Size(cornerSize):TR(outset, outset):un()
     local bl = f:CreateTexture(nil, layer):SetTexture(cornerTextureFile):Size(cornerSize):BL(-outset, -outset):un()
     local br = f:CreateTexture(nil, layer):SetTexture(cornerTextureFile):Size(cornerSize):BR(outset, -outset):un()
+
     if rotateCorner then
         tr:SetTexCoord(1,0,1,1,0,0,0,1)
         bl:SetTexCoord(0,1,0,0,1,1,1,0)
@@ -243,25 +269,30 @@ function CoreUIDrawBorder(frame, outset, borderTextureTemplatePrefix, borderWidt
         bl:SetTexCoord(0, 0.5, 0.5, 1)
         br:SetTexCoord(0.5, 1, 0.5, 1)
     end
+
     local l = f:CreateTexture(nil, layer, borderTextureTemplatePrefix.."L"):TL(tl, "BL"):BR(bl, "TL", borderWidth, 0):un()
     local r = f:CreateTexture(nil, layer, borderTextureTemplatePrefix.."R"):TL(tr, "BR", -borderWidth, 0):BR(br, "TR"):un()
     local t = f:CreateTexture(nil, layer, borderTextureTemplatePrefix.."T"):TL(tl, "TR"):BR(tr, "TL", 0, -borderWidth):un()
     local b = f:CreateTexture(nil, layer, borderTextureTemplatePrefix.."B"):TL(bl, "BR", 0, borderWidth):BR(br, "BL"):un()
     if f~=frame then f:un() end
+
     return tl, tr, bl, br, l, r, t, b
 end
 
 local nonUIParent = CreateFrame("Frame") nonUIParent:SetFrameStrata("BACKGROUND")
+
 function CoreUIDrawBG(frame, textureTemplateName, inset, noParent)
     frame = WW:un(frame)
     local tex = (noParent and nonUIParent or frame):CreateTexture(nil, "BACKGROUND", textureTemplateName)
     tex:Hide();
     tex:SetPoint("TOPLEFT", frame, "TOPLEFT", inset, -inset)
     tex:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -inset, inset)
+
     if noParent then
         CoreHookScript(frame, "OnShow", function(self) tex:Show() end)
         CoreHookScript(frame, "OnHide", function(self) tex:Hide() end)
     end
+
     return tex
 end
 
@@ -271,13 +302,14 @@ function CoreUIRegisterSlash(name, slash1, slash2, func)
     if slash2 then _G["SLASH_"..name.."2"] = slash2; end
 end
 
-CoreUIRegisterSlash("RL", "/rl", nil, function() U1DB.loadSpeed2 = nil ReloadUI() end)
-CoreUIRegisterSlash("RL2", "/rl2", nil, function() U1DB.loadSpeed2 = 1 ReloadUI() end)
+CoreUIRegisterSlash("RL", "/rl", nil, function() U1DB.loadSpeed2 = nil U1ReloadUI() end)
+CoreUIRegisterSlash("RL2", "/rl2", nil, function() U1DB.loadSpeed2 = 1 U1ReloadUI() end)
 
 function CoreUIAnchor(container, initPoint, initRelative, initX, initY, subPoint, subRelative, subX, subY, ...)
     local first = ...;
     first:ClearAllPoints();
     first:SetPoint(initPoint, WW:un(container), initRelative, initX, initY);
+
     for i=2, select("#", ...) do
         local obj = select(i, ...);
         obj:ClearAllPoints();
@@ -287,6 +319,7 @@ function CoreUIAnchor(container, initPoint, initRelative, initX, initY, subPoint
 end
 
 function CoreUICreateFlash(frame, texture, ...)
+
     if not frame.__flash then
         local tex = frame:CreateTexture(nil);
         tex:SetDrawLayer("OVERLAY", 7);
@@ -297,6 +330,7 @@ function CoreUICreateFlash(frame, texture, ...)
         UICoreFrameFlashStop(tex);
         frame.__flash = tex;
     end
+
     return frame.__flash;
 end
 
@@ -309,11 +343,14 @@ function CoreUIShowKeyBindingFrame(scrollTo)
 
     if ( scrollTo == nil ) then
         ShowUIPanel(KeyBindingFrame);
+
         return;
     else
         local num = GetNumBindings();
+
         for i = 1, num, 1 do
             local header, _, _ = GetBinding(i);
+
             if ( header == scrollTo) then
                 ShowUIPanel(KeyBindingFrame);
                 KeyBindingFrameScrollFrameScrollBar:SetValue((i -1)*KEY_BINDING_HEIGHT);
@@ -329,11 +366,13 @@ function CoreUISelectAce3Tree(...)
     local status = AceGUI30TreeButton1.toggle.button.obj;
     status = (status.status or status.localstatus).groups;
     local path
+
     for i=1, select("#", ...)-1 do
         local n = select(i, ...);
         path = path and path.."\001"..n or n;
         status[path] = true;
     end
+
     AceGUI30TreeButton1:GetParent().obj:SelectByPath(...);
     AceGUI30TreeButton1:GetParent().obj:RefreshTree();
 end
@@ -341,12 +380,15 @@ end
 function CoreUIKeepCorner(frame, point)
     local left, top, width, height = frame:GetLeft(), frame:GetTop(), frame:GetWidth(), frame:GetHeight();
     if left==nil or top==nil then return end
+
     if point:find("RIGHT") then
         left = left + width;
     end
+
     if point:find("BOTTOM") then
         top = top + height
     end
+
     frame:ClearAllPoints()
     frame:SetPoint(point, UIParent, "BOTTOMLEFT", left, top);
 end
@@ -359,6 +401,7 @@ end
 
 function CoreUISetScale(frame, scale)
     local anchor = select(2, frame:GetPoint())
+
     if frame:GetNumPoints()<=1 and (anchor == UIParent or anchor == nil) then
         if not frame:GetLeft() or not frame:GetTop() then frame:SetScale(scale) return end
         local x = frame:GetLeft() * frame:GetScale() / scale;
@@ -372,6 +415,7 @@ function CoreUISetScale(frame, scale)
 end
 
 function CoreUIShowCallOut(parent, relative1, relative2, x1, y1, x2, y2)
+
     if U1CallOut then
         relative1 = relative1 or parent
         relative2 = relative2 or relative1 or parent
@@ -382,26 +426,32 @@ function CoreUIShowCallOut(parent, relative1, relative2, x1, y1, x2, y2)
         U1CallOut:Show();
     end
 end
+
 function CoreUIHideCallOut()
     if U1CallOut then U1CallOut:Hide() end
 end
 
 function CoreUIChatEdit_Insert(text, clear, no_highlight)
     local eb = ChatEdit_GetActiveWindow();
+
     if not eb then
         local chatFrame = GetCVar("chatStyle")=="im" and SELECTED_CHAT_FRAME or DEFAULT_CHAT_FRAME
         eb = chatFrame and chatFrame.editBox
+
         if eb then
             eb:Show()
         end
     end
+
     if clear then
         eb:SetText(text);
     else
         eb:Insert(text)
     end
+
     if not no_highlight then eb:HighlightText() end
     eb:SetFocus()
+
     return eb
 end
 
@@ -409,12 +459,14 @@ function CoreUIShowUIPanel(frame)
     if not frame then return end
     local frameName = frame:GetName()
     if not frameName then return end
+
     if not InCombatLockdown() then
         ShowUIPanel(frame)
     else
         frame:Show()
         tDeleteItem(UISpecialFrames, frameName)
         table.insert(UISpecialFrames, frameName)
+
         if not frame._abyHookRemoveSpecial then
             frame._abyHookRemoveSpecial = true
             hooksecurefunc(frame, "Hide", function()
@@ -434,6 +486,7 @@ end
 
 function CoreUIToggleFrame(frame)
     if not frame then return end
+
 	if ( frame:IsShown() ) then
         CoreUIHideUIPanel(frame);
 	else

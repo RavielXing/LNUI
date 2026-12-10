@@ -1,16 +1,10 @@
-
 local ADDON_NAME, ns = ...
 local L = ns.locale
-
 local Rare = ns.node.Rare
 local Safari = ns.node.Safari
-
 local Transmog = ns.reward.Transmog
-
 local POI = ns.poi.POI
-
 local map = ns.Map({id = 56, settings = true})
-
 map.nodes[48007460] = Rare({
     id = 2090,
     rewards = {
@@ -18,7 +12,6 @@ map.nodes[48007460] = Rare({
         Transmog({item = 5749, type = L['2h_axe']})
     }
 })
-
 map.nodes[69802920] = Rare({
     id = 1140,
     location = L['in_cave'],
@@ -28,14 +21,12 @@ map.nodes[69802920] = Rare({
     },
     pois = {POI({69503560})}
 })
-
 map.nodes[46806360] = Rare({
     id = 1112,
     location = L['in_cave'],
     rewards = {Transmog({item = 4444, type = L['shield']})},
     pois = {POI({52596282})}
 })
-
 map.nodes[38434603] = Rare({
     id = 2108,
     rewards = {
@@ -43,7 +34,6 @@ map.nodes[38434603] = Rare({
         Transmog({item = 3392, type = L['leather']})
     }
 })
-
 map.nodes[60004380] = Safari.Cockroach({
     pois = {
         POI({
@@ -53,7 +43,6 @@ map.nodes[60004380] = Safari.Cockroach({
         })
     }
 })
-
 map.nodes[66605020] = Safari.MountainSkunk({
     pois = {
         POI({
@@ -64,11 +53,9 @@ map.nodes[66605020] = Safari.MountainSkunk({
         })
     }
 })
-
 map.nodes[66604400] = Safari.Squirrel({
     pois = {POI({63404840, 66005060, 66604400, 67205260, 70404660})}
 })
-
 map.nodes[54002520] = Safari.TinyBogBeast({
     pois = {
         POI({
@@ -81,7 +68,6 @@ map.nodes[54002520] = Safari.TinyBogBeast({
         })
     }
 })
-
 map.nodes[60005220] = Safari.Toad({
     pois = {
         POI({
@@ -94,7 +80,6 @@ map.nodes[60005220] = Safari.Toad({
         })
     }
 })
-
 map.nodes[51603580] = Safari.WaterSnake({
     pois = {
         POI({
@@ -107,7 +92,6 @@ map.nodes[51603580] = Safari.WaterSnake({
         })
     }
 })
-
 map.nodes[05906210] = ns.node.ScavengerPool(3874)
 map.nodes[07205590] = ns.node.ScavengerPool(3874)
 map.nodes[08005920] = ns.node.ScavengerPool(3874)

@@ -1,7 +1,5 @@
 local W, F, L, P, G, O = unpack(select(2, ...))
-
 local loadstring = loadstring
-
 local codeSnippet = [[
 local api = _G.WindChatFilter.API
 
@@ -12,7 +10,6 @@ api.TestWithAllFilters({
     guid = UnitGUID("player")
 })
 ]]
-
 O.advanced = {
 	order = 100,
 	name = L["Advanced"],
@@ -49,9 +46,11 @@ O.advanced = {
 					get = function(info)
 						return W.global.advanced.stopInInstance
 					end,
+
 					set = function(info, value)
 						W.global.advanced.stopInInstance = value
 					end,
+
 					width = 1.5,
 				},
 				includeMyself = {
@@ -62,9 +61,11 @@ O.advanced = {
 					get = function(info)
 						return W.global.advanced.includeMyself
 					end,
+
 					set = function(info, value)
 						W.global.advanced.includeMyself = value
 					end,
+
 					width = 1.5,
 				},
 				includeFriend = {
@@ -75,9 +76,11 @@ O.advanced = {
 					get = function(info)
 						return W.global.advanced.includeFriend
 					end,
+
 					set = function(info, value)
 						W.global.advanced.includeFriend = value
 					end,
+
 					width = 1.5,
 				},
 				includeGuildMember = {
@@ -88,9 +91,11 @@ O.advanced = {
 					get = function(info)
 						return W.global.advanced.includeGuildMember
 					end,
+
 					set = function(info, value)
 						W.global.advanced.includeGuildMember = value
 					end,
+
 					width = 1.5,
 				},
 			},
@@ -109,9 +114,11 @@ O.advanced = {
 					get = function(info)
 						return W.global.advanced.doNotUseGUIDCache
 					end,
+
 					set = function(info, value)
 						W.global.advanced.doNotUseGUIDCache = value
 					end,
+
 					width = 1.5,
 				},
 				clearAllCache = {
@@ -144,9 +151,11 @@ O.advanced = {
 					get = function(info)
 						return W.global.advanced.logLevel
 					end,
+
 					set = function(info, value)
 						W.global.advanced.logLevel = value
 					end,
+
 					hidden = function() end,
 					values = {
 						[1] = "1 - |cffff3860[ERROR]|r",
@@ -189,6 +198,7 @@ O.advanced = {
 					get = function(info)
 						return codeSnippet
 					end,
+
 					set = function(info, value)
 						codeSnippet = value
 					end,
@@ -199,10 +209,13 @@ O.advanced = {
 					name = L["Execute"],
 					func = function()
 						local func, err = loadstring(codeSnippet)
+
 						if not func then
 							F.Developer.LogError("Code snippet error: " .. err)
+
 							return
 						end
+
 						func()
 					end,
 				},

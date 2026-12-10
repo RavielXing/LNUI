@@ -2,19 +2,15 @@ local addonName, ptable = ...
 local L = ptable.L
 local O = addonName .. "OptionsPanel"
 local dragonflight = ptable.defaults.interface10
-
 AutoTurnIn.OptionsPanel = CreateFrame("Frame", O)
 AutoTurnIn.OptionsPanel.name=addonName
 local OptionsPanel = AutoTurnIn.OptionsPanel
 local MakeACopy=true
-
 local title = OptionsPanel:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
 title:SetText(addonName .." ".. AutoTurnIn.defaults.version)
-
 local notes = GetAddOnMetadata(addonName, "Notes-" .. GetLocale()) or GetAddOnMetadata(addonName, "Notes")
 local subText = OptionsPanel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
 subText:SetText(notes)
-
 local ResetButton = CreateFrame("Button", nil, OptionsPanel, dragonflight and "UIPanelButtonTemplate" or "OptionsButtonTemplate")
 ResetButton:SetText(L["resetbutton"])
 ResetButton:SetScript("OnClick", function()
@@ -27,38 +23,43 @@ end)
 local function newCheckbox(name, caption, config)
     local cb = CreateFrame("CheckButton", "$parent"..name, OptionsPanel, dragonflight and "UICheckButtonTemplate" or "OptionsCheckButtonTemplate")
     _G[cb:GetName().."Text"]:SetText(caption and caption or name)
-
     cb:SetScript("OnClick", function(self)
 		ptable.TempConfig[config] = self:GetChecked()
+
 		if (name == "Equip" and self:GetChecked()) then
 			InterfaceOptionsFrame_OpenToCategory(AutoTurnIn.RewardPanel)
 		end
     end)
+
     return cb
 end
 
 local function newDropDown(caption, name, values, config)
     local label = OptionsPanel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
     label:SetText(caption)
-
     local dropDown = CreateFrame("Frame", O..name, OptionsPanel, "UIDropDownMenuTemplate")
     UIDropDownMenu_Initialize(dropDown, function (self, level)
+
         for k, v in ipairs(values) do
             local info = UIDropDownMenu_CreateInfo()
             info.text, info.value = v, k
             info.func = function(self)
                 UIDropDownMenu_SetSelectedID(dropDown, self:GetID())
                 ptable.TempConfig[config] = self:GetID()
+
 				if (name == "LootDropDown" and k == 3) then
 					InterfaceOptionsFrame_OpenToCategory(AutoTurnIn.RewardPanel)
 				end
             end
+
             UIDropDownMenu_AddButton(info, level)
         end
     end)
+
     UIDropDownMenu_SetWidth(dropDown, 200);
     UIDropDownMenu_JustifyText(dropDown, "LEFT")
     label:SetPoint("BOTTOMLEFT", dropDown, "TOPLEFT", 18, 0)
+
     return dropDown
 end
 
@@ -87,7 +88,6 @@ local TournamentConst = {L["tournamentWrit"], L["tournamentPurse"]}
 local TournamentDropDown = newDropDown(L["tournamentLabel"], "TournamentDropDown", TournamentConst, "tournament")
 local LootConst = {L["lootTypeFalse"], L["lootTypeGreed"], L["lootTypeNeed"]}
 local LootDropDown = newDropDown(L["lootTypeLabel"], "LootDropDown", LootConst, "lootreward")
-
 title:SetPoint("TOPLEFT", 16, -16)
 subText:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -8)
 ResetButton:SetPoint("TOPRIGHT", OptionsPanel, "TOPRIGHT", -10, -10)
@@ -112,19 +112,17 @@ ShowWatchLevel:SetPoint("TOPLEFT", ShowQuestLevel, "BOTTOMLEFT", 0, -10)
 ShareQuests:SetPoint("TOPLEFT", ShowWatchLevel, "BOTTOMLEFT", 0, -10)
 RelicToggle:SetPoint("TOPLEFT", TournamentDropDown, "BOTTOMLEFT", 17, -10)
 ArtifactPowerToggle:SetPoint("TOPLEFT", RelicToggle, "BOTTOMLEFT", 0, -10)
-
 OptionsPanel.refresh = function()
+
 	if ( MakeACopy ) then
 		ptable.TempConfig = CopyTable(AutoTurnInCharacterDB)
 	end
-	Enable:SetChecked(ptable.TempConfig.enabled)
 
+	Enable:SetChecked(ptable.TempConfig.enabled)
 	UIDropDownMenu_SetSelectedID(QuestDropDown, ptable.TempConfig.all)
 	UIDropDownMenu_SetText(QuestDropDown, QuestConst[ptable.TempConfig.all])
-
 	UIDropDownMenu_SetSelectedID(LootDropDown, ptable.TempConfig.lootreward)
 	UIDropDownMenu_SetText(LootDropDown, LootConst[ptable.TempConfig.lootreward])
-
 	UIDropDownMenu_SetSelectedID(TournamentDropDown, ptable.TempConfig.tournament)
 	UIDropDownMenu_SetText(TournamentDropDown, TournamentConst[ptable.TempConfig.tournament])
 	ToDarkMoon:SetChecked(ptable.TempConfig.todarkmoon)
@@ -158,6 +156,7 @@ OptionsPanel.okay = function()
 	if AutoTurnIn:ShouldHoldTrackerWork() then
 		return
 	end
+
 	if C_QuestLog.GetNumQuestWatches() > 0 then
 		local questId = C_QuestLog.GetQuestIDForQuestWatchIndex(1);
 		AutoTurnIn:SecureCall(C_QuestLog.RemoveQuestWatch, questId);

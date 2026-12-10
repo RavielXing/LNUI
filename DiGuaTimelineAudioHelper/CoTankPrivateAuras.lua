@@ -1,5 +1,4 @@
 local addonName, addonTable = ...
-
 local ICON_SIZE = 48
 local ICON_SPACING = 10
 local MAX_ICONS = 5
@@ -8,7 +7,6 @@ local SHOW_STACKS = true
 local SHOW_DISPEL_BORDER = true
 local SHOW_SPELL_NAME = true
 local REQUIRE_PLAYER_TANK = true
-
 local JUNK_SPELL_IDS = {    [57723] = true,
     [80354] = true,
     [57724] = true,
@@ -20,7 +18,6 @@ local JUNK_SPELL_IDS = {    [57723] = true,
     [71041] = true,
     [206151] = true,
 }
-
 local container
 local HostFrame
 local HOST_BASE_SIZE = 55
@@ -36,9 +33,11 @@ end
 
 local function ApplyCoTankSize()
     local factor = SizeFactor()
+
     if container then
         container:SetScale(factor)
     end
+
     if HostFrame then
         HostFrame:SetSize(HOST_BASE_SIZE * factor, HOST_BASE_SIZE * factor)
     end
@@ -59,8 +58,8 @@ local function ApplyCoTankLayout()
     if not c then return end
     local fd = AnchorUtil and AnchorUtil.FlowDirection
     if not fd then return end
-
     pcall(c.ClearAllPoints, c)
+
     if growLeft then
         pcall(c.SetPoint, c, "RIGHT", HostFrame, "RIGHT", 0, 0)
         pcall(c.SetFlowLayoutGrowthDirection, c, fd.Left, fd.Down)
@@ -70,6 +69,7 @@ local function ApplyCoTankLayout()
         pcall(c.SetFlowLayoutGrowthDirection, c, fd.Right, fd.Down)
         pcall(c.SetFlowLayoutAnchorPoint, c, "TOPLEFT")
     end
+
     if c.UpdateAllAuras then pcall(c.UpdateAllAuras, c) end
 end
 
@@ -82,16 +82,13 @@ end
 HostFrame = CreateFrame("Frame", nil, UIParent)
 HostFrame:SetSize(HOST_BASE_SIZE, HOST_BASE_SIZE)
 HostFrame:SetPoint("CENTER", UIParent, "CENTER", -400, 350)
-
 HostFrame:EnableMouse(false)
 HostFrame:SetMovable(false)
 HostFrame:SetClampedToScreen(true)
-
 HostFrame.bg = HostFrame:CreateTexture(nil, "BACKGROUND")
 HostFrame.bg:SetAllPoints(HostFrame)
 HostFrame.bg:SetColorTexture(0, 1, 0, 0.4)
 HostFrame.bg:Hide()
-
 HostFrame.text = HostFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
 HostFrame.text:SetPoint("CENTER", HostFrame, "CENTER", 0, 0)
 HostFrame.text:SetText("副坦\n减益")
@@ -99,7 +96,6 @@ HostFrame.text:SetTextColor(1, 1, 1, 0.9)
 HostFrame.text:SetJustifyH("CENTER")
 HostFrame.text:SetSpacing(2)
 HostFrame.text:Hide()
-
 local lastUnit
 
 local function Warn(msg)
@@ -108,9 +104,11 @@ end
 
 local function Try(what, fn)
     local ok, err = pcall(fn)
+
     if not ok then
         Warn("✘ " .. what .. " → " .. tostring(err))
     end
+
     return ok
 end
 
@@ -123,29 +121,31 @@ end
 
 local function BuildContainer()
     if container then return container end
+
     if not IsAuraContainerAvailable() then
         Warn("客户端不支持 AuraContainer（12.1 才有）→ 功能跳过")
+
         return nil
     end
 
     local ok, c = pcall(CreateFrame, "AuraContainer", nil, HostFrame, "CustomAuraContainerTemplate")
+
     if not ok or not c then
         Warn("CreateFrame(AuraContainer) 失败 → " .. tostring(c))
+
         return nil
     end
-    c:Hide()
 
+    c:Hide()
     local opts = {
         initializeFrame = function(button)
             local okInit, errInit = pcall(function()
                 button:EnableMouse(false)
                 button:SetSize(ICON_SIZE, ICON_SIZE)
-
                 local icon = button:CreateTexture(nil, "BACKGROUND")
                 icon:SetAllPoints(button)
                 icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
                 button:SetIcon(icon)
-
                 local cd = CreateFrame("Cooldown", nil, button, "CooldownFrameTemplate")
                 cd:SetAllPoints(button)
                 cd:SetDrawEdge(false)
@@ -185,24 +185,26 @@ local function BuildContainer()
                     button:SetSpellName(name)
                 end
             end)
+
             if not okInit then Warn("initializeFrame 内部出错 → " .. tostring(errInit)) end
         end,
+
         maxFrameCount = MAX_ICONS,
         sortMethod = AuraContainerSortMethod.Expiration,
         sortDirection = AuraContainerSortDirection.Normal,
     }
-
     Try("AddAuraGroup(debuffs, HARMFUL)", function() c:AddAuraGroup("debuffs", "HARMFUL", opts) end)
-
     local filters = { excludeSpellIDs = JUNK_SPELL_IDS }
+
     if ONLY_FOREIGN_DEBUFFS then
         filters.isFromPlayerOrPlayerPet = false
     end
-    Try("SetAuraGroupCandidateFilters(debuffs)", function() c:SetAuraGroupCandidateFilters("debuffs", filters) end)
 
+    Try("SetAuraGroupCandidateFilters(debuffs)", function() c:SetAuraGroupCandidateFilters("debuffs", filters) end)
     Try("SetAuraGroupMaxFrameCount(debuffs, " .. MAX_ICONS .. ")", function()
         c:SetAuraGroupMaxFrameCount("debuffs", MAX_ICONS)
     end)
+
     Try("SetAuraGroupSortMethod(debuffs)", function()
         c:SetAuraGroupSortMethod("debuffs",
             AuraContainerSortMethod.Expiration, AuraContainerSortDirection.Normal)
@@ -212,6 +214,7 @@ local function BuildContainer()
     Try("SetFlowLayoutMaximumLineSize", function()
         c:SetFlowLayoutMaximumLineSize(MAX_ICONS * (ICON_SIZE + ICON_SPACING))
     end)
+
     Try("SetAuraGroupLayout(debuffs)", function()
         c:SetAuraGroupLayout("debuffs", { elementSpacing = ICON_SPACING, lineSpacing = ICON_SPACING })
     end)
@@ -219,14 +222,15 @@ local function BuildContainer()
     container = c
     ApplyCoTankSize()
     ApplyCoTankLayout()
+
     return c
 end
 
 local function FindCoTankUnit()
     if not IsInGroup() then return nil end
     if REQUIRE_PLAYER_TANK and UnitGroupRolesAssigned("player") ~= "TANK" then return nil end
-
     local prefix, count
+
     if IsInRaid() then
         prefix, count = "raid", GetNumGroupMembers()
     else
@@ -241,6 +245,7 @@ local function FindCoTankUnit()
             return unit
         end
     end
+
     return nil
 end
 
@@ -248,6 +253,7 @@ local pendingCoTankRefresh = false
 local CoTankRegenFrame = CreateFrame("Frame")
 CoTankRegenFrame:SetScript("OnEvent", function(self)
     self:UnregisterEvent("PLAYER_REGEN_ENABLED")
+
     if pendingCoTankRefresh then
         pendingCoTankRefresh = false
         addonTable.UpdateRaidTankAuras()
@@ -255,17 +261,21 @@ CoTankRegenFrame:SetScript("OnEvent", function(self)
 end)
 
 local function HideContainer()
+
     if container then
         container:SetEnabled(false)
         container:Hide()
     end
+
     lastUnit = nil
 end
 
 function addonTable.UpdateRaidTankAuras()
+
     if InCombatLockdown() then
         pendingCoTankRefresh = true
         CoTankRegenFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
+
         return
     end
 
@@ -274,12 +284,15 @@ function addonTable.UpdateRaidTankAuras()
 
     if not (DiGuaTimelineAudioHelper and DiGuaTimelineAudioHelper.coTankAuraEnabled) then
         HideContainer()
+
         return
     end
 
     local unit = FindCoTankUnit()
+
     if not unit then
         HideContainer()
+
         return
     end
 
@@ -292,7 +305,6 @@ function addonTable.UpdateRaidTankAuras()
     end
 
     ApplyCoTankSize()
-
     c:Show()
     c:SetEnabled(true)
     if c.UpdateAllAuras then pcall(c.UpdateAllAuras, c) end
@@ -319,6 +331,7 @@ function addonTable.RefreshAnchorState(isConsoleShown)
 end
 
 HostFrame:SetScript("OnMouseDown", function(self, button)
+
     if button == "LeftButton" and self:IsMovable() then
         self:StartMoving()
         self.isMoving = true
@@ -326,10 +339,10 @@ HostFrame:SetScript("OnMouseDown", function(self, button)
 end)
 
 HostFrame:SetScript("OnMouseUp", function(self, button)
+
     if self.isMoving then
         self:StopMovingOrSizing()
         self.isMoving = false
-
         local xOfs, yOfs = addonTable.NormalizeFrameToUIParentCenter(self)
 
         if DiGuaTimelineAudioHelper then
@@ -346,8 +359,8 @@ EventListener:RegisterEvent("GROUP_ROSTER_UPDATE")
 EventListener:RegisterEvent("PLAYER_ROLES_ASSIGNED")
 EventListener:RegisterEvent("ZONE_CHANGED_NEW_AREA")
 EventListener:RegisterEvent("PLAYER_ENTERING_WORLD")
-
 EventListener:SetScript("OnEvent", function(self, event, ...)
+
     if event == "PLAYER_LOGIN" then
         if DiGuaTimelineAudioHelper and DiGuaTimelineAudioHelper.coTankX and DiGuaTimelineAudioHelper.coTankY then
             HostFrame:ClearAllPoints()

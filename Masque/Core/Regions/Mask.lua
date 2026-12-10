@@ -1,13 +1,8 @@
 local _, Core = ...
-
 local type = type
-
 local SkinRoot = Core.SKIN_BASE
-
 local SetSkinPoint = Core.SetSkinPoint
-
 local BASE_WRAP = SkinRoot.WrapMode
-
 local TYPE_STRING = "string"
 local TYPE_TABLE = "table"
 
@@ -53,7 +48,6 @@ local function Skin_RegionMask(Region, Button, Skin)
 
 		if Atlas then
 			local UseSize = Mask_Skin.UseAtlasSize
-
 			Region_Mask:SetAtlas(Atlas, UseSize)
 
 			if not UseSize then
@@ -61,21 +55,16 @@ local function Skin_RegionMask(Region, Button, Skin)
 			end
 
 			SetSkinPoint(Region_Mask, Region, Mask_Skin, Mask_Skin.SetAllPoints)
-
 		elseif Texture then
 			local WrapH = Mask_Skin.WrapH or BASE_WRAP
 			local WrapV = Mask_Skin.WrapV or BASE_WRAP
-
 			Region_Mask:SetTexture(Texture, WrapH, WrapV)
 			Region_Mask:SetSize(_mcfg:GetScaleSize(Mask_Skin.Width, Mask_Skin.Height))
-
 			SetSkinPoint(Region_Mask, Region, Mask_Skin, Mask_Skin.SetAllPoints)
 		end
-
 	elseif sType == TYPE_STRING then
 		Region_Mask:SetTexture(Mask_Skin, BASE_WRAP, BASE_WRAP)
 		Region_Mask:SetAllPoints(Region)
-
 	else
 		return
 	end
@@ -89,9 +78,7 @@ end
 local function Skin_ButtonMask(Button, Skin)
 	local _mcfg = Button._MSQ_CFG
 	local Button_Mask = _mcfg.ButtonMask or Button:CreateMaskTexture()
-
 	_mcfg.ButtonMask = Button_Mask
-
 	local sType = type(Skin)
 
 	if sType == TYPE_TABLE then
@@ -99,7 +86,6 @@ local function Skin_ButtonMask(Button, Skin)
 
 		if Atlas then
 			local UseSize = Skin.UseAtlasSize
-
 			Button_Mask:SetAtlas(Atlas, UseSize)
 
 			if not UseSize then
@@ -107,17 +93,13 @@ local function Skin_ButtonMask(Button, Skin)
 			end
 
 			SetSkinPoint(Button_Mask, Button, Skin, Skin.SetAllPoints)
-
 		elseif Texture then
 			local WrapH = Skin.WrapH or BASE_WRAP
 			local WrapV = Skin.WrapV or BASE_WRAP
-
 			Button_Mask:SetTexture(Texture, WrapH, WrapV)
 			Button_Mask:SetSize(_mcfg:GetScaleSize(Skin.Width, Skin.Height))
-
 			SetSkinPoint(Button_Mask, Button, Skin, Skin.SetAllPoints)
 		end
-
 	elseif sType == TYPE_STRING then
 		Button_Mask:SetTexture(Skin, BASE_WRAP, BASE_WRAP)
 		Button_Mask:SetAllPoints(Button)

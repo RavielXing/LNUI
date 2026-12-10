@@ -1,22 +1,17 @@
-
 local _, addon = ...
 local L = addon.L;
 local API = addon.API;
 local LandingPageUtil = addon.LandingPageUtil;
-
 local Def = {
 	PopupWidth = 408,
 	PopupSidePadding = 24,
 	RedButtonGap = 16,
 	WidgetHeight = 24,
 };
-
 local PopupFrame;
-
 local PopupFrameMixin = {};
 do
 	function PopupFrameMixin:OnShow()
-
 	end
 
 	function PopupFrameMixin:OnHide()
@@ -30,7 +25,6 @@ do
 	end
 
 	function PopupFrameMixin:ReleaseAllObjects()
-
 	end
 
 	function PopupFrameMixin:UpdateSaveButton(forceEnabled)
@@ -40,10 +34,8 @@ do
 
 	function PopupFrameMixin:Layout(popupInfo)
 		self:SetTitle(popupInfo.title);
-
 		local headerHeight = 36;
 		local offsetY = headerHeight;
-
 		local totalHeight = offsetY + 2 + Def.RedButtonGap + Def.WidgetHeight + Def.PopupSidePadding;
 		totalHeight = totalHeight + 256;
 		self:SetHeight(totalHeight);
@@ -52,7 +44,6 @@ end
 
 local function PopupFrame_Init()
 	if PopupFrame then return; end
-
 	local parent = PlumberExpansionLandingPage;
 	local f = CreateFrame("Frame", nil, parent);
 	PopupFrame = f;
@@ -63,21 +54,17 @@ local function PopupFrame_Init()
 	f:SetFrameStrata("DIALOG");
 	f:EnableMouse(true);
 	f:EnableMouseMotion(true);
-
 	local NineSlice = LandingPageUtil.CreateExpansionThemeFrame(f, 10);
 	f.NineSlice = NineSlice;
 	NineSlice:ShowCloseButton(false);
 	NineSlice:SetCloseButtonOwner(f);
-
 	local Header = LandingPageUtil.CreateListCategoryButton(f, L["New Tracker Title"]);
 	f.Header = Header;
 	Header:SetPoint("CENTER", f, "TOP", 0, -4);
-
 	local Divider = LandingPageUtil.CreateMajorDivider(f);
 	f.Divider = Divider;
 	Divider:Hide();
 	Divider:SetWidth(Def.PopupWidth - 32);
-
 	local redButtonOffsetY = Def.PopupSidePadding;
 	local redButtonGap = Def.RedButtonGap;
 	local redbuttonWidth = 0.5 * (Def.PopupWidth - redButtonGap - 2*redButtonOffsetY);
@@ -85,7 +72,6 @@ local function PopupFrame_Init()
 	f.SaveButton:SetWidth(redbuttonWidth);
 	f.SaveButton:SetButtonText(SAVE);
 	f.SaveButton:SetPoint("BOTTOMRIGHT", f, "BOTTOM", -0.5*redButtonGap, redButtonOffsetY);
-
 	f.CancelButton = LandingPageUtil.CreateRedButton(f);
 	f.CancelButton:SetWidth(redbuttonWidth);
 	f.CancelButton:SetButtonText(CANCEL);
@@ -105,6 +91,7 @@ function LandingPageUtil.ShowPopup(popupInfo)
 end
 
 function LandingPageUtil.HidePopup()
+
 	if PopupFrame then
 		PopupFrame:Hide();
 	end

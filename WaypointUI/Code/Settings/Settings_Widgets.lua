@@ -11,11 +11,9 @@ local UICCommon = env.modules:Import("packages\\uic-common")
 local Settings_Enum = env.modules:Import("@\\Settings\\Enum")
 local Settings_Preload = env.modules:Import("@\\Settings\\Preload")
 local Settings_Widgets = env.modules:New("@\\Settings\\Settings_Widgets")
-
 local Mixin = Mixin
 local CreateFromMixins = CreateFromMixins
 local CreateColor = CreateColor
-
 do
     local CONTENT_Y = -22
     local CONTENT_WIDTH = UIKit.Define.Percentage{ value = 100, operator = "-", delta = 17 + 5 }
@@ -27,7 +25,6 @@ do
     local LAYOUT_HEIGHT = UIKit.Define.Fit{ delta = 32 }
     local SCROLLBAR_WIDTH = 10
     local SCROLLBAR_HEIGHT = UIKit.Define.Percentage{ value = 100, operator = "-", delta = 35 }
-
     local TabMixin = {}
 
     function TabMixin:PlayIntro()
@@ -65,7 +62,6 @@ do
                     :scrollContainerContentHeight(CONTENT_SCROLL_HEIGHT)
                     :layoutDirection(UIKit.Enum.Direction.Vertical)
                     :scrollInterpolation(10),
-
                 UICCommon.ScrollBar(name .. ".ScrollBar")
                     :id("ScrollBar", id)
                     :point(UIKit.Enum.Point.Right)
@@ -75,17 +71,14 @@ do
             :point(UIKit.Enum.Point.Center)
             :size(UIKit.UI.P_FILL, UIKit.UI.P_FILL)
             :_renderBreakpoint()
-
         frame.Content = UIKit.GetElementById("Content", id)
         frame.ScrollBar = UIKit.GetElementById("ScrollBar", id)
         frame.Layout = UIKit.GetElementById("Layout", id)
-
         Mixin(frame, TabMixin)
 
         return frame
     end)
 end
-
 do
     local BACKGROUND_SIZE = UIKit.Define.Fill{ delta = -7 }
     local TEXT_SIZE = UIKit.Define.Percentage{ value = 100, operator = "-", delta = 23 }
@@ -99,14 +92,11 @@ do
     local TEXT_Y_PUSHED = -1
     local WIDTH = UIKit.Define.Percentage{ value = 100 }
     local HEIGHT = 35
-
     local TabButtonMixin = CreateFromMixins(UICSharedMixin.ButtonMixin)
 
     function TabButtonMixin:OnLoad()
         self:InitButton()
-
         self.isSelected = false
-
         self:RegisterMouseEvents()
         self:HookButtonStateChange(self.UpdateAnimation)
         self:HookMouseUp(self.PlayInteractSound)
@@ -124,7 +114,6 @@ do
 
     function TabButtonMixin:UpdateAnimation()
         local buttonState = self:GetButtonState()
-
         self.Text:ClearAllPoints()
 
         if self.isSelected then
@@ -174,7 +163,6 @@ do
                     :background(UIKit.UI.TEXTURE_NIL)
                     :frameLevel(1)
                     :_excludeFromCalculations(),
-
                 Text(name .. ".Text")
                     :id("Text", id)
                     :point(UIKit.Enum.Point.Center)
@@ -185,17 +173,14 @@ do
                     :_updateMode(UIKit.Enum.UpdateMode.UserUpdate)
             })
             :size(WIDTH, HEIGHT)
-
         frame.Background = UIKit.GetElementById("Background", id)
         frame.Text = UIKit.GetElementById("Text", id)
-
         Mixin(frame, TabButtonMixin)
         frame:OnLoad()
 
         return frame
     end)
 end
-
 do
     local ACTION_SIZE_NUM = 25
     local ACTION_SIZE_75 = math.ceil(ACTION_SIZE_NUM * 0.75)
@@ -204,7 +189,6 @@ do
     local ACTION_SIZE_500 = math.ceil(ACTION_SIZE_NUM * 5)
     local ACTION_SIZE_750 = math.ceil(ACTION_SIZE_NUM * 7.5)
     local ACTION_SIZE_1000 = math.ceil(ACTION_SIZE_NUM * 10)
-
     do
         local MAX_WIDTH = 255
         local VERTICAL_SPACING = 11
@@ -213,7 +197,6 @@ do
         local ICON_SIZE = 138
         local WIDTH = UIKit.Define.Percentage{ value = 100 }
         local HEIGHT = 225
-
         local TitleMixin = {}
 
         function TitleMixin:SetData(icon, title, description)
@@ -233,7 +216,6 @@ do
                             :size(ICON_SIZE, ICON_SIZE)
                             :alpha(0.0975)
                             :background(UIKit.UI.TEXTURE_NIL),
-
                         LayoutVertical(name .. ".Container.LayoutHorizontal.LayoutVertical", {
                             Text(name .. ".Title")
                                 :id("Title", id)
@@ -242,7 +224,6 @@ do
                                 :size(UIKit.UI.FIT, UIKit.UI.FIT)
                                 :maxWidth(MAX_WIDTH)
                                 :_updateMode(UIKit.Enum.UpdateMode.All),
-
                             Text(name .. ".Description")
                                 :id("Description", id)
                                 :fontObject(UIFont.UIFontObjectNormal12)
@@ -256,25 +237,20 @@ do
                             :size(UIKit.UI.FIT, UIKit.UI.FIT)
                             :layoutSpacing(VERTICAL_SPACING)
                             :layoutAlignmentH(UIKit.Enum.Direction.Justified)
-
                     })
                         :point(UIKit.Enum.Point.Center)
                         :size(UIKit.UI.FIT, UIKit.UI.FIT)
-
                 })
                 :size(WIDTH, HEIGHT)
-
             frame.Icon = UIKit.GetElementById("Icon", id)
             frame.IconTexture = frame.Icon:GetTextureFrame()
             frame.Title = UIKit.GetElementById("Title", id)
             frame.Description = UIKit.GetElementById("Description", id)
-
             Mixin(frame, TitleMixin)
 
             return frame
         end)
     end
-
     do
         local BACKGROUND_SIZE = UIKit.Define.Fill{ delta = -7 }
         local WIDTH = UIKit.Define.Percentage{ value = 100 }
@@ -293,10 +269,10 @@ do
         local MAIN_WIDTH = WIDTH
         local MAIN_HEIGHT = HEIGHT
         local MAIN_OFFSET_Y = -32
-
         local ContainerMixin = {}
 
         function ContainerMixin:SetSubcontainer(isSubcontainer)
+
             if isSubcontainer then
                 self.Background:background(Settings_Preload.UIDEF.UICSubcontainer)
             else
@@ -305,6 +281,7 @@ do
         end
 
         function ContainerMixin:SetTransparent(isTransparent)
+
             if isTransparent then
                 self.Background:SetAlpha(0)
             else
@@ -320,7 +297,6 @@ do
                         :size(BACKGROUND_SIZE)
                         :background(UIKit.UI.TEXTURE_NIL)
                         :_excludeFromCalculations(),
-
                     LayoutVertical(name .. ".Content", {
                         unpack(children)
                     })
@@ -332,10 +308,8 @@ do
                         :_updateMode(UIKit.Enum.UpdateMode.ChildrenVisibilityChanged)
                 })
                 :size(WIDTH, HEIGHT)
-
             frame.Background = UIKit.GetElementById("Background", id)
             frame.Content = UIKit.GetElementById("Content", id)
-
             Mixin(frame, ContainerMixin)
 
             return frame
@@ -359,14 +333,12 @@ do
                         :point(UIKit.Enum.Point.Top)
                         :size(TEXT_CONTAINER_WIDTH, TEXT_CONTAINER_HEIGHT)
                         :_excludeFromCalculations(),
-
                     Frame(name .. ".Main", {
                         Frame(name .. ".Background")
                             :id("Background", id)
                             :size(BACKGROUND_SIZE)
                             :background(UIKit.UI.TEXTURE_NIL)
                             :_excludeFromCalculations(),
-
                         LayoutVertical(name .. ".Content", {
                             unpack(children)
                         })
@@ -383,17 +355,14 @@ do
                         :size(MAIN_WIDTH, MAIN_HEIGHT)
                 })
                 :size(CONTAINER_WIDTH, CONTAINER_HEIGHT)
-
             frame.Title = UIKit.GetElementById("Title", id)
             frame.Background = UIKit.GetElementById("Background", id)
             frame.Content = UIKit.GetElementById("Content", id)
-
             Mixin(frame, ContainerMixin)
 
             return frame
         end)
     end
-
     do
         local MARGIN = 20
         local MIN_HEIGHT = 17
@@ -416,6 +385,7 @@ do
         local ACTION_HEIGHT = UIKit.Define.Percentage{ value = 100 }
         local BACKGROUND_SIZE = UIKit.Define.Fill{ delta = -10 }
         local INDENT_MAP = {}
+
         for i = 0, 5 do
             INDENT_MAP[i] = {
                 x     = INDENT * i,
@@ -427,9 +397,7 @@ do
 
         function ElementBaseMixin:OnLoad()
             self:InitButton()
-
             self.isTransparent = false
-
             self.HitRect:onEnter(function() self:OnEnter() end)
             self.HitRect:onLeave(function() self:OnLeave() end)
             self:HookButtonStateChange(self.UpdateAnimation)
@@ -445,15 +413,14 @@ do
         function ElementBaseMixin:SetData(title, description, imagePath, imageSize)
             self.Title:SetShown(title ~= nil)
             if title then self.Title:SetText(title) end
-
             self.Description:SetShown(description ~= nil)
             if description then self.Description:SetText(description) end
-
             self.Image:SetShown(imageSize and imagePath)
             if imageSize and imagePath then self:SetImage(imageSize, imagePath) end
         end
 
         function ElementBaseMixin:SetImage(imageSize, imagePath)
+
             if imageSize == Settings_Enum.ImageType.Large then
                 self.Image.Background:SetSize(IMAGE_SIZE_2x_WIDTH, IMAGE_SIZE_2x_HEIGHT)
                 self.Image:SetWidth(IMAGE_SIZE_2x_WIDTH)
@@ -461,6 +428,7 @@ do
                 self.Image.Background:SetSize(IMAGE_SIZE_1x_WIDTH, IMAGE_SIZE_1x_HEIGHT)
                 self.Image:SetHeight(IMAGE_SIZE_2x_HEIGHT)
             end
+
             self.Image.BackgroundTexture:SetTexture(imagePath)
         end
 
@@ -482,13 +450,11 @@ do
                         :size(UIKit.UI.FILL)
                         :frameLevel(1000)
                         :_excludeFromCalculations(),
-
                     Frame(name .. ".Background")
                         :id("Background", id)
                         :size(BACKGROUND_SIZE)
                         :background(Settings_Preload.UIDEF.UIWidget)
                         :_excludeFromCalculations(),
-
                     Frame(name .. ".Content", {
                         LayoutVertical(name .. ".Info", {
                             Text(name .. ".Title")
@@ -498,7 +464,6 @@ do
                                 :size(UIKit.UI.FIT, UIKit.UI.FIT)
                                 :maxWidth(INFO_TEXT_MAX_WIDTH)
                                 :_updateMode(UIKit.Enum.UpdateMode.All),
-
                             Text(name .. ".Description")
                                 :id("Description", id)
                                 :fontObject(UIFont.UIFontObjectNormal11)
@@ -507,7 +472,6 @@ do
                                 :maxWidth(INFO_TEXT_MAX_WIDTH)
                                 :alpha(0.5)
                                 :_updateMode(UIKit.Enum.UpdateMode.All),
-
                             Frame(name .. ".Image", {
                                 Frame(name .. ".Image.Background")
                                     :id("Image.Background", id)
@@ -525,7 +489,6 @@ do
                             :layoutAlignmentH(UIKit.Enum.Direction.Leading)
                             :layoutAlignmentV(UIKit.Enum.Direction.Justified)
                             :layoutSpacing(SPACING),
-
                         Frame(name .. ".Action", {
                             unpack(children)
                         })
@@ -540,7 +503,6 @@ do
                         :height(CONTENT_HEIGHT)
                 })
                 :size(WIDTH, HEIGHT)
-
             frame.HitRect = UIKit.GetElementById("HitRect", id)
             frame.Content = UIKit.GetElementById("Content", id)
             frame.Background = UIKit.GetElementById("Background", id)
@@ -551,14 +513,12 @@ do
             frame.Image.BackgroundTexture = frame.Image.Background:GetTextureFrame()
             frame.Info = UIKit.GetElementById("Info", id)
             frame.Action = UIKit.GetElementById("Action", id)
-
             Mixin(frame, ElementBaseMixin)
             frame:OnLoad()
 
             return frame
         end)
     end
-
     do
         Settings_Widgets.ElementText = UIKit.Template(function(id, name, children, ...)
             local frame =
@@ -567,7 +527,6 @@ do
             return frame
         end)
     end
-
     do
         local ElementCheckButtonMixin = {}
 
@@ -583,15 +542,12 @@ do
                         :point(UIKit.Enum.Point.Right)
                         :size(ACTION_SIZE_100, ACTION_SIZE_100)
                 })
-
             frame.CheckButton = UIKit.GetElementById("CheckButton", id)
-
             Mixin(frame, ElementCheckButtonMixin)
 
             return frame
         end)
     end
-
     do
         local ElementButtonMixin = {}
 
@@ -607,15 +563,12 @@ do
                         :point(UIKit.Enum.Point.Right)
                         :size(ACTION_SIZE_750, ACTION_SIZE_125)
                 })
-
             frame.Button = UIKit.GetElementById("Button", id)
-
             Mixin(frame, ElementButtonMixin)
 
             return frame
         end)
     end
-
     do
         local ElementBindingButtonMixin = {}
 
@@ -631,15 +584,12 @@ do
                         :point(UIKit.Enum.Point.Right)
                         :size(ACTION_SIZE_750, ACTION_SIZE_125)
                 })
-
             frame.BindingButton = UIKit.GetElementById("BindingButton", id)
-
             Mixin(frame, ElementBindingButtonMixin)
 
             return frame
         end)
     end
-
     do
         local ElementRangeMixin = {}
 
@@ -655,15 +605,12 @@ do
                         :point(UIKit.Enum.Point.Right)
                         :size(ACTION_SIZE_750, ACTION_SIZE_75)
                 })
-
             frame.Range = UIKit.GetElementById("Range", id)
-
             Mixin(frame, ElementRangeMixin)
 
             return frame
         end)
     end
-
     do
         local ElementSelectionMenuMixin = {}
 
@@ -679,15 +626,12 @@ do
                         :point(UIKit.Enum.Point.Right)
                         :size(ACTION_SIZE_500, ACTION_SIZE_125)
                 })
-
             frame.SelectionMenuButton = UIKit.GetElementById("SelectionMenuButton", id)
-
             Mixin(frame, ElementSelectionMenuMixin)
 
             return frame
         end)
     end
-
     do
         local ElementColorInputMixin = {}
 
@@ -703,15 +647,12 @@ do
                         :point(UIKit.Enum.Point.Right)
                         :size(ACTION_SIZE_750, ACTION_SIZE_125)
                 })
-
             frame.ColorInput = UIKit.GetElementById("ColorInput", id)
-
             Mixin(frame, ElementColorInputMixin)
 
             return frame
         end)
     end
-
     do
         local ElementInputMixin = {}
 
@@ -727,10 +668,8 @@ do
                         :point(UIKit.Enum.Point.Right)
                         :size(ACTION_SIZE_750, ACTION_SIZE_125)
                 })
-
             frame.Input = UIKit.GetElementById("Input", id)
             frame.Input.Input:fontSize(14)
-
             Mixin(frame, ElementInputMixin)
 
             return frame

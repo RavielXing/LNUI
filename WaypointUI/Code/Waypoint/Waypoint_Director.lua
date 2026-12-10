@@ -9,7 +9,6 @@ local Waypoint_Cache = env.modules:Import("@\\Waypoint\\Cache")
 local Waypoint_DataProvider = env.modules:Import("@\\Waypoint\\DataProvider")
 local Waypoint_Enum = env.modules:Import("@\\Waypoint\\Enum")
 local Waypoint_Director = env.modules:New("@\\Waypoint\\Director")
-
 local CreateFrame = CreateFrame
 local GetTime = GetTime
 local IsInInstance = IsInInstance
@@ -18,10 +17,8 @@ local IsSuperTrackingAnything = C_SuperTrack.IsSuperTrackingAnything
 local IsSuperTrackingUserWaypoint = C_SuperTrack.IsSuperTrackingUserWaypoint
 local GetHighestPrioritySuperTrackingType = C_SuperTrack.GetHighestPrioritySuperTrackingType
 local ipairs = ipairs
-
 Waypoint_Director.isActive = false
 Waypoint_Director.navigationMode = Waypoint_Enum.NavigationMode.Hidden
-
 local currentTargetIgnored = false
 local lastName, lastDescription, lastType, lastQuestID, lastTrackableType, lastTrackableID, lastIsUserWaypoint, lastMapID, lastX, lastY
 
@@ -31,7 +28,6 @@ function Waypoint_Director.GetSuperTrackedState()
     local questID = C_SuperTrack.GetSuperTrackedQuestID()
     local contentType, contentID = C_SuperTrack.GetSuperTrackedContent()
     local isUserWaypoint = C_SuperTrack.IsSuperTrackingUserWaypoint()
-
     local userWaypoint = C_Map.GetUserWaypoint()
     local mapID = userWaypoint and userWaypoint.uiMapID or nil
     local x, y = userWaypoint and userWaypoint.position.x or nil, userWaypoint and userWaypoint.position.y or nil
@@ -46,7 +42,6 @@ end
 
 function Waypoint_Director.IgnoreSuperTrackedTarget(ignore)
     if currentTargetIgnored == ignore then return end
-
     currentTargetIgnored = ignore
     CallbackRegistry.Trigger("Waypoint.IgnoreSuperTrackedTarget", ignore)
 end
@@ -89,7 +84,6 @@ do
         "PLAYER_IS_GLIDING_CHANGED"
     }
     local isMoving = false
-
     local slowUpdateTimer = nil
     local clampUpdateTimer = nil
     local secondUpdateTimer = nil
@@ -113,10 +107,8 @@ do
     local function StartTimers()
         if slowUpdateTimer then slowUpdateTimer:Cancel() end
         if secondUpdateTimer then secondUpdateTimer:Cancel() end
-
         slowUpdateTimer = C_Timer.NewTicker(0.1, OnSlowUpdate)
         secondUpdateTimer = C_Timer.NewTicker(1, OnSecondUpdate)
-
         OnSlowUpdate()
         OnSecondUpdate()
     end
@@ -145,6 +137,7 @@ do
     moveUpdater:Disable()
 
     local function OnPlayerMove(isMoveStart)
+
         if isMoveStart then
             moveUpdater:Enable()
             CallbackRegistry.Trigger("Waypoint.PlayerStartedMoving")
@@ -160,7 +153,6 @@ do
         Waypoint_DataProvider.CacheQuestInfo()
         Waypoint_DataProvider.CacheTrackingType()
         Waypoint_DataProvider.CacheState()
-
         CallbackRegistry.Trigger("Waypoint.ContextUpdate")
     end
 
@@ -170,7 +162,6 @@ do
     end
 
     CallbackRegistry.Add("MapPin.NewUserNavigation", OnSuperTrackingChange)
-
     local distanceAwait = CreateFrame("Frame")
     distanceAwait:Hide()
     distanceAwait.runtimeDelay = 0.075
@@ -179,29 +170,33 @@ do
     distanceAwait:SetScript("OnShow", function(self)
         self.timeWhenShown = GetTime()
     end)
+
     distanceAwait:SetScript("OnUpdate", function(self)
+
         if not Waypoint_Director.isActive then
             self:Hide()
+
             return
         end
+
         if GetTime() - self.timeWhenShown < self.runtimeDelay then return end
+
         if GetTime() - self.timeWhenShown > self.timeoutDelay then
             self:Hide()
+
             return
         end
 
         local distance = C_Navigation.GetDistance()
         if distance == nil or distance <= 0 then return end
-
         OnContextChange()
-
         self:Hide()
         CallbackRegistry.Trigger("Waypoint.DistanceReady")
-
     end)
 
     CallbackRegistry.Add("Waypoint.DistanceReady", OnContextChange)
     CallbackRegistry.Add("Waypoint_DataProvider.NavFrameObtained", function()
+
         if not distanceAwait:IsShown() then
             distanceAwait:Show()
         end
@@ -218,7 +213,6 @@ do
 
     local function HandleEvent(event)
         if not Waypoint_Director.isActive then return end
-
         if event == "QUEST_POI_UPDATE" or
             event == "QUEST_LOG_UPDATE" or
             event == "ZONE_CHANGED_NEW_AREA" or
@@ -251,6 +245,7 @@ do
     end)
 
     function EventListener:Enable()
+
         for _, event in ipairs(EVENTS_TO_REGISTER) do
             EventListener:RegisterEvent(event)
         end
@@ -266,7 +261,6 @@ do
     function EventListener:Disable()
         EventListener:UnregisterAllEvents()
         moveUpdater:Disable()
-
         StopTimers()
     end
 
@@ -277,10 +271,8 @@ do
         Waypoint_Director.navigationMode = Waypoint_Enum.NavigationMode.Hidden
         lastNavigationMode = Waypoint_Enum.NavigationMode.Hidden
         Waypoint_Director.HideAllFrames()
-
         valueChecklistBeforeUpdating.hasDistanceInfo = false
         valueChecklistBeforeUpdating.hasClampInfo = false
-
         Waypoint_Cache.Clear()
     end
 
@@ -296,7 +288,6 @@ do
 
     local function ResolveNavigationMode()
         local Settings_WaypointType = Config.DBGlobal:GetVariable("WaypointSystemType")
-
         local state = Waypoint_Cache.Get("state")
         local isClamped = Waypoint_Cache.Get("clamped")
 
@@ -327,6 +318,7 @@ do
     end
 
     local function TriggerAppropriateTransitionCallback(mode)
+
         if lastNavigationMode == Waypoint_Enum.NavigationMode.Waypoint and mode == Waypoint_Enum.NavigationMode.Pinpoint then
             CallbackRegistry.Trigger("WaypointAnimation.WaypointToPinpoint")
         elseif lastNavigationMode == Waypoint_Enum.NavigationMode.Pinpoint and mode == Waypoint_Enum.NavigationMode.Waypoint then
@@ -344,7 +336,6 @@ do
         if HasNavigationModeChanged(mode) then
             TriggerAppropriateTransitionCallback(mode)
             Waypoint_Director.SetNavigationMode(mode)
-
             lastNavigationMode = mode
         end
     end
@@ -431,6 +422,7 @@ end
 
 local function ShouldSetActive()
     local shouldShow = IsSuperTrackingAnything() and Waypoint_Director.IsTrackingEnabled() and Waypoint_Director.ShouldShowInCurrentLocation()
+
     return shouldShow
 end
 
@@ -439,6 +431,7 @@ function Waypoint_Director.UpdateActive()
 
     if active ~= Waypoint_Director.isActive then
         Waypoint_Director.isActive = active
+
         if active then
             EventListener:Enable()
         else
@@ -476,11 +469,11 @@ local function OnAddonLoad()
     Waypoint_Director.UpdateActive()
     Waypoint_Director.AwaitDistance()
     Waypoint_Director.SaveSuperTrackedState()
-
     local f = CreateFrame("Frame")
     f:SetScript("OnEvent", function(self, event, ...)
         Waypoint_Director.UpdateActive()
     end)
+
     f:RegisterEvent("SUPER_TRACKING_CHANGED")
     f:RegisterEvent("ZONE_CHANGED")
     f:RegisterEvent("PLAYER_ENTERING_BATTLEGROUND")

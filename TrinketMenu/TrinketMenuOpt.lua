@@ -1,8 +1,5 @@
-
 local _G, math, string, table = _G, math, string, table
-
 local IsRetail = WOW_PROJECT_ID == WOW_PROJECT_MAINLINE
-
 TrinketMenu.CheckOptInfo = {
 	{"ShowIcon", "ON", "小地图按钮", "显示或隐藏小地图按钮。"},
 	{"SquareMinimap", "OFF", "方形小地图", "小地图是方形时移动小地图按钮。", "ShowIcon"},
@@ -29,7 +26,6 @@ TrinketMenu.CheckOptInfo = {
 	{"HidePetBattle", "ON", "宠物战隐藏", "选中此选项可在宠物战斗中自动隐藏插件。"},
 	{"MenuOnRight", "OFF", "右键显示列表", "选中此选项可防止饰品选择列表出现，直到右键点击其中一个已装备的饰品。\n\n注：在战斗中不能更改此设置。"}
 }
-
 TrinketMenu.TooltipInfo = {
 	{"TrinketMenu_LockButton", "锁定插件窗口", "防止移动或调整窗口。"},
 	{"TrinketMenu_Trinket0Check", "上栏位饰品自动队列", "选中此选项可启用此饰品插槽的自动排队。也可以按住Alt键并单击饰品槽来切换自动排队。"},
@@ -49,18 +45,22 @@ function TrinketMenu.InitOptions()
 	TrinketMenu.CreateTimer("DragMinimapButton", TrinketMenu.DragMinimapButton, 0, 1)
 	TrinketMenu.MoveMinimapButton()
 	local item
+
 	for i = 1, #TrinketMenu.CheckOptInfo do
 		item = _G["TrinketMenu_Opt"..TrinketMenu.CheckOptInfo[i][1].."Text"]
+
 		if item then
 			item:SetText(TrinketMenu.CheckOptInfo[i][3])
 			item:SetTextColor(.95, .95, .95)
 		end
 	end
+
 	TrinketMenu.Tab_OnClick(1)
 	table.insert(UISpecialFrames, "TrinketMenu_OptFrame")
 	TrinketMenu_Title:SetText("TrinketMenu "..TrinketMenu_Version)
 	TrinketMenu_OptFrame:SetBackdropBorderColor(.3, .3, .3, 1)
 	TrinketMenu_SubOptFrame:SetBackdropBorderColor(.3, .3, .3, 1)
+
 	if TrinketMenu.QueueInit then
 		TrinketMenu.QueueInit()
 		TrinketMenu_Tab1:Show()
@@ -72,6 +72,7 @@ function TrinketMenu.InitOptions()
 		TrinketMenu_OptFrame:SetHeight(300)
 		TrinketMenu_SubOptFrame:SetPoint("TOPLEFT", TrinketMenu_OptFrame, "TOPLEFT", 8, - 24)
 	end
+
 	TrinketMenu_OptColumnsSlider:SetValue(TrinketMenuOptions.Columns)
 	TrinketMenu_OptColumnsSliderText:SetText(TrinketMenuOptions.Columns.." 个饰品")
 	TrinketMenu_OptMainScaleSlider:SetValue(TrinketMenuPerOptions.MainScale)
@@ -82,6 +83,7 @@ function TrinketMenu.InitOptions()
 end
 
 function TrinketMenu.ToggleFrame(frame)
+
 	if frame:IsVisible() then
 		frame:Hide()
 	else
@@ -91,6 +93,7 @@ end
 
 function TrinketMenu.OptFrame_OnShow()
 	TrinketMenu.ValidateChecks()
+
 	if TrinketMenu.CurrentlySorting then
 		TrinketMenu.PopulateSort(TrinketMenu.CurrentlySorting)
 	end
@@ -98,6 +101,7 @@ end
 
 function TrinketMenu.MoveMinimapButton()
 	local xpos, ypos
+
 	if TrinketMenuOptions.SquareMinimap == "ON" then
 		xpos = 110 * cos(TrinketMenuOptions.IconPos or 0)
 		ypos = 110 * sin(TrinketMenuOptions.IconPos or 0)
@@ -108,11 +112,13 @@ function TrinketMenu.MoveMinimapButton()
 		xpos = radius * cos(TrinketMenuOptions.IconPos or 0)
 		ypos = radius * sin(TrinketMenuOptions.IconPos or 0)
 	end
+
 	if IsRetail then
 		TrinketMenu_IconFrame:SetPoint("TOPLEFT", "Minimap", "TOPLEFT", 82 - xpos, ypos - 84)
 	else
 		TrinketMenu_IconFrame:SetPoint("TOPLEFT", "Minimap", "TOPLEFT", 54 - xpos, ypos - 56)
 	end
+
 	if TrinketMenuOptions.ShowIcon == "ON" then
 		TrinketMenu_IconFrame:Show()
 	else
@@ -131,6 +137,7 @@ end
 
 function TrinketMenu.MinimapButton_OnClick(button)
 	PlaySound(825)
+
 	if IsShiftKeyDown() then
 		TrinketMenuOptions.Locked = TrinketMenuOptions.Locked == "ON" and "OFF" or "ON"
 		TrinketMenu.ReflectLock()
@@ -140,6 +147,7 @@ function TrinketMenu.MinimapButton_OnClick(button)
 		elseif button == "RightButton" then
 			TrinketMenuQueue.Enabled[1] = not TrinketMenuQueue.Enabled[1] and true or nil
 		end
+
 		TrinketMenu.ReflectQueueEnabled()
 		TrinketMenu.UpdateCombatQueue()
 	else
@@ -153,11 +161,14 @@ end
 
 function TrinketMenu.ValidateChecks()
 	local check, button
+
 	for i = 1, #TrinketMenu.CheckOptInfo do
 		check = TrinketMenu.CheckOptInfo[i]
 		button = _G["TrinketMenu_Opt"..check[1]]
+
 		if button then
 			button:SetChecked(TrinketMenuOptions[check[1]] == "ON")
+
 			if check[5] then
 				if TrinketMenuOptions[check[5]] == "ON" then
 					button:Enable()
@@ -169,12 +180,14 @@ function TrinketMenu.ValidateChecks()
 			end
 		end
 	end
+
 	TrinketMenu_OptColumnsSlider:SetAlpha((TrinketMenuOptions.SetColumns == "ON") and 1 or .5)
 	TrinketMenu_OptColumnsSlider:EnableMouse((TrinketMenuOptions.SetColumns == "ON") and 1 or 0)
 	TrinketMenu_OptColumnsSlider:SetValue(TrinketMenuOptions.Columns)
 end
 
 function TrinketMenu.OptColumnsSlider_OnValueChanged(self, value)
+
 	if not self._onsetting then
 		self._onsetting = true
 		self:SetValue(self:GetValue())
@@ -183,9 +196,11 @@ function TrinketMenu.OptColumnsSlider_OnValueChanged(self, value)
 	else
 		return
 	end
+
 	if TrinketMenuOptions then
 		TrinketMenuOptions.Columns = self:GetValue()
 		TrinketMenu_OptColumnsSliderText:SetText(TrinketMenuOptions.Columns.." 个饰品")
+
 		if TrinketMenu_MenuFrame:IsVisible() then
 			TrinketMenu.BuildMenu()
 		end
@@ -193,6 +208,7 @@ function TrinketMenu.OptColumnsSlider_OnValueChanged(self, value)
 end
 
 function TrinketMenu.OptMainScaleSlider_OnValueChanged(self, value)
+
 	if not self._onsetting then
 		self._onsetting = true
 		self:SetValue(self:GetValue())
@@ -201,6 +217,7 @@ function TrinketMenu.OptMainScaleSlider_OnValueChanged(self, value)
 	else
 		return
 	end
+
 	if TrinketMenuPerOptions then
 		TrinketMenuPerOptions.MainScale = self:GetValue()
 		TrinketMenu_OptMainScaleSliderText:SetText(format("插件缩放: %.2f", TrinketMenuPerOptions.MainScale))
@@ -209,6 +226,7 @@ function TrinketMenu.OptMainScaleSlider_OnValueChanged(self, value)
 end
 
 function TrinketMenu.OptMenuScaleSlider_OnValueChanged(self, value)
+
 	if not self._onsetting then
 		self._onsetting = true
 		self:SetValue(self:GetValue())
@@ -217,6 +235,7 @@ function TrinketMenu.OptMenuScaleSlider_OnValueChanged(self, value)
 	else
 		return
 	end
+
 	if TrinketMenuPerOptions then
 		TrinketMenuPerOptions.MenuScale = self:GetValue()
 		TrinketMenu_OptMenuScaleSliderText:SetText(format("菜单缩放: %.2f", TrinketMenuPerOptions.MenuScale))
@@ -225,6 +244,7 @@ function TrinketMenu.OptMenuScaleSlider_OnValueChanged(self, value)
 end
 
 function TrinketMenu.SliderOnMouseWheel(self, delta)
+
 	if delta > 0 then
 		self:SetValue(self:GetValue() + self:GetValueStep())
 	else
@@ -234,14 +254,17 @@ end
 
 function TrinketMenu.CheckButton_OnClick(self)
 	local _, _, var = string.find(self:GetName(), "TrinketMenu_Opt(.+)")
+
 	if TrinketMenuOptions[var] then
 		TrinketMenuOptions[var] = self:GetChecked() and "ON" or "OFF"
 		PlaySound(self:GetChecked() and 856 or 857)
 		TrinketMenu.ValidateChecks()
 	end
+
 	if self == TrinketMenu_OptCooldownCount then
 		TrinketMenu.WriteWornCooldowns()
 		TrinketMenu.WriteMenuCooldowns()
+
 		if TrinketMenuOptions.CooldownCount == "ON" then
 			TrinketMenu.StartTimer("CooldownUpdate")
 		elseif not TrinketMenu_OptNotify:GetChecked() and not TrinketMenu_OptNotifyThirty:GetChecked() then
@@ -255,6 +278,7 @@ function TrinketMenu.CheckButton_OnClick(self)
 				TrinketMenu_Trinket0.cooldown:SetHideCountdownNumbers(true)
 			end
 		end
+
 		if TrinketMenu_Trinket1 and TrinketMenu_Trinket1.cooldown then
 			if TrinketMenuOptions.CooldownCountBlizzard == "ON" then
 				TrinketMenu_Trinket1.cooldown:SetHideCountdownNumbers(false)
@@ -262,8 +286,10 @@ function TrinketMenu.CheckButton_OnClick(self)
 				TrinketMenu_Trinket1.cooldown:SetHideCountdownNumbers(true)
 			end
 		end
+
 		for i = 1, TrinketMenu.MaxTrinkets do
 			local menuButton = _G["TrinketMenu_Menu"..i]
+
 			if menuButton and menuButton.cooldown then
 				if TrinketMenuOptions.CooldownCountBlizzard == "ON" then
 					menuButton.cooldown:SetHideCountdownNumbers(false)
@@ -280,6 +306,7 @@ function TrinketMenu.CheckButton_OnClick(self)
 				TrinketMenu_Trinket0.cooldown.noCooldownCount = true
 			end
 		end
+
 		if TrinketMenu_Trinket1 and TrinketMenu_Trinket1.cooldown then
 			if TrinketMenuOptions.CooldownCountOmniCC == "ON" then
 				TrinketMenu_Trinket1.cooldown.noCooldownCount = false
@@ -287,8 +314,10 @@ function TrinketMenu.CheckButton_OnClick(self)
 				TrinketMenu_Trinket1.cooldown.noCooldownCount = true
 			end
 		end
+
 		for i = 1, TrinketMenu.MaxTrinkets do
 			local menuButton = _G["TrinketMenu_Menu"..i]
+
 			if menuButton and menuButton.cooldown then
 				if TrinketMenuOptions.CooldownCountOmniCC == "ON" then
 					menuButton.cooldown.noCooldownCount = false
@@ -314,7 +343,6 @@ function TrinketMenu.CheckButton_OnClick(self)
 		TrinketMenu.KeyBindingsChanged()
 	elseif self == TrinketMenu_OptShowIcon then
 		TrinketMenu.MoveMinimapButton()
-
 	elseif self == TrinketMenu_OptMenuOnRight then
 		TrinketMenu.ReflectMenuOnRight()
 	elseif self == TrinketMenu_OptNotify or self == TrinketMenu_OptNotifyThirty then
@@ -334,13 +362,16 @@ function TrinketMenu.ReflectLock()
 	TrinketMenu_MenuFrame:SetBackdropColor(c, c, c, c)
 	TrinketMenu_MenuFrame:SetBackdropBorderColor(c, c, c, c * 2)
 	TrinketMenu_MenuFrame:EnableMouse(c * 2)
+
 	if TrinketMenuOptions.Locked == "ON" then
 		TrinketMenu_OptLocked:SetChecked(true)
 	else
 		TrinketMenu_OptLocked:SetChecked(false)
 	end
+
 	local normalTexture = TrinketMenu_LockButton:GetNormalTexture()
 	local pushedTexture = TrinketMenu_LockButton:GetPushedTexture()
+
 	if c == 0 then
 		normalTexture:SetTexCoord(.875, 1, .125, .25)
 		pushedTexture:SetTexCoord(.75, .875, .125, .25)
@@ -353,6 +384,7 @@ end
 function TrinketMenu.ReflectCooldownFont()
 	TrinketMenu.SetCooldownFont("TrinketMenu_Trinket0")
 	TrinketMenu.SetCooldownFont("TrinketMenu_Trinket1")
+
 	for i = 1, 30 do
 		TrinketMenu.SetCooldownFont("TrinketMenu_Menu"..i)
 	end
@@ -360,6 +392,7 @@ end
 
 function TrinketMenu.SetCooldownFont(button)
 	local item = _G[button.."Time"]
+
 	if TrinketMenuOptions.LargeCooldown == "ON" then
 		item:SetFont("Fonts\\FRIZQT__.TTF", 16, "OUTLINE")
 		item:SetTextColor(1, .82, 0, 1)
@@ -375,6 +408,7 @@ end
 
 function TrinketMenu.SmallButton_OnClick(self)
 	PlaySound(856)
+
 	if self == TrinketMenu_CloseButton then
 		TrinketMenu_OptFrame:Hide()
 	elseif self == TrinketMenu_LockButton then
@@ -387,18 +421,24 @@ end
 function TrinketMenu.Tab_OnClick(id)
 	PlaySound(825)
 	local tab
+
 	if TrinketMenu_ProfilesFrame then
 		TrinketMenu_ProfilesFrame:Hide()
 	end
+
 	for i = 1, 3 do
 		tab = _G["TrinketMenu_Tab"..i]
+
 		if tab then
 			tab:UnlockHighlight()
 		end
 	end
+
 	_G["TrinketMenu_Tab"..id]:LockHighlight()
+
 	if id == 1 then
 		TrinketMenu_SubOptFrame:Show()
+
 		if TrinketMenu_SubQueueFrame then
 			TrinketMenu_SubQueueFrame:Hide()
 		end

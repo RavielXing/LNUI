@@ -1,18 +1,12 @@
-
 local ADDON_NAME, ns = ...
 local Map = ns.Map
 local L = ns.locale
-
 local Rare = ns.node.Rare
 local Safari = ns.node.Safari
-
 local Achievement = ns.reward.Achievement
 local Transmog = ns.reward.Transmog
-
 local POI = ns.poi.POI
-
 local map = Map({id = 100, settings = true})
-
 map.nodes[56607180] = Rare({
     id = 18678,
     rewards = {
@@ -34,7 +28,6 @@ map.nodes[56607180] = Rare({
         })
     }
 })
-
 map.nodes[69806820] = Rare({
     id = 18677,
     rewards = {
@@ -57,7 +50,6 @@ map.nodes[69806820] = Rare({
         })
     }
 })
-
 map.nodes[71405600] = Rare({
     id = 18679,
     rewards = {
@@ -69,7 +61,6 @@ map.nodes[71405600] = Rare({
     },
     pois = {POI({65402930, 73404090, 40293254, 74003780})}
 })
-
 map.nodes[57805500] = Safari.Adder({
     pois = {
         POI({
@@ -80,7 +71,6 @@ map.nodes[57805500] = Safari.Adder({
         })
     }
 })
-
 map.nodes[55405500] = Safari.Scorpid({
     pois = {
         POI({

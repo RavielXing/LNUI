@@ -2,10 +2,10 @@ AuctionatorItemKeyLoadingMixin = {}
 
 function AuctionatorItemKeyLoadingMixin:OnLoad()
   Auctionator.EventBus:Register(self, {Auctionator.AH.Events.ItemKeyInfo})
-
   self:SetOnEntryProcessedCallback(function(entry)
     Auctionator.AH.GetItemKeyInfo(entry.itemKey, function(itemKeyInfo, wasCached)
       self:ProcessItemKey(entry, itemKeyInfo)
+
       if wasCached then
         self:NotifyCacheUsed()
       end
@@ -19,8 +19,10 @@ function AuctionatorItemKeyLoadingMixin:ProcessItemKey(rowEntry, itemKeyInfo)
     itemKeyInfo,
     false
   )
+
   if Auctionator.Constants.IsRetail then
     local info = C_TradeSkillUI.GetItemReagentQualityInfo(rowEntry.itemKey.itemID)
+
     if info then
       text = text .. " " .. CreateAtlasMarkup(info.iconChat, 17, 17)
     end
@@ -31,6 +33,5 @@ function AuctionatorItemKeyLoadingMixin:ProcessItemKey(rowEntry, itemKeyInfo)
   rowEntry.name = Auctionator.Utilities.RemoveTextColor(text):gsub("|A.-Tier(%d).-|a", AUCTIONATOR_L_TIER .. " %1")
   rowEntry.iconTexture = itemKeyInfo.iconFileID
   rowEntry.noneAvailable = rowEntry.totalQuantity == 0
-
   self:SetDirty()
 end

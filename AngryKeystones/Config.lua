@@ -1,6 +1,5 @@
 local ADDON, Addon = ...
 local Config = Addon:NewModule('Config')
-
 local configVersion = 1
 local configDefaults = {
 	progressTooltip = true,
@@ -20,27 +19,27 @@ local configDefaults = {
 	schedule = true,
 }
 local callbacks = {}
-
 local LibDD
+
 function Config:InitializeDropdown()
 	LibDD = LibStub:GetLibrary("LibUIDropDownMenu-4.0")
 end
 
 local progressFormatValues = { 1, 2, 3, 4, 5, 6 }
 local splitsFormatValues = { 0, 1, 2 }
-
 setmetatable(Config, {
 	__index = function(self, key)
+
 		if configDefaults[key] ~= nil then
 			return self:Get(key)
 		else
 			return Addon.ModulePrototype[key]
 		end
 	end,
-
 })
 
 function Config:Get(key)
+
 	if self:CharacterConfig() then
 		if AngryKeystones_CharacterConfig == nil or AngryKeystones_CharacterConfig[key] == nil then
 			return configDefaults[key]
@@ -57,6 +56,7 @@ function Config:Get(key)
 end
 
 function Config:Set(key, newValue, silent)
+
 	if self:CharacterConfig() then
 		if configDefaults[key] == newValue then
 			AngryKeystones_CharacterConfig[key] = nil
@@ -70,6 +70,7 @@ function Config:Set(key, newValue, silent)
 			AngryKeystones_Config[key] = newValue
 		end
 	end
+
 	if callbacks[key] and not silent then
 		for _, func in ipairs(callbacks[key]) do
 			func(key, newValue)
@@ -78,6 +79,7 @@ function Config:Set(key, newValue, silent)
 end
 
 function Config:RegisterCallback(key, func)
+
 	if type(key) == "table" then
 		for _, key2 in ipairs(key) do
 			if callbacks[key2] then
@@ -96,14 +98,17 @@ function Config:RegisterCallback(key, func)
 end
 
 function Config:UnregisterCallback(key, func)
+
 	if callbacks[key] then
 		local table = callbacks[key]
+
 		for i=1, #table do
 			if table[i] == func then
 				table.remove(table, 1)
 				i = i - 1
 			end
 		end
+
 		if #table == 0 then callbacks[key] = nil end
 	end
 end
@@ -114,8 +119,10 @@ end
 
 function Config:SetCharacterConfig(enabled)
 	AngryKeystones_CharacterConfig['__enabled'] = enabled
+
 	if not AngryKeystones_CharacterConfig['__init'] then
 		AngryKeystones_CharacterConfig['__init'] = true
+
 		for key,value in pairs(AngryKeystones_Config) do
 			AngryKeystones_CharacterConfig[key] = value
 		end
@@ -124,7 +131,6 @@ end
 
 local panelOriginalConfig = {}
 local optionPanel
-
 local Panel_OnRefresh
 
 local function Panel_OnSave(self)
@@ -132,17 +138,18 @@ local function Panel_OnSave(self)
 end
 
 local function Panel_OnCancel(self)
-
 	wipe(panelOriginalConfig)
 end
 
 local function Panel_OnDefaults(self)
 	AngryKeystones_Config = { __version = configVersion }
+
 	for key,callbacks_key in pairs(callbacks) do
 		for _, func in ipairs(callbacks_key) do
 			func(key, configDefaults[key])
 		end
 	end
+
 	wipe(panelOriginalConfig)
 end
 
@@ -152,9 +159,11 @@ end
 
 local function CheckBox_OnClick(self)
 	local key = self.configKey
+
 	if panelOriginalConfig[key] == nil then
 		panelOriginalConfig[key] = Config[key]
 	end
+
 	Config:Set(key, self:GetChecked())
 end
 
@@ -167,14 +176,17 @@ local function CharConfigCheckBox_OnClick(self)
 			func(key, Config:Get(key))
 		end
 	end
+
 	Panel_OnRefresh(optionPanel)
 end
 
 local function DropDown_OnClick(self, dropdown)
 	local key = dropdown.configKey
+
 	if panelOriginalConfig[key] == nil then
 		panelOriginalConfig[key] = Config[key]
 	end
+
 	Config:Set(key, self.value)
 	LibDD:UIDropDownMenu_SetSelectedValue( dropdown, self.value )
 end
@@ -190,33 +202,37 @@ local function DropDown_Initialize(self)
 		for i, value in ipairs(progressFormatValues) do
 			info.text = Addon.Locale['config_progressFormat_'..i]
 			info.value = value
+
 			if ( selectedValue == info.value ) then
 				info.checked = 1
 			else
 				info.checked = nil
 			end
+
 			LibDD:UIDropDownMenu_AddButton(info)
 		end
 	elseif key == 'splitsFormat' then
 		for i, value in ipairs(splitsFormatValues) do
 			info.text = Addon.Locale['config_splitsFormat_'..i]
 			info.value = value
+
 			if ( selectedValue == info.value ) then
 				info.checked = 1
 			else
 				info.checked = nil
 			end
+
 			LibDD:UIDropDownMenu_AddButton(info)
 		end
 	end
 end
 
 local DropDown_Index = 0
+
 local function DropDown_Create(self)
 	DropDown_Index = DropDown_Index + 1
 	local dropdown = LibDD:Create_UIDropDownMenu(ADDON.."ConfigDropDown"..DropDown_Index, self)
 	_G[ADDON.."ConfigDropDown"..DropDown_Index.."Middle"]:SetWidth(200)
-
 	local label = dropdown:CreateFontString(ADDON.."ConfigDropLabel"..DropDown_Index, "BACKGROUND", "GameFontNormal")
 	label:SetPoint("BOTTOMLEFT", dropdown, "TOPLEFT", 16, 3)
 	dropdown.Label = label
@@ -226,27 +242,24 @@ end
 
 local panelInit, checkboxes, dropdowns, charConfigCheckbox
 Panel_OnRefresh = function(self)
+
 	if not panelInit then
 		local footer = self:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
 		footer:SetPoint('BOTTOMRIGHT', -16, 16)
 		footer:SetText( Addon.Version or "Dev" )
-
 		charConfigCheckbox = CreateFrame("CheckButton", nil, self, "InterfaceOptionsCheckButtonTemplate")
 		charConfigCheckbox:SetScript("OnClick", CharConfigCheckBox_OnClick)
 		charConfigCheckbox.Text:SetFontObject("GameFontHighlightSmall")
 		charConfigCheckbox.Text:SetPoint("LEFT", charConfigCheckbox, "RIGHT", 0, 1)
 		charConfigCheckbox.Text:SetText( Addon.Locale.config_characterConfig )
 		charConfigCheckbox:SetPoint("BOTTOMLEFT", 14, 12)
-
 		local label = self:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
 		label:SetPoint("TOPLEFT", 16, -16)
 		label:SetJustifyH("LEFT")
 		label:SetJustifyV("TOP")
 		label:SetText( Addon.Name )
-
 		checkboxes = {}
 		dropdowns = {}
-
 		local checkboxes_order = { "silverGoldTimer", "autoGossip", "progressTooltip", "completionMessage", "hideTalkingHead", "resetPopup", "announceKeystones", "schedule" }
 		if Addon.Locale:HasRumors() then table.insert(checkboxes_order, 5, "cosRumors") end
 
@@ -255,6 +268,7 @@ Panel_OnRefresh = function(self)
 			checkboxes[i]:SetScript("OnClick", CheckBox_OnClick)
 			checkboxes[i].configKey = key
 			checkboxes[i].Text:SetText( Addon.Locale['config_'..key] )
+
 			if i == 1 then
 				checkboxes[i]:SetPoint("TOPLEFT", label, "BOTTOMLEFT", -2, -8)
 			else
@@ -268,6 +282,7 @@ Panel_OnRefresh = function(self)
 			dropdowns[i] = DropDown_Create(self)
 			dropdowns[i].Label:SetText( Addon.Locale['config_'..key] )
 			dropdowns[i].configKey = key
+
 			if i == 1 then
 				dropdowns[i]:SetPoint("TOPLEFT", checkboxes[#checkboxes], "BOTTOMLEFT", -13, -24)
 			else
@@ -288,7 +303,6 @@ Panel_OnRefresh = function(self)
 		LibDD:UIDropDownMenu_Initialize(dropdown, DropDown_Initialize)
 		LibDD:UIDropDownMenu_SetSelectedValue(dropdown, Config:Get(dropdown.configKey))
 	end
-
 end
 
 function Config:CreatePanel()
@@ -313,19 +327,21 @@ function Config:BeforeStartup()
 	if not AngryKeystones_Config['__version'] then
 		AngryKeystones_Config['__version'] = configVersion
 	end
+
 	if not AngryKeystones_CharacterConfig['__version'] then
 		AngryKeystones_CharacterConfig['__version'] = configVersion
 	end
 
 	AngryKeystones_Config['__version'] = configVersion
 	AngryKeystones_CharacterConfig['__version'] = configVersion
-
 	optionPanel = self:CreatePanel(ADDON)
 end
 
 SLASH_AngryKeystones1 = "/akeys"
 SLASH_AngryKeystones2 = "/angrykeystones"
+
 function SlashCmdList.AngryKeystones(msg, editbox)
+
 	if optionPanel then
 		Settings.OpenToCategory(optionPanel.settingsCategory.ID)
 	end

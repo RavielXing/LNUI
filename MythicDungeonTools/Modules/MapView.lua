@@ -1,10 +1,8 @@
 local _, MDT = ...
 local L = MDT.L
 local canvasDrawLayer = "BORDER"
-
 local tinsert, CreateFrame, tonumber, max, min, abs, pairs, ipairs, GetCursorPosition, MDTTooltip =
     table.insert, CreateFrame, tonumber, math.max, math.min, math.abs, pairs, ipairs, GetCursorPosition, MDTTooltip
-
 local sizex = 840
 local sizey = 555
 local db
@@ -19,7 +17,6 @@ local function createAlphaWatermarkLabel(frame)
   MDT.UI.Fonts.Apply(label, 40)
   label:SetText("ALPHA")
   label:SetTextColor(1, 1, 1, 0.25)
-
   local animationGroup = label:CreateAnimationGroup()
   local rotation = animationGroup:CreateAnimation("Rotation")
   rotation:SetDegrees(45)
@@ -34,7 +31,6 @@ end
 local function layoutAlphaWatermark(frame)
   local labels = frame.alphaWatermarkLabels
   if not labels then return end
-
   local spacingX, spacingY = 170, 110
   local columns = math.ceil(frame:GetWidth() / spacingX)
   local rows = math.ceil(frame:GetHeight() / spacingY)
@@ -42,13 +38,16 @@ local function layoutAlphaWatermark(frame)
 
   for row = 0, rows do
     local rowOffset = row % 2 == 0 and 0 or spacingX / 2
+
     for column = -1, columns do
       labelIndex = labelIndex + 1
       local label = labels[labelIndex]
+
       if not label then
         label = createAlphaWatermarkLabel(frame)
         labels[labelIndex] = label
       end
+
       label:ClearAllPoints()
       label:SetPoint("CENTER", frame, "TOPLEFT", column * spacingX + rowOffset, -row * spacingY)
       label:Show()
@@ -74,19 +73,16 @@ local function createAlphaWarning(frame)
   })
   warning:SetBackdropColor(unpack(MDT.BackdropColor))
   warning:SetBackdropBorderColor(1, 0, 0, 1)
-
   local icon = warning:CreateTexture(nil, "ARTWORK")
   icon:SetTexture("Interface\\AddOns\\"..MDT.AddonName.."\\Textures\\icons")
   icon:SetTexCoord(0.75, 1, 0.25, 0.5)
   icon:SetSize(48, 48)
   icon:SetPoint("LEFT", warning, "LEFT", 8, 0)
-
   local close = MDT.UI.CloseButton(warning, { onClick = function()
     warning:Hide()
     if MDT.copyHelper then MDT.copyHelper:SmartHide() end
   end })
   close:SetPoint("TOPRIGHT", warning, "TOPRIGHT", -3, -3)
-
   local title = warning:CreateFontString(nil, "OVERLAY")
   title:SetFontObject(MDT.UI.Fonts.Get("body"))
   title:SetPoint("TOPLEFT", warning, "TOPLEFT", 64, -8)
@@ -94,10 +90,8 @@ local function createAlphaWarning(frame)
   title:SetJustifyH("LEFT")
   title:SetText(L["Alpha Version! Mapping will be inaccurate!"])
   title:SetTextColor(1, 0.15, 0.15)
-
   local linkRow = MDT:AddCopyableLinkRow(warning, { label = L["Report enemy positions in Discord:"], url = MDT.externalLinks[2].url, anchor = frame, width = 318 })
   linkRow:SetPoint("TOPLEFT", warning, "TOPLEFT", 64, -25)
-
   frame.alphaWarningFrame = warning
   frame:HookScript("OnShow", function()
     layoutAlphaWatermark(frame.mapPanelFrame)
@@ -107,7 +101,6 @@ end
 
 function MDT:OnPan(cursorX, cursorY)
   local scrollFrame = MDTScrollFrame
-
   if scrollFrame.panning and not IsMouseButtonDown() then scrollFrame.panning = false end
   local scale = MDTMapPanelFrame:GetScale() / 1.5
   local deltaX = (scrollFrame.cursorX - cursorX) / scale
@@ -122,7 +115,6 @@ function MDT:OnPan(cursorX, cursorY)
     scrollFrame:SetVerticalScroll(newVerticalPosition)
     scrollFrame.cursorX = cursorX
     scrollFrame.cursorY = cursorY
-
     scrollFrame.wasPanningLastFrame = true;
     scrollFrame.lastDeltaX = deltaX;
     scrollFrame.lastDeltaY = deltaY;
@@ -132,7 +124,6 @@ function MDT:OnPan(cursorX, cursorY)
       scrollFrame.fadeOutXStart = scrollFrame.lastDeltaX
       scrollFrame.fadeOutYStart = scrollFrame.lastDeltaY
       scrollFrame.panDuration = 0
-
       scrollFrame.wasPanningLastFrame = false;
     end
   end
@@ -142,14 +133,13 @@ function MDT:OnPanFadeOut(deltaTime)
   local scrollFrame = MDTScrollFrame
   local panDuration = 0.5
   local panAtenuation = 7
+
   if (scrollFrame.isFadeOutPanning) then
     scrollFrame.panDuration = scrollFrame.panDuration + deltaTime
-
     local phase = scrollFrame.panDuration / panDuration
     local phaseLog = -math.log(phase)
     local stepX = (scrollFrame.fadeOutXStart * phaseLog) / panAtenuation
     local stepY = (scrollFrame.fadeOutYStart * phaseLog) / panAtenuation
-
     local newHorizontalPosition = max(0, stepX + scrollFrame:GetHorizontalScroll())
     newHorizontalPosition = min(newHorizontalPosition, scrollFrame.maxX)
     local newVerticalPosition = max(0, stepY + scrollFrame:GetVerticalScroll())
@@ -167,13 +157,11 @@ function MDT:ExportCurrentZoomPanSettings()
   local zoom = MDTMapPanelFrame:GetScale()
   local panH = MDTScrollFrame:GetHorizontalScroll() / MDT:GetScale()
   local panV = MDTScrollFrame:GetVerticalScroll() / MDT:GetScale()
-
   local output = "        ["..db.presets[db.currentDungeonIdx][db.currentPreset[db.currentDungeonIdx]].value.currentSublevel.."] = {\n"
   output = output.."            zoomScale = "..zoom..";\n"
   output = output.."            horizontalPan = "..panH..";\n"
   output = output.."            verticalPan = "..panV..";\n"
   output = output.."        };\n"
-
   MDT:OpenExportStringDialog("Current pan/zoom settings", output)
 end
 
@@ -193,29 +181,23 @@ function MDT:ZoomMapToDefault()
   local currentSublevel = currentMap[db.currentPreset[db.currentDungeonIdx]].value.currentSublevel
   local mainFrame = MDTMapPanelFrame
   local scrollFrame = MDTScrollFrame
-
   local currentMapInfo = MDT.mapInfo[db.currentDungeonIdx]
+
   if (currentMapInfo and currentMapInfo.viewportPositionOverrides and currentMapInfo.viewportPositionOverrides[currentSublevel]) then
     local data = currentMapInfo.viewportPositionOverrides[currentSublevel];
-
     local scaledSizeX = mainFrame:GetWidth() * data.zoomScale
     local scaledSizeY = mainFrame:GetHeight() * data.zoomScale
-
     scrollFrame.maxX = (scaledSizeX - mainFrame:GetWidth()) / data.zoomScale
     scrollFrame.maxY = (scaledSizeY - mainFrame:GetHeight()) / data.zoomScale
     scrollFrame.zoomedIn = abs(data.zoomScale - 1) > 0.02
-
     mainFrame:SetScale(data.zoomScale)
-
     scrollFrame:SetHorizontalScroll(data.horizontalPan * MDT:GetScale())
     scrollFrame:SetVerticalScroll(data.verticalPan * MDT:GetScale())
   else
     scrollFrame.maxX = 1
     scrollFrame.maxY = 1
     scrollFrame.zoomedIn = false
-
     mainFrame:SetScale(1);
-
     scrollFrame:SetHorizontalScroll(0)
     scrollFrame:SetVerticalScroll(0)
   end
@@ -226,24 +208,17 @@ function MDT:ZoomMap(delta)
   if not scrollFrame:GetLeft() then return end
   local oldScrollH = scrollFrame:GetHorizontalScroll()
   local oldScrollV = scrollFrame:GetVerticalScroll()
-
   local mainFrame = MDTMapPanelFrame
-
   local oldScale = mainFrame:GetScale()
   local newScale = oldScale + delta * 0.3
-
   newScale = max(1, newScale)
   newScale = min(15, newScale)
-
   mainFrame:SetScale(newScale)
-
   local scaledSizeX = mainFrame:GetWidth() * newScale
   local scaledSizeY = mainFrame:GetHeight() * newScale
-
   scrollFrame.maxX = (scaledSizeX - mainFrame:GetWidth()) / newScale
   scrollFrame.maxY = (scaledSizeY - mainFrame:GetHeight()) / newScale
   scrollFrame.zoomedIn = abs(newScale - 1) > 0.02
-
   local cursorX, cursorY = GetCursorPosition()
   local frameScale = scrollFrame:GetEffectiveScale()
   local frameX = (cursorX / frameScale) - scrollFrame:GetLeft()
@@ -251,30 +226,29 @@ function MDT:ZoomMap(delta)
   local scaleChange = newScale / oldScale
   local newScrollH = (scaleChange * frameX - frameX) / newScale + oldScrollH
   local newScrollV = (scaleChange * frameY - frameY) / newScale + oldScrollV
-
   newScrollH = min(newScrollH, scrollFrame.maxX)
   newScrollH = max(0, newScrollH)
   newScrollV = min(newScrollV, scrollFrame.maxY)
   newScrollV = max(0, newScrollV)
-
   scrollFrame:SetHorizontalScroll(newScrollH)
   scrollFrame:SetVerticalScroll(newScrollV)
-
   MDT:SetPingOffsets(newScale)
 end
 
 function MDT:GetPullMapCenter(pull)
   local pullData = self:GetCurrentPreset().value.pulls[pull]
   if not pullData then return end
-
   local currentSublevel = self:GetCurrentSubLevel()
   local scale = self:GetScale()
   local minX, maxX, minY, maxY
+
   for enemyIdx, clones in pairs(pullData) do
     local enemy = tonumber(enemyIdx) and self.dungeonEnemies[db.currentDungeonIdx][enemyIdx]
+
     if enemy then
       for _, cloneIdx in pairs(clones) do
         local clone = enemy.clones[cloneIdx]
+
         if clone and (clone.sublevel == currentSublevel or not clone.sublevel) then
           local x = clone.x * scale
           local y = clone.y * scale
@@ -288,41 +262,42 @@ function MDT:GetPullMapCenter(pull)
   end
 
   if not minX then return end
+
   return (minX + maxX) / 2, (minY + maxY) / 2
 end
 
 function MDT:PanMapToPull(pull)
   local centerX, centerY = self:GetPullMapCenter(pull)
   if not centerX then return end
-
   local scrollFrame = MDTScrollFrame
   local mapPanelFrame = MDTMapPanelFrame
   if not scrollFrame or not mapPanelFrame or not scrollFrame:GetLeft() then return end
-
   self:ZoomMap(0)
   local zoomScale = mapPanelFrame:GetScale()
   local targetH = centerX - scrollFrame:GetWidth() / (2 * zoomScale)
   local targetV = -centerY - scrollFrame:GetHeight() / (2 * zoomScale)
   targetH = max(0, min(targetH, scrollFrame.maxX or 0))
   targetV = max(0, min(targetV, scrollFrame.maxY or 0))
-
   local animationGroup = scrollFrame.autoPanAnimation
+
   if animationGroup and animationGroup:IsPlaying() then
     animationGroup:Stop()
   end
 
   scrollFrame.panning = false
   scrollFrame.isFadeOutPanning = false
-
   local startH = scrollFrame:GetHorizontalScroll()
   local startV = scrollFrame:GetVerticalScroll()
+
   if abs(startH - targetH) < 1 and abs(startV - targetV) < 1 then
     scrollFrame:SetHorizontalScroll(targetH)
     scrollFrame:SetVerticalScroll(targetV)
+
     return
   end
 
   local panData = scrollFrame.autoPanAnimationData
+
   if not animationGroup then
     panData = {}
     animationGroup = scrollFrame:CreateAnimationGroup()
@@ -334,10 +309,12 @@ function MDT:PanMapToPull(pull)
       scrollFrame:SetHorizontalScroll(panData.startH + (panData.targetH - panData.startH) * progress)
       scrollFrame:SetVerticalScroll(panData.startV + (panData.targetV - panData.startV) * progress)
     end)
+
     animation:SetScript("OnFinished", function()
       scrollFrame:SetHorizontalScroll(panData.targetH)
       scrollFrame:SetVerticalScroll(panData.targetV)
     end)
+
     scrollFrame.autoPanAnimation = animationGroup
     scrollFrame.autoPanAnimationData = panData
   end
@@ -350,18 +327,19 @@ function MDT:PanMapToPull(pull)
 end
 
 function MDT:MouseDownHook()
-
 end
 
 MDT.OnMouseDown = function(self, button)
   local scrollFrame = MDT.main_frame.scrollFrame
   if button == "LeftButton" then MDT:ClearPresetTextSelection() end
+
   if button == "LeftButton" and IsShiftKeyDown() and not db.devMode then
     MDT:DungeonEnemies_StartBoxSelection()
   elseif scrollFrame.zoomedIn then
     scrollFrame.panning = true
     scrollFrame.cursorX, scrollFrame.cursorY = GetCursorPosition()
   end
+
   scrollFrame.oldX = scrollFrame.cursorX
   scrollFrame.oldY = scrollFrame.cursorY
   MDT:MouseDownHook()
@@ -370,6 +348,7 @@ end
 MDT.OnMouseUp = function(self, button)
   local scrollFrame = MDT.main_frame.scrollFrame
   if scrollFrame.panning then scrollFrame.panning = false end
+
   if button == "LeftButton" and MDT:DungeonEnemies_IsBoxSelecting() then
     MDT:DungeonEnemies_StopBoxSelection()
   end
@@ -385,11 +364,9 @@ MDT.OnMouseUp = function(self, button)
 end
 
 function MDT:PingMap(x, y)
-
 end
 
 function MDT:SetPingOffsets(mapScale)
-
 end
 
 function MDT:SetCurrentSubLevel(sublevel)
@@ -403,7 +380,6 @@ end
 function MDT:MakeMapTexture(frame)
   initializeDB()
   MDT.contextMenuList = {}
-
   tinsert(MDT.contextMenuList, {
     text = "Close",
     notCheckable = 1,
@@ -414,17 +390,17 @@ function MDT:MakeMapTexture(frame)
     frame.scrollFrame = CreateFrame("ScrollFrame", "MDTScrollFrame", frame)
     frame.scrollFrame:ClearAllPoints()
     frame.scrollFrame:SetSize(sizex * db.scale, sizey * db.scale)
-
     frame.scrollFrame:SetAllPoints(frame)
-
     frame.scrollFrame:EnableMouseWheel(true)
     local lastModifiedScroll
     frame.scrollFrame:SetScript("OnMouseWheel", function(self, delta)
+
       if IsControlKeyDown() and IsShiftKeyDown() then
         if not lastModifiedScroll or lastModifiedScroll < GetTime() - 0.1 then
           lastModifiedScroll = GetTime()
           delta = delta * -1
           local target = MDT:GetCurrentSubLevel() + delta
+
           if MDT.dungeonSubLevels[db.currentDungeonIdx][target] then
             MDT:SetCurrentSubLevel(target)
             MDT:UpdateMap()
@@ -438,7 +414,6 @@ function MDT:MakeMapTexture(frame)
     frame.scrollFrame:EnableMouse(true)
     frame.scrollFrame:SetScript("OnMouseDown", MDT.OnMouseDown)
     frame.scrollFrame:SetScript("OnMouseUp", MDT.OnMouseUp)
-
     frame.scrollFrame:SetScript("OnUpdate", function(self, elapsed)
       local x, y = GetCursorPosition()
       MDT:OnPan(x, y)
@@ -449,16 +424,15 @@ function MDT:MakeMapTexture(frame)
       frame.mapPanelFrame = CreateFrame("frame", "MDTMapPanelFrame", nil)
       frame.mapPanelFrame:ClearAllPoints()
       frame.mapPanelFrame:SetSize(sizex * db.scale, sizey * db.scale)
-
       frame.mapPanelFrame:SetAllPoints(frame)
     end
 
     for i = 1, 12 do
       frame["mapPanelTile"..i] = frame.mapPanelFrame:CreateTexture("MDTmapPanelTile"..i, "BACKGROUND", nil, 0)
       frame["mapPanelTile"..i]:SetDrawLayer(canvasDrawLayer, 0)
-
       frame["mapPanelTile"..i]:SetSize(frame:GetWidth() / 4 + (5 * db.scale), frame:GetWidth() / 4 + (5 * db.scale))
     end
+
     frame.mapPanelTile1:SetPoint("TOPLEFT", frame.mapPanelFrame, "TOPLEFT", 0, 0)
     frame.mapPanelTile2:SetPoint("TOPLEFT", frame.mapPanelTile1, "TOPRIGHT")
     frame.mapPanelTile3:SetPoint("TOPLEFT", frame.mapPanelTile2, "TOPRIGHT")
@@ -478,22 +452,22 @@ function MDT:MakeMapTexture(frame)
         local tile = frame["largeMapPanelTile"..i..j]
         tile:SetDrawLayer(canvasDrawLayer, 5)
         tile:SetSize(frame:GetWidth() / 15, frame:GetWidth() / 15)
-        if i == 1 and j == 1 then
 
+        if i == 1 and j == 1 then
           tile:SetPoint("TOPLEFT", frame.mapPanelFrame, "TOPLEFT", 0, 0)
         elseif j == 1 then
-
           tile:SetPoint("TOPLEFT", frame["largeMapPanelTile"..(i - 1)..j], "BOTTOMLEFT", 0, 0)
         else
-
           tile:SetPoint("TOPLEFT", frame["largeMapPanelTile"..i..(j - 1)], "TOPRIGHT", 0, 0)
         end
+
         tile:SetColorTexture(i / 10, j / 10, 0, 1)
         tile:Hide()
       end
     end
 
     local version = C_AddOns.GetAddOnMetadata(MDT.AddonName, "Version")
+
     if version and version:lower():find("-alpha", 1, true) then
       frame.mapPanelFrame.alphaWatermarkLabels = {}
       frame.mapPanelFrame:SetScript("OnSizeChanged", layoutAlphaWatermark)
@@ -510,6 +484,7 @@ end
 
 function MDT:GetTileFormat(dungeonIdx, sublevel)
   local mapInfo = MDT.mapInfo[dungeonIdx]
+
   return mapInfo and mapInfo.tileFormat and mapInfo.tileFormat[sublevel] or 4
 end
 
@@ -527,13 +502,16 @@ function MDT:UpdateMap(ignoreSetSelection, ignoreHullRedraw, _, async)
   if preset.difficulty then db.currentDifficulty = preset.difficulty end
   if not MDT:AreFramesInitialized() then coroutine.yield() end
   local textureInfo = MDT.dungeonMaps[db.currentDungeonIdx][preset.value.currentSublevel]
+
   if type(textureInfo) == "string" then
     local path = "Interface\\WorldMap\\"..mapName.."\\"
     local tileFormat = MDT:GetTileFormat(db.currentDungeonIdx, preset.value.currentSublevel)
     if not MDT:AreFramesInitialized() then coroutine.yield() end
+
     for i = 1, 12 do
       if tileFormat == 4 then
         local texName = path..textureInfo..i
+
         if frame["mapPanelTile"..i] then
           frame["mapPanelTile"..i]:SetTexture(texName)
           frame["mapPanelTile"..i]:Show()
@@ -544,7 +522,9 @@ function MDT:UpdateMap(ignoreSetSelection, ignoreHullRedraw, _, async)
         end
       end
     end
+
     if not MDT:AreFramesInitialized() then coroutine.yield() end
+
     for i = 1, 10 do
       for j = 1, 15 do
         if tileFormat == 15 then
@@ -558,11 +538,13 @@ function MDT:UpdateMap(ignoreSetSelection, ignoreHullRedraw, _, async)
     end
   elseif type(textureInfo) == "table" then
     local sublevel = preset.value.currentSublevel
+
     for i = 1, 12 do
       if frame["mapPanelTile"..i] then
         frame["mapPanelTile"..i]:Hide()
       end
     end
+
     for i = 1, 10 do
       for j = 1, 15 do
         local fileSuffix = (i - 1) * 15 + j
@@ -573,6 +555,7 @@ function MDT:UpdateMap(ignoreSetSelection, ignoreHullRedraw, _, async)
       end
     end
   end
+
   if not MDT:AreFramesInitialized() then coroutine.yield() end
   MDT:Async(function()
     coroutine.yield()
@@ -583,11 +566,13 @@ function MDT:UpdateMap(ignoreSetSelection, ignoreHullRedraw, _, async)
     if not ignoreHullRedraw then MDT:DrawAllHulls(nil, true) end
     if not MDT:AreFramesInitialized() then coroutine.yield() end
     if not ignoreSetSelection then MDT:SetSelectionToPull(preset.value.currentPull) end
+
     if MDT.pendingAutoPanToPull then
       local pull = MDT.pendingAutoPanToPull
       MDT.pendingAutoPanToPull = nil
       if db.autoPanToPull ~= false then MDT:PanMapToPull(pull) end
     end
+
     MDT:UpdateDungeonDropDown()
     if not MDT:AreFramesInitialized() then coroutine.yield() end
     MDT:DrawAllPresetObjects()
@@ -600,23 +585,22 @@ function MDT:UpdateToDungeon(dungeonIdx, ignoreUpdateMap, init)
   initializeDB()
   if dungeonIdx == db.currentDungeonIdx then return end
   db.currentDungeonIdx = dungeonIdx
+
   if not db.presets[db.currentDungeonIdx][db.currentPreset[db.currentDungeonIdx]].value.currentSublevel then
     db.presets[db.currentDungeonIdx][db.currentPreset[db.currentDungeonIdx]].value.currentSublevel = 1
   end
+
   if init then return end
   MDT:CloseEnemyInfo()
   if not ignoreUpdateMap then MDT:UpdateMap() end
   MDT:ZoomMapToDefault()
-
   if db.currentPreset[db.currentDungeonIdx] == 1 then MDT:ColorPull() end
   MDT:RefreshSidebar()
 end
 
 MDT.zoneIdToDungeonIdx = {}
-
 local dungeonLocationsByZone = {}
 local autoSelectedZoneId
-
 local zoneChangeFrame = CreateFrame("Frame")
 zoneChangeFrame:RegisterEvent("ZONE_CHANGED")
 zoneChangeFrame:RegisterEvent("ZONE_CHANGED_INDOORS")
@@ -627,17 +611,20 @@ zoneChangeFrame:SetScript("OnEvent", function()
 end)
 
 local function getDungeonPriority(dungeonIdx)
+
   for listIdx, dungeonList in ipairs(MDT.dungeonSelectionToIndex or {}) do
     for dungeonOrder, listedDungeonIdx in ipairs(dungeonList) do
       if listedDungeonIdx == dungeonIdx then return listIdx, dungeonOrder end
     end
   end
+
   return math.huge, math.huge
 end
 
 local function hasHigherPriority(candidateIdx, currentIdx)
   local candidateList, candidateOrder = getDungeonPriority(candidateIdx)
   local currentList, currentOrder = getDungeonPriority(currentIdx)
+
   return candidateList < currentList or (candidateList == currentList and candidateOrder < currentOrder)
 end
 
@@ -646,10 +633,12 @@ function MDT:RegisterDungeonLocation(dungeonIdx, location)
     dungeonIdx = dungeonIdx,
     subzoneAreaIDs = location.subzoneAreaIDs,
   }
+
   for _, zoneId in ipairs(location.zoneIds) do
     dungeonLocationsByZone[zoneId] = dungeonLocationsByZone[zoneId] or {}
     tinsert(dungeonLocationsByZone[zoneId], registeredLocation)
     local currentIdx = MDT.zoneIdToDungeonIdx[zoneId]
+
     if not currentIdx or hasHigherPriority(dungeonIdx, currentIdx) then
       MDT.zoneIdToDungeonIdx[zoneId] = dungeonIdx
     end
@@ -658,6 +647,7 @@ end
 
 function MDT:GetDungeonIdxForZone(zoneId, subzoneText)
   local locations = dungeonLocationsByZone[zoneId]
+
   if locations and subzoneText and subzoneText ~= "" then
     for _, location in ipairs(locations) do
       for _, areaID in ipairs(location.subzoneAreaIDs or {}) do
@@ -665,6 +655,7 @@ function MDT:GetDungeonIdxForZone(zoneId, subzoneText)
       end
     end
   end
+
   return MDT.zoneIdToDungeonIdx[zoneId]
 end
 
@@ -672,11 +663,13 @@ function MDT:GetDungeonIdxForCurrentLocation()
   local zoneId = C_Map.GetBestMapForUnit("player")
   if not zoneId then return end
   local dungeonIdx, isSubzoneMatch = MDT:GetDungeonIdxForZone(zoneId, GetSubZoneText())
+
   return dungeonIdx, zoneId, isSubzoneMatch
 end
 
 local function isWorldZone(zoneId)
   local mapInfo = C_Map.GetMapInfo(zoneId)
+
   return mapInfo ~= nil and mapInfo.mapType <= Enum.UIMapType.Zone
 end
 
@@ -685,7 +678,6 @@ function MDT:CheckCurrentZone(init)
   if C_ChallengeMode.IsChallengeModeActive() then return end
   local dungeonIdx, zoneId, isSubzoneMatch = MDT:GetDungeonIdxForCurrentLocation()
   if not dungeonIdx or zoneId == autoSelectedZoneId then return end
-
   local isLatestSeason = tContains(MDT.dungeonSelectionToIndex[1] or {}, dungeonIdx)
   if not isSubzoneMatch and isWorldZone(zoneId) and not isLatestSeason then return end
   autoSelectedZoneId = zoneId
@@ -694,7 +686,6 @@ function MDT:CheckCurrentZone(init)
 end
 
 function MDT:SetMapSublevel(pull)
-
   local shouldResetZoom = false
   local lastSubLevel
   for enemyIdx, clones in pairs(db.presets[db.currentDungeonIdx][db.currentPreset[db.currentDungeonIdx]].value.pulls[
@@ -707,15 +698,18 @@ function MDT:SetMapSublevel(pull)
       end
     end
   end
+
   if lastSubLevel then
     shouldResetZoom = db.presets[db.currentDungeonIdx][db.currentPreset[db.currentDungeonIdx]].value.currentSublevel ~=
         lastSubLevel
     db.presets[db.currentDungeonIdx][db.currentPreset[db.currentDungeonIdx]].value.currentSublevel = lastSubLevel
+
     if shouldResetZoom then
       MDT:UpdateMap(true, true, true)
     end
   end
 
   MDT:UpdateDungeonDropDown()
+
   return shouldResetZoom
 end

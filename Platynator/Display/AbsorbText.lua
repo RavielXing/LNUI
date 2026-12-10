@@ -1,6 +1,4 @@
----@class addonTablePlatynator
 local addonTable = select(2, ...)
-
 addonTable.Display.AbsorbTextMixin = {}
 
 function addonTable.Display.AbsorbTextMixin:PostInit()
@@ -9,10 +7,12 @@ end
 
 function addonTable.Display.AbsorbTextMixin:SetUnit(unit)
   self.unit = unit
+
   if self.unit then
     addonTable.Cache:RegisterCallback(self.unit, "health", function(state)
       self:UpdateText(state)
     end)
+
     self:UpdateText(addonTable.Cache:Get(self.unit, "health"))
   else
     self:UnregisterAllEvents()

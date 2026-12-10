@@ -2,31 +2,35 @@ local _, MDT = ...
 local L = MDT.L
 local UI = MDT.UI
 local tinsert = table.insert
-
 local caughtErrors = {}
 
 function MDT:GetLockdownState()
-
   local states = {}
   local unavailable = false
+
   for _, name in ipairs({ "Map", "Chat", "Combat", "Encounter", "ChallengeMode", "PvPMatch" }) do
     local restriction = Enum.AddOnRestrictionType and Enum.AddOnRestrictionType[name]
     local ok, active = false, nil
+
     if restriction and C_RestrictedActions and C_RestrictedActions.IsAddOnRestrictionActive then
       ok, active = pcall(C_RestrictedActions.IsAddOnRestrictionActive, restriction)
     end
+
     if not ok then
       unavailable = true
     elseif active then
       states[#states + 1] = name
     end
   end
+
   if unavailable then states[#states + 1] = "Some states unavailable" end
+
   return #states > 0 and table.concat(states, ", ") or "None"
 end
 
 local function getDiagnostics(omitRoute)
   local presetExport
+
   if not omitRoute then
     local exportOK
     exportOK, presetExport = pcall(function() return MDT:TableToString(MDT:GetCurrentPreset()) end)
@@ -54,6 +58,7 @@ local function getDiagnostics(omitRoute)
   local mapInfo = mapID and C_Map.GetMapInfo(mapID)
   local parentInfo = mapInfo and C_Map.GetMapInfo(mapInfo.parentMapID)
   local zoneInfo = format("Zone: %s (%s)", parentInfo and parentInfo.name or mapInfo and mapInfo.name or "Unknown", tostring(mapID))
+
   return {
     presetExport = presetExport,
     addonVersion = addonVersion,
@@ -73,26 +78,33 @@ local errorButtonShown = false
 
 local function visibleParent()
   local main = MDT.main_frame
+
   return main and main:IsShown() and main or MDT.UI.Root
 end
 
 local function buildErrorText()
   local text = ""
   local omitRoute = false
+
   for _, error in ipairs(caughtErrors) do
     text = text..error.count.."x: "..error.message.."\n"
     omitRoute = omitRoute or error.omitRoute
   end
+
   local diagnostics = getDiagnostics(omitRoute)
   text = text.."\n"..diagnostics.dateString.."\nMDT: "..diagnostics.addonVersion.."\nClient: "..diagnostics.gameVersion.." "..diagnostics.locale.."\nCharacter: "..diagnostics.name.."-"..diagnostics.realm.." ("..diagnostics.region..")"
   text = text.."\n"..diagnostics.combatState.."\nLockdowns: "..MDT:GetLockdownState().."\n"..diagnostics.zoneInfo.."\n"
+
   if diagnostics.presetExport then
     text = text.."\nRoute:\n"..diagnostics.presetExport
   end
+
   text = text.."\nStacktraces\n\n"
+
   for _, error in ipairs(caughtErrors) do
     text = text..error.stackTrace.."\n"
   end
+
   return text
 end
 
@@ -100,14 +112,17 @@ function MDT:DisplayErrors(force)
   if not force and hasShown then return end
   hasShown = true
   if #caughtErrors == 0 then return end
+
   if MDT.initSpinner then
     MDT.initSpinner:Hide()
     MDT.initSpinner.Anim:Stop()
   end
+
   if not errorButtonShown then
     errorButtonShown = true
     MDT:RunAfterFramesInitialized(function() MDT:ShowErrorReportButton() end)
   end
+
   if not MDT.copyHelper then MDT:MakeCopyHelper(MDT.UI.Root) end
   local errorText = buildErrorText()
   MDT:CloseBottomLeftPanels()
@@ -116,11 +131,13 @@ function MDT:DisplayErrors(force)
     onClose = function() MDT.copyHelper:SmartHide() end,
     build = function(content, dialog)
       UI.Text(content, { text = L["errorLabel1"].."\n"..L["errorLabel2"], font = "title", color = "warn" })
+
       for _, link in ipairs(MDT.externalLinks) do
         if not link.hideInErrorFrame then
           MDT:AddCopyableLinkRow(content, { label = link.name..":", url = link.url, anchor = dialog, width = 400 })
         end
       end
+
       local box, copyButton
       box = UI.EditBox(content, {
         id = "errorText", label = L["Error Message:"], value = errorText, multiline = true, lines = 20,
@@ -129,6 +146,7 @@ function MDT:DisplayErrors(force)
           copyButton:SetDisabled(false)
           MDT.copyHelper:SmartHide()
         end,
+
         onCopy = function()
           MDT.copyHelper:SmartFadeOut()
           box:ClearFocus()
@@ -156,6 +174,7 @@ end
 local numError = 0
 local currentFunc = ""
 local addTrace = false
+
 local function onError(msg, stackTrace, name, omitRoute)
   numError = numError + 1
   local funcName = name or currentFunc
@@ -166,9 +185,11 @@ local function onError(msg, stackTrace, name, omitRoute)
       error.count = error.count + 1
       error.omitRoute = error.omitRoute or omitRoute
       addTrace = false
+
       return false
     end
   end
+
   local stackTraceValue = stackTrace and name..":\n"..stackTrace
   tinsert(caughtErrors, { message = e, stackTrace = stackTraceValue, count = 1, omitRoute = omitRoute })
   addTrace = true
@@ -180,6 +201,7 @@ local function onError(msg, stackTrace, name, omitRoute)
   if numError > 100 then
     MDT:DisplayErrors(true)
   end
+
   return false
 end
 
@@ -194,7 +216,6 @@ function MDT:GetErrors()
 end
 
 function MDT:RegisterErrorHandledFunctions()
-
   local blacklisted = {
     ["DungeonEnemies_UpdateSelected"] = true,
     ["DungeonEnemies_UpdateEnemiesAsync"] = true,
@@ -216,24 +237,27 @@ function MDT:RegisterErrorHandledFunctions()
     ["RegisterErrorHandledFunctions"] = true,
     ["OnError"] = true,
   }
+
   local function packResults(...) return { n = select("#", ...), ... } end
   local tablesToAdd = {
     MDT, MDTDungeonEnemyMixin
   }
+
   for k, table in pairs(tablesToAdd) do
     for funcName, func in pairs(table) do
       if type(func) == "function" and not blacklisted[funcName] then
         table[funcName] = function(...)
           currentFunc = funcName
-
           local results = packResults(xpcall(func, onError, ...))
+
           if not results[1] then
             if addTrace then
-
               caughtErrors[#caughtErrors].stackTrace = currentFunc..":\n"..debugstack()
             end
+
             return
           end
+
           return unpack(results, 2, results.n)
         end
       end

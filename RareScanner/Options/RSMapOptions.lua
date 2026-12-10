@@ -1,41 +1,21 @@
------------------------------------------------------------------------
--- AddOn namespace.
------------------------------------------------------------------------
 local ADDON_NAME, private = ...
-
 local LibStub = _G.LibStub
 local RareScanner = LibStub("AceAddon-3.0"):GetAddon("RareScanner")
 local AL = LibStub("AceLocale-3.0"):GetLocale("RareScanner", false)
-
 local RSMapOptions = private.NewLib("RareScannerMapOptions")
-
--- RareScanner database libraries
 local RSConfigDB = private.ImportLib("RareScannerConfigDB")
-
--- RareScanner internal libraries
 local RSConstants = private.ImportLib("RareScannerConstants")
-
--- RareScanner service libraries
 local RSMinimap = private.ImportLib("RareScannerMinimap")
 local RSWorldMap = private.ImportLib("RareScannerWorldMap")
 local RSRoute = private.ImportLib("RareScannerRoute")
-
 local options
-
------------------------------------------------------------------------
--- Types of animations
------------------------------------------------------------------------
-
 local ANIMATIONS_TYPE = {}
 ANIMATIONS_TYPE[RSConstants.MAP_ANIMATIONS_ON_FOUND] = AL["MAP_ANIMATIONS_ON_FOUND"];
 ANIMATIONS_TYPE[RSConstants.MAP_ANIMATIONS_ON_CLICK] = AL["MAP_ANIMATIONS_ON_CLICK"];
 ANIMATIONS_TYPE[RSConstants.MAP_ANIMATIONS_ON_BOTH] = AL["MAP_ANIMATIONS_ON_BOTH"];
 
------------------------------------------------------------------------
--- Options tab: Map options
------------------------------------------------------------------------
+function RSMapOptions.GetMapOptions()
 
-function RSMapOptions.GetMapOptions()	
 	if (not options) then
 		options = {
 			type = "group",
@@ -53,6 +33,7 @@ function RSMapOptions.GetMapOptions()
 						RSConfigDB.SetShowingMinimapIcons(value)
 						RSMinimap.RefreshAllData(true)
 					end,
+
 					width = "full",
 				},
 				ignoreWmOnMinimap = {
@@ -65,6 +46,7 @@ function RSMapOptions.GetMapOptions()
 						RSConfigDB.SetIgnoringWorldMapFiltersOnMinimap(value)
 						RSMinimap.RefreshAllData(true)
 					end,
+
 					width = "full",
 					disabled = function() return not RSConfigDB.IsShowingMinimapIcons() end,
 				},
@@ -81,6 +63,7 @@ function RSMapOptions.GetMapOptions()
 					set = function(_, value)
 						RSConfigDB.SetIconsWorldMapScale(value)
 					end,
+
 					width = "full",
 					disabled = function() return (not RSConfigDB.IsShowingNpcs() and not RSConfigDB.IsShowingContainers() and not RSConfigDB.IsShowingEvents()) end,
 				},
@@ -98,6 +81,7 @@ function RSMapOptions.GetMapOptions()
 						private.db.map.minimapscale = value
 						RSMinimap.RefreshAllData(true)
 					end,
+
 					width = "full",
 					disabled = function() return (not RSConfigDB.IsShowingMinimapIcons() or (not RSConfigDB.IsShowingNpcs() and not RSConfigDB.IsShowingContainers() and not RSConfigDB.IsShowingEvents())) end,
 				},
@@ -123,6 +107,7 @@ function RSMapOptions.GetMapOptions()
 								RSConfigDB.SetShowingNpcs(value)
 								RSMinimap.RefreshAllData(true)
 							end,
+
 							width = "full",
 						},
 						displayFriendlyNpcIcons = {
@@ -135,6 +120,7 @@ function RSMapOptions.GetMapOptions()
 								RSConfigDB.SetShowingFriendlyNpcs(value)
 								RSMinimap.RefreshAllData(true)
 							end,
+
 							width = "full",
 							disabled = function() return not RSConfigDB.IsShowingNpcs() end,
 						},
@@ -148,6 +134,7 @@ function RSMapOptions.GetMapOptions()
 								RSConfigDB.SetShowingNotDiscoveredNpcs(value)
 								RSMinimap.RefreshAllData(true)
 							end,
+
 							width = "full",
 							disabled = function() return not RSConfigDB.IsShowingNpcs() end,
 						},
@@ -162,6 +149,7 @@ function RSMapOptions.GetMapOptions()
 								RSConfigDB.SetShowingAlreadyKilledNpcsInReseteableZones(false)
 								RSMinimap.RefreshAllData(true)
 							end,
+
 							width = "full",
 							disabled = function() return not RSConfigDB.IsShowingNpcs() end,
 						},
@@ -175,6 +163,7 @@ function RSMapOptions.GetMapOptions()
 								RSConfigDB.SetShowingAlreadyKilledNpcsInReseteableZones(value)
 								RSMinimap.RefreshAllData(true)
 							end,
+
 							width = "full",
 							disabled = function() return not RSConfigDB.IsShowingNpcs() or not RSConfigDB.IsShowingAlreadyKilledNpcs() end,
 						},
@@ -193,6 +182,7 @@ function RSMapOptions.GetMapOptions()
 								RSConfigDB.SetShowingContainers(value)
 								RSMinimap.RefreshAllData(true)
 							end,
+
 							width = "full",
 						},
 						displayNotDiscoveredContainerIcons = {
@@ -205,6 +195,7 @@ function RSMapOptions.GetMapOptions()
 								RSConfigDB.SetShowingNotDiscoveredContainers(value)
 								RSMinimap.RefreshAllData(true)
 							end,
+
 							width = "full",
 							disabled = function() return not RSConfigDB.IsShowingContainers() end,
 						},
@@ -218,6 +209,7 @@ function RSMapOptions.GetMapOptions()
 								RSConfigDB.SetShowingAlreadyOpenedContainers(value)
 								RSMinimap.RefreshAllData(true)
 							end,
+
 							width = "full",
 							disabled = function() return not RSConfigDB.IsShowingContainers() end,
 						},
@@ -236,6 +228,7 @@ function RSMapOptions.GetMapOptions()
 								RSConfigDB.SetShowingEvents(value)
 								RSMinimap.RefreshAllData(true)
 							end,
+
 							width = "full",
 						},
 						displayNotDiscoveredEventIcons = {
@@ -248,6 +241,7 @@ function RSMapOptions.GetMapOptions()
 								RSConfigDB.SetShowingNotDiscoveredEvents(value)
 								RSMinimap.RefreshAllData(true)
 							end,
+
 							width = "full",
 							disabled = function() return not RSConfigDB.IsShowingEvents() end,
 						},
@@ -261,6 +255,7 @@ function RSMapOptions.GetMapOptions()
 								RSConfigDB.SetShowingCompletedEvents(value)
 								RSMinimap.RefreshAllData(true)
 							end,
+
 							width = "full",
 							disabled = function() return not RSConfigDB.IsShowingEvents() end,
 						},
@@ -279,6 +274,7 @@ function RSMapOptions.GetMapOptions()
 								RSConfigDB.SetShowingDragonGlyphs(value)
 								RSMinimap.RefreshAllData(true)
 							end,
+
 							width = "full",
 						},
 						separatorNotDiscovered = {
@@ -296,6 +292,7 @@ function RSMapOptions.GetMapOptions()
 								RSConfigDB.SetShowingOldNotDiscoveredMapIcons(value)
 								RSMinimap.RefreshAllData(true)
 							end,
+
 							width = "full",
 							disabled = function() return (not RSConfigDB.IsShowingNpcs() and not RSConfigDB.IsShowingContainers() and not RSConfigDB.IsShowingEvents()) or (not RSConfigDB.IsShowingNotDiscoveredNpcs() and not RSConfigDB.IsShowingNotDiscoveredContainers() and not RSConfigDB.IsShowingNotDiscoveredEvents()) end,
 						},
@@ -313,6 +310,7 @@ function RSMapOptions.GetMapOptions()
 							set = function(_, value)
 								RSConfigDB.SetSupportingMapIcons(value)
 							end,
+
 							width = "full",
 						},
 						displayFilteredIngameIcons = {
@@ -324,6 +322,7 @@ function RSMapOptions.GetMapOptions()
 							set = function(_, value)
 								RSConfigDB.SetShowingFilteredIngameMapIcons(value)
 							end,
+
 							width = "full",
 							disabled = function() return not RSConfigDB.IsSupportingMapIcons() end,
 						},
@@ -335,12 +334,14 @@ function RSMapOptions.GetMapOptions()
 							get = function() return RSConfigDB.IsShowingPlayerPinOnTop() end,
 							set = function(_, value)
 								RSConfigDB.SetShowingPlayerPinOnTop(value)
+
 								if (value) then
 									RSWorldMap:CreatePlayerPin()
 								else
 									RSWorldMap:DisablePlayerPin()
 								end
 							end,
+
 							width = "full"
 						},
 					},
@@ -366,6 +367,7 @@ function RSMapOptions.GetMapOptions()
 								RSConfigDB.SetMaxSeenTimeFilter(value, true)
 								RSMinimap.RefreshAllData(true)
 							end,
+
 							width = "full",
 							disabled = function() return (not RSConfigDB.IsShowingNpcs()) end,
 						},
@@ -383,6 +385,7 @@ function RSMapOptions.GetMapOptions()
 								RSConfigDB.SetMaxSeenContainerTimeFilter(value, true)
 								RSMinimap.RefreshAllData(true)
 							end,
+
 							width = "full",
 							disabled = function() return (not RSConfigDB.IsShowingContainers()) end,
 						},
@@ -400,6 +403,7 @@ function RSMapOptions.GetMapOptions()
 								RSConfigDB.SetMaxSeenEventTimeFilter(value, true)
 								RSMinimap.RefreshAllData(true)
 							end,
+
 							width = "full",
 							disabled = function() return (not RSConfigDB.IsShowingEvents()) end,
 						}
@@ -421,6 +425,7 @@ function RSMapOptions.GetMapOptions()
 							set = function(_, value)
 								RSConfigDB.SetShowingWorldMapSearcher(value)
 							end,
+
 							width = "double",
 						},
 						clearValueOnChange = {
@@ -432,10 +437,11 @@ function RSMapOptions.GetMapOptions()
 							set = function(_, value)
 								RSConfigDB.SetClearingWorldMapSearcher(value)
 							end,
+
 							width = "double",
 						},
 					}
-				}, 
+				},
 				waypoints = {
 					type = "group",
 					order = 7,
@@ -452,6 +458,7 @@ function RSMapOptions.GetMapOptions()
 							set = function(_, value)
 								RSConfigDB.SetAddingWorldMapIngameWaypoints(value)
 							end,
+
 							width = "double",
 						},
 						tomtom = {
@@ -463,6 +470,7 @@ function RSMapOptions.GetMapOptions()
 							set = function(_, value)
 								RSConfigDB.SetAddingWorldMapTomtomWaypoints(value)
 							end,
+
 							width = "double",
 							disabled = function() return not TomTom end,
 						},
@@ -475,6 +483,7 @@ function RSMapOptions.GetMapOptions()
 							set = function(_, value)
 								RSConfigDB.SetAddingWorldMapWaypointUIWaypoints(value)
 							end,
+
 							width = "double",
 							disabled = function() return not WaypointUIAPI end,
 						}
@@ -499,6 +508,7 @@ function RSMapOptions.GetMapOptions()
 							set = function(_, value)
 								RSConfigDB.SetWorldMapTooltipsScale(value)
 							end,
+
 							width = "full",
 						},
 						worldmapTooltips = {
@@ -510,6 +520,7 @@ function RSMapOptions.GetMapOptions()
 							set = function(_, value)
 								RSConfigDB.SetShowingTooltipsOnIngameIcons(value)
 							end,
+
 							width = "full",
 							disabled = function() return not RSConfigDB.IsSupportingMapIcons() end,
 						},
@@ -522,6 +533,7 @@ function RSMapOptions.GetMapOptions()
 							set = function(_, value)
 								RSConfigDB.SetShowingTooltipsExtraInfo(value)
 							end,
+
 							width = "full",
 							disabled = function() return not RSConfigDB.IsShowingTooltipsOnIngameIcons() end,
 						},
@@ -534,6 +546,7 @@ function RSMapOptions.GetMapOptions()
 							set = function(_, value)
 								RSConfigDB.SetShowingTooltipsAchievements(value)
 							end,
+
 							width = "full",
 						},
 						notes = {
@@ -545,6 +558,7 @@ function RSMapOptions.GetMapOptions()
 							set = function(_, value)
 								RSConfigDB.SetShowingTooltipsNotes(value)
 							end,
+
 							width = "full",
 						},
 						loot = {
@@ -556,6 +570,7 @@ function RSMapOptions.GetMapOptions()
 							set = function(_, value)
 								RSConfigDB.SetShowingLootOnWorldMap(value)
 							end,
+
 							width = "full",
 						},
 						lastTimeSeen = {
@@ -567,6 +582,7 @@ function RSMapOptions.GetMapOptions()
 							set = function(_, value)
 								RSConfigDB.SetShowingTooltipsSeen(value)
 							end,
+
 							width = "full",
 						},
 						respawn = {
@@ -578,6 +594,7 @@ function RSMapOptions.GetMapOptions()
 							set = function(_, value)
 								RSConfigDB.SetShowingTooltipsRespawn(value)
 							end,
+
 							disabled = function() return not RSConfigDB.IsTelemetryEnabled() end,
 							width = "full",
 						},
@@ -590,6 +607,7 @@ function RSMapOptions.GetMapOptions()
 							set = function(_, value)
 								RSConfigDB.SetShowingTooltipsState(value)
 							end,
+
 							width = "full",
 						},
 						counters = {
@@ -601,6 +619,7 @@ function RSMapOptions.GetMapOptions()
 							set = function(_, value)
 								RSConfigDB.SetShowingTooltipsCounters(value)
 							end,
+
 							width = "full",
 						},
 						commands = {
@@ -612,6 +631,7 @@ function RSMapOptions.GetMapOptions()
 							set = function(_, value)
 								RSConfigDB.SetShowingTooltipsCommands(value)
 							end,
+
 							width = "full",
 						},
 						filterState = {
@@ -623,6 +643,7 @@ function RSMapOptions.GetMapOptions()
 							set = function(_, value)
 								RSConfigDB.SetShowingTooltipsFilterState(value)
 							end,
+
 							width = "full",
 						},
 						separatorLootAchievements = {
@@ -642,6 +663,7 @@ function RSMapOptions.GetMapOptions()
 							set = function(_, value)
 								RSConfigDB.SetWorldMapLootAchievTooltipsScale(value)
 							end,
+
 							width = "full"
 						},
 						lootAchievementsPosition = {
@@ -654,6 +676,7 @@ function RSMapOptions.GetMapOptions()
 							set = function(_, value)
 								RSConfigDB.SetWorldMapLootAchievTooltipPosition(value)
 							end,
+
 							width = "double"
 						},
 					},
@@ -687,10 +710,12 @@ function RSMapOptions.GetMapOptions()
 							get = function() return RSConfigDB.IsShowingAnimationForNpcs() end,
 							set = function(_, value)
 								RSConfigDB.SetShowingAnimationForNpcs(value)
+
 								if (not value and not RSConfigDB.IsShowingAnimationForContainers() and not RSConfigDB.IsShowingAnimationForEvents()) then
 									RSConfigDB.SetShowingAnimationForVignettes(false)
 								end
 							end,
+
 							width = "full",
 						},
 						npcsBehaviour = {
@@ -702,6 +727,7 @@ function RSMapOptions.GetMapOptions()
 							set = function(_, value)
 								RSConfigDB.SetAnimationForNpcs(value)
 							end,
+
 							width = "full",
 							disabled = function() return not RSConfigDB.IsShowingAnimationForNpcs() end,
 						},
@@ -718,10 +744,12 @@ function RSMapOptions.GetMapOptions()
 							get = function() return RSConfigDB.IsShowingAnimationForContainers() end,
 							set = function(_, value)
 								RSConfigDB.SetShowingAnimationForContainers(value)
+
 								if (not value and not RSConfigDB.IsShowingAnimationForNpcs() and not RSConfigDB.IsShowingAnimationForEvents()) then
 									RSConfigDB.SetShowingAnimationForVignettes(false)
 								end
 							end,
+
 							width = "full",
 						},
 						containersBehaviour = {
@@ -733,6 +761,7 @@ function RSMapOptions.GetMapOptions()
 							set = function(_, value)
 								RSConfigDB.SetAnimationForContainers(value)
 							end,
+
 							width = "full",
 							disabled = function() return not RSConfigDB.IsShowingAnimationForContainers() end,
 						},
@@ -749,10 +778,12 @@ function RSMapOptions.GetMapOptions()
 							get = function() return RSConfigDB.IsShowingAnimationForEvents() end,
 							set = function(_, value)
 								RSConfigDB.SetShowingAnimationForEvents(value)
+
 								if (not value and not RSConfigDB.IsShowingAnimationForNpcs() and not RSConfigDB.IsShowingAnimationForContainers()) then
 									RSConfigDB.SetShowingAnimationForVignettes(false)
 								end
 							end,
+
 							width = "full",
 						},
 						eventsBehaviour = {
@@ -764,6 +795,7 @@ function RSMapOptions.GetMapOptions()
 							set = function(_, value)
 								RSConfigDB.SetAnimationForEvents(value)
 							end,
+
 							width = "full",
 							disabled = function() return not RSConfigDB.IsShowingAnimationForEvents() end,
 						},
@@ -781,6 +813,7 @@ function RSMapOptions.GetMapOptions()
 							set = function(_, value)
 								RSConfigDB.SetShowingAnimationForVignettes(value)
 							end,
+
 							width = "full",
 							disabled = function() return not RSConfigDB.IsShowingAnimationForNpcs() and not RSConfigDB.IsShowingAnimationForContainers() and not RSConfigDB.IsShowingAnimationForEvents() end,
 						},
@@ -802,6 +835,7 @@ function RSMapOptions.GetMapOptions()
 							set = function(_, value)
 								RSConfigDB.SetHighlightingReputation(value)
 							end,
+
 							width = "full",
 						},
 					}
@@ -822,6 +856,7 @@ function RSMapOptions.GetMapOptions()
 							set = function(_, value)
 								RSConfigDB.SetShowingAutoGuidanceIcons(value)
 							end,
+
 							width = "full",
 						},
 					}
@@ -843,6 +878,7 @@ function RSMapOptions.GetMapOptions()
 								RSConfigDB.SetShowingMinimapRoute(value)
 								RSRoute.RefreshRoute()
 							end,
+
 							width = "full",
 						},
 						displayRouteArrows = {
@@ -855,6 +891,7 @@ function RSMapOptions.GetMapOptions()
 								RSConfigDB.SetShowingRouteArrows(value)
 								RSRoute.RefreshRoute()
 							end,
+
 							width = "full",
 						},
 						routeColour = {
@@ -865,10 +902,12 @@ function RSMapOptions.GetMapOptions()
 							get = function()
 								return RSConfigDB.GetRouteColour()
 							end,
+
 							set = function(_, r, g, b)
 								RSConfigDB.SetRouteColour(r, g, b)
 								RSRoute.RefreshRoute()
 							end,
+
 							width = "full",
 						},
 						routeLineThickness = {
@@ -883,18 +922,19 @@ function RSMapOptions.GetMapOptions()
 							get = function()
 								return RSConfigDB.GetRouteLineThickness()
 							end,
+
 							set = function(_, value)
 								RSConfigDB.SetRouteLineThickness(value)
 								RSRoute.RefreshRoute()
 							end,
+
 							width = "full",
 						},
 					}
 				}
 			}
 		}
-		
-		-- load spawning spots panel
+
 		for i = 1, private.db.map.overlayMaxColours, 1 do
 			options.args.spawnSpots.args["colour"..i] = {}
 			options.args.spawnSpots.args["colour"..i].name = string.format(AL["MAP_SPAWN_SPOTS_COLOUR"], i)
@@ -902,11 +942,13 @@ function RSMapOptions.GetMapOptions()
 			options.args.spawnSpots.args["colour"..i].order = i
 			options.args.spawnSpots.args["colour"..i].type = "color"
 			options.args.spawnSpots.args["colour"..i].get = function() 
-				return RSConfigDB.GetWorldMapOverlayColour(i) 
+				return RSConfigDB.GetWorldMapOverlayColour(i)
 			end
+
 			options.args.spawnSpots.args["colour"..i].set = function(_, r, g, b)
 				RSConfigDB.SetWorldMapOverlayColour(i, r, g, b)
 			end
+
 			options.args.spawnSpots.args["colour"..i].width = "full"
 		end
 	end

@@ -1,16 +1,15 @@
-
 local addonName, T = ...
 local D = T.Dcr
 local DC = T._C
 
 if not T._FatalError then
-
     StaticPopupDialogs["DECURSIVE_ERROR_FRAME"] = {
         text = "|cFFFF0000Decursive Error:|r\n%s",
         button1 = "OK",
         OnAccept = function()
             return false;
         end,
+
         timeout = 0,
         whileDead = 1,
         hideOnEscape = 1,
@@ -23,11 +22,14 @@ end
 if not T._LoadedFiles or not T._LoadedFiles["Dcr_DebuffsFrame.xml"] or not T._LoadedFiles["Dcr_DebuffsFrame.lua"] then
     if not DecursiveInstallCorrupted then T._FatalError("Decursive installation is corrupted! (Dcr_DebuffsFrame.xml or Dcr_DebuffsFrame.lua not loaded)"); end;
     DecursiveInstallCorrupted = true;
+
     return;
 end
+
 T._LoadedFiles["Dcr_12_1_Sounds.lua"] = not DC.RESTRICTED_AURAS and "2.9.0-RC5";
 
 function D:Schedule_MN_SoundsRegistration(delay)
+
     if DC.RESTRICTED_AURAS then
         D:ScheduleDelayedCall("12.1RegisterSounds", D.Refresh12_1AuraSounds, delay or 1, D)
     end
@@ -38,11 +40,9 @@ if not DC.RESTRICTED_AURAS or not C_UnitAuras or type(C_UnitAuras.AddAuraSound) 
 end
 
 local DoesSpellExist = C_Spell.DoesSpellExist
-
 local SPELLS_BY_TYPE = {}
 
 if not DC.FOREVER then
-
     SPELLS_BY_TYPE = {
         [DC.MAGIC] = D:filterSeq({
             1294569, 1217633, 1228198, 1201554, 1235549, 1239860, 1259365,
@@ -119,7 +119,6 @@ local expectedCount = (
         )
 
 local actualCount = D:tCount(allSpells)
-
 assert(
     actualCount == expectedCount,
     ("Bad SPELLS_BY_TYPE table (non unique or duplicated ids): expected: %d, found: %d"):format(expectedCount, actualCount)
@@ -129,6 +128,7 @@ DC.KNOWN_SIDS_to_TYPES = allSpells
 DC.KNOWN_SIDS_by_TYPES = SPELLS_BY_TYPE
 
 function D:AddKnownSpellIDToSoundReg(spellID, spellType)
+
     if not DoesSpellExist(spellID) then
         return
     end
@@ -139,22 +139,19 @@ function D:AddKnownSpellIDToSoundReg(spellID, spellType)
 
     if not SPELLS_BY_TYPE[spellType] then
         D:Debug("AddKnownSpellIDToSoundReg bad usage: unknown type:", spellType)
+
         return
     end
 
     if allSpells[spellID] then return end
-
     allSpells[spellID] = spellType
     SPELLS_BY_TYPE[spellType][#SPELLS_BY_TYPE[spellType] + 1] = spellID
-
     D:Schedule_MN_SoundsRegistration()
 end
 
 function D:RemoveKnownSpellIDFromSoundReg(spellID)
     if not allSpells[spellID] then return end
-
     local spellType = allSpells[spellID]
-
     allSpells[spellID] = nil
 
     for i = #SPELLS_BY_TYPE[spellType], 1, -1 do
@@ -168,19 +165,17 @@ function D:RemoveKnownSpellIDFromSoundReg(spellID)
 end
 
 local handles = {}
-
 local soundRegCache = setmetatable({}, {
     __mode = "kv",
 })
-
 local cacheMissCount = 0
-
 local nextSoundId = 1
 local soundIds = setmetatable({}, {
     __index = function(t, key)
         local id = nextSoundId
         nextSoundId = nextSoundId + 1
         rawset(t, key, id)
+
         return id
     end
 })
@@ -197,7 +192,6 @@ local function buildDesiredRegistrations()
     local curingSpells = D.Status.CuringSpells
     local cureOrder = D:GetCureOrderTable()
     local soundFile = D.profile.SoundFile or DC.AfflictionSound
-
     local soundId = soundIds[soundFile]
 
     for _, unit in ipairs(D.Status.Unit_Array) do
@@ -207,6 +201,7 @@ local function buildDesiredRegistrations()
             if typePrioEnabledWithSpell then
                 for _, spellID in ipairs(spellIDs) do
                     local key = unit .. ":" .. spellID .. ":" .. soundId
+
                     if not soundRegCache[key] then
                         soundRegCache[key] = {
                             unitToken = unit,
@@ -217,20 +212,24 @@ local function buildDesiredRegistrations()
                         }
                         cacheMissCount = cacheMissCount + 1
                     end
+
                     desired[key] = soundRegCache[key]
                 end
             end
         end
     end
+
     D:Debug("|cFF00FF0012.1 aura sounds registered:|r Done building registration map.")
 
     return desired
 end
 
 function D:Refresh12_1AuraSounds()
+
     if D:AurasRestricted() then
         D:Debug("|cFFFF0000Sound registration not possible while auras are restricted... rescheduling in 5s|r")
         D:Schedule_MN_SoundsRegistration(5)
+
         return false
     end
 
@@ -238,19 +237,17 @@ function D:Refresh12_1AuraSounds()
     local trigger = Enum.UnitAuraSoundTrigger and Enum.UnitAuraSoundTrigger.Added or 0
     local addedCount = 0
     local addedImportant = "not-tracked"
-
     local removedCount = 0
     local errorCount = 0
-
     D:Debug("|cFF00FF0012.1 aura sounds registered:|r Updating registrations...")
 
     for key, soundInfo in pairs(desired) do
         if not handles[key] then
             local ok, handle = pcall(C_UnitAuras.AddAuraSound, trigger, soundInfo)
+
             if ok and handle then
                 handles[key] = handle
                 addedCount = addedCount + 1
-
             else
                 errorCount = errorCount + 1
             end
@@ -260,6 +257,7 @@ function D:Refresh12_1AuraSounds()
     for key, handle in pairs(handles) do
         if not desired[key] then
             local ok = pcall(C_UnitAuras.RemoveAuraSound, handle)
+
             if ok then
                 handles[key] = nil
                 removedCount = removedCount + 1
@@ -270,10 +268,13 @@ function D:Refresh12_1AuraSounds()
     end
 
     local handleCount = 0
+
     for _ in pairs(handles) do
         handleCount = handleCount + 1
     end
+
     D:Debug("|cFF00FF0012.1 aura sounds registered:|r", handleCount, ", Added:", addedCount, ", Important added:", addedImportant, ", Removed:", removedCount, ", CacheMiss:", cacheMissCount, ", Errors:", errorCount)
+
     return true
 end
 

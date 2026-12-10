@@ -1,8 +1,5 @@
-
 local addonTable = select(2, ...)
-
 local build = select(4, GetBuildInfo())
-
 addonTable.Constants = {
   AllBagIndexes = {
     Enum.BagIndex.Backpack,
@@ -13,7 +10,6 @@ addonTable.Constants = {
   },
   AllBankIndexes = {},
   AllWarbandIndexes = {},
-
   IsRetail = WOW_PROJECT_ID == WOW_PROJECT_MAINLINE and build >= 120000,
   IsForever = build >= 16000 and build < 20000,
   IsClassic = WOW_PROJECT_ID ~= WOW_PROJECT_MAINLINE,
@@ -22,28 +18,17 @@ addonTable.Constants = {
   IsWrath = WOW_PROJECT_ID == WOW_PROJECT_WRATH_CLASSIC,
   IsBC = WOW_PROJECT_ID == WOW_PROJECT_BURNING_CRUSADE_CLASSIC,
   IsEra = WOW_PROJECT_ID == WOW_PROJECT_CLASSIC,
-
   IsTalebound = GetGameType and GetGameType() == "wowhack",
-
   IsTitan = GetBuildInfo():match("^3%.8") ~= nil,
-
   IsLegacyAH = WOW_PROJECT_ID == WOW_PROJECT_CLASSIC or IsUsingLegacyAuctionClient ~= nil and IsUsingLegacyAuctionClient(),
-
   BattlePetCageID = 82800,
-
   BankBagSlotsCount = 0,
-
   MaxGuildBankTabItemSlots = 98,
-
   EquippedInventorySlotOffset = 1,
-
   WarbandBankActive = false,
-
   MailExpiryDuration = 30 * 24 * 60 * 60,
 }
-
 addonTable.Constants.IsClassic = addonTable.Constants.IsClassic and not addonTable.Constants.IsForever
-
 addonTable.Constants.IsBrokenTooltipScanning = false
 
 if addonTable.Constants.IsRetail or addonTable.Constants.IsForever then
@@ -81,11 +66,13 @@ end
 if addonTable.Constants.IsEra or addonTable.Constants.IsForever or (KeyRingButtonIDToInvSlotID and not addonTable.Constants.IsMists) then
   table.insert(addonTable.Constants.AllBagIndexes, Enum.BagIndex.Keyring)
 end
+
 if addonTable.Constants.IsEra then
   addonTable.Constants.BankBagSlotsCount = 6
 elseif addonTable.Constants.IsClassic then
   addonTable.Constants.BankBagSlotsCount = 7
 end
+
 if addonTable.Constants.IsClassic then
   addonTable.Constants.AllBankIndexes = {
     Enum.BagIndex.Bank,
@@ -94,6 +81,7 @@ if addonTable.Constants.IsClassic then
   for i = 1, addonTable.Constants.BankBagSlotsCount do
     addonTable.Constants.AllBankIndexes[i + 1] = NUM_BAG_SLOTS + i
   end
+
   addonTable.Constants.BagSlotsCount = 4
   addonTable.Constants.MaxBagSize = 36
 end
@@ -101,7 +89,6 @@ end
 addonTable.Constants.Events = {
   "CharacterDeleted",
   "GuildDeleted",
-
   "BagCacheUpdate",
   "WarbandBankCacheUpdate",
   "MailCacheUpdate",
@@ -112,17 +99,13 @@ addonTable.Constants.Events = {
   "EquippedCacheUpdate",
   "VoidCacheUpdate",
   "AuctionsCacheUpdate",
-
   "Ready",
-
   "AuctionValueSourceChanged"
 }
-
 addonTable.Constants.SharedCurrencies = {
   2032,
   3292,
 }
-
 local AccountBoundTooltipLines = {
   ITEM_BIND_TO_BNETACCOUNT,
   ITEM_BNETACCOUNTBOUND,
@@ -139,6 +122,7 @@ addonTable.Constants.AccountBoundTooltipLinesNotBound = {}
 for _, line in pairs(AccountBoundTooltipLines) do
   table.insert(addonTable.Constants.AccountBoundTooltipLines, line)
 end
+
 for _, line in pairs(AccountBoundTooltipLinesNotBound) do
   table.insert(addonTable.Constants.AccountBoundTooltipLinesNotBound, line)
 end

@@ -1,19 +1,13 @@
 local MASQUE, Core = ...
-
 local InCombatLockdown = InCombatLockdown
-
 local LIB_ACD = LibStub("AceConfigDialog-3.0")
 local LIB_ACR = LibStub("AceConfigRegistry-3.0")
-
 local CRLF = "\n "
-
 local OPT_LDR_FRAME
-
 local Setup = {}
 
 function Setup.Core(self)
 	local L = self.Locale
-
 	local Options = {
 		type = "group",
 		name = MASQUE,
@@ -42,23 +36,17 @@ function Setup.Core(self)
 			},
 		},
 	}
-
 	self.Options = Options
-
 	LIB_ACR:RegisterOptionsTable(MASQUE, self.Options)
-
 	local Path = "Core"
 	self:AddOptionsPanel(Path, LIB_ACD:AddToBlizOptions(MASQUE, MASQUE, nil, Path))
-
 	OPT_LDR_FRAME = CreateFrame("Frame", "MSQ_LDR_FRAME", SettingsPanel)
 	OPT_LDR_FRAME:SetScript("OnShow", function() Setup("LoD") end)
-
 	Setup.Core = nil
 end
 
 function Setup.LoD(self)
 	self.OptionsLoaded = true
-
 	Setup("About")
 	Setup("Info")
 	Setup("Skins")
@@ -74,12 +62,11 @@ end
 
 Core.LIB_ACD = LIB_ACD
 Core.LIB_ACR = LIB_ACR
-
 Core.CRLF = CRLF
-
 Core.Setup = setmetatable(Setup, {
 	__call = function(self, Name, ...)
 		local func = Name and self[Name]
+
 		if func then
 			func(Core, ...)
 		end
@@ -95,14 +82,12 @@ function Core:AddOptionsPanel(Path, Frame, Name)
 	end
 
 	local Frames = Panels.Frames
-
 	Frames[Path] = Frame
 	Panels[Path] = Name
 end
 
 function Core:ToggleOptions()
 	if Setup.LoD then Setup("LoD") end
-
 	if InCombatLockdown() then return end
 
 	if self.db.profile.Interface.StandAlone then
@@ -137,6 +122,7 @@ end
 
 function Core.GetOption(Info)
 	local Parent, Name = Info[#Info-1], Info[#Info]
+
 	return Core.db.profile[Parent][Name]
 end
 

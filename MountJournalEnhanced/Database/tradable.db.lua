@@ -1,5 +1,4 @@
 local _, ADDON = ...
-
 ADDON.DB.Tradable = {
 [196] = true,
 [197] = true,

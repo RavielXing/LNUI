@@ -1,16 +1,10 @@
-
 local ADDON_NAME, ns = ...
-
 local Safari = ns.node.Safari
-
 local POI = ns.poi.POI
-
 local map = ns.Map({id = 77, settings = true})
-
 map.nodes[64000760] = Safari.Beetle({
     pois = {POI({64000740, 64000760, 64600580, 65800580})}
 })
-
 map.nodes[43403800] = Safari.Minfernal({
     pois = {
         POI({
@@ -23,7 +17,6 @@ map.nodes[43403800] = Safari.Minfernal({
         })
     }
 })
-
 map.nodes[49008280] = Safari.TaintedCockroach({
     pois = {
         POI({
@@ -41,7 +34,6 @@ map.nodes[49008280] = Safari.TaintedCockroach({
         })
     }
 })
-
 map.nodes[43606660] = Safari.TaintedMoth({
     pois = {
         POI({
@@ -58,7 +50,6 @@ map.nodes[43606660] = Safari.TaintedMoth({
         })
     }
 })
-
 map.nodes[39803760] = Safari.TaintedRat({
     pois = {
         POI({
@@ -116,7 +107,6 @@ map.nodes[39803760] = Safari.TaintedRat({
         })
     }
 })
-
 map.nodes[41604740] = Safari.Toad({
     pois = {
         POI({

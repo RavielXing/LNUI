@@ -1,26 +1,31 @@
 AuctionatorBagCacheMixin = {}
+
 function AuctionatorBagCacheMixin:OnLoad()
   self.cache = {}
   self.loaders = {}
   self.contents = {}
-
   self.cacheOn = 0
   Auctionator.Groups.CallbackRegistry:RegisterCallback("BagCacheOn", function()
     self.cacheOn = self.cacheOn + 1
+
     if self.cacheOn > 0 then
       self:SetScript("OnUpdate", self.DoBagRefresh)
     end
   end)
+
   Auctionator.Groups.CallbackRegistry:RegisterCallback("BagCacheOff", function()
     self.cacheOn = self.cacheOn - 1
+
     if self.cacheOn <= 0 then
       self:SetScript("OnUpdate", self.DoBagRefresh)
     end
   end)
+
   self:RegisterEvent("BAG_UPDATE")
 end
 
 function AuctionatorBagCacheMixin:OnEvent(eventName, ...)
+
   if self.cacheOn > 0 and eventName == "BAG_UPDATE" then
     self:SetScript("OnUpdate", self.DoBagRefresh)
   end
@@ -28,14 +33,17 @@ end
 
 local function GetItemKey(entry)
   local itemLevel = entry.itemLevel or 0
+
   if entry.classID == Enum.ItemClass.Battlepet then
     itemLevel = Auctionator.Utilities.GetPetLevelFromLink(entry.itemLink)
   end
+
   return entry.itemID .. "_" ..  entry.itemName .. "_" .. itemLevel .. "_" .. entry.quality .. "_" ..  tostring(entry.auctionable)
 end
 
 function AuctionatorBagCacheMixin:PostUpdate(bagContents)
   local byKey = {}
+
   for _, item in ipairs(bagContents) do
     if byKey[item.key] == nil then
       byKey[item.key] = {
@@ -43,15 +51,18 @@ function AuctionatorBagCacheMixin:PostUpdate(bagContents)
         entries = {}
       }
     end
+
     local existingEntry = byKey[item.key]
     existingEntry.count = existingEntry.count + item.itemCount
     table.insert(existingEntry.entries, item)
   end
+
   self.contents = byKey
   Auctionator.Groups.CallbackRegistry:TriggerEvent("BagCacheUpdated", self)
 end
 
 local linkInstantCache = {}
+
 function AuctionatorBagCacheMixin:GetByLinkInstant(suppliedItemLink, auctionable)
   local entry = linkInstantCache[suppliedItemLink]
 
@@ -60,11 +71,9 @@ function AuctionatorBagCacheMixin:GetByLinkInstant(suppliedItemLink, auctionable
   end
 
   entry.auctionable = auctionable
-
   local key = GetItemKey(entry)
   local realEntry = self.contents[key]
   local itemLink = entry.itemLink
-
   local itemCount = 0
   local locations = {}
 
@@ -72,6 +81,7 @@ function AuctionatorBagCacheMixin:GetByLinkInstant(suppliedItemLink, auctionable
     for _, e in ipairs(realEntry.entries) do
       table.insert(locations, e.location)
     end
+
     itemCount = realEntry.count
     itemLink = realEntry.entries[1].itemLink
   end
@@ -93,9 +103,11 @@ end
 
 function AuctionatorBagCacheMixin:GetByKey(key)
   local value = self.contents[key]
+
   if value ~= nil then
     local entry = value.entries[1]
     local locations = {}
+
     for _, e in ipairs(value.entries) do
       table.insert(locations, e.location)
     end
@@ -118,18 +130,18 @@ end
 
 function AuctionatorBagCacheMixin:CacheLinkInfo(suppliedItemLink, callback)
   local existingEntry = linkInstantCache[suppliedItemLink]
+
   if existingEntry then
     callback()
+
     return
   end
 
   callback = callback or function() end
-
   local realEntry
 
   if suppliedItemLink:match("battlepet") then
     local itemName, iconTexture = C_PetJournal.GetPetInfoBySpeciesID(tonumber(suppliedItemLink:match("battlepet:(%d+)")))
-
     local entry = {
       itemLink = suppliedItemLink,
       itemID = Auctionator.Constants.PET_CAGE_ID,
@@ -141,11 +153,10 @@ function AuctionatorBagCacheMixin:CacheLinkInfo(suppliedItemLink, callback)
     }
     entry.key = GetItemKey(entry)
     linkInstantCache[suppliedItemLink] = entry
-
     callback()
   else
-    -- Ignore mythic keystones, etc.
     local itemID = C_Item.GetItemInfoInstant(suppliedItemLink)
+
     if itemID == nil then
       return
     end
@@ -153,7 +164,6 @@ function AuctionatorBagCacheMixin:CacheLinkInfo(suppliedItemLink, callback)
     local item = Item:CreateFromItemLink(suppliedItemLink)
     item:ContinueOnItemLoad(function()
       local itemName, itemLink = C_Item.GetItemInfo(suppliedItemLink)
-
       local entry = {
         itemLink = suppliedItemLink,
         iconTexture = item:GetItemIcon(),
@@ -164,6 +174,7 @@ function AuctionatorBagCacheMixin:CacheLinkInfo(suppliedItemLink, callback)
         classID = select(6, C_Item.GetItemInfoInstant(itemLink)),
         quality = item:GetItemQuality(),
       }
+
       if Auctionator.Utilities.IsEquipment(entry.classID) then
         if Auctionator.Constants.IsRetail then
           entry.itemLevel = Auctionator.Groups.Utilities.ExtractItemLevel(entry.itemLink)
@@ -171,6 +182,7 @@ function AuctionatorBagCacheMixin:CacheLinkInfo(suppliedItemLink, callback)
           entry.itemLevel = C_Item.GetDetailedItemLevelInfo(entry.itemLink)
         end
       end
+
       linkInstantCache[suppliedItemLink] = entry
       callback()
     end)
@@ -179,28 +191,30 @@ end
 
 function AuctionatorBagCacheMixin:GetAllContents()
   local result = {}
+
   for key in pairs(self.contents) do
     table.insert(result, self:GetByKey(key))
   end
+
   return result
 end
 
 function AuctionatorBagCacheMixin:DoBagRefresh()
   self:SetScript("OnUpdate", nil)
+
   if self.waiting then
     for _, l in pairs(self.loaders) do
       l()
     end
   end
+
   self.loaders = {}
-
   self.waiting = true
-
   local entireBag = {}
   local waitingCount = 0
-
   local loopFinished = false
   local loaderIndex = 0
+
   for _, bagID in ipairs(Auctionator.Groups.Constants.BagIDs) do
     for slotID = 1, C_Container.GetContainerNumSlots(bagID) do
       local location = ItemLocation:CreateFromBagAndSlot(bagID, slotID)
@@ -212,27 +226,29 @@ function AuctionatorBagCacheMixin:DoBagRefresh()
 
         local function FinishSlot()
           local entry = self:AddToCache(location, slotInfo)
+
           if entry then
             table.insert(entireBag, entry)
           end
+
           waitingCount = waitingCount - 1
+
           if loopFinished and waitingCount == 0 then
             self.loaders = {}
             self.waiting = false
             self:PostUpdate(entireBag)
           end
         end
+
         local li = loaderIndex + 1
 
-        -- Load item data to determine whether it can be auctioned, its quality,
-        -- item level, etc.
         if Auctionator.Groups.Constants.IsVanilla then
           local classID = select(6, C_Item.GetItemInfoInstant(slotInfo.itemID))
           local _, spellID = C_Item.GetItemSpell(slotInfo.itemID)
-          -- Classic: Special case to load spell data for item charge info for
-          -- auctionable check
+
           if classID == Enum.ItemClass.Consumable and spellID then
             local function LocalFinish()
+
               if not C_Item.IsItemDataCached(location) then
                 local item = Item:CreateFromItemID(slotInfo.itemID)
                 self.loaders[li] = item:ContinueWithCancelOnItemLoad(FinishSlot)
@@ -244,14 +260,13 @@ function AuctionatorBagCacheMixin:DoBagRefresh()
                 FinishSlot()
               end
             end
+
             LocalFinish()
           elseif C_Item.IsItemDataCached(location) then
             FinishSlot()
           else
             self.loaders[li] = item:ContinueWithCancelOnItemLoad(FinishSlot)
           end
-        -- We check for the item data being cached as its a significant time
-        -- saving over waiting for the mixin to call back in that case.
         elseif C_Item.IsItemDataCached(location) then
           FinishSlot()
         else
@@ -260,6 +275,7 @@ function AuctionatorBagCacheMixin:DoBagRefresh()
       end
     end
   end
+
   loopFinished = true
 
   if waitingCount == 0 then
@@ -273,14 +289,11 @@ local detailsCache = {}
 
 function AuctionatorBagCacheMixin:AddToCache(location, slotInfo)
   local entry = {}
-
   entry.itemID = slotInfo.itemID
-
   entry.location = location
-
   entry.iconTexture, entry.itemCount, entry.quality, entry.itemLink = slotInfo.iconFileID, slotInfo.stackCount, slotInfo.quality, slotInfo.hyperlink
-
   local savedDetails = detailsCache[entry.itemLink]
+
   if savedDetails ~= nil then
     entry.classID = savedDetails.classID
     entry.itemName = savedDetails.itemName
@@ -294,15 +307,18 @@ function AuctionatorBagCacheMixin:AddToCache(location, slotInfo)
       entry.stackCount = 1
     else
       local itemName, itemLink, quality, _, _, _, _, stackCount, _, _, _, classID, _ = C_Item.GetItemInfo(entry.itemLink)
-      if itemName == nil then --mythic keystones don't have a normal item link
+
+      if itemName == nil then
         return nil
       end
+
       entry.classID = classID
       entry.itemName = itemName
       entry.itemLink = itemLink
       entry.stackCount = stackCount
       entry.quality = quality
     end
+
     if Auctionator.Utilities.IsEquipment(entry.classID) then
       if Auctionator.Constants.IsRetail then
         entry.itemLevel = Auctionator.Groups.Utilities.ExtractItemLevel(entry.itemLink)
@@ -310,11 +326,13 @@ function AuctionatorBagCacheMixin:AddToCache(location, slotInfo)
         entry.itemLevel = C_Item.GetDetailedItemLevelInfo(entry.itemLink)
       end
     end
+
     detailsCache[entry.itemLink] = entry
   end
 
-  if C_AuctionHouse == nil then -- Classic, check if the item can be auctioned
+  if C_AuctionHouse == nil then
     local currentDurability, maxDurability
+
     if location:IsBagAndSlot() then
       currentDurability, maxDurability = C_Container.GetContainerItemDurability(location:GetBagAndSlot())
     else

@@ -1,27 +1,27 @@
 local LibBlzSettings = LibStub("LibBlzSettings-1.0")
-
 local CONTROL_TYPE = LibBlzSettings.CONTROL_TYPE
-
+-- 兼容: 颜色控件已迁到库本体并改用暴雪的 SettingsColorSwatchControlTemplate.
+-- 旧版本要求在 XML 里写 mixin="LibBlzSettingsColorControlMixin"; 这里保留一个空 mixin,
+-- 让那些旧 XML 模板继续能加载(它们不会再被实例化, 所以不需要任何方法).
+LibBlzSettingsColorControlMixin = LibBlzSettingsColorControlMixin or {}
 CONTROL_TYPE.EDITBOX = 4
-
 LibBlzSettingsEditboxControlMixin = CreateFromMixins(SettingsControlMixin)
 
 function LibBlzSettingsEditboxControlMixin:OnLoad()
     SettingsControlMixin.OnLoad(self)
-
     self.Editbox = CreateFrame("EditBox", nil, self, "InputBoxTemplate")
-
     Mixin(self.Editbox, DefaultTooltipMixin)
     DefaultTooltipMixin.OnLoad(self.Editbox)
     self.tooltipXOffset = 0
-
+    -- 左边贴着标签区, 右边跟着行宽自适应, 不再写死宽度
     self.Editbox:SetPoint("LEFT", self, "CENTER", -72, 0)
-    self.Editbox:SetSize(280, 26)
+    self.Editbox:SetPoint("RIGHT", self, "RIGHT", -24, 0)
+    self.Editbox:SetHeight(26)
     self.Editbox:SetAutoFocus(false)
 
-    self.Editbox.Left:SetHeight(26)
-    self.Editbox.Right:SetHeight(26)
-    self.Editbox.Middle:SetHeight(26)
+    for _, region in pairs({self.Editbox.Left, self.Editbox.Right, self.Editbox.Middle}) do
+        region:SetHeight(26)
+    end
 
     self.Editbox:SetScript("OnEnable", function (editbox)
         editbox:SetTextColor(1, 1, 1)
@@ -37,14 +37,13 @@ end
 
 function LibBlzSettingsEditboxControlMixin:Init(initializer)
     SettingsControlMixin.Init(self, initializer)
-
     local setting = self:GetSetting()
     local initTooltip = GenerateClosure(Settings.InitTooltip, initializer:GetName(), initializer:GetTooltip())
-
     self.Editbox:SetText(setting:GetValue())
     self.Editbox:SetTooltipFunc(initTooltip)
     self.Editbox:SetScript("OnTextChanged", function(editbox, userInput)
-        if userInput and not IMECandidatesFrame:IsShown() then  -- 限制: 用户输入/输入法框体未显示
+
+        if userInput and not (IMECandidatesFrame and IMECandidatesFrame:IsShown()) then  -- 限制: 用户输入/输入法框体未显示
             self:OnEditboxValueChanged(editbox:GetText())
         end
     end)
@@ -54,7 +53,13 @@ end
 
 function LibBlzSettingsEditboxControlMixin:OnSettingValueChanged(setting, value)
     SettingsControlMixin.OnSettingValueChanged(self, setting, value)
-    self.Editbox:SetText(value)
+    -- 只在文本真的变了才回写: 否则每输入一个字符都会触发这里,
+    -- SetText 会把光标顶到末尾, 没法在中间改字
+    value = value or ""
+
+    if self.Editbox:GetText() ~= value then
+        self.Editbox:SetText(value)
+    end
 end
 
 function LibBlzSettingsEditboxControlMixin:OnEditboxValueChanged(value)
@@ -76,26 +81,20 @@ end
 LibBlzSettings.RegisterControl(
     CONTROL_TYPE.EDITBOX,
     function (addOnName, category, layout, dataTbl, database)
-        local template
-        if dataTbl.template and C_XMLUtil.GetTemplateInfo(dataTbl.template) then
-            template = dataTbl.template
-        elseif C_XMLUtil.GetTemplateInfo("LibBlzSettingsEditboxControlTemplate") then
-            template = "LibBlzSettingsEditboxControlTemplate"
-        end
+        -- 库不提供默认模板(多个插件嵌入时同名模板会冲突), 必须由调用方通过 template 指定
+        local template = dataTbl.template
 
-        if not template then
+        if type(template) ~= "string" or not C_XMLUtil.GetTemplateInfo(template) then
             return
         end
 
         local setting = LibBlzSettings.RegisterSetting(addOnName, category, dataTbl, database, Settings.VarType.String)
-
         local data = {
             name = dataTbl.name,
             tooltip = dataTbl.tooltip,
             setting = setting,
             options = {},
         }
-
         local initializer = Settings.CreateSettingInitializer(template, data)
 
         if dataTbl.canSearch or dataTbl.canSearch == nil then
@@ -106,33 +105,31 @@ LibBlzSettings.RegisterControl(
 
         return setting, initializer
     end,
+
     {},
     {}
 )
 
 CONTROL_TYPE.CHECKBOX_AND_EDITBOX = 24
-
 LibBlzSettingsCheckboxEditboxControlMixin = CreateFromMixins(SettingsListElementMixin)
 
 function LibBlzSettingsCheckboxEditboxControlMixin:OnLoad()
     SettingsListElementMixin.OnLoad(self)
-
     self.Checkbox = CreateFrame("CheckButton", nil, self, "SettingsCheckboxTemplate")
     self.Checkbox:SetPoint("LEFT", self, "CENTER", -80, 0)
-
     self.Editbox = CreateFrame("EditBox", nil, self, "InputBoxTemplate")
-
     Mixin(self.Editbox, DefaultTooltipMixin)
     DefaultTooltipMixin.OnLoad(self.Editbox)
     self.tooltipXOffset = 0
-
+    -- 左边跟着复选框, 右边跟着行宽自适应
     self.Editbox:SetPoint("LEFT", self.Checkbox, "RIGHT", 10, 0)
-    self.Editbox:SetSize(280, 26)
+    self.Editbox:SetPoint("RIGHT", self, "RIGHT", -24, 0)
+    self.Editbox:SetHeight(26)
     self.Editbox:SetAutoFocus(false)
 
-    self.Editbox.Left:SetHeight(26)
-    self.Editbox.Right:SetHeight(26)
-    self.Editbox.Middle:SetHeight(26)
+    for _, region in pairs({self.Editbox.Left, self.Editbox.Right, self.Editbox.Middle}) do
+        region:SetHeight(26)
+    end
 
     self.Editbox:SetScript("OnEnable", function (editbox)
         editbox:SetTextColor(1, 1, 1)
@@ -144,10 +141,8 @@ function LibBlzSettingsCheckboxEditboxControlMixin:OnLoad()
 
     self.Editbox:SetScript("OnEnterPressed", EditBox_ClearFocus)    -- 回车清楚焦点
     self.Editbox:SetScript("OnEscapePressed", EditBox_ClearFocus)   -- ESC清除焦点
-
-    Mixin(self.Editbox, DefaultTooltipMixin)
-
     self.Tooltip:SetScript("OnMouseUp", function()
+
         if self.Checkbox:IsEnabled() then
             self.Checkbox:Click()
         end
@@ -156,25 +151,22 @@ end
 
 function LibBlzSettingsCheckboxEditboxControlMixin:Init(initializer)
     SettingsListElementMixin.Init(self, initializer)
-
     local cbSetting = initializer.data.cbSetting
     local cbLabel = initializer.data.cbLabel
     local cbTooltip = initializer.data.cbTooltip
     local editboxSetting = initializer.data.editboxSetting
     local editboxLabel = initializer.data.editboxLabel
     local editboxTooltip = initializer.data.editboxTooltip
-
     local initCheckboxTooltip = GenerateClosure(Settings.InitTooltip, cbLabel, cbTooltip)
     self:SetTooltipFunc(initCheckboxTooltip)
-
     self.Checkbox:Init(cbSetting:GetValue(), initCheckboxTooltip)
     self.cbrHandles:RegisterCallback(self.Checkbox, SettingsCheckboxMixin.Event.OnValueChanged, self.OnCheckboxValueChanged, self)
-
     local initEditboxTooltip = GenerateClosure(Settings.InitTooltip, editboxLabel, editboxTooltip)
     self.Editbox:SetTooltipFunc(initEditboxTooltip)
     self.Editbox:SetText(editboxSetting:GetValue())
     self.Editbox:SetScript("OnTextChanged", function(editbox, userInput)
-        if userInput and not IMECandidatesFrame:IsShown() then  -- 限制: 用户输入/输入法框体未显示
+
+        if userInput and not (IMECandidatesFrame and IMECandidatesFrame:IsShown()) then  -- 限制: 用户输入/输入法框体未显示
             self:OnEditboxValueChanged(editbox:GetText())
         end
     end)
@@ -185,13 +177,19 @@ function LibBlzSettingsCheckboxEditboxControlMixin:Init(initializer)
 		self.Checkbox:SetValue(value)
 		self:EvaluateState()
 	end
+
 	self.cbrHandles:SetOnValueChangedCallback(cbSetting:GetVariable(), OnCheckboxSettingValueChanged)
 
 	local function OnEditboxSettingValueChanged(o, setting, value)
-		self.Editbox:SetText(value)
-	end
-	self.cbrHandles:SetOnValueChangedCallback(editboxSetting:GetVariable(), OnEditboxSettingValueChanged)
+		-- 同上: 只在外部改了值时才回写, 避免输入过程中光标跳到末尾
+		value = value or ""
 
+		if self.Editbox:GetText() ~= value then
+			self.Editbox:SetText(value)
+		end
+	end
+
+	self.cbrHandles:SetOnValueChangedCallback(editboxSetting:GetVariable(), OnEditboxSettingValueChanged)
     self:EvaluateState()
 end
 
@@ -199,6 +197,7 @@ function LibBlzSettingsCheckboxEditboxControlMixin:OnCheckboxValueChanged(value)
     local initializer = self:GetElementData()
     local cbSetting = initializer.data.cbSetting
     cbSetting:SetValue(value)
+
     if value then
         PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
     else
@@ -225,27 +224,21 @@ end
 function LibBlzSettingsCheckboxEditboxControlMixin:Release()
 	self.Checkbox:Release()
 	self.Editbox:SetScript("OnTextChanged", nil)
-
 	SettingsListElementMixin.Release(self)
 end
 
 LibBlzSettings.RegisterControl(
     CONTROL_TYPE.CHECKBOX_AND_EDITBOX,
     function (addOnName, category, layout, dataTbl, database)
-        local template
-        if dataTbl.template and C_XMLUtil.GetTemplateInfo(dataTbl.template) then
-            template = dataTbl.template
-        elseif C_XMLUtil.GetTemplateInfo("LibBlzSettingsCheckboxEditboxControlTemplate") then
-            template = "LibBlzSettingsCheckboxEditboxControlTemplate"
-        end
+        -- 库不提供默认模板(多个插件嵌入时同名模板会冲突), 必须由调用方通过 template 指定
+        local template = dataTbl.template
 
-        if not template then
+        if type(template) ~= "string" or not C_XMLUtil.GetTemplateInfo(template) then
             return
         end
 
         local checkboxSetting = LibBlzSettings.RegisterSetting(addOnName, category, dataTbl, database, Settings.VarType.Boolean)
         local editboxSetting = LibBlzSettings.RegisterSetting(addOnName, category, dataTbl.editbox, database, Settings.VarType.String)
-
         local data = {
             name = dataTbl.name,
             tooltip = dataTbl.tooltip,
@@ -257,7 +250,6 @@ LibBlzSettings.RegisterControl(
             editboxLabel = dataTbl.editbox.name or dataTbl.name,
             editboxTooltip = dataTbl.editbox.tooltip or dataTbl.tooltip
         }
-
         local initializer = Settings.CreateSettingInitializer(template, data)
 
         if dataTbl.canSearch or dataTbl.canSearch == nil then
@@ -266,147 +258,9 @@ LibBlzSettings.RegisterControl(
 
         layout:AddInitializer(initializer)
 
-        return setting, initializer
+        return checkboxSetting, initializer
     end,
+
     { editbox = CONTROL_TYPE.EDITBOX },
     { inherits = CONTROL_TYPE.CHECKBOX }
-)
-
-CONTROL_TYPE.COLOR = 5
-
-LibBlzSettingsColorControlMixin = CreateFromMixins(SettingsControlMixin)
-
-local function GetHexColorFromRGBA(r, g, b, a)
-    if a and a >= 1 then
-        return string.format("#%02x%02x%02x", r * 255, g * 255, b * 255)
-    else
-        return string.format("#%02x%02x%02x%02x", r * 255, g * 255, b * 255, a * 255)
-    end
-end
-
-local function GetRGBAFromHexColor(hex)
-    if strsub(hex, 1, 1) ~= "#" then
-        return 1, 1, 1, 1
-    end
-
-    local len = string.len(hex)
-    local r, g, b, a = 1, 1, 1, 1
-    if len == 7 then
-        r = (tonumber(strsub(hex, 2, 3), 16) or 255) / 255
-        g = (tonumber(strsub(hex, 4, 5), 16) or 255) / 255
-        b = (tonumber(strsub(hex, 6, 7), 16) or 255) / 255
-    elseif len == 9 then
-        r = (tonumber(strsub(hex, 2, 3), 16) or 255) / 255
-        g = (tonumber(strsub(hex, 4, 5), 16) or 255) / 255
-        b = (tonumber(strsub(hex, 6, 7), 16) or 255) / 255
-        a = (tonumber(strsub(hex, 8, 9), 16) or 255) / 255
-    end
-
-    return r, g, b, a
-end
-
-function LibBlzSettingsColorControlMixin:OnLoad()
-	SettingsControlMixin.OnLoad(self)
-
-	self.ColorSwatch = CreateFrame("Button", nil, self, "ColorSwatchTemplate")
-	self.ColorSwatch:SetPoint("TOPLEFT", self.Text, "TOPLEFT", 192, 0)
-
-    self.ColorSwatch:SetScript("OnClick", function(button, buttonName, down)
-        self:OpenColorPicker()
-	end)
-end
-
-function LibBlzSettingsColorControlMixin:OpenColorPicker()
-    local info = UIDropDownMenu_CreateInfo()
-
-	info.r, info.g, info.b, info.opacity = GetRGBAFromHexColor(self:GetSetting():GetValue())
-    info.hasOpacity = self.hasOpacity
-	info.extraInfo = nil
-	info.swatchFunc = function ()
-		local r, g, b = ColorPickerFrame:GetColorRGB()
-		local a = ColorPickerFrame:GetColorAlpha()
-
-		self.ColorSwatch.Color:SetVertexColor(r,g,b, a)
-
-		self:GetSetting():SetValue(GetHexColorFromRGBA(r, g, b, a))
-	end
-
-	info.cancelFunc = function ()
-		local r, g, b, a = ColorPickerFrame:GetPreviousValues()
-
-		self.ColorSwatch.Color:SetVertexColor(r,g,b, a)
-
-		self:GetSetting():SetValue(GetHexColorFromRGBA(r, g, b, a))
-	end
-
-	ColorPickerFrame:SetupColorPickerAndShow(info)
-end
-
-function LibBlzSettingsColorControlMixin:Init(initializer)
-    SettingsControlMixin.Init(self, initializer)
-
-    local setting = self:GetSetting()
-
-    local initTooltip = GenerateClosure(Settings.InitTooltip, initializer:GetName(), initializer:GetTooltip())
-
-    local r, g, b, a = GetRGBAFromHexColor(setting:GetValue())
-
-    self.hasOpacity = initializer.data.hasOpacity
-    self.ColorSwatch.Color:SetVertexColor(r, g, b, a)
-
-	self:EvaluateState()
-end
-
-function LibBlzSettingsColorControlMixin:OnSettingValueChanged(setting, value)
-	SettingsControlMixin.OnSettingValueChanged(self, setting, value)
-
-    self.ColorSwatch.Color:SetVertexColor(GetRGBAFromHexColor(setting:GetValue()))
-end
-
-function LibBlzSettingsColorControlMixin:EvaluateState()
-	SettingsListElementMixin.EvaluateState(self)
-    local enabled = SettingsControlMixin.IsEnabled(self)
-	self.ColorSwatch:SetEnabled(enabled)
-	self:DisplayEnabled(enabled)
-end
-
-function LibBlzSettingsColorControlMixin:Release()
-	SettingsControlMixin.Release(self)
-end
-
-LibBlzSettings.RegisterControl(
-    CONTROL_TYPE.COLOR,
-    function (addOnName, category, layout, dataTbl, database)
-        local template
-        if dataTbl.template and C_XMLUtil.GetTemplateInfo(dataTbl.template) then
-            template = dataTbl.template
-        elseif C_XMLUtil.GetTemplateInfo("LibBlzSettingsColorControlTemplate") then
-            template = "LibBlzSettingsColorControlTemplate"
-        end
-
-        if not template then
-            return
-        end
-
-        local setting = LibBlzSettings.RegisterSetting(addOnName, category, dataTbl, database, Settings.VarType.String)
-
-        local data = {
-            name = dataTbl.name,
-            tooltip = dataTbl.tooltip,
-            setting = setting,
-            hasOpacity = dataTbl.hasOpacity,
-            options = {},
-        }
-        local initializer = Settings.CreateSettingInitializer(template, data)
-
-        if dataTbl.canSearch or dataTbl.canSearch == nil then
-            initializer:AddSearchTags(dataTbl.name)
-        end
-
-        layout:AddInitializer(initializer)
-
-        return setting, initializer
-    end,
-    {},
-    {}
 )

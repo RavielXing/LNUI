@@ -1,16 +1,10 @@
-
 local ADDON_NAME, ns = ...
 local L = ns.locale
-
 local Rare = ns.node.Rare
 local Safari = ns.node.Safari
-
 local Transmog = ns.reward.Transmog
-
 local POI = ns.poi.POI
-
 local map = ns.Map({id = 23, settings = true})
-
 map.nodes[33604680] = Rare({
     id = 10826,
     rewards = {Transmog({item = 16039, type = L['2h_sword']})},
@@ -23,7 +17,6 @@ map.nodes[33604680] = Rare({
         })
     }
 })
-
 map.nodes[45602780] = Safari.Bat({
     pois = {
         POI({
@@ -72,11 +65,9 @@ map.nodes[45602780] = Safari.Bat({
         })
     }
 })
-
 map.nodes[11206560] = Safari.BlackRat({
     pois = {POI({10606400, 11206560, 35008520})}
 })
-
 map.nodes[58804500] = Safari.FesteringMaggot({
     pois = {
         POI({
@@ -111,7 +102,6 @@ map.nodes[58804500] = Safari.FesteringMaggot({
         })
     }
 })
-
 map.nodes[29806480] = Safari.InfectedFawn({
     pois = {
         POI({
@@ -163,7 +153,6 @@ map.nodes[29806480] = Safari.InfectedFawn({
         })
     }
 })
-
 map.nodes[25206300] = Safari.InfectedSquirrel({
     pois = {
         POI({
@@ -192,7 +181,6 @@ map.nodes[25206300] = Safari.InfectedSquirrel({
         })
     }
 })
-
 map.nodes[22501660] = ns.node.ScavengerPool(3876)
 map.nodes[26101550] = ns.node.ScavengerPool(3876)
 map.nodes[29601650] = ns.node.ScavengerPool(3876)

@@ -1,7 +1,6 @@
 ﻿local name = "EllesmereUI";
 local addonName, addon = ...
 local _L = addon.loca;
-
 local categoryBgColor = CreateColor(1, 1, 1, 0.05);
 
 local function ApplyColorToQuestFrame(skinner, frame)
@@ -12,6 +11,7 @@ local function ApplyColorToQuestFrame(skinner, frame)
 end
 
 local function ApplyColorToSetting(skinner, frame)
+
 	if (frame.BgHighlight) then
 		local r, g, b = categoryBgColor:GetRGB();
 		frame.BgHighlight:SetColorTexture(r, g, b, 0.4);
@@ -20,21 +20,23 @@ end
 
 local function ApplySkin(skinner)
 	do
-
 		do
 			local tab = WQT_QuestMapTab;
 			local icon = tab.Icon
 			local overlay = tab.IconOverlay
 			skinner.SquareIcon(icon)
 			icon:SetDrawLayer("ARTWORK")
+
 			for k, r in ipairs({tab:GetRegions()}) do
 				if (r ~= icon and r ~= overlay and r.IsObjectType and r:IsObjectType("Texture") and r.SetAlpha) then
 					r:SetAlpha(0);
 				end
 			end
+
 			for _, g in ipairs({ "GetNormalTexture", "GetPushedTexture", "GetCheckedTexture", "GetHighlightTexture" }) do
 				local fn = tab[g];
 				local t = fn and fn(tab);
+
 				if (t and t.SetAlpha) then
 					t:SetAlpha(0);
 				end
@@ -57,16 +59,12 @@ local function ApplySkin(skinner)
 
 		local sort = WQT_ListContainer:GetSortDropdown();
 		skinner.Dropdown(sort);
-
 		local filter = WQT_ListContainer:GetFilterDropdown();
 		skinner.Button(filter);
-
 		local searchBox = WQT_ListContainer:GetSearchBox();
 		skinner.EditBox(searchBox);
-
 		local scrollBar = WQT_ListContainer:GetScrollBar();
 		skinner.ScrollBar(scrollBar);
-
 		local borderFrame = WQT_ListContainer:GetBorderFrame();
 		borderFrame:SetAlpha(0);
 
@@ -74,11 +72,11 @@ local function ApplySkin(skinner)
 			WQT_ListContainer.Background:SetAlpha(0);
 			WQT_SettingsFrame.Background:SetAlpha(0);
 		end
+
 		WQT_CallbackRegistry:RegisterCallback("WQT.ScrollList.BackgroundUpdated", BackgroundUpdated);
 
 		local function OnAcquiredQuestFrame(_, frame, data, isNew)
 				if (not isNew) then return; end
-
 				ApplyColorToQuestFrame(skinner, frame);
 				frame.Highlight:SetAlpha(0.05);
 				frame.TrackedBorder:SetPoint("BOTTOMRIGHT", -1, 1);
@@ -98,17 +96,13 @@ local function ApplySkin(skinner)
 		local scrollBox = WQT_ListContainer:GetQuestScrollBox();
 		scrollBox:RegisterCallback(ScrollBoxListMixin.Event.OnAcquiredFrame, OnAcquiredQuestFrame);
 		scrollBox:RegisterCallback(ScrollBoxListMixin.Event.OnInitializedFrame, OnInitializedQuestFrame);
-
 		skinner.Panel(WQT_WorldMapContainer);
 	end
-
 	do
 		skinner.Font(WQT_SettingsFrame.TitleText);
 		skinner.White(WQT_SettingsFrame.TitleText);
-
 		WQT_SettingsFrame.BorderFrame:SetAlpha(0);
 		WQT_SettingsFrame.Background:SetAlpha(0);
-
 		local scrollBar = WQT_SettingsFrame.ScrollBar;
 		skinner.ScrollBar(scrollBar);
 
@@ -123,10 +117,9 @@ local function ApplySkin(skinner)
 
 		local function OnAcquiredSettingFrame(_, frame, data, isNew)
 			if (not isNew) then return; end
-
 			ApplyColorToSetting(skinner, frame);
-
 			local template = data.template;
+
 			if (template == "WQT_SettingDropDownTemplate") then
 				skinner.Dropdown(frame.Dropdown);
 			elseif (template == "WQT_SettingConfirmButtonTemplate") then
@@ -180,6 +173,7 @@ local function ApplySkin(skinner)
 		end
 
 		local function OnInitializedSettingFrame(_, frame, data)
+
 			if (frame.BgHighlight) then
 				frame.BgHighlight:SetAlpha(frame:IsDisabled() and 0.05 or 0.1);
 			end
@@ -189,12 +183,10 @@ local function ApplySkin(skinner)
 		scrollBox:RegisterCallback(ScrollBoxListMixin.Event.OnAcquiredFrame, OnAcquiredSettingFrame);
 		scrollBox:RegisterCallback(ScrollBoxListMixin.Event.OnInitializedFrame, OnInitializedSettingFrame);
 	end
-
 	do
 		skinner.Button(WQT_FlightMapContainerButton, { "Icon", "Arrow" });
-
 		skinner.Shell(WQT_FlightMapContainer);
-		WQT_FlightMapContainer:HookScript("OnShow", function()
+		WQT_FlightMapContainer:HookScript("OnShow", function() 
 				WQT_FlightMapContainer:SetPoint("BOTTOMLEFT", FlightMapFrame, "BOTTOMRIGHT", -2, 0);
 			end)
 	end
@@ -203,18 +195,16 @@ end
 local _defaultSettings = {
 		enabled = true;
 	};
-
 local ElvUIExternal = CreateAndInitFromMixin(WQT_ExternalMixin, name, _defaultSettings);
 
 function ElvUIExternal:OnLoad()
+
 	if (not EllesmereUI or not EllesmereUI.RegisterSkin) then
 		return;
 	end
 
 	self:GenerateBasicSettings();
-
 	local settings = self.activeSettings;
 	if (not settings.enabled) then return; end
-
 	EllesmereUI.RegisterSkin("World Quest Tab", ApplySkin);
 end

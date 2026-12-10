@@ -1,13 +1,13 @@
 ﻿local _, addon = ...
-
 local l = {};
-
 addon.loca = {};
+
 function addon.loca:Get(key)
     return l[key] or TRANSMOGRIFY_FONT_COLOR:WrapTextInColorCode(key);
 end
 
 function addon.loca:ApplyLocalization(strings)
+
     for key, string in pairs(strings) do
         l[key] = string;
     end
@@ -143,7 +143,7 @@ l["SHOW_FACTION_TT"] = "Show faction icon in the quest list."
 l["SHOW_TYPE"] = "Show Type"
 l["SHOW_TYPE_TT"] = "Show type icon in the quest list."
 l["TASK_NUMBER"] = "Quest Numbers"
-l["TASK_NUMBER_TT"] = "Replace non-world-quest icons with numbers (1, 2, 3, ...): the right-hand Objective Tracker and the world map markers all show the same number."
+l["TASK_NUMBER_TT"] = "Replace non-world-quest icons with numbers (1, 2, 3, ...) sorted by quest name: the objective tracker, world map markers and quest log rows all show the same number."
 l["SHOW_ZONE"] = "Show Zone"
 l["SHOW_ZONE_TT"] = "Show the name of the zone the quest is located in."
 l["TIME"] = "Time"

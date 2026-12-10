@@ -1,15 +1,10 @@
 local addonName = ...
-
 local BtWQuestsDatabase = BtWQuestsDatabase
 local BtWQuestsCharacters = BtWQuestsCharacters
-
 local L = BtWQuests.L;
-
 local INTERFACE_NUMBER = select(4, GetBuildInfo())
-
 BINDING_HEADER_BTWQUESTS = "BtWQuests"
 BINDING_NAME_TOGGLE_BTWQUESTS = L["TOGGLE_BTWQUESTS"]
-
 local CreateFramePoolCollection = CreateFramePoolCollection or CreatePoolCollection
 local GetLogIndexForQuestID = C_QuestLog and C_QuestLog.GetLogIndexForQuestID or GetQuestLogIndexByID
 local IsQuestComplete = C_QuestLog and C_QuestLog.IsComplete or IsQuestComplete
@@ -18,12 +13,14 @@ local GetQuestIDForQuestIndex = C_QuestLog and C_QuestLog.GetInfo and function (
 end or function (questLogIndex)
     return (select(8, GetQuestLogTitle(questLogIndex)))
 end
+
 local GetQuestLogIsAutoComplete = C_QuestLog and C_QuestLog.GetInfo and function (questLogIndex)
     return C_QuestLog.GetInfo(questLogIndex).isAutoComplete
 end or GetQuestLogIsAutoComplete or function () return false end
 local ShowQuestDetails = QuestMapFrame_OpenToQuestDetails or function (questID)
     local mapID
     local quest = BtWQuestsDatabase:GetQuestByID(questID)
+
     if IsQuestComplete(questID) then
         if BtWQuests.Settings.showMapTurnIns and quest:HasTarget() then
             mapID = quest:GetTargetMapID()
@@ -45,9 +42,11 @@ local ShowQuestDetails = QuestMapFrame_OpenToQuestDetails or function (questID)
 
     return true
 end
+
 local function CanCompleteQuest(questLogIndex)
     return IsQuestComplete(GetQuestIDForQuestIndex(questLogIndex)) and GetQuestLogIsAutoComplete(questLogIndex)
 end
+
 local GetAddOnMetadata = GetAddOnMetadata or C_AddOns.GetAddOnMetadata
 local GetMouseFocus = GetMouseFocus or function ()
     return GetMouseFoci()[1]
@@ -58,12 +57,15 @@ function BtWQuests_OnAddonCompartmentClick()
 end
 
 BtWQuestsFrameChainViewMixin = {}
+
 function BtWQuestsFrameChainViewMixin:GetTooltip()
     return BtWQuestsFrame.Tooltip
 end
+
 function BtWQuestsFrameChainViewMixin:SelectFromLink(...)
     return BtWQuestsFrame:SelectFromLink(...)
 end
+
 function BtWQuestsFrameChainViewMixin:GetCharacter()
     return BtWQuestsFrame:GetCharacter()
 end
@@ -71,6 +73,7 @@ end
 local function SettingsCreate(options)
 	local optionsByKey = {};
 	local defaults = {};
+
 	for _,option in ipairs(options) do
 		optionsByKey[option.key] = option;
 		defaults[option.key] = option.default;
@@ -78,16 +81,21 @@ local function SettingsCreate(options)
 
 	local result = Mixin({}, options);
 	local mt = {}
+
     function mt.__call(_, tbl)
         setmetatable(tbl, {__index = defaults});
         mt.__index = tbl;
     end
+
     function mt.__newindex(self, key, value)
         local option = optionsByKey[key];
+
         if option then
             local func = option.saveValue;
+
             if func then
                 value = func(self, key, value)
+
                 if value ~= nil then
                     mt.__index[key] = value
                 end
@@ -96,6 +104,7 @@ local function SettingsCreate(options)
             end
 
             func = option.onChange;
+
             if func then
                 func(self, key, value);
             end
@@ -103,36 +112,42 @@ local function SettingsCreate(options)
             mt.__index[key] = value;
         end
     end
+
     function mt.__add(self, option)
         rawset(self, #self+1, option)
         optionsByKey[option.key] = option;
         defaults[option.key] = option.default;
+
         return self
     end
+
 	setmetatable(result, mt);
 	result({});
 
 	return result;
 end
+
 local Settings = SettingsCreate({
     {
         name = L["SHOW_MINIMAP_ICON"],
         key = "minimapShown",
         onChange = function (_, id, value)
+
             if value then
                 BtWQuests.ShowMinimap()
             else
                 BtWQuests.HideMinimap()
             end
         end,
+
         default = true,
     },
     {
         name = L["SHOW_MAP_PINS"],
         key = "showMapPins",
         onChange = function (_, id, value)
-            if value then
 
+            if value then
                 BtWQuestsFrame:OnEvent("PLAYER_ENTERING_WORLD")
             end
 
@@ -140,14 +155,15 @@ local Settings = SettingsCreate({
                 WorldMapFrame:RefreshAllDataProviders()
             end
         end,
+
         default = true,
     },
     {
         name = L["SHOW_MAP_OBJECTIVES"],
         key = "showMapPOIs",
         onChange = function (_, id, value)
-            if value then
 
+            if value then
                 BtWQuestsFrame:OnEvent("PLAYER_ENTERING_WORLD")
             end
 
@@ -155,6 +171,7 @@ local Settings = SettingsCreate({
                 WorldMapFrame:RefreshAllDataProviders()
             end
         end,
+
         default = GetQuestPOIs == nil,
         visible = GetQuestPOIs == nil,
     },
@@ -162,8 +179,8 @@ local Settings = SettingsCreate({
         name = L["SHOW_MAP_TURN_INS"],
         key = "showMapTurnIns",
         onChange = function (_, id, value)
-            if value then
 
+            if value then
                 BtWQuestsFrame:OnEvent("PLAYER_ENTERING_WORLD")
             end
 
@@ -171,6 +188,7 @@ local Settings = SettingsCreate({
                 WorldMapFrame:RefreshAllDataProviders()
             end
         end,
+
         default = GetQuestPOIs == nil,
         visible = GetQuestPOIs == nil,
     },
@@ -178,10 +196,12 @@ local Settings = SettingsCreate({
         name = L["USE_SMALL_MAP_ICONS"],
         key = "smallMapPins",
         onChange = function (_, id, value)
+
             if WorldMapFrame:IsShown() then
                 WorldMapFrame:RefreshAllDataProviders()
             end
         end,
+
         default = false,
     },
     {
@@ -237,6 +257,7 @@ local Settings = SettingsCreate({
 
             for _,option in ipairs(Settings) do
                 local func = option.onChange
+
                 if func and option.visible ~= false then
                     func(Settings, option.key, Settings[option.key]);
                 end
@@ -244,18 +265,22 @@ local Settings = SettingsCreate({
 
             BtWQuests.RefreshLauncherMinimapIcon()
         end,
+
         default = true,
     },
 });
 BtWQuests.Settings = Settings;
-
 BtWQuestsOptionsMenuMixin = {}
+
 function BtWQuestsOptionsMenuMixin:OnLoad()
 	self.displayMode = "MENU"
 end
+
 function BtWQuestsOptionsMenuMixin:Initialize()
+
     local function Select (button)
         Settings[button.value] = not button.checked
+
         if BtWQuestsFrame:IsShown() then
             BtWQuestsFrame:Refresh()
         end
@@ -276,18 +301,24 @@ function BtWQuestsOptionsMenuMixin:Initialize()
 end
 
 BtWQuestsMixin = {}
+
 function BtWQuestsMixin:GetCharacter()
+
     if not self.Character then
         self:SelectCharacter(BtWQuestsCharacters:GetPlayer());
     end
+
     return self.Character
 end
+
 function BtWQuestsMixin:SelectCharacter(name, realm)
     local character
+
     if type(name) == "table" then
         character = name;
     else
         local key
+
         if realm == nil then
             key = name
         else
@@ -296,6 +327,7 @@ function BtWQuestsMixin:SelectCharacter(name, realm)
 
         character = BtWQuestsCharacters:GetCharacter(key)
     end
+
     if character ~= nil then
         self.Character = character
         UIDropDownMenu_SetText(self.CharacterDropDown, character:GetDisplayName())
@@ -309,12 +341,15 @@ end
 function BtWQuestsMixin:GetExpansion()
     return self.expansionID
 end
+
 function BtWQuestsMixin:SetExpansion(id)
     self.expansionID = tonumber(id)
     self.categoryID = nil
     self.chainID = nil
 end
+
 function BtWQuestsMixin:SelectExpansion(id, scrollTo, noHistory)
+
     if not noHistory then
         self:UpdateCurrentHistory()
     end
@@ -328,6 +363,7 @@ function BtWQuestsMixin:SelectExpansion(id, scrollTo, noHistory)
     end
 
     local expansion = self:GetExpansion()
+
     if expansion and BtWQuestsDatabase:HasExpansion(expansion) then
         self.ExpansionDropDown:SetText(BtWQuestsDatabase:GetExpansionByID(expansion):GetName());
     end
@@ -346,7 +382,9 @@ end
 function BtWQuestsMixin:GetCategory()
     return self.categoryID
 end
+
 function BtWQuestsMixin:SetCategory(id)
+
     if id == nil then
         self.categoryID = nil
         self.chainID = nil
@@ -356,24 +394,28 @@ function BtWQuestsMixin:SetCategory(id)
         self.expansionID = select(4, BtWQuestsDatabase:GetCategoryByID(self.categoryID, self:GetCharacter()))
     end
 end
+
 function BtWQuestsMixin:SelectCategory(id, scrollTo, noHistory)
+
     if not noHistory then
         self:UpdateCurrentHistory()
     end
 
     local character = self:GetCharacter();
     local category = BtWQuestsDatabase:GetCategoryByID(id)
+
     if not category then
         category = BtWQuestsDatabase:LoadCategory(id)
     end
+
     assert(category, L["Failed to find request category"])
+
     if not category:IsValidForCharacter(character) then
         id = category:GetAlternative(character) or id
     end
 
     self:SetCategory(id)
     self.navBar:SetCategory(id)
-
     self:DisplayCurrentCategory(scrollTo)
 
     if not noHistory then
@@ -384,53 +426,59 @@ end
 function BtWQuestsMixin:GetChain()
     return self.chainID
 end
+
 function BtWQuestsMixin:SetChain(id)
     self.chainID = tonumber(id)
     self.expansionID, self.categoryID = select(4, BtWQuestsDatabase:GetChainByID(self.chainID, self:GetCharacter()))
 end
+
 function BtWQuestsMixin:SelectChain(id, scrollTo, noHistory)
+
     if not noHistory then
         self:UpdateCurrentHistory()
     end
 
     local character = self:GetCharacter();
     local chain = BtWQuestsDatabase:GetChainByID(id)
+
     if not chain then
         chain = BtWQuestsDatabase:LoadChain(id)
     end
+
     assert(chain, L["Failed to find request chain"])
+
     if not chain:IsValidForCharacter(character) then
         id = chain:GetAlternative(character) or id
     end
 
     self:SetChain(id)
     self.navBar:SetChain(id)
-
     self:DisplayCurrentChain(scrollTo)
 
     if not noHistory then
         self:AddCurrentToHistory()
     end
 end
+
 function BtWQuestsMixin:SelectFromLink(link, scrollTo)
     local _, _, color, type, text, name = string.find(link, "|cff(%x*)|H([^:]+):([^|]+)|h%[([^%[%]]*)%]|h|r")
+
     if not color then
         _, _, type, text = string.find(link, "([^:]+):(.+)")
     end
+
     if type == "garrmission" then
         _, _, type, text = string.find(text, "^([^:]*):(.*)")
     end
 
     assert(type == "quest" or type == "btwquests")
-
     self.SearchBox:ClearFocus()
 
     if type == "quest" then
         local _, _, id = string.find(text, "^(%d+):")
-
         id = tonumber(id)
-
         local questLogIndex = GetLogIndexForQuestID(id);
+
         if questLogIndex and questLogIndex > 0 then
             if CanCompleteQuest(questLogIndex) then
                 AutoQuestPopupTracker_RemovePopUp(id);
@@ -445,7 +493,6 @@ function BtWQuestsMixin:SelectFromLink(link, scrollTo)
         end
     elseif type == "btwquests" then
         local _, _, subtype, id = string.find(text, "^([^:]*):(%d+)")
-
         assert(subtype == "expansion" or subtype == "category" or subtype == "chain")
 
         if subtype == "expansion" then
@@ -465,7 +512,9 @@ function BtWQuestsMixin:SelectFromLink(link, scrollTo)
 
     return false
 end
+
 function BtWQuestsMixin:SelectItem(item, scrollTo)
+
     if item.type == "expansion" then
         self:SelectExpansion(item.id, scrollTo or item.scrollTo)
     elseif item.type == "category" then
@@ -486,28 +535,27 @@ function BtWQuestsMixin:SelectFromHistory()
         self:SelectExpansion(item.id, item.scrollTo, true)
     end
 end
+
 function BtWQuestsMixin:Back()
+
     if self.HistoryIndex > 1 then
         self:UpdateCurrentHistory()
-
         self.HistoryIndex = self.HistoryIndex - 1
-
         self:SelectFromHistory()
-
         self:UpdateHistoryButtons()
     end
 end
+
 function BtWQuestsMixin:Forward()
+
     if self.HistoryIndex < #self.History then
         self:UpdateCurrentHistory()
-
         self.HistoryIndex = self.HistoryIndex + 1
-
         self:SelectFromHistory()
-
         self:UpdateHistoryButtons()
     end
 end
+
 function BtWQuestsMixin:Here()
     local item = BtWQuestsDatabase:GetMapItemByID(C_Map.GetBestMapForUnit("player"), self:GetCharacter())
 
@@ -517,12 +565,14 @@ function BtWQuestsMixin:Here()
         self:SelectItem(item)
     end
 end
+
 function BtWQuestsMixin:ZoomOut()
     self:Back()
-
     self.Tooltip:Hide();
 end
+
 function BtWQuestsMixin:GetCurrentView()
+
     if self.Chain:IsShown() then
         return {
             type = "chain",
@@ -555,6 +605,7 @@ function BtWQuestsMixin:GetCurrentView()
         };
     end
 end
+
 function BtWQuestsMixin:AddCurrentToHistory()
     local last = self.History[self.HistoryIndex]
     local current = self:GetCurrentView()
@@ -571,13 +622,16 @@ function BtWQuestsMixin:AddCurrentToHistory()
 
     self:UpdateHistoryButtons()
 end
+
 function BtWQuestsMixin:UpdateCurrentHistory()
     self.History[self.HistoryIndex] = self:GetCurrentView();
 end
+
 function BtWQuestsMixin:UpdateHistoryButtons()
     self.NavBack:SetEnabled(self.HistoryIndex > 1)
     self.NavForward:SetEnabled(self.HistoryIndex < #self.History)
 end
+
 function BtWQuestsMixin:UpdateHereButton()
     self.NavHere:SetEnabled(BtWQuestsDatabase:GetMapItemByID(C_Map.GetBestMapForUnit("player"), self:GetCharacter()) ~= nil)
 end
@@ -586,11 +640,11 @@ function BtWQuestsMixin:LoadExpansion(id)
     BtWQuestsDatabase:GetExpansionByID(id):Load()
     self:Refresh()
 end
+
 function BtWQuestsMixin:DisplayExpansionList(scrollTo)
 	self.Chain:Hide()
 	self.Category:Hide()
     self.ExpansionList:Show()
-
     local character = self:GetCharacter();
     local items = BtWQuestsDatabase:GetExpansionList()
 
@@ -601,6 +655,7 @@ function BtWQuestsMixin:DisplayExpansionList(scrollTo)
     if self.ExpansionScroll > #items - 2 then
         self.ExpansionScroll = #items - 2
     end
+
     if self.ExpansionScroll < 1 then
         self.ExpansionScroll = 1
     end
@@ -611,6 +666,7 @@ function BtWQuestsMixin:DisplayExpansionList(scrollTo)
     for i=1,3 do
         local item = items[self.ExpansionScroll - 1 + i]
         local expansion = self.ExpansionList.Expansions[i]
+
         if item ~= nil then
             expansion:Set(item, character)
             expansion:Show()
@@ -620,6 +676,7 @@ function BtWQuestsMixin:DisplayExpansionList(scrollTo)
     end
 
     local source = self.ExpansionList.Expansions[1]
+
     if #items == 1 then
         source:ClearAllPoints()
         source:SetPoint("BOTTOM", 0, 7)
@@ -631,42 +688,41 @@ function BtWQuestsMixin:DisplayExpansionList(scrollTo)
         source:SetPoint("BOTTOMLEFT", 48, 7)
     end
 end
+
 function BtWQuestsMixin:DisplayItemList(items, scrollTo)
     local gridView = BtWQuests.Settings.gridView
-
 	self.categoryItemPool:ReleaseAll();
     local questSelect = self.Category;
-
     local character = self:GetCharacter()
     self.Tooltip.character = character
-
 	self.Chain:Hide();
     self.ExpansionList:Hide()
 	questSelect:Show();
-
 	local scrollFrame = questSelect.Scroll.Child;
     local scrollToButton
-
     local startX = 12
     local startY = -10
 	local i = 1;
     local index = 1;
     local gridIndex = 1
     local previousButton = nil
-
     local categoryButton
+
     for _,item in ipairs(items) do
         if item:GetType() == "header" then
             categoryButton = self.categoryItemPool:Acquire("BtWQuestsCategoryHeaderTemplate")
+
             if previousButton then
                 categoryButton:SetPoint("TOP", previousButton, "BOTTOM", 0, -15)
                 categoryButton:SetPoint("LEFT", 5, 0)
             else
                 categoryButton:SetPoint("TOPLEFT", 5, -5)
             end
+
             gridIndex = 1
         elseif gridView then
             categoryButton = self.categoryItemPool:Acquire("BtWQuestsCategoryGridItemTemplate")
+
             if previousButton then
                 if (gridIndex - 1) % 4 == 0 then
                     categoryButton:SetPoint("TOP", previousButton, "BOTTOM", 0, 0)
@@ -677,6 +733,7 @@ function BtWQuestsMixin:DisplayItemList(items, scrollTo)
             else
                 categoryButton:SetPoint("TOPLEFT", 5, -5)
             end
+
             gridIndex = gridIndex + 1
         else
             categoryButton = self.categoryItemPool:Acquire("BtWQuestsCategoryListItemTemplate")
@@ -703,7 +760,6 @@ function BtWQuestsMixin:DisplayItemList(items, scrollTo)
 
     if type(scrollTo) == "table" and scrollTo.type == "coords" then
         questSelect.Scroll:UpdateScrollChildRect()
-
         questSelect.Scroll:SetVerticalScroll(scrollTo.y)
     elseif scrollTo ~= false then
         if scrollToButton then
@@ -716,39 +772,43 @@ function BtWQuestsMixin:DisplayItemList(items, scrollTo)
 
     self:Show();
 end
+
 function BtWQuestsMixin:DisplayCurrentExpansion(scrollTo)
     local categoryHeaders = BtWQuests.Settings.categoryHeaders
     local filterCompleted = BtWQuests.Settings.filterCompleted
     local filterIgnored = BtWQuests.Settings.filterIgnored
-
     local expansion = BtWQuestsDatabase:GetExpansionByID(self:GetExpansion());
+
     if expansion == nil then
         print(format(L["BTWQUESTS_NO_EXPANSION_ERROR"], "BtWQuests: The War Within"))
+
         return;
     end
+
     expansion:Load()
     local items = expansion:GetItemList(self:GetCharacter(), not categoryHeaders, filterCompleted, filterIgnored)
+
     if #items == 0 then
         print(format(L["BTWQUESTS_NO_EXPANSION_ERROR"], "BtWQuests: The War Within"))
     end
+
     self:DisplayItemList(items, scrollTo)
 end
+
 function BtWQuestsMixin:DisplayCurrentCategory(scrollTo)
     local categoryHeaders = BtWQuests.Settings.categoryHeaders
     local filterCompleted = BtWQuests.Settings.filterCompleted
     local filterIgnored = BtWQuests.Settings.filterIgnored
-
     local category = BtWQuestsDatabase:GetCategoryByID(self:GetCategory())
     local items = category:GetItemList(self:GetCharacter(), not categoryHeaders, filterCompleted, filterIgnored)
     self:DisplayItemList(items, scrollTo)
 end
+
 function BtWQuestsMixin:DisplayCurrentChain(scrollTo, zoom)
 	local chain = self.Chain;
-
 	self.Category:Hide();
     self.ExpansionList:Hide()
     chain:Show();
-
     chain.Scroll:SetHideSpoilers(BtWQuests.Settings.hideSpoilers)
     chain.Scroll:SetChain(self:GetChain(), scrollTo, zoom)
 
@@ -768,6 +828,7 @@ function BtWQuestsMixin:DisplayCurrentChain(scrollTo, zoom)
 
     self:Show();
 end
+
 function BtWQuestsMixin:UpdateCurrentChain()
     local chain = self.Chain
 
@@ -804,12 +865,9 @@ local IsAddOnLoadable = C_AddOns and C_AddOns.IsAddOnLoadable or function () ret
 
 function BtWQuestsMixin:OnLoad()
     tinsert(UISpecialFrames, self:GetName());
-
     self:RegisterForDrag("LeftButton")
-
     self:RegisterEvent("ADDON_LOADED")
     self:RegisterEvent("PLAYER_ENTERING_WORLD")
-
     self:RegisterEvent("ZONE_CHANGED")
     self:RegisterEvent("ZONE_CHANGED_INDOORS")
     self:RegisterEvent("ZONE_CHANGED_NEW_AREA")
@@ -818,7 +876,7 @@ function BtWQuestsMixin:OnLoad()
         self:RegisterEvent("QUEST_SESSION_JOINED")
         self:RegisterEvent("QUEST_SESSION_LEFT")
     end
-    
+
     self:RegisterEvent("MODIFIER_STATE_CHANGED")
 
     if self.TitleContainer then
@@ -826,6 +884,7 @@ function BtWQuestsMixin:OnLoad()
     else
         self.TitleText:SetText(L["BTWQUESTS_QUEST_JOURNAL"]);
     end
+
     if SetPortraitToTexture then
         SetPortraitToTexture(self.portrait or self.PortraitContainer.portrait, "Interface\\QuestFrame\\UI-QuestLog-BookIcon");
     else
@@ -834,18 +893,15 @@ function BtWQuestsMixin:OnLoad()
 
     if self.NineSlice then
         if select(4, GetBuildInfo()) >= 100000 or select(4, GetBuildInfo()) < 20000 then
-
             self.NavBack:SetFrameLevel(510)
             self.NavForward:SetFrameLevel(510)
             self.NavHere:SetFrameLevel(510)
             self.OptionsButton:SetFrameLevel(510)
             self.CharacterDropDown:SetFrameLevel(510)
         elseif self.NineSlice.TopLeftCorner then
-
             self.NineSlice.TopLeftCorner:SetTexture("Interface\\Addons\\BtWQuests\\UI-Frame-Metal")
             self.NineSlice.TopLeftCorner:SetWidth(196)
             self.NineSlice.TopLeftCorner:SetTexCoord(0, 0.3828125, 0, 0.2578125)
-    
             self.NineSlice.TopRightCorner:SetTexture("Interface\\Addons\\BtWQuests\\UI-Frame-Metal")
             self.NineSlice.TopRightCorner:SetTexCoord(0, 0.51171875, 0.2578125, 0.515625)
             self.NineSlice.TopRightCorner:SetWidth(262)
@@ -856,14 +912,14 @@ function BtWQuestsMixin:OnLoad()
 	self.categoryItemPool:CreatePool("BUTTON", self.Category.Scroll.Child, "BtWQuestsCategoryHeaderTemplate");
     self.categoryItemPool:CreatePool("BUTTON", self.Category.Scroll.Child, "BtWQuestsCategoryListItemTemplate");
 	self.categoryItemPool:CreatePool("BUTTON", self.Category.Scroll.Child, "BtWQuestsCategoryGridItemTemplate");
-
     self.chainItemPool = CreateFramePool("BUTTON", self.Chain.Scroll.Child, "BtWQuestsChainItemButtonTemplate", ChainItemPool_HideAndClearAnchors);
-
     self.ExpansionScroll = nil
     self.HistoryIndex = 1
     self.History = {}
 end
+
 function BtWQuestsMixin:OnEvent(event, ...)
+
     if event == "ADDON_LOADED" then
         if ... == "BtWQuests" then
             BtWQuests.CreateLauncher()
@@ -871,11 +927,14 @@ function BtWQuestsMixin:OnEvent(event, ...)
             if BtWQuests_Settings == nil then
                 BtWQuests_Settings = {}
             end
+
             Settings(BtWQuests_Settings)
+
             if Settings.useAccountBoundSettings then
                 if BtWQuests_AccountSettings == nil then
                     BtWQuests_AccountSettings = Mixin({}, BtWQuests_Settings)
                 end
+
                 Settings(BtWQuests_AccountSettings)
             end
 
@@ -892,8 +951,10 @@ function BtWQuestsMixin:OnEvent(event, ...)
                         end
 
                         local expansion = BtWQuestsDatabase:GetExpansionByID(id)
+
                         if not expansion then
                             local image = GetAddOnMetadata(name, "X-BtWQuests-Expansion-Image")
+
                             if image then
                                 local image, left, right, top, bottom = strsplit(" ", GetAddOnMetadata(name, "X-BtWQuests-Expansion-Image"))
                                 expansion = BtWQuestsDatabase:AddExpansion(id, {
@@ -910,18 +971,20 @@ function BtWQuestsMixin:OnEvent(event, ...)
                         local autoload = false
                         expansion.addons = expansion.addons or {}
                         expansion.addons[name] = GetAddOnMetadata(i, "X-BtWQuests")
+
                         for name in pairs(expansion.addons) do
                             autoload = BtWQuests_AutoLoad[name] or autoload
                         end
-
                         do
                             local ranges = GetAddOnMetadata(name, "X-BtWQuests-Category-Range")
+
                             if ranges then
                                 BtWQuestsDatabase:AddCategoryRanges(ranges, id)
                             end
                         end
                         do
                             local ranges = GetAddOnMetadata(name, "X-BtWQuests-Chain-Range")
+
                             if ranges then
                                 BtWQuestsDatabase:AddChainRanges(ranges, id)
                             end
@@ -939,6 +1002,7 @@ function BtWQuestsMixin:OnEvent(event, ...)
 
             if not BtWQuestsDatabase:HasMultipleExpansion() then
                 local expansion = BtWQuestsDatabase:GetFirstExpansion()
+
                 if expansion then
                     expansion:Load()
                 else
@@ -952,6 +1016,7 @@ function BtWQuestsMixin:OnEvent(event, ...)
                     local questID = frame.id;
                     BtWQuests_AddOpenChainMenuItem(owner, rootDescription, questID)
                 end);
+
                 Menu.ModifyMenu("MENU_QUEST_MAP_LOG_TITLE", function(owner, rootDescription, contextData)
                     local questID = owner.questID;
                     BtWQuests_AddOpenChainMenuItem(owner, rootDescription, questID)
@@ -964,6 +1029,7 @@ function BtWQuestsMixin:OnEvent(event, ...)
                     key = "enableEditor",
                     default = false,
                     onChange = function(_, id, value)
+
                         if value then
                             LoadAddOn("BtWQuestsEditor")
                         end
@@ -983,6 +1049,7 @@ function BtWQuestsMixin:OnEvent(event, ...)
         if not self.addedQuestDataProviders and (BtWQuests.Settings.showMapPins or BtWQuests.Settings.showMapPOIs or BtWQuests.Settings.showMapTurnIns) then
             self.addedQuestDataProviders = true
             LibMapPinHandler[WorldMapFrame]:AddDataProvider(CreateFromMixins(BtWQuestsQuestDataProviderMixin));
+
             if not GetQuestPOIs then
                 LibMapPinHandler[WorldMapFrame]:AddDataProvider(CreateFromMixins(BtWQuestsQuestPOIDataProviderMixin));
             end
@@ -992,36 +1059,39 @@ function BtWQuestsMixin:OnEvent(event, ...)
             self:UpdateHereButton()
         end
     elseif event == "QUEST_SESSION_JOINED" or event == "QUEST_SESSION_LEFT" then
-
         if self:GetCharacter():IsPlayer() then
             self.Character = nil;
             self:GetCharacter();
         end
     elseif event == "MODIFIER_STATE_CHANGED" then
         if ... == "LSHIFT" or ... == "RSHIFT" then
-
             local chain = self.Chain
+
             if chain:IsShown() and BtWQuests.Settings.showChainTooltip then
                 chain.Tooltip:SetOwner(chain, "ANCHOR_PRESERVE")
                 chain.Tooltip:SetChain(self:GetChain(), self:GetCharacter())
             end
 
             local tooltip = self.Tooltip
+
             if tooltip:IsShown() then
                 local button = GetMouseFocus()
+
                 if button.OnEnter then
                     button:OnEnter()
                 end
-
             end
         end
     end
 end
+
 function BtWQuestsMixin:OnDragStart()
+
     if self.Chain.Tooltip:IsVisible() then
         self:SetScript("OnUpdate", function (self)
             local chain = self.Chain;
             local point = chain.Tooltip:GetPoint()
+
             if point == "TOPRIGHT" then
                 if chain:GetRight() + chain.Tooltip:GetWidth() + 5 < UIParent:GetWidth() then
                     chain.Tooltip:ClearAllPoints()
@@ -1035,13 +1105,17 @@ function BtWQuestsMixin:OnDragStart()
             end
         end);
     end
+
     self:StartMoving();
 end
+
 function BtWQuestsMixin:OnDragStop()
     self:StopMovingOrSizing();
     self:SetScript("OnUpdate", nil);
 end
+
 function BtWQuestsMixin:Refresh()
+
     if self:GetChain() ~= nil then
         self:SelectChain(self:GetChain(), nil, true)
     elseif self:GetCategory() ~= nil then
@@ -1053,22 +1127,23 @@ function BtWQuestsMixin:Refresh()
         self:DisplayExpansionList(false)
     end
 end
+
 function BtWQuestsMixin:OnShow()
     PlaySound(SOUNDKIT.IG_CHARACTER_INFO_OPEN);
-
     self:UpdateHereButton()
 
     if not self.initialized then
         self:SelectCharacter(BtWQuestsCharacters:GetPlayer())
-
         self.navBar:EnableExpansions(BtWQuestsDatabase:HasMultipleExpansion())
 
         if self:GetExpansion() == nil then
             local expansion = BtWQuestsDatabase:GetLoadedExpansion()
+
             if expansion then
                 self:SelectExpansion(expansion:GetID(), nil, true)
             elseif not BtWQuestsDatabase:HasMultipleExpansion() then
                 local expansion = BtWQuestsDatabase:GetFirstExpansion()
+
                 if expansion then
                     self:SelectExpansion(BtWQuestsDatabase:GetFirstExpansion():GetID(), nil, true)
                 else
@@ -1095,6 +1170,7 @@ function BtWQuestsMixin:OnShow()
         end
     end
 end
+
 function BtWQuestsMixin:OnHide(self)
 	PlaySound(SOUNDKIT.IG_CHARACTER_INFO_CLOSE);
 end
@@ -1105,28 +1181,30 @@ function BtWQuestsChainFrame_OnShow(self)
     self:RegisterEvent("QUEST_COMPLETE")
     self:RegisterEvent("QUEST_FINISHED")
     self:RegisterEvent("QUEST_TURNED_IN")
+
     if INTERFACE_NUMBER >= 70200 then
         self:RegisterEvent("QUEST_LOG_CRITERIA_UPDATE")
     end
+
     self:RegisterEvent("QUEST_WATCH_LIST_CHANGED")
     self:RegisterEvent("QUEST_WATCH_UPDATE")
 end
+
 function BtWQuestsChainFrame_OnHide(self)
     self:UnregisterAllEvents()
 end
+
 function BtWQuestsChainFrame_OnEvent(self, ...)
     self:GetParent():UpdateCurrentChain()
 end
+
 function BtWQuestsChainFrameScrollFrame_OnUpdate(self)
     local mouseX, mouseY = GetCursorPosition()
     local scale = self:GetEffectiveScale()
     mouseX, mouseY = mouseX / scale, mouseY / scale
-
     local maxXScroll, maxYScroll = self:GetHorizontalScrollRange(), self:GetVerticalScrollRange()
-
     mouseX = min(max(mouseX - self.mouseX + self.scrollX, 0), maxXScroll)
     mouseY = min(max(mouseY - self.mouseY + self.scrollY, 0), maxYScroll)
-
     self:SetHorizontalScroll(mouseX)
     self:SetVerticalScroll(mouseY)
 end
@@ -1138,9 +1216,11 @@ end
 function BtWQuests_GetQuestName(id)
     return BtWQuestsDatabase:GetQuestName(id)
 end
+
 function BtWQuests_IsQuestCompleted(id)
     return BtWQuestsFrame:GetCharacter():IsQuestCompleted(id)
 end
+
 function BtWQuests_IsQuestActive(id)
     return BtWQuestsFrame:GetCharacter():IsQuestActive(id)
 end
@@ -1148,9 +1228,11 @@ end
 function BtWQuests_GetChainName(id)
     return BtWQuestsDatabase:GetChainName(id, BtWQuestsFrame:GetCharacter())
 end
+
 function BtWQuests_IsChainCompleted(id)
     return BtWQuestsFrame:GetCharacter():IsChainCompleted(id)
 end
+
 function BtWQuests_IsChainActive(id)
     return BtWQuestsFrame:GetCharacter():IsChainCompleted(id)
 end
@@ -1158,14 +1240,17 @@ end
 function BtWQuests_GetCategoryName(id)
     return BtWQuestsDatabase:GetCategoryName(id, BtWQuestsFrame:GetCharacter())
 end
+
 function BtWQuests_IsCategoryCompleted(id)
     return BtWQuestsFrame:GetCharacter():IsCategoryCompleted(id)
 end
+
 function BtWQuests_IsCategoryActive(id)
     return BtWQuestsFrame:GetCharacter():IsCategoryCompleted(id)
 end
 
 function BtWQuests_AddWaypoint(mapId, x, y, name)
+
     if BtWQuests.Settings.useTomTom and TomTom and TomTom.AddWaypoint then
         TomTom:AddWaypoint(mapId, x, y, {
             title = name,
@@ -1174,28 +1259,34 @@ function BtWQuests_AddWaypoint(mapId, x, y, name)
         BtWQuests.Guide:AddWayPoint(mapId, x, y, name)
     end
 end
+
 function BtWQuests_ShowMapWithWaypoint(mapId, x, y, name)
     BtWQuests_AddWaypoint(mapId, x, y, name)
 
     if not IsModifiedClick("CHATLINK") then
         ShowUIPanel(WorldMapFrame);
+
         if INTERFACE_NUMBER < 90000 and not WOW_PROJECT_ID == WOW_PROJECT_CAMELOT then
             MaximizeUIPanel(WorldMapFrame);
         end
+
         WorldMapFrame:SetMapID(mapId);
     end
 end
 
 function BtWQuests_AddOpenChainMenuItem(owner, rootDescription, questID)
     local item = BtWQuestsDatabase:GetQuestItem(questID, BtWQuestsCharacters:GetPlayer())
+
     if item then
         rootDescription:CreateDivider()
         rootDescription:CreateTitle(addonName)
         rootDescription:CreateButton(L["BTWQUESTS_OPEN_QUEST_CHAIN"], function()
             local name, surname = UnitName("player");
+
             if WOW_PROJECT_ID == WOW_PROJECT_CAMELOT then
                 name = name .. " " .. surname
             end
+
             BtWQuestsFrame:Show()
             BtWQuestsFrame:SelectCharacter(name, GetRealmName())
             BtWQuestsFrame:SelectItem(item.item)
@@ -1205,7 +1296,9 @@ end
 
 SLASH_BTWQUESTS1 = "/btwquests"
 SLASH_BTWQUESTS2 = "/btwq"
+
 SlashCmdList["BTWQUESTS"] = function(msg)
+
     if msg == "minimap" then
         BtWQuestsMinimapButton_Toggle()
     else
@@ -1252,6 +1345,7 @@ for i, event in ipairs(events) do
 end
 
 hooksecurefunc("ChatEdit_ParseText", function (editBox, send, parseIfNoSpaces)
+
     if send == 1 then
         local text = editBox:GetText()
         text = text:gsub("|c(%x*)|Hgarrmission:btwquests:([^|]+)|h%[([^%[%]]*)%]|h|r", function (color,str,name)
@@ -1259,11 +1353,13 @@ hooksecurefunc("ChatEdit_ParseText", function (editBox, send, parseIfNoSpaces)
         end):gsub("|Hgarrmission:btwquests:([^|]+)|h%[([^%[%]]*)%]|h", function (str,name)
             return string.format("[btwquests:%s:%s:%s]", str, "ffffff00",name)
         end)
+
         editBox:SetText(text)
     end
 end)
 
 hooksecurefunc("SetItemRef", function(link, text)
+
     if link:find("garrmission:btwquests") then
         if IsModifiedClick("CHATLINK") then
             ChatEdit_InsertLink(text)

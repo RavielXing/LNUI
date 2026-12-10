@@ -4,11 +4,9 @@ local GameTooltipItemManager = addon.GameTooltipManager:GetItemManager();
 local ReplaceTooltipLine = addon.GameTooltipManager.ReplaceTooltipLine;
 local ReplaceLineByMatching = addon.GameTooltipManager.ReplaceLineByMatching;
 local DeleteLineByMatching = addon.GameTooltipManager.DeleteLineByMatching;
-
 local ALREADY_KNOWN = ITEM_SPELL_KNOWN;
 local PATTERN_PARTIALLY_KNOWN = L["Match Pattern Transmog Set Partially Known"];
 local GREY_CHECKMARK = "|TInterface\\AddOns\\Plumber\\Art\\ExpansionLandingPage\\Icons\\CheckmarkGrey:0:0|t";
-
 local ipairs = ipairs;
 local GetItemLearnTransmogSet = C_Item.GetItemLearnTransmogSet;
 local GetBaseSetID = C_TransmogSets.GetBaseSetID;
@@ -19,23 +17,21 @@ local GetSourcesForSlot = C_TransmogSets.GetSourcesForSlot;
 local GetAllSetAppearancesByID = C_Transmog.GetAllSetAppearancesByID;
 local GetSourceInfo = C_TransmogCollection.GetSourceInfo;
 local IsAppearanceCollected = addon.API.IsAppearanceCollected;
-
 local LegionRaidEnsemble = {};
 local ItemXSets = {};
 local ItemSubModule = {};
-
 local DifficultyNames = {
 	PLAYER_DIFFICULTY3,
 	PLAYER_DIFFICULTY1,
 	PLAYER_DIFFICULTY2,
 	PLAYER_DIFFICULTY6,
 };
-
 local CollectionCache = CreateFrame("Frame");
 do
 	CollectionCache.cache = {};
 
 	function CollectionCache:ListenEvents(state)
+
 		if state then
 			if not self.listend then
 				self.listend = true;
@@ -43,7 +39,6 @@ do
 				self:RegisterEvent("TRANSMOG_COLLECTION_SOURCE_REMOVED");
 				self:RegisterEvent("TRANSMOG_COSMETIC_COLLECTION_SOURCE_ADDED");
 			end
-
 		else
 			if self.listend then
 				self.listend = nil;
@@ -55,18 +50,23 @@ do
 	end
 
 	function CollectionCache:GetData(setID)
+
 		if not self.cache[setID] then
 			local setItems = GetAllSetAppearancesByID(setID);
+
 			if setItems then
 				local appCol, appTotal = 0, 0;
 				local sourceCol, sourceTotal = 0, 0;
 				local appearanceIDs = {};
 				local sourceInfo;
+
 				for _, v in ipairs(setItems) do
 					sourceInfo = GetSourceInfo(v.itemModifiedAppearanceID);
+
 					if sourceInfo and sourceInfo.visualID then
 						appearanceIDs[sourceInfo.visualID] = true;
 						sourceTotal = sourceTotal + 1;
+
 						if sourceInfo.isCollected then
 							sourceCol = sourceCol + 1;
 						end
@@ -75,6 +75,7 @@ do
 
 				for appearanceID in pairs(appearanceIDs) do
 					appTotal = appTotal + 1;
+
 					if IsAppearanceCollected(appearanceID) then
 						appCol = appCol + 1;
 					end
@@ -86,6 +87,7 @@ do
 		end
 
 		local v = self.cache[setID];
+
 		if v then
 			return v[1], v[2], v[3], v[4];
 		end
@@ -122,7 +124,6 @@ do
 		[12]= 3858,
 		[13]= 3859,
 	};
-
 	local ItemXSlot = {
 		[264314] = 1,
 		[264315] = 3,
@@ -134,9 +135,7 @@ do
 		[264321] = 7,
 		[264322] = 8,
 	};
-
 	local Weapons = {
-
 		{10, 263952, 263954},
 		{2, 263967},
 		{3, 263941},
@@ -151,6 +150,7 @@ do
 	};
 
 	function VoidTouchUtil:TryProcessItem(tooltip, itemID)
+
 		if not (itemID == 264323 or ItemXSlot[itemID]) then
 			return false;
 		end
@@ -177,11 +177,13 @@ do
 
 					for j = 2, #v do
 						itemAppearanceID = C_TransmogCollection.GetItemInfo(v[j]);
+
 						if itemAppearanceID and IsAppearanceCollected(itemAppearanceID) then
 							numCollected = numCollected + 1;
 						else
 							allCollected = false;
 						end
+
 						numTotal = numTotal + 1;
 					end
 
@@ -194,6 +196,7 @@ do
 
 				if not allCollected then
 					tooltip:AddLine(" ");
+
 					for _, v in ipairs(collectionTexts) do
 						if v[1] then
 							SetTooltipCollected(tooltip, v[2]);
@@ -204,14 +207,17 @@ do
 				end
 			else
 				numCollected, numTotal = 0, 0;
+
 				for i, v in pairs(Weapons) do
 					for j = 2, #v do
 						itemAppearanceID = C_TransmogCollection.GetItemInfo(v[j]);
+
 						if itemAppearanceID and IsAppearanceCollected(itemAppearanceID) then
 							numCollected = numCollected + 1;
 						else
 							allCollected = false;
 						end
+
 						numTotal = numTotal + 1;
 					end
 				end
@@ -246,10 +252,13 @@ do
 		if showExtraInfo then
 			local allCollected = true;
 			local collectionTexts = {};
+
 			for _classID, setID in ipairs(ClassXSet) do
 				sources = GetSourcesForSlot(setID, slotID);
+
 				if sources and sources[1] then
 					local isCollected = false;
+
 					for _, source in ipairs(sources) do
 						if source.isCollected then
 							isCollected = true;
@@ -258,6 +267,7 @@ do
 					end
 
 					collectionTexts[_classID] = isCollected;
+
 					if not isCollected then
 						allCollected = false;
 					end
@@ -266,21 +276,26 @@ do
 
 			if not allCollected then
 				local className;
+
 				for _classID, isCollected in ipairs(collectionTexts) do
 					className = GetClassInfo(_classID);
+
 					if isCollected then
 						SetTooltipCollected(tooltip, className);
 					else
 						SetTooltipUncollected(tooltip, className, 0, 1);
 					end
 				end
+
 				ItemSubModule.altModeState = showExtraInfo and 1 or 0;
 			end
 		else
 			for _classID, setID in ipairs(ClassXSet) do
 				sources = GetSourcesForSlot(setID, slotID);
+
 				if sources and sources[1] then
 					local isCollected = false;
+
 					for _, source in ipairs(sources) do
 						if source.isCollected then
 							isCollected = true;
@@ -296,6 +311,7 @@ do
 						if isCollected then
 							numOtherCollected = numOtherCollected + 1;
 						end
+
 						numOtherTotal = numOtherTotal + 1;
 					end
 				end
@@ -331,8 +347,8 @@ local function ProcessItemTooltip(tooltip, itemID, hyperlink, isDialogueUI)
 	end
 
 	if not hyperlink then return; end
-
 	local setID = GetItemLearnTransmogSet(hyperlink);
+
 	if setID then
 		if LegionRaidEnsemble[itemID] then
 			if not ItemXSets[itemID] then
@@ -340,6 +356,7 @@ local function ProcessItemTooltip(tooltip, itemID, hyperlink, isDialogueUI)
 				local baseSetInfo = GetSetInfo(baseSetID);
 				local allSetInfo = GetVariantSets(baseSetID);
 				local insertBaseSet = true;
+
 				for _, info in ipairs(allSetInfo) do
 					if info.setID == baseSetID then
 						insertBaseSet = false;
@@ -352,33 +369,39 @@ local function ProcessItemTooltip(tooltip, itemID, hyperlink, isDialogueUI)
 				end
 
 				table.sort(allSetInfo, function(a, b)
+
 					if a.uiOrder ~= b.uiOrder then
 						return a.uiOrder < b.uiOrder;
 					end
+
 					return a.setID < b.setID;
 				end);
 
 				local tbl = {};
+
 				for i = 1, 4 do
 					tbl[i] = allSetInfo[i].setID;
 				end
+
 				ItemXSets[itemID] = tbl;
 			end
 
 			tooltip:AddLine(" ");
-
 			local allCollected = true;
 
 			for i, _setID in ipairs(ItemXSets[itemID]) do
 				local appearances = GetSetPrimaryAppearances(_setID);
 				local numCollected = 0;
 				local numTotal = 0;
+
 				for _, v in ipairs(appearances) do
 					if v.collected then
 						numCollected = numCollected + 1;
 					end
+
 					numTotal = numTotal + 1;
 				end
+
 				if numCollected >= numTotal then
 					SetTooltipCollected(tooltip, DifficultyNames[i]);
 				else
@@ -397,9 +420,9 @@ local function ProcessItemTooltip(tooltip, itemID, hyperlink, isDialogueUI)
 
 			return true;
 		else
-
 			local appCol, appTotal, sourceCol, sourceTotal = CollectionCache:GetData(setID);
 			local showItems = C_CVar.GetCVarBool("missingTransmogSourceInItemTooltips");
+
 			if appCol and ((appCol < appTotal) or (showItems and sourceCol < sourceTotal)) then
 				local found1, isLastLine1 = ReplaceTooltipLine(tooltip, ALREADY_KNOWN, " ");
 				local found2, isLastLine2 = ReplaceLineByMatching(tooltip, PATTERN_PARTIALLY_KNOWN, " ");
@@ -424,13 +447,14 @@ local function ProcessItemTooltip(tooltip, itemID, hyperlink, isDialogueUI)
 			end
 		end
 	end
+
 	return false;
 end
-
 do
 	ItemSubModule.hasAltMode = true;
 
 	function ItemSubModule:ProcessData(tooltip, itemID, itemLink)
+
 		if self.enabled then
 			return ProcessItemTooltip(tooltip, itemID, itemLink)
 		else
@@ -451,16 +475,13 @@ do
 		return self.enabled == true
 	end
 end
-
 do
-
 	local function EnableModule(state)
 		ItemSubModule:SetEnabled(state);
 
 		if state then
 			GameTooltipItemManager:AddSubModule(ItemSubModule);
 		end
-
 	end
 
 	local moduleData = {
@@ -478,12 +499,10 @@ do
 			"Tooltip", "Transmog",
 		},
 	};
-
 	addon.ControlCenter:AddModule(moduleData);
 end
 
 LegionRaidEnsemble = {
-
 [241558] = true,
 [241566] = true,
 [241574] = true,
@@ -491,7 +510,6 @@ LegionRaidEnsemble = {
 [241449] = true,
 [241465] = true,
 [241473] = true,
-
 [241489] = true,
 [241497] = true,
 [241505] = true,
@@ -502,7 +520,6 @@ LegionRaidEnsemble = {
 [241545] = true,
 [241553] = true,
 [241459] = true,
-
 [241562] = true,
 [241570] = true,
 [241578] = true,
@@ -519,9 +536,7 @@ LegionRaidEnsemble = {
 [241517] = true,
 [241525] = true,
 [241533] = true,
-
 [241549] = true,
-
 [241481] = true,
 [241541] = true,
 };

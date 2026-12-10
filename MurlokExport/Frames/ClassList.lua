@@ -1,5 +1,4 @@
 local _, core = ...
-
 ClassConfig = {
 	["death-knight"] = {
 		class = {id = 6, icon = 135771},
@@ -107,8 +106,8 @@ ClassConfig = {
 		}
 	}
 }
-
 ClassListFrameMixin = {}
+
 function ClassListFrameMixin:OnLoad()
 	local tabConfig = {}
 	tabConfig[1] = {title = MURLOKEXPORT_TAB_MYTHIC_PLUS, content = "m+", atlas = "GM-icon-difficulty-mythicSelected"}
@@ -118,7 +117,6 @@ function ClassListFrameMixin:OnLoad()
 	tabConfig[5] = {title = MURLOKEXPORT_TAB_BLITZ_PVP, content = "blitz", atlas = "icon_trackedbuffs"}
 	tabConfig[6] = {title = MURLOKEXPORT_TAB_RBG_PVP, content = "rbg", atlas = "ColumnIcon-FlagCapture2"}
 	self:SetTabs(UIMurlokExport, tabConfig)
-
 	local classView = CreateScrollBoxListLinearView()
 	classView:SetElementInitializer("ClassListButtonTemplate", function(button, elementData) self:InitClassButton(button, elementData) end)
 	classView:SetPadding(0,0,84,0,0)
@@ -129,10 +127,11 @@ end
 
 function ClassListFrameMixin:OnShow()
 	self:SelectedTabOnClick()
-
 	local classId, specId, heroId = core:GetPlayerClassSpecHero()
+
 	if self.activeClassId == nil and self.activeSpecId == nil and self.activeHero == nil then
 		local button = self.ClassScrollBox:FindFrameByPredicate(function(frame, edata) return edata.classId == classId and edata.specId == specId and (heroId == nil or edata.heroId == heroId) end)
+
 		if button and not UIMurlokExport.TraitsTreeFrame:GetPreviewMode() then
 			button:OnClick("LeftButton")
 		end
@@ -143,12 +142,14 @@ function ClassListFrameMixin:UpdateClassList(content)
 	local newDataProvider = CreateDataProvider()
 	local index = 0
 	local classId = core:GetPlayerClassSpecHero()
+
 	if MurlokExport[content] then
 		for class, config in core:Pairs(MurlokExport[content]) do
 			if ClassConfig[class].class.id == classId then
 				index = self:InsertSpec(index, newDataProvider, class, config)
 			end
 		end
+
 		if not MurlokExportConfig.ShowOnlyCurrentClass then
 			for class, config in core:Pairs(MurlokExport[content]) do
 				if ClassConfig[class].class.id ~= classId then
@@ -156,16 +157,19 @@ function ClassListFrameMixin:UpdateClassList(content)
 				end
 			end
 		end
+
 		self.ClassScrollBox:SetDataProvider(newDataProvider, ScrollBoxConstants.RetainScrollPosition)
 	end
 end
 
 function ClassListFrameMixin:InsertSpec(index, newDataProvider, class, config)
+
 	for spec, heros in core:Pairs(config) do
         local specId = ClassConfig[class].specs[spec].id
         C_ClassTalents.InitializeViewLoadout(specId, core.MAX_LEVEL)
         C_ClassTalents.ViewLoadout({})
 		local _, specName, _, specIcon, _, _, className  = GetSpecializationInfoByID(specId)
+
 		for _, stats in core:Pairs(heros) do
 			index = index + 1
 			local subTreeInfo = C_Traits.GetSubTreeInfo(Constants.TraitConsts.VIEW_TRAIT_CONFIG_ID, stats["id"])
@@ -185,6 +189,7 @@ function ClassListFrameMixin:InsertSpec(index, newDataProvider, class, config)
 			})
 		end
 	end
+
 	return index
 end
 
@@ -208,6 +213,7 @@ end
 
 function ClassListFrameMixin:OnSelectionChanged(elementData, selected)
     local button = UIMurlokExport.ClassListFrame.ClassScrollBox:FindFrameByPredicate(function(frame, edata) return edata.classId == elementData.classId and edata.specId == elementData.specId and edata.hero == elementData.hero end)
+
 	if button then
 		button.hilightFrame.ActiveTexture:SetShown(selected)
 		button.selectedTexture:SetShown(selected)
@@ -215,10 +221,12 @@ function ClassListFrameMixin:OnSelectionChanged(elementData, selected)
 end
 
 function ClassListFrameMixin:SelectedTabOnClick()
+
 	if self.TabButtons then
 		if self.selectedTab == nil then
 			self.selectedTab = self.TabButtons[1]
 		end
+
 		self:TabOnClick(self.selectedTab)
 	end
 end
@@ -229,20 +237,20 @@ end
 
 function ClassListFrameMixin:TabOnClick(tab)
 	self:UpdateClassList(tab.displayMode)
-	-- a PvP list hides the consumables, also when the selected spec is not in it
 	UIMurlokExport.EquipmentsListFrame:UpdateConsumables()
+
 	if self.activeClassId and self.activeSpecId and self.activeHero then
 		local function predicate(edata) return edata.classId == self.activeClassId and edata.specId == self.activeSpecId and edata.hero == self.activeHero end
     	local button = self.ClassScrollBox:FindFrameByPredicate(function(frame, edata) return predicate(edata) end)
+
 		if button and not UIMurlokExport.TraitsTreeFrame:GetPreviewMode() then
-			-- self.ClassScrollBox:ScrollToElementDataByPredicate(function(edata) return predicate(edata) end, button.elementData, ScrollBoxConstants.AlignNearest, true)			
 			button:OnClick("LeftButton")
 		end
 	end
 end
 
-
 function ClassListFrameMixin:SetDisplayMode(tab)
+
 	if tab.displayMode == self.displayMode then
 		return
 	end
@@ -260,7 +268,9 @@ function ClassListFrameMixin:SetDisplayMode(tab)
 end
 
 function ClassListFrameMixin:SetTabs(frame, tabConfig)
+
 	local function TabHandler(tab, button, upInside)
+
 		if button == "LeftButton" and upInside then
 			self:SetDisplayMode(tab)
 		end
@@ -268,6 +278,7 @@ function ClassListFrameMixin:SetTabs(frame, tabConfig)
 
 	local frameName = frame:GetName()
 	self.TabButtons = {}
+
 	for i = 1, #tabConfig do
 		local tab = CreateFrame("Button", frameName .. "ContentTab" .. i, frame, "LargeSideTabButtonTemplate")
 		tab:SetID(i)
@@ -279,6 +290,7 @@ function ClassListFrameMixin:SetTabs(frame, tabConfig)
 		tab:SetCustomOnMouseUpHandler(TabHandler)
 		tab:SetChecked(false)
 		self.TabButtons[i] = tab
+
 		if (i == 1) then
 			tab:SetPoint("TOPLEFT", frame, "TOPRIGHT", 0, -60)
 			self.selectedTab = tab
@@ -290,6 +302,7 @@ function ClassListFrameMixin:SetTabs(frame, tabConfig)
 end
 
 ClassListItemMixin = {}
+
 function ClassListItemMixin:OnUpdate()
     local frame = UIMurlokExport.ClassListFrame
 	local active = self.classId and self.specId and self.hero and frame.activeSpecId == self.specId and frame.activeClassId == self.classId and frame.activeHero == self.hero
@@ -298,6 +311,7 @@ function ClassListItemMixin:OnUpdate()
 end
 
 function ClassListItemMixin:OnClick(button)
+
 	if button == "LeftButton" then
         local frame = UIMurlokExport.ClassListFrame
 		frame.activeClassId = self.classId
@@ -306,7 +320,6 @@ function ClassListItemMixin:OnClick(button)
 		frame.activeHero = self.hero
 		frame.activeStats = self.stats
 		frame.ClassSelectionBehavior:Select(self)
-
         UIMurlokExport.StatsFrame:OnClick(self.stats)
         UIMurlokExport.TalentsListFrame:OnClick(self.stats.talents, self.hero_atlas)
         UIMurlokExport.TraitsTreeFrame:OnClick(self.hero_atlas)

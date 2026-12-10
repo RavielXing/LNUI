@@ -1,6 +1,5 @@
 local addonName = ...
 local addon = CreateFrame("Frame")
-
 local BUTTON_SIZE = 48
 local BUTTON_GAP = 6
 local GROUP_SPACER = 14
@@ -8,7 +7,6 @@ local PAD_X = 9
 local PAD_Y = 7
 local CONTAINER_WIDTH = BUTTON_SIZE + 18
 local MAX_SLOTS = 5
-
 local defaults = {
     showArchaeology = false,
     showFishing = true,
@@ -18,7 +16,6 @@ local defaults = {
     offsetY = -74,
     scale = 1,
 }
-
 local SECONDARY_KEYS = {
     [3] = "showArchaeology",
     [4] = "showFishing",
@@ -26,6 +23,7 @@ local SECONDARY_KEYS = {
 }
 
 local function EnsureDB()
+
     if type(ProfessionSideTabsDB) ~= "table" then
         ProfessionSideTabsDB = {}
     end
@@ -105,9 +103,7 @@ local localeStrings = {
         },
     },
 }
-
 local L = setmetatable(localeStrings[GetLocale()] or {}, { __index = localeStrings.enUS })
-
 local container
 local buttons = {}
 local professionSlots = {}
@@ -120,11 +116,13 @@ end
 
 local function IsSlotEnabled(slot)
     local key = SECONDARY_KEYS[slot]
+
     return key == nil or ProfessionSideTabsDB[key] ~= false
 end
 
 local function SetSlotEnabled(slot, value)
     local key = SECONDARY_KEYS[slot]
+
     if key then
         ProfessionSideTabsDB[key] = value and true or false
     end
@@ -140,7 +138,6 @@ local function RefreshProfessions()
 
     local indices = {}
     local first = GetProfessions()
-
     -- 兼容 GetProfessions 返回多返回值或返回表两种形态
     if type(first) == "table" then
         for slot, index in ipairs(first) do
@@ -154,8 +151,10 @@ local function RefreshProfessions()
 
     for slot = 1, MAX_SLOTS do
         local index = indices[slot]
+
         if index then
             local name, icon, level, maxLevel, _, _, skillLine, modifier = GetProfessionInfo(index)
+
             if skillLine then
                 professionSlots[slot] = {
                     slot = slot,
@@ -173,11 +172,13 @@ end
 
 local function GetCurrentSkillLine()
     local api = C_TradeSkillUI
+
     if not api or not api.GetBaseProfessionInfo then
         return nil
     end
 
     local info = api.GetBaseProfessionInfo()
+
     if info then
         return info.professionID or info.skillLineID
     end
@@ -187,11 +188,13 @@ end
 
 local function UpdateButtonTooltip(button)
     local data = button.professionData
+
     if not data then
         return
     end
 
     local title = data.name or UNKNOWN
+
     if data.skillLine == GetCurrentSkillLine() then
         title = title .. L.current
     end
@@ -217,6 +220,7 @@ local function UpdateButtonTooltip(button)
 end
 
 local function UpdateButtonState(button, isSelected)
+
     if isSelected then
         button.selectedGlow:Show()
     else
@@ -230,8 +234,10 @@ end
 
 local function UpdateLevelText(button)
     local data = button.professionData
+
     if not ProfessionSideTabsDB.showSkillLevel or not data or not data.level then
         button.levelText:Hide()
+
         return
     end
 
@@ -248,29 +254,24 @@ end
 local function CreateTabButton(parent)
     local button = CreateFrame("Button", nil, parent)
     button:SetSize(BUTTON_SIZE, BUTTON_SIZE)
-
     local bg = button:CreateTexture(nil, "BACKGROUND")
     bg:SetAllPoints()
     bg:SetColorTexture(0.10, 0.09, 0.08, 0.95)
     button.bg = bg
-
     local border = button:CreateTexture(nil, "BORDER")
     border:SetAllPoints()
     border:SetTexture("Interface\\Buttons\\UI-Quickslot2")
     button.border = border
-
     local icon = button:CreateTexture(nil, "ARTWORK")
     icon:SetPoint("TOPLEFT", 5, -5)
     icon:SetPoint("BOTTOMRIGHT", -5, 5)
     icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
     button.icon = icon
-
     local levelText = button:CreateFontString(nil, "OVERLAY", "NumberFontNormalSmall")
     levelText:SetPoint("BOTTOMRIGHT", -6, 6)
     levelText:SetJustifyH("RIGHT")
     levelText:Hide()
     button.levelText = levelText
-
     local hoverGlow = button:CreateTexture(nil, "OVERLAY")
     hoverGlow:SetAllPoints()
     hoverGlow:SetTexture("Interface\\Buttons\\ButtonHilight-Square")
@@ -278,7 +279,6 @@ local function CreateTabButton(parent)
     hoverGlow:SetAlpha(0.55)
     hoverGlow:Hide()
     button.hoverGlow = hoverGlow
-
     local selectedGlow = button:CreateTexture(nil, "OVERLAY")
     selectedGlow:SetTexture("Interface\\Buttons\\CheckButtonGlow")
     selectedGlow:SetBlendMode("ADD")
@@ -287,7 +287,6 @@ local function CreateTabButton(parent)
     selectedGlow:SetPoint("BOTTOMRIGHT", icon, 20, -20)
     selectedGlow:Hide()
     button.selectedGlow = selectedGlow
-
     local leftFlair = button:CreateTexture(nil, "OVERLAY")
     leftFlair:SetWidth(10)
     leftFlair:SetPoint("TOPLEFT", -4, 0)
@@ -297,15 +296,14 @@ local function CreateTabButton(parent)
     leftFlair:SetBlendMode("ADD")
     leftFlair:SetAlpha(0.35)
     button.leftFlair = leftFlair
-
     local pushedShade = button:CreateTexture(nil, "OVERLAY")
     pushedShade:SetAllPoints()
     pushedShade:SetColorTexture(0, 0, 0, 0.2)
     pushedShade:Hide()
     button.pushedShade = pushedShade
-
     button:SetScript("OnClick", function(self)
         local data = self.professionData
+
         if not data or not C_TradeSkillUI or not C_TradeSkillUI.OpenTradeSkill then
             return
         end
@@ -314,6 +312,7 @@ local function CreateTabButton(parent)
 
         for slot = 1, MAX_SLOTS do
             local other = buttons[slot]
+
             if other and other.professionData then
                 UpdateButtonState(other, other.professionData.skillLine == data.skillLine)
             end
@@ -321,6 +320,7 @@ local function CreateTabButton(parent)
     end)
 
     button:SetScript("OnEnter", function(self)
+
         if not self.professionData then
             return
         end
@@ -352,12 +352,12 @@ local function CreateTabButton(parent)
 end
 
 local function EnsureUI()
+
     if container or not ProfessionsFrame then
         return
     end
 
     EnsureDB()
-
     container = CreateFrame("Frame", nil, ProfessionsFrame)
     container:SetSize(CONTAINER_WIDTH, BUTTON_SIZE)
     container:SetPoint(
@@ -367,30 +367,26 @@ local function EnsureUI()
         ProfessionSideTabsDB.offsetX,
         ProfessionSideTabsDB.offsetY
     )
-    container:SetScale(ProfessionSideTabsDB.scale)
 
+    container:SetScale(ProfessionSideTabsDB.scale)
     container.bg = container:CreateTexture(nil, "BACKGROUND")
     container.bg:SetAllPoints()
     container.bg:SetColorTexture(0.14, 0.12, 0.10, 0.94)
-
     container.top = container:CreateTexture(nil, "BORDER")
     container.top:SetPoint("TOPLEFT")
     container.top:SetPoint("TOPRIGHT")
     container.top:SetHeight(2)
     container.top:SetColorTexture(0.6, 0.6, 0.6, 0.8)
-
     container.right = container:CreateTexture(nil, "BORDER")
     container.right:SetPoint("TOPRIGHT")
     container.right:SetPoint("BOTTOMRIGHT")
     container.right:SetWidth(2)
     container.right:SetColorTexture(0.6, 0.6, 0.6, 0.8)
-
     container.bottom = container:CreateTexture(nil, "BORDER")
     container.bottom:SetPoint("BOTTOMLEFT")
     container.bottom:SetPoint("BOTTOMRIGHT")
     container.bottom:SetHeight(2)
     container.bottom:SetColorTexture(0.6, 0.6, 0.6, 0.8)
-
     container.divider = container:CreateTexture(nil, "ARTWORK")
     container.divider:SetHeight(8)
     container.divider:SetTexture("Interface\\Common\\UI-TooltipDivider-Transparent")
@@ -405,6 +401,7 @@ local function EnsureUI()
 end
 
 local function ApplyAnchor()
+
     if not container then
         return
     end
@@ -417,32 +414,37 @@ local function ApplyAnchor()
         ProfessionSideTabsDB.offsetX,
         ProfessionSideTabsDB.offsetY
     )
+
     container:SetScale(ProfessionSideTabsDB.scale)
 end
 
 local function LayoutButtons()
+
     if not container then
         return
     end
 
     local visible = {}
+
     for slot = 1, MAX_SLOTS do
         local button = buttons[slot]
+
         if button and button:IsShown() then
             visible[#visible + 1] = slot
         end
     end
 
     local key = table.concat(visible, ",")
+
     if container.layoutKey == key then
         return
     end
+
     container.layoutKey = key
-
     container.divider:Hide()
-
     local lastPrimary
     local hasSecondary = false
+
     for _, slot in ipairs(visible) do
         if slot <= 2 then
             lastPrimary = slot
@@ -482,6 +484,7 @@ local function UpdateButtons()
 
     if not ProfessionsFrame:IsShown() then
         container:Hide()
+
         return
     end
 
@@ -528,18 +531,19 @@ local function OnProfessionWindowShown()
 end
 
 local function OnProfessionWindowHidden()
+
     if container then
         container:Hide()
     end
 end
 
 local function TryHookProfessionFrame()
+
     if hooked or not ProfessionsFrame then
         return
     end
 
     EnsureUI()
-
     ProfessionsFrame:HookScript("OnShow", OnProfessionWindowShown)
     ProfessionsFrame:HookScript("OnHide", OnProfessionWindowHidden)
     hooked = true
@@ -550,10 +554,12 @@ local function MarkDirty()
 end
 
 addon:SetScript("OnEvent", function(_, event, arg1)
+
     if event == "PLAYER_LOGIN" or event == "PLAYER_ENTERING_WORLD" then
         EnsureDB()
         TryHookProfessionFrame()
         MarkDirty()
+
         return
     end
 
@@ -561,11 +567,13 @@ addon:SetScript("OnEvent", function(_, event, arg1)
         TryHookProfessionFrame()
         MarkDirty()
         UpdateButtons()
+
         return
     end
 
     if event == "TRADE_SKILL_CLOSE" then
         OnProfessionWindowHidden()
+
         return
     end
 
@@ -573,12 +581,14 @@ addon:SetScript("OnEvent", function(_, event, arg1)
         if arg1 == "Blizzard_Professions" or arg1 == "Blizzard_ProfessionsFrame" then
             TryHookProfessionFrame()
         end
+
         return
     end
 
     if event == "TRADE_SKILL_LIST_UPDATE" or event == "TRADE_SKILL_NAME_UPDATE" then
         MarkDirty()
         UpdateButtons()
+
         return
     end
 
@@ -598,7 +608,6 @@ local EVENTS = {
     "SPELLS_CHANGED",
     "CHAT_MSG_SKILL",
 }
-
 -- 事件名随版本变更，注册前过滤掉当前客户端不存在的，避免主块中断
 for _, event in ipairs(EVENTS) do
     if not C_EventUtils or not C_EventUtils.IsEventValid or C_EventUtils.IsEventValid(event) then
@@ -607,7 +616,6 @@ for _, event in ipairs(EVENTS) do
 end
 
 SLASH_PROFESSIONSIDETABS1 = "/pst"
-
 local SLOT_ALIASES = {
     archy = 3,
     arch = 3,
@@ -618,11 +626,10 @@ local SLOT_ALIASES = {
 
 SlashCmdList["PROFESSIONSIDETABS"] = function(msg)
     EnsureDB()
-
     msg = (msg or ""):lower():match("^%s*(.-)%s*$")
     local cmd, arg = msg:match("^(%S*)%s*(.-)$")
-
     local slot = SLOT_ALIASES[cmd]
+
     if slot then
         if arg == "show" or arg == "hide" then
             SetSlotEnabled(slot, arg == "show")
@@ -631,6 +638,7 @@ SlashCmdList["PROFESSIONSIDETABS"] = function(msg)
         else
             Print(L.badArg:format(cmd))
         end
+
         return
     end
 
@@ -639,11 +647,13 @@ SlashCmdList["PROFESSIONSIDETABS"] = function(msg)
             for slotIndex = 3, 5 do
                 SetSlotEnabled(slotIndex, arg == "show")
             end
+
             UpdateButtons()
             Print(arg == "show" and L.allShown or L.allHidden)
         else
             Print(L.badArg:format("secondary"))
         end
+
         return
     end
 
@@ -654,6 +664,7 @@ SlashCmdList["PROFESSIONSIDETABS"] = function(msg)
         else
             Print(L.badArg:format("level"))
         end
+
         return
     end
 
@@ -664,27 +675,33 @@ SlashCmdList["PROFESSIONSIDETABS"] = function(msg)
 
         if not x or (yText ~= "" and not y) then
             Print(L.badPos)
+
             return
         end
 
         ProfessionSideTabsDB.offsetX = x
+
         if y then
             ProfessionSideTabsDB.offsetY = y
         end
 
         ApplyAnchor()
+
         return
     end
 
     if cmd == "scale" then
         local value = tonumber(arg)
+
         if not value or value < 0.5 or value > 2 then
             Print(L.badScale)
+
             return
         end
 
         ProfessionSideTabsDB.scale = value
         ApplyAnchor()
+
         return
     end
 
@@ -694,10 +711,12 @@ SlashCmdList["PROFESSIONSIDETABS"] = function(msg)
         ProfessionSideTabsDB.scale = defaults.scale
         ApplyAnchor()
         Print(L.resetDone)
+
         return
     end
 
     Print(L.helpTitle)
+
     for _, line in ipairs(L.help) do
         print("  " .. line)
     end

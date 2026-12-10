@@ -2,7 +2,6 @@ local _, addon = ...
 local L = addon.L;
 local API = addon.API;
 local Housing = addon.Housing;
-
 local IsInsideHouseOrPlot = C_Housing.IsInsideHouseOrPlot;
 local IsOnNeighborhoodMap = C_Housing.IsOnNeighborhoodMap;
 
@@ -12,12 +11,12 @@ end
 
 local Flags = {};
 local Commands = {};
-
 do
 	local COMMAND_HOME = "home";
 
 	local function GetDynamicTeleportAction()
 		local icon, macro, tooltip;
+
 		if not Housing.ShouldShowTeleportToPlot() then
 			icon = 236350;
 			macro = Housing.GetLeaveHomeMacro();
@@ -27,12 +26,15 @@ do
 			macro = Housing.GetTeleportHomeMacro();
 			tooltip = L["Teleport Home"];
 		end
+
 		return icon, macro, tooltip
 	end
+
 	Housing.GetDynamicTeleportAction = GetDynamicTeleportAction;
 
 	local function GetDynamicTeleportAllianceAction()
 		local icon, macro, tooltip;
+
 		if not Housing.ShouldShowTeleportToPlot(1) then
 			icon = 236350;
 			macro = Housing.GetLeaveHomeMacro();
@@ -42,12 +44,15 @@ do
 			macro = Housing.GetTeleportAllianceHomeMacro();
 			tooltip = Housing.GetAllianceMapName();
 		end
+
 		return icon, macro, tooltip
 	end
+
 	Housing.GetDynamicTeleportAllianceAction = GetDynamicTeleportAllianceAction;
 
 	local function GetDynamicTeleportHordeAction()
 		local icon, macro, tooltip;
+
 		if not Housing.ShouldShowTeleportToPlot(2) then
 			icon = 236350;
 			macro = Housing.GetLeaveHomeMacro();
@@ -57,24 +62,29 @@ do
 			macro = Housing.GetTeleportHordeHomeMacro();
 			tooltip = Housing.GetHordeMapName();
 		end
+
 		return icon, macro, tooltip
 	end
+
 	Housing.GetDynamicTeleportHordeAction = GetDynamicTeleportHordeAction;
 
 	local function WriteFunc_home(body)
 		local header = "#plumber:"..COMMAND_HOME;
 		local icon, macro = GetDynamicTeleportAction();
 		body = header.."\n"..macro;
+
 		return body, icon
 	end
 
 	local function Generator_home()
 		local name = L["Teleport Home"];
 		local body, icon = WriteFunc_home();
+
 		if not body then
 			body = "#plumber:"..COMMAND_HOME;
 			icon = 7252953;
 		end
+
 		return name, icon, body
 	end
 
@@ -84,7 +94,6 @@ do
 
 	local function GetOverrideDrawerInfo()
 		local actionType = "teleportHome";
-
 		local icon, macroText, name = GetDynamicTeleportAllianceAction();
 		local info1 = {
 			tooltipLineText = name,
@@ -94,7 +103,6 @@ do
 			usable = true,
 			macroText = macroText,
 		};
-
 		icon, macroText, name = GetDynamicTeleportHordeAction();
 		local info2 = {
 			tooltipLineText = name,
@@ -107,32 +115,26 @@ do
 
 		return {info1, info2};
 	end
-	Housing.GetOverrideDrawerInfo_TeleportHome = GetOverrideDrawerInfo;
 
+	Housing.GetOverrideDrawerInfo_TeleportHome = GetOverrideDrawerInfo;
 	local TeleportHomeCommand = {
 		command = COMMAND_HOME,
 		name = L["PlumberMacro Housing"],
 		modifyType = "Overwrite",
 		conditionFunc = IsInHousingZone,
-
 		events = {
 			"HOUSE_PLOT_ENTERED",
 			"HOUSE_PLOT_EXITED",
 		},
-
 		writeFunc = WriteFunc_home,
-
 		shouldUseDrawer = Housing.DoesPlayerHaveMultipleHomes,
 		getOverrideDrawerInfo = GetOverrideDrawerInfo,
 	};
-
 	table.insert(Commands, TeleportHomeCommand);
 end
-
 do
 	local COMMAND_TORCH = "torch";
 	local GetUnitAuraBySpellID = C_UnitAuras.GetUnitAuraBySpellID;
-
 	local ItemInfo = {
 		name = "Cave Spelunker's Torch",
 		itemID = 224552,
@@ -144,10 +146,12 @@ do
 
 	function ItemInfo:LoadItemName()
 		local _, name = C_ToyBox.GetToyInfo(self.itemID);
+
 		if name then
 			self.localizedName = name;
 		end
 	end
+
 	ItemInfo:LoadItemName();
 
 	function ItemInfo:GetItemName()
@@ -158,10 +162,12 @@ do
 
 		if IsInHousingZone() then
 			local aura = GetUnitAuraBySpellID("player", ItemInfo.spellID);
+
 			if aura then
 				if not ItemInfo.auraName then
 					ItemInfo.auraName = aura.name;
 				end
+
 				return false
 			else
 				return true
@@ -175,6 +181,7 @@ do
 		local header = "#plumber:"..COMMAND_TORCH;
 		local icon;
 		body = header;
+
 		if ConditionFunc_torch() then
 			body = string.format("%s\n#showtooltip %s\n/use \"item:%s\"", body, ItemInfo:GetItemName(), ItemInfo.itemID);
 			icon = ItemInfo.litIcon;
@@ -182,16 +189,19 @@ do
 			body = body.."\n/cancelaura "..(ItemInfo.auraName or ItemInfo.localizedName or ItemInfo.name);
 			icon = ItemInfo.unlitIcon;
 		end
+
 		return body, icon
 	end
 
 	local function Generator_torch()
 		local name = L["Toggle Torch"];
 		local body, icon = WriteFunc_torch();
+
 		if not body then
 			body = "#plumber:"..COMMAND_TORCH;
 			icon = ItemInfo.icon;
 		end
+
 		return name, icon, body
 	end
 
@@ -211,35 +221,39 @@ do
 		},
 		writeFunc = WriteFunc_torch,
 	};
-
 	table.insert(Commands, ToggleTorchCommand);
 end
 
 addon.CallbackRegistry:Register("DBLoaded", function()
+
 	for _, command in ipairs(Commands) do
 		addon.AddPlumberMacro(command);
 	end
 end);
 
 local function HousingDashboard_OnLoaded(HousingDashboardFrame)
+
 	if not Flags.TeleportToHouseButton then
 		Flags.TeleportToHouseButton = true;
-
 		local blizzardDropdown = HousingDashboardFrame.HouseDropdown;
+
 		if blizzardDropdown then
 			blizzardDropdown.playerHouseList = nil;
 		end
 
 		local TeleportButton = HousingDashboardFrame.HouseInfoContent.ContentFrame.HouseUpgradeFrame.TeleportToHouseButton;
+
 		if TeleportButton then
 			TeleportButton:RegisterForDrag("LeftButton");
-
 			TeleportButton:HookScript("OnDragStart", function(self)
+
 				if TeleportButton.Icon then
 					TeleportButton.Icon:SetPoint("CENTER", 0, 0);
 				end
+
 				if (not Flags.macroEnabled) or InCombatLockdown() then return end;
 				local macroID = Housing.AcquireTeleportHomeMacro();
+
 				if macroID then
 					PickupMacro(macroID);
 				end
@@ -248,6 +262,7 @@ local function HousingDashboard_OnLoaded(HousingDashboardFrame)
 			TeleportButton:HookScript("OnEnter", function(self)
 				if (not Flags.macroEnabled) or InCombatLockdown() or (API.IsCharacterMarcoFull()) then return end;
 				local tooltip = GameTooltip;
+
 				if tooltip:IsShown() and tooltip:GetOwner() == self then
 					tooltip:AddLine(L["Instruction Drag To Action Bar"], 0.098, 1.000, 0.098, true);
 					tooltip:Show();
@@ -263,6 +278,7 @@ local function EnableModule(state)
 	state = true;
 	Housing.RequestUpdateHouseInfo();
 	Flags.macroEnabled = state;
+
 	if state then
 		addon.BlizzardFrameUtil:AddFrameModifier("HousingDashboardFrame", HousingDashboard_OnLoaded);
 	else
@@ -286,5 +302,4 @@ local moduleData = {
 		"Housing",
 	},
 };
-
 addon.ControlCenter:AddModule(moduleData);

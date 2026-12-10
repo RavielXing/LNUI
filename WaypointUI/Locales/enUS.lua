@@ -1,12 +1,10 @@
 local env = select(2, ...)
 local L = env.L
-
 L["PASTE"] = "Paste"
 L["REPLACE"] = "Replace"
 L["CANCEL"] = "Cancel"
 L["WAY_PASTE_PROMPT"] = "Enter /way commands"
 L["WAY_NAME_PLACEHOLDER"] = "<name>"
-
 L["FONT_GAME_DEFAULT"] = "Game Font"
 L["TEXT_ALIGNMENT"] = "Text Alignment"
 L["LEADING"] = "Leading"
@@ -17,17 +15,14 @@ L["NONE"] = "None"
 L["OUTLINE"] = "Outline"
 L["THICKOUTLINE"] = "Thick Outline"
 L["MONOCHROME"] = "Monochrome"
-
 L["FARSTRIDERLIB"] = "FarstriderLib"
 L["MAPZEROTH"] = "Mapzeroth"
-
 L["WAYPOINTSYSTEM_PINPOINT_QUEST_COMPLETE"] = "Ready for turn-in"
 L["WAYPOINTSYSTEM_COORDINATE_FORMAT"] = "%0.1f, %0.1f"
 L["WAYPOINTSYSTEM_DISTANCE_FORMAT_YARDS"] = "%s yds"
 L["WAYPOINTSYSTEM_DISTANCE_FORMAT_METERS"] = "%d m"
 L["WAYPOINTSYSTEM_DISTANCE_FORMAT_KILOMETERS"] = "%0.2f km"
 L["MAP_PIN_REMOVE_WITH_RIGHT_CLICK"] = "<Ctrl click or right click to remove pin>"
-
 L["CONFIG_GENERAL"] = "General"
 L["CONFIG_GENERAL_PREFERENCES"] = "Preferences"
 L["CONFIG_GENERAL_PREFERENCES_FONT"] = "Font"
@@ -38,7 +33,6 @@ L["CONFIG_GENERAL_OTHER_RESETBUTTON"] = "Reset All Settings"
 L["CONFIG_GENERAL_OTHER_RESETPROMPT"] = "Are you sure you want to reset all settings?"
 L["CONFIG_GENERAL_OTHER_RESETPROMPT_YES"] = "Confirm"
 L["CONFIG_GENERAL_OTHER_RESETPROMPT_NO"] = "Cancel"
-
 L["CONFIG_WAYPOINTSYSTEM"] = "Waypoint"
 L["CONFIG_WAYPOINTSYSTEM_TYPE_BOTH"] = "All"
 L["CONFIG_WAYPOINTSYSTEM_TYPE_WAYPOINT"] = "Waypoint"
@@ -75,7 +69,6 @@ L["CONFIG_WAYPOINTSYSTEM_PINPOINT_SHOWINQUESTAREA_DESCRIPTION"] = "May cause pos
 L["CONFIG_WAYPOINTSYSTEM_NAVIGATOR"] = "Navigator"
 L["CONFIG_WAYPOINTSYSTEM_NAVIGATOR_ENABLE"] = "Show"
 L["CONFIG_WAYPOINTSYSTEM_NAVIGATOR_ENABLE_DESCRIPTION"] = "Shows the Navigator when the Waypoint or Pinpoint is off-screen, pointing toward the destination."
-
 L["CONFIG_MAP"] = "Map"
 L["CONFIG_MAP_PINS"] = "Map Pins"
 L["CONFIG_MAP_PINS_ENABLE"] = "Use Waypoint UI Map Pins"
@@ -86,13 +79,11 @@ L["CONFIG_MAP_PINS_AUTOTRACKPLACEDPIN"] = "Auto-Track Pin"
 L["CONFIG_MAP_PINS_AUTOTRACKPLACEDPIN_DESCRIPTION"] = "Automatically tracks a pin when placed on the world map or minimap."
 L["CONFIG_MAP_PINS_AUTOTRACKCHATLINKPIN"] = "Auto-Track Pin from Link"
 L["CONFIG_MAP_PINS_AUTOTRACKCHATLINKPIN_DESCRIPTION"] = "Automatically tracks the destination when clicking a map pin link in chat."
-
 L["CONFIG_NAVIGATION"] = "Navigation"
 L["CONFIG_NAVIGATION_PATHFINDING"] = "Pathfinding"
 L["CONFIG_NAVIGATION_PATHFINDING_ENABLE"] = "Enable Pathfinding"
 L["CONFIG_NAVIGATION_PATHFINDING_ENABLE_DESCRIPTION"] = "Uses Mapzeroth or FarstriderLib to calculate a route to your tracked destination. May cause performance and navigation issues."
 L["CONFIG_NAVIGATION_PATHFINDING_PROVIDER"] = "Provider"
-
 L["CONFIG_APPEARANCE"] = "Appearance"
 L["CONFIG_APPEARANCE_CONTEXTICON"] = "Context Icon"
 L["CONFIG_APPEARANCE_CONTEXTICON_APPEARANCE"] = "Appearance"
@@ -138,7 +129,6 @@ L["CONFIG_APPEARANCE_COLOR_CUSTOMCOLOR_COMPLETED_REPEATABLE_QUEST"] = "Repeatabl
 L["CONFIG_APPEARANCE_COLOR_CUSTOMCOLOR_COMPLETED_IMPORTANT_QUEST"] = "Important Quest"
 L["CONFIG_APPEARANCE_COLOR_CUSTOMCOLOR_INCOMPLETE_QUEST"] = "Incomplete Quest"
 L["CONFIG_APPEARANCE_COLOR_CUSTOMCOLOR_OTHER"] = "Other"
-
 L["CONFIG_AUDIO"] = "Audio"
 L["CONFIG_AUDIO_GENERAL"] = "General"
 L["CONFIG_AUDIO_GENERAL_ENABLEGLOBALAUDIO"] = "Enable Sound"
@@ -158,7 +148,6 @@ L["CONFIG_AUDIO_CUSTOMIZE_USECUSTOMAUDIO_RESET"] = "Reset"
 L["CONFIG_AUDIO_CUSTOMIZE_USECUSTOMAUDIO_WAYPOINTSHOW"] = "When Waypoint is shown..."
 L["CONFIG_AUDIO_CUSTOMIZE_USECUSTOMAUDIO_PINPOINTSHOW"] = "When Pinpoint is shown..."
 L["CONFIG_AUDIO_CUSTOMIZE_USECUSTOMAUDIO_NEWUSERNAVIGATION"] = "When commencing /way navigation..."
-
 L["CONFIG_EXTENSIONS"] = "Extensions"
 L["CONFIG_EXTENSIONS_TOMTOMSUPPORT"] = "TomTom"
 L["CONFIG_EXTENSIONS_TOMTOMSUPPORT_ENABLE"] = "Track TomTom Waypoints"
@@ -193,13 +182,11 @@ L["CONFIG_EXTENSIONS_APRSUPPORT_ENABLE"] = "Track APR Waypoints"
 L["CONFIG_EXTENSIONS_APRSUPPORT_ENABLE_DESCRIPTION"] = "Enables Azeroth Pilot Reloaded waypoint tracking."
 L["CONFIG_EXTENSIONS_APRSUPPORT_AUTOREPLACEWAYPOINT"] = "Auto-Replace Waypoint"
 L["CONFIG_EXTENSIONS_APRSUPPORT_AUTOREPLACEWAYPOINT_DESCRIPTION"] = "Automatically replaces the active waypoint with the incoming APR waypoint."
-
 L["CONFIG_ABOUT"] = "About"
 L["CONFIG_ABOUT_CONTRIBUTORS"] = "Contributors"
 L["CONFIG_ABOUT_LIBRARIES"] = "Libraries"
 L["CONFIG_ABOUT_DEVELOPER"] = "Developer"
 L["CONFIG_ABOUT_DEVELOPER_ADAPTIVEX"] = "AdaptiveX"
-
 L["CONTRIBUTORS_ZAMESTOTV"] = "ZamestoTV"
 L["CONTRIBUTORS_ZAMESTOTV_DESCRIPTION"] = "Translator — Russian"
 L["CONTRIBUTORS_HUCHANG47"] = "huchang47"
@@ -234,14 +221,11 @@ L["CONTRIBUTORS_SYVERGISWOLD"] = "SyverGiswold"
 L["CONTRIBUTORS_SYVERGISWOLD_DESCRIPTION"] = "Code - Feature"
 L["CONTRIBUTORS_QIRENZHIFU"] = "骑人知福-正直"
 L["CONTRIBUTORS_QIRENZHIFU_DESCRIPTION"] = "Translator — Chinese (Simplified)"
-
 L["LIBRARIES_HEREBEDRAGONS"] = "HereBeDragons"
 L["LIBRARIES_HEREBEDRAGONS_DESCRIPTION"] = "nevcairiel - https://www.curseforge.com/wow/addons/herebedragons"
-
 L["GUIDE_PIN_ASSISTANT_REPLACEPROMPT"] = "Do you want to replace your current waypoint with \"%s\"?"
 L["GUIDE_PIN_DEFAULT_NAME"] = "Guide Pin"
 L["DUGI_WAYPOINT_DEFAULT_NAME"] = "Dugi Waypoint"
-
 L["TOMTOM_REPLACEPROMPT"] = "Do you want to replace your current waypoint with the TomTom waypoint \"%s\"?"
 L["MAPZEROTH_REPLACEPROMPT"] = "Do you want to replace your current waypoint with the Mapzeroth step \"%s\"?"
 L["RESTEDXP_REPLACEPROMPT"] = "Do you want to replace your current waypoint with the RestedXP waypoint \"%s\"?"

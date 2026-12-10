@@ -23,20 +23,18 @@ local CRAFTING_DATA_PROVIDER_LAYOUT = {
         cellParameters = { "crestsRequired" }
     }
 }
-
 ItemUpgradeTipCraftingDataProviderMixin = CreateFromMixins(ItemUpgradeTipDisplayDataProviderMixin)
-
 local sparkItemNameCache = {}
 
 function ItemUpgradeTipCraftingDataProviderMixin:Refresh()
     self.onPreserveScroll()
     self:Reset()
-
     local results = {}
     local UPGRADE_TIER_FORMAT_STRING = "%d/%d"
 
     for index, craftingInfo in ipairs(ItemUpgradeTip:GetCraftingInfo()) do
         local crafting = {}
+
         if craftingInfo.itemLevel > 0 then
             local itemIcon = craftingInfo.iconPath and CreateAtlasMarkupWithAtlasSize(craftingInfo.iconPath, 0, 0, nil, nil, nil, 0.66) or ""
             local crestsRequired = ""
@@ -86,6 +84,7 @@ function ItemUpgradeTipCraftingDataProviderMixin:Refresh()
 
         table.insert(results, crafting)
     end
+
     self:AppendEntries(results)
 end
 

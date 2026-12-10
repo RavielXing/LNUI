@@ -1,25 +1,18 @@
-
 local _, addon = ...
 local API = addon.API;
 local L = addon.L;
 local DailyUtil = addon.DailyUtil;
-
 local ActivityUtil = {};
 addon.ActivityUtil = ActivityUtil;
-
 local IsQuestActiveFromCache = DailyUtil.IsQuestActive;
 local IsQuestCompletedFromCache = DailyUtil.IsQuestCompleted;
-
 ActivityUtil.hideCompleted = false;
 ActivityUtil.collapsedHeader = {};
-
 local ipairs = ipairs;
 local tsort = table.sort;
-
 local IsQuestFlaggedCompleted = C_QuestLog.IsQuestFlaggedCompleted;
 local IsOnQuest = C_QuestLog.IsOnQuest;
 local GetFactionInfoByID = GetFactionInfoByID;
-
 local SortedActivity = {};
 local DAILY_QUEST = "Interface/AddOns/Plumber/Art/ExpansionLandingPage/Icons/DailyQuestAvailable.png";
 
@@ -38,13 +31,10 @@ end
 local QuestPools = {};
 do
 	QuestPools.Anglers = {
-
 		30613, 30754, 30588, 30658, 30586, 30753, 30678, 30763, 30698, 30584, 30700, 30701, 30585, 30598,
 		31443, 31446, 31444,
 	};
-
 	QuestPools.Tillers = {
-
 		31672, 31942, 31673, 31941, 31670, 31669, 31674, 31675, 31943, 31671,
 		32642, 32643, 32647, 32648, 32645, 32646, 32649, 32650, 32942, 32943, 32653, 32657, 32658, 32659,
 		30337, 30335, 30334, 30336, 30333,
@@ -52,29 +42,23 @@ do
 		30471, 30474, 30473, 30475, 30479, 30477, 30478, 30476, 30472, 30470,
 		30329, 30332, 30331, 30328, 30330,
 	};
-
 	QuestPools.Klaxxi = {
 		31216, 31808,
 	};
-
 	QuestPools.Chiji = {
 		30725, 30726, 30727, 30728, 30729, 30730, 30731, 30732, 30733, 30734, 30735, 30736, 30737, 30738, 30739, 30740,
 	};
-
 	QuestPools.Yulon = {
 		30065, 30063, 30006, 30066, 30064,
 		30068, 30067,
 	};
-
 	QuestPools.Xuen = {
 		31517, 31491, 31492,
 	};
-
 	QuestPools.ShadowPan = {
 		31198, 31200, 31199, 31201, 31196, 31197, 31204, 31203,
 		31118, 31114, 31113, 31119, 31116, 31117, 31120,
 	};
-
 	QuestPools.CloudSerpent = {
 		30151, 31704, 30150, 31705,
 		30157, 30156, 30158, 31194,
@@ -84,7 +68,6 @@ do
 		31707, 31709, 31708, 31710, 31706, 31711,
 		31713, 31712, 30159, 31714, 31715,
 	};
-
 	QuestPools.GoldenLotus = {
 		30307, 31755, 30312, 31760, 31762, 30309, 30308, 30310, 31757, 31754, 30320, 31756, 31758,
 		30286, 30285, 30289, 30290, 31293, 30288,
@@ -120,21 +103,17 @@ do
 		{31109, 31494, 31487, 31496, 31503, 31502, 31504, 31599},
 		{31111, 31505, 31506, 31507, 31509, 31508, 31510, 31598},
 	};
-
 	QuestSets.Chiji = {
 		{30718, 30716, 30717},
 	};
-
 	QuestSets.Niuzao = {
 		{30956, 30959, 30957, 30958},
 		{30954, 30952, 30953, 30955},
 	};
-
 	QuestSets.Xuen = {
 		{30879, 30881, 30883, 30907},
 		{30880, 30882, 30885, 30902},
 	};
-
 	QuestSets.ShadowPan = {
 		{31039, 31040, 31041, 31046, 31049},
 		{31042, 31043, 31047, 31105, 31061},
@@ -153,31 +132,34 @@ end
 local QuestUnlockConditions = {};
 do
 	local GetAchievementCriteriaInfo = GetAchievementCriteriaInfo;
-
 	QuestUnlockConditions.KlaxxiParagonUnlocked = {};
 
 	function QuestUnlockConditions.RefreshKlaxxiParagon()
 		local tbl = {};
 		local _, completed;
+
 		for i = 1, 10 do
 			_, _, completed = GetAchievementCriteriaInfo(7312, i);
 			tbl[i] = completed;
 		end
+
 		QuestUnlockConditions.KlaxxiParagonUnlocked = tbl;
 	end
 
 	function QuestUnlockConditions.AddKlaxxiParagonToTooltip(tooltip)
-
 		local text, _, completed;
 		local noHeader = true;
+
 		for i = 1, 10 do
 			text, _, completed = GetAchievementCriteriaInfo(7312, i);
+
 			if not completed then
 				if noHeader then
 					noHeader = false;
 					tooltip:AddLine(" ");
 					tooltip:AddLine(L["Unavailable Klaxxi Paragons"], 1, 0.82, 0, true);
 				end
+
 				tooltip:AddLine("- "..text, 0.5, 0.5, 0.5, true);
 			end
 		end
@@ -233,7 +215,6 @@ do
 	QuestXCondition[31111] = QuestUnlockConditions.Kilruk;
 	QuestXCondition[31505] = QuestUnlockConditions.Kilruk;
 	QuestXCondition[31677] = QuestUnlockConditions.Kilruk;
-
 	QuestXCondition[31268] = QuestUnlockConditions.Kaztik;
 	QuestXCondition[31024] = QuestUnlockConditions.Kaztik;
 	QuestXCondition[31238] = QuestUnlockConditions.Kaztik;
@@ -241,26 +222,22 @@ do
 	QuestXCondition[31487] = QuestUnlockConditions.Kaztik;
 	QuestXCondition[31506] = QuestUnlockConditions.Kaztik;
 	QuestXCondition[31808] = QuestUnlockConditions.Kaztik;
-
 	QuestXCondition[31270] = QuestUnlockConditions.Korven;
 	QuestXCondition[31269] = QuestUnlockConditions.Korven;
 	QuestXCondition[31232] = QuestUnlockConditions.Korven;
 	QuestXCondition[31233] = QuestUnlockConditions.Korven;
 	QuestXCondition[31496] = QuestUnlockConditions.Korven;
 	QuestXCondition[31507] = QuestUnlockConditions.Korven;
-
 	QuestXCondition[31271] = QuestUnlockConditions.Rikkal;
 	QuestXCondition[31234] = QuestUnlockConditions.Rikkal;
 	QuestXCondition[31503] = QuestUnlockConditions.Rikkal;
 	QuestXCondition[31502] = QuestUnlockConditions.Rikkal;
 	QuestXCondition[31509] = QuestUnlockConditions.Rikkal;
 	QuestXCondition[31508] = QuestUnlockConditions.Rikkal;
-
 	QuestXCondition[31272] = QuestUnlockConditions.Hisek;
 	QuestXCondition[31237] = QuestUnlockConditions.Hisek;
 	QuestXCondition[31504] = QuestUnlockConditions.Hisek;
 	QuestXCondition[31510] = QuestUnlockConditions.Hisek;
-
 	QuestXCondition[31216] = QuestUnlockConditions.Xaril;
 end
 
@@ -293,6 +270,7 @@ local CategoryCandidates = {
 
 local function CategoryDataGetter_AugustCelestials()
 	local subFactionID = DailyUtil.TryGetActiveAugustCelestial();
+
 	if subFactionID then
 		if subFactionID == 1 then
 			return CategoryCandidates.Chiji
@@ -307,6 +285,7 @@ local function CategoryDataGetter_AugustCelestials()
 end
 
 local function GetOverrideCategory(category)
+
 	if category.categoryDataGetter then
 		return category.categoryDataGetter() or category;
 	else
@@ -315,7 +294,6 @@ local function GetOverrideCategory(category)
 end
 
 local ActivityData = {
-
 	{isHeader = true, name = "The Klaxxi", factionID = 1337, categoryID = 1337, uiMapID = 422, questsPerDay = 1, questPool = QuestPools.Klaxxi, questSet = QuestSets.Klaxxi, tooltipSetter = QuestUnlockConditions.AddKlaxxiParagonToTooltip},
 	{isHeader = true, name = "The August Celestials", factionID = 1341, categoryID = 1341, uiMapID = 390, categoryDataGetter = CategoryDataGetter_AugustCelestials, tooltip = L["Quest Hub Instruction Celestials"]},
 	{isHeader = true, name = "Shado-Pan", factionID = 1270, categoryID = 1270, uiMapID = 388, fixedQuestsPerDay = 5, questPool = QuestPools.ShadowPan, questSet = QuestSets.ShadowPan,},
@@ -341,6 +319,7 @@ local function CreateQuestCounter(questPool, numCompleted, questsPerDay, tooltip
 		for _, questID in ipairs(questPool) do
 			if DailyUtil.IsQuestCompleted(questID) then
 				numCompleted = numCompleted + 1;
+
 				if numCompleted >= questsPerDay then
 					completed = true;
 					break
@@ -350,6 +329,7 @@ local function CreateQuestCounter(questPool, numCompleted, questsPerDay, tooltip
 	end
 
 	completed = questsPerDay > 0 and numCompleted >= questsPerDay;
+
 	if questsPerDay == 0 then
 		questsPerDay = "?";
 	end
@@ -361,6 +341,7 @@ local function CreateQuestCounter(questPool, numCompleted, questsPerDay, tooltip
 	tbl.alwaysShown = true;
 	tbl.ignoredInQuestCount = true;
 	tbl.icon = "Interface/AddOns/Plumber/Art/ExpansionLandingPage/Icons/Checklist.png";
+
 	if not completed then
 		tbl.tooltip = tooltip or L["Visit Quest Hub To Log Quests"];
 	end
@@ -370,7 +351,6 @@ end
 
 local function BuildEntriesForCategory(category)
 	category = GetOverrideCategory(category);
-
 	local uiMapID = category.uiMapID;
 	local entries = {};
 	local n = 0;
@@ -379,9 +359,11 @@ local function BuildEntriesForCategory(category)
 		for _, entry in ipairs(category.staticEntries) do
 			n = n + 1;
 			entry.icon = DAILY_QUEST;
+
 			if not entry.uiMapID then
 				entry.uiMapID = uiMapID;
 			end
+
 			entries[n] = entry;
 		end
 	end
@@ -393,6 +375,7 @@ local function BuildEntriesForCategory(category)
 	if category.questPool then
 		for _, questID in ipairs(category.questPool) do
 			unlockCondition = QuestXCondition[questID];
+
 			if (not unlockCondition) or (unlockCondition()) then
 				n = n + 1;
 				entries[n] = {
@@ -408,11 +391,13 @@ local function BuildEntriesForCategory(category)
 	if category.questSet then
 		local questSetIndex, completed;
 		local numAvailable = 0;
+
 		for i, quests in ipairs(category.questSet) do
 			for _, questID in ipairs(quests) do
 				if IsQuestActiveFromCache(questID) then
 					questSetIndex = i;
 					unlockCondition = QuestXCondition[questID];
+
 					if (not unlockCondition) or (unlockCondition()) then
 						n = n + 1;
 						numAvailable = numAvailable + 1;
@@ -431,10 +416,12 @@ local function BuildEntriesForCategory(category)
 							numCompleted = numCompleted + 1;
 						end
 					end
+
 					questsPerDay = questsPerDay + numAvailable;
 					break
 				end
 			end
+
 			if questSetIndex then
 				break
 			end
@@ -449,13 +436,13 @@ local function BuildEntriesForCategory(category)
 	counterEntry.tooltipSetter = category.tooltipSetter;
 	n = n + 1;
 	entries[n] = counterEntry;
-
 	category.entries = entries;
 end
 
 local function GetQuestPoolProgress(questPool)
 	local completed = 0;
 	local active = 0;
+
 	for _, questID in ipairs(questPool) do
 		if IsQuestFlaggedCompleted(questID) then
 			completed = completed + 1;
@@ -463,11 +450,13 @@ local function GetQuestPoolProgress(questPool)
 			active = active + 1;
 		end
 	end
+
 	print("completed:", completed, "in progress:", active);
 end
 
 local function GetQuestGroupTotal(questPool)
 	print("total:", #questPool)
+
 	return #questPool
 end
 
@@ -479,7 +468,6 @@ local InProgressQuestIconFile = {
 };
 
 local function InitQuestData(info)
-
 	info.isOnQuest = IsOnQuest(info.questID);
 
 	if info.isOnQuest then
@@ -496,13 +484,16 @@ end
 local SortFuncs = {};
 do
 	function SortFuncs.DataIndex(a, b)
+
 		if a.sortToTop ~= b.sortToTop then
 			return a.sortToTop
 		end
+
 		return a.dataIndex < b.dataIndex
 	end
 
 	function SortFuncs.IncompleteFirst(a, b)
+
 		if a.sortToTop ~= b.sortToTop then
 			return a.sortToTop
 		end
@@ -523,6 +514,7 @@ do
 	end
 
 	function SortFuncs.ClassificationThenQuestID(a, b)
+
 		if a.questClassification and b.questClassification then
 			if a.questClassification ~= b.questClassification then
 				return a.questClassification < b.questClassification
@@ -536,6 +528,7 @@ do
 end
 
 function ActivityUtil.GetActivityData(dataIndex)
+
 	if SortedActivity then
 		return SortedActivity[dataIndex]
 	end
@@ -545,8 +538,8 @@ local QuestNames = {};
 local ItemNames = {};
 
 function ActivityUtil.GetActivityName(dataIndex)
-
 	local v = SortedActivity[dataIndex];
+
 	if v then
 		if v.localizedName then
 			return v.localizedName, true
@@ -554,30 +547,38 @@ function ActivityUtil.GetActivityName(dataIndex)
 
 		if v.questID then
 			local name = QuestNames[v.questID] or API.GetQuestName(v.questID);
+
 			if name and name ~= "" then
 				v.localizedName = name;
+
 				return name, true
 			end
 		end
 
 		if v.isHeader and v.factionID then
 			local name = GetFactionInfoByID(v.factionID);
+
 			if name then
 				if v.areaID then
 					local zoneName = API.GetZoneName(v.areaID);
+
 					if zoneName then
 						name = name .. ": "..zoneName;
 					end
 				end
+
 				v.localizedName = name;
+
 				return name, true
 			end
 		end
 
 		if v.itemID then
 			local name = ItemNames[v.itemID] or C_Item.GetItemNameByID(v.itemID);
+
 			if name then
 				v.localizedName = name;
+
 				return name, true
 			end
 		end
@@ -587,32 +588,36 @@ function ActivityUtil.GetActivityName(dataIndex)
 end
 
 function ActivityUtil.StoreQuestActivityName(questID, localizedName)
+
 	if questID and localizedName and localizedName ~= "" then
 		QuestNames[questID] = localizedName;
 	end
 end
 
 function ActivityUtil.StoreItemActivityName(itemID, localizedName)
+
 	if itemID and localizedName and localizedName ~= "" then
 		ItemNames[itemID] = localizedName;
 	end
 end
 
 function ActivityUtil.ShouldShowActivity(data)
+
 	if data.shownIfOnQuest then
 		return ShownIfOnQuest(data.questID) or IsQuestActiveFromCache(data.questID)
 	end
 
 	return true
 end
-
 do
 	local function IndexData(activityData)
 		local n = 0;
+
 		for _, category in ipairs(activityData) do
 			n = n + 1;
 			category = GetOverrideCategory(category);
 			category.dataIndex = n;
+
 			for _, entry in ipairs(category.entries) do
 				n = n + 1;
 				entry.dataIndex = n;
@@ -622,15 +627,12 @@ do
 
 	local function FlattenData(activityData, n, outputTbl, numCompleted)
 		if not activityData then return n, 0 end;
-
 		IndexData(activityData);
-
 		local hideCompleted = ActivityUtil.hideCompleted;
 		numCompleted = numCompleted or 0;
 
 		for _, category in ipairs(activityData) do
 			category = GetOverrideCategory(category);
-
 			local numEntries = 0;
 			local entries = {};
 			local flagQuest;
@@ -652,6 +654,7 @@ do
 					if entry.conditions.ShouldShowActivity then
 						showActivity = entry.conditions.ShouldShowActivity();
 					end
+
 					if entry.conditions.IsActivityCompleted then
 						entry.completed = entry.conditions.IsActivityCompleted();
 					end
@@ -694,8 +697,10 @@ do
 
 			n = n + 1;
 			outputTbl[n] = category;
+
 			if numEntries > 0 then
 				tsort(entries, SortFuncs.IncompleteFirst);
+
 				for _, entry in ipairs(entries) do
 					n = n + 1;
 					outputTbl[n] = entry;
@@ -709,7 +714,6 @@ do
 	function ActivityUtil.GetSortedActivity()
 		DailyUtil.CheckDailyResetTime();
 		QuestUnlockConditions.RefreshKlaxxiParagon();
-
 		local tbl = {};
 		local n = 0;
 		local numCompleted = 0;
@@ -732,19 +736,23 @@ do
 
 	function ActivityUtil.UpdateAndGetProgress(dataIndex)
 		local entry = SortedActivity and SortedActivity[dataIndex];
+
 		if entry then
 			local flagQuest = entry.flagQuest or entry.questID;
+
 			if flagQuest then
 				entry.completed = IsQuestCompletedFromCache(flagQuest);
 			else
 				entry.completed = false;
 			end
+
 			return entry.completed
 		end
 	end
 
 	function ActivityUtil.ToggleCollapsed(dataIndex)
 		local v = SortedActivity and SortedActivity[dataIndex];
+
 		if v and v.isHeader then
 			v.isCollapsed = not v.isCollapsed;
 
@@ -759,9 +767,9 @@ do
 	function ActivityUtil.SetHideCompleted(state)
 		ActivityUtil.hideCompleted = state;
 	end
+
 	addon.CallbackRegistry:RegisterSettingCallback("LandingPage_Activity_HideCompleted", ActivityUtil.SetHideCompleted);
 end
-
 do
 	function ActivityUtil.IsManageModeSupported()
 		return false;

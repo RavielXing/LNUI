@@ -1,4 +1,3 @@
-
 if LibMapPinHandler then
     return
 end
@@ -10,14 +9,12 @@ local function CanvasCallback(canvas, callback)
 end
 
 local LibMapPinHandlerMixin = {}
-
 LibMapPinHandlerMixin.OnShow = MapCanvasMixin.OnShow
 LibMapPinHandlerMixin.OnHide = MapCanvasMixin.OnHide
 LibMapPinHandlerMixin.RefreshAllDataProviders = MapCanvasMixin.RefreshAllDataProviders
 LibMapPinHandlerMixin.CallMethodOnPinsAndDataProviders = MapCanvasMixin.CallMethodOnPinsAndDataProviders
 LibMapPinHandlerMixin.ReapplyPinFrameLevels = MapCanvasMixin.ReapplyPinFrameLevels
 LibMapPinHandlerMixin.SetGlobalPinScale = MapCanvasMixin.SetGlobalPinScale
-
 LibMapPinHandlerMixin.AddDataProvider = MapCanvasMixin.AddDataProvider
 LibMapPinHandlerMixin.SetPinTemplateType = MapCanvasMixin.SetPinTemplateType
 LibMapPinHandlerMixin.EnumeratePinsByTemplate = MapCanvasMixin.EnumeratePinsByTemplate
@@ -45,7 +42,6 @@ function LibMapPinHandlerMixin:OnLoad(ownerMap)
 	self.pinPools = {};
     self.pinTemplateTypes = {};
     self.ScrollContainer = ownerMap.ScrollContainer
-
     hooksecurefunc(ownerMap, "OnShow", CanvasCallback(self, "OnShow"))
     hooksecurefunc(ownerMap, "OnHide", CanvasCallback(self, "OnHide"))
     hooksecurefunc(ownerMap, "RefreshAllDataProviders", CanvasCallback(self, "RefreshAllDataProviders"))
@@ -63,23 +59,30 @@ do
 		secureexecuterange(self.dataProviders, MapCanvasOnMapChangedCallback);
 	end
 end
+
 function LibMapPinHandlerMixin:GetOwner()
     return self.ownerMap
 end
+
 function LibMapPinHandlerMixin:GetCanvas()
 	return self:GetOwner():GetCanvas()
 end
+
 function LibMapPinHandlerMixin:GetCanvasContainer()
 	return self:GetOwner():GetCanvasContainer()
 end
+
 function LibMapPinHandlerMixin:GetMapID()
     return self:GetOwner():GetMapID()
 end
+
 function LibMapPinHandlerMixin:EvaluateLockReasons()
 end
+
 function LibMapPinHandlerMixin:GetPinFrameLevelsManager()
 	return self:GetOwner().pinFrameLevelsManager;
 end
+
 function LibMapPinHandlerMixin:ProcessGlobalPinMouseActionHandlers(...)
 	return self:GetOwner():ProcessGlobalPinMouseActionHandlers(...)
 end
@@ -87,18 +90,22 @@ end
 local function CreateCanvas(frame)
     local result = CreateFromMixins(LibMapPinHandlerMixin)
     result:OnLoad(frame)
+
     return result
 end
 
 LibMapPinHandler = {}
 setmetatable(LibMapPinHandler, {
     __index = function (self, frame)
+
         if frame and type(frame) == "table" and frame.GetObjectType then
             local result = CreateCanvas(frame)
             rawset(self, frame, result)
+
             return result
         end
     end,
+
     __newindex = function ()
     end,
 })

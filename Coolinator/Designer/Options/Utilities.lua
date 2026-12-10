@@ -1,6 +1,4 @@
----@class addonTableCoolinator
 local addonTable = select(2, ...)
-
 addonTable.Designer.Options.pixelStep = 0.5
 local pixelStep = addonTable.Designer.Options.pixelStep
 
@@ -30,7 +28,6 @@ function addonTable.Designer.Options.UpdateWidgetPointsBasic(preview, w, snappin
   local previewRect = {left = left, bottom = bottom, width = width, height = height}
   local widgetCenter = {x = widgetRect.left + widgetRect.width / 2, y = widgetRect.bottom + widgetRect.height / 2}
   local previewCenter = {x = previewRect.left + previewRect.width / 2, y = previewRect.bottom + previewRect.height / 2}
-
   local point, x, y = "", 0, 0
 
   if math.abs(widgetCenter.y - previewCenter.y) < snapping then
@@ -74,15 +71,14 @@ function addonTable.Designer.Options.UpdateWidgetPointsBar(preview, w, snapping,
   local previewCenter = {x = previewRect.left + previewRect.width / 2, y = previewRect.bottom + previewRect.height / 2}
   local previewCutoff1 = {x = previewRect.left + previewRect.width / 3, y = previewRect.bottom + previewRect.height / 3}
   local previewCutoff2 = {x = previewRect.left + previewRect.width * 2 / 3, y = previewRect.bottom + previewRect.height * 2 / 3}
-
   local point, x, y = "", 0, 0
 
   if math.abs(widgetCenter.y - previewCenter.y) < snapping then
     point = point
-  elseif widgetCenter.y < previewCutoff1.y then -- Bottom aligned
+  elseif widgetCenter.y < previewCutoff1.y then
     point = "BOTTOM" .. point
     y = widgetRect.bottom - previewRect.bottom
-  elseif widgetCenter.y <= previewCutoff2.y then -- Centralised
+  elseif widgetCenter.y <= previewCutoff2.y then
     point = point
     y = widgetCenter.y - previewCenter.y
   else
@@ -92,10 +88,10 @@ function addonTable.Designer.Options.UpdateWidgetPointsBar(preview, w, snapping,
 
   if math.abs(widgetCenter.x - previewCenter.x) < snapping then
     point = point
-  elseif widgetCenter.x < previewCutoff1.x then -- Left aligned
+  elseif widgetCenter.x < previewCutoff1.x then
     point = point .. "LEFT"
     x = widgetRect.left - previewRect.left
-  elseif widgetCenter.x <= previewCutoff2.x then -- Centralised
+  elseif widgetCenter.x <= previewCutoff2.x then
     point = point
     x = widgetCenter.x - previewCenter.x
   else

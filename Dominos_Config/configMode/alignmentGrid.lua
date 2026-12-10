@@ -1,18 +1,7 @@
---------------------------------------------------------------------------------
--- Alignment Grid - Lines to snap bars to, drawn as a grid
---------------------------------------------------------------------------------
-
 local _, Addon = ...
 local ParentAddon = Addon:GetParent()
-
---------------------------------------------------------------------------------
--- API
---------------------------------------------------------------------------------
-
 local AlignmentGrid = {}
 
--- the screen's center and edges, { xs, ys }, center first. these always snap,
--- grid shown or not
 function AlignmentGrid:GetScreenLines(width, height)
     return {
         xs = { math.floor(width / 2), 0, Round(width) },
@@ -20,9 +9,6 @@ function AlignmentGrid:GetScreenLines(width, height)
     }
 end
 
--- spacing apart and out from the center, { xs, ys }, center first. on an odd
--- size the center is the pixel left of (or below) the middle, so every line is
--- on a whole pixel
 function AlignmentGrid:GetGridLines(width, height, spacing)
     local cx = math.floor(width / 2)
     local cy = math.floor(height / 2)
@@ -42,15 +28,8 @@ function AlignmentGrid:GetGridLines(width, height, spacing)
     return { xs = xs, ys = ys }
 end
 
---------------------------------------------------------------------------------
--- The drawn grid
---------------------------------------------------------------------------------
-
 local AlignmentGridMixin = {}
 
--- a pool per color, so no line changes color while the backdrop fades (colors
--- repainted mid animation can stick). the screen's lines are highlighted, as
--- they always snap
 function AlignmentGridMixin:OnLoad()
     self.screenLinePool = self:CreateLinePool(EDIT_MODE_GRID_CENTER_LINE_COLOR)
     self.gridLinePool = self:CreateLinePool(EDIT_MODE_GRID_LINE_COLOR)
@@ -60,39 +39,33 @@ function AlignmentGridMixin:CreateLinePool(color)
     return CreateUnsecuredObjectPool(
         function()
             local line = Addon:CreateCrispTexture(self, 'ARTWORK')
-
             line:SetColorTexture(color:GetRGBA())
 
             return line
         end,
+
         Pool_HideAndClearAnchors
     )
 end
 
--- followed only while shown, as showing draws it anyway. pixel sizes change
--- with the ui scale and resolution even when the frame's size doesn't
 function AlignmentGridMixin:OnShow()
     self:RegisterEvent('UI_SCALE_CHANGED')
     self:RegisterEvent('DISPLAY_SIZE_CHANGED')
-
     ParentAddon.RegisterCallback(self, 'ALIGNMENT_GRID_ENABLED', 'UpdateLines')
     ParentAddon.RegisterCallback(self, 'ALIGNMENT_GRID_SPACING_CHANGED', 'UpdateLines')
-
     self:UpdateLines()
 end
 
 function AlignmentGridMixin:OnHide()
     self:UnregisterEvent('UI_SCALE_CHANGED')
     self:UnregisterEvent('DISPLAY_SIZE_CHANGED')
-
     ParentAddon.UnregisterCallback(self, 'ALIGNMENT_GRID_ENABLED')
     ParentAddon.UnregisterCallback(self, 'ALIGNMENT_GRID_SPACING_CHANGED')
-
     self:ClearLines()
 end
 
--- showing draws it, so changes while hidden wait for that
 function AlignmentGridMixin:UpdateLines()
+
     if not self:IsVisible() then
         return
     end
@@ -109,9 +82,6 @@ function AlignmentGridMixin:PaintLines()
     local width, height = Addon:GetScreenPixelSize()
     local screenLines = AlignmentGrid:GetScreenLines(width, height)
     local gridLines = AlignmentGrid:GetGridLines(width, height, ParentAddon:GetAlignmentGridSpacing())
-
-    -- a size read can lay frames out, which can run OnSizeChanged and so
-    -- this, right here. clearing after keeps that from doubling the lines
     self:ClearLines()
 
     for _, x in ipairs(screenLines.xs) do
@@ -122,7 +92,6 @@ function AlignmentGridMixin:PaintLines()
         self:PaintLine(self.screenLinePool, false, Addon:KeepPixelLineOnScreen(y, height), pixel)
     end
 
-    -- the center, and any line landing on an edge, are drawn already
     for _, x in ipairs(gridLines.xs) do
         if not tContains(screenLines.xs, x) then
             self:PaintLine(self.gridLinePool, true, x, pixel)
@@ -136,10 +105,8 @@ function AlignmentGridMixin:PaintLines()
     end
 end
 
--- at: in pixels, from the left for a vertical line, else from the bottom
 function AlignmentGridMixin:PaintLine(pool, vertical, at, pixel)
     local line = pool:Acquire()
-
     Addon:PlacePixelLine(line, self, vertical, at, pixel)
     line:Show()
 end
@@ -149,12 +116,6 @@ function AlignmentGridMixin:ClearLines()
     self.gridLinePool:ReleaseAll()
 end
 
---------------------------------------------------------------------------------
--- Exports
---------------------------------------------------------------------------------
-
 Addon.AlignmentGrid = AlignmentGrid
 Addon.AlignmentGridMixin = AlignmentGridMixin
-
--- for shell.xml: only newer clients' xml can name a mixin on the addon table
 DominosConfigModeAlignmentGridMixin = AlignmentGridMixin

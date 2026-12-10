@@ -1,8 +1,6 @@
 local AddOnFolderName = ...
 local private = select(2, ...)
-
 local L = LibStub("AceLocale-3.0"):GetLocale(AddOnFolderName)
-
 private.Preferences.DefaultValues.profile.DisabledIntegrations.Anima = false;
 private.Preferences.DisabledIntegrations.Anima = {
     type = "toggle",
@@ -10,10 +8,8 @@ private.Preferences.DisabledIntegrations.Anima = {
     order = 120,
     width = "double",
 }
-
 private.currencyIds["Anima"] = 1813
 private.currencyIndexes[private.currencyIds.Anima] = true
-
 local animaBonusIds = {
     [7195] = {currencyId = private.currencyIds.Anima, amount = 50,  toMax = 1050},
     [7196] = {currencyId = private.currencyIds.Anima, amount = 100, toMax = 1000},
@@ -25,6 +21,7 @@ local animaBonusIds = {
 }
 
 local function CheckAnimaBonusIds(tooltip, itemId, itemLink, currentUpgrade, maxUpgrade, bonusIds)
+
     if private.DB.profile.DisabledIntegrations.Anima then
         private.Debug("Anima integration is disabled");
 
@@ -33,17 +30,18 @@ local function CheckAnimaBonusIds(tooltip, itemId, itemLink, currentUpgrade, max
 
     for i = 1, #bonusIds do
         private.Debug("Checking Anima bonus IDs for", bonusIds[i]);
-
         local bonusInfo = animaBonusIds[bonusIds[i]]
 
         if bonusInfo ~= nil then
             private.Debug(bonusIds[i], "matched an Anima bonus ID");
             private.HandleCurrency(tooltip, currentUpgrade, maxUpgrade, bonusInfo)
+
             return true
         end
     end
 
     private.Debug(itemId, "did not match an Anima bonus ID");
+
     return false
 end
 

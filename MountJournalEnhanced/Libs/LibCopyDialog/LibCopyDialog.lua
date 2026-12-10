@@ -1,11 +1,8 @@
-
 assert(LibStub, "LibStub is not installed!")
-
 local LibName = "LibCopyDialog"
 local MINOR = 3
 local LCD = LibStub:NewLibrary(LibName, MINOR)
 if not LCD then return end
-
 local initDialog, defaultLabel
 
 local function SetupLocale(locale)
@@ -40,7 +37,6 @@ local function SetupLocale(locale)
 end
 
 initDialog = function(closeLabel)
-
     local dialogIsVisible = false
     StaticPopupDialogs["LIB_COPY_DIALOG"] = {
         text = "%s",
@@ -53,9 +49,11 @@ initDialog = function(closeLabel)
         EditBoxOnEnterPressed = function(editBox)
             editBox:GetParent():Hide()
         end,
+
         EditBoxOnEscapePressed = function(editBox)
             editBox:GetParent():Hide()
         end,
+
         OnShow = function(dialog, data)
             dialogIsVisible = true
             local editBox = dialog.editBox or dialog:GetEditBox()
@@ -63,6 +61,7 @@ initDialog = function(closeLabel)
             if not editBox.HookedByLibCopyDialog then
                 editBox.HookedByLibCopyDialog = true
                 editBox:HookScript("OnKeyDown", function(_, key)
+
                     if dialogIsVisible and IsControlKeyDown() and key == "C" then
                         C_Timer.After(0.1, function()
                             dialog:Hide()
@@ -74,7 +73,6 @@ initDialog = function(closeLabel)
             editBox:SetMultiLine(true)
             editBox:SetText(data or "")
             editBox:HighlightText()
-
             C_Timer.After(0, function()
                 local _,_,_, height = editBox:GetRect()
                 editBox:SetHeight(height)
@@ -86,7 +84,6 @@ initDialog = function(closeLabel)
                 _G[editBox:GetName().."Left"]:Hide()
                 _G[editBox:GetName().."Right"]:Hide()
                 _G[editBox:GetName().."Mid"]:Hide()
-
                 editBox.layoutType = "TooltipDefaultLayout"
                 editBox.NineSlice = CreateFrame("Frame", nil, editBox, "NineSlicePanelTemplate")
                 editBox.NineSlice:SetFrameLevel(editBox:GetFrameLevel())
@@ -95,6 +92,7 @@ initDialog = function(closeLabel)
                 editBox:SetTextInsets(5, 5, 5, 5)
             end
         end,
+
         OnHide = function(dialog)
             dialogIsVisible = false
             local editBox = dialog.editBox or dialog:GetEditBox()
@@ -113,6 +111,7 @@ end
 
 EventRegistry:RegisterCallback("SetItemRef", function(_, linkData, linkText)
     local _, linkType, copyText = string.split(":", linkData, 3)
+
     if linkType == LibName then
         LCD:Open(copyText or linkText)
     end

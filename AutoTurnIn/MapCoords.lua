@@ -1,6 +1,5 @@
 local _, ptable = ...
 local L = ptable.L
-
 local updater
 local coordOverlay, coordMouse, coordPlayer
 local coordMiniMap
@@ -19,22 +18,28 @@ local function SecureCall(func, ...)
 end
 
 local function IsWorldMapShown()
+
     if not WorldMapFrame then
         return false
     end
+
     local shown = SecureCall(WorldMapFrame.IsShown, WorldMapFrame)
+
     if IsSecretValue(shown) then
         return nil
     end
+
     return not not shown
 end
 
 local function GetMouseCoord()
+
     if not WorldMapFrame then
         return nil, nil
     end
 
     local adjustedX, adjustedY = SecureCall(WorldMapFrame.GetNormalizedCursorPosition, WorldMapFrame)
+
     if IsSecretValue(adjustedX) or IsSecretValue(adjustedY) then
         return nil, nil
     end
@@ -48,16 +53,19 @@ end
 
 local function GetPlayerCoord()
     local map = C_Map.GetBestMapForUnit("player")
+
     if IsSecretValue(map) or not map then
         return nil, nil
     end
 
     local pos = C_Map.GetPlayerMapPosition(map, "player")
+
     if IsSecretValue(pos) or not pos then
         return nil, nil
     end
 
     local x, y = pos:GetXY()
+
     if IsSecretValue(x) or IsSecretValue(y) or not x or not y then
         return nil, nil
     end
@@ -68,6 +76,7 @@ end
 -- 坐标条不再挂到 WorldMapFrame 下面：插件在地图框体下建子框，会把那张框体连带标脏，
 -- 之后所有指针和 AreaPOI 提示都在污染上下文里执行。这里改成挂 UIParent，靠锚点定位。
 local function EnsureMapOverlay()
+
     if coordOverlay then
         return
     end
@@ -76,17 +85,16 @@ local function EnsureMapOverlay()
     coordOverlay:SetSize(260, 16)
     coordOverlay:SetFrameStrata("FULLSCREEN_DIALOG")
     coordOverlay:Hide()
-
     coordMouse = coordOverlay:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     coordMouse:SetPoint("LEFT", coordOverlay, "LEFT", 0, 0)
     coordMouse:SetJustifyH("LEFT")
-
     coordPlayer = coordOverlay:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     coordPlayer:SetPoint("RIGHT", coordOverlay, "RIGHT", 0, 0)
     coordPlayer:SetJustifyH("RIGHT")
 end
 
 local function AnchorMapOverlay()
+
     if overlayAnchored or not coordOverlay or not WorldMapFrame then
         return
     end
@@ -98,6 +106,7 @@ local function AnchorMapOverlay()
 end
 
 local function EnsureMinimapString()
+
     if coordMiniMap or not Minimap then
         return
     end
@@ -109,25 +118,30 @@ end
 
 local function UpdateMapCoords()
     local shown = IsWorldMapShown()
+
     if shown == false then
         if coordOverlay and coordOverlay:IsShown() then
             coordOverlay:Hide()
         end
+
         return
     end
 
     EnsureMapOverlay()
     AnchorMapOverlay()
+
     if not coordOverlay:IsShown() then
         coordOverlay:Show()
     end
 
     local mx, my = GetMouseCoord()
+
     if mx and my then
         coordMouse:SetText(string.format(L["cursor = %04.1f / %04.1f"], mx, my))
     end
 
     local px, py = GetPlayerCoord()
+
     if px and py then
         coordPlayer:SetText(string.format(L["you = %04.1f / %04.1f"], px, py))
     end
@@ -135,11 +149,13 @@ end
 
 local function UpdateMinimapCoords()
     local px, py = GetPlayerCoord()
+
     if not (px and py) then
         return
     end
 
     EnsureMinimapString()
+
     if not coordMiniMap then
         return
     end
@@ -149,12 +165,14 @@ end
 
 local function OnCoordUpdate(_, elapsed)
     elapsedSinceLast = elapsedSinceLast + elapsed
+
     if elapsedSinceLast < 0.1 then
         return
     end
-    elapsedSinceLast = 0
 
+    elapsedSinceLast = 0
     local profile = AutoTurnIn.db and AutoTurnIn.db.profile
+
     if not profile then
         return
     end
@@ -164,9 +182,11 @@ local function OnCoordUpdate(_, elapsed)
         if coordOverlay and coordOverlay:IsShown() then
             coordOverlay:Hide()
         end
+
         if coordMiniMap and coordMiniMap:IsShown() then
             coordMiniMap:Hide()
         end
+
         return
     end
 
@@ -184,6 +204,7 @@ local function OnCoordUpdate(_, elapsed)
 end
 
 local function EnsureUpdater()
+
     if updater then
         return
     end
@@ -193,10 +214,12 @@ local function EnsureUpdater()
 end
 
 function AutoTurnIn:SwitchMapCoords(flag)
+
     if not flag then
         if coordOverlay and coordOverlay:IsShown() then
             coordOverlay:Hide()
         end
+
         return
     end
 
@@ -205,15 +228,18 @@ function AutoTurnIn:SwitchMapCoords(flag)
 end
 
 function AutoTurnIn:SwitchMiniMapCoords(flag)
+
     if not flag then
         if coordMiniMap and coordMiniMap:IsShown() then
             coordMiniMap:Hide()
         end
+
         return
     end
 
     EnsureUpdater()
     UpdateMinimapCoords()
+
     if coordMiniMap then
         coordMiniMap:Show()
     end

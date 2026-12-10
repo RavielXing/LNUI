@@ -1,6 +1,4 @@
-
 local addonTable = select(2, ...)
-
 SyndicatorOfflineListSearchMixin = {}
 
 function SyndicatorOfflineListSearchMixin:OnLoad()
@@ -10,8 +8,10 @@ function SyndicatorOfflineListSearchMixin:OnLoad()
 end
 
 function SyndicatorOfflineListSearchMixin:OnUpdate()
+
   for details in pairs(self.pending) do
     local result = addonTable.Search.CheckItem(details, self.searchTerm)
+
     if result == true then
       table.insert(self.matching, details)
       self.pending[details] = nil
@@ -31,8 +31,10 @@ function SyndicatorOfflineListSearchMixin:Stop()
 end
 
 function SyndicatorOfflineListSearchMixin:StartSearch(baseInfoItems, text, finishedCallback)
+
   if text == "" then
     finishedCallback(baseInfoItems)
+
     return
   end
 
@@ -40,6 +42,7 @@ function SyndicatorOfflineListSearchMixin:StartSearch(baseInfoItems, text, finis
 
   for index, item in ipairs(baseInfoItems) do
     item.index = index
+
     if item.itemLink ~= nil then
       table.insert(self.list, item)
     end
@@ -47,12 +50,12 @@ function SyndicatorOfflineListSearchMixin:StartSearch(baseInfoItems, text, finis
 
   self.pending = {}
   self.matching = {}
-
   self.searchTerm = text
   self.finishedCallback = finishedCallback or function(matches) end
 
   for _, details in ipairs(self.list) do
     local result = addonTable.Search.CheckItem(details, self.searchTerm)
+
     if result == nil then
       self.pending[details] = true
     elseif result then

@@ -1,31 +1,26 @@
 local AddonName, KeystoneLoot = ...;
-
 KeystoneLoot.Voidcore = {};
-
 local Voidcore = KeystoneLoot.Voidcore;
 local DB = KeystoneLoot.DB;
 local Query = KeystoneLoot.Query;
 local Character = KeystoneLoot.Character;
-
-local itemChest; 
-
+local itemChest;
 local OTHER_SLOT = 14;
-
 local MIRROR_ITEMS = {
-    [249806] = 260235 
+    [249806] = 260235
 };
-
 local EXCLUDED_ITEMS = {
-    [151299] = true, 
-    [260235] = true, 
-    [258045] = true, 
-    [281227] = true, 
-    [275937] = true, 
-    [275938] = true, 
+    [151299] = true,
+    [260235] = true,
+    [258045] = true,
+    [281227] = true,
+    [275937] = true,
+    [275938] = true,
 };
 
 local function MatchesSpec(item, classId, specId)
     local specs = item.classes[classId];
+
     if (not specs) then
         return false;
     end
@@ -41,6 +36,7 @@ end
 
 function Voidcore:IsEligible(itemId)
     local item = Query:GetItemInfo(itemId);
+
     if (not item) then
         return false;
     end
@@ -54,6 +50,7 @@ end
 
 function Voidcore:IsUsed(itemId)
     local voidcores = DB:Get("voidcore");
+
     return voidcores ~= nil and voidcores[itemId] == true;
 end
 
@@ -61,14 +58,15 @@ function Voidcore:SetUsed(itemId, value)
     local voidcores = DB:Get("voidcore") or {};
     voidcores[itemId] = value or nil;
     DB:Set("voidcore", voidcores);
-
     local mirror = MIRROR_ITEMS[itemId];
+
     if (mirror) then
         self:SetUsed(mirror, value or nil);
     end
 end
 
 local function GetLootTable(source)
+
     if (source.challengeModeId) then
         for _, dungeon in ipairs(Query:GetDungeons()) do
             if (dungeon.challengeModeId == source.challengeModeId) then
@@ -87,11 +85,13 @@ local function GetLootTable(source)
 end
 
 local function GetItemChest(itemId)
+
     if (not itemChest) then
         itemChest = {};
 
         for chestItemId, source in pairs(KeystoneLoot.VoidcoreDatabase) do
             local lootTable = GetLootTable(source);
+
             if (lootTable) then
                 for _, id in ipairs(lootTable) do
                     itemChest[id] = chestItemId;
@@ -105,11 +105,13 @@ end
 
 function Voidcore:GetSourceItems(chestItemId, specId)
     local source = KeystoneLoot.VoidcoreDatabase[chestItemId];
+
     if (not source) then
         return {};
     end
 
     local lootTable = GetLootTable(source);
+
     if (not lootTable) then
         return {};
     end
@@ -120,6 +122,7 @@ function Voidcore:GetSourceItems(chestItemId, specId)
     for _, itemId in ipairs(lootTable) do
         if (self:IsEligible(itemId)) then
             local item = Query:GetItemInfo(itemId);
+
             if (item and MatchesSpec(item, classId, specId)) then
                 table.insert(results, itemId);
             end
@@ -130,6 +133,7 @@ function Voidcore:GetSourceItems(chestItemId, specId)
 end
 
 function Voidcore:ResetSource(candidates)
+
     for _, itemId in ipairs(candidates) do
         self:SetUsed(itemId, nil);
     end
@@ -137,6 +141,7 @@ end
 
 function Voidcore:ImportSimc()
     local simcData = SimulationCraftDB.char and SimulationCraftDB.char[UnitName("player") .. " - " .. GetRealmName()];
+
     if (not simcData or not simcData.bonusRolls) then
         return;
     end
@@ -151,18 +156,18 @@ function Voidcore:ImportSimc()
 end
 
 function Voidcore:OnBonusRoll(itemId)
+
     if (not self:IsEligible(itemId)) then
         return;
     end
 
     self:SetUsed(itemId, true);
-
     local chestItemId = GetItemChest(itemId);
+
     if (not chestItemId) then
         return;
     end
 
-    
     local candidates = self:GetSourceItems(chestItemId, Character:GetLootSpecId());
 
     for _, candidateId in ipairs(candidates) do

@@ -1,17 +1,10 @@
 local MASQUE, Core = ...
-
 local pairs = pairs
-
 local LIB_ACR = Core.LIB_ACR
-
 local CRLF = Core.CRLF
-
 local L = Core.Locale
-
 local Skins, SkinList, SkinOrder = Core.Skins, Core.SkinList, Core.SkinOrder
-
 local DEFAULT_SKIN_ID = Core.DEFAULT_SKIN_ID
-
 local Setup = Core.Setup
 
 local function GetOption(Info)
@@ -63,6 +56,7 @@ local function GetDisabled(Info)
 end
 
 local function SetDisabled(Info, Value)
+
 	if Value then
 		Info.arg:__Disable()
 	else
@@ -79,6 +73,7 @@ end
 
 local function GetDisabledParent(Info)
 	local Parent = Info.arg.Parent
+
 	return Parent and Parent.db.Disabled
 end
 
@@ -94,6 +89,7 @@ local function GetHidden(Info)
 	end
 
 	local Skin = Skins[Info.arg.db.SkinID] or Core.DEFAULT_SKIN
+
 	return Skin[Layer].Hide
 end
 
@@ -424,17 +420,13 @@ function Setup.Skins(self)
 			},
 		},
 	}
-
 	local args = Options.args
-
 	local Global = self.GetGroup()
 	args.Global = GetOptions(Global, 2)
-
 	local Addons = Global.SubList
 
 	for aID, aObj in pairs(Addons) do
 		args[aID] = GetOptions(aObj)
-
 		local aargs = args[aID].args
 		local Groups = aObj.SubList
 
@@ -444,10 +436,8 @@ function Setup.Skins(self)
 	end
 
 	self.Options.args.Skins = Options
-
 	local Path = "Skins"
 	self:AddOptionsPanel(Path, self.LIB_ACD:AddToBlizOptions(MASQUE, L["Skin Settings"], MASQUE, Path))
-
 	Setup.Skins = nil
 end
 
@@ -455,7 +445,6 @@ Core.GetOptions = GetOptions
 
 function Core:UpdateSkinOptions(obj, Delete)
 	if Setup.Skins then return end
-
 	local ID, Addon, Group = obj.ID, obj.Addon, obj.Group
 	local args = self.Options.args.Skins.args
 

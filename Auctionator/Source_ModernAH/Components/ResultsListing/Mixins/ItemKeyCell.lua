@@ -7,7 +7,6 @@ end
 function AuctionatorItemKeyCellTemplateMixin:Populate(rowData, index)
   AuctionatorCellMixin.Populate(self, rowData, index)
   self.UpdateTooltip = nil
-
   self.Text:SetText(rowData.itemName or "")
 
   if rowData.iconTexture ~= nil then
@@ -19,8 +18,7 @@ function AuctionatorItemKeyCellTemplateMixin:Populate(rowData, index)
 end
 
 function AuctionatorItemKeyCellTemplateMixin:OnEnter()
-  -- Process itemLink directly (as bug in Blizz code prevents potions with a
-  -- quality rating having their tooltip show)
+
   if self.rowData.itemLink and not Auctionator.Utilities.IsPetLink(self.rowData.itemLink) then
     GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
     GameTooltip:SetHyperlink(self.rowData.itemLink)
@@ -28,14 +26,17 @@ function AuctionatorItemKeyCellTemplateMixin:OnEnter()
   else
     AuctionHouseUtil.LineOnEnterCallback(self, self.rowData)
   end
+
   AuctionatorCellMixin.OnEnter(self)
 end
 
 function AuctionatorItemKeyCellTemplateMixin:OnLeave()
+
   if self.rowData.itemLink ~= nil and not Auctionator.Utilities.IsPetLink(self.rowData.itemLink) then
     GameTooltip:Hide()
   else
     AuctionHouseUtil.LineOnLeaveCallback(self, self.rowData)
   end
+
   AuctionatorCellMixin.OnLeave(self)
 end

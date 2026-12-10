@@ -3,21 +3,15 @@ local frameFactory = CreateFrameFactory();
 
 local function PoolReset(pool, region, new)
 	region:SetToDefaults();
-
-	
 	region:Hide();
 end
 
 local function TemplatePoolReset(pool, region, new, template)
 	PoolReset(pool, region, new);
-
-	
-	
-	
-	
 	local cache = frameFactory:GetTemplateInfoCache();
 	local templateInfo = cache:GetTemplateInfo(template);
 	local width, height = templateInfo.width, templateInfo.height;
+
 	if width ~= 0 and height ~= 0 then
 		region:SetSize(width, height);
 	end
@@ -29,38 +23,25 @@ local fontStringPool = CreateFontStringPool(frameDummy, "ARTWORK", 7, nil, PoolR
 local function AcquireFrame(compositor, parent, frameTypeOrTemplate, resetFunc)
 	local frame, new = frameFactory:Create(parent, frameTypeOrTemplate, resetFunc);
 	table.insert(compositor.attachments, frame);
-
-	
 	frame:SetParent(parent);
-	
-	
 	frame:SetFrameStrata(parent:GetFrameStrata());
 	frame:Show();
 
 	return frame;
 end
 
-
-
-
-
 local function SetRegionToDefaults(region)
 	region:SetToDefaults();
-
-	
-	
 	region:SetSize(1,1);
 end
 
 local function SetTextureToDefaults(texture)
 	SetRegionToDefaults(texture);
-
 	texture:SetDrawLayer("ARTWORK");
 end
 
 local function SetFontStringToDefaults(fontString)
 	SetRegionToDefaults(fontString);
-
 	fontString:SetFontObject("GameFontHighlight");
 	fontString:SetTextColor(1,1,1,1);
 	fontString:SetWidth(150);
@@ -83,13 +64,11 @@ end
 
 local function SetStatusBarToDefaults(statusBar)
 	SetFrameToDefaults(statusBar);
-
 	statusBar:SetColorFill(1,1,1,1);
 end
 
 local function SetEditBoxToDefaults(editBox)
 	SetFrameToDefaults(editBox);
-
 	editBox:SetFontObject("GameFontHighlight");
 	editBox:SetTextColor(1,1,1,1);
 	editBox:SetWidth(150);
@@ -105,11 +84,10 @@ end
 
 local configurationTbls = {};
 local defaultConfigurationTbl = nil;
-
 do
 	local function CreateConfigurationTbl(defaultFunc, factory, disallowedFunctions, redirectFunctions)
 		return {
-			defaultFunc = defaultFunc, 
+			defaultFunc = defaultFunc,
 			factory = factory,
 			disallowedFunctions = disallowedFunctions,
 			redirectFunctions = redirectFunctions,
@@ -127,25 +105,23 @@ do
 	local function AttachTexture(compositor, parent)
 		return compositor:AttachTexture(parent);
 	end
-	
+
 	local function AttachFontString(compositor, parent)
 		return compositor:AttachFontString(parent);
 	end
-	
+
 	local function AttachFrame(compositor, parent, frameType)
 		return compositor:AttachFrame(parent, frameType);
 	end
-	
+
 	local function AttachTemplate(compositor, parent, template)
 		return compositor:AttachTemplate(parent, template);
 	end
 
-	local regionRedirectFunctions = 
+	local regionRedirectFunctions =
 	{
 	};
-
-	
-	local frameRedirectFunctions = 
+	local frameRedirectFunctions =
 	{
 		["NewTicker"] = NewTicker,
 		["AttachTexture"] = AttachTexture,
@@ -153,21 +129,13 @@ do
 		["AttachFrame"] = AttachFrame,
 		["AttachTemplate"] = AttachTemplate,
 	};
-
 	local regionDisallowedFunctions = tInvert(
 	{
 	});
-	
 	local fontStringDisallowedFunctions = tInvert(
 	{
 		"SetFont",
 	});
-
-	
-
-
-
-
 	local frameDisallowedFunctions = tInvert(
 	{
 		"SetForbidden",
@@ -177,7 +145,6 @@ do
 		"CreateAnimationGroup",
 		"CreateLine",
 	});
-	
 	SetOriginalMetatable(frameDummy:CreateTexture());
 	SetOriginalMetatable(frameDummy:CreateFontString());
 	SetOriginalMetatable(frameDummy);
@@ -185,13 +152,7 @@ do
 	SetOriginalMetatable(CreateFrame("CheckButton"));
 	SetOriginalMetatable(CreateFrame("StatusBar"));
 	SetOriginalMetatable(CreateFrame("EditBox"));
-
 	defaultConfigurationTbl = CreateConfigurationTbl(SetFrameToDefaults, frameFactory, frameDisallowedFunctions, frameRedirectFunctions);
-	
-	
-
-
-
 	SetupConfigurationTbl("Texture", SetTextureToDefaults, texturePool, regionDisallowedFunctions, regionRedirectFunctions);
 	SetupConfigurationTbl("FontString", SetFontStringToDefaults, fontStringPool, fontStringDisallowedFunctions, regionRedirectFunctions);
 	SetupConfigurationTbl("Frame", SetFrameToDefaults, frameFactory, frameDisallowedFunctions, frameRedirectFunctions);
@@ -203,6 +164,7 @@ end
 
 local function GetConfigurationTbl(region)
 	local objType = region:GetObjectType();
+
 	return configurationTbls[objType] or defaultConfigurationTbl;
 end
 
@@ -218,8 +180,9 @@ local function GetFactory(region)
 	return GetConfigurationTbl(region).factory;
 end
 
-local function GetOriginalMetatable(region)	
+local function GetOriginalMetatable(region)
 	local objType = region:GetObjectType();
+
 	if not originalMetatables[objType] then
 		SetOriginalMetatable(region);
 	end
@@ -236,103 +199,58 @@ local function ConfigureMetatable(compositor, region)
 	local originalMetatable = GetOriginalMetatable(region);
 	local disallowedFunctions = configTbl.disallowedFunctions;
 	local redirectFunctions = configTbl.redirectFunctions;
-
-	
-
-
-
-
 	local values = {};
-
-	local metatable = 
+	local metatable =
 	{
 		__index = function(tbl, key)
+
 			if disallowedFunctions[key] then
 				assertsafe(false, string.format("Use of function '%s' is disallowed. (Index)", key));
+
 				return function()
 					assertsafe(false, string.format("Use of function '%s' is disallowed (Call).", key));
 				end
 			end
 
-			
-
-
-
 			local value = values[key];
+
 			if value ~= nil then
 				return value;
 			end
-			
-			
-
-
-
 
 			local originalValue = rawget(region, key);
+
 			if originalValue ~= nil then
 				rawset(values, key, originalValue);
+
 				return originalValue;
 			end
 
-			
 			return originalMetatable.__index[key];
 		end,
 
 		__newindex = values,
 	};
 
-	
 	for key, func in pairs(redirectFunctions) do
 		values[key] = function(...)
-			
-			
 			return func(compositor, ...);
 		end;
 	end
 
-	
 	setmetatable(region, metatable);
-
 	table.insert(compositor.replacedMetatables, region);
 
 	return region;
 end
 
 KSLCompositorMixin = {};
-
-do 
-	
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-	
+do
 	function KSLCompositorMixin:Init(target)
 		self.replacedMetatables = {};
 		self.attachments = {};
 		self.target = target;
-	
 		ConfigureMetatable(self, target);
-
-		
-
-
-
-
-		
 	end
 end
 
@@ -341,6 +259,7 @@ function KSLCompositorMixin:GetBase()
 end
 
 function KSLCompositorMixin:ClearTicker()
+
 	if self.ticker then
 		self.ticker:Cancel();
 		self.ticker = nil;
@@ -355,22 +274,14 @@ end
 local function Configure(compositor, region, parent)
 	local defaultFunc = GetDefaultFunc(region);
 	defaultFunc(region);
-
 	ConfigureMetatable(compositor, region);
 end
 
 function KSLCompositorMixin:CreateWithPool(parent, pool, defaultFunc, configFunc)
 	local region = pool:Acquire();
 	table.insert(self.attachments, region);
-
 	region:SetParent(parent);
-
-	
-
-
-
 	Configure(self, region, parent);
-
 	region:Show();
 
 	return region;
@@ -387,27 +298,21 @@ end
 function KSLCompositorMixin:AttachFrame(parent, frameType)
 	local frame = AcquireFrame(self, parent, frameType, PoolReset);
 	Configure(self, frame, parent);
+
 	return frame;
 end
 
-
-
-
-
-
-
 function KSLCompositorMixin:AttachTemplate(parent, template)
-	
-	
-	
-	
+
 	local function Reset(pool, region, new)
 		TemplatePoolReset(pool, region, new, template);
 	end
+
 	return AcquireFrame(self, parent, template, Reset);
 end
 
 local function ReleaseAttachments(compositor)
+
 	for index, region in ipairs(compositor.attachments) do
 		local factory = GetFactory(region);
 		factory:Release(region);
@@ -426,19 +331,18 @@ function KSLCompositorMixin:Clear()
 	end
 
 	ReleaseAttachments(self);
-
 	self.attachments = {};
 	self.replacedMetatables = {self.target};
 end
 
 local function SecureDetach(compositor)
 	compositor:ClearTicker();
-	
+
 	for index, region in ipairs(compositor.replacedMetatables) do
 		RestoreOriginalMetatable(region);
 	end
-	compositor.replacedMetatables = {};
 
+	compositor.replacedMetatables = {};
 	ReleaseAttachments(compositor);
 end
 
@@ -452,5 +356,6 @@ function KSLCreateCompositor(target)
 	local tbl = {};
 	setmetatable(tbl, KSLCompositorMixin);
 	tbl:Init(target);
+
 	return tbl;
 end

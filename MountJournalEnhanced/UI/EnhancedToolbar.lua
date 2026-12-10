@@ -1,8 +1,6 @@
 local _, ADDON = ...
-
 local buttonList = {}
 local renderToolbar
-
 do
     local options
 
@@ -27,17 +25,21 @@ do
     end
 
     local defaults = CopyTable(options)
+
     for key in pairs(defaults) do
         defaults[key] = true
     end
+
     ADDON:RegisterUISetting('toolbarButtons',
         defaults,
         ADDON.L.SETTING_SHOW_TOOLBAR_BUTTONS,
         function()
+
             if ADDON.initialized then
                 renderToolbar()
             end
         end,
+
         options
     )
 end
@@ -45,7 +47,6 @@ end
 renderToolbar = function()
     local lastButton
     local activeCount = 0
-
     local names = GetKeysArray(buttonList)
     table.sort(names)
 
@@ -56,11 +57,11 @@ renderToolbar = function()
             local shouldShow = ADDON.settings.ui.toolbarButtons[index]
             shouldShow = shouldShow or nil == shouldShow
             button:SetShown(shouldShow)
+
             return shouldShow
         end, true)
 
         if #group > 0 then
-
             group[#group]:ClearAllPoints()
 
             if lastButton then
@@ -97,12 +98,12 @@ function ADDON.UI:RegisterToolbarGroup(name, ...)
 end
 
 ADDON.Events:RegisterCallback("loadUI", function()
+
     if MountJournal.SummonRandomFavoriteSpellFrame then
         if InCombatLockdown() then
             local placeholder = CreateFrame("Frame", nil, MountJournal)
             placeholder:SetSize(33.000026,33.000026)
             ADDON.UI:RegisterToolbarGroup("00-random-mount", placeholder)
-
             ADDON.Events:RegisterFrameEventAndCallback("PLAYER_REGEN_ENABLED", function()
                 ADDON.Events:UnregisterCallback("PLAYER_REGEN_ENABLED", 'toolbar')
                 placeholder:Hide()

@@ -1,4 +1,3 @@
--- Locale
 local AceLocale = LibStub:GetLibrary("AceLocale-3.0");
 local AL = AceLocale:NewLocale("RareScanner", "enUS", true, true);
 
@@ -3891,15 +3890,13 @@ AL["ZONE_318"] = "%s (Undead side)"
 AL["ZONE_943"] = "%s (Warfront)"
 AL["ZONES_FILTER"] = "Zone filters"
 AL["ZONES_FILTERS_SEARCH_DESC"] = "Type the name of the zone to filter the list below"
-
-	-- CONTINENT names
 	AL["ZONES_CONTINENT_LIST"] = {
-		[9999] = "Class Halls"; --Class Halls
-		[9998] = "Darkmoon Island"; --Darkmoon Island
-		[9997] = "Dungeons/Scenarios"; --Dungeons/Scenarios
-		[9996] = "Raids"; --Raids
-		[9995] = "Unknown"; --Unknown
-		[9994] = "Expedition islands"; --Expedition islands
-		[9993] = "Delves"; --Delves
+		[9999] = "Class Halls"; 
+		[9998] = "Darkmoon Island"; 
+		[9997] = "Dungeons/Scenarios"; 
+		[9996] = "Raids"; 
+		[9995] = "Unknown"; 
+		[9994] = "Expedition islands"; 
+		[9993] = "Delves"; 
 	}
 end

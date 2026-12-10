@@ -1,21 +1,15 @@
-
 local _, ns = ...
 local L = ns.locale
-
 local Class = ns.Class
 local Group = ns.Group
 local Map = ns.Map
-
 local Collectible = ns.node.Collectible
 local Node = ns.node.Node
 local Quest = ns.node.Quest
-
 local Achievement = ns.reward.Achievement
 local Pet = ns.reward.Pet
 local Transmog = ns.reward.Transmog
-
 ns.expansion = 8
-
 ns.groups.ASSAULT_EVENT = Group('assault_events', 'peg_yw')
 ns.groups.BOW_TO_YOUR_MASTERS = Group('bow_to_your_masters', 1850548, {
     defaults = ns.GROUP_HIDDEN,
@@ -163,8 +157,8 @@ ns.groups.NAZJA_SAFARI = Group('nazja_safari', 2267049, {
     defaults = ns.GROUP_HIDDEN,
     achievement = 13694
 })
-
 ns.addon:RegisterEvent('QUEST_ACCEPTED', function(_, _, id)
+
     if id == 56540 then
         ns.Debug('Vale assaults unlock detected')
         C_Timer.After(1, function() ns.addon:Refresh() end)
@@ -173,6 +167,7 @@ end)
 
 ns.addon:RegisterEvent('QUEST_WATCH_UPDATE', function(_, index)
     local info = C_QuestLog.GetInfo(index)
+
     if info and info.questID == 56376 then
         ns.Debug('Uldum assaults unlock detected')
         C_Timer.After(1, function() ns.addon:Refresh() end)
@@ -180,8 +175,8 @@ ns.addon:RegisterEvent('QUEST_WATCH_UPDATE', function(_, index)
 end)
 
 ns.addon:RegisterEvent('UNIT_SPELLCAST_SUCCEEDED', function(...)
-
     local _, source, _, spellID = ...
+
     if source == 'player' and spellID == 293775 then
         C_Timer.After(1, function() ns.addon:Refresh() end)
     end
@@ -195,12 +190,10 @@ local TimedEvent = Class('TimedEvent', Quest, {
 })
 
 function TimedEvent:PrerequisiteCompleted()
-
     return C_TaskQuest.GetQuestTimeLeftMinutes(self.quest[1])
 end
 
 ns.node.TimedEvent = TimedEvent
-
 ns.node.Supply = Class('Supply', Node, {
     icon = 'star_chest_g',
     scale = 1.5,
@@ -211,20 +204,17 @@ ns.node.Supply = Class('Supply', Node, {
     rewards = {Achievement({id = 12572})},
     group = ns.groups.SUPPLY
 })
-
 ns.node.SecretSupply = Class('SecretSupply', ns.node.Supply, {
     icon = 'star_chest_b',
     group = ns.groups.SECRET_SUPPLY,
     label = L['secret_supply_chest'],
     note = L['secret_supply_chest_note']
 })
-
 ns.node.Coffer = Class('Coffer', Node, {
     icon = 'star_chest_g',
     scale = 1.5,
     group = ns.groups.COFFERS
 })
-
 local VisionsMap = Class('VisionsMap', Map)
 
 function VisionsMap:Prepare()
@@ -235,8 +225,10 @@ end
 
 function VisionsMap:CanDisplay(node, coord, minimap)
     local assault = node.assault
+
     if assault then
         assault = type(assault) == 'number' and {assault} or assault
+
         for i = 1, #assault + 1, 1 do
             if i > #assault then return false end
             if assault[i] == self.assault then break end
@@ -247,7 +239,6 @@ function VisionsMap:CanDisplay(node, coord, minimap)
 end
 
 ns.VisionsMap = VisionsMap
-
 local WarfrontMap = Class('WarfrontMap', Map)
 
 function WarfrontMap:CanDisplay(node, coord, minimap)
@@ -257,26 +248,23 @@ function WarfrontMap:CanDisplay(node, coord, minimap)
         local faction = (state == 1 or state == 2) and 'Alliance' or 'Horde'
         if faction ~= node.controllingFaction then return false end
     end
+
     return Map.CanDisplay(self, node, coord, minimap)
 end
 
 ns.WarfrontMap = WarfrontMap
-
 local Squirrel = Class('Squirrel', Collectible, {
     group = ns.groups.SQUIRRELS,
     icon = 237182,
     note = L['squirrels_note']
 })
-
 ns.node.Squirrel = Squirrel
-
 local Battle_Safari = Class('Battle_Safari', Collectible,
     {icon = 'paw_g', group = ns.groups.BATTLE_SAFARI})
 local Nazja_Safari = Class('Nazja_Safari', Collectible,
     {icon = 'paw_g', group = ns.groups.NAZJA_SAFARI})
 local Mecha_Safari = Class('Mecha_Safari', Collectible,
     {icon = 'paw_g', group = ns.groups.MECHA_SAFARI})
-
 ns.node.Safari = {
     BarrierHermit = Class('BarrierHermit', Battle_Safari, {
         id = 143044,
@@ -643,7 +631,6 @@ ns.node.Safari = {
             }
         })
 }
-
 ns.hooks.worldquest.Add(ns.groups.RARE, {
     [52169] = {
         Transmog({item = 161388, slot = L['cloth']}),

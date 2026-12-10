@@ -1,23 +1,17 @@
-
 local ADDON_NAME, ns = ...
 local Map = ns.Map
 local L = ns.locale
-
 local Rare = ns.node.Rare
 local Collectible = ns.node.Collectible
 local Lorewalker = ns.node.Lorewalker
 local Squirrel = ns.node.Squirrel
-
 local Achievement = ns.reward.Achievement
 local Transmog = ns.reward.Transmog
 local Toy = ns.reward.Toy
-
 local Path = ns.poi.Path
 local POI = ns.poi.POI
-
 local map = Map({id = 390, settings = true})
 local guolai_halls = Map({id = 395, settings = true})
-
 map.nodes[42826924] = Rare({
     id = 50822,
     note = L['in_small_cave'],
@@ -32,7 +26,6 @@ map.nodes[42826924] = Rare({
     },
     pois = {POI({41006848})}
 })
-
 map.nodes[14005860] = Rare({
     id = 50749,
     rewards = {
@@ -45,7 +38,6 @@ map.nodes[14005860] = Rare({
         Transmog({item = 87640, slot = L['cloak']})
     }
 })
-
 map.nodes[15233522] = Rare({
     id = 50349,
     rewards = {
@@ -58,7 +50,6 @@ map.nodes[15233522] = Rare({
         Transmog({item = 87640, slot = L['cloak']})
     }
 })
-
 map.nodes[30809150] = Rare({
     id = 50840,
     rewards = {
@@ -71,7 +62,6 @@ map.nodes[30809150] = Rare({
         Transmog({item = 87640, slot = L['cloak']})
     }
 })
-
 map.nodes[38605500] = Rare({
     id = 50806,
     rewards = {
@@ -89,7 +79,6 @@ map.nodes[38605500] = Rare({
         })
     }
 })
-
 map.nodes[69403065] = Rare({
     id = 50780,
     rewards = {
@@ -102,7 +91,6 @@ map.nodes[69403065] = Rare({
         Transmog({item = 87640, slot = L['cloak']})
     }
 })
-
 map.nodes[39572514] = Rare({
     id = 50359,
     rewards = {
@@ -115,7 +103,6 @@ map.nodes[39572514] = Rare({
         Transmog({item = 87640, slot = L['cloak']})
     }
 })
-
 map.nodes[88084433] = Rare({
     id = 50336,
     rewards = {
@@ -128,35 +115,30 @@ map.nodes[88084433] = Rare({
         Transmog({item = 87640, slot = L['cloak']})
     }
 })
-
 map.nodes[35038996] = Rare({
     id = 58778,
     rewards = {
         Achievement({id = 7317, criteria = 20521})
     }
 })
-
 map.nodes[16994858] = Rare({
     id = 58949,
     rewards = {
         Achievement({id = 7317, criteria = 20530})
     }
 })
-
 map.nodes[28694340] = Rare({
     id = 63695,
     rewards = {
         Achievement({id = 7317, criteria = 20524})
     }
 })
-
 map.nodes[46746049] = Rare({
     id = 58768,
     rewards = {
         Achievement({id = 7317, criteria = 20517})
     }
 })
-
 map.nodes[28265585] = Rare({
     id = 63101,
     rewards = {
@@ -169,36 +151,30 @@ map.nodes[28265585] = Rare({
         })
     }
 })
-
 map.nodes[27001360] = Rare({
     id = 62880,
     rewards = {
         Achievement({id = 7317, criteria = 20528})
     }
 })
-
 map.nodes[06205860] = Rare({
     id = 63978,
     rewards = {
         Achievement({id = 7317, criteria = 20531})
     }
 })
-
 map.nodes[66503930] = Rare({
     id = 58771,
     rewards = {
         Achievement({id = 7317, criteria = 20522})
     }
 })
-
 map.nodes[30607860] = Rare({
     id = 63240,
     rewards = {
         Achievement({id = 7317, criteria = 20520})
-
     }
 })
-
 map.nodes[47406560] = Rare({
     id = 58817,
     note = L['in_small_cave'],
@@ -206,21 +182,18 @@ map.nodes[47406560] = Rare({
         Achievement({id = 7317, criteria = 20523})
     }
 })
-
 map.nodes[37605100] = Rare({
     id = 58769,
     rewards = {
         Achievement({id = 7317, criteria = 20518})
     }
 })
-
 map.nodes[07933386] = Rare({
     id = 63977,
     rewards = {
         Achievement({id = 7317, criteria = 20532})
     }
 })
-
 map.nodes[45207620] = Rare({
     id = 63510,
     note = L['in_cave'],
@@ -229,23 +202,18 @@ map.nodes[45207620] = Rare({
     },
     pois = {POI({40227716})}
 })
-
 map.nodes[26612148] = Lorewalker({
     rewards = {Achievement({id = 6858, criteria = 19804})}
 })
-
 map.nodes[40257748] = Lorewalker({
     rewards = {Achievement({id = 6754, criteria = 19665})}
 })
-
 map.nodes[52946864] = Lorewalker({
     rewards = {Achievement({id = 6858, criteria = 19802})}
 })
-
 map.nodes[68814420] = Lorewalker({
     rewards = {Achievement({id = 6855, criteria = 19792})}
 })
-
 map.nodes[22452683] = Rare({
     label = '{npc:58474}, {npc:62881}, {npc:63691}',
     id = 58474,
@@ -254,28 +222,24 @@ map.nodes[22452683] = Rare({
         Achievement({id = 7317, criteria = {20526, 20525, 20529}})
     }
 })
-
 guolai_halls.nodes[75834734] = Rare({
     id = 58474,
     rewards = {
         Achievement({id = 7317, criteria = 20526})
     }
 })
-
 guolai_halls.nodes[53465914] = Rare({
     id = 62881,
     rewards = {
         Achievement({id = 7317, criteria = 20525})
     }
 })
-
 guolai_halls.nodes[64011916] = Rare({
     id = 63691,
     rewards = {
         Achievement({id = 7317, criteria = 20529})
     }
 })
-
 guolai_halls.nodes[49233102] = Collectible({
     label = '{achievement:7318}',
     note = L['guolai_cache'],
@@ -285,12 +249,10 @@ guolai_halls.nodes[49233102] = Collectible({
         Achievement({id = 7318})
     }
 })
-
 map.nodes[29757780] = Squirrel({
     id = 65209,
     rewards = {Achievement({id = 6350, criteria = 5})}
 })
-
 map.nodes[59282788] = Squirrel({
     label = '{npc:65205}, {npc:65206}',
     rewards = {Achievement({id = 6350, criteria = {7, 8}})}

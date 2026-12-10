@@ -1,23 +1,17 @@
-
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local Map = ns.Map
 local L = ns.locale
-
 local Node = ns.node.Node
 local Quest = ns.node.Quest
 local Rare = ns.node.Rare
 local Safari = ns.node.Safari
-
 local Achievement = ns.reward.Achievement
 local Mount = ns.reward.Mount
 local Transmog = ns.reward.Transmog
-
 local Path = ns.poi.Path
 local POI = ns.poi.POI
-
 local map = Map({id = 104, settings = true})
-
 map.nodes[71606180] = Rare({
     id = 18695,
     rewards = {
@@ -39,7 +33,6 @@ map.nodes[71606180] = Rare({
         })
     }
 })
-
 map.nodes[73602900] = Rare({
     id = 18694,
     rewards = {
@@ -56,7 +49,6 @@ map.nodes[73602900] = Rare({
         })
     }
 })
-
 local Kraator = Class('kraator', Rare, {
     id = 18696,
     rewards = {
@@ -74,9 +66,7 @@ local Kraator = Class('kraator', Rare, {
         })
     }
 })
-
 map.nodes[59834686] = Kraator()
-
 map.nodes[61885948] = Quest({
     label = '{npc:22113}',
     icon = 132250,
@@ -102,7 +92,6 @@ map.nodes[61885948] = Quest({
         })
     }
 })
-
 map.nodes[71986485] = Quest({
     icon = 132526,
     questDeps = {11013},
@@ -113,7 +102,6 @@ map.nodes[71986485] = Quest({
         ns.reward.Item({item = 32509})
     }
 })
-
 map.nodes[71986485] = Quest({
     icon = 132526,
     questDeps = {11013},
@@ -124,7 +112,6 @@ map.nodes[71986485] = Quest({
         ns.reward.Item({item = 32509})
     }
 })
-
 map.nodes[65598595] = ns.node.Collectible({
     id = 23489,
     icon = 'peg_bl',
@@ -143,7 +130,6 @@ map.nodes[65598595] = ns.node.Collectible({
         Mount({item = 32862, id = 191})
     }
 })
-
 local NetherwingEgg = ns.Class('NetherwingEgg', Node, {
     label = L['netherwing_egg'],
     note = L['netherwing_egg_note'],
@@ -155,7 +141,6 @@ local NetherwingEgg = ns.Class('NetherwingEgg', Node, {
     },
     pois = {POI({66008647, color = 'Green'})}
 })
-
 map.nodes[59847826] = NetherwingEgg()
 map.nodes[60218708] = NetherwingEgg()
 map.nodes[62308947] = NetherwingEgg()
@@ -265,7 +250,6 @@ map.nodes[78828644] = NetherwingEgg()
 map.nodes[78867961] = NetherwingEgg()
 map.nodes[78888334] = NetherwingEgg()
 map.nodes[79588800] = NetherwingEgg()
-
 map.nodes[37203620] = Safari.AshViper({
     pois = {
         POI({
@@ -285,7 +269,6 @@ map.nodes[37203620] = Safari.AshViper({
         })
     }
 })
-
 map.nodes[46604580] = Safari.FelFlame({
     pois = {
         POI({
@@ -313,7 +296,6 @@ map.nodes[46604580] = Safari.FelFlame({
         })
     }
 })
-
 map.nodes[45603180] = Safari.Scorpid({
     pois = {
         POI({
@@ -326,7 +308,6 @@ map.nodes[45603180] = Safari.Scorpid({
         })
     }
 })
-
 map.nodes[45005820] = Safari.TaintedCockroach({
     pois = {
         POI({

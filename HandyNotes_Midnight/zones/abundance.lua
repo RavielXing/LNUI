@@ -1,9 +1,6 @@
-
 local ADDON_NAME, ns = ...
-
 local Achievement = ns.reward.Achievement
 local Spacer = ns.reward.Spacer
-
 local maps = {
     ns.maps[2395],
     ns.maps[2413],
@@ -52,7 +49,6 @@ local ABUNDANCE_REWARDS = {
         Achievement({id = 62340, criteria = {112561}}),
         Achievement({id = 61681, criteria = {111406}}),
         Achievement({id = 62266, criteria = {111406}})
-
     },
     ['voidstorm'] = {
         Achievement({id = 61943, oneline = true, criteria = {111434}}),
@@ -91,18 +87,14 @@ local ABUNDANCE_REWARDS = {
         Achievement({id = 62266, criteria = {111406}})
     }
 }
-
 local ABUNDANCE_AREA_POIS = {
-
     [8415] = ABUNDANCE_REWARDS['zul_aman'],
     [8416] = ABUNDANCE_REWARDS['eversong_forest'],
     [8417] = ABUNDANCE_REWARDS['voidstorm'],
     [8418] = ABUNDANCE_REWARDS['harandar'],
-
     [8525] = ABUNDANCE_REWARDS['zul_aman'],
     [8528] = ABUNDANCE_REWARDS['eversong_forest'],
     [8526] = ABUNDANCE_REWARDS['voidstorm'],
     [8527] = ABUNDANCE_REWARDS['harandar']
 }
-
 ns.hooks.areapoievent.Add(ns.groups.ABUNDANCE_REWARDS, ABUNDANCE_AREA_POIS)

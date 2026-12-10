@@ -2,7 +2,6 @@ local _, MDT = ...
 local L = MDT.L
 local MDTcommsObject = MDT.commsObject
 local UI = MDT.UI
-
 local MACRO_NAME = "MDTFocusMarker"
 local MACRO_CONDITIONALS = "[@mouseover,exists,nodead][]"
 local HOSTILE_MACRO_CONDITIONALS = "[@mouseover,harm,nodead][harm]"
@@ -28,7 +27,6 @@ local PAGE_TOP = 20
 local PAGE_BOTTOM = 15
 local MARKER_BUTTON_WIDTH = 256
 local MACRO_ICON_SIZE = 36
-
 MDT:RegisterNavigationSection({
   key = "marks",
   name = L["Focus Marker"],
@@ -38,7 +36,6 @@ MDT:RegisterNavigationSection({
     if sectionChanged then MDT:FocusMarker_OpenAssignments(false) end
   end,
 })
-
 local markerNames = {
   [0] = "None",
   [1] = "Star",
@@ -50,7 +47,6 @@ local markerNames = {
   [7] = "Cross",
   [8] = "Skull",
 }
-
 local iconColors = {
   [1] = { 1, .92, 0, 1 },
   [2] = { .98, .57, 0, 1 },
@@ -61,7 +57,6 @@ local iconColors = {
   [7] = { 1, .24, .168, 1 },
   [8] = { .98, .98, .98, 1 },
 }
-
 local classDefaultMarkers = {
   { class = "ROGUE",       markers = { 1, 7, 8, 2, 6, 4, 5, 3 } },
   { class = "DEATHKNIGHT", markers = { 7, 8, 1, 2, 6, 3, 4, 5 } },
@@ -77,7 +72,6 @@ local classDefaultMarkers = {
   { class = "PALADIN",     markers = { 1, 3, 2, 8, 7, 6, 5, 4 } },
   { class = "EVOKER",      markers = { 4, 6, 5, 3, 1, 2, 7, 8 } },
 }
-
 local pendingMacroName
 local pendingMacroIcon
 local pendingMacroBody
@@ -90,13 +84,16 @@ local pendingStartupSender
 
 local function getFullName(name, realm)
   if not name then return end
+
   if not realm or realm == "" then
     local _, playerRealm = UnitFullName("player")
     realm = playerRealm
   end
+
   if realm and realm ~= "" then
     return name.."-"..realm
   end
+
   return name
 end
 
@@ -109,10 +106,13 @@ local function getShortName(fullName)
 end
 
 local function markerTexture(index, size)
+
   if index and index >= 1 and index <= 8 then
     size = size or 16
+
     return ("|TInterface\\TargetingFrame\\UI-RaidTargetingIcon_%d:%d:%d:0:0|t"):format(index, size, size)
   end
+
   return ""
 end
 
@@ -121,9 +121,11 @@ local function markerLabel(index)
   if not index or index == 0 then return L["None"] end
   local name = _G["RAID_TARGET_"..index] or markerNames[index] or tostring(index)
   local color = iconColors[index]
+
   if color then
     name = WrapTextInColor(name, CreateColor(unpack(color)))
   end
+
   return markerTexture(index).." "..name
 end
 
@@ -140,6 +142,7 @@ local function manualChangeNeedsSyncText()
 end
 
 local function findNextAvailableMarker(usedMarkers, markerPriorities)
+
   if type(markerPriorities) == "number" then
     markerPriorities = { markerPriorities }
   end
@@ -181,18 +184,19 @@ end
 local function getClassColoredName(name, class)
   if not name then return L["Unknown"] end
   local _, _, _, classHexString = GetClassColor(class or "PRIEST")
+
   return WrapTextInColorCode(name, classHexString)
 end
 
 local function getNotificationFrame()
   if notificationFrame then return notificationFrame end
-
   local frame = CreateFrame("Frame", "MDTFocusMarkerNotificationFrame", UIParent)
   frame:SetSize(430, 64)
   frame:SetPoint("CENTER", UIParent, "CENTER", 0, 150)
   frame:SetFrameStrata("DIALOG")
   frame:EnableMouse(true)
   frame:SetScript("OnMouseUp", function(self, button)
+
     if button == "RightButton" then
       notificationSerial = notificationSerial + 1
       self:Hide()
@@ -202,18 +206,15 @@ local function getNotificationFrame()
   frame.bg = frame:CreateTexture(nil, "BACKGROUND")
   frame.bg:SetAllPoints()
   frame.bg:SetColorTexture(unpack(MDT.BackdropColor))
-
   frame.closeButton = MDT.UI.CloseButton(frame, { onClick = function()
     notificationSerial = notificationSerial + 1
     frame:Hide()
   end })
   frame.closeButton:SetPoint("TOPRIGHT", -3, -3)
-
   frame.logo = frame:CreateTexture(nil, "OVERLAY")
   frame.logo:SetTexture(MDT_LOGO)
   frame.logo:SetSize(18, 18)
   frame.logo:SetPoint("TOP", frame, "TOP", -18, -8)
-
   frame.brand = frame:CreateFontString(nil, "OVERLAY")
   frame.brand:SetFontObject(UI.Fonts.Get("body"))
   frame.brand:SetTextColor(1, 0.82, 0)
@@ -222,11 +223,9 @@ local function getNotificationFrame()
   frame.brand:SetPoint("LEFT", frame.logo, "RIGHT", 5, 0)
   frame.brand:SetJustifyH("LEFT")
   frame.brand:SetJustifyV("MIDDLE")
-
   frame.icon = frame:CreateTexture(nil, "OVERLAY")
   frame.icon:SetSize(20, 20)
   frame.icon:SetPoint("LEFT", 18, -6)
-
   frame.text = frame:CreateFontString(nil, "OVERLAY")
   frame.text:SetFontObject(UI.Fonts.Get("body"))
   frame.text:SetTextColor(1, 0.82, 0)
@@ -235,7 +234,6 @@ local function getNotificationFrame()
   frame.text:SetHeight(16)
   frame.text:SetJustifyH("LEFT")
   frame.text:SetJustifyV("MIDDLE")
-
   frame.keybindText = frame:CreateFontString(nil, "OVERLAY")
   frame.keybindText:SetFontObject(UI.Fonts.Get("small"))
   frame.keybindText:SetHeight(14)
@@ -277,9 +275,11 @@ local function getNotificationFrame()
     button:SetScript("OnEnter", function(self)
       self.bg:SetColorTexture(0.2, 0.14, 0.05, 0.95)
     end)
+
     button:SetScript("OnLeave", function(self)
       self.bg:SetColorTexture(0.12, 0.09, 0.04, 0.95)
     end)
+
     return button
   end
 
@@ -289,33 +289,36 @@ local function getNotificationFrame()
   frame.markSettingsButton:SetScript("OnClick", function()
     notificationSerial = notificationSerial + 1
     frame:Hide()
+
     if openMarkSettings then
       openMarkSettings()
     end
   end)
-  frame.markSettingsButton:Hide()
 
+  frame.markSettingsButton:Hide()
   frame.dontShowAgainButton = createNotificationButton(L["Don't show again"])
   frame.dontShowAgainButton:SetSize(116, 22)
   frame.dontShowAgainButton:SetPoint("LEFT", frame.markSettingsButton, "RIGHT", 8, 0)
   frame.dontShowAgainButton:SetScript("OnClick", function()
     local settings = getMacroSettings and getMacroSettings()
+
     if settings then
       settings.suppressNotifications = true
     end
+
     notificationSerial = notificationSerial + 1
     frame:Hide()
   end)
-  frame.dontShowAgainButton:Hide()
 
+  frame.dontShowAgainButton:Hide()
   frame:Hide()
   notificationFrame = frame
+
   return frame
 end
 
 local function keybindSetupNeeded()
   if not GetBindingKey then return false end
-
   local settings = getMacroSettings and getMacroSettings()
   if not settings or settings.useMacro then return false end
 
@@ -325,12 +328,12 @@ end
 local function updateNotificationKeybindHint(frame)
   local showHint = keybindSetupNeeded()
   frame:EnableMouse(true)
-
   frame.logo:ClearAllPoints()
   frame.brand:ClearAllPoints()
   frame.icon:ClearAllPoints()
   frame.text:ClearAllPoints()
   frame.keybindText:ClearAllPoints()
+
   if showHint then
     frame:SetSize(430, 96)
     frame.logo:SetPoint("TOP", frame, "TOP", -18, -8)
@@ -355,6 +358,7 @@ local function updateNotificationKeybindHint(frame)
     frame.markSettingsButton:Hide()
     frame.dontShowAgainButton:Hide()
   end
+
   return showHint
 end
 
@@ -362,10 +366,10 @@ local function showAssignmentNotification(markerIndex, sender, queued)
   if not sender then return end
   local settings = getMacroSettings and getMacroSettings()
   if settings and settings.suppressNotifications then return end
-
   local frame = getNotificationFrame()
   local showKeybindHint = updateNotificationKeybindHint(frame)
   markerIndex = tonumber(markerIndex) or 0
+
   if markerIndex >= 1 and markerIndex <= 8 then
     frame.icon:SetTexture("Interface\\TargetingFrame\\UI-RaidTargetingIcon_"..markerIndex)
     frame.icon:SetTexCoord(0, 1, 0, 1)
@@ -379,13 +383,13 @@ local function showAssignmentNotification(markerIndex, sender, queued)
   local coloredSender = getClassColoredName(senderName, sender.class)
   local text = queued and L["focusMarkerAssignmentQueuedToast"] or L["focusMarkerAssignmentToast"]
   frame.text:SetText(string.format(text, markerName, coloredSender))
-
   notificationSerial = notificationSerial + 1
   local serial = notificationSerial
   local duration = showKeybindHint and KEYBIND_HINT_NOTIFICATION_DURATION or NOTIFICATION_DURATION
   frame:SetAlpha(1)
   frame:Show()
   C_Timer.After(duration, function()
+
     if notificationSerial == serial then
       frame:Hide()
     end
@@ -401,7 +405,6 @@ local function showNoMacroSlotsNotification()
   frame.icon:ClearAllPoints()
   frame.text:ClearAllPoints()
   frame.keybindText:ClearAllPoints()
-
   frame.logo:SetPoint("TOP", frame, "TOP", -18, -8)
   frame.brand:SetPoint("LEFT", frame.logo, "RIGHT", 5, 0)
   frame.icon:SetPoint("TOPLEFT", 20, -34)
@@ -416,12 +419,12 @@ local function showNoMacroSlotsNotification()
   frame.keybindText:Show()
   frame.markSettingsButton:Hide()
   frame.dontShowAgainButton:Hide()
-
   notificationSerial = notificationSerial + 1
   local serial = notificationSerial
   frame:SetAlpha(1)
   frame:Show()
   C_Timer.After(KEYBIND_HINT_NOTIFICATION_DURATION, function()
+
     if notificationSerial == serial then
       frame:Hide()
     end
@@ -433,6 +436,7 @@ local function notify(message)
 end
 
 local function notifyMacroUpdateFailed(err)
+
   if err == NO_MACRO_SLOTS_ERROR then
     showNoMacroSlotsNotification()
     notify(L["focusMarkerNoMacroSlotsText"])
@@ -444,6 +448,7 @@ end
 getMacroSettings = function()
   local db = MDT:GetDB()
   if not db then return end
+
   return db.focusMarker
 end
 
@@ -451,32 +456,37 @@ local function buildMacroBody(markerIndex, settings)
   markerIndex = tonumber(markerIndex) or 0
   local onlyEnemies = settings and settings.onlyFocusEnemies
   local body = "/focus"
+
   if not (settings and settings.disableMouseoverFocus) then
     body = body.." "..(onlyEnemies and HOSTILE_MACRO_CONDITIONALS or MACRO_CONDITIONALS)
   elseif onlyEnemies then
     body = body.." "..HOSTILE_FOCUS_CONDITIONALS
   end
+
   if markerIndex == 0 and settings and settings.preserveExistingTargetMarkers then return body end
   local targetMarkerConditionals = onlyEnemies and HOSTILE_TARGET_MARKER_CONDITIONALS or TARGET_MARKER_CONDITIONALS
   local targetMarkerIndex = markerIndex
+
   if settings and settings.disableTargetMarkerInRaid then
     body = body.."\n/stopmacro "..RAID_GROUP_STOP_CONDITIONALS
     targetMarkerConditionals = HOSTILE_TARGET_MARKER_CONDITIONALS
   end
+
   if markerIndex > 0 and settings and settings.preserveExistingTargetMarkers then
     targetMarkerIndex = "~"..markerIndex
   end
+
   return body.."\n/tm "..targetMarkerConditionals.." "..targetMarkerIndex
 end
 
 local function hasAccountMacroSlot()
   local numAccountMacros = GetNumMacros()
+
   return numAccountMacros < Constants.MacroConsts.MAX_ACCOUNT_MACROS
 end
 
 local function createKeybindButton()
   if _G[KEYBIND_BUTTON_NAME] then return _G[KEYBIND_BUTTON_NAME] end
-
   local button = CreateFrame("Button", KEYBIND_BUTTON_NAME, UIParent, "SecureActionButtonTemplate")
   button:SetSize(1, 1)
   button:SetPoint("TOPLEFT", UIParent, "TOPLEFT", -100, -100)
@@ -485,10 +495,12 @@ local function createKeybindButton()
   button:RegisterForClicks("AnyUp", "AnyDown")
   button:SetAttribute("type1", "macro")
   button:SetAttribute("macrotext1", buildMacroBody(0))
+
   return button
 end
 
 local function applyKeybindNow(body)
+
   if InCombatLockdown() then
     return false, "incombat"
   end
@@ -496,6 +508,7 @@ local function applyKeybindNow(body)
   local button = createKeybindButton()
   button:SetAttribute("type1", "macro")
   button:SetAttribute("macrotext1", body)
+
   return true
 end
 
@@ -503,18 +516,16 @@ local function announceFocusMarker()
   local settings = getMacroSettings()
   if not settings then return end
   if not settings.announceReadyCheck then return end
-
   local markerIndex = tonumber(settings.lastMarker)
   if not markerIndex or markerIndex == 0 then return end
-
   if markerIndex < 1 or markerIndex > 8 then return end
-
   C_ChatInfo.SendChatMessage(string.format(L["focusMarkerChatAnnouncement"], markerIndex), "PARTY")
 end
 
 local eventFrame = CreateFrame("Frame")
 eventFrame:RegisterEvent("READY_CHECK")
 eventFrame:SetScript("OnEvent", function(_, event)
+
   if event == "READY_CHECK" then
     if IsInRaid() then return end
     announceFocusMarker()
@@ -526,19 +537,23 @@ local pruneAssignmentsToRoster
 local pruneAssignmentKnown
 
 local function applyMacroNow(name, icon, body)
+
   if InCombatLockdown() then
     return false, "incombat"
   end
 
   local ok, result = pcall(function()
     local macroIndex = GetMacroIndexByName(name)
+
     if macroIndex and macroIndex > 0 then
       EditMacro(macroIndex, name, icon, body)
     else
       if not hasAccountMacroSlot() then
         return NO_MACRO_SLOTS_ERROR
       end
+
       local createdMacroIndex = CreateMacro(name, icon, body, nil)
+
       if not createdMacroIndex or createdMacroIndex == 0 then
         return NO_MACRO_SLOTS_ERROR
       end
@@ -548,16 +563,17 @@ local function applyMacroNow(name, icon, body)
   if not ok then
     return false, result
   end
+
   if result == NO_MACRO_SLOTS_ERROR then
     return false, result
   end
+
   return true
 end
 
 local function pickupFocusMarkerMacro()
   local settings = getMacroSettings()
   if not settings or not settings.useMacro then return end
-
   local name = settings.macroName or MACRO_NAME
   local icon = settings.macroIcon or MACRO_ICON
   local body = buildMacroBody(settings.lastMarker or 0, settings)
@@ -565,10 +581,13 @@ local function pickupFocusMarkerMacro()
 
   if not macroIndex or macroIndex == 0 or not InCombatLockdown() then
     local ok, err = applyMacroNow(name, icon, body)
+
     if not ok then
       notifyMacroUpdateFailed(err)
+
       return
     end
+
     macroIndex = GetMacroIndexByName(name)
   end
 
@@ -578,17 +597,17 @@ local function pickupFocusMarkerMacro()
 end
 
 createKeybindButton()
-
 local queuedFrame = CreateFrame("Frame", "MDTFocusMarkerQueuedFrame")
 queuedFrame:SetScript("OnEvent", function()
   if not pendingMacroQueued or InCombatLockdown() then return end
-
   local ok, err
+
   if pendingMacroUseMacro then
     ok, err = applyMacroNow(pendingMacroName, pendingMacroIcon, pendingMacroBody)
   else
     ok, err = applyKeybindNow(pendingMacroBody)
   end
+
   queuedFrame:UnregisterEvent("PLAYER_REGEN_ENABLED")
 
   if ok then
@@ -600,6 +619,7 @@ queuedFrame:SetScript("OnEvent", function()
   else
     notifyMacroUpdateFailed(err)
   end
+
   clearPendingMacroUpdate()
 end)
 
@@ -612,6 +632,7 @@ local function queueMacroUpdate(name, icon, body, markerIndex, sender, useMacro)
   pendingMacroUseMacro = useMacro
   pendingMacroQueued = true
   queuedFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
+
   if sender then
     showAssignmentNotification(markerIndex, sender, true)
   else
@@ -621,9 +642,11 @@ end
 
 local function normalizeSyncedMarker(markerIndex, allowNone)
   markerIndex = tonumber(markerIndex)
+
   if markerIndex and markerIndex >= 1 and markerIndex <= 8 then
     return markerIndex
   end
+
   if allowNone and markerIndex == 0 then
     return 0
   end
@@ -636,18 +659,20 @@ end
 local function applyKnownAssignment(assignments, fullName, markerIndex)
   markerIndex = normalizeSyncedMarker(markerIndex, true)
   if type(fullName) ~= "string" or not markerIndex then return end
-
   assignmentKnown[fullName] = true
+
   if markerIndex > 0 then
     assignments[fullName] = markerIndex
   else
     assignments[fullName] = nil
   end
+
   return markerIndex
 end
 
 local function createSenderPayload(kind)
   local senderName, senderRealm = UnitFullName("player")
+
   return {
     kind = kind,
     senderFullName = getFullName(senderName, senderRealm),
@@ -663,14 +688,17 @@ local function sendFocusMarkerPayload(mdt, payload, distribution, target)
 end
 
 local function clearTableValues(values)
+
   for key in pairs(values) do
     values[key] = nil
   end
 end
 
 local function clearEditedAssignments(roster)
+
   if not roster then
     clearTableValues(assignmentEdited)
+
     return
   end
 
@@ -680,28 +708,32 @@ local function clearEditedAssignments(roster)
 end
 
 local function hasEditedAssignments(roster)
+
   for _, player in ipairs(roster) do
     if assignmentEdited[player.fullName] then
       return true
     end
   end
+
   return false
 end
 
 local function buildRosterLookup(roster)
   local lookup = {}
+
   for _, player in ipairs(roster) do
     lookup[player.fullName] = true
   end
+
   return lookup
 end
 
 local function resetAssignmentKnowledgeForRoster(roster, assignments)
   clearTableValues(assignmentKnown)
   clearTableValues(assignmentEdited)
-
   local settings = getMacroSettings()
   local playerFullName = getPlayerFullName()
+
   for _, player in ipairs(roster) do
     if player.fullName == playerFullName then
       applyKnownAssignment(assignments, player.fullName, normalizeOwnMarker(settings and settings.lastMarker))
@@ -712,8 +744,10 @@ local function resetAssignmentKnowledgeForRoster(roster, assignments)
 end
 
 local function markRosterAssignmentsKnown(roster, edited)
+
   for _, player in ipairs(roster) do
     assignmentKnown[player.fullName] = true
+
     if edited then
       assignmentEdited[player.fullName] = true
     end
@@ -722,11 +756,13 @@ end
 
 local function buildV2Markers(roster, assignments)
   local markers = {}
+
   for _, player in ipairs(roster) do
     if assignmentKnown[player.fullName] then
       markers[player.fullName] = normalizeOwnMarker(assignments[player.fullName])
     end
   end
+
   return markers
 end
 
@@ -739,15 +775,18 @@ local function assignmentHasKnownMarkerConflict(assignments, fullName, markerInd
       return true
     end
   end
+
   return false
 end
 
 function MDT:FocusMarker_GetAssignments()
   local settings = getMacroSettings()
   if not settings then return {} end
+
   if type(settings.assignments) ~= "table" then
     settings.assignments = {}
   end
+
   return settings.assignments
 end
 
@@ -761,19 +800,21 @@ function MDT:FocusMarker_SetAssignment(fullName, markerIndex)
   local previousOwnMarker = assignments[playerFullName]
   local previousTargetMarker = normalizeOwnMarker(assignments[fullName])
   local playerInGroup = false
+
   for _, player in ipairs(roster) do
     if player.fullName == fullName then
       playerInGroup = true
       break
     end
   end
-  if not playerInGroup then return end
 
+  if not playerInGroup then return end
   markerIndex = tonumber(markerIndex)
   local ownAssignmentChanged = fullName == playerFullName
   local ownMarkerConflict = ownAssignmentChanged and assignmentHasKnownMarkerConflict(assignments, fullName, markerIndex)
   assignmentKnown[fullName] = true
   assignmentEdited[fullName] = true
+
   if markerIndex and markerIndex >= 1 and markerIndex <= 8 then
     for assignedPlayer, assignedMarker in pairs(assignments) do
       if assignedPlayer ~= fullName and assignedMarker == markerIndex then
@@ -782,6 +823,7 @@ function MDT:FocusMarker_SetAssignment(fullName, markerIndex)
         assignmentEdited[assignedPlayer] = true
       end
     end
+
     assignments[fullName] = markerIndex
   else
     assignments[fullName] = nil
@@ -789,9 +831,11 @@ function MDT:FocusMarker_SetAssignment(fullName, markerIndex)
 
   local currentOwnMarker = assignments[playerFullName]
   local currentTargetMarker = normalizeOwnMarker(assignments[fullName])
+
   if previousOwnMarker ~= currentOwnMarker then
     self:FocusMarker_ApplyMarker(currentOwnMarker or 0)
   end
+
   if ownAssignmentChanged and previousOwnMarker ~= currentOwnMarker then
     if ownMarkerConflict then
       focusMarkerSyncWarning = FOCUS_MARKER_SYNC_WARNING_CONFLICT
@@ -808,24 +852,27 @@ end
 function MDT:FocusMarker_ApplyMarker(markerIndex, sender)
   markerIndex = tonumber(markerIndex)
   if not markerIndex or markerIndex < 0 or markerIndex > 8 then return end
-
   local settings = getMacroSettings()
+
   if not settings then
     pendingStartupMarkerIndex = markerIndex
     pendingStartupSender = sender
+
     return
   end
-  settings.lastMarker = markerIndex
 
+  settings.lastMarker = markerIndex
   local name = settings.macroName or MACRO_NAME
   local icon = settings.macroIcon or MACRO_ICON
   local body = buildMacroBody(markerIndex, settings)
   local ok, err
+
   if settings.useMacro then
     ok, err = applyMacroNow(name, icon, body)
   else
     ok, err = applyKeybindNow(body)
   end
+
   if ok then
     if sender then
       showAssignmentNotification(markerIndex, sender)
@@ -844,10 +891,12 @@ function MDT:FocusMarker_RefreshAction()
   if not settings then return end
   local markerIndex = tonumber(settings.lastMarker) or 0
   local body = buildMacroBody(markerIndex, settings)
+
   if settings.useMacro then
     self:FocusMarker_ApplyMarker(markerIndex)
   else
     local ok, err = applyKeybindNow(body)
+
     if not ok and err == "incombat" then
       queueMacroUpdate(settings.macroName or MACRO_NAME, settings.macroIcon or MACRO_ICON, body, markerIndex, nil, false)
     end
@@ -860,7 +909,6 @@ startupFrame:RegisterEvent("PLAYER_LOGIN")
 startupFrame:SetScript("OnEvent", function(self, event, addonName)
   if event == "ADDON_LOADED" and addonName ~= MDT.UIAddonName then return end
   if not MDT:GetDB() then return end
-
   C_Timer.After(0, function()
     if not MDT:GetDB() then return end
 
@@ -881,19 +929,20 @@ end)
 
 function MDT:FocusMarker_ApplySyncedAssignmentsV2(payload, senderFullName)
   if type(payload) ~= "table" or type(payload.markers) ~= "table" then return end
-
   local assignments = self:FocusMarker_GetAssignments()
   local roster = getGroupRoster()
   local rosterLookup = buildRosterLookup(roster)
-
   local ownMarker
   local ownMarkerSynced = false
   local playerFullName = getPlayerFullName()
+
   for fullName, markerIndex in pairs(payload.markers) do
     markerIndex = normalizeSyncedMarker(markerIndex, true)
+
     if type(fullName) == "string" and rosterLookup[fullName] and markerIndex then
       applyKnownAssignment(assignments, fullName, markerIndex)
       assignmentEdited[fullName] = nil
+
       if fullName == playerFullName then
         ownMarker = markerIndex
         ownMarkerSynced = true
@@ -912,6 +961,7 @@ function MDT:FocusMarker_ApplySyncedAssignmentsV2(payload, senderFullName)
   if refreshAssignmentsFrame then
     refreshAssignmentsFrame()
   end
+
   if not hasEditedAssignments(roster) then
     focusMarkerSyncWarning = nil
   end
@@ -920,7 +970,6 @@ end
 function MDT:FocusMarker_SendStateRequest()
   local distribution = self:IsPlayerInGroup()
   if not distribution then return end
-
   local payload = createSenderPayload(FOCUS_MARKER_KIND_STATE_REQUEST)
   sendFocusMarkerPayload(self, payload, distribution)
 end
@@ -928,7 +977,6 @@ end
 function MDT:FocusMarker_SendStateResponse()
   local distribution = self:IsPlayerInGroup()
   if not distribution then return end
-
   local settings = getMacroSettings()
   local payload = createSenderPayload(FOCUS_MARKER_KIND_STATE_RESPONSE)
   payload.marker = normalizeOwnMarker(settings and settings.lastMarker)
@@ -938,7 +986,6 @@ end
 function MDT:FocusMarker_SendStateUpdate(markerIndex)
   local distribution = self:IsPlayerInGroup()
   if not distribution then return end
-
   local payload = createSenderPayload(FOCUS_MARKER_KIND_STATE_UPDATE)
   payload.marker = normalizeOwnMarker(markerIndex)
   sendFocusMarkerPayload(self, payload, distribution)
@@ -946,17 +993,14 @@ end
 
 local function applyStateMarkerPayload(mdt, payload, senderFullName)
   if type(payload) ~= "table" then return end
-
   local fullName = senderFullName or payload.senderFullName
   local markerIndex = normalizeSyncedMarker(payload.marker, true)
   if type(fullName) ~= "string" or not markerIndex then return end
-
   local assignments = mdt:FocusMarker_GetAssignments()
   local roster = getGroupRoster()
   local rosterLookup = buildRosterLookup(roster)
   if not rosterLookup[fullName] then return end
   if assignmentEdited[fullName] then return end
-
   applyKnownAssignment(assignments, fullName, markerIndex)
 
   if refreshAssignmentsFrame then
@@ -970,11 +1014,10 @@ function MDT:FocusMarker_SendAssignments()
   local roster = getGroupRoster()
   pruneAssignmentsToRoster(assignments, roster)
   pruneAssignmentKnown(roster)
-
   local payload = createSenderPayload(FOCUS_MARKER_KIND_SYNC_V2)
   payload.markers = buildV2Markers(roster, assignments)
-
   local distribution = self:IsPlayerInGroup()
+
   if distribution then
     sendFocusMarkerPayload(self, payload, distribution)
   end
@@ -985,7 +1028,6 @@ end
 
 function MDT:FocusMarker_OnCommReceived(message, senderFullName)
   if senderFullName == getPlayerFullName() then return end
-
   local payload = self:StringToTable(message)
   if type(payload) ~= "table" then return end
 
@@ -1009,7 +1051,6 @@ getGroupRoster = function()
     local name, realm = UnitFullName(unit)
     local fullName = getFullName(name, realm)
     if not fullName or seen[fullName] then return end
-
     local _, class = UnitClass(unit)
     table.insert(roster, {
       fullName = fullName,
@@ -1022,12 +1063,14 @@ getGroupRoster = function()
   if IsInRaid() then
     for i = 1, GetNumGroupMembers() do
       local _, _, subgroup = GetRaidRosterInfo(i)
+
       if subgroup == 1 then
         addUnit("raid"..i)
       end
     end
   else
     addUnit("player")
+
     for i = 1, GetNumSubgroupMembers() do
       addUnit("party"..i)
     end
@@ -1037,6 +1080,7 @@ getGroupRoster = function()
   table.sort(roster, function(a, b)
     if a.fullName == playerFullName then return true end
     if b.fullName == playerFullName then return false end
+
     return a.fullName < b.fullName
   end)
 
@@ -1045,6 +1089,7 @@ end
 
 pruneAssignmentsToRoster = function(assignments, roster)
   local inGroup = buildRosterLookup(roster)
+
   for fullName in pairs(assignments) do
     if not inGroup[fullName] then
       assignments[fullName] = nil
@@ -1054,11 +1099,13 @@ end
 
 pruneAssignmentKnown = function(roster)
   local inGroup = buildRosterLookup(roster)
+
   for fullName in pairs(assignmentKnown) do
     if not inGroup[fullName] then
       assignmentKnown[fullName] = nil
     end
   end
+
   for fullName in pairs(assignmentEdited) do
     if not inGroup[fullName] then
       assignmentEdited[fullName] = nil
@@ -1068,6 +1115,7 @@ end
 
 local function markerButtonText(markerIndex, known)
   if known == false then return unknownMarkerLabel() end
+
   return markerLabel(markerIndex)
 end
 
@@ -1080,20 +1128,24 @@ end
 
 local function applyClassDefaults(roster, assignments)
   pruneAssignmentsToRoster(assignments, roster)
+
   for fullName in pairs(assignments) do
     assignments[fullName] = nil
   end
 
   local usedMarkers = {}
   local assignedPlayers = {}
+
   for _, classDefaults in ipairs(classDefaultMarkers) do
     for _, player in ipairs(roster) do
       if player.class == classDefaults.class and not assignedPlayers[player.fullName] then
         local markerIndex = findNextAvailableMarker(usedMarkers, classDefaults.markers)
+
         if markerIndex and markerIndex > 0 then
           assignments[player.fullName] = markerIndex
           usedMarkers[markerIndex] = true
         end
+
         assignedPlayers[player.fullName] = true
       end
     end
@@ -1102,6 +1154,7 @@ local function applyClassDefaults(roster, assignments)
   for _, player in ipairs(roster) do
     if not assignedPlayers[player.fullName] then
       local markerIndex = findNextAvailableMarker(usedMarkers)
+
       if markerIndex and markerIndex > 0 then
         assignments[player.fullName] = markerIndex
         usedMarkers[markerIndex] = true
@@ -1115,11 +1168,11 @@ openKeybindSettings = function()
 
   if Settings and Settings.KEYBINDINGS_CATEGORY_ID and Settings.OpenToCategory then
     Settings.OpenToCategory(Settings.KEYBINDINGS_CATEGORY_ID, keybindCategory)
-
     if SettingsPanel and SettingsPanel.Container and SettingsPanel.Container.SettingsList and
         SettingsPanel.Container.SettingsList.ScrollBox then
       C_Timer.After(0, function()
         local _, frames = SettingsPanel.Container.SettingsList.ScrollBox:EnumerateFrames()
+
         for _, frame in pairs(frames) do
           if frame.Button and frame.Button.Text and frame.Button.Text:GetText() == keybindCategory then
             if frame.Controls and frame.Controls[1] and frame.Controls[1].IsShown and not frame.Controls[1]:IsShown() then
@@ -1128,51 +1181,63 @@ openKeybindSettings = function()
                 SettingsPanel.Container.SettingsList.ScrollBox:ScrollIncrease(3)
               end)
             end
+
             break
           end
         end
       end)
     end
+
     return
   end
 
   if KeyBindingFrame_LoadUI then
     KeyBindingFrame_LoadUI()
   end
+
   if KeyBindingFrame then
     KeyBindingFrame:Show()
   end
 end
 
 openMarkSettings = function()
+
   if MDT.ShowInterface then
     MDT:ShowInterface(true)
   end
 
   local attempts = 0
+
   local function openWhenReady()
     attempts = attempts + 1
+
     if MDT.main_frame and MDT.FocusMarker_OpenAssignments then
       MDT:FocusMarker_OpenAssignments()
     elseif attempts < 10 then
       C_Timer.After(0.1, openWhenReady)
     end
   end
+
   C_Timer.After(0.1, openWhenReady)
 end
 
 local function markerMenuItems(fullName, markerIndex, known, button)
+
   local function assign(index)
     MDT:FocusMarker_SetAssignment(fullName, index)
     button:SetText(markerLabel(index))
     refreshAssignmentsFrame()
   end
+
   known = known ~= false
   local items = { { kind = "title", text = L["Focus Marker"] } }
+
   for i = 1, 8 do
     items[#items + 1] = { kind = "choice", text = markerLabel(i), checked = known and markerIndex == i, onSelect = function() assign(i) end }
   end
+
   items[#items + 1] = { kind = "choice", text = L["None"], checked = known and markerIndex == nil, onSelect = function() assign(nil) end }
+
   return items
 end
 
@@ -1190,6 +1255,7 @@ end
 local function section(content, heading)
   local stack = UI.Stack(content, { gap = "md" })
   UI.Heading(stack, { text = heading })
+
   return stack
 end
 
@@ -1201,6 +1267,7 @@ local function buildAssignments(pageContent, roster, assignments, settings)
     local player = roster[index]
     local row = UI.Row(content, { id = "player"..index, gap = "sm" })
     UI.Text(row, { text = player and player.displayName or L["No player"], userText = player ~= nil, wrap = false, grow = 1 })
+
     if player then
       local markerIndex, known = assignments[player.fullName], assignmentKnown[player.fullName]
       UI.Button(row, {
@@ -1223,21 +1290,22 @@ local function buildAssignments(pageContent, roster, assignments, settings)
       applyClassDefaults(roster, assignments)
       markRosterAssignmentsKnown(roster, true)
       local currentOwnMarker = assignments[playerFullName]
+
       if previousOwnMarker ~= currentOwnMarker then
         MDT:FocusMarker_ApplyMarker(currentOwnMarker or 0)
       end
+
       focusMarkerSyncWarning = #roster > 1 and FOCUS_MARKER_SYNC_WARNING_MANUAL or nil
       refreshAssignmentsFrame()
     end,
   })
   UI.Button(actions[2], { id = "syncMarks", text = L["Sync Marks"], onClick = function() MDT:FocusMarker_SendAssignments() end })
-
   local warning = syncWarningText()
   if warning then UI.Text(content, { id = "syncWarning", text = warning, color = "warn" }) end
-
   content = section(pageContent, L["Activation"])
   local activation = UI.Row(content, { id = "activationRow", gap = "sm" })
   local keybindButton, macroButton, setKeybindButton, macroIcon
+
   local function setUseMacro(useMacro)
     if (settings.useMacro == true) == useMacro then return end
     settings.useMacro = useMacro
@@ -1247,6 +1315,7 @@ local function buildAssignments(pageContent, roster, assignments, settings)
     macroIcon:SetHidden(not useMacro)
     MDT:FocusMarker_RefreshAction()
   end
+
   keybindButton = UI.Button(activation, {
     id = "triggerKeybind", text = L["Keybind"], selected = not settings.useMacro, onClick = function() setUseMacro(false) end,
   })
@@ -1262,9 +1331,9 @@ local function buildAssignments(pageContent, roster, assignments, settings)
     width = MACRO_ICON_SIZE, height = MACRO_ICON_SIZE, hidden = not settings.useMacro, tooltip = macroIconTooltip,
     onClick = pickupFocusMarkerMacro, onDragStart = pickupFocusMarkerMacro,
   })
-
   content = section(pageContent, L["Macro Behavior"])
   local macroPreview
+
   local function macroOption(id, label, key)
     UI.Checkbox(content, {
       id = id, label = label, value = settings[key] == true,
@@ -1275,6 +1344,7 @@ local function buildAssignments(pageContent, roster, assignments, settings)
       end,
     })
   end
+
   macroOption("onlyFocusEnemies", L["Only focus enemy units"], "onlyFocusEnemies")
   macroOption("disableMouseoverFocus", L["Don't set focus on mouseover"], "disableMouseoverFocus")
   macroOption("disableTargetMarkerInRaid", L["Don't set target marker while in a raid group"], "disableTargetMarkerInRaid")
@@ -1283,7 +1353,6 @@ local function buildAssignments(pageContent, roster, assignments, settings)
     id = "macroPreview", label = L["Macro Preview:"], multiline = true, lines = 3, readOnly = true,
     value = buildMacroBody(settings.lastMarker or 0, settings),
   })
-
   content = section(pageContent, L["Alerts"])
   UI.Checkbox(content, {
     id = "announceReadyCheck", label = L["Announce focus marker on ready check"], value = settings.announceReadyCheck == true,
@@ -1296,8 +1365,10 @@ local function buildAssignments(pageContent, roster, assignments, settings)
 end
 
 function MDT:FocusMarker_OpenAssignments(skipDiscovery)
+
   if self.GetCurrentSection and self.SetCurrentSection and self:GetCurrentSection() ~= "marks" then
     self:SetCurrentSection("marks")
+
     return
   end
 
@@ -1305,6 +1376,7 @@ function MDT:FocusMarker_OpenAssignments(skipDiscovery)
   local settings = getMacroSettings()
   local roster = getGroupRoster()
   pruneAssignmentsToRoster(assignments, roster)
+
   if skipDiscovery then
     pruneAssignmentKnown(roster)
   else
@@ -1321,6 +1393,7 @@ function MDT:FocusMarker_OpenAssignments(skipDiscovery)
     page:SetPoint("BOTTOM", content, "BOTTOM", 0, PAGE_BOTTOM)
     page:SetWidth(PAGE_WIDTH)
   end
+
   page.content:ReleaseChildren()
   page.content:Batch(function() buildAssignments(page.content, roster, assignments, settings) end)
 end

@@ -1,23 +1,12 @@
-
-
-
-
-
-
 local ACETAB_MAJOR, ACETAB_MINOR = 'AceTab-3.0', 11
 local AceTab, oldminor = LibStub:NewLibrary(ACETAB_MAJOR, ACETAB_MINOR)
-
-if not AceTab then return end 
-
+if not AceTab then return end
 AceTab.registry = AceTab.registry or {}
-
-
 local _G = _G
 local pairs = pairs
 local ipairs = ipairs
 local type = type
 local registry = AceTab.registry
-
 local strfind = string.find
 local strsub = string.sub
 local strlower = string.lower
@@ -33,13 +22,15 @@ local function getTextBeforeCursor(this, start)
 	return strsub(this:GetText(), start or 1, this:GetCursorPosition())
 end
 
-
 local function hookFrame(f)
 	if f.hookedByAceTab3 then return end
 	f.hookedByAceTab3 = true
+
 	if f == ChatEdit_GetActiveWindow() then
 		local origCTP = ChatEdit_CustomTabPressed
+
 		function ChatEdit_CustomTabPressed(...)
+
 			if AceTab:OnTabPressed(f) then
 				return origCTP(...)
 			else
@@ -48,49 +39,27 @@ local function hookFrame(f)
 		end
 	else
 		local origOTP = f:GetScript('OnTabPressed')
+
 		if type(origOTP) ~= 'function' then
 			origOTP = function() end
 		end
+
 		f:SetScript('OnTabPressed', function(...)
+
 			if AceTab:OnTabPressed(f) then
 				return origOTP(...)
 			end
 		end)
 	end
+
 	f.at3curMatch = 0
 	f.at3matches = {}
 end
 
-local fallbacks, notfallbacks = {}, {}  
-local pmolengths = {}  
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+local fallbacks, notfallbacks = {}, {}
+local pmolengths = {}
 
 function AceTab:RegisterTabCompletion(descriptor, prematches, wordlist, usagefunc, listenframes, postfunc, pmoverwrite)
-	
 	if type(descriptor) ~= 'string' then error("Usage: RegisterTabCompletion(descriptor, prematches, wordlist, usagefunc, listenframes, postfunc, pmoverwrite): 'descriptor' - string expected.", 3) end
 	if prematches and type(prematches) ~= 'string' and type(prematches) ~= 'table' then error("Usage: RegisterTabCompletion(descriptor, prematches, wordlist, usagefunc, listenframes, postfunc, pmoverwrite): 'prematches' - string, table, or nil expected.", 3) end
 	if type(wordlist) ~= 'function' and type(wordlist) ~= 'table' then error("Usage: RegisterTabCompletion(descriptor, prematches, wordlist, usagefunc, listenframes, postfunc, pmoverwrite): 'wordlist' - function or table expected.", 3) end
@@ -98,7 +67,6 @@ function AceTab:RegisterTabCompletion(descriptor, prematches, wordlist, usagefun
 	if listenframes and type(listenframes) ~= 'string' and type(listenframes) ~= 'table' then error("Usage: RegisterTabCompletion(descriptor, prematches, wordlist, usagefunc, listenframes, postfunc, pmoverwrite): 'listenframes' - string or table expected.", 3) end
 	if postfunc and type(postfunc) ~= 'function' then error("Usage: RegisterTabCompletion(descriptor, prematches, wordlist, usagefunc, listenframes, postfunc, pmoverwrite): 'postfunc' - function expected.", 3) end
 	if pmoverwrite and type(pmoverwrite) ~= 'boolean' and type(pmoverwrite) ~= 'number' then error("Usage: RegisterTabCompletion(descriptor, prematches, wordlist, usagefunc, listenframes, postfunc, pmoverwrite): 'pmoverwrite' - boolean or number expected.", 3) end
-
 	local pmtable
 
 	if type(prematches) == 'table' then
@@ -106,13 +74,13 @@ function AceTab:RegisterTabCompletion(descriptor, prematches, wordlist, usagefun
 		notfallbacks[descriptor] = true
 	else
 		pmtable = {}
-		
+
 		if not prematches then
 			pmtable[1] = ""
 			fallbacks[descriptor] = true
-		
 		elseif type(prematches) == 'string' then
 			pmtable[1] = prematches
+
 			if prematches == "" then
 				fallbacks[descriptor] = true
 			else
@@ -121,9 +89,9 @@ function AceTab:RegisterTabCompletion(descriptor, prematches, wordlist, usagefun
 		end
 	end
 
-	
-	if not listenframes then  
+	if not listenframes then
 		listenframes = {}
+
 		for i = 1, NUM_CHAT_WINDOWS do
 			listenframes[i] = _G["ChatFrame"..i.."EditBox"]
 		end
@@ -131,14 +99,15 @@ function AceTab:RegisterTabCompletion(descriptor, prematches, wordlist, usagefun
 		listenframes = { listenframes }
 	end
 
-	
 	for _, f in pairs(listenframes) do
 		if type(f) == 'string' then
 			f = _G[f]
 		end
+
 		if type(f) ~= 'table' or type(f[0]) ~= 'userdata' or type(f.IsObjectType) ~= 'function' then
 			error(strformat(ACETAB_MAJOR..": Cannot register frame %q; it does not exist", f:GetName()))
 		end
+
 		if f then
 			if f:GetObjectType() ~= 'EditBox' then
 				error(strformat(ACETAB_MAJOR..": Cannot register frame %q; it is not an EditBox", f:GetName()))
@@ -148,7 +117,6 @@ function AceTab:RegisterTabCompletion(descriptor, prematches, wordlist, usagefun
 		end
 	end
 
-	
 	if not registry[descriptor] then
 		registry[descriptor] = { prematches = pmtable, wordlist = wordlist, usagefunc = usagefunc, listenframes = listenframes, postfunc = postfunc, pmoverwrite = pmoverwrite }
 	end
@@ -165,22 +133,15 @@ function AceTab:UnregisterTabCompletion(descriptor)
 	notfallbacks[descriptor] = nil
 end
 
-
-
-
-
-
-
-
-
-
 local function gcbs(s1, s2)
 	if not s1 and not s2 then return end
 	if not s1 then s1 = s2 end
 	if not s2 then s2 = s1 end
+
 	if #s2 < #s1 then
 		s1, s2 = s2, s1
 	end
+
 	if strfind(strlower(s2), "^"..strlower(s1)) then
 		return s1
 	else
@@ -188,80 +149,60 @@ local function gcbs(s1, s2)
 	end
 end
 
-local cursor  
-
-
-
-
-
-
+local cursor
 local previousLength, cMatch, matched, postmatch
+
 local function cycleTab(this)
-	cMatch = 0  
+	cMatch = 0
 	matched = false
 
-	
 	for desc, compgrp in pairs(this.at3matches) do
-
-		
 		for m, pm in pairs(compgrp) do
 			cMatch = cMatch + 1
-			if cMatch == this.at3curMatch then  
+
+			if cMatch == this.at3curMatch then
 				this.at3lastMatch = m
 				this.at3lastWord = pm
-				this.at3curMatch = cMatch + 1 
+				this.at3curMatch = cMatch + 1
 				matched = true
 				break
 			end
 		end
+
 		if matched then break end
 	end
 
-	
 	if not matched then
 		this.at3lastMatch = this.at3origMatch
 		this.at3lastWord = this.at3origWord
 		this.at3curMatch = 1
 	end
 
-	
 	this:HighlightText(this.at3matchStart-1, cursor)
 	this:Insert(this.at3lastWord or '')
 	this.at3_last_precursor = getTextBeforeCursor(this) or ''
 end
 
 local IsSecureCmd = IsSecureCmd
-
 local candUsage = {}
 local numMatches = 0
 local firstMatch, hasNonFallback, allGCBS, setGCBS, usage
 local text_precursor, text_all, text_pmendToCursor
-
-
-
-
-
-
-
 local pms, pme, pmt, prematchStart, prematchEnd, text_prematch, entry
+
 local function fillMatches(this, desc, fallback)
 	entry = registry[desc]
-	
+
 	for _, f in ipairs(entry.listenframes) do
 		if f == this then
-
-			
 			for _, prematch in ipairs(entry.prematches) do
-
-				
-				
 				if fallback then prematch = "%s" end
-
-				
 				pms, pme, pmt = nil, 1, ''
 				text_prematch, prematchEnd, prematchStart = nil, nil, nil
+
 				while true do
 					pms, pme, pmt = strfind(text_precursor, "("..prematch..")", pme)
+
 					if pms then
 						prematchStart, prematchEnd, text_prematch = pms, pme, pmt
 						pme = pme + 1
@@ -273,39 +214,34 @@ local function fillMatches(this, desc, fallback)
 				if not prematchStart and fallback then
 					prematchStart, prematchEnd, text_prematch = 0, 0, ''
 				end
+
 				if prematchStart then
-					
 					text_pmendToCursor = strsub(text_precursor, prematchEnd + 1)
-
-					
 					pmolengths[desc] = entry.pmoverwrite == true and #text_prematch or entry.pmoverwrite or 0
-
-					
 					this.at3matchStart = prematchEnd + 1 - (pmolengths[desc] or 0)
-
-					
-					
 					local wordlist = entry.wordlist
 					local cands = type(wordlist) == 'table' and wordlist or {}
+
 					if type(wordlist) == 'function' then
 						wordlist(cands, text_all, prematchEnd + 1, text_pmendToCursor)
 					end
+
 					if cands ~= false then
 						local matches = this.at3matches[desc] or {}
 						for i in pairs(matches) do matches[i] = nil end
 
-						
-						
 						for _, m in ipairs(cands) do
-							if strfind(strlower(m), strlower(text_pmendToCursor), 1, 1) == 1 then  
+							if strfind(strlower(m), strlower(text_pmendToCursor), 1, 1) == 1 then
 								hasNonFallback = hasNonFallback or (not fallback)
 								matches[m] = entry.postfunc and entry.postfunc(m, prematchEnd + 1, text_all) or m
 								numMatches = numMatches + 1
+
 								if numMatches == 1 then
 									firstMatch = matches[m]
 								end
 							end
 						end
+
 						this.at3matches[desc] = numMatches > 0 and matches or nil
 					end
 				end
@@ -317,27 +253,25 @@ end
 function AceTab:OnTabPressed(this)
 	if this:GetText() == '' then return true end
 
-	
 	if this == ChatEdit_GetActiveWindow() then
 		local command = this:GetText()
+
 		if strfind(command, "^/[%a%d_]+$") then
 			return true
 		end
+
 		local cmd = strmatch(command, "^/[%a%d_]+")
+
 		if cmd and IsSecureCmd(cmd) then
 			return true
 		end
 	end
 
 	cursor = this:GetCursorPosition()
-
 	text_all = this:GetText()
 	text_precursor = getTextBeforeCursor(this) or ''
-
-	
-	
 	this.at3lastMatch = this.at3curMatch > 0 and (this.at3lastMatch or this.at3origWord)
-	
+
 	if text_precursor == this.at3_last_precursor then
 		return cycleTab(this)
 	else
@@ -358,6 +292,7 @@ function AceTab:OnTabPressed(this)
 	for desc in pairs(notfallbacks) do
 		fillMatches(this, desc)
 	end
+
 	if not hasNonFallback then
 		for desc in pairs(fallbacks) do
 			fillMatches(this, desc, true)
@@ -366,60 +301,42 @@ function AceTab:OnTabPressed(this)
 
 	if not firstMatch then
 		this.at3_last_precursor = "\0"
+
 		return true
 	end
 
-	
-	
 	if numMatches == 1 then
-		
 		this:HighlightText(this.at3matchStart-1, cursor)
-
 		this:Insert(firstMatch)
 		this:Insert(" ")
 	else
-		
-		
-
-		
 		allGCBS = nil
+
 		for desc, matches in pairs(this.at3matches) do
-			
 			if hasNonFallback and fallbacks[desc] then break end
-
-			
 			DEFAULT_CHAT_FRAME:AddMessage(desc..":")
-
 			local usagefunc = registry[desc].usagefunc
+
 			if not usagefunc then
-				
 				for m, fm in pairs(matches) do
 					DEFAULT_CHAT_FRAME:AddMessage(fm)
 					allGCBS = gcbs(allGCBS, m)
 				end
 			else
-				
-				
-				
-				
 				setGCBS = nil
+
 				for m in pairs(matches) do
 					setGCBS = gcbs(setGCBS, m)
 				end
+
 				allGCBS = gcbs(allGCBS, setGCBS)
 
-				
-				
 				if type(usagefunc) == 'function' then
 					for i in pairs(candUsage) do candUsage[i] = nil end
-
 					usage = usagefunc(candUsage, matches, setGCBS, strsub(text_precursor, 1, prematchEnd))
 
-					
 					if type(usage) == 'string' then
 						DEFAULT_CHAT_FRAME:AddMessage(usage)
-
-					
 					elseif next(candUsage) and numMatches > 0 then
 						for m, fm in pairs(matches) do
 							if candUsage[m] then DEFAULT_CHAT_FRAME:AddMessage(strformat("%s - %s", fm, candUsage[m])) end
@@ -429,13 +346,11 @@ function AceTab:OnTabPressed(this)
 			end
 
 			if next(matches) then
-				
 				this.at3curMatch = 1
 				this.at3origWord = strsub(text_precursor, this.at3matchStart, this.at3matchStart + pmolengths[desc] - 1) .. allGCBS or ""
 				this.at3origMatch = allGCBS or ""
 				this.at3lastWord = this.at3origWord
 				this.at3lastMatch = this.at3origMatch
-
 				this:HighlightText(this.at3matchStart-1, cursor)
 				this:Insert(this.at3origWord)
 				this.at3_last_precursor = getTextBeforeCursor(this) or ''

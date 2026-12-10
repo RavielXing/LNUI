@@ -10,7 +10,7 @@
 ## Author: warbaby(爱不易)
 ## SavedVariables: U1DBG, UI163ConflictDB
 ## SavedVariablesPerCharacter: U1DB
-## Version: v20261128
+## Version: v20261210
 
 RunFirst.lua
 

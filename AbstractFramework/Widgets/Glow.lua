@@ -5,7 +5,6 @@ function AF.CreateGlow(parent, color, size)
     parent.glow = parent.glow or CreateFrame("Frame", nil, parent, "BackdropTemplate")
     AF.SetBackdrop(parent.glow, {edgeFile = AF.GetTexture("StaticGlow"), edgeSize = size})
     AF.SetOutside(parent.glow, parent, size)
-
     color = color or AF.GetAddonAccentColorName()
 
     if type(color) == "string" then
@@ -18,6 +17,7 @@ function AF.CreateGlow(parent, color, size)
 end
 
 function AF.ShowNormalGlow(parent, color, size, autoHide)
+
     if not parent.normalGlow then
         parent.normalGlow = CreateFrame("Frame", nil, parent, "BackdropTemplate")
         AF.SetFrameLevel(parent.normalGlow, -1)
@@ -31,9 +31,7 @@ function AF.ShowNormalGlow(parent, color, size, autoHide)
 
     parent.normalGlow.size = size or parent.normalGlow.size or 5
     parent.normalGlow.color = color or parent.normalGlow.color or "accent"
-
     AF.SetBackdrop(parent.normalGlow, {edgeFile = AF.GetTexture("StaticGlow"), edgeSize = parent.normalGlow.size})
-
         AF.SetOutside(parent.normalGlow, parent, parent.normalGlow.size)
 
     if type(parent.normalGlow.color) == "string" then
@@ -46,12 +44,14 @@ function AF.ShowNormalGlow(parent, color, size, autoHide)
 end
 
 function AF.HideNormalGlow(parent)
+
     if parent.normalGlow then
         parent.normalGlow:Hide()
     end
 end
 
 function AF.ShowCalloutGlow(parent, blink, autoHide, relativeFrameLevel)
+
     if not parent.calloutGlow then
         parent.calloutGlow = CreateFrame("Frame", nil, parent, "BackdropTemplate")
         AF.SetBackdrop(parent.calloutGlow, {edgeFile = AF.GetTexture("CalloutGlow"), edgeSize = 7})
@@ -74,6 +74,7 @@ function AF.ShowCalloutGlow(parent, blink, autoHide, relativeFrameLevel)
 end
 
 function AF.HideCalloutGlow(parent)
+
     if parent.calloutGlow then
         parent.calloutGlow:Hide()
     end

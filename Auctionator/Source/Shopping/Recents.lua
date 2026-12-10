@@ -2,6 +2,7 @@ Auctionator.Shopping.Recents = {}
 
 function Auctionator.Shopping.Recents.Save(searchText)
   local prevIndex = tIndexOf(AUCTIONATOR_RECENT_SEARCHES, searchText)
+
   if prevIndex ~= nil then
     table.remove(AUCTIONATOR_RECENT_SEARCHES, prevIndex)
   end

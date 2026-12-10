@@ -1,5 +1,4 @@
 local AF = select(2, ...)
-
 local CHARM = 1
 local FEAR = 2
 local STUN = 3
@@ -11,14 +10,11 @@ local BANISH = 8
 local HORROR = 9
 local SILENCE = 10
 local DISARM = 11
-
 local ROOT = 12
 local MODAGGRORANGE = 13
 local DAZE = 14
 local SNARE = 15
-
 local OTHER = 99
-
 local CC_DATA = {
     [45524] = SNARE,
     [47476] = SILENCE,
@@ -32,7 +28,6 @@ local CC_DATA = {
     [233395] = ROOT,
     [273977] = SNARE,
     [279303] = SNARE,
-
     [179057] = STUN,
     [198813] = SNARE,
     [200166] = STUN,
@@ -45,7 +40,6 @@ local CC_DATA = {
     [213405] = SNARE,
     [217832] = INCAPACITATE,
     [221527] = INCAPACITATE,
-
     [99] = INCAPACITATE,
     [339] = ROOT,
     [2637] = SLEEP,
@@ -61,7 +55,6 @@ local CC_DATA = {
     [202244] = INCAPACITATE,
     [203123] = STUN,
     [209749] = DISARM,
-
     [351338] = SILENCE,
     [355689] = ROOT,
     [357210] = STUN,
@@ -71,7 +64,6 @@ local CC_DATA = {
     [378441] = SNARE,
     [378441] = STUN,
     [383005] = CHARM,
-
     [3355] = INCAPACITATE,
     [5116] = DAZE,
     [24394] = STUN,
@@ -86,7 +78,6 @@ local CC_DATA = {
     [203337] = INCAPACITATE,
     [212638] = ROOT,
     [213691] = INCAPACITATE,
-
     [118] = POLYMORPH,
     [122] = ROOT,
     [2120] = SNARE,
@@ -113,7 +104,6 @@ local CC_DATA = {
     [277792] = POLYMORPH,
     [321395] = POLYMORPH,
     [391622] = POLYMORPH,
-
     [115078] = INCAPACITATE,
     [116095] = SNARE,
     [119381] = STUN,
@@ -123,7 +113,6 @@ local CC_DATA = {
     [202346] = STUN,
     [233759] = DISARM,
     [324382] = ROOT,
-
     [853] = STUN,
     [10326] = FEAR,
     [20066] = INCAPACITATE,
@@ -133,7 +122,6 @@ local CC_DATA = {
     [217824] = SILENCE,
     [255937] = SNARE,
     [439632] = SNARE,
-
     [453] = MODAGGRORANGE,
     [605] = CHARM,
     [8122] = FEAR,
@@ -145,7 +133,6 @@ local CC_DATA = {
     [200196] = INCAPACITATE,
     [200200] = STUN,
     [204263] = SNARE,
-
     [408] = STUN,
     [1330] = SILENCE,
     [1776] = STUN,
@@ -156,7 +143,6 @@ local CC_DATA = {
     [206760] = SNARE,
     [207777] = DISARM,
     [212183] = STUN,
-
     [3600] = SNARE,
     [51490] = SNARE,
     [51514] = POLYMORPH,
@@ -174,7 +160,6 @@ local CC_DATA = {
     [277778] = POLYMORPH,
     [277784] = POLYMORPH,
     [305485] = STUN,
-
     [710] = BANISH,
     [1098] = CHARM,
     [5484] = FEAR,
@@ -189,7 +174,6 @@ local CC_DATA = {
     [213688] = STUN,
     [233582] = SNARE,
     [278350] = SNARE,
-
     [1715] = SNARE,
     [5246] = FEAR,
     [12323] = SNARE,
@@ -200,11 +184,11 @@ local CC_DATA = {
     [199085] = STUN,
     [236077] = DISARM,
     [385954] = STUN,
-
     [20549] = STUN
 }
 
 function AF.GetCrowdControlType(auraData)
     if auraData.isHelpful then return end
+
     return CC_DATA[auraData.spellId]
 end

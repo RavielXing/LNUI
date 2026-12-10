@@ -1,4 +1,3 @@
-
 CIMIScanTooltip = {}
 
 local function IsColorValRed(colorVal)
@@ -6,35 +5,40 @@ local function IsColorValRed(colorVal)
 end
 
 local rootStringMemoized = {}
+
 local function getBeforeAfter(rootString)
+
     if not rootStringMemoized[rootString] then
         local s, e = string.find(rootString, '%%s')
         local before = string.sub(rootString, 1, s-1)
         local after = string.sub(rootString, e+1, -1)
         rootStringMemoized[rootString] = {before, after}
     end
+
     return unpack(rootStringMemoized[rootString])
 end
 
 local function partOf(input, rootString)
-
     local before, after = getBeforeAfter(rootString)
     local cleanBefore, count = input:gsub(before, "")
     if before and count == 0 then return false end
     local cleanAfter, count = cleanBefore:gsub(after, "")
     if after and count == 0 then return false end
+
     return cleanAfter
 end
 
 function CIMIScanTooltip:GetRedText(itemLink)
-
     local redTexts = {}
     local tooltipData = C_TooltipInfo.GetItemByID(CanIMogIt:GetItemID(itemLink))
+
     for i, line in pairs(tooltipData.lines) do
         local leftColorRed, rightColorRed;
+
         if line.leftColor then
             leftColorRed = IsColorValRed(line.leftColor)
         end
+
         if line.rightColor then
             rightColorRed = IsColorValRed(line.rightColor)
         end
@@ -42,10 +46,12 @@ function CIMIScanTooltip:GetRedText(itemLink)
         if leftColorRed then
             table.insert(redTexts, line.leftText)
         end
+
         if rightColorRed then
             table.insert(redTexts, line.rightText)
         end
     end
+
     return string.sub(table.concat(redTexts, " "), 1, 80)
 end
 
@@ -57,10 +63,11 @@ local function GetClassesText(text)
 end
 
 function CIMIScanTooltip:GetClassesRequired(itemLink)
-
     local tooltipData = C_TooltipInfo.GetHyperlink(itemLink)
+
     for i, line in pairs(tooltipData.lines) do
         local req_classes = GetClassesText(line.leftText)
+
         if req_classes then
             return CanIMogIt.Utils.strsplit(",%s*", req_classes)
         end
@@ -78,6 +85,7 @@ function CIMIScanTooltip:IsItemSoulbound(itemLink, bag, slot, tooltipData)
             if line.leftText == ITEM_SOULBOUND then
                 return true
             end
+
             if line.rightText == ITEM_SOULBOUND then
                 return true
             end
@@ -103,17 +111,20 @@ function CIMIScanTooltip:IsItemWarbound(itemLink, bag, slot, tooltipData)
             tooltipData = C_TooltipInfo.GetHyperlink(itemLink)
         end
     end
+
     if tooltipData and tooltipData.lines then
         for i, line in pairs(tooltipData.lines) do
             for _, accountBoundText in pairs(accountBoundTexts) do
                 if line.leftText == accountBoundText then
                     return true
                 end
+
                 if line.rightText == accountBoundText then
                     return true
                 end
             end
         end
     end
+
     return false
 end

@@ -160,11 +160,11 @@ MCL_GUIDE_REP_DATA = {
     [1261357] = { { factionId = 2696, factionName = "Amani Tribe", renown = true, level = 17, note = "" } },
     [1261584] = { { factionId = 2770, factionName = "Slayer's Duellum", renown = false, levelName = "Exalted", note = "" } }, 
     [1261585] = { { factionId = 2770, factionName = "Slayer's Duellum", renown = false, levelName = "Exalted", note = "" } }, 
-    [1264621] = {  
+    [1264621] = {
         { factionId = 2766, factionName = "Brawl'gar Arena", renown = false, friendship = true, level = 6, levelName = "Rank 6", faction = "Horde", note = "" },
         { factionId = 2767, factionName = "Bizmo's Brawlpub", renown = false, friendship = true, level = 6, levelName = "Rank 6", faction = "Alliance", note = "" },
     },
-    [1264643] = {  
+    [1264643] = {
         { factionId = 2766, factionName = "Brawl'gar Arena", renown = false, friendship = true, level = 8, levelName = "Max Rank", faction = "Horde", note = "" },
         { factionId = 2767, factionName = "Bizmo's Brawlpub", renown = false, friendship = true, level = 8, levelName = "Max Rank", faction = "Alliance", note = "" },
     },
@@ -173,9 +173,6 @@ MCL_GUIDE_REP_DATA = {
     [1299963] = { { factionId = 2772, factionName = "Zul'jarra's Forces", renown = true, level = 19, note = "" } }, 
     [1300778] = { { factionId = 2772, factionName = "Zul'jarra's Forces", renown = true, level = 17, note = "" } }, 
 }
-
-
-
 MCL_GUIDE_REP_VENDORS = {
     [941] = { npc = "Trader Narasu", npcId = 20241, m = 107, x = 53.2, y = 36.6 },
     [942] = { npc = "Fedryen Swiftspear", npcId = 17856, m = 102, x = 79, y = 63.8 },

@@ -1,8 +1,4 @@
--- a labeled box for several lines of text. the text is only applied once the
--- user is done editing, so that partly typed values aren't saved
-
 local _, Addon = ...
-
 local BORDER_INSET = 6
 local BORDER_RIGHT_INSET = 8
 local DEFAULT_NUM_LINES = 4
@@ -18,7 +14,6 @@ end
 local function refresh(control)
     local editBox = control.EditBoxFrame:GetEditBox()
 
-    -- never rewrite text that is being typed
     if editBox:HasFocus() then
         return
     end
@@ -39,6 +34,7 @@ local function isValid(control, text)
 end
 
 local function editBox_OnEditFocusLost(control, editBox)
+
     if not control.def then
         return
     end
@@ -55,14 +51,12 @@ end
 
 local function create(parent)
     local control = CreateFrame('Frame', nil, parent, 'VerticalLayoutFrame')
-
     control.expand = true
     control.spacing = 8
     control.topPadding = 8
     control.bottomPadding = 8
     control.leftPadding = 8
     control.rightPadding = 8
-
     local label = control:CreateFontString(nil, 'ARTWORK', 'GameFontHighlight')
     label:SetJustifyV('BOTTOM')
     label:SetJustifyH('LEFT')
@@ -71,17 +65,16 @@ local function create(parent)
     label.layoutIndex = 1
     label.expand = true
     control.Label = label
-
     control.EditBoxFrame = CreateFrame('Frame', nil, control, 'ScrollingEditBoxTemplate')
     control.EditBoxFrame.layoutIndex = 2
     control.EditBoxFrame.expand = true
-
     local editBox = control.EditBoxFrame:GetEditBox()
     editBox:HookScript('OnEditFocusLost', function()
         editBox_OnEditFocusLost(control, editBox)
     end)
 
     editBox:HookScript('OnTabPressed', function()
+
         if control.def then
             control.menu:FocusNextEditBox(control, IsShiftKeyDown())
         end
@@ -90,20 +83,17 @@ local function create(parent)
     control.ScrollBar = CreateFrame('EventFrame', nil, control, 'MinimalScrollBar')
     control.ScrollBar:SetPoint('TOPLEFT', control.EditBoxFrame, 'TOPRIGHT', SCROLL_BAR_GAP, 0)
     control.ScrollBar:SetPoint('BOTTOMLEFT', control.EditBoxFrame, 'BOTTOMRIGHT', SCROLL_BAR_GAP, 0)
-
     local rightInset = SCROLL_BAR_GAP + control.ScrollBar:GetWidth() + BORDER_RIGHT_INSET
-
     control.Border = CreateFrame('Frame', nil, control, 'TooltipBackdropTemplate')
     control.Border:SetPoint('TOPLEFT', control.EditBoxFrame, -BORDER_INSET, BORDER_INSET)
     control.Border:SetPoint('BOTTOMRIGHT', control.EditBoxFrame, 'BOTTOMRIGHT', rightInset, -BORDER_INSET)
-
     ScrollUtil.RegisterScrollBoxWithScrollBar(control.EditBoxFrame:GetScrollBox(), control.ScrollBar)
-
     control:HookScript('OnSizeChanged', function(_, width)
         control.EditBoxFrame:SetWidth(width - (rightInset + 12))
     end)
 
     local function onEnter()
+
         if control.def then
             refresh(control)
         end
@@ -119,7 +109,6 @@ local function create(parent)
     control:SetScript('OnLeave', onLeave)
     editBox:HookScript('OnEnter', onEnter)
     editBox:HookScript('OnLeave', onLeave)
-
     control:MarkDirty()
 
     return control
@@ -128,15 +117,12 @@ end
 local function bind(control)
     local def = control.def
     local editBox = control.EditBoxFrame:GetEditBox()
-
     control.Label:SetText(control.menu:Localize(def.label or def.name, def.locale))
     control.EditBoxFrame:SetHeight(getHeightForLines(editBox, def.numLines or DEFAULT_NUM_LINES))
     control.synced = false
-
     refresh(control)
-
-    -- the box keeps its scroll position from the last bar it showed
     local scrollBox = control.EditBoxFrame:GetScrollBox()
+
     if scrollBox.ScrollToBegin then
         scrollBox:ScrollToBegin()
     end
@@ -145,10 +131,8 @@ local function bind(control)
 end
 
 local function release(control)
-    -- losing focus applies the text to the bar it was typed for
     control.EditBoxFrame:GetEditBox():ClearFocus()
     Addon:HideControlTooltip(control)
-
     control.synced = false
     control.value = nil
 end

@@ -7,7 +7,6 @@ local P = Cell.pixelPerfectFuncs
 local LCG = Cell.MiliUIGlow
 local LGI = LibStub:GetLibrary("LibGroupInfo")
 local A = Cell.animations
-
 local UnitIsConnected = UnitIsConnected
 local UnitIsVisible = UnitIsVisible
 local UnitIsDeadOrGhost = UnitIsDeadOrGhost
@@ -18,12 +17,7 @@ local UnitClassBase = UnitClassBase
 local UnitLevel = UnitLevel
 local IsInGroup = IsInGroup
 local IsInRaid = IsInRaid
-
 local sort, tinsert, tconcat = table.sort, table.insert, table.concat
-
----------------------------------------------------------------------
--- data
----------------------------------------------------------------------
 local buffs = {}
 local requiredBuffs = {}
 local requiredByEveryone = {}
@@ -37,7 +31,7 @@ if Cell.isForever then
     -- 資料取自 NeeRgY/Cell r277.9.9 的永恆版。正式服走下面原本那張表。
     buffs = {
         stamina = {
-            tag = ITEM_MOD_STAMINA_SHORT, -- Stamina
+            tag = ITEM_MOD_STAMINA_SHORT,
             icon = 135987,
             order = 1,
             provider = {
@@ -45,7 +39,7 @@ if Cell.isForever then
             }
         },
         stats = {
-            tag = RAID_BUFF_1, -- Stats
+            tag = RAID_BUFF_1,
             icon = 136078,
             order = 2,
             provider = {
@@ -53,7 +47,7 @@ if Cell.isForever then
             }
         },
         intellect = {
-            tag = ITEM_MOD_INTELLECT_SHORT, -- Intellect
+            tag = ITEM_MOD_INTELLECT_SHORT,
             icon = 135932,
             order = 3,
             provider = {
@@ -61,7 +55,7 @@ if Cell.isForever then
             }
         },
         attackPower = {
-            tag = RAID_BUFF_3, -- Attack Power
+            tag = RAID_BUFF_3,
             icon = 132333,
             order = 4,
             provider = {
@@ -69,34 +63,29 @@ if Cell.isForever then
             }
         },
     }
-
     requiredBuffs = {}
-
     requiredByEveryone = {
         stamina = true,
         stats = true,
         intellect = true,
         attackPower = true,
     }
-
     available = {
         stamina = false,
         stats = false,
         intellect = false,
         attackPower = false,
     }
-
     unaffected = {
         stamina = {},
         stats = {},
         intellect = {},
         attackPower = {},
     }
-
 elseif Cell.isRetail then
     buffs = {
         stamina = {
-            tag = ITEM_MOD_STAMINA_SHORT, -- Stamina
+            tag = ITEM_MOD_STAMINA_SHORT,
             icon = 135987,
             order = 1,
             provider = {
@@ -104,7 +93,7 @@ elseif Cell.isRetail then
             }
         },
         versatility = {
-            tag = STAT_VERSATILITY, -- Versatility
+            tag = STAT_VERSATILITY,
             icon = 136078,
             order = 2,
             provider = {
@@ -112,7 +101,7 @@ elseif Cell.isRetail then
             }
         },
         mastery = {
-            tag = STAT_MASTERY, -- Mastery
+            tag = STAT_MASTERY,
             icon = 4630367,
             order = 3,
             provider = {
@@ -120,7 +109,7 @@ elseif Cell.isRetail then
             }
         },
         intellect = {
-            tag = ITEM_MOD_INTELLECT_SHORT, -- Intellect
+            tag = ITEM_MOD_INTELLECT_SHORT,
             icon = 135932,
             order = 4,
             provider = {
@@ -128,7 +117,7 @@ elseif Cell.isRetail then
             }
         },
         attackPower = {
-            tag = RAID_BUFF_3, -- Attack Power
+            tag = RAID_BUFF_3,
             icon = 132333,
             order = 5,
             provider = {
@@ -136,7 +125,7 @@ elseif Cell.isRetail then
             }
         },
         movement = {
-            tag = TUTORIAL_TITLE2, -- Movement
+            tag = TUTORIAL_TITLE2,
             icon = 4622448,
             order = 6,
             provider = {
@@ -144,67 +133,52 @@ elseif Cell.isRetail then
             }
         }
     }
-
     requiredBuffs = {
-        [250] = "attackPower", -- Blood
-        [251] = "attackPower", -- Frost
-        [252] = "attackPower", -- Unholy
-
-        [577] = "attackPower", -- Havoc
-        [581] = "attackPower", -- Vengeance
-
-        [102] = "intellect", -- Balance
-        [103] = "attackPower", -- Feral
-        [104] = "attackPower", -- Guardian
-        [105] = "intellect", -- Restoration
-
-        [1467] = "intellect", -- Devastation
-        [1468] = "intellect", -- Preservation
-
-        [253] = "attackPower", -- Beast Mastery
-        [254] = "attackPower", -- Marksmanship
-        [255] = "attackPower", -- Survival
-
-        [62] = "intellect", -- Arcane
-        [63] = "intellect", -- Fire
-        [64] = "intellect", -- Frost
-
-        [268] = "attackPower", -- Brewmaster
-        [269] = "attackPower", -- Windwalker
-        [270] = "intellect", -- Mistweaver
-
-        [65] = "intellect", -- Holy
-        [66] = "attackPower", -- Protection
-        [70] = "attackPower", -- Retribution
-
-        [256] = "intellect", -- Discipline
-        [257] = "intellect", -- Holy
-        [258] = "intellect", -- Shadow
-
-        [259] = "attackPower", -- Assassination
-        [260] = "attackPower", -- Outlaw
-        [261] = "attackPower", -- Subtlety
-
-        [262] = "intellect", -- Elemental
-        [263] = "attackPower", -- Enhancement
-        [264] = "intellect", -- Restoration
-
-        [265] = "intellect", -- Affliction
-        [266] = "intellect", -- Demonology
-        [267] = "intellect", -- Destruction
-
-        [71] = "attackPower", -- Arms
-        [72] = "attackPower", -- Fury
-        [73] = "attackPower", -- Protection
+        [250] = "attackPower", 
+        [251] = "attackPower", 
+        [252] = "attackPower", 
+        [577] = "attackPower", 
+        [581] = "attackPower", 
+        [102] = "intellect", 
+        [103] = "attackPower", 
+        [104] = "attackPower", 
+        [105] = "intellect", 
+        [1467] = "intellect", 
+        [1468] = "intellect", 
+        [253] = "attackPower", 
+        [254] = "attackPower", 
+        [255] = "attackPower", 
+        [62] = "intellect", 
+        [63] = "intellect", 
+        [64] = "intellect", 
+        [268] = "attackPower", 
+        [269] = "attackPower", 
+        [270] = "intellect", 
+        [65] = "intellect", 
+        [66] = "attackPower", 
+        [70] = "attackPower", 
+        [256] = "intellect", 
+        [257] = "intellect", 
+        [258] = "intellect", 
+        [259] = "attackPower", 
+        [260] = "attackPower", 
+        [261] = "attackPower", 
+        [262] = "intellect", 
+        [263] = "attackPower", 
+        [264] = "intellect", 
+        [265] = "intellect", 
+        [266] = "intellect", 
+        [267] = "intellect", 
+        [71] = "attackPower", 
+        [72] = "attackPower", 
+        [73] = "attackPower", 
     }
-
     requiredByEveryone = {
         stamina = true,
         versatility = true,
         mastery = true,
         movement = true,
     }
-
     available = {
         stamina = false,
         versatility = false,
@@ -213,7 +187,6 @@ elseif Cell.isRetail then
         attackPower = false,
         movement = false,
     }
-
     unaffected = {
         stamina = {},
         versatility = {},
@@ -222,113 +195,99 @@ elseif Cell.isRetail then
         attackPower = {},
         movement = {},
     }
-
 elseif Cell.isMists then
     buffs = {
         stamina = {
-            tag = RAID_BUFF_2, -- Stamina
+            tag = RAID_BUFF_2,
             icon = 135987,
             order = 1,
             provider = {
-                PRIEST = {id = 21562, level = 22}, -- Power Word: Fortitude
-                WARLOCK = {id = 109773, level = 82}, -- Dark Intent
-                WARRIOR = {id = 469, level = 68}, -- Commanding Shout
+                PRIEST = {id = 21562, level = 22},
+                WARLOCK = {id = 109773, level = 82},
+                WARRIOR = {id = 469, level = 68},
             },
         },
         stats = {
-            tag = RAID_BUFF_1, -- Stats
+            tag = RAID_BUFF_1,
             icon = 136078,
             order = 2,
             provider = {
-                DRUID = {id = 1126, level = 62}, -- Mark of the Wild
-                MONK = {id = 115921, level = 22}, -- Legacy of the Emperor
-                PALADIN = {id = 20217, level = 30}, -- Blessing of Kings
+                DRUID = {id = 1126, level = 62},
+                MONK = {id = 115921, level = 22},
+                PALADIN = {id = 20217, level = 30},
             }
         },
         spellPower = {
-            tag = RAID_BUFF_5, -- Spell Power
+            tag = RAID_BUFF_5,
             icon = 135932,
             order = 3,
             provider = {
-                MAGE = {id = {1459, 61316}, level = 58}, -- Arcane Brilliance / Dalaran Brilliance
-                SHAMAN = {id = 77747, level = 40}, -- Burning Wrath
-                WARLOCK = {id = 109773, level = 82}, -- Dark Intent
+                MAGE = {id = {1459, 61316}, level = 58},
+                SHAMAN = {id = 77747, level = 40},
+                WARLOCK = {id = 109773, level = 82},
             }
         },
         attackPower = {
-            tag = RAID_BUFF_3, -- Attack Power
+            tag = RAID_BUFF_3,
             icon = 132333,
             order = 4,
             provider = {
-                DEATHKNIGHT = {id = 57330, level = 65}, -- Horn of Winter
-                HUNTER = {id = 19506, level = 39}, -- Trueshot Aura
-                WARRIOR = {id = 6673, level = 42}, -- Battle Shout
+                DEATHKNIGHT = {id = 57330, level = 65},
+                HUNTER = {id = 19506, level = 39},
+                WARRIOR = {id = 6673, level = 42},
             }
         },
         mastery = {
-            tag = RAID_BUFF_7, -- Mastery
+            tag = RAID_BUFF_7,
             icon = 135908,
             order = 5,
             provider = {
-                PALADIN = {id = 19740, level = 81}, -- Blessing of Might
-                SHAMAN = {id = 116956, level = 80}, -- Grace of Air
+                PALADIN = {id = 19740, level = 81},
+                SHAMAN = {id = 116956, level = 80},
             }
         }
     }
-
     requiredBuffs = {
-        [250] = "attackPower", -- Blood
-        [251] = "attackPower", -- Frost
-        [252] = "attackPower", -- Unholy
-
-        [102] = "spellPower", -- Balance
-        [103] = "attackPower", -- Feral
-        [104] = "attackPower", -- Guardian
-        [105] = "spellPower", -- Restoration
-
-        [253] = "attackPower", -- Beast Mastery
-        [254] = "attackPower", -- Marksmanship
-        [255] = "attackPower", -- Survival
-
-        [62] = "spellPower", -- Arcane
-        [63] = "spellPower", -- Fire
-        [64] = "spellPower", -- Frost
-
-        [268] = "attackPower", -- Brewmaster
-        [269] = "attackPower", -- Windwalker
-        [270] = "spellPower", -- Mistweaver
-
-        [65] = "spellPower", -- Holy
-        [66] = "attackPower", -- Protection
-        [70] = "attackPower", -- Retribution
-
-        [256] = "spellPower", -- Discipline
-        [257] = "spellPower", -- Holy
-        [258] = "spellPower", -- Shadow
-
-        [259] = "attackPower", -- Assassination
-        [260] = "attackPower", -- Outlaw
-        [261] = "attackPower", -- Subtlety
-
-        [262] = "spellPower", -- Elemental
-        [263] = "attackPower", -- Enhancement
-        [264] = "spellPower", -- Restoration
-
-        [265] = "spellPower", -- Affliction
-        [266] = "spellPower", -- Demonology
-        [267] = "spellPower", -- Destruction
-
-        [71] = "attackPower", -- Arms
-        [72] = "attackPower", -- Fury
-        [73] = "attackPower", -- Protection
+        [250] = "attackPower", 
+        [251] = "attackPower", 
+        [252] = "attackPower", 
+        [102] = "spellPower", 
+        [103] = "attackPower", 
+        [104] = "attackPower", 
+        [105] = "spellPower", 
+        [253] = "attackPower", 
+        [254] = "attackPower", 
+        [255] = "attackPower", 
+        [62] = "spellPower", 
+        [63] = "spellPower", 
+        [64] = "spellPower", 
+        [268] = "attackPower", 
+        [269] = "attackPower", 
+        [270] = "spellPower", 
+        [65] = "spellPower", 
+        [66] = "attackPower", 
+        [70] = "attackPower", 
+        [256] = "spellPower", 
+        [257] = "spellPower", 
+        [258] = "spellPower", 
+        [259] = "attackPower", 
+        [260] = "attackPower", 
+        [261] = "attackPower", 
+        [262] = "spellPower", 
+        [263] = "attackPower", 
+        [264] = "spellPower", 
+        [265] = "spellPower", 
+        [266] = "spellPower", 
+        [267] = "spellPower", 
+        [71] = "attackPower", 
+        [72] = "attackPower", 
+        [73] = "attackPower", 
     }
-
     requiredByEveryone = {
         stamina = true,
         stats = true,
         mastery = true,
     }
-
     available = {
         stamina = false,
         stats = false,
@@ -336,7 +295,6 @@ elseif Cell.isMists then
         attackPower = false,
         mastery = false,
     }
-
     unaffected = {
         stamina = {},
         stats = {},
@@ -346,23 +304,17 @@ elseif Cell.isMists then
     }
 end
 
----------------------------------------------------------------------
--- prepare
----------------------------------------------------------------------
 local classBuffs = {
-    -- class = {
-    --     buff = level,
-    -- }
 }
 local buffOrder = {}
 local buffsProvidedByMe = {}
 local myClass = UnitClassBase("player")
-
 do
     local myLevel = UnitLevel("player")
 
     local function Insert(class, buffKey, name, icon)
         tinsert(buffs[buffKey]["names"], name)
+
         if myClass == class and myLevel >= classBuffs[class][buffKey] then
             -- fix from MiliUI: 永恆的 id 表是「主法術 ＋ 祈禱版別名」，自己提供的那格只認第一個（主法術）
             -- 的名字與圖示；正式服的表沒有別名，照舊每次覆寫
@@ -383,12 +335,14 @@ do
             if type(info.id) == "table" then
                 for _, spellId in ipairs(info.id) do
                     local name, icon = F.GetSpellInfo(spellId)
+
                     if name then
                         Insert(class, buffKey, name, icon)
                     end
                 end
             else
                 local name, icon = F.GetSpellInfo(info.id)
+
                 if name then
                     Insert(class, buffKey, name, icon)
                 end
@@ -409,18 +363,17 @@ function U.GetBuffTrackerInfo()
     return buffOrder, buffs
 end
 
--------------------------------------------------
--- vars
--------------------------------------------------
 local enabled
 local myUnit = ""
 local hasBuffProvider
 
 local function Reset(which)
+
     if not which or which == "available" then
         for k, v in pairs(available) do
             available[k] = false
         end
+
         hasBuffProvider = false
     end
 
@@ -434,8 +387,8 @@ end
 local function GetUnaffectedString(buff)
     local list = unaffected[buff]
     local name = buffs[buff]["tag"]
-
     local players = {}
+
     for unit in pairs(list) do
         local name = UnitName(unit)
         tinsert(players, name)
@@ -450,15 +403,11 @@ local function GetUnaffectedString(buff)
     end
 end
 
--------------------------------------------------
--- frame
--------------------------------------------------
 local buffTrackerFrame = CreateFrame("Frame", "CellBuffTrackerFrame", Cell.frames.mainFrame, "BackdropTemplate")
 Cell.frames.buffTrackerFrame = buffTrackerFrame
 P.Size(buffTrackerFrame, 102, 50)
 PixelUtil.SetPoint(buffTrackerFrame, "BOTTOMLEFT", CellParent, "CENTER", 1, 1)
 buffTrackerFrame:SetClampedToScreen(true)
--- buffTrackerFrame:SetClampRectInsets(0, 0, -20, 0)
 buffTrackerFrame:SetMovable(true)
 buffTrackerFrame:RegisterForDrag("LeftButton")
 buffTrackerFrame:SetScript("OnDragStart", function()
@@ -466,31 +415,27 @@ buffTrackerFrame:SetScript("OnDragStart", function()
         P.SavePosition(buffTrackerFrame, CellDB["tools"]["buffTracker"][4])
     end)
 end)
+
 buffTrackerFrame:SetScript("OnDragStop", function()
     F.StopAnchorMoving()
 end)
 
--------------------------------------------------
--- mover
--------------------------------------------------
 buffTrackerFrame.moverText = buffTrackerFrame:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
 buffTrackerFrame.moverText:SetPoint("TOP", 0, -3)
 buffTrackerFrame.moverText:SetText(L["Mover"])
 buffTrackerFrame.moverText:Hide()
-
 local fakeIconsFrame = CreateFrame("Frame", nil, buffTrackerFrame)
 P.Point(fakeIconsFrame, "BOTTOMRIGHT", buffTrackerFrame)
 P.Point(fakeIconsFrame, "TOPLEFT", buffTrackerFrame, "TOPLEFT", 0, -18)
 fakeIconsFrame:EnableMouse(true)
 fakeIconsFrame:SetFrameLevel(buffTrackerFrame:GetFrameLevel() + 10)
 fakeIconsFrame:Hide()
-
 local fakeIcons = {}
+
 local function CreateFakeIcon(spellIcon)
     local bg = fakeIconsFrame:CreateTexture(nil, "BORDER")
     bg:SetColorTexture(0, 0, 0, 1)
     P.Size(bg, 32, 32)
-
     local icon = fakeIconsFrame:CreateTexture(nil, "ARTWORK")
     icon:SetTexture(spellIcon)
     icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
@@ -505,7 +450,6 @@ local function CreateFakeIcon(spellIcon)
 
     return bg
 end
-
 do
     for _, k in ipairs(buffOrder) do
         tinsert(fakeIcons, CreateFakeIcon(buffs[k]["icon"]))
@@ -513,6 +457,7 @@ do
 end
 
 local function ShowMover(show)
+
     if show then
         if not CellDB["tools"]["buffTracker"][1] then return end
         buffTrackerFrame:EnableMouse(true)
@@ -528,13 +473,12 @@ local function ShowMover(show)
         buffTrackerFrame:SetAlpha(CellDB["tools"]["fadeOut"] and 0 or 1)
     end
 end
-Cell.RegisterCallback("ShowMover", "BuffTracker_ShowMover", ShowMover)
 
--------------------------------------------------
--- buttons
--------------------------------------------------
+Cell.RegisterCallback("ShowMover", "BuffTracker_ShowMover", ShowMover)
 local sendChannel
+
 local function UpdateSendChannel()
+
     if IsInGroup(LE_PARTY_CATEGORY_INSTANCE) then
         sendChannel = "INSTANCE_CHAT"
     elseif IsInRaid() then
@@ -548,24 +492,21 @@ local function CreateBuffButton(parent, buff)
     local b = CreateFrame("Button", nil, parent, "SecureActionButtonTemplate,BackdropTemplate")
     if parent then b:SetFrameLevel(parent:GetFrameLevel() + 1) end
     P.Size(b, 32, 32)
-
     b:SetBackdrop({edgeFile = Cell.vars.whiteTexture, edgeSize = P.Scale(1)})
     b:SetBackdropBorderColor(0, 0, 0, 1)
+    b:RegisterForClicks("LeftButtonUp", "RightButtonUp", "LeftButtonDown", "RightButtonDown") 
 
-    b:RegisterForClicks("LeftButtonUp", "RightButtonUp", "LeftButtonDown", "RightButtonDown") -- NOTE: ActionButtonUseKeyDown will affect this
-
-    -- cast
     if buffsProvidedByMe[buff] then
         b:SetAttribute("type1", "macro")
         b:SetAttribute("macrotext1", "/cast [@player] " .. buffsProvidedByMe[buff][1])
     end
 
-    -- chat
     b:HookScript("OnClick", function(self, button, down)
+
         if button == "RightButton" and (down == GetCVarBool("ActionButtonUseKeyDown")) then
-            -- SendChatMessage is protected during encounters on Midnight
             if InCombatLockdown() then return end
             local msg = GetUnaffectedString(buff)
+
             if msg then
                 UpdateSendChannel()
                 SendChatMessage(msg, sendChannel)
@@ -578,30 +519,32 @@ local function CreateBuffButton(parent, buff)
     P.Point(b.texture, "BOTTOMRIGHT", b, "BOTTOMRIGHT", -1, 1)
     b.texture:SetTexture(buffs[buff]["icon"])
     b.texture:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-
     b.count = b:CreateFontString(nil, "OVERLAY")
     P.Point(b.count, "TOPLEFT", b.texture, "TOPLEFT", 2, -2)
     b.count:SetFont(GameFontNormal:GetFont(), 14, "OUTLINE")
     b.count:SetShadowColor(0, 0, 0)
     b.count:SetShadowOffset(0, 0)
     b.count:SetTextColor(1, 0, 0)
-
     b:SetScript("OnLeave", function()
         CellTooltip:Hide()
     end)
 
     function b:SetTooltips(list)
         b:SetScript("OnEnter", function()
+
             if F.Getn(list) ~= 0 then
                 CellTooltip:SetOwner(b, "ANCHOR_TOPLEFT", 0, 3)
                 CellTooltip:AddLine(L["Unaffected"] .. " |cffb7b7b7" .. buffs[buff]["tag"])
+
                 for unit in pairs(list) do
                     local class = UnitClassBase(unit)
                     local name = UnitName(unit)
+
                     if class and name then
                         CellTooltip:AddLine(F.GetClassColorStr(class) .. name .. "|r")
                     end
                 end
+
                 CellTooltip:Show()
             end
         end)
@@ -631,7 +574,6 @@ local function CreateBuffButton(parent, buff)
         P.Repoint(b)
         b:SetBackdrop({edgeFile = Cell.vars.whiteTexture, edgeSize = P.Scale(1)})
         b:SetBackdropBorderColor(0, 0, 0, 1)
-
         P.Repoint(b.texture)
         P.Repoint(b.count)
     end
@@ -640,7 +582,6 @@ local function CreateBuffButton(parent, buff)
 end
 
 local buttons = {}
-
 do
     for _, buff in ipairs(buffOrder) do
         buttons[buff] = CreateBuffButton(buffTrackerFrame, buff)
@@ -650,9 +591,11 @@ do
 end
 
 local function UpdateButtons()
+
     for _, buff in pairs(buffOrder) do
         if available[buff] then
             local n = F.Getn(unaffected[buff])
+
             if n == 0 then
                 buttons[buff].count:SetText("")
                 buttons[buff]:SetAlpha(0.5)
@@ -660,8 +603,8 @@ local function UpdateButtons()
             else
                 buttons[buff].count:SetText(n)
                 buttons[buff]:SetAlpha(1)
+
                 if unaffected[buff][myUnit] then
-                    -- color, N, frequency, length, thickness
                     buttons[buff]:StartGlow("Pixel", {1, 0.19, 0.19, 1}, 8, 0.25, P.Scale(8), P.Scale(2))
                 else
                     buttons[buff]:StopGlow()
@@ -672,10 +615,12 @@ local function UpdateButtons()
 end
 
 local function RepointButtons()
+
     if InCombatLockdown() then
         buffTrackerFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
     else
         local point, relativePoint, offsetX, offsetY, firstX, firstY
+
         if CellDB["tools"]["buffTracker"][2] == "left-to-right" then
             point, relativePoint = "BOTTOMLEFT", "BOTTOMRIGHT"
             offsetX, offsetY = 3, 0
@@ -695,15 +640,19 @@ local function RepointButtons()
         end
 
         local last
+
         for _, k in pairs(buffOrder) do
             P.ClearPoints(buttons[k])
+
             if available[k] then
                 buttons[k]:Show()
+
                 if last then
                     P.Point(buttons[k], point, last, relativePoint, offsetX, offsetY)
                 else
                     P.Point(buttons[k], point, firstX, firstY)
                 end
+
                 last = buttons[k]
             else
                 buttons[k]:Hide()
@@ -712,31 +661,38 @@ local function RepointButtons()
         end
 
         last = nil
+
         for _, icon in pairs(fakeIcons) do
             P.ClearPoints(icon)
+
             if last then
                 P.Point(icon, point, last, relativePoint, offsetX, offsetY)
             else
                 P.Point(icon, point, buffTrackerFrame, point, firstX, firstY)
             end
+
             last = icon
         end
     end
 end
 
 local function ResizeButtons()
+
     if InCombatLockdown() then
         buffTrackerFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
     else
         local size = CellDB["tools"]["buffTracker"][3]
+
         for _, i in pairs(fakeIcons) do
             P.Size(i, size, size)
         end
+
         for _, b in pairs(buttons) do
             P.Size(b, size, size)
         end
 
         local n = F.Getn(buttons)
+
         if strfind(CellDB["tools"]["buffTracker"][2], "left") then
             buffTrackerFrame:SetSize(n * P.Scale(size) + (n - 1) * P.Scale(3), P.Scale(size + 18))
         else
@@ -745,31 +701,25 @@ local function ResizeButtons()
     end
 end
 
--------------------------------------------------
--- fade out
--------------------------------------------------
 local fadeOuts = {}
+
 for _, b in pairs(buttons) do
     tinsert(fadeOuts, b)
 end
+
 A.ApplyFadeInOutToParent(buffTrackerFrame, function()
     return CellDB["tools"]["fadeOut"] and not buffTrackerFrame.moverText:IsShown()
 end, unpack(fadeOuts))
-
----------------------------------------------------------------------
--- find aura
----------------------------------------------------------------------
 local GetAuraDataBySpellName = C_UnitAuras.GetAuraDataBySpellName
 
 local function UnitBuffExists(unit, buff)
     local names = buffs[buff]["names"]
     local aura
+
     for _, name in next, names do
         aura = GetAuraDataBySpellName(unit, name, "HELPFUL")
+
         if aura then
-            -- Midnight 12.0.0+: raid buff spell IDs (1459, 6673, 21562, 462854, etc.) are flagged
-            -- non-secret by Blizzard, so their aura fields (including sourceUnit) are real values.
-            -- For any unexpected secret aura, treat as present but not provided by player.
             if F.IsAuraNonSecret(aura) then
                 return true, aura.sourceUnit == "player"
             else
@@ -779,9 +729,6 @@ local function UnitBuffExists(unit, buff)
     end
 end
 
----------------------------------------------------------------------
--- missing buffs
----------------------------------------------------------------------
 local missingBuffsFromMe = {}
 local hasBuffFromMe = {}
 
@@ -792,9 +739,7 @@ end
 
 local function ShowMissingBuffs(unit)
     I.HideMissingBuffs(unit)
-
     if not missingBuffsFromMe[unit] then return end
-
     local num = #missingBuffsFromMe[unit]
     if num == 0 then return end
 
@@ -811,19 +756,13 @@ local function ShowMissingBuffs(unit)
     end
 end
 
--------------------------------------------------
--- check
--------------------------------------------------
 local function CheckUnit(unit, updateBtn)
-    -- print("CheckUnit", unit)
     if not hasBuffProvider then return end
-
     if missingBuffsFromMe[unit] then wipe(missingBuffsFromMe[unit]) end
     hasBuffFromMe[unit] = nil
 
     if UnitIsConnected(unit) and UnitIsVisible(unit) and not UnitIsDeadOrGhost(unit) then
         local guid = UnitGUID(unit)
-        -- LGI indexes its cache by GUID; a secret GUID would throw on the table lookup.
         if Cell.isMidnight and F.IsSecretValue and F.IsSecretValue(guid) then return end
         local info = LGI:GetCachedInfo(guid)
         local spec = info and info.specId
@@ -833,13 +772,16 @@ local function CheckUnit(unit, updateBtn)
             if hasProvider then
                 if required == buff or requiredByEveryone[buff] then
                     local exists, providedByMe = UnitBuffExists(unit, buff)
+
                     if exists then
                         unaffected[buff][unit] = nil
+
                         if providedByMe then
                             hasBuffFromMe[unit] = true
                         end
                     else
                         unaffected[buff][unit] = true
+
                         if buffsProvidedByMe[buff] then
                             UpdateMissingBuffs(unit, buff)
                         end
@@ -856,19 +798,19 @@ local function CheckUnit(unit, updateBtn)
     end
 
     ShowMissingBuffs(unit)
-
     if updateBtn then UpdateButtons() end
 end
 
 local function IterateAllUnits()
     Reset("available")
     myUnit = ""
-
     local class, level
+
     for unit in F.IterateGroupMembers() do
         if UnitIsConnected(unit) and UnitIsVisible(unit) then
             class = UnitClassBase(unit)
             level = UnitLevel(unit)
+
             if classBuffs[class] then
                 for buff, lvl in pairs(classBuffs[class]) do
                     if not available[buff] and level >= lvl then
@@ -894,14 +836,11 @@ local function IterateAllUnits()
     UpdateButtons()
 end
 
--------------------------------------------------
--- events
--------------------------------------------------
 function buffTrackerFrame:UnitUpdated(event, guid, unit, info)
-    -- print(event, guid, unit, info.specId)
+
     if unit == "player" then
         if UnitIsUnit("player", myUnit) then CheckUnit(myUnit, true) end
-    elseif UnitIsPlayer(unit) then -- ignore pets
+    elseif UnitIsPlayer(unit) then
         CheckUnit(unit, true)
     end
 end
@@ -912,8 +851,10 @@ function buffTrackerFrame:PLAYER_ENTERING_WORLD()
 end
 
 local timer
+
 function buffTrackerFrame:GROUP_ROSTER_UPDATE(immediate)
     if timer then timer:Cancel() end
+
     if IsInGroup() then
         buffTrackerFrame:RegisterEvent("READY_CHECK")
         buffTrackerFrame:RegisterEvent("UNIT_FLAGS")
@@ -924,9 +865,9 @@ function buffTrackerFrame:GROUP_ROSTER_UPDATE(immediate)
         buffTrackerFrame:UnregisterEvent("UNIT_FLAGS")
         buffTrackerFrame:UnregisterEvent("PLAYER_UNGHOST")
         buffTrackerFrame:UnregisterEvent("UNIT_AURA")
-
         Reset()
         RepointButtons()
+
         return
     end
 
@@ -950,6 +891,7 @@ function buffTrackerFrame:PLAYER_UNGHOST()
 end
 
 function buffTrackerFrame:UNIT_AURA(unit)
+
     if IsInRaid() then
         if unit:find("^raid%d+$") then
             CheckUnit(unit, true)
@@ -971,34 +913,31 @@ buffTrackerFrame:SetScript("OnEvent", function(self, event, ...)
     self[event](self, ...)
 end)
 
--------------------------------------------------
--- functions
--------------------------------------------------
 local function UpdateTools(which)
+
     if not which or which == "buffTracker" then
         if CellDB["tools"]["buffTracker"][1] then
             buffTrackerFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
             buffTrackerFrame:RegisterEvent("GROUP_ROSTER_UPDATE")
             LGI.RegisterCallback(buffTrackerFrame, "GroupInfo_Update", "UnitUpdated")
 
-            if not enabled and which == "buffTracker" then -- already in world, manually enabled
+            if not enabled and which == "buffTracker" then 
                 buffTrackerFrame:GROUP_ROSTER_UPDATE(true)
             end
+
             enabled = true
+
             if Cell.vars.showMover then
                 ShowMover(true)
             end
         else
             buffTrackerFrame:UnregisterAllEvents()
             LGI.UnregisterCallback(buffTrackerFrame, "GroupInfo_Update")
-
             Reset()
             myUnit = ""
-
             enabled = false
             ShowMover(false)
 
-            -- missingBuffs indicator
             for unit in F.IterateGroupMembers() do
                 I.HideMissingBuffs(unit, true)
             end
@@ -1016,14 +955,14 @@ local function UpdateTools(which)
         end
     end
 
-    if not which then -- position
+    if not which then
         P.LoadPosition(buffTrackerFrame, CellDB["tools"]["buffTracker"][4])
     end
 end
+
 Cell.RegisterCallback("UpdateTools", "BuffTracker_UpdateTools", UpdateTools)
 
 local function UpdatePixelPerfect()
-    -- P.Resize(buffTrackerFrame)
 
     for _, i in pairs(fakeIcons) do
         i:UpdatePixelPerfect()
@@ -1033,4 +972,5 @@ local function UpdatePixelPerfect()
         b:UpdatePixelPerfect()
     end
 end
+
 Cell.RegisterCallback("UpdatePixelPerfect", "BuffTracker_UpdatePixelPerfect", UpdatePixelPerfect)

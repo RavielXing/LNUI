@@ -8,32 +8,25 @@ local GetQuestProgressInfo = API.GetQuestProgressInfo;
 local RemoveTextBeforeColon = API.RemoveTextBeforeColon;
 local GetAchievementInfo = GetAchievementInfo;
 local C_TaskQuest_IsActive = C_TaskQuest.IsActive;
-
 local ActivityTab;
-
 local IR_WIDGET_ID = 1737;
 local QUESTLINE_ID = 5902;
-
 local QuestInfoExtra = {
-
 	[90115] = {artifactTrackIndex = 1, actionIcon = 4667415},
 	[92439] = {artifactTrackIndex = 2, actionIcon = 1413862},
 	[92441] = {artifactTrackIndex = 3, actionIcon = 6891023},
 	[92440] = {artifactTrackIndex = 4, actionIcon = 839979},
 	[92442] = {artifactTrackIndex = 5, actionIcon = 1360764},
-
 	[89644] = {lfgDungeonID = 2844},
 	[89665] = {lfgDungeonID = 2845},
 	[89676] = {lfgDungeonID = 2846},
 	[89680] = {openGroupFinder = true},
 	[89679] = {openGroupFinder = true},
 	[89677] = {openGroupFinder = true},
-
 	[89681] = {lfgDungeonID = 2851},
 	[89597] = {openGroupFinder = true},
 	[89596] = {openGroupFinder = true},
 	[89682] = {openGroupFinder = true},
-
 	[89678] = {lfgDungeonID = 2847},
 	[89683] = {lfgDungeonID = 2848},
 	[89693] = {lfgDungeonID = 2849},
@@ -41,7 +34,6 @@ local QuestInfoExtra = {
 	[89600] = {openGroupFinder = true},
 	[89599] = {openGroupFinder = true},
 	[89598] = {openGroupFinder = true},
-
 	[89604] = {lfgDungeonID = 2835},
 	[89605] = {lfgDungeonID = 2836},
 	[89606] = {lfgDungeonID = 2837},
@@ -49,7 +41,6 @@ local QuestInfoExtra = {
 	[89603] = {openGroupFinder = true},
 	[89602] = {openGroupFinder = true},
 	[89622] = {openGroupFinder = true},
-
 	[89466] = {lfgDungeonID = 2821},
 	[89467] = {lfgDungeonID = 2822},
 	[89590] = {lfgDungeonID = 2823},
@@ -58,39 +49,27 @@ local QuestInfoExtra = {
 	[89595] = {openGroupFinder = true},
 	[89592] = {openGroupFinder = true},
 };
-
 local SpecialAssignments = {
-
 	93112, 93113, 93114, 93116, 93117, 93118, 93120,
-
 	90115, 92439, 92440, 92441, 92442,
 };
-
 local WorldBosses = {
-
 	[43513] = {uiMapID = 680, achievementID = 42637},
 	[43512] = {uiMapID = 680, achievementID = 42559},
-
 	[43192] = {uiMapID = 630, achievementID = 42527},
 	[44287] = {uiMapID = 630, achievementID = 42669},
 	[43193] = {uiMapID = 630, achievementID = 42526},
-
 	[43448] = {uiMapID = 650, achievementID = 42542},
-
 	[42779] = {uiMapID = 641, achievementID = 42659},
 	[42819] = {uiMapID = 641, achievementID = 42529},
-
 	[42269] = {uiMapID = 634, achievementID = 42610},
 	[42270] = {uiMapID = 634, achievementID = 42536},
-
 	[91790] = {uiMapID = 646, achievementID = 42643},
 	[91791] = {uiMapID = 646, achievementID = 42629},
 	[91792] = {uiMapID = 646, achievementID = 42530},
 	[91789] = {uiMapID = 646, achievementID = 42662},
 };
-
 local IgnoredQuests = {
-
 	[89476] = true,
 	[91847] = true,
 	[91848] = true,
@@ -103,21 +82,18 @@ local IgnoredQuests = {
 
 local function GetInfoFromAchievement(achievementID)
 	local _, name, _, completed = GetAchievementInfo(achievementID);
+
 	return name, completed
 end
-
 do
 	local NextTraitFrameMixin = {};
 
 	function NextTraitFrameMixin:Refresh()
 		if not self.infoGetter then return end;
-
 		local nextUpgradeInfo = self.infoGetter();
 		if not nextUpgradeInfo then return end;
-
 		local currentValue = nextUpgradeInfo.current;
 		local maxValue = nextUpgradeInfo.threshold;
-
 		self.ProgressDisplay.ProgressBar:SetValue(currentValue, maxValue);
 
 		if nextUpgradeInfo.nextSpellID then
@@ -129,15 +105,16 @@ do
 		self.UnlockText:ClearAllPoints();
 
 		if nextUpgradeInfo.traitName then
-
 			self.Title:SetText(nextUpgradeInfo.traitName);
 			self.UnlockText:SetText(nextUpgradeInfo.line1);
-			if nextUpgradeInfo.isLocked then
 
+			if nextUpgradeInfo.isLocked then
 			end
+
 			self.UnlockText:SetPoint("TOP", self.ProgressDisplay, "BOTTOM", 0, -24);
 			self.Title:SetPoint("TOP", self.UnlockText, "BOTTOM", 0, -6);
 			self.Title:SetText(nextUpgradeInfo.line2);
+
 			if nextUpgradeInfo.line2 == "" then
 				self:RequestUpdate();
 			end
@@ -160,8 +137,10 @@ do
 	end
 
 	function NextTraitFrameMixin:OnEvent(event, ...)
+
 		if event == "CURRENCY_DISPLAY_UPDATE" then
 			local currencyID = ...
+
 			if currencyID == 3268 then
 				self:RequestUpdate();
 			end
@@ -172,6 +151,7 @@ do
 
 	function NextTraitFrameMixin:OnUpdate(elapsed)
 		self.t = self.t + elapsed;
+
 		if self.t > 0.5 then
 			self.t = 0;
 			self:SetScript("OnUpdate", nil);
@@ -190,9 +170,7 @@ do
 		f:SetScript("OnShow", f.OnShow);
 		f:SetScript("OnHide", f.OnHide);
 		f:SetScript("OnEvent", f.OnEvent);
-
 		local paddingV = 24;
-
 		local ProgressDisplay = LandingPageUtil.CreateFactionButton(f);
 		f.ProgressDisplay = ProgressDisplay;
 		ProgressDisplay.alwaysHideRenownLevel = true;
@@ -203,12 +181,13 @@ do
 		ProgressDisplay:RegisterForClicks("LeftButtonUp", "RightButtonUp");
 
 		function ProgressDisplay:ShowTooltip()
-
 		end
 
 		function ProgressDisplay.onClickFunc(self, button)
+
 			if button == "RightButton" and IsShiftKeyDown() and (not InCombatLockdown()) then
 				SocketInventoryItem(16);
+
 				return
 			end
 
@@ -223,19 +202,16 @@ do
 		SpellIcon:SetPoint("CENTER", ProgressDisplay, "CENTER", 0, 0);
 		SpellIcon:SetTexCoord(4/64, 60/64, 4/64, 60/64);
 		SpellIcon:SetTexture(1413862);
-
 		local IconMask = f:CreateMaskTexture(nil, "OVERLAY");
 		IconMask:SetPoint("TOPLEFT", SpellIcon, "TOPLEFT", 0, 0);
 		IconMask:SetPoint("BOTTOMRIGHT", SpellIcon, "BOTTOMRIGHT", 0, 0);
 		IconMask:SetTexture("Interface/AddOns/Plumber/Art/BasicShape/Mask-Circle", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
 		SpellIcon:AddMaskTexture(IconMask);
-
 		local IconOverlay = ProgressDisplay:CreateTexture(nil, "OVERLAY", nil, 2);
 		IconOverlay:SetSize(64, 64);
 		IconOverlay:SetPoint("CENTER", SpellIcon, "CENTER", 0, 0);
 		IconOverlay:SetTexture("Interface/AddOns/Plumber/Art/ExpansionLandingPage/ExpansionLandingPage");
 		IconOverlay:SetTexCoord(544/1024, 672/1024, 256/1024, 384/1024);
-
 		local BackgroundGlow = f:CreateTexture(nil, "BACKGROUND");
 		BackgroundGlow:SetSize(256, 256);
 		BackgroundGlow:SetPoint("CENTER", ProgressDisplay, "CENTER", 0, 0);
@@ -244,10 +220,8 @@ do
 		local shrink = 48;
 		BackgroundGlow:SetTexCoord(shrink/256, 1-shrink/256, shrink/256, 1-shrink/256);
 		BackgroundGlow:SetVertexColor(51/255, 29/255, 17/255);
-
 		local textWidth = 224;
 		local firstTextToProgressBar = 24;
-
 		local fs, r, g, b;
 		local fontStrings = {};
 
@@ -257,16 +231,18 @@ do
 			fs:SetWidth(textWidth);
 			fs:SetJustifyH("CENTER");
 			fs:SetJustifyV("TOP");
+
 			if i == 1 then
 				local fontFile = GameFontNormal:GetFont();
 				local fontHeight = 14;
 				local flags = "";
 				fs:SetFont(fontFile, fontHeight, flags);
-
 				fs:SetMaxLines(1);
+
 				if AutoScalingFontStringMixin then
 					API.Mixin(fs, AutoScalingFontStringMixin);
 				end
+
 				r, g, b = 0.906, 0.737, 0.576;
 			else
 				if i == 2 then
@@ -275,19 +251,19 @@ do
 					r, g, b = 0.5, 0.5, 0.5;
 				end
 			end
+
 			fs:SetTextColor(r, g, b);
 		end
 
 		f.Title = fontStrings[1];
 		f.UnlockText = fontStrings[2];
-
 		local frameHeight = paddingV + 1.25 * ProgressDisplay:GetHeight() + firstTextToProgressBar + 14 + 6 + 12 + paddingV + 8;
 		f:SetSize(256, frameHeight);
-
 		f.infoGetter = addon.RemixAPI and addon.RemixAPI.GetNextTraitForUpgrade or nil;
 
 		return f, frameHeight
 	end
+
 	LandingPageUtil.LegionRemixCreateNextTraitFrame = CreateNextTraitFrame;
 end
 
@@ -297,7 +273,6 @@ local ExecuteButtonMode = {
 	GroupFinder = 3,
 	OpenMap = 4,
 };
-
 local ExecuteButtonMixin = {};
 do
 	local InCombatLockdown = InCombatLockdown;
@@ -312,6 +287,7 @@ do
 	function ExecuteButtonMixin:OnLeave()
 		self:UpdateVisual();
 		GameTooltip:Hide();
+
 		if self:IsVisible() and self:GetParent():IsMouseMotionFocus() then
 			self:GetParent():OnEnter();
 		else
@@ -320,6 +296,7 @@ do
 	end
 
 	function ExecuteButtonMixin:UpdateVisual()
+
 		if self.enabled then
 			if self:IsMouseMotionFocus() then
 				self.Highlight:Show();
@@ -335,6 +312,7 @@ do
 	end
 
 	function ExecuteButtonMixin:ShowTooltip()
+
 		if self.tooltip then
 			local tooltip = GameTooltip;
 			tooltip:SetOwner(self, "ANCHOR_RIGHT");
@@ -348,6 +326,7 @@ do
 	end
 
 	function ExecuteButtonMixin:OnMouseDown()
+
 		if self.enabled then
 			PlumberExpansionLandingPage:Lower();
 			self.Text:SetPoint("CENTER", self, "CENTER", 0, -1);
@@ -359,17 +338,16 @@ do
 	end
 
 	function ExecuteButtonMixin:OnClick()
+
 		if self.onClickFunc then
 			self.onClickFunc();
 		end
 	end
 
 	function ExecuteButtonMixin:OnDoubleClick()
-
 	end
 
 	function ExecuteButtonMixin:Update()
-
 	end
 
 	function ExecuteButtonMixin:OnHide()
@@ -378,6 +356,7 @@ do
 	end
 
 	function ExecuteButtonMixin:ListenEvents(state)
+
 		if not state then
 			if self.hasEvents then
 				self.hasEvents = nil;
@@ -397,16 +376,17 @@ do
 
 	function ExecuteButtonMixin:OnUpdate(elapsed)
 		self.t = self.t + elapsed;
+
 		if self.t > 0.2 then
 			self.t = 0;
 			self:SetScript("OnUpdate", nil);
 			self:Update();
+
 			if self:IsMouseMotionFocus() then
 				self:ShowTooltip();
 			end
 		end
 	end
-
 	do
 		function ExecuteButtonMixin:SetArtifactTrack(artifactTrackIndex)
 			self.mode = ExecuteButtonMode.Artifact;
@@ -422,6 +402,7 @@ do
 
 		function ExecuteButtonMixin:UpdateArtifactTrack()
 			local index = addon.RemixAPI.GetActiveArtifactTrackIndex();
+
 			if self.artifactTrackIndex and self.artifactTrackIndex ~= index then
 				self.enabled = true;
 				self.Text:SetText(SWITCH);
@@ -432,6 +413,7 @@ do
 				self.Text:SetText(SPEC_ACTIVE);
 				self.tooltip = nil;
 			end
+
 			self:UpdateVisual();
 		end
 
@@ -445,13 +427,13 @@ do
 			self:Update();
 			self.onClickFunc = function()
 				LandingPageUtil.TryJoinLFG(lfgDungeonID);
-
 			end
 		end
 
 		function ExecuteButtonMixin:UpdateQueueLFG()
 			self.Text:SetText(L["Join Queue"]);
 			local disabledReason = LandingPageUtil.GetLFGDisabledReason();
+
 			if disabledReason then
 				self.enabled = false;
 				self.tooltip = disabledReason;
@@ -464,6 +446,7 @@ do
 				local raidName = GetLFGDungeonInfo(self.lfgDungeonID);
 				self.tooltip = L["Click To Queue"]:format(raidName or RAID);
 			end
+
 			self:UpdateVisual();
 		end
 
@@ -474,6 +457,7 @@ do
 			self.Update = self.UpdateGroupFinder;
 			self:Update();
 			self.onClickFunc = function()
+
 				if not LFGListPVEStub:IsVisible() then
 					if not InCombatLockdown() then
 						PVEFrame_ShowFrame("GroupFinderFrame", LFGListPVEStub);
@@ -484,6 +468,7 @@ do
 
 		function ExecuteButtonMixin:UpdateGroupFinder()
 			self.Text:SetText(DUNGEONS_BUTTON);
+
 			if InCombatLockdown() then
 				self.enabled = false;
 				self.tooltip = nil;
@@ -491,6 +476,7 @@ do
 				self.enabled = true;
 				self.tooltip = L["Click to Open Format"]:format(DUNGEONS_BUTTON);
 			end
+
 			self:UpdateVisual();
 		end
 
@@ -501,6 +487,7 @@ do
 			self.Update = self.UpdateOpenMap;
 			self:Update();
 			self.onClickFunc = function()
+
 				if not InCombatLockdown() then
 					C_Map.OpenWorldMap(uiMapID);
 				end
@@ -510,11 +497,13 @@ do
 		function ExecuteButtonMixin:UpdateOpenMap()
 			self.Text:SetText(SHOW_MAP);
 			self.tooltip = nil;
+
 			if InCombatLockdown() then
 				self.enabled = false;
 			else
 				self.enabled = true;
 			end
+
 			self:UpdateVisual();
 		end
 	end
@@ -526,7 +515,6 @@ do
 		InProgress = "Interface/AddOns/Plumber/Art/ExpansionLandingPage/Icons/InProgressBlue.png",
 		Boss = "Interface/AddOns/Plumber/Art/ExpansionLandingPage/Icons/TrackerType-Boss.png",
 	};
-
 	local ListButtonMixin = {};
 
 	function ListButtonMixin:OnEnter()
@@ -568,23 +556,27 @@ do
 	function ListButtonMixin:SetQuestHeader(questID)
 		self:SetWidth(606);
 		self.questID = questID;
-
 		local overrideName, achievementID;
 		local extraInfo = QuestInfoExtra[questID];
+
 		if extraInfo then
 			achievementID = extraInfo.achievementID;
 		end
-		self.achievementID = achievementID;
 
+		self.achievementID = achievementID;
 		local highPriority;
+
 		if achievementID then
 			local name, completed = GetInfoFromAchievement(achievementID);
 			overrideName = name;
+
 			if not completed then
 				highPriority = true;
 			end
+
 			if extraInfo.uiMapID then
 				local mapName = API.GetMapName(extraInfo.uiMapID);
+
 				if overrideName and mapName then
 					overrideName = overrideName..", "..mapName;
 				end
@@ -592,21 +584,22 @@ do
 		end
 
 		local questName = overrideName or API.GetQuestName(questID);
+
 		if questName then
 			local abbrName = RemoveTextBeforeColon(questName) or questName;
+
 			if abbrName and abbrName ~= "" then
 				questName = abbrName;
 			end
 		else
-
 			ActivityTab:RequestUpdate();
 		end
+
 		self.SetDefaultTextColor = nil;
 		self.Name:SetText(questName);
 		self.Icon:Show();
 		self:Layout();
 		self:UpdateVisual();
-
 		local checkExecuteButton;
 
 		if self.completed then
@@ -615,6 +608,7 @@ do
 			self.Icon:SetAtlas("QuestTurnin");
 		else
 			checkExecuteButton = true;
+
 			if extraInfo and extraInfo.isBoss then
 				self.Icon:SetTexture(QuestIcons.Boss);
 			else
@@ -648,6 +642,7 @@ do
 			elseif buttonMode == ExecuteButtonMode.OpenMap then
 				self.ExecuteButton:SetOpenMap(extraInfo.uiMapID);
 			end
+
 			self.ExecuteButton:Show();
 		else
 			self.ExecuteButton:Hide();
@@ -662,9 +657,11 @@ do
 		self:SetWidth(606 - 44);
 		self.Icon:Hide();
 		self.SetDefaultTextColor = ListButtonMixin.SetDefaultTextColor;
+
 		if objectiveText then
 			objectiveText = "- "..objectiveText;
 		end
+
 		self.Name:SetText(objectiveText);
 		self:Layout();
 		self:UpdateVisual();
@@ -678,6 +675,7 @@ do
 		TooltipUpdator:RequestQuestProgress();
 		TooltipUpdator:RequestQuestDescription();
 		TooltipUpdator:RequestAchievementID(self.achievementID);
+
 		if not self.completed then
 			TooltipUpdator:RequestQuestReward();
 		end
@@ -690,12 +688,10 @@ do
 
 	function CreateQuestListButton(parent)
 		local f = LandingPageUtil.CreateSharedListButton(parent);
-
 		API.Mixin(f, ListButtonMixin);
 		f:SetScript("OnEnter", f.OnEnter);
 		f:SetScript("OnLeave", f.OnLeave);
 		f:SetScript("OnClick", f.OnClick);
-
 		local buttonWidth = 120;
 		local eb = CreateFrame("Button", nil, f);
 		f.ExecuteButton = eb;
@@ -703,7 +699,6 @@ do
 		API.Mixin(eb, ExecuteButtonMixin);
 		eb:SetSize(buttonWidth, 25);
 		eb:SetPoint("RIGHT", f, "RIGHT", 0, 0);
-
 		local bg1 = eb:CreateTexture(nil,  "BACKGROUND");
 		bg1:SetSize(32, 32);
 		bg1:SetPoint("LEFT", eb, "LEFT", -24, 0);
@@ -716,7 +711,6 @@ do
 		bg2:SetTexture(file);
 		bg1:SetTexCoord(0, 64/512, 416/512, 480/512);
 		bg2:SetTexCoord(64/512, 192/512, 416/512, 480/512);
-
 		eb.Highlight = eb:CreateTexture(nil,  "ARTWORK");
 		eb.Highlight:Hide();
 		eb.Highlight:SetSize(96, 32);
@@ -725,13 +719,11 @@ do
 		eb.Highlight:SetAlpha(0.1);
 		eb.Highlight:SetTexCoord(232/512, 424/512, 416/512, 480/512);
 		eb.Highlight:SetPoint("LEFT", eb, "LEFT", -24, 0);
-
 		eb.Text = eb:CreateFontString(nil, "OVERLAY", "GameFontNormal");
 		eb.Text:SetWidth(buttonWidth - 12);
 		eb.Text:SetMaxLines(1);
 		eb.Text:SetPoint("CENTER", eb, "CENTER", 0, 0);
 		eb.Text:SetTextColor(1, 0.82, 0);
-
 		eb:SetScript("OnEnter", eb.OnEnter);
 		eb:SetScript("OnLeave", eb.OnLeave);
 		eb:SetScript("OnClick", eb.OnClick);
@@ -748,7 +740,6 @@ end
 local ActivityTabMixin = {};
 do
 	local QuestIDList = {};
-
 	local DynamicEvents = {
 		"QUEST_LOG_UPDATE",
 		"QUEST_REMOVED",
@@ -775,6 +766,7 @@ do
 	end
 
 	local function SortFunc_PrioritizeNotFinished(a, b)
+
 		if a.isComplete ~= b.isComplete then
 			return b.isComplete
 		end
@@ -790,22 +782,18 @@ do
 		local sortedQuestList = {};
 		local content = {};
 		local n = 0;
-
 		local showCompleted = not addon.GetDBBool("LandingPage_Activity_HideCompleted");
 		local showActivity = true;
 		local hideFinishedObjectives = true;
-
 		local buttonHeight = 24;
 		local gap = 4;
 		local offsetY = 2;
 		local top, bottom;
-
 		local index = 0;
 		local m = 0;
 		local numCompleted = 0;
 		local numReadyForTurnIn = 0;
 		local extraInfo;
-
 		local highPriorityIndexOffset = -1000;
 
 		for i, questID in ipairs(QuestIDList) do
@@ -813,7 +801,6 @@ do
 				index = i;
 				extraInfo = QuestInfoExtra[questID];
 				local progressInfo = GetQuestProgressInfo(questID, hideFinishedObjectives);
-
 				showActivity = progressInfo.isOnQuest or (progressInfo.isComplete and showCompleted);
 
 				if extraInfo and extraInfo.isTaskQuest and (not progressInfo.isComplete) and C_TaskQuest_IsActive(questID)  then
@@ -822,7 +809,6 @@ do
 				end
 
 				if extraInfo and extraInfo.shownIfOnQuest and not progressInfo.isOnQuest then
-
 					showActivity = false;
 				else
 					if progressInfo.isComplete then
@@ -848,7 +834,6 @@ do
 		end
 
 		if m > 0 then
-
 			table.sort(sortedQuestList, SortFunc_PrioritizeNotFinished);
 
 			for _, v in ipairs(sortedQuestList) do
@@ -867,11 +852,12 @@ do
 						obj.readyForTurnIn = progressInfo.readyForTurnIn;
 						obj:SetQuestHeader(questID);
 					end,
+
 					top = top,
 					bottom = bottom,
 				};
-
 				local objectives = progressInfo.objectives;
+
 				if objectives and #objectives > 0 then
 					for i = 1, #objectives do
 						n = n + 1;
@@ -885,6 +871,7 @@ do
 								obj.isOdd = _isOdd;
 								obj:SetObjective(objectives[i].text);
 							end,
+
 							top = top,
 							bottom = bottom,
 						};
@@ -892,10 +879,10 @@ do
 				end
 			end
 		else
-
 		end
 
 		local retainPosition;
+
 		if showCompleted ~= self.showCompleted then
 			self.showCompleted = showCompleted;
 			retainPosition = false;
@@ -905,16 +892,15 @@ do
 
 		self.ScrollView:Show();
 		self.ScrollView:SetContent(content, retainPosition);
-
 		self.Checkbox_HideCompleted:SetFormattedText(numCompleted);
 		self.TaskCounter:Update();
-
 		self.numReadyForTurnIn = numReadyForTurnIn;
 		CallbackRegistry:Trigger("LandingPage.UpdateNotification", "activity");
 	end
 
 	function ActivityTabMixin:OnUpdate(elapsed)
 		self.t = self.t + elapsed;
+
 		if self.t >= 0.5 then
 			self.t = nil;
 			self:SetScript("OnUpdate", nil);
@@ -929,9 +915,7 @@ do
 
 	function ActivityTabMixin:Init()
 		self.Init = nil;
-
 		local headerWidgetOffsetY = -10;
-
 		local Checkbox_HideCompleted = LandingPageUtil.CreateCheckboxButton(self);
 		self.Checkbox_HideCompleted = Checkbox_HideCompleted;
 		Checkbox_HideCompleted:SetPoint("TOPRIGHT", self, "TOPRIGHT", -52, headerWidgetOffsetY);
@@ -941,11 +925,9 @@ do
 		Checkbox_HideCompleted.useDarkYellowLabel = true;
 		Checkbox_HideCompleted:UpdateChecked();
 		CallbackRegistry:RegisterSettingCallback("LandingPage_Activity_HideCompleted", self.FullUpdate, self);
-
 		local TaskCounter = LandingPageUtil.CreateWidgetDisplay(self, IR_WIDGET_ID);
 		self.TaskCounter = TaskCounter;
 		TaskCounter:SetPoint("TOPLEFT", self, "TOPLEFT", 58, headerWidgetOffsetY);
-
 		local ScrollView = LandingPageUtil.CreateScrollViewForTab(self, -32);
 		self.ScrollView = ScrollView;
 		ScrollView:SetScrollBarOffsetY(-4);
@@ -956,18 +938,18 @@ do
 		end
 
 		local function ListButton_OnAcquired(button)
-
 		end
+
 		local function ListButton_OnRemoved(button)
 			button:OnRemoved();
 		end
 
 		ScrollView:AddTemplate("ListButton", ListButton_Create, ListButton_OnAcquired, ListButton_OnRemoved);
-
 		QuestIDList = C_QuestLine.GetQuestLineQuests(QUESTLINE_ID) or {};
 
 		for _, questID in ipairs(SpecialAssignments) do
 			table.insert(QuestIDList, questID);
+
 			if QuestInfoExtra[questID] then
 				QuestInfoExtra[questID].shownIfOnQuest = true;
 			else
@@ -991,7 +973,6 @@ local function CreateActivityTab(f)
 	ActivityTab = f;
 	API.Mixin(f, ActivityTabMixin);
 	f:Init();
-
 	f:SetScript("OnShow", f.OnShow);
 	f:SetScript("OnHide", f.OnHide);
 	f:SetScript("OnEvent", f.OnEvent);
@@ -999,7 +980,6 @@ end
 
 local EncounterTabInfo = {
 	showLoot = false,
-
 	JournalInstanceIDs = {
 		768,
 		861,
@@ -1011,29 +991,30 @@ local EncounterTabInfo = {
 
 local function NotificationCheck(asTooltip)
 	if not ActivityTab then return end;
-
 	local numReadyForTurnIn = ActivityTab.numReadyForTurnIn or 0;
+
 	if numReadyForTurnIn > 0 then
 		if asTooltip then
 			local tooltipLines = {
 				QUEST_WATCH_QUEST_READY,
 			};
+
 			return tooltipLines
 		else
 			return true
 		end
 	end
 end
-
 do
 	local EL = CreateFrame("Frame");
 	EL:RegisterEvent("PLAYER_ENTERING_WORLD");
 	EL:SetScript("OnEvent", function(self, event, ...)
+
 		if event == "PLAYER_ENTERING_WORLD" then
 			self:UnregisterEvent(event);
+
 			if API.GetTimerunningSeason() == 2 then
 				LandingPageUtil.DeleteTab("faction");
-
 				LandingPageUtil.ReplaceTab(
 					{
 						key = "activity",
@@ -1047,9 +1028,7 @@ do
 
 				C_QuestLine.GetQuestLineQuests(QUESTLINE_ID);
 				CallbackRegistry:Trigger("LandingPage.SetEncounterTabInfo", EncounterTabInfo);
-
 				hooksecurefunc(C_EncounterJournal, "InitalizeSelectedTier", function()
-
 					EJ_SelectTier(7);
 				end);
 			end

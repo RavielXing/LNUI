@@ -1,14 +1,10 @@
-
 local addonTable = select(2, ...)
-
 SyndicatorMailCacheMixin = {}
-
 local PENDING_OUTGOING_EVENTS = {
   "MAIL_SEND_SUCCESS",
   "MAIL_FAILED",
   "MAIL_SUCCESS",
 }
-
 local PENDING_NEW_MAIL_OUTGOING_EVENTS = {
   "MAIL_SEND_SUCCESS",
   "MAIL_FAILED",
@@ -16,23 +12,29 @@ local PENDING_NEW_MAIL_OUTGOING_EVENTS = {
 
 local function ExtractBattlePetLink(mailIndex, attachmentIndex, itemLink, quality)
   local tooltipInfo
+
   if C_TooltipInfo then
     tooltipInfo = C_TooltipInfo.GetInboxItem(mailIndex, attachmentIndex)
   else
     tooltipInfo = addonTable.Utilities.MapPetReturnsToTooltipInfo(addonTable.Utilities.ScanningTooltip:SetInboxItem(mailIndex, attachmentIndex))
   end
+
   return addonTable.Utilities.RecoverBattlePetLink(tooltipInfo, itemLink, quality)
 end
 
 local function DoAttachment(attachments, mailIndex, attachmentIndex, expirationTime)
   local _, itemID, texture, count, quality, canUse = GetInboxItem(mailIndex, attachmentIndex)
+
   if itemID == nil then
     return
   end
+
   local itemLink = GetInboxItemLink(mailIndex, attachmentIndex)
+
   if itemID == addonTable.Constants.BattlePetCageID then
     itemLink, quality = ExtractBattlePetLink(mailIndex, attachmentIndex, itemLink, quality)
   end
+
   table.insert(attachments, {
     itemID = itemID,
     itemCount = count,
@@ -47,10 +49,9 @@ function SyndicatorMailCacheMixin:OnLoad()
   FrameUtil.RegisterFrameForEvents(self, {
     "MAIL_INBOX_UPDATE",
   })
-
   self.currentCharacter = addonTable.Utilities.GetCharacterFullName()
-
   hooksecurefunc("SendMail", function(recipient, subject, body)
+
     if RegionalUniqueNamesEnabled and RegionalUniqueNamesEnabled() then
       recipient = recipient:gsub("%-.*", "") .. "-" .. addonTable.Utilities.GetRegionalRulesetName()
     elseif not recipient:find("-", nil, true) then
@@ -67,8 +68,10 @@ function SyndicatorMailCacheMixin:OnLoad()
     end
 
     local expirationTime = time() + addonTable.Constants.MailExpiryDuration
+
     for index = 1, ATTACHMENTS_MAX_SEND do
       local itemLink = GetSendMailItemLink(index)
+
       if itemLink ~= nil then
         local _, itemID, iconTexture, itemCount, quality = GetSendMailItem(index)
         table.insert(mail.items, {
@@ -93,7 +96,7 @@ function SyndicatorMailCacheMixin:OnLoad()
   hooksecurefunc("ReturnInboxItem", function(mailIndex)
     local _, _, recipient, _, _, _, daysLeft = GetInboxHeaderInfo(mailIndex)
 
-    if type(recipient) ~= "string" then
+    if type(recipient) ~= "string" then 
       return
     end
 
@@ -116,11 +119,12 @@ function SyndicatorMailCacheMixin:OnLoad()
     end
 
     local expirationTime = time() + math.floor(daysLeft * 24 * 60 * 60)
-
     local waiting = 0
     local loopComplete = false
+
     for attachmentIndex = 1, ATTACHMENTS_MAX do
       local _, itemID = GetInboxItem(mailIndex, attachmentIndex)
+
       if itemID ~= nil then
         if C_Item.IsItemDataCachedByID(itemID) then
           DoAttachment(mail.items, mailIndex, attachmentIndex, expirationTime)
@@ -129,6 +133,7 @@ function SyndicatorMailCacheMixin:OnLoad()
           addonTable.Utilities.LoadItemData(itemID, function()
             DoAttachment(mail.items, mailIndex, attachmentIndex, expirationTime)
             waiting = waiting - 1
+
             if loopComplete and waiting == 0 then
               OnComplete()
             end
@@ -138,6 +143,7 @@ function SyndicatorMailCacheMixin:OnLoad()
     end
 
     loopComplete = true
+
     if waiting == 0 then
       OnComplete()
     end
@@ -145,21 +151,21 @@ function SyndicatorMailCacheMixin:OnLoad()
 end
 
 function SyndicatorMailCacheMixin:OnEvent(eventName, ...)
+
   if eventName == "MAIL_INBOX_UPDATE" then
     self:SetScript("OnUpdate", self.ScanMail)
-
   elseif eventName == "MAIL_FAILED" then
     FrameUtil.UnregisterFrameForEvents(self, PENDING_OUTGOING_EVENTS)
     self.pendingOutgoingMail = nil
-
   elseif eventName == "MAIL_SEND_SUCCESS" or eventName == "MAIL_SUCCESS" then
     local characterData = SYNDICATOR_DATA.Characters[self.pendingOutgoingMail.recipient]
     characterData.mail = characterData.mail or {}
+
     for _, item in ipairs(self.pendingOutgoingMail.items) do
       table.insert(characterData.mail, item)
     end
-    addonTable.CallbackRegistry:TriggerEvent("MailCacheUpdate", self.pendingOutgoingMail.recipient)
 
+    addonTable.CallbackRegistry:TriggerEvent("MailCacheUpdate", self.pendingOutgoingMail.recipient)
     FrameUtil.UnregisterFrameForEvents(self, PENDING_OUTGOING_EVENTS)
     self.pendingOutgoingMail = nil
   end
@@ -167,27 +173,29 @@ end
 
 function SyndicatorMailCacheMixin:ScanMail()
   self:SetScript("OnUpdate", nil)
-
   local start = debugprofilestop()
 
   local function FireMailChange(attachments)
+
     if addonTable.Config.Get(addonTable.Config.Options.DEBUG_TIMERS) then
       print("mail finish", debugprofilestop() - start)
     end
+
     SYNDICATOR_DATA.Characters[self.currentCharacter].mail = attachments
     addonTable.CallbackRegistry:TriggerEvent("MailCacheUpdate", self.currentCharacter)
   end
 
   local attachments = {}
-
   local waiting = 0
   local loopsComplete = false
+
   for mailIndex = 1, (GetInboxNumItems()) do
     local _, _, _, _, _, _, daysLeft = GetInboxHeaderInfo(mailIndex)
     local expirationTime = time() + math.floor(daysLeft * 24 * 60 * 60)
 
     for attachmentIndex = 1, ATTACHMENTS_MAX do
       local _, itemID = GetInboxItem(mailIndex, attachmentIndex)
+
       if itemID ~= nil then
         if C_Item.IsItemDataCachedByID(itemID) then
           DoAttachment(attachments, mailIndex, attachmentIndex, expirationTime)
@@ -196,6 +204,7 @@ function SyndicatorMailCacheMixin:ScanMail()
           addonTable.Utilities.LoadItemData(itemID, function()
             DoAttachment(attachments, mailIndex, attachmentIndex, expirationTime)
             waiting = waiting - 1
+
             if loopsComplete and waiting == 0 then
               FireMailChange(attachments)
             end
@@ -204,7 +213,9 @@ function SyndicatorMailCacheMixin:ScanMail()
       end
     end
   end
+
   loopsComplete = true
+
   if waiting == 0 then
     FireMailChange(attachments)
   end

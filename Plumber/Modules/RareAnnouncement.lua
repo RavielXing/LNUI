@@ -1,39 +1,36 @@
 local _, addon = ...
 local API = addon.API;
 local L = addon.L;
-
 local time = time;
 local SearchChatHistory = API.SearchChatHistory;
 local SecondsToTime = API.SecondsToTime;
-
 local COOLDOWN_ANNOUNCE = 20;
 local CAN_SEND_MESSAGE = false;
-
 local DELENSION = "";
-
 local HornButton = CreateFrame("Button");
 HornButton:Hide();
 HornButton:SetSize(20, 20);
 HornButton:SetMotionScriptsWhileDisabled(true);
 HornButton:RegisterForClicks("LeftButtonUp");
-
 local PrivateFrame = CreateFrame("Frame");
 PrivateFrame:Hide();
 
 local function AlwaysFalse()
 	return false
 end
+
 PrivateFrame.validateFunc = AlwaysFalse;
 
 function PrivateFrame:GetGlobalUnlockTime()
-
 	local db = PlumberDB;
 
 	if db and db.announceButtonLockUntil and type(db.announceButtonLockUntil) == "number" then
 		local currentTime = time();
+
 		if db.announceButtonLockUntil - currentTime > 60 then
 			db.announceButtonLockUntil = currentTime + COOLDOWN_ANNOUNCE;
 		end
+
 		return db.announceButtonLockUntil
 	else
 		return 0
@@ -55,10 +52,12 @@ end
 
 function PrivateFrame:OnUpdate(elapsed)
 	self.t = self.t + elapsed;
+
 	if self.t >= 0 then
 		self:SetScript("OnUpdate", nil);
 		self.t = nil;
 		self.endTime = nil;
+
 		if HornButton:IsVisible() then
 			self:UpdateValidity();
 		end
@@ -66,6 +65,7 @@ function PrivateFrame:OnUpdate(elapsed)
 end
 
 function PrivateFrame:StartLockTimer(forceRestart)
+
 	if (not self.endTime) or forceRestart then
 		self.t = -COOLDOWN_ANNOUNCE;
 		self.endTime = time() + COOLDOWN_ANNOUNCE;
@@ -80,9 +80,11 @@ end
 
 function PrivateFrame:GetLockRemainingSeconds()
 	local seconds = self:GetLockEndTime() - time();
+
 	if seconds < 0 then
 		seconds = 0;
 	end
+
 	return seconds
 end
 
@@ -92,6 +94,7 @@ end
 
 function PrivateFrame:CalibrateTimer()
 	local remainingSeconds = self:GetLockRemainingSeconds()
+
 	if remainingSeconds <= 0 then
 		self:UnlockButton();
 		self:SetScript("OnUpdate", nil);
@@ -105,6 +108,7 @@ end
 
 function PrivateFrame:UpdateValidity()
 	local messageFound = SearchChatHistory(self.validateFunc);
+
 	if messageFound then
 		self:LockButton(2, true);
 	else
@@ -115,13 +119,13 @@ function PrivateFrame:UpdateValidity()
 end
 
 function PrivateFrame:LockButton(reason, overridePreviousReason)
+
 	if (not self.disableReason) or overridePreviousReason then
 		self.disableReason = reason;
 	end
 
 	CAN_SEND_MESSAGE = false;
 	HornButton:Disable();
-
 end
 
 function PrivateFrame:GetLockReason()
@@ -148,6 +152,7 @@ function PrivateFrame:UnlockButton()
 end
 
 function PrivateFrame:ListenEvents(state)
+
 	if state then
 		self:RegisterEvent("CHAT_MSG_CHANNEL");
 	else
@@ -167,15 +172,16 @@ end
 
 PrivateFrame:SetScript("OnShow", PrivateFrame.OnShow);
 PrivateFrame:SetScript("OnHide", PrivateFrame.OnHide);
-
 PrivateFrame:SetScript("OnEvent", function(self, event, ...)
 	local text = ...
+
 	if text and self.validateFunc(text) then
 		self:LockButton(2, true);
 	end
 end);
 
 function HornButton:OnMouseDown(button)
+
 	if self:IsEnabled() and button == "LeftButton" then
 		self.Icon:SetPoint("CENTER", self, "CENTER", 0, -1);
 	end
@@ -186,6 +192,7 @@ function HornButton:OnMouseUp()
 end
 
 function HornButton:GetAnnounceText()
+
 	if self.sourceFunction then
 		return self.sourceFunction()
 	end
@@ -201,17 +208,19 @@ function HornButton:OnClick()
 	if not success then
 		local reasonCode = msg;
 		PrivateFrame:LockButton(reasonCode, true);
+
 		return
 	end
 
 	if CAN_SEND_MESSAGE and msg then
-
 		local channelID = C_ChatInfo.GetGeneralChannelID();
+
 		if channelID then
 			C_ChatInfo.SendChatMessage(msg, "CHANNEL", nil, channelID);
 		else
 			UIErrorsFrame:AddExternalErrorMessage("Could not find General Chat channel.");
 		end
+
 		PrivateFrame:LockButton(1, true);
 		PrivateFrame:StartLockTimer(true);
 	end
@@ -233,13 +242,13 @@ function HornButton:OnDisable()
 end
 
 function HornButton:RefreshOnEnter()
+
 	if self:IsVisible() and self:IsMouseOver() then
 		self:OnEnter();
 	end
 end
 
 function HornButton:OnShow()
-
 end
 
 function HornButton:OnHide()
@@ -265,8 +274,10 @@ function HornButton:OnEnter()
 		self.Highlight:Hide();
 		local lockReason, hasTimer = PrivateFrame:GetLockReason();
 		tooltip:AddLine(lockReason, 1.000, 0.282, 0.000, true);
+
 		if hasTimer then
 			local seconds = PrivateFrame:GetLockRemainingSeconds();
+
 			if seconds and seconds > 0 then
 				local remainingTime = string.format(L["Available In Format"], SecondsToTime(seconds, true));
 				tooltip:AddLine(remainingTime, 1, 0.82, 0, true);
@@ -278,6 +289,7 @@ function HornButton:OnEnter()
 			self.UpdateTooltip = nil;
 		end
 	end
+
 	tooltip:Show();
 end
 
@@ -292,20 +304,17 @@ end
 
 function HornButton:Init()
 	local tex = "Interface/AddOns/Plumber/Art/Button/HornButton";
-
 	self.Highlight = self:CreateTexture(nil, "OVERLAY");
 	self.Highlight:Hide();
 	self.Highlight:SetSize(32, 32);
 	self.Highlight:SetPoint("CENTER", self, "CENTER", 0, 0);
 	self.Highlight:SetTexture(tex);
 	self.Highlight:SetTexCoord(0.5, 1, 0, 1);
-
 	self.Icon = self:CreateTexture(nil, "ARTWORK");
 	self.Icon:SetSize(32, 32);
 	self.Icon:SetPoint("CENTER", self, "CENTER", 0, 0);
 	self.Icon:SetTexture(tex);
 	self.Icon:SetTexCoord(0, 0.5, 0, 1);
-
 	self:SetScript("OnMouseDown", self.OnMouseDown);
 	self:SetScript("OnMouseUp", self.OnMouseUp);
 	self:SetScript("OnClick", self.OnClick);
@@ -315,7 +324,6 @@ function HornButton:Init()
 	self:SetScript("OnHide", self.OnHide);
 	self:SetScript("OnEnter", self.OnEnter);
 	self:SetScript("OnLeave", self.OnLeave);
-
 	local CursorBlocker = CreateFrame("Frame", nil, self);
 	self.CursorBlocker = CursorBlocker;
 	CursorBlocker:SetSize(40, 40);
@@ -324,7 +332,6 @@ function HornButton:Init()
 	CursorBlocker:SetFrameStrata("BACKGROUND");
 	CursorBlocker:SetFixedFrameStrata(true);
 	CursorBlocker:EnableMouse(true);
-
 	self.Init = nil;
 end
 
@@ -334,12 +341,15 @@ end
 
 function HornButton:OnUpdate(elapsed)
 	self.t = self.t + elapsed;
+
 	if self.t >= 0.5 then
 		self:SetScript("OnUpdate", nil);
+
 		if self.callback then
 			self.callback();
 			self.callback = nil;
 		end
+
 		PrivateFrame:Show();
 		PrivateFrame:UpdateValidity();
 	end
@@ -354,17 +364,20 @@ function HornButton:ShowAndRequestUpdate(optionalCallback)
 end
 
 local function GetAnnounceButton()
+
 	if HornButton.Init then
 		HornButton:Init();
 	end
+
 	HornButton:Hide();
 
 	return HornButton
 end
-addon.GetAnnounceButton = GetAnnounceButton;
 
+addon.GetAnnounceButton = GetAnnounceButton;
 do
 	local locale = GetLocale();
+
 	if locale == "ruRU" then
 		DELENSION = ": ";
 	end

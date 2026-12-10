@@ -1,7 +1,6 @@
 local _,rematch = ...
 local L = rematch.localization
 rematch.targetData = {}
-
 rematch.targetData.notableTargets = {
     {2248,223446,2248,10,nil,"battlepet:4551:25:4:1587:297:297","battlepet:4550:25:3:1481:276:276","battlepet:4549:25:3:1481:374:276"},
     {2248,223407,2248,10,nil,"battlepet:4561:25:5:2426:300:338"},
@@ -47,7 +46,6 @@ rematch.targetData.notableTargets = {
     {2133,201004,2133,9,75680,"battlepet:3560:25:3:1481:341:308","battlepet:3559:25:3:1481:374:276","battlepet:3558:25:4:1762:332:367"},
     {2133,204792,2133,9,75750,"battlepet:3565:25:3:1725:374:308","battlepet:3566:25:3:1969:325:276","battlepet:3567:25:4:1762:350:332"},
     {2133,204934,2133,9,75835,"battlepet:3572:25:3:1887:309:276","battlepet:3571:25:5:1694:394:319","battlepet:3573:25:4:2025:332:297"},
-
     {1565,175778,1565,8,nil,"battlepet:3070:25:5:2036:375:319"},
     {1565,175779,1565,8,nil,"battlepet:3071:25:5:2114:360:300"},
     {1565,173377,1565,8,61948,"battlepet:3003:25:3:1952:333:330","battlepet:3004:25:3:1671:361:332","battlepet:3005:25:3:2113:403:403"},
@@ -374,29 +372,22 @@ rematch.targetData.notableTargets = {
     {13,65648,52,0,31780,"battlepet:876:3:1:247:29:26","battlepet:875:3:1:232:29:29","battlepet:874:3:1:240:28:28"},
     {13,64330,37,0,31693,"battlepet:873:2:1:194:19:19","battlepet:872:2:1:194:19:19"},
 }
-
 rematch.targetData.redirects = {
     [89129] = 85420,
     [85463] = 89130,
     [85419] = 89131,
-
     [99880] = 99878,
-
     [105353] = 105352,
     [105356] = 105352,
     [105355] = 105352,
-
     [106535] = 106542,
     [106525] = 106542,
-
     [106422] = 106476,
     [106424] = 106476,
     [106423] = 106476,
-
     [105318] = 105323,
     [105319] = 105323,
     [105320] = 105323,
-
     [85678] = 85629,
     [85677] = 85629,
     [85681] = 85630,
@@ -424,26 +415,22 @@ rematch.targetData.redirects = {
     [85675] = 85627,
     [85676] = 85627,
 }
-
 rematch.targetData.subnames = {
     [200684] = ITEM_QUALITY5_DESC,
     [200682] = ITEM_QUALITY4_DESC,
     [200685] = ITEM_QUALITY3_DESC,
-
     [200688] = ITEM_QUALITY5_DESC,
     [200686] = ITEM_QUALITY4_DESC,
     [200689] = ITEM_QUALITY3_DESC,
-
     [200692] = ITEM_QUALITY5_DESC,
     [200690] = ITEM_QUALITY4_DESC,
     [200693] = ITEM_QUALITY3_DESC,
-
     [200696] = ITEM_QUALITY5_DESC,
     [200694] = ITEM_QUALITY4_DESC,
     [200697] = ITEM_QUALITY3_DESC,
 }
-
 rematch.targetData.headerExpansions = {}
+
 for _,info in ipairs(rematch.targetData.notableTargets) do
     if info[1] and info[4] then
         rematch.targetData.headerExpansions["header:"..info[1]] =  info[4]

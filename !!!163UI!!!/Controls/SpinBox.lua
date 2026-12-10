@@ -1,8 +1,8 @@
 local __type = "spin"
-
 local L = select(2, ...).L
 
 local function titleOnEnter(self)
+
     if(not self._disabled)then
         local r,g,b = self.title:GetFontObject():GetTextColor();
         self.title:SetTextColor(1,1,1-b);
@@ -10,6 +10,7 @@ local function titleOnEnter(self)
 end
 
 local function titleOnLeave(self)
+
     if(not self._disabled)then
         self.title:SetTextColor(self.title:GetFontObject():GetTextColor())
     end
@@ -19,17 +20,20 @@ local methods = {}
 
 local function childOnEnter(self)
     local par = self:GetParent()
+
     if not GameTooltip:IsVisible() then
         par:GetScript("OnEnter")(par);
     else
         titleOnEnter(par)
     end
 end
+
 local function childOnLeave(self)
     self:GetParent():GetScript("OnLeave")(self:GetParent());
 end
 
 local function setAgain(self) self:GetRegions():SetText(self:GetText() or "") end
+
 function methods:CtlLoadValue(v)
     self.edit:SetText(v or "")
     CoreScheduleTimer(false, .1, setAgain, self.edit)
@@ -89,11 +93,13 @@ local function confirmValue(self)
     ctl.ok:Hide();
     local cfg = ctl._cfg
     local v = tonumber(ctl.edit:GetText())
+
     if not v or v>cfg.range[2] or v<cfg.range[1] then
         ctl:CtlLoadValue(U1LoadDBValue(cfg))
     else
         CtlRegularSaveValue(ctl, v)
     end
+
     ctl.edit:ClearFocus();
 end
 
@@ -101,6 +107,7 @@ local function prevNext(self, button)
     local ctl = self:GetParent();
     local cfg = ctl._cfg;
     local v = tonumber(ctl.edit:GetText())
+
     if v then
         local step = cfg.range[3] or 1
         if button=="RightButton" then step = step*10 end
@@ -109,6 +116,7 @@ local function prevNext(self, button)
         if v < cfg.range[1] then v = cfg.range[1] end
         ctl.edit:SetText(v)
     end
+
     confirmValue(self)
 end
 
@@ -121,23 +129,18 @@ local creator = function()
     ct:HookScript("OnLeave", titleOnLeave);
     ct:CreateTexture():SetSize(7, 7):SetColorTexture(1,.82,0,0.3):TL(5,-5);
     ct.title = ct:CreateFontString():SetFontObject(CtlFontNormalSmall):TL(17, -3);
-
     ct:EditBox(U1_FRAME_NAME.."C_"..__type..idx, "InputBoxTemplate", "edit")
     :SetScale(.95):TR(-62, -25):Size(83, 24)
     :SetAutoFocus(false)
     :SetMaxLetters(8)
     :SetJustifyH("CENTER")
     :un();
-
     ct.edit:SetScript("OnChar", editOnChar)
     ct.edit:SetScript("OnEnterPressed", confirmValue)
-
     CoreUIEnableTooltip(ct.edit);
-
     ct.edit:HookScript("OnEnter", childOnEnter)
     ct.edit:HookScript("OnLeave", childOnLeave)
     ct.edit:HookScript("OnEditFocusLost", onEditFocusLost);
-
     ct:Button(nil, nil, "prev"):Size(24,24):RIGHT(ct.edit, "LEFT", -5, 0)
     :RegisterForClicks("AnyUp"):SetScript("OnClick", prevNext)
     :SetNormalTexture("Interface\\Buttons\\UI-SpellbookIcon-PrevPage-Up")
@@ -148,7 +151,6 @@ local creator = function()
     ct.prev:HookScript("OnEnter", childOnEnter)
     ct.prev:HookScript("OnLeave", childOnLeave)
     ct.prev.factor = -1
-
     ct:Button(nil, nil, "next"):Size(24,24):LEFT(ct.edit, "RIGHT", 1, 0)
     :RegisterForClicks("AnyUp"):SetScript("OnClick", prevNext)
     :SetNormalTexture("Interface\\Buttons\\UI-SpellbookIcon-NextPage-Up")
@@ -159,13 +161,12 @@ local creator = function()
     ct.next:HookScript("OnEnter", childOnEnter)
     ct.next:HookScript("OnLeave", childOnLeave)
     ct.next.factor = 1
-
     ct.ok = TplPanelButton(ct):LEFT(ct.edit, "RIGHT", -4, 0)
     :SetScript("OnClick", confirmValue)
     :SetText(OKAY):AddFrameLevel(1, ct.next):Hide():un()
-
     CtlExtend(ct);
     CtlExtend(ct, methods);
+
     return ct:un();
 end
 

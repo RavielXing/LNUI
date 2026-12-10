@@ -1,23 +1,19 @@
 local _, addon = ...
 local L = addon.L;
 local API = addon.API;
-
 do
 	local ItemUpgradeConstant = {
 		BaseCurrencyID = 3008,
 		CatalystCurrencyID = 3378;
 		DelveWeeklyStashCurrencyID = 3347,
 		RadiantEchoItemID = 246771,
-
 		Crests = {
-
 			3347,
 			3345,
 			3343,
 			3341,
 			3383,
 		},
-
 		CrestSources = {
 			(PLAYER_DIFFICULTY6 or "Mythic") .. ", +9",
 			(PLAYER_DIFFICULTY2 or "Heroic") .. ", +4",
@@ -29,7 +25,6 @@ do
 
 	if addon.IS_12_1_0 then
 		ItemUpgradeConstant.CatalystCurrencyID = 3465;
-
 		ItemUpgradeConstant.Crests = {
 			3446,
 			3445,
@@ -40,7 +35,6 @@ do
 	end
 
 	addon.ItemUpgradeConstant = ItemUpgradeConstant;
-
 	local CrestNameAbbreviation = {
 		L["Upgrade Track 6"],
 		L["Upgrade Track 5"],
@@ -55,7 +49,6 @@ do
 
 	CrestNameAbbreviation = nil;
 end
-
 do
 	local WeeklyRewardsConstant = {
 		MajorChests = {
@@ -64,7 +57,6 @@ do
 			245611,
 			255676,
 		},
-
 		MinorChests = {
 			245280,
 			250763,
@@ -76,7 +68,6 @@ do
 			250764,
 			244883,
 		},
-
 		ChestSources = {
 			[244842] = {
 				quests = {
@@ -84,122 +75,101 @@ do
 					89294,
 				},
 			},
-
 			[244865] = {
 				questMap = 2339,
 			},
-
 			[245611] = {
 				quests = {
 					85460,
 				},
 			},
-
 			[255676] = {
 				quests = {
 					91093,
 				},
 			},
-
 			[250763] = {
 				quests = {
 					83240,
 				},
 			},
-
 			[250764] = {
 				quests = {
 					86775,
 				},
 			},
-
 			[250765] = {
 				quests = {
 					83333,
 				},
 			},
-
 			[250766] = {
 				quests = {
 					76586,
 				},
 			},
-
 			[250767] = {
 				quests = {
 					80671,
 				},
 			},
-
 			[250768] = {
 				quests = {
 					80672,
 				},
 			},
-
 			[250769] = {
 				quests = {
 					80670,
 				},
 			},
 		},
-
 		CofferKeyFlags = {
 			91175, 91176, 91177, 91178,
 		},
-
 		CofferKeyShardFlags = {
 			84736, 84737, 84738, 84739,
 		},
-
 		DelvesGreatVaultItemLevel = {
-
 			279,
 			282,
 			285,
 			289,
 			292,
-
 			295,
 			298,
 			305,
 			305,
 			305,
-
 			305,
 			305,
 			305,
 		},
-
 		GreatVaultWorldActivityMaxLevel = 13,
 	};
-
 	addon.WeeklyRewardsConstant = WeeklyRewardsConstant;
-
 	local USE_HARDCODED_ITEM_LEVEL = true;
 
 	function API.GetDelvesGreatVaultItemLevel(tier, id, getNextTierItemLevel)
+
 		if USE_HARDCODED_ITEM_LEVEL then
 			return WeeklyRewardsConstant.DelvesGreatVaultItemLevel[tier];
 		elseif id then
 			local itemLink, upgradeItemLink = C_WeeklyRewards.GetExampleRewardItemHyperlinks(id);
 			local link = (getNextTierItemLevel and upgradeItemLink) or itemLink;
+
 			if link then
 				return C_Item.GetDetailedItemLevelInfo(link);
 			end
 		end
 	end
 end
-
 do
-
 addon.PreyQuestData = {
-
 [95021] = {3, 115704},
 [95022] = {3, 115705},
 [95023] = {3, 115706},
 [95024] = {3, 115707},
-
 [91098] = {
 1,
 105915,

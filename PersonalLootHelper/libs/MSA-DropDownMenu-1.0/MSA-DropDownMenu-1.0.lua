@@ -1,14 +1,9 @@
 local IsAddOnLoaded = IsAddOnLoaded or C_AddOns.IsAddOnLoaded
-
 local name, version = "MSA-DropDownMenu-1.0", 18
-
 local lib = LibStub:NewLibrary(name, version)
 if not lib then return end
-
 local _G = _G
-
 local IsAddOnLoaded = C_AddOns.IsAddOnLoaded or IsAddOnLoaded;
-
 MSA_DROPDOWNMENU_MINBUTTONS = 8;
 MSA_DROPDOWNMENU_MAXBUTTONS = 8;
 MSA_DROPDOWNMENU_MAXLEVELS = 2;
@@ -21,7 +16,6 @@ MSA_DROPDOWNMENU_MENU_VALUE = nil;
 MSA_DROPDOWNMENU_SHOW_TIME = 2;
 MSA_DROPDOWNMENU_DEFAULT_TEXT_HEIGHT = nil;
 MSA_OPEN_DROPDOWNMENUS = {};
-
 lib.delegate = lib.delegate or CreateFrame("Frame");
 local MSA_DropDownMenuDelegate = lib.delegate;
 
@@ -30,54 +24,49 @@ local function CreateDropDownMenuButton(name, parent)
     DropDownMenuButton:SetWidth(100)
     DropDownMenuButton:SetHeight(16)
     DropDownMenuButton:SetFrameLevel(DropDownMenuButton:GetParent():GetFrameLevel()+2)
-
     local texture1 = DropDownMenuButton:CreateTexture(name.."Highlight", "BACKGROUND")
     texture1:SetAllPoints()
     texture1:Hide()
     texture1:SetTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight")
     texture1:SetBlendMode("ADD")
-
     local texture2 = DropDownMenuButton:CreateTexture(name.."Check", "ARTWORK")
     texture2:SetTexture("Interface\\Common\\UI-DropDownRadioChecks")
     texture2:SetWidth(16)
     texture2:SetHeight(16)
     texture2:SetPoint("LEFT", DropDownMenuButton, 0, 0)
     texture2:SetTexCoord(0, 0.5, 0.5, 1)
-
     local texture3 = DropDownMenuButton:CreateTexture(name.."UnCheck", "ARTWORK")
     texture3:SetTexture("Interface\\Common\\UI-DropDownRadioChecks")
     texture3:SetWidth(16)
     texture3:SetHeight(16)
     texture3:SetPoint("LEFT", DropDownMenuButton, 0, 0)
     texture3:SetTexCoord(0.5, 1, 0.5, 1)
-
     local texture4 = DropDownMenuButton:CreateTexture(name.."Icon", "ARTWORK")
     texture4:Hide()
     texture4:SetWidth(16)
     texture4:SetHeight(16)
     texture4:SetPoint("RIGHT", DropDownMenuButton, 0, 0)
-
     local button1 = CreateFrame("Button", name.."ColorSwatch", DropDownMenuButton)
     button1:Hide()
     button1:SetWidth(16)
     button1:SetHeight(16)
     button1:SetPoint("RIGHT", DropDownMenuButton, -6, 0)
-
     local button1Texture1 = button1:CreateTexture(name.."ColorSwatchSwatchBg", "BACKGROUND")
     button1Texture1:SetVertexColor(1, 1, 1)
     button1Texture1:SetWidth(14)
     button1Texture1:SetHeight(14)
     button1Texture1:SetPoint("CENTER", button1, 0, 0)
-
     button1:SetScript("OnClick", function(self, button, down)
         CloseMenus();
         MSA_DropDownMenuButton_OpenColorPicker(self:GetParent());
     end)
+
     button1:SetScript("OnEnter", function(self, motion)
         MSA_CloseDropDownMenus(self:GetParent():GetParent():GetID() + 1);
         _G[self:GetName().."SwatchBg"]:SetVertexColor(NORMAL_FONT_COLOR.r, NORMAL_FONT_COLOR.g, NORMAL_FONT_COLOR.b);
         MSA_DropDownMenu_StopCounting(self:GetParent():GetParent());
     end)
+
     button1:SetScript("OnLeave", function(self, motion)
         _G[self:GetName().."SwatchBg"]:SetVertexColor(HIGHLIGHT_FONT_COLOR.r, HIGHLIGHT_FONT_COLOR.g, HIGHLIGHT_FONT_COLOR.b);
         MSA_DropDownMenu_StartCounting(self:GetParent():GetParent());
@@ -87,7 +76,6 @@ local function CreateDropDownMenuButton(name, parent)
     button1NormalTexture:SetTexture("Interface\\ChatFrame\\ChatFrameColorSwatch")
     button1NormalTexture:SetAllPoints()
     button1:SetNormalTexture(button1NormalTexture)
-
     local button2 = CreateFrame("Button", name.."ExpandArrow", DropDownMenuButton)
     button2:Hide()
     button2:SetWidth(16)
@@ -96,14 +84,18 @@ local function CreateDropDownMenuButton(name, parent)
     button2:SetScript("OnClick", function(self, button, down)
         MSA_ToggleDropDownMenu(self:GetParent():GetParent():GetID() + 1, self:GetParent().value, nil, nil, nil, nil, self:GetParent().menuList, self);
     end)
+
     button2:SetScript("OnEnter", function(self, motion)
         local level =  self:GetParent():GetParent():GetID() + 1;
         local listFrame = _G["MSA_DropDownList"..level];
+
         if ( not listFrame or not listFrame:IsShown() or select(2, listFrame:GetPoint()) ~= self ) then
             MSA_ToggleDropDownMenu(level, self:GetParent().value, nil, nil, nil, nil, self:GetParent().menuList, self);
         end
+
         MSA_DropDownMenu_StopCounting(self:GetParent():GetParent());
     end)
+
     button2:SetScript("OnLeave", function(self, motion)
         MSA_DropDownMenu_StartCounting(self:GetParent():GetParent());
     end)
@@ -112,7 +104,6 @@ local function CreateDropDownMenuButton(name, parent)
     button2NormalTexture:SetTexture("Interface\\ChatFrame\\ChatFrameExpandArrow")
     button2NormalTexture:SetAllPoints()
     button2:SetNormalTexture(button2NormalTexture)
-
     local button3 = CreateFrame("Button", name.."InvisibleButton", DropDownMenuButton)
     DropDownMenuButton["invisibleButton"] = button3
     button3:Hide()
@@ -123,6 +114,7 @@ local function CreateDropDownMenuButton(name, parent)
         MSA_DropDownMenu_StopCounting(self:GetParent():GetParent());
         MSA_CloseDropDownMenus(self:GetParent():GetParent():GetID() + 1);
         local parent = self:GetParent();
+
         if ( parent.tooltipTitle and parent.tooltipWhileDisabled) then
             if ( parent.tooltipOnButton ) then
                 GameTooltip:SetOwner(parent, "ANCHOR_RIGHT");
@@ -132,6 +124,7 @@ local function CreateDropDownMenuButton(name, parent)
             end
         end
     end)
+
     button3:SetScript("OnLeave", function(self, motion)
         MSA_DropDownMenu_StartCounting(self:GetParent():GetParent());
         GameTooltip:Hide();
@@ -140,18 +133,23 @@ local function CreateDropDownMenuButton(name, parent)
     DropDownMenuButton:SetScript("OnClick", function(self, button, down)
         MSA_DropDownMenuButton_OnClick(self, button, down);
     end)
+
     DropDownMenuButton:SetScript("OnEnter", function(self, motion)
+
         if ( self.hasArrow ) then
             local level =  self:GetParent():GetID() + 1;
             local listFrame = _G["MSA_DropDownList"..level];
+
             if ( not listFrame or not listFrame:IsShown() or select(2, listFrame:GetPoint()) ~= self ) then
                 MSA_ToggleDropDownMenu(self:GetParent():GetID() + 1, self.value, nil, nil, nil, nil, self.menuList, self);
             end
         else
             MSA_CloseDropDownMenus(self:GetParent():GetID() + 1);
         end
+
         _G[self:GetName().."Highlight"]:Show();
         MSA_DropDownMenu_StopCounting(self:GetParent());
+
         if ( self.tooltipTitle ) then
             if ( self.tooltipOnButton ) then
                 GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
@@ -161,14 +159,17 @@ local function CreateDropDownMenuButton(name, parent)
             end
         end
     end)
+
     DropDownMenuButton:SetScript("OnLeave", function(self, motion)
         _G[self:GetName().."Highlight"]:Hide();
         MSA_DropDownMenu_StartCounting(self:GetParent());
         GameTooltip:Hide();
     end)
+
     DropDownMenuButton:SetScript("OnEnable", function(self)
         self.invisibleButton:Hide();
     end)
+
     DropDownMenuButton:SetScript("OnDisable", function(self)
         self.invisibleButton:Show();
     end)
@@ -189,7 +190,6 @@ local function CreateDropDownList(name, parent)
     DropDownList:Hide()
     DropDownList:SetFrameStrata("DIALOG")
     DropDownList:EnableMouse(true)
-
     local frame1 = _G[name.."Backdrop"] or CreateFrame("Frame", name.."Backdrop", DropDownList, "BackdropTemplate")
     frame1:SetAllPoints()
     frame1:SetBackdrop({
@@ -205,7 +205,6 @@ local function CreateDropDownList(name, parent)
             bottom = 9,
         },
     })
-
     local frame2 = _G[name.."MenuBackdrop"] or CreateFrame("Frame", name.."MenuBackdrop", DropDownList, "BackdropTemplate")
     frame2:SetAllPoints()
     frame2:SetBackdrop({
@@ -232,29 +231,38 @@ local function CreateDropDownList(name, parent)
     DropDownList:SetScript("OnClick", function(self, button, down)
         self:Hide();
     end)
+
     DropDownList:SetScript("OnEnter", function(self, motion)
         MSA_DropDownMenu_StopCounting(self, motion);
     end)
+
     DropDownList:SetScript("OnLeave", function(self, motion)
         MSA_DropDownMenu_StartCounting(self, motion);
     end)
+
     DropDownList:SetScript("OnUpdate", function(self, elapsed)
         MSA_DropDownMenu_OnUpdate(self, elapsed);
     end)
+
     DropDownList:SetScript("OnShow", function(self)
+
         for i=1, MSA_DROPDOWNMENU_MAXBUTTONS do
             if (not self.noResize) then
                 _G[self:GetName().."Button"..i]:SetWidth(self.maxWidth);
             end
         end
+
         if (not self.noResize) then
             self:SetWidth(self.maxWidth+25);
         end
+
         self.showTimer = nil;
+
         if ( self:GetID() > 1 ) then
             self.parent = _G["MSA_DropDownList"..(self:GetID() - 1)];
         end
     end)
+
     DropDownList:SetScript("OnHide", function(self)
         MSA_DropDownMenu_OnHide(self);
     end)
@@ -264,36 +272,34 @@ end
 
 local function CreateDropDownMenu(name, parent)
     local DropDownMenu
+
     if type(name) == "table" then
         DropDownMenu = name
         name = DropDownMenu:GetName()
     else
         DropDownMenu = CreateFrame("Frame", name, parent or nil)
     end
+
     DropDownMenu:SetWidth(40)
     DropDownMenu:SetHeight(32)
-
     local texture1 = DropDownMenu:CreateTexture(name.."Left", "ARTWORK")
     texture1:SetTexture("Interface\\Glues\\CharacterCreate\\CharacterCreate-LabelFrame")
     texture1:SetWidth(25)
     texture1:SetHeight(64)
     texture1:SetPoint("TOPLEFT", DropDownMenu, 0, 17)
     texture1:SetTexCoord(0, 0.1953125, 0, 1)
-
     local texture2 = DropDownMenu:CreateTexture(name.."Middle", "ARTWORK")
     texture2:SetTexture("Interface\\Glues\\CharacterCreate\\CharacterCreate-LabelFrame")
     texture2:SetWidth(115)
     texture2:SetHeight(64)
     texture2:SetPoint("LEFT", texture1, "RIGHT", 0, 0)
     texture2:SetTexCoord(0.1953125, 0.8046875, 0, 1)
-
     local texture3 = DropDownMenu:CreateTexture(name.."Right", "ARTWORK")
     texture3:SetTexture("Interface\\Glues\\CharacterCreate\\CharacterCreate-LabelFrame")
     texture3:SetWidth(25)
     texture3:SetHeight(64)
     texture3:SetPoint("LEFT", texture2, "RIGHT", 0, 0)
     texture3:SetTexCoord(0.8046875, 1, 0, 1)
-
     local text1 = DropDownMenu:CreateFontString(name.."Text", "ARTWORK", "GameFontHighlightSmall")
     DropDownMenu["Text"] = text1
     text1:SetWordWrap(false)
@@ -301,14 +307,12 @@ local function CreateDropDownMenu(name, parent)
     text1:SetWidth(0)
     text1:SetHeight(10)
     text1:SetPoint("RIGHT", texture3, -43, 2)
-
     local texture4 = DropDownMenu:CreateTexture(name.."Icon", "OVERLAY")
     DropDownMenu["Icon"] = texture4
     texture4:Hide()
     texture4:SetWidth(16)
     texture4:SetHeight(16)
     texture4:SetPoint("LEFT", DropDownMenu, 30, 2)
-
     local button1 = CreateFrame("Button", name.."Button", DropDownMenu)
     DropDownMenu["Button"] = button1
     button1:SetMotionScriptsWhileDisabled(true)
@@ -318,17 +322,21 @@ local function CreateDropDownMenu(name, parent)
     button1:SetScript("OnEnter", function(self, motion)
         local parent = self:GetParent();
         local myscript = parent:GetScript("OnEnter");
+
         if(myscript ~= nil) then
             myscript(parent);
         end
     end)
+
     button1:SetScript("OnLeave", function(self, motion)
         local parent = self:GetParent();
         local myscript = parent:GetScript("OnLeave");
+
         if(myscript ~= nil) then
             myscript(parent);
         end
     end)
+
     button1:SetScript("OnClick", function(self, button, down)
         MSA_ToggleDropDownMenu(nil, nil, self:GetParent());
         PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON);
@@ -340,21 +348,18 @@ local function CreateDropDownMenu(name, parent)
     button1NormalTexture:SetHeight(24)
     button1NormalTexture:SetPoint("RIGHT", button1, 0, 0)
     button1:SetNormalTexture(button1NormalTexture)
-
     local button1PushedTexture = button1:CreateTexture(name.."ButtonPushedTexture")
     button1PushedTexture:SetTexture("Interface\\ChatFrame\\UI-ChatIcon-ScrollDown-Down")
     button1PushedTexture:SetWidth(24)
     button1PushedTexture:SetHeight(24)
     button1PushedTexture:SetPoint("RIGHT", button1, 0, 0)
     button1:SetPushedTexture(button1PushedTexture)
-
     local button1DisabledTexture = button1:CreateTexture(name.."ButtonDisabledTexture")
     button1DisabledTexture:SetTexture("Interface\\ChatFrame\\UI-ChatIcon-ScrollDown-Disabled")
     button1DisabledTexture:SetWidth(24)
     button1DisabledTexture:SetHeight(24)
     button1DisabledTexture:SetPoint("RIGHT", button1, 0, 0)
     button1:SetDisabledTexture(button1DisabledTexture)
-
     local button1HighlightTexture = button1:CreateTexture(name.."ButtonHighlightTexture")
     button1HighlightTexture:SetTexture("Interface\\Buttons\\UI-Common-MouseHilight")
     button1HighlightTexture:SetBlendMode("ADD")
@@ -362,7 +367,6 @@ local function CreateDropDownMenu(name, parent)
     button1HighlightTexture:SetHeight(24)
     button1HighlightTexture:SetPoint("RIGHT", button1, 0, 0)
     button1:SetHighlightTexture(button1HighlightTexture)
-
     DropDownMenu:SetScript("OnHide", function(self)
         MSA_CloseDropDownMenus();
     end)
@@ -379,7 +383,6 @@ DropDownList1:SetWidth(180)
 DropDownList1:SetHeight(10)
 local _, fontHeight, _ = _G["MSA_DropDownList1Button1NormalText"]:GetFont()
 MSA_DROPDOWNMENU_DEFAULT_TEXT_HEIGHT = fontHeight
-
 local DropDownList2 = CreateDropDownList("MSA_DropDownList2")
 DropDownList2:Hide()
 DropDownList2:SetToplevel(true)
@@ -393,6 +396,7 @@ function MSA_DropDownMenu_Create(name, parent)
 end
 
 function MSA_DropDownMenuDelegate_OnAttributeChanged(self, attribute, value)
+
     if ( attribute == "createframes" and value == true ) then
         MSA_DropDownMenu_CreateFrames(self:GetAttribute("createframes-level"), self:GetAttribute("createframes-index"));
     elseif ( attribute == "initmenu" ) then
@@ -405,31 +409,35 @@ end
 MSA_DropDownMenuDelegate:SetScript("OnAttributeChanged", MSA_DropDownMenuDelegate_OnAttributeChanged);
 
 function MSA_DropDownMenu_InitializeHelper(frame)
+
     if ( frame ~= MSA_DROPDOWNMENU_OPEN_MENU ) then
         MSA_DROPDOWNMENU_MENU_LEVEL = 1;
     end
 
     MSA_DropDownMenuDelegate:SetAttribute("initmenu", frame);
-
     local button, dropDownList;
+
     for i = 1, MSA_DROPDOWNMENU_MAXLEVELS, 1 do
         dropDownList = _G["MSA_DropDownList"..i];
+
         if ( i >= MSA_DROPDOWNMENU_MENU_LEVEL or frame ~= MSA_DROPDOWNMENU_OPEN_MENU ) then
             dropDownList.numButtons = 0;
             dropDownList.maxWidth = 0;
+
             for j=1, MSA_DROPDOWNMENU_MAXBUTTONS, 1 do
                 button = _G["MSA_DropDownList"..i.."Button"..j];
                 button:Hide();
             end
+
             dropDownList:Hide();
         end
     end
+
     frame:SetHeight(MSA_DROPDOWNMENU_BUTTON_HEIGHT * 2);
 end
 
 function MSA_DropDownMenu_Initialize(frame, initFunction, displayMode, level, menuList)
     frame.menuList = menuList;
-
     MSA_DropDownMenu_InitializeHelper(frame);
 
     if ( initFunction ) then
@@ -454,14 +462,12 @@ function MSA_DropDownMenu_Initialize(frame, initFunction, displayMode, level, me
         _G[name.."ButtonDisabledTexture"]:SetTexture("");
         _G[name.."ButtonPushedTexture"]:SetTexture("");
         _G[name.."ButtonHighlightTexture"]:SetTexture("");
-
         local button = _G[name.."Button"]
         button:ClearAllPoints();
         button:SetPoint("LEFT", name.."Text", "LEFT", -9, 0);
         button:SetPoint("RIGHT", name.."Text", "RIGHT", 6, 0);
         frame.displayMode = "MENU";
     end
-
 end
 
 function MSA_DropDownMenu_SetInitializeFunction(frame, initFunction)
@@ -482,6 +488,7 @@ function MSA_DropDownMenu_RefreshDropDownSize(self)
 end
 
 function MSA_DropDownMenu_OnUpdate(self, elapsed)
+
     if ( self.shouldRefresh ) then
         MSA_DropDownMenu_RefreshDropDownSize(self);
         self.shouldRefresh = false;
@@ -499,6 +506,7 @@ function MSA_DropDownMenu_OnUpdate(self, elapsed)
 end
 
 function MSA_DropDownMenu_StartCounting(frame)
+
     if ( frame.parent ) then
         MSA_DropDownMenu_StartCounting(frame.parent);
     else
@@ -508,6 +516,7 @@ function MSA_DropDownMenu_StartCounting(frame)
 end
 
 function MSA_DropDownMenu_StopCounting(frame)
+
     if ( frame.parent ) then
         MSA_DropDownMenu_StopCounting(frame.parent);
     else
@@ -516,7 +525,6 @@ function MSA_DropDownMenu_StopCounting(frame)
 end
 
 local MSA_DropDownMenu_ButtonInfo = {};
-
 local wipe = table.wipe;
 
 function MSA_DropDownMenu_CreateInfo()
@@ -524,6 +532,7 @@ function MSA_DropDownMenu_CreateInfo()
 end
 
 function MSA_DropDownMenu_CreateFrames(level, index)
+
     while ( level > MSA_DROPDOWNMENU_MAXLEVELS ) do
         MSA_DROPDOWNMENU_MAXLEVELS = MSA_DROPDOWNMENU_MAXLEVELS + 1;
         local newList = CreateDropDownList("MSA_DropDownList"..MSA_DROPDOWNMENU_MAXLEVELS);
@@ -533,6 +542,7 @@ function MSA_DropDownMenu_CreateFrames(level, index)
         newList:SetID(MSA_DROPDOWNMENU_MAXLEVELS);
         newList:SetWidth(180)
         newList:SetHeight(10)
+
         for i=MSA_DROPDOWNMENU_MINBUTTONS+1, MSA_DROPDOWNMENU_MAXBUTTONS do
             local newButton = CreateDropDownMenuButton("MSA_DropDownList"..MSA_DROPDOWNMENU_MAXLEVELS.."Button"..i, newList);
             newButton:SetID(i);
@@ -541,6 +551,7 @@ function MSA_DropDownMenu_CreateFrames(level, index)
 
     while ( index > MSA_DROPDOWNMENU_MAXBUTTONS ) do
         MSA_DROPDOWNMENU_MAXBUTTONS = MSA_DROPDOWNMENU_MAXBUTTONS + 1;
+
         for i=1, MSA_DROPDOWNMENU_MAXLEVELS do
             local newButton = CreateDropDownMenuButton("MSA_DropDownList"..i.."Button"..MSA_DROPDOWNMENU_MAXBUTTONS, _G["MSA_DropDownList"..i]);
             newButton:SetID(MSA_DROPDOWNMENU_MAXBUTTONS);
@@ -572,9 +583,7 @@ function MSA_DropDownMenu_AddSeparator(info, level)
         tSizeX = info.tSizeX,
         tSizeY = info.tSizeY,
         tFitDropDownSizeX = info.tFitDropDownSizeX };
-
     MSA_DropDownMenu_AddButton(info, level);
-
     info.isTitle = nil;
     info.disabled = nil;
     info.iconOnly = nil;
@@ -583,6 +592,7 @@ function MSA_DropDownMenu_AddSeparator(info, level)
 end
 
 function MSA_DropDownMenu_AddButton(info, level)
+
     if ( not level ) then
         level = 1;
     end
@@ -590,21 +600,16 @@ function MSA_DropDownMenu_AddButton(info, level)
     local listFrame = _G["MSA_DropDownList"..level];
     local index = listFrame and (listFrame.numButtons + 1) or 1;
     local width;
-
     MSA_DropDownMenuDelegate:SetAttribute("createframes-level", level);
     MSA_DropDownMenuDelegate:SetAttribute("createframes-index", index);
     MSA_DropDownMenuDelegate:SetAttribute("createframes", true);
-
     listFrame = listFrame or _G["MSA_DropDownList"..level];
     local listFrameName = listFrame:GetName();
-
     listFrame.numButtons = index;
-
     local button = _G[listFrameName.."Button"..index];
     local normalText = _G[button:GetName().."NormalText"];
     local icon = _G[button:GetName().."Icon"];
     local invisibleButton = _G[button:GetName().."InvisibleButton"];
-
     button:SetDisabledFontObject(GameFontDisableSmallLeft);
     invisibleButton:Hide();
     button:Enable();
@@ -638,6 +643,7 @@ function MSA_DropDownMenu_AddButton(info, level)
 
         if ( info.icon ) then
             icon:SetSize(16,16);
+
             if ( info.iconAtlas ) then
                 icon:SetAtlas(info.icon, true);
                 info.tCoordLeft = nil
@@ -647,6 +653,7 @@ function MSA_DropDownMenu_AddButton(info, level)
             else
                 icon:SetTexture(info.icon);
             end
+
             icon:ClearAllPoints();
             icon:SetPoint("RIGHT", -1, 0);
 
@@ -655,6 +662,7 @@ function MSA_DropDownMenu_AddButton(info, level)
             else
                 icon:SetTexCoord(0, 1, 0, 1);
             end
+
             icon:Show();
         else
             icon:Hide();
@@ -681,11 +689,11 @@ function MSA_DropDownMenu_AddButton(info, level)
     else
         icon.tFitDropDownSizeX = nil;
     end
+
     if (info.iconOnly and info.icon) then
         button.iconOnly = true;
         button.icon = info.icon;
         button.iconInfo = info.iconInfo;
-
         MSA_DropDownMenu_SetIconImage(icon, info.icon, info.iconInfo);
         icon:ClearAllPoints();
         icon:SetPoint("LEFT");
@@ -725,30 +733,33 @@ function MSA_DropDownMenu_AddButton(info, level)
     else
         _G[listFrameName.."Button"..index.."ExpandArrow"]:Hide();
     end
-    button.hasArrow = info.hasArrow;
 
+    button.hasArrow = info.hasArrow;
     local xPos = 5;
     local yPos = -((button:GetID() - 1) * MSA_DROPDOWNMENU_BUTTON_HEIGHT) - MSA_DROPDOWNMENU_BORDER_HEIGHT;
     local displayInfo = normalText;
+
     if (info.iconOnly) then
         displayInfo = icon;
     end
 
     displayInfo:ClearAllPoints();
+
     if ( info.notCheckable ) then
         if ( info.justifyH and info.justifyH == "CENTER" ) then
             displayInfo:SetPoint("CENTER", button, "CENTER", -7, 0);
         else
             displayInfo:SetPoint("LEFT", button, "LEFT", 0, 0);
         end
-        xPos = xPos + 10;
 
+        xPos = xPos + 10;
     else
         xPos = xPos + 12;
         displayInfo:SetPoint("LEFT", button, "LEFT", 20, 0);
     end
 
     local frame = MSA_DROPDOWNMENU_OPEN_MENU;
+
     if ( frame and frame.displayMode == "MENU" ) then
         if ( not info.notCheckable ) then
             xPos = xPos - 2;
@@ -760,6 +771,7 @@ function MSA_DropDownMenu_AddButton(info, level)
     if ( info.leftPadding ) then
         xPos = xPos + info.leftPadding;
     end
+
     button:SetPoint("TOPLEFT", button:GetParent(), "TOPLEFT", xPos, yPos);
 
     if ( frame ) then
@@ -800,6 +812,7 @@ function MSA_DropDownMenu_AddButton(info, level)
         end
 
         local checked = info.checked;
+
         if ( type(checked) == "function" ) then
             checked = checked(button);
         end
@@ -817,9 +830,10 @@ function MSA_DropDownMenu_AddButton(info, level)
         _G[listFrameName.."Button"..index.."Check"]:Hide();
         _G[listFrameName.."Button"..index.."UnCheck"]:Hide();
     end
-    button.checked = info.checked;
 
+    button.checked = info.checked;
     local colorSwatch = _G[listFrameName.."Button"..index.."ColorSwatch"];
+
     if ( info.hasColorSwatch ) then
         _G["MSA_DropDownList"..level.."Button"..index.."ColorSwatch".."NormalTexture"]:SetVertexColor(info.r, info.g, info.b);
         button.r = info.r;
@@ -831,26 +845,30 @@ function MSA_DropDownMenu_AddButton(info, level)
     end
 
     width = max(MSA_DropDownMenu_GetButtonWidth(button), info.minWidth or 0);
+
     if ( width > listFrame.maxWidth ) then
         listFrame.maxWidth = width;
     end
 
     listFrame:SetHeight((index * MSA_DROPDOWNMENU_BUTTON_HEIGHT) + (MSA_DROPDOWNMENU_BORDER_HEIGHT * 2));
-
     button:Show();
 end
 
 function MSA_DropDownMenu_GetMaxButtonWidth(self)
     local maxWidth = 0;
+
     for i=1, self.numButtons do
         local button = _G[self:GetName().."Button"..i];
+
         if ( button:IsShown() ) then
             local width = MSA_DropDownMenu_GetButtonWidth(button);
+
             if ( width > maxWidth ) then
                 maxWidth = width;
             end
         end
     end
+
     return maxWidth;
 end
 
@@ -875,9 +893,11 @@ function MSA_DropDownMenu_GetButtonWidth(button)
     if ( button.hasArrow or button.hasColorSwatch ) then
         width = width + 10;
     end
+
     if ( button.notCheckable ) then
         width = width - 30;
     end
+
     if ( button.padding ) then
         width = width + button.padding;
     end
@@ -889,12 +909,14 @@ function MSA_DropDownMenu_Refresh(frame, useValue, dropdownLevel)
     local button, checked, checkImage, uncheckImage, normalText, width;
     local maxWidth = 0;
     local somethingChecked = nil;
+
     if ( not dropdownLevel ) then
         dropdownLevel = MSA_DROPDOWNMENU_MENU_LEVEL;
     end
 
     local listFrame = _G["MSA_DropDownList"..dropdownLevel];
     listFrame.numButtons = listFrame.numButtons or 0;
+
     for i=1, MSA_DROPDOWNMENU_MAXBUTTONS do
         button = _G["MSA_DropDownList"..dropdownLevel.."Button"..i];
         checked = nil;
@@ -914,6 +936,7 @@ function MSA_DropDownMenu_Refresh(frame, useValue, dropdownLevel)
                 end
             end
         end
+
         if (button.checked and type(button.checked) == "function") then
             checked = button.checked(button);
         end
@@ -921,9 +944,11 @@ function MSA_DropDownMenu_Refresh(frame, useValue, dropdownLevel)
         if not button.notCheckable and button:IsShown() then
             checkImage = _G["MSA_DropDownList"..dropdownLevel.."Button"..i.."Check"];
             uncheckImage = _G["MSA_DropDownList"..dropdownLevel.."Button"..i.."UnCheck"];
+
             if ( checked ) then
                 somethingChecked = true;
                 local icon = _G[frame:GetName().."Icon"];
+
                 if (button.iconOnly and icon and button.icon) then
                     MSA_DropDownMenu_SetIconImage(icon, button.icon, button.iconInfo);
                 elseif ( useValue ) then
@@ -933,6 +958,7 @@ function MSA_DropDownMenu_Refresh(frame, useValue, dropdownLevel)
                     MSA_DropDownMenu_SetText(frame, button:GetText());
                     icon:Hide();
                 end
+
                 button:LockHighlight();
                 checkImage:Show();
                 uncheckImage:Hide();
@@ -945,50 +971,61 @@ function MSA_DropDownMenu_Refresh(frame, useValue, dropdownLevel)
 
         if ( button:IsShown() ) then
             width = MSA_DropDownMenu_GetButtonWidth(button);
+
             if ( width > maxWidth ) then
                 maxWidth = width;
             end
         end
     end
+
     if(somethingChecked == nil) then
         MSA_DropDownMenu_SetText(frame, VIDEO_QUALITY_LABEL6);
     end
+
     if (not frame.noResize) then
         for i=1, MSA_DROPDOWNMENU_MAXBUTTONS do
             button = _G["MSA_DropDownList"..dropdownLevel.."Button"..i];
             button:SetWidth(maxWidth);
         end
+
         MSA_DropDownMenu_RefreshDropDownSize(_G["MSA_DropDownList"..dropdownLevel]);
     end
 end
 
 function MSA_DropDownMenu_RefreshAll(frame, useValue)
+
     for dropdownLevel = MSA_DROPDOWNMENU_MENU_LEVEL, 2, -1 do
         local listFrame = _G["MSA_DropDownList"..dropdownLevel];
+
         if ( listFrame:IsShown() ) then
             MSA_DropDownMenu_Refresh(frame, nil, dropdownLevel);
         end
     end
+
     MSA_DropDownMenu_Refresh(frame, useValue, 1);
 end
 
 function MSA_DropDownMenu_SetIconImage(icon, texture, info)
     icon:SetTexture(texture);
+
     if ( info.tCoordLeft ) then
         icon:SetTexCoord(info.tCoordLeft, info.tCoordRight, info.tCoordTop, info.tCoordBottom);
     else
         icon:SetTexCoord(0, 1, 0, 1);
     end
+
     if ( info.tSizeX ) then
         icon:SetWidth(info.tSizeX);
     else
         icon:SetWidth(16);
     end
+
     if ( info.tSizeY ) then
         icon:SetHeight(info.tSizeY);
     else
         icon:SetHeight(16);
     end
+
     icon:Show();
 end
 
@@ -1018,12 +1055,15 @@ function MSA_DropDownMenu_GetSelectedName(frame)
 end
 
 function MSA_DropDownMenu_GetSelectedID(frame)
+
     if ( frame.selectedID ) then
         return frame.selectedID;
     else
         local button;
+
         for i=1, MSA_DROPDOWNMENU_MAXBUTTONS do
             button = _G["MSA_DropDownList"..MSA_DROPDOWNMENU_MENU_LEVEL.."Button"..i];
+
             if ( MSA_DropDownMenu_GetSelectedName(frame) ) then
                 if ( button:GetText() == MSA_DropDownMenu_GetSelectedName(frame) ) then
                     return i;
@@ -1043,6 +1083,7 @@ end
 
 function MSA_DropDownMenuButton_OnClick(self)
     local checked = self.checked;
+
     if ( type (checked) == "function" ) then
         checked = checked(self);
     end
@@ -1068,11 +1109,13 @@ function MSA_DropDownMenuButton_OnClick(self)
     end
 
     local playSound = true;
+
     if ( self.noClickSound ) then
         playSound = false;
     end
 
     local func = self.func;
+
     if ( func ) then
         func(self, self.arg1, self.arg2, checked);
     else
@@ -1090,9 +1133,11 @@ function MSA_HideDropDownMenu(level)
 end
 
 function MSA_ToggleDropDownMenu(level, value, dropDownFrame, anchorName, xOffset, yOffset, menuList, button, autoHideDelay)
+
     if ( not level ) then
         level = 1;
     end
+
     MSA_DropDownMenuDelegate:SetAttribute("createframes-level", level);
     MSA_DropDownMenuDelegate:SetAttribute("createframes-index", 0);
     MSA_DropDownMenuDelegate:SetAttribute("createframes", true);
@@ -1103,27 +1148,32 @@ function MSA_ToggleDropDownMenu(level, value, dropDownFrame, anchorName, xOffset
     local listFrameBlizz = _G["DropDownList1"];
     local tempFrame;
     local point, relativePoint, relativeTo;
+
     if ( not dropDownFrame ) then
         tempFrame = button:GetParent();
     else
         tempFrame = dropDownFrame;
     end
+
     if ( listFrame:IsShown() and (MSA_DROPDOWNMENU_OPEN_MENU == tempFrame) ) then
         listFrame:Hide();
     else
         local uiScale;
         local uiParentScale = UIParent:GetScale();
+
         if ( GetCVar("useUIScale") == "1" ) then
             uiScale = tonumber(GetCVar("uiscale"));
+
             if ( uiParentScale < uiScale ) then
                 uiScale = uiParentScale;
             end
         else
             uiScale = uiParentScale;
         end
-        listFrame:SetScale(uiScale);
 
+        listFrame:SetScale(uiScale);
         listFrame:Hide();
+
         if ( listFrameBlizz and listFrameBlizz:IsShown() ) then
             listFrameBlizz:Hide();
         end
@@ -1133,21 +1183,26 @@ function MSA_ToggleDropDownMenu(level, value, dropDownFrame, anchorName, xOffset
         if ( level == 1 ) then
             MSA_DropDownMenuDelegate:SetAttribute("openmenu", dropDownFrame);
             listFrame:ClearAllPoints();
+
             if ( not anchorName ) then
                 if ( dropDownFrame.xOffset ) then
                     xOffset = dropDownFrame.xOffset;
                 end
+
                 if ( dropDownFrame.yOffset ) then
                     yOffset = dropDownFrame.yOffset;
                 end
+
                 if ( dropDownFrame.point ) then
                     point = dropDownFrame.point;
                 end
+
                 if ( dropDownFrame.relativeTo ) then
                     relativeTo = dropDownFrame.relativeTo;
                 else
                     relativeTo = MSA_DROPDOWNMENU_OPEN_MENU:GetName().."Left";
                 end
+
                 if ( dropDownFrame.relativePoint ) then
                     relativePoint = dropDownFrame.relativePoint;
                 end
@@ -1160,51 +1215,64 @@ function MSA_ToggleDropDownMenu(level, value, dropDownFrame, anchorName, xOffset
                 if ( not xOffset ) then
                     xOffset = 0;
                 end
+
                 if ( not yOffset ) then
                     yOffset = 0;
                 end
+
                 xOffset = cursorX + xOffset;
                 yOffset = cursorY + yOffset;
             else
                 if ( dropDownFrame.xOffset ) then
                     xOffset = dropDownFrame.xOffset;
                 end
+
                 if ( dropDownFrame.yOffset ) then
                     yOffset = dropDownFrame.yOffset;
                 end
+
                 if ( dropDownFrame.point ) then
                     point = dropDownFrame.point;
                 end
+
                 if ( dropDownFrame.relativeTo ) then
                     relativeTo = dropDownFrame.relativeTo;
                 else
                     relativeTo = anchorName;
                 end
+
                 if ( dropDownFrame.relativePoint ) then
                     relativePoint = dropDownFrame.relativePoint;
                 end
             end
+
             if ( not xOffset or not yOffset ) then
                 xOffset = 8;
                 yOffset = 22;
             end
+
             if ( not point ) then
                 point = "TOPLEFT";
             end
+
             if ( not relativePoint ) then
                 relativePoint = "BOTTOMLEFT";
             end
+
             listFrame:SetPoint(point, relativeTo, relativePoint, xOffset, yOffset);
         else
             if ( not dropDownFrame ) then
                 dropDownFrame = MSA_DROPDOWNMENU_OPEN_MENU;
             end
+
             listFrame:ClearAllPoints();
+
             if ( strsub(button:GetParent():GetName(), 0,16) == "MSA_DropDownList" and strlen(button:GetParent():GetName()) == 17 ) then
                 anchorFrame = button;
             else
                 anchorFrame = button:GetParent();
             end
+
             point = "TOPLEFT";
             relativePoint = "TOPRIGHT";
             listFrame:SetPoint(point, anchorFrame, relativePoint, 0, 0);
@@ -1217,16 +1285,20 @@ function MSA_ToggleDropDownMenu(level, value, dropDownFrame, anchorName, xOffset
             _G[listFrameName.."Backdrop"]:Show();
             _G[listFrameName.."MenuBackdrop"]:Hide();
         end
+
         dropDownFrame.menuList = menuList;
         MSA_DropDownMenu_Initialize(dropDownFrame, dropDownFrame.initialize, nil, level, menuList);
+
         if ( listFrame.numButtons == 0 ) then
             return;
         end
 
         listFrame:Show();
         local x, y = listFrame:GetCenter();
+
         if ( not x or not y ) then
             listFrame:Hide();
+
             return;
         end
 
@@ -1237,8 +1309,8 @@ function MSA_ToggleDropDownMenu(level, value, dropDownFrame, anchorName, xOffset
             local offRight = (GetScreenWidth() - listFrame:GetRight())/uiScale;
             local offTop = (GetScreenHeight() - listFrame:GetTop())/uiScale;
             local offBottom = listFrame:GetBottom()/uiScale;
-
             local xAddOffset, yAddOffset = 0, 0;
+
             if ( offLeft < 0 ) then
                 xAddOffset = -offLeft;
             elseif ( offRight < 0 ) then
@@ -1252,6 +1324,7 @@ function MSA_ToggleDropDownMenu(level, value, dropDownFrame, anchorName, xOffset
             end
 
             listFrame:ClearAllPoints();
+
             if ( anchorName == "cursor" ) then
                 listFrame:SetPoint(point, relativeTo, relativePoint, xOffset + xAddOffset, yOffset + yAddOffset);
             else
@@ -1259,12 +1332,15 @@ function MSA_ToggleDropDownMenu(level, value, dropDownFrame, anchorName, xOffset
             end
         else
             local offscreenY, offscreenX;
+
             if ( (y - listFrame:GetHeight()/2) < 0 ) then
                 offscreenY = 1;
             end
+
             if ( listFrame:GetRight() > GetScreenWidth() ) then
                 offscreenX = 1;
             end
+
             if ( offscreenY and offscreenX ) then
                 point = gsub(point, "TOP(.*)", "BOTTOM%1");
                 point = gsub(point, "(.*)LEFT", "%1RIGHT");
@@ -1303,6 +1379,7 @@ end
 if ToggleDropDownMenu then
     hooksecurefunc("ToggleDropDownMenu", function(level, value, dropDownFrame, anchorName, xOffset, yOffset, menuList, button, autoHideDelay, overrideDisplayMode)
         local listFrameMSA = _G["MSA_DropDownList1"];
+
         if ( listFrameMSA:IsShown() ) then
             listFrameMSA:Hide();
         end
@@ -1311,16 +1388,20 @@ end
 
 if UIDropDownMenu_HandleGlobalMouseEvent then
     local function MSA_DropDownMenu_ContainsMouse()
+
         for i = 1, MSA_DROPDOWNMENU_MAXLEVELS do
             local dropdown = _G["MSA_DropDownList"..i];
+
             if dropdown:IsShown() and dropdown:IsMouseOver() then
                 return true;
             end
         end
+
         return false;
     end
 
     hooksecurefunc("UIDropDownMenu_HandleGlobalMouseEvent", function(button, event)
+
         if event == "GLOBAL_MOUSE_DOWN" and (button == "LeftButton" or button == "RightButton") then
             if not MSA_DropDownMenu_ContainsMouse() then
                 MSA_CloseDropDownMenus()
@@ -1330,9 +1411,11 @@ if UIDropDownMenu_HandleGlobalMouseEvent then
 end
 
 function MSA_CloseDropDownMenus(level)
+
     if ( not level ) then
         level = 1;
     end
+
     for i=level, MSA_DROPDOWNMENU_MAXLEVELS do
         _G["MSA_DropDownList"..i]:Hide();
     end
@@ -1340,12 +1423,15 @@ end
 
 function MSA_DropDownMenu_OnHide(self)
     local id = self:GetID()
+
     if ( self.onHide ) then
         self.onHide(id+1);
         self.onHide = nil;
     end
+
     MSA_CloseDropDownMenus(id+1);
     MSA_OPEN_DROPDOWNMENUS[id] = nil;
+
     if (id == 1) then
         MSA_DROPDOWNMENU_OPEN_MENU = nil;
     end
@@ -1354,20 +1440,24 @@ end
 function MSA_DropDownMenu_SetWidth(frame, width, padding)
     _G[frame:GetName().."Middle"]:SetWidth(width);
     local defaultPadding = 25;
+
     if ( padding ) then
         frame:SetWidth(width + padding);
     else
         frame:SetWidth(width + defaultPadding + defaultPadding);
     end
+
     if ( padding ) then
         _G[frame:GetName().."Text"]:SetWidth(width);
     else
         _G[frame:GetName().."Text"]:SetWidth(width - defaultPadding);
     end
+
     frame.noResize = 1;
 end
 
 function MSA_DropDownMenu_SetButtonWidth(frame, width)
+
     if ( width == "TEXT" ) then
         width = _G[frame:GetName().."Text"]:GetWidth();
     end
@@ -1383,6 +1473,7 @@ end
 
 function MSA_DropDownMenu_GetText(frame)
     local filterText = _G[frame:GetName().."Text"];
+
     return filterText:GetText();
 end
 
@@ -1391,12 +1482,11 @@ function MSA_DropDownMenu_ClearAll(frame)
     frame.selectedName = nil;
     frame.selectedValue = nil;
     MSA_DropDownMenu_SetText(frame, "");
-
     local button, checkImage, uncheckImage;
+
     for i=1, MSA_DROPDOWNMENU_MAXBUTTONS do
         button = _G["MSA_DropDownList"..MSA_DROPDOWNMENU_MENU_LEVEL.."Button"..i];
         button:UnlockHighlight();
-
         checkImage = _G["MSA_DropDownList"..MSA_DROPDOWNMENU_MENU_LEVEL.."Button"..i.."Check"];
         checkImage:Hide();
         uncheckImage = _G["MSA_DropDownList"..MSA_DROPDOWNMENU_MENU_LEVEL.."Button"..i.."UnCheck"];
@@ -1407,6 +1497,7 @@ end
 function MSA_DropDownMenu_JustifyText(frame, justification)
     local text = _G[frame:GetName().."Text"];
     text:ClearAllPoints();
+
     if ( justification == "LEFT" ) then
         text:SetPoint("LEFT", frame:GetName().."Left", "LEFT", 27, 2);
         text:SetJustifyH("LEFT");
@@ -1428,6 +1519,7 @@ function MSA_DropDownMenu_SetAnchor(dropdown, xOffset, yOffset, point, relativeT
 end
 
 function MSA_DropDownMenu_GetCurrentDropDown()
+
     if ( MSA_DROPDOWNMENU_OPEN_MENU ) then
         return MSA_DROPDOWNMENU_OPEN_MENU;
     elseif ( MSA_DROPDOWNMENU_INIT_MENU ) then
@@ -1445,10 +1537,13 @@ end
 
 function MSA_DropDownMenuButton_OpenColorPicker(self, button)
     CloseMenus();
+
     if ( not button ) then
         button = self;
     end
+
     MSA_DROPDOWNMENU_MENU_VALUE = button.value;
+
     if WOW_PROJECT_ID ~= WOW_PROJECT_WRATH_CLASSIC then
         ColorPickerFrame:SetupColorPickerAndShow(button);
     else
@@ -1466,6 +1561,7 @@ end
 
 function MSA_DropDownMenu_SetButtonText(level, id, text, colorCode)
     local button = _G["MSA_DropDownList"..level.."Button"..id];
+
     if ( colorCode) then
         button:SetText(colorCode..text.."|r");
     else
@@ -1483,9 +1579,11 @@ end
 
 function MSA_DropDownMenu_DisableDropDown(dropDown)
     local label = _G[dropDown:GetName().."Label"];
+
     if ( label ) then
         label:SetVertexColor(GRAY_FONT_COLOR.r, GRAY_FONT_COLOR.g, GRAY_FONT_COLOR.b);
     end
+
     _G[dropDown:GetName().."Text"]:SetVertexColor(GRAY_FONT_COLOR.r, GRAY_FONT_COLOR.g, GRAY_FONT_COLOR.b);
     _G[dropDown:GetName().."Button"]:Disable();
     dropDown.isDisabled = 1;
@@ -1493,9 +1591,11 @@ end
 
 function MSA_DropDownMenu_EnableDropDown(dropDown)
     local label = _G[dropDown:GetName().."Label"];
+
     if ( label ) then
         label:SetVertexColor(NORMAL_FONT_COLOR.r, NORMAL_FONT_COLOR.g, NORMAL_FONT_COLOR.b);
     end
+
     _G[dropDown:GetName().."Text"]:SetVertexColor(HIGHLIGHT_FONT_COLOR.r, HIGHLIGHT_FONT_COLOR.g, HIGHLIGHT_FONT_COLOR.b);
     _G[dropDown:GetName().."Button"]:Enable();
     dropDown.isDisabled = nil;
@@ -1507,6 +1607,7 @@ end
 
 function MSA_DropDownMenu_GetValue(id)
     local button = _G["MSA_DropDownList1Button"..id];
+
     if ( button ) then
         return _G["MSA_DropDownList1Button"..id].value;
     else
@@ -1532,6 +1633,7 @@ local function LoadSkin_ElvUI()
     if not IsAddOnLoaded("ElvUI") then return end
     local E = unpack(_G.ElvUI)
     if E.private.skins.blizzard.misc ~= true then return end
+
     for i = 1, MSA_DROPDOWNMENU_MAXLEVELS do
         _G["MSA_DropDownList"..i.."MenuBackdrop"]:SetTemplate("Transparent")
         _G["MSA_DropDownList"..i.."Backdrop"]:SetTemplate("Transparent")
@@ -1541,6 +1643,7 @@ end
 local function LoadSkin_Tukui()
     if not IsAddOnLoaded("Tukui") then return end
     local backdrop
+
     for i = 1, MSA_DROPDOWNMENU_MAXLEVELS do
         backdrop = _G["MSA_DropDownList"..i.."MenuBackdrop"]
         backdrop:StripTextures()
@@ -1558,6 +1661,7 @@ end
 local function LoadSkin_Aurora()
     if not IsAddOnLoaded("Aurora") then return end
     local Skin = _G.Aurora.Skin
+
     for i = 1, MSA_DROPDOWNMENU_MAXLEVELS do
         Skin.FrameTypeFrame(_G["MSA_DropDownList"..i.."MenuBackdrop"])
         Skin.FrameTypeFrame(_G["MSA_DropDownList"..i.."Backdrop"])
@@ -1571,4 +1675,5 @@ lib.initFrame:SetScript("OnEvent", function(self, event)
     LoadSkin_Aurora()
     self:UnregisterEvent(event)
 end)
+
 lib.initFrame:RegisterEvent("PLAYER_ENTERING_WORLD")

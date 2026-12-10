@@ -1,11 +1,4 @@
--- Call the appropriate method before doing the action to ensure the throttle
--- state is set correctly
--- :SearchQueried()
--- :AuctionsPosted()
--- :AuctionCancelled()
--- :BidPlaced()
 AuctionatorAHThrottlingFrameMixin = {}
-
 local THROTTLING_EVENTS = {
   "AUCTION_HOUSE_CLOSED",
   "UI_ERROR_MESSAGE",
@@ -16,9 +9,6 @@ local NEW_AUCTION_EVENTS = {
   "AUCTION_MULTISELL_UPDATE",
   "AUCTION_MULTISELL_FAILURE",
 }
--- If we don't wait for the owned list to update before doing the next query it
--- sometimes never updates and requires that the AH is reopened to update again.
--- Includes alternate check for when the owned list doesn't update
 local AUCTIONS_UPDATED_EVENTS = {
   "CHAT_MSG_SYSTEM",
 }
@@ -29,57 +19,50 @@ local TIMEOUT = 10
 
 function AuctionatorAHThrottlingFrameMixin:OnLoad()
   Auctionator.Debug.Message("AuctionatorAHThrottlingFrameMixin:OnLoad")
-
   FrameUtil.RegisterFrameForEvents(self, THROTTLING_EVENTS)
-
   Auctionator.EventBus:RegisterSource(self, "AuctionatorAHThrottlingFrameMixin")
-
   self.oldReady = false
   self:ResetTimeout()
 end
 
 function AuctionatorAHThrottlingFrameMixin:OnEvent(eventName, ...)
+
   if eventName == "AUCTION_HOUSE_CLOSED" then
     self:ResetWaiting()
-
   elseif eventName == "AUCTION_MULTISELL_START" then
     self:ResetTimeout()
     self.multisellInProgress = true
-
   elseif eventName == "NEW_AUCTION_UPDATE" then
     self:ResetTimeout()
+
     if not self.multisellInProgress then
       FrameUtil.UnregisterFrameForEvents(self, NEW_AUCTION_EVENTS)
       FrameUtil.RegisterFrameForEvents(self, AUCTIONS_UPDATED_EVENTS)
       self.waitingForNewAuction = false
       self.waitingForStatusMessage = true
     end
-
   elseif eventName == "AUCTION_MULTISELL_UPDATE" then
     self:ResetTimeout()
     local progress, total = ...
+
     if progress == total then
       self.multisellInProgress = false
     end
-
   elseif eventName == "AUCTION_MULTISELL_FAILURE" then
     self:ResetTimeout()
     FrameUtil.UnregisterFrameForEvents(self, NEW_AUCTION_EVENTS)
     self.multisellInProgress = false
     self.waitingForNewAuction = false
-
   elseif eventName == "CHAT_MSG_SYSTEM" then
     local msg = ...
-    -- Use "Auction ..." message to confirm the post/cancel went through
+
     if msg == ERR_AUCTION_STARTED or msg == ERR_AUCTION_REMOVED then
       self:ResetTimeout()
       FrameUtil.UnregisterFrameForEvents(self, AUCTIONS_UPDATED_EVENTS)
       self.waitingForStatusMessage = false
     end
-
   elseif eventName == "AUCTION_ITEM_LIST_UPDATE" then
     self:ComparePages()
-
   elseif eventName == "UI_ERROR_MESSAGE" then
     if AuctionFrame:IsShown() and self:AnyWaiting() then
       self:ResetWaiting()
@@ -88,8 +71,10 @@ function AuctionatorAHThrottlingFrameMixin:OnEvent(eventName, ...)
 end
 
 function AuctionatorAHThrottlingFrameMixin:OnUpdate(elapsed)
+
   if self:AnyWaiting() then
     self.timeout = self.timeout - elapsed
+
     if self.timeout <= 0 then
       self:ResetWaiting()
       self:ResetTimeout()
@@ -97,6 +82,7 @@ function AuctionatorAHThrottlingFrameMixin:OnUpdate(elapsed)
   else
     self.timeout = TIMEOUT
   end
+
   if self.timeout ~= TIMEOUT then
     Auctionator.EventBus:Fire(self, Auctionator.AH.Events.CurrentThrottleTimeout, self.timeout)
   end
@@ -137,7 +123,6 @@ function AuctionatorAHThrottlingFrameMixin:ResetWaiting()
   FrameUtil.UnregisterFrameForEvents(self, BID_PLACED_EVENTS)
   FrameUtil.UnregisterFrameForEvents(self, NEW_AUCTION_EVENTS)
   FrameUtil.UnregisterFrameForEvents(self, AUCTIONS_UPDATED_EVENTS)
-
   Auctionator.EventBus:Fire(self, Auctionator.AH.Events.ThrottleAbort)
 end
 
@@ -165,9 +150,11 @@ end
 
 function AuctionatorAHThrottlingFrameMixin:ComparePages()
   local newPage = Auctionator.AH.GetCurrentPage()
+
   if #newPage ~= #self.currentPage then
     self.waitingOnBid = false
     FrameUtil.UnregisterFrameForEvents(self, BID_PLACED_EVENTS)
+
     return
   end
 
@@ -185,6 +172,7 @@ function AuctionatorAHThrottlingFrameMixin:ComparePages()
        newPage[index].itemLink ~= auction.itemLink then
       self.waitingOnBid = false
       FrameUtil.UnregisterFrameForEvents(self, BID_PLACED_EVENTS)
+
       return
     end
   end

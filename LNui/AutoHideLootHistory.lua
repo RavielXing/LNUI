@@ -1,5 +1,4 @@
 U1PLUG["AutoHideLootHistory"] = function()
-
 local frame = CreateFrame("Frame")
 local delay = 20
 local timer = 0
@@ -15,6 +14,7 @@ local function OnLeave()
 end
 
 local function HookMouse()
+
     if GroupLootHistoryFrame and not GroupLootHistoryFrame._autoHideHooked then
         GroupLootHistoryFrame:HookScript("OnEnter", OnEnter)
         GroupLootHistoryFrame:HookScript("OnLeave", OnLeave)
@@ -23,12 +23,15 @@ local function HookMouse()
 end
 
 local function OnUpdate(self, elapsed)
+
     if not paused then
         timer = timer + elapsed
+
         if timer >= delay then
             if GroupLootHistoryFrame and GroupLootHistoryFrame:IsShown() then
                 GroupLootHistoryFrame:Hide()
             end
+
             running = false
             timer = 0
             frame:SetScript("OnUpdate", nil)
@@ -44,26 +47,30 @@ local function StartTimer()
 end
 
 local function HookShow()
+
     if GroupLootHistoryFrame and not GroupLootHistoryFrame._autoHideShowHooked then
         GroupLootHistoryFrame:HookScript("OnShow", function()
             HookMouse()
             StartTimer()
         end)
+
         GroupLootHistoryFrame._autoHideShowHooked = true
     end
 end
 
 local function HookFix()
+
     if GroupLootHistoryFrame and not GroupLootHistoryFrame._lootHistoryFixHooked then
         GroupLootHistoryFrame._lootHistoryFixHooked = true
-
         GroupLootHistoryFrame:HookScript("OnHide", function(self)
+
             if self:GetScript("OnUpdate") then
                 self:SetScript("OnUpdate", nil)
             end
         end)
 
         GroupLootHistoryFrame:HookScript("OnShow", function(self)
+
             if not self:GetSelectedEncounterID() then
                 self:SetScript("OnUpdate", nil)
             end
@@ -81,5 +88,4 @@ frame:SetScript("OnEvent", function()
         HookFix()
     end)
 end)
-
 end

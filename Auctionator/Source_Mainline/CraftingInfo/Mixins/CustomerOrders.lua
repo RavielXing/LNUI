@@ -9,6 +9,7 @@ end
 function AuctionatorCraftingInfoCustomerOrdersFrameMixin:OnUpdate()
   local text, lines = Auctionator.CraftingInfo.GetCustomerOrdersInfoText(self:GetParent())
   self.Total:SetText(text)
+
   if lines == 0 then
     self:SetHeight(16)
   else
@@ -17,6 +18,7 @@ function AuctionatorCraftingInfoCustomerOrdersFrameMixin:OnUpdate()
 end
 
 function AuctionatorCraftingInfoCustomerOrdersFrameMixin:OnShow()
+
   if self:IsRelevant() then
     self:SetScript("OnUpdate", self.OnUpdate)
   else

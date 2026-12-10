@@ -1,16 +1,11 @@
 local MOD_NAME = ...;
-
 local LibFroznFunctions = LibStub:GetLibrary("LibFroznFunctions-1.0");
-
 local tt = _G[MOD_NAME];
 local ttHyperlink = {};
-
 LibFroznFunctions:RegisterForGroupEvents(MOD_NAME, ttHyperlink, MOD_NAME .. " - Hyperlink Module");
-
 local configDb, cfg;
 local TT_ExtendedConfig;
 local TT_CacheForFrames;
-
 local supportedHyperLinkTypes = {
 	achievement = "default",
 	azessence = "default",
@@ -36,7 +31,6 @@ local supportedHyperLinkTypes = {
 };
 
 function ttHyperlink:OnConfigLoaded(_TT_CacheForFrames, _configDb, _cfg, _TT_ExtendedConfig)
-
 	TT_CacheForFrames = _TT_CacheForFrames;
 	configDb = _configDb;
 	cfg = _cfg;
@@ -62,7 +56,6 @@ function ttHyperlink:OnApplyConfig(TT_CacheForFrames, configDb, cfg, TT_Extended
 	if (not eventsForChatFrameHooked) then
 		for i = 1, NUM_CHAT_WINDOWS do
 			local chatFrame = _G["ChatFrame" .. i];
-
 			hookChatFrameFn(chatFrame);
 		end
 
@@ -71,24 +64,20 @@ function ttHyperlink:OnApplyConfig(TT_CacheForFrames, configDb, cfg, TT_Extended
 
 	if (not eventsForCommunitiesChatFrameHooked) and (LibFroznFunctions:IsAddOnFinishedLoading("Blizzard_Communities")) then
 		local chatFrame = CommunitiesFrame.Chat.MessageFrame;
-
 		hookChatFrameFn(chatFrame);
-
 		eventsForCommunitiesChatFrameHooked = true;
 	end
 
 	if (not eventsForWIMCallModuleFunctionHooked) and (LibFroznFunctions:IsAddOnFinishedLoading("WIM")) then
 		local winsForWIMhooked = {};
-
 		hooksecurefunc(WIM, "CallModuleFunction", function(funcName, win)
+
 			if (funcName ~= "OnWindowShow") or (winsForWIMhooked[win]) then
 				return;
 			end
 
 			local chatFrame = win.widgets.chat_display;
-
 			hookChatFrameFn(chatFrame);
-
 			winsForWIMhooked[win] = true;
 		end);
 
@@ -126,13 +115,11 @@ function ttHyperlink:HideTip(chatFrame)
 	end
 
 	showingTooltip:Hide();
-
 	showingTooltip = nil;
 end
 
 function ttHyperlink:ShowDefaultTipForTypes(chatFrame, refString, text)
 	showingTooltip = GameTooltip;
-
 	GameTooltip:SetHyperlink(refString);
 	GameTooltip:Show();
 end
@@ -144,9 +131,7 @@ function ttHyperlink:ShowTipForTypeBattlepet(chatFrame, refString, text)
 	end
 
 	showingTooltip = BattlePetTooltip;
-
 	BattlePetToolTip_ShowLink(text);
-
 	LibFroznFunctions:FireGroupEvent(MOD_NAME, "SetDefaultAnchorHook", showingTooltip, chatFrame);
 end
 
@@ -157,18 +142,14 @@ function ttHyperlink:ShowTipForTypeBattlepetabil(chatFrame, refString, text)
 	end
 
 	showingTooltip = PetJournalPrimaryAbilityTooltip;
-
 	local link, abilityID, maxHealth, power, speed = (":"):split(refString);
-
 	PetJournal_ShowAbilityTooltip(GameTooltip, tonumber(abilityID));
 	showingTooltip:ClearAllPoints();
 	showingTooltip:SetPoint(GameTooltip:GetPoint());
-
 	LibFroznFunctions:FireGroupEvent(MOD_NAME, "SetDefaultAnchorHook", showingTooltip, chatFrame);
 end
 
 function ttHyperlink:ShowTipForTypeDungeonscore(chatFrame, refString, text)
-
 	local splits = StringSplitIntoTable(":", refString);
 
 	if (not splits) then
@@ -197,20 +178,16 @@ function ttHyperlink:ShowTipForTypeDungeonscore(chatFrame, refString, text)
 	GameTooltip_SetTitle(GameTooltip, classColor:WrapTextInColorCode(playerName));
 	GameTooltip_AddColoredLine(GameTooltip, DUNGEON_SCORE_LINK_LEVEL_CLASS_FORMAT_STRING:format(playerLevel, className), HIGHLIGHT_FONT_COLOR);
 	GameTooltip_AddNormalLine(GameTooltip, DUNGEON_SCORE_LINK_ITEM_LEVEL:format(playerItemLevel));
-
 	local color = C_ChallengeMode.GetDungeonScoreRarityColor(dungeonScore) or HIGHLIGHT_FONT_COLOR;
-
 	GameTooltip_AddNormalLine(GameTooltip, DUNGEON_SCORE_LINK_RATING:format(color:WrapTextInColorCode(dungeonScore)));
 	GameTooltip_AddNormalLine(GameTooltip, DUNGEON_SCORE_LINK_RUNS_SEASON:format(runsThisSeason));
 
 	if (bestSeasonScore ~= 0) then
 		local bestSeasonColor = C_ChallengeMode.GetDungeonScoreRarityColor(bestSeasonScore) or HIGHLIGHT_FONT_COLOR;
-
 		GameTooltip_AddNormalLine(GameTooltip, DUNGEON_SCORE_LINK_PREVIOUS_HIGH:format(bestSeasonColor:WrapTextInColorCode(bestSeasonScore), bestSeasonNumber));
 	end
 
 	GameTooltip_AddBlankLineToTooltip(GameTooltip);
-
 	local sortTable = { };
 	local DUNGEON_SCORE_LINK_INDEX_START = 11;
 	local DUNGEON_SCORE_LINK_ITERATE = 3;
@@ -219,7 +196,6 @@ function ttHyperlink:ShowTipForTypeDungeonscore(chatFrame, refString, text)
 		local mapChallengeModeID = tonumber(splits[i]);
 		local completedInTime = tonumber(splits[i + 1]);
 		local level = tonumber(splits[i + 2]);
-
 		local mapName = C_ChallengeMode.GetMapUIInfo(mapChallengeModeID);
 
 		if (not mapName) then
@@ -245,7 +221,6 @@ function ttHyperlink:ShowTipForTypeDungeonscore(chatFrame, refString, text)
 end
 
 function ttHyperlink:ShowTipForTypePvptal(chatFrame, refString, text)
-
 	local splits = StringSplitIntoTable(":", refString);
 
 	if (not splits) then
@@ -259,22 +234,17 @@ function ttHyperlink:ShowTipForTypePvptal(chatFrame, refString, text)
 	end
 
 	GameTooltip:SetPvpTalent(talentID);
-
 	showingTooltip = GameTooltip;
 	GameTooltip:Show();
 end
 
 function ttHyperlink:ShowTipForTypeTransmogappearance(chatFrame, refString, text)
-
 	local linkType, sourceID = (":"):split(refString);
 	local sourceInfo = C_TransmogCollection.GetSourceInfo(sourceID);
 	local name, nameColor = CollectionWardrobeUtil.GetAppearanceNameTextAndColor(sourceInfo);
-
 	GameTooltip_SetTitle(GameTooltip, name, nameColor);
-
 	showingTooltip = GameTooltip;
 	GameTooltip:Show();
-
 	local TipTacItemRef = _G[MOD_NAME .. "ItemRef"];
 
 	if (TipTacItemRef) then
@@ -283,10 +253,8 @@ function ttHyperlink:ShowTipForTypeTransmogappearance(chatFrame, refString, text
 end
 
 function ttHyperlink:ShowTipForTypeTransmogillusion(chatFrame, refString, text)
-
 	local linkType, illusionID = (":"):split(refString);
 	local name, hyperlink, sourceText = C_TransmogCollection.GetIllusionStrings(illusionID);
-
 	GameTooltip:SetText(name);
 
 	if (sourceText) then
@@ -295,7 +263,6 @@ function ttHyperlink:ShowTipForTypeTransmogillusion(chatFrame, refString, text)
 
 	showingTooltip = GameTooltip;
 	GameTooltip:Show();
-
 	local TipTacItemRef = _G[MOD_NAME .. "ItemRef"];
 
 	if (TipTacItemRef) then
@@ -310,7 +277,6 @@ function ttHyperlink:ShowTipForTypeTransmogset(chatFrame, refString, text)
 	end
 
 	local linkType, setID = (":"):split(refString);
-
 	local totalQuality = 0;
 	local numTotalSlots = 0;
 	local waitingOnQuality = false;
@@ -319,7 +285,6 @@ function ttHyperlink:ShowTipForTypeTransmogset(chatFrame, refString, text)
 
 	for i, primaryAppearance in pairs(primaryAppearances) do
 		numTotalSlots = numTotalSlots + 1;
-
 		local sourceID = primaryAppearance.appearanceID;
 
 		if (sourceQualityTable[sourceID]) then
@@ -344,7 +309,6 @@ function ttHyperlink:ShowTipForTypeTransmogset(chatFrame, refString, text)
 		local setQuality = (numTotalSlots > 0 and totalQuality > 0) and Round(totalQuality / numTotalSlots) or LFF_ITEM_QUALITY.Common;
 		local color = LibFroznFunctions:GetItemQualityColor(setQuality);
 		local setInfo = C_TransmogSets.GetSetInfo(setID);
-
 		GameTooltip:SetText(setInfo.name, color.r, color.g, color.b);
 
 		if (setInfo.label) then

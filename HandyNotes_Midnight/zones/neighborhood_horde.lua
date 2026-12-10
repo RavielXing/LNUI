@@ -1,19 +1,13 @@
-
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local Map = ns.Map
 local L = ns.locale
-
 local Riddle = ns.node.Riddle
 local Souvenir = ns.node.Souvenir
-
 local Achievement = ns.reward.Achievement
-
 local Entrance = ns.poi.Entrance
 local POI = ns.poi.POI
-
 local map = Map({id = 2351, settings = true})
-
 map.nodes[53695737] = ns.node.NPC({
     id = 253596,
     icon = 'peg_bl',
@@ -28,10 +22,8 @@ map.nodes[53695737] = ns.node.NPC({
     },
     questCount = true
 })
-
 local _Riddle_ = Class('_Riddle_', Riddle,
     {devnote = 'Wowhead data, please confirm coordinates'})
-
 map.nodes[53735023] = Riddle({quest = 93073, item = 236654})
 map.nodes[55574979] = Riddle({quest = 93074, item = 236655})
 map.nodes[56404802] = Riddle({quest = 93075, item = 236666})
@@ -113,321 +105,251 @@ map.nodes[39335760] = Riddle({
 })
 map.nodes[40037850] = Riddle({quest = 93151, item = 257692})
 map.nodes[58676949] = Riddle({quest = 93152, item = 241621})
-
 map.nodes[54205690] = Souvenir({
     rewards = {Achievement({id = 63441, criteria = 117974})}
 })
-
 map.nodes[54805750] = Souvenir({
     rewards = {Achievement({id = 63441, criteria = 117975})}
 })
-
 map.nodes[53305660] = Souvenir({
     rewards = {Achievement({id = 63441, criteria = 117976})}
 })
-
 map.nodes[52705270] = Souvenir({
     rewards = {Achievement({id = 63441, criteria = 117977})}
 })
-
 map.nodes[53804900] = Souvenir({
     rewards = {Achievement({id = 63441, criteria = 117978})}
 })
-
 map.nodes[58504950] = Souvenir({
     rewards = {Achievement({id = 63441, criteria = 117979})}
 })
-
 map.nodes[51505870] = Souvenir({
     rewards = {Achievement({id = 63441, criteria = 117980})}
 })
-
 map.nodes[63604420] = Souvenir({
     rewards = {Achievement({id = 63441, criteria = 117981})}
 })
-
 map.nodes[62405210] = Souvenir({
     rewards = {Achievement({id = 63441, criteria = 117982})}
 })
-
 map.nodes[64305830] = Souvenir({
     rewards = {Achievement({id = 63441, criteria = 117983})}
 })
-
 map.nodes[69007600] = Souvenir({
     rewards = {Achievement({id = 63441, criteria = 117984})}
 })
-
 map.nodes[62209020] = Souvenir({
     note = string.format(L['souvenir_guide_note'], '{spell:1297643}'),
     rewards = {Achievement({id = 63441, criteria = 117985})},
     pois = {POI({62109020, color = 'Red'})}
 })
-
 map.nodes[61508990] = Souvenir({
     rewards = {Achievement({id = 63441, criteria = 117986})}
 })
-
 map.nodes[54508160] = Souvenir({
     rewards = {Achievement({id = 63441, criteria = 117987})}
 })
-
 map.nodes[52107240] = Souvenir({
     rewards = {Achievement({id = 63441, criteria = 117988})}
 })
-
 map.nodes[51106950] = Souvenir({
     rewards = {Achievement({id = 63441, criteria = 117989})}
 })
-
 map.nodes[52606440] = Souvenir({
     rewards = {Achievement({id = 63441, criteria = 117990})}
 })
-
 map.nodes[44605450] = Souvenir({
     rewards = {Achievement({id = 63441, criteria = 117991})}
 })
-
 map.nodes[43705070] = Souvenir({
     rewards = {Achievement({id = 63441, criteria = 117992})}
 })
-
 map.nodes[39305780] = Souvenir({
     note = L['in_waterfall_cave'],
     pois = {Entrance({39905790})},
     rewards = {Achievement({id = 63441, criteria = 117993})}
 })
-
 map.nodes[41606690] = Souvenir({
     rewards = {Achievement({id = 63441, criteria = 117994})}
 })
-
 map.nodes[42706990] = Souvenir({
     rewards = {Achievement({id = 63441, criteria = 117995})}
 })
-
 map.nodes[44806610] = Souvenir({
     rewards = {Achievement({id = 63441, criteria = 117996})}
 })
-
 map.nodes[46707530] = Souvenir({
     rewards = {Achievement({id = 63441, criteria = 117997})}
 })
-
 map.nodes[40807860] = Souvenir({
     rewards = {Achievement({id = 63441, criteria = 117998})}
 })
-
 map.nodes[38708030] = Souvenir({
     rewards = {Achievement({id = 63441, criteria = 117999})}
 })
-
 map.nodes[44008730] = Souvenir({
     rewards = {Achievement({id = 63441, criteria = 118000})}
 })
-
 map.nodes[51108990] = Souvenir({
     rewards = {Achievement({id = 63441, criteria = 118001})}
 })
-
 map.nodes[64106950] = Souvenir({
     rewards = {Achievement({id = 63441, criteria = 118002})}
 })
-
 map.nodes[62106330] = Souvenir({
     rewards = {Achievement({id = 63441, criteria = 118003})}
 })
-
 map.nodes[59706470] = Souvenir({
     rewards = {Achievement({id = 63441, criteria = 118004})}
 })
-
 map.nodes[58006360] = Souvenir({
     rewards = {Achievement({id = 63441, criteria = 118005})}
 })
-
 map.nodes[57906980] = Souvenir({
     rewards = {Achievement({id = 63441, criteria = 118006})}
 })
-
 map.nodes[50506260] = Souvenir({
     rewards = {Achievement({id = 63441, criteria = 118007})}
 })
-
 map.nodes[51006500] = Souvenir({
     rewards = {Achievement({id = 63441, criteria = 118008})}
 })
-
 map.nodes[47606220] = Souvenir({
     rewards = {Achievement({id = 63441, criteria = 118009})}
 })
-
 map.nodes[48406180] = Souvenir({
     rewards = {Achievement({id = 63441, criteria = 118010})}
 })
-
 map.nodes[48205850] = Souvenir({
     rewards = {Achievement({id = 63441, criteria = 118011})}
 })
-
 map.nodes[48705410] = Souvenir({
     rewards = {Achievement({id = 63441, criteria = 118012})}
 })
-
 map.nodes[55905050] = Souvenir({
     rewards = {Achievement({id = 63441, criteria = 118013})}
 })
-
 map.nodes[56404840] = Souvenir({
     rewards = {Achievement({id = 63441, criteria = 118014})}
 })
-
 map.nodes[55506080] = Souvenir({
     rewards = {Achievement({id = 63441, criteria = 118015})}
 })
-
 map.nodes[57205810] = Souvenir({
     rewards = {Achievement({id = 63441, criteria = 118016})}
 })
-
 map.nodes[79904050] = Souvenir({
     rewards = {Achievement({id = 63441, criteria = 118017})}
 })
-
 map.nodes[41902450] = Souvenir({
     rewards = {Achievement({id = 63441, criteria = 118018})}
 })
-
 map.nodes[22904260] = Souvenir({
     rewards = {Achievement({id = 63441, criteria = 118019})}
 })
-
 map.nodes[75508870] = Souvenir({
     rewards = {Achievement({id = 63441, criteria = 118020})}
 })
-
 map.nodes[58805540] = Souvenir({
     rewards = {Achievement({id = 63441, criteria = 118021})}
 })
-
 map.nodes[51505400] = Souvenir({
     rewards = {Achievement({id = 63441, criteria = 118022})}
 })
-
 map.nodes[53505450] = Souvenir({
     rewards = {Achievement({id = 63441, criteria = 118023})}
 })
-
 map.nodes[54904280] = Souvenir({
     fgroup = 'souvenir_waterfall',
     note = L['multiple_spawns'] .. '\n' .. L['souvenir_waterfall_note'],
     rewards = {Achievement({id = 63441, criteria = 118024})}
 })
-
 map.nodes[56005110] = Souvenir({
     fgroup = 'souvenir_waterfall',
     note = L['multiple_spawns'] .. '\n' .. L['souvenir_waterfall_note'],
     rewards = {Achievement({id = 63441, criteria = 118024})}
 })
-
 map.nodes[62405750] = Souvenir({
     fgroup = 'souvenir_waterfall',
     note = L['multiple_spawns'] .. '\n' .. L['souvenir_waterfall_note'],
     rewards = {Achievement({id = 63441, criteria = 118024})}
 })
-
 map.nodes[63906330] = Souvenir({
     fgroup = 'souvenir_waterfall',
     note = L['multiple_spawns'] .. '\n' .. L['souvenir_waterfall_note'],
     rewards = {Achievement({id = 63441, criteria = 118024})}
 })
-
 map.nodes[47205970] = Souvenir({
     note = L['souvenir_soil_note'],
     rewards = {Achievement({id = 63441, criteria = 118025})}
 })
-
 map.nodes[55306150] = Souvenir({
     fgroup = 'souvenir_cart',
     note = L['multiple_spawns'] .. '\n' .. L['souvenir_cart_note'],
     rewards = {Achievement({id = 63441, criteria = 118026})}
 })
-
 map.nodes[50607270] = Souvenir({
     fgroup = 'souvenir_cart',
     note = L['multiple_spawns'] .. '\n' .. L['souvenir_cart_note'],
     rewards = {Achievement({id = 63441, criteria = 118026})}
 })
-
 map.nodes[63707140] = Souvenir({
     fgroup = 'souvenir_cart',
     note = L['multiple_spawns'] .. '\n' .. L['souvenir_cart_note'],
     rewards = {Achievement({id = 63441, criteria = 118026})}
 })
-
 map.nodes[67805550] = Souvenir({
     fgroup = 'souvenir_turtle',
     note = L['multiple_spawns'] .. '\n' .. L['souvenir_turtle_note'],
     rewards = {Achievement({id = 63441, criteria = 118027})}
 })
-
 map.nodes[59905440] = Souvenir({
     fgroup = 'souvenir_turtle',
     note = L['multiple_spawns'] .. '\n' .. L['souvenir_turtle_note'],
     rewards = {Achievement({id = 63441, criteria = 118027})}
 })
-
 map.nodes[68705960] = Souvenir({
     fgroup = 'souvenir_turtle',
     note = L['multiple_spawns'] .. '\n' .. L['souvenir_turtle_note'],
     rewards = {Achievement({id = 63441, criteria = 118027})}
 })
-
 map.nodes[65905310] = Souvenir({
     fgroup = 'souvenir_turtle',
     note = L['multiple_spawns'] .. '\n' .. L['souvenir_turtle_note'],
     rewards = {Achievement({id = 63441, criteria = 118027})}
 })
-
 map.nodes[62604770] = Souvenir({
     fgroup = 'souvenir_turtle',
     note = L['multiple_spawns'] .. '\n' .. L['souvenir_turtle_note'],
     rewards = {Achievement({id = 63441, criteria = 118027})}
 })
-
 map.nodes[52607310] = Souvenir({
     note = L['souvenir_beach_note'],
     rewards = {Achievement({id = 63441, criteria = 118028})}
 })
-
 map.nodes[55206180] = Souvenir({
     fgroup = 'souvenir_kite',
     note = L['multiple_spawns'] .. '\n' .. L['souvenir_kite_note'],
     rewards = {Achievement({id = 63441, criteria = 118029})}
 })
-
 map.nodes[57005700] = Souvenir({
     fgroup = 'souvenir_kite',
     note = L['multiple_spawns'] .. '\n' .. L['souvenir_kite_note'],
     rewards = {Achievement({id = 63441, criteria = 118029})}
 })
-
 map.nodes[39207380] = Souvenir({
     rewards = {Achievement({id = 63441, criteria = 118030})}
 })
-
 map.nodes[75204840] = Souvenir({
     note = string.format(L['souvenir_scroll_note'], '{item:276747}'),
     rewards = {Achievement({id = 63441, criteria = 118031})},
     pois = {POI({54205790, label = '{npc:268110}', color = 'Red'})}
 })
-
 map.nodes[26303330] = Souvenir({
     note = string.format(L['souvenir_scroll_note'], '{item:276748}'),
     rewards = {Achievement({id = 63441, criteria = 118032})},
     pois = {POI({54205790, label = '{npc:268110}', color = 'Red'})}
 })
-
 map.nodes[56109500] = Souvenir({
     note = string.format(L['souvenir_scroll_note'], '{item:276749}'),
     rewards = {Achievement({id = 63441, criteria = 118033})},

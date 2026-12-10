@@ -2,6 +2,7 @@ local type = "text"
 local methods = {}
 
 local function titleOnEnter(self)
+
     if(not self._disabled)then
         local r,g,b = self.title:GetFontObject():GetTextColor();
         self.title:SetTextColor(1,1,1-b);
@@ -9,6 +10,7 @@ local function titleOnEnter(self)
 end
 
 local function titleOnLeave(self)
+
     if(not self._disabled)then
         self.title:SetTextColor(self.title:GetFontObject():GetTextColor())
     end
@@ -50,6 +52,7 @@ local creator = function()
     ct.title = ct:CreateFontString():SetFontObject(CtlFontNormalSmall):TL(2, -4);
     CtlExtend(ct);
     CtlExtend(ct, methods);
+
     return ct:un();
 end
 

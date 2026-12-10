@@ -1,8 +1,6 @@
 local SI, L = unpack((select(2, ...)))
 local Module = SI:NewModule("MythicPlus", "AceEvent-3.0", "AceBucket-3.0")
-
 local ipairs, sort, strsplit, tonumber, wipe = ipairs, sort, strsplit, tonumber, wipe
-
 local C_ChallengeMode_GetMapUIInfo = C_ChallengeMode.GetMapUIInfo
 local C_ChatInfo_SendChatMessage = C_ChatInfo.SendChatMessage
 local C_Container_GetContainerItemID = C_Container.GetContainerItemID
@@ -17,13 +15,10 @@ local C_WeeklyRewards_GetActivities = C_WeeklyRewards.GetActivities
 local C_WeeklyRewards_GetNumCompletedDungeonRuns = C_WeeklyRewards.GetNumCompletedDungeonRuns
 local C_WeeklyRewards_HasAvailableRewards = C_WeeklyRewards.HasAvailableRewards
 local CreateFrame = CreateFrame
-
 local StaticPopup_Show = StaticPopup_Show
-
 local Enum_WeeklyRewardChestThresholdType_Activities = Enum.WeeklyRewardChestThresholdType.Activities
 local WEEKLY_REWARDS_HEROIC, WEEKLY_REWARDS_MYTHIC = WEEKLY_REWARDS_HEROIC, WEEKLY_REWARDS_MYTHIC
 local WeeklyRewardsUtil_MythicLevel = WeeklyRewardsUtil.MythicLevel
-
 local ItemLevelsBySeason = {
   [108] = {
     ["HEROIC"] = 118,
@@ -38,22 +33,17 @@ local ItemLevelsBySeason = {
     ["MYTHIC"] = 302,
   },
 }
-
 local KeystoneAbbrev = {
   [556] = L["POS"],
-
   [438] = L["VP"],
   [456] = L["TOTT"],
   [507] = L["GB"],
-
   [2] = L["TJS"],
-
   [161] = L["SR"],
   [165] = L["SBG"],
   [166] = L["GD"],
   [168] = L["EB"],
   [169] = L["ID"],
-
   [197] = L["EOA"],
   [198] = L["DHT"],
   [199] = L["BRH"],
@@ -67,7 +57,6 @@ local KeystoneAbbrev = {
   [233] = L["COEN"],
   [234] = L["UPPR"],
   [239] = L["SEAT"],
-
   [244] = L["AD"],
   [245] = L["FH"],
   [246] = L["TD"],
@@ -80,7 +69,6 @@ local KeystoneAbbrev = {
   [353] = L["SIEGE"],
   [369] = L["YARD"],
   [370] = L["WORK"],
-
   [375] = L["MISTS"],
   [376] = L["NW"],
   [377] = L["DOS"],
@@ -91,7 +79,6 @@ local KeystoneAbbrev = {
   [382] = L["TOP"],
   [391] = L["STRT"],
   [392] = L["GMBT"],
-
   [399] = L["RLP"],
   [400] = L["TNO"],
   [401] = L["TAV"],
@@ -102,7 +89,6 @@ local KeystoneAbbrev = {
   [406] = L["HOI"],
   [463] = L["FALL"],
   [464] = L["RISE"],
-
   [499] = L["PSF"],
   [500] = L["ROOK"],
   [501] = L["SV"],
@@ -113,7 +99,6 @@ local KeystoneAbbrev = {
   [506] = L["BREW"],
   [525] = L["FLOOD"],
   [542] = L["EDA"],
-
   [557] = L["WS"],
   [558] = L["MT"],
   [559] = L["NPX"],
@@ -128,16 +113,12 @@ SI.KeystoneAbbrev = KeystoneAbbrev
 
 function Module:OnEnable()
   self:RegisterEvent("BAG_UPDATE_DELAYED", "RefreshMythicKeyInfo")
-
   self:RegisterBucketEvent("CHALLENGE_MODE_COMPLETED", 5, C_MythicPlus_RequestMapInfo)
-
   self:RegisterBucketEvent({
     "WEEKLY_REWARDS_UPDATE",
     "CHALLENGE_MODE_MAPS_UPDATE",
   }, 1, "RefreshMythicWeeklyBestInfo")
-
   C_MythicPlus_RequestMapInfo()
-
   self:RefreshMythicKeyInfo()
   self:RefreshMythicWeeklyBestInfo()
 end
@@ -146,7 +127,6 @@ function Module:ProcessKey(itemLink, targetTable)
   local _, _, _, mapID, mapLevel = strsplit(":", itemLink)
   mapID = tonumber(mapID)
   mapLevel = tonumber(mapLevel)
-
   targetTable.link = itemLink
   targetTable.mapID = mapID
   targetTable.level = mapLevel
@@ -157,9 +137,11 @@ function Module:RefreshMythicKeyInfo()
   local t = SI.db.Toons[SI.thisToon]
   t.MythicKey = wipe(t.MythicKey or {})
   t.TimewornMythicKey = wipe(t.TimewornMythicKey or {})
+
   for bagID = 0, 4 do
     for invID = 1, C_Container_GetContainerNumSlots(bagID) do
       local itemID = C_Container_GetContainerItemID(bagID, invID)
+
       if itemID and (itemID == 180653 or itemID == 186159) then
         self:ProcessKey(C_Container_GetContainerItemLink(bagID, invID), t.MythicKey)
       elseif itemID and itemID == 187786 then
@@ -168,13 +150,13 @@ function Module:RefreshMythicKeyInfo()
     end
   end
 end
-
 do
   local function activityCompare(left, right)
     return left.index < right.index
   end
 
   local function runCompare(left, right)
+
     if left.level == right.level then
       return left.mapChallengeModeID < right.mapChallengeModeID
     else
@@ -184,18 +166,17 @@ do
 
   function Module:RefreshMythicWeeklyBestInfo()
     local t = SI.db.Toons[SI.thisToon]
-
     t.MythicKeyBest = wipe(t.MythicKeyBest or {})
     t.MythicKeyBest.threshold = wipe(t.MythicKeyBest.threshold or {})
     t.MythicKeyBest.rewardWaiting = SI.playerLevel >= SI.maxLevel and (C_WeeklyRewards_HasAvailableRewards() or C_WeeklyRewards_CanClaimRewards())
     t.MythicKeyBest.ResetTime = SI:GetNextWeeklyResetTime()
-
     local activities = C_WeeklyRewards_GetActivities(Enum_WeeklyRewardChestThresholdType_Activities)
     sort(activities, activityCompare)
-
     local lastCompletedIndex = 0
+
     for i, activityInfo in ipairs(activities) do
       t.MythicKeyBest.threshold[i] = activityInfo.threshold
+
       if activityInfo.progress >= activityInfo.threshold then
         lastCompletedIndex = i
       end
@@ -204,10 +185,11 @@ do
     if lastCompletedIndex == 0 then
       return
     end
-    t.MythicKeyBest.lastCompletedIndex = lastCompletedIndex
 
+    t.MythicKeyBest.lastCompletedIndex = lastCompletedIndex
     local runHistory = C_MythicPlus_GetRunHistory(false, true)
     sort(runHistory, runCompare)
+
     for i = 1, #runHistory do
       runHistory[i].name = C_ChallengeMode_GetMapUIInfo(runHistory[i].mapChallengeModeID)
       runHistory[i].rewardLevel = C_MythicPlus_GetRewardLevelFromKeystoneLevel(runHistory[i].level)
@@ -215,6 +197,7 @@ do
 
     local numHeroic, numMythic = C_WeeklyRewards_GetNumCompletedDungeonRuns()
     local _, _, rewardSeasonID = C_MythicPlus_GetCurrentSeasonValues()
+
     for i = 1, numMythic do
       runHistory[#runHistory + 1] = {
         name = WEEKLY_REWARDS_MYTHIC:format(WeeklyRewardsUtil_MythicLevel),
@@ -222,6 +205,7 @@ do
         level = "M",
       }
     end
+
     for i = 1, numHeroic do
       runHistory[#runHistory + 1] = {
         name = WEEKLY_REWARDS_HEROIC,
@@ -248,6 +232,7 @@ function Module:Keys(index)
     self:ExportKeys(index)
   else
     local dialog = StaticPopup_Show("SAVEDINSTANCES_REPORT_KEYS", target, nil, target)
+
     if dialog then
       dialog.data2 = index
     end
@@ -260,6 +245,7 @@ function Module:KeyData(index, action)
   for toon, t in cpairs(SI.db.Toons, true) do
     if t[index] and t[index].link then
       local toonName
+
       if SI.db.Tooltip.ShowServer then
         toonName = toon
       else
@@ -279,6 +265,7 @@ function Module:ReportKeys(target, index)
 end
 
 function Module:ExportKeys(index)
+
   if not self.KeyExportWindow then
     local f = CreateFrame("Frame", nil, UIParent, "DialogBoxFrame")
     f:SetSize(700, 450)
@@ -291,13 +278,11 @@ function Module:ExportKeys(index)
     f:SetScript("OnDragStart", f.StartMoving)
     f:SetScript("OnDragStop", f.StopMovingOrSizing)
     self.KeyExportWindow = f
-
     local sf = CreateFrame("ScrollFrame", nil, f, "UIPanelScrollFrameTemplate")
     sf:SetPoint("TOP", 0, -16)
     sf:SetPoint("BOTTOM", f, "BOTTOM", 0, 50)
     sf:SetPoint("LEFT", 16, 0)
     sf:SetPoint("RIGHT", -36, 0)
-
     local st = CreateFrame("EditBox", nil, sf)
     st:SetSize(sf:GetSize())
     st:SetMultiLine(true)
@@ -305,6 +290,7 @@ function Module:ExportKeys(index)
     st:SetScript("OnEscapePressed", function()
       f:Hide()
     end)
+
     sf:SetScrollChild(st)
     self.KeyExportText = st
   end
@@ -316,7 +302,6 @@ function Module:ExportKeys(index)
 
   self.KeyExportText:SetText(keys)
   self.KeyExportText:HighlightText()
-
   self.KeyExportWindow:Show()
 end
 
@@ -328,6 +313,7 @@ StaticPopupDialogs["SAVEDINSTANCES_REPORT_KEYS"] = {
   OnAccept = function(self, target, index)
     Module:ReportKeys(target, index)
   end,
+
   timeout = 0,
   whileDead = true,
   hideOnEscape = true,

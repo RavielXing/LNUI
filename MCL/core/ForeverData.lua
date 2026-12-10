@@ -1,33 +1,6 @@
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 local _, MCLcore = ...;
-
 MCLcore.sectionNames = {}
 MCLcore.mountList = {}
-
 MCLcore.mountList[1] = {
 	name = "Alliance",
 	categories = {
@@ -168,7 +141,6 @@ MCLcore.mountList[8] = {
 		},
 	}
 }
-
 MCLcore.sectionNames[1] = {
 	name = "Alliance",
 	mounts = MCLcore.mountList[1],
@@ -236,11 +208,7 @@ MCLcore.sectionNames[11] = {
 	icon = "Interface\\AddOns\\MCL\\icons\\mcl.blp",
 	isExpansion = false,
 }
-
-
-
 MCLcore.regionalFilter = {}
-
 MCLcore.mountNotes = {
 	["m75"] = "Requires PvP Rank 11 - Commander for the Alliance, Lieutenant General for the Horde - earned through Forever's Rank Points system. 100 gold.",
 	["m76"] = "Requires PvP Rank 11 - Commander for the Alliance, Lieutenant General for the Horde - earned through Forever's Rank Points system. 100 gold.",
@@ -275,45 +243,3 @@ MCLcore.mountNotes = {
 	["m3111"] = "From the Skyborne Heroic Pack, Skyborne Epic Pack, the limited-time Warcraft Forever Collection, or the Forever Collector's Edition. Requires level 60 and Journeyman Riding.",
 	["m3130"] = "From the Skyborne Epic Pack, the limited-time Warcraft Forever Collection, or the Forever Collector's Edition. Requires level 40 and Apprentice Riding.",
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

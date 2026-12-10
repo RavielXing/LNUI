@@ -1,17 +1,12 @@
-
 local ADDON_NAME, ns = ...
 local Group = ns.Group
 local Class = ns.Class
 local L = ns.locale
-
 local Collectible = ns.node.Collectible
-
 local Achievement = ns.reward.Achievement
 local Pet = ns.reward.Pet
 local Transmog = ns.reward.Transmog
-
 ns.expansion = 7
-
 ns.groups.ANCIENT_EREDAR_CACHE = Group('ancient_eredar_cache', 'chest_bk',
     {defaults = ns.GROUP_HIDDEN75})
 ns.groups.BRINGING_HOME_THE_BEACON = Group('bringing_home_the_beacon', 133267,
@@ -25,10 +20,8 @@ ns.groups.LEGION_WAR_SUPPLIES = Group('legion_war_supplies', 'chest_bk',
 ns.groups.SAFARI = Group('safari', 4048818, {defaults = ns.GROUP_HIDDEN})
 ns.groups.VOID_SEEPED_CACHE = Group('void_seeped_cache', 'chest_bk',
     {defaults = ns.GROUP_HIDDEN75})
-
 local Safari = Class('Safari', Collectible,
     {icon = 'paw_g', group = ns.groups.SAFARI})
-
 ns.node.Safari = {
     AlbatrossChick = Class('AlbatrossChick', Safari, {
         id = 97078,
@@ -283,7 +276,6 @@ ns.node.Safari = {
         }
     })
 }
-
 ns.node.AnomalousAnimal = Class('AnomalousAnimal', ns.node.Collectible,
     {group = ns.groups.PET_BATTLE, icon = 'paw_g'})
 

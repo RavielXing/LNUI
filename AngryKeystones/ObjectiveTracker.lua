@@ -1,8 +1,6 @@
 local ADDON, Addon = ...
 local Mod = Addon:NewModule('ObjectiveTracker')
-
 local challengeMapID
-
 local TIME_FOR_3 = 0.6
 local TIME_FOR_2 = 0.8
 
@@ -17,6 +15,7 @@ local function timeFormat(seconds)
 		return format("%d:%.2d:%.2d", hours, minutes, seconds)
 	end
 end
+
 Mod.timeFormat = timeFormat
 
 local function timeFormatMS(timeAmount)
@@ -32,44 +31,39 @@ local function timeFormatMS(timeAmount)
 		return format("%d:%.2d:%.2d.%.3d", hours, minutes, seconds, ms)
 	end
 end
+
 Mod.timeFormatMS = timeFormatMS
 
 local function GetTimerFrame(block)
+
 	if not block.TimerFrame then
 		local TimerFrame = CreateFrame("Frame", nil, block)
 		TimerFrame:SetAllPoints(block)
-
 		TimerFrame.Text = TimerFrame:CreateFontString(nil, "OVERLAY", "GameFontHighlightLarge")
 		TimerFrame.Text:SetPoint("LEFT", block.TimeLeft, "RIGHT", 4, 0)
-
 		TimerFrame.Text2 = TimerFrame:CreateFontString(nil, "OVERLAY", "GameFontHighlightLarge")
 		TimerFrame.Text2:SetPoint("LEFT", TimerFrame.Text, "RIGHT", 4, 0)
-
 		TimerFrame.Bar3 = TimerFrame:CreateTexture(nil, "OVERLAY")
 		TimerFrame.Bar3:SetPoint("TOPLEFT", block.StatusBar, "TOPLEFT", block.StatusBar:GetWidth() * (1 - TIME_FOR_3) - 4, 0)
 		TimerFrame.Bar3:SetSize(8, 10)
 		TimerFrame.Bar3:SetTexture("Interface\\Addons\\AngryKeystones\\bar")
 		TimerFrame.Bar3:SetTexCoord(0, 0.5, 0, 1)
-
 		TimerFrame.Bar2 = TimerFrame:CreateTexture(nil, "OVERLAY")
 		TimerFrame.Bar2:SetPoint("TOPLEFT", block.StatusBar, "TOPLEFT", block.StatusBar:GetWidth() * (1 - TIME_FOR_2) - 4, 0)
 		TimerFrame.Bar2:SetSize(8, 10)
 		TimerFrame.Bar2:SetTexture("Interface\\Addons\\AngryKeystones\\bar")
 		TimerFrame.Bar2:SetTexCoord(0.5, 1, 0, 1)
-
 		TimerFrame:Show()
-
 		block.TimerFrame = TimerFrame
 	end
+
 	return block.TimerFrame
 end
 
 local function UpdateTime(block, elapsedTime)
 	local TimerFrame = GetTimerFrame(block)
-
 	local time3 = block.timeLimit * TIME_FOR_3
 	local time2 = block.timeLimit * TIME_FOR_2
-
 	TimerFrame.Bar3:SetShown(elapsedTime < time3)
 	TimerFrame.Bar2:SetShown(elapsedTime < time2)
 
@@ -77,6 +71,7 @@ local function UpdateTime(block, elapsedTime)
 		TimerFrame.Text:SetText( timeFormat(time3 - elapsedTime) )
 		TimerFrame.Text:SetTextColor(1, 0.843, 0)
 		TimerFrame.Text:Show()
+
 		if Addon.Config.silverGoldTimer then
 			TimerFrame.Text2:SetText( timeFormat(time2 - elapsedTime) )
 			TimerFrame.Text2:SetTextColor(0.78, 0.78, 0.812)
@@ -101,11 +96,13 @@ end
 
 local function SetUpAffixes(block, affixes)
 	local frameWidth, spacing, distance
+
 	if Addon.Config.smallAffixes then
 		frameWidth, spacing, distance = 24, 3, -17
 	else
 		frameWidth, spacing, distance = 22, 4, -18
 	end
+
 	local num = #affixes
 	local leftPoint = 28 + (spacing * (num - 1)) + (frameWidth * num)
 	block.Affixes[1]:SetPoint("TOPLEFT", block, "TOPRIGHT", -leftPoint, distance)
@@ -120,21 +117,23 @@ local function ShowBlock(timerID, elapsedTime, timeLimit)
 	local block = ScenarioObjectiveTracker.ChallengeModeBlock
 	local level, affixes, wasEnergized = C_ChallengeMode.GetActiveKeystoneInfo()
 	local dmgPct, healthPct = C_ChallengeMode.GetPowerLevelDamageHealthMod(level)
+
 	if Addon.Config.showLevelModifier then
 		block.Level:SetText( format("%s, +%d%%", CHALLENGE_MODE_POWER_LEVEL:format(level), dmgPct) )
 	else
 		block.Level:SetText(CHALLENGE_MODE_POWER_LEVEL:format(level))
 	end
 end
-
 	hooksecurefunc(ScenarioObjectiveTracker.ChallengeModeBlock, "UpdateTime", UpdateTime)
 	hooksecurefunc(ScenarioObjectiveTracker.ChallengeModeBlock, "Activate", ShowBlock)
-
 local keystoneWasCompleted = false
+
 function Mod:PLAYER_ENTERING_WORLD()
+
 	if keystoneWasCompleted and Addon.Config.resetPopup and IsInGroup() and UnitIsGroupLeader("player") then
 		StaticPopup_Show("CONFIRM_RESET_INSTANCES")
 	end
+
 	keystoneWasCompleted = false
 end
 
@@ -151,11 +150,9 @@ function Mod:CHALLENGE_MODE_COMPLETED()
 	keystoneWasCompleted = true
 	if not Addon.Config.completionMessage then return end
 	if not challengeMapID then return end
-
 	local info = C_ChallengeMode.GetChallengeCompletionInfo()
 	local name, _, timeLimit = C_ChallengeMode.GetMapUIInfo(info.mapChallengeModeID)
 	local elapsedTime, onTime = info.time, info.onTime
-
 	timeLimit = timeLimit * 1000
 	local timeLimit2 = timeLimit * TIME_FOR_2
 	local timeLimit3 = timeLimit * TIME_FOR_3
@@ -169,7 +166,6 @@ function Mod:CHALLENGE_MODE_COMPLETED()
 	else
 		print( format("|cff33ff99<%s>|r |cffff2020%s|r", ADDON, format(Addon.Locale.completion0, name, timeFormatMS(elapsedTime), timeFormatMS(elapsedTime - timeLimit))) )
 	end
-
 end
 
 function Mod:Startup()
@@ -177,9 +173,9 @@ function Mod:Startup()
 	self:RegisterEvent("CHALLENGE_MODE_START")
 	self:RegisterEvent("CHALLENGE_MODE_RESET")
 	self:RegisterEvent("PLAYER_ENTERING_WORLD")
-
 	Addon.Config:RegisterCallback('smallAffixes', function()
 		local level, affixes, wasEnergized = C_ChallengeMode.GetActiveKeystoneInfo()
+
 		if affixes then
 			SetUpAffixes(ScenarioObjectiveTracker.ChallengeModeBlock, affixes)
 		end

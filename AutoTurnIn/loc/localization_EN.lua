@@ -24,7 +24,6 @@ privateTable.L = setmetatable({
 	["dontlootfalse"]="loot most expensive reward",
 	["dontloottrue"]="do not complete quests with rewards",
 	["resetbutton"]="reset",
-
 	["questTypeLabel"] = "Quests to handle",
 	["questTypeAll"] = "all",
     ["questTypeList"] = "daily",
@@ -32,38 +31,31 @@ privateTable.L = setmetatable({
     ["TrivialQuests"]="Accept 'grey' quests",
 	["ShareQuestsLabel"] = "Quest auto sharing",
     ["CompleteOnly"] = "Turn in only",
-
 	["lootTypeLabel"]="Quests with rewards",
 	["lootTypeFalse"]="don't turn in",
 	["lootTypeGreed"]="loot most expensive reward",
 	["lootTypeNeed"]="loot by parameters",
-
 	["tournamentLabel"]="Argent Tournament",
 	["tournamentWrit"]="Champion's Writ",
 	["tournamentPurse"]="Champion's Purse",
-
 	["DarkmoonTeleLabel"]="Darkmoon: teleport to the cannon",
 	["ToDarkmoonLabel"]="Darkmoon: teleport to island",
 	["DarkmoonFaireTeleport"]="Teleportologist Fozlebub",
 	["DarkmoonAutoLabel"]="Darkmoon: start the game!",
 	["Darkmoon Island"]="Darkmoon Island",
 	["Darkmoon Faire Mystic Mage"]="Darkmoon Faire Mystic Mage",
-
 	["ReviveBattlePetLabel"]="Heal battle pets",
 	["ReviveBattlePetQ"]="I'd like to heal and revive my battle pets.",
 	["ReviveBattlePetA"]="A small fee for supplies is required.",
-
 	["DismissKyrianStewardLabel"]="Dismiss Kyrian Steward.",
 	["CovenantSwapGossipCompletion"]="Complete Covenant Swap Dialog",
 	["The Jade Forest"]="The Jade Forest",
     ["Scared Pandaren Cub"]="Scared Pandaren Cub",
-
 	["rewardtext"]="Print quest competition text",
 	["questlevel"]="Show quest level",
 	["watchlevel"]="Show watched quest level",
 	["autoequip"]="Equip received reward",
 	["togglekey"]="Enable/disable key",
-
 	['Jewelry']="Jewelry",
 	["rewardlootoptions"]="Reward loot rules",
 	['greedifnothing']='Greed if nothing found',
@@ -81,7 +73,6 @@ privateTable.L = setmetatable({
 	["cantstopignore"]="Can't stop ignoring this NPC",
 	},
 	{__index = function(table, index) return index end})
-
 privateTable.L.quests = {
 ['Making Amends']={item="Runecloth", amount=40, currency=false},
 ['War at Sea']={item="Mageweave Cloth", amount=40, currency=false},
@@ -116,7 +107,6 @@ privateTable.L.quests = {
 ['Favor Amongst the Brotherhood, Lava Core']={item="Lava Core", amount=1, currency=false},
 ['Gaining Acceptance']={item="Dark Iron Residue", amount=4, currency=false},
 ['Gaining Even More Acceptance']={item="Dark Iron Residue", amount=100, currency=false},
-
 ["Argus' Journal"]={donotaccept=true},
 ["Beezil's Cog"]={donotaccept=true},
 ["Fiona's Lucky Charm"]={donotaccept=true},
@@ -125,7 +115,6 @@ privateTable.L.quests = {
 ["Rimblat's Stone"]={donotaccept=true},
 ["Tarenar's Talisman"]={donotaccept=true},
 ["Vex'tul's Armbands"]={donotaccept=true},
-
 ["More Feathers"]={item="Arakkoa Feather", amount=30, currency=false},
 ["More Marks of Kil'jaeden"]={item="Mark of Kil'jaeden", amount=10, currency=false},
 ["More Marks of Sargeras"]={item="Mark of Sargeras", amount=10, currency=false},
@@ -146,7 +135,6 @@ privateTable.L.quests = {
 ["More Spore Sacs"]={item="Mature Spore Sac", amount=10, currency=false},
 ["More Tendrils!"]={item="Bog Lord Tendril", amount=6, currency=false},
 ["Oshu'gun Crystal Powder"]={item="Oshu'gun Crystal Powder Sample", amount=10, currency=false},
-
 ["Hodir's Tribute"]={item="Relic of Ulduar", amount=10, currency=false},
 ["Remember Everfrost!"]={item="Everfrost Chip", amount=1, currency=false},
 ["Additional Armaments"]={item=416, amount=125, currency=true},
@@ -157,7 +145,6 @@ privateTable.L.quests = {
 ["Fun for the Little Ones"] = {item=393, amount=15, currency=true},
 ["Seeds of Fear"]={item="Dread Amber Shards", amount=5, currency=false},
 ["A Dish for Jogu"]={item="Sauteed Carrots", amount=5, currency=false},
-
 ["A Dish for Ella"]={item="Shrimp Dumplings", amount=5, currency=false},
 ["Valley Stir Fry"]={item="Valley Stir Fry", amount=5, currency=false},
 ["A Dish for Farmer Fung"]={item="Wildfowl Roast", amount=5, currency=false},
@@ -173,9 +160,7 @@ privateTable.L.quests = {
 ['Meaty Crane Leg']={item="Meaty Crane Leg", amount=1, currency=false},
 ['Pristine Firestorm Egg']={item="Pristine Firestorm Egg", amount=1, currency=false},
 ['Thick Tiger Haunch']={item="Thick Tiger Haunch", amount=1, currency=false},
-
 }
-
 privateTable.L.ignoreList = {
 ["A Marsh Lily for"]="",
 ["A Lovely Apple for"]="",

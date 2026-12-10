@@ -1,11 +1,8 @@
 local env = select(2, ...)
 local LazyTimer = env.modules:New("packages\\lazy-timer")
-
 local Mixin = Mixin
-
 local dummy = CreateFrame("Frame"); dummy:Hide()
 local Method_SetScript = getmetatable(dummy).__index.SetScript
-
 local TimerMixin = {}
 
 function TimerMixin:OnLoad()
@@ -20,9 +17,9 @@ end
 
 local function OnUpdate(self, elapsed)
     self.elapsed = self.elapsed + elapsed
+
     if self.elapsed >= self.delay then
         self.elapsed = 0
-
         Method_SetScript(self, "OnUpdate", nil)
         self.action(self)
     end
@@ -39,7 +36,6 @@ end
 
 function LazyTimer.New()
     local timer = CreateFrame("Frame")
-
     Mixin(timer, TimerMixin)
     timer:OnLoad()
 

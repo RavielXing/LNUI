@@ -2,10 +2,8 @@ local _, MDT = ...
 local UI = MDT.UI
 local db
 local L = MDT.L
-
 MDT.seasonList = {}
 MDT.dungeonSelectionToIndex = {}
-
 do
   if MDT:IsRetail() then
     tinsert(MDT.seasonList, L["Midnight Season 2"])
@@ -95,7 +93,6 @@ MDT.knownDungeons = {
   [163] = "Voidscar Arena",
   [164] = "Altar of Fangs",
 }
-
 local seasonList = MDT.seasonList
 local dungeonSelectionToIndex = MDT.dungeonSelectionToIndex
 
@@ -105,7 +102,6 @@ end
 
 local dungeonButtons = {}
 local BUTTON_SIZE = 40
-
 local ICON_CROP = (1 - 1 / 1.2) / 2
 local DROPDOWN_WIDTH = 180
 local seasonDropdown, sublevelDropdown
@@ -113,6 +109,7 @@ local seasonDropdown, sublevelDropdown
 local function indexChoices(names)
   local items = {}
   for index, name in ipairs(names) do items[index] = { kind = "choice", value = index, text = name } end
+
   return items
 end
 
@@ -120,6 +117,7 @@ local function makeDropdown(parent, onChange)
   local dropdown = UI.Dropdown(parent, { width = DROPDOWN_WIDTH, height = "md", hidden = true, search = false, onChange = onChange })
   dropdown:SetFrameStrata("HIGH")
   dropdown:SetFrameLevel(50)
+
   return dropdown
 end
 
@@ -127,9 +125,9 @@ function MDT:UpdateDungeonSelectVisibility(showMapControls)
   if showMapControls == nil then showMapControls = MDT:IsMapSectionActive() end
   local frame = MDT.main_frame
   if not frame then return end
-
   local currentList = db and dungeonSelectionToIndex[db.selectedDungeonList]
   local visibleDungeonButtons = currentList and #currentList or 0
+
   for idx, button in ipairs(dungeonButtons) do
     if showMapControls and idx <= visibleDungeonButtons then
       button:Show()
@@ -139,6 +137,7 @@ function MDT:UpdateDungeonSelectVisibility(showMapControls)
   end
 
   if seasonDropdown then seasonDropdown:SetHidden(not showMapControls) end
+
   if sublevelDropdown then
     local sublevels = db and MDT.dungeonSubLevels[db.currentDungeonIdx]
     sublevelDropdown:SetHidden(not (showMapControls and sublevels and #sublevels > 1))
@@ -146,6 +145,7 @@ function MDT:UpdateDungeonSelectVisibility(showMapControls)
 end
 
 function MDT:UpdateDungeonSelectHighlight()
+
   for _, button in ipairs(dungeonButtons) do
     if button.dungeonIdx == db.currentDungeonIdx then
       button.selectedTexture:Show()
@@ -156,25 +156,29 @@ function MDT:UpdateDungeonSelectHighlight()
 end
 
 local formatTime = function(time)
+
   if time then
     local timeMin = math.floor(time / 60)
     local timeSec = math.floor(time - (timeMin * 60))
-    if timeMin < 10 then
 
+    if timeMin < 10 then
       timeMin = ("0%d"):format(timeMin)
     end
-    if timeSec < 10 then
 
+    if timeSec < 10 then
       timeSec = ("0%d"):format(timeSec)
     end
+
     return ("%s:%s"):format(timeMin, timeSec)
   end
 end
 
 function MDT:UpdateDungeonDropDown()
   local currentList = dungeonSelectionToIndex[db.selectedDungeonList]
+
   for idx, dungeonIdx in ipairs(currentList) do
     local button = dungeonButtons[idx]
+
     if not button then
       dungeonButtons[idx] = CreateFrame("Button", "MDTDungeonButton"..idx, MDT.main_frame)
       button = dungeonButtons[idx]
@@ -199,6 +203,7 @@ function MDT:UpdateDungeonDropDown()
         MDTTooltip:Hide()
       end)
     end
+
     local mapInfo = MDT.mapInfo[dungeonIdx]
     button.dungeonIdx = dungeonIdx
     button.texture:SetTexture(MDT:GetDungeonIcon(dungeonIdx))
@@ -208,24 +213,31 @@ function MDT:UpdateDungeonDropDown()
       MDT:UpdateToDungeon(dungeonIdx)
       MDT:UpdateDungeonSelectHighlight()
     end)
+
     button:RegisterForClicks("AnyDown", "AnyUp")
     button:Show()
     button:SetFrameStrata("HIGH")
     button:SetFrameLevel(50)
     button:SetScript("OnEnter", function()
       local timer
+
       if mapInfo.mapID then
         timer = select(3, C_ChallengeMode.GetMapUIInfo(mapInfo.mapID))
       end
+
       MDTTooltip:SetOwner(dungeonButtons[idx], "ANCHOR_BOTTOMRIGHT", -dungeonButtons[idx]:GetWidth(), 0)
       MDTTooltip:AddLine(MDT.dungeonList[dungeonIdx], 1, 1, 1)
+
       if timer then
         MDTTooltip:AddLine(L["Timer"]..": "..formatTime(timer), 1, 1, 1)
       end
+
       MDTTooltip:Show()
     end)
   end
+
   MDT:UpdateDungeonSelectHighlight()
+
   for idx = #currentList + 1, #dungeonButtons do
     dungeonButtons[idx]:Hide()
   end
@@ -242,18 +254,20 @@ function MDT:CreateSublevelDropdown(frame)
     db.presets[db.currentDungeonIdx][db.currentPreset[db.currentDungeonIdx]].value.currentSublevel = sublevel
     MDT:UpdateMap()
   end)
+
   sublevelDropdown:SetPoint("TOPLEFT", frame, "TOPLEFT", 4, -(BUTTON_SIZE + 4))
 end
 
 function MDT:GetDungeonIcon(dungeonIdx)
   local mapInfo = MDT.mapInfo[dungeonIdx] or {}
+
   return mapInfo.iconId or (mapInfo.teleportId and C_Spell.GetSpellTexture(mapInfo.teleportId)) or 134400
 end
 
 function MDT:SetDungeonList(key, dungeonIdx)
   db = MDT:GetDB()
-  if dungeonIdx then
 
+  if dungeonIdx then
     for listIdx, list in ipairs(MDT.dungeonSelectionToIndex) do
       for _, dIdx in ipairs(list) do
         if dungeonIdx == dIdx and key == nil then
@@ -263,8 +277,8 @@ function MDT:SetDungeonList(key, dungeonIdx)
       end
     end
   end
-  if not key then return end
 
+  if not key then return end
   local index = math.min(#dungeonSelectionToIndex, key)
   db.selectedDungeonList = index
   if seasonDropdown then seasonDropdown:SetValue(index) end
@@ -278,6 +292,7 @@ function MDT:CreateSeasonDropdown(frame)
     MDT:UpdateDungeonDropDown()
     MDT:UpdateToDungeon(dungeonSelectionToIndex[db.selectedDungeonList][1])
   end)
+
   seasonDropdown:SetItems(indexChoices(seasonList))
   seasonDropdown:SetValue(db.selectedDungeonList)
   seasonDropdown:SetPoint("LEFT", frame.topPanel, "LEFT", 4, 0)
@@ -293,14 +308,15 @@ function MDT:CheckSeenDungeonLists()
   local defaultSavedVars = MDT:GetDefaultSavedVariables().global
   local latestDungeon = defaultSavedVars.currentDungeonIdx
   local latestSeen = db.latestDungeonSeen
-  if latestSeen ~= latestDungeon then
 
+  if latestSeen ~= latestDungeon then
     for listIndex, list in pairs(MDT.dungeonSelectionToIndex) do
       for _, dngIdx in pairs(list) do
         if dngIdx == latestDungeon then
           db.latestDungeonSeen = latestDungeon
           db.currentDungeonIdx = latestDungeon
           db.selectedDungeonList = listIndex
+
           return
         end
       end

@@ -2,17 +2,15 @@ local _,rematch = ...
 local L = rematch.localization
 local C = rematch.constants
 local settings = rematch.settings
-
 rematch.cardManager = {}
-
 local cardInfo = {}
-
 local anchorExceptions = {}
 
 function rematch.cardManager:Register(cardname,frame,def)
     assert(type(cardname)=="string" and cardname:len()>0,"Invalid card cardname: '"..(cardname or "nil"))
     assert(not cardInfo[frame],"Frame for card "..cardname.." already registered.")
     assert(type(def.update)=="function","Attempt to register a cardManager without an update function.")
+
     for _,info in pairs(cardInfo) do
         assert(info.cardname~=cardname,"Card cardname "..cardname.." already registered.")
     end
@@ -34,6 +32,7 @@ function rematch.cardManager:Register(cardname,frame,def)
         savedvarItemRefXPos = cardname.."ItemRefXPos",
         savedvarItemRefYPos = cardname.."ItemRefYPos",
         timer = function()
+
             if cardInfo[frame].enteredSubject then
                 frame:Show()
                 def.update(frame,cardInfo[frame].enteredSubject)
@@ -42,22 +41,21 @@ function rematch.cardManager:Register(cardname,frame,def)
             end
         end
     }
-
     frame.escButton = CreateFrame("Button",nil,frame)
     frame.escButton:SetScript("OnKeyDown",function(self,key) rematch.cardManager.OnKeyDown(self,self:GetParent(),key) end)
-
     rematch.cardManager:AddClickableElements(cardInfo[frame].clickableElements,frame)
     rematch.cardManager:UnlockCard(frame,true)
-
     frame:HookScript("OnHide",function(self)
         cardInfo[self].itemRefMode = nil
     end)
 end
 
 function rematch.cardManager:AddClickableElements(clickableElements,frame)
+
     if frame:IsMouseEnabled() then
         tinsert(clickableElements,frame)
     end
+
     for _,child in pairs({frame:GetChildren()}) do
         rematch.cardManager:AddClickableElements(clickableElements,child)
     end
@@ -65,6 +63,7 @@ end
 
 function rematch.cardManager:AddClickableElementToCard(frame,element)
     local clickableElements = cardInfo[frame] and cardInfo[frame].clickableElements
+
     if clickableElements and element then
         tinsert(clickableElements,element)
     end
@@ -138,6 +137,7 @@ function rematch.cardManager:OnClick(frame,relativeTo,subject)
 
     if isVisible and info.lockedSubject==subject and info.itemRefMode then
         frame:Hide()
+
         return
     end
 
@@ -146,6 +146,7 @@ function rematch.cardManager:OnClick(frame,relativeTo,subject)
             if rematch.timer:IsRunning(info.timer) then
                 rematch.timer:Stop(info.timer)
             end
+
             info.lockedRelativeTo = relativeTo
             info.lockedSubject = subject
             frame:Show()
@@ -155,12 +156,14 @@ function rematch.cardManager:OnClick(frame,relativeTo,subject)
         elseif isVisible and info.locked and (not info.lockedSubject or info.lockedSubject==subject) then
             info.update(frame,subject)
             rematch.cardManager:UnlockCard(frame)
+
             return
         elseif isVisible and info.locked and (subject~=info.lockedSubject) then
             info.lockedRelativeTo = relativeTo
             info.lockedSubject = subject
             info.update(frame,subject)
             rematch.cardManager:AnchorCard(frame)
+
             if info.lockUpdate then
                 info.lockUpdate(frame)
             end
@@ -170,6 +173,7 @@ function rematch.cardManager:OnClick(frame,relativeTo,subject)
             rematch.cardManager:UnlockCard(frame)
         end
     end
+
     if behavior==C.MOUSE_SPEED_CLICK then
         if isVisible and (not info.lockedSubject or subject==info.lockedSubject) then
             frame:Hide()
@@ -178,6 +182,7 @@ function rematch.cardManager:OnClick(frame,relativeTo,subject)
             info.lockedSubject = subject
             info.update(frame,subject)
             rematch.cardManager:AnchorCard(frame)
+
             if info.lockUpdate then
                 info.lockUpdate(frame)
             end
@@ -194,6 +199,7 @@ end
 
 function rematch.cardManager:OnKeyDown(frame,key)
     local info = cardInfo[frame]
+
     if info.locked and key==GetBindingKey("TOGGLEGAMEMENU") and not rematch.utils:Evaluate(info.noEscape,self,info.lockedSubject) then
         frame:Hide()
         self:SetPropagateKeyboardInput(false)
@@ -209,10 +215,12 @@ end
 function rematch.cardManager:OnMouseUp()
     local info = cardInfo[self]
     self:StopMovingOrSizing()
+
     if (info.pinUpdate and settings[info.savedvarCanPin]) or info.itemRefMode then
         local xpos,ypos = self:GetCenter()
         self:ClearAllPoints()
         self:SetPoint("CENTER",UIParent,"BOTTOMLEFT",xpos,ypos)
+
         if info.itemRefMode then
             settings[info.savedvarItemRefXPos] = xpos
             settings[info.savedvarItemRefYPos] = ypos
@@ -227,14 +235,17 @@ end
 
 function rematch.cardManager:LockCard(frame,force)
     local info = cardInfo[frame]
+
     if not info.locked or force then
         frame:SetAlpha(1)
         info.lockedRelativeTo = info.enteredRelativeTo
         info.lockedSubject = info.enteredSubject
         info.locked = true
+
         for _,element in ipairs(cardInfo[frame].clickableElements) do
             element:EnableMouse(true)
         end
+
         if info.lockUpdate then
             info.lockUpdate(frame)
         end
@@ -243,14 +254,17 @@ end
 
 function rematch.cardManager:UnlockCard(frame,force)
     local info = cardInfo[frame]
+
     if info.locked or force then
         frame:SetAlpha(0)
         info.lockedRelativeTo = nil
         info.lockedSubject = nil
         info.locked = false
+
         for _,element in ipairs(cardInfo[frame].clickableElements) do
             element:EnableMouse(false)
         end
+
         if info.lockUpdate then
             info.lockUpdate(frame)
         end
@@ -261,6 +275,7 @@ function rematch.cardManager:Unpin(frame)
     local info = cardInfo[frame]
     settings[info.savedvarIsPinned] = false
     self:AnchorCard(frame)
+
     if info.pinUpdate then
         info.pinUpdate(frame)
     end
@@ -272,11 +287,13 @@ end
 
 function rematch.cardManager:IsCardPinned(frame)
     local info = cardInfo[frame]
+
     return info.pinUpdate and settings[info.savedvarCanPin] and settings[info.savedvarIsPinned] and not info.itemRefMode
 end
 
 function rematch.cardManager:GetRelativeTo(frame)
     local info = cardInfo[frame]
+
     return info.enteredRelativeTo
 end
 
@@ -285,20 +302,25 @@ function rematch.cardManager:SetItemRefMode(frame)
 end
 
 function rematch.cardManager:AddAnchorException(frame,relativeTo,...)
+
     if cardInfo[frame] then
         if not anchorExceptions[frame] then
             anchorExceptions[frame] = {}
         end
+
         anchorExceptions[frame][relativeTo] = {...}
     end
 end
 
 function rematch.cardManager:AnchorCard(frame)
     local info = cardInfo[frame]
+
     if info.noAnchor then
         return
     end
+
     frame:ClearAllPoints()
+
     if info.itemRefMode then
         local x,y = settings[info.savedvarItemRefXPos],settings[info.savedvarItemRefYPos]
         frame:SetPoint("CENTER",UIParent,(x and y) and "BOTTOMLEFT" or "CENTER",x or 0,y or 0)
@@ -307,7 +329,9 @@ function rematch.cardManager:AnchorCard(frame)
     else
         if not info.enteredRelativeTo then
         end
+
         local relativeTo = info.locked and info.lockedRelativeTo or info.enteredRelativeTo
+
         if relativeTo and anchorExceptions[frame] and anchorExceptions[frame][relativeTo] then
             frame:SetPoint(unpack(anchorExceptions[frame][relativeTo]))
         elseif relativeTo then
@@ -321,13 +345,16 @@ end
 
 function rematch.cardManager:HideCard(frame)
     local info = cardInfo[frame]
+
     if info.timer and rematch.timer:IsRunning(info.timer) then
         rematch.timer:Stop(info.timer)
     end
+
     frame:Hide()
 end
 
 function rematch.cardManager:HideAllCards()
+
     for frame,info in pairs(cardInfo) do
         if not rematch.utils:Evaluate(info.noHide,self,info.lockedSubject) then
             rematch.cardManager:HideCard(frame)

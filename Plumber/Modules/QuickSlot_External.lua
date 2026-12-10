@@ -1,14 +1,13 @@
-
 local _, addon = ...
 local L = addon.L;
 local API = addon.API;
 local QuickSlot = addon.QuickSlot;
 local GetSpellName = C_Spell.GetSpellName;
-
 local CustomControllers = {};
 local ControllerMixin = {};
 
 function ControllerMixin:ShowQuickSlot(forceUpdate)
+
 	if forceUpdate then
 		QuickSlot.buttonData = nil;
 	else
@@ -16,6 +15,7 @@ function ControllerMixin:ShowQuickSlot(forceUpdate)
 			return
 		end
 	end
+
 	QuickSlot:SetButtonData(self);
 	QuickSlot:ShowUI();
 	QuickSlot:SetHeaderText(self.title, true);
@@ -33,6 +33,7 @@ local function AddQuickSlotController(controller)
 		if showError then
 			API.PrintMessage(L["QuickSlot Error 1"]);
 		end
+
 		return false
 	end
 
@@ -53,6 +54,7 @@ local function AddQuickSlotController(controller)
 	for c in pairs(CustomControllers) do
 		if c.key == controller.key then
 			API.PrintMessage(L["QuickSlot Error 3"]:format(controller.key));
+
 			return false
 		end
 	end

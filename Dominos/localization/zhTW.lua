@@ -8,10 +8,8 @@
 
 	Triditional Chinese 繁體中文
 ]]
-
 local L = LibStub('AceLocale-3.0'):NewLocale('Dominos', 'zhTW')
 if not L then return end
-
 L.ActionBarButtonDisplayName = "快捷列 %d 按鈕 %d"
 L.AlertsBarDisplayName = "通知"
 L.AvailableProfiles = '可用的設定檔'
@@ -49,5 +47,4 @@ L.ShowOptionsTip = '<右鍵> 顯示設定選項'
 L.TipRollBar = '在隊伍中時顯示擲骰物品的面板。'
 L.ToggleFramesDesc = '切換 <frameList>'
 L.Updated = '已更新成 v%s'
-
 L.AddonName = "達美樂快捷列"

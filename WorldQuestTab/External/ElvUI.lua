@@ -1,35 +1,30 @@
 ﻿local name = "ElvUI";
 local addonName, addon = ...
 local _L = addon.loca;
-
 local _defaultSettings = {
 		enabled = true;
 	};
-
 local ElvUIExternal = CreateAndInitFromMixin(WQT_ExternalMixin, name, _defaultSettings);
 
 function ElvUIExternal:OnLoad()
 	if (C_AddOns.IsAddOnLoaded("ElvUI_WindTools")) then return; end
-
 	local settings = self.activeSettings;
 	do
 		local category = self:GenerateSettingsCategory();
-
 		do
 			local data = self:GenerateEnableSetting(category);
 			data:SetIsDisabledFunction(function()
 				local E = unpack(ElvUI);
 				local blizzardSkins = E.private.skins.blizzard;
+
 				return not blizzardSkins.enable or not blizzardSkins.worldmap;
 			end);
 		end
 	end
 
 	if (not settings.enabled) then return; end
-
 	local E = unpack(ElvUI);
 	local S = E:GetModule("Skins");
-
 	local blizzardSkins = E.private.skins.blizzard;
 	if (not blizzardSkins.enable) then return; end
 
@@ -37,6 +32,7 @@ function ElvUIExternal:OnLoad()
 		local striptTextures = true;
 		local createBackdrop = true;
 		S:HandleButton(button, striptTextures, nil, nil, createBackdrop);
+
 		if (button.backdrop) then
 			button.backdrop:SetInside(button, insideX, insideY);
 		end
@@ -49,6 +45,7 @@ function ElvUIExternal:OnLoad()
 			tab:Size(30, 40);
 
 			local function PositionTabIcons(icon, _, anchor)
+
 				if (anchor) then
 					icon:SetPoint("CENTER");
 				end
@@ -57,38 +54,29 @@ function ElvUIExternal:OnLoad()
 			tab.Icon:ClearAllPoints();
 			tab.Icon:SetPoint("CENTER");
 			hooksecurefunc(tab.Icon, "SetPoint", PositionTabIcons);
-
 			tab.Background:SetAlpha(0);
-
 			tab.SelectedTexture:SetDrawLayer("ARTWORK");
 			tab.SelectedTexture:SetColorTexture(1, 0.82, 0, 0.3);
 			tab.SelectedTexture:SetAllPoints();
-
 			tab.HighlightTexture:SetColorTexture(1, 1, 1, 0.3)
 			tab.HighlightTexture:SetAllPoints()
 		end
-
 		do
 			local sort = WQT_ListContainer:GetSortDropdown();
 			local width = sort:GetWidth();
 			S:HandleDropDownBox(sort, width);
-
 			local filter = WQT_ListContainer:GetFilterDropdown();
 			local isFilterButton = true;
 			local filterDirection = "right";
 			S:HandleButton(filter, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, isFilterButton, filterDirection);
-
 			local searchBox = WQT_ListContainer:GetSearchBox();
 			S:HandleEditBox(searchBox);
-
 			local filterBar = WQT_ListContainer:GetFilterBar();
 			filterBar.leftPadding = 0;
 			filterBar.rightPadding = 0;
 			filterBar:SetAlpha(0.8);
-
 			local scrollBar = WQT_ListContainer:GetScrollBar();
 			S:HandleTrimScrollBar(scrollBar);
-
 			local borderFrame = WQT_ListContainer:GetBorderFrame();
 			borderFrame:SetAlpha(0);
 
@@ -105,17 +93,15 @@ function ElvUIExternal:OnLoad()
 					WQT_ListContainer.Center:Hide();
 				end
 			end
+
 			WQT_CallbackRegistry:RegisterCallback("WQT.ScrollList.BackgroundUpdated", BackgroundUpdated);
 
 			local function OnAcquiredQuestFrame(_, frame, data, isNew)
 				if (not isNew) then return; end
-
 				frame.Highlight:StripTextures();
 				frame.Highlight:SetAlpha(0.15);
-
 				frame.Separator:SetAlpha(0.6);
 				frame.Separator:SetHeight(E:Scale(1));
-
 				frame.TrackedBorder:StripTextures();
 				frame.TrackedBorder:SetPoint("BOTTOMRIGHT", -1, 1);
 				frame.TrackedBorder:SetAlpha(0.1);
@@ -129,7 +115,6 @@ function ElvUIExternal:OnLoad()
 				frame.Highlight.Left:SetColorTexture(r, g, b);
 				frame.Highlight.Right:SetColorTexture(r, g, b);
 				frame.Highlight.Center:SetColorTexture(r, g, b);
-
 				local questInfo = data.questInfo;
 				local isSuperTracked = questInfo.questID == C_SuperTrack.GetSuperTrackedQuestID();
 				local trackAlpha = isSuperTracked and 0.12 or 0.07;
@@ -140,10 +125,8 @@ function ElvUIExternal:OnLoad()
 			scrollBox:RegisterCallback(ScrollBoxListMixin.Event.OnAcquiredFrame, OnAcquiredQuestFrame);
 			scrollBox:RegisterCallback(ScrollBoxListMixin.Event.OnInitializedFrame, OnInitializedQuestFrame);
 		end
-
 		do
 			WQT_SettingsFrame.TitleText:FontTemplate(nil, 16)
-
 			local borderFrame = WQT_SettingsFrame.BorderFrame;
 			borderFrame:SetAlpha(0);
 			WQT_SettingsFrame.Background:SetDrawLayer("BACKGROUND", -1);
@@ -151,7 +134,6 @@ function ElvUIExternal:OnLoad()
 			WQT_SettingsFrame.Background:SetAlpha(0.9);
 			WQT_SettingsFrame:StripTextures();
 			WQT_SettingsFrame:SetTemplate("Transparent");
-
 			local scrollBar = WQT_SettingsFrame.ScrollBar;
 			S:HandleTrimScrollBar(scrollBar);
 
@@ -165,8 +147,8 @@ function ElvUIExternal:OnLoad()
 
 			local function OnAcquiredSettingFrame(_, frame, data, isNew)
 				if (not isNew) then return; end
-
 				local template = data.template;
+
 				if (template == "WQT_SettingDropDownTemplate") then
 					local width = frame.Dropdown:GetWidth();
 					S:HandleDropDownBox(frame.Dropdown, width);
@@ -218,12 +200,15 @@ function ElvUIExternal:OnLoad()
 			local function OnInitializedSettingFrame(_, frame, data)
 				local template = data.template;
 				local r, g, b = unpack(E.media.rgbvaluecolor);
+
 				if (frame.BgHighlight) then
 					frame.BgHighlight:SetColorTexture(r, g, b);
 				end
+
 				if (frame.hl) then
 					frame.hl:SetColorTexture(r, g, b, 0.25);
 				end
+
 				if (template == "WQT_SettingCategoryTemplate") then
 					UpdateCategoryExpandedTexture(frame);
 				end
@@ -233,7 +218,6 @@ function ElvUIExternal:OnLoad()
 			scrollBox:RegisterCallback(ScrollBoxListMixin.Event.OnAcquiredFrame, OnAcquiredSettingFrame);
 			scrollBox:RegisterCallback(ScrollBoxListMixin.Event.OnInitializedFrame, OnInitializedSettingFrame);
 		end
-
 		do
 			WQT_WorldMapContainer:StripTextures();
 			WQT_WorldMapContainer:SetTemplate('Transparent');
@@ -245,10 +229,8 @@ function ElvUIExternal:OnLoad()
 			local insideX = 2;
 			local insideY = 2;
 			HandleButtonWithInside(WQT_FlightMapContainerButton, insideX, insideY);
-
 			WQT_FlightMapContainerButton.Icon:SetAtlas("Worldquest-icon");
 			WQT_FlightMapContainerButton.Arrow:SetAtlas("common-icon-forwardarrow");
-
 			WQT_FlightMapContainer:StripTextures();
 			WQT_FlightMapContainer:SetTemplate('Transparent');
 		end

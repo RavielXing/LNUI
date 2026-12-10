@@ -6,7 +6,6 @@ BtWQuests.Constant.Category.Midnight = BtWQuests.Constant.Category.Midnight or {
 BtWQuests.Constant.Chain.Midnight = BtWQuests.Constant.Chain.Midnight or {}
 local Category = BtWQuests.Constant.Category.Midnight
 local Chain = BtWQuests.Constant.Chain.Midnight
-
 Database:AddExpansion(BtWQuests.Constant.Expansions.Midnight, {
     image = {
         texture = "Interface\\AddOns\\BtWQuestsMidnightPrologue\\UI-Expansion",

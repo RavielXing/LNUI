@@ -1,11 +1,8 @@
 ﻿local _, ADDON = ...
-
 local locale = GetLocale()
-
 ADDON.isMetric = (locale ~= "enUS")
 ADDON.L = {}
 local L = ADDON.L
-
 L["AUTO_ROTATE"] = "Rotate automatically"
 L["Black Market"] = "Black Market"
 L["COMPARTMENT_TOOLTIP"] = "|cffeda55fLeft-Click|r to toggle showing the mount collection.\n|cffeda55fRight-Click|r to open addon options."
@@ -82,7 +79,6 @@ L["EVENT_SCARAB"] = "Call of the Scarab"
 L["EVENT_SECRETS"] = "Secrets of Azeroth"
 L["KEYBINDING_MOUNT_SPECIAL"] = PERKS_PROGRAM_MOUNT_SPECIAL_ANIM or "Mount Special Animation"
 L["KEYBINDING_MOUNT_SELECTED"] = "Summon your selected mount"
-
 L["DISPLAY_ALL_SETTINGS"] = "Display all settings"
 L["RESET_WINDOW_SIZE"] = "Reset journal size"
 L["SETTING_ABOUT_AUTHOR"] = "Author"
@@ -109,7 +105,6 @@ L["SETTING_SUMMONPREVIOUSPET"] = "Summon previous active pet again when dismount
 L["SETTING_TRACK_USAGE"] = "Track mount usage behavior on all characters"
 L["SETTING_YCAMERA"] = "Unlock Y rotation with mouse in display"
 L["SETTING_SHOW_FILTER_PROFILES_IN_MENU"] = "Show filter profiles in filter menu."
-
 L["Airplanes"] = "Airplanes"
 L["Airships"] = "Airships"
 L["Albatross"] = "Albatross"
@@ -386,7 +381,6 @@ L["SYNC_TARGET_TIP_TEXT"] = "自动选择当前目标的坐标。"
 L["SYNC_TARGET_TIP_TITLE"] = "将日志与目标同步"
 L["TOGGLE_COLOR"] = "显示下一个颜色变体"
 L["Transform"] = "变形"
-
 L["DISPLAY_ALL_SETTINGS"] = "显示所有设置"
 L[ [=[RESET_WINDOW_SIZE
 ]=] ] = "重置日志尺寸"
@@ -414,7 +408,6 @@ L["SETTING_SHOW_TOOLBAR_BUTTONS"] = "显示工具栏按钮"
 L["SETTING_SUMMONPREVIOUSPET"] = "下马时再次召唤前一只宠物。"
 L["SETTING_TRACK_USAGE"] = "跟踪所有角色的坐骑使用行为"
 L["SETTING_YCAMERA"] = "展示窗解锁鼠标Y轴旋转"
-
 L["Airplanes"] = "飞行器"
 L["Airships"] = "飞艇"
 L["Albatross"] = "信天翁"
@@ -617,7 +610,6 @@ L["Worm"] = "蠕虫"
 L["Wyverns"] = "双足飞龙"
 L["Yaks"] = "牦牛"
 L["Yetis"] = "雪人"
-
 elseif locale == "zhTW" then
     L["ANIMATION_FLY"] = "飛行"
 L["ANIMATION_FLY_IDLE"] = "飛行懸停"
@@ -691,7 +683,6 @@ L["SYNC_TARGET_TIP_TEXT"] = "自動選擇當前目標的坐標。"
 L["SYNC_TARGET_TIP_TITLE"] = "將日志與目標同步"
 L["TOGGLE_COLOR"] = "顯示下壹個顔色變體"
 L["Transform"] = "變形"
-
 L["DISPLAY_ALL_SETTINGS"] = "顯示所有設置"
 L[ [=[RESET_WINDOW_SIZE
 ]=] ] = "重置日志尺寸"
@@ -719,7 +710,6 @@ L["SETTING_SHOW_TOOLBAR_BUTTONS"] = "顯示工具欄按鈕"
 L["SETTING_SUMMONPREVIOUSPET"] = "下馬時再次召喚前壹只寵物。"
 L["SETTING_TRACK_USAGE"] = "跟蹤所有角色的坐騎使用行爲"
 L["SETTING_YCAMERA"] = "展示窗解鎖鼠標Y軸旋轉"
-
 L["Airplanes"] = "飛行器"
 L["Airships"] = "飛艇"
 L["Albatross"] = "信天翁"

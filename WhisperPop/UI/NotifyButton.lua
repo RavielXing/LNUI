@@ -1,12 +1,9 @@
 local STANDARD_TEXT_FONT = STANDARD_TEXT_FONT
 local GameTooltip = GameTooltip
-
 local addon = WhisperPop
 local L = addon.L
-
 local button = addon.templates.CreateIconButton("WhisperPopNotifyButton", UIParent, addon.ICON_FILE, 24, true)--lnui
 addon.notifyButton = button
-
 addon.frame:HookScript("OnShow", function()
 	button:SetChecked(true)
 end)
@@ -17,18 +14,18 @@ end)
 
 button.defaultPos = {"LEFT", "UIParent", "LEFT", 3, -265}--lnui
 button.icon:SetDesaturated(true)
-
 button.text = button:CreateFontString(button:GetName().."Text", "ARTWORK", "GameFontGreenSmall")
 button.text:SetPoint("LEFT", button, "RIGHT", 2, 0)
 button.text:SetFont(STANDARD_TEXT_FONT, 13, "")
-
 button:RegisterForClicks("LeftButtonUp", "RightButtonUp")
 button:SetScript("OnClick", function(self, btn)
+
 	if btn == "RightButton" then
 		addon:ClearAllNews()
 	else
 		addon:ToggleFrame()
 	end
+
 	GameTooltip:Hide()
 end)
 
@@ -49,8 +46,10 @@ local NOTIFY_ICON_BLINK_STEP = 0.6
 
 local function Button_OnUpdate(self, elapsed)
 	self.elapsed = (self.elapsed or 0) + elapsed
+
 	if self.elapsed > NOTIFY_ICON_BLINK_STEP then
 		self.elapsed = 0
+
 		if self.icon:IsShown() then
 			self.icon:Hide()
 		else
@@ -65,18 +64,23 @@ local function NotifyButton_ApplyNewMessageState()
 	if name and name == button.name then
 		local wantFlash = addon.db.notifyIconFlash
 		local flashHandler = button:GetScript("OnUpdate")
+
 		if (wantFlash and flashHandler == Button_OnUpdate) or (not wantFlash and not flashHandler) then
 			return
 		end
 	end
+
 	if name ~= button.name then
 		button.elapsed = 0
 	end
+
 	button.name = name
 	button.icon:Show()
+
 	if name then
 		button.icon:SetDesaturated(false)
 		button.text:SetText(name)
+
 		if addon.db.notifyIconFlash then
 			button:SetScript("OnUpdate", Button_OnUpdate)
 		else
@@ -90,7 +94,6 @@ local function NotifyButton_ApplyNewMessageState()
 end
 
 addon:RegisterEventCallback("OnListUpdate", NotifyButton_ApplyNewMessageState)
-
 addon:RegisterOptionCallback("notifyIconFlash", function()
 	NotifyButton_ApplyNewMessageState()
 end)
@@ -102,6 +105,7 @@ addon:RegisterEventCallback("OnResetFrames", function()
 end)
 
 addon:RegisterOptionCallback("notifyButton", function(value)
+
 	if value then
 		button:Show()
 	else

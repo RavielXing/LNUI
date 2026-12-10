@@ -1,5 +1,3 @@
-
-
 local lib, oldminor = LibStub:NewLibrary('Krowi_WorldMapButtons-1.4', 10);
 
 if not lib then
@@ -11,7 +9,6 @@ local major = string.match(version, "(%d+)%.(%d+)%.(%d+)(%w?)");
 major = tonumber(major);
 lib.HasNoOverlay = major <= 3;
 lib.IsMainline = major >= 11;
-
 lib.XOffset, lib.YOffset = 4, -2;
 
 function lib:SetOffsets(xOffset, yOffset)
@@ -21,11 +18,13 @@ end
 
 function lib.SetPoints()
 	local xOffset, yOffset = lib.XOffset, lib.YOffset;
+
 	for _, button in next, lib.Buttons do
 		if button:IsShown() then
 			if button.isKrowiButton then
 				button:SetPoint("TOPRIGHT", button.relativeFrame, -xOffset, yOffset);
 			end
+
 			if lib.IsMainline then
 				yOffset = yOffset - 32;
 			else
@@ -36,8 +35,10 @@ function lib.SetPoints()
 end
 
 local function HookDefaultButtons()
+
 	if WorldMapFrame.overlayFrames == nil then
 		lib.HookedDefaultButtons = true;
+
 		return;
 	end
 
@@ -45,6 +46,7 @@ local function HookDefaultButtons()
 		if WorldMapTrackingOptionsButtonMixin and f.OnLoad == WorldMapTrackingOptionsButtonMixin.OnLoad then
 			tinsert(lib.Buttons, f);
 		end
+
 		if WorldMapTrackingPinButtonMixin and f.OnLoad == WorldMapTrackingPinButtonMixin.OnLoad then
 			tinsert(lib.Buttons, f);
 		end
@@ -54,6 +56,7 @@ local function HookDefaultButtons()
 end
 
 local function PatchWrathClassic()
+
 	if lib.HasNoOverlay and WorldMapFrame.RefreshOverlayFrames == nil then
 		WorldMapFrame.RefreshOverlayFrames = function()
 		end
@@ -64,11 +67,13 @@ end
 
 local function AddButton(button)
 	local xOffset, yOffset;
+
 	if lib.IsMainline then
 		yOffset = lib.YOffset - #lib.Buttons * 32;
 	else
 		xOffset = lib.XOffset + #lib.Buttons * 32;
 	end
+
 	button.relativeFrame = WorldMapFrame:GetCanvasContainer();
 	button:SetPoint("TOPRIGHT", button.relativeFrame, lib.IsMainline and -lib.XOffset or -xOffset, lib.IsMainline and yOffset or lib.YOffset);
 	hooksecurefunc(WorldMapFrame, lib.HasNoOverlay and "OnMapChanged" or "RefreshOverlayFrames", function()
@@ -82,6 +87,7 @@ local function AddButton(button)
 end
 
 function lib:Add(templateName, templateType, parentOverride)
+
 	if self.Buttons == nil then
 		self.Buttons = {};
 	end
@@ -91,7 +97,6 @@ function lib:Add(templateName, templateType, parentOverride)
 	end
 
 	PatchWrathClassic();
-
 	local button = CreateFrame(templateType, "Krowi_WorldMapButtons" .. (#self.Buttons + 1), parentOverride or (lib.HasNoOverlay and WorldMapFrame.ScrollContainer or WorldMapFrame), templateName);
 	button.isKrowiButton = true;
 
@@ -120,6 +125,7 @@ if oldminor and oldminor < 10 then
 		for _, button in next, lib.Buttons do
 			local isOptionsButton = WorldMapTrackingOptionsButtonMixin and button.OnLoad == WorldMapTrackingOptionsButtonMixin.OnLoad;
 			local isPinButton = WorldMapTrackingPinButtonMixin and button.OnLoad == WorldMapTrackingPinButtonMixin.OnLoad;
+
 			if not isOptionsButton and not isPinButton then
 				button.isKrowiButton = true;
 			end

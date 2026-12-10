@@ -1,4 +1,3 @@
----@class addonTableCoolinator
 local addonTable = select(2, ...)
 
 function addonTable.Designer.Options.GenerateOptions(parent, yOffset, xOffset, entries)
@@ -6,12 +5,16 @@ function addonTable.Designer.Options.GenerateOptions(parent, yOffset, xOffset, e
 
   for _, e in ipairs(entries) do
     local frame
+
     local function Setter(value)
+
       if not parent.details then
         return
       end
+
       local oldValue = e.getter(parent.details)
       e.setter(parent.details, value)
+
       if type(oldValue) == "table" then
         if not tCompare(oldValue, e.getter(parent.details)) then
           addonTable.Designer.Options.Announce()
@@ -20,12 +23,16 @@ function addonTable.Designer.Options.GenerateOptions(parent, yOffset, xOffset, e
         addonTable.Designer.Options.Announce()
       end
     end
+
     local function Getter()
+
       if not parent.details then
         return
       end
+
       return e.getter(parent.details)
     end
+
     if e.hide then
       frame = nil
     elseif e.kind == "slider" then
@@ -36,9 +43,11 @@ function addonTable.Designer.Options.GenerateOptions(parent, yOffset, xOffset, e
       end
     elseif e.kind == "dropdown" then
       frame = addonTable.CustomiseDialog.Components.GetBasicDropdown(parent, e.label, function(value)
+
         if not parent.details then
           return false
         end
+
         if type(value) == "table" then
           return tCompare(value, e.getter(parent.details))
         else
@@ -67,11 +76,13 @@ function addonTable.Designer.Options.GenerateOptions(parent, yOffset, xOffset, e
       frame.kind = e.kind
       frame.getInitData = e.getInitData
       frame.Getter = Getter
+
       if #allFrames == 0 then
         frame:SetPoint("TOP", 0, yOffset)
       else
         frame:SetPoint("TOP", allFrames[#allFrames], "BOTTOM", 0, yOffset)
       end
+
       table.insert(allFrames, frame)
       yOffset = 0
     elseif e.kind == "spacer" then

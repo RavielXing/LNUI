@@ -1,26 +1,23 @@
-
 local _, addon = ...
 local API = addon.API;
 local GetDBBool = addon.GetDBBool;
-
 local GetInstanceInfo = GetInstanceInfo;
 local GetNumGroupMembers = GetNumGroupMembers;
 local GetItemTransmogInfo = C_TransmogCollection.GetItemInfo;
 local GetItemInfoInstant = C_Item.GetItemInfoInstant;
 local GetItemQualityByID = C_Item.GetItemQualityByID;
-
 local BossBanner = BossBanner;
 local Old_BossBanner_OnEvent = BossBanner_OnEvent;
-
 local ValuableLoot = {};
-
 local EL = CreateFrame("Frame", nil, UIParent);
 
 local function New_BossBanner_OnEvent(self, event, ...)
 	local proceed;
+
 	if event == "ENCOUNTER_LOOT_RECEIVED" then
 		if EL.shouldShowLootFrame then
 			local encounterID, itemID, itemLink, quantity, playerName, className = ...;
+
 			if EL.valuableItemOnly then
 				if itemID then
 					if ValuableLoot[itemID] then
@@ -29,8 +26,8 @@ local function New_BossBanner_OnEvent(self, event, ...)
 						proceed = true;
 					else
 						local _, _, _, _, _, classID, subClassID = GetItemInfoInstant(itemID);
-						if (classID == 15 and (subClassID == 5 or subClassID == 2)) or (classID == 5 and subClassID == 2) then
 
+						if (classID == 15 and (subClassID == 5 or subClassID == 2)) or (classID == 5 and subClassID == 2) then
 							proceed = true;
 						end
 					end
@@ -49,10 +46,12 @@ local function New_BossBanner_OnEvent(self, event, ...)
 end
 
 function EL:EnableModule(state)
+
 	if state and (not self.enabled) then
 		self.enabled = true;
 		self:RegisterEvent("BOSS_KILL");
 		self:SetScript("OnEvent", self.OnEvent);
+
 		if BossBanner and Old_BossBanner_OnEvent then
 			BossBanner:SetScript("OnEvent", New_BossBanner_OnEvent);
 		end
@@ -60,6 +59,7 @@ function EL:EnableModule(state)
 		self.enabled = false;
 		self:UnregisterEvent("BOSS_KILL");
 		self:SetScript("OnEvent", nil);
+
 		if BossBanner and Old_BossBanner_OnEvent then
 			BossBanner:SetScript("OnEvent", Old_BossBanner_OnEvent);
 		end
@@ -71,31 +71,33 @@ function EL.LoadSettings()
 	EL:EnableModule(enabled)
 	EL.hideLootWhenSolo = enabled and GetDBBool("BossBanner_HideLootWhenSolo");
 	EL.valuableItemOnly = enabled and GetDBBool("BossBanner_ValuableItemOnly");
-
 end
 
 function EL:OnEvent(event, ...)
+
 	if event == "BOSS_KILL" then
 		local encounterID, name = ...;
 		self.encounterID = encounterID;
 		self.shouldShowLootFrame = not (self.hideLootWhenSolo and (GetNumGroupMembers() <= 1));
 		self:StartEndCountdown();
 	elseif event == "ENCOUNTER_LOOT_RECEIVED" then
-
 		local encounterID, itemID, itemLink, quantity, playerName, className = ...;
 		local _, instanceType = GetInstanceInfo();
+
 		if encounterID == self.encounterID and (instanceType == "party" or instanceType == "raid") and itemLink then
 			local _, itemModifiedAppearanceID = GetItemTransmogInfo(itemLink);
+
 			if itemModifiedAppearanceID and self.recentlyAddedSources[itemModifiedAppearanceID] then
 				self.recentlyAddedSources[itemModifiedAppearanceID] = false;
 			end
 		end
 	elseif event == "TRANSMOG_COLLECTION_SOURCE_ADDED" then
-
 		local itemModifiedAppearanceID = ...;
+
 		if not self.recentlyAddedSources then
 			self.recentlyAddedSources = {};
 		end
+
 		self.recentlyAddedSources[itemModifiedAppearanceID] = true;
 	end
 end
@@ -106,8 +108,8 @@ function EL:OnUpdate(elapsed)
 	if self.t > 30 then
 		self:SetScript("OnUpdate", nil);
 		self:WipeQueue();
-		if BossBanner and (not BossBanner:IsShown()) then
 
+		if BossBanner and (not BossBanner:IsShown()) then
 			API.CloseBossBanner();
 		end
 	end
@@ -123,10 +125,8 @@ function EL:StartEndCountdown()
 	self.t = 0;
 	self:SetScript("OnUpdate", self.OnUpdate);
 end
-
 do
 	local L = addon.L;
-
 	local moduleData = {
 		dbKey = "BossBanner_MasterSwitch",
 		name = L["ModuleName BossBanner"],
@@ -138,7 +138,6 @@ do
 		categoryKeys = {
 			"Loot",
 		},
-
 		subOptions = {
 			{
 				dbKey = "BossBanner_HideLootWhenSolo",
@@ -146,7 +145,6 @@ do
 				description = L["BossBanner Hide When Solo Tooltip"],
 				toggleFunc = EL.LoadSettings,
 			},
-
 			{
 				dbKey = "BossBanner_ValuableItemOnly",
 				name = L["BossBanner Valuable Item Only"],
@@ -155,12 +153,9 @@ do
 			},
 		};
 	};
-
 	addon.ControlCenter:AddModule(moduleData);
 end
-
 do
-
 	ValuableLoot = {
 		[195480] = true,
 		[194301] = true,
@@ -213,7 +208,6 @@ do
 		[249368] = true,
 		[260231] = true,
 		[262914] = true,
-
 		[206955] = true,
 		[208216] = true,
 		[210536] = true,

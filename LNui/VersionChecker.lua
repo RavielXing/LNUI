@@ -2,10 +2,11 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 630
+    local version = 632
     local minVersion = 1.0
 
     local function InitDB()
+
         if not LNuiVersionCheckerDB then
             LNuiVersionCheckerDB = {}
         end
@@ -22,12 +23,13 @@
     end
 
     local VC_DB = InitDB()
-
     local isInitialized = false
 
     local function OnEvent(self, event, ...)
+
         if event == "ADDON_LOADED" then
             local loadedAddon = ...
+
             if loadedAddon == addonName then
                 VC_DB = InitDB()
             end
@@ -44,6 +46,7 @@
     VC:SetScript("OnEvent", OnEvent)
 
     function VC:Initialize()
+
         if not C_ChatInfo then
             return
         end
@@ -69,8 +72,8 @@
         self:RegisterEvent("CHAT_MSG_ADDON")
         self:RegisterEvent("GROUP_ROSTER_UPDATE")
         self:RegisterEvent("PLAYER_ENTERING_WORLD")
-
         self:SetScript("OnEvent", function(_, event, ...)
+
             if event == "CHAT_MSG_ADDON" then
                 self:OnChatMessage(...)
             elseif event == "GROUP_ROSTER_UPDATE" or event == "PLAYER_ENTERING_WORLD" then
@@ -80,7 +83,6 @@
     end
 
     function VC:ShowUpdateNotes()
-
         local frame = CreateFrame("Frame", "VersionCheckerUpdateFrame", UIParent, "ButtonFrameTemplate")
         frame:SetSize(520, 420)
         frame:SetPoint("CENTER")
@@ -93,11 +95,32 @@
         -- lnui: 更新说明要跨到 FULLSCREEN_DIALOG 并抬高帧层级。原来只设 DIALOG，和同为 DIALOG、层级默认 1 的提示框（如集合石冲突选择框）同层同序，会互相穿模
         frame:SetFrameStrata("FULLSCREEN_DIALOG")
         frame:SetFrameLevel(10)
+        -- lnui: ESC 关闭支持。只有倒计时结束后才把窗口注册进 UISpecialFrames，倒计时期间 ESC 不生效；窗口隐藏时再摘掉，避免残留名字被后续 ESC 误触发
+        local frameName = frame:GetName()
+
+        local function SetEscCloseable(enable)
+            if not frameName then return end
+
+            for i = #UISpecialFrames, 1, -1 do
+                if UISpecialFrames[i] == frameName then
+                    table.remove(UISpecialFrames, i)
+                end
+            end
+
+            if enable then
+                table.insert(UISpecialFrames, frameName)
+            end
+        end
+
         frame:SetScript("OnHide", function(self)
+
             if self.timer then
                 self.timer:Cancel()
                 self.timer = nil
             end
+
+            -- lnui: 关闭后要退出 ESC 关闭列表，否则这个窗口名会一直留在 UISpecialFrames 里
+            SetEscCloseable(false)
             -- lnui: 徽标已挂在窗口本体下，随窗口自动隐藏，这里不再手动 Hide
         end)
 
@@ -119,17 +142,22 @@
         if ButtonFrameTemplate_HidePortrait then
             ButtonFrameTemplate_HidePortrait(frame)
         end
+
         if frame.PortraitContainer then
             frame.PortraitContainer:Hide()
+
             local function ScrubPortraitSubtree(f)
                 if not f then return end
+
                 for i = 1, f:GetNumRegions() do
                     ScrubElement(select(i, f:GetRegions()))
                 end
+
                 for i = 1, f:GetNumChildren() do
                     ScrubPortraitSubtree(select(i, f:GetChildren()))
                 end
             end
+
             ScrubPortraitSubtree(frame.PortraitContainer)
         end
 
@@ -138,9 +166,11 @@
         }) do
             ScrubElement(frame[name])
         end
+
         for i = 1, frame:GetNumRegions() do
             local region = select(i, frame:GetRegions())
             local rname = region.GetName and region:GetName()
+
             if rname and rname:lower():find("portrait") then
                 ScrubElement(region)
             end
@@ -149,10 +179,12 @@
         local titleText = frame.TitleText
             or (frame.TitleContainer and frame.TitleContainer.TitleText)
             or _G[(frame:GetName() or "") .. "TitleText"]
+
         if titleText then
             titleText:ClearAllPoints()
             titleText:SetPoint("TOP", frame, "TOP", 0, -6)
             local fontFile, size, flags = titleText:GetFont()
+
             if fontFile and size then
                 titleText:SetFont(fontFile, math.max(8, math.floor(size + 0.5) - 1), flags or "")
             end
@@ -171,34 +203,35 @@
                 frame.Inset.Bg = frame.Inset:CreateTexture(nil, "BACKGROUND")
                 frame.Inset.Bg:SetAllPoints(frame.Inset)
             end
+
             frame.Inset.Bg:SetTexture("Interface\\AuctionFrame\\AuctionHouseFrameBg")
             frame.Inset.Bg:SetTexCoord(0, 1, 0, 1)
         end
 
         local insetParent = frame.Inset or frame
-
         -- lnui: 徽标改为窗口的子框，随窗口一起显示/隐藏；层级单独算，始终压在本窗口（含其所有内部子框）之上
         local logoFrame = CreateFrame("Frame", nil, frame)
         logoFrame:SetSize(110, 110)
         logoFrame:SetPoint("TOPLEFT", frame, "TOPLEFT", -50, 65)
         logoFrame:EnableMouse(false)
-
         local logo = logoFrame:CreateTexture(nil, "OVERLAY")
         logo:SetTexture("Interface\\AddOns\\!!!163UI!!!\\Textures\\UI2-logo.blp")
         logo:SetAllPoints(logoFrame)
         logo:SetDrawLayer("OVERLAY", 7)
-
         -- lnui: 之前只取创建时的 frame level + 1，窗口随后 Raise() 层级升高，徽标就被正文压住了；改为每次显示都重算一次
         local function MaxDescendantLevel(f)
             local maxLevel = f:GetFrameLevel() or 0
             if not f.GetNumChildren then return maxLevel end
+
             for i = 1, f:GetNumChildren() do
                 local child = select(i, f:GetChildren())
+
                 if child and child ~= logoFrame then
                     local childLevel = MaxDescendantLevel(child)
                     if childLevel > maxLevel then maxLevel = childLevel end
                 end
             end
+
             return maxLevel
         end
 
@@ -206,20 +239,19 @@
             logoFrame:SetFrameStrata(frame:GetFrameStrata())
             logoFrame:SetFrameLevel(MaxDescendantLevel(frame) + 1)
         end
-        SyncLogoLayer()
 
+        SyncLogoLayer()
         frame:HookScript("OnShow", function()
             logoFrame:Show()
             SyncLogoLayer()
         end)
-        frame.logoFrame = logoFrame
 
+        frame.logoFrame = logoFrame
         local confirmBtn = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
         confirmBtn:SetSize(120, 25)
         confirmBtn:SetPoint("BOTTOM", frame, "BOTTOM", 0, 18)
         confirmBtn:SetText("知道了")
         confirmBtn:SetScript("OnClick", function() frame:Hide() end)
-
         local scrollFrame = CreateFrame("ScrollFrame", nil, insetParent, "UIPanelScrollFrameTemplate")
         scrollFrame:SetPoint("TOPLEFT", insetParent, "TOPLEFT", CONTENT_MARGIN, -22)
         scrollFrame:SetPoint("BOTTOM", confirmBtn, "TOP", 0, 4)
@@ -243,30 +275,28 @@
         content:SetEnabled(false)
         content:SetMouseClickEnabled(false)
         content:SetMouseMotionEnabled(false)
-
-        content:SetText([[|cff19CCF9[2026年12月9日更新内容][630版]：|r
-1.Cell团队框架(Cell)升级到323_MiliUI
-2.冷却管理器(Coolinator)升级到191
-3.多米诺动作条(Dominos)升级到12.2.0
-4.家宅装饰清单(HousingCodex)升级到3.8.0
-5.全职业天赋汇总(MurlokExport) 升级到20261207.060455
-6.技能栏保存(Myslot)升级到6.3.3
-7.姓名板助手(Platynator)升级到554
-8.SUF头像增强(ShadowedUnitFrames)升级到4.6.17
-9.拍卖小助手(Auctionator)升级到359
-10.背包增强插件(Baganator)升级到872
-11.技能冷却计时(MinimalistCooldownEdge)升级到4.7.8
-12.战斗计时(163UI_CombatTimer)升级到20261208
-13.稀有精英探测(RareScanner)升级到12.1.7.2
-14.老农聊天条(LNuiChat)升级到20261208
+        content:SetText([[|cff19CCF9[2026年12月11日更新内容][632版]：|r
+1.战斗计时(163UI_CombatTimer)升级到20261210
+|cff959697  -- 优化“进出战斗”动画效果，新增“左右划入”选项|r
+2.装备装等观察(ItemInfoOverlay)升级到2.5.1
+3.PVP战场框体(BattleGroundEnemiesFixed)升级到12.1.7.1
+4.冷却管理器(Coolinator)升级到194
+5.家宅装饰清单(HousingCodex)升级到3.8.1
+6.坐骑收集日志(MCL)升级到3.14.8
+7.全职业天赋汇总(MurlokExport) 升级到20261209.093142
+8.背包物品同步(Syndicator)升级到295
+9.世界任务增强(WorldQuestTab)升级到12.1.06
+10.库文件(!!!Libs)升级到20261210
+11.老农工具箱(LNui)升级到20261210
+|cff959697  -- 更新说明窗口倒计时结束，可以用Esc键关闭了|r
+12.老农插件中心(!!!163UI!!!)升级到20261210
+13.修复一些已知问题
 
 |cffFF7D00温馨提示：更多历史更新，可通过[|r |cff19CCF9老|cffffb300农|cffD56AFF插|cffFF6BED件|cffFF2AA5中|cff96ff00心|r |CFFFFFFFF-|r |cffFFD100更新记录|r |cffFF7D00]查看。|r]])
-
         -- lnui: 原来正文高度直接取滚动区高度，滚动条没有余量，第 8 条以后的更新内容滚不出来；这里按真实文字高度重算
         local function SyncContentSize()
             local w = scrollFrame:GetWidth()
             if not w or w <= 1 then return end
-
             content:SetWidth(w)
 
             if not frame.measureText then
@@ -275,12 +305,12 @@
                 frame.measureText:SetJustifyV("TOP")
                 frame.measureText:Hide()
             end
+
             local measure = frame.measureText
             measure:SetWidth(math.max(w - 20, 60))
             measure:SetText(content:GetText() or "")
             local textHeight = measure:GetStringHeight() or 0
             measure:SetText("")
-
             content:SetHeight(math.max(textHeight + 22, (scrollFrame:GetHeight() or 0) + 1))
             scrollFrame:SetVerticalScroll(0)
         end
@@ -297,18 +327,23 @@
         local countdown = 6
         confirmBtn:SetEnabled(false)
         confirmBtn:SetText("知道了 (" .. countdown .. "秒)")
-
         frame.timer = C_Timer.NewTicker(1, function()
             countdown = countdown - 1
+
             if countdown > 0 then
                 confirmBtn:SetText("知道了 (" .. countdown .. "秒)")
             else
                 confirmBtn:SetText("知道了")
                 confirmBtn:SetEnabled(true)
+
                 if frame.CloseButton then
                     frame.CloseButton:Enable()
                     frame.CloseButton:SetAlpha(1)
                 end
+
+                -- lnui: 倒计时走完，这时才允许 ESC 关闭本窗口
+                SetEscCloseable(true)
+
                 if frame.timer then
                     frame.timer:Cancel()
                     frame.timer = nil
@@ -324,19 +359,21 @@
             frame:Raise()
             SyncLogoLayer()
         end
+
         -- lnui: 等这一帧彻底结束（模板/子框层级都补齐）后再对齐一次，双保险
         C_Timer.After(0, SyncLogoLayer)
-
         -- lnui: 真正弹出后才记为已看过，避免排队等待期间重载/小退导致更新说明以后都不再弹
         VC_DB.lastShownVersion = version
         VC_DB.firstRun = false
     end
 
     function VC:BroadcastToGuild()
+
         if IsInGuild() then
             local success, err = pcall(function()
                 C_ChatInfo.SendAddonMessage(prefix, tostring(version), "GUILD")
             end)
+
             if not success and VC_DB.firstRun then
             end
         end
@@ -345,7 +382,6 @@
     function VC:BroadcastToGroup()
         local inGroup = IsInGroup() or IsInRaid()
         if not inGroup then return end
-
         local _, instanceType = IsInInstance()
         local channel
 
@@ -379,15 +415,12 @@
 
     function VC:OnChatMessage(addonPrefix, message, channelType, sender)
         if addonPrefix ~= prefix then return end
-
         local playerName = UnitName("player")
         local senderName = sender and (sender:match("^([^-]+)") or sender)
         if senderName == playerName then return end
-
         local remoteVersion = tonumber(message)
         if not remoteVersion then return end
         if remoteVersion < minVersion then return end
-
         local currentTime = time()
         local lastNotify = VC_DB.lastNotify or 0
 
@@ -406,5 +439,4 @@
     function VC:ToggleSound()
         VC_DB.enableSound = not VC_DB.enableSound
     end
-
 end

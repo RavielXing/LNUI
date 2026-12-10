@@ -1,6 +1,4 @@
-
 local _, ns = ...
-
 ns.professions = {
     ALCHEMY = {
         name = 'Alchemy',
@@ -86,7 +84,6 @@ ns.professions = {
         variantID = {2540, 2539, 2538, 2537, 2536, 2535, 2534, 2533, 2759, 2831, 2883, 2918}
     }
 }
-
 ns.professionsBySkillID = {}
 
 local function GetName(self)
@@ -98,7 +95,6 @@ local function HasProfession(self) return ns.PlayerHasProfession(self.skillID) e
 for name, profession in pairs(ns.professions) do
     profession.GetName = GetName
     profession.HasProfession = HasProfession
-
     ns.professionsBySkillID[profession.skillID] = profession
 end
 

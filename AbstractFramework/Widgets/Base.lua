@@ -1,7 +1,5 @@
 local AF = select(2, ...)
-
 local issecretvalue = issecretvalue
-
 do
     local f = CreateFrame("Frame")
     AF.FrameSetSize = f.SetSize
@@ -15,23 +13,23 @@ do
     AF.FrameSetFrameLevel = f.SetFrameLevel
     AF.FrameShow = f.Show
     AF.FrameHide = f.Hide
-
     local c = CreateFrame("Cooldown")
     AF.FrameSetCooldown = c.SetCooldown
     AF.FrameSetCooldownDuration = c.SetCooldownDuration
-
     local t = f:CreateTexture()
     AF.TextureShow = t.Show
     AF.TextureHide = t.Hide
 end
 
 function AF.InvokeOnEnter(region)
+
     if region.HasScript and region:HasScript("OnEnter") then
         region:GetScript("OnEnter")(region)
     end
 end
 
 function AF.InvokeOnLeave(region)
+
     if region.HasScript and region:HasScript("OnLeave") then
         region:GetScript("OnLeave")(region)
     end
@@ -168,18 +166,21 @@ function AF_BaseWidgetMixin:GetOnLoad()
 end
 
 function AF_BaseWidgetMixin:SetOnEnable(func)
+
     if self:HasScript("OnEnable") then
         self:SetScript("OnEnable", func)
     end
 end
 
 function AF_BaseWidgetMixin:HookOnEnable(func)
+
     if self:HasScript("OnEnable") then
         self:HookScript("OnEnable", func)
     end
 end
 
 function AF_BaseWidgetMixin:GetOnEnable()
+
     if self:HasScript("OnEnable") then
         return function()
             self:GetScript("OnEnable")(self)
@@ -188,18 +189,21 @@ function AF_BaseWidgetMixin:GetOnEnable()
 end
 
 function AF_BaseWidgetMixin:SetOnDisable(func)
+
     if self:HasScript("OnDisable") then
         self:SetScript("OnDisable", func)
     end
 end
 
 function AF_BaseWidgetMixin:HookOnDisable(func)
+
     if self:HasScript("OnDisable") then
         self:HookScript("OnDisable", func)
     end
 end
 
 function AF_BaseWidgetMixin:GetOnDisable()
+
     if self:HasScript("OnDisable") then
         return function()
             self:GetScript("OnDisable")(self)
@@ -208,18 +212,21 @@ function AF_BaseWidgetMixin:GetOnDisable()
 end
 
 function AF_BaseWidgetMixin:SetOnUpdate(func)
+
     if self:HasScript("OnUpdate") then
         self:SetScript("OnUpdate", func)
     end
 end
 
 function AF_BaseWidgetMixin:HookOnUpdate(func)
+
     if self:HasScript("OnUpdate") then
         self:HookScript("OnUpdate", func)
     end
 end
 
 function AF_BaseWidgetMixin:GetOnUpdate()
+
     if self:HasScript("OnUpdate") then
         return function()
             self:GetScript("OnUpdate")(self)
@@ -228,18 +235,21 @@ function AF_BaseWidgetMixin:GetOnUpdate()
 end
 
 function AF_BaseWidgetMixin:SetOnSizeChanged(func)
+
     if self:HasScript("OnSizeChanged") then
         self:SetScript("OnSizeChanged", func)
     end
 end
 
 function AF_BaseWidgetMixin:HookOnSizeChanged(func)
+
     if self:HasScript("OnSizeChanged") then
         self:HookScript("OnSizeChanged", func)
     end
 end
 
 function AF_BaseWidgetMixin:GetOnSizeChanged()
+
     if self:HasScript("OnSizeChanged") then
         return function()
             self:GetScript("OnSizeChanged")(self)
@@ -249,6 +259,7 @@ end
 
 function AF_BaseWidgetMixin:BlockMouse(block)
     self:EnableMouse(block)
+
     if block then
         self:SetScript("OnMouseWheel", AF.noop)
     else
@@ -261,12 +272,14 @@ function AF_BaseWidgetMixin:SyncEnableDisableWith(frame)
     frame:HookOnEnable(function()
         AF.SetEnabled(true, self)
     end)
+
     frame:HookOnDisable(function()
         AF.SetEnabled(false, self)
     end)
 end
 
 function AF_BaseWidgetMixin:Toggle()
+
     if self:IsShown() then
         self:Hide()
     else
@@ -279,6 +292,7 @@ function AF.SetEnabled(isEnabled, ...)
 
     for i = 1, select("#", ...) do
         local w = select(i, ...)
+
         if w:IsObjectType("FontString") then
             if isEnabled then
                 w:SetTextColor(AF.GetColorRGB("white"))
@@ -310,8 +324,10 @@ function AF.Disable(...)
 end
 
 function AF.Show(...)
+
     for i = 1, select("#", ...) do
         local w = select(i, ...)
+
         if w then
             w:Show()
         end
@@ -319,8 +335,10 @@ function AF.Show(...)
 end
 
 function AF.Hide(...)
+
     for i = 1, select("#", ...) do
         local w = select(i, ...)
+
         if w then
             w:Hide()
         end
@@ -328,8 +346,10 @@ function AF.Hide(...)
 end
 
 function AF.Toggle(...)
+
     for i = 1, select("#", ...) do
         local w = select(i, ...)
+
         if w:IsShown() then
             w:Hide()
         else
@@ -339,8 +359,10 @@ function AF.Toggle(...)
 end
 
 function AF.SetChecked(checked, ...)
+
     for i = 1, select("#", ...) do
         local w = select(i, ...)
+
         if w.SetChecked then
             w:SetChecked(checked)
         end
@@ -350,46 +372,57 @@ end
 function AF.SetFrameLevel(frame, level, relativeTo)
     level = level or 0
     relativeTo = relativeTo or frame:GetParent()
+
     if not issecretvalue or not issecretvalue(relativeTo:GetFrameStrata()) then
         frame:SetFrameStrata(relativeTo:GetFrameStrata())
     end
+
     frame:SetFrameLevel(AF.Clamp(relativeTo:GetFrameLevel() + level, 0, 10000))
 end
 
 function AF.ClearBackdrop(frame)
+
     if frame.ClearBackdrop then
         frame:ClearBackdrop()
     end
 end
 
 function AF.ApplyDefaultBackdrop(frame, borderSize)
+
     if not frame.SetBackdrop then
         Mixin(frame, BackdropTemplateMixin)
     end
+
     local n = borderSize or 1
     AF.SetBackdrop(frame, {bgFile = AF.GetPlainTexture(), edgeFile = AF.GetPlainTexture(), edgeSize = n, insets = {left = n, right = n, top = n, bottom = n}})
 end
 
 function AF.ApplyDefaultBackdrop_NoBackground(frame, borderSize)
+
     if not frame.SetBackdrop then
         Mixin(frame, BackdropTemplateMixin)
     end
+
     AF.SetBackdrop(frame, {edgeFile = AF.GetPlainTexture(), edgeSize = borderSize or 1})
     frame:SetBackdropBorderColor(AF.GetColorRGB("border"))
 end
 
 function AF.ApplyDefaultBackdrop_NoBorder(frame)
+
     if not frame.SetBackdrop then
         Mixin(frame, BackdropTemplateMixin)
     end
+
     AF.SetBackdrop(frame, {bgFile = AF.GetPlainTexture()})
     frame:SetBackdropColor(AF.GetColorRGB("background"))
 end
 
 function AF.ApplyDefaultBackdropColors(frame)
+
     if not frame.SetBackdrop then
         Mixin(frame, BackdropTemplateMixin)
     end
+
     frame:SetBackdropColor(AF.GetColorRGB("background"))
     frame:SetBackdropBorderColor(AF.GetColorRGB("border"))
 end
@@ -397,13 +430,14 @@ end
 function AF.ApplyDefaultBackdropWithColors(frame, color, borderColor, borderSize)
     color = color or "background"
     borderColor = borderColor or "border"
-
     AF.ApplyDefaultBackdrop(frame, borderSize)
+
     if type(color) == "string" then
         frame:SetBackdropColor(AF.GetColorRGB(color))
     else
         frame:SetBackdropColor(unpack(color))
     end
+
     if type(borderColor) == "string" then
         frame:SetBackdropBorderColor(AF.GetColorRGB(borderColor))
     else
@@ -414,7 +448,6 @@ end
 function AF.SetBackdropHighlight(frame, target, borderHighlightColor, backgroundHighlightColor)
     target = target or frame
     assert(frame and target and target.GetBackdrop, "AF.SetBackdropHighlight: target must have a backdrop.")
-
     target._borderColor = {target:GetBackdropBorderColor()}
     target._backgroundColor = {target:GetBackdropColor()}
 
@@ -431,13 +464,16 @@ function AF.SetBackdropHighlight(frame, target, borderHighlightColor, background
     end
 
     frame:HookScript("OnEnter", function()
+
         if target._borderHighlightColor then
             target:SetBackdropBorderColor(AF.UnpackColor(target._borderHighlightColor))
         end
+
         if target._backgroundHighlightColor then
             target:SetBackdropColor(AF.UnpackColor(target._backgroundHighlightColor))
         end
     end)
+
     frame:HookScript("OnLeave", function()
         target:SetBackdropBorderColor(AF.UnpackColor(target._borderColor))
         target:SetBackdropColor(AF.UnpackColor(target._backgroundColor))
@@ -454,6 +490,7 @@ function AF.SetDraggable(frame, target, notUserPlaced, onDragStart, onDragStop)
         target:StartMoving(true)
         if notUserPlaced then target:SetUserPlaced(false) end
     end)
+
     frame:SetScript("OnDragStop", function()
         target:StopMovingOrSizing()
         if onDragStop then onDragStop(target) end
@@ -464,29 +501,21 @@ local GetCursorPosition = GetCursorPosition
 
 function AF.AttachToCursor(frame, anchorPoint, offsetX, offsetY)
     assert(frame and frame.HasScript and frame:HasScript("OnUpdate"), "AF.AttachToCursor: frame must have 'OnUpdate' script.")
-
     anchorPoint = anchorPoint or "CENTER"
     offsetX = offsetX or 0
     offsetY = offsetY or 0
-
     local mouseX, mouseY = GetCursorPosition()
     local lastX, lastY
-
     local effectiveScale = frame:GetEffectiveScale()
     local startX = mouseX / effectiveScale
     local startY = mouseY / effectiveScale
-
     frame:SetScript("OnUpdate", function()
         local newMouseX, newMouseY = GetCursorPosition()
         if newMouseX == lastX and newMouseY == lastY then return end
-
         lastX = newMouseX
         lastY = newMouseY
-
         local newX = startX + (newMouseX - mouseX) / effectiveScale
-
         local newY = startY + (newMouseY - mouseY) / effectiveScale
-
         frame:ClearAllPoints()
         frame:SetPoint(anchorPoint, AF.UIParent, "BOTTOMLEFT", newX + offsetX, newY + offsetY)
     end)
@@ -495,6 +524,7 @@ function AF.AttachToCursor(frame, anchorPoint, offsetX, offsetY)
 end
 
 function AF.DetachFromCursor(frame)
+
     if frame and frame.HasScript and frame:HasScript("OnUpdate") then
         frame:SetScript("OnUpdate", nil)
         frame:ClearAllPoints()
@@ -502,6 +532,7 @@ function AF.DetachFromCursor(frame)
 end
 
 function AF.GetMouseFocus()
+
     if GetMouseFoci then
         return GetMouseFoci()[1]
     else
@@ -512,19 +543,23 @@ end
 local frames = {}
 
 local function ToggleProtectedFrames()
+
     for frame, action in next, frames do
         if action == "show" then
             frame:Show()
         elseif action == "hide" then
             frame:Hide()
         end
+
         frames[frame] = nil
     end
+
     AF.UnregisterCallback("AF_COMBAT_LEAVE", ToggleProtectedFrames)
 end
 
 function AF.ShowProtectedFrame(frame)
     if not frame then return end
+
     if InCombatLockdown() then
         frames[frame] = "show"
         AF.RegisterCallback("AF_COMBAT_LEAVE", ToggleProtectedFrames)
@@ -535,6 +570,7 @@ end
 
 function AF.HideProtectedFrame(frame)
     if not frame then return end
+
     if InCombatLockdown() then
         frames[frame] = "hide"
         AF.RegisterCallback("AF_COMBAT_LEAVE", ToggleProtectedFrames)
@@ -544,6 +580,7 @@ function AF.HideProtectedFrame(frame)
 end
 
 function AF.SetProtectedFrameShown(frame, shown)
+
     if shown then
         AF.ShowProtectedFrame(frame)
     else

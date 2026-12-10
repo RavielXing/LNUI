@@ -3,7 +3,6 @@
 -- 键是服务器名去掉空格和间隔号，跟CharacterLink一致。新开服或改名时用协作目录里的gen_realm_slugs.py重新生成整份替换；
 -- 查不到的服务器只禁用英雄榜那一项，WCL不受影响。
 BuildEnv(...)
-
 CN_REALM_SLUGS = {
     ['阿比迪斯'] = 'abbendis',
     ['无底海渊'] = 'abyssal-depths',

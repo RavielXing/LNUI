@@ -1,10 +1,8 @@
 assert(LibStub, "LibDataBroker-1.1 requires LibStub")
 assert(LibStub:GetLibrary("CallbackHandler-1.0", true), "LibDataBroker-1.1 requires CallbackHandler-1.0")
-
 local lib, oldminor = LibStub:NewLibrary("LibDataBroker-1.1", 4)
 if not lib then return end
 oldminor = oldminor or 0
-
 lib.callbacks = lib.callbacks or LibStub:GetLibrary("CallbackHandler-1.0"):New(lib)
 lib.attributestorage, lib.namestorage, lib.proxystorage = lib.attributestorage or {}, lib.namestorage or {}, lib.proxystorage or {}
 local attributestorage, namestorage, callbacks = lib.attributestorage, lib.namestorage, lib.callbacks
@@ -37,14 +35,17 @@ if oldminor < 2 then
 		if dataobj then
 			assert(type(dataobj) == "table", "Invalid dataobj, must be nil or a table")
 			self.attributestorage[dataobj] = {}
+
 			for i,v in pairs(dataobj) do
 				self.attributestorage[dataobj][i] = v
 				dataobj[i] = nil
 			end
 		end
+
 		dataobj = setmetatable(dataobj or {}, self.domt)
 		self.proxystorage[name], self.namestorage[dataobj] = dataobj, name
 		self.callbacks:Fire("LibDataBroker_DataObjectCreated", name, dataobj)
+
 		return dataobj
 	end
 end
@@ -65,10 +66,10 @@ end
 
 if oldminor < 4 then
 	local next = pairs(attributestorage)
+
 	function lib:pairs(dataobject_or_name)
 		local t = type(dataobject_or_name)
 		assert(t == "string" or t == "table", "Usage: ldb:pairs('dataobjectname') or ldb:pairs(dataobject)")
-
 		local dataobj = self.proxystorage[dataobject_or_name] or dataobject_or_name
 		assert(attributestorage[dataobj], "Data object not found")
 
@@ -76,10 +77,10 @@ if oldminor < 4 then
 	end
 
 	local ipairs_iter = ipairs(attributestorage)
+
 	function lib:ipairs(dataobject_or_name)
 		local t = type(dataobject_or_name)
 		assert(t == "string" or t == "table", "Usage: ldb:ipairs('dataobjectname') or ldb:ipairs(dataobject)")
-
 		local dataobj = self.proxystorage[dataobject_or_name] or dataobject_or_name
 		assert(attributestorage[dataobj], "Data object not found")
 

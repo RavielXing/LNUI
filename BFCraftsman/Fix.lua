@@ -1,4 +1,5 @@
 local LSM = LibStub("LibSharedMedia-3.0", true)
+
 if LSM then
    LSM.MediaTable.font.Emblem = nil
    LSM.MediaTable.font.Expressway = nil

@@ -6,6 +6,7 @@ function Syndicator.Search.GetSearchEverywhereInterface(parent, skinner)
   cb:GenerateCallbackEvents({
     "OnSkin",
   })
+
   if skinner then
     cb:RegisterCallback("OnSkin", skinner)
   end
@@ -18,7 +19,6 @@ function Syndicator.Search.GetSearchEverywhereInterface(parent, skinner)
   frame:SetClampedToScreen(true)
   frame:SetUserPlaced(false)
   frame:SetSize(400, 700)
-
   frame:SetScript("OnDragStart", function(self)
     self:StartMoving()
     self:SetUserPlaced(false)

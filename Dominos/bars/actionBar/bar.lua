@@ -1,13 +1,6 @@
---------------------------------------------------------------------------------
--- Action Bar
--- A pool of action bars
---------------------------------------------------------------------------------
 local AddonName, Addon = ...
-
 local L = LibStub('AceLocale-3.0'):GetLocale(AddonName)
-
 local ActionBar = Addon:CreateClass('Frame', Addon.ButtonBar)
-
 ActionBar.ButtonProps = {
     'EmptyButtons',
     'BindingText',
@@ -15,10 +8,7 @@ ActionBar.ButtonProps = {
     'EquippedItemBorders',
     'MacroText',
 }
-
 ActionBar.class = UnitClassBase('player')
-
--- the order in which bar state groups are evaluated
 ActionBar.statePrecedence = {
     'modifier',
     'page',
@@ -26,17 +16,14 @@ ActionBar.statePrecedence = {
     'race',
     'target'
 }
-
--- paging: sets.paging[class][stateId] = address offset. class tables are made
--- on first use, so only for classes actually played
 ActionBar.defaultPaging = {
     __index = function(t, class)
         t[class] = {}
+
         return t[class]
     end
 }
 
--- bar 1's defaults, as Blizzard action pages
 local function getMainBarPages(class)
     local pages = { page2 = 2, page3 = 3, page4 = 4, page5 = 5, page6 = 6 }
 
@@ -79,17 +66,14 @@ ActionBar.mainBarPaging = {
         end
 
         t[class] = paging
+
         return paging
     end
 }
-
 ActionBar:Extend('OnLoadSettings', function(self)
     local sets = self.sets
-
-    -- placeholder bars from migrations only have hidden set
     sets.paging = sets.paging or {}
     sets.numButtons = sets.numButtons or self:MaxLength()
-
     setmetatable(sets.paging, self.id == 1 and self.mainBarPaging or self.defaultPaging)
     self.paging = sets.paging[self.class]
 end)
@@ -98,7 +82,6 @@ ActionBar:Extend('OnAcquire', function(self)
     self:SetAttribute("checkselfcast", true)
     self:SetAttribute("checkfocuscast", true)
     self:SetAttribute("checkmouseovercast", true)
-
     self:LoadStateController()
     self:UpdateStateDriver()
     self:SetUnit(self:GetUnit())
@@ -112,7 +95,6 @@ ActionBar:Extend('OnRelease', function(self)
     UnregisterStateDriver(self, 'page')
 end)
 
--- TODO: change the position code to be based more on the number of action bars
 function ActionBar:GetDefaults()
     return {
         point = 'BOTTOM',
@@ -134,19 +116,14 @@ function ActionBar:GetDisplayName()
     return L.ActionBarDisplayName:format(self.id)
 end
 
--- returns the maximum possible size for a given bar
 function ActionBar:MaxLength()
     return Addon:GetActionBarLength()
 end
 
--- named after their default address's slot, so Blizzard keybinds follow them.
--- ids skip page 12 (totems), which bars never rest on
 function ActionBar:AcquireButton(index)
     local slot = Addon.AddressMap:GetSlot(self:GetBaseOffset() + index)
     local id = slot <= 132 and slot or slot - 12
-
     local button = Addon.ActionButtons:GetOrCreateActionButton(id, self)
-
     button:SetAttributeNoHandler('index', index)
     button:SetAttributeNoHandler("displayName", L.ActionBarButtonDisplayName:format(self.id, index))
 
@@ -160,7 +137,6 @@ end
 
 function ActionBar:OnAttachButton(button)
     self:UpdateButtonActions(button)
-
     button:SetAttribute('action', button:GetAttribute('action-' .. self:GetState()) or button:GetAttribute('action-base'))
     button:SetFlyoutDirectionInsecure(self:GetFlyoutDirection())
 
@@ -171,7 +147,6 @@ function ActionBar:OnAttachButton(button)
     button:SetShowCooldowns(self:GetAlpha() > 0)
     button:SetAttributeNoHandler("statehidden", (button:GetAttribute("index") > self:NumButtons()) or nil)
     button:UpdateShown()
-
     Addon:GetModule('ButtonThemer'):Register(button, self:GetDisplayName())
     Addon:GetModule('Tooltips'):Register(button)
 end
@@ -181,14 +156,15 @@ function ActionBar:OnDetachButton(button)
     Addon:GetModule('Tooltips'):Unregister(button)
 end
 
--- sizing
 function ActionBar:ReloadButtons()
     local oldNumButtons = #self.buttons
+
     for i = 1, oldNumButtons do
         self:DetachButton(i)
     end
 
     local newNumButtons = self:MaxLength()
+
     for i = 1, newNumButtons do
         self:AttachButton(i)
     end
@@ -214,7 +190,6 @@ function ActionBar:UpdateNumButtons()
     self:Layout()
 end
 
--- paging
 function ActionBar:SetPageOffset(stateId, offset)
     self.paging[stateId] = offset
     self:ApplyPaging()
@@ -230,13 +205,14 @@ end
 
 local function getMacroCondition(state)
     local condition = state.value
+
     if type(condition) == "function" then
         return condition(state)
     end
+
     return condition
 end
 
--- the state the bar's buttons should show, as secure code picks it
 function ActionBar:GetState()
     local overridePage = self:GetAttribute('state-overridepage') or 0
 
@@ -247,27 +223,23 @@ function ActionBar:GetState()
     return self:GetAttribute('state-page') or 'base'
 end
 
--- every action a button can show: base, each paged state, and override
 function ActionBar:UpdateButtonActions(button)
     local index = button:GetAttribute('index')
     local AddressMap = Addon.AddressMap
-
     button:SetAttributeNoHandler('action-base', AddressMap:GetSlot(self:GetBaseOffset() + index))
 
     for stateId, offset in pairs(self.paging) do
         button:SetAttributeNoHandler('action-' .. stateId, AddressMap:GetSlot(offset + index))
     end
 
-    -- normally written by secure code when the override page changes
     local overridePage = self:GetAttribute('state-overridepage') or 0
+
     if overridePage > 0 then
         local id = index <= NUM_ACTIONBAR_BUTTONS and index + (overridePage - 1) * NUM_ACTIONBAR_BUTTONS or 0
         button:SetAttributeNoHandler('action-override', id)
     end
 end
 
--- returns the macro conditional for the state-page driver, or nil if no paged
--- state applies
 function ActionBar:GetStateDriverConditional()
     local parts = {}
 
@@ -285,37 +257,35 @@ function ActionBar:GetStateDriverConditional()
 
     if #parts > 0 then
         tinsert(parts, 'base')
+
         return table.concat(parts)
     end
 end
 
--- builds the paging driver. its conditions follow things like the form list, so
--- this is all that changes when those do. buttons' actions are ApplyPaging's.
--- secure, so waits for combat to end
 function ActionBar:UpdateStateDriver()
+
     if InCombatLockdown() then
         self.stateDriverPending = true
+
         return
     end
 
     self.stateDriverPending = nil
-
     local conditional = self:GetStateDriverConditional()
 
     if conditional then
         RegisterStateDriver(self, 'page', conditional)
     else
         UnregisterStateDriver(self, 'page')
-
-        -- fires _onstate-page, which applies it
         self:SetAttribute('state-page', 'base')
     end
 end
 
--- after the paging settings change: every button's actions, then the driver
 function ActionBar:ApplyPaging()
+
     if InCombatLockdown() then
         self.stateDriverPending = true
+
         return
     end
 
@@ -324,19 +294,13 @@ function ActionBar:ApplyPaging()
     end
 
     self:UpdateStateDriver()
-
-    -- the state may not change, but the actions did
     self:Execute([[ self:RunAttribute('UpdateState') ]])
 end
 
 function ActionBar:LoadStateController()
-    -- restricted code can't read globals
     self:Execute(('PageLength = %d'):format(NUM_ACTIONBAR_BUTTONS))
-
     self:SetAttribute('_onstate-page', [[ self:RunAttribute('UpdateState') ]])
     self:SetAttribute('_onstate-overridebar', [[ self:RunAttribute('UpdateState') ]])
-
-    -- buttons write their override action before the bar switches to it
     self:SetAttribute('_onstate-overridepage', [[
         local page = self:GetAttribute('state-overridepage') or 0
         if page > 0 then
@@ -345,8 +309,6 @@ function ActionBar:LoadStateController()
 
         self:RunAttribute('UpdateState')
     ]])
-
-    -- override, then paging, then base
     self:SetAttribute('UpdateState', [[
         local state = self:GetAttribute('state-page') or 'base'
 
@@ -356,7 +318,6 @@ function ActionBar:LoadStateController()
 
         control:ChildUpdate('state', state)
     ]])
-
     self:UpdateOverrideBar()
 end
 
@@ -365,12 +326,9 @@ function ActionBar:UpdateOverrideBar()
 end
 
 function ActionBar:IsOverrideBar()
-    -- TODO: make overrideBar a property of the bar itself instead of a global
-    -- setting
     return Addon.db.profile.possessBar == self.id
 end
 
--- unit
 function ActionBar:SetUnit(unit)
     unit = unit or 'none'
 
@@ -387,7 +345,6 @@ function ActionBar:GetUnit()
     return self.sets.unit or 'none'
 end
 
--- right click unit
 function ActionBar:SetRightClickUnit(unit)
     unit = unit or 'none'
 
@@ -410,7 +367,6 @@ function ActionBar:GetRightClickUnit()
     return Addon:GetRightClickUnit() or "none"
 end
 
--- opacity
 function ActionBar:OnSetAlpha(_alpha)
     self:UpdateTransparent()
 end
@@ -424,7 +380,6 @@ function ActionBar:UpdateTransparent(force)
     end
 end
 
--- flyout direction calculations
 function ActionBar:SetFlyoutDirection(direction)
     local oldDirection = self.sets.flyoutDirection or 'auto'
     local newDirection = direction or 'auto'
@@ -452,10 +407,8 @@ end
 ActionBar:Extend("Layout", ActionBar.UpdateFlyoutDirection)
 ActionBar:Extend("OnPlaced", ActionBar.UpdateFlyoutDirection)
 
--- button property visibility toggles
 for _, prop in pairs(ActionBar.ButtonProps) do
     ActionBar:DefineButtonProp(prop)
 end
 
--- exports
 Addon.ActionBar = ActionBar

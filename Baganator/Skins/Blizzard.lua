@@ -1,6 +1,4 @@
----@class addonTableBaganator
 local addonTable = select(2, ...)
-
 local classicBorderFrames = {
   "BotLeftCorner", "BotRightCorner", "BottomBorder", "LeftBorder", "RightBorder",
   "TopRightCorner", "TopLeftCorner", "TopBorder"
@@ -9,13 +7,13 @@ local classicBorderFrames = {
 local function UpdateButtonFrameVisuals(frame)
   local alpha = 1 - addonTable.Config.Get("skins.blizzard.view_transparency")
   local noFrameBorders = addonTable.Config.Get("skins.blizzard.no_frame_borders")
-
   frame.Bg:SetAlpha(alpha)
   frame.TopTileStreaks:SetAlpha(alpha)
 
-  if frame.NineSlice then -- retail
+  if frame.NineSlice then
     frame.NineSlice:SetAlpha(alpha)
     frame.NineSlice:SetShown(not noFrameBorders)
+
     if noFrameBorders then
       frame.Bg:SetPoint("TOPLEFT", addonTable.Constants.IsClassic and 2 or 6, 0)
       frame.TopTileStreaks:SetPoint("TOPLEFT", 6, 0)
@@ -23,18 +21,21 @@ local function UpdateButtonFrameVisuals(frame)
       frame.Bg:SetPoint("TOPLEFT", addonTable.Constants.IsClassic and 2 or 6, -21)
       frame.TopTileStreaks:SetPoint("TOPLEFT", 6, -21)
     end
+
     if frame.NineSlice:GetRegions() == nil then
       for _, key in ipairs(classicBorderFrames) do
         frame[key]:SetAlpha(alpha)
         frame[key]:SetShown(not noFrameBorders)
       end
     end
-  elseif frame.TitleBg then -- older classic builds
+  elseif frame.TitleBg then
     frame.TitleBg:SetAlpha(alpha)
+
     for _, key in ipairs(classicBorderFrames) do
       frame[key]:SetAlpha(alpha)
       frame[key]:SetShown(not noFrameBorders)
     end
+
     if noFrameBorders then
       frame.Bg:SetPoint("TOPLEFT", 2, 0)
       frame.TopTileStreaks:SetPoint("TOPLEFT", 2, 0)
@@ -50,14 +51,15 @@ end
 local showSlots = true
 local allItemButtons = {}
 local allButtonFrames = {}
-
 local skinners = {
   ItemButton = function(frame, tags)
+
     if not tags.containerBag then
       frame.SlotBackground:SetShown(showSlots)
       table.insert(allItemButtons, frame)
     end
   end,
+
   ButtonFrame = function(frame, tags)
     table.insert(allButtonFrames, frame)
     UpdateButtonFrameVisuals(frame)
@@ -66,22 +68,27 @@ local skinners = {
 
 local function ConvertTags(tags)
   local res = {}
+
   for _, tag in ipairs(tags) do
     res[tag] = true
   end
+
   return res
 end
 
 local function SkinFrame(details)
   local func = skinners[details.regionType]
+
   if func then
     func(details.region, details.tags and ConvertTags(details.tags) or {})
   end
 end
 
 local function SetConstants()
+
   if addonTable.Constants.IsRetail or addonTable.Constants.IsForever then
     addonTable.Constants.ButtonFrameOffset = 6
+
     if addonTable.Constants.IsForever then
       addonTable.Constants.ButtonFrameOffsetTop = 2
     else
@@ -95,10 +102,11 @@ end
 
 local function LoadSkin()
   showSlots = not addonTable.Config.Get("skins.blizzard.empty_slot_background")
-
   addonTable.CallbackRegistry:RegisterCallback("SettingChanged", function(_, settingName)
+
     if settingName == "skins.blizzard.empty_slot_background" then
       showSlots = not addonTable.Config.Get("skins.blizzard.empty_slot_background")
+
       for _, button in ipairs(allItemButtons) do
         button.SlotBackground:SetShown(showSlots)
       end

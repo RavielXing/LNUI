@@ -1,8 +1,5 @@
----@class addonTableBaganator
 local addonTable = select(2, ...)
-
 addonTable.Compatibility.Context = {}
-
 addonTable.Compatibility.Context.Mail = false
 hooksecurefunc("SetSendMailShowing", function(state)
   addonTable.Compatibility.Context.SendMail = state
@@ -17,6 +14,7 @@ local contexts = {
   [Enum.PlayerInteractionType.GuildBanker] = "GuildBanker",
 }
 frame:SetScript("OnEvent", function(_, eventName, details)
+
   if not contexts[details] then
     return
   end
@@ -26,11 +24,12 @@ frame:SetScript("OnEvent", function(_, eventName, details)
   else
     addonTable.Compatibility.Context[contexts[details]] = false
   end
+
   addonTable.CallbackRegistry:TriggerEvent("ItemContextChanged")
 end)
+
 frame:RegisterEvent("PLAYER_INTERACTION_MANAGER_FRAME_SHOW")
 frame:RegisterEvent("PLAYER_INTERACTION_MANAGER_FRAME_HIDE")
-
 do
   addonTable.Compatibility.Context.Socket = false
 
@@ -41,6 +40,7 @@ do
     frame:SetScript("OnEvent", function(_, eventName)
       local oldState = addonTable.Compatibility.Context.Socket
       addonTable.Compatibility.Context.Socket = eventName == "SOCKET_INFO_UPDATE"
+
       if oldState ~= addonTable.Compatibility.Context.Socket then
         addonTable.CallbackRegistry:TriggerEvent("ItemContextChanged")
       end

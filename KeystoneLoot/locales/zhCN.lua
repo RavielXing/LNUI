@@ -5,23 +5,13 @@ if (GetLocale() ~= "zhCN") then
 end
 
 local L = KeystoneLoot.L;
-
-
 L["%s (%s Season %d)"] = "%s（%s 第 %d 赛季）";
 L["Import BIS items from %s"] = "从 %s 导入 BIS 物品";
-
-
 L["Veteran"] = "老兵";
 L["Champion"] = "勇士";
 L["Hero"] = "英雄";
-
-
 L["Myth"] = "神话";
-
-
 L["The Catalyst"] = "化生台";
-
-
 L["Minimap button"] = "小地图按钮";
 L["Item level in keystone tooltip"] = "在史诗钥匙显示对应等级";
 L["Favorite in item tooltip"] = "在物品提示中显示收藏";
@@ -92,19 +82,13 @@ L["Window scale"] = "窗口缩放";
 L["Owned items"] = "已拥有的物品";
 L["Shows a checkmark on items you already own, starting at the selected upgrade track. Bank items count once you have opened your bank at least once."] = "在你已拥有且达到所选升级轨道的物品上显示对勾。银行中的物品在你打开过一次银行后开始计入。";
 L["Disabled"] = "已禁用";
-
-
 L["Custom Items"] = "自定义物品";
 L["Import items from external sources like keystoneloot.io"] = "从 keystoneloot.io 等外部来源导入的物品";
-
-
 L["No favorites found"] = "未找到收藏";
 L["Invalid import string."] = "导入字符串无效。";
 L["No character selected."] = "未选择角色。";
 L["No valid items found."] = "未找到有效物品。";
 L["This import string requires a newer version of KeystoneLoot."] = "此导入字符串需要更新版本的 KeystoneLoot。";
-
-
 L["Set Favorite"] = "设置收藏";
 L["Nice to have"] = "锦上添花";
 L["Must have"] = "必须获取";
@@ -112,8 +96,6 @@ L["Best in Slot"] = "最佳装备";
 L["Catalyst"] = "化生台";
 L["+Secondary stats of the base item"] = "+基础物品的副属性";
 L["Tier token"] = "套装标记";
-
-
 L["Head"] = "头";
 L["Neck"] = "项链";
 L["Shoulder"] = "肩";
@@ -132,16 +114,10 @@ L["Shield"] = "盾牌";
 L["Ranged"] = "远程";
 L["Ring"] = "戒指";
 L["Trinket"] = "饰品";
-
-
 L["Already equipped"] = "已装备";
 L["In your bags"] = "在背包中";
 L["In your bank"] = "在银行中";
-
-
 L["Press CTRL+C to copy"] = "按 CTRL+C 复制";
-
-
 L["Correct loot specialization set?"] = "拾取专精是否正确？";
 L["+1 item dropping for all specs."] = "+1 件物品对所有专精掉落。";
 L["+%d items dropping for all specs."] = "+%d 件物品对所有专精掉落。";
@@ -149,26 +125,12 @@ L["%s has a smaller loot pool than %s"] = "%s的战利品池比%s更小。";
 L["Your group needs loot from here"] = "你的队伍需要这里的战利品";
 L["Wanted by %s"] = "%s想要";
 L["Loot specialization restored after leaving the dungeon."] = "离开地下城后，拾取专精已恢复。";
-
-
 L["Left click: Open overview"] = "左键点击：打开概览";
-
-
 L["Favorite dropped!"] = "收藏物品已掉落！";
-
-
 L["Mythic+ group joined!"] = "已加入史诗+队伍！";
 L["Group is full!"] = "队伍已满员！";
-
-
 L["Text can be modified in the settings."] = "可在设置中修改文本。";
-
-
 L["Rescan bonus rolls"] = "重新扫描额外拾取";
 L["Blizzard no longer shows which bonus rolls have been used, so past rolls can no longer be detected."] = "暴雪不再显示哪些额外拾取已被使用，因此无法再检测过去的额外拾取。";
-
-
 L["Role check confirmed automatically."] = "已自动确认职责检查。";
-
-
 L["Toggle Window"] = "打开/关闭窗口";

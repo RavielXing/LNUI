@@ -1,12 +1,9 @@
-
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local L = ns.locale
 local Map = ns.Map
-
 local Treasure = ns.node.Treasure
 local RareElite = ns.node.RareElite
-
 local Achievement = ns.reward.Achievement
 local Item = ns.reward.Item
 local Mount = ns.reward.Mount
@@ -14,18 +11,14 @@ local Pet = ns.reward.Pet
 local Section = ns.reward.Section
 local Toy = ns.reward.Toy
 local Transmog = ns.reward.Transmog
-
 local Path = ns.poi.Path
 local POI = ns.poi.POI
-
 local map = Map({id = 882, settings = true})
-
 map.nodes[27203000] = RareElite({
     id = 126869,
     quest = 48707,
     rewards = {Achievement({id = 12078, criteria = 37631})}
 })
-
 map.nodes[30104020] = RareElite({
     id = 126887,
     quest = 48709,
@@ -35,7 +28,6 @@ map.nodes[30104020] = RareElite({
         Item({item = 153034})
     }
 })
-
 map.nodes[33704780] = RareElite({
     id = 126867,
     quest = 48705,
@@ -44,19 +36,16 @@ map.nodes[33704780] = RareElite({
         Mount({item = 152844, id = 973})
     }
 })
-
 map.nodes[35003710] = RareElite({
     id = 126885,
     quest = 48708,
     rewards = {Achievement({id = 12078, criteria = 37630})}
 })
-
 map.nodes[36005900] = RareElite({
     id = 126896,
     quest = 48711,
     rewards = {Achievement({id = 12078, criteria = 37627})}
 })
-
 map.nodes[36702390] = RareElite({
     id = 126865,
     quest = 48703,
@@ -65,7 +54,6 @@ map.nodes[36702390] = RareElite({
         Transmog({item = 153322, slot = L['shield']})
     }
 })
-
 map.nodes[38705570] = RareElite({
     id = 126860,
     quest = 48697,
@@ -73,7 +61,6 @@ map.nodes[38705570] = RareElite({
     rewards = {Achievement({id = 12078, criteria = 37638})},
     pois = {POI({38615559})}
 })
-
 map.nodes[39106660] = RareElite({
     id = 126868,
     quest = 48706,
@@ -84,13 +71,11 @@ map.nodes[39106660] = RareElite({
     },
     pois = {POI({39106665})}
 })
-
 map.nodes[41101150] = RareElite({
     id = 126864,
     quest = 48702,
     rewards = {Achievement({id = 12078, criteria = 37636})}
 })
-
 map.nodes[43004810] = RareElite({
     id = 126898,
     quest = 48712,
@@ -106,7 +91,6 @@ map.nodes[43004810] = RareElite({
         Pet({item = 153055, id = 2119})
     }
 })
-
 map.nodes[43806040] = RareElite({
     id = 126862,
     quest = 48700,
@@ -114,7 +98,6 @@ map.nodes[43806040] = RareElite({
         Achievement({id = 12078, criteria = 37637}), Toy({item = 153193})
     }
 })
-
 map.nodes[44507170] = RareElite({
     id = 122838,
     quest = 48692,
@@ -123,7 +106,6 @@ map.nodes[44507170] = RareElite({
         Transmog({item = 153296, slot = L['1h_sword']})
     }
 })
-
 map.nodes[48104060] = RareElite({
     id = 126899,
     quest = 48713,
@@ -132,7 +114,6 @@ map.nodes[48104060] = RareElite({
         Transmog({item = 153302, slot = L['1h_sword']})
     }
 })
-
 map.nodes[48805200] = RareElite({
     id = 126913,
     quest = 48935,
@@ -140,7 +121,6 @@ map.nodes[48805200] = RareElite({
         Achievement({id = 12078, criteria = 37617}), Item({item = 153203})
     }
 })
-
 map.nodes[49800930] = RareElite({
     id = 126912,
     quest = 48721,
@@ -149,13 +129,11 @@ map.nodes[49800930] = RareElite({
         Mount({item = 152904, id = 980})
     }
 })
-
 map.nodes[52906760] = RareElite({
     id = 126815,
     quest = 48693,
     rewards = {Achievement({id = 12078, criteria = 37640})}
 })
-
 map.nodes[63806460] = RareElite({
     id = 126866,
     quest = 48704,
@@ -164,7 +142,6 @@ map.nodes[63806460] = RareElite({
         Transmog({item = 153323, slot = L['shield']})
     }
 })
-
 map.nodes[55506010] = RareElite({
     id = 126852,
     quest = 48695,
@@ -174,13 +151,11 @@ map.nodes[55506010] = RareElite({
         Transmog({item = 153269, slot = L['1h_axe']})
     }
 })
-
 map.nodes[56901460] = RareElite({
     id = 126910,
     quest = 48720,
     rewards = {Achievement({id = 12078, criteria = 37619})}
 })
-
 map.nodes[57002780] = RareElite({
     id = 125497,
     quest = 48716,
@@ -189,7 +164,6 @@ map.nodes[57002780] = RareElite({
         Transmog({item = 153269, slot = L['1h_axe']})
     }
 })
-
 map.nodes[58903760] = RareElite({
     id = 124440,
     quest = 48714,
@@ -198,7 +172,6 @@ map.nodes[58903760] = RareElite({
         Transmog({item = 153315, slot = L['2h_sword']})
     }
 })
-
 map.nodes[61002980] = RareElite({
     id = 125498,
     quest = 48717,
@@ -207,7 +180,6 @@ map.nodes[61002980] = RareElite({
         Transmog({item = 153257, slot = L['1h_mace']})
     }
 })
-
 map.nodes[61405040] = RareElite({
     id = 126900,
     quest = 48718,
@@ -218,14 +190,12 @@ map.nodes[61405040] = RareElite({
         Transmog({item = 153309, slot = L['1h_mace']})
     }
 })
-
 map.nodes[66812841] = RareElite({
     id = 126908,
     quest = 48719,
     rewards = {Achievement({id = 12078, criteria = 37620})},
     pois = {POI({63912958})}
 })
-
 map.nodes[70204600] = RareElite({
     id = 126889,
     quest = 48710,
@@ -234,7 +204,6 @@ map.nodes[70204600] = RareElite({
         Transmog({item = 153292, slot = L['staff']})
     }
 })
-
 map.nodes[40205140] = Treasure({
     quest = 48747,
     requires = ns.requirement.Quest(47994),
@@ -244,14 +213,12 @@ map.nodes[40205140] = Treasure({
         Transmog({item = 153328, slot = L['dagger']})
     }
 })
-
 map.nodes[43400450] = Treasure({
     quest = 48743,
     requires = ns.requirement.Quest(47994),
     note = L['lightforged_warframe_treasure_note'],
     rewards = {Achievement({id = 12074, criteria = 37595})}
 })
-
 map.nodes[50603840] = Treasure({
     quest = 48744,
     requires = ns.requirement.Quest(47287),
@@ -261,7 +228,6 @@ map.nodes[50603840] = Treasure({
         Transmog({item = 153325, slot = L['shield']})
     }
 })
-
 map.nodes[62207120] = Treasure({
     quest = 48745,
     requires = ns.requirement.Quest(47287),
@@ -271,7 +237,6 @@ map.nodes[62207120] = Treasure({
         Transmog({item = 153286, slot = L['cloth']})
     }
 })
-
 map.nodes[40806980] = Treasure({
     quest = 49153,
     requires = ns.requirement.Quest(48107),
@@ -281,7 +246,6 @@ map.nodes[40806980] = Treasure({
         Transmog({item = 153281, slot = L['cloth']})
     }
 })
-
 map.nodes[62202240] = Treasure({
     quest = 49151,
     requires = ns.requirement.Quest(48107),
@@ -291,7 +255,6 @@ map.nodes[62202240] = Treasure({
         Transmog({item = 153282, slot = L['cloth']})
     }
 })
-
 map.nodes[70602730] = Treasure({
     quest = 49129,
     requires = ns.requirement.Quest(48107),
@@ -301,14 +264,12 @@ map.nodes[70602730] = Treasure({
         Transmog({item = 153280, slot = L['cloth']})
     }
 })
-
 map.nodes[27304010] = Treasure({
     quest = 48750,
     note = L['goblin_glider_treasure_note'],
     rewards = {Achievement({id = 12074, criteria = 37601})},
     pois = {POI({30204400}), Path({30204400, 27304010})}
 })
-
 map.nodes[43395443] = Treasure({
     quest = 48751,
     note = L['goblin_glider_treasure_note'],
@@ -318,7 +279,6 @@ map.nodes[43395443] = Treasure({
     },
     pois = {POI({45105310}), Path({45105310, 43395443})}
 })
-
 map.nodes[70305976] = Treasure({
     quest = 48748,
     note = L['goblin_glider_treasure_note'],
@@ -328,7 +288,6 @@ map.nodes[70305976] = Treasure({
     },
     pois = {POI({68075723}), Path({68075723, 70305976})}
 })
-
 map.nodes[57027686] = Treasure({
     quest = 48749,
     rewards = {
@@ -337,7 +296,6 @@ map.nodes[57027686] = Treasure({
     },
     pois = {POI({57087407}), Path({57087407, 57117525, 57627617, 57027686})}
 })
-
 local AECache = Class('AECache', Treasure, {
     group = ns.groups.ANCIENT_EREDAR_CACHE,
     label = L['ancient_eredar_cache'],
@@ -362,14 +320,12 @@ local AECache = Class('AECache', Treasure, {
         Transmog({item = 153272, slot = L['cloth']})
     }
 })
-
 local AEC1 = AECache({quest = 48346, icon = 'chest_pp'})
 local AEC2 = AECache({quest = 48350, icon = 'chest_yw'})
 local AEC3 = AECache({quest = 48351, icon = 'chest_bl'})
 local AEC4 = AECache({quest = 48362, icon = 'chest_rd'})
 local AEC5 = AECache({quest = 48357, icon = 'chest_gn'})
 local AEC6 = AECache({quest = 48371, icon = 'chest_tl'})
-
 map.nodes[47106250] = AEC1
 map.nodes[54905770] = AEC1
 map.nodes[52706180] = AEC1
@@ -453,17 +409,14 @@ map.nodes[51004780] = AEC6
 map.nodes[48704980] = AEC6
 map.nodes[50605580] = AEC6
 map.nodes[59305870] = AEC6
-
 local VSCache = Class('VSCache', Treasure, {
     group = ns.groups.VOID_SEEPED_CACHE,
     label = L['void_seeped_cache'],
     note = L['void_seeped_cache_note'],
     requires = ns.requirement.Quest(48107)
 })
-
 local VSC1 = VSCache({quest = 48361, icon = 'chest_pk'})
 local VSC2 = VSCache({quest = 49264, icon = 'chest_nv'})
-
 map.nodes[35403600] = VSC1
 map.nodes[37704230] = VSC1
 map.nodes[40504810] = VSC1
@@ -495,7 +448,6 @@ map.nodes[31602540] = VSC2
 map.nodes[33602380] = VSC2
 map.nodes[34102070] = VSC2
 map.nodes[32502140] = VSC2
-
 map.nodes[67604400] = ns.node.AnomalousAnimal(128013, 7)
 map.nodes[69805200] = ns.node.AnomalousAnimal(128014, 8)
 map.nodes[60007100] = ns.node.AnomalousAnimal(128015, 9)

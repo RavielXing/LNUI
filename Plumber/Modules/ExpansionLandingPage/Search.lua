@@ -1,27 +1,27 @@
 local _, addon = ...
 local API = addon.API;
 local LandingPageUtil = addon.LandingPageUtil;
-
 local ipairs = ipairs;
 local EL = CreateFrame("Frame");
-
 do
 	local strlen = string.len;
 	local StringTrim = API.StringTrim;
-
 	EL.minCharacters = 3;
 
 	function EL:Init()
 		local locale = GetLocale();
+
 		if locale == "zhCN" or locale == "zhTW" then
 			self.minCharacters = 2;
 		end
 	end
+
 	EL:Init()
 
 	function EL:GetValidTextForSearch(text)
 		text = StringTrim(text);
 		local valid = text and strlen(text) >= self.minCharacters;
+
 		return valid, text
 	end
 
@@ -31,6 +31,7 @@ do
 	end
 
 	function EL:OnSearchFinished()
+
 		if self.onSearchFinishedCallbacks then
 			for _, callback in ipairs(self.onSearchFinishedCallbacks) do
 				callback();
@@ -40,6 +41,7 @@ do
 
 	function EL:OnUpdate(elapsed)
 		self.t = self.t + elapsed;
+
 		if self.t > 0.6 then
 			self.t = 0;
 			self:SetScript("OnUpdate", nil);
@@ -57,6 +59,7 @@ do
 	end
 
 	function EL:AddOnSearchFinishedCallbacks(callback)
+
 		if not self.onSearchFinishedCallbacks then
 			self.onSearchFinishedCallbacks = {};
 		end
@@ -70,7 +73,6 @@ do
 		table.insert(self.onSearchFinishedCallbacks, callback);
 	end
 end
-
 do
 	local EJ_SetSearch = EJ_SetSearch;
 	local EJ_ClearSearch = EJ_ClearSearch;
@@ -92,7 +94,6 @@ do
 			local id, stype, difficultyID, instanceID, encounterID;
 			local numShown = math.min(total, 100);
 			results = {};
-
 			local uniqueEncounters = {};
 
 			for i = 1, numShown do
@@ -105,14 +106,18 @@ do
 					name = EJ_GetEncounterInfo(id);
 				elseif stype == 2 then
 					local cId, cName, _, cDisplayInfo;
+
 					for j = 1, 9 do
 						cId, cName, _, cDisplayInfo = EJ_GetCreatureInfo(j, encounterID);
+
 						if cId == id then
 							name = cName;
 							local encounterName = EJ_GetEncounterInfo(encounterID);
+
 							if encounterName then
 								name = encounterName;
 							end
+
 							break
 						end
 					end
@@ -151,7 +156,6 @@ do
 			local _, id, stype, difficultyID, instanceID, encounterID, journalInstanceID, isBoss;
 			local numShown = math.min(total, 100);
 			results = {};
-
 			local uniqueInstances = {};
 
 			for i = 1, numShown do
@@ -169,8 +173,10 @@ do
 					isBoss = true;
 				elseif stype == 2 then
 					local cId, cName, _, cDisplayInfo;
+
 					for j = 1, 9 do
 						cId, cName, _, cDisplayInfo = EJ_GetCreatureInfo(j, encounterID);
+
 						if cId == id then
 							bossName = cName;
 							_, _, _, _, _, journalInstanceID, _, instanceID = EJ_GetEncounterInfo(encounterID);
@@ -182,6 +188,7 @@ do
 
 				if isBoss then
 					local instanceName = EJ_GetInstanceInfo(journalInstanceID);
+
 					if instanceName then
 						name = instanceName;
 					end
@@ -220,6 +227,7 @@ do
 			self:OnSearchStart();
 		else
 			EJ_ClearSearch();
+
 			if EL.searchResultReceiver then
 				EL.searchResultReceiver:OnSearchComplete();
 			end
@@ -230,36 +238,46 @@ do
 
 	function ReceiverDummy:GetBosses(results)
 		local tbl;
+
 		if results then
 			local n = 0;
+
 			for k, v in ipairs(results) do
 				if v.isBoss then
 					n = n + 1;
 					v.instanceName = EJ_GetInstanceInfo(v.instanceID);
+
 					if not tbl then
 						tbl = {};
 					end
+
 					tbl[n] = v;
 				end
 			end
 		end
+
 		self.searchResultReceiver:OnSearchComplete(tbl);
 	end
 
 	function ReceiverDummy:GetInstances(results)
 		local tbl;
+
 		if results then
 			local n = 0;
+
 			for k, v in ipairs(results) do
 				if v.isInstance then
 					n = n + 1;
+
 					if not tbl then
 						tbl = {};
 					end
+
 					tbl[n] = v;
 				end
 			end
 		end
+
 		self.searchResultReceiver:OnSearchComplete(tbl);
 	end
 

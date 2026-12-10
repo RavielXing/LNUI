@@ -1,27 +1,20 @@
-
 local ADDON_NAME, ns = ...
 local Map = ns.Map
 local L = ns.locale
-
 local Rare = ns.node.Rare
 local Safari = ns.node.Safari
-
 local Transmog = ns.reward.Transmog
-
 local Path = ns.poi.Path
 local POI = ns.poi.POI
-
 local map = Map({id = 57, settings = true})
 local darnassus = Map({id = 89, settings = true})
 local shadowglen = Map({id = 460, settings = true})
-
 map.nodes[53004460] = Rare({
     id = 14432,
     rewards = {
         Transmog({item = 18610, type = L['1h_sword']})
     }
 })
-
 map.nodes[38803420] = Rare({
     id = 14431,
     rewards = {
@@ -29,14 +22,12 @@ map.nodes[38803420] = Rare({
     },
     pois = {Path({37003040, 38203340, 39403540, 39403540, 39603740})}
 })
-
 map.nodes[65605180] = Rare({
     id = 14428,
     rewards = {
         Transmog({item = 18611, type = L['leather']})
     }
 })
-
 map.nodes[54405260] = Safari.CrestedOwl({
     pois = {
         POI({
@@ -54,12 +45,10 @@ map.nodes[54405260] = Safari.CrestedOwl({
         })
     }
 })
-
 shadowglen.nodes[37807420] = Safari.CrestedOwl({
     parent = map.id,
     pois = {POI({37807420, 46004380})}
 })
-
 darnassus.nodes[41208160] = Safari.ElfinRabbit({
     parent = map.id,
     pois = {
@@ -69,7 +58,6 @@ darnassus.nodes[41208160] = Safari.ElfinRabbit({
         })
     }
 })
-
 map.nodes[49404740] = Safari.ElfinRabbit({
     pois = {
         POI({
@@ -78,7 +66,6 @@ map.nodes[49404740] = Safari.ElfinRabbit({
         })
     }
 })
-
 darnassus.nodes[61205100] = Safari.ForestMoth({
     parent = map.id,
     pois = {
@@ -88,11 +75,9 @@ darnassus.nodes[61205100] = Safari.ForestMoth({
         })
     }
 })
-
 map.nodes[61205100] = Safari.ForestMoth({
     pois = {POI({40603020, 56005400, 62005020})}
 })
-
 map.nodes[47002480] = Safari.RedTailedChipmunk({
     pois = {
         POI({
@@ -114,7 +99,6 @@ map.nodes[47002480] = Safari.RedTailedChipmunk({
         })
     }
 })
-
 darnassus.nodes[43607060] = Safari.RedTailedChipmunk({
     parent = map.id,
     pois = {
@@ -131,7 +115,6 @@ darnassus.nodes[43607060] = Safari.RedTailedChipmunk({
         })
     }
 })
-
 darnassus.nodes[39805800] = Safari.SmallFrog({
     pois = {
         POI({

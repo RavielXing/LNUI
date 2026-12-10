@@ -1,13 +1,12 @@
 local MAJOR_VERSION = "LibRangeCheck-3.0"
 local MINOR_VERSION = 39
-
 local lib, oldminor = LibStub:NewLibrary(MAJOR_VERSION, MINOR_VERSION)
+
 if not lib then
   return
 end
 
 local interfaceVersion = select(4, GetBuildInfo())
-
 local isRetail = WOW_PROJECT_ID == WOW_PROJECT_MAINLINE
 local isEra = WOW_PROJECT_ID == WOW_PROJECT_CLASSIC
 local isTBC = WOW_PROJECT_ID == WOW_PROJECT_BURNING_CRUSADE_CLASSIC
@@ -15,9 +14,7 @@ local isWrath = WOW_PROJECT_ID == WOW_PROJECT_WRATH_CLASSIC
 local isCata = WOW_PROJECT_ID == WOW_PROJECT_CATACLYSM_CLASSIC
 local isMists = WOW_PROJECT_ID == WOW_PROJECT_MISTS_CLASSIC
 local isForever = interfaceVersion >= 16000 and interfaceVersion < 20000
-
 local InCombatLockdownRestriction = function(unit) return InCombatLockdown() and not UnitCanAttack("player", unit) end
-
 local _G = _G
 local next = next
 local sort = sort
@@ -42,43 +39,52 @@ local UnitIsDeadOrGhost = UnitIsDeadOrGhost
 local CheckInteractDistance = CheckInteractDistance
 local IsSpellBookItemInRange = _G.IsSpellInRange or function(index, spellBank, unit)
   local result = C_Spell.IsSpellInRange(index, unit)
+
   if result == true then
     return 1
   elseif result == false then
     return 0
   end
+
   return nil
 end
+
 local spellTypes = {"SPELL", "FUTURESPELL", "PETACTION", "FLYOUT"}
 local GetSpellBookItemInfo = _G.GetSpellBookItemInfo or function(index, spellBank)
+
   if type(spellBank) == "string" then
     spellBank = (spellBank == "spell") and Enum.SpellBookSpellBank.Player or Enum.SpellBookSpellBank.Pet;
   end
+
   local info = C_SpellBook.GetSpellBookItemInfo(index, spellBank)
+
   if info and spellTypes[info.itemType or 0] then
     return spellTypes[info.itemType or 0] or "None", info.spellID, info
   end
 end
+
 local UnitClass = UnitClass
 local UnitRace = UnitRace
 local GetInventoryItemLink = GetInventoryItemLink
 local GetTime = GetTime
-
 local HandSlotId
+
 if C_PaperDollInfo and C_PaperDollInfo.GetInventorySlotInfo then
   HandSlotId = C_PaperDollInfo.GetInventorySlotInfo("HANDSSLOT")
 else
   HandSlotId = GetInventorySlotInfo("HANDSSLOT")
 end
+
 local math_floor = math.floor
 local UnitIsVisible = UnitIsVisible
-
 local GetSpellInfo = GetSpellInfo or function(spellID)
+
   if not spellID then
     return nil;
   end
 
   local spellInfo = C_Spell.GetSpellInfo(spellID);
+
   if spellInfo then
     return spellInfo.name, nil, spellInfo.iconID, spellInfo.castTime, spellInfo.minRange, spellInfo.maxRange, spellInfo.spellID, spellInfo.originalIconID;
   end
@@ -87,6 +93,7 @@ end
 local GetNumSpellTabs = GetNumSpellTabs or C_SpellBook.GetNumSpellBookSkillLines
 local GetSpellTabInfo = GetSpellTabInfo or function(index)
   local skillLineInfo = C_SpellBook.GetSpellBookSkillLineInfo(index);
+
   if skillLineInfo then
     return skillLineInfo.name,
         skillLineInfo.iconID,
@@ -101,12 +108,10 @@ end
 
 local UpdateDelay = 0.5
 local ItemRequestTimeout = 10.0
-
 local DefaultInteractList = {
   [3] = 8,
   [4] = 28,
 }
-
 local InteractLists = {
   Tauren = {
     [3] = 6,
@@ -117,7 +122,6 @@ local InteractLists = {
     [4] = 27,
   },
 }
-
 local MeleeRange = 2
 local FriendSpells, HarmSpells, ResSpells, PetSpells = {}, {}, {}, {}
 
@@ -126,22 +130,16 @@ for _, n in ipairs({ "EVOKER", "DEATHKNIGHT", "DEMONHUNTER", "DRUID", "HUNTER", 
 end
 
 tinsert(HarmSpells.EVOKER, 362969)
-
 tinsert(FriendSpells.EVOKER, 355913)
 tinsert(FriendSpells.EVOKER, 361469)
 tinsert(FriendSpells.EVOKER, 360823)
-
 tinsert(ResSpells.EVOKER, 361227)
-
 tinsert(HarmSpells.DEATHKNIGHT, 49576)
 tinsert(HarmSpells.DEATHKNIGHT, 47541)
-
 tinsert(ResSpells.DEATHKNIGHT, 61999)
-
 tinsert(HarmSpells.DEMONHUNTER, 185123)
 tinsert(HarmSpells.DEMONHUNTER, 183752)
 tinsert(HarmSpells.DEMONHUNTER, 204021)
-
 tinsert(FriendSpells.DRUID, 8936)
 tinsert(FriendSpells.DRUID, 774)
 tinsert(FriendSpells.DRUID, 2782)
@@ -157,10 +155,8 @@ tinsert(HarmSpells.DRUID, 6795)
 tinsert(HarmSpells.DRUID, 33786)
 tinsert(HarmSpells.DRUID, 22568)
 tinsert(HarmSpells.DRUID, 8921)
-
 tinsert(ResSpells.DRUID, 50769)
 tinsert(ResSpells.DRUID, 20484)
-
 tinsert(HarmSpells.HUNTER, 466930)
 tinsert(HarmSpells.HUNTER, 75)
 
@@ -169,7 +165,6 @@ if not isRetail then
 end
 
 tinsert(PetSpells.HUNTER, 136)
-
 tinsert(FriendSpells.MAGE, 1459)
 tinsert(FriendSpells.MAGE, 475)
 
@@ -184,18 +179,14 @@ tinsert(HarmSpells.MAGE, 118)
 tinsert(HarmSpells.MAGE, 116)
 tinsert(HarmSpells.MAGE, 133)
 tinsert(HarmSpells.MAGE, 44425)
-
 tinsert(FriendSpells.MONK, 115450)
 tinsert(FriendSpells.MONK, 115546)
 tinsert(FriendSpells.MONK, 116670)
-
 tinsert(HarmSpells.MONK, 115546)
 tinsert(HarmSpells.MONK, 115078)
 tinsert(HarmSpells.MONK, 100780)
 tinsert(HarmSpells.MONK, 117952)
-
 tinsert(ResSpells.MONK, 115178)
-
 tinsert(FriendSpells.PALADIN, 19750)
 tinsert(FriendSpells.PALADIN, 85673)
 tinsert(FriendSpells.PALADIN, 4987)
@@ -219,7 +210,6 @@ tinsert(HarmSpells.PALADIN, 62124)
 tinsert(HarmSpells.PALADIN, 183218)
 tinsert(HarmSpells.PALADIN, 20271)
 tinsert(HarmSpells.PALADIN, 20473)
-
 tinsert(ResSpells.PALADIN, 7328)
 
 if isRetail then
@@ -231,11 +221,12 @@ end
 
 tinsert(FriendSpells.PRIEST, 527)
 tinsert(FriendSpells.PRIEST, 2061)
-
 tinsert(HarmSpells.PRIEST, 589)
+
 if isEra or isForever then
   tinsert(HarmSpells.PRIEST, 18807)
 end
+
 tinsert(HarmSpells.PRIEST, 8092)
 tinsert(HarmSpells.PRIEST, 585)
 tinsert(HarmSpells.PRIEST, 5019)
@@ -258,7 +249,6 @@ tinsert(HarmSpells.ROGUE, 36554)
 tinsert(HarmSpells.ROGUE, 185763)
 tinsert(HarmSpells.ROGUE, 2094)
 tinsert(HarmSpells.ROGUE, 921)
-
 tinsert(FriendSpells.SHAMAN, 546)
 tinsert(FriendSpells.SHAMAN, 8004)
 tinsert(FriendSpells.SHAMAN, 188070)
@@ -281,7 +271,6 @@ if not isRetail then
 end
 
 tinsert(ResSpells.SHAMAN, 2008)
-
 tinsert(HarmSpells.WARRIOR, 355)
 tinsert(HarmSpells.WARRIOR, 5246)
 tinsert(HarmSpells.WARRIOR, 100)
@@ -295,6 +284,7 @@ if isEra or isForever then
 else
   tinsert(FriendSpells.WARLOCK, 20707)
 end
+
 tinsert(FriendSpells.WARLOCK, 5697)
 
 if isRetail then
@@ -308,6 +298,7 @@ else
   tinsert(HarmSpells.WARLOCK, 18223)
   tinsert(HarmSpells.WARLOCK, 689)
 end
+
 if isEra or isForever then
   tinsert(HarmSpells.WARLOCK, 403677)
   tinsert(HarmSpells.WARLOCK, 426320)
@@ -322,8 +313,8 @@ if not isEra and not isForever then
 end
 
 tinsert(PetSpells.WARLOCK, 755)
-
 local FriendItems
+
 if isEra or isForever then
   FriendItems = {
     [5] = {
@@ -2017,6 +2008,7 @@ else
 end
 
 local HarmItems
+
 if isEra or isForever then
   HarmItems = {
     [5] = {
@@ -3643,15 +3635,17 @@ local cacheAllItems
 local friendItemRequests
 local harmItemRequests
 local lastUpdate = 0
-
 local checkers_Spell = setmetatable({}, {
   __index = function(t, spellIdx)
     local func = function(unit)
+
       if IsSpellBookItemInRange(spellIdx, BOOKTYPE_SPELL, unit) == 1 then
         return true
       end
     end
+
     t[spellIdx] = func
+
     return func
   end,
 })
@@ -3659,42 +3653,52 @@ local checkers_SpellWithMin = {}
 local checkers_Item = setmetatable({}, {
   __index = function(t, item)
     local func = function(unit, skipInCombatCheck)
+
       if not skipInCombatCheck and InCombatLockdownRestriction(unit) then
         return nil
       else
         return C_Item.IsItemInRange(item, unit) or nil
       end
     end
+
     t[item] = func
+
     return func
   end,
 })
 local checkers_Interact = setmetatable({}, {
   __index = function(t, index)
     local func = function(unit, skipInCombatCheck)
+
       if not skipInCombatCheck and InCombatLockdownRestriction(unit) then
         return nil
       else
         return CheckInteractDistance(unit, index) and true or false
       end
     end
+
     t[index] = func
+
     return func
   end,
 })
 
 local function copyTable(src, dst)
+
   if type(dst) ~= "table" then
     dst = {}
   end
+
   if type(src) == "table" then
     for k, v in pairs(src) do
       if type(v) == "table" then
         v = copyTable(v, dst[k])
       end
+
       dst[k] = v
     end
   end
+
   return dst
 end
 
@@ -3707,20 +3711,26 @@ end
 
 local function getNumSpells()
   local _, _, offset, numSpells = GetSpellTabInfo(GetNumSpellTabs())
+
   if not offset or not numSpells then
     return 0
   end
+
   return offset + numSpells
 end
 
 local function findSpellIdx(spellName)
+
   if not spellName or spellName == "" then
     return nil
   end
+
   for i = 1, getNumSpells() do
     local spell = GetSpellBookItemName(i, BOOKTYPE_SPELL)
+
     if spell == spellName then
       local spellType, spellID, spellInfo = GetSpellBookItemInfo(i, BOOKTYPE_SPELL)
+
       if spellInfo then
         if Enum.SpellBookItemType and spellInfo.itemType == Enum.SpellBookItemType.Spell and not spellInfo.isOffSpec then
           return spellID
@@ -3730,10 +3740,12 @@ local function findSpellIdx(spellName)
       end
     end
   end
+
   return nil
 end
 
 local function fixRange(range)
+
   if range then
     return math_floor(range + 0.5)
   end
@@ -3741,17 +3753,21 @@ end
 
 local function getSpellData(sid)
   local name, _, _, _, minRange, range = GetSpellInfo(sid)
+
   return name, fixRange(minRange), fixRange(range), findSpellIdx(name)
 end
 
 local function findMinRangeChecker(origMinRange, origRange, spellList, interactLists)
+
   for i = 1, #spellList do
     local sid = spellList[i]
     local name, minRange, range, spellIdx = getSpellData(sid)
+
     if range and spellIdx and origMinRange <= range and range <= origRange and minRange == 0 then
       return checkers_Spell[spellIdx]
     end
   end
+
   for index, range in pairs(interactLists) do
     if origMinRange <= range and range <= origRange then
       return checkers_Interact[index]
@@ -3761,44 +3777,57 @@ end
 
 local function getCheckerForSpellWithMinRange(spellIdx, minRange, range, spellList, interactLists)
   local checker = checkers_SpellWithMin[spellIdx]
+
   if checker then
     return checker
   end
+
   local minRangeChecker = findMinRangeChecker(minRange, range, spellList, interactLists)
+
   if minRangeChecker then
     checker = function(unit)
+
       if IsSpellBookItemInRange(spellIdx, BOOKTYPE_SPELL, unit) == 1 then
         return true
       elseif minRangeChecker(unit) then
         return true, true
       end
     end
+
     checkers_SpellWithMin[spellIdx] = checker
+
     return checker
   end
 end
 
 local function addChecker(t, range, minRange, checker, info)
   local rc = { ["range"] = range, ["minRange"] = minRange, ["checker"] = checker, ["info"] = info }
+
   for i = 1, #t do
     local v = t[i]
+
     if rc.range == v.range then
       return
     end
+
     if rc.range > v.range then
       tinsert(t, i, rc)
+
       return
     end
   end
+
   tinsert(t, rc)
 end
 
 local function createCheckerList(spellList, itemList, interactList)
   local res, resInCombat = {}, {}
+
   if itemList then
     for range, items in pairs(itemList) do
       for i = 1, #items do
         local item = items[i]
+
         if C_Item.IsItemDataCachedByID(item) and C_Item.GetItemInfo(item) then
           addChecker(res, range, nil, checkers_Item[item], "item:" .. item)
           break
@@ -3817,8 +3846,8 @@ local function createCheckerList(spellList, itemList, interactList)
     for i = 1, #spellList do
       local sid = spellList[i]
       local name, minRange, range, spellIdx = getSpellData(sid)
-      if spellIdx and range then
 
+      if spellIdx and range then
         if minRange == 0 then
           minRange = nil
         end
@@ -3829,6 +3858,7 @@ local function createCheckerList(spellList, itemList, interactList)
 
         if minRange then
           local checker = getCheckerForSpellWithMinRange(spellIdx, minRange, range, spellList, interactList)
+
           if checker then
             addChecker(res, range, minRange, checker, "spell:" .. sid .. ":" .. tostring(name))
             addChecker(resInCombat, range, minRange, checker, "spell:" .. sid .. ":" .. tostring(name))
@@ -3852,6 +3882,7 @@ end
 
 local function invalidateRangeCache(maxAge)
   local currentTime = GetTime()
+
   for k, v in pairs(rangeCache) do
     if v.updateTime + maxAge < currentTime then
       rangeCache[k] = nil
@@ -3861,15 +3892,18 @@ end
 
 local function getRangeWithCheckerList(unit, checkerList)
   local lo, hi = 1, #checkerList
+
   while lo <= hi do
     local mid = math_floor((lo + hi) / 2)
     local rc = checkerList[mid]
+
     if rc.checker(unit, true) then
       lo = mid + 1
     else
       hi = mid - 1
     end
   end
+
   if #checkerList == 0 then
     return nil, nil
   elseif lo > #checkerList then
@@ -3883,6 +3917,7 @@ end
 
 local function getRange(unit, noItems)
   local canAssist = UnitCanAssist("player", unit)
+
   if UnitIsDeadOrGhost(unit) then
     if canAssist then
       return getRangeWithCheckerList(unit, InCombatLockdownRestriction(unit) and lib.resRCInCombat or lib.resRC)
@@ -3896,6 +3931,7 @@ local function getRange(unit, noItems)
   elseif UnitIsUnit("pet", unit) then
     if InCombatLockdownRestriction(unit) then
       local minRange, maxRange = getRangeWithCheckerList(unit, noItems and lib.friendNoItemsRCInCombat or lib.friendRCInCombat)
+
       if minRange or maxRange then
         return minRange, maxRange
       else
@@ -3903,6 +3939,7 @@ local function getRange(unit, noItems)
       end
     else
       local minRange, maxRange = getRangeWithCheckerList(unit, noItems and lib.friendNoItemsRC or lib.friendRC)
+
       if minRange or maxRange then
         return minRange, maxRange
       else
@@ -3923,11 +3960,9 @@ end
 local function getCachedRange(unit, noItems, maxCacheAge)
   maxCacheAge = maxCacheAge or 0.1
   maxCacheAge = maxCacheAge > 1 and 1 or maxCacheAge
-
   local guid = UnitGUID(unit)
   local cacheKey = (issecretvalue(guid) and unit or guid) .. (noItems and "-1" or "-0")
   local cacheItem = rangeCache[cacheKey] or nil
-
   local currentTime = GetTime()
 
   if cacheItem and cacheItem.updateTime + maxCacheAge > currentTime then
@@ -3938,19 +3973,24 @@ local function getCachedRange(unit, noItems, maxCacheAge)
   result.minRange, result.maxRange = getRange(unit, noItems)
   result.updateTime = currentTime
   rangeCache[cacheKey] = result
+
   return result.minRange, result.maxRange
 end
 
 local function updateList(origList, newList)
+
   if #origList ~= #newList then
     wipe(origList)
     copyTable(newList, origList)
+
     return true
   end
+
   for i = 1, #origList do
     if origList[i].range ~= newList[i].range or origList[i].checker ~= newList[i].checker then
       wipe(origList)
       copyTable(newList, origList)
+
       return true
     end
   end
@@ -3959,36 +3999,47 @@ end
 local function updateCheckers(origList, origList2, newList, newList2)
   local changed = updateList(origList, newList)
   changed = updateList(origList2, newList2) or changed
+
   return changed
 end
 
 local function rcIterator(checkerList)
   local curr = #checkerList
+
   return function()
     local rc = checkerList[curr]
+
     if not rc then
       return nil
     end
+
     curr = curr - 1
+
     return rc.range, rc.checker
   end
 end
 
 local function getMinChecker(checkerList, range)
   local checker, checkerRange
+
   for i = 1, #checkerList do
     local rc = checkerList[i]
+
     if rc.range < range then
       return checker, checkerRange
     end
+
     checker, checkerRange = rc.checker, rc.range
   end
+
   return checker, checkerRange
 end
 
 local function getMaxChecker(checkerList, range)
+
   for i = 1, #checkerList do
     local rc = checkerList[i]
+
     if rc.range <= range then
       return rc.checker, rc.range
     end
@@ -3996,8 +4047,10 @@ local function getMaxChecker(checkerList, range)
 end
 
 local function getChecker(checkerList, range)
+
   for i = 1, #checkerList do
     local rc = checkerList[i]
+
     if rc.range == range then
       return rc.checker
     end
@@ -4010,13 +4063,17 @@ local function createSmartChecker(friendChecker, harmChecker, miscChecker)
   miscChecker = miscChecker or null
   friendChecker = friendChecker or miscChecker
   harmChecker = harmChecker or miscChecker
+
   return function(unit)
+
     if not UnitExists(unit) then
       return nil
     end
+
     if UnitIsDeadOrGhost(unit) then
       return miscChecker(unit)
     end
+
     if UnitCanAttack("player", unit) then
       return harmChecker(unit)
     elseif UnitCanAssist("player", unit) then
@@ -4028,6 +4085,7 @@ local function createSmartChecker(friendChecker, harmChecker, miscChecker)
 end
 
 local minItemChecker = function(item)
+
   if C_Item.GetItemInfo(item) then
     return function(unit)
       return C_Item.IsItemInRange(item, unit)
@@ -4051,62 +4109,74 @@ lib.friendNoItemsRC = createCheckerList(nil, nil, DefaultInteractList)
 lib.friendNoItemsRCInCombat = {}
 lib.harmNoItemsRC = createCheckerList(nil, nil, DefaultInteractList)
 lib.harmNoItemsRCInCombat = {}
-
 lib.failedItemRequests = {}
-
 lib.CHECKERS_CHANGED = "CHECKERS_CHANGED"
 lib.MeleeRange = MeleeRange
 
 function lib:findSpellIndex(spell)
+
   if type(spell) == "number" then
     spell = GetSpellInfo(spell)
   end
+
   return findSpellIdx(spell)
 end
 
 function lib:getRangeAsString(unit, checkVisible, showOutOfRange)
   local minRange, maxRange = self:getRange(unit, checkVisible)
+
   if not minRange then
     return nil
   end
+
   if not maxRange then
     return showOutOfRange and minRange .. " +" or nil
   end
+
   return minRange .. " - " .. maxRange
 end
 
 function lib:init(forced)
+
   if self.initialized and not forced then
     return
   end
+
   self.initialized = true
   local _, playerClass = UnitClass("player")
   local _, playerRace = UnitRace("player")
-
   local interactList = InteractLists[playerRace] or DefaultInteractList
   self.handSlotItem = GetInventoryItemLink("player", HandSlotId)
   local changed = false
+
   if updateCheckers(self.friendRC, self.friendRCInCombat, createCheckerList(FriendSpells[playerClass], FriendItems, interactList)) then
     changed = true
   end
+
   if updateCheckers(self.harmRC, self.harmRCInCombat, createCheckerList(HarmSpells[playerClass], HarmItems, interactList)) then
     changed = true
   end
+
   if updateCheckers(self.friendNoItemsRC, self.friendNoItemsRCInCombat, createCheckerList(FriendSpells[playerClass], nil, interactList)) then
     changed = true
   end
+
   if updateCheckers(self.harmNoItemsRC, self.harmNoItemsRCInCombat, createCheckerList(HarmSpells[playerClass], nil, interactList)) then
     changed = true
   end
+
   if updateCheckers(self.miscRC, self.miscRCInCombat, createCheckerList(nil, nil, interactList)) then
     changed = true
   end
+
   if updateCheckers(self.resRC, self.resRCInCombat, createCheckerList(ResSpells[playerClass], nil, interactList)) then
     changed = true
   end
+
   if updateCheckers(self.petRC, self.petRCInCombat, createCheckerList(PetSpells[playerClass], nil, interactList)) then
     changed = true
   end
+
   if changed and self.callbacks then
     self.callbacks:Fire(self.CHECKERS_CHANGED)
   end
@@ -4169,6 +4239,7 @@ function lib:GetMiscChecker(range, inCombat)
 end
 
 function lib:GetSmartMinChecker(range, inCombat)
+
   if inCombat then
     return createSmartChecker(getMinChecker(self.friendRCInCombat, range),
                               getMinChecker(self.harmRCInCombat, range),
@@ -4181,6 +4252,7 @@ function lib:GetSmartMinChecker(range, inCombat)
 end
 
 function lib:GetSmartMaxChecker(range, inCombat)
+
   if inCombat then
     return createSmartChecker(getMaxChecker(self.friendRCInCombat, range),
                               getMaxChecker(self.harmRCInCombat, range),
@@ -4193,6 +4265,7 @@ function lib:GetSmartMaxChecker(range, inCombat)
 end
 
 function lib:GetSmartChecker(range, fallback, inCombat)
+
   if inCombat then
     return createSmartChecker(getChecker(self.friendRCInCombat, range) or fallback,
                               getChecker(self.harmRCInCombat, range) or fallback,
@@ -4205,6 +4278,7 @@ function lib:GetSmartChecker(range, fallback, inCombat)
 end
 
 function lib:GetRange(unit, checkVisible, noItems, maxCacheAge)
+
   if not UnitExists(unit) then
     return nil
   end
@@ -4219,6 +4293,7 @@ end
 lib.getRange = lib.GetRange
 
 function lib:OnEvent(event, ...)
+
   if type(self[event]) == "function" then
     self[event](self, event, ...)
   end
@@ -4241,42 +4316,52 @@ function lib:SPELLS_CHANGED()
 end
 
 function lib:CVAR_UPDATE(_, cvar)
+
   if cvar == "ShowAllSpellRanks" then
     self:scheduleInit()
   end
 end
 
 function lib:UNIT_INVENTORY_CHANGED(event, unit)
+
   if self.initialized and unit == "player" and self.handSlotItem ~= GetInventoryItemLink("player", HandSlotId) then
     self:scheduleInit()
   end
 end
 
 function lib:UNIT_AURA(event, unit)
+
   if self.initialized and unit == "player" then
     self:scheduleAuraCheck()
   end
 end
 
 function lib:GET_ITEM_INFO_RECEIVED(event, item, success)
+
   if pendingItemRequest[item] then
     pendingItemRequest[item] = nil
     itemRequestTimeoutAt[item] = nil
+
     if not success then
       self.failedItemRequests[item] = true
     end
+
     lastUpdate = UpdateDelay
   end
 end
 
 function lib:processItemRequests(itemRequests)
+
   while true do
     local range, items = next(itemRequests)
+
     if not range then
       return
     end
+
     while true do
       local i, item = next(items)
+
       if not i then
         itemRequests[range] = nil
         break
@@ -4288,22 +4373,27 @@ function lib:processItemRequests(itemRequests)
         foundNewItems = true
         itemRequestTimeoutAt[item] = nil
         pendingItemRequest[item] = nil
+
         if not cacheAllItems then
           itemRequests[range] = nil
           break
         end
+
         tremove(items, i)
       elseif not itemRequestTimeoutAt[item] then
         itemRequestTimeoutAt[item] = GetTime() + ItemRequestTimeout
         pendingItemRequest[item] = true
+
         if not self.frame:IsEventRegistered("GET_ITEM_INFO_RECEIVED") then
           self.frame:RegisterEvent("GET_ITEM_INFO_RECEIVED")
         end
+
         return true
       elseif GetTime() >= itemRequestTimeoutAt[item] then
         if cacheAllItems then
           print(MAJOR_VERSION .. ": timeout for item: " .. tostring(item))
         end
+
         self.failedItemRequests[item] = true
         itemRequestTimeoutAt[item] = nil
         pendingItemRequest[item] = nil
@@ -4317,26 +4407,33 @@ end
 
 function lib:initialOnUpdate()
   self:init()
+
   if friendItemRequests then
     if self:processItemRequests(friendItemRequests) then
       return
     end
+
     friendItemRequests = nil
   end
+
   if harmItemRequests then
     if self:processItemRequests(harmItemRequests) then
       return
     end
+
     harmItemRequests = nil
   end
+
   if foundNewItems then
     self:init(true)
     foundNewItems = nil
   end
+
   if cacheAllItems then
     print(MAJOR_VERSION .. ": finished cache")
     cacheAllItems = nil
   end
+
   self.frame:Hide()
   self.frame:UnregisterEvent("GET_ITEM_INFO_RECEIVED")
 end
@@ -4353,10 +4450,10 @@ function lib:scheduleAuraCheck()
 end
 
 function lib:activate()
+
   if not self.frame then
     local frame = CreateFrame("Frame")
     self.frame = frame
-
     frame:RegisterEvent("CHARACTER_POINTS_CHANGED")
     frame:RegisterEvent("SPELLS_CHANGED")
 
@@ -4373,6 +4470,7 @@ function lib:activate()
     end
 
     local _, playerClass = UnitClass("player")
+
     if playerClass == "MAGE" or playerClass == "SHAMAN" then
       frame:RegisterUnitEvent("UNIT_INVENTORY_CHANGED", "player")
     end
@@ -4385,28 +4483,30 @@ function lib:activate()
   end
 
   initItemRequests()
-
   self.frame:SetScript("OnEvent", function(_, ...)
     self:OnEvent(...)
   end)
+
   self.frame:SetScript("OnUpdate", function(_, elapsed)
     lastUpdate = lastUpdate + elapsed
+
     if lastUpdate < UpdateDelay then
       return
     end
+
     lastUpdate = 0
     self:initialOnUpdate()
   end)
 
   self:scheduleInit()
 end
-
 do
   lib.RegisterCallback = lib.RegisterCallback
     or function(...)
       local CBH = LibStub("CallbackHandler-1.0")
       lib.RegisterCallback = nil
       lib.callbacks = CBH:New(lib)
+
       return lib.RegisterCallback(...)
     end
 end

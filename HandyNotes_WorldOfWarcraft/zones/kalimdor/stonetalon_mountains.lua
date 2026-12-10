@@ -1,16 +1,10 @@
-
 local ADDON_NAME, ns = ...
 local L = ns.locale
-
 local Rare = ns.node.Rare
 local Safari = ns.node.Safari
-
 local Transmog = ns.reward.Transmog
-
 local POI = ns.poi.POI
-
 local map = ns.Map({id = 65, settings = true})
-
 map.nodes[55604480] = Rare({
     id = 4015,
     rewards = {
@@ -18,7 +12,6 @@ map.nodes[55604480] = Rare({
         Transmog({item = 5752, type = L['dagger']})
     }
 })
-
 map.nodes[62206260] = Safari.AlpineChipmunk({
     pois = {
         POI({
@@ -37,7 +30,6 @@ map.nodes[62206260] = Safari.AlpineChipmunk({
         })
     }
 })
-
 map.nodes[62205280] = Safari.CoralSnake({
     pois = {
         POI({
@@ -57,7 +49,6 @@ map.nodes[62205280] = Safari.CoralSnake({
         })
     }
 })
-
 map.nodes[63006240] = Safari.MountainSkunk({
     pois = {
         POI({
@@ -68,7 +59,6 @@ map.nodes[63006240] = Safari.MountainSkunk({
         })
     }
 })
-
 map.nodes[65405740] = Safari.RabidNutVarmint5000({
     pois = {
         POI({
@@ -78,7 +68,6 @@ map.nodes[65405740] = Safari.RabidNutVarmint5000({
         })
     }
 })
-
 map.nodes[56207200] = Safari.Spider({
     pois = {
         POI({
@@ -87,7 +76,6 @@ map.nodes[56207200] = Safari.Spider({
         })
     }
 })
-
 map.nodes[56607460] = Safari.VenomspitterHatchling({
     pois = {
         POI({

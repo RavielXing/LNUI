@@ -1,27 +1,13 @@
 if not PossessActionBar then return end
-
---------------------------------------------------------------------------------
--- Possess bar
--- Handles the exit button for vehicles and taxis
---------------------------------------------------------------------------------
-
 local AddonName, Addon = ...
 local L = LibStub('AceLocale-3.0'):GetLocale(AddonName)
-
--- missing APIs in classic
 local POSSESS_CANCEL_SLOT = POSSESS_CANCEL_SLOT or 2
-
---------------------------------------------------------------------------------
--- Button setup
---------------------------------------------------------------------------------
 
 local function possessButton_OnClick(self)
     self:SetChecked(false)
 
     if UnitOnTaxi("player") then
         TaxiRequestEarlyLanding()
-
-        -- Show that the request for landing has been received.
         self.icon:SetDesaturated(true)
         self:SetChecked(true)
         self:Disable()
@@ -48,6 +34,7 @@ local function possessButton_OnEnter(self)
 end
 
 local function possessButton_OnLeave(self)
+
     if GameTooltip:IsOwned(self) then
         GameTooltip:Hide()
     end
@@ -57,7 +44,6 @@ local function possessButton_OnCreate(self)
     self:SetScript("OnClick", possessButton_OnClick)
     self:SetScript("OnEnter", possessButton_OnEnter)
     self:SetScript("OnLeave", possessButton_OnLeave)
-
     Addon.BindableButton:AddQuickBindingSupport(self)
 end
 
@@ -79,10 +65,6 @@ local function getOrCreatePossessButton(id)
 
     return button
 end
-
---------------------------------------------------------------------------------
--- Bar setup
---------------------------------------------------------------------------------
 
 local DominosPossessBar = Addon:CreateClass('Frame', Addon.ButtonBar)
 
@@ -110,15 +92,18 @@ function DominosPossessBar:CanSetShowStates()
 end
 
 function DominosPossessBar:GetDisplayConditions()
+
     if Addon:IsGameType("standard") then
         return '[canexitvehicle][possessbar]show;hide'
     end
 
     if Addon:IsGameType("tbc") then
         local eye = C_Spell.GetSpellInfo(126)
+
         if eye then
             return ('[pet:%s][canexitvehicle][possessbar]show;hide'):format(eye.name)
         end
+
         return '[canexitvehicle][possessbar]show;hide'
     end
 
@@ -135,7 +120,6 @@ end
 
 function DominosPossessBar:OnAttachButton(button)
     button:Show()
-
     Addon:GetModule('ButtonThemer'):Register(button, L.PossessBarDisplayName)
     Addon:GetModule('Tooltips'):Register(button)
 end
@@ -160,29 +144,20 @@ function DominosPossessBar:Update()
 
     icon:SetVertexColor(1, 1, 1)
     icon:SetDesaturated(false)
-
     button:SetChecked(false)
     button:Enable()
 end
 
--- export
 Addon.PossessBar = DominosPossessBar
-
---------------------------------------------------------------------------------
--- Module
---------------------------------------------------------------------------------
-
 local PossessBarModule = Addon:NewModule('PossessBar', 'AceEvent-3.0')
 
 function PossessBarModule:Load()
     self.bar = DominosPossessBar:New()
-
     self:RegisterEvent("UNIT_ENTERED_VEHICLE", "Update")
     self:RegisterEvent("UNIT_EXITED_VEHICLE", "Update")
     self:RegisterEvent("UPDATE_BONUS_ACTIONBAR", "Update")
     self:RegisterEvent("PLAYER_ENTERING_WORLD", "Update")
     self:RegisterEvent("VEHICLE_UPDATE", "Update")
-
     self:RegisterEvent("UPDATE_MULTI_CAST_ACTIONBAR", "Update")
     self:RegisterEvent("UPDATE_OVERRIDE_ACTIONBAR", "Update")
     self:RegisterEvent("UPDATE_POSSESS_BAR", "Update")
@@ -198,11 +173,10 @@ function PossessBarModule:Unload()
     end
 end
 
--- disable the possess bar and the leave button
 function PossessBarModule:OnFirstLoad()
     self.Update = Addon:Debounce(self.Update, 0.01, self)
-
     local possessBar = PossessActionBar
+
     if possessBar then
         (possessBar.HideBase or possessBar.Hide)(possessBar)
         possessBar:SetParent(Addon.ShadowUIParent)
@@ -216,6 +190,7 @@ function PossessBarModule:OnFirstLoad()
     end
 
     local leaveButton = MainMenuBarVehicleLeaveButton
+
     if leaveButton then
         (leaveButton.HideBase or leaveButton.Hide)(leaveButton)
         leaveButton:SetParent(Addon.ShadowUIParent)
@@ -224,6 +199,7 @@ function PossessBarModule:OnFirstLoad()
 end
 
 function PossessBarModule:Update()
+
     if self.bar then
         self.bar:Update()
     end

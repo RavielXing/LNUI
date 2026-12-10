@@ -1,27 +1,26 @@
 ﻿local addonName, addon = ...
-
 local WQT = addon.WQT;
-
 local _L = addon.loca;
 local _V = addon.variables;
 local _M = addon.mixins;
 local WQT_Profiles = addon.WQT_Profiles;
-
 local _;
-
 local _playerFaction = GetPlayerFactionGroup();
 WQT_ActiveGameTooltip = GameTooltip;
 
 local function slashcmd(msg)
 	local parts = {string.split(" ", msg)};
+
 	if (#parts > 0 and parts[1] == "debug") then
 		if (#parts > 1 and parts[2] == "ui") then
 			WQT_CallbackRegistry:TriggerEvent("WQT.DebugUIToggled");
+
 			return;
 		else
 			addon.debug = not addon.debug;
 			WQT_CallbackRegistry:TriggerEvent("WQT.DebugToggled", addon.debug);
 			print("WQT: debug", addon.debug and "enabled" or "disabled");
+
 			return;
 		end
 	end
@@ -43,10 +42,12 @@ end
 local function FilterTypesGeneralOnClick(data)
 	WQT:SetAllFilterTo(data.type, data.value, data.maskFunc);
 	WQT_CallbackRegistry:TriggerEvent("WQT.FiltersUpdated");
+
 	return MenuResponse.Refresh;
 end
 
 local function GenericFilterFlagChecked(data)
+
 	if (_V:IsFilterDisabledByCvar(data.id)) then
 		return false;
 	end
@@ -69,12 +70,12 @@ end
 local function AddFilterSubmenu(rootDescription, filterType)
 	rootDescription:CreateButton(CHECK_ALL, FilterTypesGeneralOnClick, { ["type"] = filterType, ["value"] = true});
 	rootDescription:CreateButton(UNCHECK_ALL, FilterTypesGeneralOnClick, { ["type"] = filterType, ["value"] = false});
-
 	local order = WQT.filterOrders[filterType]
-
 	local oldContentFilters = {};
+
 	for k, id in ipairs(order) do
 		local filterData = _V:GetFilter(filterType, id);
+
 		if (filterData) then
 			if (_V:FilterIsOldContent(filterType, id)) then
 				tinsert(oldContentFilters, filterData);
@@ -92,6 +93,7 @@ local function AddFilterSubmenu(rootDescription, filterType)
 
 	if (#oldContentFilters > 0) then
 		local otherSubmenu = rootDescription:CreateButton(OTHER);
+
 		for k, filterData in pairs(oldContentFilters) do
 			otherSubmenu:CreateCheckbox(filterData.label, GenericFilterFlagChecked, GenericFilterOnSelect, { ["type"] = filterType, ["id"] = filterData.id });
 		end
@@ -105,8 +107,10 @@ local function AddExpansionFactionsToMenu(rootDescription, expansionLevel)
 	local isCurrentExpansion = expansionLevel == LE_EXPANSION_LEVEL_CURRENT;
 
 	local function maskFunc(flagKey)
+
 		if (type(flagKey) == "number") then
 			local factionInfo = _V:GetFactionData(flagKey);
+
 			return factionInfo and factionInfo.expansion == expansionLevel;
 		else
 			return isCurrentExpansion;
@@ -120,6 +124,7 @@ local function AddExpansionFactionsToMenu(rootDescription, expansionLevel)
 		local isMatch = false;
 		local filterData = _V:GetFilter(filterType, id);
 		local factionInfo = type(id) == "number" and _V:GetFactionData(id) or nil;
+
 		if (factionInfo) then
 			isMatch = factionInfo.expansion == expansionLevel and (not factionInfo.playerFaction or factionInfo.playerFaction == _playerFaction);
 		else
@@ -144,6 +149,7 @@ local function FilterDropdownSetup(dropdown, rootDescription)
 		if (filterType == enumFilterType.faction) then
 			AddExpansionFactionsToMenu(subMenu, LE_EXPANSION_LEVEL_CURRENT);
 			local startExpansion = LE_EXPANSION_LEVEL_CURRENT - 1;
+
 			for i = startExpansion, LE_EXPANSION_LEGION, -1 do
 				local expansionName = _G["EXPANSION_NAME"..i] or UNKNOWN;
 				local warWithinSubMenu = subMenu:CreateButton(expansionName);
@@ -162,6 +168,7 @@ local function FilterDropdownSetup(dropdown, rootDescription)
 		WQT.settings.general.showDisliked = not WQT.settings.general.showDisliked;
 		WQT_CallbackRegistry:TriggerEvent("WQT.FiltersUpdated");
 	end
+
 	local uninterestedCB = rootDescription:CreateCheckbox(_L:Get("UNINTERESTED"), DDUninterededChecked, DDUninterededOnSelect);
 	AddBasicTooltipFunctionsToDropdownItem(uninterestedCB, _L:Get("UNINTERESTED"), _L:Get("UNINTERESTED_TT"));
 
@@ -179,6 +186,7 @@ local function FilterDropdownSetup(dropdown, rootDescription)
 			WQT_WorldQuestFrame.autoEmisarryId = nil;
 		end
 	end
+
 	local emissaryCB = rootDescription:CreateCheckbox(_L:Get("TYPE_EMISSARY"), DDEmissaryChecked, DDEmissaryOnSelect);
 	AddBasicTooltipFunctionsToDropdownItem(emissaryCB, _L:Get("TYPE_EMISSARY"), _L:Get("TYPE_EMISSARY_TT"));
 end
@@ -191,6 +199,7 @@ function WQT_SortingDataContainer:Init()
 end
 
 function WQT_SortingDataContainer:AddSortFunction(functionID, func)
+
 	if (self.sortFunctions[functionID]) then
 		error("Trying to add sort function to a ID that already exists: " .. functionID);
 	end
@@ -199,9 +208,11 @@ function WQT_SortingDataContainer:AddSortFunction(functionID, func)
 end
 
 function WQT_SortingDataContainer:AddSortOption(sortID, label, functionIDs)
+
 	if (type(functionIDs) ~= "table") then
 		error("functionIDs must be a table of function IDs");
 	end
+
 	if (self:GetSortOptionByID(sortID)) then
 		error("Trying to add sort function to an ID that already exists: " .. sortID);
 	end
@@ -217,7 +228,6 @@ function WQT_SortingDataContainer:AddSortOption(sortID, label, functionIDs)
 		label = label;
 		functionIDs = functionIDs;
 	};
-
 	tinsert(self.sortOptions, data);
 end
 
@@ -226,6 +236,7 @@ function WQT_SortingDataContainer:EnumerateOptions()
 end
 
 function WQT_SortingDataContainer:GetSortOptionByID(sortID)
+
 	for k, data in self:EnumerateOptions() do
 		if (data.sortID == sortID) then
 			return data;
@@ -237,13 +248,16 @@ end
 
 function WQT_SortingDataContainer:GetSortLabel(sortID)
 	local sortData = self:GetSortOptionByID(sortID);
+
 	return sortData and sortData.label or "Invalid Label";
 end
 
 function WQT_SortingDataContainer:SortQuests(sortID, questInfoA, questInfoB)
 	local sortData = self:GetSortOptionByID(sortID);
+
 	if (not sortData) then
 		WQT:DebugPrint("SortQuests - SortID not found:", sortID);
+
 		return false;
 	end
 
@@ -252,6 +266,7 @@ function WQT_SortingDataContainer:SortQuests(sortID, questInfoA, questInfoB)
 
 		if (sortFunction) then
 			local result = sortFunction(questInfoA, questInfoB);
+
 			if (result ~= nil) then
 				return result;
 			end
@@ -266,8 +281,8 @@ end
 function WQT:SetAllFilterTo(id, value, maskFunc)
 	local filter = WQT.settings.filters[id];
 	if (not filter) then return end;
-
 	local flags = filter.flags;
+
 	for k, v in pairs(flags) do
 		if(not maskFunc or maskFunc(k)) then
 			flags[k] = value;
@@ -288,6 +303,7 @@ function WQT:FilterIsWorldMapDisabled(filter)
 end
 
 function WQT:Sort_OnClick(self, sortID)
+
 	if (sortID and WQT.settings.general.sortBy ~= sortID) then
 		WQT.settings.general.sortBy = sortID;
 		WQT_CallbackRegistry:TriggerEvent("WQT.SortUpdated", sortID);
@@ -296,8 +312,8 @@ end
 
 function WQT:IsUsingFilterNr(id)
 	if not WQT.settings.filters[id] then return false end
-
 	local flags = WQT.settings.filters[id].flags;
+
 	for flagKey, flag in pairs(flags) do
 		if (WQT.settings.general.preciseFilters and flag) then
 			return true;
@@ -309,6 +325,7 @@ function WQT:IsUsingFilterNr(id)
 			return true;
 		end
 	end
+
 	return false;
 end
 
@@ -325,6 +342,7 @@ function WQT:IsFiltering()
 end
 
 function WQT:PassesAllFilters(questInfo)
+
 	if (WQT.settings.general.emissaryOnly or WQT_WorldQuestFrame.autoEmisarryId) then
 		return questInfo:IsCriteria(WQT.settings.general.bountySelectedOnly or WQT_WorldQuestFrame.autoEmisarryId);
 	end
@@ -339,8 +357,8 @@ function WQT:PassesAllFilters(questInfo)
 		if (not  WQT:IsFiltering()) then
 			return true;
 		end
-		local passesAll = true;
 
+		local passesAll = true;
 		if WQT:IsUsingFilterNr(enumFilterType.faction) then passesAll = passesAll and WQT:PassesFactionFilter(questInfo, true) end
 		if WQT:IsUsingFilterNr(enumFilterType.type) then passesAll = passesAll and WQT:PassesFlagId(enumFilterType.type, questInfo, true) end
 		if WQT:IsUsingFilterNr(enumFilterType.reward) then passesAll = passesAll and WQT:PassesFlagId(enumFilterType.reward, questInfo, true) end
@@ -396,14 +414,17 @@ function WQT:PassesFactionFilter(questInfo, checkPrecise)
 		if (factionNone and questInfo.factionID) then
 			return false;
 		end
+
 		if (factionOther and (not questInfo.factionID or not factionInfo.unknown)) then
 			return false;
 		end
+
 		for flagKey, value in pairs(flags) do
 			if (value and type(flagKey) == "number" and flagKey ~= questInfo.factionID) then
 				return false;
 			end
 		end
+
 		return true;
 	end
 
@@ -420,13 +441,14 @@ function WQT:PassesFlagId(filterType ,questInfo, checkPrecise)
 	local flags = WQT.settings.filters[filterType].flags
 	if not flags then return false; end
 	local tagInfo = questInfo:GetTagInfo();
-
 	local passesPrecise = true;
 
 	for flag, filterEnabled in pairs(flags) do
 		local func = _V:GetFilterFunction(filterType, flag)
+
 		if (func) then
 			local passed = func(questInfo, tagInfo)
+
 			if (passed) then
 				if (_V:IsFilterDisabledByCvar(flag)) then
 					return false;
@@ -434,7 +456,6 @@ function WQT:PassesFlagId(filterType ,questInfo, checkPrecise)
 			end
 
 			if (filterEnabled) then
-
 				if (WQT.settings.general.preciseFilters) then
 					passesPrecise = passesPrecise and passed;
 				elseif (passed) then
@@ -454,14 +475,17 @@ end
 function WQT:FilterIsEnabled(filterType, id)
 	local filters = WQT.settings.filters[filterType];
 	local result = false;
+
 	if (filters and filters.flags) then
 		result = filters.flags[id];
 	end
+
 	return result
 end
 
 function WQT:ToggleFilter(filterType, id)
 	local filters = WQT.settings.filters[filterType];
+
 	if (filters and filters.flags) then
 		filters.flags[id] = not filters.flags[id]
 	end
@@ -471,11 +495,10 @@ function WQT:OnInitialize()
 	local defaultSettings = _V:GetDefaultSettings();
 	self.db = LibStub("AceDB-3.0"):New("BWQDB", defaultSettings, true);
 	WQT_Profiles:InitSettings();
-
 	WQT.combatLockWarned = false;
-
 	local settingsVersion = WQT_Utils:GetSettingsVersion();
 	local currentVersion = WQT_Utils:GetAddonVersion();
+
 	if (settingsVersion < currentVersion) then
 		WQT.db.global.updateSeen = false;
 		WQT.db.global.versionCheck  = currentVersion;
@@ -483,15 +506,11 @@ function WQT:OnInitialize()
 
 	WQT.mapButtonsLib = LibStub("Krowi_WorldMapButtons-1.4");
 	self.mapButton = WQT.mapButtonsLib:Add("WQT_WorldMapButtonTemplate", "BUTTON");
-
 	self.tabLib = LibStub("LibWorldMapTabs");
 	self.tabLib:AddCustomTab(WQT_QuestMapTab);
 	self.contentFrame = self.tabLib:CreateContentFrameForTab(WQT_QuestMapTab);
-
 	self.pinDataProvider = CreateAndInitFromMixin(WQT_PinDataProvider);
-
 	self.sortDataContainer = CreateAndInitFromMixin(WQT_SortingDataContainer);
-
 	local SortFunctionTags = {
 		rewardType = "rewardType";
 		rewardQuality = "rewardQuality";
@@ -508,26 +527,29 @@ function WQT:OnInitialize()
 		numRewards = "numRewards";
 		searchMatch = "searchMatch";
 	}
-
 	do
 		local func = function(a, b)
 			local aType, aSubType = a:GetRewardType();
 			local bType, bSubType = b:GetRewardType();
+
 			if (aType and bType and aType ~= bType) then
 				if (aType == WQT_REWARDTYPE.none or bType == WQT_REWARDTYPE.none) then
 					return aType > bType;
 				end
+
 				return aType < bType;
 			elseif (aType == bType and aSubType and bSubType) then
 				return aSubType < bSubType;
 			end
 		end;
+
 		self.sortDataContainer:AddSortFunction(SortFunctionTags.rewardType, func);
 	end
 	do
 		local func = function(a, b)
 			local aQuality = a:GetRewardQuality();
 			local bQuality = b:GetRewardQuality();
+
 			if (not aQuality or not bQuality) then
 				return aQuality and not bQuality;
 			end
@@ -536,17 +558,21 @@ function WQT:OnInitialize()
 				return aQuality > bQuality;
 			end
 		end;
+
 		self.sortDataContainer:AddSortFunction(SortFunctionTags.rewardQuality, func);
 	end
 	do
 		local func = function(a, b)
+
 			if (a.time.seconds ~= b.time.seconds) then
 				if (a.time.seconds == 0 or b.time.seconds == 0) then
 					return a.time.seconds > 0;
 				end
+
 				return a.time.seconds < b.time.seconds;
 			end
 		end
+
 		self.sortDataContainer:AddSortFunction(SortFunctionTags.seconds, func);
 	end
 	do
@@ -558,61 +584,75 @@ function WQT:OnInitialize()
 				return amountA > amountB;
 			end
 		end
+
 		self.sortDataContainer:AddSortFunction(SortFunctionTags.rewardAmount, func);
 	end
 	do
 		local func = function(a, b)
 			local aId = a:GetRewardId();
 			local bId = b:GetRewardId();
+
 			if (aId and bId and aId ~= bId) then
 				return aId < bId;
 			end
 		end
+
 		self.sortDataContainer:AddSortFunction(SortFunctionTags.rewardId, func);
 	end
 	do
 		local func = function(a, b)
+
 			if (a.factionID ~= b.factionID) then
 				if (a.factionID == nil or b.factionID == nil) then
 					return a.factionID ~= nil;
 				end
+
 				local factionA = _V:GetFactionData(a.factionID);
 				local factionB = _V:GetFactionData(b.factionID);
+
 				return factionA.name < factionB.name;
 			end
 		end
+
 		self.sortDataContainer:AddSortFunction(SortFunctionTags.faction, func);
 	end
 	do
 		local func = function(a, b)
+
 			if (a.isBonusQuest ~= b.isBonusQuest) then
 				return not a.isBonusQuest;
 			end
 
 			local tagInfoA = a:GetTagInfo();
 			local tagInfoB = b:GetTagInfo();
+
 			if (tagInfoA and tagInfoB and tagInfoA.worldQuestType and tagInfoB.worldQuestType and tagInfoA.worldQuestType ~= tagInfoB.worldQuestType) then
 				return tagInfoA.worldQuestType > tagInfoB.worldQuestType;
 			end
 		end
+
 		self.sortDataContainer:AddSortFunction(SortFunctionTags.questType, func);
 	end
 	do
 		local func = function(a, b)
 			local tagInfoA = a:GetTagInfo();
 			local tagInfoB = b:GetTagInfo();
+
 			if (tagInfoA and tagInfoB and tagInfoA.quality and tagInfoB.quality and tagInfoA.quality ~= tagInfoB.quality) then
 				return tagInfoA.quality > tagInfoB.quality;
 			end
 		end
+
 		self.sortDataContainer:AddSortFunction(SortFunctionTags.questRarity, func);
 	end
 	do
 		local func = function(a, b)
+
 			if (a.title ~= b.title) then
 				return a.title < b.title;
 			end
 		end
+
 		self.sortDataContainer:AddSortFunction(SortFunctionTags.title, func);
 	end
 	do
@@ -621,10 +661,12 @@ function WQT:OnInitialize()
 			local tagInfoB = b:GetTagInfo();
 			local aIsElite = tagInfoA and tagInfoA.isElite;
 			local bIsElite = tagInfoB and tagInfoB.isElite;
+
 			if (aIsElite ~= bIsElite) then
 				return aIsElite and not bIsElite;
 			end
 		end
+
 		self.sortDataContainer:AddSortFunction(SortFunctionTags.elite, func);
 	end
 	do
@@ -633,12 +675,14 @@ function WQT:OnInitialize()
 			local bIsCriteria = b:IsCriteria(WQT.settings.general.bountySelectedOnly);
 			if (aIsCriteria ~= bIsCriteria) then return aIsCriteria and not bIsCriteria; end
 		end
+
 		self.sortDataContainer:AddSortFunction(SortFunctionTags.criteria, func);
 	end
 	do
 		local func = function(a, b)
 			local mapInfoA = _V:GetCachedMapInfo(a.mapID);
 			local mapInfoB = _V:GetCachedMapInfo(b.mapID);
+
 			if (not mapInfoA or not mapInfoB) then
 				return mapInfoA;
 			end
@@ -647,19 +691,23 @@ function WQT:OnInitialize()
 				if (mapInfoA.mapID == WorldMapFrame.mapID or mapInfoB.mapID == WorldMapFrame.mapID) then
 					return mapInfoA.mapID == WorldMapFrame.mapID;
 				end
+
 				return mapInfoA.name < mapInfoB.name;
 			end
 		end
+
 		self.sortDataContainer:AddSortFunction(SortFunctionTags.zone, func);
 	end
 	do
 		local func = function(a, b)
 			local aNumRewards = #a.rewardList;
 			local bNumRewards = #b.rewardList;
+
 			if (aNumRewards ~= bNumRewards) then
 				return aNumRewards > bNumRewards;
 			end
 		end
+
 		self.sortDataContainer:AddSortFunction(SortFunctionTags.numRewards, func);
 	end
 	do
@@ -667,39 +715,43 @@ function WQT:OnInitialize()
 			do
 				local aMatch = a:GetSearchTitleMatch();
 				local bMatch = b:GetSearchTitleMatch();
+
 				if (aMatch ~= bMatch) then
 					if (not aMatch or not bMatch) then
 						return aMatch ~= nil;
 					end
+
 					return aMatch < bMatch;
 				end
 			end
-
 			do
 				local aMatch = a:GetSearchZoneMatch();
 				local bMatch = b:GetSearchZoneMatch();
+
 				if (aMatch ~= bMatch) then
 					if (not aMatch or not bMatch) then
 						return aMatch ~= nil;
 					end
+
 					return aMatch < bMatch;
 				end
 			end
-
 			do
 				local aMatch = a:GetSearchFactionMatch();
 				local bMatch = b:GetSearchFactionMatch();
+
 				if (aMatch ~= bMatch) then
 					if (not aMatch or not bMatch) then
 						return aMatch ~= nil;
 					end
+
 					return aMatch < bMatch;
 				end
 			end
 		end
+
 		self.sortDataContainer:AddSortFunction(SortFunctionTags.searchMatch, func);
 	end
-
 	do
 		local functionTags = {
 			SortFunctionTags.rewardType;
@@ -817,11 +869,10 @@ function WQT:OnEnable()
 	if (self.settings.general.defaultTab) then
 		self.tabLib:SetDisplayMode(WQT_QuestMapTab.displayMode);
 	end
+
 	WQT_WorldQuestFrame.tabBeforeAnchor = WQT_WorldQuestFrame.selectedTab;
 	self.tabLib = nil;
-
 	WQT_SettingsFrame:Init();
-
 	WQT_Utils:LoadColors();
 
 	if (self.externals) then
@@ -837,13 +888,13 @@ function WQT:OnEnable()
 	end
 
 	WQT:UpdateActiveGameTooltip();
-
 	self.externals = nil;
 
 	if (self.callbacksWhenReady) then
 		for k, data in ipairs(self.callbacksWhenReady) do
 			data.callback(data.owner);
 		end
+
 		self.callbacksWhenReady = nil;
 	end
 
@@ -851,8 +902,10 @@ function WQT:OnEnable()
 end
 
 function WQT:CallbackWhenReady(callback, owner)
+
 	if (self.isReady) then
 		callback();
+
 		return;
 	end
 
@@ -866,7 +919,6 @@ function WQT:CallbackWhenReady(callback, owner)
 	}
 	table.insert(self.callbacksWhenReady, data);
 end
-
 do
 	local function IsSortSelected(sortID)
 		return WQT.settings.general.sortBy == sortID;
@@ -922,12 +974,14 @@ function _M.WQT_QuestLogSettingsButtonMixin:OnClick()
 end
 
 function _M.WQT_QuestLogSettingsButtonMixin:OnMouseDown()
+
 	if(not self.disabled) then
 		self.Icon:AdjustPointsOffset(1, -1);
 	end
 end
 
 function _M.WQT_QuestLogSettingsButtonMixin:OnMouseUp()
+
 	if(not self.disabled) then
 		self.Icon:AdjustPointsOffset(-1, 1);
 	end
@@ -987,10 +1041,13 @@ function _M.WQT_RewardDisplayMixin:UpdateRewards(questInfo, warmodeBonus)
 
 	for i = 1, #self.rewardFrames, 1 do
 		local rewardFrame = self:GetRewardFrame(i);
+
 		if (rewardFrame) then
 			local show = false;
+
 			if (i <= maxRewardsToShow) then
 				local rewardInfo = questInfo:GetReward(i);
+
 				if (rewardInfo) then
 					show = true;
 					rewardFrame.Icon:SetTexture(rewardInfo.texture);
@@ -998,11 +1055,12 @@ function _M.WQT_RewardDisplayMixin:UpdateRewards(questInfo, warmodeBonus)
 
 					if (rewardInfo.quality > 1) then
 						rewardFrame.QualityColor:Show()
-
 						local r, g, b = 1, 1, 1;
+
 						if (not isDisliked) then
 							r, g, b = C_Item.GetItemQualityColor(rewardInfo.quality);
 						end
+
 						rewardFrame.QualityColor:SetVertexColor(r, g, b);
 					else
 						rewardFrame.QualityColor:Hide()
@@ -1016,10 +1074,9 @@ function _M.WQT_RewardDisplayMixin:UpdateRewards(questInfo, warmodeBonus)
 					if (showAmount) then
 						rewardFrame.Amount:Show();
 						rewardFrame.AmountBG:Show();
-
 						rewardFrame.Amount:SetText(displayAmount);
-
 						local amountColor = _V:GetDefaultColor("fontWhite");
+
 						if (not isDisliked and WQT.settings.list.amountColors) then
 							amountColor = select(2, WQT_Utils:GetRewardTypeColorIDs(rewardInfo.type));
 						end
@@ -1028,9 +1085,11 @@ function _M.WQT_RewardDisplayMixin:UpdateRewards(questInfo, warmodeBonus)
 					end
 				end
 			end
+
 			if (show ~= rewardFrame:IsShown()) then
 				layoutChanged = true;
 			end
+
 			rewardFrame:SetShown(show);
 		end
 	end
@@ -1041,6 +1100,7 @@ end
 _M.WQT_ListButtonMixin = {}
 
 function _M.WQT_ListButtonMixin:ClearTimer()
+
 	if (self.timer) then
 		self.timer:Cancel();
 		self.timer = nil;
@@ -1099,6 +1159,7 @@ end
 
 function _M.WQT_ListButtonMixin:UpdateTime(...)
 	self:ClearTimer();
+
 	if ( not self.questInfo or not self:IsShown() or self.questInfo.seconds == 0) then
 		return false;
 	end
@@ -1111,22 +1172,22 @@ function _M.WQT_ListButtonMixin:UpdateTime(...)
 		timeFrame:Hide();
 	else
 		timeFrame:Show();
-
 		local enumTimeRemaining = _V:GetTimeRemainingEnum();
+
 		if (self.questInfo:IsDisliked() or (not WQT.settings.list.colorTime and category ~= enumTimeRemaining.critical)) then
 			color = _V:GetDefaultColor("fontWhite");
 		end
+
 		timeFrame:SetTextColor(color.r, color.g, color.b, 1);
 		timeFrame:SetText(timeString);
 	end
 
 	local zoneSeparator = self:GetZoneSeparator();
 	zoneSeparator:SetShown(self:GetZoneFontString():IsShown() and timeFrame:IsShown());
-
 	self:GetBottomRow():Layout();
-
 	local showingSecondary = WQT_Utils:GetSetting("list", "fullTime");
 	local timerInterval = WQT_Utils:TimeLeftToUpdateTime(seconds, showingSecondary);
+
 	if (timerInterval > 0) then
 		self.timer = C_Timer.NewTimer(timerInterval, function() self:UpdateTime() end);
 	end
@@ -1136,13 +1197,10 @@ function _M.WQT_ListButtonMixin:OnEnter()
 	if (not self.questInfo) then return; end
 	self.Highlight:Show();
 	WQT_WorldQuestFrame:ShowWorldmapHighlight(self.questInfo);
-
 	local difficultyColor = select(2, GetDifficultyColor(Enum.RelativeContentDifficulty.Fair));
 	local titleFS = self:GetTitleFontString();
 	titleFS:SetTextColor(difficultyColor.r, difficultyColor.g, difficultyColor.b);
-
 	self:ShowTooltip();
-
 	local isEnter = true;
 	WQT_CallbackRegistry:TriggerEvent("WQT.QuestListButtonMouseEnter", self.questInfo.questID, isEnter);
 end
@@ -1151,14 +1209,11 @@ function _M.WQT_ListButtonMixin:OnLeave()
 	self.Highlight:Hide();
 	WQT_WorldQuestFrame:HideWorldmapHighlight();
 	WQT_Utils:HideQuestTooltip(self);
-
 	local isDisliked = self.questInfo:IsDisliked();
 	self:SetAlpha(isDisliked and 0.75 or 1);
-
 	local difficultyColor = GetDifficultyColor(Enum.RelativeContentDifficulty.Fair);
 	local titleFS = self:GetTitleFontString();
 	titleFS:SetTextColor(difficultyColor.r, difficultyColor.g, difficultyColor.b);
-
 	local isEnter = true;
 	WQT_CallbackRegistry:TriggerEvent("WQT.QuestListButtonMouseEnter", self.questInfo.questID, not isEnter);
 end
@@ -1167,7 +1222,6 @@ function _M.WQT_ListButtonMixin:ShowTooltip()
 	local questInfo = self.questInfo;
 	if (not questInfo) then return; end
 	local style = _V:GetTooltipStyle("default");
-
 	WQT_Utils:ShowQuestTooltip(self, questInfo, style, 4, -self:GetHeight());
 end
 
@@ -1176,21 +1230,18 @@ function _M.WQT_ListButtonMixin:UpdateQuestType(questInfo)
 	local wasShown = typeFrame:IsShown();
 	local shouldShow = WQT.settings.list.typeIcon;
 	local needsLayout = wasShown ~= shouldShow;
-
 	typeFrame:SetShown(shouldShow);
+
 	if (shouldShow) then
 		local isDisliked = questInfo:IsDisliked();
 		typeFrame.Bg:SetDesaturated(isDisliked);
 		typeFrame.Texture:SetDesaturated(isDisliked);
 		typeFrame.Elite:SetDesaturated(isDisliked);
-
 		local isCriteria = questInfo:IsCriteria(WQT.settings.general.bountySelectedOnly);
 		local tagInfo = questInfo:GetTagInfo();
 		local isElite = tagInfo and tagInfo.isElite;
-
 		typeFrame.Texture:Show();
 		typeFrame.Elite:SetShown(isElite);
-
 		local atlasTexture, sizeX, sizeY = WQT_Utils:GetCachedTypeIconData(questInfo);
 		typeFrame.Texture:SetAtlas(atlasTexture);
 		typeFrame.Texture:SetSize(sizeX, sizeY);
@@ -1211,6 +1262,7 @@ function _M.WQT_ListButtonMixin:UpdateQuestType(questInfo)
 end
 
 function _M.WQT_ListButtonMixin:Update(questInfo, shouldShowZone)
+
 	if (self.questInfo ~= questInfo) then
 		self.TrackedBorder:Hide();
 		self.Highlight:Hide();
@@ -1221,11 +1273,10 @@ function _M.WQT_ListButtonMixin:Update(questInfo, shouldShowZone)
 	self:Show();
 	self.questInfo = questInfo;
 	self.questID = questInfo.questID;
-
 	local isDisliked = questInfo:IsDisliked();
 	self:SetAlpha(isDisliked and 0.75 or 1);
-
 	local title = questInfo.title or "Title Misisng";
+
 	if (not questInfo.isValid) then
 		title = "|cFFFF0000(Invalid) " .. title;
 	elseif (not questInfo.passedFilter) then
@@ -1236,14 +1287,14 @@ function _M.WQT_ListButtonMixin:Update(questInfo, shouldShowZone)
 
 	local titleFS = self:GetTitleFontString();
 	titleFS:SetText(title);
-
 	local isFavorite = questInfo:IsFavorite();
 	self.FavoriteBg:SetShown(isFavorite);
-
 	local showingZone = false;
 	local zoneName = "";
+
 	if (shouldShowZone and WQT.settings.list.showZone) then
 		local mapInfo = _V:GetCachedMapInfo(questInfo.mapID)
+
 		if (mapInfo) then
 			showingZone = true;
 			zoneName = mapInfo.name;
@@ -1255,7 +1306,6 @@ function _M.WQT_ListButtonMixin:Update(questInfo, shouldShowZone)
 	extraFrame:SetText(zoneName);
 	local zoneSeparator = self:GetZoneSeparator();
 	zoneSeparator:SetShown(showingZone and self:GetTimeFontString():IsShown());
-
 	local tagQuality = questInfo:GetTagInfoQuality();
 
 	if(tagQuality > 0) then
@@ -1264,11 +1314,11 @@ function _M.WQT_ListButtonMixin:Update(questInfo, shouldShowZone)
 	else
 		self.QualityBg:Hide();
 	end
-
 	do
 		local showWarBand = questInfo.hasWarbandBonus and WQT_Utils:GetSetting("list", "warbandIcon");
 		local warbandIcon = self:GetWarbandIcon();
 		warbandIcon:SetDesaturated(isDisliked);
+
 		if (showWarBand ~= warbandIcon:IsShown()) then
 			warbandIcon:SetShown(showWarBand);
 			needsLayoutUpdate = true;
@@ -1278,13 +1328,15 @@ function _M.WQT_ListButtonMixin:Update(questInfo, shouldShowZone)
 	local factionFrame = self:GetFactionFrame();
 	local showHighLight = self:IsMouseOver() or factionFrame:IsMouseOver() or (WQT_ListContainer.PoIHoverId and WQT_ListContainer.PoIHoverId == questInfo.questID)
 	self.Highlight:SetShown(showHighLight);
-
 	do
 		local shouldShow = WQT.settings.list.factionIcon;
+
 		if (shouldShow ~= factionFrame:IsShown()) then
 			needsLayoutUpdate = true;
 		end
+
 		factionFrame:SetShown(shouldShow);
+
 		if (shouldShow) then
 			local factionData = _V:GetFactionData(questInfo.factionID);
 			factionFrame.Icon:SetTexture(factionData.texture);
@@ -1295,16 +1347,17 @@ function _M.WQT_ListButtonMixin:Update(questInfo, shouldShowZone)
 	if (self:UpdateQuestType(questInfo)) then
 		needsLayoutUpdate = true;
 	end
-
 	do
 		local canWarmode = C_QuestLog.QuestCanHaveWarModeBonus(self.questID);
 		local rewardsFrame = self:GetRewardsFrame();
+
 		if(rewardsFrame:UpdateRewards(questInfo, canWarmode)) then
 			needsLayoutUpdate = true;
 		end
 	end
 
 	local isTracked = QuestUtils_IsQuestWatched(questInfo.questID);
+
 	if (isTracked) then
 		local isSuperTracked = questInfo.questID == C_SuperTrack.GetSuperTrackedQuestID();
 		self.TrackedBorder:Show();
@@ -1324,6 +1377,7 @@ _M.WQT_ScrollListMixin = {};
 
 function _M.WQT_ScrollListMixin:GetQuestScrollBox()
 	local borderContainer = self:GetBorderContainer();
+
 	return borderContainer.QuestScrollBox;
 end
 
@@ -1341,6 +1395,7 @@ end
 
 function _M.WQT_ScrollListMixin:GetFilterBar()
 	local borderContainer = self:GetBorderContainer();
+
 	return borderContainer.FilterBar;
 end
 
@@ -1350,35 +1405,38 @@ end
 
 function _M.WQT_ScrollListMixin:GetProgressBar()
 	local topBar = self:GetTopBar();
+
 	return topBar.ProgressBar;
 end
 
 function _M.WQT_ScrollListMixin:GetFilterDropdown()
 	local topBar = self:GetTopBar();
+
 	return topBar.FilterDropdown;
 end
 
 function _M.WQT_ScrollListMixin:GetSortDropdown()
 	local topBar = self:GetTopBar();
+
 	return topBar.SortDropdown;
 end
 
 function _M.WQT_ScrollListMixin:GetSearchToggle()
 	local topBar = self:GetTopBar();
+
 	return topBar.SearchToggle;
 end
 
 function _M.WQT_ScrollListMixin:GetSearchBox()
 	local topBar = self:GetTopBar();
+
 	return topBar.SearchBox;
 end
 
 function _M.WQT_ScrollListMixin:UpdateTopBar()
 	local searchEnabled = self:GetSearchToggle():GetChecked();
-
 	self:GetSearchBox():SetShown(searchEnabled);
 	self:GetFilterDropdown():SetShown(not searchEnabled);
-
 	self:GetTopBar():Layout();
 end
 
@@ -1391,15 +1449,16 @@ function _M.WQT_ScrollListMixin:OnLoad()
 	view:SetElementInitializer("WQT_QuestTemplate", function(button, elementData)
 		button:Update(elementData.questInfo, elementData.showZone);
 	end);
+
 	view:SetElementResetter(function(button) button:ClearTimer(); end);
 	local questScrollBox = self:GetQuestScrollBox();
 	local scrollBar = self:GetScrollBar();
 	ScrollUtil.InitScrollBoxListWithScrollBar(questScrollBox, scrollBar, view);
-
 	local searchToggle = self:GetSearchToggle();
 	searchToggle:RegisterCallback(_M.WQT_CheckButtonMixin.Event.OnClick, function()
 			self:UpdateTopBar();
 			local searchBox = self:GetSearchBox();
+
 			if (searchToggle:GetChecked()) then
 				searchBox:SetFocus();
 			else
@@ -1407,17 +1466,14 @@ function _M.WQT_ScrollListMixin:OnLoad()
 				WQT:SetSearchString("");
 			end
 		end);
-	self:UpdateTopBar();
 
+	self:UpdateTopBar();
 	local sortDropDown = self:GetSortDropdown()
 	sortDropDown:SetDefaultText(UNKNOWN);
-
 	local filterDropDown = self:GetFilterDropdown();
 	filterDropDown.Text:SetPoint("TOP", 0, 1);
-
 	local borderFrame = self:GetBorderFrame();
 	borderFrame.TopDetail:Hide();
-
 	WQT:CallbackWhenReady(function()
 			sortDropDown:SetupMenu(WQT.SortDropdownSetup);
 			filterDropDown:SetupMenu(FilterDropdownSetup);
@@ -1432,14 +1488,12 @@ function _M.WQT_ScrollListMixin:OnLoad()
 				progressBar:SetAlpha(inProgress and 1 or 0);
 			end
 		, self);
-
 	WQT_CallbackRegistry:RegisterCallback(
 		"WQT.DataProvider.FilteredListUpdated"
 		,function()
 				self:UpdateQuestList();
 			end
 		, self);
-
 	WQT_CallbackRegistry:RegisterCallback("WQT.SettingChanged",
 		function(_, categoryID, tag)
 			if (categoryID == "QUESTLIST" or categoryID == "CUSTOM_COLORS_TIME" or categoryID == "CUSTOM_COLORS_AMOUNT" or categoryID == "CUSTOM_COLORS_RING"
@@ -1447,6 +1501,7 @@ function _M.WQT_ScrollListMixin:OnLoad()
 				self:DisplayQuestList();
 			end
 		end,
+
 		self);
 end
 
@@ -1454,13 +1509,13 @@ function _M.WQT_ScrollListMixin:UpdateFilterDisplay()
 	local isFiltering = WQT:IsFiltering();
 	local filterBar = self:GetFilterBar();
 	local borderContainer = self:GetBorderContainer();
-
 	filterBar:SetShown(isFiltering);
 	borderContainer:Layout();
-
 	filterBar.ClearButton:SetShown(isFiltering);
+
 	if (not isFiltering) then
 		filterBar.Text:SetText("");
+
 		return;
 	end
 
@@ -1468,6 +1523,7 @@ function _M.WQT_ScrollListMixin:UpdateFilterDisplay()
 
 	if (WQT.settings.general.emissaryOnly or WQT_WorldQuestFrame.autoEmisarryId) then
 		local text = _L:Get("TYPE_EMISSARY")
+
 		if WQT_WorldQuestFrame.autoEmisarryId then
 			text = GARRISON_TEMPORARY_CATEGORY_FORMAT:format(text);
 		end
@@ -1492,11 +1548,13 @@ function _M.WQT_ScrollListMixin:UpdateFilterDisplay()
 
 	local numHidden = 0;
 	local totalValid = 0;
+
 	for k, questInfo in WQT_WorldQuestFrame.dataProvider:EnumerateProcessedQuestList() do
 		if (questInfo.isValid and questInfo.hasRewardData) then
 			if (questInfo.passedFilter) then
 				numHidden = numHidden + 1;
 			end
+
 			totalValid = totalValid + 1;
 		end
 	end
@@ -1508,37 +1566,37 @@ end
 function _M.WQT_ScrollListMixin:UpdateQuestList()
 	local flightShown = (FlightMapFrame and FlightMapFrame:IsShown() or TaxiRouteMap:IsShown() );
 	local worldShown = WorldMapFrame:IsShown();
-
 	if (not (flightShown or worldShown)) then return end
 	self:DisplayQuestList();
 end
 
 function _M.WQT_ScrollListMixin:DisplayQuestList()
 	local shouldShowZone = WQT.settings.list.showZone;
-
 	local newDataProvider = CreateDataProvider();
 
 	for index, questInfo in WQT_WorldQuestFrame.dataProvider:EnumerateProcessedQuestList() do
 		if (questInfo.passedFilter or addon.debug) then
-			newDataProvider:Insert({questInfo = questInfo, showZone = shouldShowZone});
+			newDataProvider:Insert({index = index, questInfo = questInfo, showZone = shouldShowZone});
 		end
 	end
 
 	local questScrollBox = self:GetQuestScrollBox();
 	questScrollBox:SetDataProvider(newDataProvider, ScrollBoxConstants.RetainScrollPosition);
-
 	self:UpdateBackground();
 	self:UpdateFilterDisplay();
 end
 
 function _M.WQT_ScrollListMixin:UpdateBackground()
 	local backgroundAlpha = 1;
+
 	if (WorldMapFrame:IsShown() and WQT_WorldMapContainer:IsShown()) then
 		backgroundAlpha = 0.75;
 	end
+
 	WQT_ListContainer.Background:SetAlpha(backgroundAlpha);
 	WQT_SettingsFrame.Background:SetAlpha(backgroundAlpha);
 	local scrollBoxDataProvider = self:GetQuestScrollBox():GetDataProvider();
+
 	if (not scrollBoxDataProvider or scrollBoxDataProvider:IsEmpty()) then
 		WQT_ListContainer.Background:SetAtlas("QuestLog-empty-quest-background", true);
 	else
@@ -1553,6 +1611,7 @@ function _M.WQT_ScrollListMixin:ScrollFrameSetEnabled(enabled)
 	self:EnableMouse(enabled);
 	self:EnableMouseWheel(enabled);
 	local buttons = self.buttons;
+
 	for k, button in ipairs(buttons) do
 		button:EnableMouse(enabled);
 	end
@@ -1566,30 +1625,26 @@ end
 
 function _M.WQT_CoreMixin:ShowWorldmapHighlight(questInfo)
 	if (not WorldMapFrame:IsShown()) then return; end
-
 	local zoneID = questInfo.mapID;
 	local areaId = WorldMapFrame.mapID;
-
 	local mapInfo = _V:GetCachedMapInfo(zoneID);
-
 	if (not mapInfo) then return; end;
-
 	WorldMapFrame.ScrollContainer:GetMap():TriggerEvent("SetAreaLabel", MAP_AREA_LABEL_TYPE.POI, mapInfo.name);
 	self.resetLabel = true;
-
 	local coords = _V:GetMostRelevantMapCoordinates(zoneID, areaId);
 	if (not coords) then return; end;
-
 	WQT_MapZoneHightlight:SetParent(WorldMapFrame.ScrollContainer.Child);
 	WQT_MapZoneHightlight:ClearAllPoints();
 	WQT_MapZoneHightlight:SetPoint("Center", WorldMapFrame.ScrollContainer.Child, 0.5, 0.5);
 	WQT_MapZoneHightlight:SetFrameLevel(2009);
 	local fileDataID, atlasID, texPercentageX, texPercentageY, textureX, textureY, scrollChildX, scrollChildY = C_Map.GetMapHighlightInfoAtPosition(areaId, coords.x, coords.y);
+
 	if (fileDataID and fileDataID > 0) or (atlasID) then
 		WQT_MapZoneHightlight.Texture:SetTexCoord(0, texPercentageX, 0, texPercentageY);
 		local width = WorldMapFrame.ScrollContainer.Child:GetWidth();
 		local height = WorldMapFrame.ScrollContainer.Child:GetHeight();
 		WQT_MapZoneHightlight.Texture:ClearAllPoints();
+
 		if (atlasID) then
 			WQT_MapZoneHightlight.Texture:SetAtlas(atlasID, true, "TRILINEAR");
 			scrollChildX = ((scrollChildX + 0.5*textureX) - 0.5) * width;
@@ -1600,6 +1655,7 @@ function _M.WQT_CoreMixin:ShowWorldmapHighlight(questInfo)
 			WQT_MapZoneHightlight.Texture:SetTexture(fileDataID, nil, nil, "TRILINEAR");
 			textureX = textureX * width;
 			textureY = textureY * height;
+
 			if textureX > 0 and textureY > 0 then
 				scrollChildX = scrollChildX * width;
 				scrollChildY = -scrollChildY * height;
@@ -1615,6 +1671,7 @@ end
 
 function _M.WQT_CoreMixin:HideWorldmapHighlight()
 	WQT_MapZoneHightlight:Hide();
+
 	if (self.resetLabel) then
 		WorldMapFrame.ScrollContainer:GetMap():TriggerEvent("ClearAreaLabel", MAP_AREA_LABEL_TYPE.POI);
 		self.resetLabel = false;
@@ -1625,24 +1682,20 @@ function _M.WQT_CoreMixin:OnLoad()
 	self.WQT_Utils = WQT_Utils;
 	self.variables = addon.variables;
 	WQT_Profiles:OnLoad();
-
 	self.dataProvider = CreateAndInitFromMixin(WQT_DataProvider);
-
 	self.bountyCounterPool = CreateFramePool("FRAME", self, "WQT_BountyCounterTemplate");
-
 	self:SetFrameLevel(self:GetParent():GetFrameLevel()+4);
-
 	self.ExternalEvents = {};
 	self:RegisterEvent("PLAYER_REGEN_DISABLED");
 	self:RegisterEvent("PLAYER_REGEN_ENABLED");
-	self:RegisterEvent("PVP_TIMER_UPDATE");
+	self:RegisterEvent("PVP_TIMER_UPDATE"); 
 	self:RegisterEvent("ADDON_LOADED");
 	self:RegisterEvent("QUEST_WATCH_LIST_CHANGED");
 	self:RegisterEvent("SUPER_TRACKING_CHANGED");
 	self:RegisterEvent("TAXIMAP_OPENED");
 	self:RegisterEvent("PLAYER_LOGOUT");
-
 	self:SetScript("OnEvent", function(self, event, ...)
+
 			if (self[event]) then
 				self[event](self, ...);
 			elseif (not self.ExternalEvents[event]) then
@@ -1655,9 +1708,9 @@ function _M.WQT_CoreMixin:OnLoad()
 	SLASH_WQTSLASH1 = '/wqt';
 	SLASH_WQTSLASH2 = '/worldquesttab';
 	SlashCmdList["WQTSLASH"] = slashcmd
-
 	WQT_CallbackRegistry:RegisterCallback("WQT.SettingChanged",
 		function(_, categoryID, tag)
+
 			if (categoryID == "PROFILES") then
 				self:ApplyAllSettings();
 			elseif (tag == "BOUNTY_COUNTER") then
@@ -1667,38 +1720,39 @@ function _M.WQT_CoreMixin:OnLoad()
 				self:UpdateBountyCounters();
 			end
 		end,
-		self);
 
+		self);
 	WQT_CallbackRegistry:RegisterCallback("WQT.ChangePanelRequest",
 		function(_, panelID)
 			self:ChangePanel(panelID);
 		end,
-		self);
 
+		self);
 	EventRegistry:RegisterCallback(
 		"WorldMapOnShow",
 		function()
+
 			if (WQT_WorldQuestFrame.autoEmisarryId) then
 				WQT_WorldQuestFrame.autoEmisarryId = nil;
 				WQT_ListContainer:UpdateQuestList();
 			end
 		end,
-		self);
 
+		self);
 	EventRegistry:RegisterCallback(
 		"WorldMapOnHide",
 		function()
 			WQT_WorldQuestFrame:ChangePanel(_V.PanelIDEnum.Quests);
 		end,
-		self);
 
+		self);
 	EventRegistry:RegisterCallback(
 		"WorldMapMaximized",
 		function()
 			WQT_WorldQuestFrame:ChangePanel(_V.PanelIDEnum.Quests);
 		end,
-		self);
 
+		self);
 	EventRegistry:RegisterCallback(
 		"WorldMapMinimized",
 		function()
@@ -1706,8 +1760,8 @@ function _M.WQT_CoreMixin:OnLoad()
 			local topBar = self:GetQuestListFrame():GetTopBar();
 			topBar:Layout();
 		end,
-		self);
 
+		self);
 	local enumListAnchorType = _V:GetListAnchorTypeEnum();
 	hooksecurefunc(WorldMapFrame, "HandleUserActionToggleSelf", function()
 			if not WorldMapFrame:IsShown() then return end
@@ -1739,11 +1793,13 @@ function _M.WQT_CoreMixin:OnLoad()
 			end
 		end
 	end
+
 	if (worldMapFilter) then
 		hooksecurefunc(worldMapFilter, "OnSelection", function()
 				local questListFrame = self:GetQuestListFrame();
 				questListFrame:UpdateQuestList();
 			end);
+
 		self.worldMapFilter = worldMapFilter;
 	end
 
@@ -1754,13 +1810,14 @@ function _M.WQT_CoreMixin:OnLoad()
 		WQT_ListContainer:UpdateQuestList();
 	end)
 
-	hooksecurefunc(bountyBoard, "RefreshSelectedBounty", function()
+	hooksecurefunc(bountyBoard, "RefreshSelectedBounty", function() 
+
 		if (WQT.settings.general.bountyCounter) then
 			self:UpdateBountyCounters();
 		end
 	end)
 
-	hooksecurefunc(bountyBoard, "AnchorBountyTab", function(self, tab)
+	hooksecurefunc(bountyBoard, "AnchorBountyTab", function(self, tab) 
 		if (not WQT.settings.general.bountyCounter) then return end
 		local point, relativeTo, relativePoint, x, y = tab:GetPoint(1);
 		tab:SetPoint(point, relativeTo, relativePoint, x, y + 2);
@@ -1781,7 +1838,6 @@ function _M.WQT_CoreMixin:OnLoad()
 
 	hooksecurefunc("TaskPOI_OnLeave", function(self)
 			if (WQT.settings.pin.disablePoI) then return; end
-
 			WQT_ListContainer.PoIHoverId = -1;
 			WQT_ListContainer:UpdateQuestList(true);
 			self.notTracked = nil;
@@ -1816,6 +1872,7 @@ function _M.WQT_CoreMixin:UpdateBountyCounters()
 	end
 
 	local bountyBoard = WQT_Utils:GetOldBountyBoard();
+
 	for tab, v in bountyBoard.bountyTabPool:EnumerateActive() do
 		self:AddBountyCountersToTab(tab);
 	end
@@ -1823,6 +1880,7 @@ end
 
 function _M.WQT_CoreMixin:RepositionBountyTabs()
 	local bountyBoard = WQT_Utils:GetOldBountyBoard();
+
 	for tab, v in bountyBoard.bountyTabPool:EnumerateActive() do
 		bountyBoard:AnchorBountyTab(tab);
 	end
@@ -1835,23 +1893,24 @@ function _M.WQT_CoreMixin:AddBountyCountersToTab(tab)
 		tab.WQT_Reward = CreateFrame("FRAME", nil, tab, "WQT_MiniIconTemplate");
 		tab.WQT_Reward:SetPoint("CENTER", tab, "TOPRIGHT", -8, -7);
 	end
-	tab.WQT_Reward:Reset();
 
+	tab.WQT_Reward:Reset();
 	local bountyBoard = WQT_Utils:GetOldBountyBoard();
 	local bountyData = bountyBoard.bounties[tab.bountyIndex];
 
 	if (bountyData) then
 		local progress, goal = bountyBoard:CalculateBountySubObjectives(bountyData);
-
 		if (progress == goal) then return end;
 
 		if (settingBountyReward) then
 			local bountyQuestInfo = self.bountyInfo[bountyData.questID];
+
 			if (not bountyQuestInfo) then
 				bountyQuestInfo = WQT_Utils:QuestCreationFunc();
 				self.bountyInfo[bountyData.questID] = bountyQuestInfo;
 				bountyQuestInfo:Init(bountyData.questID);
 			end
+
 			bountyQuestInfo:LoadRewards();
 			tab.WQT_Reward:SetupRewardIcon(bountyQuestInfo:GetFirstNoneAzeriteType());
 			tab.WQT_Reward:SetScale(1.38);
@@ -1859,12 +1918,10 @@ function _M.WQT_CoreMixin:AddBountyCountersToTab(tab)
 
 		local offsetAngle = 32;
 		local startAngle = 270;
-
 		startAngle = startAngle - offsetAngle * (goal -1) /2
 
 		for i=1, goal do
 			local counter = self.bountyCounterPool:Acquire();
-
 			local x = cos(startAngle) * 16;
 			local y = sin(startAngle) * 16;
 			counter:SetPoint("CENTER", tab.Icon, "CENTER", x, y);
@@ -1884,10 +1941,10 @@ function _M.WQT_CoreMixin:AddBountyCountersToTab(tab)
 			startAngle = startAngle + offsetAngle;
 		end
 	end
-
 end
 
 function _M.WQT_CoreMixin:FilterClearButtonOnClick()
+
 	if WQT_WorldQuestFrame.autoEmisarryId then
 		WQT_WorldQuestFrame.autoEmisarryId = nil;
 	elseif WQT.settings.general.emissaryOnly then
@@ -1899,8 +1956,8 @@ function _M.WQT_CoreMixin:FilterClearButtonOnClick()
 		end
 
 		_V:EnableAllOfficialCvars();
-
 		local filterButton = WQT_Utils:GetWoldMapFilterButton();
+
 		if (filterButton) then
 			filterButton:RefreshFilterCounter();
 			filterButton:ValidateResetState();
@@ -1910,18 +1967,19 @@ function _M.WQT_CoreMixin:FilterClearButtonOnClick()
 	end
 
 	WQT.settings.general.showDisliked = true;
-
 	WQT_CallbackRegistry:TriggerEvent("WQT.FiltersUpdated");
 end
 
 function _M.WQT_CoreMixin:UnhookEvent(event, func)
 	local list = self.eventHooks[event];
+
 	if (list) then
 		list[func] = nil;
 	end
 end
 
 function _M.WQT_CoreMixin:ADDON_LOADED(loaded)
+
 	if (loaded == "Blizzard_FlightMap") then
 		WQT_FlightMapContainer:SetParent(FlightMapFrame);
 		WQT_FlightMapContainer:SetPoint("BOTTOMLEFT", FlightMapFrame, "BOTTOMRIGHT", -7, 0);
@@ -1969,6 +2027,7 @@ function _M.WQT_CoreMixin:TAXIMAP_OPENED(system)
 end
 
 function _M.WQT_CoreMixin:ChangePanel(panelID)
+
 	for k, panel in ipairs(self.panels) do
 		panel:SetShown(panel.panelID == panelID);
 	end
@@ -1976,6 +2035,7 @@ end
 
 function _M.WQT_CoreMixin:ChangeAnchorLocation(anchor)
 	local enumListAnchorType = _V:GetListAnchorTypeEnum();
+
 	if (self.anchor == enumListAnchorType.world) then
 		self.tabBeforeAnchor = self.selectedTab;
 	end
@@ -1985,9 +2045,7 @@ function _M.WQT_CoreMixin:ChangeAnchorLocation(anchor)
 	end
 
 	if (not anchor) then return end
-
 	self.anchor = anchor;
-
 	WQT_WorldMapContainer:Hide();
 	local showMapContainer = false;
 	WQT.mapButton:SetShown(anchor == enumListAnchorType.full);
@@ -2014,7 +2072,6 @@ function _M.WQT_CoreMixin:ChangeAnchorLocation(anchor)
 	end
 
 	WQT_WorldMapContainer:SetShown(showMapContainer);
-
 	WQT_CallbackRegistry:TriggerEvent("WQT.CoreFrame.AnchorUpdated", anchor);
 end
 
@@ -2037,13 +2094,13 @@ function WQT_ConstrainedChildMixin:OnDragStart()
 	local x, y = GetCursorPosition();
 	x = x / scale;
 	y = y / scale;
-
 	self.dragMouseOffset.x = x - fx;
 	self.dragMouseOffset.y = y - fy;
 	self.isBeingDragged = true;
 end
 
 function WQT_ConstrainedChildMixin:OnDragStop()
+
 	if(self.isBeingDragged) then
 		self.isBeingDragged = false;
 		self:StopMovingOrSizing()
@@ -2058,6 +2115,7 @@ function WQT_ConstrainedChildMixin:OnDragStop()
 end
 
 function WQT_ConstrainedChildMixin:OnUpdate()
+
 	if (self.isBeingDragged) then
 		self:ConstrainPosition();
 	end
@@ -2070,7 +2128,6 @@ function WQT_ConstrainedChildMixin:LinkSettings(settings)
 end
 
 function WQT_ConstrainedChildMixin:ConstrainPosition()
-
 	local parent = self:GetParent();
 	local l1, b1, w1, h1 = self:GetRect();
 	local l2, b2, w2, h2 = parent:GetRect();
@@ -2089,18 +2146,22 @@ function WQT_ConstrainedChildMixin:ConstrainPosition()
 	local right = (l2+w2) - (l1+w1) - self.margins.right;
 	local top = (b2+h2) - (b1+h1) - self.margins.top;
 	local SetConstrainedPos = false;
+
 	if (left < self.margins.left) then
 		left = self.margins.left;
 		SetConstrainedPos = true;
 	end
+
 	if (bottom < self.margins.bottom) then
 		bottom = self.margins.bottom;
 		SetConstrainedPos = true;
 	end
+
 	if (right < 0) then
 		left = (w2-w1 - self.margins.right);
 		SetConstrainedPos = true;
 	end
+
 	if (top < 0) then
 		bottom = (h2-h1 - self.margins.top);
 		SetConstrainedPos = true;
@@ -2108,17 +2169,18 @@ function WQT_ConstrainedChildMixin:ConstrainPosition()
 
 	local anchorH = "LEFT";
 	local anchorV = "BOTTOM";
+
 	if (left + w1/2 >= w2/2) then
 		anchorH = "RIGHT";
 		left = left - w2 + w1;
 	end
+
 	if (bottom + h1/2 >= h2/2) then
 		anchorV = "TOP";
 		bottom = bottom - h2 + h1;
 	end
 
 	local anchor = anchorV .. anchorH;
-
 	self.anchor = anchor;
 	self.left = left;
 	self.bottom = bottom;
@@ -2142,6 +2204,7 @@ function _M.WQT_FullscreenMapContainer:OnLoad()
 		GameTooltip_SetTitle(tooltip, _L:Get("CONTAINER_DRAG"));
 		GameTooltip_AddNormalLine(tooltip, _L:Get("CONTAINER_DRAG_TT"), true);
 	end
+
 	self.DragFrame:SetTooltip(TooltipFunc);
 end
 
@@ -2169,6 +2232,7 @@ function _M.WQT_PanelCloseButtonMixin:OnLeave()
 end
 
 function _M.WQT_PanelCloseButtonMixin:OnMouseDown()
+
 	if self:IsEnabled() then
 		self.texture:AdjustPointsOffset(1, -1);
 	end
@@ -2179,7 +2243,6 @@ function _M.WQT_PanelCloseButtonMixin:OnMouseUp()
 end
 
 _M.WQT_CheckButtonMixin = CreateFromMixins(WowStyle2IconButtonMixin, CallbackRegistryMixin, _M.WQT_TooltipMixin);
-
 _M.WQT_CheckButtonMixin:GenerateCallbackEvents(
 	{
 		"OnClick";
@@ -2189,7 +2252,6 @@ _M.WQT_CheckButtonMixin:GenerateCallbackEvents(
 function _M.WQT_CheckButtonMixin:OnLoad()
 	WowStyle2IconButtonMixin.OnLoad(self);
 	CallbackRegistryMixin.OnLoad(self);
-
 	local x, y = 2, -1;
 	self:SetDisplacedRegions(x, y, self.Icon, self.Highlight);
 end
@@ -2200,13 +2262,16 @@ function _M.WQT_CheckButtonMixin:OnButtonStateChanged()
 	local alpha = self:GetIconHighlighted() and 1 or 0.5;
 	alpha = 1;
 	local saturation = self:GetIconHighlighted() and 1 or 0.5;
+
 	if (self.disabledAtlas) then
 		icon = self:IsEnabled() and self.normalAtlas or self.disabledAtlas;
 	end
+
 	self.Icon:SetAtlas(icon, useAtlasSize);
 	self.Highlight:SetAtlas(icon, useAtlasSize);
 	self.Icon:SetVertexColor(saturation, saturation, saturation);
 	self.Icon:SetAlpha(alpha);
+
 	if (not useAtlasSize) then
 		self.Icon:SetSize(self.iconWidth, self.iconHeight);
 		self.Highlight:SetSize(self.iconWidth, self.iconHeight);
@@ -2218,11 +2283,13 @@ function _M.WQT_CheckButtonMixin:GetIconHighlighted()
 end
 
 function _M.WQT_CheckButtonMixin:OnClick()
+
 	if (self:GetChecked()) then
 		PlaySound(MenuVariants.GetDropdownOpenSoundKit());
 	else
 		PlaySound(MenuVariants.GetDropdownCloseSoundKit());
 	end
+
 	self:OnButtonStateChanged();
 	self:TriggerEvent(_M.WQT_CheckButtonMixin.Event.OnClick);
 end

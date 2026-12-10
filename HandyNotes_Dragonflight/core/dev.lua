@@ -1,14 +1,11 @@
-
 local ADDON_NAME, ns = ...
 local L = ns.locale
-
 local plugins = 'HandyNotes_ZarPlugins'
 if _G[plugins] == nil then _G[plugins] = {} end
 _G[plugins][#_G[plugins] + 1] = ns
 
 local function BootstrapDevelopmentEnvironment()
     _G['HandyNotes_ZarPluginsDevelopment'] = true
-
     ns.options.args.GeneralTab.args.DevelopmentHeader = {
         type = 'header',
         name = L['options_dev_settings'],
@@ -42,14 +39,12 @@ local function BootstrapDevelopmentEnvironment()
         desc = L['options_toggle_show_debug_currency_desc'],
         order = 104
     }
-
     local QTFrame = CreateFrame('Frame', ADDON_NAME .. 'QT')
     local history = ns.GetDatabaseTable('quest_id_history')
     local lastCheck = GetTime()
     local quests = {}
     local changed = {}
     local max_quest_id = 100000
-
     local CurrencyFrame = CreateFrame('Frame', ADDON_NAME .. 'C')
     local c_lastCheck = GetTime()
     local c_history = ns.GetDatabaseTable('currency_id_history')
@@ -62,32 +57,38 @@ local function BootstrapDevelopmentEnvironment()
             for id = 65000, max_quest_id do
                 quests[id] = C_QuestLog.IsQuestFlaggedCompleted(id)
             end
+
             QTFrame:SetScript('OnUpdate', function()
+
                 if GetTime() - lastCheck > 5 and ns:GetOpt('show_debug_quest') then
                     for id = 65000, max_quest_id do
                         local s = C_QuestLog.IsQuestFlaggedCompleted(id)
+
                         if s ~= quests[id] then
                             changed[#changed + 1] = {time(), id, quests[id], s}
                             quests[id] = s
                         end
                     end
-                    if #changed <= 10 then
 
+                    if #changed <= 10 then
                         for i, args in ipairs(changed) do
                             table.insert(history, 1, args)
                             print('Quest', args[2], 'changed:', args[3], '=>',
                                 args[4])
                         end
                     end
+
                     if #history > 100 then
                         for i = #history, 101, -1 do
                             history[i] = nil
                         end
                     end
+
                     lastCheck = GetTime()
                     wipe(changed)
                 end
             end)
+
             print('Quest IDs are now being tracked')
         end)
     end
@@ -99,13 +100,16 @@ local function BootstrapDevelopmentEnvironment()
                 local c = C_CurrencyInfo.GetCurrencyInfo(id) or false
                 if c then currency[id] = c.quantity end
             end
+
             CurrencyFrame:SetScript('OnUpdate', function()
                 if GetTime() - c_lastCheck > 5 and
                     ns:GetOpt('show_debug_currency') then
                     for id = 1, 3000 do
                         local c = C_CurrencyInfo.GetCurrencyInfo(id) or false
+
                         if c then
                             local s = c.quantity
+
                             if s ~= currency[id] then
                                 c_changed[#c_changed + 1] = {
                                     time(), id, currency[id], s
@@ -126,10 +130,12 @@ local function BootstrapDevelopmentEnvironment()
                             c_history[i] = nil
                         end
                     end
+
                     c_lastCheck = GetTime()
                     wipe(c_changed)
                 end
             end)
+
             print('Currency changes are now being tracked')
         end)
     end
@@ -142,9 +148,12 @@ local function BootstrapDevelopmentEnvironment()
             IsLeftAltKeyDown() then
             if InCombatLockdown() then
                 print('Can\'t force display nodes in combat')
+
                 return
             end
+
             IQFrame:SetPropagateKeyboardInput(false)
+
             for i, _ns in ipairs(_G[plugins]) do
                 if not _ns.dev_force then
                     _ns.dev_force = true
@@ -155,10 +164,13 @@ local function BootstrapDevelopmentEnvironment()
             groupPins:GetNextActive():Hide()
         end
     end)
+
     IQFrame:SetScript('OnKeyUp', function(_, key)
+
         if key == 'LCTRL' or key == 'LALT' then
             if InCombatLockdown() then return end
             IQFrame:SetPropagateKeyboardInput(true)
+
             for i, _ns in ipairs(_G[plugins]) do
                 if _ns.dev_force then
                     _ns.dev_force = false
@@ -171,9 +183,11 @@ local function BootstrapDevelopmentEnvironment()
     end)
 
     SLASH_PETID1 = '/petid'
+
     SlashCmdList['PETID'] = function(name)
         if #name == 0 then return print('Usage: /petid NAME') end
         local petid = C_PetJournal.FindPetIDByName(name)
+
         if petid then
             print(name .. ': ' .. petid)
         else
@@ -182,24 +196,28 @@ local function BootstrapDevelopmentEnvironment()
     end
 
     SLASH_MOUNTID1 = '/mountid'
+
     SlashCmdList['MOUNTID'] = function(name)
         if #name == 0 then return print('Usage: /mountid NAME') end
+
         for i, m in ipairs(C_MountJournal.GetMountIDs()) do
             if (C_MountJournal.GetMountInfoByID(m) == name) then
                 return print(name .. ': ' .. m)
             end
         end
+
         print('NO MATCH FOR: /mountid ' .. name)
     end
-
 end
 
 _G[ADDON_NAME .. 'QuestHistory'] = function(count)
     local history = ns.GetDatabaseTable('quest_id_history')
     if #history == 0 then return print('Quest ID history is empty') end
+
     for i = 1, (count or 10) do
         if i > #history then break end
         local time, id, old, new, _
+
         if history[i][1] == 'Quest' then
             _, id, _, old, _, new = unpack(history[i])
             time = 'MISSING'
@@ -207,6 +225,7 @@ _G[ADDON_NAME .. 'QuestHistory'] = function(count)
             time, id, old, new = unpack(history[i])
             time = date('%H:%M:%S', time)
         end
+
         print(time, '::', id, '::', old, '=>', new)
     end
 end
@@ -214,9 +233,11 @@ end
 _G[ADDON_NAME .. 'CurrencyHistory'] = function(count)
     local c_history = ns.GetDatabaseTable('currency_id_history')
     if #c_history == 0 then return print('Currency history is empty') end
+
     for i = 1, (count or 10) do
         if i > #c_history then break end
         local time, id, old, new, _
+
         if c_history[i][1] == 'Currency' then
             _, id, _, old, _, new = unpack(c_history[i])
             time = 'MISSING'
@@ -224,17 +245,20 @@ _G[ADDON_NAME .. 'CurrencyHistory'] = function(count)
             time, id, old, new = unpack(c_history[i])
             time = date('%H:%M:%S', time)
         end
+
         print(time, '::', id, '::', old, '=>', new)
     end
 end
 
 local hidden = {}
 _G[ADDON_NAME .. 'RemovePins'] = function()
+
     for k, v in pairs(WorldMapFrame.pinPools) do
         if not hidden[k] then
             hidden[k] = true
             print('Removing pin template:', k)
             WorldMapFrame:RemoveAllPinsByTemplate(k)
+
             return
         end
     end
@@ -257,9 +281,11 @@ end
 
 _G[ADDON_NAME .. 'ScanQuestObjectives'] =
     function(start, end_)
+
         local function attemptObjectiveInfo(quest, index)
             local text, objectiveType, finished, fulfilled =
                 GetQuestObjectiveInfo(quest, index, true)
+
             if text or objectiveType or finished or fulfilled then
                 print(quest, index, text, objectiveType, finished, fulfilled)
             end

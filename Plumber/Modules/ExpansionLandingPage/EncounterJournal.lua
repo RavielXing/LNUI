@@ -3,14 +3,11 @@ local API = addon.API;
 local L = addon.L;
 local LandingPageUtil = addon.LandingPageUtil;
 local GetEncounterProgress = LandingPageUtil.GetEncounterProgress;
-
 local ipairs = ipairs;
 local tinsert = table.insert;
 local EJ_GetInstanceInfo = EJ_GetInstanceInfo;
 local EJ_GetEncounterInfoByIndex = EJ_GetEncounterInfoByIndex;
-
 local SHOW_LOOT = true;
-
 local JournalInstanceIDs = {};
 
 if addon.IS_MISTS then
@@ -24,12 +21,12 @@ end
 local RaidTab, LootContainer;
 local EncounterList = {};
 local InstanceXDungeonEncounters = {};
-
 addon.CallbackRegistry:Register("LandingPage.SetEncounterTabInfo", function(tabInfo)
 	if not tabInfo then return end;
 
 	if tabInfo.JournalInstanceIDs then
 		JournalInstanceIDs = tabInfo.JournalInstanceIDs;
+
 		if RaidTab and RaidTab:IsShown() then
 			RaidTab:FullUpdate();
 		end
@@ -37,6 +34,7 @@ addon.CallbackRegistry:Register("LandingPage.SetEncounterTabInfo", function(tabI
 
 	if tabInfo.showLoot ~= nil then
 		SHOW_LOOT = tabInfo.showLoot;
+
 		if RaidTab and RaidTab.LeftFrame then
 			RaidTab.LeftFrame:SetShown(SHOW_LOOT);
 		end
@@ -44,6 +42,7 @@ addon.CallbackRegistry:Register("LandingPage.SetEncounterTabInfo", function(tabI
 end);
 
 local function GetPlayerClassName(playerClassID, markYourClass)
+
 	if playerClassID == 0 then
 		return ALL_CLASSES
 	end
@@ -79,8 +78,10 @@ do
 	end
 
 	function ListButtonMixin:OnClick(button)
+
 		if self.isHeader then
 			local isCollapsed = self:ToggleCollapsed();
+
 			if isCollapsed then
 				LandingPageUtil.PlayUISound("CheckboxOff");
 			else
@@ -96,11 +97,13 @@ do
 	end
 
 	function ListButtonMixin:ToggleCollapsed()
+
 		if self.dataIndex and EncounterList[self.dataIndex] then
 			local isCollapsed = not EncounterList[self.dataIndex].isCollapsed;
 			EncounterList[self.dataIndex].isCollapsed = isCollapsed;
 			SetRaidCollapsed(EncounterList[self.dataIndex].mapID, isCollapsed);
 			RaidTab:RefreshList();
+
 			return isCollapsed
 		end
 	end
@@ -110,7 +113,6 @@ do
 		self.journalInstanceID = journalInstanceID;
 		self:SetHeader();
 		self.Name:SetText(name);
-
 		self:UpdateProgress();
 	end
 
@@ -120,11 +122,9 @@ do
 		self.journalEncounterID = journalEncounterID;
 		self.dungeonEncounterID = dungeonEncounterID;
 		self:SetEntry();
-
 		self.Icon:Hide();
 		self.Name:SetText(name);
 		self:Layout();
-
 		self:UpdateProgress();
 	end
 
@@ -138,6 +138,7 @@ do
 
 	function ListButtonMixin:UpdateProgress()
 		self:HideProgress();
+
 		if self.mapID then
 			if self.isHeader then
 				if self.isCollapsed and InstanceXDungeonEncounters[self.mapID] then
@@ -152,12 +153,15 @@ do
 	function ListButtonMixin:UpdateEncounterProgress()
 		local progress = GetEncounterProgress(self.mapID, self.dungeonEncounterID);
 		local texture;
+
 		for i, completed in ipairs(progress) do
 			texture = self["Light"..i];
+
 			if texture then
 				texture:Show();
 				texture:SetTexture(nil);
 				local filter;
+
 				if completed then
 					texture:SetTexCoord(48/512, 96/512, 208/512, 256/512);
 					filter = "LINEAR";
@@ -165,6 +169,7 @@ do
 					texture:SetTexCoord(96/512, 144/512, 208/512, 256/512);
 					filter = "TRILINEAR";
 				end
+
 				texture:SetTexture("Interface/AddOns/Plumber/Art/ExpansionLandingPage/ChecklistButton.tga", nil, nil, filter);
 				texture:SetPoint("LEFT", self, "RIGHT", -184 + (i - 1) * 24, 0);
 			end
@@ -177,20 +182,25 @@ do
 		local total = #InstanceXDungeonEncounters[self.mapID];
 		if total < 1 then return end;
 		local anyComplete
+
 		for i, numComplete in ipairs(consolidatedProgress) do
 			if numComplete > 0 then
 				anyComplete = true;
 				break
 			end
 		end
+
 		if not anyComplete then return end;
+
 		for i, numComplete in ipairs(consolidatedProgress) do
 			texture = self["Light"..i];
+
 			if texture then
 				texture:Show();
 				texture:SetTexture(nil);
 				local filter;
 				local ratio = numComplete / total;
+
 				if ratio > 0.99 then
 					texture:SetTexCoord(48/512, 96/512, 208/512, 256/512);
 					filter = "LINEAR";
@@ -207,6 +217,7 @@ do
 					texture:SetTexCoord(96/512, 144/512, 208/512, 256/512);
 					filter = "TRILINEAR";
 				end
+
 				texture:SetTexture("Interface/AddOns/Plumber/Art/ExpansionLandingPage/ChecklistButton.tga", nil, nil, filter);
 				texture:SetPoint("LEFT", self, "RIGHT", -180 + (i - 1) * 24, 0);
 			end
@@ -221,7 +232,6 @@ do
 	function CreateListButton(parent)
 		local f = LandingPageUtil.CreateSharedListButton(parent);
 		API.Mixin(f, ListButtonMixin);
-
 		f:SetScript("OnEnter", f.OnEnter);
 		f:SetScript("OnLeave", f.OnLeave);
 		f:SetScript("OnClick", f.OnClick);
@@ -243,7 +253,6 @@ end
 local CreateAchievementContainer;
 do
 	local BUTTON_SIZE = 40;
-
 	local AchievementButtonMixin = {};
 
 	function AchievementButtonMixin:OnEnter()
@@ -255,8 +264,10 @@ do
 	end
 
 	function AchievementButtonMixin:OnClick(button)
+
 		if ( IsModifiedClick("CHATLINK") ) then
 			local achievementLink = GetAchievementLink(self.achievementID);
+
 			if achievementLink then
 				if API.ChatInsertLink(achievementLink) then
 					return
@@ -275,7 +286,6 @@ do
 
 	function AchievementButtonMixin:SetAchievement(achievementID)
 		self.achievementID = achievementID;
-
 		local id, name, points, completed, month, day, year, description, flags, icon, rewardText, isGuild, wasEarnedByMe = GetAchievementInfo(achievementID);
 		self.Icon:SetTexture(icon);
 		self.completed = completed;
@@ -294,7 +304,6 @@ do
 	function AchievementButtonMixin:ShowAchievementTooltip()
 		local tooltip = GameTooltip;
 		tooltip:SetOwner(self, "ANCHOR_RIGHT");
-
 		local id, name, points, completed, month, day, year, description, flags, icon, rewardText, isGuild, wasEarnedByMe = GetAchievementInfo(self.achievementID);
 		tooltip:SetText(name, 1, 0.82, 0, 1, true);
 
@@ -309,10 +318,12 @@ do
 
 		if not completed then
 			local numCriteria =  GetAchievementNumCriteria(id);
+
 			if numCriteria > 0 then
 				tooltip:AddLine(" ");
 				local lineText;
 				local criteriaString, criteriaType, quantity, reqQuantity, charName, assetID, quantityString;
+
 				for i = 1, numCriteria do
 					criteriaString, criteriaType, completed, quantity, reqQuantity, charName, flags, assetID, quantityString = GetAchievementCriteriaInfo(id, i);
 
@@ -336,6 +347,7 @@ do
 			end
 
 			tooltip:AddLine(" ");
+
 			if self:IsAchievementTracked() then
 				tooltip:AddLine(L["Instruction Untrack Achievement"], 0.098, 1.000, 0.098, true);
 			else
@@ -347,7 +359,6 @@ do
 	end
 
 	if C_ContentTracking then
-
 		function AchievementButtonMixin:IsAchievementTracked()
 			local id = self.achievementID;
 			local trackType = Enum.ContentTrackingType.Achievement;
@@ -365,28 +376,32 @@ do
 		function AchievementButtonMixin:ToggleTracking()
 			local id = self.achievementID;
 			local trackType = Enum.ContentTrackingType.Achievement;
-
 			local trackedIDs = C_ContentTracking.GetTrackedIDs(trackType) or {};
 
 			for _, _id in ipairs(trackedIDs) do
 				if id == _id then
 					C_ContentTracking.StopTracking(trackType, id, Enum.ContentTrackingStopType.Manual);
+
 					return false
 				end
 			end
 
 			if #trackedIDs >= Constants.ContentTrackingConsts.MaxTrackedAchievements then
 				UIErrorsFrame:AddMessage(string.format(ACHIEVEMENT_WATCH_TOO_MANY, Constants.ContentTrackingConsts.MaxTrackedAchievements), 1.0, 0.1, 0.1, 1.0);
+
 				return
 			end
 
 			local _, _, _, completed, _, _, _, _, _, _, _, isGuild, wasEarnedByMe = GetAchievementInfo(id)
+
 			if (completed and isGuild) or wasEarnedByMe then
 				UIErrorsFrame:AddMessage(ERR_ACHIEVEMENT_WATCH_COMPLETED, 1.0, 0.1, 0.1, 1.0);
+
 				return
 			end
 
 			local trackingError = C_ContentTracking.StartTracking(trackType, id);
+
 			if trackingError then
 				ContentTrackingUtil.DisplayTrackingError(trackingError);
 			else
@@ -394,7 +409,6 @@ do
 			end
 		end
 	else
-
 		function AchievementButtonMixin:IsAchievementTracked()
 			local id = self.achievementID;
 			local trackedIDs = {GetTrackedAchievements()};
@@ -423,12 +437,15 @@ do
 			if result == nil then
 				if #trackedIDs >= Constants.ContentTrackingConsts.MaxTrackedAchievements then
 					UIErrorsFrame:AddMessage(string.format(ACHIEVEMENT_WATCH_TOO_MANY, Constants.ContentTrackingConsts.MaxTrackedAchievements), 1.0, 0.1, 0.1, 1.0);
+
 					return
 				end
 
 				local _, _, _, completed, _, _, _, _, _, _, _, isGuild, wasEarnedByMe = GetAchievementInfo(id)
+
 				if (completed and isGuild) or wasEarnedByMe then
 					UIErrorsFrame:AddMessage(ERR_ACHIEVEMENT_WATCH_COMPLETED, 1.0, 0.1, 0.1, 1.0);
+
 					return
 				end
 
@@ -437,7 +454,6 @@ do
 			end
 
 			if not InCombatLockdown() then
-
 				WatchFrame_Update();
 			end
 
@@ -457,7 +473,6 @@ do
 
 		if achievements then
 			self.AlertText:Hide();
-
 			local gap = 8;
 			local button;
 			local numButtons = #achievements;
@@ -465,28 +480,24 @@ do
 
 			for i, achievementID in ipairs(achievements) do
 				button = self.buttons[i];
+
 				if not button then
 					button = CreateFrame("Button", nil, self);
 					API.Mixin(button, AchievementButtonMixin);
 					self.buttons[i] = button;
-
 					button:SetScript("OnEnter", button.OnEnter);
 					button:SetScript("OnLeave", button.OnLeave);
 					button:SetScript("OnClick", button.OnClick);
-
 					button:SetSize(BUTTON_SIZE, BUTTON_SIZE);
-
 					button.Icon = button:CreateTexture(nil, "ARTWORK");
 					button.Icon:SetPoint("CENTER", button, "CENTER", 0, 0);
 					button.Icon:SetSize(36, 36);
 					button.Icon:SetTexCoord(4/64, 60/64, 4/64, 60/64);
-
 					button.Border = button:CreateTexture(nil, "OVERLAY");
 					button.Border:SetPoint("CENTER", button, "CENTER", 0, 0);
 					button.Border:SetSize(48, 48);
 					button.Border:SetTexture("Interface/AddOns/Plumber/Art/ExpansionLandingPage/ChecklistButton.tga");
 					button.Border:SetTexCoord(0/512, 96/512, 256/512, 352/512);
-
 					button.Highlight = button:CreateTexture(nil, "HIGHLIGHT");
 					button.Highlight:SetPoint("CENTER", button, "CENTER", 0, 0);
 					button.Highlight:SetSize(48, 48);
@@ -509,6 +520,7 @@ do
 	end
 
 	function AchievementContainerMixin:UpdateTooltip()
+
 		for _, button in ipairs(self.buttons) do
 			if button:IsMouseMotionFocus() then
 				button:OnEnter();
@@ -521,7 +533,6 @@ do
 		API.Mixin(f, AchievementContainerMixin);
 		f:SetSize(208, 48);
 		f.buttons = {};
-
 		local AlertText = f:CreateFontString(nil, "OVERLAY", "GameFontNormal");
 		f.AlertText = AlertText;
 		AlertText:SetWidth(208);
@@ -546,42 +557,47 @@ do
 			self.Name:SetText(nil);
 			self.Border:SetVertexColor(0.5, 0.5, 0.5);
 			RaidTab:RequestLootData();
+
 			return
 		end
 
 		self.Icon:SetTexture(itemInfo.icon);
 		self.Name:SetText(itemInfo.name);
-
 		local quality = C_Item.GetItemQualityByID(itemInfo.link) or 1;
 		local color = ColorManager.GetColorDataForItemQuality(quality);
 		local r, g, b = color.r, color.g, color.b;
 		self.Name:SetTextColor(r, g, b);
 		self.Border:SetVertexColor(r, g, b);
-
 		local slot = itemInfo.slot;
+
 		if itemInfo.handError then
 			if slot then
 				slot = INVALID_EQUIPMENT_COLOR:WrapTextInColorCode(slot);
 			end
 		end
+
 		if slot == "" then
 			slot = nil;
 		end
 
 		local armorType = itemInfo.armorType;
+
 		if itemInfo.weaponTypeError then
 			if armorType then
 				armorType = INVALID_EQUIPMENT_COLOR:WrapTextInColorCode(armorType);
 			end
 		end
+
 		if armorType == "" then
 			armorType = nil;
 		end
 
 		local subtext;
+
 		if slot then
 			subtext = slot;
 		end
+
 		if armorType then
 			if subtext then
 				subtext = subtext.."  "..armorType;
@@ -592,8 +608,8 @@ do
 
 		if not subtext then
 			local _, itemType, itemSubType, itemEquipLoc, icon, classID, subClassID = C_Item.GetItemInfoInstant(self.itemID);
-			if classID == 15 and subClassID == 0 then
 
+			if classID == 15 and subClassID == 0 then
 			else
 				subtext = itemSubType;
 			end
@@ -615,6 +631,7 @@ do
 	end
 
 	function LootButtonMixin:OnClick()
+
 		if API.HandleModifiedItemClick(self.itemLink) then
 			return
 		end
@@ -624,32 +641,27 @@ do
 		local f = CreateFrame("Button", nil, parent);
 		f:SetSize(208, 32);
 		API.Mixin(f, LootButtonMixin);
-
 		f.Border = f:CreateTexture(nil, "OVERLAY");
 		f.Border:SetPoint("CENTER", f, "LEFT", 16, 0);
 		f.Border:SetSize(40, 40);
 		f.Border:SetTexture("Interface/AddOns/Plumber/Art/ExpansionLandingPage/ChecklistButton.tga");
 		f.Border:SetTexCoord(192/512, 272/512, 264/512, 344/512);
-
 		f.Icon = f:CreateTexture(nil, "ARTWORK");
 		f.Icon:SetPoint("CENTER", f, "LEFT", 16, 0);
 		f.Icon:SetSize(30, 30);
 		f.Icon:SetTexCoord(4/64, 60/64, 4/64, 60/64)
-
 		f.Name = f:CreateFontString(nil, "OVERLAY", "GameFontNormal");
 		f.Name:SetPoint("TOPLEFT", f, "TOPLEFT", 40, -2);
 		f.Name:SetMaxLines(1);
 		f.Name:SetWidth(176);
 		f.Name:SetTextColor(0.88, 0.88, 0.88);
 		f.Name:SetJustifyH("LEFT");
-
 		f.LeftText = f:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall");
 		f.LeftText:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", 40, 2);
 		f.LeftText:SetMaxLines(1);
 		f.LeftText:SetWidth(176);
 		f.LeftText:SetTextColor(0.6, 0.6, 0.6);
 		f.LeftText:SetJustifyH("LEFT");
-
 		f:SetScript("OnEnter", f.OnEnter);
 		f:SetScript("OnLeave", f.OnLeave);
 		f:SetScript("OnClick", f.OnClick);
@@ -662,7 +674,6 @@ do
 	function LootContainerMixin:ShowLoot(journalInstanceID, journalEncounterID)
 		self.journalInstanceID = journalInstanceID;
 		self.journalEncounterID = journalEncounterID;
-
 		RaidTab.lootDirty = nil;
 
 		for _, button in ipairs(self.buttons) do
@@ -671,26 +682,21 @@ do
 		end
 
 		API.SelectInstanceAndEncounter(journalInstanceID, journalEncounterID);
-
 		local difficultyID = self.difficultyID or LandingPageUtil:GetDefaultRaidDifficulty();
 		self.difficultyID = difficultyID;
 		EJ_SetDifficulty(difficultyID);
 		self.DifficultyDropdown:SetText(LandingPageUtil.GetDifficultyName(difficultyID));
-
 		local playerClassID = self.playerClassID or LandingPageUtil:GetDefaultPlayerClassID();
 		self.playerClassID = playerClassID;
 		EJ_SetLootFilter(playerClassID, 0);
 		self.ClassDropdown:SetText(GetPlayerClassName(playerClassID));
-
 		C_EncounterJournal.SetSlotFilter(Enum.ItemSlotFilterType.NoFilter);
-
 		local numLoots = EJ_GetNumLoot();
 
 		if numLoots > 0 then
 			self.DifficultyDropdown:Show();
 			self.ClassDropdown:Show();
 			self.AlertText:Hide();
-
 			local items = {};
 			local veryRareLoot = {};
 			local extremelyRareLoot = {};
@@ -698,13 +704,17 @@ do
 
 			for i = 1, numLoots do
 				local itemInfo = C_EncounterJournal.GetLootInfoByIndex(i);
+
 				if itemInfo then
 					if not (itemInfo.link and itemInfo.name) then
 						self.ScrollView:Hide();
 						RaidTab:RequestLootData();
+
 						return
 					end
+
 					itemInfo.uiOrder = i;
+
 					if itemInfo.displayAsPerPlayerLoot then
 						tinsert(perPlayerLoot, itemInfo);
 					elseif itemInfo.displayAsExtremelyRare then
@@ -718,6 +728,7 @@ do
 			end
 
 			local function TryInsertItems(headerTitle, tbl)
+
 				if #tbl > 0 then
 					tinsert(items, {
 						isHeader = true,
@@ -733,7 +744,6 @@ do
 			TryInsertItems(EJ_ITEM_CATEGORY_VERY_RARE, veryRareLoot);
 			TryInsertItems(EJ_ITEM_CATEGORY_EXTREMELY_RARE, extremelyRareLoot);
 			TryInsertItems(BONUS_LOOT_TOOLTIP_TITLE, perPlayerLoot);
-
 			local n = 0;
 			local content = {};
 			local offsetY = 4;
@@ -745,6 +755,7 @@ do
 			for k, itemInfo in ipairs(items) do
 				n = n + 1;
 				top = offsetY;
+
 				if itemInfo.isHeader then
 					objectHeight = 16;
 					bottom = offsetY + objectHeight + gap;
@@ -753,6 +764,7 @@ do
 						setupFunc = function(obj)
 							obj:SetText(itemInfo.text);
 						end,
+
 						top = top,
 						bottom = bottom,
 						offsetX = -8,
@@ -765,11 +777,13 @@ do
 						setupFunc = function(obj)
 							obj:SetItemInfo(itemInfo);
 						end,
+
 						top = top,
 						bottom = bottom,
 						offsetX = -8,
 					};
 				end
+
 				offsetY = bottom;
 			end
 
@@ -800,6 +814,7 @@ do
 	end
 
 	function LootContainerMixin:Refresh()
+
 		if self.journalInstanceID and self.journalEncounterID then
 			self:ShowLoot(self.journalInstanceID, self.journalEncounterID);
 		end
@@ -808,6 +823,7 @@ do
 	function LootContainerMixin:HighlightButton(button)
 		self.Highlight:Hide();
 		self.Highlight:ClearAllPoints();
+
 		if button then
 			self.Highlight:SetParent(button);
 			self.Highlight:SetPoint("CENTER", button, "CENTER", 0, 0);
@@ -843,12 +859,12 @@ do
 		};
 		local widgets = {};
 		tbl.widgets = widgets;
-
 		local playerClassList = LandingPageUtil.PlayerClassList;
 		local n = 0;
 
 		for i = 0, #playerClassList do
 			local playerClassID;
+
 			if i == 0 then
 				playerClassID = 0;
 			else
@@ -872,26 +888,20 @@ do
 
 	function CreateLootContainer(parent)
 		if LootContainer then return LootContainer end;
-
 		local f = CreateFrame("Frame", nil, parent);
 		LootContainer = f;
-
 		f.difficultyID = LandingPageUtil.GetDefaultRaidDifficulty();
 		f.playerClassID = LandingPageUtil.GetDefaultPlayerClassID();
-
 		local frameWidth = 260;
 		f:SetWidth(frameWidth);
-
 		f.buttons = {};
 		API.Mixin(f, LootContainerMixin);
-
 		local AlertText = f:CreateFontString(nil, "OVERLAY", "GameFontNormal");
 		f.AlertText = AlertText;
 		AlertText:SetPoint("CENTER", f, "CENTER", 0, 0);
 		AlertText:SetWidth(208);
 		AlertText:SetText(L["No Raid Boss Selected"]);
 		AlertText:SetTextColor(0.5, 0.5, 0.5);
-
 		f.Highlight = CreateFrame("Frame", nil, f);
 		f.Highlight:Hide();
 		f.Highlight:SetUsingParentLevel(true);
@@ -901,7 +911,6 @@ do
 		tex:SetTexture("Interface/AddOns/Plumber/Art/ExpansionLandingPage/HorizontalButtonHighlight");
 		tex:SetBlendMode("ADD");
 		tex:SetVertexColor(51/255, 29/255, 17/255);
-
 		local ScrollView = LandingPageUtil.CreateScrollViewForTab(f);
 		ScrollView:Hide();
 		ScrollView:SetPoint("TOPLEFT", f, "TOPLEFT", 8, -40);
@@ -919,10 +928,9 @@ do
 		end
 
 		local function LootButton_OnAcquired(button)
-
 		end
-		local function LootButton_OnRemoved(button)
 
+		local function LootButton_OnRemoved(button)
 		end
 
 		ScrollView:AddTemplate("LootButton", LootButton_Create, LootButton_OnAcquired, LootButton_OnRemoved);
@@ -931,11 +939,11 @@ do
 			local fs = ScrollView:CreateFontString(nil, "OVERLAY", "GameFontNormal");
 			fs:SetSize(208, 16);
 			fs:SetTextColor(0.8, 0.8, 0.8);
+
 			return fs
 		end
 
 		ScrollView:AddTemplate("HeaderTitle", HeaderTitle_Create);
-
 		local buttonWidth = math.floor(frameWidth * 0.5 - 16);
 		local DifficultyDropdown = LandingPageUtil.CreateDropdownButton(f);
 		f.DifficultyDropdown = DifficultyDropdown;
@@ -943,7 +951,6 @@ do
 		DifficultyDropdown:SetPoint("TOPRIGHT", f, "TOPRIGHT", -12, -6);
 		DifficultyDropdown.menuInfoGetter = DropdownMenuInfoGetter_Difficulty;
 		DifficultyDropdown:Hide();
-
 		local ClassDropdown = LandingPageUtil.CreateDropdownButton(f);
 		f.ClassDropdown = ClassDropdown;
 		ClassDropdown:SetWidth(buttonWidth);
@@ -961,7 +968,6 @@ do
 		"UPDATE_INSTANCE_INFO",
 		"BOSS_KILL",
 		"ACHIEVEMENT_EARNED",
-
 	};
 
 	if C_EventUtils.IsEventValid("CONTENT_TRACKING_UPDATE") then
@@ -981,6 +987,7 @@ do
 	end
 
 	function RaidTabMixin:OnEvent(event, ...)
+
 		if event == "UPDATE_INSTANCE_INFO" then
 			self:UpdateScrollViewContent();
 		elseif event == "BOSS_KILL" then
@@ -993,13 +1000,10 @@ do
 	end
 
 	function RaidTabMixin:GetInstanceData(journalInstanceID)
-
 		local name, _, _, _, _, _, _, _, _, mapID = EJ_GetInstanceInfo(journalInstanceID);
 		if not name then return end;
-
 		local difficultyID = LandingPageUtil.GetBaseRaidDifficulty();
 		EJ_SetDifficulty(difficultyID);
-
 		local encounters = {};
 		local i = 1;
 		local bossName, description, journalEncounterID, _, _, _, dungeonEncounterID = EJ_GetEncounterInfoByIndex(i, journalInstanceID);
@@ -1031,27 +1035,27 @@ do
 
 	function RaidTabMixin:FullUpdate()
 		RequestRaidInfo();
-
 		EncounterList = {};
-
 		local n = 0;
 		local selectedJournalEncounterID = self.selectedJournalEncounterID or -1;
 
 		for _, journalInstanceID in ipairs(JournalInstanceIDs) do
 			local data = self:GetInstanceData(journalInstanceID);
+
 			if data then
 				local mapID = data.mapID;
 				local dungeonEncounterIDs = {};
-
 				n = n + 1;
 				EncounterList[n] = {dataIndex = n, name = data.name, isCollapsed = IsRaidCollapsed(mapID), isHeader = true, journalInstanceID = journalInstanceID, mapID = mapID};
 
 				for i, encounterInfo in ipairs(data.encounters) do
 					n = n + 1;
 					EncounterList[n] = {dataIndex = n, name = encounterInfo.name, journalEncounterID = encounterInfo.id, dungeonEncounterID = encounterInfo.dungeonEncounterID, mapID = mapID, journalInstanceID = journalInstanceID, };
+
 					if encounterInfo.id == selectedJournalEncounterID then
 						EncounterList[n].selected = true;
 					end
+
 					dungeonEncounterIDs[i] =  encounterInfo.dungeonEncounterID;
 				end
 
@@ -1068,10 +1072,8 @@ do
 		local buttonHeight = 24;
 		local gap = 4;
 		local offsetY = 16;
-
 		local entryWidth = 544;
 		local headerWidth = entryWidth + 62;
-
 		local top, bottom;
 		local showEntry, showGroup;
 
@@ -1093,6 +1095,7 @@ do
 					setupFunc = function(obj)
 						obj.dataIndex = v.dataIndex;
 						obj.isOdd = isOdd;
+
 						if v.isHeader then
 							obj:SetWidth(headerWidth);
 							obj.isCollapsed = v.isCollapsed;
@@ -1101,8 +1104,10 @@ do
 							obj:SetWidth(entryWidth);
 							obj:SetEncounter(v.mapID, v.journalInstanceID, v.journalEncounterID, v.dungeonEncounterID, v.name);
 						end
+
 						obj:UpdateSelection();
 					end,
+
 					top = top,
 					bottom = bottom,
 				};
@@ -1115,24 +1120,28 @@ do
 	end
 
 	function RaidTabMixin:UpdateScrollViewContent()
+
 		if self.ScrollView then
 			self.ScrollView:CallObjectMethod("ListButton", "UpdateProgress");
 		end
 	end
 
 	function RaidTabMixin:UpdateScrollViewSelection()
+
 		if self.ScrollView then
 			self.ScrollView:CallObjectMethod("ListButton", "UpdateSelection");
 		end
 	end
 
 	function RaidTabMixin:UpdateAchievements()
+
 		if self.AchievementContainer then
 			self.AchievementContainer:Update();
 		end
 	end
 
 	function RaidTabMixin:SelectEncounterByDataIndex(dataIndex)
+
 		for i, v in ipairs(EncounterList) do
 			v.selected = nil;
 		end
@@ -1157,45 +1166,36 @@ do
 		end
 
 		local function ListButton_OnAcquired(button)
-
 		end
-		local function ListButton_OnRemoved(button)
 
+		local function ListButton_OnRemoved(button)
 		end
 
 		ScrollView:AddTemplate("ListButton", ListButton_Create, ListButton_OnAcquired, ListButton_OnRemoved);
-
 		local offsetY = 16;
 		local categoryButtonHeight = 32;
 		local lineGap = 8;
 		local paragraphGap = 8;
-
 		local LeftFrame = CreateFrame("Frame", nil, self);
 		self.LeftFrame = LeftFrame;
 		local LeftRef = PlumberExpansionLandingPage.LeftSection;
 		LeftFrame:SetPoint("TOPLEFT", LeftRef, "TOPLEFT", 0, 0);
 		LeftFrame:SetPoint("BOTTOMRIGHT", LeftRef, "BOTTOMRIGHT", 0, 0);
-
 		local Header1 = LandingPageUtil.CreateListCategoryButton(LeftFrame, ACHIEVEMENTS);
 		Header1:SetPoint("TOP", LeftFrame, "TOP", 0, -offsetY);
 		offsetY = offsetY + categoryButtonHeight + lineGap;
 		Header1:SetCollapsible(true);
-
 		local header1Bottom = offsetY;
 		local achvContainerHeight = 48;
-
 		local AchievementContainer = CreateAchievementContainer(LeftFrame);
 		self.AchievementContainer = AchievementContainer;
 		AchievementContainer:SetSize(192, achvContainerHeight);
 		AchievementContainer:SetPoint("TOP", LeftFrame, "TOP", 0, -offsetY);
 		offsetY = offsetY + achvContainerHeight + paragraphGap;
-
 		local header2Top = offsetY;
-
 		local Header2 = LandingPageUtil.CreateListCategoryButton(LeftFrame, LOOT_NOUN);
 		Header2:SetPoint("TOP", LeftFrame, "TOP", 0, -header2Top);
 		offsetY = offsetY + categoryButtonHeight + lineGap;
-
 		LootContainer = CreateLootContainer(LeftFrame);
 		self.LootContainer = LootContainer;
 		LootContainer:SetPoint("TOP", Header2, "BOTTOM", 0, - lineGap + 8);
@@ -1203,8 +1203,8 @@ do
 		LootContainer.ScrollView:ResetScrollBarPosition();
 		LootContainer.ScrollView:OnSizeChanged();
 		LootContainer.ScrollView:SetBottomOvershoot(40);
-
 		Header1.onCollapsed = function(isCollapsed)
+
 			if isCollapsed then
 				AchievementContainer:Hide();
 				Header2:SetPoint("TOP", LeftFrame, "TOP", 0, -header1Bottom);
@@ -1212,6 +1212,7 @@ do
 				AchievementContainer:Show();
 				Header2:SetPoint("TOP", LeftFrame, "TOP", 0, -header2Top);
 			end
+
 			LootContainer.ScrollView:OnSizeChanged(true);
 			addon.SetDBValue("LandingPage_Raid_CollapsedAchievement", isCollapsed);
 		end
@@ -1226,6 +1227,7 @@ do
 
 	function RaidTabMixin:OnUpdate(elapsed)
 		self.t = self.t + elapsed;
+
 		if self.t >= 0.2 then
 			self.t = nil;
 			self:SetScript("OnUpdate", nil);

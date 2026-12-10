@@ -1,24 +1,18 @@
 local AddonName, KeystoneLoot                = ...;
-
 local DB                                     = KeystoneLoot.DB;
 local Keystone                               = KeystoneLoot.Keystone;
 local Query                                  = KeystoneLoot.Query;
 local L                                      = KeystoneLoot.L;
-
 local FRAME_PADDING                          = 30;
 local CARD_TEXT_LEFT                         = 40;
 local CARD_PADDING                           = 7;
-
 local FULL_GROUP_SIZE                        = 5;
-
 local ROLE_ATLAS                             = {
     TANK    = "GM-icon-role-tank",
     HEALER  = "GM-icon-role-healer",
     DAMAGER = "GM-icon-role-dps"
 };
-
 local instanceIdToDungeon                    = {};
-
 KeystoneLootMythicPlusNotificationFrameMixin = {};
 
 function KeystoneLootMythicPlusNotificationFrameMixin:OnLoad()
@@ -26,7 +20,6 @@ function KeystoneLootMythicPlusNotificationFrameMixin:OnLoad()
     self:RegisterEvent("LFG_LIST_ACTIVE_ENTRY_UPDATE");
     self:RegisterEvent("PLAYER_ENTERING_WORLD");
     self:RegisterForDrag("LeftButton");
-
     self.Inset:Hide();
     self.Bg:SetPoint("TOPLEFT", 0, -6);
     self.Bg:SetPoint("BOTTOMRIGHT", -4, 3);
@@ -56,15 +49,17 @@ function KeystoneLootMythicPlusNotificationFrameMixin:OnDragStop()
 end
 
 function KeystoneLootMythicPlusNotificationFrameMixin:OnEvent(event, ...)
+
     if (event == "PLAYER_ENTERING_WORLD") then
         self:Hide();
+
         return;
     end
 
     if (event == "PLAYER_REGEN_ENABLED") then
         self:UnregisterEvent("PLAYER_REGEN_ENABLED");
-
         local groupInfo = self.groupInfo;
+
         if (groupInfo and self.pendingOpen) then
             self.pendingOpen = nil;
             self:Open(groupInfo.instanceId, groupInfo.activityName, self.pendingIsFull);
@@ -78,53 +73,57 @@ function KeystoneLootMythicPlusNotificationFrameMixin:OnEvent(event, ...)
         self.pendingOpen = nil;
         self.suppressResultId = nil;
         self.appliedRole = nil;
-
         self:UnregisterEvent("GROUP_ROSTER_UPDATE");
         self:UnregisterEvent("GROUP_LEFT");
         self:UnregisterEvent("PLAYER_REGEN_ENABLED");
+
         return;
     end
 
     if (event == "GROUP_ROSTER_UPDATE") then
         self:CheckFullGroup();
+
         return;
     end
 
     if (event == "LFG_LIST_ACTIVE_ENTRY_UPDATE") then
         self:CheckActiveEntry();
+
         return;
     end
 
     local searchResultId, newStatus = ...;
+
     if (newStatus ~= "inviteaccepted") then
         return;
     end
 
     local showJoined = DB:Get("settings.mythicPlusNotification.joined");
+
     if (not showJoined and not DB:Get("settings.mythicPlusNotification.full")) then
         return;
     end
 
     local searchResultInfo = C_LFGList.GetSearchResultInfo(searchResultId);
+
     if (not searchResultInfo) then
         return;
     end
 
     local activityInfo = C_LFGList.GetActivityInfoTable(searchResultInfo.activityIDs[1], nil, searchResultInfo.isWarMode);
+
     if (not activityInfo or not activityInfo.isMythicPlusActivity) then
         return;
     end
 
     local _, _, _, _, role = C_LFGList.GetApplicationInfo(searchResultId);
     self.appliedRole = role;
-
     self:RegisterEvent("GROUP_ROSTER_UPDATE");
     self:RegisterEvent("GROUP_LEFT");
 
     if (showJoined) then
         self.suppressResultId = searchResultId;
         self:HideJoinDialog();
-
         self:Open(activityInfo.mapID, activityInfo.fullName, false);
     else
         self.groupInfo = {
@@ -136,16 +135,19 @@ function KeystoneLootMythicPlusNotificationFrameMixin:OnEvent(event, ...)
 end
 
 function KeystoneLootMythicPlusNotificationFrameMixin:CheckActiveEntry()
+
     if (self.groupInfo or not DB:Get("settings.mythicPlusNotification.full")) then
         return;
     end
 
     local entryData = C_LFGList.GetActiveEntryInfo();
+
     if (not entryData) then
         return;
     end
 
     local activityInfo = C_LFGList.GetActivityInfoTable(entryData.activityIDs[1]);
+
     if (not activityInfo or not activityInfo.isMythicPlusActivity) then
         return;
     end
@@ -155,7 +157,6 @@ function KeystoneLootMythicPlusNotificationFrameMixin:CheckActiveEntry()
         activityName  = activityInfo.fullName,
         sawIncomplete = GetNumGroupMembers() < FULL_GROUP_SIZE
     };
-
     self:RegisterEvent("GROUP_ROSTER_UPDATE");
     self:RegisterEvent("GROUP_LEFT");
 end
@@ -170,12 +171,14 @@ end
 
 function KeystoneLootMythicPlusNotificationFrameMixin:CheckFullGroup()
     local groupInfo = self.groupInfo;
+
     if (not groupInfo) then
         return;
     end
 
     if (GetNumGroupMembers() < FULL_GROUP_SIZE) then
         groupInfo.sawIncomplete = true;
+
         return;
     end
 
@@ -190,13 +193,14 @@ end
 
 function KeystoneLootMythicPlusNotificationFrameMixin:Open(instanceId, activityName, isFull)
     local dungeon = instanceIdToDungeon[instanceId];
+
     if (dungeon and Keystone:GetCurrentChallengeMapId() == dungeon.challengeModeId) then
         self.groupInfo = nil;
+
         return;
     end
 
     local groupInfo = self.groupInfo or {};
-
     groupInfo.instanceId = instanceId;
     groupInfo.activityName = activityName;
     self.groupInfo = groupInfo;
@@ -205,6 +209,7 @@ function KeystoneLootMythicPlusNotificationFrameMixin:Open(instanceId, activityN
         self.pendingOpen = true;
         self.pendingIsFull = isFull;
         self:RegisterEvent("PLAYER_REGEN_ENABLED");
+
         return;
     end
 
@@ -214,7 +219,6 @@ function KeystoneLootMythicPlusNotificationFrameMixin:Open(instanceId, activityN
     if (dungeon) then
         local mapName, _, _, texture = C_ChallengeMode.GetMapUIInfo(dungeon.challengeModeId);
         dungeonName = mapName or dungeonName;
-
         Card:Init(dungeon, texture);
         Card:UpdateCooldown();
     else
@@ -225,8 +229,8 @@ function KeystoneLootMythicPlusNotificationFrameMixin:Open(instanceId, activityN
 
     self.Title:SetText(isFull and L["Group is full!"] or L["Mythic+ group joined!"]);
     Card.DungeonName:SetText(dungeonName);
-
     local role = UnitGroupRolesAssigned("player");
+
     if (not ROLE_ATLAS[role]) then
         role = self.appliedRole;
     end

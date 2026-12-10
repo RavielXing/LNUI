@@ -1,20 +1,15 @@
 local GlobalAddonName, ExRT = ...
-
 local math_ceil, abs, UnitHealth, UnitHealthMax, GetTime, format, tableCopy = math.ceil, abs, UnitHealth, UnitHealthMax, GetTime, format, ExRT.F.table_copy2
 local SendAddonMessage = C_ChatInfo.SendAddonMessage
 local VMRT = nil
 local SendChatMessage = C_ChatInfo and C_ChatInfo.SendChatMessage or SendChatMessage
 local IsEncounterInProgress = C_InstanceEncounter and C_InstanceEncounter.IsEncounterInProgress or IsEncounterInProgress
-
 local module = ExRT:New("Timers",ExRT.L.timers)
 local ELib,L = ExRT.lib,ExRT.L
-
 module.db.lasttimertopull = 0
 module.db.timertopull = 0
 module.db.firstmsg = false
-
 local timeToKillEnabled = nil
-
 module.db.classNames = ExRT.GDB.ClassList
 local defaultSpecTimers = {
 	[62] = 10,
@@ -57,11 +52,9 @@ local defaultSpecTimers = {
 	[1468] = 10,
 	[1473] = 10,
 }
-
 module.db.specIcons = ExRT.GDB.ClassSpecializationIcons
 module.db.specByClass = ExRT.GDB.ClassSpecializationList
 module.db.localizatedClassNames = L.classLocalizate
-
 module.db.colorsList = {
 	orange = {r=1,g=0.5,b=0},
 	red = {r=1,g=0,b=0},
@@ -69,9 +62,11 @@ module.db.colorsList = {
 }
 
 local function ToRaid(msg, color)
+
 	if VMRT.Timers.DisableRW then
 		return
 	end
+
 	if IsInRaid() then
 		if C_ChatInfo and C_ChatInfo.InChatMessagingLockdown and C_ChatInfo.InChatMessagingLockdown() then return end
 		SendChatMessage(msg, "raid_warning")
@@ -84,6 +79,7 @@ local function ToRaid(msg, color)
 		else
 			RaidWarningUtil.AddMessage(msg, color or module.db.colorsList.orange, 3, RaidWarningUtil and RaidWarningUtil.MessageType and RaidWarningUtil.MessageType.RaidWarning or 1)
 		end
+
 		print(msg)
 	end
 end
@@ -92,14 +88,15 @@ local dbmPrefix = "D5"
 
 local function CreateTimers(ctime,cname)
 	local chat_type,playerName = ExRT.F.chatType()
-
 	local name = UnitName("player")
 	local realm = GetRealmName()
 	local normalizedPlayerRealm = realm:gsub("[%s-]+", "")
 	local dbmPlayerPrefix = name .. "-" .. normalizedPlayerRealm .. "\t"
+
 	if chat_type == "WHISPER" then
 		dbmPlayerPrefix = ""
 	end
+
 	if cname == L.timerattack then
 		if SlashCmdList.pull then
 			SlashCmdList.pull(ctime)
@@ -108,9 +105,11 @@ local function CreateTimers(ctime,cname)
 		elseif SlashCmdList.DEADLYBOSSMODSPULL then
 			SlashCmdList.DEADLYBOSSMODSPULL(ctime)
 		end
+
 		SendAddonMessage("BigWigs", "P^Pull^"..ctime, chat_type,playerName)
 		local _,_,_,_,_,_,_,mapID = GetInstanceInfo()
 		SendAddonMessage(dbmPrefix, ("%s1\tPT\t%d\t%d"):format(dbmPlayerPrefix, ctime,mapID or 0), chat_type,playerName)
+
 		if not (ExRT.isClassic or ExRT.isFE) and VMRT.Timers.BlizzTimer then
 			if C_ChatInfo and C_ChatInfo.InChatMessagingLockdown and C_ChatInfo.InChatMessagingLockdown() then
 				print("Not possible to start ingame countdown during combat.")
@@ -137,8 +136,10 @@ local function CreateTimers(ctime,cname)
 		elseif SlashCmdList.DEADLYBOSSMODS then
 			SlashCmdList.DEADLYBOSSMODS("timer "..ctime.." "..cname)
 		end
+
 		SendAddonMessage("BigWigs", "P^CBar^"..ctime.." "..cname, chat_type,playerName)
 		SendAddonMessage(dbmPrefix, ("%s1\tU\t%d\t%s"):format(dbmPlayerPrefix, ctime, cname), chat_type,playerName)
+
 		if not (ExRT.isClassic or ExRT.isFE) and VMRT.Timers.BlizzTimer then
 			if C_ChatInfo and C_ChatInfo.InChatMessagingLockdown and C_ChatInfo.InChatMessagingLockdown() then
 				print("Not possible to stop ingame countdown during combat.")
@@ -146,6 +147,7 @@ local function CreateTimers(ctime,cname)
 				C_PartyInfo.DoCountdown(0)
 			end
 		end
+
 		if DBM then
 			DBM:CreatePizzaTimer(ctime, cname, nil, name)
 		end
@@ -153,20 +155,25 @@ local function CreateTimers(ctime,cname)
 end
 
 function module:timer(elapsed)
+
 	if module.db.timertopull > 0 then
 		if math_ceil(module.db.timertopull) < math_ceil(module.db.lasttimertopull) then
 			if module.db.firstmsg == true or math_ceil(module.db.timertopull) % 5 == 0 or math_ceil(module.db.timertopull) == 7 or math_ceil(module.db.timertopull) < 5 then
 				ToRaid(L.timerattackt.." "..math_ceil(module.db.timertopull).." "..L.timersec, module.db.timertopull > 5 and module.db.colorsList.yellow or module.db.colorsList.orange)
 				module.db.firstmsg = false
 			end
+
 			module.db.lasttimertopull = module.db.timertopull
 		end
+
 		module.db.timertopull = module.db.timertopull - elapsed
+
 		if module.db.timertopull < 0 then
 			module.db.timertopull = 0
 			ToRaid(">>> "..L.timerattack.." <<<", module.db.colorsList.red)
 		end
 	end
+
 	if VMRT.Timers.enabled then
 		if not module.frame.encounter and IsEncounterInProgress() then
 			module.frame.encounter = true
@@ -188,40 +195,51 @@ end
 local function GetDynamicPullTime()
 	local time_needed = 10
 	local n = GetNumGroupMembers() or 0
+
 	if n == 0 then
 		local spec = ExRT.A.Inspect.db.inspectDB[ ExRT.SDB.charName ] and ExRT.A.Inspect.db.inspectDB[ ExRT.SDB.charName ].spec
+
 		if spec then
 			local currTime = VMRT.Timers.specTimes[spec] or defaultSpecTimers[spec] or 10
+
 			if currTime > time_needed then
 				time_needed = currTime
 			end
 		end
 	end
+
 	for i=1,n do
 		local name,_, subgroup, _, _, _, _, online = GetRaidRosterInfo(i)
+
 		if subgroup <= 6 and online then
 			local spec = ExRT.A.Inspect.db.inspectDB[name] and ExRT.A.Inspect.db.inspectDB[name].spec
+
 			if spec then
 				local currTime = VMRT.Timers.specTimes[spec] or defaultSpecTimers[spec] or 10
+
 				if currTime > time_needed then
 					time_needed = currTime
 				end
 			end
 		end
 	end
+
 	return time_needed
 end
 
 function ExRT.F:DoPull(inum,ignoreDRT)
+
 	if module.db.timertopull > 0 then
 		module.db.timertopull = 0
 		ToRaid(">>> "..L.timerattackcancel.." <<<")
 		CreateTimers(0,L.timerattack)
 	else
 		inum = tonumber(inum) or 10
+
 		if VMRT.Timers.useDPT and not ignoreDRT then
 			inum = GetDynamicPullTime()
 		end
+
 		module.db.firstmsg = true
 		module.db.lasttimertopull = inum + 1
 		module.db.timertopull = inum
@@ -230,22 +248,28 @@ function ExRT.F:DoPull(inum,ignoreDRT)
 end
 
 function module:slash(arg,msgDeformatted)
+
 	if arg == "pull" then
 		ExRT.F:DoPull(10)
 	elseif arg:find("^pull ") then
 		local sec = arg:match("%d+")
 		sec = tonumber(sec or "?")
+
 		if not sec then
 			if module.db.timertopull > 0 then
 				ExRT.F:DoPull()
 			end
+
 			return
 		end
+
 		ExRT.F:DoPull(sec,true)
 	elseif arg:find("^afk ") then
 		local min = arg:match("[%d%.]+")
+
 		if min then
 			min = tonumber(min)
+
 			if min > 0 then
 				CreateTimers(min*60,L.timerafk)
 				ToRaid(L.timerafk.." "..min.." "..L.timermin)
@@ -256,24 +280,31 @@ function module:slash(arg,msgDeformatted)
 		end
 	elseif arg:find("^timer ") then
 		local timerName,timerTime = msgDeformatted:match("^[Tt][Ii][Mm][Ee][Rr] (.-) ([%d%.]+)")
+
 		if not timerName or not timerTime then
 			return
 		end
+
 		timerTime = tonumber(timerTime)
+
 		if not timerTime then
 			return
 		end
+
 		CreateTimers(timerTime,timerName)
 	elseif VMRT.Timers.enabled and arg:find("^mytimer ") then
 		local id = arg:match("%d+")
+
 		if id then
 			module.frame.total = -tonumber(id)
 		end
 	elseif arg == "dpt" then
 		local parentModule = ExRT.A.Inspect
+
 		if not parentModule then
 			return
 		end
+
 		if module.db.timertopull > 0 then
 			module.db.timertopull = 0
 			ToRaid(">>> "..L.timerattackcancel.." <<<")
@@ -287,14 +318,18 @@ function module:slash(arg,msgDeformatted)
 		end
 	elseif arg:find("^cleutimer ") then
 		local u_event,filter,time = msgDeformatted:match("^cleutimer ([^ ]+) (%d+) (%d+)")
+
 		if time then
 			filter = tonumber(filter)
 			time = tonumber(time)
 			local sound = arg:find("sound") and true or false
+
 			if u_event == "UNIT_DIED" then
 				function module.main.COMBAT_LOG_EVENT_UNFILTERED(_,event,_,sourceGUID,sourceName,sourceFlags,_,destGUID,destName,destFlags,_,spellID)
+
 					if u_event == event and ExRT.F.GUIDtoID(destGUID) == filter then
 						module.frame.total = -time
+
 						if sound then
 							C_Timer.After(time,function()
 								pcall(PlaySoundFile, [[Interface\AddOns\WeakAuras\Media\Sounds\AirHorn.ogg]], "Master")
@@ -304,8 +339,10 @@ function module:slash(arg,msgDeformatted)
 				end
 			else
 				function module.main.COMBAT_LOG_EVENT_UNFILTERED(_,event,_,sourceGUID,sourceName,sourceFlags,_,destGUID,destName,destFlags,_,spellID)
+
 					if u_event == event and spellID == filter then
 						module.frame.total = -time
+
 						if sound then
 							C_Timer.After(time,function()
 								pcall(PlaySoundFile, [[Interface\AddOns\WeakAuras\Media\Sounds\AirHorn.ogg]], "Master")
@@ -314,6 +351,7 @@ function module:slash(arg,msgDeformatted)
 					end
 				end
 			end
+
 			module:RegisterEvents('COMBAT_LOG_EVENT_UNFILTERED')
 			print('added',u_event,filter,time,sound)
 		else
@@ -331,15 +369,14 @@ end
 
 function module.options:Load()
 	self:CreateTilte()
-
 	local GetSpecializationInfoByID = GetSpecializationInfoByID
+
 	if ExRT.isClassic and not ExRT.isMoP then
 		GetSpecializationInfoByID = GetSpecializationInfoForSpecID or ExRT.Classic.GetSpecializationInfoByID
 	end
 
 	self.shtml1 = ELib:Text(self,L.timerstxt1,12):Size(650,200):Point(15,-20):Top()
 	self.shtml2 = ELib:Text(self,L.timerstxt2,12):Size(550,200):Point(115,-20):Top():Color()
-
 	self.chkDisableRW = ELib:Check(self,L.TimerDisableRWmessage,VMRT.Timers.DisableRW):Point(15,-150):OnClick(function(self)
 		VMRT.Timers.DisableRW = self:GetChecked()
 	end)
@@ -350,11 +387,10 @@ function module.options:Load()
 
 	self.TabTimerFrame = ELib:OneTab(self):Size(678,155):Point("TOP",0,-205)
 	ELib:Border(self.TabTimerFrame,0)
-
 	ELib:DecorationLine(self):Point("BOTTOM",self.TabTimerFrame,"TOP",0,0):Point("LEFT",self):Point("RIGHT",self):Size(0,1)
 	ELib:DecorationLine(self):Point("TOP",self.TabTimerFrame,"BOTTOM",0,0):Point("LEFT",self):Point("RIGHT",self):Size(0,1)
-
 	self.chkEnable = ELib:Check(self.TabTimerFrame,L.timerTimerFrame,VMRT.Timers.enabled):Point(5,-5):AddColorState():OnClick(function(self)
+
 		if self:GetChecked() then
 			VMRT.Timers.enabled = true
 			module.frame:Show()
@@ -373,13 +409,16 @@ function module.options:Load()
 	end)
 
 	self.chkOnlyInCombat = ELib:Check(self.TabTimerFrame,L.TimerOnlyInCombat,VMRT.Timers.OnlyInCombat):Point(5,-30):OnClick(function(self)
+
 		if self:GetChecked() then
 			VMRT.Timers.OnlyInCombat = true
+
 			if not (module.frame.inCombat or module.frame.encounter) then
 				module.frame:Hide()
 			end
 		else
 			VMRT.Timers.OnlyInCombat = nil
+
 			if VMRT.Timers.enabled then
 				module.frame:Show()
 			end
@@ -387,6 +426,7 @@ function module.options:Load()
 	end)
 
 	self.chkFixate = ELib:Check(self.TabTimerFrame,L.cd2fix,VMRT.Timers.Lock):Point(339,-5):OnClick(function(self)
+
 		if self:GetChecked() then
 			VMRT.Timers.Lock = true
 			module.frame:SetMovable(false)
@@ -399,6 +439,7 @@ function module.options:Load()
 	end)
 
 	self.chkTimeToKill = ELib:Check(self.TabTimerFrame,L.TimerTimeToKill,VMRT.Timers.timeToKill):Point(339,-30):Tooltip(L.TimerTimeToKillHelp):Shown(not ExRT.isMN):OnClick(function(self)
+
 		if self:GetChecked() then
 			VMRT.Timers.timeToKill = true
 			timeToKillEnabled = true
@@ -419,20 +460,23 @@ function module.options:Load()
 	self.ButtonToCenter = ELib:Button(self.TabTimerFrame,L.TimerResetPos):Size(324,20):Point(5,-80):Tooltip(L.TimerResetPosTooltip):OnClick(function()
 		VMRT.Timers.Left = nil
 		VMRT.Timers.Top = nil
-
 		module.frame:ClearAllPoints()
 		module.frame:SetPoint("CENTER",UIParent, "CENTER", 0, 0)
 	end)
 
 	self.TimerFrameStrataDropDown = ELib:DropDown(self.TabTimerFrame,275,8):Point(338,-60):Size(324):SetText(L.S_Strata)
+
 	local function TimerFrameStrataDropDown_SetVaule(_,arg)
 		VMRT.Timers.Strata = arg
 		ELib:DropDownClose()
+
 		for i=1,#self.TimerFrameStrataDropDown.List do
 			self.TimerFrameStrataDropDown.List[i].checkState = arg == self.TimerFrameStrataDropDown.List[i].arg1
 		end
+
 		module.frame:SetFrameStrata(arg)
 	end
+
 	for i,strataString in ipairs({"BACKGROUND","LOW","MEDIUM","HIGH","DIALOG","FULLSCREEN","FULLSCREEN_DIALOG","TOOLTIP"}) do
 		self.TimerFrameStrataDropDown.List[i] = {
 			text = strataString,
@@ -444,11 +488,11 @@ function module.options:Load()
 	end
 
 	self.setTypeText = ELib:Text(self.TabTimerFrame,TYPE..":",11):Point(5,-55):Size(0,25)
-
 	self.setType1 = ELib:Radio(self.TabTimerFrame,"1",VMRT.Timers.Type == 1 or not VMRT.Timers.Type):Point("LEFT",self.setTypeText,"RIGHT", 15, 0):OnClick(function(self)
 		self:SetChecked(true)
 		module.options.setType2:SetChecked(false)
 		VMRT.Timers.Type = 1
+
 		if VMRT.Timers.enabled then
 			module.frame:SetScript("OnUpdate", module.frame.OnUpdateFunc)
 		end
@@ -458,6 +502,7 @@ function module.options:Load()
 		self:SetChecked(true)
 		module.options.setType1:SetChecked(false)
 		VMRT.Timers.Type = 2
+
 		if VMRT.Timers.enabled then
 			module.frame:SetScript("OnUpdate", module.frame.OnUpdateFunc)
 		end
@@ -486,6 +531,7 @@ function module.options:Load()
 	end
 
 	self.dropDownFont = ELib:DropDown(self.TabTimerFrame,275,10):Size(100):Point(338,-35):SetText(L.cd2OtherSetFont)
+
 	for i=1,#ExRT.F.fontList do
 		self.dropDownFont.List[i] = {}
 		local info = self.dropDownFont.List[i]
@@ -496,10 +542,10 @@ function module.options:Load()
 		info.font = ExRT.F.fontList[i]
 		info.justifyH = "CENTER"
 	end
+
 	for name,font in ExRT.F.IterateMediaData("font") do
 		local info = {}
 		self.dropDownFont.List[#self.dropDownFont.List+1] = info
-
 		info.text = name
 		info.arg1 = font
 		info.func = dropDownFontButtonClick
@@ -543,6 +589,7 @@ function module.options:Load()
 	end)
 
 	self.chkDPT = ELib:Check(self,L.TimerUseDptInstead,VMRT.Timers.useDPT):Point(15,-370):OnClick(function(self)
+
 		if self:GetChecked() then
 			VMRT.Timers.useDPT = true
 		else
@@ -551,11 +598,14 @@ function module.options:Load()
 	end):Shown(not (ExRT.isClassic or ExRT.isFE) or ExRT.isCata)
 
 	local function SpecsEditBoxTextChanged(self,isUser)
+
 		if not isUser then
 			return
 		end
+
 		local spec = self.id
 		local val = tonumber(self:GetText())
+
 		if not val then
 			val = 0
 		elseif val > 60 then
@@ -563,6 +613,7 @@ function module.options:Load()
 		elseif val < 0 then
 			val = 0
 		end
+
 		self:SetText(val)
 		VMRT.Timers.specTimes[spec] = val
 	end
@@ -572,6 +623,7 @@ function module.options:Load()
 	self.scrollFrameText = ELib:Text(self,L.TimerSpecTimerHeader,12):Size(620,30):Point("BOTTOMLEFT",self.scrollFrame,"TOPLEFT",5,1):Bottom():Shown(not (ExRT.isClassic or ExRT.isFE) or ExRT.isCata)
 	self.scrollFrame.C.classTitles = {}
 	self.scrollFrame.C.classFrames = {}
+
 	if ExRT.isCata then
 		module.db.classNames = {
 			"WARRIOR",
@@ -585,10 +637,12 @@ function module.options:Load()
 			"WARLOCK",
 			"DRUID",
 		}
+
 		if ExRT.isMoP then
 			tinsert(module.db.classNames, "MONK")
 		end
 	end
+
 	for key, class in ipairs(module.db.classNames) do
 		local column = (key-1) % 3
 		local row = math.floor((key-1) / 3)
@@ -599,8 +653,8 @@ function module.options:Load()
 		local className = module.db.localizatedClassNames[class] or class
 		self.scrollFrame.C.classTitles[class] = ELib:Text(frame,"\124c"..ExRT.F.classColor(class)..className.."\124r",13):Size(200,20):Point(0,0 ):Top()
 		frame.icon = frame:CreateTexture(nil, "BACKGROUND")
-
 		self.scrollFrame.C.classFrames[class].specFrames = {}
+
 		for specRow, spec in ipairs(module.db.specByClass[class]) do
 			local specFrame = CreateFrame("Frame", nil, frame)
 			self.scrollFrame.C.classFrames[class].specFrames[spec] = specFrame
@@ -616,15 +670,16 @@ function module.options:Load()
 			specFrame.specEditBox.id = spec
 		end
 	end
+
 	self.scrollFrame.C.ButtonToDefaultTimers = ELib:Button(self.scrollFrame.C,L.TimerSpecTimerDefault):Size(255,20):Point("TOP",0,-670):OnClick(function()
 		VMRT.Timers.specTimes = tableCopy(defaultSpecTimers)
+
 		for key, class in ipairs(module.db.classNames) do
 			for specRow, spec in ipairs(module.db.specByClass[class]) do
 				local specFrame = self.scrollFrame.C.classFrames[class].specFrames[spec]
 				specFrame.specEditBox:SetText(VMRT.Timers.specTimes[spec])
 			end
 		end
-
 	end)
 
 	if not VMRT.Timers.enabled then
@@ -648,49 +703,47 @@ function module.main:ADDON_LOADED()
 		if not VMRT.Timers.OnlyInCombat then
 			module.frame:Show()
 		end
+
 		module.frame:SetScript("OnUpdate", module.frame.OnUpdateFunc)
 		module:RegisterEvents('PLAYER_REGEN_DISABLED','PLAYER_REGEN_ENABLED')
 	end
+
 	if VMRT.Timers.enabled and VMRT.Timers.timeToKill then
 		timeToKillEnabled = true
 	end
+
 	if VMRT.Timers.Lock then
 		module.frame:SetMovable(false)
 		module.frame:EnableMouse(false)
 	end
+
 	if not VMRT.Timers.specTimes then
 		VMRT.Timers.specTimes = tableCopy(defaultSpecTimers)
 	end
 
 	VMRT.Timers.Strata = VMRT.Timers.Strata or "HIGH"
-
 	VMRT.Timers.timeToKillAnalyze = tonumber(VMRT.Timers.timeToKillAnalyze or "?") or 15
-
 	module.frame:SetFrameStrata(VMRT.Timers.Strata)
-
 	module:RegisterTimer()
 	module:RegisterSlash()
-
 	if VMRT.Timers.Alpha then module.frame:SetAlpha(VMRT.Timers.Alpha/100) end
 	if VMRT.Timers.Scale then module.frame:SetScale(VMRT.Timers.Scale/100) end
-
 	module.frame:UpdateFont()
-
 	ELib:FixPreloadFont(module.frame,function()
 		local defGameFont = GameFontWhite:GetFont()
-
 		module.frame.txt:SetFont(defGameFont,10,"")
 		module.frame:UpdateFont()
 
 		return true
 	end)
-
 end
 
 function module.main:PLAYER_REGEN_DISABLED()
+
 	if not module.frame.encounter and module.frame.total >= 0 then
 		module.frame.total = 0
 	end
+
 	module.frame.inCombat = true
 
 	if VMRT.Timers.OnlyInCombat then
@@ -719,11 +772,13 @@ module.frame:RegisterForDrag("LeftButton")
 module.frame:SetScript("OnDragStart", function(self)
 	self:StartMoving()
 end)
+
 module.frame:SetScript("OnDragStop", function(self)
 	self:StopMovingOrSizing()
 	VMRT.Timers.Left = self:GetLeft()
 	VMRT.Timers.Top = self:GetTop()
 end)
+
 module.frame.total = 0
 module.frame.tmr = 0
 module.frame.killTmr = 0
@@ -732,29 +787,26 @@ module.frame.killTime = ELib:Text(module.frame,""):Size(77,27):Point("TOP",modul
 module.frame.txt_ms = ELib:Text(module.frame,""):Size(77,27):Point("LEFT",11,0):Left():Font(ExRT.F.defFont,16):Color():Shadow():Outline()
 module.frame.txt_s = ELib:Text(module.frame,""):Size(77,27):Point("LEFT",11,0):Left():Font(ExRT.F.defFont,16):Color():Shadow():Outline()
 module:RegisterHideOnPetBattle(module.frame)
-
 module.db.TTK = {}
 
 function module:UpdateView(t)
 	local self = module.frame
+
 	if t == 1 then
 		self:SetSize(77,27)
 		self:SetBackdrop({bgFile = "Interface/Tooltips/UI-Tooltip-Background",edgeFile = ExRT.F.defBorder,tile = false,edgeSize = 4})
 		self:SetBackdropBorderColor(0.1,0.1,0.1,0.7)
 		self:SetBackdropColor(0,0,0,0.7)
-
 		self.txt:SetText("00:00.0")
 		self.txt_ms:SetText("")
 		self.txt_s:SetText("")
 		self.txt:Size(0,27):Point("LEFT",11,0):Left():Font(ExRT.F.defFont,16):Color():Shadow():Outline()
 		self.killTime:Size(77,27):Point("TOP",self,"BOTTOM",0,0):Top():Center():Font(ExRT.F.defFont,14):Color():Shadow():Outline()
-
 		module.frame:UpdateFont()
 	elseif t == 2 then
 		self:SetSize(77,27)
 		self:SetBackdropBorderColor(0.1,0.1,0.1,0)
 		self:SetBackdropColor(0,0,0,0)
-
 		self.txt:SetText("0:")
 		self.txt_s:SetText("00")
 		self.txt_ms:SetText(".0")
@@ -762,7 +814,6 @@ function module:UpdateView(t)
 		self.txt_s:Size(27,27):Point("LEFT",25,0):Left():Font(ExRT.F.defFont,20):Color():Shadow():Outline()
 		self.txt_ms:Size(0,27):Point("LEFT",45,-3):Left():Font(ExRT.F.defFont,12):Color():Shadow():Outline()
 		self.killTime:Size(77,27):Point("TOP",self,"BOTTOM",0,3):Top():Center():Font(ExRT.F.defFont,14):Color():Shadow():Outline()
-
 	end
 end
 
@@ -770,7 +821,6 @@ function module.frame:UpdateFont()
 	self.txt:Font(VMRT.Timers.Font or ExRT.F.defFont,VMRT.Timers.FontSize or 16)
 	self:SetSize(VMRT.Timers.BoxSize or 77,VMRT.Timers.BoxHeight or 27)
 end
-
 do
 	local hpSnapshots,timeSnapshots,iSnapshot,guidSnapshot = {},{},0
 	local tmr = 0
@@ -779,6 +829,7 @@ do
 
 	local function timerType1(self,elapsed)
 		tmr2 = tmr2 + elapsed
+
 		if tmr2 > 0.05 and (self.inCombat or self.encounter or self.total < 0) then
 			self.total = self.total + tmr2
 			self.txt:SetFormattedText("%2.2d:%2.2d\.%1.1d",abs(self.total)/60,abs(self.total)%60,(abs(self.total)*10)%10)
@@ -789,44 +840,56 @@ do
 
 		if timeToKillEnabled and not ExRT.isMN then
 			tmr = tmr + elapsed
+
 			if tmr > 0.5 then
 				tmr = 0
 				iSnapshot = iSnapshot + 1
+
 				if iSnapshot > MAX_SEGMENTS then
 					iSnapshot = 1
 				end
+
 				local currHp,maxHP = UnitHealth('target'),UnitHealthMax('target')
 				local targetGUID = UnitGUID('target')
+
 				if guidSnapshot ~= targetGUID then
 					for i=1,MAX_SEGMENTS do
 						if not hpSnapshots[i] then
 							break
 						end
+
 						hpSnapshots[i] = nil
 					end
+
 					iSnapshot = 1
 					guidSnapshot = targetGUID
 				end
+
 				hpSnapshots[ iSnapshot ] = maxHP > 0 and currHp/maxHP or 0
 				timeSnapshots[ iSnapshot ] = GetTime()
+
 				if iSnapshot % 2 == 0 then
 					local prevSnapshot = iSnapshot - (VMRT.Timers.timeToKillAnalyze * 2)
+
 					if prevSnapshot < 1 then
 						prevSnapshot = prevSnapshot + MAX_SEGMENTS
 					end
+
 					local prevHP = hpSnapshots[ prevSnapshot ]
+
 					if not prevHP and iSnapshot > 1 then
 						prevSnapshot = 1
 						prevHP = hpSnapshots[1]
 					end
 
 					local nowHP = hpSnapshots[ iSnapshot ]
+
 					if nowHP and nowHP > 0 and prevHP and prevHP > 0 then
 						local diff = prevHP - nowHP
 						local time = timeSnapshots[ iSnapshot ] - timeSnapshots[ prevSnapshot ]
 						local dps = diff / time
-
 						local t = dps ~= 0 and nowHP / dps or 0
+
 						if t <= 0 or t > 600 then
 							module.frame.killTime:SetText("")
 						elseif t >= 60 then
@@ -844,6 +907,7 @@ do
 
 	local function timerType2(self,elapsed)
 		tmr2 = tmr2 + elapsed
+
 		if tmr2 > 0.05 and (self.inCombat or self.encounter or self.total < 0) then
 			self.total = self.total + tmr2
 			self.txt:SetFormattedText("%1.1d:",abs(self.total)/60)
@@ -856,44 +920,56 @@ do
 
 		if timeToKillEnabled and not ExRT.isMN then
 			tmr = tmr + elapsed
+
 			if tmr > 0.5 then
 				tmr = 0
 				iSnapshot = iSnapshot + 1
+
 				if iSnapshot > MAX_SEGMENTS then
 					iSnapshot = 1
 				end
+
 				local currHp,maxHP = UnitHealth('target'),UnitHealthMax('target')
 				local targetGUID = UnitGUID('target')
+
 				if guidSnapshot ~= targetGUID then
 					for i=1,MAX_SEGMENTS do
 						if not hpSnapshots[i] then
 							break
 						end
+
 						hpSnapshots[i] = nil
 					end
+
 					iSnapshot = 1
 					guidSnapshot = targetGUID
 				end
+
 				hpSnapshots[ iSnapshot ] = maxHP > 0 and currHp/maxHP or 0
 				timeSnapshots[ iSnapshot ] = GetTime()
+
 				if iSnapshot % 2 == 0 then
 					local prevSnapshot = iSnapshot - (VMRT.Timers.timeToKillAnalyze * 2)
+
 					if prevSnapshot < 1 then
 						prevSnapshot = prevSnapshot + MAX_SEGMENTS
 					end
+
 					local prevHP = hpSnapshots[ prevSnapshot ]
+
 					if not prevHP and iSnapshot > 1 then
 						prevSnapshot = 1
 						prevHP = hpSnapshots[1]
 					end
 
 					local nowHP = hpSnapshots[ iSnapshot ]
+
 					if nowHP and nowHP > 0 and prevHP and prevHP > 0 then
 						local diff = prevHP - nowHP
 						local time = timeSnapshots[ iSnapshot ] - timeSnapshots[ prevSnapshot ]
 						local dps = diff / time
-
 						local t = dps ~= 0 and nowHP / dps or 0
+
 						if t <= 0 or t > 600 then
 							module.frame.killTime:SetText("")
 						elseif t >= 60 then
@@ -910,15 +986,19 @@ do
 	end
 
 	function module.frame.OnUpdateFunc(self,elapsed)
+
 		if not VMRT.Timers.Type or VMRT.Timers.Type == 1 then
 			module:UpdateView(1)
 			self:SetScript("OnUpdate",timerType1)
+
 			return
 		elseif VMRT.Timers.Type == 2 then
 			module:UpdateView(2)
 			self:SetScript("OnUpdate",timerType2)
+
 			return
 		end
+
 		self:SetScript("OnUpdate",nil)
 	end
 end

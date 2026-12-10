@@ -6,15 +6,17 @@ rematch.loadedTeamPanel = rematch.frame.LoadedTeamPanel
 rematch.frame:Register("loadedTeamPanel")
 
 function rematch.loadedTeamPanel:Update()
+
     if settings.currentTeamID and not rematch.savedTeams[settings.currentTeamID] then
         settings.currentTeamID = nil
     end
+
     local teamID = settings.currentTeamID
     local team = rematch.savedTeams[teamID]
     self.teamID = teamID
     self.TeamButton.teamID = teamID
-
     local isPetLeveling
+
     for i=1,3 do
         if rematch.loadouts:GetSpecialSlotType(i)=="leveling" then
             isPetLeveling = true
@@ -25,6 +27,7 @@ function rematch.loadedTeamPanel:Update()
     if settings.ShowLoadedTeamPreferences and isPetLeveling then
         self.PreferencesFrame:Show()
         self.TeamButton:SetPoint("TOPLEFT",self.PreferencesFrame,"TOPRIGHT",2,0)
+
         if settings.PreferencesPaused then
             self.PreferencesFrame.PreferencesButton:SetIcon("Interface\\AddOns\\Rematch\\textures\\badges-borderless",0.87890625,0.99609375,0.12890625,0.24609375)
         else
@@ -44,26 +47,31 @@ function rematch.loadedTeamPanel:Update()
             self.NotesFrame:Hide()
             self.TeamButton:SetPoint("TOPRIGHT")
         end
+
         self.TeamButton.Name:SetText(rematch.savedTeams.loadonly.name)
         self.TeamButton.Favorite:Hide()
     elseif teamID=="counter" then
         self.NotesFrame:Hide()
         self.TeamButton:SetPoint("TOPRIGHT")
         local name
+
         if team.targets and #team.targets==1 then
             name = format(L["Counter to %s"],rematch.utils:GetFormattedTargetName(team.targets[1]))
         else
             name = rematch.utils:GetFormattedTeamName(teamID) or BATTLE_PET_SLOTS
         end
+
         self.TeamButton.Name:SetText(name)
         self.TeamButton.Favorite:Hide()
     elseif teamID then
         self.NotesFrame:Show()
+
         if rematch.savedTeams[teamID].notes then
             self.NotesFrame.NotesButton:SetIcon("Interface\\AddOns\\Rematch\\textures\\badges-borderless",0.62890625,0.74609375,0.12890625,0.24609375)
         else
             self.NotesFrame.NotesButton:SetIcon("Interface\\AddOns\\Rematch\\textures\\badges-borderless",0.25390625,0.37109375,0.62890625,0.74609375)
         end
+
         self.TeamButton:SetPoint("TOPRIGHT",self.NotesFrame,"TOPLEFT",-2,0)
         self.TeamButton.Name:SetText(rematch.utils:GetFormattedTeamName(teamID))
         self.TeamButton.Favorite:SetShown(team.favorite and true or false)
@@ -90,6 +98,7 @@ end
 
 function rematch.loadedTeamPanel.TeamButton:OnEnter()
     rematch.textureHighlight:Show(self.Back)
+
     if not settings.HideTruncatedTooltips and self.Name:IsTruncated() then
         rematch.tooltip:ShowSimpleTooltip(self,nil,self.Name:GetText() or "","BOTTOM",self.Name,"TOP",0,-4,true)
     end
@@ -105,12 +114,14 @@ function rematch.loadedTeamPanel.TeamButton:OnMouseDown()
 end
 
 function rematch.loadedTeamPanel.TeamButton:OnMouseUp()
+
     if self:IsMouseMotionFocus() then
         rematch.textureHighlight:Show(self.Back)
     end
 end
 
 function rematch.loadedTeamPanel.TeamButton:OnClick(button)
+
     if button=="RightButton" and self.teamID then
         rematch.menus:Show("LoadedTeamMenu",self,self.teamID,"cursor")
     elseif self.teamID then
@@ -118,6 +129,7 @@ function rematch.loadedTeamPanel.TeamButton:OnClick(button)
             local npcID = rematch.targetInfo.recentTarget or (rematch.savedTeams.counter.targets and rematch.savedTeams.counter.targets[1])
             rematch.randomPets:BuildCounterTeam(npcID)
         end
+
         rematch.loadTeam:LoadTeamID(self.teamID)
     end
 end
@@ -133,6 +145,7 @@ end
 function rematch.loadedTeamPanel.NotesFrame.NotesButton:OnClick(button)
     local teamID = self:GetParent():GetParent().teamID
     rematch.cardManager:OnClick(rematch.notes,self,teamID)
+
     if teamID and rematch.savedTeams[teamID] and not rematch.savedTeams[teamID].notes then
         rematch.notes:SetFocus()
     end
@@ -147,6 +160,7 @@ function rematch.loadedTeamPanel.PreferencesFrame.PreferencesButton:OnLeave()
 end
 
 function rematch.loadedTeamPanel.PreferencesFrame.PreferencesButton:OnClick(button)
+
     if button=="RightButton" then
         rematch.preferences:TogglePause()
     else

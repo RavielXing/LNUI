@@ -1,16 +1,11 @@
-
 local AddonName, Addon = ...
-
 local Config = Addon.Config
 local TradeLog = Addon.TradeLog
-
 local SetWindow = Addon.SetWindow
 local L = Addon.L
-
 -- Local API提升效率
 local t_insert = table.insert
 local t_remove = table.remove
-
 -- 初始化SetWindow
 function SetWindow:Initialize()
     -- 创建SetWindow框体
@@ -32,18 +27,23 @@ function SetWindow:Initialize()
     f:SetMovable(true)
     f:RegisterForDrag("LeftButton")
     f:SetScript("OnDragStart", function(self)
+
         if not InCombatLockdown() then
             f:StartMoving()
         end
     end)
+
     f:SetScript("OnDragStop", function(self)
         f:StopMovingOrSizing()
         Config.SetWindowPos[1], _, Config.SetWindowPos[3], Config.SetWindowPos[4], Config.SetWindowPos[5] = f:GetPoint()
     end)
+
     f:SetScript("OnMouseDown", clearAllFocus)
+
     if not UnitAffectingCombat("player") then
         f:SetPropagateKeyboardInput(false)
         f:SetScript("OnKeyDown", function(self, key)
+
             if key == "ESCAPE" then
                 f:SetPropagateKeyboardInput(false)
                 f:Hide()
@@ -52,6 +52,7 @@ function SetWindow:Initialize()
             end
         end)
     end
+
     f:Hide()
     self.background = f
     do -- 创建框体标题栏纹理
@@ -80,7 +81,6 @@ function SetWindow:Initialize()
         t:SetText(L["Enable |cFFBA55D3MailLogger|r"])
         local c = CreateFrame("CheckButton", nil, f, "InterfaceOptionsCheckButtonTemplate")
         c:SetPoint("TOPLEFT", 40, -40)
-
         t:SetPoint("LEFT", c, "RIGHT", 5, 0)
         c:SetScript("OnShow", function(self) self:SetChecked(Config.EnableML) end)
         c:SetScript("OnClick", function(self) Config.EnableML = self:GetChecked() end)
@@ -112,6 +112,7 @@ function SetWindow:Initialize()
         c:SetScript("OnShow", function(self) self:SetChecked(Config.ShowMinimapIcon) end)
         c:SetScript("OnClick", function(self)
             Config.ShowMinimapIcon = self:GetChecked()
+
             if Addon.LDB and Addon.LDBIcon then
                 if Config.ShowMinimapIcon then
                     Addon.LDBIcon:Show("MailLogger")
@@ -133,7 +134,6 @@ function SetWindow:Initialize()
         t1:SetText(L["Trade Log Days"])
         local t2 = f:CreateFontString(nil, "ARTWORK", "GameFontNormal")
         t2:SetText(L[" Day(s)"])
-
         local e = CreateFrame("EditBox", nil, f, "InputBoxTemplate")
         e:SetWidth(32)
         e:SetHeight(25)
@@ -141,41 +141,50 @@ function SetWindow:Initialize()
         e:SetMaxLetters(3)
         e:SetNumeric()
         e:SetScript("OnEnterPressed", function(self)
+
 			if Config.LogEverything then
 				self:SetText("N/A")
 			else
 				if self:HasFocus() then
 					if tonumber(self:GetText()) then
 						local Days = math.floor(tonumber(self:GetText()))
+
 						if Days > 0 and Days <= 365 then
 							Config.LogDays = Days
 						end
 					end
 				end
+
 	            self:SetText(tostring(Config.LogDays))
             end
+
             self:ClearFocus()
         end)
+
         e:SetScript("OnEditFocusGained", function(self) self:HighlightText() end)
         e:SetScript("OnEscapePressed", function(self)
+
 			if Config.LogEverything then
 				self:SetText("N/A")
 			else
             	self:SetText(tostring(Config.LogDays))
 			end
+
             self:ClearFocus()
         end)
+
         e:SetScript("OnShow", function(self)
+
 			if Config.LogEverything then
 				self:SetText("N/A")
 			else
 				self:SetText(tostring(Config.LogDays))
 			end
 		end)
+
         t1:SetPoint("TOPLEFT", 213, -115)
         e:SetPoint("LEFT", t1, "RIGHT", 8, 0)
         t2:SetPoint("LEFT", e, "RIGHT", 2, 0)
-
 		--永久記錄
 		local t = f:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmallLeft")
         t:SetText(L["Log |cFFFF7F50Every Day|r"])
@@ -185,6 +194,7 @@ function SetWindow:Initialize()
         c:SetScript("OnShow", function(self) self:SetChecked(Config.LogEverything) end)
 		c:SetScript("OnClick", function(self)
 			Config.LogEverything = self:GetChecked()
+
 			if Config.LogEverything then
 				e:SetText("N/A")
 			else
@@ -207,7 +217,6 @@ function SetWindow:Initialize()
         t:SetNonSpaceWrap(false)
 		t:SetWidth(60)
 		t:SetPoint("TOPLEFT", 40, -168)
-
 		local value = {}
 		local text = {}
 		local index = 1
@@ -221,6 +230,7 @@ function SetWindow:Initialize()
 		UIDropDownMenu_Initialize(d, function(self)
 			local info = UIDropDownMenu_CreateInfo()
 			d.text = text
+
 			for i = 1, #text do
 				info.text = text[i]
 				info.value = value[i]
@@ -231,19 +241,21 @@ function SetWindow:Initialize()
                     Addon.Output.dropdownlist:Hide()
                     Addon.Output.dropdownlist:Show()
 				end
+
 				info.arg1, info.arg2 = d, value[i]
 				UIDropDownMenu_AddButton(info)
 			end
 		end)
+
 		d.SetValue = function(v) Addon.Config.SelectName = text[v] end
 		d:SetScript("OnShow", function(self)
 			UIDropDownMenu_SetText(self, Config.SelectName)
 		end)
+
 		UIDropDownMenu_JustifyText(d, "CENTER")
 		UIDropDownMenu_SetWidth(d, 110)
 		UIDropDownMenu_SetButtonWidth(d, 120)
 		d:SetPoint("LEFT", t, "RIGHT", 0, 0)
-
 		local b = CreateFrame("Button", nil, f, "GameMenuButtonTemplate") --刪除按鈕
         local by = CreateFrame("Button", nil, f, "GameMenuButtonTemplate") -- 確認按鈕
         local bn = CreateFrame("Button", nil, f, "GameMenuButtonTemplate") -- 拒絕按鈕
@@ -252,24 +264,27 @@ function SetWindow:Initialize()
 		b:SetPoint("LEFT", d, "RIGHT", 0, 2)
 		b:SetText(L["Remove"])
 		b:SetScript("OnClick", function()
-
             by:Show()
             bn:Show()
             C_Timer.After(5, function()
+
                 if by:IsShown() then
                     by:Hide()
                 end
+
                 if bn:IsShown() then
                     bn:Hide()
                 end
             end)
    		end)
+
         by:SetWidth(35)
         by:SetHeight(25)
         by:SetPoint("TOPLEFT", 265, -200)
         by:SetText("Y")
         by:Hide()
         by:SetScript("OnClick", function()
+
             if #TradeLog > 0 then
                 for i = #TradeLog, 1, -1 do
                     if TradeLog[i].PlayerName == Config.SelectName then
@@ -277,25 +292,33 @@ function SetWindow:Initialize()
                     end
                 end
             end
+
             print(string.format(L["<|cFFBA55D3MailLogger|r>[%s]'s Logs was deleted!"], Config.SelectName))
+
             if Config.AltList[Config.SelectName] then
                 Config.AltList[Config.SelectName] = nil
             end
+
 			Config.SelectName = (UnitName("player")) .. "-" ..GetRealmName()
+
 			if Addon.Output.background:IsShown() then
 				Addon.Output.background:Hide()
 			end
+
             if Addon.SetWindow.background:IsShown() then
                 Addon.SetWindow.background:Hide()
             end
+
             if Addon.Calendar.background:IsShown() then
                 Addon.Calendar.background:Hide()
             end
+
             Addon.Output:Initialize()
             self:Initialize()
             by:Hide()
             bn:Hide()
         end)
+
         bn:SetWidth(35)
         bn:SetHeight(25)
         bn:SetPoint("LEFT", by, "RIGHT", 5, 0)
@@ -338,40 +361,50 @@ function SetWindow:Initialize()
             by:Show()
             bn:Show()
             C_Timer.After(5, function()
+
                 if by:IsShown() then
                     by:Hide()
                 end
+
                 if bn:IsShown() then
                     bn:Hide()
                 end
             end)
 		end)
+
         by:SetWidth(35)
         by:SetHeight(25)
         by:SetPoint("TOPLEFT", 265, -200)
         by:SetText("Y")
         by:Hide()
         by:SetScript("OnClick", function()
+
             for i = #TradeLog, 1, -1 do
                 table.remove(TradeLog, i)
             end
+
             Config.AltList = {[(UnitName("player")).."-"..GetRealmName()] = true,}
             Config.SelectName = (UnitName("player").."-"..GetRealmName())
+
             if Addon.Output.background:IsShown() then
                 Addon.Output.background:Hide()
             end
+
             if Addon.SetWindow.background:IsShown() then
                 Addon.SetWindow.background:Hide()
             end
+
             if Addon.Calendar.background:IsShown() then
                 Addon.Calendar.background:Hide()
             end
+
             Addon.Output:Initialize()
             self:Initialize()
             print(L["<|cFFBA55D3MailLogger|r>All Logs was deleted!"])
             by:Hide()
             bn:Hide()
         end)
+
         bn:SetWidth(35)
         bn:SetHeight(25)
         bn:SetPoint("LEFT", by, "RIGHT", 5, 0)
@@ -403,7 +436,6 @@ function SetWindow:Initialize()
             t:SetPoint("TOPLEFT", 40, -285)
             t:SetWidth(120)
             t:SetHeight(95)
-
             local edit = CreateFrame("EditBox", nil, t)
             edit.cursorOffset = 0
             edit:SetWidth(120)
@@ -417,20 +449,20 @@ function SetWindow:Initialize()
             edit:SetScript("OnTextChanged", function(self)
                 ScrollingEdit_OnTextChanged(self, t)
             end)
+
             edit:SetScript("OnCursorChanged", ScrollingEdit_OnCursorChanged)
             edit:SetScript("OnEditFocusGained", function() edit:ClearFocus() end)
             edit:SetScript("OnEscapePressed", function() f:Hide() Addon.Calendar.background:Hide() end)
             edit:Disable()
-
             edit:SetScript("OnEnter", function()
+
                 if not InCombatLockdown() then
                     edit:Enable()
                 end
             end)
+
             edit:SetScript("OnLeave", function() edit:HighlightText(0, 0) edit:Disable() end)
-
             self.export = edit
-
             t:SetScrollChild(edit)
             t:Hide()
         end
@@ -449,15 +481,18 @@ function SetWindow:Initialize()
             input:SetScript("OnEnterPressed", function(self)
                 self:ClearFocus()
             end)
+
             input:SetScript("OnEditFocusGained", function(self) self:HighlightText() end)
             input:SetScript("OnEscapePressed", function(self)
                 self:SetText("")
                 self:ClearFocus()
             end)
+
             input:SetScript("OnShow", function(self)
                 self:SetText("")
                 self:ClearFocus()
             end)
+
             input:SetPoint("TOPLEFT", 215, -282)
             -- 添加、删除、还原按钮
             -- 添加
@@ -467,22 +502,27 @@ function SetWindow:Initialize()
             a:SetPoint("TOPLEFT", 210, -320)
             a:SetText(L["Add"])
             a:SetScript("OnClick", function()
+
                 if input:GetText() and input:GetText() ~= "" and not Addon.IgnoreItems[input:GetText()] then
                     Addon.IgnoreItems[input:GetText()] = true
                     self.export:GetParent():Show()
                     self.export:Enable()
                     local msg = ""
+
                     for k in pairs(Addon.IgnoreItems) do
                         msg = msg .. k .. "\n"
                     end
+
                     if msg == "" then
                         self.export:SetText(L["No Ignore Item"])
                     else
                         self.export:SetText(msg)
                     end
+
                     self.export:Disable()
                 end
             end)
+
             -- 刪除
             local r = CreateFrame("Button", nil, f, "GameMenuButtonTemplate")
             r:SetWidth(60)
@@ -490,22 +530,27 @@ function SetWindow:Initialize()
             r:SetPoint("LEFT", a, "RIGHT", 10, 0)
             r:SetText(L["Remove"])
             r:SetScript("OnClick", function()
+
                 if input:GetText() and input:GetText() ~= "" and Addon.IgnoreItems[input:GetText()] then
                     Addon.IgnoreItems[input:GetText()] = nil
                     self.export:GetParent():Show()
                     self.export:Enable()
                     local msg = ""
+
                     for k in pairs(Addon.IgnoreItems) do
                         msg = msg .. k .. "\n"
                     end
+
                     if msg == "" then
                         self.export:SetText(L["No Ignore Item"])
                     else
                         self.export:SetText(msg)
                     end
+
                     self.export:Disable()
                 end
             end)
+
             -- 還原
             local d = CreateFrame("Button", nil, f, "GameMenuButtonTemplate")
             d:SetWidth(130)
@@ -518,29 +563,36 @@ function SetWindow:Initialize()
                 self.export:GetParent():Show()
                 self.export:Enable()
                 local msg = ""
+
                 for k in pairs(Addon.IgnoreItems) do
                     msg = msg .. k .. "\n"
                 end
+
                 if msg == "" then
                     self.export:SetText(L["No Ignore Item"])
                 else
                     self.export:SetText(msg)
                 end
+
                 self.export:Disable()
             end)
         end
+
         -- 显示忽略列表
         self.export:GetParent():Show()
         self.export:Enable()
         local msg = ""
+
         for k in pairs(Addon.IgnoreItems) do
             msg = msg .. k .. "\n"
         end
+
         if msg == "" then
             self.export:SetText(L["No Ignore Item"])
         else
             self.export:SetText(msg)
         end
+
         self.export:Disable()
 	end
 end

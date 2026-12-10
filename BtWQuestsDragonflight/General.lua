@@ -14,7 +14,6 @@ local LEVEL_PREREQUISITES = {
         level = 58,
     },
 }
-
 Database:AddChain(Chain.DracthyrAwaken, {
     name = BtWQuests_GetAchievementNameDelayed(15638),
     questline = 1289,
@@ -46,7 +45,7 @@ Database:AddChain(Chain.DracthyrAwaken, {
             id = 64864,
             x = 0,
             connections = {
-                1, 2, 
+                1, 2,
             },
         },
         {
@@ -54,14 +53,14 @@ Database:AddChain(Chain.DracthyrAwaken, {
             id = 64865,
             x = -1,
             connections = {
-                2, 
+                2,
             },
         },
         {
             type = "quest",
             id = 64863,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -69,7 +68,7 @@ Database:AddChain(Chain.DracthyrAwaken, {
             id = 64866,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -77,7 +76,7 @@ Database:AddChain(Chain.DracthyrAwaken, {
             id = 64871,
             x = 0,
             connections = {
-                1, 2, 
+                1, 2,
             },
         },
         {
@@ -85,14 +84,14 @@ Database:AddChain(Chain.DracthyrAwaken, {
             id = 65615,
             x = -1,
             connections = {
-                2, 
+                2,
             },
         },
         {
             type = "quest",
             id = 64872,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -100,7 +99,7 @@ Database:AddChain(Chain.DracthyrAwaken, {
             id = 64873,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -108,7 +107,7 @@ Database:AddChain(Chain.DracthyrAwaken, {
             id = 65036,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -116,7 +115,7 @@ Database:AddChain(Chain.DracthyrAwaken, {
             id = 65060,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -124,7 +123,7 @@ Database:AddChain(Chain.DracthyrAwaken, {
             id = 65063,
             x = 0,
             connections = {
-                3, 4, 
+                3, 4,
             },
         },
         {
@@ -133,7 +132,7 @@ Database:AddChain(Chain.DracthyrAwaken, {
             aside = true,
             x = 3,
             connections = {
-                4, 
+                4,
             },
         },
         {
@@ -145,14 +144,14 @@ Database:AddChain(Chain.DracthyrAwaken, {
             id = 65073,
             x = -1,
             connections = {
-                3, 
+                3,
             },
         },
         {
             type = "quest",
             id = 65074,
             connections = {
-                2, 
+                2,
             },
         },
         {
@@ -165,7 +164,7 @@ Database:AddChain(Chain.DracthyrAwaken, {
             id = 65307,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -173,7 +172,7 @@ Database:AddChain(Chain.DracthyrAwaken, {
             id = 66324,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -181,7 +180,7 @@ Database:AddChain(Chain.DracthyrAwaken, {
             id = 65075,
             x = 0,
             connections = {
-                1, 2, 
+                1, 2,
             },
         },
         {
@@ -189,7 +188,7 @@ Database:AddChain(Chain.DracthyrAwaken, {
             id = 65045,
             x = -1,
             connections = {
-                2, 3, 4, 
+                2, 3, 4,
             },
         },
         {
@@ -201,21 +200,21 @@ Database:AddChain(Chain.DracthyrAwaken, {
             id = 65049,
             x = -2,
             connections = {
-                3, 
+                3,
             },
         },
         {
             type = "quest",
             id = 65050,
             connections = {
-                2, 
+                2,
             },
         },
         {
             type = "quest",
             id = 65046,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -223,7 +222,7 @@ Database:AddChain(Chain.DracthyrAwaken, {
             id = 65052,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -231,7 +230,7 @@ Database:AddChain(Chain.DracthyrAwaken, {
             id = 65057,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -239,7 +238,7 @@ Database:AddChain(Chain.DracthyrAwaken, {
             id = 65701,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -247,7 +246,7 @@ Database:AddChain(Chain.DracthyrAwaken, {
             id = 65084,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -255,7 +254,7 @@ Database:AddChain(Chain.DracthyrAwaken, {
             id = 65087,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -263,7 +262,7 @@ Database:AddChain(Chain.DracthyrAwaken, {
             id = 65097,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -271,7 +270,7 @@ Database:AddChain(Chain.DracthyrAwaken, {
             id = 65098,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -279,7 +278,7 @@ Database:AddChain(Chain.DracthyrAwaken, {
             id = 65100,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -296,7 +295,7 @@ Database:AddChain(Chain.DracthyrAwaken, {
             },
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -313,7 +312,7 @@ Database:AddChain(Chain.DracthyrAwaken, {
             },
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -330,7 +329,7 @@ Database:AddChain(Chain.DracthyrAwaken, {
             },
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -378,7 +377,7 @@ Database:AddChain(Chain.DragonIslesEmissary, {
             id = 187678,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -386,7 +385,7 @@ Database:AddChain(Chain.DragonIslesEmissary, {
             id = 71232,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -394,7 +393,7 @@ Database:AddChain(Chain.DragonIslesEmissary, {
             id = 72585,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -402,7 +401,7 @@ Database:AddChain(Chain.DragonIslesEmissary, {
             id = 70750,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -410,7 +409,7 @@ Database:AddChain(Chain.DragonIslesEmissary, {
             id = 72068,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -418,7 +417,7 @@ Database:AddChain(Chain.DragonIslesEmissary, {
             id = 72373,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -426,7 +425,7 @@ Database:AddChain(Chain.DragonIslesEmissary, {
             id = 72374,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -483,7 +482,7 @@ Database:AddChain(Chain.TheMotherOathstone, {
             id = 187678,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -491,7 +490,7 @@ Database:AddChain(Chain.TheMotherOathstone, {
             id = 70437,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -499,7 +498,7 @@ Database:AddChain(Chain.TheMotherOathstone, {
             id = 66675,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -507,7 +506,7 @@ Database:AddChain(Chain.TheMotherOathstone, {
             id = 67073,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -515,7 +514,7 @@ Database:AddChain(Chain.TheMotherOathstone, {
             id = 66847,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -573,7 +572,7 @@ Database:AddChain(Chain.TheSparkOfIngenuity, {
             },
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -581,7 +580,7 @@ Database:AddChain(Chain.TheSparkOfIngenuity, {
             id = 70180,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -589,7 +588,7 @@ Database:AddChain(Chain.TheSparkOfIngenuity, {
             id = 70845,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -597,7 +596,7 @@ Database:AddChain(Chain.TheSparkOfIngenuity, {
             id = 70181,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -605,7 +604,7 @@ Database:AddChain(Chain.TheSparkOfIngenuity, {
             id = 70182,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -613,7 +612,7 @@ Database:AddChain(Chain.TheSparkOfIngenuity, {
             id = 70633,
             x = 0,
             connections = {
-                1, 2, 
+                1, 2,
             },
         },
         {
@@ -626,7 +625,7 @@ Database:AddChain(Chain.TheSparkOfIngenuity, {
             type = "quest",
             id = 70339,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -634,7 +633,7 @@ Database:AddChain(Chain.TheSparkOfIngenuity, {
             id = 70376,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -642,7 +641,7 @@ Database:AddChain(Chain.TheSparkOfIngenuity, {
             id = 70341,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -650,7 +649,7 @@ Database:AddChain(Chain.TheSparkOfIngenuity, {
             id = 70650,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -658,7 +657,7 @@ Database:AddChain(Chain.TheSparkOfIngenuity, {
             id = 70509,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -666,7 +665,7 @@ Database:AddChain(Chain.TheSparkOfIngenuity, {
             id = 70621,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -674,7 +673,7 @@ Database:AddChain(Chain.TheSparkOfIngenuity, {
             id = 70510,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -682,7 +681,7 @@ Database:AddChain(Chain.TheSparkOfIngenuity, {
             id = 70881,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -690,7 +689,7 @@ Database:AddChain(Chain.TheSparkOfIngenuity, {
             id = 70899,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -739,7 +738,7 @@ Database:AddChain(Chain.DragonShardOfKnowledge, {
             id = 67295,
             x = 0,
             connections = {
-                1, 2, 
+                1, 2,
             },
         },
         {
@@ -747,7 +746,7 @@ Database:AddChain(Chain.DragonShardOfKnowledge, {
             id = 69946,
             x = -1,
             connections = {
-                2, 
+                2,
             },
         },
         {
@@ -762,6 +761,7 @@ Database:AddChain(Chain.DragonShardOfKnowledge, {
     },
 })
 local IsAddOnLoaded = C_AddOns and C_AddOns.IsAddOnLoaded or IsAddOnLoaded;
+
 if not IsAddOnLoaded("BtWQuestsDragonflightPrologue") then
     BtWQuestsDatabase:AddExpansionItems(EXPANSION_ID, {
         {
@@ -770,17 +770,8 @@ if not IsAddOnLoaded("BtWQuestsDragonflightPrologue") then
         },
     })
 end
+
 BtWQuestsDatabase:AddExpansionItems(EXPANSION_ID, {
-
-
-
-
-
-
-
-
-
-
     {
         type = "chain",
         id = Chain.TheSparkOfIngenuity,
@@ -790,7 +781,6 @@ BtWQuestsDatabase:AddExpansionItems(EXPANSION_ID, {
         id = Chain.DragonShardOfKnowledge,
     },
 })
-
 Database:AddMapRecursive(2107, {
     type = "chain",
     id = Chain.DracthyrAwaken,

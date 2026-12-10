@@ -1,10 +1,9 @@
----@class addonTablePlatynator
 local addonTable = select(2, ...)
-
 local legacy = {}
 
 local function ProcessSpells(kind)
   local settings
+
   if kind == "crowdControl" or addonTable.Config.Get(addonTable.Config.Options.AURA_FILTERS_GLOBAL) then
     settings = addonTable.Config.Get(addonTable.Config.Options.AURA_FILTERS)[kind]
   else
@@ -31,27 +30,25 @@ function addonTable.Display.AurasManagerMixin:OnLoad()
   self.OnDebuffsUpdate = function(_, _) end
   self.OnCrowdControlUpdate = function(_, _) end
   self.OnBuffsUpdate = function(_, _) end
-
   self:SetScript("OnEvent", self.OnEvent)
   self.processingAuras = false
-
   self:Reset()
 end
 
 function addonTable.Display.AurasManagerMixin:PostInit(buffs, debuffs, crowdControl)
   self.processingAuras = (buffs or debuffs or crowdControl)
-
   self:Reset()
-
   self.buffFilter = "HELPFUL|INCLUDE_NAME_PLATE_ONLY"
   self.buffsDetails = buffs
   self.buffsInclude, self.buffsExclude = ProcessSpells("buffs")
+
   if buffs then
     if buffs.sorting.kind == "blizzard" then
       self.buffSort = Enum.UnitAuraSortRule.Default
     else
       self.buffSort = Enum.UnitAuraSortRule.ExpirationOnly
     end
+
     self.buffOrder = buffs.sorting.reversed and Enum.UnitAuraSortDirection.Reverse or Enum.UnitAuraSortDirection.Normal
     self.buffUseImportant = buffs.filters.important
   end
@@ -59,15 +56,18 @@ function addonTable.Display.AurasManagerMixin:PostInit(buffs, debuffs, crowdCont
   self.debuffFilter = "HARMFUL|INCLUDE_NAME_PLATE_ONLY"
   self.debuffsDetails = debuffs
   self.debuffsInclude, self.debuffsExclude = ProcessSpells("debuffs")
+
   if debuffs then
     if debuffs.filters.fromYou then
       self.debuffFilter = self.debuffFilter .. "|PLAYER"
     end
+
     if debuffs.sorting.kind == "blizzard" then
       self.debuffSort = Enum.UnitAuraSortRule.Default
     else
       self.debuffSort = Enum.UnitAuraSortRule.ExpirationOnly
     end
+
     self.debuffOrder = debuffs.sorting.reversed and Enum.UnitAuraSortDirection.Reverse or Enum.UnitAuraSortDirection.Normal
     self.debuffUseImportant = debuffs.filters.important
   end
@@ -75,16 +75,20 @@ function addonTable.Display.AurasManagerMixin:PostInit(buffs, debuffs, crowdCont
   self.crowdControlFilter = "HARMFUL"
   self.crowdControlDetails = crowdControl
   self.crowdControlInclude, self.crowdControlExclude = ProcessSpells("crowdControl")
+
   if crowdControl then
     if crowdControl.filters.fromYou then
       self.crowdControlFilter = self.crowdControlFilter .. "|PLAYER"
     end
+
     self.crowdControlFilter = self.crowdControlFilter .. "|CROWD_CONTROL"
+
     if crowdControl.sorting.kind == "blizzard" then
       self.crowdControlSort = Enum.UnitAuraSortRule.Default
     else
       self.crowdControlSort = Enum.UnitAuraSortRule.ExpirationOnly
     end
+
     self.crowdControlOrder = crowdControl.sorting.reversed and Enum.UnitAuraSortDirection.Reverse or Enum.UnitAuraSortDirection.Normal
   end
 end
@@ -94,12 +98,12 @@ function addonTable.Display.AurasManagerMixin:Reset()
   self.crowdControl = {}
   self.buffs = {}
   self.lossOfControlApplied = nil
-
   self.auraData = {}
 end
 
 function addonTable.Display.AurasManagerMixin:SetUnit(unit)
   self.unit = unit
+
   if unit then
     self.isPlayer = UnitIsPlayer(self.unit)
     self.isFriendly = UnitIsFriend("player", self.unit) and not UnitCanAttack("player", self.unit)
@@ -113,6 +117,7 @@ function addonTable.Display.AurasManagerMixin:SetUnit(unit)
       self.OnDebuffsUpdate(self.debuffs, self.debuffFilter)
       self.OnCrowdControlUpdate(self.crowdControl, self.crowdControlFilter)
     end
+
     if self.processingAuras then
       self:RegisterUnitEvent("UNIT_AURA", self.unit)
     end
@@ -127,10 +132,13 @@ end
 
 local function FilterCommon(a1, a2)
   local include = {}
+
   for _, id in ipairs(a1) do
     include[id] = true
   end
+
   local res = {}
+
   for _, id in ipairs(a2) do
     if include[id] then
       include[id] = nil
@@ -143,31 +151,31 @@ end
 
 function addonTable.Display.AurasManagerMixin:FullRefresh()
   self:Reset()
-
   self.buffs = {}
   self.debuffs = {}
   self.crowdControl = {}
-
   local changes = {
     buffs = self.buffsDetails ~= nil,
     debuffs = self.debuffsDetails ~= nil,
     crowdControl = self.crowdControlDetails ~= nil,
   }
-
   local all = {}
+
   if self.buffsDetails then
     tAppendAll(all, C_UnitAuras.GetUnitAuras(self.unit, "HELPFUL"))
   end
+
   if self.debuffsDetails or self.crowdControlDetails then
     tAppendAll(all, C_UnitAuras.GetUnitAuras(self.unit, "HARMFUL"))
   end
-  self:AddAuras(all)
 
+  self:AddAuras(all)
   self:SortAurasAndReport(changes)
 end
 
 function addonTable.Display.AurasManagerMixin:OnEvent(_, _, refreshData)
   local canAttack = UnitCanAttack("player", self.unit)
+
   if not canAttack then
     if next(self.buffs) or next(self.debuffs) or next(self.crowdControl) then
       self.buffs = {}
@@ -177,6 +185,7 @@ function addonTable.Display.AurasManagerMixin:OnEvent(_, _, refreshData)
       self.OnDebuffsUpdate(self.debuffs, self.debuffFilter)
       self.OnCrowdControlUpdate(self.crowdControl, self.crowdControlFilter)
     end
+
     return
   end
 
@@ -184,6 +193,7 @@ function addonTable.Display.AurasManagerMixin:OnEvent(_, _, refreshData)
 
   if refreshData.isFullUpdate then
     self:FullRefresh()
+
     return
   end
 
@@ -196,8 +206,10 @@ function addonTable.Display.AurasManagerMixin:OnEvent(_, _, refreshData)
   if refreshData.updatedAuraInstanceIDs then
     for _, auraInstanceID in ipairs(refreshData.updatedAuraInstanceIDs) do
       local stored = self.auraData[auraInstanceID]
+
       if stored then
         local aura = C_UnitAuras.GetAuraDataByAuraInstanceID(self.unit, auraInstanceID)
+
         if aura then
           aura.kind = stored.kind
           aura.applicationsString = aura.applications > 1 and tostring(aura.applications) or ""
@@ -211,12 +223,12 @@ function addonTable.Display.AurasManagerMixin:OnEvent(_, _, refreshData)
   if refreshData.removedAuraInstanceIDs then
     for _, auraInstanceID in ipairs(refreshData.removedAuraInstanceIDs) do
       local stored = self.auraData[auraInstanceID]
+
       if stored then
         self.auraData[auraInstanceID] = nil
-
-        ---@type number[]
         local list = self[stored.kind]
         local index = tIndexOf(list, auraInstanceID)
+
         if index then
           changes[stored.kind] = true
           table.remove(list, index)
@@ -230,9 +242,9 @@ end
 
 function addonTable.Display.AurasManagerMixin:AddAuras(addedAuras)
   local changes = {}
+
   for _, aura in ipairs(addedAuras) do
     local keep = false
-
     if not keep and (((not self.isPlayer or not self.isFriendly and aura.isStealable) and self.buffsDetails and aura.isHelpful and
         not legacy.blacklistedBuffs[aura.spellId] and ((not self.buffsDetails.dispellable and not self.buffsDetails.important) or aura.dispelName ~= nil)
     ) or self.canAssist and self.buffsInclude[aura.spellId]) and (not self.canAssist or not self.buffsExclude[aura.spellId])
@@ -260,18 +272,22 @@ function addonTable.Display.AurasManagerMixin:AddAuras(addedAuras)
       changes[aura.kind] = true
     end
   end
+
   return changes
 end
 
 function addonTable.Display.AurasManagerMixin:SortAurasAndReport(changes)
+
   if changes.debuffs then
     self.debuffs = FilterCommon(self.debuffs, C_UnitAuras.GetUnitAuraInstanceIDs(self.unit, self.debuffFilter, nil, self.debuffSort, self.debuffOrder))
     self.OnDebuffsUpdate(self.debuffs, self.debuffFilter)
   end
+
   if changes.crowdControl then
     self.crowdControl = FilterCommon(self.crowdControl, C_UnitAuras.GetUnitAuraInstanceIDs(self.unit, self.crowdControlFilter, nil, self.crowdControlSort, self.crowdControlOrder))
     self.OnCrowdControlUpdate(self.crowdControl, self.crowdControlFilter)
   end
+
   if changes.buffs then
     self.buffs = FilterCommon(self.buffs, C_UnitAuras.GetUnitAuraInstanceIDs(self.unit, self.buffFilter, nil, self.buffSort, self.buffOrder))
     self.OnBuffsUpdate(self.buffs, self.buffFilter)
@@ -291,7 +307,6 @@ function addonTable.Display.AurasManagerMixin:SetCrowdControlCallback(callback)
 end
 
 function addonTable.Display.AurasManagerMixin:ReleaseSlots()
-  -- Do nothing
 end
 
 legacy.crowdControlSpells = {
@@ -378,15 +393,11 @@ legacy.crowdControlSpells = {
 [326450] = true,
 [117405] = true,
 [236077] = true,
-
---Druid (all ranks)
--- Pounce
 [9005] = true,
 [9823] = true,
 [9827] = true,
 [27006] = true,
 [49803] = true,
--- Entangling Roots
 [339] = true,
 [1062] = true,
 [5195] = true,
@@ -395,55 +406,37 @@ legacy.crowdControlSpells = {
 [9853] = true,
 [26989] = true,
 [53308] = true,
--- Hibernate
 [2637] = true,
 [18657] = true,
 [18658] = true,
--- Maim
 [22570] = true,
--- Soothe animal
 [2908] = true,
 [8955] = true,
 [9901] = true,
 [26995] = true,
--- Cyclone
 [33786] = true,
--- Bash
 [5211] = true,
 [6798] = true,
 [8983] = true,
-
---Warlock
--- Fear
 [5782] = true,
 [6213] = true,
 [6215] = true,
--- Death Coil
 [6789] = true,
 [17925] = true,
 [17926] = true,
 [27223] = true,
--- Howl of terror
 [5484] = true,
 [17928] = true,
--- Banish
 [710] = true,
 [18647] = true,
-
---Warrior
-[5246] = true, -- Intimidating Shout
-[12809] = true, -- Concussion Blow
--- Charge
-[7922] = true, -- Charge
--- Intercept
+[5246] = true,
+[12809] = true,
+[7922] = true,
 [20253] = true,
 [20614] = true,
 [20615] = true,
 [25273] = true,
 [25274] = true,
-
---Mage
--- Polymorph
 [118] = true,
 [12824] = true,
 [12825] = true,
@@ -451,77 +444,53 @@ legacy.crowdControlSpells = {
 [28271] = true,
 [28272] = true,
 [61305] = true,
--- Frost Nova
 [122] = true,
 [865] = true,
 [6131] = true,
 [27088] = true,
 [10230] = true,
 [42917] = true,
--- Dragon's Breath
 [31661] = true,
 [33041] = true,
 [33042] = true,
 [33043] = true,
 [42949] = true,
 [42950] = true,
-
---Rogue
--- Sap
 [6770] = true,
 [2070] = true,
 [11297] = true,
 [51724] = true,
--- Blind
 [2094] = true,
--- Gouge
 [38764] = true,
--- Kidney Shot
 [408] = true,
 [8643] = true,
--- Cheap Shot
 [1833] = true,
-
---Priest
--- Psychic Scream
 [8122] = true,
 [8124] = true,
 [10888] = true,
 [10890] = true,
--- Mind Soothe
 [25596] = true,
-
---Paladin
--- Hammer of Justice
 [853] = true,
 [5588] = true,
 [5589] = true,
 [10308] = true,
--- Repentance
 [20066] = true,
-
---Hunter
--- Freezing Trap
 [1499] = true,
 [14310] = true,
 [14311] = true,
--- Scare Beast
 [1513] = true,
 [14326] = true,
 [14327] = true,
--- Scatter shot
 [19503] = true,
 }
-
 legacy.blacklistedBuffs = {
 [209859] = true,
 [206150] = true,
 }
-
 legacy.whitelistedDebuffs = {
-  [257284] = true, -- Hunter's Mark (Retail)
-  [121253] = true, -- Keg Smash (Monk)
-  [123725] = true, -- Breath of Fire (Monk)
-  [325153] = true, -- Exploding Keg (Monk)
-  [445584] = true, -- Marked for Execution (Warrior)
+  [257284] = true,
+  [121253] = true,
+  [123725] = true,
+  [325153] = true,
+  [445584] = true,
 }

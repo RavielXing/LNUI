@@ -4,13 +4,10 @@
 -- 本库只按"行契约"调行：New(parent, highlightWithoutChecked)、SetOwner、SetID、SetHeight、SetChecked、
 -- Show/Hide、FireFormat、SetSelectable、Group；格子只调New(row, style)、EnableMouse、SetText、SetIcon、GetFontString。
 local UI = LibStub('FoehnUI-1.0')
-
 local ipairs, error, tinsert = ipairs, error, table.insert
 local floor = math.floor
-
 -- 表头按钮
 local Header = UI:NewClass('ListHeaderButton', 'Button')
-
 local HEADER_HEIGHT = 19
 local TAB_TEXTURE = [[Interface\FriendsFrame\WhoFrame-ColumnTabs]]
 -- 页签底图切三段（左帽、右帽、中间拉伸），坐标是这张图上的位置。
@@ -18,7 +15,6 @@ local TAB_TOP, TAB_BOTTOM = 0, 0.59375
 local TAB_LEFT_CAP = { width = 5, l = 0, r = 0.078125, point = 'TOPLEFT' }
 local TAB_RIGHT_CAP = { width = 4, l = 0.90625, r = 0.96875, point = 'TOPRIGHT' }
 local TAB_MIDDLE_L, TAB_MIDDLE_R = 0.078125, 0.90625
-
 local ARROW_TEXTURE = [[Interface\Buttons\UI-SortArrow]]
 local ARROW_U = 0.5625
 local ARROW_WIDTH = 9
@@ -32,11 +28,13 @@ local function MakeCap(button, spec)
     cap:SetTexCoord(spec.l, spec.r, TAB_TOP, TAB_BOTTOM)
     cap:SetSize(spec.width, HEADER_HEIGHT)
     cap:SetPoint(spec.point)
+
     return cap
 end
 
 -- 左键：点同一列翻转升降序，点别的列换成按那一列排（列表的SetSortHandler就是这个语义）。
 local function HeaderOnClick(self)
+
     if self.sortHandler then
         self:GetParent():SetSortHandler(self.sortHandler)
     end
@@ -50,25 +48,21 @@ function Header:Constructor()
     middle:SetTexCoord(TAB_MIDDLE_L, TAB_MIDDLE_R, TAB_TOP, TAB_BOTTOM)
     middle:SetPoint('TOPLEFT', left, 'TOPRIGHT')
     middle:SetPoint('BOTTOMRIGHT', right, 'BOTTOMLEFT')
-
     local label = self:CreateFontString(nil, 'ARTWORK', 'GameFontHighlightSmall')
     self:SetFontString(label)
     self:SetLabelAlign(nil)
-
     local arrow = self:CreateTexture(nil, 'OVERLAY')
     arrow:SetTexture(ARROW_TEXTURE)
     arrow:SetSize(ARROW_WIDTH, 8)
     arrow:SetPoint('LEFT', label, 'RIGHT', ARROW_GAP, -2)
     arrow:Hide()
     self.SortArrow = arrow
-
     self:SetHighlightTexture(HIGHLIGHT_TEXTURE, 'ADD')
     local highlight = self:GetHighlightTexture()
     highlight:SetHeight(24)
     highlight:ClearAllPoints()
     highlight:SetPoint('LEFT')
     highlight:SetPoint('RIGHT', 4, 0)
-
     self:SetScript('OnClick', HeaderOnClick)
 end
 
@@ -76,6 +70,7 @@ end
 function Header:SetLabelAlign(align)
     local label = self:GetFontString()
     label:ClearAllPoints()
+
     if align == 'CENTER' then
         label:SetPoint('CENTER', 0, 0)
     else
@@ -88,6 +83,7 @@ local function PlaceSortArrow(header)
     local arrow, label = header.SortArrow, header:GetFontString()
     arrow:ClearAllPoints()
     local labelRight, headerRight = label:GetRight(), header:GetRight()
+
     if labelRight and headerRight and labelRight + ARROW_GAP + ARROW_WIDTH > headerRight then
         arrow:SetPoint('RIGHT', -2, -2)
     else
@@ -98,6 +94,7 @@ end
 -- 'UP'是降序、'DOWN'是升序，nil不显示。
 function Header:ShowSortArrow(direction)
     local arrow = self.SortArrow
+
     if direction == 'UP' then
         arrow:SetTexCoord(0, ARROW_U, 1, 0)
         PlaceSortArrow(self)
@@ -113,10 +110,8 @@ end
 
 -- 表格列表
 local DataGridView = UI:NewClass('DataGridView', 'Frame', 'ListModel', 'ListEngine')
-
 -- 活着的列表（弱引用），排查用。
 DataGridView.instances = setmetatable({}, { __mode = 'k' })
-
 -- 列没给class时用的格子类。
 local DefaultCell = UI:GetClass('ListCell')
 
@@ -151,7 +146,6 @@ function DataGridView:AddHeader(column, headerStyle)
     header.iconHandler = column.iconHandler
     header.formatHandler = column.formatHandler
     header:SetLabelAlign(column.headerStyle or headerStyle)
-
     local headers = self.sortButtons
     local n = #headers
     -- 相邻两列压1像素（表头和格子都这样），边框才不会画成两条。
@@ -161,11 +155,13 @@ function DataGridView:AddHeader(column, headerStyle)
     else
         self.columnX[1] = 0
     end
+
     tinsert(headers, header)
     self.baseColumnTotal = self.baseColumnTotal + column.width
 end
 
 function DataGridView:InitHeader(columns, headerStyle)
+
     for _, column in ipairs(columns) do
         self:AddHeader(column, headerStyle)
     end
@@ -173,9 +169,11 @@ end
 
 function DataGridView:SetHeaderPoint(...)
     local first = self.sortButtons[1]
+
     if not first then
         error('FoehnUI: SetHeaderPoint needs InitHeader first', 2)
     end
+
     first:SetPoint(...)
 end
 
@@ -186,6 +184,7 @@ end
 
 -- 按key取列定义，业务可以换它的处理器（比如包一层图标）。
 function DataGridView:GetColumn(key)
+
     for _, header in ipairs(self.sortButtons) do
         if header.key == key then
             return header
@@ -195,6 +194,7 @@ end
 
 function DataGridView:UpdateSortArrows()
     local handler, desc = self.sortHandler, self.sortDesc
+
     for _, header in ipairs(self.sortButtons) do
         if header.sortHandler and header.sortHandler == handler then
             header:ShowSortArrow(desc and 'UP' or 'DOWN')
@@ -209,10 +209,12 @@ end
 -- 主窗是往上找第一个带defaultWidth的父框（UI:EnablePanelResize记的），找不到就当没放大，跟以前一样只有最后一格跟着行拉。
 local function FindResizablePanel(frame)
     local parent = frame:GetParent()
+
     while parent do
         if parent.defaultWidth then
             return parent
         end
+
         parent = parent:GetParent()
     end
 end
@@ -220,18 +222,23 @@ end
 -- 找到了才记住；没找到不记，主窗晚一步装把手也能接上。
 function DataGridView:GetWidthGrowth()
     local panel = self.resizablePanel
+
     if not panel then
         panel = FindResizablePanel(self)
+
         if not panel then
             return 0
         end
+
         self.resizablePanel = panel
     end
+
     local growth = panel:GetWidth() - panel.defaultWidth
     -- 还没摆好的窗口宽度是0，只放大不缩小，算出负数就当没放大。
     if growth < 0 then
         return 0
     end
+
     return growth
 end
 
@@ -239,14 +246,17 @@ end
 local function PlaceCell(cell, x, width)
     cell:SetPoint('TOPLEFT', x, 0)
     cell:SetPoint('BOTTOMLEFT', x, 0)
+
     if width then
         cell:SetWidth(width)
     end
 end
 
 local function PlaceRowCells(row, headers, columnX, count)
+
     for i = 1, count do
         local cell = row[headers[i].key]
+
         if cell then
             PlaceCell(cell, columnX[i], i < count and headers[i].width or nil)
         end
@@ -258,28 +268,34 @@ end
 -- 表头和已经造出来的行（滚动区、冻结条）一起改；之后新造的行按columnX建，自然对齐。
 function DataGridView:ApplyColumnWidths()
     local growth = self:GetWidthGrowth()
+
     if growth == self.columnGrowth then
         return
     end
+
     local headers, columnX = self.sortButtons, self.columnX
     local count = #headers
     local base = self.baseColumnTotal
+
     if count == 0 or base <= 0 then
         return
     end
-    self.columnGrowth = growth
 
+    self.columnGrowth = growth
     local scale = (base + growth) / base
     local sum, left = 0, 0
+
     for i = 1, count do
         local header = headers[i]
         sum = sum + header.baseWidth
         local right
+
         if i == count then
             right = base + growth
         else
             right = floor(sum * scale + 0.5)
         end
+
         header.width = right - left
         header:SetWidth(header.width)
         -- 相邻两列压1像素，跟AddHeader一样。
@@ -288,10 +304,13 @@ function DataGridView:ApplyColumnWidths()
     end
 
     local rows = self.rows
+
     for k = 1, #rows do
         PlaceRowCells(rows[k], headers, columnX, count)
     end
+
     rows = self.frozenRows
+
     for k = 1, #rows do
         PlaceRowCells(rows[k], headers, columnX, count)
     end
@@ -299,6 +318,7 @@ function DataGridView:ApplyColumnWidths()
     -- 窄列放大以后箭头可能不用再贴右了，按新宽度重摆。
     for i = 1, count do
         local header = headers[i]
+
         if header.SortArrow:IsShown() then
             PlaceSortArrow(header)
         end
@@ -309,21 +329,26 @@ end
 function DataGridView:OnItemCreated(row)
     local headers, columnX = self.sortButtons, self.columnX
     local count = #headers
+
     for i = 1, count do
         local column = headers[i]
         local cell
+
         if column.class then
             cell = column.class:New(row)
         else
             cell = DefaultCell:New(row, column.style)
         end
+
         cell:EnableMouse(column.enableMouse)
         PlaceCell(cell, columnX[i], i < count and column.width or nil)
         cell:SetFrameLevel(row:GetFrameLevel() + 1)
         cell.key = column.key
+
         if i == count then
             cell:SetPoint('TOPRIGHT')
         end
+
         row[column.key] = cell
         self:Fire('OnGridCreated', cell, column.key)
     end
@@ -332,32 +357,43 @@ end
 -- 每次画行（FireFormat→OnItemFormatted）按列跑处理器：show给文字颜色和图标，text只给文字颜色，
 -- icon只给图标（返回值原样透传给SetIcon），format拿格子自己画。
 function DataGridView:OnItemFormatted(row, data)
+
     if not data then
         return
     end
+
     local headers = self.sortButtons
+
     for i = 1, #headers do
         local column = headers[i]
         local cell = row[column.key]
+
         if cell then
             local show = column.showHandler
+
             if show then
                 local text, r, g, b, icon, left, right, top, bottom, width, height = show(data)
                 cell:SetText(text)
                 cell:GetFontString():SetTextColor(r or 1, g or 1, b or 1)
                 cell:SetIcon(icon, left, right, top, bottom, width, height)
             end
+
             local textHandler = column.textHandler
+
             if textHandler then
                 local text, r, g, b = textHandler(data)
                 cell:SetText(text)
                 cell:GetFontString():SetTextColor(r or 1, g or 1, b or 1)
             end
+
             local iconHandler = column.iconHandler
+
             if iconHandler then
                 cell:SetIcon(iconHandler(data))
             end
+
             local format = column.formatHandler
+
             if format then
                 format(cell, data)
             end

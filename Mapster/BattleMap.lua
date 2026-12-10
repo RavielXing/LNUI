@@ -1,24 +1,22 @@
 local Mapster = LibStub("AceAddon-3.0"):GetAddon("Mapster")
 local L = LibStub("AceLocale-3.0"):GetLocale("Mapster")
-
 local MODNAME = "BattleMap"
 local BattleMap = Mapster:NewModule(MODNAME, "AceEvent-3.0")
 local FogClear
-
 local GetNumMapOverlays = GetNumMapOverlays
-
 local db
 local defaults = {
 	profile = {
 		hideTextures = false,
 	}
 }
-
 local optGetter, optSetter
 do
 	local mod = BattleMap
+
 	function optGetter(info)
 		local key = info[#info]
+
 		return db[key]
 	end
 
@@ -30,7 +28,9 @@ do
 end
 
 local options
+
 local function getOptions()
+
 	if not options then
 		options = {
 			type = "group",
@@ -71,16 +71,16 @@ end
 function BattleMap:OnInitialize()
 	self.db = Mapster.db:RegisterNamespace(MODNAME, defaults)
 	db = self.db.profile
-
 	self:SetEnabledState(Mapster:GetModuleEnabled(MODNAME))
 	Mapster:RegisterModuleOptions(MODNAME, getOptions, L["BattleMap"])
-
 	FogClear = Mapster:GetModule("FogClear", true)
 end
 
 function BattleMap:OnEnable()
+
 	if not C_AddOns.IsAddOnLoaded("Blizzard_BattlefieldMinimap") then
 		self:RegisterEvent("ADDON_LOADED", function(event, addon)
+
 			if addon == "Blizzard_BattlefieldMinimap" then
 				BattleMap:UnregisterEvent("ADDON_LOADED")
 				BattleMap:SetupMap()
@@ -92,6 +92,7 @@ function BattleMap:OnEnable()
 end
 
 function BattleMap:OnDisable()
+
 	if BattlefieldMinimap then
 		BattlefieldMinimapCorner:Show()
 		BattlefieldMinimapBackground:Show()
@@ -107,7 +108,6 @@ function BattleMap:SetupMap()
 	BattlefieldMinimapBackground:Hide()
 	BattlefieldMinimapCloseButton:Hide()
 	BattlefieldMinimapTab:Hide()
-
 	self:RegisterEvent("WORLD_MAP_UPDATE", "UpdateTextureVisibility")
 	self:UpdateTextureVisibility()
 end
@@ -115,7 +115,6 @@ end
 function BattleMap:Refresh()
 	db = self.db.profile
 	if not self:IsEnabled() then return end
-
 	self:UpdateTextureVisibility()
 end
 
@@ -123,6 +122,7 @@ function BattleMap:UpdateTextureVisibility()
 	if not BattlefieldMinimap then return end
 	local hasOverlays
 	if FogClear and FogClear:IsEnabled() then hasOverlays = FogClear:RealHasOverlays() else hasOverlays = GetNumMapOverlays() > 0 end
+
 	if hasOverlays and db.hideTextures and self:IsEnabled() then
 		for i=1,12 do
 			_G["BattlefieldMinimap"..i]:Hide()

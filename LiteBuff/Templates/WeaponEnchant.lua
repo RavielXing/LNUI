@@ -8,14 +8,13 @@ local format = format
 local GetInventoryItemLink = GetInventoryItemLink
 local _G = _G
 local NONE = "|cff808080"..NONE.."|r"
-
 local _, addon = ...
 local L = addon.L
 local templates = addon.templates
-
 local VALID_SLOTS = { [16] = 2, [17] = 5, [18] = 8 }
 
 local function DisableEventFrame(frame)
+
 	if frame then
 		frame:UnregisterAllEvents()
 		frame:SetScript("OnEvent", nil)
@@ -26,17 +25,22 @@ local function DisableEventFrame(frame)
 end
 
 local blizzDisabled
+
 local function DisableBlizzardWeaponEnchants()
     do return end
+
 	if blizzDisabled then
 		return
 	end
+
 	blizzDisabled = 1
 	local i
+
 	for i = 1, 3 do
 		local frame = _G["TempEnchant"..i]
 		DisableEventFrame(frame)
 	end
+
 	DisableEventFrame(TemporaryEnchantFrame)
 end
 
@@ -47,14 +51,17 @@ end
 local PATTERNS = { GetRegExp(ITEM_ENCHANT_TIME_LEFT_HOURS), GetRegExp(ITEM_ENCHANT_TIME_LEFT_MIN), GetRegExp(ITEM_ENCHANT_TIME_LEFT_SEC) }
 
 local function GetWeaponTempEnchant(slot)
+
 	if not VALID_SLOTS[slot] then
 		return
 	end
 
 	LibScanTip:CallMethod("SetInventoryItem", "player", slot)
 	local pattern, enchant
+
 	for _, pattern in ipairs(PATTERNS) do
 		enchant = LibScanTip:FindText(pattern)
+
 		if enchant then
 			return enchant
 		end
@@ -68,11 +75,13 @@ end
 
 local function Button_OnTick(self)
 	local index = VALID_SLOTS[self.slot]
+
 	if not index then
 		return
 	end
 
 	local duration = select(index, GetWeaponEnchantInfo())
+
 	if self.tempEnehcntDuration ~= duration then
 		self.tempEnehcntDuration = duration
 		self:UpdateTimer()
@@ -80,25 +89,30 @@ local function Button_OnTick(self)
 end
 
 local function Button_OnUpdateTimer(self, spell)
+
 	if not spell then
 		return
 	end
 
 	local duration, curEnchant = self.tempEnehcntDuration, self.curEnchant
+
 	if duration and duration > 0 and curEnchant and strfind(spell, curEnchant) then
 		return "NONE", GetTime() + duration / 1000
     end
+
     return "R"
 end
 
 local function Button_OnTooltipText(self, tooltip)
 	tooltip:AddLine(format(L["weapon"], GetInventoryItemLink("player", self.slot) or NONE), 1, 1, 1, 1)
 	local text = self.curEnchant
+
 	if text then
 		text = "|cff00ff00"..text.."|r"
 	else
 		text = NONE
 	end
+
 	tooltip:AddLine(self.category..": "..text, 1, 1, 1, 1)
 end
 
@@ -110,6 +124,7 @@ local WEAPON_TYPES = {
 
 local function Button_SetWeaponSlot(self, slot)
 	local weapon = WEAPON_TYPES[slot]
+
 	if weapon then
 		self.slot = slot
 		self.title = self.category.." ("..weapon..")"

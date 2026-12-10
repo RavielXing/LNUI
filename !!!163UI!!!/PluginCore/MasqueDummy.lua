@@ -6,18 +6,17 @@ end
 
 local Masque = LibStub:NewLibrary("Masque", 80199);
 if not Masque then return end
-
 local dummy_group_meta = {
     __index = {
         AddButton = function(self, Button, ButtonData)
             self[Button] = (ButtonData == nil) and true
         end,
+
         RemoveButton = function(self, Button)
             self[Button] = nil
         end,
     }
 }
-
 do
     local dummy_func = function() end
     local dummies = {
@@ -46,38 +45,46 @@ end
 
 local btngrps = {}
 local skins = {}
-
 local get_id = function(addon, group)
     local id
+
     if(type(addon) == 'string') then
         id = addon
+
         if(type(group) == 'string') then
             id = addon .. '_' .. group
         end
     end
+
     return id
 end
 
 function Masque:Group(addon, group)
     local id = get_id(addon, group)
+
     if(id) then
         local g = btngrps[id]
+
         if(not g) then
             g = setmetatable({}, dummy_group_meta)
             btngrps[id] = g
         end
+
         return g
     end
 end
 
 function Masque:AddSkin(id, data, replace)
+
     if(skins[id] and not replace) then
         return
     end
+
     skins[id] = data
 end
 
 local registerCache = {}
+
 function Masque:Register(addon, func, arg)
     table.insert(registerCache, {addon, func, arg});
 end
@@ -86,7 +93,6 @@ Masque.GetBackdrop = noop
 Masque.GetNormal = noop
 Masque.GetGloss = noop
 Masque.AddSpellAlert = noop
-
 CoreDependCall("Masque", function()
     local Masque = LibStub'Masque'
     if DEBUG_MODE then print("!!!163UI!!!/plugin/MasqueDummy: register skins to [Masque]") end
@@ -94,11 +100,14 @@ CoreDependCall("Masque", function()
     for id, btns in next, btngrps do
         local addon, group = string.split('_', id, 2)
         local g = Masque:Group(addon, group)
+
         for btn, btndata in next, btns do
             g:AddButton(btn, (btndata~=true and btndata))
         end
+
         wipe(btns)
     end
+
     wipe(btngrps)
 
     for skinid, skindata in next, skins do

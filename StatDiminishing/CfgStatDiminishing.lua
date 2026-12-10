@@ -6,7 +6,6 @@ U1RegisterAddon("StatDiminishing", {
     desc = LOCALE_zhCN and "在角色面板悬停属性时显示当前的递减档位与惩罚，覆盖全部7项副属性。包含速度模块和属性悬浮窗模块。" or "在角色屬性面板懸停屬性時顯示當前的遞減檔位與懲罰，覆蓋全部7項副屬性。包含速度模組和屬性浮動視窗模組。",
     author = "heilongv",
     pics = 1,
-
     toggle = function(name, info, enable)
         if StatDiminishing_SetEnabled then StatDiminishing_SetEnabled(enable) end
     end,

@@ -1,14 +1,11 @@
 local GlobalAddonName, ExRT = ...
-
 local localization = ExRT.L
 ExRT.Ldef = localization
-
 ExRT.L = setmetatable({}, {__index=function (t, k)
 	return localization[k] or k
 end})
 
 local L = localization
-
 local GetClassInfo,GetSpecializationInfoByID,EJ_GetEncounterInfo,EJ_GetInstanceInfo = GetClassInfo,GetSpecializationInfoByID,EJ_GetEncounterInfo,EJ_GetInstanceInfo
 
 if ExRT.isClassic then
@@ -17,6 +14,7 @@ if ExRT.isClassic then
 		EJ_GetEncounterInfo = ExRT.NULLfunc
 		EJ_GetInstanceInfo = ExRT.NULLfunc
 	end
+
 	if not ExRT.isMoP then
 		GetSpecializationInfoByID = GetSpecializationInfoForSpecID or ExRT.Classic.GetSpecializationInfoByID
 	end
@@ -92,10 +90,10 @@ local specCodeToID = {
 	["EVOKERHEAL"] = 1468,
 	["EVOKERDPS2"] = 1473,
 }
-
 local specLocalizate = {
 	["NO"] = ALL_SPECS,
 }
+
 for specCode,specID in pairs(specCodeToID) do
 	local _,specName = GetSpecializationInfoByID(specID)
 	specLocalizate[specCode] = specName
@@ -126,7 +124,6 @@ L.raidtargeticon5_de = "{mond}"
 L.raidtargeticon6_de = "{quadrat}"
 L.raidtargeticon7_de = "{kreuz}"
 L.raidtargeticon8_de = "{totenschädel}"
-
 L.raidtargeticon1_fr = "{étoile}"
 L.raidtargeticon2_fr = "{cercle}"
 L.raidtargeticon3_fr = "{losange}"
@@ -135,7 +132,6 @@ L.raidtargeticon5_fr = "{lune}"
 L.raidtargeticon6_fr = "{carré}"
 L.raidtargeticon7_fr = "{croix}"
 L.raidtargeticon8_fr = "{crâne}"
-
 L.raidtargeticon1_it = "{stella}"
 L.raidtargeticon2_it = "{cerchio}"
 L.raidtargeticon3_it = "{rombo}"
@@ -144,7 +140,6 @@ L.raidtargeticon5_it = "{luna}"
 L.raidtargeticon6_it = "{quadrato}"
 L.raidtargeticon7_it = "{croce}"
 L.raidtargeticon8_it = "{teschio}"
-
 L.raidtargeticon1_ru = "{звезда}"
 L.raidtargeticon2_ru = "{круг}"
 L.raidtargeticon3_ru = "{ромб}"
@@ -153,7 +148,6 @@ L.raidtargeticon5_ru = "{полумесяц}"
 L.raidtargeticon6_ru = "{квадрат}"
 L.raidtargeticon7_ru = "{крест}"
 L.raidtargeticon8_ru = "{череп}"
-
 L.raidtargeticon1_es = "{dorado}"
 L.raidtargeticon2_es = "{naranja}"
 L.raidtargeticon3_es = "{morado}"
@@ -162,7 +156,6 @@ L.raidtargeticon5_es = "{plateado}"
 L.raidtargeticon6_es = "{azul}"
 L.raidtargeticon7_es = "{rojo}"
 L.raidtargeticon8_es = "{blanco}"
-
 L.raidtargeticon1_pt = "{dourado}"
 L.raidtargeticon2_pt = "{laranja}"
 L.raidtargeticon3_pt = "{roxo}"
@@ -171,10 +164,8 @@ L.raidtargeticon5_pt = "{prateado}"
 L.raidtargeticon6_pt = "{azul}"
 L.raidtargeticon7_pt = "{vermelho}"
 L.raidtargeticon8_pt = "{branco}"
-
 L.YesText = YES
 L.NoText = NO
-
 local zoneEJids = {
 	S_ZoneT11_BH = 75,
 	S_ZoneT11_ToB = 72,
@@ -213,6 +204,7 @@ local zoneEJids = {
 	S_ZoneT36RG = 1317,
 	S_ZoneT36VA = 1320,
 }
+
 for prefix,eID in pairs(zoneEJids) do
 	L[prefix] = EJ_GetInstanceInfo(eID)
 end
@@ -280,36 +272,41 @@ local encounterIDtoEJidData = {
 [345]=404,[344]=403,[343]=402,[275]=396,[274]=394,[273]=395,[272]=393,[271]=392,[270]=391,[269]=390,[268]=389,[267]=388,[250]=536,[245]=387,[244]=386,[243]=385,[242]=384,[241]=383,[239]=381,[238]=380,[237]=379,
 [236]=378,[235]=377,[234]=376,[233]=375,[232]=374,[231]=373,[230]=372,[229]=371,[228]=370,[227]=369,
 }
+
 if ExRT.GDB then
 	ExRT.GDB.encounterIDtoEJ = encounterIDtoEJidData
 end
 
 local encounterIDtoEJidChache = {
 }
-
 local encounterIDtoNamePredef = {
 }
-
 L.bossName = setmetatable({}, {__index=function (t, k)
+
 	if not encounterIDtoEJidChache[k] then
 		encounterIDtoEJidChache[k] = EJ_GetEncounterInfo(encounterIDtoEJidData[k] or 0) or encounterIDtoNamePredef[k] or ""
 	end
+
 	return encounterIDtoEJidChache[k]
 end})
 
 function L:bossName2(k)
+
 	if not encounterIDtoEJidChache[k] then
 		encounterIDtoEJidChache[k] = EJ_GetEncounterInfo(encounterIDtoEJidData[k] or 0) or encounterIDtoNamePredef[k] or ""
 	end
+
 	return encounterIDtoEJidChache[k]
 end
 
 local instanceIDtoEJidChache = {
 }
 L.EJInstanceName = setmetatable({}, {__index=function (t, k)
+
 	if not instanceIDtoEJidChache[k] then
 		instanceIDtoEJidChache[k] = EJ_GetInstanceInfo(k) or ""
 	end
+
 	return instanceIDtoEJidChache[k]
 end})
 
@@ -333,7 +330,6 @@ L.BossWatcherEnergyType16 = POWER_TYPE_ARCANE_CHARGES
 L.BossWatcherEnergyType17 = POWER_TYPE_FURY_DEMONHUNTER
 L.BossWatcherEnergyType18 = POWER_TYPE_PAIN
 L.BossWatcherEnergyType19 = POWER_TYPE_ESSENCE
-
 L.BossWatcherSchoolPhysical = STRING_SCHOOL_PHYSICAL
 L.BossWatcherSchoolHoly = STRING_SCHOOL_HOLY
 L.BossWatcherSchoolFire = STRING_SCHOOL_FIRE
@@ -346,5 +342,4 @@ L.BossWatcherSchoolChromatic = STRING_SCHOOL_CHROMATIC
 L.BossWatcherSchoolMagic = STRING_SCHOOL_MAGIC
 L.BossWatcherSchoolChaos = STRING_SCHOOL_CHAOS
 L.BossWatcherSchoolUnknown = STRING_SCHOOL_UNKNOWN
-
 L.InspectViewerTalents = TALENTS

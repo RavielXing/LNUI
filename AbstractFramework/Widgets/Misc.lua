@@ -5,11 +5,10 @@ function AF.CreateNetStatsPane(parent, anchorPoint, showBandwidth, showLatency, 
     anchorPoint = strupper(anchorPoint)
     layout = layout or "horizontal"
     layout = strlower(layout)
-
     local f = AF.CreateFrame(parent, nil, 20, 20)
-
     f.text = AF.CreateFontString(f, nil, "sand", "AF_FONT_SMALL")
     AF.SetPoint(f.text, anchorPoint)
+
     if strfind(anchorPoint, "LEFT$") then
         f.text:SetJustifyH("LEFT")
     elseif strfind(anchorPoint, "RIGHT$") then
@@ -57,6 +56,7 @@ function AF.CreateNetStatsPane(parent, anchorPoint, showBandwidth, showLatency, 
     end)
 
     f:SetScript("OnHide", function()
+
         if f.timer then
             f.timer:Cancel()
             f.timer = nil
@@ -73,11 +73,10 @@ end
 function AF.CreateFPSPane(parent, anchorPoint)
     anchorPoint = anchorPoint or "LEFT"
     anchorPoint = strupper(anchorPoint)
-
     local f = AF.CreateFrame(parent, nil, 20, 20)
-
     f.text = AF.CreateFontString(f, nil, "sand", "AF_FONT_SMALL")
     AF.SetPoint(f.text, anchorPoint)
+
     if strfind(anchorPoint, "LEFT$") then
         f.text:SetJustifyH("LEFT")
     elseif strfind(anchorPoint, "RIGHT$") then
@@ -95,6 +94,7 @@ function AF.CreateFPSPane(parent, anchorPoint)
     end)
 
     f:SetScript("OnHide", function()
+
         if f.timer then
             f.timer:Cancel()
             f.timer = nil

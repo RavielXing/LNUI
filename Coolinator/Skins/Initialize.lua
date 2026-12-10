@@ -1,9 +1,7 @@
 local addonTable = select(2, ...)
-
 addonTable.Skins.availableSkins = {}
 addonTable.Skins.skinListeners = {}
 addonTable.Skins.allFrames = {}
-
 local currentSkinner = function() end
 
 function addonTable.Skins.Initialize()
@@ -30,15 +28,18 @@ function addonTable.Skins.Initialize()
 end
 
 function addonTable.Skins.AddFrame(regionType, region, tags)
+
   if not region.added then
     local details = {regionType = regionType, region = region, tags = tags}
     table.insert(addonTable.Skins.allFrames, details)
     xpcall(currentSkinner, CallErrorHandler, details)
+
     if addonTable.Skins.skinListeners then
       for _, listener in ipairs(addonTable.Skins.skinListeners) do
         xpcall(listener, CallErrorHandler, details)
       end
     end
+
     region.added = true
   end
 end

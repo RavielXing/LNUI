@@ -1,9 +1,6 @@
 local _, MDT = ...
-
 local framePools = {}
-
 local nop = function() end
-
 local overrides = {
   ["MapLinkPinTemplate"] = {
     ["SuperTrack_OnShow"] = nop,
@@ -19,19 +16,25 @@ function MDT.CreateFramePool(frametype, parent, template)
     inactive = {},
     Acquire = function(self)
       local frame = table.remove(self.inactive)
+
       if not frame then
         frame = CreateFrame(frametype, nil, parent, template)
         local override = overrides[template]
+
         if override then
           for k, v in pairs(override) do
             frame[k] = v
           end
         end
       end
+
       table.insert(self.active, frame)
+
       return frame
     end,
+
     ReleaseAll = function(self)
+
       for i = #self.active, 1, -1 do
         local frame = table.remove(self.active)
         frame:Hide()
@@ -40,6 +43,7 @@ function MDT.CreateFramePool(frametype, parent, template)
     end,
   }
   framePools[template] = pool
+
   return pool
 end
 

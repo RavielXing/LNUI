@@ -1,6 +1,5 @@
 AUCTIONATOR_LOCALES.zhCN = function()
   local L = {}
-
   L["ADD_FAVOURITE"] = "添加到收藏"
 L["ADD_ITEM"] = "添加物品"
 L["ADD_TERM_TO_LIST_DIALOG"] = "输入要添加的搜索词："
@@ -453,7 +452,5 @@ L["X_STACKS_OF_X"] = "%s 堆 %s"
 L["YOU"] = "你"
 L["YOU_COLUMN"] = "你？"
 L["YOUR_HISTORY"] = "你的历史"
-
-
   return L
 end

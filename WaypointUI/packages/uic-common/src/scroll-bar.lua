@@ -5,28 +5,23 @@ local Frame, LayoutGrid, LayoutHorizontal, LayoutVertical, Text, ScrollContainer
 local UICSharedMixin = env.modules:Import("packages\\uic-sharedmixin")
 local UICCommonPreload = env.modules:Import("packages\\uic-common\\preload")
 local UICCommonScrollBar = env.modules:New("packages\\uic-common\\scroll-bar")
-
 local Mixin = Mixin
 local CreateFromMixins = CreateFromMixins
-
 local UIDEF = {
     UIScrollBarTrack             = UICCommonPreload.ATLAS{ inset = 6, scale = 0.3, left = 78/1024, right = 90/1024, top = 378/512, bottom = 499/512 },
     UIScrollBarThumb             = UICCommonPreload.ATLAS{ inset = 12, left = 4 / 1024, right = 28 / 1024, top = 376 / 512, bottom = 501 / 512 },
     UIScrollBarThumb_Highlighted = UICCommonPreload.ATLAS{ inset = 12, left = 28 / 1024, right = 52 / 1024, top = 376 / 512, bottom = 501 / 512 },
     UIScrollBarThumb_Pushed      = UICCommonPreload.ATLAS{ inset = 12, left = 52 / 1024, right = 76 / 1024, top = 376 / 512, bottom = 501 / 512 }
 }
-
 do
     local ScrollBarMixin = CreateFromMixins(UICSharedMixin.SliderButtonMixin)
 
     function ScrollBarMixin:OnLoad()
         self:InitSliderButton(true)
-
         self.HitRect:AddOnEnter(function() self:OnEnter() end)
         self.HitRect:AddOnLeave(function() self:OnLeave() end)
         self.HitRect:AddOnMouseDown(function() self:OnMouseDown() end)
         self.HitRect:AddOnMouseUp(function() self:OnMouseUp() end)
-
         self:HookButtonStateChange(self.UpdateAnimation)
         self:HookEnableChange(self.UpdateAnimation)
         self:HookMouseUp(self.PlayInteractSound)
@@ -57,7 +52,6 @@ do
                     :frameLevel(3)
                     :size(UIKit.UI.FILL)
                     :_updateMode(UIKit.Enum.UpdateMode.ExcludeVisibilityChanged),
-
                 Frame(name .. ".Thumb")
                     :id("Thumb", id)
                     :frameLevel(2)
@@ -65,7 +59,6 @@ do
                     :size(UIKit.UI.FILL)
                     :background(UIDEF.UIScrollBarThumb)
                     :_updateMode(UIKit.Enum.UpdateMode.ExcludeVisibilityChanged),
-
                 Frame(name .. ".Track")
                     :id("Track", id)
                     :frameLevel(1)
@@ -75,11 +68,9 @@ do
                     :background(UIDEF.UIScrollBarTrack)
                     :_updateMode(UIKit.Enum.UpdateMode.ExcludeVisibilityChanged)
             })
-
         frame.HitRect = UIKit.GetElementById("HitRect", id)
         frame.Thumb = UIKit.GetElementById("Thumb", id)
         frame.Track = UIKit.GetElementById("Track", id)
-
         Mixin(frame, ScrollBarMixin)
         frame:OnLoad()
 

@@ -1,10 +1,8 @@
----@class addonTableCoolinator
 local addonTable = select(2, ...)
-
 addonTable.Display.BaseLayoutManagerMixin = {}
+
 function addonTable.Display.BaseLayoutManagerMixin:OnLoad()
   self.toArrange = {}
-
   self.relativeLayoutMode = true
 end
 
@@ -47,9 +45,11 @@ function addonTable.Display.BaseLayoutManagerMixin:GetStack(details)
   wrapper:SetScale(details.scale)
   wrapper:Setup(details)
   local width, height = 0, 0
+
   for index, entry in ipairs(details.entries) do
     if entry.kind == "icon" then
       local icon = self:GetIcon(entry)
+
       if icon then
         icon:SetScale(entry.scale)
         icon:SetAlpha(entry.alpha)
@@ -62,6 +62,7 @@ function addonTable.Display.BaseLayoutManagerMixin:GetStack(details)
       end
     elseif entry.kind == "bar" then
       local bar = self:GetBar(entry)
+
       if bar then
         bar:SetParent(wrapper)
         bar:SetAlpha(entry.alpha)
@@ -71,6 +72,7 @@ function addonTable.Display.BaseLayoutManagerMixin:GetStack(details)
       end
     end
   end
+
   wrapper:SetDefaultSize(width, height)
   wrapper:SetSize(width, height)
 
@@ -83,9 +85,11 @@ function addonTable.Display.BaseLayoutManagerMixin:GetGroup(details)
   wrapper:SetAlpha(details.layout == "standalone" and 1 or details.alpha)
   wrapper:SetScale(details.layout == "standalone" and 1 or details.scale)
   wrapper:Setup(details)
+
   for _, entry in ipairs(details.entries) do
     if entry.kind == "icon" then
       local icon = self:GetIcon(entry)
+
       if icon then
         icon:SetScale(entry.scale)
         icon:SetAlpha(entry.alpha)
@@ -94,6 +98,7 @@ function addonTable.Display.BaseLayoutManagerMixin:GetGroup(details)
       end
     elseif entry.kind == "bar" then
       local bar = self:GetBar(entry)
+
       if bar then
         bar:SetParent(wrapper)
         bar:SetAlpha(entry.alpha)
@@ -103,11 +108,13 @@ function addonTable.Display.BaseLayoutManagerMixin:GetGroup(details)
       local subWrapper = self:GetGroup(entry)
       table.insert(wrapper.children, subWrapper)
       subWrapper:SetParent(wrapper)
+
       if details.layout == "standalone" then
         AnchorStandalone(subWrapper, entry.anchor)
       end
     elseif entry.kind == "stack" then
       local stack = self:GetStack(entry)
+
       if stack then
         stack:SetScale(entry.scale)
         stack:SetAlpha(entry.alpha)
@@ -116,6 +123,7 @@ function addonTable.Display.BaseLayoutManagerMixin:GetGroup(details)
       end
     elseif entry.kind == "spacer" then
       local spacer = self:GetSpacer(entry)
+
       if spacer then
         spacer:SetParent(wrapper)
         table.insert(wrapper.children, spacer)
@@ -132,14 +140,17 @@ function addonTable.Display.BaseLayoutManagerMixin:ArrangeGroup(wrapper, details
 
   if details.layout == "horizontal" then
     local point = "LEFT"
+
     if details.alignment ~= "CENTER" then
       point = details.alignment .. point
     end
+
     local padding = addonTable.Display.ModPadding(details.padding * offsetSize, step)
     local maxHeight = 0
     local width = 0
     local lastChild
     local pixelAccumulator = 0
+
     for _, child in ipairs(wrapper.children) do
       if child.details.kind == "group" then
         self:ArrangeGroup(child, child.details)
@@ -157,42 +168,51 @@ function addonTable.Display.BaseLayoutManagerMixin:ArrangeGroup(wrapper, details
             child:SetPoint("LEFT", wrapper)
           end
         end
+
         if details.alignment ~= "CENTER" then
           child:SetPoint(details.alignment, wrapper)
         end
       else
         child:SetPoint(point, wrapper, point, width / child:GetScale(), 0)
       end
+
       if not self.autoSize or not child.IgnoreForSizing or not child:IgnoreForSizing() then
         local childWidth, childHeight
+
         if child.GetDefaultSize then
           childWidth, childHeight = child:GetDefaultSize()
         else
           childWidth, childHeight = child:GetWidth(), child:GetHeight()
         end
+
         pixelAccumulator = pixelAccumulator + Round((childWidth * child:GetScale() + padding) / step)
         maxHeight = math.max(childHeight * child:GetScale(), maxHeight)
         width = width + childWidth * child:GetScale() + padding
       end
+
       lastChild = child
     end
+
     if width > 0 then
       width = width - padding
     end
+
     local finalWidth, finalHeight = width, maxHeight
     wrapper:SetSize(finalWidth, finalHeight)
     wrapper:SetDefaultSize(pixelAccumulator * step - padding, finalHeight)
-
   elseif details.layout == "vertical" then
     local point = "BOTTOM"
+
     if details.alignment ~= "CENTER" then
       point = point .. details.alignment
     end
+
     local padding = addonTable.Display.ModPadding(details.padding * offsetSize, step)
     local height = 0
     local maxWidth = 0
     local lastChild
     local pixelAccumulator = 0
+
     for _, child in ipairs(wrapper.children) do
       if child.details.kind == "group" then
         self:ArrangeGroup(child, child.details)
@@ -210,33 +230,39 @@ function addonTable.Display.BaseLayoutManagerMixin:ArrangeGroup(wrapper, details
             child:SetPoint("BOTTOM", wrapper)
           end
         end
+
         if details.alignment ~= "CENTER" then
           child:SetPoint(details.alignment, wrapper)
         end
       else
         child:SetPoint(point, wrapper, point, 0, height / child:GetScale())
       end
+
       if not self.autoSize or not child.IgnoreForSizing or not child:IgnoreForSizing() then
         local childWidth, childHeight
+
         if child.GetDefaultSize then
           childWidth, childHeight = child:GetDefaultSize()
         else
           childWidth, childHeight = child:GetWidth(), child:GetHeight()
         end
+
         pixelAccumulator = pixelAccumulator + Round((childHeight * child:GetScale() + padding) / step)
         maxWidth = math.max(childWidth * child:GetScale(), maxWidth)
         height = height + childHeight * child:GetScale() + padding
       end
+
       lastChild = child
     end
+
     if height > 0 then
       height = height - padding
     end
+
     local finalWidth, finalHeight = maxWidth, height
     wrapper:SetSize(finalWidth, finalHeight)
     wrapper:SetDefaultSize(finalWidth, pixelAccumulator * step - padding)
-
-  else -- standalone
+  else
     for _, child in ipairs(wrapper.children) do
       if child.details.kind == "group" then
         self:ArrangeGroup(child, child.details)
@@ -244,6 +270,7 @@ function addonTable.Display.BaseLayoutManagerMixin:ArrangeGroup(wrapper, details
     end
 
     wrapper:ApplySize(0, 0)
+
     if self.relativeLayoutMode and self.autoSize then
       wrapper:ApplyPadding(0, 0)
       wrapper:TriggerLayout()

@@ -1,13 +1,4 @@
-﻿
-
-
-
-
-
-
-
-
-local function PawnUseThisLocalization()
+﻿local function PawnUseThisLocalization()
 PawnLocal =
 {
 	["AverageItemLevelIgnoringRarityTooltipLine"] = "平均物品等級",
@@ -66,7 +57,7 @@ PawnLocal =
 	["Usage"] = [=[Pawn
 作者: Vger-Azjol-Nerub
 網站: www.vgermods.com
- 
+
 /pawn -- 顯示或隱藏 Pawn 介面
 /pawn debug [ on | off ] -- 在對話欄中顯示除錯訊息
 /pawn backup -- 備份您所有的權重設定
@@ -94,7 +85,6 @@ PawnLocal =
 		["DominationSocketInfo"] = "平均統治碎片的套接字值。",
 		["DpsInfo"] = [=[每秒武器傷害。
 若你想為不同武器的DPS估值, 請看 "特定武器屬性" 部份]=],
-		
 		["ExpertiseInfo"] = "Expertise. Negates your enemy's chances to dodge and parry.",
 		["FeralApInfo"] = "Feral Attack Power.  Increases the damage of druid attacks when in feral forms.  Does not include attack power gained from strength and agility.",
 		["FireResistInfo"] = "Fire Resistance.  Reduces the damage taken from fire-based attacks.",
@@ -128,7 +118,6 @@ PawnLocal =
 		["PlateInfo"] = "此物若為鎧甲，則增計多少分數。",
 		["PvPPowerInfo"] = "PvP能量. 使你的能力，給其他玩家（但不包括生物）造成更多的傷害，並在某些PVP的情況下，你的治療法術治療其他玩家。",
 		["RapInfo"] = "Ranged Attack Power.  Increases the damage of ranged physical attacks.  Does not include attack power gained from agility.",
-		
 		["ResilienceInfo"] = "Resilience. Reduces the chance that you'll be critically hit, and decreases the damage of critical hits that you do take.",
 		["ShadowResistInfo"] = "Shadow Resistance.  Reduces the damage taken from shadow-based attacks.",
 		["ShadowSpellDamageInfo"] = "Shadow damage.  Increases the damage dealt by your shadow spells.",
@@ -145,7 +134,6 @@ PawnLocal =
 		["SpellCritInfo"] = "Spell critical strike.  Increases the chance that your spells will hit with increased potency.",
 		["SpellDamageInfo"] = "Spell damage.  Increases the damage dealt by your offensive spells.",
 		["SpellHitInfo"] = "Spell Hit.  Increases the chance that your damaging spells hit the target, especially bosses.",
-		
 		["SpellPenetrationInfo"] = "Spell Penetration. Negates an enemy's resistances to your spells.",
 		["SpellPowerInfo"] = "",
 		["SpiritInfo"] = "Spirit.  Affects your out-of-combat mana regeneration.",
@@ -494,7 +482,6 @@ WoW中所有的物件都有個ID，通常只有寫插件的人才需要這些資
 若你想改變這些分數，請至權重頁面複製或創建一個新權重。]=],
 	}
 }
-
 PawnLocal.TooltipParsing = {
 	["Agility"] = "^%+?#敏捷$",
 	["AllResist"] = "^%+?# 所有抗性$",
@@ -589,7 +576,6 @@ PawnLocal.TooltipParsing = {
 	["HasteCombined"] = "^	裝備：使你的攻擊速度和施法速度提高#%%。$",
 	["HasteRating"] = "^裝備: 提高#點加速。$",
 	["HasteRating2"] = "^UNUSED$",
-	
 	["HasteRatingShort"] = "^%+?# Haste Rating$",
 	["HaventCollectedAppearance"] = "^你還沒收集到這個外觀$",
 	["Healing"] = "^%+# 治療法術$",
@@ -736,10 +722,7 @@ PawnLocal.TooltipParsing = {
 	["WeaponDamageShadowExact"] = "^#點暗影傷害$",
 }
 
-
-
 if PawnCore.IsClassic or PawnCore.IsForever then
-
 	local TooltipParsing_Classic =
 	{
 		["Dps"] = "^%（每秒傷害#%）$",
@@ -759,15 +742,14 @@ if PawnCore.IsClassic or PawnCore.IsForever then
 		["WeaponDamageShadow"] = "^#%-#陰影傷害$",
 		["WeaponDamageShadowExact"] = "^#陰影傷害$",
 	}
-
 	local Key, NewString
+
 	for Key, NewString in pairs(TooltipParsing_Classic) do
 		PawnLocal.TooltipParsing[Key] = NewString
 	end
 end
 
 if PawnCore.IsBurningCrusade or PawnCore.IsWrath or PawnCore.IsCataclysm or PawnCore.IsMists then
-
 	local TooltipParsing_BurningCrusade =
 	{
 		["BlockValue"] = "^裝備: 使你盾牌的格擋值提高#點。$",
@@ -793,15 +775,14 @@ if PawnCore.IsBurningCrusade or PawnCore.IsWrath or PawnCore.IsCataclysm or Pawn
 		["NatureSpellDamage2"] = "^裝備: 使自然法術和效果所造成的傷害提高最多#點。$",
 		["ShadowSpellDamage2"] = "^裝備: 使暗影法術和效果所造成的傷害提高最多#點。$",
 	}
-
 	local Key, NewString
+
 	for Key, NewString in pairs(TooltipParsing_BurningCrusade) do
 		PawnLocal.TooltipParsing[Key] = NewString
 	end
 end
 
 if PawnCore.IsWrath or PawnCore.IsCataclysm or PawnCore.IsMists then
-
 	local TooltipParsing_Wrath =
 	{
 		["Ap3"] = "^裝備: 提高#點攻擊強度。$",
@@ -819,15 +800,14 @@ if PawnCore.IsWrath or PawnCore.IsCataclysm or PawnCore.IsMists then
 		["ResilienceRating"] = "^裝備: 提高#點韌性等級。$",
 		["SpellPower2"] = "^裝備: 提高#點法術能量。$",
 	}
-
 	local Key, NewString
+
 	for Key, NewString in pairs(TooltipParsing_Wrath) do
 		PawnLocal.TooltipParsing[Key] = NewString
 	end
 end
 
 if PawnCore.IsForever then
-
 	local TooltipParsing_Forever =
 	{
 		["Ap2"] = "^裝備：%+#點攻擊強度。$",
@@ -849,8 +829,8 @@ if PawnCore.IsForever then
 		["SpellDamageAndHealing"] = "^裝備：使法術和魔法效果所造成的治療效果提高最多#點，法術傷害提高最多#點。$",
 		["SpellDamage3"] = "^裝備：使魔法法術和效果造成的傷害和治療效果最多提高#點。$",
 	}
-
 	local Key, NewString
+
 	for Key, NewString in pairs(TooltipParsing_Forever) do
 		PawnLocal.TooltipParsing[Key] = NewString
 	end
@@ -925,9 +905,7 @@ PawnLocal.Specs =
         { Name="強化", Icon=5198700, Role="DAMAGER" },
     },
 }
-
 end
-
 
 PawnUseThisLocalization()
 PawnUseThisLocalization = nil

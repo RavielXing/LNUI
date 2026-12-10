@@ -4,32 +4,27 @@ local L = addon.L;
 local CallbackRegistry = addon.CallbackRegistry;
 local LandingPageUtil = addon.LandingPageUtil;
 local GetDBBool = addon.GetDBBool;
-
 PlumberLandingPageMinimapButtonMixin = {};
 local ButtonMixin = PlumberLandingPageMinimapButtonMixin;
-
 local EL = CreateFrame("Frame");
 local DragController = CreateFrame("Frame", nil, UIParent);
 local UIParentContainer = CreateFrame("Frame", nil, UIParent);
 local MiniButton;
 local MenuSchematic;
-
 local Def = {
 	TextureFile = "Interface/AddOns/Plumber/Art/ExpansionLandingPage/LandingButton.png",
 	ButtonBaseSize = 36,
 	ReLockCountdown = 2,
 	DragStartThreshold = 8,
 };
-
 local Options = {};
 local OrderHallUtil = {};
 local ButtonManager = {};
-
 do
 	function ButtonMixin:OnLoad()
+
 		if not MiniButton then
 			MiniButton = self;
-
 			ButtonManager.SetPoint = self.SetPoint;
 			ButtonManager.SetParent = self.SetParent;
 			ButtonManager.SetSize = self.SetSize;
@@ -45,7 +40,6 @@ do
 		API.DisableSharpening(f.WarningTexture);
 		f.WarningTexture:SetTexture(Def.TextureFile);
 		f.WarningTexture:SetTexCoord(0.25, 0.5, 0.25, 0.5);
-
 		f = self.InstructionFrame;
 		API.DisableSharpening(f.BackgroundCenter);
 		f.BackgroundCenter:SetTexture(Def.TextureFile);
@@ -56,7 +50,6 @@ do
 		API.DisableSharpening(f.BackgroundRight);
 		f.BackgroundRight:SetTexture(Def.TextureFile);
 		f.BackgroundRight:SetTexCoord(160/512, 256/512, 0.5, 0.75);
-
 		self.MouseoverFrame:SetScript("OnEnter", function()
 			self:UpdateVisibility(true);
 		end);
@@ -67,6 +60,7 @@ do
 	end
 
 	function ButtonMixin:OnEnter()
+
 		if not DragController.stage then
 			self.VisualContainer.HighlightTexture:Show();
 			self:ShowTooltip();
@@ -80,6 +74,7 @@ do
 
 	function ButtonMixin:OnMouseDown()
 		self.VisualContainer:SetScale(0.95);
+
 		if self:IsMovable() and self.SetPoint == ButtonManager.SetPoint then
 			DragController:SetDraggedObject(self);
 		end
@@ -91,12 +86,14 @@ do
 	end
 
 	function ButtonMixin:OnClick(button)
+
 		if self:CloseContextMenu() and button == "RightButton" then
 			return
 		end
 
 		if button == "RightButton" then
 			self:ShowContextMenu();
+
 			return
 		end
 
@@ -120,6 +117,7 @@ do
 
 	function ButtonMixin:UpdateResolution()
 		local pixel = API.GetTexturePixelSize(self.VisualContainer.BaseTexture);
+
 		if pixel > 96 then
 			if self.darkMode then
 				self.VisualContainer.BaseTexture:SetTexCoord(288/512, 416/512, 0, 0.25);
@@ -172,19 +170,24 @@ do
 
 	function ButtonMixin:UpdateVisibility(animating)
 		self.enabled = ButtonManager:ShouldShowPlumberButton();
+
 		if self.enabled then
 			self:Show();
+
 			if GetDBBool("LandingButton_HideWhenIdle") then
 				self.MouseoverFrame:Show();
+
 				if self.MouseoverFrame:IsMouseMotionFocus() or (self.shownMenu and self.shownMenu:IsVisible()) or (Options.isSettingsShown) then
 					if animating then
 						self.alpha = self:GetAlpha();
 						self.MouseoverFrame:SetScript("OnUpdate", function(f, elapsed)
 							self.alpha = self.alpha + 8 * elapsed;
+
 							if self.alpha >= 1 then
 								self.alpha = 1;
 								f:SetScript("OnUpdate", nil);
 							end
+
 							self:SetAlpha(self.alpha);
 						end);
 					else
@@ -194,28 +197,34 @@ do
 				else
 					if animating then
 						self.alpha = self:GetAlpha();
+
 						if self.alpha >= 0.98 then
 							self.alpha = 1;
 							self.t = -1;
 							self:SetAlpha(1);
 							self.MouseoverFrame:SetScript("OnUpdate", function(f, elapsed)
 								self.t = self.t + elapsed;
+
 								if self.t > 0 then
 									self.alpha = self.alpha - 4 * elapsed;
+
 									if self.alpha <= 0 then
 										self.alpha = 0;
 										f:SetScript("OnUpdate", nil);
 									end
+
 									self:SetAlpha(self.alpha);
 								end
 							end);
 						else
 							self.MouseoverFrame:SetScript("OnUpdate", function(f, elapsed)
 								self.alpha = self.alpha - 4 * elapsed;
+
 								if self.alpha <= 0 then
 									self.alpha = 0;
 									f:SetScript("OnUpdate", nil);
 								end
+
 								self:SetAlpha(self.alpha);
 							end);
 						end
@@ -235,25 +244,27 @@ do
 			EL:UnregisterEvent("PET_BATTLE_OPENING_START");
 			EL:UnregisterEvent("PET_BATTLE_CLOSE");
 		end
+
 		self:SetShown(self.enabled);
 		OrderHallUtil.EnableBlizzardButton(not self.enabled);
 	end
 end
-
 do
 	function ButtonMixin:ShowDragInstruction(state)
 		self.VisualContainer.WarningTexture:SetShown(state);
 		self.InstructionFrame:SetShown(state);
+
 		if state then
 			self.VisualContainer.HighlightTexture:Hide();
 			GameTooltip:Hide();
-
 			self.InstructionFrame.Text:SetText(L["LandingButton Reposition Tooltip"]);
 			local textWidth = self.InstructionFrame.Text:GetWidth();
 			local fullWidth = textWidth + 44;
+
 			if fullWidth < 128 then
 				fullWidth = 128;
 			end
+
 			local sideWidth = 0.5*(fullWidth - 24);
 			self.InstructionFrame:SetWidth(fullWidth);
 			self.InstructionFrame.BackgroundLeft:SetWidth(sideWidth);
@@ -261,7 +272,6 @@ do
 		end
 	end
 end
-
 do
 	local function MinimapButton_SetAngle(button, radian)
 		local x, y = math.cos(radian), math.sin(radian);
@@ -295,6 +305,7 @@ do
 	end
 
 	function DragController:OnUpdate_ListenShift(elapsed)
+
 		if self.IsShiftKeyDown() then
 			self:SetScript("OnUpdate", nil);
 			self:DraggingStart();
@@ -303,11 +314,13 @@ do
 
 	function DragController:OnUpdate_PreDrag(elapsed)
 		self.x, self.y = self.GetCursorPosition();
+
 		if (self.x - self.x0) ^ 2 + (self.y - self.y0) ^ 2 >= self.dragStartDistance then
 			self.stage = 2;
 			self.isDragging = true;
 			self:SetScript("OnUpdate", nil);
 			local currentTime = time();
+
 			if (not self.IsShiftKeyDown()) and ((not self.lastUnlockTime) or (self.lastUnlockTime and currentTime > self.lastUnlockTime + Def.ReLockCountdown)) then
 				self:SetScript("OnUpdate", self.OnUpdate_ListenShift);
 				MiniButton:ShowDragInstruction(true);
@@ -320,6 +333,7 @@ do
 	local function GetMiniButtonRelativePosition()
 		local x, y = MiniButton:GetCenter();
 		local _x, _y = Minimap:GetCenter();
+
 		if x and y and _x and _y then
 			return API.RoundCoord(x - _x), API.RoundCoord(y - _y)
 		end
@@ -327,6 +341,7 @@ do
 
 	local function GetMiniButtonAbsolutePosition()
 		local x, y = MiniButton:GetCenter();
+
 		if x and y then
 			return API.RoundCoord(x), API.RoundCoord(y)
 		end
@@ -335,7 +350,6 @@ do
 	function DragController:DraggingStart()
 		self.lastUnlockTime = time();
 		self:SnapshotCursorPosition();
-
 		local x, y = self.draggedObject:GetCenter();
 		self.dx = x - self.x;
 		self.dy = y - self.y;
@@ -350,6 +364,7 @@ do
 				dy = dy * scalar;
 				self.draggedObject:SetPoint("CENTER", relativeTo, "BOTTOMLEFT", fromX + dx, fromY + dy);
 			end
+
 			self.SetObjectPosition = SetObjectPosition;
 		else
 			local scalar = UIParent:GetEffectiveScale() / Minimap:GetEffectiveScale();
@@ -361,11 +376,11 @@ do
 				dy = dy * scalar;
 				self.draggedObject:SetPoint("CENTER", relativeTo, "CENTER", fromX + dx, fromY + dy);
 			end
+
 			self.SetObjectPosition = SetObjectPosition;
 		end
 
 		MiniButton:OnDragStart();
-
 		self.t = 1;
 		self.stage = 3;
 		self.isDragging = true;
@@ -381,20 +396,22 @@ do
 	function DragController:OnUpdate_PostDragging()
 		self:SetScript("OnUpdate", nil);
 		self.isDragging = nil;
+
 		if MiniButton:IsMouseMotionFocus() then
 			MiniButton:OnEnter();
 		end
 	end
 
 	function DragController:Stop()
-
 		self:SetScript("OnUpdate", nil);
 		self.x, self.y = 0, 0;
 		self.x0, self.y0 = 0, 0;
 		self.dx, self.dy = 0, 0;
 		self.t = 0;
+
 		if self.stage == 2 or self.stage == 3 then
 			self:SetScript("OnUpdate", self.OnUpdate_PostDragging);
+
 			if self.stage == 3 then
 				PlumberDB.LandingButton_Pos_X, PlumberDB.LandingButton_Pos_Y = GetMiniButtonRelativePosition();
 				PlumberDB.LandingButton_AbsPos_X, PlumberDB.LandingButton_AbsPos_Y = GetMiniButtonAbsolutePosition();
@@ -403,6 +420,7 @@ do
 				self.lastUnlockTime = time();
 			end
 		end
+
 		self.stage = nil;
 		MiniButton:ShowDragInstruction(false);
 	end
@@ -410,6 +428,7 @@ do
 	function DragController:OnHide()
 		self:Stop();
 	end
+
 	DragController:SetScript("OnHide", DragController.OnHide);
 
 	function ButtonMixin:OnDragStart()
@@ -429,13 +448,16 @@ do
 
 		if GetDBBool("LandingButton_Unaffected") then
 			local x, y = PlumberDB.LandingButton_AbsPos_X, PlumberDB.LandingButton_AbsPos_Y;
+
 			if not IsCoordValid(x, y) then
 				local _x, _y = PlumberDB.LandingButton_Pos_X, PlumberDB.LandingButton_Pos_Y;
+
 				if not IsCoordValid(_x, _y) then
 					MinimapButton_SetAngle(self, math.rad(-140));
 				else
 					self:SetPoint("CENTER", Minimap, "CENTER", _x, _y);
 				end
+
 				x, y = GetMiniButtonAbsolutePosition();
 				self:ClearAllPoints();
 			end
@@ -447,6 +469,7 @@ do
 			end
 		else
 			local x, y = PlumberDB.LandingButton_Pos_X, PlumberDB.LandingButton_Pos_Y;
+
 			if not IsCoordValid(x, y) then
 				MinimapButton_SetAngle(self, math.rad(-140));
 			else
@@ -454,9 +477,7 @@ do
 			end
 		end
 	end
-
 	do
-
 		UIParentContainer.config = {};
 
 		function UIParentContainer.enter()
@@ -466,15 +487,16 @@ do
 		end
 	end
 end
-
 do
 	function OrderHallUtil.ToggleBlizzardJourneys()
 		if API.CheckAndDisplayErrorIfInCombat() then return end;
+
 		if not EncounterJournal then
 			EncounterJournal_LoadUI();
 		end
 
 		local tabID = EncounterJournal.JourneysTab:GetID();
+
 		if EncounterJournal:IsShown() and EncounterJournal.selectedTab == tabID then
 			HideUIPanel(EncounterJournal);
 		else
@@ -485,8 +507,8 @@ do
 
 	function OrderHallUtil.OpenGarrisonReport(garrTypeID)
 		if API.CheckAndDisplayErrorIfInCombat() then return end;
-
 		local frame = GarrisonLandingPage;
+
 		if frame then
 			HideUIPanel(frame);
 
@@ -507,6 +529,7 @@ do
 
 		if garrTypeID == Enum.GarrisonType.Type_9_0_Garrison then
 			local unlocked = C_CovenantCallings.AreCallingsUnlocked();
+
 			if unlocked and frame and frame.CovenantCallings then
 				frame.CovenantCallings:Show();
 			end
@@ -517,13 +540,14 @@ do
 		local garrFollowerTypeID = GetPrimaryGarrisonFollowerType(garrTypeID);
 		local info1 = C_Garrison.GetAvailableMissions(garrFollowerTypeID);
 		local info2 = C_Garrison.GetInProgressMissions(garrFollowerTypeID);
-		return info1 ~= nil or info2 ~= nil
 
+		return info1 ~= nil or info2 ~= nil
 	end
 
 	function OrderHallUtil.GetNumCompletedMission(garrTypeID)
 		local items = C_Garrison.GetLandingPageItems(garrTypeID);
 		local n = 0;
+
 		if items then
 			for _, v in ipairs(items) do
 				if v.completed or v.isComplete then
@@ -531,11 +555,13 @@ do
 				end
 			end
 		end
+
 		return n
 	end
 
 	function OrderHallUtil.GetMissionTooltip(garrTypeID)
 		local numCompleted = OrderHallUtil.GetNumCompletedMission(garrTypeID);
+
 		if numCompleted > 0 then
 			return L["Mission Complete Count Format"]:format(numCompleted), 0.098, 1.000, 0.098
 		end
@@ -543,16 +569,18 @@ do
 
 	function OrderHallUtil.IsCovenantUnlocked()
 		local id = C_Covenants.GetActiveCovenantID();
+
 		if id and id ~= 0 then
 			return OrderHallUtil.IsAnyMission(Enum.GarrisonType.Type_9_0_Garrison)
 		end
+
 		return false
 	end
 
 	function OrderHallUtil.ToggleNativeLandingPage()
 		if API.CheckAndDisplayErrorIfInCombat() then return; end
-
 		local f = ExpansionLandingPage;
+
 		if f:IsShown() then
 			HideUIPanel(f);
 		else
@@ -562,15 +590,10 @@ do
 	end
 
 	local OrderHallButtons = {
-
 		{type = "Button", name = GARRISON_LANDING_PAGE_TITLE, garrTypeID = Enum.GarrisonType.Type_6_0_Garrison},
-
 		{type = "Button", name = ORDER_HALL_LANDING_PAGE_TITLE, garrTypeID = Enum.GarrisonType.Type_7_0_Garrison},
-
 		{type = "Button", name = GARRISON_TYPE_8_0_LANDING_PAGE_TITLE, garrTypeID = Enum.GarrisonType.Type_8_0_Garrison},
-
 		{type = "Button", name = GARRISON_TYPE_9_0_LANDING_PAGE_TITLE, garrTypeID = Enum.GarrisonType.Type_9_0_Garrison, IsEnabledFunc = OrderHallUtil.IsCovenantUnlocked},
-
 	};
 
 	for _, v in ipairs(OrderHallButtons) do
@@ -595,7 +618,6 @@ do
 
 	local function InitMenuSchematic()
 		if MenuSchematic then return end;
-
 		MenuSchematic = {
 			tag = "PlumberLandingButtonMenu",
 			objects = {};
@@ -611,16 +633,13 @@ do
 					LandingPageUtil.ToggleUI();
 				end,
 			});
-
 			table.insert(MenuSchematic.objects, {type = "Button", name = JOURNEYS_LABEL,
 				OnClick = function()
 					OrderHallUtil.ToggleBlizzardJourneys();
 				end,
 			});
-
 			table.insert(MenuSchematic.objects, {type = "Divider"});
 		else
-
 			if Options.GetChoice_PrimaryUI() == 2 then
 				table.insert(MenuSchematic.objects, {type = "Button", name = L["Abbr NewExpansionLandingPage"],
 					OnClick = function()
@@ -648,7 +667,6 @@ do
 		end
 
 		table.insert(MenuSchematic.objects, {type = "Divider"});
-
 		table.insert(MenuSchematic.objects, {type = "Button", name = L["LandingButton Customize"],
 			OnClick = function()
 				MiniButton:ToggleSettings();
@@ -657,36 +675,45 @@ do
 	end
 
 	function OrderHallUtil.ToggleGarrisonUI()
+
 		if not GetDBBool("LandingButton_SmartExpansion") then
 			return
 		end
 
 		if GarrisonLandingPage and GarrisonLandingPage:IsShown() and not InCombatLockdown() then
 			HideUIPanel(GarrisonLandingPage);
+
 			return true
 		end
 
 		local uiMapID = API.GetPlayerContinent();
+
 		if uiMapID then
 			if uiMapID == 572 then
 				OrderHallButtons[1].OnClick();
+
 				return true
 			elseif uiMapID == 619 then
 				OrderHallButtons[2].OnClick();
+
 				return true
 			elseif uiMapID == 875 or uiMapID == 876 then
 				OrderHallButtons[3].OnClick();
+
 				return true
 			elseif uiMapID == 1550 then
 				OrderHallButtons[4].OnClick();
+
 				return true
 			end
 		end
 	end
 
 	function OrderHallUtil.GetCurrentBestUIName()
+
 		if GetDBBool("LandingButton_SmartExpansion") then
 			local uiMapID = API.GetPlayerContinent();
+
 			if uiMapID then
 				if uiMapID == 572 then
 					return OrderHallButtons[1].name
@@ -701,6 +728,7 @@ do
 		end
 
 		local selectedIndex = Options.GetChoice_PrimaryUI();
+
 		if selectedIndex == 2 then
 			return JOURNEYS_LABEL
 		else
@@ -739,6 +767,7 @@ do
 			C_Timer.After(0, function()
 				button:Hide();
 			end);
+
 			EventRegistry:UnregisterCallback("ExpansionLandingPage.OverlayChanged", button);
 		end
 	end
@@ -754,9 +783,11 @@ do
 	end
 
 	function ButtonMixin:CloseContextMenu()
+
 		if self.shownMenu then
 			self.shownMenu:Hide();
 			self.shownMenu = nil;
+
 			return true
 		end
 	end
@@ -769,11 +800,9 @@ do
 		menu:SetPoint("TOPLEFT", widget, "BOTTOMRIGHT", 2, -2);
 	end
 end
-
 do
 	local MinimapAlertType = {
 		Generic = {autoHide = true},
-
 		ParagonReward = {autoHide = true, onClickFunc = function()
 			PlumberExpansionLandingPage:ShowFactionTabWithPendingReward();
 		end},
@@ -785,13 +814,10 @@ do
 
 	function ButtonMixin:AlertFrame_Init()
 		local f = self.AlertFrame;
-
 		f.BorderTop:SetTexture(Def.TextureFile);
 		f.BorderTop:SetTexCoord(256/512, 512/512, 264/512, 312/512);
-
 		f.BorderBottom:SetTexture(Def.TextureFile);
 		f.BorderBottom:SetTexCoord(256/512, 512/512, 264/512, 312/512);
-
 		local v = 0.02;
 		local a = 0.8;
 		local color1 = CreateColor(1, 1, 1, 0);
@@ -801,7 +827,6 @@ do
 		f.GradientRight:SetColorTexture(v, v, v, a);
 		f.GradientLeft:SetGradient("HORIZONTAL", color1, color2);
 		f.GradientRight:SetGradient("HORIZONTAL", color2, color1);
-
 		local gradientLength = 24;
 		f.GradientLeft:SetWidth(gradientLength);
 		f.GradientRight:SetWidth(gradientLength);
@@ -814,25 +839,26 @@ do
 		local textHeight = math.ceil(f.Text:GetHeight());
 		f.alertFrameWidth = math.max(192, textWidth + 48);
 		f.alertFrameHeight = textHeight + 24;
-
 		local easingFunc = addon.EasingFunctions.outSine;
 		local duration = 0.5;
 		local alertFrameFromWidth = 32;
 		local shouldAutoHide = self.alertInfo and self.alertInfo.autoHide;
-
 		f:SetHeight(f.alertFrameHeight);
 		f:SetAlpha(0);
 		f.Text:SetAlpha(0);
 
 		local function AlertFrame_AnimOut_OnUpdate(_self, elapsed)
 			_self.t = _self.t + elapsed;
+
 			if _self.t >= 5 then
 				_self.alpha = _self.alpha - 4 * elapsed;
+
 				if _self.alpha <= 0 then
 					_self.alpha = 0;
 					_self:SetScript("OnUpdate", nil);
 					_self:Hide();
 				end
+
 				_self:SetAlpha(_self.alpha);
 			end
 		end
@@ -840,9 +866,11 @@ do
 		local function AlertFrame_Text_OnUpdate(_self, elapsed)
 			_self.t = _self.t + elapsed;
 			local alpha = 4 * _self.t - 1;
+
 			if alpha > 1 then
 				_self:SetScript("OnUpdate", nil);
 				alpha = 1;
+
 				if shouldAutoHide then
 					_self.alpha = self:GetAlpha();
 					_self:SetScript("OnUpdate", AlertFrame_AnimOut_OnUpdate);
@@ -850,6 +878,7 @@ do
 			elseif alpha < 0 then
 				alpha = 0;
 			end
+
 			f.Text:SetAlpha(alpha);
 		end
 
@@ -857,23 +886,27 @@ do
 			_self.t = _self.t + elapsed;
 			local width = easingFunc(_self.t, alertFrameFromWidth, f.alertFrameWidth, duration);
 			local alpha = 4 * _self.t;
+
 			if _self.t > duration then
 				_self:SetScript("OnUpdate", AlertFrame_Text_OnUpdate);
 				_self.t = 0;
 				width = f.alertFrameWidth;
 			end
+
 			f:SetWidth(width);
+
 			if alpha > 1 then
 				alpha = 1;
 			end
+
 			f:SetAlpha(alpha);
 		end
 
 		f.t = 0;
 		f:SetScript("OnUpdate", AlertFrame_AnimIn_OnUpdate);
 		f:Show();
-
 		f:SetScript("OnMouseDown", function(_, button)
+
 			if button == "LeftButton" then
 				if self.alertInfo and self.alertInfo.onClickFunc then
 					self.alertInfo.onClickFunc(button);
@@ -883,6 +916,7 @@ do
 	end
 
 	function LandingPageUtil.HideMinimapButtonAlert(alertType)
+
 		if MiniButton then
 			if (not alertType) or (alertType == MiniButton.alertType) then
 				MiniButton.AlertFrame:Hide();
@@ -891,6 +925,7 @@ do
 	end
 
 	function LandingPageUtil.ShowMinimapButtonAlert(text, alertType, prioritized)
+
 		if text and text ~= "" then
 			if not (alertType and MinimapAlertType[alertType]) then
 				alertType = "Generic";
@@ -905,7 +940,6 @@ do
 			if MiniButton and MiniButton:IsVisible() and (prioritized or (not MiniButton.AlertFrame:IsShown())) then
 				MiniButton.alertType = alertType;
 				MiniButton.alertInfo = MinimapAlertType[alertType];
-
 				MiniButton:AlertFrame_Init();
 				MiniButton:AlertFrame_ShowText(text);
 			end
@@ -914,15 +948,16 @@ do
 		end
 	end
 end
-
 do
 	Options.ButtonBaseSizes = {24, 36};
 
 	function Options.GetChoice_PrimaryUI()
 		local selectedIndex = addon.GetDBValue("LandingButton_PrimaryUI");
+
 		if selectedIndex ~= 1 and selectedIndex ~= 2 then
 			selectedIndex = 1;
 		end
+
 		return selectedIndex
 	end
 
@@ -933,8 +968,8 @@ do
 
 	local MenuData_PrimaryUI = {
 		tooltip = L["LandingButtonOption PrimaryUI Tooltip"],
-
 		ShouldEnable = function()
+
 			if GetDBBool("LandingButton_ShowButton") then
 				return true
 			end
@@ -942,6 +977,7 @@ do
 
 		GetSelectedText = function()
 			local selectedIndex = Options.GetChoice_PrimaryUI();
+
 			if selectedIndex == 2 then
 				return JOURNEYS_LABEL
 			else
@@ -954,12 +990,9 @@ do
 				key = "LandingButtonPrimaryUI",
 				blizzardTheme = true,
 			};
-
 			local widgets = {};
 			tbl.widgets = widgets;
-
 			local selectedIndex = Options.GetChoice_PrimaryUI();
-
 			local labels = {
 				L["Abbr NewExpansionLandingPage"],
 				JOURNEYS_LABEL,
@@ -974,6 +1007,7 @@ do
 						addon.SetDBValue("LandingButton_PrimaryUI", index);
 						GenericWidget_OnClick();
 					end,
+
 					selected = index == selectedIndex,
 				});
 			end
@@ -985,6 +1019,7 @@ do
 	local function Tooltip_SmartExpansion()
 		local tooltipFormat = " \n|cffffffff%s|r\n\n%s";
 		local uiName = MenuData_PrimaryUI.GetSelectedText();
+
 		if PlumberDB.LandingButton_SmartExpansion then
 			return string.format(tooltipFormat, L["LandingButtonOption SmartExpansion Tooltip 1"], L["LandingButtonOption SmartExpansion Tooltip 2"]:format(uiName))
 		else
@@ -1002,6 +1037,7 @@ do
 	end
 
 	local function ResetPosition_ShouldEnable()
+
 		if PlumberDB.LandingButton_Pos_X or PlumberDB.LandingButton_Pos_Y or PlumberDB.LandingButton_AbsPos_X or PlumberDB.LandingButton_AbsPos_Y then
 			return true
 		end
@@ -1010,6 +1046,7 @@ do
 	end
 
 	local function ShouldShowAppearanceSettings()
+
 		if ButtonManager.isLibDBIconFound and not GetDBBool("LandingButton_Unaffected") then
 			return not GetDBBool("LandingButton_UseLibDBIcon")
 		else
@@ -1025,6 +1062,7 @@ do
 	end
 
 	local function Checkbox_UseLibIcon_ShouldShow()
+
 		if GetDBBool("LandingButton_Unaffected") then
 			return false
 		else
@@ -1033,6 +1071,7 @@ do
 	end
 
 	local function Checkbox_UseLibIconNoBorder_ShouldShow()
+
 		if Checkbox_UseLibIcon_ShouldShow() then
 			return ButtonManager.RemoveButtonBorder ~= nil;
 		else
@@ -1049,21 +1088,17 @@ do
 		moduleDBKey = "NewExpansionLandingPage",
 		widgets = {
 			{type = "Checkbox", label = L["LandingButtonOption ShowButton"], onClickFunc = GenericWidget_OnClick, dbKey = "LandingButton_ShowButton"},
-
 			{type = "Divider"},
 			{type = "Checkbox", label = L["LandingButtonOption Unaffected"], onClickFunc = Checkbox_UseLibIcon_OnClick, dbKey = "LandingButton_Unaffected", tooltip = L["LandingButtonOption Unaffected Tooltip"]},
 			{type = "Checkbox", label = L["LandingButtonOption UseLibDBIcon"], onClickFunc = Checkbox_UseLibIcon_OnClick, dbKey = "LandingButton_UseLibDBIcon", tooltip = L["LandingButtonOption UseLibDBIcon Tooltip"], validityCheckFunc = Checkbox_UseLibIcon_ShouldShow, parentDBKey = "LandingButton_ShowButton"};
 				{newFeature = true, isSubOption = true, type = "Checkbox", label = L["LandingButtonOption UseLibDBIcon NoBorder"], onClickFunc = Checkbox_UseLibIcon_OnClick, dbKey = "LandingButton_UseLibDBIcon_NoBorder", tooltip = L["LandingButtonOption UseLibDBIcon NoBorder Tooltip"], validityCheckFunc = Checkbox_UseLibIconNoBorder_ShouldShow, parentDBKey = "LandingButton_ShowButton", stateCheckFunc = Checkbox_UseLibIconNoBorder_ShouldEnable};
 			{type = "Divider"},
-
 			{type = "Dropdown", label = L["LandingButtonOption PrimaryUI"], menuData = MenuData_PrimaryUI},
 			{type = "Checkbox", label = L["LandingButtonOption SmartExpansion"], onClickFunc = GenericWidget_OnClick, dbKey = "LandingButton_SmartExpansion", tooltip = Tooltip_SmartExpansion, keepTooltipAfterClicks = true, parentDBKey = "LandingButton_ShowButton"},
-
 			{type = "Divider", validityCheckFunc = ShouldShowAppearanceSettings},
 			{type = "Checkbox", label = L["LandingButtonOption HideWhenIdle"], onClickFunc = GenericWidget_OnClick, dbKey = "LandingButton_HideWhenIdle", tooltip = L["LandingButtonOption HideWhenIdle Tooltip"], parentDBKey = "LandingButton_ShowButton", validityCheckFunc = ShouldShowAppearanceSettings},
 			{type = "Checkbox", label = L["LandingButtonOption ReduceSize"], onClickFunc = GenericWidget_OnClick, dbKey = "LandingButton_ReduceSize", parentDBKey = "LandingButton_ShowButton", validityCheckFunc = ShouldShowAppearanceSettings},
 			{type = "Checkbox", label = L["LandingButtonOption DarkColor"], onClickFunc = GenericWidget_OnClick, dbKey = "LandingButton_DarkColor", parentDBKey = "LandingButton_ShowButton", validityCheckFunc = ShouldShowAppearanceSettings},
-
 			{type = "Divider", validityCheckFunc = ShouldShowAppearanceSettings},
 			{type = "UIPanelButton", label = L["Reset To Default Position"], onClickFunc = ResetPosition_OnClick, stateCheckFunc = ResetPosition_ShouldEnable, widgetKey = "ResetButton", validityCheckFunc = ShouldShowAppearanceSettings},
 		},
@@ -1077,23 +1112,24 @@ do
 
 	function ButtonMixin:ToggleSettings()
 		local OptionFrame = addon.ToggleSettingsDialog(self, OPTIONS_SCHEMATIC, true);
+
 		if OptionFrame then
 			OptionFrame:ConvertAnchor();
+
 			if OptionFrame:IsShown() then
 				Options.isSettingsShown = true;
 				CallbackRegistry:Register("SettingsPanel.ModuleOptionClosed", OnSettingsPanelClosed, MiniButton);
 			else
 				Options.isSettingsShown = nil;
 			end
+
 			ButtonManager:UpdateVisibility();
 		end
 	end
 
 	function ButtonMixin:LoadSettings()
 		MenuSchematic = nil;
-
 		self.darkMode = GetDBBool("LandingButton_DarkColor");
-
 		local size = GetDBBool("LandingButton_ReduceSize") and 26 or 36;
 
 		if GetDBBool("LandingButton_Unaffected") then
@@ -1113,6 +1149,7 @@ do
 	end
 
 	LandingPageUtil.ToggleMinimapSettings = function()
+
 		if MiniButton then
 			MiniButton:ToggleSettings();
 		end
@@ -1122,7 +1159,6 @@ do
 		ButtonManager:UpdateVisibility();
 	end
 end
-
 do
 	ButtonManager.dataObjectName = "PlumberLandingButton";
 	ButtonManager.showPumberButton = true;
@@ -1132,6 +1168,7 @@ do
 	end
 
 	function ButtonManager:UpdateVisibility()
+
 		if GetDBBool("LandingButton_ShowButton") and GetDBBool("NewExpansionLandingPage") then
 			if self.isLibDBIconFound then
 				if GetDBBool("LandingButton_UseLibDBIcon") and not GetDBBool("LandingButton_Unaffected") then
@@ -1153,6 +1190,7 @@ do
 	end
 
 	function ButtonManager.OnLeftClick(widget)
+
 		if OrderHallUtil.ToggleGarrisonUI() then
 			return
 		end
@@ -1169,8 +1207,8 @@ do
 
 		if LibStub then
 			if C_AddOns.IsAddOnLoaded("HidingBar") then
-
 				self.isLibDBIconFound = false;
+
 				return
 			end
 
@@ -1181,6 +1219,7 @@ do
 			if LibDataBroker then
 				if (addon.GetDBValue("LandingButton_UseLibDBIcon") == nil) or (addon.GetDBValue("LandingButton_UseLibDBIcon_LibCheckFlag1") == nil) then
 					local mapAddOns = {"LeatrixPlus", "SexyMap", "BasicMinimap"};
+
 					for _, addonName in ipairs(mapAddOns) do
 						if C_AddOns.IsAddOnLoaded(addonName) then
 							addon.SetDBValue("LandingButton_UseLibDBIcon", true);
@@ -1195,10 +1234,13 @@ do
 					text = L["Abbr NewExpansionLandingPage"],
 					icon = "Interface/AddOns/Plumber/Art/ExpansionLandingPage/LandingButtonIcon-32",
 					OnClick = function(f, button)
+
 						if button == "RightButton" then
 							self.OpenContextMenu(f);
+
 							return
 						end
+
 						self.OnLeftClick(f);
 					end,
 				});
@@ -1222,8 +1264,8 @@ do
 					end
 
 					LibDBIcon:Register(self.dataObjectName, Plumber_LDB, PlumberDB.LibDBIconDB);
-
 					self.SetLibButtonShown = function(state)
+
 						if state and not self.libButtonShown then
 							self.libButtonShown = true;
 							LibDBIcon:Show(self.dataObjectName);
@@ -1235,6 +1277,7 @@ do
 
 					if LibDBIcon.RemoveButtonBorder and LibDBIcon.ResetButtonBorder and LibDBIcon.RemoveButtonBackground and LibDBIcon.ResetButtonBackground and LibDBIcon.SetButtonIcon and LibDBIcon.ResetButtonIcon then
 						self.RemoveButtonBorder = function(state)
+
 							if state then
 								LibDBIcon:RemoveButtonBorder(self.dataObjectName);
 								LibDBIcon:RemoveButtonBackground(self.dataObjectName);
@@ -1256,23 +1299,26 @@ do
 	end
 
 	function ButtonManager:ShowLibIcon()
+
 		if self.SetLibButtonShown then
 			self.SetLibButtonShown(true);
+
 			if self.RemoveButtonBorder then
 				self.RemoveButtonBorder(GetDBBool("LandingButton_UseLibDBIcon_NoBorder"));
 			end
+
 			self.showPumberButton = false;
 		end
 	end
 
 	function ButtonManager:HideLibDBIcon()
+
 		if self.SetLibButtonShown then
 			self.SetLibButtonShown(false);
 			self.showPumberButton = true;
 		end
 	end
 end
-
 do
 	local function MiniButton_Enable(state)
 		MiniButton.VisualContainer:SetShown(state);
@@ -1282,6 +1328,7 @@ do
 	end
 
 	local function MiniButton_UpdateEnableState()
+
 		if API.IsInEditMode() or C_PetBattles.IsInBattle() then
 			MiniButton_Enable(false);
 		else
@@ -1293,6 +1340,7 @@ do
 	CallbackRegistry:Register("EditMode.Exit", MiniButton_UpdateEnableState);
 
 	function EL:OnEvent(event, ...)
+
 		if MiniButton then
 			if event == "UI_SCALE_CHANGED" or event == "DISPLAY_SIZE_CHANGED" then
 				MiniButton:UpdateResolution();
@@ -1307,16 +1355,14 @@ do
 			end
 		end
 	end
-	EL:SetScript("OnEvent", EL.OnEvent);
 
+	EL:SetScript("OnEvent", EL.OnEvent);
 	local StaticEvents = {
 		"UI_SCALE_CHANGED", "DISPLAY_SIZE_CHANGED", "PLAYER_ENTERING_WORLD",
 		"GARRISON_HIDE_LANDING_PAGE", "GARRISON_SHOW_LANDING_PAGE",
 	};
-
 	API.RegisterFrameForEvents(EL, StaticEvents);
 end
-
 do
 	local function ResetSettings()
 		local defaults = {
@@ -1340,6 +1386,7 @@ do
 			if value == "nil" then
 				value = nil;
 			end
+
 			addon.SetDBValue(dbKey, value);
 		end
 	end

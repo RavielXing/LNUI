@@ -6,26 +6,31 @@ U1RegisterAddon("Rematch", {
     icon = [[Interface\AddOns\Rematch\textures\icon]],
     desc = "可以记录跟每个宠物对战NPC对打所用的宠物组合并一键切换，规划宠物的升级顺序等",
     pics = 1,
-
     runAfterLoad = function(info, name)
+
         if U1IsAddonEnabled(name) then
             if not U1DB.RematchLastEnableState then
                 U1ChangeReloadList("Rematch", false, 0, 1)
+
                 if UUI and UUI.ReloadFlashRefresh then
                     UUI.ReloadFlashRefresh()
                 end
+
                 U1DB.RematchLastEnableState = true
             end
         end
     end,
 
     toggle = function(name, info, enable, justload)
+
         if not justload then
             if enable then
                 U1ChangeReloadList("Rematch", false, 0, 1)
+
                 if UUI and UUI.ReloadFlashRefresh then
                     UUI.ReloadFlashRefresh()
                 end
+
                 U1DB.RematchLastEnableState = true
             else
                 U1DB.RematchLastEnableState = false
@@ -40,7 +45,6 @@ U1RegisterAddon("Rematch", {
             SlashCmdList["REMATCH"]("")
         end
     },
-
     {
         type = "text",
         text = "|cffFF2D2D勾选启用插件后，请“重载界面”。|r",

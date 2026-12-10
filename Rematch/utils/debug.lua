@@ -1,7 +1,6 @@
 local _,rematch = ...
 local L = rematch.localization
 rematch.debug = {}
-
 local debugTypes = {
     error = true,
     layout = false,
@@ -12,40 +11,47 @@ local debugTypes = {
     updates = true,
     teams = false,
 }
-
 rematch.debug.times = {}
 local profileStop
 
 function rematch.debug:CallerID()
     local where = (debugstack():match(".-\n.-\n.-\n.-\\AddOns\\.-\\(.-:%d+.-)\n") or ""):gsub("\"]","")
+
     if where:len()==0 then
         where = (debugstack():match(".-\n.-\n.-\\AddOns\\.-\\(.-:%d+.-)\n") or ""):gsub("\"]","")
     end
+
     return where:len()>0 and where or debugstack()
 end
 
 function rematch.debug:Write(debugType,...)
+
     if debugTypes[debugType] then
         print(...)
     end
 end
 
 function rematch.debug:GetModuleName(module)
+
     for k,v in pairs(rematch) do
         if module==v then
             return k
         end
     end
+
     return module
 end
 
 local updateHooks
+
 function rematch.debug:MonitorUpdates()
+
     for k,v in pairs(rematch) do
         if type(v)=="table" and type(v.Update)=="function" then
             local o = v.Update
             rematch[k].Update = function(self,...)
                 rematch.debug:Write("updates","Updating",k)
+
                 return o(self,...)
             end
         end

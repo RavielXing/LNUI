@@ -1,10 +1,9 @@
----@class addonTablePlatynator
 local addonTable = select(2, ...)
-
 addonTable.Display.HealthFillTextBarMixin = {}
 
 function addonTable.Display.HealthFillTextBarMixin:PostInit()
-  if self.details.background.applyColor then -- Apply tint to colours
+
+  if self.details.background.applyColor then
     self.modColors = addonTable.Display.Utilities.TintAutoColors(self.details.autoColors, self.details.background.color)
   end
 
@@ -14,19 +13,18 @@ end
 
 function addonTable.Display.HealthFillTextBarMixin:SetUnit(unit)
   self.unit = unit
+
   if self.unit then
     self:RegisterUnitEvent("UNIT_NAME_UPDATE", self.unit)
-
     self:SaveName()
     self:SetText(self.defaultText)
-
-    -- Disable animation for initial setup
     local animate = self.animate
     self.animate = nil
     self:UpdateHealth(addonTable.Cache:Get(self.unit, "health"))
     addonTable.Cache:RegisterCallback(self.unit, "health", function(state)
       self:UpdateHealth(state)
     end)
+
     self.animate = animate
 
     if self.details.showWhenWowDoes then
@@ -56,16 +54,18 @@ function addonTable.Display.HealthFillTextBarMixin:Strip()
   self.modColors = nil
   self.animate = nil
   self.calculator = nil
-
 end
 
 function addonTable.Display.HealthFillTextBarMixin:SetColor(...)
   self.foreground:SetTextColor(...)
+
   if not self.details.absorb.applyColor then
     self.absorb:SetTextColor(...)
   end
+
   if self.details.background.applyColor then
     local mod = self.details.background.color
+
     if self.modColors then
       self.background:SetTextColor(addonTable.Display.GetColor(self.modColors, self.colorState, self.unit))
     else
@@ -77,15 +77,14 @@ end
 
 function addonTable.Display.HealthFillTextBarMixin:UpdateHealth(state)
   self.statusBar:SetMinMaxValues(0, self.showAbsorbs and state.maxWithAbsorbs or state.maxHealth)
-
   self.statusBarAbsorb:SetMinMaxValues(0, state.maxWithAbsorbs)
-
   self.statusBarAbsorb:SetValue(state.absorbs, self.animate)
   self.statusBar:SetValue(state.absolute, self.animate)
   self.absorb:SetAlpha(state.absorbs)
 end
 
 function addonTable.Display.HealthFillTextBarMixin:OnEvent(eventName)
+
   if eventName == "UNIT_HEALTH" then
     if self.details.showWhenWowDoes then
       self:SetShown(UnitShouldDisplayName(self.unit))
@@ -99,8 +98,10 @@ function addonTable.Display.HealthFillTextBarMixin:OnEvent(eventName)
 end
 
 function addonTable.Display.HealthFillTextBarMixin:SaveName()
+
   if UnitIsPlayer(self.unit) and RegionalUniqueNamesEnabled and RegionalUniqueNamesEnabled() then
     local part1, part2 = UnitName(self.unit)
+
     if self.details.showFirstNameOnly then
       self.defaultText = part1
     else

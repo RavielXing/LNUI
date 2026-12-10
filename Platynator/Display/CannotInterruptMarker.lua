@@ -1,12 +1,12 @@
----@class addonTablePlatynator
 local addonTable = select(2, ...)
-
 addonTable.Display.CannotInterruptMarkerMixin = {}
 
 function addonTable.Display.CannotInterruptMarkerMixin:SetUnit(unit)
   self.unit = unit
+
   if self.unit then
     addonTable.Cache:RegisterCallback(self.unit, "cast", function(state)
+
       if state.cast[1] == nil and state.channel[1] == nil then
         self:Hide()
       else

@@ -1,28 +1,20 @@
-
 local ADDON_NAME, ns = ...
 local L = ns.locale
-
 local Class = ns.Class
 local Group = ns.Group
-
 local Achievement = ns.reward.Achievement
 local Collectible = ns.node.Collectible
 local Pet = ns.reward.Pet
-
 ns.expansion = 3
-
 ns.groups.SQUIRRELS = Group('squirrels', 237182, {defaults = ns.GROUP_HIDDEN})
-
 local Squirrel = Class('Squirrel', Collectible, {
     group = ns.groups.SQUIRRELS,
     icon = 237182,
     note = L['squirrels_note']
 })
 ns.node.Squirrel = Squirrel
-
 local Safari = Class('Safari', Collectible,
     {icon = 'paw_g', group = ns.groups.SAFARI})
-
 ns.node.Safari = {
     ArcticFoxKit = Class('ArcticFoxKit', Safari, {
         id = 62864,

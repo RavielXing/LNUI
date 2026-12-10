@@ -1,25 +1,21 @@
----@class addonTableBaganator
 local addonTable = select(2, ...)
 BaganatorCategoryViewBankViewCharacterViewMixin = CreateFromMixins(BaganatorItemViewCommonBankViewCharacterViewMixin)
 
 function BaganatorCategoryViewBankViewCharacterViewMixin:OnLoad()
   BaganatorItemViewCommonBankViewCharacterViewMixin.OnLoad(self)
-
   self.Container.Layouts = {}
   self.LiveLayouts = {}
   self.CachedLayouts = {}
-
   self.LayoutManager = CreateFrame("Frame", nil, self)
   Mixin(self.LayoutManager, addonTable.CategoryViews.BagLayoutMixin)
   self.LayoutManager:OnLoad()
   self.location = "character_bank"
-
   self:RegisterEvent("CURSOR_CHANGED")
   self:RegisterEvent("MODIFIER_STATE_CHANGED")
-
   addonTable.CallbackRegistry:RegisterCallback("CategoryAddItemStart", function(_, fromCategory, itemID, itemLink, addedDirectly)
     self.addToCategoryMode = fromCategory
     self.addedToFromCategory = addedDirectly == true
+
     if self:IsVisible() and addonTable.CategoryViews.Utilities.GetAddButtonsState() then
       self.refreshState[addonTable.Constants.RefreshReason.Layout] = true
       self:GetParent():UpdateView()
@@ -28,8 +24,10 @@ function BaganatorCategoryViewBankViewCharacterViewMixin:OnLoad()
 end
 
 function BaganatorCategoryViewBankViewCharacterViewMixin:OnEvent(eventName, ...)
+
   if eventName == "CURSOR_CHANGED" and self.addToCategoryMode and not C_Cursor.GetCursorItem() then
     self.addToCategoryMode = nil
+
     if self:IsVisible() then
       self.refreshState[addonTable.Constants.RefreshReason.Layout] = true
       self:GetParent():UpdateView()
@@ -43,6 +41,7 @@ function BaganatorCategoryViewBankViewCharacterViewMixin:OnEvent(eventName, ...)
 end
 
 function BaganatorCategoryViewBankViewCharacterViewMixin:TransferCategory(sourceKey)
+
   if not self.isLive then
     return
   end
@@ -51,21 +50,26 @@ function BaganatorCategoryViewBankViewCharacterViewMixin:TransferCategory(source
 end
 
 function BaganatorCategoryViewBankViewCharacterViewMixin:TransferSection(tree)
+
   if not self.isLive then
     return
   end
 
   self:RemoveSearchMatches(function()
     local matches = {}
+
     for _, layout in ipairs(self:GetActiveLayouts()) do
       if layout.type == "category" then
         local rootMatch = true
+
         for index, label in ipairs(tree) do
           rootMatch = layout.section[index] == label
+
           if not rootMatch then
             break
           end
         end
+
         if rootMatch then
           tAppendAll(matches, layout.SearchMonitor:GetMatches())
         end
@@ -82,13 +86,16 @@ end
 
 function BaganatorCategoryViewBankViewCharacterViewMixin:GetSearchMatches()
   local matches = {}
+
   for _, layouts in ipairs(self.LiveLayouts) do
     tAppendAll(matches, layouts.SearchMonitor:GetMatches())
   end
+
   return matches
 end
 
 function BaganatorCategoryViewBankViewCharacterViewMixin:ApplySearch(text)
+
   if not self:IsVisible() then
     return
   end
@@ -101,16 +108,15 @@ function BaganatorCategoryViewBankViewCharacterViewMixin:ApplySearch(text)
 end
 
 function BaganatorCategoryViewBankViewCharacterViewMixin:NotifyBagUpdate(updatedBags)
-  --self.LayoutManager:NotifyBagUpdate(updatedBags.bank)
 end
 
 function BaganatorCategoryViewBankViewCharacterViewMixin:UpdateForCharacter(character, isLive)
   BaganatorItemViewCommonBankViewCharacterViewMixin.UpdateForCharacter(self, character, isLive)
-
   local sideSpacing, topSpacing = addonTable.Utilities.GetSpacing()
 
   if self.BankMissingHint:IsShown() then
     self.LayoutManager:ClearVisuals()
+
     return
   end
 
@@ -126,21 +132,17 @@ function BaganatorCategoryViewBankViewCharacterViewMixin:UpdateForCharacter(char
   local bagWidth = addonTable.Config.Get(addonTable.Config.Options.BANK_VIEW_WIDTH)
   self.LayoutManager:Layout(characterData.bank, bagWidth, bagTypes, Syndicator.Constants.AllBankIndexes, sideSpacing, topSpacing, function(maxWidth, maxHeight)
     self.Container:SetSize(math.max(addonTable.CategoryViews.Utilities.GetMinWidth(bagWidth), maxWidth), maxHeight)
-
     self:OnFinished()
-
     self.CurrencyWidget:UpdateCurrencyTextPositions(self.Container:GetWidth(), self.Container:GetWidth())
-
     local searchText = self:GetParent().SearchWidget.SearchBox:GetText()
+
     if self.searchToApply then
       self.searchToApply = false
       self:ApplySearch(searchText)
     end
 
     self.refreshState = {}
-
     addonTable.CallbackRegistry:TriggerEvent("ViewComplete")
-
     self:GetParent():OnTabFinished()
   end)
 end

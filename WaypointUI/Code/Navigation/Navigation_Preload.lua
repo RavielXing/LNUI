@@ -1,6 +1,5 @@
 local env = select(2, ...)
 local Navigation_Preload = env.modules:New("@\\Navigation\\Preload")
-
 Navigation_Preload.Enum = {
     SuperTrackedPinType = {
         MapPin = 1,

@@ -4,6 +4,7 @@ hooksecurefunc("MagicButton_OnLoad", function(self)
 
 	for i=1, self:GetNumPoints() do
 		local point, relativeTo, relativePoint, offsetX, offsetY = self:GetPoint(i);
+
 		if (relativeTo:GetObjectType() == "Button" and (point == "TOPLEFT" or point == "LEFT")) then
 			leftHandled = true;
 		elseif (relativeTo:GetObjectType() == "Button" and (point == "TOPRIGHT" or point == "RIGHT")) then
@@ -16,6 +17,5 @@ hooksecurefunc("MagicButton_OnLoad", function(self)
 	end
 
     if (leftHandled and self.LeftSeparator) then self.LeftSeparator:Hide() end
-
 	if (rightHandled and self.RightSeparator) then self.RightSeparator:Hide() end
 end)

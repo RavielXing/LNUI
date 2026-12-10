@@ -1,7 +1,6 @@
 local BFC = select(2, ...)
 local AF = _G.AbstractFramework
 local L = BFC.L
-
 local TEMPLATE_MAX_BYTES = 100
 local configFrame
 
@@ -9,21 +8,17 @@ local function CreateConfigFrame()
     configFrame = AF.CreateFrame(BFCMainFrame, "BFCConfigFrame")
     AF.SetPoint(configFrame, "TOPLEFT", BFCMainFrame, 10, -40)
     AF.SetPoint(configFrame, "BOTTOMRIGHT", BFCMainFrame, -10, 10)
-
     local whisperTemplatePane = AF.CreateTitledPane(configFrame, L["Whisper Template"], nil, 170)
     AF.SetPoint(whisperTemplatePane, "TOPLEFT")
     AF.SetPoint(whisperTemplatePane, "RIGHT")
-
     local whisperTemplateEditBox = AF.CreateScrollEditBox(whisperTemplatePane, nil, nil, nil, 65)
     configFrame.whisperTemplateEditBox = whisperTemplateEditBox
     whisperTemplateEditBox:SetMaxBytes(TEMPLATE_MAX_BYTES + 1)
     AF.SetPoint(whisperTemplateEditBox, "TOPLEFT", 0, -25)
     AF.SetPoint(whisperTemplateEditBox, "TOPRIGHT", 0, -25)
-
     whisperTemplateEditBox:SetConfirmButton(function(text)
         BFC_DB.whisperTemplate = strtrim(text)
     end, nil, "BOTTOMRIGHT")
-
     local bytesText = AF.CreateFontString(whisperTemplatePane, TEMPLATE_MAX_BYTES, "gray", "AF_FONT_SMALL")
     AF.SetPoint(bytesText, "BOTTOMRIGHT", whisperTemplatePane.line, "BOTTOMRIGHT", 0, 2)
     whisperTemplateEditBox:SetOnTextChanged(function(text)
@@ -39,12 +34,10 @@ local function CreateConfigFrame()
         .. AF.WrapTextInColor("[f] ", "yellow") .. L["crafting fee"] .. "\n"
         .. AF.WrapTextInColor("[r] ", "yellow") .. L["recipe name"] .. "\n"
         .. AF.WrapTextInColor("[c] ", "yellow") .. L["crafter name"])
-
     local resetPane = AF.CreateTitledPane(configFrame, L["Reset"], nil, 170)
     AF.SetPoint(resetPane, "TOPLEFT", whisperTemplatePane, "BOTTOMLEFT", 0, -20)
     AF.SetPoint(resetPane, "RIGHT")
     resetPane:SetTips(L["Reset"], L["Hold Alt key while clicking buttons"])
-
     local resetFavoritesButton = AF.CreateButton(resetPane, L["Reset Favorites"], "red_hover", 160, 20)
     AF.SetPoint(resetFavoritesButton, "TOPLEFT", 0, -25)
     resetFavoritesButton:SetOnClick(function()
@@ -75,10 +68,12 @@ local function CreateConfigFrame()
 end
 
 AF.RegisterCallback("BFC_ShowFrame", function(_, which)
+
     if which == "Config" then
         if not configFrame then
             CreateConfigFrame()
         end
+
         configFrame.whisperTemplateEditBox:SetText(BFC_DB.whisperTemplate)
         configFrame:Show()
     else

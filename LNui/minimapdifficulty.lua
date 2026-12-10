@@ -1,12 +1,10 @@
 U1PLUG["minimapdifficulty"] = function()
-
 local G = {}
 local _, playerClass = UnitClass("player")
 G.Diff = "Interface\\Addons\\LNui\\Media\\difficulty.tga"
 G.font = STANDARD_TEXT_FONT
 G.fontSize = 10
 G.fontFlag = "OUTLINE"
-
 local F = {}
 F.CreateFS = function(parent, text, fontsize, justify, anchor, x, y)
     local fs = parent:CreateFontString(nil, "OVERLAY")
@@ -16,20 +14,24 @@ F.CreateFS = function(parent, text, fontsize, justify, anchor, x, y)
     fs:SetShadowOffset(0, 0)
     fs:SetWordWrap(false)
     fs:SetJustifyH(justify)
+
     if anchor and x and y then
         fs:SetPoint(anchor, x, y)
     else
         fs:SetPoint("CENTER", 0, 2)
     end
+
     return fs
 end
 
 local instDifficulty = _G.MinimapCluster.InstanceDifficulty
+
 if instDifficulty then
     instDifficulty:Hide()
     hooksecurefunc(instDifficulty, "Show", function(self)
         self:Hide()
     end)
+
     hooksecurefunc(instDifficulty, "SetShown", function(self, shown)
         if shown then self:Hide() end
     end)
@@ -43,11 +45,9 @@ Diff.Texture = Diff:CreateTexture(nil, "OVERLAY")
 Diff.Texture:SetAllPoints(Diff)
 Diff.Texture:SetTexture("Interface\\Addons\\LNui\\Media\\difficulty.tga")
 Diff.Texture:SetVertexColor(0, 0, 0, 0.4)
-
 local LINE_OFFSET = 8
 Diff.Text = F.CreateFS(Diff, "", G.fontSize + 4, "CENTER", "CENTER", 0, 0)
 Diff.Text2 = F.CreateFS(Diff, "", G.fontSize + 4, "CENTER", "CENTER", 0, LINE_OFFSET)
-
 local DifficultyTAG = {
     [1] = "5人普通",
     [2] = "5人英雄",
@@ -87,7 +87,6 @@ local DifficultyTAG = {
     [205] = "追随者",
     [208] = "地下堡",
 }
-
 local COLOR_WHITE = {1, 1, 1}
 local COLOR_GREEN = {0.25, 1, 0.25}
 
@@ -102,6 +101,7 @@ local function IsGuildParty()
 
     if type(IsInGuildParty) == "function" then
         local ok, res = pcall(IsInGuildParty)
+
         if ok and res then
             return true
         end
@@ -109,12 +109,13 @@ local function IsGuildParty()
 
     local myGuild = GetGuildInfo("player")
     if not myGuild then return false end
-
     local count = 1
+
     if IsInRaid() then
         for i = 1, total do
             if not UnitIsUnit("raid" .. i, "player") then
                 local g = GetGuildInfo("raid" .. i)
+
                 if g and g == myGuild then
                     count = count + 1
                 end
@@ -123,11 +124,13 @@ local function IsGuildParty()
     else
         for i = 1, total - 1 do
             local g = GetGuildInfo("party" .. i)
+
             if g and g == myGuild then
                 count = count + 1
             end
         end
     end
+
     return count * 5 >= total * 4
 end
 
@@ -136,18 +139,20 @@ local function styleDifficulty(self)
     local GuildText = self.Text2
     local inInstance, instanceType = IsInInstance()
     local _, _, difficulty, _, _, _, _, _, num = GetInstanceInfo()
-
     local mplus = ""
+
     if difficulty == 8 then
         local ok, key = pcall(function() return select(1, C_ChallengeMode.GetActiveKeystoneInfo()) end)
         mplus = ok and key or ""
     end
 
     local tag = DifficultyTAG[difficulty]
+
     if not tag then
         local ok, name = pcall(GetDifficultyInfo, difficulty)
         tag = (ok and name) or "挑战"
     end
+
     if difficulty == 8 then
         tag = "大米" .. mplus
     elseif difficulty == 14 or difficulty == 15 or difficulty == 17 then
@@ -184,15 +189,12 @@ end
 local L_PLAYERS = PLAYERS_IN_GROUP or "名玩家"
 local L_GUILD_PARTY = GUILD_PARTY or "公会队伍"
 local L_GUILD_INFO = GUILD_PARTY_INFO or "在你队伍的%d名玩家中有至少%d人是%s公会的成员时，可获得公会成就。"
-
 Diff:EnableMouse(true)
 Diff:SetScript("OnEnter", function(self)
     if not IsInInstance() then return end
     GameTooltip:SetOwner(self, "ANCHOR_BOTTOMLEFT", -8, 8)
-
     local _, _, difficulty, difficultyName, maxPlayers = GetInstanceInfo()
     local numMembers = GetNumGroupMembers()
-
     GameTooltip_SetTitle(GameTooltip, difficultyName, NORMAL_FONT_COLOR)
     GameTooltip_AddNormalLine(GameTooltip, format("%d/%d %s", numMembers, maxPlayers, L_PLAYERS))
 
@@ -205,6 +207,7 @@ Diff:SetScript("OnEnter", function(self)
 
     GameTooltip:Show()
 end)
+
 Diff:SetScript("OnLeave", function(self)
     GameTooltip:Hide()
 end)
@@ -216,10 +219,11 @@ Diff:RegisterEvent("ZONE_CHANGED_NEW_AREA")
 Diff:RegisterEvent("CHALLENGE_MODE_START")
 Diff:RegisterEvent("CHALLENGE_MODE_COMPLETED")
 Diff:RegisterEvent("CHALLENGE_MODE_RESET")
+
 if C_EventUtils and C_EventUtils.IsEventValid("GUILD_PARTY_STATE_UPDATED") then
     Diff:RegisterEvent("GUILD_PARTY_STATE_UPDATED")
 end
+
 Diff:RegisterEvent("GROUP_ROSTER_UPDATE")
 Diff:SetScript("OnEvent", styleDifficulty)
-
 end

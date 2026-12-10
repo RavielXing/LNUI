@@ -1,9 +1,8 @@
 local ADDON_NAME, ItemInfoOverlay = ...
-
 local Module = ItemInfoOverlay:NewModule("equipmentSummary")
 local Utils = ItemInfoOverlay:GetModule("utils")
 local L = ItemInfoOverlay.Locale
-
+local issecretvalue = issecretvalue or function() return false end
 local CONFIG_PLAYER_ENABLE = "player.enable"
 local CONFIG_INSPECT_ENABLE = "inspect.enable"
 local CONFIG_SLOT_NAME = "slotName.enable"
@@ -26,25 +25,22 @@ local CONFIG_ITEM_UPGRADE_TRACK_STYLE = "itemUpgradeTrack.style"
 local CONFIG_ITEM_UPGRADE_TRACK_REMOVE_BRACKETS = "itemUpgradeTrack.removeBrackets"
 local CONFIG_BACKDROP_ALPHA = "backdrop.alpha"
 local CONFIG_ENCHANT_AND_SOCKETS = "enchantAndSockets.enable"
-
 local ITEM_LEVEL_AND_SPEC_FORMAT = "|cffffd200"..ITEM_LEVEL:gsub("%%d", "%%.1f").."|r %s%s%s|r\n "
 local ITEM_LEVEL_AND_SPEC_WITH_PVP_FORMAT = "|cffffd200"..ITEM_LEVEL:gsub("%%d", "%%.1f").."|r %s%s%s|r\n|cffffd200"..ITEM_UPGRADE_PVP_ITEM_LEVEL_STAT_FORMAT:gsub("%%d", "%%.1f").."|r\n "
 local ITEM_SET_BONUS_PATTERN = ITEM_SET_BONUS:gsub("%%s", "(.+)")
 local ITEM_SET_BONUS_GRAY_PATTERN = ITEM_SET_BONUS_GRAY:gsub("%(%%d%)", "%%(%%d+%%)"):gsub("%%s", "(.+)")
-
 local ITEM_UPGRADE_WIDTH_TEXT = {
     [1] = L["color.itemLevel.itemUpgrade.myth"].." 6/6",
     [2] = L["color.itemLevel.itemUpgrade.myth"],
     [3] = "6/6",
 }
-
+-- lnui 晋升锻造(BonusID 识别), tier 用于文字, iconItemID 用于图标纹理
 local ASCENSION_FORGING_DATABASE = {
     [13654] = { tier = "myth", iconItemID = 268552 },
     [13653] = { tier = "hero", iconItemID = 268552 },
     [12856] = { tier = "myth", iconItemID = 280562 },
     [12855] = { tier = "hero", iconItemID = 280562 },
 }
-
 local STAT_ICONS_STYLE = {
     ["Armory"] = {
         { type = "texture", r = 224/255, g =  28/255, b =  28/255, texture = "Interface\\AddOns\\ItemInfoOverlay\\Media\\icon\\stats_Armory\\crit.png", border = true },
@@ -77,7 +73,6 @@ local STAT_ICONS_STYLE = {
         { type = "text", r =  23/255, g =  83/255, b = 191/255, text = "V", style = "OUTLINE", border = false }
     },
 }
-
 local STYLE = {
     ["Blizzard"] = {
         bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
@@ -102,19 +97,15 @@ local STYLE = {
         insets = { left = 0, right = 0, top = 0, bottom = 0 }
     }
 }
-
 local PRESET_ITEMLINK_WIDTH_TEXT = {
     enUS = {"OOOOOOOOOOOOOOOOOO", "OOOOOOOOOOOOOOOO"},
     zhCN = {"啊啊啊啊啊啊啊啊啊啊啊啊", "啊啊啊啊啊啊啊啊啊"},
     zhTW = {"啊啊啊啊啊啊啊啊啊啊啊啊", "啊啊啊啊啊啊啊啊啊"},
 }
-
 local ITEMLINK_WIDTH_TEXT = PRESET_ITEMLINK_WIDTH_TEXT[GetLocale()] or PRESET_ITEMLINK_WIDTH_TEXT.enUS
-
 local itemLevelWidth = 0
 local itemLinkWidth = 0
 local itemUpgradeWidth = 0
-
 local EQUIPMENT_SLOTS = {
     {slotId = 1, name = HEADSLOT},
     {slotId = 2, name = NECKSLOT},
@@ -133,8 +124,91 @@ local EQUIPMENT_SLOTS = {
     {slotId = 16, name = MAINHANDSLOT},
     {slotId = 17, name = SECONDARYHANDSLOT}
 }
-
 local preview = false
+-- lnui 按链接缓存: 升级轨道 / 属性 / 装备唯一 这几项在单次刷新里会被 16 个栏位重复查询
+-- (链接本身已包含附魔、宝石、升级等全部信息, 换物品即换缓存键, 不存在脏数据)
+local itemUpgradeInfoCache = {}
+local itemStatsCache = {}
+local itemUniquenessCache = {}
+
+local function GetItemUpgradeInfoCached(itemLink)
+    local cached = itemUpgradeInfoCache[itemLink]
+
+    if cached ~= nil then
+        return cached or nil
+    end
+
+    local info = C_Item.GetItemUpgradeInfo(itemLink)
+    itemUpgradeInfoCache[itemLink] = info or false
+
+    return info
+end
+
+local function GetItemStatsCached(itemLink)
+    local cached = itemStatsCache[itemLink]
+
+    if cached ~= nil then
+        return cached or nil
+    end
+
+    local stats = C_Item.GetItemStats(itemLink)
+    itemStatsCache[itemLink] = stats or false
+
+    return stats
+end
+
+local function GetItemUniquenessCached(itemLink)
+    local cached = itemUniquenessCache[itemLink]
+
+    if cached ~= nil then
+        return unpack(cached)
+    end
+
+    local isUnique, limitCategoryName, limitCategoryCount, limitCategoryID = Utils.GetItemUniquenessByID(itemLink)
+    itemUniquenessCache[itemLink] = { isUnique, limitCategoryName, limitCategoryCount, limitCategoryID }
+
+    return isUnique, limitCategoryName, limitCategoryCount, limitCategoryID
+end
+
+-- lnui 刷新合并: 物品数据陆续载入或物品栏事件连续触发时, 把多次刷新请求合并为一次延迟刷新,
+-- 避免每次事件都同步重算 16 个栏位 (每个栏位都要构造一次物品提示) 造成连续卡顿
+local pendingRefreshFrame
+local refreshScheduled = false
+local lastRefreshTime = 0
+local MIN_REFRESH_INTERVAL = 0.15
+
+local function RequestRefresh(frame)
+
+    if not frame then
+        return
+    end
+
+    pendingRefreshFrame = frame
+
+    if refreshScheduled then
+        return
+    end
+
+    local delay = 0.05
+    local elapsed = GetTime() - lastRefreshTime
+
+    if elapsed < MIN_REFRESH_INTERVAL then
+        -- lnui 最小刷新间隔: 事件风暴时避免 20Hz 级别地反复重算整表
+        delay = MIN_REFRESH_INTERVAL - elapsed
+    end
+
+    refreshScheduled = true
+    C_Timer.After(delay, function()
+        refreshScheduled = false
+        lastRefreshTime = GetTime()
+        local target = pendingRefreshFrame
+        pendingRefreshFrame = nil
+
+        if target then
+            target:Refresh()
+        end
+    end)
+end
 
 IIOEquipmentSummaryEntryMixin = {}
 
@@ -153,16 +227,14 @@ end
 
 function IIOEquipmentSummaryEntryMixin:UpdateAppearance()
     local _, _, style = GameTooltipText:GetFont()
-
     self.SlotName.Text:SetFont(Module:GetConfig(CONFIG_FONT), Module:GetConfig(CONFIG_FONT_SIZE), style)
     self.ItemLevel:SetFont(Module:GetConfig(CONFIG_FONT), Module:GetConfig(CONFIG_FONT_SIZE), style)
     self.ItemLink:SetFont(Module:GetConfig(CONFIG_FONT), Module:GetConfig(CONFIG_FONT_SIZE), style)
     self.ItemUpgrade:SetFont(Module:GetConfig(CONFIG_FONT), Module:GetConfig(CONFIG_FONT_SIZE), style)
-
     local iconStyle = STAT_ICONS_STYLE[Module:GetConfig(CONFIG_STAT_ICON_STYLE)]
-
     self.CritIcon:SetSize(Module:GetConfig(CONFIG_FONT_SIZE), Module:GetConfig(CONFIG_FONT_SIZE))
     self.CritIcon.Backdrop:SetVertexColor(iconStyle[1].r, iconStyle[1].g, iconStyle[1].b, 1)
+
     if iconStyle[1].border then
         self.CritIcon.Backdrop:Show()
         self.CritIcon.Text:SetPoint("CENTER", self.CritIcon, "CENTER", Module:GetConfig(CONFIG_STAT_ICON_TEXT_OFFSET_X), Module:GetConfig(CONFIG_STAT_ICON_TEXT_OFFSET_Y))
@@ -170,6 +242,7 @@ function IIOEquipmentSummaryEntryMixin:UpdateAppearance()
         self.CritIcon.Backdrop:Hide()
         self.CritIcon.Text:SetPoint("CENTER", self.CritIcon, "CENTER", 0, 0)
     end
+
     if iconStyle[1].type == "texture" then
         self.CritIcon.Icon:SetTexture(iconStyle[1].texture)
         self.CritIcon.Icon:Show()
@@ -184,6 +257,7 @@ function IIOEquipmentSummaryEntryMixin:UpdateAppearance()
 
     self.HasteIcon:SetSize(Module:GetConfig(CONFIG_FONT_SIZE), Module:GetConfig(CONFIG_FONT_SIZE))
     self.HasteIcon.Backdrop:SetVertexColor(iconStyle[2].r, iconStyle[2].g, iconStyle[2].b, 1)
+
     if iconStyle[2].border then
         self.HasteIcon.Backdrop:Show()
         self.HasteIcon.Text:SetPoint("CENTER", self.HasteIcon, "CENTER", Module:GetConfig(CONFIG_STAT_ICON_TEXT_OFFSET_X), Module:GetConfig(CONFIG_STAT_ICON_TEXT_OFFSET_Y))
@@ -191,6 +265,7 @@ function IIOEquipmentSummaryEntryMixin:UpdateAppearance()
         self.HasteIcon.Backdrop:Hide()
         self.HasteIcon.Text:SetPoint("CENTER", self.HasteIcon, "CENTER", 0, 0)
     end
+
     if iconStyle[2].type == "texture" then
         self.HasteIcon.Icon:SetTexture(iconStyle[2].texture)
         self.HasteIcon.Icon:Show()
@@ -205,6 +280,7 @@ function IIOEquipmentSummaryEntryMixin:UpdateAppearance()
 
     self.MasteryIcon:SetSize(Module:GetConfig(CONFIG_FONT_SIZE), Module:GetConfig(CONFIG_FONT_SIZE))
     self.MasteryIcon.Backdrop:SetVertexColor(iconStyle[3].r, iconStyle[3].g, iconStyle[3].b, 1)
+
     if iconStyle[3].border then
         self.MasteryIcon.Backdrop:Show()
         self.MasteryIcon.Text:SetPoint("CENTER", self.MasteryIcon, "CENTER", Module:GetConfig(CONFIG_STAT_ICON_TEXT_OFFSET_X), Module:GetConfig(CONFIG_STAT_ICON_TEXT_OFFSET_Y))
@@ -212,6 +288,7 @@ function IIOEquipmentSummaryEntryMixin:UpdateAppearance()
         self.MasteryIcon.Backdrop:Hide()
         self.MasteryIcon.Text:SetPoint("CENTER", self.MasteryIcon, "CENTER", 0, 0)
     end
+
     if iconStyle[3].type == "texture" then
         self.MasteryIcon.Icon:SetTexture(iconStyle[3].texture)
         self.MasteryIcon.Icon:Show()
@@ -226,6 +303,7 @@ function IIOEquipmentSummaryEntryMixin:UpdateAppearance()
 
     self.VersatilityIcon:SetSize(Module:GetConfig(CONFIG_FONT_SIZE), Module:GetConfig(CONFIG_FONT_SIZE))
     self.VersatilityIcon.Backdrop:SetVertexColor(iconStyle[4].r, iconStyle[4].g, iconStyle[4].b, 1)
+
     if iconStyle[4].border then
         self.VersatilityIcon.Backdrop:Show()
         self.VersatilityIcon.Text:SetPoint("CENTER", self.VersatilityIcon, "CENTER", Module:GetConfig(CONFIG_STAT_ICON_TEXT_OFFSET_X), Module:GetConfig(CONFIG_STAT_ICON_TEXT_OFFSET_Y))
@@ -233,6 +311,7 @@ function IIOEquipmentSummaryEntryMixin:UpdateAppearance()
         self.VersatilityIcon.Backdrop:Hide()
         self.VersatilityIcon.Text:SetPoint("CENTER", self.VersatilityIcon, "CENTER", 0, 0)
     end
+
     if iconStyle[4].type == "texture" then
         self.VersatilityIcon.Icon:SetTexture(iconStyle[4].texture)
         self.VersatilityIcon.Icon:Show()
@@ -249,7 +328,6 @@ function IIOEquipmentSummaryEntryMixin:UpdateAppearance()
 
     if Module:GetConfig(CONFIG_SLOT_NAME) then
         self.CritIcon:SetPoint("LEFT", self.SlotName, "RIGHT", 2, 0)
-
         self.SlotName:SetSize(Module:GetConfig(CONFIG_FONT_SIZE) * 3, Module:GetConfig(CONFIG_FONT_SIZE))
         self.SlotName:Show()
     else
@@ -274,17 +352,20 @@ function IIOEquipmentSummaryEntryMixin:UpdateAppearance()
         itemLevelWidth = self.ItemLevel:GetUnboundedStringWidth()
         self.ItemLevel:SetText(temp)
     end
+
     self.ItemLevel:SetWidth(itemLevelWidth + 8)
 
     if Module:GetConfig(CONFIG_ITEM_UPGRADE_TRACK) then
         if itemUpgradeWidth == 0 then
             local temp = self.ItemUpgrade:GetText()
+
             if Module:GetConfig(CONFIG_ITEM_UPGRADE_TRACK_REMOVE_BRACKETS) then
                 self.ItemUpgrade:SetText(ITEM_UPGRADE_WIDTH_TEXT[Module:GetConfig(CONFIG_ITEM_UPGRADE_TRACK_STYLE)])
             else
                 self.ItemUpgrade:SetText("["..ITEM_UPGRADE_WIDTH_TEXT[Module:GetConfig(CONFIG_ITEM_UPGRADE_TRACK_STYLE)].."]")
             end
-            itemUpgradeWidth = self.ItemUpgrade:GetUnboundedStringWidth() + 20
+
+            itemUpgradeWidth = self.ItemUpgrade:GetUnboundedStringWidth()
             self.ItemUpgrade:SetText(temp)
         end
 
@@ -294,13 +375,11 @@ function IIOEquipmentSummaryEntryMixin:UpdateAppearance()
             local itemLinkWidthLong = self.ItemLink:GetUnboundedStringWidth()
             self.ItemLink:SetText(ITEMLINK_WIDTH_TEXT[2])
             local itemLinkWidthShort = self.ItemLink:GetUnboundedStringWidth()
-
             itemLinkWidth = math.max(itemLinkWidthLong, itemLinkWidthShort + 8 + itemUpgradeWidth) - (8 + itemUpgradeWidth)
-
             self.ItemLink:SetText(temp)
         end
-        self.ItemLink:SetWidth(itemLinkWidth)
 
+        self.ItemLink:SetWidth(itemLinkWidth)
     else
         if itemLinkWidth == 0 then
             local temp = self.ItemLink:GetText()
@@ -308,15 +387,19 @@ function IIOEquipmentSummaryEntryMixin:UpdateAppearance()
             itemLinkWidth = self.ItemLink:GetUnboundedStringWidth()
             self.ItemLink:SetText(temp)
         end
+
         self.ItemLink:SetWidth(itemLinkWidth)
     end
 end
 
+-- lnui 通过 BonusID 判断物品是否为晋升锻造, 返回对应的 tier 与图标物品ID
 local function GetAscensionForging(itemLink)
     local itemLinkData = Utils.GetItemLinkDataTable(itemLink)
+
     if itemLinkData and itemLinkData.bonusIDs then
         for _, bonusID in pairs(itemLinkData.bonusIDs) do
             local forging = ASCENSION_FORGING_DATABASE[bonusID]
+
             if forging then
                 return forging
             end
@@ -324,13 +407,22 @@ local function GetAscensionForging(itemLink)
     end
 end
 
+-- lnui 生成晋升锻造的物品图标字符串 (16x16)
 local function GetAscensionIconText(forging)
+
     if forging then
         local icon = C_Item.GetItemIconByID(forging.iconItemID)
+
+        if not icon then
+            -- 图标未缓存时回退到物品信息中的纹理
+            icon = select(10, C_Item.GetItemInfo(forging.iconItemID))
+        end
+
         if icon then
             return "|T"..icon..":16:16:0:0|t "
         end
     end
+
     return ""
 end
 
@@ -338,16 +430,19 @@ function IIOEquipmentSummaryEntryMixin:SetItemFromUnitInventory(unit, slot, item
     self.unit = unit
     self.slot = slot
     itemLink = itemLink or GetInventoryItemLink(unit, slot)
-    if itemLink then
 
-        itemLevel = itemLevel or Utils.GetItemLevelFromTooltipInfo(C_TooltipInfo.GetInventoryItem(unit, slot))
+    if itemLink then
+        itemLevel = itemLevel or Utils.GetItemLevelFromTooltipInfo(Utils.GetTooltipInfo(itemLink, function()
+            return C_TooltipInfo.GetInventoryItem(unit, slot)
+        end))
 
         if itemLevel and Module:GetConfig(CONFIG_ITEM_LEVEL_COLOR) then
             itemLevel = Utils.GetColoredItemLevelText(itemLevel, itemLink)
         end
 
         -- 从API获取属性, 而非鼠标提示, 避免绿字分布被附魔/宝石污染
-        local stats = C_Item.GetItemStats(itemLink)
+        local stats = GetItemStatsCached(itemLink)
+
         if Module:GetConfig(CONFIG_STAT_ICON) and stats then
             self:ToggleStats(
                 stats.ITEM_MOD_CRIT_RATING_SHORT and stats.ITEM_MOD_CRIT_RATING_SHORT > 0,
@@ -362,18 +457,16 @@ function IIOEquipmentSummaryEntryMixin:SetItemFromUnitInventory(unit, slot, item
         self.ItemLevel:SetText(itemLevel)
 
         if Module:GetConfig(CONFIG_ITEM_UPGRADE_TRACK) then
-            local itemUpgradeInfo = C_Item.GetItemUpgradeInfo(itemLink)
-
+            local itemUpgradeInfo = GetItemUpgradeInfoCached(itemLink)
+            -- lnui 晋升锻造优先显示 (文字 + 图标), 不再走普通升级轨道
             local ascensionForging = GetAscensionForging(itemLink)
-            local ascensionIconText = GetAscensionIconText(ascensionForging)
 
             if ascensionForging then
                 self.ItemLink:SetWidth(itemLinkWidth)
                 local ascensionText = ascensionForging.tier == "myth" and "[史诗] " or "[英雄] "
-                self.ItemUpgrade:SetText(Utils.GetColoredItemLevelText(ascensionText, itemLink)..ascensionIconText)
+                self.ItemUpgrade:SetText(Utils.GetColoredItemLevelText(ascensionText, itemLink)..GetAscensionIconText(ascensionForging))
             elseif itemUpgradeInfo and itemUpgradeInfo.trackString then
                 self.ItemLink:SetWidth(itemLinkWidth)
-
                 local level = itemUpgradeInfo.currentLevel.."/"..itemUpgradeInfo.maxLevel
 
                 if itemUpgradeInfo.maxLevel == 0 then
@@ -382,7 +475,6 @@ function IIOEquipmentSummaryEntryMixin:SetItemFromUnitInventory(unit, slot, item
                 end
 
                 local itemUpgradeString = L["alias.itemUpgrade"][itemUpgradeInfo.trackString] or itemUpgradeInfo.trackString
-
                 local itemUpgradeText = ""
 
                 if Module:GetConfig(CONFIG_ITEM_UPGRADE_TRACK_STYLE) == 1 then
@@ -426,6 +518,7 @@ function IIOEquipmentSummaryEntryMixin:Clear()
 end
 
 function IIOEquipmentSummaryEntryMixin:ToggleStats(crit, haste, mastery, versatility)
+
     if crit then
         self.CritIcon:Show()
     else
@@ -452,10 +545,10 @@ function IIOEquipmentSummaryEntryMixin:ToggleStats(crit, haste, mastery, versati
 end
 
 function IIOEquipmentSummaryEntryMixin:OnEnter()
+
     if self.unit and self.slot then
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         GameTooltip:SetInventoryItem(self.unit, self.slot)
-
         GameTooltip:Show()
     end
 end
@@ -468,11 +561,10 @@ IIOEquipmentSummaryFrameMixin = {}
 
 function IIOEquipmentSummaryFrameMixin:OnLoad()
     BackdropTemplateMixin.OnBackdropLoaded(self)
-
     self.slots = {}
     self.slotNum = 0
-
     local lastRegion = self.SubTitle
+
     for i, slot in ipairs(EQUIPMENT_SLOTS) do
         local slotId = slot.slotId
 
@@ -483,49 +575,45 @@ function IIOEquipmentSummaryFrameMixin:OnLoad()
         self.slots[slotId]:SetPoint("TOPLEFT", lastRegion, "BOTTOMLEFT", 0, -2)
         self.slots[slotId]:SetPoint("TOPRIGHT", lastRegion, "BOTTOMRIGHT", 0, -2)
         self.slots[slotId]:Show()
-
         self.slots[slotId].slotName = slot.name
         self.slots[slotId].SlotName.Text:SetText(slot.name)
-
         self.slotNum = self.slotNum + 1
         lastRegion = self.slots[slotId]
     end
 
     self.InfoText:SetPoint("TOPLEFT", lastRegion, "BOTTOMLEFT", 0, -10)
     self.InfoText:SetPoint("TOPRIGHT", lastRegion, "BOTTOMRIGHT", 0, -10)
-
     self.ItemStatsTips:SetScript("OnEnter", function (button)
         GameTooltip:SetOwner(button, "ANCHOR_RIGHT")
         GameTooltip:SetText(L["equipmentSummary.itemStats.tips.title"])
         GameTooltip:AddLine(L["equipmentSummary.itemStats.tips.line1"], 1, 1, 1)
+
         if self.level then
             GameTooltip:AddLine(" ")
             local critRating = Utils.GetCombatStatsRatings("ITEM_MOD_CRIT_RATING_SHORT", self.level)
             local hasteRating = Utils.GetCombatStatsRatings("ITEM_MOD_HASTE_RATING_SHORT", self.level)
             local masteryRating = Utils.GetCombatStatsRatings("ITEM_MOD_MASTERY_RATING_SHORT", self.level)
             local versRating = Utils.GetCombatStatsRatings("ITEM_MOD_VERSATILITY", self.level)
-
             local speedRating = Utils.GetCombatStatsRatings("ITEM_MOD_CR_SPEED_SHORT", self.level)
             local lifestealRating = Utils.GetCombatStatsRatings("ITEM_MOD_CR_LIFESTEAL_SHORT", self.level)
             local avoidRating = Utils.GetCombatStatsRatings("ITEM_MOD_CR_AVOIDANCE_SHORT", self.level)
-
             GameTooltip:AddLine(format(L["equipmentSummary.itemStats.tips.line2"], self.level))
             GameTooltip:AddDoubleLine(ITEM_MOD_CRIT_RATING_SHORT..": ", (critRating and format("%d", critRating + 0.5)) or L["equipmentSummary.itemStats.tips.unknown"], nil, nil, nil, 1, 1, 1)
             GameTooltip:AddDoubleLine(ITEM_MOD_HASTE_RATING_SHORT..": ", (hasteRating and format("%d", hasteRating + 0.5)) or L["equipmentSummary.itemStats.tips.unknown"], nil, nil, nil, 1, 1, 1)
             GameTooltip:AddDoubleLine(ITEM_MOD_MASTERY_RATING_SHORT..": ", (masteryRating and format("%d", masteryRating + 0.5)) or L["equipmentSummary.itemStats.tips.unknown"], nil, nil, nil, 1, 1, 1)
             GameTooltip:AddDoubleLine(ITEM_MOD_VERSATILITY..": ", (versRating and format("%d", versRating + 0.5)) or L["equipmentSummary.itemStats.tips.unknown"], nil, nil, nil, 1, 1, 1)
             GameTooltip:AddLine(" ")
-            GameTooltip:AddDoubleLine(ITEM_MOD_CR_SPEED_SHORT..": ", (versRating and format("%d", speedRating + 0.5)) or L["equipmentSummary.itemStats.tips.unknown"], nil, nil, nil, 1, 1, 1)
-            GameTooltip:AddDoubleLine(ITEM_MOD_CR_LIFESTEAL_SHORT..": ", (versRating and format("%d", lifestealRating + 0.5)) or L["equipmentSummary.itemStats.tips.unknown"], nil, nil, nil, 1, 1, 1)
-            GameTooltip:AddDoubleLine(ITEM_MOD_CR_AVOIDANCE_SHORT..": ", (versRating and format("%d", avoidRating + 0.5)) or L["equipmentSummary.itemStats.tips.unknown"], nil, nil, nil, 1, 1, 1)
+            GameTooltip:AddDoubleLine(ITEM_MOD_CR_SPEED_SHORT..": ", (speedRating and format("%d", speedRating + 0.5)) or L["equipmentSummary.itemStats.tips.unknown"], nil, nil, nil, 1, 1, 1)
+            GameTooltip:AddDoubleLine(ITEM_MOD_CR_LIFESTEAL_SHORT..": ", (lifestealRating and format("%d", lifestealRating + 0.5)) or L["equipmentSummary.itemStats.tips.unknown"], nil, nil, nil, 1, 1, 1)
+            GameTooltip:AddDoubleLine(ITEM_MOD_CR_AVOIDANCE_SHORT..": ", (avoidRating and format("%d", avoidRating + 0.5)) or L["equipmentSummary.itemStats.tips.unknown"], nil, nil, nil, 1, 1, 1)
         end
 
         GameTooltip:Show()
     end)
+
     self.ItemStatsTips:SetScript("OnLeave", function (button)
         GameTooltip:Hide()
     end)
-
 end
 
 function IIOEquipmentSummaryFrameMixin:OnShow()
@@ -533,6 +621,7 @@ function IIOEquipmentSummaryFrameMixin:OnShow()
 end
 
 function IIOEquipmentSummaryFrameMixin:UpdateAppearance()
+
     if Module:GetConfig(CONFIG_STYLE) == "Auto" then
         if ElvUI or NDui then
             self:SetBackdrop(STYLE["Transparent"])
@@ -553,17 +642,13 @@ function IIOEquipmentSummaryFrameMixin:UpdateAppearance()
 
     local _, _, style = GameTooltipText:GetFont()
     self.SubTitle:SetFont(Module:GetConfig(CONFIG_FONT), Module:GetConfig(CONFIG_FONT_SIZE), style)
-
     self.InfoText:SetFont(Module:GetConfig(CONFIG_FONT), Module:GetConfig(CONFIG_FONT_SIZE), style)
     self.ItemStatsText1:SetFont(Module:GetConfig(CONFIG_FONT), Module:GetConfig(CONFIG_FONT_SIZE), style)
     self.ItemStatsText2:SetFont(Module:GetConfig(CONFIG_FONT), Module:GetConfig(CONFIG_FONT_SIZE), style)
     self.ItemStatsText3:SetFont(Module:GetConfig(CONFIG_FONT), Module:GetConfig(CONFIG_FONT_SIZE), style)
-
     _, _, style = GameTooltipHeaderText:GetFont()
     self.Title:SetFont(Module:GetConfig(CONFIG_TITLE_FONT), Module:GetConfig(CONFIG_TITLE_FONT_SIZE), style)
-
     self:SetBackdropColor(0, 0, 0, Module:GetConfig(CONFIG_BACKDROP_ALPHA) * 0.01)
-
     local width = 12                                                                                        -- 左侧边距
             + (Module:GetConfig(CONFIG_SLOT_NAME) and (Module:GetConfig(CONFIG_FONT_SIZE) * 3) or 0)        -- 槽位名称宽度
             + ((Module:GetConfig(CONFIG_SLOT_NAME) and Module:GetConfig(CONFIG_STAT_ICON)) and 2 or 0)      -- 槽位名称与属性图标间距
@@ -572,9 +657,7 @@ function IIOEquipmentSummaryFrameMixin:UpdateAppearance()
             + itemLevelWidth + 8 + itemLinkWidth                                                            -- 物品等级和物品名称宽度
             + (Module:GetConfig(CONFIG_ITEM_UPGRADE_TRACK) and itemUpgradeWidth + 8 or 0)                   -- 物品升级宽度
             + 12                                                                                            -- 右侧边距
-
     self:SetWidth(width)
-
     self:Refresh()
 end
 
@@ -583,8 +666,40 @@ function IIOEquipmentSummaryFrameMixin:SetUnit(unit)
     self:Refresh()
 end
 
+-- 物品数据未缓存时(如刚观察到的玩家), 请求加载并在加载完成后刷新一次
+local function RefreshOnItemLoad(frame, itemLink)
+
+    if not itemLink or C_Item.GetItemInfo(itemLink) then
+        return
+    end
+
+    local itemID = C_Item.GetItemIDForItemInfo(itemLink)
+
+    if not itemID or itemID <= 0 then
+        return
+    end
+
+    frame.loadingLinks = frame.loadingLinks or {}
+
+    if frame.loadingLinks[itemLink] then
+        return
+    end
+
+    frame.loadingLinks[itemLink] = true
+    C_Item.RequestLoadItemDataByID(itemID)
+    local item = Item:CreateFromItemLink(itemLink)
+    item:ContinueOnItemLoad(function()
+        frame.loadingLinks[itemLink] = nil
+
+        if C_Item.GetItemInfo(itemLink) then
+            RequestRefresh(frame)
+        end
+    end)
+end
+
 function IIOEquipmentSummaryFrameMixin:Refresh()
     if not self:IsShown() then return end
+
     if self.unit then
         local name = UnitNameUnmodified(self.unit)
         local level = UnitLevel(self.unit)
@@ -598,15 +713,12 @@ function IIOEquipmentSummaryFrameMixin:Refresh()
         end
 
         self.Title:SetText(name)
-
         local primaryStat
         local totalStats = {}
-
         local numItemSets = 0
         local itemSets = {}
         local itemSetsBonus = {}
         local itemUnique = {}
-
         local totalItemLevel, totalPvpItemLevel = 0, 0
         local hasEnchantNum, maxEnchantNum = 0, 0
         local gemNum, socketNum = 0, 0
@@ -615,11 +727,14 @@ function IIOEquipmentSummaryFrameMixin:Refresh()
             local link = GetInventoryItemLink(self.unit, i)
 
             if link then
-                local itemName, _, itemQuality, _, itemMinLevel, itemType, itemSubType, 
+                RefreshOnItemLoad(self, link)
+                local itemName, _, itemQuality, _, itemMinLevel, itemType, itemSubType,
                 itemStackCount, itemEquipLoc, itemTexture, sellPrice, classID, subclassID, bindType,
                 expacID, setID, isCraftingReagent = C_Item.GetItemInfo(link)
+                local tooltipInfo = Utils.GetTooltipInfo(link, function()
+                    return C_TooltipInfo.GetInventoryItem(self.unit, i)
+                end)
 
-                local tooltipInfo = C_TooltipInfo.GetInventoryItem(self.unit, i)
                 local itemLevel, currentItemLevel, pvpItemLevel = Utils.GetItemLevelFromTooltipInfo(tooltipInfo)
 
                 if not itemLevel then
@@ -629,11 +744,9 @@ function IIOEquipmentSummaryFrameMixin:Refresh()
                 if itemLevel then
                     totalItemLevel = totalItemLevel + itemLevel
                     totalPvpItemLevel = totalPvpItemLevel + (pvpItemLevel or itemLevel)
-                else
                 end
 
                 -- 从鼠标提示中获取物品属性, 以获得正确的主属性及附魔、宝石提供的属性
-
                 local stats, pstat = Utils.GetItemStatsFromTooltipInfo(tooltipInfo)
 
                 if stats then
@@ -641,6 +754,7 @@ function IIOEquipmentSummaryFrameMixin:Refresh()
                         totalStats[stat] = (totalStats[stat] or 0) + value
                     end
                 end
+
                 -- 主要属性
                 if not primaryStat and pstat then
                     primaryStat = pstat
@@ -650,6 +764,7 @@ function IIOEquipmentSummaryFrameMixin:Refresh()
                 local canEnchant = Utils.ItemCanEnchant(itemLevel, itemEquipLoc)
                 local hasEnchant
                 local numItemSetBonus, maxItemSetBonus = 0, 0
+
                 if tooltipInfo then
                     for i, line in pairs(tooltipInfo.lines) do
                         if line.type == Enum.TooltipDataLineType.ItemEnchantmentPermanent then
@@ -660,6 +775,7 @@ function IIOEquipmentSummaryFrameMixin:Refresh()
                             if not line.leftText:match(ITEM_SET_BONUS_GRAY_PATTERN) then
                                 numItemSetBonus = numItemSetBonus + 1
                             end
+
                             maxItemSetBonus = maxItemSetBonus + 1
                         end
                     end
@@ -667,6 +783,7 @@ function IIOEquipmentSummaryFrameMixin:Refresh()
 
                 if canEnchant then
                     maxEnchantNum = maxEnchantNum + 1
+
                     if hasEnchant then
                         hasEnchantNum = hasEnchantNum + 1
                     end
@@ -678,13 +795,13 @@ function IIOEquipmentSummaryFrameMixin:Refresh()
 
                     if gemID then
                         gemNum = gemNum + 1
-
                         -- 如果有未加载的宝石，则在加载后刷新
                         local gemItem = Item:CreateFromItemID(gemID)
 
                         if not gemItem:IsItemDataCached() then
                             gemItem:ContinueOnItemLoad(function()
-                                self:Refresh()
+                                -- lnui 宝石陆续载入时合并刷新, 避免逐颗触发整表重算
+                                RequestRefresh(self)
                             end)
                         end
                     end
@@ -703,8 +820,10 @@ function IIOEquipmentSummaryFrameMixin:Refresh()
                             numItemSets = numItemSets + 1
                         end
                     end
+
                     -- 装备唯一物品
-                    local isUnique, limitCategoryName, limitCategoryCount, limitCategoryID = Utils.GetItemUniquenessByID(link)
+                    local isUnique, limitCategoryName, limitCategoryCount, limitCategoryID = GetItemUniquenessCached(link)
+
                     if Module:GetConfig(CONFIG_ITEM_SETS_UNIQUE) and isUnique and limitCategoryID then
                         if limitCategoryCount > 1 then  -- 忽略仅能装备一件的装备唯一分类
                             if itemUnique[limitCategoryID] then
@@ -726,14 +845,19 @@ function IIOEquipmentSummaryFrameMixin:Refresh()
                 else
                     entry:SetItemFromUnitInventory(self.unit, i, link, itemLevel)
                 end
-
             else
                 if i == 16 or i == 17 then
                     link = GetInventoryItemLink(self.unit, i== 17 and 16 or 17)
+
                     if link then
+                        RefreshOnItemLoad(self, link)
                         local loc = select(9, C_Item.GetItemInfo(link))
+
                         if loc == "INVTYPE_2HWEAPON" or loc == "INVTYPE_RANGED" or loc == "INVTYPE_RANGEDRIGHT" then
-                            local itemLevel, _, pvpItemLevel = Utils.GetItemLevelFromTooltipInfo(C_TooltipInfo.GetInventoryItem(self.unit, i == 17 and 16 or 17))
+                            local slotID = i == 17 and 16 or 17
+                            local itemLevel, _, pvpItemLevel = Utils.GetItemLevelFromTooltipInfo(Utils.GetTooltipInfo(link, function()
+                                return C_TooltipInfo.GetInventoryItem(self.unit, slotID)
+                            end))
 
                             if itemLevel then
                                 totalItemLevel = totalItemLevel + itemLevel
@@ -742,12 +866,12 @@ function IIOEquipmentSummaryFrameMixin:Refresh()
                         end
                     end
                 end
+
                 entry:Clear()
             end
         end
 
-        self:RefreshItemLevelAndSpec(totalItemLevel / 16, totalPvpItemLevel / 16, specName)
-
+        self:RefreshItemLevelAndSpec(totalItemLevel / 16, totalPvpItemLevel / 16)
         local text = ""
 
         if Module:GetConfig(CONFIG_ENCHANT_AND_SOCKETS) then
@@ -764,6 +888,7 @@ function IIOEquipmentSummaryFrameMixin:Refresh()
                 local setName = C_Item.GetItemSetInfo(id)
                 local maxNum = #C_LootJournal.GetItemSetItems(id)
                 local color = "ffffffff"
+
                 if itemSetsBonus[id] then
                     if itemSetsBonus[id][1] == 0 then
                         color = "ffff0000"
@@ -781,8 +906,9 @@ function IIOEquipmentSummaryFrameMixin:Refresh()
 
             for id, data in pairs(itemUnique) do
                 local num = data[1]
-                local setName = data[2] or Utils.GetUniquenessCategoryName(id)--lnui
+                local setName = data[2]
                 local maxNum = data[3]
+
                 if setName then
                     text = text..format("    %s (%s)\n", setName, (maxNum and num.."/"..maxNum) or num)
                 end
@@ -799,7 +925,6 @@ function IIOEquipmentSummaryFrameMixin:Refresh()
             local masteryBonus, masteryBonus2 = Utils.CalculateStatsRatings("ITEM_MOD_MASTERY_RATING_SHORT", totalStats.ITEM_MOD_MASTERY_RATING_SHORT, level)
             local versBonus, versBonus2 = Utils.CalculateStatsRatings("ITEM_MOD_VERSATILITY", totalStats.ITEM_MOD_VERSATILITY, level)
             local masteryCoefficient = (self.unit == "player" and select(2, GetMasteryEffect()))
-
             local text1 = (
                 format("|cffffd200%s:|r\n", L["equipmentSummary.equipmentStats"])..
                 format("    %s: \n", _G[primaryStat] or L["equipmentSummary.mainStat"])..
@@ -809,6 +934,7 @@ function IIOEquipmentSummaryFrameMixin:Refresh()
                 format("    %s: \n", ITEM_MOD_MASTERY_RATING_SHORT)..
                 format("    %s: \n", ITEM_MOD_VERSATILITY)
             )
+
             local text2 = ( -- 属性数值
                 "\n"..
                 format("|cffffffff%d|r\n", totalStats[primaryStat] or 0)..
@@ -818,6 +944,7 @@ function IIOEquipmentSummaryFrameMixin:Refresh()
                 format("|cff00ff00%d|r\n", totalStats.ITEM_MOD_MASTERY_RATING_SHORT or 0)..
                 format("|cff00ff00%d|r\n", totalStats.ITEM_MOD_VERSATILITY or 0)
             )
+
             local text3 = ( -- 属性百分比
                 "\n\n\n"..
                 format(" |c%s%s|r\n", (critBonus2 and "ffffff00") or "ff00ff00", (critBonus and format("%.1f%%", critBonus)) or "")..
@@ -833,12 +960,14 @@ function IIOEquipmentSummaryFrameMixin:Refresh()
                 text2 = text2..format("|cff007fff%d|r\n", totalStats.ITEM_MOD_CR_SPEED_SHORT or 0)
                 text3 = text3..format(" |c%s%s|r\n", (bonus2 and "ffffff00") or "ff007fff", (bonus and format("%.1f%%", bonus)) or "")
             end
+
             if totalStats.ITEM_MOD_CR_LIFESTEAL_SHORT and totalStats.ITEM_MOD_CR_LIFESTEAL_SHORT > 0 then
                 local bonus, bonus2 = Utils.CalculateStatsRatings("ITEM_MOD_CR_LIFESTEAL_SHORT", totalStats.ITEM_MOD_CR_LIFESTEAL_SHORT, level)
                 text1 = text1..format("    %s: \n", ITEM_MOD_CR_LIFESTEAL_SHORT)
                 text2 = text2..format("|cff007fff%d|r\n", totalStats.ITEM_MOD_CR_LIFESTEAL_SHORT or 0)
                 text3 = text3..format(" |c%s%s|r\n", (bonus2 and "ffffff00") or "ff007fff", (bonus and format("%.1f%%", bonus)) or "")
             end
+
             if totalStats.ITEM_MOD_CR_AVOIDANCE_SHORT and totalStats.ITEM_MOD_CR_AVOIDANCE_SHORT > 0 then
                 local bonus, bonus2 = Utils.CalculateStatsRatings("ITEM_MOD_CR_AVOIDANCE_SHORT", totalStats.ITEM_MOD_CR_AVOIDANCE_SHORT, level)
                 text1 = text1..format("    %s: \n", ITEM_MOD_CR_AVOIDANCE_SHORT)
@@ -866,10 +995,8 @@ function IIOEquipmentSummaryFrameMixin:Refresh()
             + self.InfoText:GetStringHeight()
             + self.ItemStatsText1:GetStringHeight()
             + 12
-
         self:SetHeight(height)
     else
-
     end
 end
 
@@ -883,16 +1010,19 @@ function IIOEquipmentSummaryFrameMixin:RefreshItemLevelAndSpec(itemLevel, pvpIte
     end
 
     local specName, specIcon
+
     if self.unit == "player" then
-        if not itemLevel then
-            _, itemLevel = GetAverageItemLevel()
+        local specIndex = C_SpecializationInfo.GetSpecialization()
+
+        if specIndex then
+            _, specName, _, specIcon = C_SpecializationInfo.GetSpecializationInfo(specIndex)
         end
-        _, specName, _, specIcon  = GetSpecializationInfo(GetSpecialization())
     else
-        if not itemLevel then
-            itemLevel = C_PaperDollInfo.GetInspectItemLevel(self.unit)
+        local specID = C_SpecializationInfo.GetInspectSpecialization(self.unit)
+
+        if specID and not issecretvalue(specID) and specID ~= 0 then
+            _, specName, _, specIcon = GetSpecializationInfoByID(specID)
         end
-        _, specName, _, specIcon  = GetSpecializationInfoForSpecID(GetInspectSpecialization(self.unit))
     end
 
     if pvpItemLevel and pvpItemLevel > itemLevel then
@@ -911,6 +1041,7 @@ end
 
 local function UpdateSummaryPoints()
     local characterRelative = CharacterFrame
+
     if CCS_TOAST then
         characterRelative = CharacterFrameBg
     end
@@ -938,14 +1069,12 @@ local function UpdateSummaryPoints()
     elseif Module:GetConfig(CONFIG_PLAYER_ENABLE) and PaperDollFrame:IsVisible() then
         IIOEquipmentSummaryInspectFrame:Hide()
         IIOEquipmentSummaryPlayerFrame:Show()
-
         IIOEquipmentSummaryPlayerFrame:SetParent(PaperDollFrame)
         IIOEquipmentSummaryPlayerFrame:SetPoint("TOPLEFT", characterRelative, "TOPRIGHT", 2, 0)
     else
         IIOEquipmentSummaryInspectFrame:Hide()
         IIOEquipmentSummaryPlayerFrame:Hide()
     end
-
 end
 
 IIOEquipmentSummarySettingPreviewMixin = {}
@@ -978,44 +1107,16 @@ function Module:AfterLogin()
 end
 
 function Module:ADDON_LOADED(AddOnName)
+
     if AddOnName == "Blizzard_InspectUI" then
         IIOEquipmentSummaryInspectFrame:UpdateAppearance()
+        Utils.HookInspectPaperDollUpdate(function ()
 
-        -- InspectPaperDollFrame_UpdateButtons 在 12.x 已被移除, 改为挂钩装备栏按钮的刷新
-        local function RefreshInspectSummary()
-            if not (InspectFrame and InspectFrame.unit) then
-                return
+            if InspectFrame.unit then
+                IIOEquipmentSummaryInspectFrame:SetUnit(InspectFrame.unit)
             end
-            IIOEquipmentSummaryInspectFrame:SetUnit(InspectFrame.unit)
+
             UpdateSummaryPoints()
-        end
-
-        local inspectSummaryTimer
-        local function ScheduleInspectSummaryRefresh()
-            if inspectSummaryTimer then
-                return
-            end
-            inspectSummaryTimer = C_Timer.NewTimer(0.05, function()
-                inspectSummaryTimer = nil
-                if InspectFrame and InspectFrame:IsShown() then
-                    RefreshInspectSummary()
-                end
-            end)
-        end
-
-        if type(_G.InspectPaperDollItemSlotButton_Update) == "function" then
-            hooksecurefunc("InspectPaperDollItemSlotButton_Update", ScheduleInspectSummaryRefresh)
-        elseif type(_G.InspectPaperDollFrame_UpdateButtons) == "function" then
-            hooksecurefunc("InspectPaperDollFrame_UpdateButtons", ScheduleInspectSummaryRefresh)
-        end
-
-        InspectFrame:HookScript("OnShow", function()
-            RefreshInspectSummary()
-            C_Timer.After(0.2, function()
-                if InspectFrame:IsShown() then
-                    RefreshInspectSummary()
-                end
-            end)
         end)
 
         hooksecurefunc(InspectFrame, "Hide", function ()
@@ -1023,30 +1124,43 @@ function Module:ADDON_LOADED(AddOnName)
         end)
     end
 end
+
 Module:RegisterEvent("ADDON_LOADED")
+-- 短时间内连续触发的事件(换装/物品栏更新等)合并为一次延迟刷新
+local function ScheduleRefresh()
+    RequestRefresh(IIOEquipmentSummaryPlayerFrame)
+end
 
 -- 装备变更: 刷新总览
 function Module:PLAYER_EQUIPMENT_CHANGED()
-    IIOEquipmentSummaryPlayerFrame:Refresh()
+    ScheduleRefresh()
 end
-Module:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
 
+Module:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
 -- 玩家物品栏更新: 刷新总览
 function Module:UNIT_INVENTORY_CHANGED(unit)
+
     if unit == "player" then
-        IIOEquipmentSummaryPlayerFrame:Refresh()
+        ScheduleRefresh()
     end
 end
-Module:RegisterEvent("UNIT_INVENTORY_CHANGED")
 
+Module:RegisterEvent("UNIT_INVENTORY_CHANGED")
 -- 平均装等更新: 更新装等和专精
 function Module:PLAYER_AVG_ITEM_LEVEL_UPDATE()
-    IIOEquipmentSummaryPlayerFrame:Refresh()
+    ScheduleRefresh()
 end
-Module:RegisterEvent("PLAYER_AVG_ITEM_LEVEL_UPDATE")
 
+Module:RegisterEvent("PLAYER_AVG_ITEM_LEVEL_UPDATE")
 -- 玩家专精改变: 更新装等和专精
 function Module:ACTIVE_PLAYER_SPECIALIZATION_CHANGED()
-    IIOEquipmentSummaryPlayerFrame:Refresh()
+    ScheduleRefresh()
 end
+
 Module:RegisterEvent("ACTIVE_PLAYER_SPECIALIZATION_CHANGED")
+-- lnui 进出副本/PvP区域后显示装等可能变化, 需要重算
+function Module:PLAYER_ENTERING_WORLD()
+    ScheduleRefresh()
+end
+
+Module:RegisterEvent("PLAYER_ENTERING_WORLD")

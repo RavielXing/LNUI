@@ -3,10 +3,8 @@ local GetTime = GetTime
 local tinsert = tinsert
 local UISpecialFrames = UISpecialFrames
 local CLASS_ICON_TCOORDS = CLASS_ICON_TCOORDS
-
 local addon = WhisperPop
 local L = addon.L
-
 local templates = {}
 addon.templates = templates
 
@@ -15,16 +13,13 @@ function templates.CreateFrame(name, parent)
 	frame:EnableMouse(true)
 	frame:SetClampedToScreen(true)
 	frame:SetBackdrop({ bgFile = addon.BACKGROUND, tile = true, tileSize = 16, edgeFile = addon.BORDER, edgeSize = 16, insets = { left = 5, right = 5, top = 5, bottom = 5 } })
-
 	local text = frame:CreateFontString(name.."Text", "ARTWORK", "GameFontNormal")
 	frame.text = text
 	text:SetPoint("TOP", 0, -10)
-
 	local topClose = CreateFrame("Button", name.."TopCloseButton", frame, "UIPanelCloseButton")
 	frame.topClose = topClose
 	topClose:SetSize(24, 24)
 	topClose:SetPoint("TOPRIGHT", -5, -5)
-
 	local topLine = frame:CreateTexture(name.."TopLine", "ARTWORK")
 	frame.topLine = topLine
 	topLine:SetTexture("Interface\\OptionsFrame\\UI-OptionsFrame-Spacer")
@@ -32,12 +27,13 @@ function templates.CreateFrame(name, parent)
 	topLine:SetHeight(16)
 	topLine:SetPoint("LEFT", frame, "TOPLEFT", 4, -28)
 	topLine:SetPoint("RIGHT", frame, "TOPRIGHT", -4, -28)
-
 	tinsert(UISpecialFrames, name)
+
 	return frame
 end
 
 local function DelayHideFrame_OnUpdate(self, elapsed)
+
 	if self.hideTime and GetTime() > self.hideTime then
 		self.hideTime = nil
 		self:SetScript("OnUpdate", nil)
@@ -47,6 +43,7 @@ end
 
 local function DelayHideFrame_StartCounting(self)
 	self.hideTime = GetTime() + 0.2
+
 	if not self:GetScript("OnUpdate") then
 		self:SetScript("OnUpdate", DelayHideFrame_OnUpdate)
 	end
@@ -55,6 +52,7 @@ end
 local function DelayHideFrame_StopCounting(self, show)
 	self.hideTime = nil
 	self:SetScript("OnUpdate", nil)
+
 	if show then
 		self:Show()
 	end
@@ -80,6 +78,7 @@ function templates.CreateIconButton(name, parent, icon, size, checkable)
 	button:SetSize(size, size)
 	button:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
 	button:SetPushedTexture("Interface\\Buttons\\UI-Quickslot-Depress")
+
 	if checkable then
 		button:SetCheckedTexture("Interface\\Buttons\\CheckButtonHilight")
 		button:GetCheckedTexture():SetBlendMode("ADD")
@@ -91,10 +90,12 @@ function templates.CreateIconButton(name, parent, icon, size, checkable)
 	button.icon:SetTexture(icon)
 	button:SetScript("OnMouseDown", IconButton_OnMouseDown)
 	button:SetScript("OnMouseUp", IconButton_OnMouseUp)
+
 	return button
 end
 
 function templates.ShowPlayerInfo(data, texture, fontString, forceRealm)
+
 	if not data then
 		return
 	end
@@ -107,6 +108,7 @@ function templates.ShowPlayerInfo(data, texture, fontString, forceRealm)
 		texture:SetTexCoord(0, 1, 0, 1)
 	else
 		local coords = CLASS_ICON_TCOORDS[data.class]
+
 		if coords then
 			texture:SetTexture("Interface\\WorldStateFrame\\Icons-Classes")
 			texture:SetTexCoord(coords[1], coords[2], coords[3], coords[4])
@@ -120,6 +122,7 @@ end
 
 local function FlashFrame_CancelTicker(self)
 	local t = self.flashTicker
+
 	if t then
 		t:Cancel()
 		self.flashTicker = nil
@@ -127,14 +130,19 @@ local function FlashFrame_CancelTicker(self)
 end
 
 local function FlashFrame_OnTick(self)
+
 	if not self:IsShown() then
 		FlashFrame_CancelTicker(self)
+
 		return
 	end
+
 	if self.stopTime and GetTime() > self.stopTime then
 		self:Hide()
+
 		return
 	end
+
 	if self.texture:IsShown() then
 		self.texture:Hide()
 	else
@@ -145,6 +153,7 @@ end
 local function FlashFrame_OnShow(self)
 	self.texture:Show()
 	FlashFrame_CancelTicker(self)
+
 	if C_Timer and C_Timer.NewTicker then
 		self.flashTicker = C_Timer.NewTicker(0.5, function()
 			FlashFrame_OnTick(self)
@@ -152,9 +161,11 @@ local function FlashFrame_OnShow(self)
 	else
 		self:SetScript("OnUpdate", function(f, elapsed)
 			f._flashElapsed = (f._flashElapsed or 0) + elapsed
+
 			if f._flashElapsed < 0.5 then
 				return
 			end
+
 			f._flashElapsed = 0
 			FlashFrame_OnTick(f)
 		end)
@@ -168,6 +179,7 @@ local function FlashFrame_OnHide(self)
 end
 
 local function FlashParent_StartFlash(self, duration)
+
 	if type(duration) ~= "number" or duration <= 0 then
 		duration = nil
 	end
@@ -191,16 +203,13 @@ function templates.CreateFlash(parent)
 	parent.flashFrame = frame
 	frame:SetAllPoints(parent)
 	frame:Hide()
-
 	frame:SetScript("OnShow", FlashFrame_OnShow)
 	frame:SetScript("OnHide", FlashFrame_OnHide)
-
 	local texture = frame:CreateTexture(name and name.."FlashFrameTexture", "OVERLAY")
 	frame.texture = texture
 	texture:SetTexture("Interface\\ChatFrame\\UI-ChatIcon-BlinkHilight")
 	texture:SetAllPoints(frame)
 	texture:Hide()
-
 	parent.StartFlash = FlashParent_StartFlash
 	parent.StopFlash = FlashParent_StopFlash
 

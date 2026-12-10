@@ -27,12 +27,15 @@ _G.LNuiChatRT = LNRT
 local function SafeChatEditUpdateHeader(editBox)
     if not editBox then return end
     local updateHeader = _G.ChatEdit_UpdateHeader
+
     if updateHeader then
         securecall(updateHeader, editBox)
     end
+
     pcall(function()
         local chatType = editBox:GetAttribute("chatType")
         local info = chatType and ChatTypeInfo and ChatTypeInfo[chatType]
+
         if info and editBox.header then
             editBox.header:SetTextColor(info.r, info.g, info.b)
         end
@@ -40,6 +43,7 @@ local function SafeChatEditUpdateHeader(editBox)
 end
 
 local function SafeChatFrameOpenChat(text)
+
     if ChatFrame_OpenChat then
         C_Timer.After(0, function()
             ChatFrame_OpenChat(text)
@@ -48,18 +52,21 @@ local function SafeChatFrameOpenChat(text)
 end
 
 local function SafeChatEditActivateChat(editBox)
+
     if ChatEdit_ActivateChat then
         securecall(ChatEdit_ActivateChat, editBox)
     end
 end
 
 local function SafeDoEmote(token)
+
     if DoEmote then
         securecall(DoEmote, token)
     end
 end
 
 local function SafeRunMacroText(text)
+
     if RunMacroText then
         securecall(RunMacroText, text)
     end
@@ -69,6 +76,7 @@ local function SafeCopy(str)
     if type(str) ~= "string" then return str end
     local ok = pcall(function() str:gsub("", "") end)
     if ok then return str end
+
     return "[Protected]"
 end
 
@@ -76,6 +84,7 @@ function _G.LNuiChat_UpdateInputPosition(chatInput)
     -- Chattynator 等插件接管输入框定位时不再改写锚点，避免两边抢锚点导致输入框偏移（--lnui）
     local compat = _G.LNuiChatCompat
     if compat and compat:IsChatFrameOwnedExternally() then return end
+
     if not chatInput then
         if DEFAULT_CHAT_FRAME and DEFAULT_CHAT_FRAME.editBox and DEFAULT_CHAT_FRAME.editBox:IsVisible() then
             chatInput = DEFAULT_CHAT_FRAME.editBox
@@ -84,13 +93,14 @@ function _G.LNuiChat_UpdateInputPosition(chatInput)
                 local eb = _G["ChatFrame"..i.."EditBox"]
                 if eb and eb:IsVisible() then chatInput = eb break end
             end
+
             if not chatInput then
                 chatInput = DEFAULT_CHAT_FRAME and DEFAULT_CHAT_FRAME.editBox
             end
         end
     end
-    if not chatInput then return end
 
+    if not chatInput then return end
     local db = _G.LNuiChatDB or {}
     local globalDB = db.global or {}
     local attachTo = globalDB.inputAttachTo or db.inputAttachTo or "chatframe"
@@ -104,6 +114,7 @@ function _G.LNuiChat_UpdateInputPosition(chatInput)
 
     if attachTo == "channelbar" then
         local channelBar = _G.LNuiChat or _G.ChannelBar
+
         if channelBar and channelBar:IsShown() then
             local barWidth = channelBar:GetWidth()
             local targetWidth = math.max(barWidth - 10, 100)
@@ -113,9 +124,11 @@ function _G.LNuiChat_UpdateInputPosition(chatInput)
         else
             local anchorFrame = chatInput.chatFrame or _G.ChatFrame1
             local chatFrameWidth = anchorFrame and anchorFrame:GetWidth() or 0
+
             if anchorFrame then
                 chatInput:SetPoint("BOTTOMLEFT", anchorFrame, "BOTTOMLEFT", 0, -2)
             end
+
             if chatFrameWidth > 100 then chatInput:SetWidth(chatFrameWidth) end
         end
     else
@@ -127,8 +140,10 @@ function _G.LNuiChat_UpdateInputPosition(chatInput)
 end
 
 local function HookEditBoxPositioning()
+
     for i = 1, NUM_CHAT_WINDOWS do
         local editBox = _G["ChatFrame"..i.."EditBox"]
+
         if editBox and not editBox.lnuiPosHooked then
             editBox.lnuiPosHooked = true
             editBox:HookScript("OnShow", function(self)
@@ -136,7 +151,9 @@ local function HookEditBoxPositioning()
             end)
         end
     end
+
     pcall(hooksecurefunc, "ChatEdit_UpdateHeader", function(editBox)
+
         if editBox and editBox:IsVisible() then
             _G.LNuiChat_UpdateInputPosition(editBox)
         end
@@ -156,19 +173,24 @@ local function IsAltArrowMode(editBox)
     local ok, on = pcall(function()
         if editBox:GetAltArrowKeyMode() then return true else return false end
     end)
+
     return ok and on
 end
 
 local function EnableChatHistory()
+
     for i = 1, NUM_CHAT_WINDOWS do
         local editBox = _G["ChatFrame"..i.."EditBox"]
+
         if editBox and not editBox.lnuiHistHooked then
             editBox.lnuiHistHooked = true
             hooksecurefunc(editBox, "AddHistoryLine", function(self, msg)
                 if IsAltArrowMode(editBox) then return end
+
                 if #chatHistory >= MAX_HISTORY then
                     table.remove(chatHistory, MAX_HISTORY)
                 end
+
                 table_insert(chatHistory, 1, msg)
             end)
 
@@ -190,6 +212,7 @@ local function EnableChatHistory()
                     if chatHistoryIndex > 1 then chatHistoryIndex = chatHistoryIndex - 1
                     else chatHistoryIndex = count end
                 end
+
                 self:SetText(chatHistory[chatHistoryIndex])
             end)
         end
@@ -198,8 +221,10 @@ end
 
 local function SetAltArrowKeyMode(enabled)
     local mode = not enabled
+
     for i = 1, NUM_CHAT_WINDOWS do
         local editBox = _G["ChatFrame"..i.."EditBox"]
+
         if editBox and editBox.SetAltArrowKeyMode then
             editBox:SetAltArrowKeyMode(mode)
         end
@@ -221,11 +246,13 @@ end
 
 function _G.LNuiChat_GetAltArrowMode()
     local db = _G.LNuiChatDB or {}
+
     return db.altArrowMode
 end
 
 local function IsInstanceChatUsable()
     local inInstance, instanceType = IsInInstance()
+
     return inInstance and instanceType == "pvp"
 end
 
@@ -237,7 +264,6 @@ local TAB_CHAT_TYPES = {
     instance = "INSTANCE_CHAT",
     guild = "GUILD",
 }
-
 -- 频道名随客户端语种不同，Tab 循环用候选名匹配（简体/繁体/英文）
 local TAB_CHANNEL_KEYWORDS = {
     general = { "综合", "綜合", "General" },
@@ -246,7 +272,6 @@ local TAB_CHANNEL_KEYWORDS = {
     newbie  = { "新手聊天", "新手上路", "新手頻道", "新兵頻道", "Newcomer Chat" },
     world   = { "大脚世界频道" },
 }
-
 local FALLBACK_TAB_CYCLE = {
     {chatType = "SAY"},
     {chatType = "YELL"},
@@ -261,32 +286,40 @@ local function IsTabChatTypeUsable(chatType)
     if chatType == "RAID" then return IsInRaid() end
     if chatType == "INSTANCE_CHAT" then return IsInstanceChatUsable() end
     if chatType == "GUILD" then return IsInGuild() end
+
     return true
 end
 
 local function CollectChannels()
     local channels = {}
     local scanMax = 20
+
     if GetNumDisplayChannels then
         local total = GetNumDisplayChannels()
         if total and total > scanMax then scanMax = total end
     end
+
     for i = 1, scanMax do
         local id, name = GetChannelName(i)
+
         if id and id > 0 and name then
             channels[#channels + 1] = {id = id, name = name}
         end
     end
+
     return channels
 end
 
 local function FindChannelInList(channels, keyword)
     local cands
     if type(keyword) == "table" then cands = keyword else cands = { keyword } end
+
     for _, channel in ipairs(channels) do
         local name = channel.name
+
         if type(name) == "string" then
             local plain = name:gsub("%s+", ""):lower()
+
             for _, kw in ipairs(cands) do
                 local key = kw:gsub("%s+", ""):lower()
                 local okFind, found = pcall(function() return plain:find(key, 1, true) end)
@@ -300,28 +333,32 @@ local function BuildTabCycle()
     local bar = _G.ChannelBar
     local buttons = bar and bar.activeButtons
     if not buttons or #buttons == 0 then return FALLBACK_TAB_CYCLE end
-
     local cycle = {}
     local channels
+
     local function ResolveChannel(keyword)
         if not channels then channels = CollectChannels() end
+
         return FindChannelInList(channels, keyword)
     end
 
     for _, btn in ipairs(buttons) do
         local key = btn.cfgKey
         local chatType = key and TAB_CHAT_TYPES[key]
+
         if chatType then
             if IsTabChatTypeUsable(chatType) then
                 table_insert(cycle, {chatType = chatType})
             end
         elseif key and strsub(key, 1, 5) == "comm_" then
             local target = btn.cfg and btn.cfg.channelTarget
+
             if target and target > 0 then
                 table_insert(cycle, {chatType = "CHANNEL", channelTarget = target})
             end
         elseif key and TAB_CHANNEL_KEYWORDS[key] then
             local index = ResolveChannel(TAB_CHANNEL_KEYWORDS[key])
+
             if index then
                 table_insert(cycle, {chatType = "CHANNEL", channelTarget = index})
             end
@@ -329,24 +366,24 @@ local function BuildTabCycle()
     end
 
     if #cycle == 0 then return FALLBACK_TAB_CYCLE end
+
     return cycle
 end
 
 local originalCustomTabPressed = ChatEdit_CustomTabPressed
-
 -- 按方向切换聊天类型：step=1 下一个，-1 上一个（Tab 键与快捷键共用）
 local function CycleChatTypeOnEditBox(editBox, step)
     if not editBox then return false end
     local cycle = BuildTabCycle()
     local cycleCount = #cycle
     if cycleCount <= 1 then return false end
-
     local currChatType = editBox:GetAttribute("chatType")
     local currChannelTarget = (currChatType == "CHANNEL") and editBox:GetAttribute("channelTarget") or nil
-
     local currIndex = nil
+
     for i = 1, cycleCount do
         local entry = cycle[i]
+
         if entry.chatType == currChatType then
             if entry.chatType ~= "CHANNEL" or entry.channelTarget == currChannelTarget then
                 currIndex = i
@@ -356,6 +393,7 @@ local function CycleChatTypeOnEditBox(editBox, step)
     end
 
     local nextIndex
+
     if currIndex then
         nextIndex = ((currIndex - 1 + step) % cycleCount) + 1
     else
@@ -365,9 +403,11 @@ local function CycleChatTypeOnEditBox(editBox, step)
     local entry = cycle[nextIndex]
     local ok = pcall(function()
         editBox:SetAttribute("chatType", entry.chatType)
+
         if entry.chatType == "CHANNEL" then
             editBox:SetAttribute("channelTarget", entry.channelTarget)
         end
+
         SafeChatEditUpdateHeader(editBox)
     end)
 
@@ -379,18 +419,22 @@ local function CycleChatTypeOnEditBox(editBox, step)
             elseif chatType == "WHISPER" or chatType == "BN_WHISPER" then tellTarget = editBox:GetAttribute("tellTarget") end
             _G.LNuiChat_RecordChatType(chatType, channelTarget, tellTarget)
         end
+
         return true
     end
+
     return false
 end
 
 local function LNuiChat_CustomTabPressed(editBox)
     if not editBox then return end
     local text = tostring(editBox:GetText() or "")
+
     if strsub(text, 1, 1) == "/" then
         if originalCustomTabPressed then
             securecall(originalCustomTabPressed, editBox)
         end
+
         return
     end
 
@@ -400,12 +444,11 @@ local function LNuiChat_CustomTabPressed(editBox)
         end
     end
 end
-_G.LNuiChat_CustomTabPressed = LNuiChat_CustomTabPressed
 
+_G.LNuiChat_CustomTabPressed = LNuiChat_CustomTabPressed
 _G.BINDING_HEADER_LNUICHAT = L("老农聊天条")
 -- 按键设置中生成独立分类「老农聊天条」；条目平铺排列，仅在功能按钮前留一个空白标题用于空行分隔（--lnui）
 _G.BINDING_HEADER_LNUICHAT_TOOL = " "
-
 -- 聊天条频道按钮快捷键：按键设置列表中的显示名称（--lnui）
 _G.BINDING_NAME_LNUICHAT_BTN_NEWBIE = L("新：新手频道")
 _G.BINDING_NAME_LNUICHAT_BTN_SAY = L("说：说话频道")
@@ -442,7 +485,6 @@ end
 local function OnHyperlinkEnter(frame, link, button)
     if not link or type(link) ~= "string" then return end
     if string_find(link, "^trade:") then return end
-
     GameTooltip:SetOwner(frame, "ANCHOR_CURSOR")
     local success = pcall(function()
         if string_find(link, "^item:") or string_find(link, "^spell:") or string_find(link, "^enchant:") or
@@ -451,6 +493,7 @@ local function OnHyperlinkEnter(frame, link, button)
             GameTooltip:SetHyperlink(link)
         end
     end)
+
     if success then GameTooltip:Show() else GameTooltip:Hide() end
 end
 
@@ -460,8 +503,10 @@ end
 
 local function InitializeChatLinkTooltip()
     if LNRT.chatLinkTooltipHooked then return end
+
     for i = 1, NUM_CHAT_WINDOWS do
         local chatFrame = _G["ChatFrame"..i]
+
         if chatFrame and not chatFrame.lnuiLinkHooked then
             chatFrame.lnuiLinkHooked = true
             pcall(function()
@@ -470,11 +515,11 @@ local function InitializeChatLinkTooltip()
             end)
         end
     end
+
     LNRT.chatLinkTooltipHooked = true
 end
 
 _G.LNuiChatEmote = _G.LNuiChatEmote or {}
-
 local emotes = {
     {"{rt1}", "Interface\\TargetingFrame\\UI-RaidTargetingIcon_1"},
     {"{rt2}", "Interface\\TargetingFrame\\UI-RaidTargetingIcon_2"},
@@ -537,29 +582,32 @@ local emotes = {
     {"{委屈}", "Interface\\Addons\\LNuiChat\\Media\\Emotion\\Wronged"},
     {"{老农}", "Interface\\Addons\\LNuiChat\\Media\\Emotion\\laonong"},
 }
-
 local EmoteTableFrame = nil
 local EmoteSearchFrame = nil
 local fmtstring = nil
 local customEmoteStartIndex = 1
 local emotePatterns = {}
-
 local fmtCache = {}
+
 local function BuildEmotePatterns(iconSize)
     local key = tostring(iconSize)
     if fmtCache[key] then return fmtCache[key] end
     local patterns = {}
     local loc = (_G.LNuiL and _G.LNuiL.currentLocale) or "zhCN"
+
     for i = customEmoteStartIndex, #emotes do
         local tok = emotes[i][1]
         local tex = format("\124T%s:%d\124t", emotes[i][2], iconSize)
         patterns[tok] = tex
+
         if loc ~= "zhCN" then
             local alt = L(tok)
             if alt ~= tok then patterns[alt] = tex end
         end
     end
+
     fmtCache[key] = patterns
+
     return patterns
 end
 
@@ -569,31 +617,38 @@ local function ChatEmoteFilter(_, _, msg, ...)
     local ok, result, replacements = pcall(string_gsub, msg, "({[^}]+})", function(match)
         return emotePatterns[match] or match
     end)
-    if not ok or replacements == 0 then return false, msg, ... end
 
+    if not ok or replacements == 0 then return false, msg, ... end
     local n = select("#", ...)
+
     if n > 0 then
         local args = {}
+
         for i = 1, n do
             local arg = select(i, ...)
             args[i] = (type(arg) == "string") and SafeCopy(arg) or arg
         end
+
         return false, result, unpack(args, 1, n)
     end
+
     return false, result
 end
 
 local function EmoteIconMouseUp(frame, button)
+
     if button == "LeftButton" then
         local chatStyle = GetCVar("chatStyle")
         local chatFrame = chatStyle == "im" and SELECTED_CHAT_FRAME or DEFAULT_CHAT_FRAME
         local eb = chatFrame and chatFrame.editBox
+
         if eb then
             eb:Insert(frame.text)
             eb:Show()
             eb:SetFocus()
         end
     end
+
     _G.LNuiChatEmote.Toggle()
 end
 
@@ -606,6 +661,7 @@ local function RegisterEmoteFilter()
         "CHAT_MSG_INSTANCE_CHAT", "CHAT_MSG_INSTANCE_CHAT_LEADER", "CHAT_MSG_WHISPER", "CHAT_MSG_WHISPER_INFORM",
         "CHAT_MSG_BN_WHISPER", "CHAT_MSG_BN_WHISPER_INFORM", "CHAT_MSG_COMMUNITIES_CHANNEL",
     }
+
     for _, event in ipairs(filterEvents) do
         pcall(function() ChatFrame_AddMessageEventFilter(event, ChatEmoteFilter) end)
     end
@@ -626,8 +682,10 @@ local listIconSize = 20
 local function EnsureEmoteFrame()
     if EmoteTableFrame then return EmoteTableFrame end
     local existing = _G.LNuiChatEmoteFrame
+
     if existing then
         EmoteTableFrame = existing
+
         return EmoteTableFrame
     end
 
@@ -649,8 +707,8 @@ local function EnsureEmoteFrame()
     EmoteTableFrame:SetBackdropBorderColor(0.3, 0.3, 0.3)
     EmoteTableFrame:SetFrameStrata("DIALOG")
     EmoteTableFrame:Hide()
-
     local row, col = 1, 1
+
     for i = 1, #emotes do
         local text = emotes[i][1]
         local texture = emotes[i][2]
@@ -666,6 +724,7 @@ local function EnsureEmoteFrame()
             5 + (col - 1) * (listIconSize + 6),
             -5 - (row - 1) * (listIconSize + 6)
         )
+
         icon:SetScript("OnMouseUp", EmoteIconMouseUp)
         icon:EnableMouse(true)
         col = col + 1
@@ -679,12 +738,13 @@ function _G.LNuiChatEmote.Toggle()
     _G.LNuiChatEmote.Init()
     EnsureEmoteFrame()
     EmoteTableFrame:ClearAllPoints()
-
     local channelBar = _G.LNuiChat or _G.ChannelBar
+
     if channelBar then
         EmoteTableFrame:SetPoint("BOTTOM", channelBar, "TOP", 250, 5)
     else
         local editBox = _G.ChatFrame1EditBox or (DEFAULT_CHAT_FRAME and DEFAULT_CHAT_FRAME.editBox)
+
         if editBox then
             EmoteTableFrame:SetPoint("BOTTOM", editBox, "BOTTOM", 290, 55)
         else
@@ -708,7 +768,6 @@ local function InitializeWhisperSticky()
 end
 
 _G.LNuiChatEmoteSearch = _G.LNuiChatEmoteSearch or {}
-
 local EmoteList = {
   {token="wave", zh="挥手", en="wave", py="huishou hs"},
   {token="cheer", zh="欢呼", en="cheer", py="huanhu hh"},
@@ -901,26 +960,28 @@ end
 local filteredIndices = {}
 local MAX_BUTTONS = 30
 local emoteButtons = {}
-
 local EnsureEmoteButtons
-
 local textBuilder = {}
 
 local function EmoteDisplayName(e)
     local loc = (_G.LNuiL and _G.LNuiL.currentLocale) or "zhCN"
+
     if loc == "enUS" then
         return e.en or e.token or "", nil
     end
+
     return L(e.zh or e.en or e.token), e.en
 end
 
 local function UpdateEmoteList(query)
     wipe(filteredIndices)
+
     if not query or query == "" then
         for i = 1, #EmoteList do filteredIndices[i] = i end
     else
         query = string_lower(query)
         local asciiQuery = string.match(query, "^[a-z0-9]+$")
+
         for idx, e in ipairs(EmoteList) do
             local tok = e._tok
             local en = e._en
@@ -932,6 +993,7 @@ local function UpdateEmoteList(query)
                 if py ~= "" and string_find(py, query, 1, true) then matched = true end
                 if not matched and string_find(tok, query, 1, true) then matched = true end
                 if not matched and string_find(en, query, 1, true) then matched = true end
+
                 if not matched and py ~= "" then
                     for p in string_gmatch(py, "%S+") do
                         if strsub(p, 1, string_len(query)) == query then matched = true; break end
@@ -949,6 +1011,7 @@ local function UpdateEmoteList(query)
     end
 
     local count = #filteredIndices
+
     if EmoteSearchFrame and EmoteSearchFrame.content then
         EmoteSearchFrame.content:SetHeight(math.max(1, count * 30))
     end
@@ -957,6 +1020,7 @@ local function UpdateEmoteList(query)
 
     for i = 1, count do
         local b = emoteButtons[i]
+
         if b then
             local e = EmoteList[filteredIndices[i]]
             b._emote = e
@@ -967,11 +1031,13 @@ local function UpdateEmoteList(query)
             tb[ti] = "|r  —  "; ti = ti + 1
             local name, sub = EmoteDisplayName(e)
             tb[ti] = name; ti = ti + 1
+
             if sub and sub ~= "" and string_lower(sub) ~= string_lower(name) then
                 tb[ti] = " ("; ti = ti + 1
                 tb[ti] = sub; ti = ti + 1
                 tb[ti] = ")"; ti = ti + 1
             end
+
             b.text:SetText(table_concat(tb, "", 1, ti - 1))
             b:Show()
         end
@@ -987,15 +1053,12 @@ local function CreateEmoteButton(i, content)
     local b = CreateFrame("Button", "LNEmoteSearchBtn"..i, content)
     b:SetSize(290, 28)
     b:SetPoint("TOPLEFT", content, "TOPLEFT", 5, -((i-1)*30))
-
     b.text = b:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     b.text:SetPoint("LEFT", 6, 0)
     b.text:SetJustifyH("LEFT")
-
     b:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight")
     b:EnableMouse(true)
     b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-
     b:SetScript("OnClick", function(self, button)
         local e = self._emote
         if not e then return end
@@ -1026,6 +1089,7 @@ end
 EnsureEmoteButtons = function(count)
     local content = EmoteSearchFrame and EmoteSearchFrame.content
     if not content then return end
+
     for i = #emoteButtons + 1, count do
         local b = CreateEmoteButton(i, content)
         b:Hide()
@@ -1035,7 +1099,6 @@ end
 
 local function InitEmoteSearchFrame()
     if EmoteSearchFrame then return EmoteSearchFrame end
-
     local frame = CreateFrame("Frame", "LNuiChatEmoteSearchFrame", UIParent, "BackdropTemplate")
     frame:SetSize(310, 350)
     frame:SetBackdrop({
@@ -1049,15 +1112,12 @@ local function InitEmoteSearchFrame()
     frame:RegisterForDrag("LeftButton")
     frame:SetClampedToScreen(true)
     frame:SetFrameStrata("DIALOG")
-
     local title = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
     title:SetPoint("TOPLEFT", 12, -10)
     title:SetText(L("表情动作"))
-
     local closeBtn = CreateFrame("Button", nil, frame, "UIPanelCloseButton")
     closeBtn:SetPoint("TOPRIGHT", -6, -6)
     closeBtn:SetScript("OnClick", function() frame:Hide() end)
-
     local drag = CreateFrame("Frame", nil, frame)
     drag:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, 0)
     drag:SetPoint("TOPRIGHT", frame, "TOPRIGHT", 0, 0)
@@ -1066,8 +1126,8 @@ local function InitEmoteSearchFrame()
     drag:SetScript("OnMouseDown", function(self, button)
         if button == "LeftButton" then frame:StartMoving() end
     end)
-    drag:SetScript("OnMouseUp", function(self, button) frame:StopMovingOrSizing() end)
 
+    drag:SetScript("OnMouseUp", function(self, button) frame:StopMovingOrSizing() end)
     local search = CreateFrame("EditBox", nil, frame, "InputBoxTemplate")
     search:SetSize(220, 24)
     search:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -12)
@@ -1077,21 +1137,17 @@ local function InitEmoteSearchFrame()
     search:SetScript("OnEscapePressed", function(self) self:SetText(""); self:ClearFocus(); UpdateEmoteList("") end)
     search:SetText(L("搜索表情（中/英/拼音）"))
     frame.searchBox = search
-
     local clearBtn = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
     clearBtn:SetSize(60, 24)
     clearBtn:SetPoint("LEFT", search, "RIGHT", 8, 0)
     clearBtn:SetText(L("清空"))
     clearBtn:SetScript("OnClick", function() search:SetText(""); search:ClearFocus(); UpdateEmoteList("") end)
-
     local help = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     help:SetPoint("TOPLEFT", search, "BOTTOMLEFT", 0, -6)
     help:SetText(L("左键执行 · 右键插入"))
-
     local scrollFrame = CreateFrame("ScrollFrame", "LNEmoteSearchScroll", frame, "UIPanelScrollFrameTemplate")
     scrollFrame:SetPoint("TOPLEFT", help, "BOTTOMLEFT", 0, -8)
     scrollFrame:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -28, 12)
-
     local content = CreateFrame("Frame", nil, scrollFrame)
     content:SetSize(290, 1)
     scrollFrame:SetScrollChild(content)
@@ -1106,16 +1162,19 @@ local function InitEmoteSearchFrame()
     UpdateEmoteList("")
     frame:Hide()
     EmoteSearchFrame = frame
+
     return frame
 end
 
 function _G.LNuiChatEmoteSearch.Toggle()
     local frame = InitEmoteSearchFrame()
+
     if frame:IsShown() then
         frame:Hide()
     else
         frame:ClearAllPoints()
         local channelBar = _G.LNuiChat or _G.ChannelBar
+
         if channelBar then
             frame:SetPoint("BOTTOM", channelBar, "TOP", 200, 5)
         else
@@ -1123,6 +1182,7 @@ function _G.LNuiChatEmoteSearch.Toggle()
             if editBox then frame:SetPoint("BOTTOM", editBox, "TOP", 200, 5)
             else frame:SetPoint("CENTER", UIParent, "CENTER", 0, 0) end
         end
+
         frame:Show()
         frame.searchBox:SetText("")
         UpdateEmoteList("")
@@ -1130,7 +1190,6 @@ function _G.LNuiChatEmoteSearch.Toggle()
 end
 
 local UnitName, GetRealmName = UnitName, GetRealmName
-
 local smartDefault = _G.LNuiChat_SmartState or {
     hooked = false,
     skipNextApply = false,
@@ -1139,7 +1198,6 @@ local smartDefault = _G.LNuiChat_SmartState or {
     lastKey = nil,
 }
 _G.LNuiChat_SmartState = smartDefault
-
 local SMART_RECORDABLE = {
     SAY = true, YELL = true, PARTY = true, RAID = true, RAID_WARNING = true,
     INSTANCE_CHAT = true, GUILD = true, OFFICER = true,
@@ -1153,12 +1211,14 @@ local function GetSmartCharDB()
     if not db then return nil end
     local charKey = player .. "-" .. GetRealmName()
     if not db[charKey] then db[charKey] = {} end
+
     return db[charKey]
 end
 
 local function GetSavedChatType()
     local cdb = GetSmartCharDB()
     if not cdb then return nil, nil, nil end
+
     return cdb.lastChatType, cdb.lastChannelTarget, cdb.lastTellTarget
 end
 
@@ -1176,14 +1236,18 @@ local function IsChatTypeUsable(chatType, channelTarget, tellTarget)
     if chatType == "RAID" or chatType == "RAID_WARNING" then return IsInRaid() end
     if chatType == "INSTANCE_CHAT" then return IsInstanceChatUsable() end
     if chatType == "GUILD" or chatType == "OFFICER" then return IsInGuild() end
+
     if chatType == "CHANNEL" then
         if not channelTarget then return false end
         local id = GetChannelName(tonumber(channelTarget) or channelTarget)
+
         return id and id > 0
     end
+
     if chatType == "WHISPER" or chatType == "BN_WHISPER" then
         return tellTarget ~= nil and tellTarget ~= ""
     end
+
     return false
 end
 
@@ -1191,19 +1255,24 @@ local function IsSmartDefaultEnabled()
     local db = _G.LNuiChatDB
     local enabled = db and db.global and db.global.smartDefaultEnabled
     if enabled == nil then return true end
+
     return enabled
 end
+
 _G.LNuiChat_IsSmartDefaultEnabled = IsSmartDefaultEnabled
 
 local function GetDesiredChatType()
     local chatType, channelTarget, tellTarget = GetSavedChatType()
+
     if chatType and SMART_RECORDABLE[chatType] and IsChatTypeUsable(chatType, channelTarget, tellTarget) then
         return chatType, channelTarget, tellTarget
     end
+
     if IsSmartDefaultEnabled() then
         if IsInRaid() then return "RAID", nil, nil end
         if IsInGroup() then return "PARTY", nil, nil end
     end
+
     return "SAY", nil, nil
 end
 
@@ -1214,21 +1283,26 @@ local function ResolveButtonKey(chatType, channelTarget)
     if chatType == "RAID" or chatType == "RAID_WARNING" then return "raid" end
     if chatType == "INSTANCE_CHAT" then return "instance" end
     if chatType == "GUILD" or chatType == "OFFICER" then return "guild" end
+
     if chatType == "CHANNEL" and channelTarget then
         local okCalc, key = pcall(function()
             local num = tonumber(channelTarget) or channelTarget
             local _, name = GetChannelName(num)
             if not name then return nil end
             local plain = name:gsub("%s+", ""):lower()
+
             local function nameHas(...)
                 local list = { ... }
+
                 for _, kw in ipairs(list) do
                     local key = kw:gsub("%s+", ""):lower()
                     local okFind, found = pcall(function() return plain:find(key, 1, true) end)
                     if okFind and found then return true end
                 end
+
                 return false
             end
+
             if nameHas("大脚世界频道", "大腳世界頻道", "BigFoot", "Dajiao") then return "world" end
             if nameHas("新手", "Newcomer") then return "newbie" end
             if nameHas("综合", "綜合", "General") then return "general" end
@@ -1238,18 +1312,23 @@ local function ResolveButtonKey(chatType, channelTarget)
                and _G.ChannelBar:IsCommunityChannelNumber(num) then
                 return "comm_" .. num
             end
+
             return nil
         end)
+
         if okCalc and key then return key end
     end
+
     return nil
 end
 
 local function RefreshSmartIndicator()
     local chatType, channelTarget = GetDesiredChatType()
     local key = ResolveButtonKey(chatType, channelTarget)
+
     if key ~= smartDefault.lastKey then
         smartDefault.lastKey = key
+
         if _G.ChannelBar and _G.ChannelBar.UpdateDefaultIndicator then
             _G.ChannelBar:UpdateDefaultIndicator()
         end
@@ -1258,16 +1337,20 @@ end
 
 _G.LNuiChat_GetSmartDefault = function()
     local chatType, channelTarget = GetDesiredChatType()
+
     return ResolveButtonKey(chatType, channelTarget)
 end
 
 _G.LNuiChat_OnSmartDefaultToggled = function(enabled)
+
     if not enabled then
         local savedType = GetSavedChatType()
+
         if savedType == "PARTY" or savedType == "RAID" or savedType == "RAID_WARNING" then
             SaveChatType("SAY", nil, nil)
         end
     end
+
     RefreshSmartIndicator()
 end
 
@@ -1281,6 +1364,7 @@ local function ApplySmartDefault(editBox)
         if t and t ~= "" then return end
     elseif curType == "CHANNEL" then
         local ct = editBox:GetAttribute("channelTarget")
+
         if ct then
             local id = GetChannelName(tonumber(ct) or ct)
             if id and id > 0 then return end
@@ -1288,18 +1372,21 @@ local function ApplySmartDefault(editBox)
     end
 
     local chatType, channelTarget, tellTarget = GetDesiredChatType()
+
     if curType == chatType and chatType ~= "CHANNEL" and chatType ~= "WHISPER" and chatType ~= "BN_WHISPER" then
         return
     end
 
     pcall(function()
         editBox:SetAttribute("chatType", chatType)
+
         if chatType == "CHANNEL" then
             editBox:SetAttribute("channelTarget", tostring(channelTarget))
         elseif chatType == "WHISPER" or chatType == "BN_WHISPER" then
             editBox:SetAttribute("tellTarget", tellTarget)
         end
     end)
+
     SafeChatEditUpdateHeader(editBox)
 end
 
@@ -1308,24 +1395,27 @@ local function RecordChatType(chatType, channelTarget, tellTarget)
     SaveChatType(chatType, channelTarget, tellTarget)
     RefreshSmartIndicator()
 end
+
 _G.LNuiChat_RecordChatType = RecordChatType
 
 local function HookSmartDefault()
     if smartDefault.hooked then return end
     smartDefault.hooked = true
-
     pcall(hooksecurefunc, "SendChatMessage", function(_, chatType, _, target)
         if not chatType or not SMART_RECORDABLE[chatType] then return end
         local eb = ChatEdit_GetActiveWindow and ChatEdit_GetActiveWindow()
         if eb and not (eb:IsShown() or eb:HasFocus()) then eb = nil end
+
         if not eb then
             for i = 1, NUM_CHAT_WINDOWS do
                 local b = _G["ChatFrame"..i.."EditBox"]
                 if b and (b:IsShown() or b:HasFocus()) then eb = b break end
             end
         end
+
         if not eb then return end
         local channelTarget, tellTarget
+
         if chatType == "CHANNEL" then
             if not target then return end
             channelTarget = target
@@ -1333,6 +1423,7 @@ local function HookSmartDefault()
             if not target or target == "" then return end
             tellTarget = target
         end
+
         RecordChatType(chatType, channelTarget, tellTarget)
     end)
 
@@ -1341,6 +1432,7 @@ local function HookSmartDefault()
         local chatType = editBox:GetAttribute("chatType")
         if not chatType or not SMART_RECORDABLE[chatType] then return end
         local channelTarget, tellTarget
+
         if chatType == "CHANNEL" then
             channelTarget = editBox:GetAttribute("channelTarget")
             if not channelTarget then return end
@@ -1348,6 +1440,7 @@ local function HookSmartDefault()
             tellTarget = editBox:GetAttribute("tellTarget")
             if not tellTarget or tellTarget == "" then return end
         end
+
         RecordChatType(chatType, channelTarget, tellTarget)
     end)
 
@@ -1355,13 +1448,14 @@ local function HookSmartDefault()
         smartDefault.skipNextApply = true
         C_Timer.After(0, function() smartDefault.skipNextApply = false end)
     end
+
     if ChatEdit_SetChatTypeFromSlashCommand then
         pcall(hooksecurefunc, "ChatEdit_SetChatTypeFromSlashCommand", MarkExplicit)
     end
+
     pcall(hooksecurefunc, "ChatFrame_OpenChat", function(text)
         if text and strsub(text, 1, 1) == "/" then MarkExplicit() end
     end)
-
     do
         local lastTextByBox = setmetatable({}, { __mode = "k" })
 
@@ -1369,6 +1463,7 @@ local function HookSmartDefault()
             local chatType = editBox:GetAttribute("chatType")
             if not chatType or not SMART_RECORDABLE[chatType] then return end
             local channelTarget, tellTarget
+
             if chatType == "CHANNEL" then
                 channelTarget = editBox:GetAttribute("channelTarget")
                 if not channelTarget then return end
@@ -1376,6 +1471,7 @@ local function HookSmartDefault()
                 tellTarget = editBox:GetAttribute("tellTarget")
                 if not tellTarget or tellTarget == "" then return end
             end
+
             RecordChatType(chatType, channelTarget, tellTarget)
         end
 
@@ -1389,6 +1485,7 @@ local function HookSmartDefault()
 
         for i = 1, NUM_CHAT_WINDOWS do
             local editBox = _G["ChatFrame"..i.."EditBox"]
+
             if editBox and not editBox.lnuiTextHooked then
                 editBox.lnuiTextHooked = true
                 editBox:HookScript("OnTextChanged", OnEditBoxTextChanged)
@@ -1402,9 +1499,11 @@ local function HookSmartDefault()
                    and string_lower(tostring(msgType)) ~= string_lower(tostring(editBox:GetAttribute("chatType") or "")) then
                     return
                 end
+
                 RecordEditBoxChannel(editBox)
             end)
         end
+
         if ChatEdit_SetChatTypeFromSlashCommand then
             pcall(hooksecurefunc, "ChatEdit_SetChatTypeFromSlashCommand", function(editBox)
                 if editBox then RecordEditBoxChannel(editBox) end
@@ -1423,11 +1522,13 @@ local function HookSmartDefault()
             RecordChatType("CHANNEL", num, nil)
         end)
     end
+
     if SetItemRef then
         pcall(hooksecurefunc, "SetItemRef", function(link, _, button)
             HandleChannelLinkClick(link, button)
         end)
     end
+
     if ChatFrame_OnHyperlinkClick then
         pcall(hooksecurefunc, "ChatFrame_OnHyperlinkClick", function(_, link, _, button)
             HandleChannelLinkClick(link, button)
@@ -1436,6 +1537,7 @@ local function HookSmartDefault()
 
     for i = 1, NUM_CHAT_WINDOWS do
         local editBox = _G["ChatFrame"..i.."EditBox"]
+
         if editBox and not editBox.lnuiShowHooked then
             editBox.lnuiShowHooked = true
             editBox:HookScript("OnShow", function(self)
@@ -1448,30 +1550,38 @@ end
 
 local smartEventFrame = _G.LNuiChat_SmartEventFrame or CreateFrame("Frame")
 _G.LNuiChat_SmartEventFrame = smartEventFrame
+
 if not smartEventFrame.lnuiRegistered then
     smartEventFrame.lnuiRegistered = true
     smartEventFrame:RegisterEvent("GROUP_ROSTER_UPDATE")
     smartEventFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
     smartEventFrame:SetScript("OnEvent", function(_, event)
+
         if event == "PLAYER_ENTERING_WORLD" then
             C_Timer.After(1.5, RefreshSmartIndicator)
+
             return
         end
+
         local inRaid = IsInRaid()
         local inGroup = IsInGroup()
+
         if IsSmartDefaultEnabled() then
             if inRaid and not smartDefault.wasInRaid then
                 local cur = GetSavedChatType()
+
                 if not cur or cur == "SAY" or cur == "YELL" then
                     SaveChatType("RAID", nil, nil)
                 end
             elseif inGroup and not inRaid and not smartDefault.wasInGroup then
                 local cur = GetSavedChatType()
+
                 if not cur or cur == "SAY" or cur == "YELL" then
                     SaveChatType("PARTY", nil, nil)
                 end
             end
         end
+
         if inRaid ~= smartDefault.wasInRaid or inGroup ~= smartDefault.wasInGroup then
             smartDefault.wasInGroup = inGroup
             smartDefault.wasInRaid = inRaid
@@ -1485,7 +1595,6 @@ local addonName = "LNuiChat"
 local function InitializeAllFeatures()
     if LNRT.featuresInitialized then return end
     LNRT.featuresInitialized = true
-
     AdjustChatInputPosition()
     InitializeTabSwitch()
     InitializeChatLinkTooltip()
@@ -1499,10 +1608,12 @@ end
 
 local mainFrame = _G.LNuiChat_MainFrame or CreateFrame("Frame")
 _G.LNuiChat_MainFrame = mainFrame
+
 if not mainFrame.lnuiRegistered then
     mainFrame.lnuiRegistered = true
     mainFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
     mainFrame:SetScript("OnEvent", function(self, event)
+
         if event == "PLAYER_ENTERING_WORLD" and not LNRT.featuresInitialized then
             C_Timer.After(2, InitializeAllFeatures)
         end
@@ -1511,10 +1622,12 @@ end
 
 local loadFrame = _G.LNuiChat_LoadFrame or CreateFrame("Frame")
 _G.LNuiChat_LoadFrame = loadFrame
+
 if not loadFrame.lnuiRegistered then
     loadFrame.lnuiRegistered = true
     loadFrame:RegisterEvent("ADDON_LOADED")
     loadFrame:SetScript("OnEvent", function(self, event, addonNameLoaded)
+
         if addonNameLoaded == addonName then
             C_Timer.After(1, InitializeAllFeatures)
         end
@@ -1523,6 +1636,7 @@ end
 
 local chatFrameHook = _G.LNuiChat_ChatHookFrame or CreateFrame("Frame")
 _G.LNuiChat_ChatHookFrame = chatFrameHook
+
 if not chatFrameHook.lnuiRegistered then
     chatFrameHook.lnuiRegistered = true
     chatFrameHook:RegisterEvent("CHAT_MSG_CHANNEL")
@@ -1534,6 +1648,7 @@ if not chatFrameHook.lnuiRegistered then
     chatFrameHook:SetScript("OnEvent", function()
         if not LNRT.tabSwitchHooked then pcall(InitializeTabSwitch) end
         if not LNRT.chatLinkTooltipHooked then pcall(InitializeChatLinkTooltip) end
+
         if LNRT.tabSwitchHooked and LNRT.chatLinkTooltipHooked then
             chatFrameHook:UnregisterAllEvents()
             chatFrameHook:SetScript("OnEvent", nil)

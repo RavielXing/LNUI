@@ -1,23 +1,21 @@
 local _, addon = ...
-
 local UIParentTracker;
 
 local function TempFix_RestoreActionBarEndCaps()
-
 	MainActionBar.EndCaps:SetShown(MainActionBar.BorderArt:IsShown());
 end
 
 local function OnEvent()
-
 	TempFix_RestoreActionBarEndCaps();
 end
 
 local function EnableModule(state)
+
 	if state then
 		if not UIParentTracker then
 			UIParentTracker = CreateFrame("Frame", nil, UIParent);
-
 			UIParentTracker:SetScript("OnShow", function()
+
 				if UIParentTracker.enabled then
 					TempFix_RestoreActionBarEndCaps();
 				end
@@ -25,6 +23,7 @@ local function EnableModule(state)
 
 			UIParentTracker:SetScript("OnEvent", OnEvent);
 		end
+
 		UIParentTracker.enabled = true;
 		UIParentTracker:RegisterEvent("UPDATE_OVERRIDE_ACTIONBAR");
 		TempFix_RestoreActionBarEndCaps();
@@ -35,7 +34,6 @@ local function EnableModule(state)
 		end
 	end
 end
-
 do
 	local moduleData = {
 		name = addon.L["ModuleName BlizzFixActionBarArt"],
@@ -47,6 +45,5 @@ do
 			"Housing",
 		},
 	};
-
 	addon.ControlCenter:AddModule(moduleData);
 end

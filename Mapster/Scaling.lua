@@ -1,10 +1,7 @@
 local Mapster = LibStub("AceAddon-3.0"):GetAddon("Mapster")
-
 local MODNAME= "Scale"
 local Scale = Mapster:NewModule(MODNAME)
-
 local LibWindow = LibStub("LibWindow-1.1")
-
 local scaler, mousetracker
 local SOS = {
 	dist = 0,
@@ -14,7 +11,6 @@ local SOS = {
 	top = 0,
 	scale = 1,
 }
-
 local GetScaleDistance, OnUpdate
 
 function Scale:OnInitialize()
@@ -22,6 +18,7 @@ function Scale:OnInitialize()
 end
 
 function Scale:OnEnable()
+
 	if not scaler then
 		scaler = CreateFrame("Frame", "MapsterScaler", WorldMapFrame)
 		scaler:SetWidth(15)
@@ -48,9 +45,11 @@ function Scale:OnEnable()
 		mousetracker:SetScript("OnEnter", function()
 			scaler.tex:SetDesaturated(false)
 		end)
+
 		mousetracker:SetScript("OnLeave", function()
 			scaler.tex:SetDesaturated(true)
 		end)
+
 		mousetracker:SetScript("OnMouseUp", function(t)
 			LibWindow.SavePosition(WorldMapFrame)
 			t:SetScript("OnUpdate", nil)
@@ -58,6 +57,7 @@ function Scale:OnEnable()
 			Mapster.db.profile.scale = WorldMapFrame:GetScale()
 			Mapster:SetScale(true)
 		end)
+
 		mousetracker:SetScript("OnMouseDown",function(t)
 			SOS.left, SOS.top = WorldMapFrame:GetLeft(), WorldMapFrame:GetTop()
 			SOS.scale = WorldMapFrame:GetScale()
@@ -67,13 +67,16 @@ function Scale:OnEnable()
 			t:SetScript("OnUpdate", OnUpdate)
 			t:SetAllPoints(UIParent)
 		end)
+
 		tinsert(Mapster.elementsToHide, scaler)
 	end
+
 	scaler:Show()
 	mousetracker:Show()
 end
 
 function Scale:OnDisable()
+
 	if scaler then
 		scaler:Hide()
 		mousetracker:Hide()
@@ -83,7 +86,6 @@ end
 function GetScaleDistance()
 	local left, top = SOS.left, SOS.top
 	local scale = SOS.EFscale
-
 	local x, y = GetCursorPosition()
 	x = x/scale - left
 	y = top - y/scale
@@ -93,13 +95,14 @@ end
 
 function OnUpdate(self)
 	local scale = GetScaleDistance()/SOS.dist*SOS.scale
+
 	if scale < .2 then
 		scale = .2
 	elseif scale > 2 then
 		scale = 2
 	end
-	WorldMapFrame:SetScale(scale)
 
+	WorldMapFrame:SetScale(scale)
 	local s = SOS.scale/WorldMapFrame:GetScale()
 	local x = SOS.x*s
 	local y = SOS.y*s

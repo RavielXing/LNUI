@@ -1,21 +1,16 @@
-
 local _, ns = ...
 local L = ns.locale
 local Class = ns.Class
 local Group = ns.Group
 local Map = ns.Map
 local NPC = ns.node.NPC
-
 ns.groups.MECH_BUFF = Group('mech_buffs')
-
 local map = Map({id = 1490, settings = true, secret = true})
 local nodes = map.nodes
-
 local Buff = Class('Buff', NPC, {group = ns.groups.MECH_BUFF, scale = 0.75})
 local GREASE = Buff({id = 155911, icon = 252178, note = L['grease_bot_note']})
 local SHOCK = Buff({id = 155909, icon = 136099, note = L['shock_bot_note']})
 local WELDING = Buff({id = 155910, icon = 134952, note = L['welding_bot_note']})
-
 nodes[56702140] = GREASE
 nodes[59103300] = GREASE
 nodes[59103370] = GREASE
@@ -32,7 +27,6 @@ nodes[67404260] = GREASE
 nodes[74205870] = GREASE
 nodes[75306170] = GREASE
 nodes[78805700] = GREASE
-
 nodes[56203660] = SHOCK
 nodes[60804320] = SHOCK
 nodes[60804770] = SHOCK
@@ -48,7 +42,6 @@ nodes[69205780] = SHOCK
 nodes[70304560] = SHOCK
 nodes[73505120] = SHOCK
 nodes[74305760] = SHOCK
-
 nodes[55803660] = WELDING
 nodes[57902130] = WELDING
 nodes[58805320] = WELDING

@@ -1,6 +1,7 @@
 local setsFixHooked = false
 
 local function FixEncounterJournal()
+
     if not EncounterJournal then
         return
     end
@@ -10,8 +11,8 @@ local function FixEncounterJournal()
     end
 
     setsFixHooked = true
-
     EncounterJournal:HookScript("OnShow", function(self)
+
         if self.Tabs then
             PanelTemplates_SetAllTabsShown(self, true)
             PanelTemplates_SetNumTabs(self, #self.Tabs)

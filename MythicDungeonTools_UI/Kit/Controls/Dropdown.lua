@@ -1,12 +1,11 @@
 local _, MDT = ...
 local UI = MDT.UI
 local Theme, Fonts, MenuModel = UI.Theme, UI.Fonts, UI.MenuModel
-
 local LABEL_HEIGHT = 14
 local NATURAL_WIDTH = 160
 local SEARCH_THRESHOLD = 12
-
 local Methods = {}
+
 function Methods:GetValue() return self.kitProps.value end
 
 local function refreshText(self)
@@ -62,12 +61,15 @@ UI.Define({
     self.kitButton.kitPersistent = true
     self:kitForwardHover(self.kitButton)
   end,
+
   OnRelease = function(self)
     self.kitButton:SetText("")
   end,
+
   Measure = function(self, availW)
     local height = Theme.Size("md")
     if self.kitProps.label then height = height + LABEL_HEIGHT + Theme.Space("xs") end
+
     return self.kitProps.width or math.min(availW, NATURAL_WIDTH), height
   end,
 })

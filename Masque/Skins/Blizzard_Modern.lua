@@ -1,20 +1,14 @@
 local _, Core = ...
-
 local L = Core.Locale
-
 local Hidden = Core._Hidden
-
 local SkinID = "Blizzard Modern"
-
 local Skin = {
 	API_VERSION = Core.API_VERSION,
 	Shape = "Blizzard",
 	SkinID = SkinID,
-
 	Author = "|cff0099ffBlizzard Entertainment|r",
 	Description = L["The default modern button style."],
 	Version = Core.Version,
-
 	Mask = {
 		Texture = [[Interface/AddOns/Masque/Textures/Modern/Mask]],
 		Width = 33,
@@ -359,7 +353,6 @@ local Skin = {
 		Height = 45,
 	},
 }
-
 Core.AddSkin(SkinID, Skin, true, true)
 
 if Core.WOW_RETAIL then

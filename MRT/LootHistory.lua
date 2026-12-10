@@ -6,10 +6,8 @@ if ExRT.isClassic then
 end
 
 local GetItemInfo, GetItemInfoInstant  = C_Item and C_Item.GetItemInfo or GetItemInfo,  C_Item and C_Item.GetItemInfoInstant or GetItemInfoInstant
-
 local module = ExRT:New("LootHistory",ExRT.L.LootHistory)
 local ELib,L = ExRT.lib,ExRT.L
-
 module.db.allowedDiff = {
 	[14] = true,
 	[15] = true,
@@ -18,7 +16,6 @@ module.db.allowedDiff = {
 	[8] = true,
 	[233] = true,
 }
-
 local VMRT = nil
 
 function module.main:ADDON_LOADED()
@@ -44,9 +41,11 @@ function module:Disable()
 end
 
 function module.main:BOSS_KILL(encounterID, name)
+
 	if encounterID == 0 or not encounterID then
 		return
 	end
+
 	VMRT.LootHistory.bossNames[encounterID] = name
 end
 
@@ -57,11 +56,8 @@ function module.main:ENCOUNTER_LOOT_RECEIVED(encounterID, itemID, itemLink, quan
 	end
 
 	VMRT.LootHistory.instanceNames[instanceID or 0] = instanceName
-
 	local currTime = time()
-
 	local classID = ExRT.GDB.ClassID[className] or 0
-
 	local itemLinkShort = itemLink:match("(item:.-)|h")
 
 	if not itemLinkShort then
@@ -69,63 +65,71 @@ function module.main:ENCOUNTER_LOOT_RECEIVED(encounterID, itemID, itemLink, quan
 	end
 
 	local _, _, itemRarity = GetItemInfo(itemLinkShort)
+
 	if itemRarity and itemRarity < (ExRT.isFE and 3 or 4) then
 		return
 	end
 
 	local record = currTime.."#"..(encounterID or 0).."#"..(instanceID or 0).."#"..(difficulty or 0).."#"..playerName.."#"..classID.."#"..quantity.."#"..itemLinkShort
-
 	VMRT.LootHistory.list[#VMRT.LootHistory.list+1] = record
 end
 
 local rollIDtoRecord = {}
+
 function module.main:LOOT_HISTORY_FULL_UPDATE()
 	local instanceName,instance_type,difficulty,_,_,_,_,instanceID = GetInstanceInfo()
 
 	if not difficulty or not module.db.allowedDiff[difficulty] then
 	end
+
 	if instance_type ~= "raid" then
 		return
 	end
 
 	local numItems = C_LootHistory.GetNumItems()
+
 	for i=1, numItems do
 		local rollID, itemLink, numPlayers, isDone, winnerIdx, isMasterLoot = C_LootHistory.GetItem(i)
+
 		if rollID and itemLink then
 			local currTime, encounterID, playerName, classID, quantity, itemLinkShort, rollType, _
 			local recordID
+
 			if rollIDtoRecord[rollID] then
 				recordID = rollIDtoRecord[rollID]
 				currTime, encounterID, _, _, playerName, classID, quantity, itemLinkShort = strsplit("#",VMRT.LootHistory.list[recordID])
+
 				if itemLinkShort ~= itemLink:match("(item:.-)|h") then
 					currTime, encounterID, playerName, classID, quantity, itemLinkShort = nil
 					recordID = nil
 				end
 			end
+
 			if isDone and winnerIdx then
 				local name, class, ProllType, roll, isWinner = C_LootHistory.GetPlayerInfo(i, winnerIdx)
+
 				if name then
 					playerName = name
 					classID = ExRT.GDB.ClassID[class or ""] or 0
 					rollType = ProllType
 				end
 			end
+
 			if not currTime then
 				currTime = time()
-
 				itemLinkShort = itemLink:match("(item:.-)|h")
-
 				local _, _, itemRarity = GetItemInfo(itemLink)
+
 				if itemRarity and itemRarity < (ExRT.isFE and 3 or 4) then
 					currTime = nil
 				end
+
 				encounterID = module.db.prevEncounterID
 			end
+
 			if currTime then
 				local record = currTime.."#"..(encounterID or 0).."#"..(instanceID or 0).."#"..(difficulty or 0).."#"..(playerName or "").."#"..(classID or "0").."#"..(quantity or "1").."#"..itemLinkShort..(rollType and "#"..rollType or "")
-
 				VMRT.LootHistory.instanceNames[instanceID or 0] = instanceName
-
 				recordID = recordID or #VMRT.LootHistory.list+1
 				VMRT.LootHistory.list[recordID] = record
 				rollIDtoRecord[rollID] = recordID
@@ -133,9 +137,9 @@ function module.main:LOOT_HISTORY_FULL_UPDATE()
 		end
 	end
 end
+
 module.main.LOOT_HISTORY_AUTO_SHOW = module.main.LOOT_HISTORY_FULL_UPDATE
 module.main.LOOT_HISTORY_ROLL_COMPLETE = module.main.LOOT_HISTORY_FULL_UPDATE
-
 local rollStateToRollType = {
 	[0]=1,
 	[1]=1,
@@ -146,6 +150,7 @@ local rollStateToRollType = {
 }
 
 local function FindInValue(t,val)
+
 	for k,v in pairs(t) do
 		if v == val then
 			return k
@@ -157,18 +162,20 @@ function module.main:LOOT_HISTORY_UPDATE_ENCOUNTER(encounterID)
 	local instanceName,instance_type,difficulty,_,_,_,_,instanceID = GetInstanceInfo()
 	local drops = C_LootHistory.GetSortedDropsForEncounter(encounterID)
 	if not drops then return end
+
 	for _, dropInfo in ipairs(drops) do
 		local lootListID = dropInfo.lootListID
-
 		local itemLink = dropInfo and dropInfo.itemHyperlink
+
 		if itemLink then
 			local rollID = (encounterID or "").."-"..(difficulty or 0).."-"..(lootListID or "0")
-
 			local currTime, playerName, classID, quantity, itemLinkShort, rollType, _
 			local recordID
+
 			if not rollIDtoRecord[rollID] then
 				for i=#VMRT.LootHistory.list,1,-1 do
 					local t, eID, iID, dID, _, _, _, il = strsplit("#",VMRT.LootHistory.list[i])
+
 					if eID and iID and dID and tostring(instanceID) == iID and encounterID and tostring(encounterID) == eID and dID == tostring(difficulty or "") and t and tonumber(t) and time()-tonumber(t) <= 420 then
 						if type(il) == "string" and il:match("item:%d+") == itemLink:match("item:%d+") and not FindInValue(rollIDtoRecord, i) then
 							rollIDtoRecord[rollID] = i
@@ -179,36 +186,39 @@ function module.main:LOOT_HISTORY_UPDATE_ENCOUNTER(encounterID)
 					end
 				end
 			end
+
 			if rollIDtoRecord[rollID] then
 				recordID = rollIDtoRecord[rollID]
 				currTime, _, _, _, playerName, classID, quantity, itemLinkShort, rollType = strsplit("#",VMRT.LootHistory.list[recordID])
+
 				if type(itemLinkShort)~='string' or itemLinkShort:match("item:%d+")~=itemLink:match("item:%d+") then
 					currTime, playerName, classID, quantity, itemLinkShort = nil
 					recordID = nil
 				end
 			end
+
 			if dropInfo.winner then
 				playerName = dropInfo.winner.playerName
 				classID = ExRT.GDB.ClassID[dropInfo.winner.playerClass or ""] or 0
+
 				if dropInfo.playerRollState then
 					rollType = rollStateToRollType[ dropInfo.playerRollState ]
 				end
 			end
+
 			if not currTime then
 				currTime = time()
-
 				itemLinkShort = itemLink:match("(item:.-)|h")
-
 				local _, _, itemRarity = GetItemInfo(itemLink)
+
 				if itemRarity and itemRarity < (ExRT.isFE and 3 or 4) then
 					currTime = nil
 				end
 			end
+
 			if currTime then
 				local record = currTime.."#"..(encounterID or 0).."#"..(instanceID or 0).."#"..(difficulty or 0).."#"..(playerName or "").."#"..(classID or "0").."#"..(quantity or "1").."#"..itemLinkShort..(rollType and "#"..rollType or "")
-
 				VMRT.LootHistory.instanceNames[instanceID or 0] = instanceName
-
 				recordID = recordID or #VMRT.LootHistory.list+1
 				VMRT.LootHistory.list[recordID] = record
 				rollIDtoRecord[rollID] = recordID
@@ -227,11 +237,8 @@ end
 
 function module.options:Load()
 	self:CreateTilte()
-
 	self.decorationLine = ELib:DecorationLine(self,true,"BACKGROUND",-5):Point("TOPLEFT",self,0,-40):Point("BOTTOMRIGHT",self,"TOPRIGHT",0,-59)
-
 	self.list = ELib:ScrollTableList(self,135,140,5,170,100,100,25,0):Size(890,575):Point("TOP",0,-60):FontSize(11):HideBorders()
-
 	self.headertext1 = ELib:Text(self,L.LootHistoryDate):Point("LEFT",self.list,2,0):Point("TOP",self.decorationLine,0,0):Size(135,20):Left():Middle():Color():Shadow()
 	self.headertext2 = ELib:Text(self,L.LootHistoryDungeonName):Point("LEFT",self.headertext1,"RIGHT",0,0):Point("TOP",self.decorationLine,0,0):Size(145,20):Left():Middle():Color():Shadow()
 	self.headertext3 = ELib:Text(self,L.LootHistoryBossName):Point("LEFT",self.headertext2,"RIGHT",0,0):Point("TOP",self.decorationLine,0,0):Size(170,20):Left():Middle():Color():Shadow()
@@ -241,10 +248,13 @@ function module.options:Load()
 
 	function self.list:UpdateAdditional(val,isExtraUpdate)
 		local extraUpdate = false
+
 		for i=1,#self.List do
 			local line = self.List[i]
+
 			if line:IsShown() then
 				local data = line.table
+
 				if data and data.itemLink then
 					local itemName, itemLinkQ, itemRarity, _, _, _, _, _, _, itemIcon = GetItemInfo(data.itemLink)
 
@@ -260,13 +270,14 @@ function module.options:Load()
 					if not itemIcon then
 						itemIcon = select(5,GetItemInfoInstant(data.itemLink))
 					end
-					itemIcon = "|T"..itemIcon..":20|t"
 
+					itemIcon = "|T"..itemIcon..":20|t"
 					line.text7:SetText(itemIcon)
 					line.text8:SetText(itemStr)
 				end
 			end
 		end
+
 		if not isExtraUpdate and extraUpdate and not self.extraUpdateTimer then
 			self.extraUpdateTimer = C_Timer.NewTimer(.5,function()
 				self.extraUpdateTimer = nil
@@ -276,15 +287,16 @@ function module.options:Load()
 	end
 
 	self.list.additionalLineFunctions = true
+
 	function self.list:HoverMultitableListValue(isEnter,index,obj)
+
 		if not isEnter then
 			local line = obj.parent:GetParent()
-
 			GameTooltip_Hide()
 		else
 			local line = obj.parent:GetParent()
-
 			local data = line.table
+
 			if index == 8 then
 				GameTooltip:SetOwner(obj,"ANCHOR_CURSOR")
 				GameTooltip:SetHyperlink(data.itemLink)
@@ -303,21 +315,28 @@ function module.options:Load()
 			end
 		end
 	end
+
 	function self.list:ClickMultitableListValue(index,obj)
+
 		if index == 8 then
 			local data = obj:GetParent().table
+
 			if data then
 				local _, itemLink = GetItemInfo(data.itemLink)
+
 				if itemLink then
 					ExRT.F.LinkItem(nil,itemLink)
 				end
 			end
 		elseif IsControlKeyDown() then
 			local data = obj:GetParent().table
+
 			if not data then
 				return
 			end
+
 			local posI = data.posI
+
 			if not module.options.list.ENABLE_DEL then
 				StaticPopupDialogs["EXRT_LOOTHISTORY_REMOVEONE"] = {
 					text = L.LootHistoryDelOne,
@@ -328,6 +347,7 @@ function module.options:Load()
 						tremove(VMRT.LootHistory.list,posI)
 						module.options:UpdatePage()
 					end,
+
 					timeout = 0,
 					whileDead = true,
 					hideOnEscape = true,
@@ -352,35 +372,31 @@ function module.options:Load()
 		["2"] = "|A:lootroll-rollicon-yourolled-greed:20:20|a",
 		["3"] = "|A:lootroll-rollicon-yourolled-transmog:20:20|a",
 	}
+
 	function self:UpdatePage()
 		local result = {}
 
 		for i=#VMRT.LootHistory.list,1,-1 do
 			local timeRec,encounterID,instanceID,difficulty,playerName,classID,quantity,itemLink,rollType = strsplit("#",VMRT.LootHistory.list[i])
-
 			local instanceName = VMRT.LootHistory.instanceNames[tonumber(instanceID)] or ""
-
 			local dateRec = date("%d.%m.%Y %H:%M:%S",tonumber(timeRec))
-
 			encounterID = tonumber(encounterID)
 			local encounterName =  VMRT.LootHistory.bossNames[encounterID] or L.bossName[encounterID]
+
 			if encounterID == 0 then
 				encounterName = ""
 			end
 
 			local class = ExRT.GDB.ClassList[tonumber(classID)]
 			local playerNameStyle = (not ExRT.isClassic and rollType and RollTypeToText[rollType] or "")..(class and "|c"..ExRT.F.classColor(class) or "")..playerName..(ExRT.isClassic and rollType and RollTypeToText[rollType] or "")
-
 			quantity = tonumber(quantity)
 			difficulty = tonumber(difficulty)
-
 			local diffName = GetDifficultyInfo(difficulty)
-
 			local toAdd = true
+
 			if module.options.search then
 				for i=1,#module.options.search do
 					local toAddNow = false
-
 					local searchText = module.options.search[i]
 
 					if instanceName:lower():find(searchText) then
@@ -399,17 +415,18 @@ function module.options:Load()
 						toAddNow = true
 					else
 						local itemName = GetItemInfo(itemLink)
+
 						if itemName and itemName:lower():find(searchText) then
 							toAddNow = true
 						end
 					end
 
 					toAdd = toAdd and toAddNow
+
 					if not toAdd then
 						break
 					end
 				end
-
 			end
 
 			if toAdd then
@@ -422,16 +439,20 @@ function module.options:Load()
 	end
 
 	self.searchEditBox = ELib:Edit(self):Point("BOTTOM",self.decorationLine,"TOP",0,5):Point("LEFT",self,10,0):Size(250,18):AddSearchIcon():OnChange(function (self,isUser)
+
 		if not isUser then
 			return
 		end
+
 		local text = self:GetText():lower()
+
 		if text == "" then
 			text = nil
 		end
 
 		if text then
 			module.options.search = {strsplit(",",text)}
+
 			for i=#module.options.search,1,-1 do
 				if module.options.search[i] == "" then
 					tremove(module.options.search,i)
@@ -444,6 +465,7 @@ function module.options:Load()
 		if self.scheduledUpdate then
 			return
 		end
+
 		self.scheduledUpdate = C_Timer.NewTimer(.3,function()
 			self.scheduledUpdate = nil
 			module.options:UpdatePage()
@@ -461,6 +483,7 @@ function module.options:Load()
 				table.wipe(VMRT.LootHistory.instanceNames)
 				module.options:UpdatePage()
 			end,
+
 			timeout = 0,
 			whileDead = true,
 			hideOnEscape = true,
@@ -470,6 +493,7 @@ function module.options:Load()
 	end)
 
 	self.chkEnable = ELib:Check(self,L.Enable,not VMRT.LootHistory.disable):Point("LEFT",self.clearButton,"LEFT",-100,0):Size(18,18):AddColorState():OnClick(function(self)
+
 		if self:GetChecked() then
 			VMRT.LootHistory.disable = false
 			module:Enable()
@@ -480,6 +504,7 @@ function module.options:Load()
 	end)
 
 	self.isWide = 900
+
 	function self:OnShow()
 		self:UpdatePage()
 	end

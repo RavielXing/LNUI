@@ -1,29 +1,22 @@
 local ADDON_NAME, ns = ...
 local L = ns.NewLocale('enUS')
 if not L then return end
-
 L['edge_of_reality'] = 'Edge of Reality'
 L['edge_of_reality_note'] = '{object:Edge of Reality} portal will take you to a scenario, where you can loot {item:121815}.'
 L['treasures_discovered'] = 'treasures discovered'
 L['strange_spore_treasure'] = 'Strange Spore'
 L['burning_blade_cache_treasure'] = 'Burning Blade Cache'
 L['multiple_spawn_note'] = 'Can spawn in multiple locations.'
-
 L['options_icons_pepe'] = '{achievement:10053}'
 L['options_icons_pepe_desc'] = 'Display costume locations for {achievement:10053} achievement.'
-
 L['squirrels_note'] = 'You must use the emote {emote:/love} on critters not battle pets.'
 L['options_icons_squirrels'] = '{achievement:14728}'
 L['options_icons_squirrels_desc'] = 'Display the locations of critters for {achievement:14728} achievement.'
-
 L['options_icons_GarrFollower'] = 'Garrison Follower'
 L['options_icons_GarrFollower_desc'] = 'Display the locations of Followers.'
-
 L['fen_tao_follower_note'] = 'Talk to him to recruit him as a follower.'
-
 L['borrok_the_devourer_note'] = '{note:Do not kill!}\n\nInstead, kill nearby ogres and feed them to {npc:72156}. After 10 ogres he will cough up a lootable {object:Devourer\'s Gutstone}.'
 L['gibblette_the_cowardly_note'] = 'Interrupt {spell:175415} or he will run from battle and despawn'
-
 L['arena_masters_war_horn_treasure'] = 'Arena Master\'s War Horn'
 L['burning_pearl_treasure'] = 'Burning Pearl'
 L['crag_leapers_cache_treasure'] = 'Crag-Leaper\'s Cache'
@@ -66,10 +59,8 @@ L['smoldering_true_iron_deposit_treasure'] = 'Smoldering True Iron Deposit'
 L['up_some_crates_note'] = 'Up some crates.'
 L['wiggling_egg_note'] = 'On top of the building in a nest.'
 L['cragmaul_cache_note'] = 'Under the stairs.'
-
 L['prisoner_cage_label'] = 'Prisoner Cage'
 L['slaves_freed'] = 'slaves freed'
-
 L['delectable_ogre_delicacies_label'] = '{achievement:9534}'
 L['delectable_ogre_delicacies_note'] = [[
 {npc:82801}, {npc:82822}, and {npc:82823} can spawn in any location
@@ -78,23 +69,19 @@ L['delectable_ogre_delicacies_note'] = [[
 {spell:166686} lasts 2 minutes
 {spell:166687} lasts 2 minutes
 ]]
-
 L['weaponsmith_na_shra_follower_note'] = 'Complete {quest:33838} to recruit her as a follower.'
 L['dagg_follower_note'] = 'Rescue {npc:79607} from his first cage then rescue him again from his second cage. Find him outside your garrison to recruit him as a follower.'
 L['shadow_hunter_rala_follower_note'] = 'Complete {quest:34348} to recruit him as a follower.'
 L['gronnstalker_rokash_follower_note'] = 'Complete {quest:32981} to recruit him as a follower.'
-
 L['options_icons_writing_in_the_snow'] = '{achievement:9531}'
 L['options_icons_writing_in_the_snow_desc'] = 'Display the locations of {object:Tattered Journal Page} for {achievement:9531} achievement.'
 L['options_icons_breaker_of_chains'] = '{achievement:9533}'
 L['options_icons_breaker_of_chains_desc'] = 'Display the locations of {npc:82680} and {object:Prisoner Cage} for {achievement:9533} achievement.'
 L['options_icons_delectable_ogre_delicacies'] = '{achievement:9534}'
 L['options_icons_delectable_ogre_delicacies_desc'] = 'Display the locations of delicacies for {achievement:9534} achievement.'
-
 L['poundfist_note'] = 'Has really long respawn between 50 and 90 hours.'
 L['trophy_of_glory_note'] = 'You must finish building up your {location:Gorgrond} {location:Garrison Outpost} to get quest items to drop.'
 L['roardan_sky_terror_note'] = 'Flies around {location:Tangleheart} and {location:Beastwatch} and makes 3 stops on the way.'
-
 L['attack_plans_treasure'] = 'Iron Horde Attack Orders'
 L['brokors_sack_treasure'] = 'Brokor\'s Sack'
 L['discarded_pack_treasure'] = 'Discarded Pack'
@@ -121,19 +108,14 @@ L['vindicators_hammer_treasure'] = 'Vindicator\'s Hammer'
 L['warm_goren_egg_note'] = '{item:118705} incubates in 7 days into {item:118716}.'
 L['warm_goren_egg_treasure'] = 'Warm Goren Egg'
 L['weapons_cache_treasure'] = 'Weapons Cache'
-
 L['ninja_pepe_note'] = 'Inside the hut sitting on a chair.'
 L['ninja_pepe_treasure'] = 'Ninja Pepe'
-
 L['protectors_of_the_grove_sublabel'] = '{npc:86259}, {npc:86258}, and {npc:86257} form the {npc:Protectors of the Grove}.'
-
 L['prove_your_strength_note'] = 'Requires {spell:164012} garrison ability to be active. To enable {location:The Sparring Arena} visit your faction outpost.'
 L['prove_your_strength_drop_single'] = 'Dropped by %s.'
 L['prove_your_strength_drop_double'] = 'Dropped by %s or %s.'
-
 L['tormmok_follower_note'] = 'First appears as ' .. ns.color.Red('Hostile') .. '. Assist with killing waves of mobs until you defeat {npc:83871}. When he appears ' .. ns.color.Green('Friendly') .. ' talk to him to recruit him as a follower.'
 L['blook_follower_note'] = 'Talk to him, fight him, beat him, then talk to him again to recruit him as a follower'
-
 L['options_icons_attack_plans'] = '{achievement:9656}'
 L['options_icons_attack_plans_desc'] = 'Display the locations of {object:Iron Horde Attack Orders} for {achievement:9656} achievement.'
 L['options_icons_ancient_no_more'] = '{achievement:9678}'
@@ -142,13 +124,11 @@ L['options_icons_fight_the_power'] = '{achievement:9655}'
 L['options_icons_fight_the_power_desc'] = 'Display rare locations for {achievement:9655} achievement.'
 L['options_icons_prove_your_strength'] = '{achievement:9402}'
 L['options_icons_prove_your_strength_desc'] = 'Display drop locations for {achievement:9402} achievement.'
-
 L['fangler_note'] = 'Use the fishing rod.'
 L['berserk_t_300_series_mark_ii_note'] = 'Use the switch.'
 L['graveltooth_note'] = 'Kill {npc:84255} until {npc:84263} spawns.'
 L['gorepetal_note'] = 'In a cave.\n\nDoes not show up on the minimap. Click on the {object:Pristine Lily} to spawn {npc:83509}.'
 L['sean_whitesea_note'] = 'Open the {object:Abandoned Chest} so that {npc:83542} appears.'
-
 L['a_pile_of_dirt_treasure'] = 'A Pile of Dirt'
 L['abandoned_cargo_treasure'] = 'Abandoned Cargo'
 L['adventurers_mace_treasure'] = 'Adventurer\'s Mace'
@@ -200,10 +180,8 @@ L['watertight_bag_treasure'] = 'Watertight Bag'
 L['spirit_coffer_treasure'] = 'Spirit Coffer'
 L['spirits_gift_treasure'] = 'Spirit\'s Gift'
 L['spirits_gift_treasure_note'] = 'Light all 6 forgotten braziers to make the treasure appear.'
-
 L['viking_pepe_note'] = 'Sitting on a crate behind some goblins with a Disco Ball'
 L['viking_pepe_treasure'] = 'Viking Pepe'
-
 L['highmaul_farm_path'] = [[
 Farming Path
 1. Start at the front gate and go right into {location:The Underbelly}.
@@ -218,24 +196,17 @@ Farming Path
 
 Fly out to the right and back to the front gate. One single run takes just under 4 minutes and by the time you're back at the front gate everything will have already respawned.
 ]]
-
 L['steamwheedle_note'] = 'Farm {item:118099} and {item:118100} from {npc:87223} and {npc:87222} around {location:Highmaul}. Turn items into {npc:87393} for reputation.'
-
 L['finding_your_waystones_label'] = '{achievement:9497}'
 L['finding_your_waystones_note'] = 'Farm {item:117491} from {npc:87223} and {npc:87222} around {location:Highmaul}'
 L['ogre_waystones'] = 'ogre waystones looted'
-
 L['signal_horn_note'] = 'Obtain {item:120290} from nearby {npc:86658} then use the {npc:87361} to summon {npc:87239} and {npc:87344}.'
-
 L['garroshs_shackles'] = 'Inside hut'
 L['warsong_relics'] = 'Against a fence outside a hut'
 L['stolen_draenei_tome'] = 'Can spawn in multiple locations on top of towers'
 L['dirt_mound'] = 'Kill {npc:86659} to spawn a {npc:87280} on the floor nearby. Click the totem to receive {spell:174572}. You can now dig up nearby {npc:87530} to find items.'
-
 L['stable_master_note'] = 'Talk to {npc:Stablemaster} to receive a mount-in-training whistle.\n\n{item:119441}\n{item:119442}\n{item:119443}\n{item:119444}\n{item:119445}\n{item:119446}\n\nUse the whistle to summon your mount-in-training and kill the target.\n\n{achievement:9539} achievement requires {item:118469} from a {location:Level 2 Stables}.\n{achievement:9540} achievement requires {item:118470} from a {location:Level 3 Stables}.'
-
 L['making_the_cut_note'] = 'While {npc:88210} is available kill 15 {npc:88207} around {location:The Ring of Blood}. Once 15 have been killed {npc:88210} will become targetable.\n\n{yell:Not bad for a bunch of worthless pukes! Come face Krud when you ready to die!}'
-
 L['goldmane_follower_note'] = 'Kill {npc:80080} nearby to loot {item:111863} and unlock the cage to recruit {npc:80083} as a follower'
 L['abugar_follower_note'] = [[
 Deliver 3 fishing items found around {location:Nagrand} and then speak to him to recruit him as a follower.
@@ -246,7 +217,6 @@ Deliver 3 fishing items found around {location:Nagrand} and then speak to him to
 
 You can gather the items before going to him.
 ]]
-
 L['options_icons_broke_back_precipice'] = '{achievement:9571}'
 L['options_icons_broke_back_precipice_desc'] = 'Display rare locations for {achievement:9571} achievement.'
 L['options_icons_steamwheedle'] = '{achievement:9472}'
@@ -261,9 +231,7 @@ L['options_icons_the_stable_master'] = '{achievement:9539} and {achievement:9540
 L['options_icons_the_stable_master_desc'] = 'Display target locations for {achievement:9539} and {achievement:9540} achievements.'
 L['options_icons_making_the_cut'] = '{achievement:9617}'
 L['options_icons_making_the_cut_desc'] = 'Display {npc:88207} locations for {achievement:9617} achievement.'
-
 L['voidseer_kalurg_note'] = 'Kill all {npc:78135}.'
-
 L['alchemists_satchel_treasure'] = 'Alchemist\'s Satchel'
 L['ancestral_greataxe_treasure'] = 'Ancestral Greataxe'
 L['armored_elekk_tusk_treasure'] = 'Armored Elekk Tusk'
@@ -304,14 +272,10 @@ L['uzkos_knickknacks_treasure'] = 'Uzko\'s Knickknacks'
 L['veemas_herb_bag_treasure'] = 'Veema\'s Herb Bag'
 L['vindicators_cache_treasure'] = 'Vindicator\'s Cache'
 L['waterlogged_chest_treasure'] = 'Waterlogged Chest'
-
 L['you_have_been_rylakinated_note'] = 'Must complete {quest:34355}.\n\nCollect {item:116978} from {npc:78999} nearby to control {npc:86085}.'
-
 L['artificer_romuul_follower_note'] = 'Complete the crystal defense event to recruit him as a follower'
-
 L['options_icons_you_have_been_rylakinated'] = '{achievement:9481}'
 L['options_icons_you_have_been_rylakinated_desc'] = 'Display {npc:85357} locations for {achievement:9481} achievement.'
-
 L['abandoned_mining_pick_treasure'] = 'Abandoned Mining Pick'
 L['admiral_taylors_coffer_note'] = 'Use the {item:116020} to unlock {object:Admiral Taylor\'s Coffer} in {location:Admiral Taylor\'s Garrison Town Hall}'
 L['admiral_taylors_coffer_treasure'] = 'Admiral Taylor\'s Coffer'
@@ -349,13 +313,10 @@ L['toxicfang_venom_treasure'] = 'Toxicfang Venom'
 L['waterlogged_satchel_treasure'] = 'Waterlogged Satchel'
 L['nizzixs_chest_treasure'] = 'Nizzix\'s Chest'
 L['nizzixs_chest_treasure_note'] = 'Click on the {object:Escape Pod} floating nearby in the water.'
-
 L['misplaced_scroll_treasure'] = 'Misplaced Scroll'
 L['relics_of_the_outcasts_treasure'] = 'Relics of the Outcasts'
 L['smuggled_apexis_artifacts_treasure'] = 'Smuggled Apexis Artifacts'
-
 L['offering_to_the_raven_mother_treasure'] = 'Offering to the Raven Mother'
-
 L['elixir_of_shadow_sight_treasure'] = 'Elixir of Shadow Sight'
 L['elixir_pre_note'] = 'Take to a {object:Shrine to Terokk}.'
 L['elixir_01_note'] = 'Next to a small hut in a hanging basket.'
@@ -364,12 +325,9 @@ L['elixir_03_note'] = 'Within a basket between a tree and a broken wall.'
 L['elixir_04_note'] = 'Inside a Saberon cave.'
 L['elixir_05_note'] = 'Up the mountain, next to the dead body of a {npc:83633}. After you go up the large mountain path, look for another {npc:83633} hanging from chains between two trees. The elixir is behind the hills, next to the tree on the right.'
 L['elixir_06_note'] = 'In the water, at the end of a smaller, broken wall.'
-
 L['gift_of_anzu_treasure'] = 'Gift of Anzu'
-
 L['pirate_pepe_note'] = 'Sitting on a rock at the base on the inside of the rock wall'
 L['pirate_pepe_treasure'] = 'Pirate Pepe'
-
 L['forbidden_tome_note'] = [[
 Requires {quest:36682} daily quest to be active or use {item:122409}.
 
@@ -379,9 +337,7 @@ Interact with {npc:85992} to randomly receive one of three buffs.
 {spell:171787}
 {spell:171768}
 ]]
-
 L['leorajh_follower_note'] = 'Talk to him to recruit him as a follower.'
-
 L['options_icons_archaeology_treasure'] = 'Archaeology Treasures'
 L['options_icons_archaeology_treasure_desc'] = 'Display locations for archaeology treasures.'
 L['options_icons_offering'] = 'Offering to the Raven Mother'
@@ -392,7 +348,6 @@ L['options_icons_would_you_like_a_pamplet'] = '{achievement:9432}'
 L['options_icons_would_you_like_a_pamplet_desc'] = 'Display item locations for {achievement:9432} achievement.'
 L['options_icons_king_of_the_monsters'] = '{achievement:9601}'
 L['options_icons_king_of_the_monsters_desc'] = 'Display rare locations for {achievement:9601} achievement.'
-
 L['wandering_vindicator_note'] = 'After defeating him, you need to loot his sword from the stone.'
 L['legion_vanguard_note'] = '{npc:88494} is summoned from portal. Kill {npc:83023} around portal and any other, that comes out to summon him.'
 L['taladorantula_note'] = 'Squish eggs sacks and kill {npc:75258} around to summon {npc:77634}. Takes around 3 to 5 minutes of squishing.'
@@ -409,7 +364,6 @@ Last option is to use only one character. Go to rune, lit it up, teleport out an
 
 You can combine any of methods above to summon {npc:87668}.
 ]]
-
 L['aarkos_family_treasure_treasure'] = 'Aarko\'s Family Treasure'
 L['aarkos_family_treasure_treasure_note'] = 'Speak to {npc:77664} some enemies will appear. After you killed {npc:77677} the treasure will appear.'
 L['amethyl_crystal_treasure'] = 'Amethyl Crystal'
@@ -449,13 +403,10 @@ L['webbed_sac_treasure'] = 'Webbed Sac'
 L['yuuris_gift_treasure'] = 'Yuuri\'s Gift'
 L['gift_of_the_ancients_treasure'] = 'Gift of the Ancients'
 L['gift_of_the_ancients_treasure_note'] = 'In a cave.\n\nTurn the statues so that all three are facing the center.'
-
 L['knight_pepe_treasure'] = 'Knight Pepe'
 L['knight_pepe_note'] = 'Sitting in the tent sitting on a chest'
-
 L['wingmen_note'] = 'Kill the endless streams of {npc:78433}, {npc:76883}, and {npc:78432} for 10 reputation each.\n\nLarge demons such as {npc:78715} and {npc:78713} do not provide additional reputation.'
 L['fel_portal'] = 'Fel Portal'
-
 L['aeda_brightdawn_follower_note'] = 'Complete {quest:34776} to recruit her as a follower.'
 L['ahm_follower_note'] = 'Complete {quest:33973} then meet him at your garrison to recruit him as a follower.'
 L['defender_illona_follower_note'] = 'Complete {quest:34777} to recruit her as a follower.'
@@ -470,12 +421,10 @@ Find 4 mysterious objects around {location:Draenor}.
 
 Turn each quest into {npc:86949} at {location:Khadgar's Tower} in {location:Talador} who will then have {quest:34472}. Complete the quest and then speak to {npc:77853} to recruit him as a follower.
 ]]
-
 L['options_icons_cut_off_the_head'] = '{achievement:9633}'
 L['options_icons_cut_off_the_head_desc'] = 'Display rare locations for {achievement:9633} achievement.'
 L['options_icons_wingmen'] = '{achievement:9499}'
 L['options_icons_wingmen_desc'] = 'Display farm locations for {achievement:9499} achievement.'
-
 L['deathtalon_note'] = '{yell:Shadow Lord Iskar yells: Behind the veil, all you find is death!}'
 L['doomroller_note'] = '{yell:Siegemaster Mar\'tak yells: Hah-ha! Trample their corpses!}'
 L['terrorfist_note'] = '{yell:Frogan yells: A massive gronnling is heading for Rangari Refuge! We are going to require some assistance!}'
@@ -510,7 +459,6 @@ Crystals teleport you to random rare in vicinity, so best chance is to kill {npc
 {npc:96235} has long respawn timer (around a day) and best way to get it is after realm restart or by using server jump.
 ]]
 L['cindral_note'] = 'Inside the Building.\nKill all {npc:90522} to make {npc:90519} appear.'
-
 L['axe_of_the_weeping_wolf_treasure'] = 'Axe of the Weeping Wolf'
 L['bejeweled_egg_treasure'] = 'Bejeweled Egg'
 L['blackfang_island_cache_treasure'] = 'Blackfang Island Cache'

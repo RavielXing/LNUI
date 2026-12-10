@@ -1,11 +1,9 @@
 AuctionatorShoppingItemMixin = CreateFromMixins(AuctionatorEscapeToCloseMixin)
-
 local NO_QUALITY = ""
 
 local function InitializeQualityDropDown(dropDown)
   local qualityStrings = {}
   local qualityIDs = {}
-
   table.insert(qualityStrings, AUCTIONATOR_L_ANY_UPPER)
   table.insert(qualityIDs, NO_QUALITY)
 
@@ -20,7 +18,6 @@ end
 local function InitializeTierDropDown(dropDown)
   local tierStrings = {}
   local tierIDs = {}
-
   table.insert(tierStrings, AUCTIONATOR_L_ANY_UPPER)
   table.insert(tierIDs, NO_QUALITY)
 
@@ -41,13 +38,11 @@ end
 local function InitializeExpansionDropDown(dropDown)
   local expansionStrings = {}
   local expansionIDs = {}
-
   table.insert(expansionStrings, AUCTIONATOR_L_ANY_UPPER)
   table.insert(expansionIDs, NO_QUALITY)
 
   for i = 0, LE_EXPANSION_LEVEL_CURRENT do
     local name = _G["EXPANSION_NAME" .. i]
-
     table.insert(expansionStrings, name)
     table.insert(expansionIDs, tostring(i))
   end
@@ -60,7 +55,6 @@ function AuctionatorShoppingItemMixin:OnLoad()
   local _, rt, rp, ox, oy = self.Inset:GetPointByName("TOPLEFT")
   self.Inset:SetPoint("TOPLEFT", rt, rp, ox, -25)
   self.onFinishedClicked = function() end
-
   self.SearchContainer.ResetSearchStringButton:SetClickCallback(function()
     self.SearchContainer.SearchString:SetText("")
   end)
@@ -87,28 +81,24 @@ function AuctionatorShoppingItemMixin:OnLoad()
       self.ItemLevelRange:SetFocus()
     end
   })
-
   self.ItemLevelRange:SetCallbacks({
     OnEnter = onEnterCallback,
     OnTab = function()
       self.PriceRange:SetFocus()
     end
   })
-
   self.PriceRange:SetCallbacks({
     OnEnter = onEnterCallback,
     OnTab = function()
       self.CraftedLevelRange:SetFocus()
     end
   })
-
   self.CraftedLevelRange:SetCallbacks({
     OnEnter = onEnterCallback,
     OnTab = function()
       self.SearchContainer.SearchString:SetFocus()
     end
   })
-
   InitializeExpansionDropDown(self.ExpansionContainer.DropDown)
   InitializeQualityDropDown(self.QualityContainer.DropDown)
   InitializeTierDropDown(self.TierContainer.DropDown)
@@ -138,7 +128,6 @@ end
 function AuctionatorShoppingItemMixin:OnShow()
   self:ResetAll()
   self.SearchContainer.SearchString:SetFocus()
-
   Auctionator.EventBus
     :RegisterSource(self, "add item dialog")
     :Fire(self, Auctionator.Shopping.Tab.Events.DialogOpened)
@@ -147,7 +136,6 @@ end
 
 function AuctionatorShoppingItemMixin:OnHide()
   self:Hide()
-
   Auctionator.EventBus
     :RegisterSource(self, "add item dialog")
     :Fire(self, Auctionator.Shopping.Tab.Events.DialogClosed)
@@ -163,6 +151,7 @@ function AuctionatorShoppingItemMixin:SetOnFinishedClicked(callback)
 end
 
 function AuctionatorShoppingItemMixin:OnFinishedClicked()
+
   if not self.Finished:IsEnabled() then
     return
   end
@@ -202,24 +191,19 @@ function AuctionatorShoppingItemMixin:GetItemString()
     tier = tonumber(self.TierContainer.DropDown:GetValue()),
     quantity = tonumber(self.PurchaseQuantity:GetNumber()),
   }
-  
+
   return Auctionator.Search.ReconstituteAdvancedSearch(search)
 end
 
 function AuctionatorShoppingItemMixin:SetItemString(itemString)
   local search = Auctionator.Search.SplitAdvancedSearch(itemString)
-
   self.SearchContainer.IsExact:SetChecked(search.isExact)
   self.SearchContainer.SearchString:SetText(search.searchString)
-
   self.FilterKeySelector:SetValue(search.categoryKey)
-
   self.ItemLevelRange:SetMin(search.minItemLevel)
   self.ItemLevelRange:SetMax(search.maxItemLevel)
-
   self.LevelRange:SetMin(search.minLevel)
   self.LevelRange:SetMax(search.maxLevel)
-
   self.CraftedLevelRange:SetMin(search.minCraftedLevel)
   self.CraftedLevelRange:SetMax(search.maxCraftedLevel)
 
@@ -262,12 +246,9 @@ end
 
 function AuctionatorShoppingItemMixin:ResetAll()
   Auctionator.Debug.Message("AuctionatorShoppingItemMixin:ResetAll()")
-
   self.SearchContainer.SearchString:SetText("")
   self.SearchContainer.IsExact:SetChecked(false)
-
   self.FilterKeySelector:Reset()
-
   self.ItemLevelRange:Reset()
   self.LevelRange:Reset()
   self.PriceRange:Reset()
@@ -276,6 +257,7 @@ function AuctionatorShoppingItemMixin:ResetAll()
 end
 
 function AuctionatorShoppingItemMixin:ReceiveEvent(eventName)
+
   if eventName == Auctionator.Shopping.Tab.Events.ListSearchStarted then
     self.Finished:Disable()
   elseif eventName == Auctionator.Shopping.Tab.Events.ListSearchEnded then

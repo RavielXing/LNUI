@@ -1,5 +1,4 @@
 local ADDON_NAME, ADDON = ...
-
 MJEPersonalSettings = MJEPersonalSettings or {}
 MJEGlobalSettings = MJEGlobalSettings or {}
 local defaultFilterStates, defaultSortStates
@@ -10,14 +9,17 @@ end
 
 function ADDON:ResetFilterSettings()
     ADDON.settings.filter = CopyTable(defaultFilterStates)
+
     if ADDON.settings.personalFilter then
         MJEPersonalSettings.filter = ADDON.settings.filter
     else
         MJEGlobalSettings.filter = ADDON.settings.filter
     end
 end
+
 function ADDON:ResetSortSettings()
     ADDON.settings.sort = CopyTable(defaultSortStates)
+
     if ADDON.settings.personalFilter then
         MJEPersonalSettings.sort = ADDON.settings.sort
     else
@@ -27,13 +29,11 @@ end
 
 local function PrepareDefaults()
     local defaultSettings = {
-
         trackUsageStats = true,
         searchInDescription = true,
         searchInFamilyName = true,
         searchInNotes = true,
         summonPreviousPetAgain = true,
-
         personalUi = false,
         ui = {
             showAchievementPoints = true,
@@ -73,11 +73,9 @@ local function PrepareDefaults()
                 RandomFavorite = true,
             }
         },
-
         notes = {},
         hiddenMounts = {},
         personalHiddenMounts = false,
-
         personalFilter = false,
         filter = {
             collected = true,
@@ -114,7 +112,6 @@ local function PrepareDefaults()
             hiddenIngame = false,
             color = {},
         },
-
         sort = {
             by = 'name',
             descending = false,
@@ -122,7 +119,6 @@ local function PrepareDefaults()
             unusableToBottom = false,
             unownedOnBottom = true,
         },
-
         filterProfile = {
             {filter={}, sort={}, search=""},
             {filter={}, sort={}, search=""},
@@ -130,7 +126,6 @@ local function PrepareDefaults()
             {filter={}, sort={}, search=""},
             {filter={}, sort={}, search=""},
         },
-
         favorites = {
             migratedBug138 = false,
             assignments = {},
@@ -143,25 +138,29 @@ local function PrepareDefaults()
                 }
             },
         },
-
         pets = {
             seenInfo = false,
             assignments = {},
         }
     }
+
     for categoryName, _ in pairs(ADDON.DB.Source) do
         defaultSettings.filter.source[categoryName] = true
     end
+
     defaultSettings.filter.source["World Event"] = {}
+
     for categoryName, _ in pairs(ADDON.DB.Source["World Event"]) do
         defaultSettings.filter.source["World Event"][categoryName] = true
     end
+
     for categoryName, categoryConfig in pairs(ADDON.DB.Family) do
         for subCategory, subConfig in pairs(categoryConfig) do
             if type(subConfig) == "table" then
                 if not defaultSettings.filter.family[categoryName] then
                     defaultSettings.filter.family[categoryName] = {}
                 end
+
                 defaultSettings.filter.family[categoryName][subCategory] = true
             else
                 defaultSettings.filter.family[categoryName] = true
@@ -169,6 +168,7 @@ local function PrepareDefaults()
             end
         end
     end
+
     for i = 0, GetClientDisplayExpansionLevel() do
         defaultSettings.filter.expansion[i] = true
     end
@@ -177,6 +177,7 @@ local function PrepareDefaults()
 end
 
 local function CombineSettings(settings, defaultSettings)
+
     for key, value in pairs(defaultSettings) do
         if (settings[key] == nil) then
             settings[key] = value;
@@ -184,6 +185,7 @@ local function CombineSettings(settings, defaultSettings)
             if type(settings[key]) ~= "table" then
                 settings[key] = {}
             end
+
             CombineSettings(settings[key], value);
         end
     end
@@ -198,8 +200,10 @@ local function CombineSettings(settings, defaultSettings)
 end
 
 local function MigrateToFavoriteProfiles(personalSettings, globalSettings)
+
     if personalSettings.favoritePerChar and personalSettings.favoredMounts then
         local playerGuid = UnitGUID("player")
+
         if nil == globalSettings["favorites"]["assignments"][playerGuid] then
             local player, realm = UnitFullName("player")
             local profile = {
@@ -219,9 +223,11 @@ local function MigrateToFavoriteProfiles(personalSettings, globalSettings)
 end
 
 local function CleanupFavoriteProfiles(favorites)
+
     if not favorites.migratedBug138 then
         for profileId, profile in pairs(favorites.profiles) do
             local mounts, index = profile.mounts, 1
+
             while index <= #mounts do
                 if type(mounts[index]) == "number" then
                     index = index + 1
@@ -230,6 +236,7 @@ local function CleanupFavoriteProfiles(favorites)
                 end
             end
         end
+
         favorites.migratedBug138 = true
     end
 end
@@ -242,9 +249,7 @@ ADDON.Events:RegisterCallback("OnInit", function()
     MigrateToFavoriteProfiles(MJEPersonalSettings, MJEGlobalSettings)
     CleanupFavoriteProfiles(MJEGlobalSettings.favorites)
     CombineSettings(MJEPersonalSettings, defaultSettings)
-
     ADDON.settings = {}
-
     ADDON:ApplySetting('personalUi', MJEPersonalSettings.personalUi)
     ADDON:ApplySetting('personalHiddenMounts', MJEPersonalSettings.personalHiddenMounts)
     ADDON:ApplySetting('personalFilter', MJEPersonalSettings.personalFilter)
@@ -252,7 +257,6 @@ ADDON.Events:RegisterCallback("OnInit", function()
     ADDON:ApplySetting('searchInFamilyName', MJEPersonalSettings.searchInFamilyName)
     ADDON:ApplySetting('searchInNotes', MJEPersonalSettings.searchInNotes)
     ADDON:ApplySetting('summonPreviousPetAgain', MJEPersonalSettings.summonPreviousPetAgain)
-
     ADDON.settings.trackUsageStats = MJEGlobalSettings.trackUsageStats
     ADDON.settings.notes = MJEGlobalSettings.notes
     ADDON.settings.favorites = MJEGlobalSettings.favorites

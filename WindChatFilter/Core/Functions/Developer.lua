@@ -1,5 +1,4 @@
 local W, F, L = unpack(select(2, ...))
-
 local _G = _G
 local format = format
 local pairs = pairs
@@ -10,17 +9,20 @@ local strlower = strlower
 local strrep = strrep
 local tostring = tostring
 local type = type
-
 F.Developer = {}
 
 function F.Developer.Print(object)
+
 	if type(object) == "table" then
 		local cache = {}
+
 		local function printLoop(subject, indent)
+
 			if cache[tostring(subject)] then
 				print(indent .. "*" .. tostring(subject))
 			else
 				cache[tostring(subject)] = true
+
 				if type(subject) == "table" then
 					for pos, val in pairs(subject) do
 						if type(val) == "table" then
@@ -38,6 +40,7 @@ function F.Developer.Print(object)
 				end
 			end
 		end
+
 		if type(object) == "table" then
 			print(tostring(object) .. " {")
 			printLoop(object, "  ")
@@ -45,6 +48,7 @@ function F.Developer.Print(object)
 		else
 			printLoop(object, "  ")
 		end
+
 		print()
 	elseif type(object) == "string" then
 		print('(string) "' .. object .. '"')
@@ -59,6 +63,7 @@ function F.Developer.ThrowError(...)
 end
 
 function F.Developer.LogWarning(...)
+
 	if not W.global or W.global.advanced.logLevel < 2 then
 		return
 	end
@@ -68,6 +73,7 @@ function F.Developer.LogWarning(...)
 end
 
 function F.Developer.LogInfo(...)
+
 	if not W.global or W.global.advanced.logLevel < 3 then
 		return
 	end
@@ -77,6 +83,7 @@ function F.Developer.LogInfo(...)
 end
 
 function F.Developer.LogDebug(...)
+
 	if not W.global or W.global.advanced.logLevel < 4 then
 		return
 	end
@@ -86,32 +93,36 @@ function F.Developer.LogDebug(...)
 end
 
 function F.Developer.InjectLogger(module)
+
 	if type(module) == "string" then
 		module = W:GetModule(module)
 	end
 
 	if not module or type(module) ~= "table" then
 		F.Developer.ThrowError("Module logger injection: Invalid module.")
+
 		return
 	end
 
 	if not module.Log then
 		module.Log = function(self, level, message)
+
 			if not level or type(level) ~= "string" then
 				F.Developer.ThrowError("Invalid log level.")
+
 				return
 			end
 
 			if not message or type(message) ~= "string" then
 				F.Developer.ThrowError("Invalid log message.")
+
 				return
 			end
 
 			level = strlower(level)
-
 			message = gsub(message, "\124", "\124\124")
-
 			local richMessage = format("|cfff6781d[%s]|r %s", self:GetName(), message)
+
 			if level == "info" then
 				F.Developer.LogInfo(richMessage)
 			elseif level == "warning" then

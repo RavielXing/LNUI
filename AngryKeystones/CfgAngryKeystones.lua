@@ -5,10 +5,11 @@
     icon = [[Interface\Icons\INV_Relics_Hourglass]],
     desc = LOCALE_zhCN and "AngryKeystones是一款用来大秘境的计时插件，在大秘境中精确显示进度以及世界，方便玩家做出选择。" or "AngryKeystones是一款用來大秘境的計時插件，在大秘境中精確顯示進度以及世界，方便玩家做出選擇。",
     pics = 1,
-
     toggle = function(name, info, enable, justload)
+
         if justload then
         end
+
         return true
     end,
 

@@ -9,7 +9,6 @@ local UICCommonSelectionMenu = env.modules:Import("packages\\uic-common\\selecti
 local UICCommonColorInput = env.modules:Import("packages\\uic-common\\color-input")
 local UICCommonPrompt = env.modules:Import("packages\\uic-common\\prompt")
 local UICCommon = env.modules:New("packages\\uic-common")
-
 UICCommon.RedButton = UICCommonButton.RedButton
 UICCommon.GrayButton = UICCommonButton.GrayButton
 UICCommon.RedCompactButton = UICCommonButton.RedCompactButton

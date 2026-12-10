@@ -1,7 +1,6 @@
 local ADDON_NAME, ns = ...
 local L = ns.NewLocale('enUS')
 if not L then return end
-
 L['bag'] = 'Bag'
 L['cloth'] = 'Cloth'
 L['leather'] = 'Leather'
@@ -9,7 +8,6 @@ L['mail'] = 'Mail'
 L['plate'] = 'Plate'
 L['cosmetic'] = 'Cosmetic'
 L['tabard'] = 'Tabard'
-
 L['1h_mace'] = '1h Mace'
 L['1h_sword'] = '1h Sword'
 L['1h_axe'] = '1h Axe'
@@ -27,31 +25,24 @@ L['wand'] = 'Wand'
 L['crossbow'] = 'Crossbow'
 L['offhand'] = 'Off Hand'
 L['warglaive'] = 'Warglaive'
-
 L['ring'] = 'Ring'
 L['neck'] = 'Neck'
 L['cloak'] = 'Cloak'
 L['trinket'] = 'Trinket'
-
 L['activation_unknown'] = 'Activation unknown!'
 L['requirement_not_found'] = 'Requirement location unknown!'
 L['multiple_spawns'] = 'Can appear in multiple locations.'
 L['shared_drops'] = 'Shared Drops'
 L['zone_drops_label'] = 'Zone Drops'
 L['zone_drops_note'] = 'The items listed below can be dropped by several mobs in this zone.'
-
 L['poi_entrance_label'] = 'Entrance'
 L['change_map'] = 'Change map'
-
 L['requires'] = 'Requires'
 L['ranked_research'] = '%s (Rank %d/%d)'
-
 L['focus'] = 'Focus'
 L['retrieving'] = 'Retrieving item link ...'
-
 L['normal'] = 'Normal'
 L['hard'] = 'Hard'
-
 L['completed'] = 'Completed'
 L['incomplete'] = 'Incomplete'
 L['claimed'] = 'Claimed'
@@ -68,26 +59,22 @@ L['quest'] = 'Quest'
 L['quest_repeatable'] = 'Repeatable Quest'
 L['achievement'] = 'Achievement'
 L['decor_owned'] = 'Owned: %s'
-
 L['in_cave'] = 'In a cave.'
 L['in_small_cave'] = 'In a small cave.'
 L['in_water_cave'] = 'In an underwater cave.'
 L['in_waterfall_cave'] = 'In a cave behind a waterfall.'
 L['in_water'] = 'In the water.'
 L['in_building'] = 'In the building.'
-
 L['starts_in'] = 'Starts In:'
 L['time_remaining'] = 'Time Remaining:'
 L['next_time'] = 'Next:'
 L['hourly'] = 'Hourly'
 L['daily'] = 'Daily'
 L['weekly'] = 'Weekly'
-
 L['time_format_12hrs'] = '%B %d - %I:%M %p'
 L['time_format_24hrs'] = '%B %d - %H:%M'
 L['local_time'] = 'local time'
 L['server_time'] = 'server time'
-
 L['decor'] = 'Housing Decor'
 L['heirloom'] = 'Heirloom'
 L['item'] = 'Item'
@@ -102,15 +89,12 @@ L['rep'] = 'Rep'
 L['buff'] = 'Buff'
 L['transmog'] = 'Transmog'
 L['hunter_pet'] = 'Hunter Pet'
-
 L['follower_type_follower'] = 'Follower'
 L['follower_type_champion'] = 'Champion'
 L['follower_type_companion'] = 'Companion'
-
 L['rep_honored'] = 'Honored'
 L['rep_revered'] = 'Revered'
 L['rep_exalted'] = 'Exalted'
-
 L['sr_your_best_time'] = 'Your best time:'
 L['sr_your_target_time'] = 'Target time:'
 L['sr_best_time'] = ' - %s: %.3fs'
@@ -125,36 +109,28 @@ L['sr_bronze'] = 'Finish the race to get ' .. ns.color.Bronze('Bronze') .. '.'
 L['sr_vendor_note'] = 'Exchange {currency:2588} for drakewatcher manuscripts and transmog.'
 L['options_icons_skyriding_race'] = 'Skyriding Races'
 L['options_icons_skyriding_race_desc'] = 'Display all race locations for the zone.'
-
 L['context_menu_set_waypoint'] = 'Set map waypoint'
 L['context_menu_add_tomtom'] = 'Add to TomTom'
 L['context_menu_add_group_tomtom'] = 'Add group to TomTom'
 L['context_menu_add_focus_group_tomtom'] = 'Add related nodes to TomTom'
 L['context_menu_hide_node'] = 'Hide this node'
 L['context_menu_restore_hidden_nodes'] = 'Restore all hidden nodes'
-
 L['map_button_text'] = 'Adjust icon display, alpha and scaling for this map.'
-
 L['options_global'] = 'Global'
 L['options_zones'] = 'Zones'
-
 L['options_general_description'] = 'Settings that control the behavior of nodes and their rewards.'
 L['options_global_description'] = 'Settings that control the display of all nodes in all zones.'
 L['options_zones_description'] = 'Settings that control the display of nodes in each individual zone.'
-
 L['options_open_settings_panel'] = 'Open Settings Panel ...'
 L['options_open_world_map'] = 'Open World Map'
 L['options_open_world_map_desc'] = 'Open this zone in the world map.'
-
 L['options_icon_settings'] = 'Icon Settings'
 L['options_scale'] = 'Scale'
 L['options_scale_desc'] = '1 = 100%'
 L['options_opacity'] = 'Opacity'
 L['options_opacity_desc'] = '0 = transparent, 1 = opaque'
-
 L['options_show_worldmap_button'] = 'Show world map button'
 L['options_show_worldmap_button_desc'] = 'Add a quick-toggle dropdown menu to the top-right corner of the world map.'
-
 L['options_visibility_settings'] = 'Visibility'
 L['options_general_settings'] = 'General'
 L['options_show_completed_nodes'] = 'Show completed'
@@ -175,12 +151,10 @@ L['options_toggle_per_map_settings'] = 'Use zone-specific settings'
 L['options_toggle_per_map_settings_desc'] = 'Apply toggle, scale and opacity settings to each zone individually.'
 L['options_restore_hidden_nodes'] = 'Restore hidden nodes'
 L['options_restore_hidden_nodes_desc'] = 'Restore all nodes hidden using the right-click context menu.'
-
 L['ignore_class_restrictions'] = 'Ignore class restrictions'
 L['ignore_class_restrictions_desc'] = 'Show groups, nodes and rewards that require a different class than the active character.'
 L['ignore_faction_restrictions'] = 'Ignore faction restrictions'
 L['ignore_faction_restrictions_desc'] = 'Show groups, nodes and rewards that require the opposite faction.'
-
 L['options_rewards_settings'] = 'Rewards'
 L['options_reward_behaviors_settings'] = 'Reward Behaviors'
 L['options_reward_types'] = 'Show reward types'
@@ -206,7 +180,6 @@ L['options_rep_rewards'] = 'Show reputation rewards'
 L['options_rep_rewards_desc'] = 'Display reputation rewards in tooltips and track their collected status.'
 L['options_claimed_rep_rewards'] = 'Show claimed reputation rewards'
 L['options_claimed_rep_rewards_desc'] = 'Show reputation rewards which have already been claimed by your warband.'
-
 L['options_icons_misc_desc'] = 'Display locations of other miscellaneous nodes.'
 L['options_icons_misc'] = 'Miscellaneous'
 L['options_icons_pet_battles_desc'] = 'Display locations of battle pet trainers and NPCs.'
@@ -217,7 +190,6 @@ L['options_icons_treasures_desc'] = 'Display locations of hidden treasures.'
 L['options_icons_treasures'] = 'Treasures'
 L['options_icons_vendors_desc'] = 'Display locations for vendors.'
 L['options_icons_vendors'] = 'Vendors'
-
 L['options_focus_settings'] = 'Points of Interest'
 L['options_poi_color'] = 'POI color'
 L['options_poi_color_desc'] = 'Sets the color for points of interest when an icon is in focus.'
@@ -225,7 +197,6 @@ L['options_path_color'] = 'Path color'
 L['options_path_color_desc'] = 'Sets the color for the paths when an icon is in focus.'
 L['options_reset_poi_colors'] = 'Reset colors'
 L['options_reset_poi_colors_desc'] = 'Reset the above colors to their defaults.'
-
 L['options_tooltip_settings'] = 'Tooltip'
 L['options_toggle_show_loot'] = 'Show Loot'
 L['options_toggle_show_loot_desc'] = 'Add loot information to the tooltip'
@@ -233,7 +204,6 @@ L['options_toggle_show_notes'] = 'Show Notes'
 L['options_toggle_show_notes_desc'] = 'Add helpful notes to the tooltip where available'
 L['options_toggle_show_npc_id'] = 'Show NPC ID'
 L['options_toggle_show_npc_id_desc'] = 'Show the NPC\'s ID for use in rare-scanning addons.'
-
 L['options_dev_settings'] = 'Development'
 L['options_toggle_show_debug_currency'] = 'Debug Currency IDs'
 L['options_toggle_show_debug_currency_desc'] = 'Show debug info for currency changes (reload required)'

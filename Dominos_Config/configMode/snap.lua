@@ -1,18 +1,6 @@
---------------------------------------------------------------------------------
--- Snap - Where a moving bar would land
---------------------------------------------------------------------------------
-
 local _, Addon = ...
-
--- everything's in screen pixels, from the screen's bottom left. rects are
--- tables with left, bottom, width and height
 local Snap = {}
-
--- how near an edge has to come to a line, or to a bar it sits against, to
--- snap. docking reaches further (see DOCK_TOLERANCE_SCALE)
 Snap.TOLERANCE_PIXELS = 8
-
--- where each point sits on a rect, as fractions of its width and height
 local POINT_OFFSETS = {
     TOPLEFT = { 0, 1 },
     TOP = { 0.5, 1 },
@@ -24,13 +12,7 @@ local POINT_OFFSETS = {
     LEFT = { 0, 0.5 },
     CENTER = { 0.5, 0.5 }
 }
-
--- in the order they're tried, so ties keep the first
 local POINTS = { 'TOPLEFT', 'TOP', 'TOPRIGHT', 'RIGHT', 'BOTTOMRIGHT', 'BOTTOM', 'BOTTOMLEFT', 'LEFT' }
-
--- the points on another bar each of the moving bar's points docks to: beside
--- it, lined up with its top, middle or bottom, or above or below it, lined up
--- with its left or right
 local DOCK_POINTS = {
     TOPLEFT = { 'TOPRIGHT', 'RIGHT', 'BOTTOMLEFT', 'BOTTOM' },
     TOP = { 'BOTTOM' },
@@ -48,26 +30,15 @@ local function getPoint(rect, point)
     return rect.left + rect.width * offset[1], rect.bottom + rect.height * offset[2]
 end
 
---------------------------------------------------------------------------------
--- Solving
---------------------------------------------------------------------------------
-
 local CORNERS = {
     TOPLEFT = true,
     TOPRIGHT = true,
     BOTTOMLEFT = true,
     BOTTOMRIGHT = true
 }
-
--- docking reaches further than lines, so it takes less aim
 local DOCK_TOLERANCE_SCALE = 1.5
-
--- corner to corner docks reach further still, as Edit Mode's do: the
--- tolerance on both axes at once
 local CORNER_TOLERANCE_SCALE = math.sqrt(2)
 
--- the nearest point pairing between the moving rect and another bar, within
--- docking's reach
 local function findDock(moving, bars, tolerance)
     local bestDistance = math.huge
     local bestBar
@@ -100,9 +71,8 @@ local function findDock(moving, bars, tolerance)
     return bestBar, bestPoint, bestRelPoint
 end
 
--- how far to move along one axis so an edge or the middle of start, size
--- lands on line, if nearer than best. returns the distance and shift
 local function tryLine(start, size, line, best, bestShift)
+
     for i = 0, 2 do
         local shift = line - (start + size * i / 2)
         local distance = math.abs(shift)
@@ -116,7 +86,6 @@ local function tryLine(start, size, line, best, bestShift)
     return best, bestShift
 end
 
--- the nearest line within tolerance: the shift to it, and the line
 local function findLine(start, size, lines, tolerance)
     local best = math.huge
     local bestShift
@@ -137,21 +106,15 @@ local function findLine(start, size, lines, tolerance)
     end
 end
 
--- whether two spans overlap, touching included
 local function overlaps(aStart, aSize, bStart, bSize)
     return aStart <= bStart + bSize and bStart <= aStart + aSize
 end
 
--- per axis, sitting against a bar beside it, as Edit Mode does: an edge on the
--- other bar's facing edge (my left on its right, or my right on its left), for
--- bars overlapping on the other axis. the shift, the line, and the bar.
--- horizontal: along x, otherwise along y
 local function findFacingEdge(moving, bars, horizontal, tolerance)
     local best = math.huge
     local bestShift
     local bestLine
     local bestBar
-
     local start = horizontal and moving.left or moving.bottom
     local size = horizontal and moving.width or moving.height
     local across = horizontal and moving.bottom or moving.left
@@ -164,7 +127,6 @@ local function findFacingEdge(moving, bars, horizontal, tolerance)
         local barAcrossSize = horizontal and bar.height or bar.width
 
         if overlaps(across, acrossSize, barAcross, barAcrossSize) then
-            -- after it, then before it
             local afterShift = barStart + barSize - start
             local beforeShift = barStart - (start + size)
 
@@ -189,8 +151,8 @@ local function findFacingEdge(moving, bars, horizontal, tolerance)
     end
 end
 
--- where a and b line up along one axis, a guide to draw there
 local function findGuide(aStart, aSize, bStart, bSize)
+
     for i = 0, 2 do
         local a = aStart + aSize * i / 2
 
@@ -202,18 +164,13 @@ local function findGuide(aStart, aSize, bStart, bSize)
     end
 end
 
--- a guide against a bar runs across both, not the whole screen
 local function getSpan(aStart, aSize, bStart, bSize)
     return math.min(aStart, bStart), math.max(aStart + aSize, bStart + bSize)
 end
 
--- one axis. a bar beside it, or the screen's edges and center, whichever is
--- nearest, then the grid, even with a grid line nearer. the shift, the line,
--- and the bar, if it's one
 local function solveAxis(moving, bars, screenLines, gridLines, horizontal, tolerance)
     local start = horizontal and moving.left or moving.bottom
     local size = horizontal and moving.width or moving.height
-
     local shift, line, bar = findFacingEdge(moving, bars, horizontal, tolerance)
     local screenShift, screenLine = findLine(start, size, screenLines, tolerance)
 
@@ -230,48 +187,30 @@ local function solveAxis(moving, bars, screenLines, gridLines, horizontal, toler
     return shift, line, bar
 end
 
--- fills in the guides' spans against the bars they line up with
 local function spanGuides(result, moving, xBar, yBar, dockBar)
     xBar = xBar or dockBar
     yBar = yBar or dockBar
 
     if result.x and xBar then
         local from, to = getSpan(result.bottom, moving.height, xBar.bottom, xBar.height)
-
         result.xFrom = from
         result.xTo = to
     end
 
     if result.y and yBar then
         local from, to = getSpan(result.left, moving.width, yBar.left, yBar.width)
-
         result.yFrom = from
         result.yTo = to
     end
 end
 
--- where a moving rect would snap, without moving anything, so the same answer
--- can be drawn while dragging and applied on drop.
--- bars: other bars' rects, each with its bar. screenLines: the screen's
--- lines, gridLines: the grid's while it's shown, else nil (both { xs, ys }, from
--- AlignmentGrid)
---
--- fills result and returns it, or returns nothing when nothing's in reach:
--- left, bottom: where the moving rect would go, in whole pixels
--- relFrame, point, relPoint: the bar it docks to, and how
--- relSnapshot: that bar's snapshot, from bars
--- x, y: guides to draw, a vertical line at x and a horizontal one at y
--- xFrom, xTo, yFrom, yTo: where a guide against a bar runs. none for a screen
--- or grid line, which runs the whole screen
 function Snap:Solve(moving, bars, screenLines, gridLines, tolerance, result)
     wipe(result)
-
     local dockBar, point, relPoint = findDock(moving, bars, tolerance)
 
     if dockBar then
         local x, y = getPoint(moving, point)
         local relX, relY = getPoint(dockBar, relPoint)
-
         result.relFrame = dockBar.bar
         result.relSnapshot = dockBar
         result.point = point
@@ -280,7 +219,6 @@ function Snap:Solve(moving, bars, screenLines, gridLines, tolerance, result)
         result.bottom = Round(moving.bottom + relY - y)
         result.x = findGuide(result.left, moving.width, dockBar.left, dockBar.width)
         result.y = findGuide(result.bottom, moving.height, dockBar.bottom, dockBar.height)
-
         spanGuides(result, moving, nil, nil, dockBar)
 
         return result
@@ -293,7 +231,6 @@ function Snap:Solve(moving, bars, screenLines, gridLines, tolerance, result)
         return
     end
 
-    -- against a bar, only the nearer axis, so it doesn't pull both ways
     if dx and dy and (xBar or yBar) then
         if math.abs(dx) <= math.abs(dy) then
             dy = nil
@@ -310,14 +247,9 @@ function Snap:Solve(moving, bars, screenLines, gridLines, tolerance, result)
     result.bottom = Round(moving.bottom + (dy or 0))
     result.x = lineX
     result.y = lineY
-
     spanGuides(result, moving, xBar, yBar)
 
     return result
 end
-
---------------------------------------------------------------------------------
--- Exports
---------------------------------------------------------------------------------
 
 Addon.Snap = Snap

@@ -1,8 +1,6 @@
 local MAJOR, MINOR = "LibCompress", 90088
 local LibCompress = LibStub:NewLibrary(MAJOR, MINOR)
-
 if not LibCompress then return end
-
 local CreateFrame = CreateFrame
 local type = type
 local tostring = tostring
@@ -29,11 +27,11 @@ local bit_bxor = bit.bxor
 local bit_bnot = bit.bnot
 local bit_lshift = bit.lshift
 local bit_rshift = bit.rshift
-
 local tables = {}
 local tables_to_clean = {}
 
 local function cleanup()
+
 	for k,v in pairs(tables_to_clean) do
 		tables[k] = {}
 		tables_to_clean[k] = nil
@@ -41,9 +39,11 @@ local function cleanup()
 end
 
 local timeout = -1
+
 local function onUpdate(frame, elapsed)
 	frame:Hide()
 	timeout = timeout - elapsed
+
 	if timeout <= 0 then
 		cleanup()
 	end
@@ -55,9 +55,11 @@ LibCompress.frame:Hide()
 
 local function setCleanupTables(...)
 	timeout = 15
+
 	if not LibCompress.frame:IsShown() then
 		LibCompress.frame:Show()
 	end
+
 	for i = 1, select("#",...) do
 		tables_to_clean[(select(i, ...))] = true
 	end
@@ -67,10 +69,8 @@ local FILTER_NONE	= 0
 local FILTER_SUB	= 1
 local FILTER_RLE	= 2
 local FILTER_AUTO	= 3
-
 local FILTER_BIT			= 128
 local FILTER_SELECTOR_BIT	= 64
-
 local filtersByName = {
 	none			= FILTER_NONE,
 	sub				= FILTER_SUB,
@@ -79,15 +79,18 @@ local filtersByName = {
 }
 
 local function filterToBits(filter)
+
 	if filter == FILTER_SUB then
 		return FILTER_BIT
 	elseif filter == FILTER_RLE then
 		return FILTER_BIT + FILTER_SELECTOR_BIT
 	end
+
 	return 0
 end
 
 local function bitsToFilter(header)
+
 	if header < FILTER_BIT then
 		return FILTER_NONE
 	elseif bit_band(header, FILTER_SELECTOR_BIT) == 0 then
@@ -98,69 +101,91 @@ local function bitsToFilter(header)
 end
 
 local function resolveFilter(filter)
+
 	if filter == nil or filter == false then
 		return FILTER_NONE
 	end
+
 	if type(filter) == "number" then
 		if filter >= FILTER_NONE and filter <= FILTER_AUTO then
 			return filter
 		end
+
 		return nil, "Unknown prefilter ("..tostring(filter)..")"
 	end
+
 	if type(filter) == "string" then
 		local resolved = filtersByName[string_lower(filter)]
+
 		if resolved then
 			return resolved
 		end
+
 		return nil, "Unknown prefilter ("..filter..")"
 	end
+
 	return nil, "Prefilter must be \"none\", \"sub\", \"rle\", \"auto\" or nil"
 end
 
 function LibCompress:FilterSub(data)
+
 	if type(data) ~= "string" then
 		return nil, "Can only filter strings"
 	end
+
 	local size = string_len(data)
+
 	if size == 0 then
 		return ""
 	end
+
 	local result = {}
 	local previous = string_byte(data, 1)
 	result[1] = string_char(previous)
+
 	for i = 2, size do
 		local current = string_byte(data, i)
 		result[i] = string_char((current - previous) % 256)
 		previous = current
 	end
+
 	return table_concat(result, "", 1, size)
 end
 
 function LibCompress:UnfilterSub(data)
+
 	if type(data) ~= "string" then
 		return nil, "Can only handle strings"
 	end
+
 	local size = string_len(data)
+
 	if size == 0 then
 		return ""
 	end
+
 	local result = {}
 	local previous = string_byte(data, 1)
 	result[1] = string_char(previous)
+
 	for i = 2, size do
 		previous = (previous + string_byte(data, i)) % 256
 		result[i] = string_char(previous)
 	end
+
 	return table_concat(result, "", 1, size)
 end
 
 local RLE_MINRUN, RLE_MAXRUN = 3, 128
 
 function LibCompress:FilterRLE(data)
+
 	if type(data) ~= "string" then
 		return nil, "Can only filter strings"
 	end
+
 	local size = string_len(data)
+
 	if size == 0 then
 		return ""
 	end
@@ -171,23 +196,29 @@ function LibCompress:FilterRLE(data)
 	local literalSize = 0
 
 	local function flushLiterals()
+
 		if literalSize == 0 then
 			return
 		end
+
 		resultSize = resultSize + 1
 		result[resultSize] = string_char(literalSize - 1)
+
 		for i = 1, literalSize do
 			resultSize = resultSize + 1
 			result[resultSize] = literals[i]
 			literals[i] = nil
 		end
+
 		literalSize = 0
 	end
 
 	local i = 1
+
 	while i <= size do
 		local current = string_byte(data, i)
 		local run = 1
+
 		while run < RLE_MAXRUN and i + run <= size and string_byte(data, i + run) == current do
 			run = run + 1
 		end
@@ -202,22 +233,28 @@ function LibCompress:FilterRLE(data)
 		else
 			literalSize = literalSize + 1
 			literals[literalSize] = string_char(current)
+
 			if literalSize == RLE_MAXRUN then
 				flushLiterals()
 			end
+
 			i = i + 1
 		end
 	end
+
 	flushLiterals()
 
 	return table_concat(result, "", 1, resultSize)
 end
 
 function LibCompress:UnfilterRLE(data)
+
 	if type(data) ~= "string" then
 		return nil, "Can only handle strings"
 	end
+
 	local size = string_len(data)
+
 	if size == 0 then
 		return ""
 	end
@@ -225,14 +262,18 @@ function LibCompress:UnfilterRLE(data)
 	local result = {}
 	local resultSize = 0
 	local i = 1
+
 	while i <= size do
 		local control = string_byte(data, i)
 		i = i + 1
+
 		if control < 128 then
 			local count = control + 1
+
 			if i + count - 1 > size then
 				count = size - i + 1
 			end
+
 			if count > 0 then
 				resultSize = resultSize + 1
 				result[resultSize] = string_sub(data, i, i + count - 1)
@@ -242,8 +283,10 @@ function LibCompress:UnfilterRLE(data)
 			if i > size then
 				break
 			end
+
 			local repeated = string_sub(data, i, i)
 			i = i + 1
+
 			for _ = 1, 257 - control do
 				resultSize = resultSize + 1
 				result[resultSize] = repeated
@@ -255,75 +298,99 @@ function LibCompress:UnfilterRLE(data)
 end
 
 local function applyFilter(filter, data)
+
 	if filter == FILTER_SUB then
 		return LibCompress:FilterSub(data)
 	elseif filter == FILTER_RLE then
 		return LibCompress:FilterRLE(data)
 	end
+
 	return data
 end
 
 local function applyUnfilter(filter, data)
+
 	if filter == FILTER_SUB then
 		return LibCompress:UnfilterSub(data)
 	elseif filter == FILTER_RLE then
 		return LibCompress:UnfilterRLE(data)
 	end
+
 	return data
 end
 
 local function applyFilterBits(result, filter)
+
 	if filter == FILTER_NONE then
 		return result
 	end
+
 	return string_char(string_byte(result) + filterToBits(filter))..string_sub(result, 2)
 end
 
 local function candidateRoundTrips(data, candidate)
+
 	if type(candidate) ~= "string" or #candidate == 0 then
 		return false
 	end
+
 	local header = string_byte(candidate)
+
 	if not header then
 		return false
 	end
+
 	if bit_band(header, 63) < 4 or bit_band(header, 63) > 6 then
 		return true
 	end
+
 	local ok, back = pcall(LibCompress.Decompress, LibCompress, candidate)
+
 	return ok and back == data
 end
 
 local function compressWithFilter(data, filter, coderFn)
+
 	if filter == FILTER_AUTO then
 		local result
 		local candidates = { FILTER_NONE, FILTER_SUB, FILTER_RLE }
+
 		for i = 1, 3 do
 			local candidate = compressWithFilter(data, candidates[i], coderFn)
+
 			if candidate and candidateRoundTrips(data, candidate) and (not result or #candidate < #result) then
 				result = candidate
 			end
 		end
+
 		return result
 	end
 
 	local payload = data
+
 	if filter ~= FILTER_NONE then
 		local filtered = applyFilter(filter, data)
+
 		if not filtered then
 			return nil, "Prefiltering failed"
 		end
+
 		payload = filtered
 	end
+
 	local result = coderFn(payload, filter)
+
 	if result and not candidateRoundTrips(data, result) then
 		return nil, "Compressed data failed the local round trip"
 	end
+
 	return result
 end
 
 local bytes = {}
+
 local function encode(x)
+
 	for k = 1, #bytes do
 		bytes[k] = nil
 	end
@@ -335,12 +402,14 @@ local function encode(x)
 		bytes[#bytes + 1] = x % 255
 		x=math.floor(x/255)
 	end
+
 	if #bytes == 1 and bytes[1] > 0 and bytes[1] < 250 then
 		return string_char(bytes[1])
 	else
 		for i = 1, #bytes do
 			bytes[i] = bytes[i] + 1
 		end
+
 		return string_char(256 - #bytes, unpack(bytes))
 	end
 end
@@ -348,12 +417,15 @@ end
 local function decode(ss, i)
 	i = i or 1
 	local a = string_byte(ss, i, i)
+
 	if a > 249 then
 		local r = 0
 		a = 256 - a
+
 		for n = i + a, i + 1, -1 do
 			r = r * 255 + string_byte(ss, n, n) - 1
 		end
+
 		return r, a + 1
 	else
 		return a, 1
@@ -361,9 +433,12 @@ local function decode(ss, i)
 end
 
 local dict = {}
+
 local function compressLZWData(self, uncompressed)
+
 	if type(uncompressed) == "string" then
 		local dict_size = 256
+
 		for k in pairs(dict) do
 			dict[k] = nil
 		end
@@ -379,6 +454,7 @@ local function compressLZWData(self, uncompressed)
 		for i = 1, #uncompressed do
 			local c = uncompressed:sub(i, i)
 			local wc = w..c
+
 			if dict[wc] then
 				w = wc
 			else
@@ -408,24 +484,30 @@ local function compressLZWData(self, uncompressed)
 end
 
 function LibCompress:CompressLZW(uncompressed, filter)
+
 	if type(uncompressed) ~= "string" then
 		return nil, "Can only compress strings"
 	end
+
 	local filterid, filterError = resolveFilter(filter)
+
 	if not filterid then
 		return nil, filterError
 	end
 
 	return compressWithFilter(uncompressed, filterid, function(payload, filterUsed)
 		local result = compressLZWData(self, payload)
+
 		if not result then
 			return nil, "Compression failed"
 		end
+
 		return applyFilterBits(result, filterUsed)
 	end)
 end
 
 local function decompressLZWData(self, compressed)
+
 	if type(compressed) == "string" then
 		if compressed:sub(1, 1) ~= "\002" then
 			return nil, "Can only decompress LZW compressed data ("..tostring(compressed:sub(1, 1))..")"
@@ -448,9 +530,9 @@ local function decompressLZWData(self, compressed)
 		k, delta = decode(compressed, t)
 		t = t + delta
 		result[#result + 1] = dict[k]
-
 		local w = dict[k]
 		local entry
+
 		while t <= #compressed do
 			k, delta = decode(compressed, t)
 			t = t + delta
@@ -460,6 +542,7 @@ local function decompressLZWData(self, compressed)
 			dict_size = dict_size + 1
 			w = entry
 		end
+
 		return table_concat(result)
 	else
 		return nil, "Can only uncompress strings"
@@ -469,32 +552,40 @@ end
 function LibCompress:DecompressLZW(compressed)
 	local header = type(compressed) == "string" and string_byte(compressed)
 	local codec = header and bit_band(header, 63)
+
 	if codec == 1 then
 		return LibCompress.DecompressUncompressed(self, compressed)
 	end
+
 	if not header or codec ~= 2 then
 		return nil, "Can only decompress LZW compressed data ("..tostring(type(compressed) == "string" and compressed:sub(1, 1))..")"
 	end
 
 	local filter = bitsToFilter(header)
+
 	if filter ~= FILTER_NONE then
 		compressed = string_char(2)..string_sub(compressed, 2)
 	end
 
 	local result, err = decompressLZWData(self, compressed)
+
 	if not result then
 		return nil, err
 	end
+
 	return applyUnfilter(filter, result)
 end
 
 local function addCode(tree, bcode, length)
+
 	if tree then
 		tree.bcode = bcode
 		tree.blength = length
+
 		if tree.c1 then
 			addCode(tree.c1, bit_bor(bcode, bit_lshift(1, length)), length + 1)
 		end
+
 		if tree.c2 then
 			addCode(tree.c2, bcode, length + 1)
 		end
@@ -505,24 +596,28 @@ local function escape_code(code, length)
 	local escaped_code = 0
 	local b
 	local l = 0
+
 	for i = length -1, 0, - 1 do
 		b = bit_band(code, bit_lshift(1, i)) == 0 and 0 or 1
 		escaped_code = bit_lshift(escaped_code, 1 + b) + b
 		l = l + b
 	end
+
 	if length + l > 32 then
 		return nil, "escape overflow ("..(length + l)..")"
 	end
+
 	return escaped_code, length + l
 end
 
 tables.Huffman_compressed = {}
 tables.Huffman_large_compressed = {}
-
 local compressed_size = 0
 local remainder
 local remainder_length
+
 local function addBits(tbl, code, length)
+
 	if remainder_length+length >= 32 then
 		remainder = remainder + bit_lshift(code, remainder_length)
 		compressed_size = compressed_size + 1
@@ -535,6 +630,7 @@ local function addBits(tbl, code, length)
 		length =  remainder_length + length - 32
 		remainder_length = 0
 	end
+
 	if remainder_length+length >= 16 then
 		remainder = remainder + bit_lshift(code, remainder_length)
 		remainder_length = length + remainder_length
@@ -546,8 +642,10 @@ local function addBits(tbl, code, length)
 		remainder = 0
 		remainder_length = 0
 	end
+
 	remainder = remainder + bit_lshift(code, remainder_length)
 	remainder_length = length + remainder_length
+
 	if remainder_length >= 8 then
 		compressed_size = compressed_size + 1
 		tbl[compressed_size] = string_char(bit_band(remainder, 255))
@@ -557,9 +655,11 @@ local function addBits(tbl, code, length)
 end
 
 local function compressHuffmanData(self, uncompressed)
+
 	if type(uncompressed) ~= "string" then
 		return nil, "Can only compress strings"
 	end
+
 	if #uncompressed == 0 then
 		return "\001"
 	end
@@ -567,6 +667,7 @@ local function compressHuffmanData(self, uncompressed)
 	local hist = {}
 	local uncompressed_size = string_len(uncompressed)
 	local c
+
 	for i = 1, uncompressed_size do
 		c = string_byte(uncompressed, i)
 		hist[c] = (hist[c] or 0) + 1
@@ -575,6 +676,7 @@ local function compressHuffmanData(self, uncompressed)
 	local leafs = {}
 	local leaf
 	local symbols = {}
+
 	for symbol, weight in pairs(hist) do
 		leaf = { symbol=string_char(symbol), weight=weight }
 		symbols[symbol] = leaf
@@ -582,6 +684,7 @@ local function compressHuffmanData(self, uncompressed)
 	end
 
 	sort(leafs, function(a, b)
+
 		if a.weight < b.weight then
 			return true
 		elseif a.weight > b.weight then
@@ -592,10 +695,10 @@ local function compressHuffmanData(self, uncompressed)
 	end)
 
 	local nLeafs = #leafs
-
 	local huff = {}
 	local length, height, li, hi, leaf1, leaf2
 	local newNode
+
 	while (#leafs + #huff > 1) do
 		if not next(huff) then
 			li, leaf1 = next(leafs)
@@ -606,6 +709,7 @@ local function compressHuffmanData(self, uncompressed)
 		else
 			li, length = next(leafs)
 			hi, height = next(huff)
+
 			if length.weight <= height.weight then
 				leaf1 = length
 				table_remove(leafs, li)
@@ -624,6 +728,7 @@ local function compressHuffmanData(self, uncompressed)
 		else
 			li, length = next(leafs)
 			hi, height = next(huff)
+
 			if length.weight <= height.weight then
 				leaf2 = length
 				table_remove(leafs, li)
@@ -646,9 +751,10 @@ local function compressHuffmanData(self, uncompressed)
 		table_insert(huff, length)
 		table_remove(leafs, li)
 	end
-	huff = huff[1]
 
+	huff = huff[1]
 	addCode(huff, 0, 0)
+
 	if huff then
 		huff.bcode = 0
 		huff.blength = 1
@@ -656,25 +762,24 @@ local function compressHuffmanData(self, uncompressed)
 
 	remainder = 0
 	remainder_length = 0
-
 	local compressed = tables.Huffman_compressed
-
 	compressed[1] = "\003"
-
 	length = string_len(uncompressed)
 	compressed[2] = string_char(bit_band(nLeafs -1, 255))
 	compressed[3] = string_char(bit_band(length, 255))
 	compressed[4] = string_char(bit_band(bit_rshift(length, 8), 255))
 	compressed[5] = string_char(bit_band(bit_rshift(length, 16), 255))
 	compressed_size = 5
-
 	local escaped_code, escaped_code_len
+
 	for symbol, leaf in pairs(symbols) do
 		addBits(compressed, symbol, 8)
 		escaped_code, escaped_code_len = escape_code(leaf.bcode, leaf.blength)
+
 		if not escaped_code then
 			return nil, escaped_code_len
 		end
+
 		addBits(compressed, escaped_code, escaped_code_len)
 		addBits(compressed, 3, 2)
 	end
@@ -682,6 +787,7 @@ local function compressHuffmanData(self, uncompressed)
 	local large_compressed = tables.Huffman_large_compressed
 	local large_compressed_size = 0
 	local ulimit
+
 	for i = 1, length, 200 do
 		ulimit = length < (i + 199) and length or (i + 199)
 
@@ -699,6 +805,7 @@ local function compressHuffmanData(self, uncompressed)
 		large_compressed_size = large_compressed_size + 1
 		large_compressed[large_compressed_size] = string_char(remainder)
 	end
+
 	local compressed_string = table_concat(large_compressed, "", 1, large_compressed_size)
 
 	if (#uncompressed + 1) <= #compressed_string then
@@ -706,23 +813,29 @@ local function compressHuffmanData(self, uncompressed)
 	end
 
 	setCleanupTables("Huffman_compressed", "Huffman_large_compressed")
+
 	return compressed_string
 end
 
 function LibCompress:CompressHuffman(uncompressed, filter)
+
 	if type(uncompressed) ~= "string" then
 		return nil, "Can only compress strings"
 	end
+
 	local filterid, filterError = resolveFilter(filter)
+
 	if not filterid then
 		return nil, filterError
 	end
 
 	return compressWithFilter(uncompressed, filterid, function(payload, filterUsed)
 		local result = compressHuffmanData(self, payload)
+
 		if not result then
 			return nil, "Compression failed"
 		end
+
 		return applyFilterBits(result, filterUsed)
 	end)
 end
@@ -732,15 +845,16 @@ setmetatable(lshiftMask, {
 	__index = function (t, k)
 		local v = bit_lshift(1, k)
 		rawset(t, k, v)
+
 		return v
 	end
 })
-
 local lshiftMinusOneMask = {}
 setmetatable(lshiftMinusOneMask, {
 	__index = function (t, k)
 		local v = bit_lshift(1, k) -  1
 		rawset(t, k, v)
+
 		return v
 	end
 })
@@ -751,43 +865,55 @@ local function bor64(valueA_high, valueA, valueB_high, valueB)
 end
 
 local function lshift64(value_high, value, lshift_amount)
+
 	if lshift_amount == 0 then
 		return value_high, value
 	end
+
 	if lshift_amount >= 64 then
 		return 0, 0
 	end
+
 	if lshift_amount < 32 then
 		return bit_bor(bit_lshift(value_high, lshift_amount), bit_rshift(value, 32-lshift_amount)),
 			bit_lshift(value, lshift_amount)
 	end
+
 	return bit_lshift(value, lshift_amount),
 		0
 end
 
 local function rshift64(value_high, value, rshift_amount)
+
 	if rshift_amount == 0 then
 		return value_high, value
 	end
+
 	if rshift_amount >= 64 then
 		return 0, 0
 	end
+
 	if rshift_amount < 32 then
 		return bit_rshift(value_high, rshift_amount),
 			bit_bor(bit_lshift(value_high, 32-rshift_amount), bit_rshift(value, rshift_amount))
 	end
+
 	return 0,
 		bit_rshift(value_high, rshift_amount)
 end
 
 local function getCode2(bitfield_high, bitfield, field_len)
+
 	if field_len >= 2 then
 		local b1, b2, remainder_high, remainder
+
 		for i = 0, field_len - 2 do
 			b1 = i <= 31 and bit_band(bitfield, bit_lshift(1, i)) or bit_band(bitfield_high, bit_lshift(1, i))
 			b2 = (i+1) <= 31 and bit_band(bitfield, bit_lshift(1, i+1)) or bit_band(bitfield_high, bit_lshift(1, i+1))
+
 			if b1 ~= 0 and b2 ~= 0 then
 				remainder_high, remainder = rshift64(bitfield_high, bitfield, i+2)
+
 				return (i-1) >= 32 and bit_band(bitfield_high, bit_lshift(1, i) - 1) or 0,
 					i >= 32 and bitfield or bit_band(bitfield, bit_lshift(1, i) - 1),
 					i,
@@ -797,6 +923,7 @@ local function getCode2(bitfield_high, bitfield, field_len)
 			end
 		end
 	end
+
 	return nil
 end
 
@@ -805,15 +932,19 @@ local function unescape_code(code, code_len)
 	local b
 	local l = 0
 	local i = 0
+
 	while i < code_len do
 		b = bit_band( code, lshiftMask[i])
+
 		if b ~= 0 then
 			unescaped_code = bit_bor(unescaped_code, lshiftMask[l])
 			i = i + 1
 		end
+
 		i = i + 1
 		l = l + 1
 	end
+
 	return unescaped_code, l
 end
 
@@ -821,15 +952,18 @@ tables.Huffman_uncompressed = {}
 tables.Huffman_large_uncompressed = {}
 
 local function decompressHuffmanData(self, compressed)
+
 	if type(compressed) ~= "string" then
 		return nil, "Can only uncompress strings"
 	end
 
 	local compressed_size = #compressed
 	local info_byte = string_byte(compressed)
+
 	if info_byte == 1 then
 		return compressed:sub(2)
 	end
+
 	if info_byte ~= 3 then
 		return nil, "Can only decompress Huffman compressed data ("..tostring(info_byte)..")"
 	end
@@ -839,6 +973,7 @@ local function decompressHuffmanData(self, compressed)
 	local c1 = string_byte(string_sub(compressed, 4, 4))
 	local c2 = string_byte(string_sub(compressed, 5, 5))
 	local orig_size = c2 * 65536 + c1 * 256 + c0
+
 	if orig_size == 0 then
 		return ""
 	end
@@ -851,10 +986,10 @@ local function decompressHuffmanData(self, compressed)
 		__index = function (t, k)
 			local v = {}
 			rawset(t, k, v)
+
 			return v
 		end
 	})
-
 	local i = 6
 	local c, cl
 	local minCodeLen = 1000
@@ -862,6 +997,7 @@ local function decompressHuffmanData(self, compressed)
 	local symbol, code_high, code, code_len, temp_high, temp, _bitfield_high, _bitfield, _bitfield_len
 	local n = 0
 	local state = 0
+
 	while n < num_symbols do
 		if i > compressed_size then
 			return nil, "Cannot decode map"
@@ -879,11 +1015,14 @@ local function decompressHuffmanData(self, compressed)
 			state = 1
 		else
 			code_high, code, code_len, _bitfield_high, _bitfield, _bitfield_len = getCode2(bitfield_high, bitfield, bitfield_len)
+
 			if code_high then
 				bitfield_high, bitfield, bitfield_len = _bitfield_high, _bitfield, _bitfield_len
+
 				if code_len > 32 then
 					return nil, "Unsupported symbol code length ("..code_len..")"
 				end
+
 				c, cl = unescape_code(code, code_len)
 				map[cl][c] = string_char(symbol)
 				minCodeLen = cl < minCodeLen and cl or minCodeLen
@@ -892,6 +1031,7 @@ local function decompressHuffmanData(self, compressed)
 				state = 0
 			end
 		end
+
 		i = i + 1
 	end
 
@@ -901,7 +1041,6 @@ local function decompressHuffmanData(self, compressed)
 			return mt
 		end
 	})
-
 	local uncompressed = tables.Huffman_uncompressed
 	local large_uncompressed = tables.Huffman_large_uncompressed
 	local uncompressed_size = 0
@@ -922,10 +1061,12 @@ local function decompressHuffmanData(self, compressed)
 				uncompressed_size = uncompressed_size + 1
 				uncompressed[uncompressed_size] = symbol
 				dec_size = dec_size + 1
+
 				if dec_size >= temp_limit then
 					if dec_size >= orig_size then
 						break
 					end
+
 					large_uncompressed_size = large_uncompressed_size + 1
 					large_uncompressed[large_uncompressed_size] = table_concat(uncompressed, "", 1, uncompressed_size)
 					uncompressed_size = 0
@@ -938,6 +1079,7 @@ local function decompressHuffmanData(self, compressed)
 				test_code_len = minCodeLen
 			else
 				test_code_len = test_code_len + 1
+
 				if test_code_len > maxCodeLen then
 					return nil, "Decompression error at "..tostring(i).."/"..tostring(#compressed)
 				end
@@ -946,50 +1088,54 @@ local function decompressHuffmanData(self, compressed)
 			c = string_byte(compressed, i)
 			bitfield = bitfield + bit_lshift(c or 0, bitfield_len)
 			bitfield_len = bitfield_len + 8
+
 			if i > compressed_size then
 				break
 			end
+
 			i = i + 1
 		end
 	end
 
 	setCleanupTables("Huffman_uncompressed", "Huffman_large_uncompressed")
+
 	return table_concat(large_uncompressed, "", 1, large_uncompressed_size)..table_concat(uncompressed, "", 1, uncompressed_size)
 end
 
 function LibCompress:DecompressHuffman(compressed)
 	local header = type(compressed) == "string" and string_byte(compressed)
 	local codec = header and bit_band(header, 63)
+
 	if codec ~= 3 and codec ~= 1 then
 		return nil, "Can only decompress Huffman compressed data ("..tostring(type(compressed) == "string" and string_byte(compressed) or compressed)..")"
 	end
 
 	local filter = bitsToFilter(header)
+
 	if filter ~= FILTER_NONE then
 		compressed = string_char(codec)..string_sub(compressed, 2)
 	end
 
 	local result, err = decompressHuffmanData(self, compressed)
+
 	if not result then
 		return nil, err
 	end
+
 	return applyUnfilter(filter, result)
 end
 
 local COMPCODEC_DEFLATE	= 4
 local COMPCODEC_ZLIB	= 5
 local COMPCODEC_GZIP	= 6
-
 local codecNames = {
 	[COMPCODEC_DEFLATE]	= "Deflate",
 	[COMPCODEC_ZLIB]	= "Zlib",
 	[COMPCODEC_GZIP]	= "Gzip",
 }
-
 local hasEncodingUtil = (type(C_EncodingUtil) == "table"
 						and type(C_EncodingUtil.CompressString) == "function"
 						and type(C_EncodingUtil.DecompressString) == "function")
-
 LibCompress.HAS_ZLIB_CODECS = hasEncodingUtil or nil
 
 function LibCompress:HasZlibCodecs()
@@ -997,6 +1143,7 @@ function LibCompress:HasZlibCodecs()
 end
 
 local COMPMETHOD_DEFLATE, COMPMETHOD_ZLIB, COMPMETHOD_GZIP = 0, 1, 2
+
 if type(Enum) == "table" and type(Enum.CompressionMethod) == "table" then
 	COMPMETHOD_DEFLATE	= Enum.CompressionMethod.Deflate	or COMPMETHOD_DEFLATE
 	COMPMETHOD_ZLIB		= Enum.CompressionMethod.Zlib		or COMPMETHOD_ZLIB
@@ -1004,6 +1151,7 @@ if type(Enum) == "table" and type(Enum.CompressionMethod) == "table" then
 end
 
 local COMPLEVEL_DEFAULT, COMPLEVEL_SPEED, COMPLEVEL_SIZE = 0, 1, 2
+
 if type(Enum) == "table" and type(Enum.CompressionLevel) == "table" then
 	COMPLEVEL_DEFAULT	= Enum.CompressionLevel.Default			or COMPLEVEL_DEFAULT
 	COMPLEVEL_SPEED		= Enum.CompressionLevel.OptimizeForSpeed	or COMPLEVEL_SPEED
@@ -1017,60 +1165,78 @@ local levelsByName = {
 	optimizeforspeed	= COMPLEVEL_SPEED,
 	optimizeforsize		= COMPLEVEL_SIZE,
 }
-
 LibCompress.DEFLATE_LEVEL0_WORKAROUND = true
 
 local function resolveLevel(level)
+
 	if level == nil then
 		return COMPLEVEL_DEFAULT
 	end
+
 	if type(level) == "number" then
 		if level >= COMPLEVEL_DEFAULT and level <= COMPLEVEL_SIZE then
 			return level
 		end
+
 		return nil, "Compression level must be 0 (default), 1 (speed) or 2 (size)"
 	end
+
 	if type(level) == "string" then
 		local resolved = levelsByName[string_lower(level)]
+
 		if resolved then
 			return resolved
 		end
+
 		return nil, "Unknown compression level ("..level..")"
 	end
+
 	return nil, "Compression level must be a name or an Enum.CompressionLevel value"
 end
 
 local function makeZlibCoder(blizzardMethod, codec, compressionLevel)
 	local name = codecNames[codec]
 	local apiLevel = compressionLevel
+
 	if blizzardMethod == COMPMETHOD_DEFLATE and apiLevel == COMPLEVEL_DEFAULT then
 		apiLevel = COMPLEVEL_SPEED
 	end
+
 	return function(payload, filterUsed)
 		local header = string_char(codec + filterToBits(filterUsed))
+
 		if #payload == 0 then
 			return header
 		end
+
 		local ok, compressed = pcall(C_EncodingUtil.CompressString, payload, blizzardMethod, apiLevel)
+
 		if not ok or not compressed then
 			return nil, name.." compression failed"
 		end
+
 		return header..compressed
 	end
 end
 
 local function compressWithZlib(data, blizzardMethod, codec, level, filter)
+
 	if type(data) ~= "string" then
 		return nil, "Can only compress strings"
 	end
+
 	if not hasEncodingUtil then
 		return nil, codecNames[codec].." requires C_EncodingUtil, which this client does not provide"
 	end
+
 	local compressionLevel, levelError = resolveLevel(level)
+
 	if not compressionLevel then
 		return nil, levelError
 	end
+
 	local filterResolved, filterError = resolveFilter(filter)
+
 	if not filterResolved then
 		return nil, filterError
 	end
@@ -1079,28 +1245,37 @@ local function compressWithZlib(data, blizzardMethod, codec, level, filter)
 end
 
 local function decompressWithZlib(data, blizzardMethod, codec)
+
 	if type(data) ~= "string" then
 		return nil, "Can only handle strings"
 	end
+
 	local header = string_byte(data)
+
 	if not header or bit_band(header, 63) ~= codec then
 		return nil, "Can only handle "..codecNames[codec].." data"
 	end
+
 	local filter, filterError = bitsToFilter(header)
+
 	if not filter then
 		return nil, filterError
 	end
+
 	if not hasEncodingUtil then
 		return nil, codecNames[codec].." decompression requires C_EncodingUtil, which this client does not provide"
 	end
+
 	if #data == 1 then
 		return applyUnfilter(filter, "")
 	end
 
 	local ok, decompressed = pcall(C_EncodingUtil.DecompressString, string_sub(data, 2), blizzardMethod)
+
 	if not ok or not decompressed then
 		return nil, codecNames[codec].." decompression failed"
 	end
+
 	return applyUnfilter(filter, decompressed)
 end
 
@@ -1129,34 +1304,43 @@ function LibCompress:DecompressGzip(data)
 end
 
 function LibCompress:Store(uncompressed)
+
 	if type(uncompressed) ~= "string" then
 		return nil, "Can only compress strings"
 	end
+
 	return "\001"..uncompressed
 end
 
 function LibCompress:DecompressUncompressed(data)
+
 	if type(data) ~= "string" then
 		return nil, "Can only handle strings"
 	end
+
 	local header = string_byte(data)
+
 	if not header or bit_band(header, 63) ~= 1 then
 		return nil, "Can only handle uncompressed data"
 	end
 
 	local filter = bitsToFilter(header)
+
 	if filter == FILTER_NONE then
 		return data:sub(2)
 	end
+
 	return applyUnfilter(filter, string_sub(data, 2))
 end
 
 local function legacyCoder(dataFn)
 	return function(payload, filterUsed)
 		local result = dataFn(LibCompress, payload)
+
 		if not result then
 			return nil, "Compression failed"
 		end
+
 		return applyFilterBits(result, filterUsed)
 	end
 end
@@ -1164,12 +1348,10 @@ end
 local CAPABILITY_SAFE = 1
 local CAPABILITY_CURRENT = 2
 LibCompress.COMPRESS_CAPABILITY = CAPABILITY_CURRENT
-
 local capabilityOneCodecs = {
 	legacyCoder(compressLZWData),
 	legacyCoder(compressHuffmanData),
 }
-
 local currentCodecs = capabilityOneCodecs
 
 if hasEncodingUtil then
@@ -1202,83 +1384,106 @@ local decompression_methods = {
 }
 
 local function resolveCapability(capability)
+
 	if capability == nil then
 		return CAPABILITY_SAFE
 	end
+
 	if capability == "max" then
 		return CAPABILITY_CURRENT
 	end
+
 	if type(capability) == "number" and capability >= CAPABILITY_SAFE and capability <= CAPABILITY_CURRENT then
 		return capability
 	end
+
 	return nil, "Unknown capability ("..tostring(capability)..'), this library knows 1, 2 and "max"'
 end
 
 function LibCompress:Compress(data, capability, filter, level)
+
 	if type(data) ~= "string" then
 		return nil, "Can only compress strings"
 	end
+
 	local capabilityid, capabilityError = resolveCapability(capability)
+
 	if not capabilityid then
 		return nil, capabilityError
 	end
+
 	local filterid, filterError = resolveFilter(filter)
+
 	if not filterid then
 		return nil, filterError
 	end
+
 	if filterid ~= FILTER_NONE and capabilityid < CAPABILITY_CURRENT then
 		return nil, "The prefilters need capability 2, the peer must have r87 or newer"
 	end
+
 	if level ~= nil and capabilityid < CAPABILITY_CURRENT then
 		return nil, "A compression level needs capability 2, the peer must have r87 or newer"
 	end
 
 	local codecs
+
 	if capabilityid < CAPABILITY_CURRENT or not hasEncodingUtil then
 		if level ~= nil then
 			return nil, "A compression level needs capability 2 and C_EncodingUtil, which are not both available here"
 		end
+
 		codecs = capabilityOneCodecs
 	elseif level ~= nil then
 		local compressionLevel, levelError = resolveLevel(level)
+
 		if not compressionLevel then
 			return nil, levelError
 		end
+
 		codecs = currentCodecsWithLevel(compressionLevel)
 	else
 		codecs = currentCodecs
 	end
 
 	local result
+
 	for i = 1, #codecs do
 		local candidate = compressWithFilter(data, filterid, codecs[i])
 		local usable = candidate and candidateRoundTrips(data, candidate)
+
 		if not usable and filterid ~= FILTER_AUTO and capabilityid >= CAPABILITY_CURRENT and hasEncodingUtil then
 			candidate = compressWithFilter(data, FILTER_AUTO, codecs[i])
 			usable = candidate and candidateRoundTrips(data, candidate)
 		end
+
 		if usable and (not result or #candidate < #result) then
 			result = candidate
 		end
 	end
+
 	if not result then
 		return nil, "Every available codec failed"
 	end
+
 	return result
 end
 
 function LibCompress:Decompress(data)
+
 	if type(data) ~= "string" then
 		return nil, "Can only handle strings"
 	end
 
 	local header = string_byte(data)
+
 	if not header then
 		return nil, "Can not decompress an empty string"
 	end
 
 	local codec = bit_band(header, 63)
 	local decoder = decompression_methods[codec]
+
 	if not decoder then
 		return nil, "Unknown compression method ("..tostring(codec)..")"
 	end
@@ -1324,16 +1529,14 @@ function LibCompress:GetEncodeTable(reservedChars, escapeChars, mapChars)
 	end
 
 	local encodeBytes = reservedChars..escapeChars..mapChars
-
 	local taken = {}
+
 	for i = 1, string_len(encodeBytes) do
 		taken[string_sub(encodeBytes, i, i)] = true
 	end
 
 	local codecTable = {}
-
 	local decode_func_string = {}
-
 	local encode_search = {}
 	local encode_translate = {}
 	local encode_func
@@ -1352,10 +1555,10 @@ function LibCompress:GetEncodeTable(reservedChars, escapeChars, mapChars)
 			decode_translate[to] = from
 			table_insert(decode_search, to)
 		end
+
 		codecTable["decode_search"..tostring(escapeCharIndex)] = "([".. escape_for_gsub(table_concat(decode_search)).."])"
 		codecTable["decode_translate"..tostring(escapeCharIndex)] = decode_translate
 		table_insert(decode_func_string, "str = str:gsub(self.decode_search"..tostring(escapeCharIndex)..", self.decode_translate"..tostring(escapeCharIndex)..");")
-
 	end
 
 	escapeCharIndex = escapeCharIndex + 1
@@ -1363,16 +1566,18 @@ function LibCompress:GetEncodeTable(reservedChars, escapeChars, mapChars)
 	r = 0
 	decode_search = {}
 	decode_translate = {}
+
 	for i = 1, string_len(encodeBytes) do
 		c = string_sub(encodeBytes, i, i)
+
 		if not encode_translate[c] then
 			while r >= 256 or taken[string_char(r)] do
 				r = r + 1
+
 				if r > 255 then
 					codecTable["decode_search"..tostring(escapeCharIndex)] = escape_for_gsub(escapeChar).."([".. escape_for_gsub(table_concat(decode_search)).."])"
 					codecTable["decode_translate"..tostring(escapeCharIndex)] = decode_translate
 					table_insert(decode_func_string, "str = str:gsub(self.decode_search"..tostring(escapeCharIndex)..", self.decode_translate"..tostring(escapeCharIndex)..");")
-
 					escapeCharIndex  = escapeCharIndex + 1
 					escapeChar = string_sub(escapeChars, escapeCharIndex, escapeCharIndex)
 
@@ -1385,6 +1590,7 @@ function LibCompress:GetEncodeTable(reservedChars, escapeChars, mapChars)
 					decode_translate = {}
 				end
 			end
+
 			encode_translate[c] = escapeChar..string_char(r)
 			table_insert(encode_search, c)
 			decode_translate[string_char(r)] = c
@@ -1401,10 +1607,8 @@ function LibCompress:GetEncodeTable(reservedChars, escapeChars, mapChars)
 
 	decode_func_string[#decode_func_string] = decode_func_string[#decode_func_string]:gsub("str = (.*);", "return %1;")
 	decode_func_string = "return function(self, str) "..table_concat(decode_func_string).." end"
-
 	encode_search = "([".. escape_for_gsub(table_concat(encode_search)).."])"
 	decode_search = escape_for_gsub(escapeChars).."([".. escape_for_gsub(table_concat(decode_search)).."])"
-
 	encode_func = assert(loadstring("return function(self, str) return str:gsub(self.encode_search, self.encode_translate); end"))()
 	decode_func = assert(loadstring(decode_func_string))()
 	codecTable.encode_search = encode_search
@@ -1413,8 +1617,8 @@ function LibCompress:GetEncodeTable(reservedChars, escapeChars, mapChars)
 	codecTable.decode_search = decode_search
 	codecTable.decode_translate = decode_translate
 	codecTable.Decode = decode_func
-
 	codecTable.decode_func_string = decode_func_string
+
 	return codecTable
 end
 
@@ -1422,9 +1626,11 @@ function LibCompress:GetAddonEncodeTable(reservedChars, escapeChars, mapChars )
 	reservedChars = reservedChars or ""
 	escapeChars = escapeChars or ""
 	mapChars = mapChars or ""
+
 	if escapeChars == "" then
 		escapeChars = "\001"
 	end
+
 	return self:GetEncodeTable( (reservedChars or "").."\000", escapeChars, mapChars)
 end
 
@@ -1439,6 +1645,7 @@ function LibCompress:GetChatEncodeTable(reservedChars, escapeChars, mapChars)
 	end
 
 	reservedChars = "sS\000\010\013\124%"..table_concat(r)..(reservedChars or "")
+
 	if escapeChars == "" then
 		escapeChars = "\029\031"
 	end
@@ -1446,18 +1653,22 @@ function LibCompress:GetChatEncodeTable(reservedChars, escapeChars, mapChars)
 	if mapChars == "" then
 		mapChars = "\015\020";
 	end
+
 	return self:GetEncodeTable(reservedChars, escapeChars, mapChars)
 end
 
 local loggedReservedChars
 do
 	local r = {}
+
 	for i = 0, 31 do
 		r[#r + 1] = string_char(i)
 	end
+
 	for i = 127, 255 do
 		r[#r + 1] = string_char(i)
 	end
+
 	r[#r + 1] = "|"
 	loggedReservedChars = table_concat(r)
 end
@@ -1482,10 +1693,12 @@ function LibCompress:Encode7bit(str)
 	local tbl = tables.encode7bit
 	local encoded_size = 0
 	local length = #str
+
 	for i = 1, length do
 		local code = string_byte(str, i)
 		remainder = remainder + bit_lshift(code, remainder_length)
 		remainder_length = 8 + remainder_length
+
 		while remainder_length >= 7 do
 			encoded_size = encoded_size + 1
 			tbl[encoded_size] = string_char(bit_band(remainder, 127))
@@ -1498,7 +1711,9 @@ function LibCompress:Encode7bit(str)
 		encoded_size = encoded_size + 1
 		tbl[encoded_size] = string_char(remainder)
 	end
+
 	setCleanupTables("encode7bit")
+
 	return table_concat(tbl, "", 1, encoded_size)
 end
 
@@ -1512,6 +1727,7 @@ function LibCompress:Decode7bit(str)
 	local bitfield_len = 0
 	local bitfield = 0
 	local length = #str
+
 	while true do
 		if bitfield_len >= 8 then
 			decoded_size = decoded_size + 1
@@ -1519,20 +1735,24 @@ function LibCompress:Decode7bit(str)
 			bitfield = bit_rshift(bitfield, 8)
 			bitfield_len = bitfield_len - 8
 		end
+
 		ch = string_byte(str, i)
 		bitfield=bitfield + bit_lshift(ch or 0, bitfield_len)
 		bitfield_len = bitfield_len + 7
+
 		if i > length then
 			break
 		end
+
 		i = i + 1
 	end
+
 	setCleanupTables("decode8bit")
+
 	return table_concat(bit8, "", 1, decoded_size)
 end
 
 local FCSINIT16 = 65535
-
 local fcs16tab = { [0]=0, 4489, 8978, 12955, 17956, 22445, 25910, 29887,
 	35912, 40385, 44890, 48851, 51820, 56293, 59774, 63735,
 	4225, 264, 13203, 8730, 22181, 18220, 30135, 25662,
@@ -1572,9 +1792,11 @@ end
 
 function LibCompress:fcs16update(uFcs16, pBuffer)
 	local length = string_len(pBuffer)
+
 	for i = 1, length do
 		uFcs16 = bit_bxor(bit_rshift(uFcs16,8), fcs16tab[bit_band(bit_bxor(uFcs16, string_byte(pBuffer, i)), 255)])
 	end
+
 	return uFcs16
 end
 
@@ -1583,7 +1805,6 @@ function LibCompress:fcs16final(uFcs16)
 end
 
 local FCSINIT32 = -1
-
 local fcs32tab = { [0] = 0, 1996959894, -301047508, -1727442502, 124634137, 1886057615, -379345611, -1637575261,
 	249268274, 2044508324, -522852066, -1747789432, 162941995, 2125561021, -407360249, -1866523247,
 	498536548, 1789927666, -205950648, -2067906082, 450548861, 1843258603, -187386543, -2083289657,
@@ -1623,9 +1844,11 @@ end
 
 function LibCompress:fcs32update(uFcs32, pBuffer)
 	local length = string_len(pBuffer)
+
 	for i = 1, length do
 		uFcs32 = bit_bxor(bit_rshift(uFcs32, 8), fcs32tab[bit_band(bit_bxor(uFcs32, string_byte(pBuffer, i)), 255)])
 	end
+
 	return uFcs32
 end
 
@@ -1636,38 +1859,48 @@ end
 local THIRTYTWO_BIT = 4294967296
 
 local function unsigned32(value)
+
 	if value < 0 then
 		return value + THIRTYTWO_BIT
 	end
+
 	return value
 end
 
 function LibCompress:fcs16String(data)
+
 	if type(data) ~= "string" then
 		return nil, "Can only checksum strings"
 	end
+
 	return self:fcs16final(self:fcs16update(self:fcs16init(), data))
 end
 
 function LibCompress:fcs32String(data)
+
 	if type(data) ~= "string" then
 		return nil, "Can only checksum strings"
 	end
+
 	return unsigned32(self:fcs32final(self:fcs32update(self:fcs32init(), data)))
 end
 
 function LibCompress:fcs16Hex(data)
 	local checksum, err = self:fcs16String(data)
+
 	if not checksum then
 		return nil, err
 	end
+
 	return string_format("%04x", checksum)
 end
 
 function LibCompress:fcs32Hex(data)
 	local checksum, err = self:fcs32String(data)
+
 	if not checksum then
 		return nil, err
 	end
+
 	return string_format("%08x", checksum)
 end

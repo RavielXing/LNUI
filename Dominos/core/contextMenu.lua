@@ -1,20 +1,9 @@
--- A context menu described as plain data: an ordered list of panels. Each panel
--- is { id, name?, controls, locale? }, and its name is its id unless it says
--- otherwise. Its controls are a list (or a function of the owner that returns
--- one) of registry keys, inline controls and headers. Names are locale keys, so
--- declaring one needs nothing from the config addon.
---
--- A context menu is immutable. Extend returns a new one.
-
 local _, Addon = ...
-
 local ContextMenu = {}
 ContextMenu.__index = ContextMenu
 
--- checks return an error message, or nil. the public functions raise it once, at
--- the caller, so the error points at the file that declared the menu
-
 local function controlError(panelId, control)
+
     if type(control) == 'string' then
         return
     end
@@ -33,6 +22,7 @@ local function controlError(panelId, control)
 end
 
 local function controlsError(panelId, controls)
+
     if type(controls) == 'function' then
         return
     end
@@ -51,6 +41,7 @@ local function controlsError(panelId, controls)
 end
 
 local function panelError(def)
+
     if type(def.id) ~= 'string' then
         return 'a panel needs a string id'
     end
@@ -59,6 +50,7 @@ local function panelError(def)
 end
 
 local function indexOf(panels, id)
+
     for i, panel in ipairs(panels) do
         if panel.id == id then
             return i
@@ -66,7 +58,6 @@ local function indexOf(panels, id)
     end
 end
 
--- the panel owns its controls list, so inserts never reach the menu it came from
 local function newPanel(def)
     local controls = def.controls
 
@@ -160,8 +151,6 @@ local function applyInsert(panels, op)
     panel.controls = merged
 end
 
---- @param ops table[] each is { addPanel = id, after = id, name, controls, locale? }
----     or { insert = panelId, at = 'start' | 'end', or before | after = registry key, controls }
 function ContextMenu:Extend(ops)
     local panels = {}
 
@@ -188,7 +177,6 @@ function ContextMenu:Extend(ops)
     return setmetatable(panels, ContextMenu)
 end
 
---- @param defs { id: string, name: string?, controls: table|function, locale: string? }[]
 setmetatable(ContextMenu, {
     __call = function(_, defs)
         local panels = {}
@@ -210,5 +198,4 @@ setmetatable(ContextMenu, {
         return setmetatable(panels, ContextMenu)
     end
 })
-
 Addon.ContextMenu = ContextMenu

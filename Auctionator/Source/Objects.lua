@@ -4,12 +4,10 @@ Auctionator = {
   Utilities = {},
   Events = {},
   SlashCmd = {},
-
   State = {
     Loaded = false,
     CurrentVersion = nil,
   },
-
   SavedState = {},
   Search = {
     CategoryLookup = {},
@@ -30,16 +28,13 @@ Auctionator = {
   PostingHistory = {},
   Groups = {},
   Dialogs = {},
-
   Tabs = {
     State = {
       knownTabs= {}
     },
   },
-
   API = {
     v1 = {}
   },
-  
   AH = {}
 }

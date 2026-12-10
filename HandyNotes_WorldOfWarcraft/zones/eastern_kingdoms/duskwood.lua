@@ -1,19 +1,13 @@
-
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local L = ns.locale
-
 local Rare = ns.node.Rare
 local Safari = ns.node.Safari
-
 local Section = ns.reward.Section
 local Spacer = ns.reward.Spacer
 local Transmog = ns.reward.Transmog
-
 local POI = ns.poi.POI
-
 local map = ns.Map({id = 47, settings = true})
-
 local Lupos = Class('lupos', Rare, {
     id = 521,
     fgroup = 'lupos',
@@ -23,14 +17,11 @@ local Lupos = Class('lupos', Rare, {
     },
     pois = {POI({59592049, 71602300})}
 })
-
 map.nodes[66202080] = Lupos()
-
 map.nodes[07923371] = Rare({
     id = 45811,
     rewards = {Transmog({item = 920, type = L['1h_mace']})}
 })
-
 map.nodes[86334757] = Rare({
     id = 574,
     location = L['in_small_cave'],
@@ -39,7 +30,6 @@ map.nodes[86334757] = Rare({
         Transmog({item = 4448, type = L['mail']})
     }
 })
-
 map.nodes[20904406] = Rare({
     id = 771,
     rewards = {
@@ -55,7 +45,6 @@ map.nodes[20904406] = Rare({
         })
     }
 })
-
 map.nodes[60724050] = Rare({
     id = 507,
     rewards = {
@@ -69,7 +58,6 @@ map.nodes[60724050] = Rare({
         }), POI({63805160, 57903020})
     }
 })
-
 local Lord_Malathrom = Class('lord_malathrom', Rare, {
     id = 503,
     location = L['in_crypt'],
@@ -77,9 +65,7 @@ local Lord_Malathrom = Class('lord_malathrom', Rare, {
     rewards = {Transmog({item = 4462, type = L['cloak']})},
     pois = {POI({23573520, 20402700})}
 })
-
 map.nodes[24203440] = Lord_Malathrom()
-
 map.nodes[74207800] = Rare({
     id = 534,
     location = L['in_small_cave'],
@@ -88,7 +74,6 @@ map.nodes[74207800] = Rare({
         Transmog({item = 4476, type = L['cloth']})
     }
 })
-
 map.nodes[46304000] = ns.node.AnniversaryBoss({
     id = 121913,
     quest = 47463,
@@ -107,7 +92,6 @@ map.nodes[46304000] = ns.node.AnniversaryBoss({
         Transmog({item = 150408, type = L['staff']})
     }
 })
-
 map.nodes[21805340] = Safari.BlackRat({
     pois = {
         POI({
@@ -117,7 +101,6 @@ map.nodes[21805340] = Safari.BlackRat({
         })
     }
 })
-
 map.nodes[76205380] = Safari.Chicken({
     pois = {
         POI({
@@ -126,7 +109,6 @@ map.nodes[76205380] = Safari.Chicken({
         })
     }
 })
-
 map.nodes[32205280] = Safari.DuskSpiderling({
     pois = {
         POI({
@@ -154,7 +136,6 @@ map.nodes[32205280] = Safari.DuskSpiderling({
         })
     }
 })
-
 map.nodes[59806080] = Safari.Mouse({
     pois = {
         POI({
@@ -163,7 +144,6 @@ map.nodes[59806080] = Safari.Mouse({
         })
     }
 })
-
 map.nodes[50806060] = Safari.RatSnake({
     pois = {
         POI({
@@ -195,7 +175,6 @@ map.nodes[50806060] = Safari.RatSnake({
         })
     }
 })
-
 map.nodes[21004560] = Safari.Roach({
     pois = {
         POI({
@@ -204,7 +183,6 @@ map.nodes[21004560] = Safari.Roach({
         })
     }
 })
-
 map.nodes[65203500] = Safari.Skunk({
     pois = {
         POI({
@@ -233,7 +211,6 @@ map.nodes[65203500] = Safari.Skunk({
         })
     }
 })
-
 map.nodes[15002280] = Safari.SmallFrog({
     pois = {
         POI({
@@ -250,7 +227,6 @@ map.nodes[15002280] = Safari.SmallFrog({
         })
     }
 })
-
 map.nodes[44804100] = Safari.Squirrel({
     pois = {
         POI({
@@ -259,7 +235,6 @@ map.nodes[44804100] = Safari.Squirrel({
         })
     }
 })
-
 map.nodes[32604940] = Safari.WidowSpiderling({
     pois = {
         POI({

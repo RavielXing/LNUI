@@ -1,10 +1,8 @@
 if not LOCALE_zhCN then return end
 local L = select( 2, ...).L
-
 L["BFCraftsman"] = "大脚工匠"
 L["BFC"] = "大脚工匠"
 L["New version (%s) available! Please consider updating."] = "发现新版本(%s)，建议您更新。"
-
 L["Browse"] = "浏览"
 L["Publish"] = "发布"
 L["Config"] = "设置"
@@ -12,7 +10,6 @@ L["BFCraftsman is not compatible with %s.\nDisable it?"] = "大脚工匠与%s不
 L["Click this button to open BFCraftsman"] = "点击此按钮打开大脚工匠"
 L["Click this button to show craftsmen list"] = "点击此按钮显示工匠列表"
 L["Unlock All Reagents (For Simulation)"] = "解锁全部材料（用于模拟）"
-
 L["Enable Publishing"] = "启用发布"
 L["Disable Publishing"] = "禁用发布"
 L["Only when Outdoors"] = "不在副本时"
@@ -33,9 +30,7 @@ L["Learned recipes: %s"] = "已学会的配方：%s"
 L["Last scanned: %s"] = "最后扫描：%s"
 L["Scanning..."] = "扫描中..."
 L["Saving..."] = "保存中..."
-
 L["Disabled by BFCraftsman"] = "已被 BFCraftsman 禁用"
-
 L["Show Stale"] = "显示已过期"
 L["Show Blacklisted"] = "显示已屏蔽"
 L["Stale"] = "已过期"
@@ -45,7 +40,6 @@ L["Crafting Fee: %s"] = "代工费：%s"
 L["Last updated: %s"] = "最后更新：%s"
 L["Find Craftsmen"] = "查找工匠"
 L["Craftsmen List"] = "工匠列表"
-
 L["Name"] = "名字"
 L["Characters"] = "角色"
 L["Blacklist"] = "屏蔽"
@@ -63,7 +57,6 @@ L["Cannot Craft"] = "不会制作"
 L["Checking..."] = "检查中..."
 L["Timeout"] = "超时"
 L["Click to auto-fill name and fee"] = "点击自动填入工匠名和代工费"
-
 L["WHISPER_TEMPLATE"] = "您好，能否用您精湛的 [p] 技术为我制作 [r]？愿付工费 [f]，感谢您的帮助！"
 L["Whisper Template"] = "密语模板"
 L["recipe profession"] = "配方专业"

@@ -1,22 +1,10 @@
------------------------------------------------------------------------
--- AddOn namespace.
------------------------------------------------------------------------
 local ADDON_NAME, private = ...
-
--- RareScanner libraries
 local RSConstants = private.ImportLib("RareScannerConstants")
-
--- RareScanner database libraries
 local RSGeneralDB = private.ImportLib("RareScannerGeneralDB")
 local RSConfigDB = private.ImportLib("RareScannerConfigDB")
-
--- RareScanner service libraries
 local RSMinimap = private.ImportLib("RareScannerMinimap")
-
--- RareScanner general libraries
 local RSUtils = private.ImportLib("RareScannerUtils")
 local RSTooltip = private.ImportLib("RareScannerTooltip")
-
 RSOverlayMixin = CreateFromMixins(RSPinMixin);
 
 function RSOverlayMixin:OnLoad()
@@ -27,9 +15,6 @@ end
 function RSOverlayMixin:OnAcquired(x, y, r, g, b, poi, groupPin)
 	self:SetFrameStrata("HIGH")
 	self:SetFrameLevel(self:GetParent():GetFrameLevel() + 1)
-
-	-- Set attributes
-	-- Group pins pass the child POI and the group pin itself
 	self.pin = groupPin or poi
 	self.childPOI = groupPin and poi or nil
 	self.x = RSUtils.FixCoord(x)
@@ -40,12 +25,13 @@ function RSOverlayMixin:OnAcquired(x, y, r, g, b, poi, groupPin)
 end
 
 function RSOverlayMixin:OnMouseEnter()
+
 	if (not self.pin.ShowPingAnim:IsPlaying() and not self.pin:IsReputationHighlight()) then
 		self.pin.ShowPingAnim:Play()
 	end
 
 	RSTooltip.Tooltip:SetOwner(self, "ANCHOR_CURSOR")
-	
+
 	if (self.childPOI) then
 		RSTooltip.Tooltip:SetText(self.childPOI.name)
 	elseif (self.pin.POI) then
@@ -53,10 +39,12 @@ function RSOverlayMixin:OnMouseEnter()
 	else
 		RSTooltip.Tooltip:SetText(self.pin.name)
 	end
+
 	RSTooltip.Tooltip:Show()
 end
 
 function RSOverlayMixin:OnMouseLeave()
+
 	if (self.pin.ShowPingAnim and self.pin.ShowPingAnim:IsPlaying()) then
 		self.pin.ShowPingAnim:Stop();
 	end
@@ -65,6 +53,7 @@ function RSOverlayMixin:OnMouseLeave()
 end
 
 function RSOverlayMixin:OnMouseDown(button)
+
 	if (button == "RightButton") then
 		for pin in self:GetMap():EnumeratePinsByTemplate("RSOverlayTemplate") do
 			if (pin ~= self and pin:GetEntityID() == self:GetEntityID()) then
@@ -74,13 +63,12 @@ function RSOverlayMixin:OnMouseDown(button)
 
 		self:GetMap():RemovePin(self)
 		RSGeneralDB.RemoveOverlayActive(self:GetEntityID())
-
-		-- Refresh minimap
 		RSMinimap.RefreshAllData(true)
 	end
 end
 
 function RSOverlayMixin:GetEntityID()
+
 	if (self.childPOI) then
 		return self.childPOI.entityID
 	elseif (self.pin.POI) then

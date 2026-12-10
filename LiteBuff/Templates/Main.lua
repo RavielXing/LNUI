@@ -1,6 +1,4 @@
-
 -- 主体: 按钮模板(创建/属性/事件/状态更新), 通用渲染与提示
-
 local _, addon = ...
 -- 数值在Core.lua的addon.TUNING
 local ICON_SIZE = addon.TUNING.iconSize
@@ -18,13 +16,13 @@ local CreateFrame = CreateFrame
 local InCombatLockdown = InCombatLockdown
 local tinsert = tinsert
 local C_UnitAuras = C_UnitAuras
-
 local L = addon.L
 local templates = {}
 addon.templates = templates
 
 local function Button_Call(self, method, ...)
 	local func = self[method]
+
 	if type(func) == "function" then
 		return func(self, ...)
 	end
@@ -32,13 +30,16 @@ end
 
 local function Button_UpdateText(self)
 	local font, expires, duration = self.text, self.expires, self.duration
+
 	if not duration or duration < 1 then
 		return
 	end
 
 	local timeLeft
+
 	if expires then
 		timeLeft = floor(expires - GetTime() + 0.5)
+
 		if timeLeft <= 0 then
 			timeLeft = nil
 		end
@@ -46,6 +47,7 @@ local function Button_UpdateText(self)
 
 	if font.timeLeft ~= timeLeft then
 		font.timeLeft = timeLeft
+
 		if timeLeft then
 			local r, g, b = addon:GetGradientColor(timeLeft, duration)
 			font:SetTextColor(r, g, b)
@@ -58,16 +60,19 @@ end
 
 local function Button_InvokeMethod(self, method, ...)
 	local hook = self.prehookList[method]
+
 	if hook then
 		for func in next, hook do
 			pcall(func, self, ...)
 		end
 	end
+
 	Button_Call(self, method, ...)
 end
 
 local function Button_OnTooltipTitle(self, tooltip, spell1, spell2)
 	local title
+
 	if spell1 and spell2 then
 		title = spell1.." / "..spell2
 	elseif spell1 or spell2 then
@@ -75,32 +80,34 @@ local function Button_OnTooltipTitle(self, tooltip, spell1, spell2)
 	else
 		title = self.title
 	end
+
 	tooltip:AddLine(title)
 end
 
 local function Button_OnTooltipLeftText(self, tooltip, spell)
+
 	if spell then
 		tooltip:AddLine(L["left click"]..(spell or self.title), 1, 1, 1, 1)
 	end
 end
 
 local function Button_UpdateTooltip(self)
+
 	if not GameTooltip:IsOwned(self) then
 		return
 	end
 
 	GameTooltip:ClearLines()
 	local spell1, spell2 = self.spell, self.spell2
-
 	Button_Call(self, "OnTooltipTitle", GameTooltip, spell1, spell2)
 	Button_Call(self, "OnTooltipText", GameTooltip, spell1, spell2)
-
 	Button_Call(self, "OnTooltipLeftText", GameTooltip, spell1, spell2)
+
 	if self:HasFlag("DUAL") then
 		Button_Call(self, "OnTooltipRightText", GameTooltip, spell1, spell2)
 	end
-	Button_Call(self, "OnTooltipScrollText", GameTooltip, spell1, spell2)
 
+	Button_Call(self, "OnTooltipScrollText", GameTooltip, spell1, spell2)
 	Button_Call(self, "OnTooltipBottomText", GameTooltip, spell1, spell2)
 	GameTooltip:Show()
 end
@@ -108,6 +115,7 @@ end
 local function Button_UpdateStatus(self)
 	self.icon.border:Show()
 	self.icon.icon:SetVertexColor(1,1,1)
+
 	if self.status == "Y" then
 		self.icon.border:SetVertexColor(1, 1, 0)
 	elseif self.status == "G" then
@@ -126,6 +134,7 @@ end
 -- 主框是安全框体, StartMoving/StopMovingOrSizing战斗中会被拦: 战斗里不开始拖;
 -- 脱战前开始拖、战斗中松手的, 记下来脱战再停(Registry.lua ApplyPendingButtonStates)
 local function Button_OnDragStart(self)
+
 	if not addon:GetSetting("lock") and not InCombatLockdown() then
 		addon.frame:StartMoving()
 		addon.frameDragging = true
@@ -134,10 +143,13 @@ end
 
 local function Button_OnDragStop(self)
 	if not addon.frameDragging then return end
+
 	if InCombatLockdown() then
 		addon.pendingDragStop = true
+
 		return
 	end
+
 	addon.frameDragging = nil
 	local frame = addon.frame
 	frame:StopMovingOrSizing()
@@ -165,17 +177,21 @@ local function Button_OnUpdateTimer(self, spell)
 	-- 默认判断: 自己身上有没有这个buff。读不到时只有PLAYER_AURA按钮给U;
 	-- 别的按钮(传送门/控制/召唤这类)技能本身不是自己身上的buff, 读不到照旧无边框, 不能挂灰框
 	local expires, _, unknown = addon:QueryUnitBuff("player", spell)
+
 	if expires then
 		return "G", expires
 	end
+
 	if unknown and self:HasFlag("PLAYER_AURA") then
 		return "U"
 	end
+
 	return "NONE"
 end
 
 local function Button_OnEvent(self, event, ...)
 	local func = self[event]
+
 	if func then
 		func(self, ...)
 	end
@@ -183,6 +199,7 @@ end
 
 local function Button_OnUpdate(self, elapsed)
 	self.updateElapsed = (self.updateElapsed or 0) + elapsed
+
 	if self.updateElapsed > TEXT_REFRESH then
 		self.updateElapsed = 0
 		Button_UpdateText(self)
@@ -191,14 +208,17 @@ local function Button_OnUpdate(self, elapsed)
 end
 
 local function GetSpellData(self, data, ...)
+
 	if type(data) == "number" then
 		local id = data
 		data = self.spellCache[id]
+
 		if not data then
 			data = addon:BuildSpellList(nil, id, ...)
 			self.spellCache[id] = data
 		end
 	end
+
 	return type(data) == "table" and data or nil
 end
 
@@ -242,35 +262,46 @@ end
 
 -- 玩家单查GetPlayerAuraBySpellID, 其他单位一次循环; 同时匹配主buff和冲突buff, 不扫两遍
 local function SafeNum(v, default)
+
 	if issecretvalue and issecretvalue(v) then
 		return default
 	end
+
 	return v ~= nil and v or default
 end
 
 -- 光环受限时: 主buff、冲突buff各按法术三态查; 都没找到且其中有读不到的, 第5个返回值给true
 local function FindAuraRestricted(self, unit, spellID, mine)
 	local unknown
+
 	if spellID then
 		local expires, count, secret = addon:QueryUnitBuff(unit, spellID, mine)
+
 		if expires then
 			return expires, count
 		end
+
 		unknown = secret
 	end
+
 	local conflictsById = self.conflictsById
+
 	if conflictsById then
 		for cid in pairs(conflictsById) do
 			local expires, count, secret = addon:QueryUnitBuff(unit, cid, mine)
+
 			if expires then
 				local info = C_Spell.GetSpellInfo(cid)
+
 				return expires, count, cid, info and info.iconID
 			end
+
 			if secret then
 				unknown = true
 			end
 		end
 	end
+
 	if unknown then
 		return nil, nil, nil, nil, true
 	end
@@ -278,40 +309,48 @@ end
 
 local function Button_FindAura(self, unit, mine)
 	if not unit then return end
-
 	local spellID = addon:ResolveSpellID(self.auraName or self.spell)
+
 	if addon:AreAurasRestricted() then
 		return FindAuraRestricted(self, unit, spellID, mine)
 	end
+
 	local conflictsById = self.conflictsById
 
 	if unit == "player" then
 		if spellID then
 			local expires, count = addon:GetUnitBuffTimer("player", spellID, mine)
+
 			if expires then
 				return expires, count
 			end
 		end
+
 		if not conflictsById then return end
 		-- 主buff没查到, 只扫冲突buff
 		for i = 1, AURA_SCAN_MAX do
 			local auraData = C_UnitAuras.GetAuraDataByIndex("player", i, "HELPFUL")
 			if not auraData then break end
 			local auraSpellId = auraData.spellId
+
 			if issecretvalue and issecretvalue(auraSpellId) then
 				auraSpellId = nil
 			else
 				auraSpellId = tonumber(auraSpellId)
 			end
+
 			if auraSpellId and conflictsById[auraSpellId] then
 				local sourceUnit = auraData.sourceUnit
+
 				if not mine or (type(sourceUnit) == "string" and not (issecretvalue and issecretvalue(sourceUnit)) and sourceUnit == "player") then
 					local icon = auraData.icon
 					if issecretvalue and issecretvalue(icon) then icon = nil end
+
 					return SafeNum(auraData.expirationTime, 0), SafeNum(auraData.applications, 1), auraSpellId, icon
 				end
 			end
 		end
+
 		return
 	end
 
@@ -319,19 +358,24 @@ local function Button_FindAura(self, unit, mine)
 		local auraData = C_UnitAuras.GetAuraDataByIndex(unit, i, "HELPFUL")
 		if not auraData then break end
 		local auraSpellId = auraData.spellId
+
 		if issecretvalue and issecretvalue(auraSpellId) then
 			auraSpellId = nil
 		else
 			auraSpellId = tonumber(auraSpellId)
 		end
+
 		if auraSpellId and ((spellID and auraSpellId == spellID) or (conflictsById and conflictsById[auraSpellId])) then
 			local sourceUnit = auraData.sourceUnit
+
 			if not mine or (type(sourceUnit) == "string" and not (issecretvalue and issecretvalue(sourceUnit)) and sourceUnit == "player") then
 				if spellID and auraSpellId == spellID then
 					return SafeNum(auraData.expirationTime, 0), SafeNum(auraData.applications, 1)
 				end
+
 				local icon = auraData.icon
 				if issecretvalue and issecretvalue(icon) then icon = nil end
+
 				return SafeNum(auraData.expirationTime, 0), SafeNum(auraData.applications, 1), auraSpellId, icon
 			end
 		end
@@ -343,10 +387,13 @@ local function Button_OnEnable(self)
 	-- 不补的话图标、滚轮序号和左键绑的技能要重载才回来
 	local wasDisabled = self:GetAttribute("disabled")
 	self:SetAttribute("disabled", nil)
+
 	if type(self.OnValidate) ~= "function" or self:OnValidate() then
 		self:Show()
 	end
+
 	Button_InvokeMethod(self, "OnEnable", InCombatLockdown())
+
 	if wasDisabled and not InCombatLockdown() then
 		-- 先重建可滚轮列表(会把序号拨回1), 再把存档里的序号装回去
 		Button_InvokeMethod(self, "OnSpellUpdate", false)
@@ -362,18 +409,22 @@ local function Button_OnDisable(self)
 end
 
 local function Button_HookMethod(self, method, func)
+
 	if type(method) == "string" and type(func) == "function" then
 		local hook = self.prehookList[method]
+
 		if not hook then
 			hook = {}
 			self.prehookList[method] = hook
 		end
+
 		hook[func] = true
 	end
 end
 
 local function Button_SetConflictIcon(self, icon)
 	self.icon2:SetIcon(icon)
+
 	if icon then
 		self.icon2:SetAlpha(0.4)
 	end
@@ -384,10 +435,8 @@ local function Button_UpdateButton_163(self)
 	local gap = addon:GetSetting("gap")
 	-- 按钮尺寸: 10.0之后固定, 不再跟设置走
 	local iconsize = ICON_SIZE
-
 	self:SetAttribute('x-growth', growth)
 	self:SetAttribute('x-gap', gap)
-
 	self.icon:SetSize(iconsize, iconsize)
 	self.icon.border:SetSize(iconsize * 62 / 36, iconsize * 62 / 36)
 	self.icon.icon:SetSize(iconsize, iconsize)
@@ -403,23 +452,26 @@ local fake_icon2 = setmetatable({}, {
 		return noop
 	end,
 })
-
 -- 模板有依赖(data.others), 先装依赖再装自己; 同一个模板只装一次
 local function ApplyButtonTemplate(button, flagList, flag, applied)
 	if applied[flag] then return end
 	applied[flag] = true
 	local data = templates.GetRegisteredTemplate(flag)
 	if not data then return end
+
 	for other in pairs(data.others) do
 		if flagList[other] then
 			ApplyButtonTemplate(button, flagList, other, applied)
 		end
 	end
+
 	data.func(button)
 end
 
 local lastButton
+
 function templates.CreateActionButton(key, category, title, duration, ...)
+
 	if type(key) ~= "string" or addon:GetButton(key) then
 		return
 	end
@@ -450,25 +502,20 @@ function templates.CreateActionButton(key, category, title, duration, ...)
 		button:SetFrameRef("anchorButton", lastButton)
 		lastButton:SetFrameRef('banchorButton', button)
 	end
-	lastButton = button
 
+	lastButton = button
 	button:SetSize(ICON_SIZE, ICON_SIZE)
 	button:SetScale(1)
-
 	button:RegisterForDrag("LeftButton")
 	button:SetScript("OnDragStart", Button_OnDragStart)
 	button:SetScript("OnDragStop", Button_OnDragStop)
-
 	button.icon = templates.CreateIconFrame(button)
 	button.icon:SetPoint("LEFT", 4, 0)
-
 	button.icon2 = fake_icon2
-
 	button.text = button.icon:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmallRight")
 	button.text:SetPoint('TOP', 0, -1)
 	button.text:SetJustifyH'CENTER'
 	button.text:SetFont(STANDARD_TEXT_FONT, 12, 'OUTLINE')
-
 	button:SetScript("OnUpdate", Button_OnUpdate)
 	button:SetScript("OnEnable", Button_OnEnable)
 	button:SetScript("OnDisable", Button_OnDisable)
@@ -476,7 +523,6 @@ function templates.CreateActionButton(key, category, title, duration, ...)
 	button:SetScript("OnEnter", Button_OnEnter)
 	button:SetScript("OnLeave", Button_OnLeave)
 	button:HookScript("OnShow", Button_UpdateTimer)
-
 	button:SetAttribute("_onshow", [[
 		local anchor = self:GetFrameRef("anchorButton")
 		local growth = self:GetAttribute("x-growth")
@@ -515,7 +561,6 @@ function templates.CreateActionButton(key, category, title, duration, ...)
 			end
 		end
 	]])
-
 	button:SetAttribute("_onhide", [[
 		local growth = self:GetAttribute'x-growth'
 		local gap = self:GetAttribute'x-gap'
@@ -541,7 +586,6 @@ function templates.CreateActionButton(key, category, title, duration, ...)
 			b:SetPoint('CENTER', self:GetParent())
 		end
 	]])
-
 	button.Call = Button_Call
 	button.HookMethod = Button_HookMethod
 	button.InvokeMethod = Button_InvokeMethod
@@ -569,9 +613,9 @@ function templates.CreateActionButton(key, category, title, duration, ...)
 	button.RequireItem = templates.ButtonRequireItem
 	button.RequireGroup = templates.ButtonRequireGroup
 	button.RequireGroupSpell = templates.ButtonRequireGroupSpell
-
 	button.flagList = templates.ParseFlags(...)
 	local appliedTemplates = {}
+
 	for flag in pairs(button.flagList) do
 		ApplyButtonTemplate(button, button.flagList, flag, appliedTemplates)
 	end
@@ -583,18 +627,23 @@ function templates.CreateActionButton(key, category, title, duration, ...)
 end
 
 function addon:RefreshLiteBuffs()
+
 	if InCombatLockdown() then
 		U1Message("戰鬥中不能應用此設置, 請脫戰後重試")
+
 		return
 	end
+
 	for _, button in next, self.actionButtons do
 		button:__163_UpdateButton()
 	end
 end
 
 local function NormalizeFlag(flag)
+
 	if type(flag) == "string" then
 		flag = strtrim(strupper(flag))
+
 		if flag ~= "" then
 			return flag
 		end
@@ -603,31 +652,36 @@ end
 
 function templates.ParseFlags(...)
 	local flagList = {}
+
 	for i = 1, select("#", ...) do
 		local flag = NormalizeFlag(select(i, ...))
 		local data = templates.GetRegisteredTemplate(flag)
+
 		if data then
 			flagList[flag] = 1
+
 			for other in pairs(data.others) do
 				flagList[other] = 1
 			end
 		end
 	end
+
 	return flagList
 end
 
 local regTemplates = {}
 
 function templates.RegisterTemplate(flag, func, ...)
+
 	if type(flag) == "string" and type(func) == "function" then
 		flag = NormalizeFlag(flag)
 		if not flag then return end
-
 		local data = { func = func, others = {} }
 		regTemplates[flag] = data
 
 		for i = 1, select("#", ...) do
 			local other = NormalizeFlag(select(i, ...))
+
 			if other then
 				data.others[other] = 1
 			end
@@ -640,6 +694,7 @@ function templates.GetRegisteredTemplate(flag)
 end
 
 local function Button_OnTooltipRightText(self, tooltip, _, spell)
+
 	if spell then
 		tooltip:AddLine(L["right click"]..spell, 1, 1, 1, 1)
 	end

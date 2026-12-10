@@ -1,5 +1,6 @@
 local itemDisplay = 30
 local numTabs = 0
+
 local function InitDB()
 	itemDisplay = U1DB and U1DB.CloudyTradeSkillItemDisplay or itemDisplay
 end
@@ -24,39 +25,46 @@ f:RegisterEvent('PLAYER_LOGIN')
 	end
 
 	local offsetX, offsetY
+
 	local function resizeBar_OnMouseDown(self, button)
+
 		if (button == 'LeftButton') and not InCombatLockdown() and TradeSkillFrame then
 			offsetX = TradeSkillFrame:GetLeft()
 			offsetY = TradeSkillFrame:GetTop()
-
 			TradeSkillFrame:SetResizable(true)
 			TradeSkillFrame:SetMinResize(670, offsetY/2 + 100)
 			TradeSkillFrame:SetMaxResize(670, offsetY - 50)
 			TradeSkillFrame:StartSizing('BOTTOM')
 		end
 	end
+
 	local function resizeBar_OnMouseUp(self, button)
+
 		if (button == 'LeftButton') and not InCombatLockdown() and TradeSkillFrame then
 			TradeSkillFrame:StopMovingOrSizing()
 			TradeSkillFrame:SetResizable(false)
 			TradeSkillFrame:ClearAllPoints()
 			TradeSkillFrame:SetPoint('TOPLEFT', UIParent, 'BOTTOMLEFT', offsetX, offsetY)
-
 			local item = (TradeSkillFrame:GetHeight() - 96) / 16
 			itemDisplay = floor(item, 0.5)
+
             if U1DB then
                 U1DB.CloudyTradeSkillItemDisplay = itemDisplay
             end
+
 			updateSize()
 		end
 	end
 
 	local function resizeBar_OnEnter()
+
 		if not InCombatLockdown() then
 			SetCursor('CAST_CURSOR')
 		end
 	end
+
 	local function resizeBar_OnLeave()
+
 		if not InCombatLockdown() then
 			ResetCursor()
 		end
@@ -66,6 +74,7 @@ CoreDependCall("Blizzard_TradeSkillUI", function()
 
     if HybridScrollFrame_Update then
     hooksecurefunc('HybridScrollFrame_Update', function(self, ...)
+
         if TradeSkillFrame and self == TradeSkillFrame.RecipeList then
             if self.FilterBar and self.FilterBar:IsVisible() then
                 self:SetHeight(itemDisplay * 16 - 11)
@@ -82,28 +91,29 @@ CoreDependCall("Blizzard_TradeSkillUI", function()
         resizeBar:SetPoint("BOTTOMLEFT", TradeSkillFrame)
         resizeBar:SetPoint("BOTTOMRIGHT", TradeSkillFrame)
         resizeBar:SetHeight(16)
-
         resizeBar:SetScript('OnMouseDown', resizeBar_OnMouseDown)
         resizeBar:SetScript('OnMouseUp', resizeBar_OnMouseUp)
         resizeBar:SetScript('OnEnter', resizeBar_OnEnter)
         resizeBar:SetScript('OnLeave', resizeBar_OnLeave)
-
         updateSize()
-
         hooksecurefunc('ChatEdit_InsertLink', function(link)
+
             if link and TradeSkillFrame and TradeSkillFrame:IsShown() and TradeSkillFrame.SearchBox then
                 local text = strmatch(link, '|h%[(.+)%]|h|r')
+
                 if text then
                     text = strmatch(text, ':%s(.+)') or text
                     TradeSkillFrame.SearchBox:SetText(text:lower())
                 end
             end
         end)
+
         TradeSkillFrame.SearchBox:SetWidth(205)
 
         if C_TradeSkillUI and C_TradeSkillUI.GetRecipeLink then
             local getRecipe = C_TradeSkillUI.GetRecipeLink
             C_TradeSkillUI.GetRecipeLink = function(link)
+
                 if link and (link ~= '') then
                     return getRecipe(link)
                 end
@@ -113,6 +123,7 @@ CoreDependCall("Blizzard_TradeSkillUI", function()
 end)
 
 f:SetScript('OnEvent', function(self, event, ...)
+
 	if (event == 'PLAYER_LOGIN') then
 		InitDB()
 		if TradeSkillFrame then updateSize() end

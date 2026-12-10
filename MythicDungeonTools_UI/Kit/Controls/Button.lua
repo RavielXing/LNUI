@@ -1,7 +1,6 @@
 local _, MDT = ...
 local UI = MDT.UI
 local Theme, Fonts = UI.Theme, UI.Fonts
-
 local ICON_SIZE = 14
 local GLYPH_SIZE = 8
 
@@ -10,21 +9,26 @@ local function arrange(self)
   local pad = props.variant == "icon" and 0 or Theme.Space("md")
   local left = pad
   self.kitIcon:ClearAllPoints()
+
   if props.icon then
     local size = props.iconSize or ICON_SIZE
     self.kitIcon:SetSize(size, size)
     local iconOnly = props.variant == "icon" or (props.text == nil or props.text == "") and not props.chevron
+
     if iconOnly then
       self.kitIcon:SetPoint("CENTER", self, "CENTER", 0, 0)
     else
       self.kitIcon:SetPoint("LEFT", self, "LEFT", left, 0)
       left = left + size + Theme.Space("sm")
     end
+
     self.kitIcon:Show()
   else
     self.kitIcon:Hide()
   end
+
   local right = pad
+
   if props.chevron then
     self.kitChevron:SetPoint("RIGHT", self, "RIGHT", -pad, 0)
     self.kitChevron:Show()
@@ -32,6 +36,7 @@ local function arrange(self)
   else
     self.kitChevron:Hide()
   end
+
   self.kitLabel:ClearAllPoints()
   self.kitLabel:SetPoint("LEFT", self, "LEFT", left, 0)
   self.kitLabel:SetPoint("RIGHT", self, "RIGHT", -right, 0)
@@ -41,18 +46,21 @@ end
 
 local function onClick(self, button)
   if self.kitProps.disabled then return end
+
   if button == "RightButton" then
     self:Emit("onRightClick", self)
+
     return
   end
+
   local menu = self.kitProps.menu
   if menu then UI.Menu.Open({ anchor = self, items = menu, onClose = self.kitProps.onMenuClose }) end
   self:Emit("onClick", self, button)
 end
 
 local Methods = {}
-function Methods:GetText() return self.kitProps.text end
 
+function Methods:GetText() return self.kitProps.text end
 UI.Define({
   name = "Button", frameType = "Button", mixins = { UI.Mixins.Skinned, Methods },
   props = {
@@ -88,6 +96,7 @@ UI.Define({
     self.kitOnRepaint = function(button, row)
       button.kitChevron:SetColor(row.text)
       local iconColor = button.kitProps.iconColor
+
       if iconColor == false then
         button.kitIcon:SetVertexColor(1, 1, 1, 1)
       else
@@ -95,6 +104,7 @@ UI.Define({
       end
     end
   end,
+
   Measure = function(self)
     local props = self.kitProps
     local height = Theme.Size("md")
@@ -102,10 +112,10 @@ UI.Define({
     local width = Theme.Space("md") * 2 + self.kitLabel:GetUnboundedStringWidth()
     if props.icon then width = width + (props.iconSize or ICON_SIZE) + Theme.Space("sm") end
     if props.chevron then width = width + GLYPH_SIZE + Theme.Space("sm") end
+
     return math.ceil(width), height
   end,
 })
-
 local CLOSE_SIZE, CLOSE_ICON_SIZE = 24, 17
 
 function UI.CloseButton(parent, spec)

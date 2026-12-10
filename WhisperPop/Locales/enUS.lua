@@ -1,5 +1,4 @@
 local _, addon = ...
-
 addon.L = {
 	["title"] = "WhisperPop",
 	["opt nav general"] = "General",

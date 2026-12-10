@@ -1,23 +1,16 @@
-
 local ADDON_NAME, ns = ...
 local L = ns.locale
-
 local Rare = ns.node.Rare
 local Safari = ns.node.Safari
-
 local Transmog = ns.reward.Transmog
-
 local POI = ns.poi.POI
-
 local map = ns.Map({id = 78, settings = true})
-
 map.nodes[32007860] = Rare({
     id = 6583,
     rewards = {
         Transmog({item = 45052, type = L['leather']})
     }
 })
-
 map.nodes[48204860] = Safari.AshLizard({
     pois = {
         POI({
@@ -33,7 +26,6 @@ map.nodes[48204860] = Safari.AshLizard({
         })
     }
 })
-
 map.nodes[64006520] = Safari.Beetle({
     pois = {
         POI({
@@ -51,7 +43,6 @@ map.nodes[64006520] = Safari.Beetle({
         })
     }
 })
-
 map.nodes[48402460] = Safari.Cockroach({
     pois = {
         POI({
@@ -61,7 +52,6 @@ map.nodes[48402460] = Safari.Cockroach({
         })
     }
 })
-
 map.nodes[36606300] = Safari.DiemetradonHatchling({
     pois = {
         POI({
@@ -80,7 +70,6 @@ map.nodes[36606300] = Safari.DiemetradonHatchling({
         })
     }
 })
-
 map.nodes[66205840] = Safari.EmeraldBoa({
     pois = {
         POI({
@@ -106,7 +95,6 @@ map.nodes[66205840] = Safari.EmeraldBoa({
         })
     }
 })
-
 map.nodes[51805420] = Safari.FireBeetle({
     pois = {
         POI({
@@ -116,7 +104,6 @@ map.nodes[51805420] = Safari.FireBeetle({
         })
     }
 })
-
 map.nodes[47402000] = Safari.LongTailedMole({
     pois = {
         POI({
@@ -125,7 +112,6 @@ map.nodes[47402000] = Safari.LongTailedMole({
         })
     }
 })
-
 map.nodes[67207020] = Safari.Parrot({
     pois = {
         POI({
@@ -139,11 +125,9 @@ map.nodes[67207020] = Safari.Parrot({
         })
     }
 })
-
 map.nodes[34202860] = Safari.SilkyMoth({
     pois = {POI({30203060, 34202860, 47402860})}
 })
-
 map.nodes[68604700] = Safari.SpottedBellFrog({
     pois = {
         POI({
@@ -164,7 +148,6 @@ map.nodes[68604700] = Safari.SpottedBellFrog({
         })
     }
 })
-
 map.nodes[58605320] = Safari.TreePython({
     pois = {
         POI({

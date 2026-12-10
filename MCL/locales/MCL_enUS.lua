@@ -1,10 +1,7 @@
 local MCL, core = ...
 local AceLocale = LibStub("AceLocale-3.0")
-
-
-
-
 local L = AceLocale:NewLocale("MCL", "enUS", true, true)
+
 if L then
     L["12.0.5 - What's New?"] = "12.0.5 - What's New?"
     L["12.0.7 - What's New?"] = "12.0.7 - What's New?"
@@ -40,7 +37,6 @@ if L then
     L["Challenge Mode"] = "Challenge Mode"
     L["Class"] = "Class"
     L["Classic"] = "Classic"
-    
     L["Forever"] = "Forever"
     L["Devilsaurs"] = "Devilsaurs"
     L["Warden Sabers"] = "Warden Sabers"
@@ -225,8 +221,6 @@ if L then
     L["Haranir"] = "Haranir"
     L["Showdowns"] = "Showdowns"
     L["Midsummer Fire Festival"] = "Midsummer Fire Festival"
-
-    
     L["Ctrl + Right Click to pin uncollected mounts"] = "Ctrl + Right Click to pin/unpin mounts"
     L["Mount Collection Log Settings"] = "Mount Collection Log Settings"
     L["Main Window Options"] = "Main Window Options"
@@ -287,8 +281,6 @@ if L then
     L["How to Use Pinned Mounts"] = "How to Use Pinned Mounts"
     L["Pin Instructions"] = "• Right-click any mount icon to pin/unpin it\n• Pinned mounts will appear in this tab for quick access\n• Use pinned mounts to track your favorites or goals\n• Pin icon appears on mount when pinned\n• Pinned mounts are saved across sessions"
     L["Pin Instructions Text"] = "|cffFF8800|TInterface\\GossipFrame\\AvailableQuestIcon:0:0:0:0:32:32:0:32:0:32|t Ctrl + Right Click|r to pin/unpin mounts"
-    
-    
     L["Settings"] = "Settings"
     L["Theme"] = "Theme"
     L["Display Options"] = "Display Options"
@@ -316,8 +308,6 @@ if L then
     L["Show Child-Map Mounts"] = "Show Child-Map Mounts"
     L["Map Pin Size:"] = "Map Pin Size:"
     L["About"] = "About"
-
-    
     L["Collection Toast"] = "Collection Toast"
     L["Toast Sound"] = "Toast Sound"
     L["Unlock Toast Position"] = "Unlock Toast Position"
@@ -340,8 +330,6 @@ if L then
     L["Section Complete Sound"] = "Section Complete Sound"
     L["mounts collected"] = "mounts collected"
     L["Legendary!"] = "Legendary!"
-
-    
     L["Source:"] = "Source:"
     L["Drop Rate:"] = "Drop Rate:"
     L["NPC:"] = "NPC:"
@@ -349,26 +337,18 @@ if L then
     L["Coords:"] = "Coords:"
     L["Attempts:"] = "Attempts:"
     L["Faction:"] = "Faction:"
-
-    
     L["Current Zone"] = "Current Zone"
     L["Waypoint"] = "Waypoint"
     L["collected"] = "collected"
     L["Attempts"] = "Attempts"
     L["No drop mounts found for this zone."] = "No Rarity mounts found for this zone."
-
-    
     L["Zone Alert"] = "Zone Alert"
     L["Zone Alert Toast"] = "Zone Alert Toast"
     L["more"] = "more"
-
-    
     L["Simple Armory"] = "Simple Armory"
     L["Copy your Simple Armory profile link"] = "Copy your Simple Armory profile link"
     L["Data for Azeroth"] = "Data for Azeroth"
     L["Copy your Data for Azeroth profile link"] = "Copy your Data for Azeroth profile link"
-
-    
     L["Sort:"] = "Sort:"
     L["Default"] = "Default"
     L["Name A-Z"] = "Name A-Z"
@@ -380,8 +360,6 @@ if L then
     L["Filter Collected"] = "Filter Collected"
     L["Currently hiding collected mounts.\nClick to show all mounts."] = "Currently hiding collected mounts.\nClick to show all mounts."
     L["Currently showing all mounts.\nClick to hide collected mounts."] = "Currently showing all mounts.\nClick to hide collected mounts."
-
-    
     L["Report Issue"] = "Report Issue"
     L["Report a missing or incorrect mount"] = "Report a missing or incorrect mount"
     L["Report"] = "Report"
@@ -390,13 +368,9 @@ if L then
     L["Wowhead"] = "Wowhead"
     L["Click to copy Wowhead URL"] = "Click to copy Wowhead URL"
     L["Click to copy"] = "Click to copy"
-
-    
     L["Reputation Mounts"] = "Reputation Mounts"
     L["Can Afford"] = "Can Afford"
     L["Only show mounts you have the currency/gold to purchase right now."] = "Only show mounts you have the currency/gold to purchase right now."
-
-    
     L["About MCL"] = "About MCL"
     L["Version:"] = "Version:"
     L["Data Disclaimer"] = "Data Disclaimer"
@@ -406,8 +380,6 @@ if L then
     L["Credits"] = "Credits"
     L["CREDITS_BODY"] = "Created by |cFF1FB7EBCamyam|r\n\nData sourced from Wowhead, wago.tools, and community contributions.\nThank you to everyone who has submitted corrections and reports!"
     L["LibSharedMedia not available"] = "LibSharedMedia not available"
-
-    
     L["%s\nwants to compare mount collections."] = "%s\nwants to compare mount collections."
     L["Auto-declining in %ds"] = "Auto-declining in %ds"
     L["Select a player to compare with:"] = "Select a player to compare with:"
@@ -424,8 +396,6 @@ if L then
     L["Declined"] = "Declined"
     L["%s declined the compare request."] = "%s declined the compare request."
     L["%s did not respond.\nThey may not have the compare feature."] = "%s did not respond.\nThey may not have the compare feature."
-
-    
     L["Mount information not available"] = "Mount information not available"
     L["Instructions"] = "Instructions"
     L["Collapse Instructions"] = "Collapse Instructions"
@@ -439,8 +409,6 @@ if L then
     L["Cost:"] = "Cost:"
     L["LMB: rotate | RMB: pan | Scroll: zoom | MMB: reset"] = "LMB: rotate | RMB: pan | Scroll: zoom | MMB: reset"
     L["3D Model not available"] = "3D Model not available"
-
-    
     L["MCL Zone Mounts"] = "MCL Zone Mounts"
     L["Open the World Map to a zone."] = "Open the World Map to a zone."
     L["No mounts found for this zone."] = "No mounts found for this zone."
@@ -448,12 +416,8 @@ if L then
     L["Preview"] = "Preview"
     L["Collapse"] = "Collapse"
     L["MCL - Mount Details"] = "MCL  -  Mount Details"
-
-    
     L["Collected"] = "Collected"
     L["Not Collected"] = "Not Collected"
-
-    
     L["MCL Guide"] = "MCL Guide"
     L["%s mount(s) in zone"] = "%s mount(s) in zone"
     L["Click to collapse"] = "Click to collapse"
@@ -474,9 +438,6 @@ if L then
     L["Ctrl+Click to preview"] = "Ctrl+Click to preview"
     L["ON"] = "ON"
     L["OFF"] = "OFF"
-
-
-    
     L["No affordable mounts found. Uncheck 'Can Afford' to see all unlocked mounts."] = "No affordable mounts found. Uncheck 'Can Afford' to see all unlocked mounts."
     L["No unlocked uncollected reputation mounts found."] = "No unlocked uncollected reputation mounts found."
     L["%d unlocked uncollected"] = "%d unlocked uncollected"
@@ -492,8 +453,6 @@ if L then
     L["Unknown Item"] = "Unknown Item"
     L["%d result"] = "%d result"
     L["%d results"] = "%d results"
-
-    
     L["Compare"] = "Compare"
     L["Compare Collections"] = "Compare Collections"
     L["Compare your mount collection with a party or raid member"] = "Compare your mount collection with a party or raid member"
@@ -506,8 +465,6 @@ if L then
     L["Requesting"] = "Requesting"
     L["Waiting for %s to respond"] = "Waiting for %s to respond"
     L["Receiving data from %s (%s)"] = "Receiving data from %s (%s)"
-
-    
     L["Ctrl+C:"] = "Ctrl+C:"
     L["Mount off requires a target"] = "Mount off requires a target"
     L["Click to view achievement"] = "Click to view achievement"
@@ -516,13 +473,9 @@ if L then
     L["In progress"] = "In progress"
     L["(Done)"] = "(Done)"
     L["(Completed)"] = "(Completed)"
-
-    
     L["Mount Collection – Party Check"] = "Mount Collection – Party Check"
     L["No other MCL users responded."] = "No other MCL users responded."
     L["Scanning group for MCL users..."] = "Scanning group for MCL users..."
-
-    
     L["MCL_HELP_HEADER"] = "Mount Collection Log Commands:"
     L["MCL_HELP_SHOW"] = "Shows your mount collection log"
     L["MCL_HELP_ICON"] = "Toggles the minimap icon"
@@ -532,13 +485,9 @@ if L then
     L["MCL_HELP_COMPARE_CLEAR"] = "Exit comparison mode"
     L["MCL_HELP_HELP"] = "Shows commands"
     L["MCL_SEARCH_FOUND"] = "Found '%s' in %s > %s"
-
-    
     L["[MCL] Mount data not fully loaded"] = "[MCL] Mount data not fully loaded"
     L["Try reloading UI or restarting game"] = "Try reloading UI or restarting game"
     L["[MCL] Mount data not available"] = "[MCL] Mount data not available"
-
-    
     L["MCL  -  %s"] = "MCL  -  %s"
     L["Left-click: Open mount details"] = "Left-click: Open mount details"
     L["Right-click: Set waypoint"] = "Right-click: Set waypoint"
@@ -546,8 +495,6 @@ if L then
     L["MCL_GUIDE_PANEL_WILL_SHOW"] = "Panel will show when you open the map."
     L["MCL_GUIDE_PANEL_ENABLED"] = "Panel enabled -- open your map to see it."
     L["MCL_GUIDE_PANEL_HIDDEN"] = "Panel hidden."
-
-    
     L["Source"] = "Source"
     L["Drop Chance"] = "Drop Chance"
     L["(rare!)"] = "(rare!)"
@@ -633,8 +580,6 @@ if L then
     L["Mount"] = "Mount"
     L["Spell"] = "Spell"
     L["Item"] = "Item"
-
-    
     L["Hated"] = "Hated"
     L["Hostile"] = "Hostile"
     L["Unfriendly"] = "Unfriendly"
@@ -654,8 +599,6 @@ if L then
     L["Friendship:"] = "Friendship:"
     L["Renown:"] = "Renown:"
     L["Reputation:"] = "Reputation:"
-
-    
     L["Rare / NPC Drop"] = "Rare / NPC Drop"
     L["Boss Drop"] = "Boss Drop"
     L["Zone Drop"] = "Zone Drop"
@@ -691,7 +634,6 @@ if L then
     L["Achievement Reward"] = "Achievement Reward"
     L["%s Reward"] = "%s Reward"
     L["Item %d"] = "Item %d"
-    
     L["January"] = "January"
     L["February"] = "February"
     L["March"] = "March"
@@ -704,16 +646,12 @@ if L then
     L["October"] = "October"
     L["November"] = "November"
     L["December"] = "December"
-
-    
     L["Heroic"] = "Heroic"
     L["Normal"] = "Normal"
     L["Mythic"] = "Mythic"
     L["LFR"] = "LFR"
     L["Mythic+"] = "Mythic+"
     L["TW Raid"] = "TW Raid"
-
-    
     L["Dragon Isles"] = "Dragon Isles"
     L["Khaz Algar"] = "Khaz Algar"
     L["Kul Tiras / Zandalar"] = "Kul Tiras / Zandalar"
@@ -727,8 +665,6 @@ if L then
     L["Holiday Event"] = "Holiday Event"
     L["Promotional"] = "Promotional"
     L["Various"] = "Various"
-
-    
     L["Gold"] = "Gold"
     L["Conquest"] = "Conquest"
     L["Residual Memories"] = "Residual Memories"

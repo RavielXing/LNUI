@@ -1,20 +1,19 @@
 -- 日曆Frame
-
 local _, Addon = ...
-
 local Calendar = Addon.Calendar
 local TradeLog = Addon.TradeLog
 local L = Addon.L
 local AvailableDate = {}
-
 -- 辅助函数：解析日期字符串为年、月、日
 local function ParseDate(dateStr)
     local year, month, day = strsplit("-", dateStr or "")
+
     return year, month, day
 end
 
 -- 辅助函数：获取指定月份的最后一天
 local function GetEndDayOfMonth(year, month)
+
     if month == 2 then
         if (year % 4 == 0 and year % 100 ~= 0) or year % 400 == 0 then
             return 29 -- 闰年二月有29天
@@ -35,18 +34,22 @@ function Addon:GetAvailableDate(IsFirst)
 
     if #TradeLog > 0 then
         local lastValidYear, lastValidMonth, lastValidDay
+
         for i = 1, #TradeLog do
             local entry = TradeLog[i]
             -- 檢查是否符合過濾條件
             if not filterName or entry.PlayerName == filterName then
                 local year, month, day = ParseDate(entry.Date)
+
                 if year and month and day then
                     if not AvailableDate[year] then
                         AvailableDate[year] = {}
                     end
+
                     if not AvailableDate[year][month] then
                         AvailableDate[year][month] = {}
                     end
+
                     AvailableDate[year][month][day] = true
                     lastValidYear, lastValidMonth, lastValidDay = year, month, day
                 end
@@ -97,6 +100,7 @@ local function CreateDateButton(index)
     b.texture = b:CreateTexture()
     b.texture:SetAllPoints(b)
     b:SetSize(40, 30)
+
     return b
 end
 
@@ -120,15 +124,19 @@ function Calendar:Initialize()
     f:SetMovable(true)
     f:RegisterForDrag("LeftButton")
     f:SetScript("OnDragStart", function(self)
+
         if not InCombatLockdown() then
             f:StartMoving()
         end
     end)
+
     f:SetScript("OnDragStop", function(self)
         f:StopMovingOrSizing()
     end)
+
     f:SetPropagateKeyboardInput(false)
     f:SetScript("OnKeyDown", function(self, key)
+
         if key == "ESCAPE" then
             f:SetPropagateKeyboardInput(false)
             f:Hide()
@@ -136,6 +144,7 @@ function Calendar:Initialize()
             f:SetPropagateKeyboardInput(true)
         end
     end)
+
     f:Hide()
 	self.background = f
     do -- 创建框体标题栏纹理
@@ -152,21 +161,23 @@ function Calendar:Initialize()
         t:SetPoint("TOP", f.texture, 0, -14)
         self.title = t
     end
+
     Addon:GetAvailableDate(true)
     do -- 年份下拉菜單
         local d = CreateFrame("Frame", nil, f, "UIDropDownMenuTemplate")
         local t = f:CreateFontString(nil, "ARTWORK", "GameFontNormalSmallLeft")
         t:SetText(L["Year"])
         t:SetPoint("LEFT", d, "LEFT", -25, 2)
-
         UIDropDownMenu_Initialize(d, function(self)
             local years = {}
+
             for k in pairs(AvailableDate) do
                 table.insert(years, k)
             end
-            table.sort(years, function(a, b) return tonumber(a) > tonumber(b) end) -- 降序排列年份
 
+            table.sort(years, function(a, b) return tonumber(a) > tonumber(b) end) -- 降序排列年份
             local info = UIDropDownMenu_CreateInfo()
+
             for i = 1, #years do
                 info.text = years[i]
                 info.value = years[i]
@@ -176,13 +187,16 @@ function Calendar:Initialize()
                     CloseDropDownMenus()
                     Addon:RefreshCalendar()
                 end
+
                 info.checked = (Addon.SetYear == years[i])
                 UIDropDownMenu_AddButton(info)
             end
         end)
+
         d:SetScript("OnShow", function(self)
             UIDropDownMenu_SetText(self, Addon.SetYear)
         end)
+
         UIDropDownMenu_JustifyText(d, "CENTER")
         UIDropDownMenu_SetWidth(d, 70)
         UIDropDownMenu_SetButtonWidth(d, 70)
@@ -194,13 +208,12 @@ function Calendar:Initialize()
         local t = f:CreateFontString(nil, "ARTWORK", "GameFontNormalSmallLeft")
         t:SetText(L["Month"])
         t:SetPoint("LEFT", d, "LEFT", -35, 2)
-
         local value = {1,2,3,4,5,6,7,8,9,10,11,12,}
         local text = {"01","02","03","04","05","06","07","08","09","10","11","12",}
-
         UIDropDownMenu_Initialize(d, function(self)
             local info = UIDropDownMenu_CreateInfo()
             d.text = text
+
             for i = 1, #text do
                 info.text = text[i]
                 info.value = value[i]
@@ -210,16 +223,20 @@ function Calendar:Initialize()
                     CloseDropDownMenus()
                     Addon:RefreshCalendar()
                 end
+
                 info.arg1, info.arg2 = d, value[i]
                 UIDropDownMenu_AddButton(info)
             end
         end)
+
         d.SetValue = function(v)
             Addon.SetMonth = text[v]
         end
+
         d:SetScript("OnShow", function(self)
             UIDropDownMenu_SetText(self, Addon.SetMonth)
         end)
+
         UIDropDownMenu_JustifyText(d, "CENTER")
         UIDropDownMenu_SetWidth(d, 55)
         UIDropDownMenu_SetButtonWidth(d, 55)
@@ -247,11 +264,13 @@ function Calendar:Initialize()
             Addon.Output.dropdowntitle:Show()
 			Addon.Output.dropdownlist:Show()
 			Addon.Output.dropdownbutton:Show()
+
             if Addon.Config.OnlyThisCharacter then
                 Addon:PrintTradeLog(Addon.Config.Mode, Addon.Config.SelectName)
             else
                 Addon:PrintTradeLog(Addon.Config.Mode, nil)
             end
+
 			Addon:GetAvailableDate(false)
 			Addon.Calendar.background:Show()
 			Addon:RefreshCalendar()
@@ -263,6 +282,7 @@ function Calendar:Initialize()
                 ["Text"] = {L["Sun"], L["Mon"], L["Tue"], L["Wed"], L["Thu"], L["Fri"], L["Sat"],},
                 ["Button"] = {},
             }
+
             for i = 1, 7 do
                 table.insert(Week.Button, CreateDateButton(Week.Text[i]))
                 Week.Button[i]:SetText(Week.Text[i])
@@ -270,16 +290,20 @@ function Calendar:Initialize()
                 Week.Button[i]:Disable()
             end
         end
+
         Calendar.Days = {}
+
         for i = 1, 42 do
             table.insert(Calendar.Days, CreateDateButton(i))
         end
+
         for i = 1, 6 do
             for j = 1, 7 do
                 Calendar.Days[(i-1)*7+j]:SetPoint("TOP", f, -120+(j-1)*40, -90-(i-1)*30)
                 Calendar.Days[(i-1)*7+j]:Disable()
             end
         end
+
         Addon:RefreshCalendar()
     end
 end

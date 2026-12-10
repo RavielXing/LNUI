@@ -1,50 +1,27 @@
---------------------------------------------------------------------------------
--- Drag - Moving a bar with the mouse
---------------------------------------------------------------------------------
-
 local _, Addon = ...
 local ParentAddon = Addon:GetParent()
-
 local DragMixin = {}
-
--- what the shell tells a drag from a nudge by
 DragMixin.isDrag = true
 
---------------------------------------------------------------------------------
--- Lifecycle
---------------------------------------------------------------------------------
-
--- barSnapshot: the dragged bar's, freshly read, as are the barSnapshots it
--- can snap to. snapGuides: ShowDrag and HideDrag. shell: MarkDirty,
--- ShowFeedback and OnGestureEnded
 function DragMixin:Init(barSnapshot, barSnapshots, snapGuides, shell)
     local bar = barSnapshot.bar
-
     self.bar = bar
     self.barSnapshot = barSnapshot
     self.snapGuides = snapGuides
     self.shell = shell
     self.startLeft = bar:GetLeft()
     self.startBottom = bar:GetBottom()
-
-    -- the bar leaves its group on its first real move, not on mouse down, so
-    -- a click on a docked bar doesn't split it for a frame
     self.moved = false
-
-    -- what Update last saw, so it only solves on a change
     self.cursorX = nil
     self.cursorY = nil
     self.skipSnap = nil
-
     self.targets = Addon.BarSnapshots:GetDragTargets(barSnapshots, barSnapshot)
     self:LoadSnapLines()
     self.rect = {}
     self.snap = {}
-
     bar:StartMoving()
 end
 
--- from the shell's clock
 function DragMixin:Update()
     local x, y = GetCursorPosition()
     local skipSnap = Addon.InputHandlerMixin:IsSkipSnapHeld()
@@ -67,15 +44,11 @@ function DragMixin:Update()
     end
 
     local snap = self:GetSnap()
-
     self.snapGuides:ShowDrag(self.barSnapshot, snap, self:GetPositionText(snap))
 end
 
--- StopMovingOrSizing re-anchors even a bar that was only clicked, so that
--- one gets its placement back. there's no cancel: combat drops it too
 function DragMixin:Finish()
     local bar = self.bar
-
     self.snapGuides:HideDrag()
     bar:StopMovingOrSizing()
 
@@ -89,20 +62,14 @@ function DragMixin:Finish()
     self.shell:OnGestureEnded(self)
 end
 
---------------------------------------------------------------------------------
--- Snapping
---------------------------------------------------------------------------------
-
 function DragMixin:HasMoved()
     local bar = self.bar
 
     return bar:GetLeft() ~= self.startLeft or bar:GetBottom() ~= self.startBottom
 end
 
--- the screen's lines, and the grid's while it's shown, as they're drawn
 function DragMixin:LoadSnapLines()
     local width, height = Addon:GetScreenPixelSize()
-
     self.screenLines = Addon.AlignmentGrid:GetScreenLines(width, height)
 
     if ParentAddon:GetAlignmentGridEnabled() then
@@ -112,19 +79,19 @@ function DragMixin:LoadSnapLines()
     end
 end
 
--- where the bar would snap to, or nothing to drop it where it is
 function DragMixin:GetSnap()
+
     if not ParentAddon:Sticky() or Addon.InputHandlerMixin:IsSkipSnapHeld() then
         return
     end
 
     local left, bottom, width, height = self.bar:GetPixelRect()
+
     if not left then
         return
     end
 
     local rect = self.rect
-
     rect.left = left
     rect.bottom = bottom
     rect.width = width
@@ -140,8 +107,6 @@ function DragMixin:GetSnap()
     )
 end
 
--- where it would land, from the screen's top left. a snap comes from
--- GetSnap, which read the bar's rect
 function DragMixin:GetPositionText(snap)
     local bar = self.bar
 
@@ -153,9 +118,5 @@ function DragMixin:GetPositionText(snap)
 
     return Addon:FormatPositionText(Round(snap.left), Round(parentHeight - (snap.bottom + self.rect.height)))
 end
-
---------------------------------------------------------------------------------
--- Exports
---------------------------------------------------------------------------------
 
 Addon.DragMixin = DragMixin

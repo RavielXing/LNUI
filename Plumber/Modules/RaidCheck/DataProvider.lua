@@ -1,11 +1,8 @@
 local _, addon = ...
-
 local RaidCheck = {};
 addon.RaidCheck = RaidCheck;
-
 local DataProvider = {};
 RaidCheck.DataProvider = DataProvider;
-
 local GetDungeonDifficultyID = GetDungeonDifficultyID;
 local GetRaidDifficultyID = GetRaidDifficultyID;
 local GetLegacyRaidDifficultyID = GetLegacyRaidDifficultyID;

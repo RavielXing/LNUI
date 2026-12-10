@@ -1,31 +1,22 @@
-
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local Group = ns.Group
 local L = ns.locale
-
 local Collectible = ns.node.Collectible
-
 local Achievement = ns.reward.Achievement
 local Mount = ns.reward.Mount
 local Transmog = ns.reward.Transmog
-
 ns.expansion = 5
-
 ns.groups.KROSHIK = Group('kroshik', 458255, {defaults = ns.GROUP_HIDDEN})
 ns.groups.LOREWALKER = Group('lorewalker', 645218, {defaults = ns.GROUP_HIDDEN})
-
 ns.groups.SQUIRRELS = Group('squirrels', 237182, {defaults = ns.GROUP_HIDDEN})
-
 ns.node.Squirrel = Class('Squirrel', Collectible, {
     group = ns.groups.SQUIRRELS,
     icon = 237182,
     note = L['squirrels_note']
 })
-
 ns.node.Lorewalker = Class('Lorewalker', Collectible,
     {icon = 645218, group = ns.groups.LOREWALKER})
-
 local WORLD_BOSS_ENCOUNTER_IDS = {
     [691] = {
         Achievement({id = 6480}),
@@ -85,5 +76,4 @@ local WORLD_BOSS_ENCOUNTER_IDS = {
     [860] = {Achievement({id = 8535, criteria = 23746})},
     [861] = {Achievement({id = 8533})}
 }
-
 ns.hooks.encounter.Add(nil, WORLD_BOSS_ENCOUNTER_IDS)

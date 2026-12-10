@@ -1,10 +1,9 @@
----@class addonTablePlatynator
 local addonTable = select(2, ...)
-
 addonTable.Display.SoftTargetHighlightMixin = {}
 
 function addonTable.Display.SoftTargetHighlightMixin:SetUnit(unit)
   self.unit = unit
+
   if unit then
     self:ApplyTarget()
     addonTable.Cache:RegisterCallback(unit, "softTarget", function()

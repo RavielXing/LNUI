@@ -14,10 +14,11 @@ do
 
 		for tab=2, GetNumSpellTabs() do
 			local offset = select(3, GetSpellTabInfo(tab))
+
 			for i=1, offset do
 				self.tooltip:SetSpell(i + offset, tab)
-
 				local spellName, spellID = self.tooltip:GetSpell()
+
 				if( spellName ) then
 					playerSpells[spellID] = true
 				end
@@ -34,7 +35,6 @@ do
 			frame:RegisterEvent("SPELLS_CHANGED")
 			frame:SetScript("OnEvent", loadPlayerSpells)
 			frame.tooltip = self.tooltip
-
 			loadPlayerSpells(frame)
 		end
 

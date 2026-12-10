@@ -1,11 +1,15 @@
 function Auctionator.Utilities.BasicDBKeyFromLink(itemLink)
+
   if itemLink ~= nil then
     local _, _, itemString = string.find(itemLink, "^|c%w+:?|H(.+)|h%[.*%]")
+
     if itemString == nil and string.find(itemLink, "^item") then
       itemString = itemLink
     end
+
     if itemString ~= nil then
       local linkType, itemId, _, _, _, _, _, _, _ = strsplit(":", itemString)
+
       if linkType == "battlepet" then
         return "p:"..itemId;
       elseif linkType == "item" then
@@ -13,11 +17,13 @@ function Auctionator.Utilities.BasicDBKeyFromLink(itemLink)
       end
     end
   end
+
   return nil
 end
 
 local function IsGear(itemLink)
   local classType = select(6, C_Item.GetItemInfoInstant(itemLink))
+
   return classType ~= nil and Auctionator.Utilities.IsEquipment(classType)
 end
 
@@ -26,6 +32,7 @@ function Auctionator.Utilities.DBKeyFromLink(itemLink, callback)
 
   if basicKey == nil then
     callback({})
+
     return
   end
 
@@ -34,6 +41,7 @@ function Auctionator.Utilities.DBKeyFromLink(itemLink, callback)
       local suffix = tonumber((itemLink:match("item:.-:.-:.-:.-:.-:.-:(.-):")))
       local suffixStringID = Auctionator.Utilities.SuffixIDToSuffixStringID[suffix]
       local suffixString = Auctionator.Utilities.SuffixStringIDTOSuffixString[suffixStringID]
+
       if suffixString then
         callback({"gr:" .. basicKey .. ":" .. suffixString, basicKey})
       else
@@ -41,25 +49,31 @@ function Auctionator.Utilities.DBKeyFromLink(itemLink, callback)
       end
     else
       local item = Item:CreateFromItemLink(itemLink)
+
       if item:IsItemEmpty() then
         callback({})
+
         return
       end
 
       item:ContinueOnItemLoad(function()
+
         if Auctionator.Constants.IsForever then
           local name = C_Item.GetItemNameByID(itemLink)
           local itemID = C_Item.GetItemInfoInstant(itemLink)
           local baseName = C_Item.GetItemNameByID(itemID)
+
           if name ~= baseName then
             local suffix = name:sub(string.len(baseName.. " ") + 1)
             local index = Auctionator.Utilities.SuffixesToLabel[suffix]
+
             if index then
               callback({"gr:" .. itemID .. ":" .. index, basicKey})
             elseif #Auctionator.Utilities.SuffixesExtraChecks > 0 then
               for _, bonusID in ipairs(Auctionator.Utilities.SuffixesExtraChecks) do
                 local newLink = "item:" .. itemID .. string.rep(":", 12) .. "1:" .. bonusID
                 local newName = C_Item.GetItemNameByID(newLink)
+
                 if newName == name then
                   local index = Auctionator.Utilities.SuffixBonusIDs[bonusID]
                   callback({"gr:" .. itemID .. ":" .. index, basicKey})
@@ -67,6 +81,7 @@ function Auctionator.Utilities.DBKeyFromLink(itemLink, callback)
                   break
                 end
               end
+
               if not seen then
                 callback({basicKey})
               end
@@ -78,6 +93,7 @@ function Auctionator.Utilities.DBKeyFromLink(itemLink, callback)
           end
         else
           local itemLevel = C_Item.GetDetailedItemLevelInfo(itemLink) or 0
+
           if itemLevel >= Auctionator.Constants.ITEM_LEVEL_THRESHOLD then
             callback({"g:" .. basicKey .. ":" .. itemLevel, basicKey})
           else
@@ -103,6 +119,7 @@ function Auctionator.Utilities.DBKeysFromMultipleLinks(itemLinks, callback)
           return
         end
       end
+
       callback(result)
     end)
   end

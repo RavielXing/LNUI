@@ -8,16 +8,20 @@ local function BuyEntry(entry)
 end
 
 function AuctionatorSellSearchRowMixin:OnEnter()
+
   if AuctionHouseUtil ~= nil then
     AuctionHouseUtil.LineOnEnterCallback(self, self.rowData)
   end
+
   AuctionatorResultsRowTemplateMixin.OnEnter(self)
 end
 
 function AuctionatorSellSearchRowMixin:OnLeave()
+
   if AuctionHouseUtil ~= nil then
     AuctionHouseUtil.LineOnLeaveCallback(self, self.rowData)
   end
+
   AuctionatorResultsRowTemplateMixin.OnLeave(self)
 end
 
@@ -31,18 +35,14 @@ function AuctionatorSellSearchRowMixin:OnClick(button, ...)
         :Fire(self, Auctionator.Cancelling.Events.RequestCancel, self.rowData.auctionID)
         :UnregisterSource(self)
     end
-
   elseif Auctionator.Utilities.IsShortcutActive(Auctionator.Config.Get(Auctionator.Config.Options.SELLING_BUY_SHORTCUT), button) then
     if self.rowData.canBuy then
       BuyEntry(self.rowData)
     end
-
   elseif IsModifiedClick("DRESSUP") then
     DressUpLink(self.rowData.itemLink);
-
   elseif IsModifiedClick("CHATLINK") then
     Auctionator.Utilities.InsertLink(self.rowData.itemLink)
-
   else
     Auctionator.EventBus
       :RegisterSource(self, "SellSearchRow")

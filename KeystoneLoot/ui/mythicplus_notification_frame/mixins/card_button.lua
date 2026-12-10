@@ -1,5 +1,4 @@
 local AddonName, KeystoneLoot               = ...;
-
 KeystoneLootMythicPlusNotificationCardMixin = CreateFromMixins(KeystoneLootTeleportButtonMixin);
 
 function KeystoneLootMythicPlusNotificationCardMixin:OnEnter()

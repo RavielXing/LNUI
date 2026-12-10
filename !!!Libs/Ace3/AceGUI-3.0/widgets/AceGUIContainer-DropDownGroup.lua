@@ -1,19 +1,8 @@
-
-
-
-
 local Type, Version = "DropdownGroup", 23
 local AceGUI = LibStub and LibStub("AceGUI-3.0", true)
 if not AceGUI or (AceGUI:GetWidgetVersion(Type) or 0) >= Version then return end
-
-
 local assert, pairs, type = assert, pairs, type
-
-
 local CreateFrame = CreateFrame
-
-
-
 
 local function SelectedGroup(self, event, value)
 	local group = self.parentgroup
@@ -21,9 +10,6 @@ local function SelectedGroup(self, event, value)
 	status.selected = value
 	self.parentgroup:Fire("OnGroupSelected", value)
 end
-
-
-
 
 local methods = {
 	["OnAcquire"] = function(self)
@@ -35,6 +21,7 @@ local methods = {
 	["OnRelease"] = function(self)
 		self.dropdown.list = nil
 		self.status = nil
+
 		for k in pairs(self.localstatus) do
 			self.localstatus[k] = nil
 		end
@@ -43,6 +30,7 @@ local methods = {
 	["SetTitle"] = function(self, title)
 		self.titletext:SetText(title)
 		self.dropdown.frame:ClearAllPoints()
+
 		if title and title ~= "" then
 			self.dropdown.frame:SetPoint("TOPRIGHT", -2, 0)
 		else
@@ -69,9 +57,11 @@ local methods = {
 	["OnWidthSet"] = function(self, width)
 		local content = self.content
 		local contentwidth = width - 20
+
 		if contentwidth < 0 then
 			contentwidth = 0
 		end
+
 		content:SetWidth(contentwidth)
 		content.width = contentwidth
 	end,
@@ -79,9 +69,11 @@ local methods = {
 	["OnHeightSet"] = function(self, height)
 		local content = self.content
 		local contentheight = height - 63
+
 		if contentheight < 0 then
 			contentheight = 0
 		end
+
 		content:SetHeight(contentheight)
 		content.height = contentheight
 	end,
@@ -94,10 +86,6 @@ local methods = {
 		self.dropdown:SetWidth(width)
 	end
 }
-
-
-
-
 local PaneBackdrop  = {
 	bgFile = "Interface\\ChatFrame\\ChatFrameBackground",
 	edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
@@ -110,13 +98,11 @@ local function Constructor()
 	frame:SetHeight(100)
 	frame:SetWidth(100)
 	frame:SetFrameStrata("FULLSCREEN_DIALOG")
-
 	local titletext = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 	titletext:SetPoint("TOPLEFT", 4, -5)
 	titletext:SetPoint("TOPRIGHT", -4, -5)
 	titletext:SetJustifyH("LEFT")
 	titletext:SetHeight(18)
-
 	local dropdown = AceGUI:Create("Dropdown")
 	dropdown.frame:SetParent(frame)
 	dropdown.frame:SetFrameLevel(dropdown.frame:GetFrameLevel() + 2)
@@ -124,19 +110,15 @@ local function Constructor()
 	dropdown.frame:SetPoint("TOPLEFT", -1, 0)
 	dropdown.frame:Show()
 	dropdown:SetLabel("")
-
 	local border = CreateFrame("Frame", nil, frame, "BackdropTemplate")
 	border:SetPoint("TOPLEFT", 0, -26)
 	border:SetPoint("BOTTOMRIGHT", 0, 3)
 	border:SetBackdrop(PaneBackdrop)
 	border:SetBackdropColor(0.1,0.1,0.1,0.5)
 	border:SetBackdropBorderColor(0.4,0.4,0.4)
-
-	
 	local content = CreateFrame("Frame", nil, border)
 	content:SetPoint("TOPLEFT", 10, -10)
 	content:SetPoint("BOTTOMRIGHT", -10, 10)
-
 	local widget = {
 		frame       = frame,
 		localstatus = {},
@@ -146,9 +128,11 @@ local function Constructor()
 		content     = content,
 		type        = Type
 	}
+
 	for method, func in pairs(methods) do
 		widget[method] = func
 	end
+
 	dropdown.parentgroup = widget
 
 	return AceGUI:RegisterAsContainer(widget)

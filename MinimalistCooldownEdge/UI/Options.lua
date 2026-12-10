@@ -4,14 +4,10 @@ local MCE = LibStub("AceAddon-3.0"):GetAddon(C.Addon.AceName)
 local L = LibStub("AceLocale-3.0"):GetLocale(C.Addon.AceName)
 local AceConfigDialog = LibStub("AceConfigDialog-3.0")
 local AceConfigRegistry = LibStub("AceConfigRegistry-3.0")
-
--- === UPVALUE LOCALS ===
 local format = string.format
 local sort = table.sort
 local tconcat = table.concat
 local strtrim = strtrim
-
--- Retrieve version dynamically from TOC
 local addonVersion = C_AddOns.GetAddOnMetadata(addonName, "Version")
     or C.Addon.VersionFallback
 
@@ -19,19 +15,11 @@ local function GetLibSharedMedia()
     return LibStub("LibSharedMedia-3.0", true)
 end
 
--- === SHARED LOOKUP TABLES ===
-
--- Base fonts always available (WoW built-ins + addon-bundled fonts)
 local FONT_OPTIONS_BASE = C.FontOptionsBase
-
--- Base font labels that are descriptive text (not proper font names) get localized here
 local FONT_DISPLAY_OVERRIDES = {
     [C.Style.Fonts.GameDefault] = L["Game Default"],
 }
 
---- Returns a merged font table: base fonts + any fonts registered in LibSharedMedia.
---- Declared as a function so the values are evaluated lazily each time the options
---- panel opens, picking up fonts registered by other addons after this file loads.
 local function GetFontOptions()
     local opts = {}
     local usedNames = {}
@@ -39,7 +27,6 @@ local function GetFontOptions()
 
     if LSM then
         for name, path in pairs(LSM:HashTable("font")) do
-            -- LSM entries take priority
             if not opts[path] and not usedNames[name:lower()] then
                 opts[path] = name
                 usedNames[name:lower()] = true
@@ -47,15 +34,15 @@ local function GetFontOptions()
         end
     end
 
-    -- Add base fonts only when not already claimed by LSM (path + display name)
     for path, label in pairs(FONT_OPTIONS_BASE) do
         local displayLabel = FONT_DISPLAY_OVERRIDES[path] or label
+
         if not opts[path] and not usedNames[displayLabel:lower()] then
             opts[path] = displayLabel
             usedNames[displayLabel:lower()] = true
         end
     end
-    
+
     return opts
 end
 
@@ -65,7 +52,6 @@ local OUTLINE_OPTIONS = {
     [C.Style.FontStyles.ThickOutline] = L["Thick"],
     [C.Style.FontStyles.Monochrome] = L["Mono"],
 }
-
 local ANCHOR_OPTIONS = {
     [C.Style.Anchors.Center] = L["Center"],
     [C.Style.Anchors.Top] = L["Top"],
@@ -77,20 +63,16 @@ local ANCHOR_OPTIONS = {
     [C.Style.Anchors.BottomLeft] = L["Bottom Left"],
     [C.Style.Anchors.BottomRight] = L["Bottom Right"],
 }
-
 local PLAYER_AURA_TYPE = C.PlayerAuraTypes
 
--- =========================================================================
--- HELPERS  – DRY accessor builders to eliminate repetitive get/set closures
--- =========================================================================
-
---- Returns a getter function for `MCE.db.profile.categories[key][field]`.
 local function CatGet(key, field, fallback)
     return function()
         local v = MCE.db.profile.categories[key][field]
+
         if v ~= nil then
             return v
         end
+
         return fallback
     end
 end
@@ -120,7 +102,6 @@ local OWNERSHIP_CATEGORIES = {
     [C.Categories.Shackled] = true,
 }
 
---- Returns a setter function that writes and refreshes.
 local function CatSet(key, field)
     return function(_, val)
         MCE.db.profile.categories[key][field] = val
@@ -129,7 +110,6 @@ local function CatSet(key, field)
     end
 end
 
---- Returns a setter function for sliders that writes immediately and refreshes once dragging stops.
 local function CatRangeSet(key, field)
     return function(_, val)
         MCE.db.profile.categories[key][field] = val
@@ -166,18 +146,18 @@ end
 
 local function BuildCategoryDescription(desc)
     if not desc then return nil end
+
     return "|cff9fb3c8" .. desc .. "|r"
 end
 
---- Returns a colour getter (r,g,b,a).
 local function CatColorGet(key, field)
     return function()
         local c = MCE.db.profile.categories[key][field]
+
         return c.r, c.g, c.b, c.a
     end
 end
 
---- Returns a colour setter.
 local function CatColorSet(key, field)
     return function(_, r, g, b, a)
         local c = MCE.db.profile.categories[key][field]
@@ -197,11 +177,13 @@ end
 local function GetPlayerAuraConfig()
     local profile = GetProfile()
     local categories = profile and profile.categories
+
     return categories and categories[C.Categories.PlayerAura] or nil
 end
 
 local function GetPlayerAuraTypeConfig(typeKey)
     local config = GetPlayerAuraConfig()
+
     if not config then
         return nil, nil
     end
@@ -217,6 +199,7 @@ local function PlayerAuraTypeGet(typeKey, field, fallback)
     return function()
         local _, typeConfig = GetPlayerAuraTypeConfig(typeKey)
         local value = typeConfig and typeConfig[field]
+
         if value ~= nil then
             return value
         end
@@ -229,7 +212,6 @@ local function PlayerAuraTypeSet(typeKey, field)
     return function(_, value)
         local _, typeConfig = GetPlayerAuraTypeConfig(typeKey)
         if not typeConfig then return end
-
         typeConfig[field] = value
         MCE:ForceUpdateAll(false)
         NotifyOptionsChanged()
@@ -240,7 +222,6 @@ local function PlayerAuraTypeRangeSet(typeKey, field)
     return function(_, value)
         local _, typeConfig = GetPlayerAuraTypeConfig(typeKey)
         if not typeConfig then return end
-
         typeConfig[field] = value
         MCE:RequestDebouncedOptionRefresh(false)
     end
@@ -249,12 +230,15 @@ end
 local function PlayerAuraTypeColorGet(typeKey, field, fallbackColor)
     return function()
         local _, typeConfig = GetPlayerAuraTypeConfig(typeKey)
+
         if not typeConfig then
             local c = fallbackColor or C.Colors.White
+
             return c.r, c.g, c.b, c.a
         end
 
         local color = typeConfig[field]
+
         if type(color) ~= "table" then
             color = CopyTable(fallbackColor or C.Colors.White)
             typeConfig[field] = color
@@ -285,6 +269,7 @@ end
 
 local function IsPlayerAuraTypeUnchecked(typeKey)
     local _, typeConfig = GetPlayerAuraTypeConfig(typeKey)
+
     if type(typeConfig) ~= "table" or typeConfig.enabled == nil then
         return not IsPlayerAuraTypeEnabledByDefault(typeKey)
     end
@@ -300,18 +285,20 @@ end
 local function GetDurationTextColorsConfig()
     local profile = MCE.db and MCE.db.profile
     if not profile then return nil end
-
     profile.durationTextColors = MCE.EnsureDurationTextColorConfig(profile.durationTextColors)
+
     return profile.durationTextColors
 end
 
 local function GetAllowThresholdDefault(sourceKey)
     local defaults = C.Defaults and C.Defaults.AllowThresholdColorsByCategory
+
     return defaults and defaults[sourceKey] == true or false
 end
 
 local function DurationColorsEnabled()
     local config = GetDurationTextColorsConfig()
+
     return config and config.enabled or false
 end
 
@@ -327,7 +314,6 @@ local function SetAddonIntegrationEnabled(field)
     return function(_, value)
         local profile = GetProfile()
         if not profile then return end
-
         profile[field] = value
         MCE:MarkReloadRequired()
         MCE:ForceUpdateAll(true)
@@ -359,6 +345,7 @@ local function GetCooldownManagerCenteredProfile()
     local cmc = _G[C.Addon.CooldownManagerCenteredName]
     local db = type(cmc) == "table" and cmc.db or nil
     local profile = db and db.profile
+
     if type(profile) == "table" then
         return profile
     end
@@ -368,17 +355,21 @@ end
 
 local function GetCooldownManagerCenteredTimerStyledViewers()
     local profile = GetCooldownManagerCenteredProfile()
+
     if not profile then
         return nil
     end
 
     local viewers = {}
+
     if profile.cooldownManager_cooldownFontSizeEssential_enabled then
         viewers[#viewers + 1] = L["Essential Viewer"]
     end
+
     if profile.cooldownManager_cooldownFontSizeUtility_enabled then
         viewers[#viewers + 1] = L["Utility Viewer"]
     end
+
     if profile.cooldownManager_cooldownFontSizeBuffIcons_enabled then
         viewers[#viewers + 1] = L["Buff Icon Viewer"]
     end
@@ -387,11 +378,13 @@ local function GetCooldownManagerCenteredTimerStyledViewers()
 end
 
 local function GetCooldownManagerCenteredTimerConflictMessage()
+
     if not MCE:IsCooldownManagerCenteredAvailable() then
         return nil
     end
 
     local viewers = GetCooldownManagerCenteredTimerStyledViewers()
+
     if not viewers or #viewers == 0 then
         return nil
     end
@@ -416,6 +409,7 @@ end
 
 local function DurationOffsetGet()
     local config = GetDurationTextColorsConfig()
+
     return config.offset
 end
 
@@ -428,6 +422,7 @@ end
 local function DurationThresholdValueGet(index)
     return function()
         local config = GetDurationTextColorsConfig()
+
         return config.thresholds[index].threshold
     end
 end
@@ -442,6 +437,7 @@ end
 local function DurationThresholdColorGet(index)
     return function()
         local c = GetDurationTextColorsConfig().thresholds[index].color
+
         return c.r, c.g, c.b, c.a
     end
 end
@@ -456,6 +452,7 @@ end
 
 local function DefaultDurationColorGet()
     local c = GetDurationTextColorsConfig().defaultColor
+
     return c.r, c.g, c.b, c.a
 end
 
@@ -475,9 +472,11 @@ local function GetCategoryConflictWarning(key)
     if key == C.Categories.Unitframe then
         return L["BETTERBLIZZFRAMES_UNITFRAME_CONFLICT_WARNING"]
     end
+
     if key == C.Categories.Nameplate then
         return L["BETTERBLIZZPLATES_NAMEPLATE_CONFLICT_WARNING"]
     end
+
     return nil
 end
 
@@ -488,15 +487,19 @@ end
 
 local function IsStackHidden(key)
     local config = MCE.db.profile.categories[key]
+
     return not config.stackEnabled or config.hideStackText
 end
 
 local function ResolveOptionValue(value)
+
     if type(value) == "function" then
         local ok, result = pcall(value)
+
         if ok then
             return result
         end
+
         return nil
     end
 
@@ -505,6 +508,7 @@ end
 
 local function IsOptionHidden(option)
     local hidden = ResolveOptionValue(option.hidden)
+
     return hidden and true or false
 end
 
@@ -554,13 +558,14 @@ end
 
 local function RefreshDynamicCategoryLabels()
     if not AceConfigDialog then return end
-
     local openFrame = AceConfigDialog.OpenFrames and AceConfigDialog.OpenFrames[addonName]
+
     if openFrame then
         RefreshTreeWidgets(openFrame)
     end
 
     local blizOptions = AceConfigDialog.BlizOptions and AceConfigDialog.BlizOptions[addonName]
+
     if blizOptions then
         for _, widget in pairs(blizOptions) do
             RefreshTreeWidgets(widget)
@@ -569,6 +574,7 @@ local function RefreshDynamicCategoryLabels()
 end
 
 local function SetCategoryEnabledValue(key, value)
+
     if IsCategoryStylingBlocked(key) then
         return
     end
@@ -576,9 +582,11 @@ local function SetCategoryEnabledValue(key, value)
     local needsFullScan = CategoryNeedsFullScan(key)
     MCE.db.profile.categories[key].enabled = value
     MCE:MarkReloadRequired()
+
     if OWNERSHIP_CATEGORIES[key] and not needsFullScan then
         MCE:InvalidateOwnership()
     end
+
     MCE:ForceUpdateAll(needsFullScan)
     NotifyOptionsChanged()
 end
@@ -625,6 +633,7 @@ local function BuildProfileImportExportOptions(order)
                 name = L["Generate export"],
                 func = function()
                     local exportString, err = MCE:ExportConfig()
+
                     if not exportString and err then
                         MCE:Print(err)
                     else
@@ -644,6 +653,7 @@ local function BuildProfileImportExportOptions(order)
                 get = function()
                     return MCE.profileExportBuffer or ""
                 end,
+
                 set = function(_, value)
                     MCE.profileExportBuffer = value or ""
                 end,
@@ -663,6 +673,7 @@ local function BuildProfileImportExportOptions(order)
                 get = function()
                     return MCE.profileImportBuffer or ""
                 end,
+
                 set = function(_, value)
                     MCE.profileImportBuffer = value or ""
                 end,
@@ -675,12 +686,15 @@ local function BuildProfileImportExportOptions(order)
                 disabled = function()
                     return not HasImportPayload()
                 end,
+
                 confirm = function()
                     return HasImportPayload()
                 end,
+
                 confirmText = L["Importing will overwrite the current profile settings. Continue?"],
                 func = function()
                     local ok, err = MCE:ImportConfig(MCE.profileImportBuffer)
+
                     if not ok and err then
                         MCE:Print(err)
                     elseif ok then
@@ -891,10 +905,6 @@ local function BuildPlayerAuraTypeOptions(typeKey, title, order)
     }
 end
 
--- =========================================================================
--- OPTIONS BUILDER
--- =========================================================================
-
 local function CreateCategoryOptions(order, name, key, desc)
     local isUnitframe = (key == C.Categories.Unitframe)
     local isNameplate = (key == C.Categories.Nameplate)
@@ -914,10 +924,8 @@ local function CreateCategoryOptions(order, name, key, desc)
     local allowsThresholdColors = not isMiniAuras and not isNameplate
     local allowThresholdColorsGet = allowsThresholdColors
         and CatGet(key, "allowThresholdColors", GetAllowThresholdDefault(key)) or nil
-    -- Explicit if/elseif rather than an `and/or` chain: Shackled's own
-    -- ReverseSwipe default is false, and `cond and false or fallback` always
-    -- picks the fallback in Lua, silently discarding a false default.
     local reverseSwipeDefault
+
     if isMyDRs then
         reverseSwipeDefault = C.Defaults.MyDRs.ReverseSwipe
     elseif isShackled then
@@ -925,6 +933,7 @@ local function CreateCategoryOptions(order, name, key, desc)
     else
         reverseSwipeDefault = C.Defaults.Actionbar.ReverseSwipe
     end
+
     local allowThresholdColorsSet = allowsThresholdColors
         and CatSet(key, "allowThresholdColors") or nil
 
@@ -940,20 +949,21 @@ local function CreateCategoryOptions(order, name, key, desc)
                 or (isTellMeWhen and not MCE:IsTellMeWhenAvailable())
                 or (isForeverAuras and not MCE:IsForeverAurasAvailable())
         end,
-        -- Dynamic name with status indicator (colored accent when active, dimmed when inactive)
+
         name = function()
             if not MCE.db or not MCE.db.profile then return name end
             local enabled = MCE.db.profile.categories[key].enabled
                 and not IsCategoryStylingBlocked(key)
+
             if enabled then
                 return "|cff33ff99" .. L["ON"] .. "|r  " .. name
             else
                 return "|cff555555" .. L["OFF"] .. "|r  |cff888888" .. name .. "|r"
             end
         end,
+
         order = order,
         args = {
-            -- ── 1. Main Toggle ──────────────────────────────────────────
             enableGroup = {
                 type = "group", name = "", inline = true, order = 1,
                 args = {
@@ -964,10 +974,12 @@ local function CreateCategoryOptions(order, name, key, desc)
                             return GetCategoryConflictWarning(key)
                                 or L["Toggle styling for this category."]
                         end,
+
                         get = function()
                             return MCE.db.profile.categories[key].enabled
                                 and not IsCategoryStylingBlocked(key)
                         end,
+
                         set = SetCategoryEnabled(key),
                         disabled = function()
                             return IsCategoryStylingBlocked(key)
@@ -984,6 +996,7 @@ local function CreateCategoryOptions(order, name, key, desc)
                             MCE:ForceUpdateAll(true)
                             NotifyOptionsChanged()
                         end,
+
                         disabled = disabledFn,
                     } or nil,
                     miniAurasTestToggle = isMiniAuras and {
@@ -993,11 +1006,13 @@ local function CreateCategoryOptions(order, name, key, desc)
                         hidden = function() return not MCE:IsMiniAurasAvailable() end,
                         func = function()
                             local handler = SlashCmdList and SlashCmdList.MINIAURAS
+
                             if handler then
                                 pcall(handler, "test")
                             else
                                 MCE:Print(L["MiniAuras test command is unavailable."])
                             end
+
                             C_Timer.After(0, function()
                                 MCE:ForceUpdateAll(true)
                             end)
@@ -1010,6 +1025,7 @@ local function CreateCategoryOptions(order, name, key, desc)
                         hidden = function() return not MCE:IsMyDRsAvailable() end,
                         func = function()
                             local handler = SlashCmdList and SlashCmdList.ACECONSOLE_MYDRS
+
                             if handler then
                                 pcall(handler, "test")
                                 C_Timer.After(0, function()
@@ -1027,6 +1043,7 @@ local function CreateCategoryOptions(order, name, key, desc)
                         hidden = function() return not MCE:IsSArenaAvailable() end,
                         func = function()
                             local handler = SlashCmdList and SlashCmdList.ACECONSOLE_SARENA
+
                             if handler then
                                 pcall(handler, "test")
                                 C_Timer.After(0, function()
@@ -1044,6 +1061,7 @@ local function CreateCategoryOptions(order, name, key, desc)
                         hidden = function() return not MCE:IsSArenaAvailable() end,
                         func = function()
                             local handler = SlashCmdList and SlashCmdList.ACECONSOLE_SARENA
+
                             if handler then
                                 pcall(handler, "hide")
                                 C_Timer.After(0, function()
@@ -1056,7 +1074,6 @@ local function CreateCategoryOptions(order, name, key, desc)
                     } or nil,
                 },
             },
-
             categoryOverview = desc and {
                 type = "group", name = "", inline = true, order = 2,
                 args = {
@@ -1066,6 +1083,7 @@ local function CreateCategoryOptions(order, name, key, desc)
                             return "|cffff7a1a(!) "
                                 .. (GetCategoryConflictWarning(key) or "") .. "|r"
                         end,
+
                         hidden = function()
                             return GetCategoryConflictWarning(key) == nil
                         end,
@@ -1077,7 +1095,6 @@ local function CreateCategoryOptions(order, name, key, desc)
                     bottomSpacing = SectionSpacer(0.12),
                 },
             } or nil,
-
             playerAuraTargets = isPlayerAura and {
                 type = "group", name = "|cffffd100" .. L["Aura Targets"] .. "|r",
                 inline = true, order = 5, disabled = disabledFn,
@@ -1112,11 +1129,9 @@ local function CreateCategoryOptions(order, name, key, desc)
                     },
                 },
             } or nil,
-
             playerAuraBuffStyle = isPlayerAura and BuildPlayerAuraTypeOptions(
                 PLAYER_AURA_TYPE.Buff, L["Buff Styling"], 10
             ) or nil,
-
             playerAuraStyleSpacing = isPlayerAura and SectionSpacer(19.8, function()
                 return IsPlayerAuraTypeUnchecked(PLAYER_AURA_TYPE.Debuff)
             end) or nil,
@@ -1124,7 +1139,6 @@ local function CreateCategoryOptions(order, name, key, desc)
             playerAuraDebuffStyle = isPlayerAura and BuildPlayerAuraTypeOptions(
                 PLAYER_AURA_TYPE.Debuff, L["Debuff Styling"], 20
             ) or nil,
-
             playerAuraExternalDefensiveBuffsStyleSpacing = isPlayerAura and SectionSpacer(29.8, function()
                 return IsPlayerAuraTypeUnchecked(PLAYER_AURA_TYPE.ExternalDefensiveBuffs)
             end) or nil,
@@ -1132,7 +1146,6 @@ local function CreateCategoryOptions(order, name, key, desc)
             playerAuraExternalDefensiveBuffsStyle = isPlayerAura and BuildPlayerAuraTypeOptions(
                 PLAYER_AURA_TYPE.ExternalDefensiveBuffs, L["External Defensive Buffs Styling"], 30
             ) or nil,
-
             unitframeAuraVisibility = isUnitframe and {
                 type = "group", name = "|cffffd100" .. L["Aura Visibility"] .. "|r",
                 inline = true, order = 5, disabled = disabledFn,
@@ -1153,7 +1166,6 @@ local function CreateCategoryOptions(order, name, key, desc)
                     },
                 },
             } or nil,
-
             unitframeCastBar = isUnitframe and {
                 type = "group", name = "|cffffd100" .. L["Cast Bar"] .. "|r",
                 inline = true, order = 6, disabled = disabledFn,
@@ -1167,8 +1179,6 @@ local function CreateCategoryOptions(order, name, key, desc)
                     },
                 },
             } or nil,
-
-            -- ── 2. Typography ───────────────────────────────────────────
             typography = (not isPlayerAura) and {
                 type = "group", name = "|cffffd100" .. L["Typography (Cooldown Numbers)"] .. "|r",
                 inline = true, order = 10, disabled = disabledFn,
@@ -1252,6 +1262,7 @@ local function CreateCategoryOptions(order, name, key, desc)
                         get = function()
                             return MCE.db.profile.categories[C.Categories.Actionbar].hideChargeTimers and true or false
                         end,
+
                         set = function(_, val)
                             MCE.db.profile.categories[C.Categories.Actionbar].hideChargeTimers = val and true or false
                             MCE:ForceUpdateAll(false)
@@ -1268,6 +1279,7 @@ local function CreateCategoryOptions(order, name, key, desc)
                         name = function()
                             return "|cffff7a1a" .. (GetCooldownManagerCenteredTimerConflictMessage() or "") .. "|r"
                         end,
+
                         hidden = function()
                             return not HasCooldownManagerCenteredTimerConflict()
                         end,
@@ -1451,7 +1463,6 @@ local function CreateCategoryOptions(order, name, key, desc)
                         get = CatGet(key, "trinketRacialFontSize", 18),
                         set = CatRangeSet(key, "trinketRacialFontSize"),
                     } or nil,
-                    -- Positioning sub-section
                     posHeaderTopSpacing = SectionSpacer(5.95),
                     posHeader = { type = "header", name = L["Positioning"], order = 6 },
                     posHeaderBottomSpacing = SectionSpacer(6.05),
@@ -1476,7 +1487,6 @@ local function CreateCategoryOptions(order, name, key, desc)
                     },
                 },
             } or nil,
-            -- ── 3. Swipe Edge ───────────────────────────────────────────
             swipeEdge = (not isPlayerAura) and {
                 type = "group", name = "|cffffd100"
                     .. (isTellMeWhen and L["Swipe Edge"] or L["Swipe Animation"]) .. "|r",
@@ -1526,14 +1536,13 @@ local function CreateCategoryOptions(order, name, key, desc)
                     } or nil,
                 },
             } or nil,
-
-            -- ── 4. Stack Counters / Charges ────────────────────────────
             stackGroup = (isStackCategory and not isPlayerAura) and {
                 type = "group", name = "|cffffd100" .. L["Stack Counters / Charges"] .. "|r",
                 inline = true, order = 30, disabled = disabledFn,
                 hidden = function()
                     return MCE.db.profile.categories[key].hideStackText
                 end,
+
                 args = {
                     stackEnabled = {
                         type = "toggle", order = 2, width = "full",
@@ -1542,7 +1551,6 @@ local function CreateCategoryOptions(order, name, key, desc)
                         get = CatGet(key, "stackEnabled"),
                         set = CatSet(key, "stackEnabled"),
                     },
-                    -- Style sub-section
                     headerStyleTopSpacing = SectionSpacer(9.95, stackHiddenFn),
                     headerStyle = { type = "header", name = L["Style"], order = 10, hidden = stackHiddenFn },
                     headerStyleBottomSpacing = SectionSpacer(10.05, stackHiddenFn),
@@ -1571,7 +1579,6 @@ local function CreateCategoryOptions(order, name, key, desc)
                         set = CatColorSet(key, "stackColor"),
                         hidden = stackHiddenFn,
                     },
-                    -- Position sub-section
                     headerPosTopSpacing = SectionSpacer(19.95, stackHiddenFn),
                     headerPos = { type = "header", name = L["Positioning"], order = 20, hidden = stackHiddenFn },
                     headerPosBottomSpacing = SectionSpacer(20.05, stackHiddenFn),
@@ -1595,8 +1602,6 @@ local function CreateCategoryOptions(order, name, key, desc)
                     },
                 },
             } or nil,
-
-            -- ── 5. Maintenance ──────────────────────────────────────────
             maintenance = {
                 type = "group", name = "|cff999999" .. L["Maintenance"] .. "|r",
                 inline = true, order = 100,
@@ -1613,9 +1618,11 @@ local function CreateCategoryOptions(order, name, key, desc)
                         func = function()
                             local needsFullScan = CategoryNeedsFullScan(key)
                             MCE.db.profile.categories[key] = CopyTable(MCE.defaults.profile.categories[key])
+
                             if OWNERSHIP_CATEGORIES[key] and not needsFullScan then
                                 MCE:InvalidateOwnership()
                             end
+
                             MCE:ForceUpdateAll(needsFullScan)
                             LibStub("AceConfigRegistry-3.0"):NotifyChange(addonName)
                             MCE:Print(format(L["%s settings reset."], name))
@@ -1633,6 +1640,7 @@ local function CreatePartyRaidRetiredOptions(order, name)
         name = function()
             return "|cffff8855" .. L["Retired"] .. "|r  |cffdddddd" .. name .. "|r"
         end,
+
         order = order,
         args = {
             retiredNotice = {
@@ -1666,14 +1674,8 @@ local function CreatePartyRaidRetiredOptions(order, name)
     }
 end
 
--- =========================================================================
--- ROOT OPTIONS TABLE
--- =========================================================================
-
 function MCE:GetOptions()
     local profileOpts = LibStub("AceDBOptions-3.0"):GetOptionsTable(MCE.db)
-    -- Reserve the final two root positions for utility pages. Optional adapter
-    -- categories can be added without ever sorting below Profiles or Help.
     profileOpts.order = 1000
     profileOpts.args = profileOpts.args or {}
     profileOpts.args.importExport = BuildProfileImportExportOptions(50)
@@ -1682,7 +1684,6 @@ function MCE:GetOptions()
         type = "group",
         name = C.Chat.Prefix,
         args = {
-            -- ── General ─────────────────────────────────────────────────
             general = {
                 type = "group", name = L["General"], order = 1,
                 args = {
@@ -1705,7 +1706,6 @@ function MCE:GetOptions()
                         get = function() return MCE.db.profile.showLoginMessages ~= false end,
                         set = function(_, value) MCE.db.profile.showLoginMessages = value end,
                     },
-                    -- ── Quick Toggles Dashboard ─────────────────────────
                     quickToggles = {
                         type = "group", name = "|cffffd100" .. L["Enable categories styling"] .. "|r",
                         inline = true, order = 1,
@@ -1727,10 +1727,12 @@ function MCE:GetOptions()
                                     return GetCategoryConflictWarning(C.Categories.Nameplate)
                                         or L["Toggle styling for this category."]
                                 end,
+
                                 get = function()
                                     return MCE.db.profile.categories[C.Categories.Nameplate].enabled
                                         and not IsCategoryStylingBlocked(C.Categories.Nameplate)
                                 end,
+
                                 set = SetDashboardCategoryEnabled(C.Categories.Nameplate),
                                 disabled = function()
                                     return IsCategoryStylingBlocked(C.Categories.Nameplate)
@@ -1744,10 +1746,12 @@ function MCE:GetOptions()
                                     return GetCategoryConflictWarning(C.Categories.Unitframe)
                                         or L["Toggle styling for this category."]
                                 end,
+
                                 get = function()
                                     return MCE.db.profile.categories[C.Categories.Unitframe].enabled
                                         and not IsCategoryStylingBlocked(C.Categories.Unitframe)
                                 end,
+
                                 set = SetDashboardCategoryEnabled(C.Categories.Unitframe),
                                 disabled = function()
                                     return IsCategoryStylingBlocked(C.Categories.Unitframe)
@@ -1831,6 +1835,7 @@ function MCE:GetOptions()
                         hidden = function()
                             return not ShouldShowAddonIntegrations()
                         end,
+
                         args = {
                             integrationsDesc = {
                                 type = "description", order = 0, fontSize = "small", width = "full",
@@ -1873,6 +1878,7 @@ function MCE:GetOptions()
                                 hidden = function()
                                     return not HasCooldownManagerCenteredTimerConflict()
                                 end,
+
                                 name = function()
                                     return "|cffff7a1a" .. (GetCooldownManagerCenteredTimerConflictMessage() or "") .. "|r"
                                 end,
@@ -1957,7 +1963,7 @@ function MCE:GetOptions()
                                 type = "header", name = L["Advanced Threshold Settings"], order = 40,
                                 hidden = DurationColorsDisabled,
                             },
-                            defaultHeaderSpacing = SectionSpacer(40.05, DurationColorsDisabled),                            
+                            defaultHeaderSpacing = SectionSpacer(40.05, DurationColorsDisabled),
                             defaultDurationColor = {
                                 type = "color", order = 41, width = 1.3,
                                 name = L["Beyond Thresholds Color"],
@@ -1998,6 +2004,7 @@ function MCE:GetOptions()
                                 get = function()
                                     return MCE.db.profile.abbrevThreshold or C.Options.DefaultAbbrevThreshold
                                 end,
+
                                 set = function(_, val)
                                     MCE.db.profile.abbrevThreshold = val
                                     MCE:ForceUpdateAll(true)
@@ -2012,6 +2019,7 @@ function MCE:GetOptions()
                                     return MCE.db.profile.countdownMillisecondsThreshold
                                         or C.Options.DefaultMillisecondsThreshold
                                 end,
+
                                 set = function(_, val)
                                     MCE.db.profile.countdownMillisecondsThreshold = val
                                     MCE:ForceUpdateAll(true)
@@ -2042,8 +2050,6 @@ function MCE:GetOptions()
                     },
                 },
             },
-
-            -- ── Category tabs (with short per-category descriptions) ─
             [C.Categories.Actionbar] = CreateCategoryOptions(2, L["Action Bars"], C.Categories.Actionbar,
                 L["ACTIONBAR_DESC"]),
             [C.Categories.Nameplate] = CreateCategoryOptions(3, L["Nameplates"], C.Categories.Nameplate,
@@ -2069,7 +2075,6 @@ function MCE:GetOptions()
                 L["FOREVERAURAS_DESC"]),
             [C.Categories.Shackled] = CreateCategoryOptions(14, L["Shackled"], C.Categories.Shackled,
                 L["SHACKLED_DESC"]),
-
             help = {
                 type = "group", name = L["Help & Support"], order = 1001,
                 args = {
@@ -2159,8 +2164,6 @@ function MCE:GetOptions()
                     },
                 },
             },
-
-            -- ── Profiles (penultimate; Help & Support stays last) ───────
             profiles = profileOpts,
         },
     }

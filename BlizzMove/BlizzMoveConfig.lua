@@ -6,21 +6,13 @@ local string__match = string.match;
 local StaticPopupDialogs = StaticPopupDialogs;
 local StaticPopup_Show = StaticPopup_Show;
 local IsControlKeyDown = IsControlKeyDown;
-
 local name, ns = ...;
-
 local BlizzMove = LibStub("AceAddon-3.0"):GetAddon(name);
 if not BlizzMove then return; end
-
 local L = ns.L;
-
-
 local BlizzMoveAPI = _G.BlizzMoveAPI;
-
-
 local Config = {};
 BlizzMove.Config = Config;
-
 Config.version = GetAddOnMetadata(name, "Version") or "unknown";
 
 function Config:GetOptions()
@@ -205,6 +197,7 @@ function Config:GetFramesTables()
     local addonOrder = function(info)
         if info[#info] == name then return 10; end
         if string__match(info[#info], "Blizzard_") then return 30; end
+
         return 20;
     end;
 
@@ -253,6 +246,7 @@ function Config:GetFramesTables()
             values = function(info) return self:GetFilteredFrames(info[#info], self.search); end,
             hidden = function(info) return not next(info.option.values(info)); end,
         }
+
         for frameName, _ in pairs(BlizzMoveAPI:GetRegisteredFrames(addOnName)) do
             if(BlizzMoveAPI:IsFrameDefaultDisabled(addOnName, frameName)) then
                 defaultDisabledFrames[addOnName] = {
@@ -277,6 +271,7 @@ end
 
 function Config:GetFilteredFrames(addOnName, filter)
     local frames = {};
+
     for frameName, _ in pairs(BlizzMoveAPI:GetRegisteredFrames(addOnName)) do
         if
             not filter or filter == ''
@@ -288,6 +283,7 @@ function Config:GetFilteredFrames(addOnName, filter)
             frames[frameName] = frameName;
         end
     end
+
     return frames;
 end
 
@@ -308,12 +304,11 @@ function Config:Initialize()
     self:RegisterOptions();
     local _, categoryID = LibStub("AceConfigDialog-3.0"):AddToBlizOptions("BlizzMove", "BlizzMove");
     self.categoryID = categoryID;
-
     StaticPopupDialogs["BlizzMoveURLDialog"] = {
         text = L["CTRL-C to copy"],
         button1 = CLOSE,
-
         OnShow = function(dialog, data)
+
             local function HidePopup()
                 dialog:Hide();
             end
@@ -322,14 +317,17 @@ function Config:Initialize()
             editBox:SetScript('OnEscapePressed', HidePopup);
             editBox:SetScript('OnEnterPressed', HidePopup);
             editBox:SetScript('OnKeyUp', function(_, key)
+
                 if IsControlKeyDown() and (key == 'C' or key == 'X') then
                     HidePopup();
                 end
             end);
+
             editBox:SetMaxLetters(0);
             editBox:SetText(data);
             editBox:HighlightText();
         end,
+
         hasEditBox = true,
         editBoxWidth = 240,
         timeout = 0,
@@ -340,10 +338,13 @@ function Config:Initialize()
 end
 
 function Config:OpenConfig()
+
     if C_SettingsUtil and C_SettingsUtil.OpenSettingsPanel and InCombatLockdown() then
         LibStub("AceConfigDialog-3.0"):Open("BlizzMove");
+
         return;
     end
+
     Settings.OpenToCategory(self.categoryID);
 end
 
@@ -359,6 +360,7 @@ end
 function Config:SetConfig(property, value)
     local oldValue = BlizzMove.DB[property] or nil;
     BlizzMove.DB[property] = value;
+
     if property == "savePosStrategy" then
         BlizzMove:SavePositionStrategyChanged(oldValue, value);
     end

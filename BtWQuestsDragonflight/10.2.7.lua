@@ -8,11 +8,9 @@ local L = BtWQuests.L
 local EXPANSION_ID = BtWQuests.Constant.Expansions.Dragonflight
 local Chain = BtWQuests.Constant.Chain.Dragonflight
 local LEVEL_RANGE = {50, 50}
-
 Chain.DraeneiHeritage = 100026
 Chain.TrollHeritage = 100027
 Chain.HuntForTheHarbinger = 100028
-
 Database:AddChain(Chain.DraeneiHeritage, {
     name = {
         type = "quest",
@@ -55,7 +53,7 @@ Database:AddChain(Chain.DraeneiHeritage, {
             id = 415303,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -63,7 +61,7 @@ Database:AddChain(Chain.DraeneiHeritage, {
             id = 78068,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -71,7 +69,7 @@ Database:AddChain(Chain.DraeneiHeritage, {
             id = 78069,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -79,7 +77,7 @@ Database:AddChain(Chain.DraeneiHeritage, {
             id = 78070,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -87,7 +85,7 @@ Database:AddChain(Chain.DraeneiHeritage, {
             id = 78071,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -95,7 +93,7 @@ Database:AddChain(Chain.DraeneiHeritage, {
             id = 78072,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -103,7 +101,7 @@ Database:AddChain(Chain.DraeneiHeritage, {
             id = 78073,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -111,7 +109,7 @@ Database:AddChain(Chain.DraeneiHeritage, {
             id = 78074,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -119,7 +117,7 @@ Database:AddChain(Chain.DraeneiHeritage, {
             id = 78075,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -127,7 +125,7 @@ Database:AddChain(Chain.DraeneiHeritage, {
             id = 78076,
             x = 0,
             connections = {
-                1, 2, 
+                1, 2,
             },
         },
         {
@@ -135,14 +133,14 @@ Database:AddChain(Chain.DraeneiHeritage, {
             id = 78078,
             x = -1,
             connections = {
-                2, 
+                2,
             },
         },
         {
             type = "quest",
             id = 78077,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -150,7 +148,7 @@ Database:AddChain(Chain.DraeneiHeritage, {
             id = 78079,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -158,7 +156,7 @@ Database:AddChain(Chain.DraeneiHeritage, {
             id = 78080,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -166,7 +164,7 @@ Database:AddChain(Chain.DraeneiHeritage, {
             id = 78081,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -174,7 +172,7 @@ Database:AddChain(Chain.DraeneiHeritage, {
             id = 78082,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -224,7 +222,7 @@ Database:AddChain(Chain.TrollHeritage, {
             id = 213791,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -232,7 +230,7 @@ Database:AddChain(Chain.TrollHeritage, {
             id = 77869,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -240,7 +238,7 @@ Database:AddChain(Chain.TrollHeritage, {
             id = 77871,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -248,7 +246,7 @@ Database:AddChain(Chain.TrollHeritage, {
             id = 77874,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -256,7 +254,7 @@ Database:AddChain(Chain.TrollHeritage, {
             id = 77879,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -264,7 +262,7 @@ Database:AddChain(Chain.TrollHeritage, {
             id = 77881,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -272,7 +270,7 @@ Database:AddChain(Chain.TrollHeritage, {
             id = 77880,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -280,7 +278,7 @@ Database:AddChain(Chain.TrollHeritage, {
             id = 77877,
             x = 0,
             connections = {
-                1, 2, 
+                1, 2,
             },
         },
         {
@@ -288,14 +286,14 @@ Database:AddChain(Chain.TrollHeritage, {
             id = 77882,
             x = -1,
             connections = {
-                2, 
+                2,
             },
         },
         {
             type = "quest",
             id = 78875,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -303,7 +301,7 @@ Database:AddChain(Chain.TrollHeritage, {
             id = 77894,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -311,7 +309,7 @@ Database:AddChain(Chain.TrollHeritage, {
             id = 77898,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -319,7 +317,7 @@ Database:AddChain(Chain.TrollHeritage, {
             id = 77899,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -327,7 +325,7 @@ Database:AddChain(Chain.TrollHeritage, {
             id = 77900,
             x = 0,
             connections = {
-                1, 2, 3, 
+                1, 2, 3,
             },
         },
         {
@@ -335,21 +333,21 @@ Database:AddChain(Chain.TrollHeritage, {
             id = 77901,
             x = -2,
             connections = {
-                3, 
+                3,
             },
         },
         {
             type = "quest",
             id = 77902,
             connections = {
-                2, 
+                2,
             },
         },
         {
             type = "quest",
             id = 77903,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -357,7 +355,7 @@ Database:AddChain(Chain.TrollHeritage, {
             id = 77905,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -393,7 +391,7 @@ Database:AddChain(Chain.HuntForTheHarbinger, {
             id = 221491,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -414,7 +412,7 @@ Database:AddChain(Chain.HuntForTheHarbinger, {
             },
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -422,7 +420,7 @@ Database:AddChain(Chain.HuntForTheHarbinger, {
             id = 79010,
             x = 0,
             connections = {
-                1, 2, 
+                1, 2,
             },
         },
         {
@@ -430,14 +428,14 @@ Database:AddChain(Chain.HuntForTheHarbinger, {
             id = 79011,
             x = -1,
             connections = {
-                2, 
+                2,
             },
         },
         {
             type = "quest",
             id = 79012,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -445,7 +443,7 @@ Database:AddChain(Chain.HuntForTheHarbinger, {
             id = 79013,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -453,7 +451,7 @@ Database:AddChain(Chain.HuntForTheHarbinger, {
             id = 79014,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -461,7 +459,7 @@ Database:AddChain(Chain.HuntForTheHarbinger, {
             id = 79015,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -469,7 +467,7 @@ Database:AddChain(Chain.HuntForTheHarbinger, {
             id = 79016,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -477,7 +475,7 @@ Database:AddChain(Chain.HuntForTheHarbinger, {
             id = 79017,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -485,7 +483,7 @@ Database:AddChain(Chain.HuntForTheHarbinger, {
             id = 79018,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -493,7 +491,7 @@ Database:AddChain(Chain.HuntForTheHarbinger, {
             id = 79019,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -501,7 +499,7 @@ Database:AddChain(Chain.HuntForTheHarbinger, {
             id = 79020,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -511,7 +509,6 @@ Database:AddChain(Chain.HuntForTheHarbinger, {
         },
     }
 })
-
 BtWQuestsDatabase:AddExpansionItems(EXPANSION_ID, {
     {
         type = "chain",

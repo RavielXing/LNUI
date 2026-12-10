@@ -1,6 +1,5 @@
 local addonName, ns = ...
 local L = ns.L
-
 RoyMapGuide_MAP_DATA_TEMPLATES = {
     portal = { color = "portal", icon = 135860, text = "传送" },
     portal_stormwind = { color = "portal", icon = 135860, text = "暴风", title = "暴风城传送门" },
@@ -48,7 +47,6 @@ RoyMapGuide_MAP_DATA_TEMPLATES = {
     pvp_vendor = { color = "pvp", icon = 236612, text = "PVP", title = "PVP商人" },
     dummy = { color = "pvp", icon = 458724, text = "木桩", title = "木桩" },
 }
-
 RoyMapGuide_MAP_DATA = {
     [84] = {
         group = "Stormwind",
@@ -120,19 +118,16 @@ RoyMapGuide_MAP_DATA = {
             ["监狱"] = { text = "监狱" },
         },
     },
-
     [499] = {
         group = "Stormwind",
         faction = "Alliance",
         { coord = 52324805, color = "portal", icon = 132334, text = "搏击俱乐部", title = "搏击俱乐部", info = "矿道地铁下方入口" },
     },
-
     [500] = {
         group = "Stormwind",
         faction = "Alliance",
         { coord = 54202521, template = "quartermaster", text = "搏击", title = "搏击俱乐部军需官", info = "奎肯布什：出售2款坐骑/2款宠物/1款战袍/多款衬衣和套装外观/1款传家宝/3款家宅装饰\n装备[i]拳手的重击指环[/i]：可传送到搏击俱乐部" },
     },
-
     [87] = {
         group = "Ironforge",
         faction = "Alliance",
@@ -161,7 +156,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 54834749, template = "quartermaster", text = "诺莫瑞根/铁炉堡◆", textA = "LEFT", title = "声望军需官", info = "[n]诺莫瑞根军需官[/n]\n工匠大师崔尼：出售[i]诺莫瑞根战袍[/i]\n\n[n]铁炉堡军需官[/n]\n石盔上尉：出售[i]铁炉堡战袍[/i]/铁炉堡风格家宅装饰" },
         { coord = 58846964, template = "dummy" },
     },
-
     [89] = {
         group = "Darnassus",
         faction = "Alliance",
@@ -191,7 +185,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 60485344, template = "dummy" },
         { coord = 60484603, template = "dummy" },
     },
-
     [103] = {
         group = "Exodar",
         faction = "Alliance",
@@ -216,7 +209,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 54963722, template = "quartermaster", text = "埃索达", title = "埃索达军需官", info = "卡杜：出售[i]埃索达战袍[/i]" },
         { coord = 23783255, template = "dummy" },
     },
-
     [218] = {
         group = "Gilneas",
         faction = "Alliance",
@@ -227,7 +219,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 41903770, color = "special", icon = 463876, text = "管家", title = "格雷迈恩管家", info = "和NPC对话后可以使城内所有NPC消失一天" },
         { coord = 33356573, template = "quartermaster", text = "吉尔尼斯◆", textA = "LEFT", title = "吉尔尼斯军需官", info = "坎德雷勋爵：出售[i]吉尔尼斯战袍[/i]/吉尔尼斯风格家宅装饰" },
     },
-
     [622] = {
         group = "Stormshield",
         faction = "Alliance",
@@ -262,7 +253,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 54501872, template = "pvp_vendor", info = "[n]原祖争斗者[/n]\n布莱格·铜铸\n\n[n]原祖角斗士[/n]\n英格丽德·黑锭\n\n[n]好战争斗者[/n]\n“开碑掌”曾丽\n\n[n]好战角斗士[/n]\n霍莉·麦提拉\n\n[n]狂野争斗者[/n]\n斯勒格·旋箭\n\n[n]狂野角斗士[/n]\n阿米莉亚·克拉克" },
         { coord = 60731523, template = "dummy" },
     },
-
     [1161] = {
         group = "Boralus",
         faction = "Alliance",
@@ -305,7 +295,6 @@ RoyMapGuide_MAP_DATA = {
             ["围攻伯拉勒斯"] = { text = "围攻" },
         },
     },
-
     [2239] = {
         group = "Belamath",
         faction = "Alliance",
@@ -331,7 +320,6 @@ RoyMapGuide_MAP_DATA = {
             ["前往风谷村（吉尔尼斯）的船"] = { color = "portal", text = "吉尔尼斯" },
         },
     },
-
     [85] = {
         group = "Orgrimmar",
         faction = "Horde",
@@ -404,7 +392,6 @@ RoyMapGuide_MAP_DATA = {
             ["奥格瑞玛传送大厅"] = { color = "portal", text = "传送大厅" },
         },
     },
-
     [86] = {
         group = "Orgrimmar",
         faction = "Horde",
@@ -414,14 +401,12 @@ RoyMapGuide_MAP_DATA = {
             ["怒焰裂谷"] = { text = "怒焰裂谷" },
         },
     },
-
     [503] = {
         group = "Orgrimmar",
         faction = "Horde",
         subZoneScale = 1.2,
         { coord = 50872916, template = "quartermaster", text = "搏击", title = "搏击俱乐部军需官", info = "保尔·诺斯：出售2款坐骑/2款宠物/1款战袍/多款衬衣和套装外观/1款传家宝/3款家宅装饰\n\n装备[i]拳手的重击指环[/i]：可传送到搏击俱乐部" },
     },
-
     [88] = {
         group = "ThunderBluff",
         faction = "Horde",
@@ -449,7 +434,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 47045021, template = "quartermaster", text = "雷霆崖", title = "雷霆崖军需官（顶层）", info = "卫兵图霍：出售[i]雷霆崖战袍[/i]/1款家宅装饰" },
         { coord = 57828317, template = "dummy" },
     },
-
     [90] = {
         group = "Undercity",
         faction = "Horde",
@@ -483,7 +467,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 63024900, template = "quartermaster", text = "幽暗城", title = "幽暗城军需官", info = "多纳尔德·亚当斯上尉：出售[i]幽暗城战袍[/i]/2款家宅装饰" },
         { coord = 55221587, template = "dummy" },
     },
-
     [110] = {
         group = "SilvermoonCityTBC",
         faction = "Horde",
@@ -512,7 +495,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 58082084, template = "portaltrainer", info = "纳林斯" },
         { coord = 82123758, template = "dummy" },
     },
-
     [624] = {
         group = "Warspear",
         faction = "Horde",
@@ -547,7 +529,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 48585755, template = "pvp_vendor", info = "[n]狂野争斗者[/n]\n弗洛比·冲补\n\n[n]狂野角斗士[/n]\n克拉德·晨行者\n\n[n]好战争斗者[/n]\n泰洛克斯·枯魂\n\n[n]好战角斗士[/n]\n玛露卡·轻歌\n\n[n]原祖角斗士[/n]\n血卫士斩斧\n\n[n]原祖争斗者[/n]\n岩卫士碎拳" },
         { coord = 69635638, template = "dummy" },
     },
-
     [1165] = {
         group = "Dazaralor",
         faction = "Horde",
@@ -584,7 +565,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 53018994, template = "unique_vendor", text = "◆格里伏塔", textA = "RIGHT", title = "格里伏塔（上层）", info = "出售玩具[i]赞达拉人像护符[/i][c]（伪造的拉斯塔哈面具）[/c]" },
         { coord = 51833502, template = "dummy", title = "木桩（室内）" }
     },
-
     [1163] = {
         group = "Dazaralor",
         faction = "Horde",
@@ -599,7 +579,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 32003112, template = "archaeology", info = "考察者阿勒琳达" },
         { coord = 66997347, template = "portaltrainer", info = "首席传送师欧库勒斯" },
     },
-
     [1164] = {
         group = "Dazaralor",
         faction = "Horde",
@@ -611,7 +590,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 67257151, template = "quartermaster", text = "◆赞达拉帝国", textA = "RIGHT", title = "赞达拉帝国军需官", info = "纳塔哈卡塔：出售2款坐骑/1款玩具" },
         { coord = 68593071, template = "randomraid", info = "埃浦：奥迪尔/达萨罗之战/风暴熔炉/永恒王宫/尼奥罗萨，觉醒之城" },
     },
-
     [111] = {
         group = "Shattrath",
         faction = "Neutral",
@@ -658,7 +636,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 62006882, template = "quartermaster", text = "贫民窟◆", textA = "LEFT", title = "贫民窟军需官", info = "纳克杜" },
         { coord = 51004171, template = "quartermaster", text = "◆沙塔尔", textA = "RIGHT", title = "沙塔尔军需官", info = "奥玛多尔" },
     },
-
     [125] = {
         group = "DalaranWLK",
         faction = "Neutral",
@@ -710,7 +687,6 @@ RoyMapGuide_MAP_DATA = {
             ["紫罗兰监狱"] = { text = "紫罗兰监狱" },
         },
     },
-
     [126] = {
         group = "DalaranWLK",
         faction = "Neutral",
@@ -720,7 +696,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 47362760, template = "unique_vendor", title = "鬼祟的书商（随机刷新）", info = "卡维兹·洛典：出售各种[i]一部催人泪下的言情小说[/i]/萨满技能[i]妖术书：蟑螂[/i]" },
         { coord = 59345822, template = "pvp_vendor", info = "[n]凶残角斗士[/n]\n利齿里克斯\n\n[n]憎恨角斗士[/n]\n布拉兹克·火爪\n\n[n]致命角斗士[/n]\n赫温·汽爆\n\n[n]狂怒角斗士[/n]\n基洛·科尔温\n\n[n]无情角斗士[/n]\n佐姆·波克\n\n[n]暴怒角斗士[/n]\n夏尔兹·斯莫德普" },
     },
-
     [627] = {
         group = "DalaranLegion",
         faction = "Neutral",
@@ -776,7 +751,6 @@ RoyMapGuide_MAP_DATA = {
             ["突袭紫罗兰监狱"] = { text = "突袭紫罗兰监狱" },
         }
     },
-
     [628] = {
         group = "DalaranLegion",
         faction = "Neutral",
@@ -788,7 +762,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 76108359, template = "unique_vendor", text = "◆语言药剂", textA = "RIGHT", title = "语言药剂商人", info = "菲兹·电胆：出售[i]语言药剂[/i]，可理解敌对阵营语言" },
         { coord = 50963798, template = "unique_vendor", title = "鬼祟的书商（随机刷新）", info = "卡维兹·洛典：出售各种[i]一部催人泪下的言情小说[/i]/萨满技能[i]妖术书：蟑螂[/i]" },
     },
-
     [629] = {
         group = "DalaranLegion",
         faction = "Neutral",
@@ -799,7 +772,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 30588120, template = "upgrade", info = "库佐尔兹" },
         { coord = 33348447, template = "unique_vendor", text = "残忆", title = "残忆商人（绝版）", info = "怀念者阿穆尔" },
     },
-
     [1670] = {
         group = "Oribos",
         faction = "Neutral",
@@ -839,7 +811,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 47127771, template = "quartermaster", text = "◆四大盟约", textA = "RIGHT", title = "盟约军需官", info = "[n]四大盟约通用商品[/n]\n1款坐骑\n1款宠物\n1款盟约武器附魔幻象\n声望战袍\n职业盟约雕文\n道具[i]深邃机遇容器[/i]：学会所有导灵器并提升物品等级到278[c]（宇宙助溶剂）[/c]\n\n[n]不朽军团军需官[/n]\n达尔·瓦提什：出售以下商品\n工程图纸[i]结构图：虫洞发生器：暗影界[/i]，可制作同名玩具\n2款背部外观\n\n[n]晋升者军需官[/n]\n副官米卡罗丝：出售以下商品\n玩具[i]候选者担架[/i]\n工程图纸[i]结构图：PHA7-YNX型灵豹[/i]，可制作同名宠物\n\n[n]荒猎团军需官[/n]\n莉亚雯：出售以下商品\n铭文工艺图[i]暮光符文牡鹿印记[/i]，可制作德鲁伊旅行形态外观，并在理发店解锁\n1款背部外观[i]法夜纺织背包[/i]\n\n[n]收割者之庭军需官[/n]\n朴素者达尔维：出售以下商品\n玩具[i]罪钒茶具[/i]\n1款背部外观[i]微光金色罪碑锁链[/i]\n\n[n]宣罪军需官[/n]档案员莉昂娜拉：出售以下商品[c]（罪碑碎片）[/c]\n玩具[i]迅捷背诵羽毛笔[/i]/[i]粗俗仲裁者[/i]\n1款背部外观[i]地穴看守者的黝黑斗篷[/i]\n宠物[i]档案员的羽毛笔[/i]" },
         { coord = 35045814, template = "pvp_vendor", info = "[n]争端评估者[/n]\n承销商佐·库尔\n\n[n]争端大师[/n]\n佐·索尔格" },
     },
-
     [1671] = {
         group = "Oribos",
         faction = "Neutral",
@@ -854,13 +825,11 @@ RoyMapGuide_MAP_DATA = {
             ["前往刻希亚的传送门"] = { color = "portal", text = "刻希亚" },
         },
     },
-
     [1672] = {
         group = "Oribos",
         faction = "Neutral",
         { coord = 50304318, template = "unique_vendor", text = "格里伏塔◆", textA = "LEFT", title = "格里伏塔", info = "[a]作者吐槽：很多上千金的灰色时尚小垃圾[/a]" }
     },
-
     [2112] = {
         group = "Valdrakken",
         faction = "Neutral",
@@ -916,13 +885,11 @@ RoyMapGuide_MAP_DATA = {
             ["创新引擎"] = { color = "special", text = "创新引擎" },
         },
     },
-
     [2025] = {
         group = "Valdrakken",
         faction = "Neutral",
         { coord = 60675371, template = "catalyst" },
     },
-
     [2339] = {
         group = "Dornogal",
         faction = "Neutral",
@@ -981,7 +948,6 @@ RoyMapGuide_MAP_DATA = {
             ["驭雷栖巢"] = { text = "驭雷栖巢" },
         },
     },
-
     [2213] = {
         group = "CityofThreads",
         faction = "Neutral",
@@ -1012,7 +978,6 @@ RoyMapGuide_MAP_DATA = {
             ["幽暗要塞"] = { text = "幽暗要塞" },
         },
     },
-
     [2216] = {
         group = "CityofThreads",
         faction = "Neutral",
@@ -1043,7 +1008,6 @@ RoyMapGuide_MAP_DATA = {
             ["幽暗要塞"] = { text = "幽暗要塞" },
         },
     },
-
     [2346] = {
         group = "Undermine",
         faction = "Neutral",
@@ -1075,7 +1039,6 @@ RoyMapGuide_MAP_DATA = {
             ["破拆穹顶"] = { text = "破拆穹顶" },
         },
     },
-
     [2472] = {
         group = "Tazavesh",
         faction = "Neutral",
@@ -1104,7 +1067,6 @@ RoyMapGuide_MAP_DATA = {
             ["虚空之锋庇护所"] = { text = "虚空之锋庇护所" },
         },
     },
-
     [2393] = {
         group = "SilvermoonCityMidnight",
         faction = "Neutral",
@@ -1180,7 +1142,6 @@ RoyMapGuide_MAP_DATA = {
             ["黑暗回廊"] = { text = "黑暗回廊" },
         },
     },
-
     [407] = {
         group = "Darkmoonfaire",
         faction = "Zone",
@@ -1204,19 +1165,16 @@ RoyMapGuide_MAP_DATA = {
         { coord = 55007078, color = "special", icon = 1392955, text = "◆珠宝/草药/剥皮", title = "珠宝/草药/剥皮任务", info = "克洛诺斯", textA = "RIGHT" },
         { coord = 55565500, color = "special", icon = 1392955, text = "裁缝", title = "裁缝任务", info = "萨琳娜·杜洛曼（裁缝材料：[i]红色染料x1[/i]+[i]蓝色染料x1[/i]+[i]粗线x1[/i]）" },
     },
-
     [7] = {
         group = "Darkmoonfaire",
         faction = "Zone",
         { coord = 36843586, color = "portal", icon = 1100023, text = "暗月马戏团", title = "入口传送门（每月一次）", info = "[n]专业任务材料准备[/n]\n考古：[i]化石碎片x15[/i]\n炼金：[i]月莓汁x5[/i]+[i]泡沫饮料x5[/i]\n锻造：[i]铁砧x1[/i]\n烹饪：[i]面粉x5[/i]\n铭文：[i]轻羊皮纸x5[/i]\n制皮：[i]蓝色染料x5[/i]+[i]闪光的小珠x10[/i]+[i]粗线x5[/i]\n裁缝：[i]红色染料x1[/i]+[i]蓝色染料x1[/i]+[i]粗线x1[/i]" }
     },
-
     [37] = {
         group = "Darkmoonfaire",
         faction = "Zone",
         { coord = 41796948, color = "portal", icon = 1100023, text = "暗月马戏团", title = "入口传送门（每月一次）", info = "[n]专业任务材料准备[/n]\n考古：[i]化石碎片x15[/i]\n炼金：[i]月莓汁x5[/i]+[i]泡沫饮料x5[/i]\n锻造：[i]铁砧x1[/i]\n烹饪：[i]面粉x5[/i]\n铭文：[i]轻羊皮纸x5[/i]\n制皮：[i]蓝色染料x5[/i]+[i]闪光的小珠x10[/i]+[i]粗线x5[/i]\n裁缝：[i]红色染料x1[/i]+[i]蓝色染料x1[/i]+[i]粗线x1[/i]" }
     },
-
     [2266] = {
         group = "TheTimeways",
         faction = "Zone",
@@ -1227,7 +1185,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 50214660, template = "dummy" },
         { coord = 48215796, template = "dummy" },
     },
-
     [1698] = {
         group = "Shadowlands",
         faction = "Zone",
@@ -1250,7 +1207,6 @@ RoyMapGuide_MAP_DATA = {
             ["圣所升级"] = { color = "special", text = "圣所升级" },
         },
     },
-
     [1699] = {
         group = "Shadowlands",
         faction = "Zone",
@@ -1272,7 +1228,6 @@ RoyMapGuide_MAP_DATA = {
             ["圣所升级"] = { color = "special", text = "圣所升级" },
         },
     },
-
     [1700] = {
         group = "Shadowlands",
         faction = "Zone",
@@ -1291,7 +1246,6 @@ RoyMapGuide_MAP_DATA = {
             ["心能导流器"] = { color = "special", text = "心能导流器" },
         },
     },
-
     [1701] = {
         group = "Shadowlands",
         faction = "Zone",
@@ -1311,7 +1265,6 @@ RoyMapGuide_MAP_DATA = {
             ["圣所升级"] = { color = "special", text = "圣所升级" },
         },
     },
-
     [1702] = {
         group = "Shadowlands",
         faction = "Zone",
@@ -1325,7 +1278,6 @@ RoyMapGuide_MAP_DATA = {
             ["圣所升级"] = { color = "special", text = "圣所升级" },
         },
     },
-
     [1819] = {
         group = "Shadowlands",
         faction = "Zone",
@@ -1345,7 +1297,6 @@ RoyMapGuide_MAP_DATA = {
             ["前往戈姆之巢"] = { color = "portal", text = "戈姆之巢" },
         },
     },
-
     [1707] = {
         group = "Shadowlands",
         faction = "Zone",
@@ -1363,7 +1314,6 @@ RoyMapGuide_MAP_DATA = {
             ["圣所升级"] = { color = "special", text = "圣所升级" },
         },
     },
-
     [1708] = {
         group = "Shadowlands",
         faction = "Zone",
@@ -1377,7 +1327,6 @@ RoyMapGuide_MAP_DATA = {
             ["圣所升级"] = { color = "special", text = "圣所升级" },
         },
     },
-
     [2248] = {
         group = "KhazAlgar",
         faction = "Zone",
@@ -1394,7 +1343,6 @@ RoyMapGuide_MAP_DATA = {
             ["地匍矿洞"] = { text = "地匍矿洞" },
         },
     },
-
     [2214] = {
         group = "KhazAlgar",
         faction = "Zone",
@@ -1418,7 +1366,6 @@ RoyMapGuide_MAP_DATA = {
             ["九号挖掘场"] = { text = "九号挖掘场" },
         },
     },
-
     [2215] = {
         group = "KhazAlgar",
         faction = "Zone",
@@ -1443,7 +1390,6 @@ RoyMapGuide_MAP_DATA = {
             ["丝菌师洞穴"] = { text = "丝菌师洞穴" },
         },
     },
-
     [2255] = {
         group = "KhazAlgar",
         faction = "Zone",
@@ -1463,7 +1409,6 @@ RoyMapGuide_MAP_DATA = {
             ["幽暗要塞"] = { text = "幽暗要塞" },
         },
     },
-
     [2369] = {
         group = "KhazAlgar",
         faction = "Zone",
@@ -1474,7 +1419,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 67933925, template = "look", info = "戴兜帽的供应商[c]（焰祝之铁）[/c]" },
         { coord = 70824024, template = "look", info = "艾琳达·海吉米尔[c]（焰祝之铁）[/c]" },
     },
-
     [2371] = {
         group = "KhazAlgar",
         faction = "Zone",
@@ -1494,7 +1438,6 @@ RoyMapGuide_MAP_DATA = {
             ["虚空之锋庇护所"] = { text = "虚空之锋庇护所" },
         },
     },
-
     [2424] = {
         group = "QuelThalas",
         faction = "Zone",
@@ -1506,7 +1449,6 @@ RoyMapGuide_MAP_DATA = {
             ["幻日广场"] = { text = "幻日广场" },
         },
     },
-
     [2395] = {
         group = "QuelThalas",
         faction = "Zone",
@@ -1522,7 +1464,6 @@ RoyMapGuide_MAP_DATA = {
             ["阿塔阿曼"] = { text = "阿塔阿曼" },
         },
     },
-
     [2594] = {
         group = "QuelThalas",
         faction = "Zone",
@@ -1548,9 +1489,7 @@ RoyMapGuide_MAP_DATA = {
         { coord = 43004963, color = "special", text = "草", icon = 1323036 },
         { coord = 41764969, color = "special", text = "草", icon = 1323036 },
         { coord = 35364494, color = "special", text = "草", icon = 1323036 },
-
     },
-
     [2437] = {
         group = "QuelThalas",
         faction = "Zone",
@@ -1569,7 +1508,6 @@ RoyMapGuide_MAP_DATA = {
             ["暮光地穴"] = { text = "暮光地穴" },
         },
     },
-
     [2585] = {
         group = "QuelThalas",
         faction = "Zone",
@@ -1579,7 +1517,6 @@ RoyMapGuide_MAP_DATA = {
         { coord = 50654730, template = "mount", title = "虚空腐化的邪鹰", info = "使用旁边树下的[i]错置的仪式蜡烛[/i]修复仪式法阵并启动仪式，击败召唤来的NPC后获得坐骑[i]虚空腐化的邪鹰[/i]" },
         { coord = 49447791, template = "pet", title = "走失的熊崽", info = "骑乘坐骑[i]虚空腐化的邪鹰[/i]后可看到[i]上升气流[/i]，传送到高塔顶部后点击[i]虚空侵染的巢穴[/i]获得宠物[i]虚痕雅鹰[/i]" },
     },
-
     [2413] = {
         group = "QuelThalas",
         faction = "Zone",
@@ -1598,7 +1535,6 @@ RoyMapGuide_MAP_DATA = {
             ["憎怨斗坑"] = { text = "憎怨斗坑" },
         },
     },
-
     [2576] = {
         group = "QuelThalas",
         faction = "Zone",
@@ -1611,7 +1547,6 @@ RoyMapGuide_MAP_DATA = {
             ["永歌林根之路"] = { color = "portal", text = "银月城" },
         },
     },
-
     [2405] = {
         group = "QuelThalas",
         faction = "Zone",
@@ -1633,7 +1568,6 @@ RoyMapGuide_MAP_DATA = {
             ["磨难高地"] = { text = "磨难高地" },
         },
     },
-
     [2444] = {
         group = "QuelThalas",
         faction = "Zone",
@@ -1645,7 +1579,6 @@ RoyMapGuide_MAP_DATA = {
             ["戮日圣殿"] = { text = "戮日圣殿" },
         },
     },
-
     [2512] = {
         group = "QuelThalas",
         faction = "Zone",
@@ -1672,7 +1605,6 @@ RoyMapGuide_MAP_DATA = {
             ["毒瀑深渊"] = { text = "毒瀑深渊" },
         },
     },
-
     [2509] = {
         group = "QuelThalas",
         faction = "Zone",

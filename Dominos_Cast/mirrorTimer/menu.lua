@@ -2,7 +2,6 @@ local _, Addon = ...
 local Dominos = LibStub('AceAddon-3.0'):GetAddon('Dominos')
 local MirrorTimerBar = Addon.MirrorTimerBar
 local TimerBarMenu = Addon.TimerBarMenu
-
 MirrorTimerBar.contextMenu = Dominos.Frame.contextMenu:Extend {
     TimerBarMenu.SizeControls,
     {

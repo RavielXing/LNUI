@@ -1,18 +1,12 @@
-
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local L = ns.locale
-
 local Rare = ns.node.Rare
 local Safari = ns.node.Safari
-
 local Transmog = ns.reward.Transmog
-
 local POI = ns.poi.POI
-
 local map = ns.Map({id = 52, settings = true})
 local deadmines = ns.Map({id = 55, settings = true, secret = true})
-
 map.nodes[42402960] = Rare({
     id = 572,
     rewards = {
@@ -20,7 +14,6 @@ map.nodes[42402960] = Rare({
         Transmog({item = 1387, type = L['2h_sword']})
     }
 })
-
 local Vultros = Class('vultros', Rare, {
     id = 462,
     fgroup = 'vultros',
@@ -30,9 +23,7 @@ local Vultros = Class('vultros', Rare, {
     },
     pois = {POI({54602460, 49602780, 49003520, 56403520})}
 })
-
 map.nodes[57601940] = Vultros()
-
 local Marisa = Class('marisa', Rare, {
     id = 599,
     fgroup = 'marisa',
@@ -43,9 +34,7 @@ local Marisa = Class('marisa', Rare, {
     },
     pois = {POI({37605640, 56047070})}
 })
-
 deadmines.nodes[52805460] = Marisa({parent = {id = map.id, pois = {}}})
-
 map.nodes[42607660] = Rare({
     id = 596,
     location = '{map:55}',
@@ -54,7 +43,6 @@ map.nodes[42607660] = Rare({
         Transmog({item = 1933, type = L['staff']})
     }
 })
-
 map.nodes[54531045] = Rare({
     id = 519,
     rewards = {
@@ -72,7 +60,6 @@ map.nodes[54531045] = Rare({
         })
     }
 })
-
 ns.Map({id = 54, settings = true}).nodes[63972217] = Rare({
     id = 1424,
     parent = {id = map.id, pois = {POI({44562502})}, location = L['in_cave']},
@@ -81,7 +68,6 @@ ns.Map({id = 54, settings = true}).nodes[63972217] = Rare({
         Transmog({item = 6205, type = L['2h_mace']})
     }
 })
-
 map.nodes[63557313] = Rare({
     id = 506,
     rewards = {
@@ -89,7 +75,6 @@ map.nodes[63557313] = Rare({
         Transmog({item = 2203, type = L['2h_axe']})
     }
 })
-
 local Reaper = Class('Reaper', Rare, {
     id = 573,
     fgroup = 'reaper',
@@ -98,9 +83,7 @@ local Reaper = Class('Reaper', Rare, {
     },
     pois = {POI({44403520, 55003180, 63206040})}
 })
-
 map.nodes[38805160] = Reaper()
-
 map.nodes[28877465] = Rare({
     id = 520,
     rewards = {
@@ -116,7 +99,6 @@ map.nodes[28877465] = Rare({
         })
     }
 })
-
 map.nodes[55603080] = Safari.Chicken({
     pois = {
         POI({
@@ -125,7 +107,6 @@ map.nodes[55603080] = Safari.Chicken({
         })
     }
 })
-
 map.nodes[54601720] = Safari.Mouse({
     pois = {
         POI({
@@ -134,7 +115,6 @@ map.nodes[54601720] = Safari.Mouse({
         })
     }
 })
-
 map.nodes[40204960] = Safari.PrairieDog({
     pois = {
         POI({
@@ -145,7 +125,6 @@ map.nodes[40204960] = Safari.PrairieDog({
         })
     }
 })
-
 map.nodes[34602300] = Safari.ShoreCrab({
     pois = {
         POI({
@@ -174,7 +153,6 @@ map.nodes[34602300] = Safari.ShoreCrab({
         })
     }
 })
-
 map.nodes[62602080] = Safari.SmallFrog({
     pois = {
         POI({
@@ -184,7 +162,6 @@ map.nodes[62602080] = Safari.SmallFrog({
         })
     }
 })
-
 map.nodes[43801720] = Safari.Snake({
     pois = {
         POI({
@@ -196,9 +173,7 @@ map.nodes[43801720] = Safari.Snake({
         })
     }
 })
-
 map.nodes[53605180] = Safari.Squirrel({pois = {POI({53605180, 64402520})}})
-
 map.nodes[44803460] = Safari.TinyHarvester({
     pois = {
         POI({

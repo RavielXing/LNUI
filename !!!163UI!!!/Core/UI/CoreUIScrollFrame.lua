@@ -1,25 +1,33 @@
 local CoreUICreateModernScrollBar_OnValueChanged = function(self, value)
     self:GetParent():SetVerticalScroll(value)
 end
+
 local CoreUICreateModernScrollBar_OnVerticalScroll = function(self, offset)
     self.scrollBar:SetValue(offset);
 end
+
 local CoreUICreateModernScrollBar_OnMouseWheel = function(self, delta)
     delta = (delta>0 and -1 or 1)*self.scrollBar:GetHeight()
     self.scrollBar:SetValue(self.scrollBar:GetValue() + delta);
 end
+
 local CoreUICreateModernScrollBar_OnScrollRangeChanged = function(self,xrange,yrange)
     local scrollbar = self.scrollBar;
+
     if ( not yrange ) then
         yrange = self:GetVerticalScrollRange();
     end
+
     local value = scrollbar:GetValue();
+
     if ( value > yrange ) then
         value = yrange;
     end
+
     scrollbar:SetMinMaxValues(0, yrange);
     scrollbar:SetValue(value);
 end
+
 function CoreUICreateModernScrollBar(parent, offsetX, offsetY, hook, barWidth, thumbHeight, backAlpha)
     backAlpha = backAlpha  or 0.75;
     thumbHeight = thumbHeight or 40;
@@ -28,24 +36,23 @@ function CoreUICreateModernScrollBar(parent, offsetX, offsetY, hook, barWidth, t
     local r,g,b,factor,start,stop=1,0,0,1,.3,.6
     local backOffset=1
     local bar = WW(parent):Slider():Key(parentKey):TR(offsetX, offsetY-backOffset):BR(offsetX, -(offsetY-backOffset)-1):SetWidth(barWidth):AddFrameLevel(1);
-
     local back = bar:Frame(nil,"BackdropTemplate","back"):TL(-1,backOffset):BR(0,-backOffset);
     back:Backdrop([[Interface\QUESTFRAME\UI-TextBackground-BackdropBackground]], nil, 0, 0, nil)
     back:SetBackdropColor(1,1,1,backAlpha);
     back:SetFrameLevel(bar:GetFrameLevel());
-
     local thumb = bar:Texture():Key("thumbTexture"):SetColorTexture(1,1,1):SetGradient("HORIZONTAL",CreateColor(r,g,b,start),CreateColor(r*factor,g*factor,b*factor,stop));
     thumb:SetWidth(barWidth-1):SetHeight(thumbHeight);
     bar:SetThumbTexture(thumb);
     bar:SetMinMaxValues(0, bar:GetParent():GetVerticalScrollRange());
     bar:SetValue(0);
-
     bar:SetScript("OnValueChanged", CoreUICreateModernScrollBar_OnValueChanged);
+
     if(hook)then
         parent:SetScript("OnVerticalScroll", CoreUICreateModernScrollBar_OnVerticalScroll);
         parent:SetScript("OnMouseWheel", CoreUICreateModernScrollBar_OnMouseWheel);
         parent:SetScript("OnScrollRangeChanged", CoreUICreateModernScrollBar_OnScrollRangeChanged);
     end
+
     return bar();
 end
 
@@ -55,8 +62,10 @@ CoreUICreateHybridUpdateScroll = function(scrollFrame)
     local numButtons = #buttons;
     local numData = scrollFrame:getNumFunc();
     local button, index, class;
+
     for i = 1, numButtons do
         local button, index = buttons[i], offset + i;
+
         if(index > numData) then
             button:Hide();
         else
@@ -72,14 +81,17 @@ CoreUICreateHybridUpdateScroll = function(scrollFrame)
     if scrollFrame.scrollBar and floor(totalHeight - scrollFrame:GetHeight() + 0.5)<=0 then scrollFrame.scrollBar:SetMinMaxValues(0,1) end
     if(scrollFrame.noScrollBar and scrollFrame.scrollBar) then scrollFrame.scrollBar:Hide() end
 end
+
 local CoreUICreateHybrid_OnValueChanged = function(self, value) HybridScrollFrame_OnValueChanged(LFG_SUBTYPEID_FLEXRAID and self or self:GetParent(), value); end
 local CoreUICreateHybrid_DummyButton = CreateFrame("Button");
 local CoreUICreateHybrid_OnMouseWheel = function(self, delta, stepSize)
+
     if ( not self.scrollBar:IsVisible() and not self.noScrollBar ) then
         return;
     end
 
     local minVal, maxVal = 0, self.range;
+
     if not stepSize then
         if IsShiftKeyDown() then
             stepSize = self.stepType=="LINE" and self.stepSizePage or self.stepSizeLine
@@ -87,28 +99,32 @@ local CoreUICreateHybrid_OnMouseWheel = function(self, delta, stepSize)
             stepSize = self.stepType == "PAGE" and self.stepSizePage or self.stepType == "LINE" and self.stepSizeLine or self.stepSize
         end
     end
+
     if ( delta == 1 ) then
         self.scrollBar:SetValue(max(minVal, self.scrollBar:GetValue() - stepSize));
     else
         self.scrollBar:SetValue(min(maxVal, self.scrollBar:GetValue() + stepSize));
     end
 end
+
 function CoreUICreateHybridButtonsOnSizeChanged(self)
     CoreUICreateHybridButtonsAgain(self.scroll)
     self.scroll.update()
 end
+
 function CoreUICreateHybridButtonsAgain(self)
+
     if(self.args) then
         CoreUICreateHybridButtons(self, unpack(self.args));
     end
 end
+
 function CoreUICreateHybridButtons(self, initialOffsetX, initialOffsetY, initialPoint, initialRelative, offsetX, offsetY, point, relativePoint)
     self.args = self.args or {};
     self.args[1],self.args[2],self.args[3],self.args[4],self.args[5],self.args[6],self.args[7],self.args[8] = initialOffsetX, initialOffsetY, initialPoint, initialRelative, offsetX, offsetY, point, relativePoint;
     self.buttonCache = self.buttonCache or {};
     local scrollChild = self.scrollChild;
     local button, buttonHeight, buttons, numButtons;
-
     initialPoint = initialPoint or "TOPLEFT";
     initialRelative = initialRelative or "TOPLEFT";
     point = point or "TOPLEFT";
@@ -129,15 +145,16 @@ function CoreUICreateHybridButtons(self, initialOffsetX, initialOffsetY, initial
     end
 
     self.buttonHeight = math.floor(buttonHeight + .5) - offsetY;
-
     local numButtons = math.ceil(self:GetHeight() / buttonHeight) + 1;
 
     for i = #buttons + 1, numButtons do
         button = self.buttonCache[i];
+
         if not button then
             button = self:creator(i, nil);
             tinsert(self.buttonCache, button);
         end
+
         button:SetPoint(point, buttons[i-1], relativePoint, offsetX, offsetY);
         tinsert(buttons, button);
     end
@@ -146,9 +163,9 @@ function CoreUICreateHybridButtons(self, initialOffsetX, initialOffsetY, initial
     scrollChild:SetHeight(numButtons * buttonHeight);
     self:SetVerticalScroll(0);
     self:UpdateScrollChildRect();
-
     self.buttons = buttons;
     local scrollBar = self.scrollBar;
+
     if(scrollBar)then
         scrollBar:SetMinMaxValues(0, numButtons * buttonHeight)
         scrollBar:SetValueStep(.005);
@@ -164,8 +181,8 @@ function CoreUICreateHybridStep1(name, parent, barWidth, outBar, useBlizzardBar,
     local scroll = CreateFrame("ScrollFrame", name, parent, "HybridScrollFrameTemplate");
     scroll.stepType = stepType
     scroll:SetScript("OnMouseWheel", CoreUICreateHybrid_OnMouseWheel);
-
     local barWidth = barWidth or 6
+
     if not useBlizzardBar then
         local bar = CoreUICreateModernScrollBar(scroll, outBar and barWidth+1 or -1, 1, false, barWidth, 32, 1)
         bar:SetScript("OnValueChanged", CoreUICreateHybrid_OnValueChanged);
@@ -189,7 +206,6 @@ function CoreUICreateHybridStep2(scroll, initialOffsetX, initialOffsetY, initial
     assert(scroll.creator, "HybridScrollFrameError: no creator provided.")
     assert(scroll.getNumFunc, "HybridScrollFrameError: getNumFunc attribute not set.")
     assert(scroll.updateFunc, "HybridScrollFrameError: getNumFunc attribute not set.")
-
     CoreUICreateHybridButtons(scroll, initialOffsetX, initialOffsetY, initialPoint, initialRelative, 0, -buttonOffset, "TOP", "BOTTOM")
     scroll.update = scroll.update or function() CoreUICreateHybridUpdateScroll(scroll) end;
     scroll.update();
@@ -198,6 +214,7 @@ end
 function CoreUIScrollTo(scroll, offset)
     local curr = scroll.scrollBar:GetValue();
     offset = offset * scroll.buttonHeight;
+
     if(curr>offset) then
         curr = offset
     elseif(curr < offset + scroll.buttonHeight - scroll:GetHeight()) then
@@ -205,6 +222,7 @@ function CoreUIScrollTo(scroll, offset)
     else
         return
     end
+
     scroll.scrollBar:SetValue(curr);
 end
 

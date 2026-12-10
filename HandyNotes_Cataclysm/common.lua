@@ -1,25 +1,17 @@
-
 local ADDON_NAME, ns = ...
-
 local Class = ns.Class
 local Group = ns.Group
-
 local Collectible = ns.node.Collectible
-
 local Achievement = ns.reward.Achievement
 local Pet = ns.reward.Pet
-
 ns.expansion = 4
-
 ns.groups.SAFARI = Group('safari', 4048818, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.ACHIEVEMENT,
     achievement = 6585
 })
-
 local Safari = Class('Safari', Collectible,
     {icon = 'paw_g', group = ns.groups.SAFARI})
-
 ns.node.Safari = {
     AlpineChipmunk = Class('AlpineChipmunk', Safari, {
         id = 62189,

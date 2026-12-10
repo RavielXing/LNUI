@@ -1,5 +1,4 @@
 local _, ADDON = ...
-
 ADDON.DB.Source["Black Market"] = {
 [17481] = true,
 [24242] = true,
@@ -69,7 +68,6 @@ ADDON.DB.Source["Black Market"] = {
 [387321] = true,
 [428060] = true,
 }
-
 ADDON.DB.Source["Unavailable"] = {
 [468] = true,
 [579] = true,
@@ -271,7 +269,6 @@ ADDON.DB.Source["Unavailable"] = {
 [1272988] = true,
 [1282471] = true,
 }
-
 MergeTable(ADDON.DB.Source.Drop, {
 [60002] = {120, 2800, 6540, 98.73},
 [62048] = {71, 6270, 5000, 11.54},

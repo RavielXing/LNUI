@@ -1,7 +1,5 @@
 local AddonName, KeystoneLoot = ...;
-
 local L = KeystoneLoot.L;
-
 KeystoneLootCatalystIconMixin = {};
 
 function KeystoneLootCatalystIconMixin:OnEnter()

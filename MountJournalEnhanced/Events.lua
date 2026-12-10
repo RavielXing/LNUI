@@ -1,5 +1,4 @@
 local _, ADDON = ...
-
 local activeMount
 
 function ADDON:IsPlayerMounted()
@@ -8,11 +7,14 @@ end
 
 local function FetchActiveMountFromJournal()
     local numMounts = C_MountJournal.GetNumDisplayedMounts()
+
     for index = 1, numMounts do
         local _, _, _, isActive, _, _, _, _, _, _, isCollected, mountID = C_MountJournal.GetDisplayedMountInfo(index)
+
         if isActive then
             return mountID
         end
+
         if not isCollected then
             return
         end
@@ -20,9 +22,11 @@ local function FetchActiveMountFromJournal()
 end
 
 local function checkAuras(auras)
+
     for _, aura in ipairs(auras) do
         if aura then
             local mountId = C_MountJournal.GetMountFromSpell(aura.spellId)
+
             if mountId then
                 return mountId
             end
@@ -31,11 +35,13 @@ local function checkAuras(auras)
 end
 
 function ADDON:ScanAuras(unit)
+
     if InCombatLockdown() or C_Secrets.ShouldAurasBeSecret() then
         return
     end
 
     local continuationToken, aura1, aura2, aura3, aura4, aura5
+
     repeat
         continuationToken, aura1, aura2, aura3, aura4, aura5 = C_UnitAuras.GetAuraSlots(unit, "HELPFUL|CANCELABLE", 5, continuationToken)
         local mountId = checkAuras({
@@ -45,22 +51,26 @@ function ADDON:ScanAuras(unit)
             aura4 and C_UnitAuras.GetAuraDataBySlot(unit, aura4),
             aura5 and C_UnitAuras.GetAuraDataBySlot(unit, aura5),
         })
+
         if mountId then
             return mountId
         end
+
     until continuationToken == nil
 end
 
 ADDON.Events:RegisterCallback("OnLogin", function()
-
     activeMount = FetchActiveMountFromJournal()
+
     if activeMount then
         ADDON.Events:TriggerEvent("OnMountUp", activeMount, true)
     end
 
     ADDON.Events:RegisterFrameEventAndCallback("COMPANION_UPDATE", function(_, type)
+
         if type == "MOUNT" and activeMount then
             local _,_,_, isActive = C_MountJournal.GetMountInfoByID(activeMount)
+
             if not isActive then
                 local mountId = activeMount
                 activeMount = nil
@@ -77,6 +87,7 @@ ADDON.Events:RegisterCallback("OnLogin", function()
         end
 
         local mountId = C_MountJournal.GetMountFromSpell(spellId)
+
         if mountId then
             if unit == "player" then
                 ADDON.Events:TriggerEvent("CastMount", mountId)
@@ -85,15 +96,18 @@ ADDON.Events:RegisterCallback("OnLogin", function()
             end
         end
     end, 'external events')
-
     ADDON.Events:RegisterFrameEventAndCallback("UNIT_SPELLCAST_SUCCEEDED", function(_, target, _, spellId)
+
         if InCombatLockdown() then
             return
         end
+
         if target == "player" then
             local mountId = C_MountJournal.GetMountFromSpell(spellId)
+
             if mountId then
                 local _,_,_, isActive = C_MountJournal.GetMountInfoByID(mountId)
+
                 if isActive then
                     activeMount = mountId
                     ADDON.Events:TriggerEvent("OnMountUp", activeMount, false)
@@ -101,24 +115,26 @@ ADDON.Events:RegisterCallback("OnLogin", function()
             end
         elseif target == "target" then
             local mountId = C_MountJournal.GetMountFromSpell(spellId)
+
             if mountId then
                 ADDON.Events:TriggerEvent("OnMountUpTarget", mountId)
             end
         end
     end, 'external events')
-
     ADDON.Events:RegisterFrameEventAndCallback("PLAYER_TARGET_CHANGED", function()
+
         if InCombatLockdown() then
             return
         end
+
         C_Timer.After(0, function()
             local mountId = ADDON:ScanAuras("target")
+
             if mountId then
                 ADDON.Events:TriggerEvent("OnMountUpTarget", mountId)
             end
         end)
     end, 'external events')
-
     ADDON.Events:RegisterFrameEventAndCallback("NEW_MOUNT_ADDED", function(_, ...)
         local param1, param2, param3 = ...
         C_Timer.After(1, function()
@@ -126,7 +142,6 @@ ADDON.Events:RegisterCallback("OnLogin", function()
             ADDON.Events:TriggerEvent("OnNewMount", param1, param2, param3)
         end)
     end, 'external events')
-
     hooksecurefunc(C_MountJournal, "ClearFanfare", function(mountId)
         ADDON:FilterMounts()
         ADDON.Events:TriggerEvent("OnNewMount", mountId)

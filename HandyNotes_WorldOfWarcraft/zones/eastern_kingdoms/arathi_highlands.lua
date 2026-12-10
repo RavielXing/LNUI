@@ -1,18 +1,12 @@
-
 local ADDON_NAME, ns = ...
 local L = ns.locale
-
 local Rare = ns.node.Rare
 local Safari = ns.node.Safari
-
 local Transmog = ns.reward.Transmog
-
 local POI = ns.poi.POI
-
 local map = ns.Map({id = 14, settings = true})
 
 function map:CanDisplay(node, coord, minimap)
-
     if ns.IsInstance(node, ns.node.Rare) and
         not C_QuestLog.IsQuestFlaggedCompleted(52781) then return false end
 
@@ -26,19 +20,16 @@ map.nodes[68606660] = Rare({
         Transmog({item = 5257, type = L['cloak']})
     }
 })
-
 map.nodes[24104470] = Rare({
     id = 2603,
     location = L['in_cave'],
     rewards = {Transmog({item = 5256, type = L['1h_mace']})},
     pois = {POI({28644534})}
 })
-
 map.nodes[27572777] = Rare({
     id = 2600,
     rewards = {Transmog({item = 5181, type = L['cloak']})}
 })
-
 map.nodes[79602960] = Rare({
     id = 2609,
     location = L['in_cave'],
@@ -47,9 +38,7 @@ map.nodes[79602960] = Rare({
     },
     pois = {POI({78263678})}
 })
-
 map.nodes[16006560] = Safari.Cat({pois = {POI({16006560, 18406760})}})
-
 map.nodes[37604500] = Safari.GrasslandsCottontail({
     pois = {
         POI({
@@ -76,7 +65,6 @@ map.nodes[37604500] = Safari.GrasslandsCottontail({
         })
     }
 })
-
 map.nodes[47604500] = Safari.PrairieDog({
     pois = {
         POI({
@@ -88,7 +76,6 @@ map.nodes[47604500] = Safari.PrairieDog({
         })
     }
 })
-
 map.nodes[47607880] = Safari.Rat({
     pois = {
         POI({
@@ -97,7 +84,6 @@ map.nodes[47607880] = Safari.Rat({
         })
     }
 })
-
 map.nodes[39207120] = Safari.SmallFrog({
     pois = {
         POI({
@@ -112,7 +98,6 @@ map.nodes[39207120] = Safari.SmallFrog({
         })
     }
 })
-
 map.nodes[46004940] = Safari.TinyTwister({
     pois = {
         POI({

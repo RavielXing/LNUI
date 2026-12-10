@@ -1,20 +1,20 @@
-
 local DEFAULT_SPACING = 0;
 local DEFAULT_COLOR = {1, 0.82, 0};
 local DEFAULT_FONTSTRING_HEIGHT = 138;
-
 local _, addon = ...
 local CUSTOM_FONT_HEIGHT = 16;
-
 local EL = CreateFrame("Frame");
 
 function EL:EnableModule(state)
+
 	if state then
 		if (not self.enabled) and (MovieSubtitleFont and SubtitlesFrame and SubtitlesFrame.Subtitles) then
 			self.enabled = true;
+
 			if not self.originalFontInfo then
 				self.originalFontInfo = {MovieSubtitleFont:GetFont()};
 			end
+
 			self:SetFontHeight(CUSTOM_FONT_HEIGHT);
 			self:SetFontColor(1, 1, 1);
 			self:SetFontSpacing(4);
@@ -22,6 +22,7 @@ function EL:EnableModule(state)
 	else
 		if self.enabled then
 			self.enabled = nil;
+
 			if self.originalFontInfo then
 				self:SubtitleSetFont(self.originalFontInfo[1], self.originalFontInfo[2], self.originalFontInfo[3]);
 				self:SetFontColor(DEFAULT_COLOR[1], DEFAULT_COLOR[2], DEFAULT_COLOR[3]);
@@ -33,6 +34,7 @@ function EL:EnableModule(state)
 end
 
 function EL:ModifySubtitles(method, ...)
+
 	for _, fontString in ipairs(SubtitlesFrame.Subtitles) do
 		fontString[method](fontString, ...)
 	end
@@ -51,27 +53,31 @@ function EL:SubtitleSetFont(font, height, flags)
 end
 
 function EL:SetFontStringHeight(height)
-
 	self:ModifySubtitles("SetHeight", height);
 end
 
 function EL:SetFontHeight(height)
+
 	if height < 10 then
 		height = 10;
 	end
+
 	self:SubtitleSetFont(self.originalFontInfo[1], height, self.customFlag or self.originalFontInfo[3]);
 	self.customHeight = height;
 end
 
 function EL:SubtitleSetFlags(flags)
+
 	if not flags then
 		flags = "";
 	end
+
 	self:SubtitleSetFont(self.originalFontInfo[1], self.customHeight or self.originalFontInfo[2], flags);
 	self.customFlag = flags;
 end
 
 function EL:ShowBlackBar(state)
+
 	if state then
 		local DefaultAspectRatio = {x = 16, y = 9};
 		local width = CinematicFrame:GetWidth();
@@ -90,9 +96,9 @@ function EL:ShowBlackBar(state)
 				self.LowerBlackBar:SetPoint("BOTTOMRIGHT", nil, "BOTTOMRIGHT", 0, 0);
 				self.LowerBlackBar:SetColorTexture(0, 0, 0);
 			end
+
 			self.LowerBlackBar:SetHeight(blackBarHeight);
 			self.LowerBlackBar:Show();
-
 			self:SetFontStringHeight(blackBarHeight);
 			SubtitlesFrame:AddSubtitle("This is the subtitle.")
 			SubtitlesFrame:Show();

@@ -1,8 +1,6 @@
-
 local ADDON_NAME, ns = ...
 local L = ns.locale
 local Map = ns.Map
-
 local Rare = ns.node.Rare
 local RareElite = ns.node.RareElite
 local Class = ns.Class
@@ -12,13 +10,10 @@ local Pet = ns.reward.Pet
 local Section = ns.reward.Section
 local Spacer = ns.reward.Spacer
 local Transmog = ns.reward.Transmog
-
 local POI = ns.poi.POI
 local Entrance = ns.poi.Entrance
-
 local map = Map({id = 2600, settings = true})
 local vcr = Map({id = 2646, settings = true})
-
 vcr.nodes[73608340] = Rare({
     id = 264569,
     quest = 96316,
@@ -35,7 +30,6 @@ vcr.nodes[73608340] = Rare({
     },
     pois = {Entrance({28005060})}
 })
-
 map.nodes[45105540] = Rare({
     id = 263950,
     quest = 96206,
@@ -48,7 +42,6 @@ map.nodes[45105540] = Rare({
         Transmog({item = 275138, type = L['cloth']})
     }
 })
-
 map.nodes[54604230] = RareElite({
     id = 264571,
     quest = 96317,
@@ -63,7 +56,6 @@ map.nodes[54604230] = RareElite({
         Transmog({item = 276298, type = L['dagger']})
     }
 })
-
 map.nodes[37606180] = Rare({
     id = 263947,
     quest = 96205,
@@ -78,7 +70,6 @@ map.nodes[37606180] = Rare({
         Transmog({item = 274862, type = L['dagger']})
     }
 })
-
 map.nodes[68506220] = Rare({
     id = 263955,
     quest = 96208,
@@ -89,7 +80,6 @@ map.nodes[68506220] = Rare({
         Transmog({item = 274860, type = L['1h_axe']})
     }
 })
-
 map.nodes[77703830] = Rare({
     id = 263954,
     quest = 96207,
@@ -103,7 +93,6 @@ map.nodes[77703830] = Rare({
         Transmog({item = 274874, type = L['2h_sword']})
     }
 })
-
 map.nodes[55206200] = Rare({
     id = 264576,
     quest = 96320,
@@ -117,7 +106,6 @@ map.nodes[55206200] = Rare({
         Transmog({item = 274871, type = L['dagger']})
     }
 })
-
 map.nodes[29701920] = Rare({
     id = 267422,
     quest = 97014,
@@ -132,7 +120,6 @@ map.nodes[29701920] = Rare({
         Transmog({item = 276298, type = L['dagger']})
     }
 })
-
 map.nodes[70307640] = Rare({
     id = 264574,
     quest = 96319,
@@ -141,10 +128,8 @@ map.nodes[70307640] = Rare({
         Achievement({id = 63348, criteria = 115254}),
         Transmog({item = 274821, type = L['cloak']}),
         Transmog({item = 274870, type = L['bow']})
-
     }
 })
-
 map.nodes[48804740] = RareElite({
     id = 265698,
     quest = 96566,
@@ -156,7 +141,6 @@ map.nodes[48804740] = RareElite({
         Transmog({item = 274866, type = L['1h_sword']})
     }
 })
-
 vcr.nodes[52905730] = Collectible({
     label = L['ancient_crypt_reliquary'],
     note = L['multiple_spawns'],
@@ -173,7 +157,6 @@ vcr.nodes[52905730] = Collectible({
     },
     pois = {Entrance({28005060})}
 })
-
 map.nodes[29802910] = Collectible({
     label = L['spiked_shell'],
     icon = 6361206,
@@ -182,7 +165,6 @@ map.nodes[29802910] = Collectible({
         Transmog({item = 235986, slot = L['cloak']})
     }
 })
-
 local SquirmingMollusk = Class('SquirmingMollusk', Collectible, {
     label = L['squirming_mollusk'],
     note = L['multiple_spawns'],
@@ -192,7 +174,6 @@ local SquirmingMollusk = Class('SquirmingMollusk', Collectible, {
         Transmog({item = 276296, type = L['fist']})
     }
 })
-
 map.nodes[24705500] = SquirmingMollusk()
 map.nodes[26304710] = SquirmingMollusk()
 map.nodes[37302370] = SquirmingMollusk()
@@ -200,7 +181,6 @@ map.nodes[61507180] = SquirmingMollusk()
 map.nodes[72603130] = SquirmingMollusk()
 map.nodes[76205070] = SquirmingMollusk()
 map.nodes[78406880] = SquirmingMollusk()
-
 map.nodes[68255161] = Collectible({
     label = '{npc:267910}',
     icon = 7467154,

@@ -5,30 +5,25 @@ local Frame, LayoutGrid, LayoutHorizontal, LayoutVertical, Text, ScrollContainer
 local UICSharedMixin = env.modules:Import("packages\\uic-sharedmixin")
 local UICCommonPreload = env.modules:Import("packages\\uic-common\\preload")
 local UICCommonCheckButton = env.modules:New("packages\\uic-common\\check-button")
-
 local Mixin = Mixin
 local CreateFromMixins = CreateFromMixins
-
 local UIDEF = {
     UICheckButton                    = UICCommonPreload.ATLAS{ left = 4/1024, right = 51/1024, top = 192/512, bottom = 239/512 },
     UICheckButton_Disabled           = UICCommonPreload.ATLAS{ left = 98/1024, right = 145/1024, top = 192/512, bottom = 239/512 },
     UICheckButtonChecked             = UICCommonPreload.ATLAS{ left = 51/1024, right = 98/1024, top = 192/512, bottom = 239/512 },
     UICheckButtonChecked_Disabled    = UICCommonPreload.ATLAS{ left = 145/1024, right = 192/1024, top = 192/512, bottom = 239/512 }
 }
-
 do
     local CheckButtonMixin = CreateFromMixins(UICSharedMixin.CheckButtonMixin)
 
     function CheckButtonMixin:OnLoad()
         self:InitCheckButton()
-
         self:RegisterMouseEvents()
         self:HookCheck(self.UpdateCheck)
         self:HookMouseUp(self.Toggle)
         self:HookEnableChange(self.UpdateAnimation)
         self:HookButtonStateChange(self.UpdateAnimation)
         self:HookMouseUp(self.PlayInteractSound)
-
         self:UpdateAnimation()
         self:UpdateCheck()
     end
@@ -58,6 +53,7 @@ do
 
     function CheckButtonMixin:PlayInteractSound()
         local isChecked = self:GetChecked()
+
         if isChecked then
             Sound.PlaySound("UI", SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
         else
@@ -70,7 +66,6 @@ do
             Frame(name)
             :background(UIDEF.UICheckButton)
             :_updateMode(UIKit.Enum.UpdateMode.ExcludeVisibilityChanged)
-
         Mixin(frame, CheckButtonMixin)
         frame:OnLoad()
 

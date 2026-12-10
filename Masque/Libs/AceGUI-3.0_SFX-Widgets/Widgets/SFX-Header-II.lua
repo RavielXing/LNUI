@@ -1,10 +1,7 @@
 local Type, Version = "SFX-Header-II", 1
 local AceGUI = LibStub and LibStub("AceGUI-3.0", true)
-
 if not AceGUI or (AceGUI:GetWidgetVersion(Type) or 0) >= Version then return end
-
 local gsub, pairs = string.gsub, pairs
-
 local CreateFrame, UIParent = CreateFrame, UIParent
 
 local function UpdateBorder(self)
@@ -24,7 +21,6 @@ local function UpdateBorder(self)
 end
 
 local Methods = {
-
 	OnAcquire = function(self)
 		self.disabled = nil
 		self:SetText()
@@ -34,7 +30,6 @@ local Methods = {
 	SetCenter = function(self, Center)
 		Center = (Center and self.Text ~= "") or nil
 		self.Center = Center
-
 		local Label = self.Label
 
 		if Center then
@@ -55,9 +50,7 @@ local Methods = {
 
 	SetText = function(self, Text)
 		local Title, Count = gsub(Text or "", ">>>", "")
-
 		self.Text = Title
-
 		local Label = self.Label
 		Label:SetText(Title)
 
@@ -69,17 +62,14 @@ local Methods = {
 
 		self:SetCenter(Count > 0)
 	end,
-
 }
 
 local function Constructor()
 	local Frame = CreateFrame("Frame", nil, UIParent)
 	Frame:Hide()
-
 	local Label = Frame:CreateFontString(nil, "BACKGROUND", "GameFontNormal")
 	Label:SetJustifyH("CENTER")
 	Label:SetPoint("TOPLEFT", 0, -3)
-
 	local Border = Frame:CreateTexture(nil, "BACKGROUND")
 	Border:SetTexture(137057)
 	Border:SetTexCoord(0.81, 0.94, 0.5, 1)
@@ -88,11 +78,9 @@ local function Constructor()
 	Border:SetPoint("TOP", Label, "BOTTOM", 0, 2)
 	Border:SetPoint("RIGHT")
 	Border:SetPoint("LEFT")
-
 	local Widget = {
 		type  = Type,
 		frame = Frame,
-
 		Label = Label,
 		Border = Border,
 	}

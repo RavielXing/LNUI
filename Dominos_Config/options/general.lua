@@ -1,12 +1,6 @@
-﻿-- general options for Dominos
-
-local _, Addon = ...
+﻿local _, Addon = ...
 local ParentAddon = Addon:GetParent()
 local L = Addon:GetLocale()
-
--- bar count x length. all line up with Blizzard's 12 button pages, except
--- 8: a controller layer (d-pad and face buttons). other sizes come from
--- /dom abs
 local ACTION_BAR_SIZES = {
     { 8, 12 },
     { 10, 12 },
@@ -21,7 +15,6 @@ local function sizeKey(count, length)
     return count .. 'x' .. length
 end
 
--- the presets, then the current size if it isn't one: values, and their order
 local function getSizeChoices()
     local values, order = {}, {}
 
@@ -33,6 +26,7 @@ local function getSizeChoices()
 
     local count, length = ParentAddon:NumBars(), ParentAddon:GetActionBarLength()
     local key = sizeKey(count, length)
+
     if not values[key] then
         values[key] = L.ActionBarSizeCustom:format(count, length)
         order[#order + 1] = key
@@ -49,19 +43,21 @@ local actionBarSizeOption = {
     values = function()
         return (getSizeChoices())
     end,
+
     sorting = function()
         return select(2, getSizeChoices())
     end,
+
     get = function()
         return sizeKey(ParentAddon:NumBars(), ParentAddon:GetActionBarLength())
     end,
+
     set = function(_, key)
         local count, length = key:match('^(%d+)x(%d+)$')
         ParentAddon:SetActionBarSize(tonumber(count), tonumber(length))
     end
 }
 
--- covers slash commands and profile changes
 local function onActionBarSizeChanged()
     LibStub('AceConfigRegistry-3.0'):NotifyChange(ParentAddon:GetName())
 end
@@ -70,9 +66,9 @@ ParentAddon.RegisterCallback(actionBarSizeOption, 'ACTIONBAR_COUNT_UPDATED', onA
 ParentAddon.RegisterCallback(actionBarSizeOption, 'LAYOUT_LOADED', onActionBarSizeChanged)
 
 local function dict(entries)
+
     for i = #entries, 1, -1 do
         local e = entries[i]
-
         entries[e.name] = e
         entries[e.name].order = i
         entries[i] = nil
@@ -92,7 +88,6 @@ Addon:AddOptionsPanelOptions("general", {
                 ParentAddon:ToggleLockedFrames()
             end,
         },
-
         {
             type = "execute",
             name = L.EnterBindingMode,
@@ -100,7 +95,6 @@ Addon:AddOptionsPanelOptions("general", {
                 ParentAddon:ToggleBindingMode()
             end,
         },
-
         {
             type = "execute",
             name = L.ManageActions,
@@ -108,11 +102,9 @@ Addon:AddOptionsPanelOptions("general", {
                 Addon:ToggleActionBook()
             end,
         },
-
         {
             type = "toggle",
             name = L.ShowMinimapButton,
-
             get = function()
                 return ParentAddon:ShowingMinimap()
             end,
@@ -120,13 +112,11 @@ Addon:AddOptionsPanelOptions("general", {
             set = function(_, enable)
                 ParentAddon:SetShowMinimap(enable)
             end,
+
             width = "full",
         },
-
         { type = "header", name = L.ActionBarBehavior },
-
         actionBarSizeOption,
-
         {
             type = "select",
             name = L.RightClickUnit,
@@ -139,12 +129,13 @@ Addon:AddOptionsPanelOptions("general", {
             get = function()
                 return ParentAddon:GetRightClickUnit() or "none"
             end,
+
             set = function(_, value)
                 ParentAddon:SetRightClickUnit(value)
             end,
+
             width = 1.5,
         },
-
         {
             type = "toggle",
             name = L.ShowOverrideUI,
@@ -153,12 +144,13 @@ Addon:AddOptionsPanelOptions("general", {
             get = function()
                 return ParentAddon:UsingOverrideUI()
             end,
+
             set = function(_, enable)
                 ParentAddon:SetUseOverrideUI(enable)
             end,
+
             width = 1.5,
         },
-
         {
             type = "select",
             name = L.PossessBar,
@@ -176,6 +168,7 @@ Addon:AddOptionsPanelOptions("general", {
 
                 return items
             end,
+
             get = function()
                 local bar = ParentAddon:GetOverrideBar()
 
@@ -185,12 +178,13 @@ Addon:AddOptionsPanelOptions("general", {
 
                 return 1
             end,
+
             set = function(_, value)
                 ParentAddon:SetOverrideBar(value)
             end,
+
             width = 1.5,
         },
-
         {
             type = "toggle",
             name = L.SplitTotemBars,
@@ -198,70 +192,73 @@ Addon:AddOptionsPanelOptions("general", {
             get = function()
                 return ParentAddon:SplittingTotemBars()
             end,
+
             set = function(_, enable)
                 ParentAddon:SetSplitTotemBars(enable)
             end,
+
             width = 1.5,
         },
-
         { type = "header", name = L.ActionButtonLookAndFeel },
-
         {
             type = "toggle",
             name = L.ShowEmptyButtons,
             get = function()
                 return ParentAddon:ShowingEmptyButtons()
             end,
+
             set = function(_, enable)
                 ParentAddon:SetShowEmptyButtons(enable)
             end,
+
             width = 1.5,
         },
-
         {
             type = "toggle",
             name = L.ShowBindingText,
             get = function()
                 return ParentAddon:ShowingBindingText()
             end,
+
             set = function(_, enable)
                 ParentAddon:SetShowBindingText(enable)
             end,
+
             width = 1.5,
         },
-
         {
             type = "toggle",
             name = L.ShowMacroText,
             get = function()
                 return ParentAddon:ShowingMacroText()
             end,
+
             set = function(_, enable)
                 ParentAddon:SetShowMacroText(enable)
             end,
+
             width = 1.5,
         },
-
         {
             type = "toggle",
             name = L.ShowCountText,
             get = function()
                 return ParentAddon:ShowingCounts()
             end,
+
             set = function(_, enable) ParentAddon:SetShowCounts(enable) end,
             width = 1.5,
         },
-
         {
             type = "toggle",
             name = L.ShowEquippedItemBorders,
             get = function()
                 return ParentAddon:ShowingEquippedItemBorders()
             end,
+
             set = function(_, enable) ParentAddon:SetShowEquippedItemBorders(enable) end,
             width = 1.5,
         },
-
         {
             type = "toggle",
             name = L.ShowSpellAnimations,
@@ -269,12 +266,13 @@ Addon:AddOptionsPanelOptions("general", {
             get = function()
                 return ParentAddon:ShowingSpellAnimations()
             end,
+
             set = function(_, enable)
                 ParentAddon:SetShowSpellAnimations(enable)
             end,
+
             width  = 1.5,
         },
-
         {
             type = "toggle",
             name = L.ShowSpellGlows,
@@ -282,25 +280,27 @@ Addon:AddOptionsPanelOptions("general", {
             get = function()
                 return ParentAddon:ShowingSpellGlows()
             end,
+
             set = function(_, enable)
                 ParentAddon:SetShowSpellGlows(enable)
             end,
+
             width  = 1.5,
         },
-
         {
             type = "toggle",
             name = L.ThemeActionButtons,
             get = function()
                 return ParentAddon:ThemingButtons()
             end,
+
             set = function(_, enable)
                 ParentAddon:SetThemeButtons(enable)
             end,
+
             desc = L.ThemeActionButtonsDesc,
             width = 2,
         },
-
         {
             type = "select",
             name = L.ShowTooltips,
@@ -311,6 +311,7 @@ Addon:AddOptionsPanelOptions("general", {
                 ooc = L.OutOfCombat
             },
             get = function()
+
                 if ParentAddon:ShowingTooltips() then
                     if ParentAddon:ShowingTooltipsInCombat() then
                         return "always"
@@ -321,7 +322,9 @@ Addon:AddOptionsPanelOptions("general", {
 
                 return "never"
             end,
+
             set = function(_, value)
+
                 if value == "always" then
                     ParentAddon:SetShowTooltips(true)
                     ParentAddon:SetShowCombatTooltips(true)

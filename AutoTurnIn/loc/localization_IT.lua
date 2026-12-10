@@ -1,4 +1,5 @@
 local addonName, privateTable = ...
+
 if (GetLocale() == "itIT")  then
 privateTable.L = setmetatable({
 	["reset"]="Le impostazioni sono state resettate",
@@ -13,7 +14,6 @@ privateTable.L = setmetatable({
 	["dontlootfalse"]="scegli la ricompensa più costosa",
 	["dontloottrue"]="non completare le missioni con ricompense",
 	["resetbutton"]="resetta",
-
 	["questTypeLabel"] = "missioni da gestire",
 	["questTypeAll"] = "Tutte",
 	["questTypeList"] = "giornaliere",
@@ -21,38 +21,30 @@ privateTable.L = setmetatable({
 	["TrivialQuests"]="accetta le missioni 'grigie'",
 	["ShareQuestsLabel"] = "condivisione automatica delle missioni",
 	["CompleteOnly"] = "completa solamente",
-
 	["lootTypeLabel"]="missioni con ricompensa",
 	["lootTypeFalse"]="non consegnare",
 	["lootTypeGreed"]="scegli la ricompensa più costosa",
 	["lootTypeNeed"]="scegli la ricompensa da parametri",
-
 	["tournamentLabel"]="Torneo d'argento",
 	["tournamentWrit"]="Decreto del Campione",
 	["tournamentPurse"]="Borsellino del Campione",
-
 	["DarkmoonTeleLabel"]="Lunacupa: teletrasportarsi al cannone",
 	["ToDarkmoonLabel"]="Lunacupa: teletrasportarsi a isola",
 	["DarkmoonFaireTeleport"]="Teletrasportologo Fozlebub",
 	["DarkmoonAutoLabel"]="Lunacupa: avviare il gioco!",
 	["Darkmoon Island"]="Isola di Lunacupa",
 	["Darkmoon Faire Mystic Mage"]="Maga Mistica di Lunacupa",
-
 	["ReviveBattlePetLabel"]="Guarigione Mascotte da Combattimento",
 	["ReviveBattlePetQ"]="Vorrei resuscitare e curare le mie mascotte da combattimento",
 	["ReviveBattlePetA"]="Richiediamo un piccolo contributo per i reagenti",
-
 	["DismissKyrianStewardLabel"]="Congeda Factotum",
-
 	["The Jade Forest"]="Foresta di Giada",
 	["Scared Pandaren Cub"]="Cucciolo Pandaren Spaventato",
-
 	["rewardtext"]="Mostra il testo di completamento della missione",
 	["questlevel"]="Mostra il livello della missione",
 	["watchlevel"]="Mostra livello missione tracciata",
 	["autoequip"]="Equipaggia ricompensa ricevuta",
 	["togglekey"]="Tasto di abilitazione/disabilitazione",
-
 	['Gioielli']="Gioielli",
 	["rewardlootoptions"]="Condizioni di selezione ricompensa",
 	['greedifnothing']='Valore più alto se non viene trovato nulla',
@@ -70,7 +62,6 @@ privateTable.L = setmetatable({
 	["cantstopignore"]="Non riesco a smettere di ignorare questo personaggio",
 	},
 	{__index = function(table, index) return index end})
-
 privateTable.L.quests = {
 ['Fare ammenda']={item="Tessuto di Telarunica", amount=40, currency=false},
 ['Guerra sul mare']={item="Tessuto di Telamagica", amount=40, currency=false},
@@ -105,7 +96,6 @@ privateTable.L.quests = {
 ['Nelle grazie della Fratellanza: Nucleo di Lava']={item="Nucleo di Lava", amount=1, currency=false},
 ['Gaining Acceptance']={item="Dark Iron Residue", amount=4, currency=false},
 ['Gaining Even More Acceptance']={item="Dark Iron Residue", amount=100, currency=false},
-
 ["Argus' Journal"]={donotaccept=true},
 ["Beezil's Cog"]={donotaccept=true},
 ["Amuleto fortunato di Fiona"]={donotaccept=true},
@@ -114,7 +104,6 @@ privateTable.L.quests = {
 ["Pietra di Rimblat"]={donotaccept=true},
 ["Tarenar's Talisman"]={donotaccept=true},
 ["Vex'tul's Armbands"]={donotaccept=true},
-
 ["Ancora piume"]={item="Piuma di Arakkoa", amount=30, currency=false},
 ["Altri Contrassegni di Kil'jaeden"]={item="Contrassegno di Kil'jaeden", amount=10, currency=false},
 ["Altri Contrassegni di Sargeras"]={item="Contrassegno di Sargeras", amount=10, currency=false},
@@ -135,7 +124,6 @@ privateTable.L.quests = {
 ["Altre sacche di spore"]={item="Sacca di Spore Mature", amount=10, currency=false},
 ["Altri tentacoli!"]={item="Tentacolo dei Signori del Pantano", amount=6, currency=false},
 ["Polvere di Cristallo di Oshu'gun"]={item="Campione di Polvere di Cristallo di Oshu'gun", amount=10, currency=false},
-
 ["Tributo di Hodir"]={item="Reliquia di Ulduar", amount=10, currency=false},
 ["Remember Everfrost!"]={item="Everfrost Chip", amount=1, currency=false},
 ["Armamenti aggiuntivi"]={item=416, amount=125, currency=true},
@@ -146,7 +134,6 @@ privateTable.L.quests = {
 ["Fun for the Little Ones"] = {item=393, amount=15, currency=true},
 ["Semi della paura"]={item="Schegge di Ambra del Terrore", amount=5, currency=false},
 ["Un Piatto per Jogu"]={item="Carote Trifolate", amount=5, currency=false},
-
 ["Un Piatto per Ella"]={item="Ravioli di Gamberetti", amount=5, currency=false},
 ["Spadellata della Valle"]={item="Spadellata della Valle", amount=5, currency=false},
 ["Un Piatto per il Contadino Fung"]={item="Arrosto di Uccello Selvatico", amount=5, currency=false},
@@ -162,9 +149,7 @@ privateTable.L.quests = {
 ['Coscia di Gru Carnosa']={item="Coscia di Gru Carnosa", amount=1, currency=false},
 ['Uovo di Serpe di Fuoco Vibrante']={item="Uovo di Serpe di Fuoco Vibrante", amount=1, currency=false},
 ['Cosciotto di Tigre Carnoso']={item="Cosciotto di Tigre Carnoso", amount=1, currency=false},
-
 }
-
 privateTable.L.ignoreList = {
 ["Un Giglio di Palude per"]="",
 ["Una Mela Appetitosa per"]="",

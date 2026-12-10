@@ -1,6 +1,7 @@
 ItemUpgradeTipCopyAndPasteMixin = {}
 
 function ItemUpgradeTipCopyAndPasteMixin:OnLoad()
+
     if self.labelText ~= nil then
         self.Label:SetText(self.labelText)
     end

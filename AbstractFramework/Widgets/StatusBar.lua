@@ -1,16 +1,14 @@
 local AF = select(2, ...)
-
 local CreateColor = CreateColor
 local UnpackColor = AF.UnpackColor
 
 function AF.StartStatusBarCountdown(bar, totalTime, timeRemaining, onFinish)
     bar._countdownTime = timeRemaining or totalTime
-
     bar:SetMinMaxValues(0, totalTime)
     bar:SetValue(bar._countdownTime)
-
     bar:SetScript("OnUpdate", function(self, elapsed)
         self._countdownTime = self._countdownTime - elapsed
+
         if self._countdownTime <= 0 then
             self:SetValue(0)
             self:SetScript("OnUpdate", nil)
@@ -36,12 +34,14 @@ function AF_BlizzardStatusBarMixin:SetMinMaxValues(minValue, maxValue)
     self.minValue = minValue
     self.maxValue = maxValue
 end
+
 AF_BlizzardStatusBarMixin.SetBarMinMaxValues = AF_BlizzardStatusBarMixin.SetMinMaxValues
 
 function AF_BlizzardStatusBarMixin:UpdatePixels()
     AF.ReSize(self)
     AF.RePoint(self)
     AF.ReBorder(self)
+
     if self.progressText then
         AF.RePoint(self.progressText)
     end
@@ -50,24 +50,18 @@ end
 function AF.CreateBlizzardStatusBar(parent, minValue, maxValue, width, height, color, borderColor, progressTextType)
     color = color or AF.GetAddonAccentColorName()
     borderColor = borderColor or "border"
-
     local bar = CreateFrame("StatusBar", nil, parent, "BackdropTemplate")
     AF.ApplyDefaultBackdropWithColors(bar, AF.GetColorTable(color, 0.9, 0.1), borderColor)
     AF.SetSize(bar, width, height)
-
     minValue = minValue or 0
     maxValue = maxValue or 100
-
     bar._SetMinMaxValues = bar.SetMinMaxValues
-
     Mixin(bar, AF_BaseWidgetMixin)
     Mixin(bar, AF_SmoothStatusBarMixin)
     Mixin(bar, AF_BlizzardStatusBarMixin)
-
     bar:SetStatusBarTexture(AF.GetPlainTexture())
     bar:SetStatusBarColor(AF.GetColorRGB(color, 0.7))
     bar:GetStatusBarTexture():SetDrawLayer("BORDER", -7)
-
     bar.tex = AF.CreateTexture(bar, AF.GetTexture("Gradient_Linear_Right"), AF.GetColorTable(color, 0.2), "BORDER", -2)
     bar.tex:SetBlendMode("ADD")
     bar.tex:SetPoint("TOPLEFT", bar:GetStatusBarTexture())
@@ -76,6 +70,7 @@ function AF.CreateBlizzardStatusBar(parent, minValue, maxValue, width, height, c
     if progressTextType then
         bar.progressText = AF.CreateFontString(bar)
         AF.SetPoint(bar.progressText, "CENTER")
+
         if progressTextType == "percentage" then
             bar:SetScript("OnValueChanged", function()
                 bar.progressText:SetFormattedText("%d%%", (bar:GetValue()-bar.minValue)/bar.maxValue*100)
@@ -93,7 +88,6 @@ function AF.CreateBlizzardStatusBar(parent, minValue, maxValue, width, height, c
 
     bar:SetMinMaxValues(minValue, maxValue)
     bar:SetValue(minValue)
-
     AF.AddToPixelUpdater_OnShow(bar)
 
     return bar
@@ -117,6 +111,7 @@ function AF_BaseStatusBarMixin:SetFillColor(r, g, b, a)
 end
 
 function AF_BaseStatusBarMixin:SetGradientFillColor(orientation, ...)
+
     if select("#", ...) == 2 then
         local startColor, endColor = ...
         self.fill:SetGradient(orientation or "HORIZONTAL", CreateColor(UnpackColor(startColor)), CreateColor(UnpackColor(endColor)))
@@ -131,6 +126,7 @@ function AF_BaseStatusBarMixin:SetUnfillColor(r, g, b, a)
 end
 
 function AF_BaseStatusBarMixin:SetGradientUnfillColor(orientation, ...)
+
     if select("#", ...) == 2 then
         local startColor, endColor = ...
         self.unfill:SetGradient(orientation or "HORIZONTAL", CreateColor(UnpackColor(startColor)), CreateColor(UnpackColor(endColor)))
@@ -149,6 +145,7 @@ function AF_BaseStatusBarMixin:SetBorderColor(r, g, b, a)
 end
 
 function AF_BaseStatusBarMixin:EnableBorder(enabled)
+
     if enabled then
         AF.ApplyDefaultBackdrop(self)
         AF.SetOnePixelInside(self.innerBar)
@@ -162,34 +159,26 @@ function AF_BaseStatusBarMixin:SetOrientation(orientation)
     local innerBar = self.innerBar
     local fillMask = self.fill.mask
     local unfillMask = self.unfill.mask
-
     unfillMask:ClearAllPoints()
 
     if orientation == "left_to_right" then
         innerBar:SetOrientation("HORIZONTAL")
         innerBar:SetReverseFill(false)
-
         unfillMask:SetPoint("TOPLEFT", fillMask, "TOPRIGHT")
         unfillMask:SetPoint("BOTTOMRIGHT")
-
     elseif orientation == "right_to_left" then
         innerBar:SetOrientation("HORIZONTAL")
         innerBar:SetReverseFill(true)
-
         unfillMask:SetPoint("TOPLEFT")
         unfillMask:SetPoint("BOTTOMRIGHT", fillMask, "BOTTOMLEFT")
-
     elseif orientation == "bottom_to_top" then
         innerBar:SetOrientation("VERTICAL")
         innerBar:SetReverseFill(false)
-
         unfillMask:SetPoint("TOPLEFT")
         unfillMask:SetPoint("BOTTOMRIGHT", fillMask, "TOPRIGHT")
-
     elseif orientation == "top_to_bottom" then
         innerBar:SetOrientation("VERTICAL")
         innerBar:SetReverseFill(true)
-
         unfillMask:SetPoint("TOPLEFT", fillMask, "BOTTOMLEFT")
         unfillMask:SetPoint("BOTTOMRIGHT")
     end
@@ -198,7 +187,6 @@ end
 function AF_BaseStatusBarMixin:SetTextureQuarterRotations(quarterRotations)
     local rotations = (quarterRotations or 0) % 4
     local angle = (-PI / 2) * rotations
-
     self.fill:SetRotation(angle)
     self.unfill:SetRotation(angle)
 end
@@ -296,6 +284,7 @@ end
 
 function AF_SimpleStatusBarMixin:SetSmoothing(smoothing)
     self:ResetSmoothedValue()
+
     if smoothing then
         self.SetBarValue = self.SetSmoothedValue
         self.SetBarMinMaxValues = self.SetMinMaxSmoothedValue
@@ -337,7 +326,6 @@ function AF.CreateSimpleStatusBar(parent, name, noBackdrop)
     Mixin(frame, AF_BaseWidgetMixin)
     Mixin(frame, AF_BaseStatusBarMixin)
     Mixin(frame, AF_SimpleStatusBarMixin)
-
     Mixin(frame, AF_SmoothStatusBarMixin)
     frame:SetSmoothing(false)
 
@@ -351,37 +339,29 @@ function AF.CreateSimpleStatusBar(parent, name, noBackdrop)
     frame.min = 0
     frame.max = 0
     frame.value = 0
-
     local innerBar = CreateFrame("Frame", nil, frame)
     frame.innerBar = innerBar
     AF.SetFrameLevel(innerBar, 0)
-
     local fill = frame:CreateTexture(nil, "BORDER", nil, -1)
     frame.fill = fill
     fill:SetAllPoints(innerBar)
-
     fill.mask = frame:CreateMaskTexture()
     fill.mask:SetTexture(AF.GetPlainTexture(), "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE", "NEAREST")
     fill:AddMaskTexture(fill.mask)
-
     local unfill = frame:CreateTexture(nil, "BORDER", nil, -1)
     frame.unfill = unfill
     unfill:SetAllPoints(innerBar)
-
     unfill.mask = frame:CreateMaskTexture()
     unfill.mask:SetTexture(AF.GetPlainTexture(), "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE", "NEAREST")
     unfill:AddMaskTexture(unfill.mask)
-
     local mod = frame:CreateTexture(nil, "ARTWORK", nil, 1)
     frame.mod = mod
     mod:SetAllPoints(fill.mask)
     mod:SetColorTexture(0.6, 0.6, 0.6)
     mod:SetBlendMode("MOD")
     mod:Hide()
-
     frame:EnableBorder(not noBackdrop)
     frame:SetOrientation("left_to_right")
-
     AF.AddToPixelUpdater_Auto(frame, frame.DefaultUpdatePixels)
 
     return frame

@@ -1,7 +1,7 @@
 local AL3 = LibStub("AceLocale-3.0")
 local debug = false
-
 local L = AL3:NewLocale("Postal", "enUS", true, debug)
+
 if L then
 L["|cffeda55fAlt-Click|r to send this item to %s."] = true
 L["|cffeda55fControl-Click|r to attach similar items."] = true
@@ -144,6 +144,7 @@ L["Wire"] = true
 end
 
 L = AL3:NewLocale("Postal", "zhCN")
+
 if L then
 L["|cffeda55fAlt-Click|r to send this item to %s."] = "|cffeda55fAlt+点击|r将该物品发送给%s。"
 L["|cffeda55fControl-Click|r to attach similar items."] = "|cffeda55fCtrl+点击|r附加类似物品。"
@@ -293,11 +294,11 @@ L["Use Postal's auto-complete"] = "使用 Postal 的自动完成"
 L["Verbose mode"] = "消息模式"
 L["Weapon Enchantment"] = "武器附魔"
 L["Wire"] = "填充标题"
-
     return
 end
 
 L = AL3:NewLocale("Postal", "zhTW")
+
 if L then
 L["|cffeda55fAlt-Click|r to send this item to %s."] = "|cffeda55fAlt-點擊: |r將物品寄給%s。"
 L["|cffeda55fControl-Click|r to attach similar items."] = "|cffeda55fCtrl-點擊|r附加類似物品。"
@@ -448,6 +449,5 @@ L["Use Postal's auto-complete"] = "使用Postal的自動完成"
 L["Verbose mode"] = "訊息模式"
 L["Weapon Enchantment"] = "武器附魔"
 L["Wire"] = "自動填寫金額"
-
     return
 end

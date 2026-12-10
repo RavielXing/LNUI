@@ -20,16 +20,17 @@ TRINKETMENU_SLIDER_BACKDROP = {
 	edgeSize = 8,
 	insets = { left = 3, right = 3, top = 6, bottom = 6 },
 }
-
 local BackdropTemplatePolyfillMixin = {}
 
 function BackdropTemplatePolyfillMixin:OnBackdropLoaded()
+
 	if not self.backdropInfo then
 		return
 	end
 
 	if not self.backdropInfo.edgeFile and not self.backdropInfo.bgFile then
 		self.backdropInfo = nil
+
 		return
 	end
 
@@ -51,13 +52,13 @@ function BackdropTemplatePolyfillMixin:OnBackdropLoaded()
 end
 
 function BackdropTemplatePolyfillMixin:OnBackdropSizeChanged()
+
 	if self.backdropInfo then
 		self:SetupTextureCoordinates()
 	end
 end
 
 function BackdropTemplatePolyfillMixin:ApplyBackdrop()
-
 	self:SetBackdrop(self.backdropInfo)
 end
 
@@ -67,7 +68,6 @@ function BackdropTemplatePolyfillMixin:ClearBackdrop()
 end
 
 function BackdropTemplatePolyfillMixin:GetEdgeSize()
-
 	return self.backdropInfo.edgeSize or 39
 end
 
@@ -76,15 +76,12 @@ function BackdropTemplatePolyfillMixin:HasBackdropInfo(backdropInfo)
 end
 
 function BackdropTemplatePolyfillMixin:SetBorderBlendMode()
-
 end
 
 function BackdropTemplatePolyfillMixin:SetupPieceVisuals()
-
 end
 
 function BackdropTemplatePolyfillMixin:SetupTextureCoordinates()
-
 end
 
 TrinketMenuBackdropTemplateMixin = CreateFromMixins(BackdropTemplateMixin or BackdropTemplatePolyfillMixin)

@@ -2,11 +2,9 @@ AuctionatorResultsListingMixin = {}
 
 function AuctionatorResultsListingMixin:Init(dataProvider)
   Auctionator.Debug.Message("AuctionatorResultsListingMixin:Init()")
-
   self.isInitialized = false
   self.dataProvider = dataProvider
   self.columnSpecification = self.dataProvider:GetTableLayout()
-
   local view = CreateScrollBoxListLinearView()
   view:SetElementExtent(20)
   view:SetElementInitializer(dataProvider:GetRowTemplate(), function(frame, index)
@@ -14,15 +12,9 @@ function AuctionatorResultsListingMixin:Init(dataProvider)
   end)
 
   ScrollUtil.InitScrollBoxListWithScrollBar(self.ScrollArea.ScrollBox, self.ScrollArea.ScrollBar, view)
-
   self.ScrollArea.ScrollBox:RegisterCallback(ScrollBoxListMixin.Event.OnDataRangeChanged, self.ApplyHiding, self)
-
-  -- Create an instance of table builder - note that the ScrollFrame we reference
-  -- mixes a TableBuilder implementation in
   self.tableBuilder = AuctionatorRetailImportCreateTableBuilder()
-  -- Set the frame that will be used for header columns for this tableBuilder
   self.tableBuilder:SetHeaderContainer(self.HeaderContainer)
-
   self:InitializeTable()
   self:InitializeDataProvider()
 end
@@ -40,7 +32,6 @@ function AuctionatorResultsListingMixin:InitializeDataProvider()
   self.dataProvider:SetOnSearchEndedCallback(function()
     self:RestoreScrollPosition()
     self:DisableSpinner()
-
     self.ScrollArea.NoResultsText:SetShown(self.dataProvider:GetCount() == 0)
   end)
 
@@ -54,6 +45,7 @@ function AuctionatorResultsListingMixin:InitializeDataProvider()
 end
 
 function AuctionatorResultsListingMixin:RestoreScrollPosition()
+
   if self.savedScrollPosition ~= nil then
     self:UpdateTable()
     self.ScrollArea.ScrollBox:SetScrollPercentage(self.savedScrollPosition)
@@ -62,6 +54,7 @@ end
 
 function AuctionatorResultsListingMixin:OnShow()
   Auctionator.Debug.Message("AuctionatorResultsListingMixin:OnShow()", self.isInitialized)
+
   if not self.isInitialized then
     return
   end
@@ -89,19 +82,21 @@ function AuctionatorResultsListingMixin:InitializeTable()
       function()
         self:CustomiseColumns()
       end,
+
       function(sortKey, sortDirection)
         self:ClearColumnSorts()
-
         self.dataProvider:SetPresetSort(sortKey, sortDirection)
         self.dataProvider:Sort(sortKey, sortDirection)
       end,
+
       function()
         self:ClearColumnSorts()
-
         self.dataProvider:ClearSort()
       end,
+
       unpack((columnEntry.headerParameters or {}))
     )
+
     column:SetCellPadding(-5, 5)
     column:ConstructCells("FRAME", columnEntry.cellTemplate, unpack((columnEntry.cellParameters or {})))
 
@@ -111,39 +106,43 @@ function AuctionatorResultsListingMixin:InitializeTable()
       column:SetFillConstraints(1.0, 0)
     end
   end
+
   self.isInitialized = true
   self:UpdateDimensionsForHiding()
   self:ApplyHiding()
 end
 
 function AuctionatorResultsListingMixin:UpdateTable()
+
   if not self.isInitialized then
     return
   end
 
   local tmpDataProvider = CreateIndexRangeDataProvider(self.dataProvider:GetCount())
-
   local shouldPreserveScroll = self.savedScrollPosition ~= nil
-
   self.ScrollArea.ScrollBox:SetDataProvider(tmpDataProvider, shouldPreserveScroll)
 end
 
 function AuctionatorResultsListingMixin:ClearColumnSorts()
+
   for _, col in ipairs(self.tableBuilder:GetColumns()) do
     col.headerFrame.Arrow:Hide()
   end
 end
 
 function AuctionatorResultsListingMixin:CustomiseColumns()
+
   if self.dataProvider:GetColumnHideStates() ~= nil then
     local hideStates = self.dataProvider:GetColumnHideStates()
     local listing = {}
+
     for _, column in ipairs(self.columnSpecification) do
       table.insert(listing, {column.headerText, column.headerText})
     end
 
     local function MoreThanOneVisible()
       local count = 0
+
       for _, column in ipairs(self.columnSpecification) do
         if not hideStates[column.headerText] then
           count = count + 1
@@ -159,25 +158,23 @@ function AuctionatorResultsListingMixin:CustomiseColumns()
     end, function(headerText)
       hideStates[headerText] = MoreThanOneVisible() and not hideStates[headerText]
       menu:Close()
-
-      -- End context menu stuff
       self:UpdateDimensionsForHiding()
       self:ApplyHiding()
     end, unpack(listing))
   end
 end
 
--- Hide cells and column header
 local function SetColumnShown(column, isShown)
   column:GetHeaderFrame():SetShown(isShown)
+
   for _, cell in pairs(column.cells) do
     cell:SetShown(isShown)
   end
 end
 
--- Prevent hidden columns displaying and overlapping visible ones
 function AuctionatorResultsListingMixin:ApplyHiding()
   local hidingDetails = self.dataProvider:GetColumnHideStates()
+
   if hidingDetails == nil then
     return
   end
@@ -189,20 +186,20 @@ function AuctionatorResultsListingMixin:ApplyHiding()
 end
 
 function AuctionatorResultsListingMixin:UpdateDimensionsForHiding()
+
   if not self.dataProvider:GetColumnHideStates() then
     self.tableBuilder:Arrange()
+
     return
   end
 
   local hidingDetails = self.dataProvider:GetColumnHideStates()
-
   local anyFlexibleWidths = false
   local visibleColumn
 
   for index, column in ipairs(self.tableBuilder:GetColumns()) do
     local columnEntry = self.columnSpecification[index]
 
-    -- Import default value if hidden state not already set.
     if hidingDetails[columnEntry.headerText] == nil then
       hidingDetails[columnEntry.headerText] = columnEntry.defaultHide or false
     end
@@ -226,8 +223,6 @@ function AuctionatorResultsListingMixin:UpdateDimensionsForHiding()
     end
   end
 
-  -- Checking that at least one column will fill up empty space, if there isn't
-  -- one, the first visible column is modified to do so.
   if not anyFlexibleWidths then
     visibleColumn:SetFillConstraints(1.0, 0)
   end

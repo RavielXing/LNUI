@@ -1,22 +1,16 @@
-
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local L = ns.locale
 local Map = ns.Map
-
 local StudentOfHissstory = ns.node.StudentOfHissstory
-
 local Rare = ns.node.Rare
 local RareElite = ns.node.RareElite
 local CoiledIsleSafari = ns.node.CoiledIsleSafari
 local SkyridingGlyph = ns.node.SkyridingGlyph
 local Treasure = ns.node.Treasure
 local Node = ns.node.Node
-
 local HonoredDead = ns.node.HonoredDead
-
 local MysteriousMixing = ns.node.MysteriousMixing
-
 local Achievement = ns.reward.Achievement
 local Toy = ns.reward.Toy
 local Pet = ns.reward.Pet
@@ -26,9 +20,7 @@ local Decor = ns.reward.Decor
 local Mount = ns.reward.Mount
 local Section = ns.reward.Section
 local Spacer = ns.reward.Spacer
-
 local POI = ns.poi.POI
-
 local map = Map({id = 2512, settings = true})
 local vault_map =
     Map({id = 2509, settings = true, parent = 2512, secret = true})
@@ -39,7 +31,6 @@ local vault_map2 = Map({
     secret = true
 })
 local lost_priest = Map({id = 2642, settings = true, parent = 2512})
-
 map.nodes[53777204] = Rare({
     id = 264854,
     quest = 96491,
@@ -52,7 +43,6 @@ map.nodes[53777204] = Rare({
         Mount({item = 276549, id = 3051})
     }
 })
-
 map.nodes[50006907] = Rare({
     id = 268049,
     quest = 97112,
@@ -65,7 +55,6 @@ map.nodes[50006907] = Rare({
         Mount({item = 276549, id = 3051})
     }
 })
-
 map.nodes[24897354] = Rare({
     id = 268090,
     quest = 97122,
@@ -78,7 +67,6 @@ map.nodes[24897354] = Rare({
         Mount({item = 276549, id = 3051})
     }
 })
-
 map.nodes[31665672] = Rare({
     id = 265237,
     quest = 96456,
@@ -91,7 +79,6 @@ map.nodes[31665672] = Rare({
         Mount({item = 276549, id = 3051})
     }
 })
-
 map.nodes[43855086] = Rare({
     id = 265262,
     quest = 96464,
@@ -105,7 +92,6 @@ map.nodes[43855086] = Rare({
         Mount({item = 276549, id = 3051})
     }
 })
-
 vault_map2.nodes[39502740] = Rare({
     id = 263456,
     quest = 96030,
@@ -119,7 +105,6 @@ vault_map2.nodes[39502740] = Rare({
         Mount({item = 276549, id = 3051})
     }
 })
-
 map.nodes[70174529] = Rare({
     id = 258916,
     quest = 94856,
@@ -132,7 +117,6 @@ map.nodes[70174529] = Rare({
         Mount({item = 276549, id = 3051})
     }
 })
-
 lost_priest.nodes[63226229] = Rare({
     id = 258920,
     quest = 94860,
@@ -147,7 +131,6 @@ lost_priest.nodes[63226229] = Rare({
     },
     pois = {POI({points = {52304310}, label = L['poi_entrance_label']})}
 })
-
 map.nodes[57216417] = Rare({
     id = 257906,
     quest = 94619,
@@ -159,7 +142,6 @@ map.nodes[57216417] = Rare({
         Mount({item = 276549, id = 3051})
     }
 })
-
 map.nodes[70036344] = Rare({
     id = 256631,
     quest = 93829,
@@ -173,7 +155,6 @@ map.nodes[70036344] = Rare({
         Mount({item = 276549, id = 3051})
     }
 })
-
 map.nodes[57304040] = Rare({
     id = 261109,
     quest = 95447,
@@ -186,7 +167,6 @@ map.nodes[57304040] = Rare({
         Mount({item = 276549, id = 3051})
     }
 })
-
 map.nodes[52053229] = Rare({
     id = 261142,
     quest = 95452,
@@ -199,12 +179,12 @@ map.nodes[52053229] = Rare({
         Mount({item = 276549, id = 3051})
     }
 })
-
 local CurseSurge = Class('CurseSurge', RareElite, {})
 
 function CurseSurge.getters:note()
     local slot = self.interval and self.interval:GetDuration()
     if not slot then return nil end
+
     return format(L['curse_surge_note'], floor(slot / 60 + 0.5))
 end
 
@@ -221,7 +201,6 @@ map.nodes[26406480] = CurseSurge({
         Mount({item = 276549, id = 3051})
     }
 })
-
 map.nodes[45202840] = CurseSurge({
     id = 257863,
     quest = 93676,
@@ -235,7 +214,6 @@ map.nodes[45202840] = CurseSurge({
         Mount({item = 276549, id = 3051})
     }
 })
-
 map.nodes[71203130] = CurseSurge({
     id = 258254,
     quest = 93715,
@@ -248,7 +226,6 @@ map.nodes[71203130] = CurseSurge({
         Mount({item = 276549, id = 3051})
     }
 })
-
 map.nodes[67207740] = CurseSurge({
     id = 255927,
     quest = 93722,
@@ -262,7 +239,6 @@ map.nodes[67207740] = CurseSurge({
         Mount({item = 276549, id = 3051})
     }
 })
-
 map.nodes[46906220] = CurseSurge({
     id = 255087,
     quest = 93673,
@@ -276,7 +252,6 @@ map.nodes[46906220] = CurseSurge({
         Mount({item = 276549, id = 3051})
     }
 })
-
 map.nodes[71886666] = Treasure({
     quest = 94569,
     requires = {
@@ -293,7 +268,6 @@ map.nodes[71886666] = Treasure({
         POI({points = {72426839}, color = 'Green', label = L['broken_urn']})
     }
 })
-
 map.nodes[45916628] = Treasure({
     quest = 95938,
     rewards = {
@@ -302,7 +276,6 @@ map.nodes[45916628] = Treasure({
         Transmog({item = 281571, type = L['offhand']})
     }
 })
-
 map.nodes[65440560] = Treasure({
     quest = 95907,
     rewards = {
@@ -311,7 +284,6 @@ map.nodes[65440560] = Treasure({
     },
     note = L['sunken_divers_chest_note']
 })
-
 map.nodes[67264846] = Treasure({
     quest = 95956,
     rewards = {
@@ -325,7 +297,6 @@ map.nodes[67264846] = Treasure({
         POI({points = {69045271}, color = 'Blue', label = '{npc:263241}'})
     }
 })
-
 map.nodes[43646738] = Treasure({
     quest = 95941,
     rewards = {
@@ -335,7 +306,6 @@ map.nodes[43646738] = Treasure({
     },
     note = L['profane_ritual_spoils_note']
 })
-
 map.nodes[70637663] = Treasure({
     quest = 95995,
     rewards = {
@@ -351,7 +321,6 @@ map.nodes[70637663] = Treasure({
         }), POI({points = {70587707}, color = 'Red', label = '{npc:263347}'})
     }
 })
-
 map.nodes[31438349] = Treasure({
     quest = 96985,
     rewards = {
@@ -359,7 +328,6 @@ map.nodes[31438349] = Treasure({
         Reputation({id = 2772, gain = 50, quest = 96985})
     }
 })
-
 map.nodes[75376833] = Treasure({
     quest = 95164,
     rewards = {
@@ -367,7 +335,6 @@ map.nodes[75376833] = Treasure({
         Reputation({id = 2772, gain = 50, quest = 95164}), Toy({item = 268504})
     }
 })
-
 map.nodes[55213796] = Treasure({
     quest = 95563,
     rewards = {
@@ -375,7 +342,6 @@ map.nodes[55213796] = Treasure({
         Reputation({id = 2772, gain = 50, quest = 95563})
     }
 })
-
 map.nodes[60435946] = Treasure({
     quest = 95566,
     rewards = {
@@ -383,7 +349,6 @@ map.nodes[60435946] = Treasure({
         Reputation({id = 2772, gain = 50, quest = 95566}), Toy({item = 277954})
     }
 })
-
 map.nodes[68056590] = Treasure({
     quest = 95571,
     rewards = {
@@ -394,7 +359,6 @@ map.nodes[68056590] = Treasure({
     note = L['lost_spirit_note'],
     pois = {POI({points = {70226450}, label = '{item:269935}'})}
 })
-
 map.nodes[58144355] = Treasure({
     quest = 95594,
     rewards = {
@@ -402,7 +366,6 @@ map.nodes[58144355] = Treasure({
         Reputation({id = 2772, gain = 50, quest = 95594})
     }
 })
-
 map.nodes[46862957] = Treasure({
     quest = 95596,
     rewards = {
@@ -410,7 +373,6 @@ map.nodes[46862957] = Treasure({
         Reputation({id = 2772, gain = 50, quest = 95596})
     }
 })
-
 map.nodes[64723665] = Treasure({
     quest = 95835,
     rewards = {
@@ -419,7 +381,6 @@ map.nodes[64723665] = Treasure({
         Decor({item = 271175})
     }
 })
-
 map.nodes[66912806] = Treasure({
     quest = 95836,
     rewards = {
@@ -427,7 +388,6 @@ map.nodes[66912806] = Treasure({
         Reputation({id = 2772, gain = 50, quest = 95836})
     }
 })
-
 map.nodes[53094310] = Treasure({
     quest = 95841,
     rewards = {
@@ -436,7 +396,6 @@ map.nodes[53094310] = Treasure({
         Decor({item = 281580})
     }
 })
-
 map.nodes[49483198] = Treasure({
     quest = 95854,
     rewards = {
@@ -445,7 +404,6 @@ map.nodes[49483198] = Treasure({
         Transmog({item = 281569, type = L['cloak']})
     }
 })
-
 map.nodes[29546723] = Treasure({
     quest = 95855,
     rewards = {
@@ -454,7 +412,6 @@ map.nodes[29546723] = Treasure({
         Transmog({item = 281570, type = L['staff']})
     }
 })
-
 map.nodes[73445661] = Treasure({
     quest = 95558,
     rewards = {
@@ -463,7 +420,6 @@ map.nodes[73445661] = Treasure({
         Decor({item = 281582})
     }
 })
-
 map.nodes[64917889] = Treasure({
     quest = 95591,
     rewards = {
@@ -471,7 +427,6 @@ map.nodes[64917889] = Treasure({
         Reputation({id = 2772, gain = 50, quest = 95591})
     }
 })
-
 map.nodes[58194572] = Treasure({
     quest = 95976,
     rewards = {
@@ -486,7 +441,6 @@ map.nodes[58194572] = Treasure({
         POI({points = {58164568}, color = 'Green', label = '{npc:263265}'})
     }
 })
-
 map.nodes[43902654] = Treasure({
     quest = 95727,
     rewards = {
@@ -495,51 +449,39 @@ map.nodes[43902654] = Treasure({
         Transmog({item = 281566, type = L['1h_axe']})
     }
 })
-
 map.nodes[37416053] = SkyridingGlyph({
     rewards = {Achievement({id = 63395, criteria = 115491})}
 })
-
 map.nodes[26636314] = SkyridingGlyph({
     rewards = {Achievement({id = 63395, criteria = 115766})}
 })
-
 map.nodes[28827523] = SkyridingGlyph({
     rewards = {Achievement({id = 63395, criteria = 115768})}
 })
-
 map.nodes[40559049] = SkyridingGlyph({
     rewards = {Achievement({id = 63395, criteria = 115769})}
 })
-
 map.nodes[45846493] = SkyridingGlyph({
     rewards = {Achievement({id = 63395, criteria = 115770})}
 })
-
 map.nodes[58944891] = SkyridingGlyph({
     rewards = {Achievement({id = 63395, criteria = 115771})}
 })
-
 map.nodes[64126065] = SkyridingGlyph({
     rewards = {Achievement({id = 63395, criteria = 115772})}
 })
-
 map.nodes[70284816] = SkyridingGlyph({
     rewards = {Achievement({id = 63395, criteria = 115773})}
 })
-
 map.nodes[52013841] = SkyridingGlyph({
     rewards = {Achievement({id = 63395, criteria = 115774})}
 })
-
 map.nodes[42883059] = SkyridingGlyph({
     rewards = {Achievement({id = 63395, criteria = 115775})}
 })
-
 map.nodes[43824419] = SkyridingGlyph({
     rewards = {Achievement({id = 63395, criteria = 115776})}
 })
-
 map.nodes[42436502] = StudentOfHissstory({
     quest = 96946,
     rewards = {
@@ -547,7 +489,6 @@ map.nodes[42436502] = StudentOfHissstory({
         Reputation({id = 2772, gain = 250, quest = 96946})
     }
 })
-
 map.nodes[57358036] = StudentOfHissstory({
     quest = 96947,
     rewards = {
@@ -555,7 +496,6 @@ map.nodes[57358036] = StudentOfHissstory({
         Reputation({id = 2772, gain = 250, quest = 96947})
     }
 })
-
 map.nodes[70006597] = StudentOfHissstory({
     quest = 96945,
     rewards = {
@@ -563,7 +503,6 @@ map.nodes[70006597] = StudentOfHissstory({
         Reputation({id = 2772, gain = 250, quest = 96945})
     }
 })
-
 map.nodes[50756820] = StudentOfHissstory({
     quest = 98302,
     rewards = {
@@ -571,7 +510,6 @@ map.nodes[50756820] = StudentOfHissstory({
         Reputation({id = 2772, gain = 250, quest = 98302})
     }
 })
-
 map.nodes[31628374] = StudentOfHissstory({
     quest = 98303,
     rewards = {
@@ -579,7 +517,6 @@ map.nodes[31628374] = StudentOfHissstory({
         Reputation({id = 2772, gain = 250, quest = 98303})
     }
 })
-
 map.nodes[45774793] = StudentOfHissstory({
     quest = 98304,
     rewards = {
@@ -587,7 +524,6 @@ map.nodes[45774793] = StudentOfHissstory({
         Reputation({id = 2772, gain = 250, quest = 98304})
     }
 })
-
 map.nodes[25026775] = StudentOfHissstory({
     quest = 98305,
     rewards = {
@@ -595,7 +531,6 @@ map.nodes[25026775] = StudentOfHissstory({
         Reputation({id = 2772, gain = 250, quest = 98305})
     }
 })
-
 map.nodes[34103645] = StudentOfHissstory({
     quest = 98306,
     rewards = {
@@ -603,7 +538,6 @@ map.nodes[34103645] = StudentOfHissstory({
         Reputation({id = 2772, gain = 250, quest = 98306})
     }
 })
-
 map.nodes[71944492] = StudentOfHissstory({
     quest = 98307,
     rewards = {
@@ -611,7 +545,6 @@ map.nodes[71944492] = StudentOfHissstory({
         Reputation({id = 2772, gain = 250, quest = 98307})
     }
 })
-
 map.nodes[32566366] = StudentOfHissstory({
     quest = 98308,
     rewards = {
@@ -619,7 +552,6 @@ map.nodes[32566366] = StudentOfHissstory({
         Reputation({id = 2772, gain = 250, quest = 98308})
     }
 })
-
 map.nodes[57404870] = MysteriousMixing({
     id = 254599,
     quest = 97016,
@@ -647,67 +579,54 @@ map.nodes[57404870] = MysteriousMixing({
         })
     }
 })
-
 vault_map.nodes[49505659] = HonoredDead({
     quest = 98029,
     rewards = {Achievement({id = 63610, criteria = 116407})}
 })
-
 vault_map.nodes[52214512] = HonoredDead({
     quest = 98030,
     rewards = {Achievement({id = 63610, criteria = 116408})}
 })
-
 vault_map.nodes[55314845] = HonoredDead({
     quest = 98031,
     rewards = {Achievement({id = 63610, criteria = 116409})}
 })
-
 vault_map.nodes[55624060] = HonoredDead({
     quest = 98032,
     rewards = {Achievement({id = 63610, criteria = 116410})}
 })
-
 vault_map.nodes[52913390] = HonoredDead({
     quest = 98033,
     rewards = {Achievement({id = 63610, criteria = 116411})}
 })
-
 vault_map.nodes[42914123] = HonoredDead({
     quest = 98034,
     rewards = {Achievement({id = 63610, criteria = 116412})}
 })
-
 vault_map.nodes[45816179] = HonoredDead({
     quest = 98035,
     rewards = {Achievement({id = 63610, criteria = 116413})}
 })
-
 vault_map.nodes[47222877] = HonoredDead({
     quest = 98036,
     rewards = {Achievement({id = 63610, criteria = 116414})}
 })
-
 vault_map.nodes[46790751] = HonoredDead({
     quest = 98037,
     rewards = {Achievement({id = 63610, criteria = 116415})}
 })
-
 vault_map.nodes[38504766] = HonoredDead({
     quest = 98038,
     rewards = {Achievement({id = 63610, criteria = 116416})}
 })
-
 vault_map.nodes[42573318] = HonoredDead({
     quest = 98039,
     rewards = {Achievement({id = 63610, criteria = 116417})}
 })
-
 vault_map.nodes[56492288] = HonoredDead({
     quest = 98040,
     rewards = {Achievement({id = 63610, criteria = 116418})}
 })
-
 map.nodes[71836484] = CoiledIsleSafari.PoisonedParasite({
     pois = {POI({71836484, 67924206, 43263985, 65404980})}
 })
@@ -735,7 +654,6 @@ map.nodes[72375502] = CoiledIsleSafari.SteadyCroakfrog({
 map.nodes[66306260] = CoiledIsleSafari.AutumnSnapling({
     pois = {POI({66306260, 50297265})}
 })
-
 vault_map.nodes[47301120] = Node({
     label = C_Map.GetMapInfo(vault_map2.id).name,
     note = L['poi_entrance_label'],
@@ -744,5 +662,6 @@ vault_map.nodes[47301120] = Node({
     OnClick = function()
         if not InCombatLockdown() then C_Map.OpenWorldMap(vault_map2.id) end
     end,
+
     clabel = L['change_map']
 })

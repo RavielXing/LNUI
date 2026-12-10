@@ -1,32 +1,15 @@
-﻿
-
-
-
-
-
-
-
-
-local L = PawnLocal.TooltipParsing
-
+﻿local L = PawnLocal.TooltipParsing
 if PawnLocal.ThousandsSeparator == "NBSP" then PawnLocal.ThousandsSeparator = "\194\160" end
 local Key, Value
 local NumberExpandedPattern = "(-?[%%d%%., ]+)"
+
 if LARGE_NUMBER_SEPERATOR == "-" then
-	
-	
 	NumberExpandedPattern = "(-?[%%d%%., %-]+)"
 end
+
 for Key, Value in pairs(L) do
 	L[Key] = gsub(Value, "#", NumberExpandedPattern)
 end
-
-
-
-
-
-
-
 
 PawnSeparators =
 {
@@ -35,8 +18,6 @@ PawnSeparators =
 	" & ",
 	" " .. L.MultiStatSeparator1 .. " ", 
 }
-
-
 PawnKillLines =
 {
 	"^ \n$", 
@@ -49,7 +30,6 @@ if MI_LightBlue and MI_TXT_DROPPED_BY then
 	tinsert(PawnKillLines, "^" .. MI_LightBlue .. MI_TXT_DROPPED_BY)
 end
 
-
 PawnSeparatorIgnorePrefixes =
 {
 	'"', 
@@ -57,118 +37,96 @@ PawnSeparatorIgnorePrefixes =
 	L.Use,
 	L.ChanceOnHit,
 }
-
-
-
 PawnNormalizationRegexes =
 {
 	{"^|c........(.+)$", "%1"}, 
 	{L.NormalizationEnchant, "%1"}, 
 	{"^([%w%s%.]+) %+(%d+)%%?$", "+%2 %1"}, 
 }
-
-
-
-
-
-
-
-
-
-
-
-
 PawnRegexes =
 {
-	
-	
-	
-	{L.HaventCollectedAppearance}, 
+	{L.HaventCollectedAppearance},
 	{"^" .. PawnGameConstantUnwrapped(SELL_PRICE) .. ":"}, 
-	{PawnGameConstant(ITEM_QUALITY0_DESC)}, 
-	{PawnGameConstant(ITEM_QUALITY1_DESC)}, 
-	{PawnGameConstant(ITEM_QUALITY2_DESC)}, 
-	{PawnGameConstant(ITEM_QUALITY3_DESC)}, 
-	{PawnGameConstant(ITEM_QUALITY4_DESC)}, 
-	{PawnGameConstant(ITEM_QUALITY5_DESC)}, 
-	{PawnGameConstant(ITEM_QUALITY7_DESC)}, 
-	{L.RaidFinder}, 
-	{L.Flexible}, 
-	{L.Heroic}, 
-	{L.Elite}, 
-	{L.HeroicElite}, 
-	{L.Thunderforged}, 
-	{L.HeroicThunderforged}, 
-	{L.Timeless}, 
-	{L.Titanforged}, 
-	{L.Warforged}, 
-	{L.HeroicWarforged}, 
-	{L.UpgradeLevel}, 
-	{PawnGameConstantIgnoredPlaceholder(EQUIPMENT_SETS)}, 
-	{PawnGameConstant(ITEM_UNSELLABLE)}, 
-	{PawnGameConstant(ITEM_SOULBOUND)}, 
-	{PawnGameConstant(ITEM_BIND_ON_EQUIP)}, 
-	{PawnGameConstant(ITEM_BIND_ON_PICKUP)}, 
-	{PawnGameConstant(ITEM_BIND_ON_USE)}, 
-	{PawnGameConstant(ITEM_BIND_TO_ACCOUNT)}, 
-	{PawnGameConstant(ITEM_ACCOUNTBOUND)}, 
-	{PawnGameConstant(ITEM_BIND_TO_BNETACCOUNT)}, 
-	{PawnGameConstant(ITEM_BNETACCOUNTBOUND)}, 
-	{PawnGameConstant(ITEM_BIND_TO_ACCOUNT_UNTIL_EQUIP)}, 
+	{PawnGameConstant(ITEM_QUALITY0_DESC)},
+	{PawnGameConstant(ITEM_QUALITY1_DESC)},
+	{PawnGameConstant(ITEM_QUALITY2_DESC)},
+	{PawnGameConstant(ITEM_QUALITY3_DESC)},
+	{PawnGameConstant(ITEM_QUALITY4_DESC)},
+	{PawnGameConstant(ITEM_QUALITY5_DESC)},
+	{PawnGameConstant(ITEM_QUALITY7_DESC)},
+	{L.RaidFinder},
+	{L.Flexible},
+	{L.Heroic},
+	{L.Elite},
+	{L.HeroicElite},
+	{L.Thunderforged},
+	{L.HeroicThunderforged},
+	{L.Timeless},
+	{L.Titanforged},
+	{L.Warforged},
+	{L.HeroicWarforged},
+	{L.UpgradeLevel},
+	{PawnGameConstantIgnoredPlaceholder(EQUIPMENT_SETS)},
+	{PawnGameConstant(ITEM_UNSELLABLE)},
+	{PawnGameConstant(ITEM_SOULBOUND)},
+	{PawnGameConstant(ITEM_BIND_ON_EQUIP)},
+	{PawnGameConstant(ITEM_BIND_ON_PICKUP)},
+	{PawnGameConstant(ITEM_BIND_ON_USE)},
+	{PawnGameConstant(ITEM_BIND_TO_ACCOUNT)},
+	{PawnGameConstant(ITEM_ACCOUNTBOUND)},
+	{PawnGameConstant(ITEM_BIND_TO_BNETACCOUNT)},
+	{PawnGameConstant(ITEM_BNETACCOUNTBOUND)},
+	{PawnGameConstant(ITEM_BIND_TO_ACCOUNT_UNTIL_EQUIP)},
 	{"^" .. PawnGameConstantUnwrapped(ITEM_UNIQUE)}, 
 	{"^" .. PawnGameConstantUnwrapped(ITEM_UNIQUE_EQUIPPABLE)}, 
 	{"^" .. PawnGameConstantUnwrapped(ITEM_BIND_QUEST)}, 
-	{PawnGameConstant(ITEM_STARTS_QUEST)}, 
-	{L.MultiStatHeading}, 
-	{PawnGameConstant(PROFESSIONS_USED_IN_COOKING)}, 
-	{PawnGameConstant(ITEM_CONJURED)}, 
-	{PawnGameConstant(ITEM_PROSPECTABLE)}, 
-	{PawnGameConstant(ITEM_MILLABLE)}, 
-	{PawnGameConstant(ITEM_DISENCHANT_ANY_SKILL)}, 
-	{PawnGameConstant(ITEM_DISENCHANT_NOT_DISENCHANTABLE)}, 
-	{PawnGameConstantIgnoredPlaceholder(ITEM_PROPOSED_ENCHANT)}, 
-	{L.DisenchantingRequires}, 
-	{PawnGameConstant(ITEM_ENCHANT_DISCLAIMER)}, 
-	{L.Charges}, 
-	{PawnGameConstant(LOCKED)}, 
-	{PawnGameConstant(ENCRYPTED)}, 
-	{PawnGameConstant(ITEM_SPELL_KNOWN)}, 
-	{PawnGameConstant(INVTYPE_HEAD)}, 
-	{PawnGameConstant(INVTYPE_NECK)}, 
-	{PawnGameConstant(INVTYPE_SHOULDER)}, 
-	{PawnGameConstant(INVTYPE_CLOAK)}, 
-	{PawnGameConstant(INVTYPE_ROBE)}, 
-	{PawnGameConstant(INVTYPE_BODY)}, 
-	{PawnGameConstant(INVTYPE_TABARD)}, 
-	{PawnGameConstant(INVTYPE_WRIST)}, 
-	{PawnGameConstant(INVTYPE_HAND)}, 
-	{PawnGameConstant(INVTYPE_WAIST)}, 
-	{PawnGameConstant(INVTYPE_FEET)}, 
-	{PawnGameConstant(INVTYPE_LEGS)}, 
-	{PawnGameConstant(INVTYPE_FINGER)}, 
-	{PawnGameConstant(INVTYPE_TRINKET)}, 
+	{PawnGameConstant(ITEM_STARTS_QUEST)},
+	{L.MultiStatHeading},
+	{PawnGameConstant(PROFESSIONS_USED_IN_COOKING)},
+	{PawnGameConstant(ITEM_CONJURED)},
+	{PawnGameConstant(ITEM_PROSPECTABLE)},
+	{PawnGameConstant(ITEM_MILLABLE)},
+	{PawnGameConstant(ITEM_DISENCHANT_ANY_SKILL)},
+	{PawnGameConstant(ITEM_DISENCHANT_NOT_DISENCHANTABLE)},
+	{PawnGameConstantIgnoredPlaceholder(ITEM_PROPOSED_ENCHANT)},
+	{L.DisenchantingRequires},
+	{PawnGameConstant(ITEM_ENCHANT_DISCLAIMER)},
+	{L.Charges},
+	{PawnGameConstant(LOCKED)},
+	{PawnGameConstant(ENCRYPTED)},
+	{PawnGameConstant(ITEM_SPELL_KNOWN)},
+	{PawnGameConstant(INVTYPE_HEAD)},
+	{PawnGameConstant(INVTYPE_NECK)},
+	{PawnGameConstant(INVTYPE_SHOULDER)},
+	{PawnGameConstant(INVTYPE_CLOAK)},
+	{PawnGameConstant(INVTYPE_ROBE)},
+	{PawnGameConstant(INVTYPE_BODY)},
+	{PawnGameConstant(INVTYPE_TABARD)},
+	{PawnGameConstant(INVTYPE_WRIST)},
+	{PawnGameConstant(INVTYPE_HAND)},
+	{PawnGameConstant(INVTYPE_WAIST)},
+	{PawnGameConstant(INVTYPE_FEET)},
+	{PawnGameConstant(INVTYPE_LEGS)},
+	{PawnGameConstant(INVTYPE_FINGER)},
+	{PawnGameConstant(INVTYPE_TRINKET)},
 	{PawnGameConstant(INVTYPE_RELIC or "UNUSED")}, 
-	{PawnGameConstant(MAJOR_GLYPH)}, 
-	{PawnGameConstant(MINOR_GLYPH)}, 
-	{PawnGameConstant(PRIME_GLYPH)}, 
+	{PawnGameConstant(MAJOR_GLYPH)},
+	{PawnGameConstant(MINOR_GLYPH)},
+	{PawnGameConstant(PRIME_GLYPH)},
 	{PawnGameConstant(REFORGED or "UNUSED")}, 
-	{PawnGameConstant(MOUNT)}, 
-	{PawnGameConstantIgnoredPlaceholder(ITEM_CLASSES_ALLOWED)}, 
-	{PawnGameConstantIgnoredPlaceholder(ITEM_RACES_ALLOWED)}, 
-	{PawnGameConstantIgnoredNumberPlaceholder(DURABILITY_TEMPLATE)}, 
+	{PawnGameConstant(MOUNT)},
+	{PawnGameConstantIgnoredPlaceholder(ITEM_CLASSES_ALLOWED)},
+	{PawnGameConstantIgnoredPlaceholder(ITEM_RACES_ALLOWED)},
+	{PawnGameConstantIgnoredNumberPlaceholder(DURABILITY_TEMPLATE)},
 	{L.Duration},
 	{L.CooldownRemaining},
 	{"<.+>"}, 
-	{PawnGameConstantIgnoredPlaceholder(ITEM_WRITTEN_BY)}, 
-	{L.BagSlots}, 
-	{L.TemporaryBuffSeconds}, 
-	{L.TemporaryBuffMinutes}, 
-	{PawnGameConstantIgnoredPlaceholder(ENCHANT_ITEM_REQ_SKILL)}, 
-	{L.Corruption}, 
-
-	
-	
-	
+	{PawnGameConstantIgnoredPlaceholder(ITEM_WRITTEN_BY)},
+	{L.BagSlots},
+	{L.TemporaryBuffSeconds},
+	{L.TemporaryBuffMinutes},
+	{PawnGameConstantIgnoredPlaceholder(ENCHANT_ITEM_REQ_SKILL)},
+	{L.Corruption},
 	{"^" .. (gsub(ITEM_LEVEL, "%%d", "(%%d+)")), "ItemLevel"},
 	{L.HeirloomLevelRange, "MaxScalingLevel"}, 
 	{L.HeirloomXpBoost, "XpBoost", 1, PawnMultipleStatsFixed}, 
@@ -229,7 +187,7 @@ PawnRegexes =
 	{L.Block, "BlockValue"}, 
 	{L.BlockValue, "BlockValue"}, 
 	{L.BlockValueForever, "BlockValue"}, 
-	{L.Dps}, 
+	{L.Dps},
 	{L.DpsAdd, "Dps"},
 	{L.EnchantmentFieryWeapon, "Dps", 4, PawnMultipleStatsFixed}, 
 	{L.Crit, "CritRating"},
@@ -304,7 +262,7 @@ PawnRegexes =
 	{L.Rap2, "Rap"}, 
 	{L.FeralAp, "FeralAp"}, 
 	{L.FeralApMoonkin, "FeralAp"}, 
-	{L.FeralApWrath}, 
+	{L.FeralApWrath},
 	{L.Mp5, "Mp5"}, 
 	{L.Mp52, "Mp5"}, 
 	{L.Mp53, "Mp5"}, 
@@ -372,28 +330,18 @@ PawnRegexes =
 	{PawnGameConstant(EMPTY_SOCKET_COGWHEEL), "CogwheelSocket", 1, PawnMultipleStatsFixed},
 	{PawnGameConstant(EMPTY_SOCKET_HYDRAULIC), "ShaTouchedSocket", 1, PawnMultipleStatsFixed}, 
 	{PawnGameConstant(EMPTY_SOCKET_PRISMATIC), "PrismaticSocket", 1, PawnMultipleStatsFixed},
-	{PawnGameConstant(EMPTY_SOCKET_DOMINATION)}, 
-
-	
+	{PawnGameConstant(EMPTY_SOCKET_DOMINATION)},
 	{L.Bow, "IsBow", 1, PawnMultipleStatsFixed, "IsRanged", 1, PawnMultipleStatsFixed},
 	{L.Crossbow, "IsCrossbow", 1, PawnMultipleStatsFixed, "IsRanged", 1, PawnMultipleStatsFixed},
 	{L.Gun, "IsGun", 1, PawnMultipleStatsFixed, "IsRanged", 1, PawnMultipleStatsFixed},
 	{L.Wand, "IsWand", 1, PawnMultipleStatsFixed, "IsRanged", 1, PawnMultipleStatsFixed},
 	{L.Thrown, "IsThrown", 1, PawnMultipleStatsFixed, "IsRanged", 1, PawnMultipleStatsFixed},
-
-	
-	
-	
 	{'^"'}, 
-	{PawnGameConstantIgnoredPlaceholder(ITEM_MIN_LEVEL)}, 
-	{PawnGameConstantIgnoredPlaceholder(ITEM_REQ_SKILL)}, 
+	{PawnGameConstantIgnoredPlaceholder(ITEM_MIN_LEVEL)},
+	{PawnGameConstantIgnoredPlaceholder(ITEM_REQ_SKILL)},
 	{PROFESSIONS_CRAFTING_QUALITY and PawnGameConstantIgnoredPlaceholder(PROFESSIONS_CRAFTING_QUALITY) or "^UNUSED$"}, 
-	{L.Requires2}, 
+	{L.Requires2},
 }
-
-
-
-
 PawnRightHandRegexes =
 {
 	{L.Speed, "Speed"},
@@ -417,12 +365,10 @@ PawnRightHandRegexes =
 	{L.Plate, "IsPlate", 1, PawnMultipleStatsFixed},
 	{L.Shield, "IsShield", 1, PawnMultipleStatsFixed},
 }
-
-
-
 local FilteredRegexes = {}
 local _, Regex, LastRegex
 local KeptCount, RemovedCount = 0, 0
+
 for _, Regex in pairs(PawnRegexes) do
 	if Regex[1] == "" or Regex[1] == "^UNUSED$" then
 		RemovedCount = RemovedCount + 1
@@ -434,5 +380,5 @@ for _, Regex in pairs(PawnRegexes) do
 		LastRegex = Regex[1]
 	end
 end
-PawnRegexes = FilteredRegexes
 
+PawnRegexes = FilteredRegexes

@@ -1,13 +1,9 @@
-﻿--[[
-	KeyBound localization file
-		Simplified Chinese
---]]
-
-if (GetLocale() ~= "zhCN") then
+﻿if (GetLocale() ~= "zhCN") then
 	return
 end
 
 local REVISION = 90000 + tonumber(("$Revision: 97 $"):match("%d+"))
+
 if (LibKeyBoundLocale10 and REVISION <= LibKeyBoundLocale10.REVISION) then
 	return
 end
@@ -26,13 +22,10 @@ LibKeyBoundLocale10 = {
 	CombatBindingsEnabled = "离开战斗状态，按键绑定模式已启用";
 	CombatBindingsDisabled = "进入战斗状态，按键绑定模式已禁用";
 	BindingsHelp = "将鼠标停留在按钮上，然后按下欲指定快捷键之后就能绑定。要清除目前绑定的按钮请按%s。";
-
-	-- This is the short display version you see on the Button
 	["Alt"] = "A",
 	["Ctrl"] = "C",
 	["Shift"] = "S",
 	["NumPad"] = "N",
-
 	["Backspace"] = "BS",
 	["Button1"] = "B1",
 	["Button2"] = "B2",
@@ -79,7 +72,6 @@ LibKeyBoundLocale10 = {
 	["Scroll Lock"] = "SL",
 	["Spacebar"] = "Sp",
 	["Tab"] = "Tb",
-
 	["Down Arrow"] = "Dn",
 	["Left Arrow"] = "Lf",
 	["Right Arrow"] = "Rt",

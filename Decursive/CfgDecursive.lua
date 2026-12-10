@@ -6,8 +6,8 @@ U1RegisterAddon("Decursive", {
     tags = { TAG_RAID },
     icon = [[Interface/AddOns/Decursive/iconOFF]],
     desc = LOCALE_zhCN and "方便驱散自身和队友负面状态的插件。" or "方便驅散自身和隊友負面狀態的插件。",
-
     toggle = function(name, info, enable, justload)
+
         if not justload then
             if enable then
                 SlashCmdList["ACECONSOLE_DCR"]("enable");
@@ -17,6 +17,7 @@ U1RegisterAddon("Decursive", {
             end
         end
     end,
+
     {
         text = LOCALE_zhCN and "运行命令/dcrshow" or "運行命令/dcrshow",
         callback = function(cfg, v, loading) SlashCmdList["ACECONSOLE_DCRSHOW"]() end,

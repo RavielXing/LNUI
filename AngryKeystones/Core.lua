@@ -1,8 +1,9 @@
 local ADDON, Addon = ...
-
 local Listener = CreateFrame('Frame', ADDON .. 'Listener')
 local EventListeners = {}
+
 local function Addon_OnEvent(frame, event, ...)
+
 	if EventListeners[event] then
 		for callback, func in pairs(EventListeners[event]) do
 			if func == 0 then
@@ -13,9 +14,12 @@ local function Addon_OnEvent(frame, event, ...)
 		end
 	end
 end
+
 Listener:SetScript('OnEvent', Addon_OnEvent)
+
 function Addon:RegisterEvent(event, callback, func)
 	if func == nil then func = 0 end
+
 	if EventListeners[event] == nil then
 		Listener:RegisterEvent(event)
 		EventListeners[event] = { [callback]=func }
@@ -26,8 +30,10 @@ end
 
 function Addon:UnregisterEvent(event, callback)
 	local listeners = EventListeners[event]
+
 	if listeners then
 		local count = 0
+
 		for index,_ in pairs(listeners) do
 			if index == callback then
 				listeners[index] = nil
@@ -35,6 +41,7 @@ function Addon:UnregisterEvent(event, callback)
 				count = count + 1
 			end
 		end
+
 		if count == 0 then
 			EventListeners[event] = nil
 			Listener:UnregisterEvent(event)
@@ -43,7 +50,9 @@ function Addon:UnregisterEvent(event, callback)
 end
 
 local AddOnListeners = {}
+
 function Addon:ADDON_LOADED(name)
+
 	if AddOnListeners[name] then
 		for callback, func in pairs(AddOnListeners[name]) do
 			if func == 0 then
@@ -57,6 +66,7 @@ end
 
 function Addon:RegisterAddOnLoaded(name, callback, func)
 	if func == nil then func = 0 end
+
 	if C_AddOns.IsAddOnLoaded(name) then
 		if func == 0 then
 			callback[name](callback)
@@ -65,6 +75,7 @@ function Addon:RegisterAddOnLoaded(name, callback, func)
 		end
 	else
 		self:RegisterEvent('ADDON_LOADED', self)
+
 		if AddOnListeners[name] == nil then
 			AddOnListeners[name] = { [callback]=func }
 		else
@@ -75,8 +86,10 @@ end
 
 function Addon:UnregisterAddOnLoaded(name, callback)
 	local listeners = AddOnListeners[name]
+
 	if listeners then
 		local count = 0
+
 		for index,_ in pairs(listeners) do
 			if index == callback then
 				listeners[index] = nil
@@ -84,6 +97,7 @@ function Addon:UnregisterAddOnLoaded(name, callback)
 				count = count + 1
 			end
 		end
+
 		if count == 0 then
 			AddOnListeners[name] = nil
 		end
@@ -92,8 +106,10 @@ end
 
 function Addon:UnregisterEvent(event, callback)
 	local listeners = EventListeners[event]
+
 	if listeners then
 		local count = 0
+
 		for index,_ in pairs(listeners) do
 			if index == callback then
 				listeners[index] = nil
@@ -101,6 +117,7 @@ function Addon:UnregisterEvent(event, callback)
 				count = count + 1
 			end
 		end
+
 		if count == 0 then
 			EventListeners[event] = nil
 			Listener:UnregisterEvent(event)
@@ -110,6 +127,7 @@ end
 
 local CommStarted = false
 local CommListeners = {}
+
 function Addon:RegisterAddOnComm(prefix, callback, func)
 	if func == nil then func = 0 end
 
@@ -118,6 +136,7 @@ function Addon:RegisterAddOnComm(prefix, callback, func)
 		self:RegisterEvent('CHAT_MSG_ADDON', self)
 		CommStarted = true
 	end
+
 	if CommListeners[prefix] == nil then
 		CommListeners[prefix] = { [callback]=func }
 	else
@@ -127,8 +146,10 @@ end
 
 function Addon:UnregisterAddOnComm(prefix, callback)
 	local listeners = CommListeners[prefix]
+
 	if listeners then
 		local count = 0
+
 		for index,_ in pairs(listeners) do
 			if index == callback then
 				listeners[index] = nil
@@ -136,6 +157,7 @@ function Addon:UnregisterAddOnComm(prefix, callback)
 				count = count + 1
 			end
 		end
+
 		if count == 0 then
 			CommListeners[prefix] = nil
 		end
@@ -147,17 +169,22 @@ function Addon:SendAddOnComm(prefix, message, type, target)
 			or (type == "INSTANCE" and not IsInGroup(LE_PARTY_CATEGORY_INSTANCE)) then
 		return false
 	end
+
 	local data = prefix.."|"..message
 	C_ChatInfo.SendAddonMessage(Addon.ShortName, data, type, target)
+
 	return true
 end
 
 function Addon:CHAT_MSG_ADDON(prefix, message, type, sender)
+
 	if prefix == Addon.ShortName then
 		for prefix,listeners in pairs(CommListeners) do
 			local matcher = prefix.."|"
+
 			if string.sub(message, 1, #matcher) == matcher then
 				local data = string.sub(message, #matcher + 1)
+
 				for callback,func in pairs(listeners) do
 					if func == 0 then
 						callback.ReceiveAddOnComm(callback, data, type, sender)
@@ -171,41 +198,52 @@ function Addon:CHAT_MSG_ADDON(prefix, message, type, sender)
 end
 
 local ModulePrototype = {}
+
 function ModulePrototype:RegisterEvent(event, func)
 	Addon:RegisterEvent(event, self, func)
 end
+
 function ModulePrototype:UnregisterEvent(event)
 	Addon:UnregisterEvent(event, self)
 end
+
 function ModulePrototype:RegisterAddOnComm(func)
 	Addon:RegisterAddOnComm(self.Name, self, func)
 end
+
 function ModulePrototype:UnregisterAddOnComm()
 	Addon:UnregisterAddOnComm(self.Name, self)
 end
+
 function ModulePrototype:SendAddOnComm(message, type, target)
 	Addon:SendAddOnComm(self.Name, message, type, target)
 end
+
 function ModulePrototype:RegisterAddOnLoaded(name, func)
 	Addon:RegisterAddOnLoaded(name, self, func)
 end
+
 function ModulePrototype:UnregisterAddOnLoaded(name)
 	Addon:UnregisterAddOnLoaded(name, self)
 end
-Addon.ModulePrototype = ModulePrototype
 
+Addon.ModulePrototype = ModulePrototype
 Addon.Modules = {}
+
 function Addon:NewModule(name)
 	local object = {}
 	self.Modules[name] = object
 	table.insert(self.Modules, object)
 	setmetatable(object, {__index=ModulePrototype})
 	object.Name = name
+
 	return object
 end
+
 setmetatable(Addon, {__index = Addon.Modules})
 
 function Addon:ForAllModules(event, ...)
+
 	for _, module in ipairs(Addon.Modules) do
 		if type(module) == 'table' and module[event] then
 			module[event](module, ...)
@@ -214,11 +252,11 @@ function Addon:ForAllModules(event, ...)
 end
 
 Addon:RegisterEvent('PLAYER_LOGIN', Addon)
+
 function Addon:PLAYER_LOGIN()
 	self:ForAllModules('BeforeStartup')
 	self:ForAllModules('Startup')
 	self:ForAllModules('AfterStartup')
-
 	self:UnregisterEvent('PLAYER_LOGIN', self)
 end
 

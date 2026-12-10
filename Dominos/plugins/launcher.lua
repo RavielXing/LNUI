@@ -1,4 +1,3 @@
--- lancher.lua - The Dominos minimap button
 local AddonName, Addon = ...
 local Launcher = Addon:NewModule('Launcher')
 local L = LibStub('AceLocale-3.0'):GetLocale(AddonName)
@@ -11,8 +10,6 @@ function Launcher:OnFirstLoad()
         AddonCompartmentFrame:RegisterAddon {
             text = AddonName,
             icon = C_AddOns.GetAddOnMetadata(AddonName, 'IconTexture'),
-            -- unfortunately, func doesn't pass in what button was clicked here
-            -- so we default to showing the options menu
             func = function()
                 Addon:ShowOptionsFrame()
             end
@@ -38,6 +35,7 @@ function Launcher:CreateDataBrokerObject()
         icon = C_AddOns.GetAddOnMetadata(AddonName, 'IconTexture'),
         OnClick = Addon.OnLaunch,
         OnTooltipShow = function(tooltip)
+
             if not tooltip or not tooltip.AddLine then
                 return
             end
@@ -62,14 +60,12 @@ function Launcher:CreateDataBrokerObject()
 
             if Addon:IsGameType('mists', 'cata', 'wrath') then
                 local _, _, latencyHome, latencyWorld = GetNetStats()
-
                 GameTooltip_AddBlankLinesToTooltip(tooltip, 1)
                 GameTooltip_AddNormalLine(tooltip, MAINMENUBAR_LATENCY_LABEL:format(latencyHome, latencyWorld))
             elseif Addon:IsGameType('vanilla', 'tbc') then
                 local _, _, latencyHome, latencyWorld = GetNetStats()
                 local latency = math.max(latencyHome, latencyWorld)
                 local latencyText = ("%s %d%s"):format(MAINMENUBAR_LATENCY_LABEL, latency, MILLISECONDS_ABBR)
-
                 GameTooltip_AddBlankLinesToTooltip(tooltip, 1)
                 GameTooltip_AddNormalLine(tooltip, latencyText)
             end

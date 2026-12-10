@@ -1,13 +1,10 @@
 local AddonName, KeystoneLoot    = ...;
-
 local DB                         = KeystoneLoot.DB;
 local Query                      = KeystoneLoot.Query;
-
 local ICON_SIZE                  = 34;
 local ICON_SPACING               = 8;
 local ICON_TOP_OFFSET            = -90;
 local FRAME_BASE_HEIGHT          = 104;
-
 KeystoneLootCustomItemFrameMixin = {};
 
 function KeystoneLootCustomItemFrameMixin:OnLoad()
@@ -16,6 +13,7 @@ function KeystoneLootCustomItemFrameMixin:OnLoad()
 end
 
 function KeystoneLootCustomItemFrameMixin:Init()
+
     local function OnChanged()
         self:Refresh();
     end
@@ -24,11 +22,11 @@ function KeystoneLootCustomItemFrameMixin:Init()
     DB:AddObserver("filters.slotId", OnChanged);
     DB:AddObserver("ui.selectedCharacterKey", OnChanged);
     DB:AddObserver("settings.slotName", OnChanged);
-
     self:Refresh();
 end
 
 function KeystoneLootCustomItemFrameMixin:RefreshOwnedIcons()
+
     for Icon in self.iconPool:EnumerateActive() do
         Icon:UpdateOwnedIcon();
     end
@@ -36,7 +34,6 @@ end
 
 function KeystoneLootCustomItemFrameMixin:Refresh()
     self.iconPool:ReleaseAll();
-
     local items = Query:GetCustomItems();
     local numItems = #items;
     local LastIcon = nil;

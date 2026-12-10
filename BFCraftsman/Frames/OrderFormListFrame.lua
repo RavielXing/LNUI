@@ -1,7 +1,6 @@
 local BFC = select(2, ...)
 local L = BFC.L
 local AF = _G.AbstractFramework
-
 local listFrame
 
 local function CreateListFrame()
@@ -10,7 +9,6 @@ local function CreateListFrame()
     listFrame:SetMovable(false)
     listFrame:SetTitleJustify("LEFT")
     AF.SetListHeight(listFrame, 20, 20, 1, 4)
-
     listFrame:SetOnHide(function()
         listFrame:Hide()
     end)
@@ -24,14 +22,11 @@ end
 local function CreateButton()
     local b = AF.CreateButton(listFrame.list.slotFrame, "", "gray_hover", nil, nil, nil, nil, "")
     b:SetTextJustifyH("LEFT")
-
     b:SetTexture(AF.GetIcon("Star_Filled"), {15, 15}, {"LEFT", 2, 0})
     b:SetTextureColor("gold")
-
     b.craftingFeeText = AF.CreateFontString(b, nil, "gold")
     b.craftingFeeText:SetJustifyH("RIGHT")
     AF.SetPoint(b.craftingFeeText, "RIGHT", -5, 0)
-
     b:SetOnClick(function()
         BFC.ShowOrderFormDetailFrame(b.id)
     end)
@@ -42,15 +37,15 @@ local function CreateButton()
 
     return b
 end
+
 local pool = AF.CreateObjectPool(CreateButton)
-
 local GetProfessionInfoByRecipeID = C_TradeSkillUI.GetProfessionInfoByRecipeID
-
 local currentRecipeID, currentProfessionID
 
 function BFC.HandleOrderData(form)
     currentRecipeID = form.order.spellID
     local info = GetProfessionInfoByRecipeID(currentRecipeID)
+
     if info then
         currentProfessionID = info.parentProfessionID
     end
@@ -65,19 +60,24 @@ function BFC.GetOrderProfessionID()
 end
 
 local function Comparator(a, b)
+
     if a.isSelf ~= b.isSelf then
         return a.isSelf
     end
+
     if a.isFavorite ~= b.isFavorite then
         return a.isFavorite
     end
+
     if a.isStale ~= b.isStale then
         return not a.isStale
     end
+
     return a.id < b.id
 end
 
 function BFC.ShowListFrame()
+
     if not listFrame then
         CreateListFrame()
     end
@@ -95,7 +95,6 @@ function BFC.ShowListFrame()
                     b.isFavorite = BFC_DB.favorite[id]
                     b.isSelf = id == BFC.battleTag
                     b.isStale = BFC.IsStale(t.lastUpdate)
-
                     b:SetText(AF.ToShortName(t.name))
                     b:SetTextColor(b.isStale and "darkgray" or t.class)
                     b.craftingFeeText:SetText(t.craftingFee and BFC.FormatFee(t.craftingFee) or BFC.UNKNOWN_CRAFTING_FEE)
@@ -114,13 +113,12 @@ function BFC.ShowListFrame()
 
     local widgets = pool:GetAllActives()
     sort(widgets, Comparator)
-
     listFrame.list:SetWidgets(widgets)
-
     listFrame:Show()
 end
 
 function BFC.HideListFrame()
+
     if listFrame then
         listFrame:Hide()
     end

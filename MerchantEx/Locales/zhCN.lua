@@ -32,7 +32,6 @@ if GetLocale() == "zhCN" then
 		["earned"] = "|cff00ff00自动修理贩卖获利:|r ",
 		["lost"] = "|cffff0000自动修理贩卖亏损:|r ",
 		["equal"] = "自动修理贩卖没有产生盈亏。",
-
         ["earned final"] = "|cff00ff00本次交易总计获利:|r ",
    		["lost final"] = "|cffff0000本次交易总计亏损:|r ",
    		["equal final"] = "本次交易没有产生盈亏。",

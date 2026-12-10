@@ -1,35 +1,38 @@
 local _, U1 = ...
 local L = U1.L
-
 CTL_INDENT = 16;
 CTL_LINESPACE = 10;
 CTL_INIT_OFFSETX = 8;
 CTL_INIT_OFFSETY = 5;
 CTL_SUBGROUP_PADDING = 8
-
 WW:Font("CtlFontNormalSmall", U1.CN and ChatFontNormal or GameFontNormal, U1.CN and 13 or 11):SetTextColor(0.81, 0.65, 0.48):SetShadowOffset(1,-1):un();
 WW:Font("CtlOptionFontNormalSmall", U1.CN and ChatFontNormal or GameFontNormal, U1.CN and 12 or 10):SetTextColor(0.40, 0.33, 0.24):un();
 WW:Font3("CtlFontSmall", U1.CN and ChatFontNormal or GameFontNormal, U1.CN and 13 or 11, {{0.81, 0.65, 0.48},{1, .96, .63},{.5,.5,.5}}, nil, 1, -1);
 WW:Font3("CfgButtonFont", U1.CN and ChatFontNormal or GameFontNormal, 12, {{0.81, 0.65, 0.48},{1, .96, .63},{.5,.5,.5}}, nil, 1, -1);
-
 local base = {}
+
 function base:CtlSetEnabled(enabled)
     if(enabled) then self:CtlEnable(); else self:CtlDisable(); end
 end
+
 function base:CtlDisable()
     self:Disable();
 end
+
 function base:CtlEnable()
     self:Enable();
 end
+
 function base:CtlPlace(parent, cfg, last)
     assert("please implement");
 end
+
 function base:IsChildrenDisabled()
     return nil;
 end
 
 function CtlExtend(control, methods)
+
     for k,v in pairs(methods or base) do
         control[k] = v;
     end
@@ -37,6 +40,7 @@ end
 
 local types = {}
 local pool = {}
+
 function CtlRegister(type, creator)
     types[type] = creator;
     pool[type] = pool[type] or {};
@@ -46,6 +50,7 @@ function CtlRelease(control)
     control:SetParent(nil);
     control:ClearAllPoints();
     control:Hide();
+
     if control._type ~= "custom" then
         table.insert(pool[control._type], control);
     end
@@ -55,13 +60,13 @@ function CtlObtain(type)
     assert(types[type], "error: control type "..tostring(type).." is not registered.");
     local control = table.remove(pool[type]) or types[type]();
     control._type = type;
+
     return control;
 end
 
 function CtlRegularAnchor(control, parent, cfg, last)
     control._cfg = cfg;
     if(type(cfg)=="table") then cfg._ctl = control; end
-
     control:Show();
     control:ClearAllPoints();
 
@@ -85,19 +90,23 @@ function CtlRegularAnchor(control, parent, cfg, last)
 end
 
 function CtlRegularTip(self, cfg)
+
     if not cfg.tipLines and cfg.tip then
         cfg.tipLines = {strsplit("`", cfg.tip)};
         cfg.tip = nil
 	end
+
     if cfg.reload and not cfg._reloadTipAdded then
         if not cfg.tipLines then cfg.tipLines = { L["注意"] } else tinsert(cfg.tipLines, " ") end
         tinsert(cfg.tipLines, L["|cffff0000需要重新加载界面|r"]);
         cfg._reloadTipAdded = true
     end
+
     self.tooltipLines = cfg.tipLines
 end
 
 function CtlGetLeftPadding(control)
+
     if(control:GetParent()._type == "subgroup") then
         return (control._cfg._depth) * CTL_INDENT + CTL_SUBGROUP_PADDING
     else
@@ -112,8 +121,10 @@ function CtlCustomPlace(control, parent, cfg, last)
 end
 
 local last;
+
 local function deepShow(addon, cfg, parent, disabled)
     local ctl
+
     if cfg.type == "custom" then
         ctl = cfg.place(parent, cfg, last);
         if not ctl then return end
@@ -123,8 +134,10 @@ local function deepShow(addon, cfg, parent, disabled)
         ctl:SetParent(WW:un(parent));
         ctl:CtlPlace(parent, cfg, last);
     end
+
     if(cfg.getvalue and C_AddOns.IsAddOnLoaded(addon)) then
         local success, value = pcall(cfg.getvalue);
+
         if success then
             if cfg.var then
                 U1SaveDBValue(cfg, value);
@@ -133,6 +146,7 @@ local function deepShow(addon, cfg, parent, disabled)
             end
         end
     end
+
     if(cfg.var) then
         ctl:CtlLoadValue(U1LoadDBValue(cfg))
     end
@@ -142,7 +156,9 @@ local function deepShow(addon, cfg, parent, disabled)
     else
         ctl:CtlSetEnabled(cfg.always or not disabled)
     end
+
     last = ctl;
+
     if #cfg > 0 then
         for _, v in ipairs(cfg) do
             deepShow(addon, v, parent, ctl:IsChildrenDisabled());
@@ -151,16 +167,17 @@ local function deepShow(addon, cfg, parent, disabled)
 end
 
 function CtlShowPage(addon, parent, anchor)
-
     CtlWipeCurrentPage(parent);
     local page = U1GetPage(addon);
     last = anchor;
     local info = U1GetAddonInfo(addon);
     local p = info.parent;
+
     if page then
         for _, cfg in ipairs(page) do
             local disabled = not U1IsAddonEnabled(addon) or (C_AddOns.IsAddOnLoaded(addon) and cfg.disableOnLoad) or (not C_AddOns.IsAddOnLoaded(addon) and not cfg.enableOnNotLoad) or (p and not U1IsAddonEnabled(p)) or (anchor and not anchor:GetChecked())
             if cfg.alwaysEnable then disabled = false end
+
 			if (cfg.visible == nil or cfg.visible) then
 				deepShow(addon, cfg, parent, disabled);
 			end
@@ -169,11 +186,13 @@ function CtlShowPage(addon, parent, anchor)
 
     if not info.subAddons then
         info.subAddons = {};
+
         for k, v in U1IterateAllAddons() do
             if(v.parent == addon and not v.hide) then
                 table.insert(info.subAddons, k);
             end
         end
+
         table.sort(info.subAddons, function(v1, v2) v1=U1GetAddonInfo(v1).order or 0 v2=U1GetAddonInfo(v2).order or 0 return v1<v2 end)
     end
 
@@ -196,6 +215,7 @@ function CtlShowPage(addon, parent, anchor)
     end
 
     local right = UUI().right
+
     if parent == right.pageCfg then
         if parent:GetTop() - last:GetTop() < 150 then
             local html = right.html
@@ -206,14 +226,15 @@ function CtlShowPage(addon, parent, anchor)
             html:SetPoint("LEFT", parent, CTL_SUBGROUP_PADDING, 0);
         end
     end
-
 end
 
 function CtlWipeCurrentPage(parent)
     local skipped = 0
+
     while(true)do
         local child = select(skipped+1, parent:GetChildren());
         if(not child) then break;end
+
         if(child._type)then
             CtlRelease(child);
         else
@@ -229,14 +250,17 @@ StaticPopupDialogs["163UIUI_CONFIRM"] = {preferredIndex = 3,
     OnAccept = function(self, data)
         CtlRegularSaveValue(data[1], data[2], data[3], 1);
     end,
+
     OnCancel = function(self, data)
         local cfg = data[3] or data[1]._cfg
+
         if cfg.type == "checkbox" then
             UUI.Right.ShowPageBucket(UUI().right.addonName)
         elseif cfg.type ~= "button" and cfg.var ~= 1 then
             data[1]:CtlLoadValue(U1LoadDBValue(cfg))
         end
     end,
+
     hideOnEscape = 1,
     timeout = 0,
     exclusive = 1,
@@ -245,41 +269,51 @@ StaticPopupDialogs["163UIUI_CONFIRM"] = {preferredIndex = 3,
 
 function CtlRegularSaveValue(control, value, providedCfg, onAccept)
     local cfg = providedCfg or control._cfg
+
     if cfg.confirm and not onAccept then
         StaticPopup_Show("163UIUI_CONFIRM", cfg.confirm, nil, {control, value, providedCfg})
+
         return;
     end
+
     if(cfg.var) then
         local old = U1SaveDBValue(cfg, value)
+
         if cfg.reload then
             local encode = U1EncodeNIL(value)
+
             if old~=encode then
                 U1ChangeReloadList(cfg._path, true, old, encode)
                 UUI.ReloadFlash(control, value)
             end
         end
     end
+
     if(cfg.callback) then
         if not providedCfg then
             local needLower = cfg.lower;
             if needLower == nil then needLower = (cfg.type == "button") end
             if needLower then UUI.Raise(false); end
         end
+
         U1CfgCallBack(cfg, value, false);
     end
 end
 
 function CtlUpdateSearchText(control, fontstring, old, text)
+
     if(text=="")then
         fontstring:SetText(old);
     else
         local pattern = nocase(text);
+
         if(old:find(pattern)) then
             fontstring:SetText(old:gsub(pattern, "|cff00ff00%0|r"));
         else
             if control._type=="subgroup" then
                 local info = U1GetAddonInfo(control._cfg)
                 local searched = control._cfg:find(pattern) or (info.title and U1SearchPinyin(info.title, pattern))
+
                 if searched then
                     fontstring:SetText("|cff00ff00"..old.."|r")
                 else
@@ -294,8 +328,10 @@ end
 
 function CtlSearchPage(page, text)
     local num = select("#", page:GetChildren());
+
     for i=1, num do
         local child = select(i, page:GetChildren());
+
         if(child.CtlOnSearch) then
             child:CtlOnSearch(text);
         end

@@ -1,23 +1,20 @@
 local env = select(2, ...)
 local UIKit_Primitives_Frame = env.modules:Import("packages\\ui-kit\\primitives\\frame")
 local UIKit_Primitives_List = env.modules:New("packages\\ui-kit\\primitives\\list")
-
 local Mixin = Mixin
 local tinsert = table.insert
 local tremove = table.remove
 local ipairs = ipairs
 local type = type
-
 local DEFAULT_TYPE_KEY = "Default"
 local ListMixin = {}
 
 local function MoveFrameChildToEnd(parentFrame, childFrame)
     if not parentFrame or not childFrame then return end
-
     local children = parentFrame.GetFrameChildren and parentFrame:GetFrameChildren()
     if not children then return end
-
     local childIndex = nil
+
     for i = 1, #children do
         if children[i] == childFrame then
             childIndex = i
@@ -36,7 +33,6 @@ end
 function ListMixin:Init()
     self.__onElementUpdateFunc = nil
     self.__onElementVisibilityChangedFunc = nil
-
     self.__elementPool = {}
     self.__elementPoolTypeIndex = {}
     self.__data = nil
@@ -52,6 +48,7 @@ function ListMixin:SetOnElementVisibilityChanged(func)
 end
 
 function ListMixin:SetTemplate(templateConstructorFunc)
+
     if type(templateConstructorFunc) == "table" then
         for k, v in pairs(templateConstructorFunc) do
             self.__templateConstructorFunc[k] = v
@@ -81,6 +78,7 @@ function ListMixin:UpdateAllVisibleElements()
 end
 
 function ListMixin:ClearElementFlags()
+
     for _, typeFramePool in pairs(self.__elementPool) do
         for _, element in pairs(typeFramePool) do
             element.__shouldShow = false
@@ -93,6 +91,7 @@ function ListMixin:ClearElementTypeIndex()
 end
 
 function ListMixin:EnsureTypeKeyInPool(typeKey)
+
     if not self.__elementPool[typeKey] then
         self.__elementPool[typeKey] = {}
     end
@@ -105,9 +104,7 @@ end
 function ListMixin:NewElement(typeKey)
     assert(self.__templateConstructorFunc, "No template constructor set!")
     assert(self.uk_parent, "No parent set!")
-
     self:EnsureTypeKeyInPool(typeKey)
-
     local index = #self.__elementPool[typeKey] + 1
     local name = self:GetDebugName() .. ".Element" .. index
     local element = self.__templateConstructorFunc[typeKey](name)
@@ -119,35 +116,40 @@ end
 
 function ListMixin:GetElement(index, typeKey)
     self:EnsureTypeKeyInPool(typeKey)
-
     local element = nil
+
     if #self.__elementPool[typeKey] < index then
         element = self:NewElement(typeKey)
     else
         element = self.__elementPool[typeKey][index]
     end
+
     return element
 end
 
 function ListMixin:GetAllElementsInPoolByType(typeKey)
     if not typeKey then return end
+
     return self.__elementPool[typeKey]
 end
 
 function ListMixin:GetVisibleElement(index, typeKey)
     local pool = self.__elementPool[typeKey]
     if not pool or not index or index < 1 then return nil end
-
     local visibleCount = 0
+
     for i = 1, #pool do
         local element = pool[i]
+
         if element and element:IsShown() then
             visibleCount = visibleCount + 1
+
             if visibleCount == index then
                 return element
             end
         end
     end
+
     return nil
 end
 
@@ -159,13 +161,10 @@ function ListMixin:RenderElements()
     for index, value in ipairs(self.__data) do
         local typeKey = value.uk_poolElementType or DEFAULT_TYPE_KEY
         self:EnsureTypeKeyInPool(typeKey)
-
         self.__elementPoolTypeIndex[typeKey] = self.__elementPoolTypeIndex[typeKey] + 1
-
         local element = self:GetElement(self.__elementPoolTypeIndex[typeKey], typeKey)
         element.__shouldShow = true
         element.__uk_poolElementType = typeKey
-
         MoveFrameChildToEnd(self.uk_parent, element)
 
         if self.__onElementUpdateFunc then
@@ -188,7 +187,6 @@ end
 
 function UIKit_Primitives_List.New(name, parent)
     name = name or "undefined"
-
     local frame = UIKit_Primitives_Frame.New("Frame", name, parent)
     Mixin(frame, ListMixin)
     frame:Init()

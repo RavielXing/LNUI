@@ -2,9 +2,7 @@ local _,rematch = ...
 local L = rematch.localization
 local C = rematch.constants
 rematch.settings = {}
-
 Rematch5Settings = {}
-
 local defaults = {
     LockPosition = false,
     CurrentLayout = C.DEFAULT_STANDALONE_LAYOUT,
@@ -54,7 +52,6 @@ local defaults = {
     RankWinsByPercent = false,
     MinimizePetSummary = true,
     DontDeleteOnCombine = false,
-
     InteractOnTarget = C.INTERACT_NONE,
     InteractOnSoftInteract = C.INTERACT_NONE,
     InteractOnMouseover = C.INTERACT_NONE,
@@ -63,7 +60,6 @@ local defaults = {
     InteractPreferUninjured = false,
     InteractShowAfterLoad = false,
     InteractOnlyWhenInjured = false,
-
     Anchor = "BOTTOMRIGHT",
     PanelTabAnchor = "BOTTOMRIGHT",
     LockWindow = false,
@@ -78,7 +74,6 @@ local defaults = {
     ShowAfterBattle = false,
     ShowAfterPVEOnly = false,
     PreferMinimized = false,
-
     CompactPetList = false,
     CompactTeamList = false,
     CompactTargetList = false,
@@ -91,30 +86,25 @@ local defaults = {
     DisplayUniqueTotal = false,
     ShowAbilityNumbers = false,
     ShowAbilityNumbersLoaded = false,
-
     HideTeamBadges = false,
     HideLevelingBadges = false,
     HideMarkerBadges = false,
     HideTargetBadges = false,
     HidePreferenceBadges = false,
     HideNotesBadges = false,
-
     CardBehavior = C.MOUSE_SPEED_NORMAL,
     TooltipBehavior = C.MOUSE_SPEED_NORMAL,
     CollapseOnEsc = false,
     MousewheelSpeed = C.MOUSE_SPEED_NORMAL,
-
     ReverseToolbar = false,
     ToolbarDismiss = false,
     SafariHatShine = false,
     AlwaysUsePetSatchel = false,
-
     UseDefaultJournal = false,
     KeepCompanion = false,
     UseMinimapButton = false,
     NoSummonOnDblClick = false,
     DisableShare = false,
-
     StrongVsLevel = false,
     ResetFilters = false,
     ResetSortWithFilters = false,
@@ -125,13 +115,11 @@ local defaults = {
     AllowHiddenPets = false,
     DontSortByRelevance = false,
     ExportSimplePetList = false,
-
     BreedSource = false,
     BreedFormat = C.BREED_FORMAT_LETTERS,
     HideBreedsLists = false,
     HideBreedsLoadouts = false,
     LargerBreedText = false,
-
     PetCardBackground = "Expansion",
     PetCardFlipKey = "Alt",
     PetCardCanPin = false,
@@ -146,7 +134,6 @@ local defaults = {
     BoringLoreFont = false,
     PetCardInBattle = false,
     PetCardForLinks = false,
-
     LoadHealthiest = false,
     LoadHealthiestAny = false,
     LoadHealthiestAfterBattle = false,
@@ -159,12 +146,10 @@ local defaults = {
     CombineGroupKey = "None",
     ImportRememberOverride = false,
     PrioritizeBreedOnImport = false,
-
     RandomPetRules = C.RANDOM_RULES_NORMAL,
     PickAggressiveCounters = false,
     RandomAbilitiesToo = false,
     WarnWhenRandomNot25 = false,
-
     KeepNotesOnScreen = false,
     NotesNoEsc = false,
     ShowNotesOnLoad = false,
@@ -172,15 +157,12 @@ local defaults = {
     ShowNotesOnce = false,
     NotesFont = "GameFontHighlight",
     HideNotesButtonInBattle = false,
-
     HideWinRecord = false,
     AutoWinRecord = false,
     AutoWinRecordPVPOnly = false,
     AlternateWinRecord = false,
-
     AbilityBackground = "Icon",
     ShowAbilityID = false,
-
     DontConfirmHidePets = false,
     DontConfirmCaging = false,
     DontConfirmDeleteTeams = false,
@@ -190,13 +172,11 @@ local defaults = {
     DontConfirmRemoveQueue = false,
     DontWarnMissing = false,
     NoBackupReminder = false,
-
     HideMenuHelp = false,
     HideTooltips = false,
     HideToolbarTooltips = false,
     HideOptionTooltips = false,
     HideTruncatedTooltips = false,
-
     ShowLoadedTeamPreferences = false,
     QueueSortByNameToo = false,
     HidePetToast = false,
@@ -213,6 +193,7 @@ local defaults = {
 }
 
 local function getter(self,key)
+
     if Rematch5Settings[key]==nil then
         if defaults[key] and type(defaults[key])=="table" then
             Rematch5Settings[key] = CopyTable(defaults[key])
@@ -220,6 +201,7 @@ local function getter(self,key)
             Rematch5Settings[key] = defaults[key]
         end
     end
+
     return Rematch5Settings[key]
 end
 
@@ -228,18 +210,22 @@ local function setter(self,key,value)
 end
 
 local copyOfDefaults
+
 function rematch.settings:GetDefaults()
+
     if not copyOfDefaults then
         copyOfDefaults = CopyTable(defaults)
     end
+
     return copyOfDefaults
 end
 
 setmetatable(rematch.settings,{__index = getter, __newindex = setter})
-
 rematch.events:Register(rematch.settings,"PLAYER_LOGIN",function(self)
+
     if rematch.settings.ResetFilters then
         rematch.filters:ClearAll()
+
         if rematch.settings.ResetExceptSearch then
             rematch.filters:SetSearch("")
         end

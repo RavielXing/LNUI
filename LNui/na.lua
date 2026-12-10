@@ -1,5 +1,7 @@
 U1PLUG["na"] = function()
+
 local function BuffMaster_81244f624fe0b105f47a78834d1c8775(buffIcon)
+
     if buffIcon.buttonInfo.expirationTime then
         local duration = buffIcon.Duration
         duration:SetFont(STANDARD_TEXT_FONT, 13, "OUTLINE")
@@ -13,6 +15,7 @@ if BuffFrame.auraFrames then
         hooksecurefunc(Bufficon, "Update", BuffMaster_81244f624fe0b105f47a78834d1c8775);
     end
 end
+
 if DebuffFrame.auraFrames then
     for _, DeBufficon in ipairs(DebuffFrame.auraFrames) do
         if DeBufficon.OnUpdate then
@@ -20,5 +23,4 @@ if DebuffFrame.auraFrames then
         end
     end
 end
-
 end

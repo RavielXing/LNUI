@@ -1,6 +1,4 @@
----@class addonTableCoolinator
 local addonTable = select(2, ...)
-
 addonTable.Display.SwingBarMixin = CreateFromMixins(addonTable.Display.BaseDurationStatusBarMixin)
 
 function addonTable.Display.SwingBarMixin:OnLoad()
@@ -10,11 +8,11 @@ end
 
 function addonTable.Display.SwingBarMixin:Enable(details)
   addonTable.CallbackRegistry:RegisterCallback("Update.SwingTimer", function(_, kind)
+
     if kind == self.swingType then
       self:UpdateForDuration()
     end
   end, self)
-
   self:RegisterEvent("PLAYER_SWING_RANGE_UPDATE")
 end
 
@@ -37,9 +35,6 @@ function addonTable.Display.SwingBarMixin:Setup(details)
   end
 
   self.TextsContainer.Name:SetText(addonTable.Constants.BarSwingResourceMap[details.resource.weapon])
-
-	--C_SwingTimer.EnableRangeCheck(self.swingType, true);
-
   self:UpdateForDuration()
   self:UpdateForRange()
 end
@@ -51,12 +46,10 @@ end
 function addonTable.Display.SwingBarMixin:UpdateForDuration()
   local duration = addonTable.Display.GetSwingDuration(self.swingType)
   self.statusBar:SetTimerDuration(duration, nil, Enum.StatusBarTimerDirection.ElapsedTime)
-
   self.DurationBinding:SetDuration(duration)
   self.DurationBinding:Enable()
   self.DurationBinding:UpdateFontString()
 end
 
 function addonTable.Display.SwingBarMixin:UpdateForRange()
-  --local inRange = C_SwingTimer.IsTargetWithinSwingRange(self.swingType)
 end

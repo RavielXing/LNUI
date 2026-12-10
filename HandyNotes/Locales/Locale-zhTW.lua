@@ -1,6 +1,5 @@
 ﻿local L = LibStub("AceLocale-3.0"):NewLocale("HandyNotes", "zhTW")
 if not L then return end
-
 L[ [=[
 Alt+Right Click To Add a HandyNote]=] ] = [=[
 Alt+右鍵點擊新增一個註記]=]

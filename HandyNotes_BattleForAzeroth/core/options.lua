@@ -1,11 +1,8 @@
-
 local ADDON_NAME, ns = ...
 local L = ns.locale
-
 ns.optionDefaults = {
     profile = {
         show_worldmap_button = true,
-
         hide_done_rares = false,
         hide_done_treasures = false,
         hide_minimap = false,
@@ -14,12 +11,10 @@ ns.optionDefaults = {
         use_char_achieves = false,
         per_map_settings = false,
         display_class_locked_nodes = false,
-
         show_loot = true,
         show_notes = true,
         interval_enlarged = true,
         show_npc_id = false,
-
         show_rep_rewards = true,
         show_mount_rewards = true,
         show_pet_rewards = true,
@@ -29,23 +24,18 @@ ns.optionDefaults = {
         show_manuscript_rewards = true,
         show_decor_rewards = true,
         show_class_locked_rewards = false,
-
         show_all_transmog_rewards = false,
         transmog_shared_appearances = true,
         show_claimed_rep_rewards = true,
-
         development = false,
         show_debug_map = false,
         show_debug_quest = false,
         force_nodes = false,
-
         poi_scale = 1,
-
         poi_color_R = 0,
         poi_color_G = 0.5,
         poi_color_B = 1,
         poi_color_A = 1,
-
         path_color_R = 0,
         path_color_G = 0.5,
         path_color_B = 1,
@@ -54,6 +44,7 @@ ns.optionDefaults = {
 }
 
 function ns:GetOpt(n) return ns.addon.db.profile[n] end
+
 function ns:SetOpt(n, v)
     ns.addon.db.profile[n] = v;
     ns.addon:Refresh()
@@ -61,6 +52,7 @@ end
 
 function ns:GetColorOpt(n)
     local db = ns.addon.db.profile
+
     return db[n .. '_R'], db[n .. '_G'], db[n .. '_B'], db[n .. '_A']
 end
 
@@ -98,6 +90,7 @@ ns.options = {
                         ns.world_map_button:Refresh()
                         LibStub('Krowi_WorldMapButtons-1.4').SetPoints()
                     end,
+
                     order = 2,
                     width = 'full'
                 },
@@ -318,9 +311,11 @@ ns.options = {
                     set = function(_, ...)
                         ns:SetColorOpt('poi_color', ...)
                     end,
+
                     get = function()
                         return ns:GetColorOpt('poi_color')
                     end,
+
                     order = 42
                 },
                 PATH_color = {
@@ -331,9 +326,11 @@ ns.options = {
                     set = function(_, ...)
                         ns:SetColorOpt('path_color', ...)
                     end,
+
                     get = function()
                         return ns:GetColorOpt('path_color')
                     end,
+
                     order = 43
                 },
                 restore_poi_colors = {
@@ -392,6 +389,7 @@ ns.options = {
             disabled = function()
                 return ns:GetOpt('per_map_settings')
             end,
+
             order = 1,
             args = {}
         },
@@ -415,9 +413,9 @@ function ns.CreateGlobalGroupOptions()
             name = function()
                 return ns.RenderLinks(group.label, true)
             end,
+
             order = i * 10
         }
-
         ns.options.args.GlobalTab.args['icon_scale_' .. group.name] = {
             type = 'range',
             name = L['options_scale'],
@@ -429,7 +427,6 @@ function ns.CreateGlobalGroupOptions()
             width = 1.13,
             order = i * 10 + 1
         }
-
         ns.options.args.GlobalTab.args['icon_alpha_' .. group.name] = {
             type = 'range',
             name = L['options_opacity'],
@@ -447,14 +444,12 @@ end
 local _INITIALIZED = {}
 
 function ns.CreateGroupOptions(map, group)
-
     if _INITIALIZED[group.name .. map.id] then return end
     _INITIALIZED[group.name .. map.id] = true
-
     local map_info = C_Map.GetMapInfo(map.id)
     if not map_info then return end
-
     local options = ns.options.args.ZonesTab.args['Zone_' .. map.id]
+
     if not options then
         options = {
             type = 'group',
@@ -467,10 +462,12 @@ function ns.CreateGroupOptions(map, group)
                     order = 1,
                     width = 'full',
                     func = function()
+
                         if not WorldMapFrame:IsShown() then
                             HideUIPanel(SettingsPanel)
                             HideUIPanel(GameMenuFrame)
                         end
+
                         if not InCombatLockdown() then
                             C_Map.OpenWorldMap(map.id)
                         end
@@ -497,7 +494,6 @@ function ns.CreateGroupOptions(map, group)
 
     map._icons_order = map._icons_order or 0
     map._visibility_order = map._visibility_order or 0
-
     options.args.IconsGroup.args['icon_toggle_' .. group.name] = {
         type = 'toggle',
         get = function() return group:GetDisplay(map.id) end,
@@ -508,13 +504,11 @@ function ns.CreateGroupOptions(map, group)
         width = 0.9,
         order = map._icons_order
     }
-
     options.args.VisibilityGroup.args['header_' .. group.name] = {
         type = 'header',
         name = function() return ns.RenderLinks(group.label, true) end,
         order = map._visibility_order
     }
-
     options.args.VisibilityGroup.args['icon_scale_' .. group.name] = {
         type = 'range',
         name = L['options_scale'],
@@ -524,13 +518,13 @@ function ns.CreateGroupOptions(map, group)
         disabled = function()
             return not (group:IsEnabled() and group:GetDisplay(map.id))
         end,
+
         min = 0.3,
         max = 3,
         step = 0.01,
         width = 0.95,
         order = map._visibility_order + 1
     }
-
     options.args.VisibilityGroup.args['icon_alpha_' .. group.name] = {
         type = 'range',
         name = L['options_opacity'],
@@ -540,13 +534,13 @@ function ns.CreateGroupOptions(map, group)
         disabled = function()
             return not (group:IsEnabled() and group:GetDisplay(map.id))
         end,
+
         min = 0,
         max = 1,
         step = 0.01,
         width = 0.95,
         order = map._visibility_order + 2
     }
-
     map._icons_order = map._icons_order + 1
     map._visibility_order = map._visibility_order + 3
 end

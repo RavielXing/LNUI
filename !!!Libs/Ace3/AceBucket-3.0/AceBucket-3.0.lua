@@ -1,63 +1,14 @@
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 local MAJOR, MINOR = "AceBucket-3.0", 4
 local AceBucket, oldminor = LibStub:NewLibrary(MAJOR, MINOR)
-
-if not AceBucket then return end 
-
+if not AceBucket then return end
 AceBucket.buckets = AceBucket.buckets or {}
 AceBucket.embeds = AceBucket.embeds or {}
-
-
 local AceEvent, AceTimer
-
-
 local tconcat = table.concat
 local type, next, pairs, select = type, next, pairs, select
 local tonumber, tostring, rawset = tonumber, tostring, rawset
 local assert, loadstring, error = assert, loadstring, error
-
 local bucketCache = setmetatable({}, {__mode='k'})
-
-
-
-
 local xpcall = xpcall
 
 local function errorhandler(err)
@@ -65,20 +16,18 @@ local function errorhandler(err)
 end
 
 local function safecall(func, ...)
+
 	if func then
 		return xpcall(func, errorhandler, ...)
 	end
 end
 
-
-
-
 local function FireBucket(bucket)
 	local received = bucket.received
 
-	
 	if next(received) ~= nil then
 		local callback = bucket.callback
+
 		if type(callback) == "string" then
 			safecall(bucket.object[callback], bucket.object, received)
 		else
@@ -89,47 +38,38 @@ local function FireBucket(bucket)
 			received[k] = nil
 		end
 
-		
 		bucket.timer = AceTimer.ScheduleTimer(bucket, FireBucket, bucket.interval, bucket)
-	else 
+	else
 		bucket.timer = nil
 	end
 end
 
-
-
-
-
 local function BucketHandler(self, event, arg1)
+
 	if arg1 == nil then
 		arg1 = "nil"
 	end
 
 	self.received[arg1] = (self.received[arg1] or 0) + 1
 
-	
 	if not self.timer then
 		self.timer = AceTimer.ScheduleTimer(self, FireBucket, self.interval, self)
 	end
 end
 
-
-
-
-
-
-
 local function RegisterBucket(self, event, interval, callback, isMessage)
-	
+
 	if not AceEvent or not AceTimer then
 		AceEvent = LibStub:GetLibrary("AceEvent-3.0", true)
 		AceTimer = LibStub:GetLibrary("AceTimer-3.0", true)
+
 		if not AceEvent or not AceTimer then
 			error(MAJOR .. " requires AceEvent-3.0 and AceTimer-3.0", 3)
 		end
 	end
 
 	if type(event) ~= "string" and type(event) ~= "table" then error("Usage: RegisterBucket(event, interval, callback): 'event' - string or table expected.", 3) end
+
 	if not callback then
 		if type(event) == "string" then
 			callback = event
@@ -137,18 +77,19 @@ local function RegisterBucket(self, event, interval, callback, isMessage)
 			error("Usage: RegisterBucket(event, interval, callback): cannot omit callback when event is not a string.", 3)
 		end
 	end
+
 	if not tonumber(interval) then error("Usage: RegisterBucket(event, interval, callback): 'interval' - number expected.", 3) end
 	if type(callback) ~= "string" and type(callback) ~= "function" then error("Usage: RegisterBucket(event, interval, callback): 'callback' - string or function or nil expected.", 3) end
 	if type(callback) == "string" and type(self[callback]) ~= "function" then error("Usage: RegisterBucket(event, interval, callback): 'callback' - method not found on target object.", 3) end
-
 	local bucket = next(bucketCache)
+
 	if bucket then
 		bucketCache[bucket] = nil
 	else
 		bucket = { handler = BucketHandler, received = {} }
 	end
-	bucket.object, bucket.callback, bucket.interval = self, callback, tonumber(interval)
 
+	bucket.object, bucket.callback, bucket.interval = self, callback, tonumber(interval)
 	local regFunc = isMessage and AceEvent.RegisterMessage or AceEvent.RegisterEvent
 
 	if type(event) == "table" then
@@ -165,47 +106,21 @@ local function RegisterBucket(self, event, interval, callback, isMessage)
 	return handle
 end
 
-
-
-
-
-
-
-
-
-
-
-
-
 function AceBucket:RegisterBucketEvent(event, interval, callback)
 	return RegisterBucket(self, event, interval, callback, false)
 end
-
-
-
-
-
-
-
-
-
-
-
-
 
 function AceBucket:RegisterBucketMessage(message, interval, callback)
 	return RegisterBucket(self, message, interval, callback, true)
 end
 
-
-
 function AceBucket:UnregisterBucket(handle)
 	local bucket = AceBucket.buckets[handle]
+
 	if bucket then
 		AceEvent.UnregisterAllEvents(bucket)
 		AceEvent.UnregisterAllMessages(bucket)
 
-		
 		for k in pairs(bucket.received) do
 			bucket.received[k] = nil
 		end
@@ -216,23 +131,18 @@ function AceBucket:UnregisterBucket(handle)
 		end
 
 		AceBucket.buckets[handle] = nil
-		
 		bucketCache[bucket] = true
 	end
 end
 
-
 function AceBucket:UnregisterAllBuckets()
-	
+
 	for handle, bucket in pairs(AceBucket.buckets) do
 		if bucket.object == self then
 			AceBucket.UnregisterBucket(self, handle)
 		end
 	end
 end
-
-
-
 
 local mixins = {
 	"RegisterBucketEvent",
@@ -241,13 +151,14 @@ local mixins = {
 	"UnregisterAllBuckets",
 }
 
-
-
 function AceBucket:Embed( target )
+
 	for _, v in pairs( mixins ) do
 		target[v] = self[v]
 	end
+
 	self.embeds[target] = true
+
 	return target
 end
 

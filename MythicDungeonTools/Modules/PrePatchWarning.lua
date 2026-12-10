@@ -1,6 +1,5 @@
 local _, MDT = ...
 local L = MDT.L
-
 local PREPATCH_RELEASE_TIMESTAMP = 1768950035
 local MIDNIGHT_RELEASE_TIMESTAMP = 1772406035
 local LEGACY_DOWNLOAD_LINKS = {
@@ -38,7 +37,6 @@ function MDT:SetupPrePatchWarning()
   if now < PREPATCH_RELEASE_TIMESTAMP then return end
   if now >= MIDNIGHT_RELEASE_TIMESTAMP then return end
   if not MDT.main_frame then return end
-
   MDT:HideAllDialogs()
   MDT.UI.Dialogs.Open({
     key = "prePatchWarning",

@@ -1,84 +1,43 @@
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 local CallbackHandler = LibStub("CallbackHandler-1.0")
 local CTL = assert(ChatThrottleLib, "AceComm-3.0 requires ChatThrottleLib")
-
 local MAJOR, MINOR = "AceComm-3.0", 14
 local AceComm,oldminor = LibStub:NewLibrary(MAJOR, MINOR)
-
 if not AceComm then return end
-
-
 local type, next, pairs, tostring = type, next, pairs, tostring
 local strsub, strfind = string.sub, string.find
 local match = string.match
 local tinsert, tconcat = table.insert, table.concat
 local error, assert = error, assert
-
-
 local Ambiguate = Ambiguate
-
 AceComm.embeds = AceComm.embeds or {}
-
-
 local MSG_MULTI_FIRST = "\001"
 local MSG_MULTI_NEXT  = "\002"
 local MSG_MULTI_LAST  = "\003"
 local MSG_ESCAPE = "\004"
-
-
 AceComm.multipart_origprefixes = nil
 AceComm.multipart_reassemblers = nil
-
-
 AceComm.multipart_spool = AceComm.multipart_spool or {}
 
-
-
-
 function AceComm:RegisterComm(prefix, method)
+
 	if method == nil then
 		method = "OnCommReceived"
 	end
 
-	if #prefix > 16 then 
+	if #prefix > 16 then
 		error("AceComm:RegisterComm(prefix,method): prefix length is limited to 16 characters")
 	end
+
 	if C_ChatInfo then
 		C_ChatInfo.RegisterAddonMessagePrefix(prefix)
 	else
 		RegisterAddonMessagePrefix(prefix)
 	end
 
-	return AceComm._RegisterComm(self, prefix, method)	
+	return AceComm._RegisterComm(self, prefix, method)
 end
 
 local warnedPrefix=false
-
-
-
-
-
-
-
-
 
 function AceComm:SendCommMessage(prefix, text, distribution, target, prio, callbackFn, callbackArg)
 	prio = prio or "NORMAL"	
@@ -92,10 +51,10 @@ function AceComm:SendCommMessage(prefix, text, distribution, target, prio, callb
 	end
 
 	local textlen = #text
-	local maxtextlen = 255  
+	local maxtextlen = 255
 	local queueName = prefix
-
 	local ctlCallback = nil
+
 	if callbackFn then
 		ctlCallback = function(sent, sendResult)
 			return callbackFn(callbackArg, sent, textlen, sendResult)
@@ -103,26 +62,21 @@ function AceComm:SendCommMessage(prefix, text, distribution, target, prio, callb
 	end
 
 	local forceMultipart
+
 	if match(text, "^[\001-\009]") then 
-		
-		if textlen+1 > maxtextlen then	
-			forceMultipart = true	
+		if textlen+1 > maxtextlen then
+			forceMultipart = true
 		else
 			text = "\004" .. text
 		end
 	end
 
 	if not forceMultipart and textlen <= maxtextlen then
-		
 		CTL:SendAddonMessage(prio, prefix, text, distribution, target, queueName, ctlCallback, textlen)
 	else
-		maxtextlen = maxtextlen - 1	
-
-		
+		maxtextlen = maxtextlen - 1
 		local chunk = strsub(text, 1, maxtextlen)
 		CTL:SendAddonMessage(prio, prefix, MSG_MULTI_FIRST..chunk, distribution, target, queueName, ctlCallback, maxtextlen)
-
-		
 		local pos = 1+maxtextlen
 
 		while pos+maxtextlen <= textlen do
@@ -131,26 +85,23 @@ function AceComm:SendCommMessage(prefix, text, distribution, target, prio, callb
 			pos = pos + maxtextlen
 		end
 
-		
 		chunk = strsub(text, pos)
 		CTL:SendAddonMessage(prio, prefix, MSG_MULTI_LAST..chunk, distribution, target, queueName, ctlCallback, textlen)
 	end
 end
-
-
-
-
-
-
 do
 	local compost = setmetatable({}, {__mode = "k"})
+
 	local function new()
 		local t = next(compost)
+
 		if t then
 			compost[t]=nil
-			for i=#t,3,-1 do	
+
+			for i=#t,3,-1 do
 				t[i]=nil
 			end
+
 			return t
 		end
 
@@ -164,15 +115,7 @@ do
 	function AceComm:OnReceiveMultipartFirst(prefix, message, distribution, sender)
 		local key = prefix.."\t"..distribution.."\t"..sender	
 		local spool = AceComm.multipart_spool
-
-		
-
-
-
-
-
-
-		spool[key] = message  
+		spool[key] = message
 	end
 
 	function AceComm:OnReceiveMultipartNext(prefix, message, distribution, sender)
@@ -181,16 +124,14 @@ do
 		local olddata = spool[key]
 
 		if not olddata then
-			
 			return
 		end
 
 		if type(olddata)~="table" then
-			
 			local t = new()
-			t[1] = olddata    
-			t[2] = message    
-			spool[key] = t    
+			t[1] = olddata
+			t[2] = message
+			spool[key] = t
 		else
 			tinsert(olddata, message)
 		end
@@ -202,32 +143,20 @@ do
 		local olddata = spool[key]
 
 		if not olddata then
-			
 			return
 		end
 
 		spool[key] = nil
 
 		if type(olddata) == "table" then
-			
 			tinsert(olddata, message)
 			AceComm.callbacks:Fire(prefix, tconcat(olddata, ""), distribution, sender)
 			compost[olddata] = true
 		else
-			
 			AceComm.callbacks:Fire(prefix, olddata..message, distribution, sender)
 		end
 	end
 end
-
-
-
-
-
-
-
-
-
 
 if not AceComm.callbacks then
 	AceComm.callbacks = CallbackHandler:New(AceComm,
@@ -240,9 +169,11 @@ AceComm.callbacks.OnUsed = nil
 AceComm.callbacks.OnUnused = nil
 
 local function OnEvent(self, event, prefix, message, distribution, sender)
+
 	if event == "CHAT_MSG_ADDON" then
 		sender = Ambiguate(sender, "none")
 		local control, rest = match(message, "^([\001-\009])(.*)")
+
 		if control then
 			if control==MSG_MULTI_FIRST then
 				AceComm:OnReceiveMultipartFirst(prefix, rest, distribution, sender)
@@ -253,10 +184,8 @@ local function OnEvent(self, event, prefix, message, distribution, sender)
 			elseif control==MSG_ESCAPE then
 				AceComm.callbacks:Fire(prefix, rest, distribution, sender)
 			else
-				
 			end
 		else
-			
 			AceComm.callbacks:Fire(prefix, message, distribution, sender)
 		end
 	else
@@ -268,12 +197,6 @@ AceComm.frame = AceComm.frame or CreateFrame("Frame", "AceComm30Frame")
 AceComm.frame:SetScript("OnEvent", OnEvent)
 AceComm.frame:UnregisterAllEvents()
 AceComm.frame:RegisterEvent("CHAT_MSG_ADDON")
-
-
-
-
-
-
 local mixins = {
 	"RegisterComm",
 	"UnregisterComm",
@@ -281,20 +204,20 @@ local mixins = {
 	"SendCommMessage",
 }
 
-
-
 function AceComm:Embed(target)
+
 	for k, v in pairs(mixins) do
 		target[v] = self[v]
 	end
+
 	self.embeds[target] = true
+
 	return target
 end
 
 function AceComm:OnEmbedDisable(target)
 	target:UnregisterAllComm()
 end
-
 
 for target, v in pairs(AceComm.embeds) do
 	AceComm:Embed(target)

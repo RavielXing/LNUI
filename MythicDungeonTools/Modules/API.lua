@@ -1,5 +1,4 @@
 local _, MDT = ...
-
 do
   local dungeonCountCache = {}
 
@@ -11,11 +10,13 @@ do
 
     if dungeonIdx and dungeonCountCache[dungeonIdx] and dungeonCountCache[dungeonIdx][npcId] then
       local cached = dungeonCountCache[dungeonIdx][npcId]
+
       return cached.count, cached.maxCountNormal
     end
 
     if dungeonIdx then
       local data = self.dungeonEnemies[dungeonIdx]
+
       for _, e in pairs(data) do
         if e.id == npcId then
           dungeonCountCache[dungeonIdx] = dungeonCountCache[dungeonIdx] or {}
@@ -24,6 +25,7 @@ do
             maxCountNormal = self.dungeonTotalCount[dungeonIdx].normal,
           }
           local cached = dungeonCountCache[dungeonIdx][npcId]
+
           return cached.count, cached.maxCountNormal
         end
       end
@@ -32,10 +34,12 @@ do
     for i, _ in pairs(MDT.dungeonList) do
       if dungeonCountCache[i] and dungeonCountCache[i][npcId] then
         local cached = dungeonCountCache[i][npcId]
+
         return cached.count, cached.maxCountNormal
       end
 
       local data = self.dungeonEnemies[i]
+
       if data then
         for _, e in pairs(data) do
           if e.id == npcId then
@@ -45,6 +49,7 @@ do
               maxCountNormal = self.dungeonTotalCount[i].normal,
             }
             local cached = dungeonCountCache[i][npcId]
+
             return cached.count, cached.maxCountNormal
           end
         end

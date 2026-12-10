@@ -5,34 +5,34 @@ local LootUI = addon.LootUI;
 local Def = LootUI.Defination;
 local Formatter = LootUI.Formatter;
 local IsRareItem = LootUI.IsRareItem;
-
 local AbbreviateNumbers = AbbreviateNumbers;
 local IsCosmeticItem = C_Item.IsCosmeticItem or API.Nop;
 local IsDressableItemByID = C_Item.IsDressableItemByID or API.Nop;
 local GetItemCount = C_Item.GetItemCount;
 local IsUncollectedTransmogByItemInfo = API.IsUncollectedTransmogByItemInfo;
-
 local FocusSolver = API.CreateFocusSolver();
 FocusSolver:SetUseModifierKeys(true);
 FocusSolver:SetDelay(0.05);
-
 local ANIM_DURATION_BUTTON_HOVER = 0.25;
 local ANIM_OFFSET_H_BUTTON_HOVER = 8;
 local Esaing_OutQuart = addon.EasingFunctions.outQuart;
 
 local function Anim_ShiftButtonCentent_OnUpdate(self, elapsed)
 	self.t = self.t + elapsed;
+
 	if self.t < ANIM_DURATION_BUTTON_HOVER then
 		self.offset = Esaing_OutQuart(self.t, 0, ANIM_OFFSET_H_BUTTON_HOVER, ANIM_DURATION_BUTTON_HOVER);
 	else
 		self.offset = ANIM_OFFSET_H_BUTTON_HOVER;
 		self:SetScript("OnUpdate", nil);
 	end
+
 	self.Reference:SetPoint("LEFT", self, "LEFT", self.offset, 0);
 end
 
 local function Anim_ResetButtonCentent_OnUpdate(self, elapsed)
 	self.t = self.t + elapsed;
+
 	if self.t < ANIM_DURATION_BUTTON_HOVER then
 		self.offset = Esaing_OutQuart(self.t, self.offset, 0, ANIM_DURATION_BUTTON_HOVER);
 	else
@@ -41,30 +41,33 @@ local function Anim_ResetButtonCentent_OnUpdate(self, elapsed)
 		self.hovered = nil;
 		self.t = nil;
 	end
+
 	self.Reference:SetPoint("LEFT", self, "LEFT", self.offset, 0);
 end
 
 local function Anim_ShiftAndFadeOutButton_OnUpdate(self, elapsed)
 	self.t = self.t + elapsed;
+
 	if self.t > 0 then
 		self.alpha = self.alpha - 5 * elapsed;
+
 		if self.alpha < 0 then
 			self.alpha = 0;
 		end
+
 		self:SetAlpha(self.alpha);
-
 		self.offset = self.offset + 128 * elapsed;
-		if self.t < ANIM_DURATION_BUTTON_HOVER then
 
+		if self.t < ANIM_DURATION_BUTTON_HOVER then
 		else
 			self:SetScript("OnUpdate", nil);
 		end
+
 		self.Reference:SetPoint("LEFT", self, "LEFT", self.offset, 0);
 	end
 end
 
 local IsMidnightCrafting = {};
-
 local ItemFrameMixin = {};
 
 function ItemFrameMixin:ShowHoverVisual()
@@ -74,22 +77,27 @@ function ItemFrameMixin:ShowHoverVisual()
 end
 
 function ItemFrameMixin:PlaySlideOutAnimation(delay)
+
 	if false and self.hovered then
 		self:Hide();
 	else
 		self.hovered = true;
 		self.t = (delay and -delay) or 0;
 		self.alpha = self:GetAlpha();
+
 		if not self.offset then
 			self.offset = 0;
 		end
+
 		self:SetScript("OnUpdate", Anim_ShiftAndFadeOutButton_OnUpdate);
 	end
 end
 
 function ItemFrameMixin:ResetHoverVisual(instant)
+
 	if self.hovered then
 		self.t = 0;
+
 		if instant then
 			self.hovered = nil;
 			self.offset = 0;
@@ -99,6 +107,7 @@ function ItemFrameMixin:ResetHoverVisual(instant)
 			if not self.offset then
 				self.offset = 0;
 			end
+
 			self:SetScript("OnUpdate", Anim_ResetButtonCentent_OnUpdate);
 		end
 	end
@@ -108,6 +117,7 @@ function ItemFrameMixin:SetIcon(texture, data)
 	self.StackedIconContainer:Hide();
 	self.showIcon = texture ~= nil;
 	local f = self.IconFrame;
+
 	if texture then
 		self.hasIcon = true;
 		local iconSize = Formatter.ICON_SIZE;
@@ -125,6 +135,7 @@ function ItemFrameMixin:SetIcon(texture, data)
 			else
 				f.Icon:SetVertexColor(1, 1, 1);
 			end
+
 			if data.slotType == Def.SLOT_TYPE_ITEM then
 				if data.questType ~= 0 then
 					if data.questType == Def.QUEST_TYPE_NEW then
@@ -132,12 +143,14 @@ function ItemFrameMixin:SetIcon(texture, data)
 					elseif data.questType == Def.QUEST_TYPE_ONGOING then
 						f.IconOverlay:SetTexCoord(0.75, 0.875, 0, 0.125);
 					end
+
 					f.IconOverlay:Show();
 					self:SetBorderColor(1, 195/255, 41/255);
 				elseif data.craftQuality and data.craftQuality ~= 0 then
 					if (data.craftQuality == 1 or data.craftQuality == 2) then
 						if IsMidnightCrafting[data.id] == nil then
 							local info = C_TradeSkillUI.GetItemReagentQualityInfo(data.id);
+
 							if info and info.icon and string.find(info.icon, "[Qq]uality%-12") then
 								IsMidnightCrafting[data.id] = true;
 							else
@@ -195,6 +208,7 @@ function ItemFrameMixin:SetIcon(texture, data)
 end
 
 function ItemFrameMixin:ShowGlow(state)
+
 	if state then
 		if not self.glowFX then
 			local f = self.lootFrame.glowFXPool:Acquire();
@@ -240,6 +254,7 @@ function ItemFrameMixin:SetNameByQuality(name, quality)
 end
 
 function ItemFrameMixin:SetData(data)
+
 	if self.data and self.data.quantity ~= 0 and not (self.data.toast ~= data.toast and self.data.quantity == data.quantity) then
 		data.oldQuantity = self.data.quantity;
 		data.quantity = self.data.quantity + data.quantity;
@@ -267,27 +282,31 @@ function ItemFrameMixin:SetData(data)
 end
 
 function ItemFrameMixin:SetCount(data)
-	if (not data) or (data.hideCount and data.quantity < 2) then
 
+	if (not data) or (data.hideCount and data.quantity < 2) then
 		self.countWidth = nil;
 		self.Count:Hide();
 	else
 		local quantity = data.totalQuantity or data.quantity;
 		local countWidth = Formatter:GetNumberWidth(quantity);
 		self.countWidth = countWidth;
+
 		if data.oldQuantity then
 			self:AnimateItemCount(data.oldQuantity, quantity);
 			data.oldQuantity = nil;
 		else
 			self.Count:SetText("+"..quantity);
 		end
+
 		self.Count:Show();
 	end
 end
 
 function ItemFrameMixin:UpdateItemCount()
+
 	if self.singleItemID and Def.SHOW_ITEM_COUNT then
 		local numOwned = GetItemCount(self.singleItemID);
+
 		if numOwned > 0 then
 			self.IconFrame.Count:SetText(numOwned);
 		end
@@ -302,21 +321,21 @@ function ItemFrameMixin:Layout()
 	else
 		offset = 0;
 	end
+
 	self.Count:ClearAllPoints();
 	self.Count:SetPoint("LEFT", self.Reference, "LEFT", offset, 0);
 
 	if self.countWidth then
 		offset = offset + self.countWidth;
 	end
+
 	self.Text:ClearAllPoints();
 	self.Text:SetPoint("LEFT", self.Reference, "LEFT", offset, 0);
-
 	self.textOffset = offset;
 end
 
 function ItemFrameMixin:SetItem(data)
 	self.singleItemID = data.id;
-
 	local showGlow, subtitle = IsRareItem(data);
 
 	if subtitle then
@@ -334,34 +353,38 @@ function ItemFrameMixin:SetItem(data)
 	else
 		self:ShowGlow(false);
 	end
-
 end
 
 local function CreateStackedIconPool(itemFrame)
+
 	local function OnCreate()
 		local f = CreateFrame("Frame", nil, itemFrame.StackedIconContainer, "PlumberLootUISharedIconTemplate");
+
 		return f
 	end
+
 	return API.CreateObjectPool(OnCreate);
 end
 
 local function SortFunc_Quality(a, b)
+
 	if a.quality ~= b.quality then
 		return a.quality > b.quality
 	end
+
 	return a.id > b.id
 end
 
 function ItemFrameMixin:SetMergedItem(data)
+
 	if not self.stackedIconPool then
 		self.stackedIconPool = CreateStackedIconPool(self);
 	end
-	self.stackedIconPool:ReleaseAll();
 
+	self.stackedIconPool:ReleaseAll();
 	local maxQuality = -1;
 	local totalQuantity = 0;
 	local groupID, fallbackName, bestIcon;
-
 	table.sort(data.mergedData, SortFunc_Quality);
 
 	for _, v in ipairs(data.mergedData) do
@@ -370,7 +393,9 @@ function ItemFrameMixin:SetMergedItem(data)
 			fallbackName = v.name;
 			bestIcon = v.icon;
 		end
+
 		totalQuantity = totalQuantity + v.quantity;
+
 		if not groupID then
 			groupID = LootUI.GetItemGroupID(data.mergedData[1].id);
 		end
@@ -379,10 +404,11 @@ function ItemFrameMixin:SetMergedItem(data)
 	if data.totalQuantity then
 		data.oldQuantity = data.totalQuantity;
 	end
+
 	data.totalQuantity = totalQuantity;
 	data.hideCount = false;
-
 	local name;
+
 	if maxQuality == 0 then
 		name = L["Junk Items"] or fallbackName;
 	else
@@ -390,14 +416,15 @@ function ItemFrameMixin:SetMergedItem(data)
 	end
 
 	self:SetNameByQuality(name, maxQuality);
-
 	local numIcons = math.min(#data.mergedData, 4);
+
 	if numIcons > 1 then
 		local overlapRatio = 0.15;
 		local iconSize = Formatter.ICON_SIZE / (1 + (numIcons - 1) * overlapRatio);
 		local iconOffset = iconSize * overlapRatio;
 		local baseFrameLevel = self.StackedIconContainer:GetFrameLevel() + numIcons + 1;
 		local fromY = Formatter.ICON_SIZE * 0.5;
+
 		for i = 1, numIcons do
 			local f = self.stackedIconPool:Acquire();
 			f:SetPoint("TOPLEFT", self.Reference, "LEFT", (i - 1)*iconOffset, fromY - (i - 1)*iconOffset);
@@ -406,12 +433,12 @@ function ItemFrameMixin:SetMergedItem(data)
 			f.Icon:SetTexture(v.icon);
 			local color = LootUI.QualityColorGetter(v.quality);
 			local r, g, b = color.r, color.g, color.b;
-
 			local a = 1 - (i - 1) * 0.2;
 			f.Border:SetVertexColor(r * a, g * a, b * a);
 			f.Icon:SetVertexColor(a, a, a);
 			f:SetSize(iconSize, iconSize);
 		end
+
 		self.StackedIconContainer:Show();
 		self.IconFrame:Hide();
 		self.hasIcon = true;
@@ -426,9 +453,11 @@ end
 function ItemFrameMixin:SetCurrency(data)
 	local extraTooltip = API.GetExtraTooltipForCurrency(data.id);
 	local name = data.name;
+
 	if extraTooltip then
 		name = name.."\n"..extraTooltip;
 	end
+
 	self:SetNameByQuality(name, data.quality);
 	self:SetIcon(data.icon, data);
 	self:SetCount(data);
@@ -438,11 +467,13 @@ end
 
 function ItemFrameMixin:SetReputation(data)
 	self:SetIcon(nil);
+
 	if data.quantity then
 		self:SetCount(data);
 	else
 		self:SetCount(nil);
 	end
+
 	self.Text:SetText(data.name);
 	self.Text:SetTextColor(0, 0.8, 1);
 	self:Layout();
@@ -450,7 +481,6 @@ function ItemFrameMixin:SetReputation(data)
 end
 
 function ItemFrameMixin:SetMoney(data)
-
 	local name = string.gsub(data.name, "%c", ", ");
 	self:SetIcon(data.icon);
 	self:SetCount(nil);
@@ -462,7 +492,6 @@ end
 function ItemFrameMixin:SetOverflowCurrency(data)
 	local currencyID = data.id;
 	local info = C_CurrencyInfo.GetCurrencyInfo(currencyID);
-
 	local quantity;
 	local label;
 
@@ -478,7 +507,6 @@ function ItemFrameMixin:SetOverflowCurrency(data)
 	label = "|cffff4800"..quantity.."/"..maxQuantity.."|r";
 	local name = info.name;
 	local text = name.."\n"..label;
-
 	self:SetNameByQuality(text, info.quality);
 	self:SetIcon(info.iconFileID);
 	self:SetBorderColor(1, 0, 0);
@@ -497,6 +525,7 @@ function ItemFrameMixin:SetCustomInfo(data)
 end
 
 function ItemFrameMixin:IsSameItem(data)
+
 	if self.data and (not self.data.mergedData) and (not data.mergedData) then
 		if self.data.slotType == data.slotType and data.slotType ~= Def.SLOT_TYPE_CUSTOM then
 			if data.slotType == Def.SLOT_TYPE_REP then
@@ -506,6 +535,7 @@ function ItemFrameMixin:IsSameItem(data)
 			end
 		end
 	end
+
 	return false;
 end
 
@@ -526,6 +556,7 @@ end
 
 function ItemFrameMixin:AnimateItemCount(oldValue, newValue)
 	self.AnimItemCount:Stop();
+
 	if self.Count:IsShown() then
 		self.Count:SetText("+"..newValue);
 		self.DummyCount:SetText("+"..oldValue);
@@ -535,18 +566,18 @@ function ItemFrameMixin:AnimateItemCount(oldValue, newValue)
 end
 
 function ItemFrameMixin:OnEnter()
+
 	if self.enableState == 1 then
 		self.lootFrame:HighlightItemFrame(self);
 		self:ShowHoverVisual();
 	elseif self.enableState == 2 then
-
 	end
+
 	FocusSolver:SetFocus(self);
 	self.lootFrame:SetFocused(true);
 end
 
 function ItemFrameMixin:OnLeave()
-
 	GameTooltip:Hide();
 	self.lootFrame:HighlightItemFrame(nil);
 	self:ResetHoverVisual();
@@ -557,8 +588,8 @@ function ItemFrameMixin:OnLeave()
 end
 
 function ItemFrameMixin:ShowTooltip()
-
 	local tooltip = GameTooltip;
+
 	if self.enableState == 1 then
 		if self.data.slotType == Def.SLOT_TYPE_ITEM then
 			tooltip:SetOwner(self, "ANCHOR_RIGHT", -Formatter.BUTTON_SPACING, 0);
@@ -570,9 +601,11 @@ function ItemFrameMixin:ShowTooltip()
 		end
 
 		local comparisonTooltip = ShoppingTooltip1;
+
 		if comparisonTooltip and comparisonTooltip:IsShown() then
 			local left1 = tooltip:GetLeft();
 			local left2 = comparisonTooltip:GetLeft();
+
 			if API.Secret_CanAccessValues(left1, left2) then
 				if left2 < left1 then
 					tooltip:ClearAllPoints();
@@ -580,12 +613,12 @@ function ItemFrameMixin:ShowTooltip()
 				end
 			end
 		end
-
 	elseif self.enableState == 2 then
 		local hyperLink = self.data.mergedData and self.data.mergedData[1].link or self.data.link;
 		local width = self:GetWidth();
 		local textWidth = self.Text:GetWrappedWidth();
 		local offset = -(width - textWidth - (self.textOffset or 0));
+
 		if hyperLink then
 			tooltip:SetOwner(self, "ANCHOR_RIGHT", offset, 0);
 			tooltip.suppressAutomaticCompareItem = true;
@@ -608,6 +641,7 @@ function ItemFrameMixin:OnFocused()
 end
 
 function ItemFrameMixin:OnMouseDown(button)
+
 	if button == "LeftButton" and self.lootFrame.ButtonHighlight:IsShown() then
 		self.lootFrame.ButtonHighlight:ShowMouseDownFeedback();
 	end
@@ -618,17 +652,21 @@ function ItemFrameMixin:OnMouseUp(button)
 end
 
 function ItemFrameMixin:OnClick(button)
+
 	if button == "LeftButton" or button == "EmulateLeftButton" then
 		if IsModifiedClick("DRESSUP") and not InCombatLockdown() then
 			local itemID = self.data.slotType == Def.SLOT_TYPE_ITEM and self.data.id;
+
 			if itemID then
 				if DressUpVisual and IsDressableItemByID(itemID) then
 					DressUpVisual(self.data.link);
+
 					return;
 				end
 
 				if C_Item.IsDecorItem and C_Item.IsDecorItem(itemID) then
 					DressUpLink(self.data.link);
+
 					return;
 				end
 			end
@@ -638,19 +676,23 @@ function ItemFrameMixin:OnClick(button)
 					return;
 				elseif SocialPostFrame and Social_IsShown() then
 					Social_InsertLink(self.data.link);
+
 					return;
 				end
 			end
 		end
+
 		if button == "EmulateLeftButton" then
 			return;
 		end
+
 		LootSlot(self.data.slotIndex);
 		self.lootFrame:SetClickedFrameIndex(self.index);
 	end
 end
 
 function ItemFrameMixin:EnableMouseScript(enableState)
+
 	if enableState == 1 then
 		self:EnableMouse(true);
 		self:EnableMouseMotion(true);
@@ -667,8 +709,10 @@ function ItemFrameMixin:EnableMouseScript(enableState)
 end
 
 function ItemFrameMixin:OnEvent(event, ...)
+
 	if event == "MODIFIER_STATE_CHANGED" then
 		local key, down = ...
+
 		if self:IsMouseMotionFocus() then
 			if key == "LSHIFT" or key == "RSHIFT" then
 				self:ShowTooltip();
@@ -684,6 +728,7 @@ local function CreateIconFrame(itemFrame)
 	f.Border:SetIgnoreParentScale(true);
 	f.IconOverlay:SetTexture("Interface/AddOns/Plumber/Art/LootUI/IconOverlay.png");
 	itemFrame.IconFrame = f;
+
 	return f
 end
 
@@ -697,17 +742,14 @@ function LootUI.Templates.CreateItemFrame(parent)
 	f.lootFrame = parent;
 	CreateIconFrame(f);
 	f:UpdatePixel();
-
 	f.AnimItemCount.DummyCount = f.DummyCount;
 	f.AnimItemCount:SetScript("OnStop", AnimItemCount_OnStop);
 	f.AnimItemCount:SetScript("OnFinished", AnimItemCount_OnStop);
-
 	f:SetScript("OnEnter", f.OnEnter);
 	f:SetScript("OnLeave", f.OnLeave);
 	f:SetScript("OnMouseDown", f.OnMouseDown);
 	f:SetScript("OnMouseUp", f.OnMouseUp);
 	f:SetScript("OnClick", f.OnClick);
-
 	f.scriptEnabled = true;
 	f:EnableMouseScript();
 
@@ -725,6 +767,7 @@ function LootUI.Templates.CreateMoneyFrame(parent)
 	f.lootFrame = parent;
 
 	function f:SetData(data)
+
 		if self:IsShown() then
 			self:SetAmountByDelta(data.quantity, true);
 		else

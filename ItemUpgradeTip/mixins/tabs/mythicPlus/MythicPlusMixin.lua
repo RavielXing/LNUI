@@ -31,19 +31,16 @@ local MYTHICPLUS_DATA_PROVIDER_LAYOUT = {
         cellParameters = { "crestReward" }
     }
 }
-
 ItemUpgradeTipMythicPlusDataProviderMixin = CreateFromMixins(ItemUpgradeTipDisplayDataProviderMixin)
 
 function ItemUpgradeTipMythicPlusDataProviderMixin:Refresh()
     self.onPreserveScroll()
     self:Reset()
-
     local results = {}
 
     for index, mPlusKey in ipairs(ItemUpgradeTip:GetMythicPlusInfo()) do
         local currencyInfo = ItemUpgradeTip:GetCurrencyInfo(mPlusKey.currency.currencyId)
         local icon = currencyInfo.iconFileID and CreateTextureMarkup(currencyInfo.iconFileID, 64, 64, 0, 0, 0.1, 0.9, 0.1, 0.9) or ""
-
         local keyRange = {
             keyLevel = mPlusKey.keyLevel,
             lootDrops = mPlusKey.lootDrops,
@@ -53,9 +50,9 @@ function ItemUpgradeTipMythicPlusDataProviderMixin:Refresh()
             selected = self:IsSelected(index),
             crestRewardCurrencyId = mPlusKey.currency.currencyId
         }
-
         table.insert(results, keyRange)
     end
+
     self:AppendEntries(results)
 end
 

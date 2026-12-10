@@ -1,10 +1,8 @@
-
 local ADDON_NAME, ns = ...
 local L = ns.locale
 local Class = ns.Class
 local Map = ns.VisionsMap
 local Clone = ns.Clone
-
 local Coffer = ns.node.Coffer
 local Collectible = ns.node.Node
 local PetBattle = ns.node.PetBattle
@@ -12,7 +10,6 @@ local Rare = ns.node.Rare
 local RareElite = ns.node.RareElite
 local TimedEvent = ns.node.TimedEvent
 local Treasure = ns.node.Treasure
-
 local Achievement = ns.reward.Achievement
 local Item = ns.reward.Item
 local Mount = ns.reward.Mount
@@ -20,28 +17,30 @@ local Pet = ns.reward.Pet
 local Quest = ns.reward.Quest
 local Toy = ns.reward.Toy
 local Transmog = ns.reward.Transmog
-
 local Path = ns.poi.Path
 local POI = ns.poi.POI
-
 local AQR, EMP, AMA = 0, 1, 2
 
 local function GetAssault()
     local textures = C_MapExplorationInfo.GetExploredMapTextures(1527)
+
     if textures and textures[1].fileDataIDs[1] == 3165083 then
         if ns:GetOpt('show_debug_map') then
             ns.Debug('Uldum assault: AQR')
         end
+
         return AQR
     elseif textures and textures[1].fileDataIDs[1] == 3165092 then
         if ns:GetOpt('show_debug_map') then
             ns.Debug('Uldum assault: EMP')
         end
+
         return EMP
     elseif textures and textures[1].fileDataIDs[1] == 3165098 then
         if ns:GetOpt('show_debug_map') then
             ns.Debug('Uldum assault: AMA')
         end
+
         return AMA
     end
 end
@@ -52,9 +51,7 @@ local map = Map({
     settings = true,
     GetAssault = GetAssault
 })
-
 local Intro = Class('Intro', ns.node.Intro)
-
 Intro.note = L['uldum_intro_note']
 
 function Intro:IsCompleted() return map.assault ~= nil end
@@ -78,12 +75,12 @@ local function AqirWeapons(rewards)
     table.insert(rewards, 1, Transmog({item = 174224, slot = L['2h_sword']}))
     table.insert(rewards, 2, Transmog({item = 174222, slot = L['dagger']}))
     table.insert(rewards, 3, Transmog({item = 174227, slot = L['dagger']}))
+
     return rewards
 end
 
 map.nodes[32426443] =
     Rare({id = 155703, quest = 56834, rewards = AqirWeapons()})
-
 map.nodes[38732500] = Rare({
     id = 154578,
     quest = 58612,
@@ -102,7 +99,6 @@ map.nodes[38732500] = Rare({
         })
     }
 })
-
 map.nodes[30595944] = Rare({
     id = 154576,
     quest = 58614,
@@ -121,7 +117,6 @@ map.nodes[30595944] = Rare({
         Path({41243247, 40503334, 39233745})
     }
 })
-
 map.nodes[38214521] = Rare({
     id = 162172,
     quest = 58694,
@@ -140,7 +135,6 @@ map.nodes[38214521] = Rare({
         })
     }
 })
-
 map.nodes[45605777] = RareElite({
     id = 162171,
     quest = 58699,
@@ -148,7 +142,6 @@ map.nodes[45605777] = RareElite({
     note = L['chamber_of_the_sun'] .. ' ' .. L['dunewalker'],
     rewards = AqirWeapons()
 })
-
 map.nodes[30854971] = Rare({
     id = 162147,
     quest = 58696,
@@ -157,7 +150,6 @@ map.nodes[30854971] = Rare({
         Mount({id = 1319, item = 174769})
     })
 })
-
 map.nodes[42485873] = RareElite({
     id = 162163,
     quest = 58701,
@@ -170,7 +162,6 @@ map.nodes[42485873] = RareElite({
         })
     }
 })
-
 map.nodes[19755847] = Rare({
     id = 155531,
     quest = 56823,
@@ -187,7 +178,6 @@ map.nodes[19755847] = Rare({
         })
     }
 })
-
 map.nodes[34681890] = RareElite({
     id = 154604,
     quest = 56340,
@@ -197,7 +187,6 @@ map.nodes[34681890] = RareElite({
         Pet({id = 2847, item = 174475})
     })
 })
-
 map.nodes[30476602] = RareElite({
     id = 156078,
     quest = 56952,
@@ -205,17 +194,14 @@ map.nodes[30476602] = RareElite({
     rewards = AqirWeapons(),
     pois = {POI({30476602, 32876907, 33696573})}
 })
-
 map.nodes[35071729] =
     Rare({id = 162196, quest = 58681, rewards = AqirWeapons()})
-
 map.nodes[37505978] = Rare({
     id = 162142,
     quest = 58693,
     assault = AQR,
     rewards = AqirWeapons()
 })
-
 map.nodes[28651339] = Rare({
     id = 162173,
     quest = 58864,
@@ -229,7 +215,6 @@ map.nodes[28651339] = Rare({
         })
     }
 })
-
 map.nodes[21236105] = Rare({
     id = 162140,
     quest = 58697,
@@ -244,25 +229,20 @@ map.nodes[21236105] = Rare({
         })
     }
 })
-
 map.nodes[33592569] = RareElite({
     id = 162170,
     quest = 58702,
     assault = AQR,
     rewards = AqirWeapons()
 })
-
 map.nodes[39694159] = Rare({
     id = 162141,
     quest = 58695,
     assault = AQR,
     rewards = AqirWeapons()
 })
-
 map.nodes[66817436] = Rare({id = 158557, quest = 57669, assault = EMP})
-
 map.nodes[49363822] = Rare({id = 158594, quest = 57672, assault = EMP})
-
 map.nodes[48657067] = Rare({
     id = 158491,
     quest = 57662,
@@ -274,7 +254,6 @@ map.nodes[48657067] = Rare({
         })
     }
 })
-
 map.nodes[55475169] = Rare({
     id = 158633,
     quest = 57680,
@@ -285,20 +264,15 @@ map.nodes[55475169] = Rare({
         Toy({item = 175140})
     }
 })
-
 map.nodes[54694317] = RareElite({id = 158597, quest = 57675, assault = EMP})
-
 map.nodes[47507718] = Rare({id = 158528, quest = 57664, assault = EMP})
-
 map.nodes[60033950] = RareElite({
     id = 160623,
     quest = 58206,
     assault = EMP,
     note = L['hmiasma']
 })
-
 map.nodes[71237375] = RareElite({id = 156655, quest = 57433, assault = EMP})
-
 map.nodes[58175712] = RareElite({
     id = 156299,
     quest = 57430,
@@ -309,22 +283,18 @@ map.nodes[58175712] = RareElite({
         })
     }
 })
-
 map.nodes[57003794] = Rare({
     id = 161033,
     quest = 58333,
     assault = EMP,
     pois = {POI({57003794, 52174326})}
 })
-
 map.nodes[58558282] = RareElite({id = 156654, quest = 57432, assault = EMP})
-
 map.nodes[61297484] = RareElite({
     id = 160532,
     quest = 58169,
     assault = {AQR, EMP}
 })
-
 map.nodes[49328235] = RareElite({
     id = 158636,
     quest = 57688,
@@ -334,36 +304,28 @@ map.nodes[49328235] = RareElite({
         Toy({item = 169303})
     }
 })
-
 map.nodes[60014937] = Rare({id = 158595, quest = 57673, assault = EMP})
-
 map.nodes[64572623] = Rare({
     id = 157170,
     quest = 57281,
     assault = AMA,
     note = L['chamber_of_the_stars']
 })
-
 map.nodes[73805180] = Rare({id = 151883, quest = 55468, assault = AMA})
-
 map.nodes[65035129] = RareElite({
     id = 152757,
     quest = 55710,
     assault = AMA,
     note = L['atekhramun']
 })
-
 map.nodes[75425216] = Rare({id = 157167, quest = 57280, assault = {AQR, AMA}})
-
 map.nodes[75056816] = Rare({id = 157120, quest = 57258, assault = {AQR, AMA}})
-
 map.nodes[80504715] = Rare({
     id = 151995,
     quest = 55502,
     assault = AMA,
     pois = {Path({80504715, 79804519, 77204597})}
 })
-
 map.nodes[77005000] = Rare({
     id = 152431,
     quest = 55629,
@@ -371,11 +333,8 @@ map.nodes[77005000] = Rare({
     note = L['kanebti'],
     requires = ns.requirement.Item(168160)
 })
-
 map.nodes[66842035] = RareElite({id = 157157, quest = 57277, assault = AMA})
-
 map.nodes[62012454] = RareElite({id = 152677, quest = 55684, assault = AMA})
-
 map.nodes[68593204] = Rare({
     id = 157146,
     quest = 57273,
@@ -384,17 +343,11 @@ map.nodes[68593204] = Rare({
         Mount({id = 1317, item = 174753})
     }
 })
-
 map.nodes[69714215] = Rare({id = 152040, quest = 55518, assault = AMA})
-
 map.nodes[73536459] = Rare({id = 151948, quest = 55496, assault = AMA})
-
 map.nodes[78986389] = RareElite({id = 151878, quest = 58613, assault = AMA})
-
 map.nodes[84785704] = Rare({id = 151897, quest = 55479, assault = AMA})
-
 map.nodes[73347447] = RareElite({id = 151609, quest = 55353, assault = AMA})
-
 map.nodes[65903522] = Rare({
     id = 152657,
     quest = 55682,
@@ -405,14 +358,12 @@ map.nodes[65903522] = Rare({
         })
     }
 })
-
 map.nodes[84324729] = RareElite({
     id = 157188,
     quest = 57285,
     assault = AMA,
     note = L['tomb_widow']
 })
-
 map.nodes[67486382] = RareElite({
     id = 152788,
     quest = 55716,
@@ -423,25 +374,20 @@ map.nodes[67486382] = RareElite({
         Item({item = 174875})
     }
 })
-
 map.nodes[79505217] = RareElite({
     id = 151852,
     quest = 55461,
     assault = AMA,
     pois = {Path({77755217, 81265217})}
 })
-
 map.nodes[80165708] = Rare({id = 157164, quest = 57279, assault = AMA})
-
 map.nodes[44854235] = Rare({id = 162370, quest = 58718, assault = {AQR, AMA}})
-
 map.nodes[66676804] = Rare({
     id = 162372,
     quest = 58715,
     assault = {AQR, AMA},
     pois = {POI({58606160, 58038282, 66676804, 70997407})}
 })
-
 map.nodes[49944011] = Rare({
     id = 162352,
     quest = 58716,
@@ -451,7 +397,6 @@ map.nodes[49944011] = Rare({
         POI({52154012})
     }
 })
-
 map.nodes[73908353] = RareElite({
     id = 157134,
     quest = 57259,
@@ -459,10 +404,9 @@ map.nodes[73908353] = RareElite({
         Mount({id = 1314, item = 174641})
     }
 })
-
 local start = 45009400
-local function coord(x, y) return start + x * 2500000 + y * 400 end
 
+local function coord(x, y) return start + x * 2500000 + y * 400 end
 local NefRare = Class('NefersetRare', Rare, {
     assault = EMP,
     note = L['neferset_rare'],
@@ -475,6 +419,7 @@ function NefRare:PrerequisiteCompleted()
         if C_TaskQuest.GetQuestTimeLeftMinutes(quest) or
             C_QuestLog.IsQuestFlaggedCompleted(quest) then return true end
     end
+
     return false
 end
 
@@ -488,13 +433,11 @@ map.nodes[coord(4, 0)] = NefRare({
     rewards = {Toy({item = 174874})}
 })
 map.nodes[coord(5, 0)] = NefRare({id = 157469, quest = 57435})
-
 local AQRChest = Class('AQRChest', Treasure, {
     assault = AQR,
     group = ns.groups.DAILY_CHESTS,
     label = L['infested_cache']
 })
-
 local AQRTR1 =
     AQRChest({quest = 58138, icon = 'chest_rd', fgroup = 'aqrchest1'})
 local AQRTR2 = AQRChest({quest = 58139, icon = 'chest_yw'})
@@ -502,7 +445,6 @@ local AQRTR3 = AQRChest({quest = 58140, icon = 'chest_bl'})
 local AQRTR4 = AQRChest({quest = 58141, icon = 'chest_pp'})
 local AQRTR5 =
     AQRChest({quest = 58142, icon = 'chest_gn', fgroup = 'aqrchest5'})
-
 map.nodes[43925868] = Clone(AQRTR1, {note = L['chamber_of_the_sun']})
 map.nodes[44855696] = AQRTR1
 map.nodes[45845698] = Clone(AQRTR1, {note = L['chamber_of_the_sun']})
@@ -510,7 +452,6 @@ map.nodes[46176156] = AQRTR1
 map.nodes[46525801] = AQRTR1
 map.nodes[50555882] = AQRTR1
 map.nodes[51736032] = AQRTR1
-
 map.nodes[27476410] = AQRTR2
 map.nodes[30526540] = AQRTR2
 map.nodes[31166796] = AQRTR2
@@ -518,7 +459,6 @@ map.nodes[32764770] = AQRTR2
 map.nodes[32976010] = AQRTR2
 map.nodes[33366210] = AQRTR2
 map.nodes[33476998] = AQRTR2
-
 map.nodes[18356130] = AQRTR3
 map.nodes[19836512] = AQRTR3
 map.nodes[20585920] = AQRTR3
@@ -528,7 +468,6 @@ map.nodes[23055936] = AQRTR3
 map.nodes[24525507] = AQRTR3
 map.nodes[24606387] = AQRTR3
 map.nodes[26066468] = AQRTR3
-
 map.nodes[36032024] = AQRTR4
 map.nodes[37484577] = AQRTR4
 map.nodes[38774014] = AQRTR4
@@ -538,7 +477,6 @@ map.nodes[40244251] = AQRTR4
 map.nodes[40454422] = AQRTR4
 map.nodes[40823893] = AQRTR4
 map.nodes[41604250] = AQRTR4
-
 map.nodes[28030834] = AQRTR5
 map.nodes[30671611] = AQRTR5
 map.nodes[30903046] = AQRTR5
@@ -551,7 +489,6 @@ map.nodes[35413157] = AQRTR5
 map.nodes[36871616] = AQRTR5
 map.nodes[41592264] = Clone(AQRTR5, {note = L['chamber_of_the_moon']})
 map.nodes[45561320] = AQRTR5
-
 map.nodes[36252324] = Coffer({
     quest = 58137,
     assault = AQR,
@@ -559,13 +496,11 @@ map.nodes[36252324] = Coffer({
     note = L['chamber_of_the_moon'],
     requires = ns.requirement.Item(174761)
 })
-
 local EMPChest = Class('EMPChest', Treasure, {
     assault = EMP,
     group = ns.groups.DAILY_CHESTS,
     label = L['black_empire_cache']
 })
-
 local EMPTR1 = EMPChest({
     quest = 57623,
     icon = 'chest_pk',
@@ -584,13 +519,9 @@ local EMPTR3 = EMPChest({
 local EMPTR4 = EMPChest({quest = 57626, icon = 'chest_yw'})
 local EMPTR5 = EMPChest({quest = 57627, icon = 'chest_bl'})
 local EMPTR6 = EMPChest({quest = 57635, icon = 'chest_rd'})
-
 map.nodes[58361535] = EMPTR1
-
 map.nodes[50793143] = EMPTR2
-
 map.nodes[52705006] = EMPTR3
-
 map.nodes[57808250] = EMPTR4
 map.nodes[57817487] = EMPTR4
 map.nodes[58247282] = EMPTR4
@@ -605,7 +536,6 @@ map.nodes[64436501] = EMPTR4
 map.nodes[66756810] = EMPTR4
 map.nodes[67547066] = EMPTR4
 map.nodes[70217325] = EMPTR4
-
 map.nodes[59816610] = EMPTR5
 map.nodes[59867422] = EMPTR5
 map.nodes[60246529] = EMPTR5
@@ -620,7 +550,6 @@ map.nodes[63867065] = EMPTR5
 map.nodes[64607503] = EMPTR5
 map.nodes[65357117] = EMPTR5
 map.nodes[67167394] = EMPTR5
-
 map.nodes[45697961] = EMPTR6
 map.nodes[47507687] = EMPTR6
 map.nodes[49037684] = EMPTR6
@@ -635,22 +564,18 @@ map.nodes[51897858] = EMPTR6
 map.nodes[52197757] = EMPTR6
 map.nodes[55397860] = EMPTR6
 map.nodes[55658346] = EMPTR6
-
 local EMPCOFF = Coffer({
     quest = 57628,
     assault = EMP,
     label = L['black_empire_coffer'],
     requires = ns.requirement.Item(174768)
 })
-
 map.nodes[71657334] = EMPCOFF
-
 local AMAChest = Class('AMAChest', Treasure, {
     assault = AMA,
     group = ns.groups.DAILY_CHESTS,
     label = L['amathet_cache']
 })
-
 local AMATR1 = AMAChest({quest = 55689, icon = 'chest_rd'})
 local AMATR2 = AMAChest({quest = 55690, icon = 'chest_pp'})
 local AMATR3 = AMAChest({quest = 55691, icon = 'chest_bl'})
@@ -658,7 +583,6 @@ local AMATR4 = AMAChest({quest = 55698, icon = 'chest_yw'})
 local AMATR5 = AMAChest({quest = 55699, icon = 'chest_gn'})
 local AMATR6 =
     AMAChest({quest = 55700, icon = 'chest_pk', fgroup = 'amachest6'})
-
 map.nodes[78265073] = AMATR1
 map.nodes[80575110] = AMATR1
 map.nodes[80785611] = AMATR1
@@ -669,7 +593,6 @@ map.nodes[84995395] = AMATR1
 map.nodes[85005097] = AMATR1
 map.nodes[85275138] = AMATR1
 map.nodes[85285297] = AMATR1
-
 map.nodes[70325819] = AMATR2
 map.nodes[71226851] = AMATR2
 map.nodes[71305922] = AMATR2
@@ -680,7 +603,6 @@ map.nodes[73987095] = AMATR2
 map.nodes[74206460] = AMATR2
 map.nodes[78286207] = AMATR2
 map.nodes[79166486] = AMATR2
-
 map.nodes[71504750] = AMATR3
 map.nodes[72474857] = AMATR3
 map.nodes[73035386] = AMATR3
@@ -690,7 +612,6 @@ map.nodes[75335579] = AMATR3
 map.nodes[75575372] = AMATR3
 map.nodes[76364879] = AMATR3
 map.nodes[78125302] = AMATR3
-
 map.nodes[71884388] = AMATR4
 map.nodes[72764468] = AMATR4
 map.nodes[72944350] = AMATR4
@@ -701,7 +622,6 @@ map.nodes[76344679] = AMATR4
 map.nodes[77274934] = AMATR4
 map.nodes[77544828] = AMATR4
 map.nodes[79314578] = AMATR4
-
 map.nodes[63084970] = AMATR5
 map.nodes[64094488] = AMATR5
 map.nodes[65403796] = AMATR5
@@ -711,7 +631,6 @@ map.nodes[67004050] = AMATR5
 map.nodes[67884158] = AMATR5
 map.nodes[69744236] = AMATR5
 map.nodes[69874163] = AMATR5
-
 map.nodes[60932455] = AMATR6
 map.nodes[61343060] = AMATR6
 map.nodes[62722355] = AMATR6
@@ -722,7 +641,6 @@ map.nodes[65882147] = Clone(AMATR6, {note = L['chamber_of_the_stars']})
 map.nodes[67172800] = Clone(AMATR6, {note = L['chamber_of_the_stars']})
 map.nodes[68222051] = AMATR6
 map.nodes[68933234] = AMATR6
-
 local AMACOFF = Coffer({
     quest = 55692,
     assault = AMA,
@@ -730,7 +648,6 @@ local AMACOFF = Coffer({
     label = L['amathet_reliquary'],
     requires = ns.requirement.Item(174765)
 })
-
 map.nodes[64463415] = Clone(AMACOFF, {note = L['chamber_of_the_stars']})
 map.nodes[66882414] = AMACOFF
 map.nodes[67464294] = AMACOFF
@@ -738,7 +655,6 @@ map.nodes[73337356] = AMACOFF
 map.nodes[73685054] = AMACOFF
 map.nodes[75914194] = AMACOFF
 map.nodes[83116028] = AMACOFF
-
 map.nodes[34392928] = TimedEvent({
     quest = 58679,
     assault = AQR,
@@ -799,9 +715,7 @@ map.nodes[31614380] = TimedEvent({
     assault = AQR,
     note = L['burrowing_terrors']
 })
-
 local MAWREWARD = {Achievement({id = 14161, criteria = 1})}
-
 map.nodes[46793424] = TimedEvent({
     quest = 58256,
     assault = EMP,
@@ -826,7 +740,6 @@ map.nodes[62407931] = TimedEvent({
     note = L['consuming_maw'],
     rewards = MAWREWARD
 })
-
 map.nodes[48518489] = TimedEvent({
     quest = 57522,
     assault = EMP,
@@ -905,7 +818,6 @@ map.nodes[62037070] = TimedEvent({
     assault = EMP,
     note = L['voidflame_ritual']
 })
-
 map.nodes[46243068] = TimedEvent({
     quest = 57586,
     assault = EMP,
@@ -964,7 +876,6 @@ map.nodes[64066598] = TimedEvent({
         })
     }
 })
-
 map.nodes[84205548] = TimedEvent({
     quest = 55670,
     assault = AMA,
@@ -1045,7 +956,6 @@ map.nodes[82534796] = TimedEvent({
     assault = AMA,
     note = L['unearthed_keeper']
 })
-
 map.nodes[35453159] = PetBattle({id = 162465})
 map.nodes[57604356] = PetBattle({id = 162466})
 map.nodes[62043188] = PetBattle({id = 162458})
@@ -1071,7 +981,6 @@ local alpaca = Class('Alpaca', Collectible, {
     rewards = {Mount({id = 1329, item = 174859})},
     getters = {rlabel = GetAlpacaStatus}
 })()
-
 local gersahl = Class('Gersahl', Collectible, {
     icon = 134190,
     label = '{item:174858}',
@@ -1092,6 +1001,5 @@ local gersahl = Class('Gersahl', Collectible, {
     getters = {rlabel = GetAlpacaStatus},
     IsCompleted = function(self) return alpaca:IsCollected() end
 })()
-
 map.nodes[47004800] = alpaca
 map.nodes[58005169] = gersahl

@@ -1,27 +1,14 @@
------------------------------------------------------------------------
--- AddOn namespace.
------------------------------------------------------------------------
 local LibStub = _G.LibStub
 local ADDON_NAME, private = ...
-
 local RSGuidePOI = private.NewLib("RareScannerGuidePOI")
-
--- Locales
 local AL = LibStub("AceLocale-3.0"):GetLocale("RareScanner");
-
--- RareScanner database libraries
 local RSGeneralDB = private.ImportLib("RareScannerGeneralDB")
-
--- RareScanner internal libraries
 local RSConstants = private.ImportLib("RareScannerConstants")
 local RSUtils = private.ImportLib("RareScannerUtils")
 local RSTextTags = private.ImportLib("RareScannerTextTags")
 
----============================================================================
--- Guide auxiliar functions
----============================================================================
-
 local function GetTexture(pinType)
+
 	if (RSUtils.Contains(pinType, RSConstants.TRANSPORT)) then
 		return RSConstants.GUIDE_TRANSPORT_TEXTURE
 	elseif (RSUtils.Contains(pinType, RSConstants.ENTRANCE)) then
@@ -50,6 +37,7 @@ local function GetTexture(pinType)
 end
 
 local function GetComment(pinType)
+
 	if (RSUtils.Contains(pinType, RSConstants.TRANSPORT)) then
 		return AL["GUIDE_TRANSPORT"]
 	elseif (RSUtils.Contains(pinType, RSConstants.ENTRANCE)) then
@@ -61,32 +49,25 @@ local function GetComment(pinType)
 	return nil
 end
 
----============================================================================
--- Guide Map POIs
----- Manage adding Guide icons to the world map and minimap
----============================================================================
-
 function RSGuidePOI.GetGuidePOI(entityID, pinType, guideInfo)
 	local POI = {}
 	POI.entityID = entityID
 	POI.texture = GetTexture(pinType)
 	POI.x = guideInfo.x
 	POI.y = guideInfo.y
-
-	-- Comment
 	local comment = guideInfo.comment or GetComment(pinType)
 	local parsedComment = nil
+
 	if (comment) then
 		parsedComment = RSTextTags.ParseText(comment)
 	end
 
-	-- Item
 	local itemName
+
 	if (guideInfo.itemID) then
 		itemName = RSGeneralDB.GetItemName(guideInfo.itemID)
 	end
 
-	-- Tooltip
 	if (parsedComment or itemName) then
 		POI.tooltip = {}
 		POI.tooltip.comment = parsedComment

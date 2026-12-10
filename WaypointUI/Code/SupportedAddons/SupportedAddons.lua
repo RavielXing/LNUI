@@ -1,10 +1,8 @@
 local env = select(2, ...)
-
 local CreateFrame = CreateFrame
 local IsAddOnLoaded = C_AddOns.IsAddOnLoaded
 local ipairs = ipairs
 local tinsert = table.insert
-
 local SupportedAddons = env.modules:New("@\\SupportedAddons")
 local list = {}
 

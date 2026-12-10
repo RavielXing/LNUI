@@ -1,10 +1,9 @@
----@class addonTablePlatynator
 local addonTable = select(2, ...)
-
 addonTable.Display.UnitTargetTextMixin = {}
 
 function addonTable.Display.UnitTargetTextMixin:SetUnit(unit)
   self.unit = unit
+
   if self.unit then
     self:RegisterUnitEvent("UNIT_TARGET", self.unit)
     self:RegisterUnitEvent("UNIT_THREAT_LIST_UPDATE", self.unit)
@@ -21,8 +20,10 @@ end
 function addonTable.Display.UnitTargetTextMixin:UpdateText()
   local targetUnit = self.unit .. "target"
   local target = UnitName(targetUnit)
+
   if type(target) ~= "nil" then
     self.text:SetText(target)
+
     if self.details.applyClassColors and UnitIsPlayer(targetUnit) then
       local c = C_ClassColor.GetClassColor((UnitClassBase(targetUnit)))
       self.text:SetTextColor(c.r, c.g, c.b)

@@ -1,5 +1,4 @@
 local _, tpm = ...
-
 tpm.ItemTeleports = {
 	[32757] = true,
 	[37863] = true,
@@ -127,7 +126,6 @@ tpm.ItemTeleports = {
 	[266370] = true,
 	[276371] = true,
 }
-
 local itemRequirements = {
 	[63206] = { faction = "Alliance" },
 	[63207] = { faction = "Horde" },
@@ -152,18 +150,23 @@ local itemRequirements = {
 
 function tpm:CanUseItemTeleport(id)
 	local requirement = itemRequirements[id]
+
 	if not requirement then
 		return true
 	end
+
 	if requirement.faction and UnitFactionGroup("player") ~= requirement.faction then
 		return false
 	end
+
 	if requirement.class and select(2, UnitClass("player")) ~= requirement.class then
 		return false
 	end
+
 	if requirement.race and select(2, UnitRace("player")) ~= requirement.race then
 		return false
 	end
+
 	return true
 end
 
@@ -172,6 +175,7 @@ function tpm:GetAvailableItemTeleports()
 end
 
 local cachedToys = {}
+
 function tpm:IsToyTeleport(id)
 	return cachedToys[id] or false
 end

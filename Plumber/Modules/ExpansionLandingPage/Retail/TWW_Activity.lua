@@ -2,7 +2,6 @@ local _, addon = ...
 local L = addon.L;
 local LandingPageUtil = addon.LandingPageUtil;
 local ActivityUtil = addon.ActivityUtil;
-
 local DelvesBonusRepQuestFlags = {
 	{questID = 91453, factionID = 2658, accountwide = true},
 	{questID = 87407, factionID = 2653, accountwide = true},
@@ -14,24 +13,21 @@ local DelvesBonusRepQuestFlags = {
 
 local function SetupFunc_WeeklyBonusRenown(tooltip)
 	ActivityUtil.TooltipFuncs.WeeklyBonusRenown(tooltip, DelvesBonusRepQuestFlags);
+
 	return true
 end
 
 local ActivityData = {
-
 	{isHeader = true, name = "Delves", localizedName = DELVES_LABEL, categoryID = 10000,
 		entries = {
 			{name = "The Key to Success", questID = 84370, isWeeklyQuest = true, accountwide = true},
-
 			{name = "Coffer Keys", label = L["Restored Coffer Key"], questClassification = 5, tooltipSetter = ActivityUtil.TooltipFuncs.WeeklyRestoredCofferKey, icon = 4622270, removeIconBorder = true,
 				children = ActivityUtil.CreateChildrenFromQuestList(addon.WeeklyRewardsConstant.CofferKeyFlags),
 				uidLookup = "TWW_CofferKey",
 			},
-
 			{name = "Bonus Renowns", label = L["Bountiful Delves Rep Label"], icon = 3726261, tooltipSetter = SetupFunc_WeeklyBonusRenown, children = DelvesBonusRepQuestFlags, uidLookup = "TWW_DelveRep"},
 		}
 	},
-
 	{isHeader = true, name = "K\'aresh", factionID = 2658, categoryID = 2658, uiMapID = 2371,
 		entries = {
 			{name = "More Than Just a Phase", questID = 91093, isWeeklyQuest = true, uiMapID = 2371},
@@ -39,7 +35,6 @@ local ActivityData = {
 			{name = "Anima Reclamation Program", questID = 85459, isWeeklyQuest = true, uiMapID = 2371},
 			{name = "Food Run", questID = 85461, isWeeklyQuest = true, uiMapID = 2371},
 			{name = "A Reel Problem", questID = 90545, isWeeklyQuest = true, uiMapID = 2371},
-
 			{name = "Funny Buzzness", questID = 89195, shownIfOnQuest = true, uiMapID = 2371},
 			{name = "Leafing Things on the Ground", questID = 89221, shownIfOnQuest = true, uiMapID = 2371},
 			{name = "Bu-zzz", questID = 89209, shownIfOnQuest = true, uiMapID = 2371},
@@ -61,10 +56,8 @@ local ActivityData = {
 			{name = "A Hard Day's Work", questID = 89192, shownIfOnQuest = true, uiMapID = 2371},
 			{name = "Ray Ranching", questID = 89197, shownIfOnQuest = true, uiMapID = 2371},
 			{name = "Sizing Them Up", questID = 85710, shownIfOnQuest = true, uiMapID = 2371},
-
 			{name = "Devourer Attack", label = L["Devourer Attack"], uiMapID = 2371, questClassification = 5, tooltipSetter = ActivityUtil.TooltipFuncs.DevouredEnergyPod, addChildrenToTooltip = true,
 				children = {
-
 					{name = "Devourer Attack: The Oasis", questID = 84993, uiMapID = 2371},
 					{name = "Devourer Attack: Eco-dome: Primus", questID = 86447, uiMapID = 2371},
 					{name = "Devourer Attack: Atrium", questID = 86464, uiMapID = 2371},
@@ -74,26 +67,22 @@ local ActivityData = {
 			},
 		}
 	},
-
 	{isHeader = true, name = "Council of Dornogal", factionID = 2590, categoryID = 2590, uiMapID = 2248,
 		entries = {
 			{name = "The Theater Troupe", questID = 83240, isWeeklyQuest = true, uiMapID = 2248},
 		}
 	},
-
 	{isHeader = true, name = "The Assembly of the Deeps", factionID = 2594, categoryID = 2594, uiMapID = 2214,
 		entries = {
 			{name = "Rollin\' Down in the Deeps", questID = 82946, isWeeklyQuest = true, uiMapID = 2214},
 			{name = "Gearing Up for Trouble", questID = 83333, isWeeklyQuest = true, uiMapID = 2214},
 		}
 	},
-
 	{isHeader = true, name = "Hallowfall Arathi", factionID = 2570, categoryID = 2570, uiMapID = 2215,
 		entries = {
 			{name = "Speading the Light", questID = 76586, isWeeklyQuest = true, uiMapID = 2215},
 		}
 	},
-
 	{isHeader = true, name = "The Severed Threads", factionID = 2600, categoryID = 2560, uiMapID = 2255,
 		entries = {
 			{name = "Forge a Pact", questID = 80592, isWeeklyQuest = true, uiMapID = 2255},
@@ -102,7 +91,6 @@ local ActivityData = {
 			{name = "Eyes of the Weaver", questID = 80670, isWeeklyQuest = true, factionID = 2601, shownIfOnQuest = true, uiMapID = 2255},
 		}
 	},
-
 	{isHeader = true, name = "The Cartels of Undermine", factionID = 2653, categoryID = 2553, uiMapID = 2346,
 		entries = {
 			{name = "Many Jobs, Handle It!", questID = 85869, isWeeklyQuest = true, uiMapID = 2346},
@@ -112,7 +100,6 @@ local ActivityData = {
 				icon = 134391, tooltip = L["Ready To Turn In Tooltip"], uiMapID = 2346},
 		}
 	},
-
 	{isHeader = true, name = "Flame\'s Radiance", factionID = 2688, categoryID = 2688, uiMapID = 2215,
 		entries = {
 			{name = "The Flame Burns Eternal", questID = 91173, isWeeklyQuest = true, uiMapID = 2215},
@@ -125,9 +112,7 @@ local ActivityData = {
 		}
 	},
 };
-
 LandingPageUtil.AddExpansionData(11, "activity", ActivityData);
-
 local DynamicQuestMaps = {
 	[2339] = "map2339",
 };

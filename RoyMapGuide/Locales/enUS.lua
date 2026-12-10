@@ -1,7 +1,6 @@
 local addonName, ns = ...
 local L = ns.L
 if GetLocale() == "zhCN" then return end
-
 L["全地图NPC标记"] = "World Map NPC Guide"
 L["更新记录"] = "Changelog"
 L["地图设置"] = "Map Settings"

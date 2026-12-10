@@ -1,26 +1,16 @@
---[[
-    Housing Codex - SearchBox.lua
-    Search input with debounce for filtering decor items
-    Uses HousingCatalogSearcher:SetSearchText() for native search
-]]
-
 local _, addon = ...
-
 local DEBOUNCE_DELAY = addon.CONSTANTS.TIMER.SEARCH_DEBOUNCE
-
 addon.SearchBox = {}
 local SearchBox = addon.SearchBox
-
 SearchBox.frame = nil
 SearchBox.debounceTimer = nil
 SearchBox.lastSearchText = nil
-SearchBox.pendingSearchText = nil  -- Stores unapplied text across searcher readiness or visibility changes
+SearchBox.pendingSearchText = nil
 
--- Normalize search text: trim whitespace, convert empty to nil
 local function NormalizeSearchText(text)
     if not text then return nil end
-
     local trimmed = strtrim(text)
+
     if trimmed == "" then
         return nil
     end
@@ -30,27 +20,23 @@ end
 
 function SearchBox:Create(parent)
     if self.frame then return self.frame end
-
-    -- Create search box using WoW's SearchBoxTemplate
     local frame = CreateFrame("EditBox", "HousingCodexSearchBox", parent, "SearchBoxTemplate")
-    frame:SetHeight(22)  -- Width is determined by two-point anchoring in Grid.lua
+    frame:SetHeight(22)
     frame:SetAutoFocus(false)
     self.frame = frame
 
-    -- Set placeholder text (disable word wrap so long text truncates instead of overflowing)
     if frame.Instructions then
         frame.Instructions:SetText(addon.L["SEARCH_PLACEHOLDER"])
         frame.Instructions:SetWordWrap(false)
     end
 
-    -- Text changed handler with debounce (HookScript preserves default placeholder behavior)
     frame:HookScript("OnTextChanged", function(editBox, userInput)
+
         if userInput then
             self:OnTextChanged(editBox:GetText())
         end
     end)
 
-    -- Clear button handler
     if frame.clearButton then
         frame.clearButton:HookScript("OnClick", function()
             self:CancelDebounce()
@@ -58,14 +44,12 @@ function SearchBox:Create(parent)
         end)
     end
 
-    -- Enter key triggers immediate search
     frame:SetScript("OnEnterPressed", function(editBox)
         self:CancelDebounce()
         self:ApplySearch(editBox:GetText())
         editBox:ClearFocus()
     end)
 
-    -- Escape clears and removes focus
     frame:SetScript("OnEscapePressed", function(editBox)
         self:CancelDebounce()
         editBox:SetText("")
@@ -73,18 +57,17 @@ function SearchBox:Create(parent)
         editBox:ClearFocus()
     end)
 
-    -- Preserve a still-debounced value when the box or parent frame hides.
     frame:HookScript("OnHide", function()
+
         if self.debounceTimer then
             self.pendingSearchText = frame:GetText()
         end
+
         self:CancelDebounce()
     end)
 
-    -- Apply text that was preserved by OnHide once the box is visible again.
     frame:HookScript("OnShow", function()
         if self.pendingSearchText == nil then return end
-
         local pendingText = self.pendingSearchText
         self.pendingSearchText = nil
         self:ApplySearch(pendingText, true)
@@ -95,8 +78,6 @@ end
 
 function SearchBox:OnTextChanged(text)
     self:CancelDebounce()
-
-    -- Start debounce timer
     self.debounceTimer = C_Timer.NewTimer(DEBOUNCE_DELAY, function()
         self.debounceTimer = nil
         self:ApplySearch(text)
@@ -104,6 +85,7 @@ function SearchBox:OnTextChanged(text)
 end
 
 function SearchBox:CancelDebounce()
+
     if self.debounceTimer then
         self.debounceTimer:Cancel()
         self.debounceTimer = nil
@@ -113,34 +95,26 @@ end
 function SearchBox:ApplySearch(text, force)
     local searchText = NormalizeSearchText(text)
 
-    -- Save for later if searcher not yet available (it is nil until the catalog load
-    -- finishes). Checked before the duplicate test so clearing the box also clears a
-    -- queued text, and the old text never reads as applied to the next searcher.
     if not addon.catalogSearcher then
         addon:Debug("SearchBox: Searcher not available, saving pending search")
         self.pendingSearchText = searchText
         self.lastSearchText = nil
+
         return
     end
 
-    -- Skip if same as last search
     if not force and searchText == self.lastSearchText then return end
-
-    -- Apply search
     self.lastSearchText = searchText
     self.pendingSearchText = nil
-
     addon:Debug("SearchBox: Applying search: " .. tostring(searchText))
-
-    -- Batch searcher mutations to avoid redundant intermediate searches
     addon:WithSearcherBatchUpdate("ApplySearch", function()
         addon.catalogSearcher:SetSearchText(searchText)
 
-        -- Clear category focus when searching (Blizzard pattern: search and category are mutually exclusive)
         if searchText then
             if addon.Categories then
                 addon.Categories:ClearFocusOnly()
             end
+
             addon.catalogSearcher:SetFilteredCategoryID(nil)
             addon.catalogSearcher:SetFilteredSubcategoryID(nil)
         end
@@ -148,16 +122,17 @@ function SearchBox:ApplySearch(text, force)
 
     addon:FireEvent("SEARCH_TEXT_CHANGED", searchText)
 
-    -- Save filter state
     if addon.Filters then
         addon.Filters:SaveState()
     end
 end
 
 function SearchBox:Clear()
+
     if self.frame then
         self.frame:SetText("")
     end
+
     self:CancelDebounce()
     self.lastSearchText = nil
     self.pendingSearchText = nil
@@ -167,15 +142,17 @@ function SearchBox:GetText()
     return self.frame and self.frame:GetText() or ""
 end
 
--- Re-apply pending search when data loads
 addon:RegisterInternalEvent("DATA_LOADED", function()
+
     if SearchBox.pendingSearchText ~= nil then
         addon:Debug("SearchBox: Re-applying pending search after data load")
         SearchBox:ApplySearch(SearchBox.pendingSearchText, true)
+
         return
     end
 
     local visibleText = SearchBox:GetText()
+
     if visibleText and visibleText ~= "" then
         addon:Debug("SearchBox: Re-applying visible search after data load")
         SearchBox:ApplySearch(visibleText, true)

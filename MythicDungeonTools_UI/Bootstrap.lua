@@ -1,6 +1,5 @@
 local addonName, MDT = ...
 local API = assert(_G.MythicDungeonToolsAPI, "MythicDungeonTools_UI requires MythicDungeonTools")
-
 MDT.UIAddonName = addonName
 MDT.AddonName = API:GetAddonName()
 MDT.BackdropColor = { API:GetBackdropColor() }
@@ -13,9 +12,7 @@ MDT.commsObject = {
     return API:SendCommMessage(...)
   end,
 }
-
 setmetatable(MDT, { __index = API })
-
 local pluginAPI = {}
 
 function pluginAPI:GetCurrentSection()
@@ -44,9 +41,11 @@ local dungeonDataFields = {
 
 function pluginAPI:RegisterDungeonData(data, seasons)
   assert(type(data) == "table", "Dungeon data must be a table")
+
   for key, value in pairs(data.L or {}) do
     if rawget(MDT.L, key) == nil then MDT.L[key] = value end
   end
+
   for _, fieldName in ipairs(dungeonDataFields) do
     local source = data[fieldName]
     local target = MDT[fieldName]
@@ -56,15 +55,18 @@ function pluginAPI:RegisterDungeonData(data, seasons)
   end
 
   for dungeonIndex, name in pairs(data.dungeonList) do MDT.dungeonList[dungeonIndex] = MDT.L[name] end
+
   for _, info in pairs(data.mapInfo) do
     if type(info) == "table" and type(info.shortName) == "string" then info.shortName = MDT.L[info.shortName] end
   end
+
   for _, sublevels in pairs(data.dungeonSubLevels) do
     for sublevel, name in pairs(sublevels) do sublevels[sublevel] = MDT.L[name] end
   end
 
   if seasons == nil then return end
   assert(type(seasons) == "table", "Dungeon seasons must be a table")
+
   for _, season in ipairs(seasons) do
     assert(type(season) == "table" and type(season.name) == "string" and type(season.dungeons) == "table", "Invalid dungeon season")
     table.insert(MDT.seasonList, MDT.L[season.name])

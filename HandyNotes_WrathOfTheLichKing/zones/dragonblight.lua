@@ -1,21 +1,15 @@
-
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local Map = ns.Map
 local L = ns.locale
-
 local Rare = ns.node.Rare
 local Safari = ns.node.Safari
 local Squirrel = ns.node.Squirrel
-
 local Achievement = ns.reward.Achievement
 local Transmog = ns.reward.Transmog
-
 local POI = ns.poi.POI
 local Path = ns.poi.Path
-
 local map = Map({id = 115, settings = true})
-
 map.nodes[24005400] = Rare({
     id = 32409,
     rewards = {
@@ -28,7 +22,6 @@ map.nodes[24005400] = Rare({
         })
     }
 })
-
 local Daion = Class('daion', Rare, {
     id = 32417,
     fgroup = 'daion',
@@ -37,11 +30,9 @@ local Daion = Class('daion', Rare, {
         Transmog({item = 44671, slot = L['mail']})
     }
 })
-
 map.nodes[72007400] = Daion({pois = {POI({72207060, 69007580})}})
 map.nodes[86003640] = Daion({pois = {POI({86804160, 88003660})}})
 map.nodes[72202560] = Daion({pois = {POI({75602720, 71202260})}})
-
 map.nodes[53805920] = Rare({
     id = 32400,
     rewards = {
@@ -61,12 +52,10 @@ map.nodes[53805920] = Rare({
         })
     }
 })
-
 map.nodes[22314886] = Squirrel({
     id = 29328,
     rewards = {Achievement({id = 2557, criteria = 1})}
 })
-
 map.nodes[43205060] = Safari.ArcticHare({
     pois = {
         POI({
@@ -82,7 +71,6 @@ map.nodes[43205060] = Safari.ArcticHare({
         })
     }
 })
-
 map.nodes[57405840] = Safari.DragonboneHatchling({
     pois = {
         POI({
@@ -96,7 +84,6 @@ map.nodes[57405840] = Safari.DragonboneHatchling({
         })
     }
 })
-
 map.nodes[10806320] = Safari.TundraPenguin({
     pois = {POI({06406220, 08406300, 10806320, 13006120, 18206200, 18606260})}
 })

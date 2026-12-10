@@ -1,10 +1,8 @@
 local ADDON_NAME, ns = ...
 local L = ns.NewLocale('enUS')
 if not L then return end
-
 L['options_icons_safari'] = 'Kalimdor / Eastern Kingdoms Safari'
 L['options_icons_safari_desc'] = 'Display battle pet locations for the {achievement:6585} and {achievement:6586} achievements.'
-
 L['hyjal_phase0'] = 'Phase 0 - Pre Invasion'
 L['hyjal_phase1'] = 'Phase 1 - Invasion'
 L['hyjal_phase2'] = 'Phase 2 - The Sanctuary of Malorne'
@@ -12,7 +10,6 @@ L['hyjal_phase3'] = 'Phase 3 - The Molten Front'
 L['hyjal_phase4a'] = 'Phase 4a - The Druids of the Talon Area'
 L['hyjal_phase4b'] = 'Phase 4b - The Shadow Wardens Area'
 L['hyjal_phase5'] = 'Phase 5 - The Regrowth'
-
 L['hyjal_phase1_note'] = 'Complete Quests in {location:Mount Hyjal} until you get {quest:29389}. This questline will start the Invasion Phase.'
 L['hyjal_phase2_note'] = 'To advance into Phase 2 you need 10 {currency:416} for {quest:29198}.\n\nYou earn {currency:416} from daily quests.'
 L['hyjal_phase3_note'] = 'To advance into Phase 3 you need 15 {currency:416} for {quest:29201}.\n\nYou earn {currency:416} from daily quests.'
@@ -25,10 +22,8 @@ To advance into Phase 4b you need 150 {currency:416} for {quest:29214}.
 You earn {currency:416} from daily quests.
 ]]
 L['hyjal_phase5_note'] = 'To advance into Phase 5 you need to complete {quest:29215} and {quest:29182}.'
-
 L['portal_molten_front'] = 'Portal to the Molten Front'
 L['portal_mount_hyjal'] = 'Portal to Mount Hyjal'
-
 L['spider_hill_note'] = [[
 Reach the highest point in the {location:Widow's Clutch}.
 
@@ -46,14 +41,12 @@ Rogue: {spell:36554}
 Shaman: {spell:52870}
 Warrior: {spell:355}
 ]]
-
 L['fiery_lords_note'] = 'Only one {title:Lord} is up at a time, after killing it the next will spawn immediately.'
 L['have_we_met_note'] = [[
 An elite group of fighters will assist you at the daily quest as you arrive in {location:Sethria's Roost}.
 
 Use the emote {emote:/wave} to wave to the required NPC.
 ]]
-
 L['ludicrous_speed_note'] = [[
 While on the quest {daily:29147}, obtain 65 stacks of {spell:100957}.
 
@@ -61,7 +54,6 @@ While on the quest {daily:29147}, obtain 65 stacks of {spell:100957}.
 {npc:52596} gives 5 stacks
 {npc:52595} gives 1 stack
 ]]
-
 L['angry_little_squirrel_note'] = 'Pull an enemy to the tree and an {npc:52195} will bonk on its head.'
 L['hyjal_bear_cub_note'] = 'While on the quest {daily:29161}, throw a {npc:52688} on a {npc:52795}'
 L['child_of_tortolla_note'] = 'While on the quest {daily:29101}, instead of punting a turtle into the water, punt it at a {npc:52219}.'
@@ -75,7 +67,6 @@ Bomb the {title:<Firelord>} while you are on the quest {daily:29290}.
 ]]
 L['flamewaker_sentinel_note'] = 'Use {item:137663} to lower his health and so he cast {spell:98369}. Dodge all shots and then kill him.'
 L['flamewaker_shaman_note'] = 'Use {item:137663} to get him to low health. Wait until he kills himself.'
-
 L['options_icons_spider_hill_desc'] = 'Displays the location for the {achievement:5872} achievement.'
 L['options_icons_fiery_lords_desc'] = 'Displays the locations of the elementals for the {achievement:5861} achievement.'
 L['options_icons_have_we_met_desc'] = 'Displays the quest location for the {achievement:5865} achievement.'
@@ -89,10 +80,8 @@ L['options_icons_death_from_above_desc'] = 'Displays the locations for the {achi
 L['options_icons_infernal_ambassadors_desc'] = 'Displays the locations for the {achievement:5869} achievement.'
 L['options_icons_fireside_chat_desc'] = 'Displays the locations of NPCs for the {achievement:5870} achievement.'
 L['options_icons_molten_flow_master_desc'] = 'Displays the locations for the {achievement:5871} achievement.'
-
 L['portal_to_therazane'] = 'Portal to Therazane\'s Throne'
 L['portal_to_earth_temple'] = 'Portal to Temple of Earth'
-
 L['fungal_frenzy_note'] = [[
 Suffer the effects of a {spell:83803}, {spell:83805}, {spell:83747} and {spell:83804} simultaneously.
 
@@ -116,11 +105,9 @@ Collect this mushroom last, it will only throw you in the air, you won't get any
 All mushrooms are displayed as {object:Sprouting Crimson Mushroom}.}
 ]]
 L['rock_lover_note'] = 'Stay away from {npc:44258}.'
-
 L['options_icons_broodmother_desc'] = 'Displays the quest location for the {achievement:5447} achievement.'
 L['options_icons_fungal_frenzy_desc'] = 'Displays the mushroom locations for the {achievement:5450} achievement.'
 L['options_icons_fungalophobia_desc'] = 'Displays the quest location for the {achievement:5445} achievement.'
 L['options_icons_glop_family_desc'] = 'Displays the quest location for the {achievement:5446} achievement.'
 L['options_icons_rock_lover_desc'] = 'Displays the location and path to {npc:49956} for the {achievement:5449} achievement.'
-
 L['options_icons_whale_shark_desc'] = 'Displays the location of {npc:40728} for the {achievement:4975} achievement.'

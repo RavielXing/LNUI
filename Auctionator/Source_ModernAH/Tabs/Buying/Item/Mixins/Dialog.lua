@@ -34,9 +34,11 @@ function AuctionatorBuyItemDialogMixin:ReceiveEvent(eventName, rowData)
 end
 
 function AuctionatorBuyItemDialogMixin:BuyClicked()
+
   if self.auctionID and self.price then
     C_AuctionHouse.PlaceBid(self.auctionID, self.price)
   end
+
   self:Hide()
   self:Reset()
 end

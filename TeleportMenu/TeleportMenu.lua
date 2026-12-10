@@ -1,9 +1,7 @@
 local _, tpm = ...
-
 local L = LibStub("AceLocale-3.0"):GetLocale("TeleportMenu")
 local MSQ = LibStub("Masque", true)
 local MasqueGroup = MSQ and MSQ:Group(L["ADDON_NAME"])
-
 local db = {}
 local APPEND = L["AddonNamePrint"]
 local globalWidth, globalHeight = 40, 40
@@ -14,14 +12,13 @@ function tpm:GetButtonSize()
 end
 
 local IsSpellKnown = C_SpellBook.IsSpellKnown
-
 local issecretvalue = issecretvalue or function() return false end
+
 function tpm:IsSecret(value)
 	return issecretvalue(value)
 end
 
 tpm.AvailableSeasonalTeleports = {}
-
 local shortNames = {
 	[410080] = L["The Vortex Pinnacle"],
 	[424142] = L["Throne of the Tides"],
@@ -163,7 +160,6 @@ local shortNames = {
 	[446534] = L["Dornogal"],
 	[1259194] = L["Silvermoon City"],
 }
-
 local tpTable = {
 	{ id = 6948, type = "item", hearthstone = true },
 	{ id = 1233637, type = "housing", faction = "Alliance"},
@@ -185,7 +181,6 @@ local tpTable = {
 	{ id = 312372, type = "spell" },
 	{ id = 265225, type = "spell" },
 	{ id = 1238686, type = "spell" },
-
 	{ id = 230, type = "flyout", iconId = 574788, name = L["Cataclysm"], subtype = "path" },
 	{ id = 84, type = "flyout", iconId = 328269, name = L["Mists of Pandaria"], subtype = "path" },
 	{ id = 96, type = "flyout", iconId = 1413856, name = L["Warlords of Draenor"], subtype = "path" },
@@ -206,15 +201,16 @@ end
 
 function tpm:GetIconText(spellId)
 	local text = shortNames[spellId]
+
 	if text then
 		return text
 	end
+
 	print(APPEND .. "No short name found for spellID " .. spellId .. ", please report this on GitHub")
 end
 
 function tpm:UpdateAvailableSeasonalTeleports()
 	local availableSeasonalTeleports = {}
-
 	local factionTeleports = {
 		Alliance = { siegeOfBoralus = 445418, motherlode = 467553 },
 		Horde = { siegeOfBoralus = 464256, motherlode = 467555 }
@@ -223,7 +219,6 @@ function tpm:UpdateAvailableSeasonalTeleports()
 	local factionData = factionTeleports[playerFaction] or {}
 	local siegeOfBoralus = factionData.siegeOfBoralus
 	local motherlode = factionData.motherlode
-
 	local seasonalTeleports = {
 		[1] = {
 			[161] = 159898,
@@ -249,14 +244,17 @@ function tpm:UpdateAvailableSeasonalTeleports()
 
 	for _, mapId in ipairs(C_ChallengeMode.GetMapTable()) do
 		local spellID = seasonalTeleports[tpm.settings.current_season][mapId]
+
 		if spellID and IsSpellKnown(spellID) then
 			table.insert(availableSeasonalTeleports, spellID)
 		end
 	end
+
 	tpm.AvailableSeasonalTeleports = availableSeasonalTeleports
 end
 
 function tpm:checkQuestCompletion(quest)
+
 	if type(quest) == "table" then
 		for _, questID in ipairs(quest) do
 			if C_QuestLog.IsQuestFlaggedCompleted(questID) then
@@ -277,9 +275,11 @@ end
 
 function tpm:updateHearthstone()
 	local hearthstoneButton = TeleportMeButtonsFrameLeft.hearthstoneButton
+
 	if MasqueGroup then
 		MasqueGroup:RemoveButton(hearthstoneButton)
 	end
+
 	if not hearthstoneButton then
 		return
 	end
@@ -291,6 +291,7 @@ function tpm:updateHearthstone()
 		tpm:SetRandomHearthstoneOnButton(hearthstoneButton)
 	elseif db["Teleports:Hearthstone"] == "disabled" then
 		hearthstoneButton:Hide()
+
 		return
 	elseif db["Teleports:Hearthstone"] ~= "none" then
 		tpm.SecureButton:SetTextureByItemId(hearthstoneButton, db["Teleports:Hearthstone"])
@@ -303,8 +304,10 @@ function tpm:updateHearthstone()
 		if C_Item.GetItemCount(6948) == 0 then
 			print(APPEND .. L["No Hearthtone In Bags"])
 			hearthstoneButton:Hide()
+
 			return
 		end
+
 		tpm.SecureButton:SetTextureByItemId(hearthstoneButton, 6948)
 		hearthstoneButton:SetAttribute("type", "item")
 		hearthstoneButton:SetAttribute("item", "item:6948")
@@ -329,8 +332,8 @@ local function anchorInit(side)
 	local buttonsFrame = CreateFrame("Frame", frameName, GameMenuFrame)
 	buttonsFrame.reload = nil
 	buttonsFrame:SetSize(1, 1)
-
 	buttonsFrame.buttonAmount = 0
+
 	function buttonsFrame:IncrementButtons()
 		self.buttonAmount = self.buttonAmount + 1
 	end
@@ -343,18 +346,24 @@ local function anchorInit(side)
 end
 
 local function createAnchors()
+
 	if TeleportMeButtonsFrameRight and not TeleportMeButtonsFrameRight.reload then
 		if not db["Enabled"] then
 			TeleportMeButtonsFrameRight:Hide()
 			TeleportMeButtonsFrameLeft:Hide()
+
 			return
 		end
+
 		if TeleportMeButtonsFrameLeft:IsVisible() and db["Teleports:Hearthstone"] == "rng" and TeleportMeButtonsFrameLeft.hearthstoneButton then
 			tpm:SetRandomHearthstoneOnButton(TeleportMeButtonsFrameLeft.hearthstoneButton)
 		end
+
 		tpm.SecureButton:UpdateEquippedHighlights()
+
 		return
 	end
+
 	if not db["Enabled"] then
 		return
 	end
@@ -366,7 +375,6 @@ local function createAnchors()
 	local buttonFrameYOffset = globalHeight / 2
 	buttonsFrameLeft:SetPoint("TOPRIGHT", GameMenuFrame,  "TOPLEFT", -globalHeight + 1, -buttonFrameYOffset - 35)--lnui
 	buttonsFrameRight:SetPoint("TOPLEFT", GameMenuFrame.mmbct, "TOPRIGHT", 0, -buttonFrameYOffset - 35)--lnui
-
 	buttonsFrameLeft.hearthstoneButton = nil
 
 	for _, teleport in ipairs(tpTable) do
@@ -378,6 +386,7 @@ local function createAnchors()
 			tpm:DebugPrint("Overwriting main HS with user set HS")
 			teleport.type = "toy"
 			known = true
+
 			if db["Teleports:Hearthstone"] == "rng" then
 				texture = 1669494
 				teleport.id = tpm:GetRandomHearthstone()
@@ -385,6 +394,7 @@ local function createAnchors()
 			else
 				teleport.id = db["Teleports:Hearthstone"]
 			end
+
 			tpm:DebugPrint("Overwrite Info:", known, teleport.id, teleport.type, texture)
 		elseif teleport.type == "item" and C_Item.GetItemCount(teleport.id) > 0 then
 			known = true
@@ -411,12 +421,15 @@ local function createAnchors()
 			local button = tpm.SecureButton:Create(buttonsFrameLeft, teleport.type, nil, teleport.id , teleport.hearthstone)
 			local yOffset = -globalHeight * buttonsFrameLeft:GetButtonAmount()
 			button:SetPoint("LEFT", buttonsFrameLeft, "TOPRIGHT", 0, yOffset)
+
 			if teleport.hearthstone then
 				buttonsFrameLeft.hearthstoneButton = button
 			end
+
 			buttonsFrameLeft:IncrementButtons()
 		elseif teleport.type == "housing" and C_Housing and C_Housing.HasHousingExpansionAccess() then
 			local playerFaction = UnitFactionGroup("player")
+
 			if tpm.Housing:HasAPlot() and tpm.Housing:GetActiveHousingButtons() == 0 and (#houseData == 1 or playerFaction == teleport.faction) then
 				local button = tpm.Housing:CreateSecureHousingButton(teleport.faction)
 				button:SetParent(buttonsFrameLeft)
@@ -426,16 +439,19 @@ local function createAnchors()
 			end
 		elseif teleport.type == "wormholes" then
 			local created = tpm.Flyout:CreateWormholes(teleport)
+
 			if created then
 				buttonsFrameLeft:IncrementButtons()
 			end
 		elseif teleport.type == "item_teleports" then
 			local created = tpm.Flyout:CreateItemTeleports(teleport)
+
 			if created then
 				buttonsFrameLeft:IncrementButtons()
 			end
 		elseif teleport.type == "flyout" then
 			local created = tpm.Flyout:Create(teleport, teleport.subtype == "mage" and "LEFT")
+
 			if created then
 				local frameAdded = teleport.subtype == "mage" and buttonsFrameLeft or buttonsFrameRight
 				frameAdded:IncrementButtons()
@@ -445,6 +461,7 @@ local function createAnchors()
 
 	local function CreateCurrentSeasonTeleports()
 		local created = tpm.Flyout:CreateSeasonal()
+
 		if created then
 			buttonsFrameRight:IncrementButtons()
 		end
@@ -455,21 +472,22 @@ local function createAnchors()
 end
 
 function tpm:ReloadFrames()
+
 	if not GameMenuFrame:IsShown() then
 		return
 	end
+
 	if InCombatLockdown() then
 		return
 	end
+
 	if db["Button:Size"] then
 		globalWidth = db["Button:Size"]
 		globalHeight = db["Button:Size"]
 	end
 
 	tpm.TEXTURE_SCALE = db["Button:Texture:Zoom"] or 0
-
 	local openFlyoutKey = tpm.Flyout:GetOpenFlyoutKey()
-
 	tpm.Flyout:RecycleAll()
 	tpm.SecureButton:RecycleAll()
 	tpm.Housing:RecycleHousingButtons()
@@ -484,6 +502,7 @@ end
 
 function tpm:CloseMainMenu()
 	local db = tpm:GetOptions()
+
 	if db["General:AutoClose"] and GameMenuFrame:IsShown() then
 		HideUIPanel(GameMenuFrame)
 	end
@@ -491,6 +510,7 @@ end
 
 SLASH_TPMENU1 = "/tpm"
 SLASH_TPMENU2 = "/tpmenu"
+
 SlashCmdList["TPMENU"] = function(msg)
 	local args = { (" "):split(msg:lower()) }
 	msg = args[1]
@@ -515,13 +535,16 @@ function tpm:RefreshAvailableTeleports()
 	tpm:UpdateAvailableHearthstones()
 	tpm:UpdateAvailableWormholes()
 	tpm:UpdateAvailableItemTeleports()
+
 	if tpm.RefreshHearthstoneOptions then
 		tpm:RefreshHearthstoneOptions()
 	end
+
 	tpm:ReloadFrames()
 end
 
 function tpm:Setup()
+
 	if db["Button:Size"] then
 		globalWidth = db["Button:Size"]
 		globalHeight = db["Button:Size"]
@@ -530,7 +553,6 @@ function tpm:Setup()
 	tpm:RefreshAvailableTeleports()
 	tpm:UpdateAvailableSeasonalTeleports()
 	tpm:LoadHouses()
-
 	if
 		db["Teleports:Hearthstone"]
 		and db["Teleports:Hearthstone"] ~= "rng"
@@ -562,7 +584,6 @@ function events:ADDON_LOADED(...)
 	if addOnName == "TeleportMenu" then
 		db = tpm:GetOptions()
 		tpm.settings.current_season = 2
-
 		db.debug = false
 		f:UnregisterEvent("ADDON_LOADED")
 	end
@@ -574,10 +595,13 @@ function events:PLAYER_LOGIN()
 end
 
 local refreshScheduled = false
+
 local function ScheduleItemRefresh()
+
 	if refreshScheduled then
 		return
 	end
+
 	refreshScheduled = true
 	C_Timer.After(0.35, function()
 		refreshScheduled = false
@@ -595,8 +619,10 @@ function events:BAG_UPDATE_DELAYED()
 end
 
 function tpm:DebugPrint(...)
+
 	if not db.debug then
 		return
 	end
+
 	print(APPEND, ...)
 end

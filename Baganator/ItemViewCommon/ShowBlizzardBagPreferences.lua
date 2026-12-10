@@ -1,5 +1,3 @@
--- Copy-and-pasted from -- Interface/AddOns/Blizzard_UIPanels_Game/Mainline/ContainerFrame.lua
----@class addonTableBaganator
 local addonTable = select(2, ...)
 
 local function ContainerFrame_IsMainBank(id)
@@ -11,6 +9,7 @@ local function ContainerFrame_IsBackpack(id)
 end
 
 local function AddButtons_BagFilters(description, bagID)
+
   if not ContainerFrame_CanContainerUseFilterMenu(bagID) then
     return;
   end
@@ -35,19 +34,21 @@ end
 
 local function AddButtons_BagCleanup(description, bagID)
   description:CreateTitle(BAG_FILTER_IGNORE);
-
   do
     local function IsSelected()
+
       if ContainerFrame_IsMainBank(bagID) then
         return C_Container.GetBankAutosortDisabled();
       elseif ContainerFrame_IsBackpack(bagID) then
         return C_Container.GetBackpackAutosortDisabled();
       end
+
       return C_Container.GetBagSlotFlag(bagID, Enum.BagSlotFlags.DisableAutoSort);
     end
 
     local function SetSelected()
       local value = not IsSelected();
+
       if ContainerFrame_IsMainBank(bagID) then
         C_Container.SetBankAutosortDisabled(value);
       elseif ContainerFrame_IsBackpack(bagID) then
@@ -61,17 +62,19 @@ local function AddButtons_BagCleanup(description, bagID)
     checkbox:SetResponse(MenuResponse.Close);
   end
 
-  -- ignore junk selling from this bag or backpack
   if not ContainerFrame_IsMainBank(bagID) then
     local function IsSelected()
+
       if ContainerFrame_IsBackpack(bagID) then
         return C_Container.GetBackpackSellJunkDisabled();
       end
+
       return C_Container.GetBagSlotFlag(bagID, Enum.BagSlotFlags.ExcludeJunkSell);
     end
 
     local function SetSelected()
       local value = not IsSelected();
+
       if ContainerFrame_IsBackpack(bagID) then
         C_Container.SetBackpackSellJunkDisabled(value);
       else
@@ -91,6 +94,7 @@ local overrideNames = {
 function addonTable.ItemViewCommon.AddBlizzardBagContextMenu(originBagID)
   local rootName
   local bagIndexes
+
   if tIndexOf(Syndicator.Constants.AllBagIndexes, originBagID) ~= nil then
     rootName = BAG_NAME_BACKPACK
     bagIndexes = Syndicator.Constants.AllBagIndexes
@@ -104,8 +108,10 @@ function addonTable.ItemViewCommon.AddBlizzardBagContextMenu(originBagID)
 
     for index, bagID in ipairs(bagIndexes) do
       local bagType = addonTable.Utilities.GetBagType(bagID)
+
       if bagType ~= "keyring" then
         local name = overrideNames[bagType]
+
         if not name then
           if index == 1 then
             name = rootName
@@ -113,12 +119,15 @@ function addonTable.ItemViewCommon.AddBlizzardBagContextMenu(originBagID)
             name = BAG_NAME_BAG_1:gsub("1", tostring(index - 1))
           end
         end
+
         local submenu = rootDescription:CreateButton(name);
+
         if not overrideNames[bagType] then
           if addonTable.Config.Get(addonTable.Config.Options.SORT_METHOD) == "blizzard" then
             AddButtons_BagFilters(submenu, bagID);
           end
         end
+
         AddButtons_BagCleanup(submenu, bagID);
       end
     end

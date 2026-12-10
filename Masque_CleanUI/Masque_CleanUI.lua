@@ -1,18 +1,17 @@
 local GetAddOnMetadata = GetAddOnMetadata or C_AddOns.GetAddOnMetadata
 local MASQUE = LibStub("Masque", true)
+
 if not MASQUE then
     return
 end
 
 local AddOn, _ = ...
 local Version = GetAddOnMetadata(AddOn, "Version")
-
 MASQUE:AddSkin("CleanUI", {
         Author = "Nirriti",
         Version = Version,
         Shape = "Square",
         Masque_Version = 90000,
-
         Backdrop = {
             Width = 42,
             Height = 42,
@@ -111,13 +110,11 @@ MASQUE:AddSkin("CleanUI", {
             OffsetY = -2,
         },
 }, true)
-
 MASQUE:AddSkin("CleanUI Edged", {
         Author = "Nirriti",
         Version = Version,
         Shape = "Square",
         Masque_Version = 90000,
-
         Backdrop = {
             Width = 42,
             Height = 42,
@@ -215,15 +212,12 @@ MASQUE:AddSkin("CleanUI Edged", {
             Height = 10,
             OffsetY = -2,
         },
-
 }, true)
-
 MASQUE:AddSkin("CleanUI Thin", {
         Author = "Nirriti",
         Version = Version,
         Shape = "Square",
         Masque_Version = 90000,
-
         Backdrop = {
             Width = 42,
             Height = 42,
@@ -322,15 +316,12 @@ MASQUE:AddSkin("CleanUI Thin", {
             Height = 10,
             OffsetY = -2,
         },
-
 }, true)
-
 MASQUE:AddSkin("CleanUI Gray", {
         Author = "Nirriti",
         Version = Version,
         Shape = "Square",
         Masque_Version = 90000,
-
         Backdrop = {
             Width = 42,
             Height = 42,
@@ -429,15 +420,12 @@ MASQUE:AddSkin("CleanUI Gray", {
             Height = 10,
             OffsetY = -2,
         },
-
 }, true)
-
 MASQUE:AddSkin("CleanUI Black", {
         Author = "Nirriti",
         Version = Version,
         Shape = "Square",
         Masque_Version = 90000,
-
         Backdrop = {
             Width = 42,
             Height = 42,
@@ -535,15 +523,12 @@ MASQUE:AddSkin("CleanUI Black", {
             Height = 10,
             OffsetY = -2,
         },
-
 }, true)
-
 MASQUE:AddSkin("CleanUI White", {
         Author = "Nirriti",
         Version = Version,
         Shape = "Square",
         Masque_Version = 90000,
-
         Backdrop = {
             Width = 42,
             Height = 42,
@@ -641,15 +626,12 @@ MASQUE:AddSkin("CleanUI White", {
             Height = 10,
             OffsetY = -2,
         },
-
 }, true)
-
 MASQUE:AddSkin("CleanUI White and Black", {
         Author = "Nirriti",
         Version = Version,
         Shape = "Square",
         Masque_Version = 90000,
-
         Backdrop = {
             Width = 42,
             Height = 42,
@@ -747,15 +729,12 @@ MASQUE:AddSkin("CleanUI White and Black", {
             Height = 10,
             OffsetY = -2,
         },
-
 }, true)
-
 MASQUE:AddSkin("CleanUI Black and White", {
         Author = "Nirriti",
         Version = Version,
         Shape = "Square",
         Masque_Version = 90000,
-
         Backdrop = {
             Width = 42,
             Height = 42,
@@ -853,5 +832,4 @@ MASQUE:AddSkin("CleanUI Black and White", {
             Height = 10,
             OffsetY = -2,
         },
-
 }, true)

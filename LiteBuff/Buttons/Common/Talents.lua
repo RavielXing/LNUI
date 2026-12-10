@@ -1,28 +1,25 @@
-
 -- 天赋切换按钮: 专精列表, 滚轮选
-
 local InCombatLockdown = InCombatLockdown
 local IsFlying = IsFlying
 local GetNumSpecializations = GetNumSpecializations
-
 local _, addon = ...
 local GetSpecialization = addon.GetSpecialization
 local GetSpecializationInfo = addon.GetSpecializationInfo
 local L = addon.L
-
 local talentList = {}
 local initialized = false
 
 local function InitSpecializationList()
     if initialized then return end  -- 已初始化则跳过
-
     local talentNum = GetNumSpecializations()
+
     for i = 1, talentNum do
         local specID, specName, specDescription, specIcon, specRole, specClass = GetSpecializationInfo(i)
         if specIcon == 132115 then specIcon = 132122	-- 猫德专精图标替换为斜掠，与猎豹形态图标区分
         elseif specIcon == 132276 then specIcon = 1378702 end	-- 熊德专精图标替换为铁鬃，与熊形态图标区分
         talentList[i] = { icon = specIcon, name = specName, desc = specDescription }
     end
+
     initialized = true
 end
 
@@ -36,6 +33,7 @@ button:SetFlyProtect(nil)
 -- 按钮登记了按下和抬起(Main.lua RegisterForClicks AnyDown/AnyUp), 换成普通OnClick后两次都会进来; 只认抬起
 button:SetScript("OnClick", function(self, mouseButton, down)
 	if down then return end
+
 	if not InCombatLockdown() and not IsFlying() and self.index ~= GetSpecialization() then
 		C_SpecializationInfo.SetSpecialization(self.index)
 	end
@@ -46,6 +44,7 @@ function button:OnValidate()
 end
 
 local function ValidateButton()
+
 	if button:IsEnabled() and button:OnValidate() then
 		button:Show()
 	else
@@ -54,6 +53,7 @@ local function ValidateButton()
 end
 
 function button:OnTalentUpdate(combat)
+
 	if not combat then
 		ValidateButton()
 	end

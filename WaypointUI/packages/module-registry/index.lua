@@ -4,6 +4,7 @@ env.modules = modules
 
 function modules:New(name)
     env["module:" .. name] = {}
+
     return env["module:" .. name]
 end
 

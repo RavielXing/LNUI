@@ -1,15 +1,11 @@
-
 local ADDON_NAME, ns = ...
 local L = ns.locale
-
 local Class = ns.Class
 local Group = ns.Group
-
 local Collectible = ns.node.Collectible
 local NPC = ns.node.NPC
 local Rare = ns.node.Rare
 local Boss = ns.node.Boss
-
 local Achievement = ns.reward.Achievement
 local Mount = ns.reward.Mount
 local Pet = ns.reward.Pet
@@ -17,14 +13,10 @@ local Section = ns.reward.Section
 local Spacer = ns.reward.Spacer
 local Toy = ns.reward.Toy
 local Transmog = ns.reward.Transmog
-
 ns.expansion = 1
-
 ns.groups.SAFARI = Group('safari', 4048818, {defaults = ns.GROUP_HIDDEN})
-
 ns.groups.CRAZYFORCATS = Group('crazyforcats', 656579,
     {defaults = ns.GROUP_HIDDEN})
-
 local anniversaryIcons = {
     [1084434] = true,
     [1084433] = true,
@@ -33,14 +25,12 @@ local anniversaryIcons = {
     [6238551] = true,
     [6238550] = true
 }
-
 local anniversaryEventActive = false
 
 local function IsEventActive(event)
     local sequenceType = event.sequenceType
     if issecretvalue and issecretvalue(sequenceType) then return true end
     if sequenceType == 'ONGOING' then return true end
-
     local calendarTime = sequenceType == 'END' and event.endTime or
                              event.startTime
     local hour = calendarTime and calendarTime.hour
@@ -53,8 +43,8 @@ local function IsEventActive(event)
     local now = C_DateAndTime.GetCurrentCalendarTime()
     local nowMinutes = now.hour * 60 + now.minute
     local eventMinutes = hour * 60 + minute
-
     if sequenceType == 'END' then return nowMinutes < eventMinutes end
+
     return nowMinutes >= eventMinutes
 end
 
@@ -66,20 +56,18 @@ local function ScanAnniversaryEvent()
         local event = C_Calendar.GetDayEvent(0, day, i)
         local calendarType = event and event.calendarType
         local iconTexture = event and event.iconTexture
-
         local secret = (issecretvalue and issecretvalue(calendarType)) or
                            (issecretvalue and issecretvalue(iconTexture))
-
         if not secret and calendarType == 'HOLIDAY' and
             anniversaryIcons[iconTexture] and IsEventActive(event) then
             return true
         end
     end
+
     return false
 end
 
 local function IsAnniversaryEvent()
-
     if C_ChatInfo and C_ChatInfo.InChatMessagingLockdown and
         C_ChatInfo.InChatMessagingLockdown() then
         return anniversaryEventActive
@@ -87,6 +75,7 @@ local function IsAnniversaryEvent()
 
     local ok, active = pcall(ScanAnniversaryEvent)
     if ok then anniversaryEventActive = active end
+
     return anniversaryEventActive
 end
 
@@ -94,18 +83,18 @@ ns.node.AnniversaryBoss = Class('AnniversaryBoss', Boss, {
     sublabel = L['anniversary_note'],
     IsEnabled = function(self)
         if not IsAnniversaryEvent() then return false end
+
         return Rare.IsEnabled(self)
     end
 })
-
 ns.node.AnniversaryNPC = Class('AnniversaryNPC', NPC, {
     sublabel = L['anniversary_note'],
     IsEnabled = function(self)
         if not IsAnniversaryEvent() then return false end
+
         return Rare.IsEnabled(self)
     end
 })
-
 local AnniversaryDoomwalkerDrops = {
     Mount({item = 186469, id = 293}),
     Mount({item = 208572, id = 1798}),
@@ -113,7 +102,6 @@ local AnniversaryDoomwalkerDrops = {
     Mount({item = 44083, id = 287, faction = 'Horde'}),
     Toy({item = 186501})
 }
-
 ns.hook.Vignette({
     vignetteID = 6518,
     rewards = {
@@ -121,16 +109,13 @@ ns.hook.Vignette({
         Mount({item = 44083, id = 287, faction = 'Horde'})
     }
 })
-
 ns.hook.Vignette({
     vignetteID = 6519,
     rewards = {
         Mount({item = 87771, id = 473})
     }
 })
-
 ns.hook.Vignette({vignetteID = 6520, rewards = AnniversaryDoomwalkerDrops})
-
 local NightmareSharedDrops = {
     Transmog({item = 150411, slot = L['cloak']}),
     Transmog({item = 150429, slot = L['dagger']}),
@@ -145,9 +130,11 @@ local function NightmareDrops(drops)
     for _, reward in ipairs(drops) do rewards[#rewards + 1] = reward end
     rewards[#rewards + 1] = Spacer()
     rewards[#rewards + 1] = Section(L['shared_drops'])
+
     for _, reward in ipairs(NightmareSharedDrops) do
         rewards[#rewards + 1] = reward
     end
+
     return rewards
 end
 
@@ -215,10 +202,8 @@ ns.hooks.areapoi.Add(ns.groups.MISC, {
         Toy({item = 186501})
     }
 })
-
 local Safari = Class('Safari', Collectible,
     {icon = 'paw_g', group = ns.groups.SAFARI})
-
 ns.node.Safari = {
     Adder = Class('Adder', Safari, {
         id = 61325,
@@ -1216,15 +1201,12 @@ ns.node.Safari = {
         }
     })
 }
-
 ns.node.CrazyForCats = Class('CrazyForCats', Collectible,
     {icon = 656579, group = ns.groups.CRAZYFORCATS})
-
 ns.groups.SECRETS_OF_ZULGURUB = ns.Group('secrets_of_zulgurub', 132528, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.EXPANSION
 })
-
 local ScavengerPool = ns.Class('scavengerpool', ns.node.Collectible,
     {icon = 132765})
 

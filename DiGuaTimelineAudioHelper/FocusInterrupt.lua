@@ -1,12 +1,11 @@
 local addonName, addonTable = ...
 local frame = CreateFrame("Frame")
-
 local lastPlayTime, PLAY_DEBOUNCE = 0, 0.8
 local BAR_HEIGHT = 40
 local BAR_WIDTH = 240
 local BAR_FONT_SIZE = 20
-
 local castTimeFormatter = C_StringUtil and C_StringUtil.CreateNumericRuleFormatter and C_StringUtil.CreateNumericRuleFormatter()
+
 if castTimeFormatter then
     castTimeFormatter:SetBreakpoints({
         { threshold = 0, step = 0.1, format = "%.1f" },
@@ -24,7 +23,6 @@ CastBar:Hide()
 CastBar:SetBackdrop({ bgFile = "Interface\\Tooltips\\UI-Tooltip-Background", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border", tile = true, tileSize = 16, edgeSize = 10, insets = { left = 3, right = 3, top = 3, bottom = 3 } })
 CastBar:SetBackdropColor(0, 0, 0, 0.7)
 CastBar:SetBackdropBorderColor(0.3, 0.3, 0.3, 0.9)
-
 local barFill = CreateFrame("StatusBar", nil, CastBar)
 barFill:SetPoint("LEFT", CastBar, "LEFT", 4 + (BAR_HEIGHT - 5) + 1, 0)
 barFill:SetPoint("RIGHT", CastBar, "RIGHT", 0, 0)
@@ -33,26 +31,22 @@ barFill:SetPoint("BOTTOM", CastBar, "BOTTOM", 0, 1)
 barFill:SetStatusBarTexture("Interface\\Buttons\\WHITE8x8")
 barFill:GetStatusBarTexture():SetDrawLayer("BACKGROUND")
 barFill:SetStatusBarColor(0.35, 1, 0.35, 0.9)
-
 local barName = barFill:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
 barName:SetFont(STANDARD_TEXT_FONT, BAR_FONT_SIZE, "OUTLINE")
 barName:SetPoint("LEFT", CastBar, "LEFT", 42, 0)
 barName:SetJustifyH("LEFT")
 barName:SetTextColor(1, 1, 1, 1)
-
 local barTime = barFill:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
 barTime:SetFont(STANDARD_TEXT_FONT, BAR_FONT_SIZE, "OUTLINE")
 barTime:SetPoint("RIGHT", CastBar, "RIGHT", -8, 0)
 barTime:SetJustifyH("RIGHT")
 barTime:SetTextColor(1, 1, 1, 1)
-
 local barIcon = CastBar:CreateTexture(nil, "ARTWORK")
 barIcon:SetSize(BAR_HEIGHT - 5, BAR_HEIGHT - 5)
 barIcon:SetPoint("LEFT", CastBar, "LEFT", 4, 0)
 barIcon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
 barIcon:SetDrawLayer("ARTWORK", 7)
 barIcon:SetTexture(132117)
-
 local MoveFrame = CreateFrame("Frame", "DiGuaFocusCastBarMoveFrame", UIParent, "BackdropTemplate")
 MoveFrame:SetSize(BAR_WIDTH, BAR_HEIGHT)
 MoveFrame:SetPoint("CENTER", UIParent, "CENTER", 0, 260)
@@ -68,20 +62,25 @@ MoveFrame.text:SetText("焦点特定技能施法条")
 MoveFrame.text:SetTextColor(1, 1, 1, 0.9)
 MoveFrame.text:SetDrawLayer("OVERLAY", 7)
 MoveFrame.text:SetJustifyH("CENTER")
-
 local castingActive, placeholderActive = false, false
 
 local function GetFocusCastInfo()
     local duration = UnitCastingDuration("focus")
+
     if duration then
         local name, _, texture = UnitCastingInfo("focus")
+
         return name, texture, duration
     end
+
     duration = UnitChannelDuration("focus")
+
     if duration then
         local name, _, texture = UnitChannelInfo("focus")
+
         return name, texture, duration
     end
+
     return nil, nil, nil
 end
 
@@ -94,23 +93,29 @@ end
 local function UpdateFocusCastBar()
     if not castingActive then return end
     local name, texture, duration = GetFocusCastInfo()
+
     if not duration then
         EndFocusCastDisplay()
+
         return
     end
+
     barName:SetText(name or "")
     if texture then barIcon:SetTexture(texture) end
+
     if barFill.SetTimerDuration then
         barFill:SetTimerDuration(duration)
     else
         barFill:SetMinMaxValues(0, duration:GetTotalDuration())
         barFill:SetValue(duration:GetElapsedDuration())
     end
+
     if castTimeFormatter and duration.FormatRemainingDuration then
         barTime:SetText(duration:FormatRemainingDuration(castTimeFormatter))
     else
         barTime:SetText(duration:GetRemainingDuration())
     end
+
     barFill:SetStatusBarColor(0.35, 1, 0.35, 0.9)
 end
 
@@ -131,6 +136,7 @@ function addonTable.RefreshFocusCastBarState(isConsoleShown)
     placeholderActive = isConsoleShown and DiGuaTimelineAudioHelper.focusCastBarEnabled
     MoveFrame:EnableMouse(placeholderActive)
     MoveFrame:SetMovable(placeholderActive)
+
     if castingActive then
         MoveFrame:Hide()
     elseif placeholderActive then
@@ -141,19 +147,23 @@ function addonTable.RefreshFocusCastBarState(isConsoleShown)
 end
 
 MoveFrame:SetScript("OnMouseDown", function(self, button)
+
     if button == "LeftButton" and self:IsMovable() then
         self:StartMoving()
         self.isMoving = true
     end
 end)
+
 MoveFrame:SetScript("OnMouseUp", function(self)
     if not self.isMoving then return end
     self:StopMovingOrSizing()
     self.isMoving = false
     local x, y = addonTable.NormalizeFrameToUIParentCenter(self)
+
     if DiGuaTimelineAudioHelper then
         DiGuaTimelineAudioHelper.focusCastBarX, DiGuaTimelineAudioHelper.focusCastBarY = x, y
     end
+
     CastBar:ClearAllPoints()
     CastBar:SetPoint("CENTER", UIParent, "CENTER", x, y)
     print(string.format("|cff00ff00[DiGua]|r 焦点特定技能施法条新位置已保存 (X: %d, Y: %d)", x, y))
@@ -170,6 +180,7 @@ local positionFrame = CreateFrame("Frame")
 positionFrame:RegisterEvent("PLAYER_LOGIN")
 positionFrame:SetScript("OnEvent", function()
     if not DiGuaTimelineAudioHelper then return end
+
     if DiGuaTimelineAudioHelper.focusCastBarX and DiGuaTimelineAudioHelper.focusCastBarY then
         local x, y = DiGuaTimelineAudioHelper.focusCastBarX, DiGuaTimelineAudioHelper.focusCastBarY
         CastBar:ClearAllPoints()
@@ -177,6 +188,7 @@ positionFrame:SetScript("OnEvent", function()
         MoveFrame:ClearAllPoints()
         MoveFrame:SetPoint("CENTER", UIParent, "CENTER", x, y)
     end
+
     if addonTable.RefreshFocusCastBarState then
         addonTable.RefreshFocusCastBarState(DiGuaTimelineMainFrame and DiGuaTimelineMainFrame:IsShown() or false)
     end
@@ -209,7 +221,6 @@ frame:SetScript("OnEvent", function(self, event, unitTarget)
         and (C_ScenarioInfo.GetCriteriaInfo(1) and C_ScenarioInfo.GetCriteriaInfo(1).completed or false) == false
         and not UnitSpellTargetName("focus")
     then PlayFocusInterruptSound() return end
-
     if unitTarget == "focus" and UnitCanAttack("player", "focus")
         and select(8, GetInstanceInfo()) == 2521
         and (C_Map.GetBestMapForUnit("player") or 0) == 2094
@@ -223,7 +234,6 @@ frame:SetScript("OnEvent", function(self, event, unitTarget)
         and UnitSpellTargetName("focus")
         and UnitGroupRolesAssigned("player") ~= "HEALER"
     then PlayFocusInterruptSound() return end
-
     if unitTarget == "focus" and UnitCanAttack("player", "focus")
         and select(8, GetInstanceInfo()) == 2521
         and (C_Map.GetBestMapForUnit("player") or 0) == 2095
@@ -236,7 +246,6 @@ frame:SetScript("OnEvent", function(self, event, unitTarget)
         and (C_ScenarioInfo.GetCriteriaInfo(2) and C_ScenarioInfo.GetCriteriaInfo(2).completed or false) == false
         and UnitSpellTargetName("focus")
     then PlayFocusInterruptSound() return end
-
     if unitTarget == "focus" and UnitCanAttack("player", "focus")
         and select(8, GetInstanceInfo()) == 2923
         and UnitLevel("focus") == UnitLevel("player")
@@ -246,7 +255,6 @@ frame:SetScript("OnEvent", function(self, event, unitTarget)
         and not UnitSpellTargetName("focus")
         and UnitGroupRolesAssigned("player") ~= "HEALER"
     then PlayFocusInterruptSound() return end
-
     if unitTarget == "focus" and UnitCanAttack("player", "focus")
         and select(8, GetInstanceInfo()) == 2923
         and UnitLevel("focus") == UnitLevel("player") + 1
@@ -257,7 +265,6 @@ frame:SetScript("OnEvent", function(self, event, unitTarget)
         and addonTable.XuChuFaShi == false
         and UnitGroupRolesAssigned("player") ~= "HEALER"
     then PlayFocusInterruptSound() return end
-
     if unitTarget == "focus" and UnitCanAttack("player", "focus")
         and select(8, GetInstanceInfo()) == 2923
         and (C_Map.GetBestMapForUnit("player") or 0) == 2572
@@ -269,7 +276,6 @@ frame:SetScript("OnEvent", function(self, event, unitTarget)
         and not UnitSpellTargetName("focus")
         and UnitGroupRolesAssigned("player") ~= "HEALER"
     then PlayFocusInterruptSound() return end
-
     if unitTarget == "focus" and UnitCanAttack("player", "focus")
         and select(8, GetInstanceInfo()) == 2923
         and (C_Map.GetBestMapForUnit("player") or 0) == 2572
@@ -282,7 +288,6 @@ frame:SetScript("OnEvent", function(self, event, unitTarget)
         and not UnitSpellTargetName("focus")
         and UnitGroupRolesAssigned("player") ~= "HEALER"
     then PlayFocusInterruptSound() return end
-
     if unitTarget == "focus" and UnitCanAttack("player", "focus")
         and select(8, GetInstanceInfo()) == 1762
         and (C_Map.GetBestMapForUnit("player") or 0) == 1004
@@ -293,7 +298,6 @@ frame:SetScript("OnEvent", function(self, event, unitTarget)
         and not UnitSpellTargetName("focus")
         and UnitGroupRolesAssigned("player") ~= "HEALER"
     then PlayFocusInterruptSound() return end
-
     if unitTarget == "focus" and UnitCanAttack("player", "focus")
         and select(8, GetInstanceInfo()) == 2859
         and (C_Map.GetBestMapForUnit("player") or 0) == 2500
@@ -307,7 +311,6 @@ frame:SetScript("OnEvent", function(self, event, unitTarget)
         and C_ChallengeMode.GetActiveKeystoneInfo()
         and C_ChallengeMode.GetActiveKeystoneInfo() >= 12
     then PlayFocusInterruptSound() return end
-
     if unitTarget == "focus" and UnitCanAttack("player", "focus")
         and select(8, GetInstanceInfo()) == 2859
         and (C_Map.GetBestMapForUnit("player") or 0) == 2500
@@ -321,7 +324,6 @@ frame:SetScript("OnEvent", function(self, event, unitTarget)
         and C_ChallengeMode.GetActiveKeystoneInfo()
         and C_ChallengeMode.GetActiveKeystoneInfo() >= 12
     then PlayFocusInterruptSound() return end
-
     if unitTarget == "focus" and UnitCanAttack("player", "focus")
         and select(8, GetInstanceInfo()) == 2825
         and IsIndoors() == false
@@ -333,7 +335,6 @@ frame:SetScript("OnEvent", function(self, event, unitTarget)
         and not UnitSpellTargetName("focus")
         and UnitGroupRolesAssigned("player") ~= "HEALER"
     then PlayFocusInterruptSound() return end
-
     if unitTarget == "focus" and UnitCanAttack("player", "focus")
         and select(8, GetInstanceInfo()) == 2825
         and (C_Map.GetBestMapForUnit("player") or 0) == 2514
@@ -347,7 +348,6 @@ frame:SetScript("OnEvent", function(self, event, unitTarget)
         and not UnitSpellTargetName("focus")
         and UnitGroupRolesAssigned("player") ~= "HEALER"
     then PlayFocusInterruptSound() return end
-
     if unitTarget == "focus" and UnitCanAttack("player", "focus")
         and select(8, GetInstanceInfo()) == 2825
         and (C_Map.GetBestMapForUnit("player") or 0) == 2513
@@ -362,5 +362,4 @@ frame:SetScript("OnEvent", function(self, event, unitTarget)
         and UnitSpellTargetName("focus")
         and UnitGroupRolesAssigned("player") ~= "HEALER"
     then PlayFocusInterruptSound() return end
-
 end)

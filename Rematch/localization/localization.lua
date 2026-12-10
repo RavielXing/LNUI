@@ -1,8 +1,6 @@
 local _,rematch = ...
 rematch.localization = setmetatable({},{__index=function(self,key) return key end})
-
 local L = rematch.localization
-
 L["TAB_PETS"] = "Pets"
 L["TAB_TEAMS"] = "Teams"
 L["TAB_TARGETS"] = "Targets"

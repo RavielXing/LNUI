@@ -1,26 +1,20 @@
 local SI, L = unpack((select(2, ...)))
 local Module = SI:NewModule("Currency", "AceEvent-3.0", "AceTimer-3.0", "AceBucket-3.0")
-
 local ipairs, pairs = ipairs, pairs
-
 local C_Covenants_GetActiveCovenantID = C_Covenants.GetActiveCovenantID
 local C_CurrencyInfo_GetCurrencyInfo = C_CurrencyInfo.GetCurrencyInfo
 local C_QuestLog_IsQuestFlaggedCompleted = C_QuestLog.IsQuestFlaggedCompleted
 local C_Item_GetItemCount = C_Item.GetItemCount
 local GetMoney = GetMoney
-
 local currency = {
   81,
   515,
   2588,
   3363,
   3508,
-
   241,
-
   391,
   416,
-
   402,
   697,
   738,
@@ -28,7 +22,6 @@ local currency = {
   776,
   777,
   789,
-
   823,
   824,
   994,
@@ -37,7 +30,6 @@ local currency = {
   1149,
   1155,
   1166,
-
   1220,
   1226,
   1273,
@@ -48,7 +40,6 @@ local currency = {
   1501,
   1508,
   1533,
-
   1710,
   1580,
   1560,
@@ -60,7 +51,6 @@ local currency = {
   1719,
   1755,
   1803,
-
   1754,
   1191,
   1602,
@@ -82,7 +72,6 @@ local currency = {
   1979,
   2009,
   2000,
-
   2003,
   2245,
   2123,
@@ -115,7 +104,6 @@ local currency = {
   2800,
   3010,
   2778,
-
   3089,
   2803,
   2815,
@@ -148,7 +136,6 @@ local currency = {
   3288,
   3290,
   3141,
-
   3319,
   3316,
   3376,
@@ -192,20 +179,21 @@ local currency = {
   3446,
 }
 SI.currency = currency
-
 local currencySorted = {}
+
 for _, idx in ipairs(currency) do
   table.insert(currencySorted, idx)
 end
+
 table.sort(currencySorted, function(c1, c2)
   local c1_name = C_CurrencyInfo_GetCurrencyInfo(c1).name
   local c2_name = C_CurrencyInfo_GetCurrencyInfo(c2).name
+
   return c1_name < c2_name
 end)
+
 SI.currencySorted = currencySorted
-
 local hiddenCurrency = {}
-
 local specialCurrency = {
   [1129] = {
     weeklyMax = 3,
@@ -279,7 +267,6 @@ Module.OverrideName = {
   [3023] = L["Loot Spark of Omens"],
   [3132] = L["Loot Spark of Fortunes"],
 }
-
 Module.OverrideTexture = {
   [2413] = 5088829,
   [2774] = 5341573,
@@ -293,13 +280,12 @@ function Module:OnEnable()
   self:RegisterEvent("PLAYER_MONEY", "UpdateCurrency")
   self:RegisterBucketEvent("CURRENCY_DISPLAY_UPDATE", 0.25, "UpdateCurrency")
   self:RegisterEvent("BAG_UPDATE_DELAYED", "UpdateCurrencyItem")
-
   hooksecurefunc(C_CurrencyInfo, 'RequestCurrencyFromAccountCharacter', function(sourceCharacterGUID, currencyID, quantity)
+
     for _, t in pairs(SI.db.Toons) do
       if t.GUID == sourceCharacterGUID then
         if t.currency and t.currency[currencyID] then
           local totalQuantityConsumed = C_CurrencyInfo.GetCostToTransferCurrency(currencyID, quantity)
-
           t.currency[currencyID].amount = t.currency[currencyID].amount - totalQuantityConsumed
         end
 
@@ -310,6 +296,7 @@ function Module:OnEnable()
 end
 
 function Module:UpdateCurrency()
+
   if SI.logout then
     return
   end
@@ -317,10 +304,11 @@ function Module:UpdateCurrency()
   local t = SI.db.Toons[SI.thisToon]
   t.Money = GetMoney()
   t.currency = t.currency or {}
-
   local covenantID = C_Covenants_GetActiveCovenantID()
+
   for _, idx in ipairs(currency) do
     local data = C_CurrencyInfo_GetCurrencyInfo(idx)
+
     if not data.discovered and not hiddenCurrency[idx] then
       t.currency[idx] = nil
     else
@@ -329,28 +317,35 @@ function Module:UpdateCurrency()
       ci.totalMax = data.maxQuantity
       ci.earnedThisWeek = data.quantityEarnedThisWeek
       ci.weeklyMax = data.maxWeeklyQuantity
+
       if data.useTotalEarnedForMaxQty then
         ci.totalEarned = data.totalEarned
       end
+
       if specialCurrency[idx] then
         local tbl = specialCurrency[idx]
+
         if tbl.weeklyMax then
           ci.weeklyMax = tbl.weeklyMax
         end
+
         if tbl.earnByQuest then
           ci.earnedThisWeek = 0
+
           for _, questID in ipairs(tbl.earnByQuest) do
             if C_QuestLog_IsQuestFlaggedCompleted(questID) then
               ci.earnedThisWeek = ci.earnedThisWeek + 1
             end
           end
         end
+
         if tbl.relatedItem then
           ci.relatedItemCount = C_Item_GetItemCount(tbl.relatedItem.id)
         end
       elseif idx == 1822 then
         ci.amount = ci.amount + 1
         ci.totalMax = ci.totalMax + 1
+
         if covenantID > 0 then
           ci.covenant = ci.covenant or {}
           ci.covenant[covenantID] = ci.amount
@@ -361,24 +356,30 @@ function Module:UpdateCurrency()
           ci.covenant[covenantID] = ci.amount
         end
       end
+
       if ci.weeklyMax == 0 then
         ci.weeklyMax = nil
       end
+
       if ci.totalMax == 0 then
         ci.totalMax = nil
       end
+
       if ci.earnedThisWeek == 0 then
         ci.earnedThisWeek = nil
       end
+
       if ci.totalEarned == 0 then
         ci.totalEarned = nil
       end
+
       t.currency[idx] = ci
     end
   end
 end
 
 function Module:UpdateCurrencyItem()
+
   if not SI.db.Toons[SI.thisToon].currency then
     return
   end

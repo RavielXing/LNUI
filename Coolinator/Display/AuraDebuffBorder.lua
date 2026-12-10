@@ -1,9 +1,7 @@
----@class addonTableCoolinator
 local addonTable = select(2, ...)
-
 local LSM = LibStub("LibSharedMedia-3.0")
-
 addonTable.Display.AuraDebuffBorderMixin = {}
+
 function addonTable.Display.AuraDebuffBorderMixin:OnLoad()
   self.border = self:CreateTexture(nil, "ARTWORK")
   self.border:SetAllPoints()
@@ -14,8 +12,10 @@ function addonTable.Display.AuraDebuffBorderMixin:Setup(details)
 
   if not C_Spell.IsSpellHarmful(spellID) or C_Spell.IsSelfBuff(spellID) then
     self:Hide()
+
     return
   end
+
   self:Show()
 
   if details.style == "square" then

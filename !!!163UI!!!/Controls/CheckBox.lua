@@ -1,5 +1,6 @@
 local type = "checkbox"
 local methods = {}
+
 function methods:CtlDisable()
     self:EnableOrDisable(nil);
 end
@@ -9,9 +10,11 @@ function methods:CtlEnable()
 end
 
 local function deepChange(control, checked)
+
     if(#control._cfg > 0) then
         for _,cfg in ipairs(control._cfg) do
             cfg._ctl:CtlSetEnabled(checked);
+
             if #cfg > 0 then
                 deepChange(cfg._ctl, checked and not cfg._ctl:IsChildrenDisabled());
             end
@@ -22,7 +25,6 @@ end
 function methods:CtlPlace(parent, cfg, last)
     CtlRegularAnchor(self, parent, cfg, last);
     CtlRegularTip(self, cfg);
-
     self:SetIcon(cfg.ldbIcon);
     self:SetText(cfg.text, CtlGetLeftPadding(self));
 end
@@ -53,7 +55,6 @@ local creator = function()
     local control = CoreUICreateCheckButtonWithIcon(nil, nil, 18, 16):Set3Fonts("CtlFontSmall");
     CtlExtend(control);
     CtlExtend(control, methods);
-
     control:SetScript("OnClick", OnClick);
 
     return control:un();

@@ -1,5 +1,4 @@
 local addonName, addonTable = ...
-
 local eventCounter = 0
 local windowStartTime = 0
 local triggerOccurrences = 0
@@ -7,7 +6,6 @@ local lastEncounterID = 0
 local totalEventCount = 0
 local startTriggerScheduled = false
 local openScheduled = false
-
 local frame = CreateFrame("Frame")
 frame:RegisterEvent("ENCOUNTER_TIMELINE_EVENT_ADDED")
 
@@ -26,7 +24,6 @@ local function OpenJuDuWeiSuo()
 end
 
 frame:SetScript("OnEvent", function(self, event)
-
     local encID = addonTable.GetEncounterID and addonTable.GetEncounterID()
 
     if encID ~= lastEncounterID then
@@ -77,6 +74,7 @@ frame:SetScript("OnEvent", function(self, event)
             eventCounter = 0
             windowStartTime = 0
         end
+
         return
     end
 
@@ -91,8 +89,8 @@ frame:SetScript("OnEvent", function(self, event)
         if eventCounter == 3 then
             triggerOccurrences = triggerOccurrences + 1
             local triggerID = triggerOccurrences
-
             C_Timer.After(26, function()
+
                 if addonTable.GetEncounterID and addonTable.GetEncounterID() == 3456 then
                     PlaySoundFile(addonTable.GetMediaPath() .. "ZhuYiDuoQuan.ogg", DiGuaTimelineAudioHelper.audioChannel)
                 else
@@ -102,6 +100,7 @@ frame:SetScript("OnEvent", function(self, event)
             eventCounter = 0
             windowStartTime = 0
         end
+
         return
     end
 
@@ -115,18 +114,21 @@ frame:SetScript("OnEvent", function(self, event)
 
         if eventCounter == 5 then
             C_Timer.After(12, function()
+
                 if addonTable.GetEncounterID and addonTable.GetEncounterID() == 3201 then
                     PlaySoundFile(addonTable.GetMediaPath() .. "ComboComboZhuYiJianShang.ogg", DiGuaTimelineAudioHelper.audioChannel)
                 end
             end)
 
             C_Timer.After(45, function()
+
                 if addonTable.GetEncounterID and addonTable.GetEncounterID() == 3201 then
                     PlaySoundFile(addonTable.GetMediaPath() .. "ComboComboZhuYiJianShang.ogg", DiGuaTimelineAudioHelper.audioChannel)
                 end
             end)
 
             C_Timer.After(77, function()
+
                 if addonTable.GetEncounterID and addonTable.GetEncounterID() == 3201 then
                     PlaySoundFile(addonTable.GetMediaPath() .. "ComboComboZhuYiJianShang.ogg", DiGuaTimelineAudioHelper.audioChannel)
                 end
@@ -135,7 +137,7 @@ frame:SetScript("OnEvent", function(self, event)
             eventCounter = 0
             windowStartTime = 0
         end
+
         return
     end
-
 end)

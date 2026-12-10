@@ -1,4 +1,3 @@
-
 if GetLocale() ~= "zhCN" then
     return
 end
@@ -15360,7 +15359,6 @@ local i = {
         tooltip = "quest:85254",
     },
 }
-
 BtWQuestsDatabase:AddSearchBuckets({
     ["ona"] = { i[378], },
     ["冷"] = { i[13], i[153], },

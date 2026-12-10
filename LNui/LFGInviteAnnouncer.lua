@@ -1,52 +1,49 @@
 U1PLUG["LFGInviteAnnouncer"] = function()
-
 local defaults = { x = 0, y = 340 }
+
 local function GetDB()
+
     if not LFGInviteAnnouncerDB then
         LFGInviteAnnouncerDB = {}
     end
+
     for k, v in pairs(defaults) do
         if LFGInviteAnnouncerDB[k] == nil then
             LFGInviteAnnouncerDB[k] = v
         end
     end
+
     return LFGInviteAnnouncerDB
 end
-local db = GetDB()
 
+local db = GetDB()
 local f = CreateFrame("Frame")
 f:RegisterEvent("LFG_LIST_APPLICATION_STATUS_UPDATED")
-
 local announceFrame = CreateFrame("Frame", nil, UIParent, "BackdropTemplate")
 announceFrame:SetSize(300, 80)
 announceFrame:SetPoint("CENTER", UIParent, "CENTER", db.x, db.y)
 announceFrame:Hide()
 announceFrame:SetMovable(true)
 announceFrame:EnableMouse(false)
-
 local bg = announceFrame:CreateTexture(nil, "BACKGROUND")
 bg:SetAtlas("midnight-scenario-titlebg")
 bg:SetPoint("TOPLEFT", -15, 15)
 bg:SetPoint("BOTTOMRIGHT", 15, -15)
-
 local border = announceFrame:CreateTexture(nil, "BORDER")
 border:SetAtlas("midnight-scenario-titlebarborder")
 border:SetPoint("TOPLEFT", -20, 20)
 border:SetPoint("BOTTOMRIGHT", 20, -20)
-
 local lava = announceFrame:CreateTexture(nil, "ARTWORK")
 lava:SetAtlas("midnight-scenario-titlebar-lava")
 lava:SetPoint("BOTTOMLEFT", -10, -15)
 lava:SetPoint("BOTTOMRIGHT", 10, -15)
 lava:SetHeight(15)
 lava:SetBlendMode("ADD")
-
 local rune = announceFrame:CreateTexture(nil, "OVERLAY")
 rune:SetAtlas("midnight-scenario-titlebar-rune")
 rune:SetPoint("TOPLEFT", 10, -10)
 rune:SetSize(32, 32)
 rune:SetBlendMode("ADD")
-
 announceFrame.text = announceFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalHuge")
 announceFrame.text:SetFont(ChatFontNormal:GetFont(), 26, "OUTLINE")
 announceFrame.text:SetPoint("CENTER")
@@ -79,30 +76,31 @@ f:SetScript("OnEvent", function(self, event, resultid, status, prevstatus, title
     C_Timer.After(0, function()
         local ok, info = pcall(C_LFGList.GetSearchResultInfo, resultid)
         if not ok or type(info) ~= "table" then return end
-
         local activityIDs = info.activityIDs
         if IsSecretValue(activityIDs) or type(activityIDs) ~= "table" or #activityIDs == 0 then return end
-
         local okName, name = pcall(C_LFGList.GetActivityFullName, activityIDs[1])
+
         if not okName or name == nil or IsSecretValue(name) then
             name = "未知活动"
         end
 
         local msgTitle = title
+
         if IsSecretValue(msgTitle) then
             msgTitle = ""
         end
 
         local msg = tostring(name) .. " - " .. tostring(msgTitle or "")
-
         ShowAnnounce(msg)
     end)
 end)
 
 local movingMode = false
+
 local function StartMoving()
     announceFrame:StartMoving()
 end
+
 local function StopMoving()
     announceFrame:StopMovingOrSizing()
     local centerX, centerY = announceFrame:GetCenter()
@@ -113,7 +111,9 @@ local function StopMoving()
 end
 
 SLASH_LFGIA1 = "/lfgia"
+
 SlashCmdList["LFGIA"] = function(msg)
+
     if msg == "move" then
         if not movingMode then
             movingMode = true
@@ -140,5 +140,4 @@ SlashCmdList["LFGIA"] = function(msg)
 end
 
 UpdatePosition()
-
 end

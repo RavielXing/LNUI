@@ -31,6 +31,7 @@ function ItemUpgradeTipTableResultsRowMixin:OnLeave()
 end
 
 function ItemUpgradeTipTableResultsRowMixin:OnClick(button)
+
     if button == "LeftButton" then
         if IsModifiedClick("CHATLINK") then
             if self.rowData.itemLink ~= nil then

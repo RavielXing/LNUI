@@ -1,5 +1,4 @@
 local AF = select(2, ...)
-
 local UnitClassBase = UnitClassBase
 local UnitIsVisible = UnitIsVisible
 local UnitInRange = UnitInRange
@@ -18,6 +17,7 @@ local function IsSpellKnown(spellId)
 end
 
 local UnitInSamePhase
+
 if AF.isRetail then
     UnitInSamePhase = function(unit)
         return not UnitPhaseReason(unit)
@@ -27,7 +27,6 @@ else
 end
 
 local playerClass = UnitClassBase("player")
-
 local friendSpells = {
     ["DRUID"] = (AF.isWrath or AF.isVanilla) and 5185 or 8936,
     ["EVOKER"] = 355913,
@@ -38,15 +37,12 @@ local friendSpells = {
     ["SHAMAN"] = AF.isRetail and 8004 or 331,
     ["WARLOCK"] = 5697,
 }
-
 local deadSpells = {
     ["EVOKER"] = 361227,
 }
-
 local petSpells = {
     ["HUNTER"] = 136,
 }
-
 local harmSpells = {
     ["DEATHKNIGHT"] = 47541,
     ["DEMONHUNTER"] = 185123,
@@ -62,7 +58,6 @@ local harmSpells = {
     ["WARLOCK"] = 234153,
     ["WARRIOR"] = 355,
 }
-
 local harmItems = {
     ["DEATHKNIGHT"] = 28767,
     ["DEMONHUNTER"] = 28767,
@@ -78,10 +73,8 @@ local harmItems = {
     ["WARLOCK"] = 28767,
     ["WARRIOR"] = 28767,
 }
-
 local rc = CreateFrame("Frame")
 rc:RegisterEvent("SPELLS_CHANGED")
-
 local spell_friend, spell_pet, spell_harm, spell_dead
 AF_RANGE_CHECK_FRIENDLY = {}
 AF_RANGE_CHECK_PET = {}
@@ -89,6 +82,7 @@ AF_RANGE_CHECK_HOSTILE = {}
 AF_RANGE_CHECK_DEAD = {}
 
 local function LoadSpellName(spellID, callback)
+
     if spellID and IsSpellKnown(spellID) then
         local spell = Spell:CreateFromSpellID(spellID)
         spell:ContinueOnSpellLoad(function()
@@ -104,12 +98,10 @@ local function SPELLS_CHANGED()
     local pet_id = AF_RANGE_CHECK_PET[playerClass] or petSpells[playerClass]
     local harm_id = AF_RANGE_CHECK_HOSTILE[playerClass] or harmSpells[playerClass]
     local dead_id = AF_RANGE_CHECK_DEAD[playerClass] or deadSpells[playerClass]
-
     LoadSpellName(friend_id, function(name) spell_friend = name end)
     LoadSpellName(pet_id, function(name) spell_pet = name end)
     LoadSpellName(harm_id, function(name) spell_harm = name end)
     LoadSpellName(dead_id, function(name) spell_dead = name end)
-
     AF.Debug(
         "[RANGE CHECK]",
         "\nfriend:", spell_friend or "nil",
@@ -122,20 +114,21 @@ end
 rc:SetScript("OnEvent", AF.GetDelayedInvoker(1, SPELLS_CHANGED))
 
 function AF.IsInRange(unit, check)
+
     if not UnitIsVisible(unit) then
         return false
     end
 
     if UnitIsUnit("player", unit) then
         return true
-
     elseif not check and AF.UnitInGroup(unit) then
         local inRange, checked = UnitInRange(unit)
+
         if not checked then
             return AF.IsInRange(unit, true)
         end
-        return inRange
 
+        return inRange
     else
         if UnitCanAssist("player", unit) then
             if not (UnitIsConnected(unit) and UnitInSamePhase(unit)) then
@@ -151,6 +144,7 @@ function AF.IsInRange(unit, check)
             end
 
             local inRange, checked = UnitInRange(unit)
+
             if checked then
                 return inRange
             end
@@ -158,13 +152,13 @@ function AF.IsInRange(unit, check)
             if UnitIsUnit(unit, "pet") and spell_pet then
                 return IsSpellInRange(spell_pet, unit)
             end
-
         elseif UnitCanAttack("player", unit) then
             if UnitIsDead(unit) then
                 return CheckInteractDistance(unit, 4)
             elseif spell_harm then
                 return IsSpellInRange(spell_harm, unit)
             end
+
             return IsItemInRange(harmItems[playerClass], unit)
         end
 
@@ -179,7 +173,6 @@ end
 local debug = AF.CreateBorderedFrame(AF.UIParent, "AFRangeCheckDebug")
 debug:SetPoint("LEFT", 300, 0)
 debug:Hide()
-
 debug.text = AF.CreateFontString(debug)
 debug.text:SetJustifyH("LEFT")
 debug.text:SetSpacing(5)
@@ -205,6 +198,7 @@ local function GetResult1()
 end
 
 local function GetResult2()
+
     if UnitCanAttack("player", "target") then
         return "IsItemInRange: " .. (IsItemInRange(harmItems[playerClass], "target") and "true" or "false") ..
             "\nCheckInteractDistance(28y): " .. (CheckInteractDistance("target", 4) and "true" or "false")
@@ -216,6 +210,7 @@ end
 
 debug:SetScript("OnUpdate", function(self, elapsed)
     self.elapsed = (self.elapsed or 0) + elapsed
+
     if self.elapsed >= 0.2 then
         self.elapsed = 0
         local result = GetResult1() .. "\n\n" .. GetResult2()
@@ -224,16 +219,16 @@ debug:SetScript("OnUpdate", function(self, elapsed)
         result = string.gsub(result, "false", "|cffff0000false|r")
         result = string.gsub(result, " checked", " |cff00ff00checked|r")
         result = string.gsub(result, "unchecked", "|cffff0000unchecked|r")
-
         debug.text:SetText(AF.WrapTextInColor("AF Range Check Debug (Target)", "accent") .. "\n\n" .. result)
-
         debug:SetSize(debug.text:GetStringWidth() + 10, debug.text:GetStringHeight() + 20)
     end
 end)
 
 debug:SetScript("OnEvent", function()
+
     if not UnitExists("target") then
         debug:Hide()
+
         return
     end
 
@@ -241,12 +236,15 @@ debug:SetScript("OnEvent", function()
 end)
 
 SLASH_AFRANGECHECK1 = "/afrc"
+
 function SlashCmdList.AFRANGECHECK()
+
     if debug:IsEventRegistered("PLAYER_TARGET_CHANGED") then
         debug:UnregisterEvent("PLAYER_TARGET_CHANGED")
         debug:Hide()
     else
         debug:RegisterEvent("PLAYER_TARGET_CHANGED")
+
         if UnitExists("target") then
             debug:Show()
         end

@@ -1,8 +1,6 @@
 local AddOnFolderName = ...
 local private = select(2, ...)
-
 local L = LibStub("AceLocale-3.0"):GetLocale(AddOnFolderName)
-
 local ITEM_UPGRADE_LEVEL_PATTERN = ITEM_UPGRADE_TOOLTIP_FORMAT:gsub("%%d+", "(%%d+)")
 local ITEM_UPGRADE_TRACK_PATTERN = ITEM_UPGRADE_TOOLTIP_FORMAT_STRING:gsub("%%d", "(%%d+)"):gsub("%%s", "(.-)")
 local KEYSTONE_LINK_PATTERN = "keystone:(%d+):(.-):(.-):(.-):(.-):(.-):(.-)"
@@ -10,8 +8,10 @@ local TIMEWORN_KEYSTONE_ITEM_PATTERN = "item:(187786):(.+)"
 local MYTHIC_KEYSTONE_ITEM_PATTERN = "item:(180653):(.+)"
 
 function private.HandleKeystone(tooltip, itemLink)
+
     local function ParseItemLink(pattern)
         local itemId, raw = itemLink:match(pattern)
+
         if not itemId then
             return
         end
@@ -30,15 +30,18 @@ function private.HandleKeystone(tooltip, itemLink)
     end
 
     local itemId, instanceId, keyLevel, _ = itemLink:match(KEYSTONE_LINK_PATTERN)
+
     if not itemId then
         itemId, instanceId, keyLevel = ParseItemLink(TIMEWORN_KEYSTONE_ITEM_PATTERN)
     end
+
     if not itemId then
         itemId, instanceId, keyLevel = ParseItemLink(MYTHIC_KEYSTONE_ITEM_PATTERN)
     end
 
     if not itemId then
         private.Debug(itemLink, "was not a Mythic+ keystone");
+
         return
     end
 
@@ -54,7 +57,6 @@ function private.HandleKeystone(tooltip, itemLink)
     for _, mPlusKey in ipairs(ItemUpgradeTip:GetMythicPlusInfo()) do
         if keyLevel == mPlusKey.keyLevel then
             local icon = mPlusKey.currency.icon and CreateTextureMarkup(mPlusKey.currency.icon, 64, 64, 0, 0, 0.1, 0.9, 0.1, 0.9) or ""
-
             GameTooltip_AddBlankLineToTooltip(tooltip);
             tooltip:AddDoubleLine(L["LOOT_DROPS"], mPlusKey.lootDrops)
             tooltip:AddDoubleLine(L["VAULT_REWARD"], mPlusKey.vaultReward)
@@ -66,16 +68,16 @@ end
 function private.HandleCurrency(tooltip, currentUpgrade, maxUpgrade, bonusInfo)
     local upgradesRemaining = maxUpgrade - currentUpgrade
     local currencyInfo = private.currencyInfo[bonusInfo.currencyId]
+
     if not currencyInfo then
         private.Debug(bonusInfo.currencyId, "was not found in the currency info cache");
+
         return
     end
 
     local currencyOwned = currencyInfo.quantity
     local currencyIconId = currencyInfo.iconFileID
-
     tooltip:AddLine("\n")
-
     tooltip:AddLine("|cffa335ee" .. L["X_UPGRADES"]:format(currencyInfo.name) .. "|r")
     tooltip:AddTexture(currencyIconId)
 
@@ -102,6 +104,7 @@ function private.HandleCurrency(tooltip, currentUpgrade, maxUpgrade, bonusInfo)
 end
 
 function private.HandleTooltipSetItem(tooltip, tooltipData)
+
     if tooltip ~= _G.GameTooltip and tooltip ~= _G.ItemRefTooltip then
         return
     end
@@ -116,6 +119,7 @@ function private.HandleTooltipSetItem(tooltip, tooltipData)
     end
 
     local _, itemLink = tooltip:GetItem()
+
     if not itemLink or type(itemLink) ~= "string" then
         return
     end
@@ -129,18 +133,14 @@ function private.HandleTooltipSetItem(tooltip, tooltipData)
     for i = 1, #tooltipData.lines do
         if not processed[i] then
             local tooltipLine = tooltipData.lines[i]
-
             private.Debug(tooltipLine.leftText)
-
             local debugPattern = ITEM_UPGRADE_LEVEL_PATTERN
-
             local currentUpgrade,
                 maxUpgrade
             = tooltipLine.leftText:match(ITEM_UPGRADE_LEVEL_PATTERN)
 
             if not currentUpgrade or not maxUpgrade then
                 _, currentUpgrade, maxUpgrade = tooltipLine.leftText:match(ITEM_UPGRADE_TRACK_PATTERN)
-
                 debugPattern = ITEM_UPGRADE_TRACK_PATTERN
             end
 
@@ -149,17 +149,19 @@ function private.HandleTooltipSetItem(tooltip, tooltipData)
 
                 if currentUpgrade == maxUpgrade then
                     private.Debug(currentUpgrade, "was equal to", maxUpgrade)
+
                     return
                 end
 
                 local itemString = string.match(itemLink, "item:([%-?%d:]+)")
+
                 if not itemString then
                     private.Debug(itemLink, "does not appear to be a valid item string (did not match \"item:([%-?%d:]+)\")");
+
                     return
                 end
 
                 local bonusIds = {}
-
                 local itemSplit = {}
 
                 for v in string.gmatch(itemString, "(%d*:?)") do
@@ -171,14 +173,18 @@ function private.HandleTooltipSetItem(tooltip, tooltipData)
                 end
 
                 local itemId = tonumber(itemSplit[1])
+
                 if not itemId then
                     private.Debug(itemString, "does not appear to contain a valid item ID (found", itemId, ")");
+
                     return
                 end
 
                 local numBonusIds = tonumber(itemSplit[13])
+
                 if not numBonusIds then
                     private.Debug(itemString, "does not appear to contain the number of bonuses (found", numBonusIds, ")");
+
                     return
                 end
 
@@ -190,7 +196,6 @@ function private.HandleTooltipSetItem(tooltip, tooltipData)
 
                 for j = 1, #private.upgradeHandlers do
                     local callback = private.upgradeHandlers[j]
-
                     if type(callback) == "function" and callback(tooltip, itemId, itemLink, currentUpgrade, maxUpgrade, bonusIds) then return end
                 end
 

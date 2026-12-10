@@ -1,13 +1,9 @@
 local Mapster = LibStub("AceAddon-3.0"):GetAddon("Mapster")
 local L = LibStub("AceLocale-3.0"):GetLocale("Mapster")
-
 local MODNAME = "GroupIcons"
 local GroupIcons = Mapster:NewModule(MODNAME, "AceEvent-3.0", "AceHook-3.0")
-
 local fmt = string.format
-
 local _G = _G
-
 local db
 local defaults = {
 	profile = {
@@ -15,14 +11,13 @@ local defaults = {
 		sizeBattleMap = 16,
 	}
 }
-
 local DEFAULT_WORLDMAP_SIZE = 16
 local DEFAULT_BATTLEMAP_SIZE = 12
-
 local FixWorldMapUnits, FixBattlefieldUnits
-
 local options
+
 local function getOptions()
+
 	if not options then
 		options = {
 			order = 20,
@@ -74,14 +69,15 @@ end
 function GroupIcons:OnInitialize()
 	self.db = Mapster.db:RegisterNamespace(MODNAME, defaults)
 	db = self.db.profile
-
 	self:SetEnabledState(Mapster:GetModuleEnabled(MODNAME))
 	Mapster:RegisterModuleOptions(MODNAME, getOptions, L["Group Icons"])
 end
 
 function GroupIcons:OnEnable()
+
 	if not C_AddOns.IsAddOnLoaded("Blizzard_BattlefieldMinimap") then
 		self:RegisterEvent("ADDON_LOADED", function(event, addon)
+
 			if addon == "Blizzard_BattlefieldMinimap" then
 				GroupIcons:UnregisterEvent("ADDON_LOADED")
 				FixBattlefieldUnits(true)
@@ -91,6 +87,7 @@ function GroupIcons:OnEnable()
 	else
 		FixBattlefieldUnits(true)
 	end
+
 	FixWorldMapUnits(true)
 end
 
@@ -108,6 +105,7 @@ end
 local function FixUnit(unit, state, size, defSize)
 	local frame = _G[unit]
 	if not frame then return end
+
 	if state then
 		frame:SetWidth(size)
 		frame:SetHeight(size)
@@ -119,20 +117,25 @@ end
 
 function FixWorldMapUnits(state)
 	local size = db.size
+
 	for i = 1, 4 do
 		FixUnit(fmt("WorldMapParty%d", i), state, size, DEFAULT_WORLDMAP_SIZE)
 	end
+
 	for i = 1,40 do
 		FixUnit(fmt("WorldMapRaid%d", i), state, size, DEFAULT_WORLDMAP_SIZE)
 	end
 end
 
 function FixBattlefieldUnits(state)
+
 	if BattlefieldMinimap then
 		local size = db.sizeBattleMap
+
 		for i = 1, 4 do
 			FixUnit(fmt("BattlefieldMinimapParty%d", i), state, size, DEFAULT_BATTLEMAP_SIZE)
 		end
+
 		for i = 1, 40 do
 			FixUnit(fmt("BattlefieldMinimapRaid%d", i), state, size, DEFAULT_BATTLEMAP_SIZE)
 		end

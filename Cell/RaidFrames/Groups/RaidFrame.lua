@@ -1,18 +1,12 @@
 local _, Cell = ...
----@class CellFuncs
 local F = Cell.funcs
 local B = Cell.bFuncs
 local P = Cell.pixelPerfectFuncs
-
 local raidFrame = CreateFrame("Frame", "CellRaidFrame", Cell.frames.mainFrame, "SecureHandlerAttributeTemplate")
 Cell.frames.raidFrame = raidFrame
 raidFrame:SetAllPoints(Cell.frames.mainFrame)
-
 local npcFrameAnchor = CreateFrame("Frame", "CellNPCFrameAnchor", raidFrame, "SecureFrameTemplate,BackDropTemplate")
 raidFrame:SetFrameRef("npcAnchor", npcFrameAnchor)
--- npcFrameAnchor:Hide()
--- Cell.StylizeFrame(npcFrameAnchor)
-
 raidFrame:SetAttribute("_onattributechanged", [[
     if not (name == "combinegroups" or name == "visibility") then
         return
@@ -67,87 +61,32 @@ raidFrame:SetAttribute("_onattributechanged", [[
         npcFrameAnchor:SetPoint(point, header, anchorPoint, 0, spacing)
     end
 ]])
-
---[[ Interface\FrameXML\SecureGroupHeaders.lua
-List of the various configuration attributes
-======================================================
-showRaid = [BOOLEAN] -- true if the header should be shown while in a raid
-showParty = [BOOLEAN] -- true if the header should be shown while in a party and not in a raid
-showPlayer = [BOOLEAN] -- true if the header should show the player when not in a raid
-showSolo = [BOOLEAN] -- true if the header should be shown while not in a group (implies showPlayer)
-nameList = [STRING] -- a comma separated list of player names (not used if 'groupFilter' is set)
-groupFilter = [1-8, STRING] -- a comma seperated list of raid group numbers and/or uppercase class names and/or uppercase roles
-roleFilter = [STRING] -- a comma seperated list of MT/MA/Tank/Healer/DPS role strings
-strictFiltering = [BOOLEAN]
--- if true, then
----- if only groupFilter is specified then characters must match both a group and a class from the groupFilter list
----- if only roleFilter is specified then characters must match at least one of the specified roles
----- if both groupFilter and roleFilters are specified then characters must match a group and a class from the groupFilter list and a role from the roleFilter list
-point = [STRING] -- a valid XML anchoring point (Default: "TOP")
-xOffset = [NUMBER] -- the x-Offset to use when anchoring the unit buttons (Default: 0)
-yOffset = [NUMBER] -- the y-Offset to use when anchoring the unit buttons (Default: 0)
-sortMethod = ["INDEX", "NAME", "NAMELIST"] -- defines how the group is sorted (Default: "INDEX")
-sortDir = ["ASC", "DESC"] -- defines the sort order (Default: "ASC")
-template = [STRING] -- the XML template to use for the unit buttons
-templateType = [STRING] - specifies the frame type of the managed subframes (Default: "Button")
-groupBy = [nil, "GROUP", "CLASS", "ROLE", "ASSIGNEDROLE"] - specifies a "grouping" type to apply before regular sorting (Default: nil)
-groupingOrder = [STRING] - specifies the order of the groupings (ie. "1,2,3,4,5,6,7,8")
-maxColumns = [NUMBER] - maximum number of columns the header will create (Default: 1)
-unitsPerColumn = [NUMBER or nil] - maximum units that will be displayed in a singe column, nil is infinite (Default: nil)
-startingIndex = [NUMBER] - the index in the final sorted unit list at which to start displaying units (Default: 1)
-columnSpacing = [NUMBER] - the amount of space between the rows/columns (Default: 0)
-columnAnchorPoint = [STRING] - the anchor point of each new column (ie. use LEFT for the columns to grow to the right)
---]]
-
--------------------------------------------------
--- combinedHeader
--------------------------------------------------
 local combinedHeader
 do
     local headerName = "CellRaidFrameHeader0"
     combinedHeader = CreateFrame("Frame", headerName, raidFrame, "SecureGroupHeaderTemplate")
     Cell.unitButtons.raid[headerName] = combinedHeader
-
     combinedHeader:SetAttribute("template", "CellUnitButtonTemplate")
     combinedHeader:SetAttribute("columnAnchorPoint", "LEFT")
     combinedHeader:SetAttribute("point", "TOP")
     combinedHeader:SetAttribute("groupFilter", "1,2,3,4,5,6,7,8")
-    -- combinedHeader:SetAttribute("groupingOrder", "TANK,HEALER,DAMAGER,NONE")
-    -- combinedHeader:SetAttribute("groupBy", "ASSIGNEDROLE")
     combinedHeader:SetAttribute("xOffset", 0)
     combinedHeader:SetAttribute("yOffset", -1)
     combinedHeader:SetAttribute("unitsPerColumn", 5)
     combinedHeader:SetAttribute("maxColumns", 8)
-    -- combinedHeader:SetAttribute("showRaid", true)
-
     combinedHeader:SetAttribute("startingIndex", -39)
     combinedHeader:Show()
     combinedHeader:SetAttribute("startingIndex", 1)
-
-    -- for npcFrame's point
     raidFrame:SetFrameRef("combinedHeader", combinedHeader)
 end
 
--------------------------------------------------
--- separatedHeaders
--------------------------------------------------
 local separatedHeaders = {}
+
 local function CreateGroupHeader(group)
     local headerName = "CellRaidFrameHeader"..group
     local header = CreateFrame("Frame", headerName, raidFrame, "SecureGroupHeaderTemplate")
     separatedHeaders[group] = header
     Cell.unitButtons.raid[headerName] = header
-
-    -- header:SetAttribute("initialConfigFunction", [[
-    --     RegisterUnitWatch(self)
-
-    --     local header = self:GetParent()
-    --     self:SetWidth(header:GetAttribute("buttonWidth") or 66)
-    --     self:SetHeight(header:GetAttribute("buttonHeight") or 46)
-    -- ]])
-
-    -- header:SetAttribute("_initialAttributeNames", "refreshUnitChange")
-
     header:SetAttribute("template", "CellUnitButtonTemplate")
     header:SetAttribute("columnAnchorPoint", "LEFT")
     header:SetAttribute("point", "TOP")
@@ -157,29 +96,11 @@ local function CreateGroupHeader(group)
     header:SetAttribute("unitsPerColumn", 5)
     header:SetAttribute("columnSpacing", 1)
     header:SetAttribute("maxColumns", 1)
-    -- header:SetAttribute("startingIndex", 1)
     header:SetAttribute("showRaid", true)
-
-    --[[ Interface\FrameXML\SecureGroupHeaders.lua line 150
-        local loopStart = startingIndex;
-        local loopFinish = min((startingIndex - 1) + unitsPerColumn * numColumns, unitCount)
-        -- ensure there are enough buttons
-        numDisplayed = loopFinish - (loopStart - 1)
-        local needButtons = max(1, numDisplayed); --! to make needButtons == 5
-    ]]
-
-    --! to make needButtons == 5 cheat configureChildren in SecureGroupHeaders.lua
     header:SetAttribute("startingIndex", -4)
     header:Show()
     header:SetAttribute("startingIndex", 1)
-
-    -- for i, b in ipairs(header) do
-    --     b.type = "main" -- layout setup
-    -- end
-
-    -- for npcFrame's point
     raidFrame:SetFrameRef("subgroup"..group, header)
-
     local helper = CreateFrame("Frame", nil, header[1], "SecureHandlerShowHideTemplate")
     helper:SetFrameRef("raidframe", raidFrame)
     raidFrame:SetFrameRef("visibilityHelper"..group, helper)
@@ -191,25 +112,20 @@ for i = 1, 8 do
     CreateGroupHeader(i)
 end
 
--- arena pet
 local arenaPetButtons = {}
+
 for i = 1, (Cell.isRetail and 3 or 5) do
     arenaPetButtons[i] = CreateFrame("Button", "CellArenaPet"..i, raidFrame, "CellUnitButtonTemplate")
     arenaPetButtons[i]:SetAttribute("unit", "raidpet"..i)
-
     Cell.unitButtons.arena["raidpet"..i] = arenaPetButtons[i]
 end
 
--------------------------------------------------
--- update
--------------------------------------------------
 function F.GetRaidFramePoints(layout)
     local orientation = layout["orientation"]
     local anchor = layout["anchor"]
     local spacingX = layout["spacingX"]
     local spacingY = layout["spacingY"]
     local width, height = unpack(layout["size"])
-
     local point, anchorPoint, groupAnchorPoint, unitSpacing, groupSpacing, unitSpacingX, unitSpacingY, verticalSpacing, horizontalSpacing, headerPoint, headerColumnAnchorPoint
 
     if orientation == "vertical" then
@@ -278,13 +194,16 @@ function F.GetRaidFramePoints(layout)
 end
 
 local function UpdateHeadersShowRaidAttribute()
+
     if Cell.vars.currentLayoutTable["main"]["combineGroups"] then
         combinedHeader:SetAttribute("showRaid", true)
+
         for _, header in ipairs(separatedHeaders) do
             header:SetAttribute("showRaid", nil)
         end
     else
         combinedHeader:SetAttribute("showRaid", nil)
+
         for _, header in ipairs(separatedHeaders) do
             header:SetAttribute("showRaid", true)
         end
@@ -292,6 +211,7 @@ local function UpdateHeadersShowRaidAttribute()
 end
 
 local function UpdateHeader(header, layout, which)
+
     if not which or which == "header" or which == "main-size" or which == "main-power" or which == "groupFilter" or which == "barOrientation" or which == "powerFilter" then
         local width, height = unpack(layout["main"]["size"])
 
@@ -300,10 +220,11 @@ local function UpdateHeader(header, layout, which)
                 P.Size(b, width, height)
                 b:ClearAllPoints()
             end
-            -- NOTE: SetOrientation BEFORE SetPowerSize
+
             if not which or which == "header" or which == "barOrientation" then
                 B.SetOrientation(b, layout["barOrientation"][1], layout["barOrientation"][2])
             end
+
             if not which or which == "header" or which == "main-power" or which == "groupFilter" or which == "barOrientation" or which == "powerFilter" then
                 B.SetPowerSize(b, layout["main"]["powerSize"])
             end
@@ -313,46 +234,34 @@ local function UpdateHeader(header, layout, which)
             -- 确保按钮在“一定程度上”对齐
             header:SetAttribute("minWidth", P.Scale(width))
             header:SetAttribute("minHeight", P.Scale(height))
-
-            P.Size(npcFrameAnchor, width, height) -- REVIEW: check same as main
+            P.Size(npcFrameAnchor, width, height)
         end
     end
 
-    -- REVIEW: fix name width
     if which == "header" or which == "groupFilter" then
         for j, b in ipairs(header) do
             b.widgets.healthBar:GetScript("OnSizeChanged")(b.widgets.healthBar)
         end
+
         for k, arenaPet in ipairs(arenaPetButtons) do
             arenaPet.widgets.healthBar:GetScript("OnSizeChanged")(arenaPet.widgets.healthBar)
         end
     end
 end
 
--- local function RemoveInitialAttribute(header)
---     header:SetAttribute("_initialAttribute-refreshUnitChange", nil)
--- end
-
--- local function SetInitialAttribute(header, relativeTo)
---     header:SetAttribute("_initialAttribute-refreshUnitChange", [[
-
---     ]])
--- end
-
 local function RaidFrame_UpdateLayout(layout, which)
-    -- visibility
+
     if Cell.vars.groupType ~= "raid" or Cell.vars.isHidden then
         UnregisterAttributeDriver(raidFrame, "state-visibility")
         raidFrame:Hide()
+
         return
     else
         RegisterAttributeDriver(raidFrame, "state-visibility", "show")
     end
 
-    -- update
     layout = CellDB["layouts"][layout]
 
-    -- arena pets
     if Cell.vars.inBattleground == 5 and layout["pet"]["partyEnabled"] and not layout["pet"]["partyDetached"] then
         for i, arenaPet in ipairs(arenaPetButtons) do
             RegisterAttributeDriver(arenaPet, "state-visibility", "[@raidpet"..i..", exists] show;hide")
@@ -370,9 +279,9 @@ local function RaidFrame_UpdateLayout(layout, which)
         local petSpacingX = layout["pet"]["sameArrangementAsMain"] and unitSpacingX or P.Scale(layout["pet"]["spacingX"])
         local petSpacingY = layout["pet"]["sameArrangementAsMain"] and unitSpacingY or P.Scale(layout["pet"]["spacingY"])
 
-        -- arena pets
         for k in ipairs(arenaPetButtons) do
             arenaPetButtons[k]:ClearAllPoints()
+
             if k == 1 then
                 arenaPetButtons[k]:SetPoint(point, npcFrameAnchor)
             else
@@ -386,6 +295,7 @@ local function RaidFrame_UpdateLayout(layout, which)
     end
 
     local shownGroups = {}
+
     for i, isShown in ipairs(layout["groupFilter"]) do
         if isShown then
             UpdateHeader(separatedHeaders[i], layout, which)
@@ -419,18 +329,16 @@ local function RaidFrame_UpdateLayout(layout, which)
                 combinedHeader:SetAttribute("maxColumns", layout["main"]["maxColumns"])
             end
 
-            --! force update unitbutton's point
             for _, b in ipairs(combinedHeader) do
                 b:ClearAllPoints()
             end
 
             combinedHeader:SetAttribute("unitsPerColumn", layout["main"]["unitsPerColumn"])
             combinedHeader:SetPoint(point)
-
             raidFrame:SetAttribute("spacing", groupSpacing)
             raidFrame:SetAttribute("orientation", layout["main"]["orientation"])
             raidFrame:SetAttribute("anchor", layout["main"]["anchor"])
-            raidFrame:SetAttribute("combineGroups", true) -- NOTE: trigger _onattributechanged to set npcFrameAnchor point!
+            raidFrame:SetAttribute("combineGroups", true) 
         end
 
         if not which or which == "header" or which == "sort" then
@@ -449,7 +357,6 @@ local function RaidFrame_UpdateLayout(layout, which)
         if not which or which == "header" or which == "groupFilter" then
             combinedHeader:SetAttribute("groupFilter", F.TableToString(shownGroups, ","))
         end
-
     else
         if not which or which == "header" or which == "main-arrangement" or which == "rows_columns" or which == "groupSpacing" or which == "groupFilter" then
             for i, group in ipairs(shownGroups) do
@@ -462,10 +369,10 @@ local function RaidFrame_UpdateLayout(layout, which)
                     header:SetAttribute("xOffset", 0)
                     header:SetAttribute("yOffset", unitSpacing)
 
-                    --! force update unitbutton's point
                     for j = 1, 5 do
                         header[j]:ClearAllPoints()
                     end
+
                     header:SetAttribute("unitsPerColumn", 5)
 
                     if i == 1 then
@@ -475,7 +382,7 @@ local function RaidFrame_UpdateLayout(layout, which)
                         local headerCol = i % headersPerRow
                         headerCol = headerCol == 0 and headersPerRow or headerCol
 
-                        if headerCol == 1 then -- first column on each row
+                        if headerCol == 1 then
                             header:SetPoint(point, separatedHeaders[shownGroups[i-headersPerRow]], 0, verticalSpacing)
                         else
                             header:SetPoint(point, separatedHeaders[shownGroups[i-1]], groupAnchorPoint, groupSpacing, 0)
@@ -487,10 +394,10 @@ local function RaidFrame_UpdateLayout(layout, which)
                     header:SetAttribute("xOffset", unitSpacing)
                     header:SetAttribute("yOffset", 0)
 
-                    --! force update unitbutton's point
                     for j = 1, 5 do
                         header[j]:ClearAllPoints()
                     end
+
                     header:SetAttribute("unitsPerColumn", 5)
 
                     if i == 1 then
@@ -500,7 +407,7 @@ local function RaidFrame_UpdateLayout(layout, which)
                         local headerRow = i % headersPerCol
                         headerRow = headerRow == 0 and headersPerCol or headerRow
 
-                        if headerRow == 1 then -- first row on each column
+                        if headerRow == 1 then
                             header:SetPoint(point, separatedHeaders[shownGroups[i-headersPerCol]], point, horizontalSpacing, 0)
                         else
                             header:SetPoint(point, separatedHeaders[shownGroups[i-1]], groupAnchorPoint, 0, groupSpacing)
@@ -512,7 +419,7 @@ local function RaidFrame_UpdateLayout(layout, which)
             raidFrame:SetAttribute("spacing", groupSpacing)
             raidFrame:SetAttribute("orientation", layout["main"]["orientation"])
             raidFrame:SetAttribute("anchor", layout["main"]["anchor"])
-            raidFrame:SetAttribute("combineGroups", false) -- NOTE: trigger _onattributechanged to set npcFrameAnchor point!
+            raidFrame:SetAttribute("combineGroups", false) 
         end
 
         if not which or which == "header" or which == "sort" then
@@ -532,7 +439,6 @@ local function RaidFrame_UpdateLayout(layout, which)
             end
         end
 
-        -- show/hide groups
         if not which or which == "header" or which == "groupFilter" then
             for i = 1, 8 do
                 if layout["groupFilter"][i] then
@@ -544,12 +450,10 @@ local function RaidFrame_UpdateLayout(layout, which)
         end
     end
 
-    -- raid pets
     if not which or strfind(which, "size$") or strfind(which, "power$") or which == "barOrientation" or which == "powerFilter" then
         local width, height = unpack(layout["main"]["size"])
 
         for i, arenaPet in ipairs(arenaPetButtons) do
-            -- NOTE: SetOrientation BEFORE SetPowerSize
             B.SetOrientation(arenaPet, layout["barOrientation"][1], layout["barOrientation"][2])
 
             if layout["pet"]["sameSizeAsMain"] then
@@ -562,18 +466,5 @@ local function RaidFrame_UpdateLayout(layout, which)
         end
     end
 end
+
 Cell.RegisterCallback("UpdateLayout", "RaidFrame_UpdateLayout", RaidFrame_UpdateLayout)
-
--- local function RaidFrame_UpdateVisibility(which)
---     if not which or which == "raid" then
---         UpdateHeadersShowRaidAttribute()
-
---         if CellDB["general"]["showRaid"] then
---             RegisterAttributeDriver(raidFrame, "state-visibility", "show")
---         else
---             UnregisterAttributeDriver(raidFrame, "state-visibility")
---             raidFrame:Hide()
---         end
---     end
--- end
--- Cell.RegisterCallback("UpdateVisibility", "RaidFrame_UpdateVisibility", RaidFrame_UpdateVisibility)

@@ -1,9 +1,6 @@
 -- 简体中文本地化文件
-
 if GetLocale() ~= "zhCN" then return end
-
 local _, addon = ...
-
 addon.L = {
 	["title"] = "WhisperPop",
 	["opt nav general"] = "常规",

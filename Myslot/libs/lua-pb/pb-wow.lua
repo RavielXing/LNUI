@@ -1,21 +1,17 @@
 local ADDONNAME, ADDONSELF = ...
-
 local require = ADDONSELF.luapb.require
-
 local LUAPB_VER = 101000
-
 local mod = require"standardmod"
 
 local function new_backend(name, compile, encode, decode)
 	local backend = {compile = compile, encode = encode, decode = decode, cache = {}}
+
 	return backend
 end
 
 local backend = new_backend(name, mod.compile, mod.encode, mod.decode)
 
 local function load_proto_ast(ast)
-
-	-- compile AST tree into Message definitions
 	local proto = backend.compile(ast)
 
 	return proto

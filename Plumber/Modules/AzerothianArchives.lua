@@ -1,28 +1,23 @@
-
 local _, addon = ...
 local API = addon.API;
 local QuickSlot = addon.QuickSlot;
-
 local IsQuestActive = C_TaskQuest.IsActive;
 local IsOnQuest = C_QuestLog.IsOnQuest;
 local HasOverrideActionBar = HasOverrideActionBar;
 local GetOverrideBarSkin = GetOverrideBarSkin;
 local UnitPowerBarID = UnitPowerBarID;
 local IsFlying = IsFlying;
-
 local GOGGLE_NAME = C_Item.GetItemNameByID(202247);
 local GOGGLE_ITEM_ID = 202247;
 local GOGGLE_SPELL_ID = 398013;
-
 local QUICKSLOT_NAME = "technoscryers";
-
 local QUESTS = {
 	[78820] = 2133,
 	[78931] = 2151,
 	[78616] = 2022,
 };
-
 local QUEST_MAPS = {};
+
 for _, uiMapID in pairs(QUESTS) do
 	table.insert(QUEST_MAPS, uiMapID);
 end
@@ -31,19 +26,23 @@ local ZoneTriggerModule;
 local EL = CreateFrame("Frame");
 
 function EL:ShouldShowQuickSlot()
+
 	if IsFlying() then
 		return false
 	end
+
 	return not ((HasOverrideActionBar() and GetOverrideBarSkin() == 534041) or (UnitPowerBarID("player") == 659))
 end
 
 function EL:StopZoneTrigger()
+
 	if ZoneTriggerModule then
 		ZoneTriggerModule:SetEnabled(false);
 	end
 end
 
 function EL:SetupZoneTrigger(maps)
+
 	if not ZoneTriggerModule then
 		local module = API.CreateZoneTriggeredModule("azarchives");
 		ZoneTriggerModule = module;
@@ -66,7 +65,6 @@ function EL:SetupZoneTrigger(maps)
 end
 
 function EL:SearchQuests()
-
 	local maps = {};
 
 	for questID, uiMapID in pairs(QUESTS) do
@@ -83,6 +81,7 @@ function EL:SearchQuests()
 end
 
 function EL:ListenEvents(state)
+
 	if state then
 		self:RegisterEvent("QUEST_ACCEPTED");
 		self:RegisterEvent("QUEST_REMOVED");
@@ -101,9 +100,11 @@ end
 
 local function CheckFlying_OnUpdate(self, elapsed)
 	self.t = self.t + elapsed;
+
 	if self.t > 0.5 then
 		self.t = 0;
 		local isFlying = IsFlying();
+
 		if isFlying ~= self.isFlying then
 			self.isFlying = isFlying;
 			self:UpdateQuickSlot();
@@ -112,6 +113,7 @@ local function CheckFlying_OnUpdate(self, elapsed)
 end
 
 function EL:SetCheckFlying(state)
+
 	if state then
 		self.t = 0;
 		self.isFlying = nil;
@@ -154,12 +156,15 @@ local QUICKSLOT_DATA = {
 };
 
 function EL:UpdateQuickSlot()
+
 	if self:ShouldShowQuickSlot() then
 		QuickSlot:SetButtonData(QUICKSLOT_DATA);
 		QuickSlot:ShowUI();
+
 		if not GOGGLE_NAME then
 			GOGGLE_NAME = C_Item.GetItemNameByID(202247);
 		end
+
 		local itemName = GOGGLE_NAME or "Technoscryers";
 		QuickSlot:SetHeaderText(itemName, true);
 		QuickSlot:SetDefaultHeaderText(itemName);
@@ -169,27 +174,27 @@ function EL:UpdateQuickSlot()
 end
 
 function EL:OnEvent(event, ...)
+
 	if event == "QUEST_ACCEPTED" then
 		local questID = ...
+
 		if questID and QUESTS[questID] then
 			self:UpdateQuest()
 		end
-
 	elseif event == "QUEST_REMOVED" then
 		local questID = ...
+
 		if questID and QUESTS[questID] then
 			self:UpdateQuest();
-
 		end
-
 	elseif event == "UPDATE_OVERRIDE_ACTIONBAR" or event == "UNIT_POWER_BAR_HIDE" then
 		self:UpdateQuickSlot();
 	end
 end
 
 local function EnableModule(state)
-	if state then
 
+	if state then
 		EL:SetupZoneTrigger();
 		EL:UpdateQuest();
 	else
@@ -197,7 +202,6 @@ local function EnableModule(state)
 		EL:ListenEvents(false);
 	end
 end
-
 do
 	local moduleData = {
 		name = addon.L["ModuleName Technoscryers"],
@@ -209,6 +213,5 @@ do
 		moduleAddedTime = 1706633000,
 		categoryKeys = {"Old"},
 	};
-
 	addon.ControlCenter:AddModule(moduleData);
 end

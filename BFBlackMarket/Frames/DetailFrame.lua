@@ -2,14 +2,12 @@ local BFBM = select(2, ...)
 local L = BFBM.L
 local AF = _G.AbstractFramework
 local LRI = LibStub("LibRealmInfoCN")
-
 local detailFrame
 local LoadData
 
 local function CreateDetailFrame()
     detailFrame = AF.CreateBorderedFrame(BFBMMainFrame, "BFBMDetailFrame", 350, 202)
     AF.SetPoint(detailFrame, "TOPLEFT", BFBMMainFrame, "TOPRIGHT", 5, -70)
-
     detailFrame:SetOnHide(function()
         detailFrame:Hide()
     end)
@@ -18,30 +16,24 @@ local function CreateDetailFrame()
     detailFrame.iconBG = iconBG
     AF.SetPoint(iconBG, "TOPLEFT", detailFrame, "TOPLEFT", 5, -5)
     AF.SetSize(iconBG, 20, 20)
-
     local icon = AF.CreateTexture(detailFrame, nil, nil, "ARTWORK")
     detailFrame.icon = icon
     AF.ApplyDefaultTexCoord(icon)
     AF.SetOnePixelInside(icon, iconBG)
-
     local name = AF.CreateEditBox(detailFrame, nil, 215, 20)
     detailFrame.name = name
     AF.SetPoint(name, "TOPLEFT", iconBG, "TOPRIGHT", 5, 0)
     name:SetNotUserChangable(true)
-
     local id = AF.CreateEditBox(detailFrame, nil, 70, 20)
     detailFrame.id = id
     AF.SetPoint(id, "TOPLEFT", name, "TOPRIGHT", 5, 0)
     id:SetNotUserChangable(true)
-
     local closeBtn = AF.CreateCloseButton(detailFrame, nil, 20, 20)
     AF.SetPoint(closeBtn, "TOPLEFT", id, "TOPRIGHT", 5, 0)
-
     local list = AF.CreateScrollList(detailFrame, nil, 2, 2, 7, 20, 1)
     detailFrame.list = list
     AF.SetPoint(list, "TOPLEFT", iconBG, "BOTTOMLEFT", 0, -5)
     AF.SetPoint(list, "RIGHT", -5, 0)
-
     local status = AF.CreateFontString(detailFrame, nil, "gray")
     detailFrame.status = status
     AF.SetPoint(status, "TOPRIGHT", list, "BOTTOMRIGHT", 0, -5)
@@ -59,21 +51,18 @@ local pool = AF.CreateObjectPool(function()
     local w = AF.CreateBorderedFrame(detailFrame.list.slotFrame, nil, nil, nil, "sheet_normal")
     w:SetOnEnter(W_OnEnter)
     w:SetOnLeave(W_OnLeave)
-
     local server = AF.CreateFontString(w)
     w.server = server
     AF.SetPoint(server, "LEFT", 5, 0)
     server:SetWordWrap(false)
     server:SetJustifyH("LEFT")
     AF.SetWidth(server, 130)
-
     local currBid = AF.CreateFontString(w)
     w.currBid = currBid
     AF.SetPoint(currBid, "LEFT", server, "RIGHT", 5, 0)
     currBid:SetWordWrap(false)
     currBid:SetJustifyH("LEFT")
     AF.SetWidth(currBid, 100)
-
     local lastSeenDate = AF.CreateFontString(w)
     w.lastSeenDate = lastSeenDate
     AF.SetPoint(lastSeenDate, "RIGHT", -5, 0)
@@ -84,16 +73,18 @@ local pool = AF.CreateObjectPool(function()
 end)
 
 local function MergeConnectedRealmData(itemID)
+
     if BFBM_DB.data.items[itemID].lastMerge == BFBM_DB.data.items[itemID].lastUpdate then
         return
     end
-    BFBM_DB.data.items[itemID].lastMerge = BFBM_DB.data.items[itemID].lastUpdate
 
+    BFBM_DB.data.items[itemID].lastMerge = BFBM_DB.data.items[itemID].lastUpdate
     local history = BFBM_DB.data.items[itemID].history
     local merged = {}
 
     for server, ht in pairs(history) do
         local newServer
+
         if AF.IsConnectedRealm(server) then
             newServer = AF.player.realm
         else
@@ -111,11 +102,12 @@ local function MergeConnectedRealmData(itemID)
 end
 
 local function MergeConnectedRealmDataCN(itemID)
+
     if BFBM_DB.data.items[itemID].lastMerge == BFBM_DB.data.items[itemID].lastUpdate then
         return
     end
-    BFBM_DB.data.items[itemID].lastMerge = BFBM_DB.data.items[itemID].lastUpdate
 
+    BFBM_DB.data.items[itemID].lastMerge = BFBM_DB.data.items[itemID].lastUpdate
     local history = BFBM_DB.data.items[itemID].history
     local merged = {}
 
@@ -138,8 +130,10 @@ end
 
 LoadData = function(itemID)
     local t = BFBM_DB.data.items[itemID]
+
     if not t then
         detailFrame:Hide()
+
         return
     end
 
@@ -160,7 +154,6 @@ LoadData = function(itemID)
     end
 
     pool:ReleaseAll()
-
     local today = AF.GetDateString()
     local count = 0
 
@@ -172,19 +165,17 @@ LoadData = function(itemID)
 
     for server, st in pairs(t.history) do
         local lastSeenDate, lastSeenInfo = AF.GetMaxKeyValue(st)
-
         local _, lastBid = AF.GetMaxKeyValue(lastSeenInfo.bids)
         lastBid = lastSeenInfo.finalBid or lastBid
-
         local w = pool:Acquire()
         w.server:SetText(server .. (LRI.HasConnectedRealm(server) and "*" or ""))
         w.currBid:SetText(AF.FormatMoney(lastBid, nil, true, true))
         w.lastSeenDate:SetText(AF.FormatTime(AF.GetDateSeconds(lastSeenDate), "%Y/%m/%d"))
-
         w.sortKey2 = lastSeenDate
 
         if lastSeenDate == today then
             count = count + 1
+
             if server == AF.player.realm then
                 w.sortKey1 = 2
                 w.server:SetTextColor(AF.GetColorRGB("softlime"))
@@ -208,18 +199,20 @@ LoadData = function(itemID)
     AF.Sort(widgets, "sortKey1", "descending", "sortKey2", "descending")
     detailFrame.list:SetWidgets(widgets)
     detailFrame.status:SetText(L["Available on %s servers"]:format(count))
-
     detailFrame:Show()
 end
 
 function BFBM.ShowDetailFrame(itemID)
+
     if not detailFrame then
         CreateDetailFrame()
     end
+
     LoadData(itemID)
 end
 
 AF.RegisterCallback("BFBM_ITEM_HISTORY_UPDATE", function(_, server, lastUpdate, itemID)
+
     if detailFrame and detailFrame:IsShown() and detailFrame.itemID == itemID then
         LoadData(itemID)
     end

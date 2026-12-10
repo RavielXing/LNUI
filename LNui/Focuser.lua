@@ -1,5 +1,4 @@
 U1PLUG["Focuser"] = function()
-
 local modifier = "shift"
 local mouseButton = "1"
 
@@ -8,6 +7,7 @@ local function SetFocusHotkey(frame)
 end
 
 local function CreateFrame_Hook(type, name, parent, template)
+
 	if template == "SecureUnitButtonTemplate" and name and not InCombatLockdown() then
 		local frame = _G[name]
 		if frame then SetFocusHotkey(frame) end
@@ -15,13 +15,11 @@ local function CreateFrame_Hook(type, name, parent, template)
 end
 
 hooksecurefunc("CreateFrame", CreateFrame_Hook)
-
 local f = CreateFrame("CheckButton", "FocuserButton", UIParent, "SecureActionButtonTemplate")
 f:SetAttribute("type1","macro")
 f:SetAttribute("macrotext","/focus mouseover")
 f:RegisterForClicks("AnyDown", "AnyUp")
 SetOverrideBindingClick(FocuserButton,true,modifier.."-BUTTON"..mouseButton,"FocuserButton")
-
 local duf = {
 	PlayerFrame,
 	PetFrame,
@@ -90,5 +88,4 @@ for i, frame in pairs(duf) do
         SetFocusHotkey(frame)
     end
 end
-
 end

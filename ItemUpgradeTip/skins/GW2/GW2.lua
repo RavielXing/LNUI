@@ -45,29 +45,33 @@ local skinners = {
     EditBox = function(frame)
         GW.SkinTextBox(frame.Middle, frame.Left, frame.Right)
     end,
+
     ScrollArea = function(frame)
         GW.HandleTrimScrollBar(frame.ScrollBar)
         GW.HandleScrollControls(frame, "ScrollBar")
-
         hooksecurefunc(frame.ScrollBox, "Update", GW.HandleItemListScrollBoxHover)
-
         GW.HandleItemListScrollBoxHover(frame.ScrollBox)
     end,
+
     ContainerFrame = function(frame)
         SkinContainerFrame(frame)
     end,
+
     NavBar = function(frame)
         GW.HandleSrollBoxHeaders(frame)
     end,
+
     NavBarButton = function(frame)
         frame:GwStripTextures()
         local r = {frame:GetRegions()}
+
         for _, c in pairs(r) do
             if c:GetObjectType() == "FontString" then
                 c:SetTextColor(1, 1, 1, 1)
                 c:SetShadowOffset(0, 0)
             end
         end
+
         frame.tex = frame:CreateTexture(nil, "BACKGROUND")
         frame.tex:SetPoint("LEFT", frame, "LEFT")
         frame.tex:SetPoint("TOP", frame, "TOP")
@@ -76,6 +80,7 @@ local skinners = {
         frame.tex:SetTexture("Interface/AddOns/GW2_UI/textures/uistuff/buttonlightInner.png")
         frame.tex:SetAlpha(1)
     end,
+
     InsetFrame = function(frame)
         frame:Hide()
     end,
@@ -83,6 +88,7 @@ local skinners = {
 
 local function SkinFrame(details)
     local func = skinners[details.frameType]
+
     if func then
         func(details.frame, details.extraInfo)
     end

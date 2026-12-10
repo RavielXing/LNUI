@@ -1,15 +1,14 @@
 local AF = select(2, ...)
-
 local tinsert, tremove, tsort = table.insert, table.remove, table.sort
 local cos, PI = math.cos, math.pi
 local type, next, wipe = type, next, wipe
 local UnpackColor = AF.UnpackColor
-
 local AF_ColorCurveMixin = {}
 
 function AF.CreateColorCurve()
     local curve = CreateFromMixins(AF_ColorCurveMixin)
     curve:Init()
+
     return curve
 end
 
@@ -34,6 +33,7 @@ local function AddPoint(self, x, y, skipSort)
     for _, point in next, self.points do
         if point.x == x then
             point.r, point.g, point.b, point.a = r, g, b, a
+
             return
         end
     end
@@ -50,6 +50,7 @@ function AF_ColorCurveMixin:AddPoint(x, y)
 end
 
 function AF_ColorCurveMixin:RemovePoint(index)
+
     if self.points[index] then
         tremove(self.points, index)
     end
@@ -57,9 +58,11 @@ end
 
 function AF_ColorCurveMixin:SetPoints(points)
     wipe(self.points)
+
     for _, point in next, points do
         AddPoint(self, point[1], point[2], true)
     end
+
     tsort(self.points, ComparePoints)
 end
 
@@ -83,6 +86,7 @@ local function EvaluateLinear(self, x)
 
     if n == 0 then
         result[1], result[2], result[3], result[4] = 0, 0, 0, 0
+
         return result
     end
 
@@ -90,6 +94,7 @@ local function EvaluateLinear(self, x)
 
     if n == 1 then
         result[1], result[2], result[3], result[4] = first.r, first.g, first.b, first.a or 1
+
         return result
     end
 
@@ -97,11 +102,13 @@ local function EvaluateLinear(self, x)
 
     if x <= first.x then
         result[1], result[2], result[3], result[4] = first.r, first.g, first.b, first.a or 1
+
         return result
     end
 
     if x >= last.x then
         result[1], result[2], result[3], result[4] = last.r, last.g, last.b, last.a or 1
+
         return result
     end
 
@@ -116,11 +123,13 @@ local function EvaluateLinear(self, x)
             result[2] = p1.g + (p2.g - p1.g) * t
             result[3] = p1.b + (p2.b - p1.b) * t
             result[4] = a1 + (a2 - a1) * t
+
             return result
         end
     end
 
     result[1], result[2], result[3], result[4] = 0, 0, 0, 0
+
     return result
 end
 
@@ -132,6 +141,7 @@ local function EvaluateStep(self, x)
 
     if n == 0 then
         result[1], result[2], result[3], result[4] = 0, 0, 0, 0
+
         return result
     end
 
@@ -139,6 +149,7 @@ local function EvaluateStep(self, x)
 
     if n == 1 or x <= first.x then
         result[1], result[2], result[3], result[4] = first.r, first.g, first.b, first.a or 1
+
         return result
     end
 
@@ -146,6 +157,7 @@ local function EvaluateStep(self, x)
 
     if x >= last.x then
         result[1], result[2], result[3], result[4] = last.r, last.g, last.b, last.a or 1
+
         return result
     end
 
@@ -155,11 +167,13 @@ local function EvaluateStep(self, x)
 
         if x >= p1.x and x < p2.x then
             result[1], result[2], result[3], result[4] = p1.r, p1.g, p1.b, p1.a or 1
+
             return result
         end
     end
 
     result[1], result[2], result[3], result[4] = last.r, last.g, last.b, last.a or 1
+
     return result
 end
 
@@ -171,6 +185,7 @@ local function EvaluateCosine(self, x)
 
     if n == 0 then
         result[1], result[2], result[3], result[4] = 0, 0, 0, 0
+
         return result
     end
 
@@ -178,6 +193,7 @@ local function EvaluateCosine(self, x)
 
     if n == 1 then
         result[1], result[2], result[3], result[4] = first.r, first.g, first.b, first.a or 1
+
         return result
     end
 
@@ -185,11 +201,13 @@ local function EvaluateCosine(self, x)
 
     if x <= first.x then
         result[1], result[2], result[3], result[4] = first.r, first.g, first.b, first.a or 1
+
         return result
     end
 
     if x >= last.x then
         result[1], result[2], result[3], result[4] = last.r, last.g, last.b, last.a or 1
+
         return result
     end
 
@@ -205,11 +223,13 @@ local function EvaluateCosine(self, x)
             result[2] = p1.g + (p2.g - p1.g) * smoothT
             result[3] = p1.b + (p2.b - p1.b) * smoothT
             result[4] = a1 + (a2 - a1) * smoothT
+
             return result
         end
     end
 
     result[1], result[2], result[3], result[4] = 0, 0, 0, 0
+
     return result
 end
 
@@ -221,6 +241,7 @@ local function EvaluateCubic(self, x)
 
     if n == 0 then
         result[1], result[2], result[3], result[4] = 0, 0, 0, 0
+
         return result
     end
 
@@ -234,11 +255,13 @@ local function EvaluateCubic(self, x)
 
     if x <= first.x then
         result[1], result[2], result[3], result[4] = first.r, first.g, first.b, first.a or 1
+
         return result
     end
 
     if x >= last.x then
         result[1], result[2], result[3], result[4] = last.r, last.g, last.b, last.a or 1
+
         return result
     end
 
@@ -249,21 +272,19 @@ local function EvaluateCubic(self, x)
         if x >= p1.x and x <= p2.x then
             local p0 = points[i - 1]
             local p3 = points[i + 2]
-
             local t = (x - p1.x) / (p2.x - p1.x)
             local t2 = t * t
             local t3 = t2 * t
-
             local c0 = -0.5 * t3 + t2 - 0.5 * t
             local c1 = 1.5 * t3 - 2.5 * t2 + 1
             local c2 = -1.5 * t3 + 2 * t2 + 0.5 * t
             local c3 = 0.5 * t3 - 0.5 * t2
-
             local a0, a1, a2, a3 = p0.a or 1, p1.a or 1, p2.a or 1, p3.a or 1
             result[1] = p0.r * c0 + p1.r * c1 + p2.r * c2 + p3.r * c3
             result[2] = p0.g * c0 + p1.g * c1 + p2.g * c2 + p3.g * c3
             result[3] = p0.b * c0 + p1.b * c1 + p2.b * c2 + p3.b * c3
             result[4] = a0 * c0 + a1 * c1 + a2 * c2 + a3 * c3
+
             return result
         end
     end
@@ -281,6 +302,7 @@ local evaluateFunctions = {
 function AF_ColorCurveMixin:SetType(curveType)
     curveType = curveType and curveType:lower() or "linear"
     local evaluateFunc = evaluateFunctions[curveType]
+
     if evaluateFunc then
         self.type = curveType
         self.Evaluate = evaluateFunc
@@ -301,16 +323,18 @@ if C_CurveUtil then
     local LuaCurveType = Enum.LuaCurveType
 
     local function GetTypeValue(curveType)
+
         if type(curveType) ~= "string" then
             return LuaCurveType.Linear
         end
+
         return LuaCurveType[AF.UpperFirst(curveType)] or LuaCurveType.Linear
     end
 
     function AF.CreateBlizzardColorCurve(points, curveType)
         local curve = CreateColorCurve()
-
         curve:SetType(GetTypeValue(curveType))
+
         for _, point in next, points do
             if type(point.color) == "string" then
                 curve:AddPoint(point.position, CreateColor(AF.GetColorRGB(point.color)))
@@ -327,6 +351,7 @@ if C_CurveUtil then
         alphaCurve:SetType(LuaCurveType.Step)
         alphaCurve:AddPoint(0, 1)
         alphaCurve:AddPoint(1, 0)
+
         return alphaCurve
     end
 
@@ -335,6 +360,7 @@ if C_CurveUtil then
         alphaCurve:SetType(LuaCurveType.Step)
         alphaCurve:AddPoint(0, 0)
         alphaCurve:AddPoint(0.00000000000001, 1)
+
         return alphaCurve
     end
 
@@ -345,6 +371,7 @@ if C_CurveUtil then
         alphaCurve:AddPoint(0.0000001, 1)
         alphaCurve:AddPoint(0.9999999, 1)
         alphaCurve:AddPoint(1, 0)
+
         return alphaCurve
     end
 end

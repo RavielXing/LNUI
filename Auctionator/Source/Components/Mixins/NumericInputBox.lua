@@ -1,6 +1,7 @@
 AuctionatorConfigNumericInputMixin = {}
 
 function AuctionatorConfigNumericInputMixin:OnLoad()
+
   if self.labelText ~= nil then
     self.InputBox.Label:SetText(self.labelText)
   end

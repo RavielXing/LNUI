@@ -1,16 +1,10 @@
-
 local ADDON_NAME, ns = ...
 local L = ns.locale
-
 local Rare = ns.node.Rare
 local Safari = ns.node.Safari
-
 local Transmog = ns.reward.Transmog
-
 local POI = ns.poi.POI
-
 local map = ns.Map({id = 106, settings = true})
-
 map.nodes[14805460] = Rare({
     id = 22060,
     rewards = {
@@ -19,7 +13,6 @@ map.nodes[14805460] = Rare({
         Transmog({item = 31264, type = L['cloth']})
     }
 })
-
 map.nodes[56606440] = Safari.InfectedFawn({
     pois = {
         POI({
@@ -28,7 +21,6 @@ map.nodes[56606440] = Safari.InfectedFawn({
         })
     }
 })
-
 map.nodes[56606440] = Safari.InfectedSquirrel({
     pois = {
         POI({
@@ -37,7 +29,6 @@ map.nodes[56606440] = Safari.InfectedSquirrel({
         })
     }
 })
-
 map.nodes[49405560] = Safari.RavagerHatchling({
     pois = {
         POI({
@@ -71,7 +62,6 @@ map.nodes[49405560] = Safari.RavagerHatchling({
         })
     }
 })
-
 map.nodes[28806000] = Safari.Skunk({
     pois = {
         POI({

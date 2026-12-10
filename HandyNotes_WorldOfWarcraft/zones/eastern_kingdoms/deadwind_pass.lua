@@ -1,13 +1,8 @@
-
 local ADDON_NAME, ns = ...
 local Map = ns.Map
-
 local Safari = ns.node.Safari
-
 local POI = ns.poi.POI
-
 local map = Map({id = 42, settings = true})
-
 map.nodes[46007140] = Safari.RestlessShadeling({
     pois = {
         POI({

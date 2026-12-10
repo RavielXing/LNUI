@@ -1,14 +1,12 @@
 local function SelectOwnItem(itemLocation)
+
   if not itemLocation:IsValid() or not C_AuctionHouse.IsSellItemValid(itemLocation) then
     return
   end
 
-  -- Deselect any items in the "Sell" tab
   AuctionHouseFrame.ItemSellFrame:SetItem(nil, nil, false)
   AuctionHouseFrame.CommoditiesSellFrame:SetItem(nil, nil, false)
-
   AuctionatorTabs_Selling:Click()
-
   local itemLink = C_Item.GetItemLink(itemLocation)
   AuctionatorBagCacheFrame:CacheLinkInfo(itemLink, function()
     local info = Auctionator.Groups.Utilities.ToPostingItem(AuctionatorBagCacheFrame:GetByLinkInstant(itemLink, true))

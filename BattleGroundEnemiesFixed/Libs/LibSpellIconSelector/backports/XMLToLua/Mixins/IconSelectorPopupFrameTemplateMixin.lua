@@ -1,11 +1,6 @@
 local AddonName, Data = ...
-
-
 Data.Mixins = Data.Mixins or {}
-
-
 local IconSelectorPopupFrameTemplateMixin = {};
-
 local ValidIconSelectorCursorTypes = {
 	"item",
 	"spell",
@@ -13,16 +8,16 @@ local ValidIconSelectorCursorTypes = {
 	"battlepet",
 	"macro"
 };
-
 local IconSelectorPopupFramesShown = 0;
 
 function IconSelectorPopupFrameTemplateMixin:OnLoad()
+
 	local function IconButtonInitializer(button, selectionIndex, icon)
 		button:SetIconTexture(icon);
 	end
+
 	self.IconSelector:SetSetupCallback(IconButtonInitializer);
 	self.IconSelector:AdjustScrollBarOffsets(0, 18, -1);
-
 	self.BorderBox.OkayButton:SetScript("OnClick", function()
 		PlaySound(SOUNDKIT.GS_TITLE_OPTION_OK);
 		self:OkayButton_OnClick();
@@ -36,19 +31,15 @@ function IconSelectorPopupFrameTemplateMixin:OnLoad()
 	self.BorderBox.EditBoxHeaderText:SetText(self.editBoxHeaderText);
 end
 
-
 function IconSelectorPopupFrameTemplateMixin:OnShow()
 	IconSelectorPopupFramesShown = IconSelectorPopupFramesShown + 1;
-
 	self.BorderBox.SelectedIconArea.SelectedIconButton:SetIconSelector(self);
 	self.BorderBox.IconSelectorEditBox:SetIconSelector(self);
 end
 
-
 function IconSelectorPopupFrameTemplateMixin:OnHide()
 	IconSelectorPopupFramesShown = IconSelectorPopupFramesShown - 1;
 end
-
 
 function IconSelectorPopupFrameTemplateMixin:Update()
 end
@@ -56,16 +47,16 @@ end
 function IconSelectorPopupFrameTemplateMixin:OnEvent(event, ...)
 end
 
-
 function IconSelectorPopupFrameTemplateMixin:SetIconFromMouse()
 	local cursorType, ID = GetCursorInfo();
+
 	for _, validType in ipairs(ValidIconSelectorCursorTypes) do
 		if ( cursorType == validType ) then
 			local icon;
+
 			if ( cursorType == "item" ) then
 				icon = GetItemInfo and select(10, GetItemInfo(ID)) or C_Item and C_Item.GetItemInfo and select(10, C_Item.GetItemInfo(ID));
 			elseif ( cursorType == "spell" ) then
-				
 				local spellID = select(4, GetCursorInfo());
 				icon = GetSpellInfo and select(3, GetSpellInfo(spellID)) or C_Spell and C_Spell.GetSpellInfo and C_Spell.GetSpellInfo(spellID) and C_Spell.GetSpellInfo(spellID).iconID;
 			elseif ( cursorType == "mount" ) then
@@ -92,6 +83,7 @@ function IconSelectorPopupFrameTemplateMixin:SetIconFromMouse()
 end
 
 function IconSelectorPopupFrameTemplateMixin:SetSelectedIconText()
+
 	if ( self:GetSelectedIndex() ) then
 		self.BorderBox.SelectedIconArea.SelectedIconText.SelectedIconHeader:SetText(ICON_SELECTION_TITLE_CURRENT);
 		self.BorderBox.SelectedIconArea.SelectedIconText.SelectedIconDescription:SetText(ICON_SELECTION_CLICK);
@@ -103,11 +95,9 @@ function IconSelectorPopupFrameTemplateMixin:SetSelectedIconText()
 	self.BorderBox.SelectedIconArea.SelectedIconText:Layout();
 end
 
-
 function IconSelectorPopupFrameTemplateMixin:OkayButton_OnClick()
 	self:Hide();
 end
-
 
 function IconSelectorPopupFrameTemplateMixin:CancelButton_OnClick()
 	self:Hide();

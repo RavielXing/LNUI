@@ -1,9 +1,7 @@
-
 local addonTable = select(2, ...)
 
 function addonTable.Search.GetBaseInfo(cacheData)
   local info = {}
-
   info.itemLink = cacheData.itemLink
   info.itemID = cacheData.itemID
   info.quality = cacheData.quality or 0

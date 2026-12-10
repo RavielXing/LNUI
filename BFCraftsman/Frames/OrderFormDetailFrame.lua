@@ -1,35 +1,38 @@
 local BFC = select(2, ...)
 local L = BFC.L
 local AF = _G.AbstractFramework
-
 local detailFrame
 local checkTimer
 local FRAME_HEIGHT = 210
-
 local SendChatMessage = SendChatMessage
 local GetTradeSkillDisplayName = C_TradeSkillUI.GetTradeSkillDisplayName
 local GetRecipeInfo = C_TradeSkillUI.GetRecipeInfo
 local RECRAFT = "(" .. strlower(_G.PROFESSIONS_CRAFTING_RECRAFT) .. ")"
-
 local formatter = {
     p = function()
         return GetTradeSkillDisplayName(detailFrame.professionID) or ""
     end,
+
     f = function()
         local craftingFee = BFC_DB.list[detailFrame.id].craftingFee
+
         return craftingFee and craftingFee .. "g" or ""
     end,
+
     r = function()
         local info = GetRecipeInfo(detailFrame.recipeID)
         local link = info and info.hyperlink or ""
+
         if ProfessionsCustomerOrdersFrame.Form.order.isRecraft then
             return link .. RECRAFT
         else
             return link
         end
     end,
+
     c = function()
         local name = BFC_DB.list[detailFrame.id].name
+
         return name and AF.ToShortName(name) or ""
     end,
 }
@@ -38,23 +41,25 @@ local function SendTemplateWhisper()
     local msg = BFC_DB.whisperTemplate:gsub("%[(%w)%]", function(s)
         return formatter[s] and formatter[s]() or ""
     end)
+
     SendChatMessage("[" .. L["BFC"] ..  "] " .. msg, "WHISPER", nil, BFC_DB.list[detailFrame.id].name)
 end
 
 local function GetCraftersOnMyServer(t)
     if not t then return end
     local craftersOnMyServer = {}
+
     for _, crafter in pairs(t) do
         if AF.IsConnectedRealm(crafter[1]) then
             tinsert(craftersOnMyServer, crafter)
         end
     end
+
     return craftersOnMyServer
 end
 
 local crafterPanePool = AF.CreateObjectPool(function()
     local f = AF.CreateFrame(detailFrame, nil, nil, 20)
-
     local b = AF.CreateButton(f, nil, "green", 20, 20)
     f.b = b
     b:SetTexture(AF.GetIcon("ArrowLeft1"))
@@ -62,6 +67,7 @@ local crafterPanePool = AF.CreateObjectPool(function()
     b:SetClickSound("bell")
     b:SetOnClick(function()
         local t = BFC_DB.list[detailFrame.id]
+
         if t then
             ProfessionsCustomerOrdersFrame.Form.OrderRecipientDropdown:Increment()
             ProfessionsCustomerOrdersFrame.Form.OrderRecipientDropdown:Increment()
@@ -101,11 +107,13 @@ local function ShowCrafters(crafters)
         for i, f in pairs(widgets) do
             AF.ClearPoints(f)
             AF.SetPoint(f, "RIGHT", -5, 0)
+
             if i == 1 then
                 AF.SetPoint(f, "TOPLEFT", detailFrame.separator, "BOTTOMLEFT", 0, -5)
             else
                 AF.SetPoint(f, "TOPLEFT", widgets[i - 1], "BOTTOMLEFT", 0, -5)
             end
+
             f:Show()
         end
 
@@ -129,7 +137,6 @@ local function CreateDetailFrame()
     AF.SetPoint(detailFrame, "TOPLEFT", BFCOrderFormListFrame, "TOPRIGHT", 5, 0)
     detailFrame:SetMovable(false)
     detailFrame:SetTitleJustify("LEFT")
-
     detailFrame:SetOnHide(function()
         detailFrame:Hide()
         AF.SetHeight(detailFrame, FRAME_HEIGHT)
@@ -139,17 +146,16 @@ local function CreateDetailFrame()
     AF.SetPoint(nameEditBox, "TOPLEFT", detailFrame, 5, -5)
     AF.SetPoint(nameEditBox, "TOPRIGHT", detailFrame, -5, -5)
     nameEditBox:SetNotUserChangable(true)
-
     local taglineEditBox = AF.CreateScrollEditBox(detailFrame, nil, nil, nil, 100)
     AF.SetPoint(taglineEditBox, "TOPLEFT", nameEditBox, "BOTTOMLEFT", 0, -5)
     AF.SetPoint(taglineEditBox, "TOPRIGHT", nameEditBox, "BOTTOMRIGHT", 0, -5)
     taglineEditBox:SetNotUserChangable(true)
-
     local sendWhisperButton = AF.CreateButton(detailFrame, L["Send Whisper"], {"static", "sheet_cell_highlight"}, nil, 20)
     detailFrame.sendWhisperButton = sendWhisperButton
     AF.SetPoint(sendWhisperButton, "TOPLEFT", taglineEditBox, "BOTTOMLEFT", 0, -5)
     AF.SetPoint(sendWhisperButton, "TOPRIGHT", taglineEditBox, "BOTTOMRIGHT", 0, -5)
     sendWhisperButton:SetOnClick(function()
+
         if BFC_DB.list[detailFrame.id] then
             BFC.SendWhisper(BFC_DB.list[detailFrame.id].name)
         end
@@ -166,17 +172,18 @@ local function CreateDetailFrame()
         templateWhisperButton.timer = C_Timer.NewTicker(1, function()
             templateWhisperButton.countdown = templateWhisperButton.countdown - 1
             templateWhisperButton:SetText(templateWhisperButton.countdown)
+
             if templateWhisperButton.countdown <= 0 then
                 templateWhisperButton:SetText(L["Template Whisper"])
                 templateWhisperButton.timer = nil
                 templateWhisperButton:SetEnabled(not (AF.IsEmpty(detailFrame.crafters) or AF.IsBlank(BFC_DB.whisperTemplate)))
             end
         end, 5)
-
         SendTemplateWhisper()
     end)
 
     function templateWhisperButton:Reset()
+
         if self.timer then
             self.timer:Cancel()
             self.timer = nil
@@ -190,6 +197,7 @@ local function CreateDetailFrame()
     AF.SetPoint(checkButton, "TOPLEFT", templateWhisperButton, "BOTTOMLEFT", 0, -5)
     AF.SetPoint(checkButton, "TOPRIGHT", templateWhisperButton, "BOTTOMRIGHT", 0, -5)
     checkButton:SetOnClick(function()
+
         if not IsAltKeyDown() and detailFrame.isChecking then
             return
         end
@@ -198,12 +206,12 @@ local function CreateDetailFrame()
         checkButton:SetText(L["Checking..."])
         checkButton:SetColor("yellow")
         if checkTimer then checkTimer:Cancel() end
-
         checkTimer = C_Timer.NewTimer(5, function()
             checkButton:SetText(L["Timeout"])
             checkButton:SetColor("red")
             detailFrame.isChecking = nil
         end)
+
         BFC.CheckCanCraft(detailFrame.id, detailFrame.recipeID)
     end)
 
@@ -219,27 +227,26 @@ local function CreateDetailFrame()
 
         if not BFC_DB.list[id] then
             detailFrame:Hide()
+
             return
         end
 
         separator:Hide()
         crafterPanePool:ReleaseAll()
         AF.SetHeight(detailFrame, FRAME_HEIGHT)
-
         detailFrame.id = id
         detailFrame.recipeID = BFC.GetOrderRecipeID()
         detailFrame.professionID = BFC.GetOrderProfessionID()
         detailFrame.crafters = GetCraftersOnMyServer(BFC_DB.list[id].recipes[detailFrame.recipeID])
-
         nameEditBox:SetText(BFC_DB.list[id].name)
         nameEditBox:SetTextColor(AF.GetClassColor(BFC_DB.list[id].class))
         nameEditBox:SetCursorPosition(0)
-
         taglineEditBox:SetText(BFC_DB.list[id].tagline or "")
 
         if not AF.IsEmpty(detailFrame.crafters) then
             checkButton:SetText(L["Can Craft"])
             checkButton:SetColor("green")
+
             if not templateWhisperButton.timer then
                 templateWhisperButton:SetEnabled(not AF.IsBlank(BFC_DB.whisperTemplate))
             end
@@ -259,12 +266,12 @@ function BFC.NotifyCanCraft(id, recipeID, crafters)
     if not (detailFrame and detailFrame.id == id) then return end
     if checkTimer then checkTimer:Cancel() end
     detailFrame.isChecking = nil
-
     detailFrame.crafters = GetCraftersOnMyServer(crafters)
 
     if not AF.IsEmpty(detailFrame.crafters) then
         detailFrame.checkButton:SetText(L["Can Craft"])
         detailFrame.checkButton:SetColor("green")
+
         if not detailFrame.templateWhisperButton.timer then
             detailFrame.templateWhisperButton:SetEnabled(not AF.IsBlank(BFC_DB.whisperTemplate))
         end
@@ -280,9 +287,11 @@ function BFC.NotifyCanCraft(id, recipeID, crafters)
 end
 
 function BFC.ShowOrderFormDetailFrame(id)
+
     if not detailFrame then
         CreateDetailFrame()
     end
+
     detailFrame:Load(id)
     detailFrame:Show()
 end

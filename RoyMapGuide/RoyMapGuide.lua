@@ -1,22 +1,27 @@
 local addonName, ns = ...
 local L = ns.L
-
 do
     local function ApplyScale()
         if not RoyMapGuideDB then return end
+
         if not RoyMapGuideDB.isMapScale then
             if WorldMapFrame:GetScale() ~= 1 then
                 WorldMapFrame:SetScale(1)
             end
+
             return
         end
+
         if WorldMapFrame:IsMaximized() then
             if WorldMapFrame:GetScale() ~= 1 then
                 WorldMapFrame:SetScale(1)
             end
+
             return
         end
+
         local scale = RoyMapGuideDB.mapScaleLevel or 1.0
+
         if WorldMapFrame:GetScale() ~= scale then
             WorldMapFrame:SetScale(scale)
         end
@@ -31,7 +36,6 @@ do
         C_Timer.After(0, ApplyScale)
     end)
 end
-
 do
     local frame = nil
     local mapIDText = nil
@@ -65,6 +69,7 @@ do
         if not mapIDText or not RoyMapGuideDB or not RoyMapGuideDB.isMapID then return end
         local mapID = WorldMapFrame:GetMapID()
         local newStr = mapID and (L["地图ID: "] .. mapID) or ""
+
         if newStr ~= lastMapIDStr then
             lastMapIDStr = newStr
             mapIDText:SetText(newStr)
@@ -105,6 +110,7 @@ do
 
     function ns.OnMapInfoChanged()
         if not RoyMapGuideDB then return end
+
         if RoyMapGuideDB.isMapID then
             if WorldMapFrame:IsShown() then EnableMapID() end
         else
@@ -127,16 +133,21 @@ do
         WorldMapFrame:HookScript("OnShow", function()
             if RoyMapGuideDB and RoyMapGuideDB.isMapID then EnableMapID() end
         end)
+
         WorldMapFrame:HookScript("OnHide", function()
             lastMapIDStr = ""
         end)
+
         hooksecurefunc(WorldMapFrame, "OnMapChanged", function()
+
             if RoyMapGuideDB and RoyMapGuideDB.isMapID and WorldMapFrame:IsShown() then
                 lastMapIDStr = ""
                 UpdateMapID()
             end
         end)
+
         UpdateIDColor()
+
         if RoyMapGuideDB and RoyMapGuideDB.isMapID then
             C_Timer.After(1, function()
                 if WorldMapFrame:IsShown() then EnableMapID() end
@@ -144,12 +155,10 @@ do
         end
     end)
 end
-
 do
     local PLAYER_INTERVAL = 0.3
     local WATCHDOG_INTERVAL = 0.2
     local WATCHDOG_DURATION = 6
-
     local WATCHDOG_TRIGGER_EVENTS = {
         PLAYER_ENTERING_WORLD = true,
         ZONE_CHANGED_NEW_AREA = true,
@@ -157,20 +166,16 @@ do
         PLAYER_CONTROL_GAINED = true,
         PLAYER_MOUNT_DISPLAY_CHANGED = true,
     }
-
     local frame = nil
     local playerText = nil
     local mouseText = nil
-
     local lastPlayerStr = ""
     local lastMouseStr = ""
-
     local playerTicker = nil
     local watchdogTicker = nil
     local mouseTicker = nil
     local watchdogExpireAt = nil
     local watchdogPersistent = false
-
     local cachedCoordsColor = {r = 1, g = 1, b = 1}
     local coordFmt = "%.1f丨%.1f"
 
@@ -185,18 +190,22 @@ do
     local function IsInTravelState()
         local speed = GetUnitSpeed("player")
         local moving = speed and not issecretvalue(speed) and speed > 0
+
         return moving or UnitOnTaxi("player") or IsFlying() or IsFalling()
     end
 
     local function GetNormalizedCursorPosition()
         local sc = WorldMapFrame.ScrollContainer
         if not sc then return nil, nil end
+
         if sc.GetNormalizedCursorPosition then
             local nx, ny = sc:GetNormalizedCursorPosition()
+
             if nx and ny and nx >= 0 and nx <= 1 and ny >= 0 and ny <= 1 then
                 return nx, ny
             end
         end
+
         return nil, nil
     end
 
@@ -205,12 +214,15 @@ do
         local mapID = WorldMapFrame:GetMapID()
         local pos = mapID and C_Map.GetPlayerMapPosition(mapID, "player")
         local newStr = ""
+
         if pos then
             local px, py = pos:GetXY()
+
             if px and py and px ~= 0 then
                 newStr = L["玩家："] .. string.format(coordFmt, px * 100, py * 100)
             end
         end
+
         if newStr ~= lastPlayerStr then
             lastPlayerStr = newStr
             playerText:SetText(newStr)
@@ -220,18 +232,23 @@ do
     local function UpdateMouseCoords()
         if not mouseText or not RoyMapGuideDB or not RoyMapGuideDB.isCoords then return false end
         local nx, ny = GetNormalizedCursorPosition()
+
         if not nx then
             if lastMouseStr ~= "" then
                 lastMouseStr = ""
                 mouseText:SetText("")
             end
+
             return false
         end
+
         local newStr = L["鼠标："] .. string.format(coordFmt, nx * 100, ny * 100)
+
         if newStr ~= lastMouseStr then
             lastMouseStr = newStr
             mouseText:SetText(newStr)
         end
+
         return true
     end
 
@@ -242,26 +259,34 @@ do
         if playerTicker then return end
         StopWatchdog()
         playerTicker = C_Timer.NewTicker(PLAYER_INTERVAL, function()
+
             if not RoyMapGuideDB or not RoyMapGuideDB.isCoords then
                 StopPlayerTicker()
+
                 return
             end
+
             UpdatePlayerCoords()
+
             if not IsInTravelState() then
                 StopPlayerTicker()
+
                 if not watchdogTicker then
                     watchdogExpireAt = GetTime() + WATCHDOG_DURATION
                     watchdogPersistent = false
                     watchdogTicker = C_Timer.NewTicker(WATCHDOG_INTERVAL, function()
                         if playerTicker then StopWatchdog() return end
+
                         if watchdogPersistent then
                             if not IsMounted() then StopWatchdog() return end
                         else
                             if not watchdogExpireAt or GetTime() >= watchdogExpireAt then
                                 StopWatchdog()
+
                                 return
                             end
                         end
+
                         if IsInTravelState() then
                             StartPlayerTicker()
                             UpdatePlayerCoords()
@@ -273,6 +298,7 @@ do
     end
 
     StopPlayerTicker = function()
+
         if playerTicker then
             playerTicker:Cancel()
             playerTicker = nil
@@ -280,38 +306,47 @@ do
     end
 
     StopWatchdog = function()
+
         if watchdogTicker then
             watchdogTicker:Cancel()
             watchdogTicker = nil
         end
+
         watchdogExpireAt = nil
         watchdogPersistent = false
     end
 
     local function StartWatchdog(persistent)
         if playerTicker then return end
+
         if persistent then
             watchdogPersistent = true
             watchdogExpireAt = nil
         else
             local expireAt = GetTime() + WATCHDOG_DURATION
+
             if watchdogExpireAt and watchdogExpireAt > expireAt then
                 expireAt = watchdogExpireAt
             end
+
             watchdogExpireAt = expireAt
             watchdogPersistent = false
         end
+
         if watchdogTicker then return end
         watchdogTicker = C_Timer.NewTicker(WATCHDOG_INTERVAL, function()
             if playerTicker then StopWatchdog() return end
+
             if watchdogPersistent then
                 if not IsMounted() then StopWatchdog() return end
             else
                 if not watchdogExpireAt or GetTime() >= watchdogExpireAt then
                     StopWatchdog()
+
                     return
                 end
             end
+
             if IsInTravelState() then
                 StartPlayerTicker()
                 UpdatePlayerCoords()
@@ -320,11 +355,15 @@ do
     end
 
     local function RefreshPlayerTrackingState(armWatchdog)
+
         if IsInTravelState() then
             StartPlayerTicker()
+
             return
         end
+
         StopPlayerTicker()
+
         if IsMounted() then
             StartWatchdog(true)
         elseif armWatchdog then
@@ -335,10 +374,12 @@ do
     end
 
     local function StopMouseTicker()
+
         if mouseTicker then
             mouseTicker:Cancel()
             mouseTicker = nil
         end
+
         if lastMouseStr ~= "" then
             lastMouseStr = ""
             if mouseText then mouseText:SetText("") end
@@ -349,10 +390,13 @@ do
         if mouseTicker then return end
         if not WorldMapFrame:IsShown() then return end
         mouseTicker = C_Timer.NewTicker(0.1, function()
+
             if not WorldMapFrame:IsShown() then
                 StopMouseTicker()
+
                 return
             end
+
             if not UpdateMouseCoords() then
                 StopMouseTicker()
             end
@@ -401,16 +445,18 @@ do
         UpdateCoordsColor()
         ApplyCoordsStyle()
         ApplyCoordsPosition()
-
         sc:HookScript("OnEnter", function()
+
             if RoyMapGuideDB and RoyMapGuideDB.isCoords and WorldMapFrame:IsShown() then
                 UpdateMouseCoords()
                 StartMouseTicker()
             end
         end)
+
         sc:HookScript("OnLeave", function()
             StopMouseTicker()
         end)
+
         sc:HookScript("OnMouseWheel", function()
             if RoyMapGuideDB and RoyMapGuideDB.isCoords then UpdateMouseCoords() end
         end)
@@ -421,10 +467,12 @@ do
         frame:Show()
         UpdatePlayerCoords()
         local sc = WorldMapFrame.ScrollContainer
+
         if sc and sc:IsMouseOver() then
             UpdateMouseCoords()
             StartMouseTicker()
         end
+
         RefreshPlayerTrackingState(true)
     end
 
@@ -449,10 +497,13 @@ do
         if not RoyMapGuideDB or not RoyMapGuideDB.isCoords then return end
         if not WorldMapFrame:IsShown() then return end
         UpdatePlayerCoords()
+
         if event == "PLAYER_STARTED_MOVING" then
             StartPlayerTicker()
+
             return
         end
+
         local armWatchdog = WATCHDOG_TRIGGER_EVENTS[event] == true
         RefreshPlayerTrackingState(armWatchdog)
     end)
@@ -461,6 +512,7 @@ do
         WorldMapFrame:HookScript("OnShow", function()
             if RoyMapGuideDB and RoyMapGuideDB.isCoords then EnableCoords() end
         end)
+
         WorldMapFrame:HookScript("OnHide", function()
             StopPlayerTicker()
             StopWatchdog()
@@ -470,7 +522,9 @@ do
             if playerText then playerText:SetText("") end
             if mouseText  then mouseText:SetText("") end
         end)
+
         hooksecurefunc(WorldMapFrame, "OnMapChanged", function()
+
             if RoyMapGuideDB and RoyMapGuideDB.isCoords and WorldMapFrame:IsShown() then
                 lastPlayerStr = ""
                 UpdatePlayerCoords()
@@ -479,6 +533,7 @@ do
 
         UpdateCoordsColor()
         RebuildCoordFmt()
+
         if RoyMapGuideDB and RoyMapGuideDB.isCoords then
             C_Timer.After(1, function()
                 if WorldMapFrame:IsShown() then EnableCoords() end
@@ -490,6 +545,7 @@ do
         if not RoyMapGuideDB then return end
         RebuildCoordFmt()
         lastPlayerStr = ""
+
         if RoyMapGuideDB.isCoords then
             if WorldMapFrame and WorldMapFrame:IsShown() then EnableCoords() end
         else
@@ -500,6 +556,7 @@ do
     function ns.OnCoordsStyleChanged()
         UpdateCoordsColor()
         ApplyCoordsStyle()
+
         if RoyMapGuideDB and RoyMapGuideDB.isCoords and WorldMapFrame:IsShown() then
             UpdatePlayerCoords()
         end
@@ -509,17 +566,14 @@ do
         ApplyCoordsPosition()
     end
 end
-
 do
     local floor = math.floor
-
     local MARKER_STRATA = "MEDIUM"
     local COMPENSATION_FACTOR = 0.1
     local GLOW_ATLAS = "GearEnchant_IconBorder"
     local GLOW_SCALE = 1.3
     local GLOW_COLOR = {r = 1, g = 1, b = 1, a = 1}
     local GLOW_BLEND = "ADD"
-
     local PROFESSION_TO_SKILLLINE = {
         Alchemy = 171,
         Archaeology = 794,
@@ -536,7 +590,6 @@ do
         Skinning = 393,
         Tailoring = 197,
     }
-
     local INFO_COLORS = {
         n = "|cFFFFD100",
         i = "|cFF00FF00",
@@ -546,6 +599,7 @@ do
 
     local function FormatInfo(str)
         if not str then return nil end
+
         return (str:gsub("%[([nica])%](.-)%[/%1%]", function(tag, content)
             return (INFO_COLORS[tag] or "") .. content .. "|r"
         end))
@@ -567,10 +621,10 @@ do
         instance = "FFFF0055",
         delve = "FF7777FF",
     }
-
     local COLOR_TABLE = {}
 
     local function RebuildColorTable()
+
         for colorName, defaultHex in pairs(COLOR_DEFAULTS) do
             local key = "mapMarkersColor" .. colorName:sub(1, 1):upper() .. colorName:sub(2)
             local hex = (RoyMapGuideDB and RoyMapGuideDB[key]) or defaultHex
@@ -582,7 +636,6 @@ do
 
     local DB = RoyMapGuide_MAP_DATA or {}
     local TEMPLATES = RoyMapGuide_MAP_DATA_TEMPLATES or {}
-
     local Markers = {
         active = {},
         pool = {},
@@ -595,6 +648,7 @@ do
     local function GetXY(coord)
         local x = floor(coord / 10000) / 10000
         local y = (coord % 10000) / 10000
+
         return x, y
     end
 
@@ -630,12 +684,15 @@ do
         local currentScale = sc.Child:GetScale()
         if not currentScale or currentScale == 0 then return 0 end
         local epsilon = 0.0001
+
         for i = #zoomLevels, 1, -1 do
             local levelScale = zoomLevels[i].scale
+
             if levelScale and currentScale >= (levelScale - epsilon) then
                 return i - 1
             end
         end
+
         return 0
     end
 
@@ -644,6 +701,7 @@ do
         if not sc or not sc.Child then return 1.0 end
         local s = sc.Child:GetScale()
         if not s or s == 0 then return 1.0 end
+
         return (1 / s) ^ 0.7
     end
 
@@ -654,16 +712,19 @@ do
         if type(scale) ~= "number" then scale = 1.0 end
         local subZoneScale = mapData.subZoneScale
         if type(subZoneScale) == "number" then scale = scale * subZoneScale end
+
         return scale
     end
 
     local function ShouldShowByCity(mapData)
         if not mapData or not mapData.group then return true end
         if not RoyMapGuideDB then return true end
+
         if mapData.faction then
             local factionKey = "show" .. mapData.faction .. "Group"
             if RoyMapGuideDB[factionKey] == false then return false end
         end
+
         return RoyMapGuideDB["show" .. mapData.group] ~= false
     end
 
@@ -673,9 +734,11 @@ do
         if not t then return marker end
         local resolved = {}
         for k, v in pairs(t) do resolved[k] = v end
+
         for k, v in pairs(marker) do
             if k ~= "template" then resolved[k] = v end
         end
+
         return resolved
     end
 
@@ -683,18 +746,21 @@ do
         if not pin or not pin.GetPosition then return nil end
         local x, y = pin:GetPosition()
         if not x or not y then return nil end
+
         return floor(x * 10000) * 10000 + floor(y * 10000)
     end
 
     local function UpdatePlayerProfessions()
         local newProfs = {}
         local prof1, prof2, arch, fish, cook = GetProfessions()
+
         for _, prof in ipairs({prof1, prof2, arch, fish, cook}) do
             if prof then
                 local _, _, _, _, _, _, skillLine = GetProfessionInfo(prof)
                 if skillLine then newProfs[skillLine] = true end
             end
         end
+
         Markers.playerProfessions = newProfs
     end
 
@@ -702,23 +768,29 @@ do
         if not RoyMapGuideDB or not RoyMapGuideDB.isMapMarkersProfessionFilter then return true end
         if not marker.type then return true end
         local types = type(marker.type) == "table" and marker.type or {marker.type}
+
         for _, t in ipairs(types) do
             if t == "Fishing" or t == "Archaeology" or t == "Cooking" then return true end
             local skillLine = PROFESSION_TO_SKILLLINE[t]
             if skillLine and Markers.playerProfessions[skillLine] then return true end
         end
+
         return false
     end
 
     local function ShouldShowByZoom(marker)
         if not marker.isAggregate and not marker.isIndividual then return true end
+
         if RoyMapGuideDB and RoyMapGuideDB.isMapMarkersProfessionFilter and marker.color == "profession" then
             return marker.isIndividual == true
         end
+
         local zoomLevel = GetMapZoomLevel()
+
         if zoomLevel < GetZoomThreshold() then
             return marker.isAggregate == true
         end
+
         return marker.isIndividual == true
     end
 
@@ -740,20 +812,25 @@ do
         elseif color == "instance" then return db.isMapMarkersInstance ~= false
         elseif color == "delve" then return db.isMapMarkersDelve ~= false
         end
+
         return true
     end
 
     local function ShouldShowByType(marker)
+
         if marker.tags and #marker.tags > 0 then
             local checked = {}
+
             for _, tag in ipairs(marker.tags) do
                 if not checked[tag] then
                     checked[tag] = true
                     if CheckColorSwitch(tag) then return true end
                 end
             end
+
             return false
         end
+
         return CheckColorSwitch(marker.color)
     end
 
@@ -774,6 +851,7 @@ do
             frame:SetScript("OnEnter", nil)
             frame:SetScript("OnLeave", nil)
             frame:SetScript("OnMouseDown", nil)
+
             return
         end
 
@@ -784,11 +862,14 @@ do
                 if not (RoyMapGuideDB and RoyMapGuideDB.isMapMarkersTooltip) then return end
                 GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
                 GameTooltip:SetText(marker.title, 1, 0.82, 0)
+
                 if marker.info then
                     GameTooltip:AddLine(FormatInfo(marker.info), 1, 1, 1, true)
                 end
+
                 GameTooltip:Show()
             end)
+
             frame:SetScript("OnLeave", function()
                 GameTooltip:Hide()
             end)
@@ -804,6 +885,7 @@ do
                 local mapID = WorldMapFrame:GetMapID()
                 if not mapID then return end
                 local x, y = GetXY(marker.coord)
+
                 if button == "LeftButton" then
                     CreateWaypoint(mapID, x, y)
                 elseif button == "RightButton" then
@@ -829,22 +911,27 @@ do
         frame:SetScript("OnEnter", nil)
         frame:SetScript("OnLeave", nil)
         frame:SetScript("OnMouseDown", nil)
+
         if frame.fontString then
             frame.fontString:SetText("")
             frame.fontString:Hide()
         end
+
         if frame.texture then
             frame.texture:SetTexture(nil)
             frame.texture:Hide()
         end
+
         if frame.glow then
             frame.glow:Hide()
         end
+
         table.insert(Markers.pool, frame)
     end
 
     local function CreateTextMarker(canvas, marker, mapW, mapH, cityScale)
         local frame = GetFromPool()
+
         if not frame or not frame.fontString then
             frame = CreateFrame("Frame", nil, canvas)
             frame:SetFrameStrata(MARKER_STRATA)
@@ -853,27 +940,22 @@ do
             frame:SetParent(canvas)
             frame:SetFrameStrata(MARKER_STRATA)
         end
-        frame:SetFrameLevel(GetFrameLevel())
 
+        frame:SetFrameLevel(GetFrameLevel())
         local fs = frame.fontString
         fs:Show()
-
         local scale = GetScaleFactor()
         local size = GetTextSize() * cityScale * scale
         local fontPath = GameFontNormal:GetFont()
         fs:SetFont(fontPath, size, GetTextOutline())
         fs:SetShadowOffset(0, 0)
         fs:SetText(marker.text or "")
-
         local color = COLOR_TABLE[marker.color] or {r = 1, g = 1, b = 1}
         fs:SetTextColor(color.r, color.g, color.b, 1)
-
         if frame.texture then frame.texture:Hide() end
-
         local tw = fs:GetStringWidth()
         local th = fs:GetStringHeight()
         frame:SetSize(tw, th)
-
         local x, y = GetXY(marker.coord)
         local posX = x * mapW
         local posY = -y * mapH
@@ -907,14 +989,15 @@ do
             isDynamic = marker.isDynamic,
             isIcon = false,
         }
-
         SetupMouseInteraction(frame, marker)
         frame:Show()
+
         return frame
     end
 
     local function CreateIconMarker(canvas, marker, mapW, mapH, cityScale)
         local frame = GetFromPool()
+
         if not frame or not frame.texture then
             frame = CreateFrame("Frame", nil, canvas)
             frame:SetFrameStrata(MARKER_STRATA)
@@ -922,8 +1005,8 @@ do
             frame:SetParent(canvas)
             frame:SetFrameStrata(MARKER_STRATA)
         end
-        frame:SetFrameLevel(GetFrameLevel() + #Markers.active)
 
+        frame:SetFrameLevel(GetFrameLevel() + #Markers.active)
         local scale = GetScaleFactor()
         local size = GetIconSize() * cityScale * scale
         frame:SetSize(size, size)
@@ -932,11 +1015,12 @@ do
             frame.texture = frame:CreateTexture(nil, "ARTWORK", nil, 1)
             frame.texture:SetAllPoints()
         end
+
         frame.texture:Show()
         frame.texture:SetTexture(marker.icon)
         if frame.fontString then frame.fontString:Hide() end
-
         local glowEnabled = RoyMapGuideDB and RoyMapGuideDB.mapMarkersIconGlow == "GLOW"
+
         if glowEnabled then
             if not frame.glow then
                 frame.glow = frame:CreateTexture(nil, "ARTWORK", nil, 0)
@@ -944,6 +1028,7 @@ do
                 frame.glow:SetVertexColor(GLOW_COLOR.r, GLOW_COLOR.g, GLOW_COLOR.b, GLOW_COLOR.a)
                 frame.glow:SetBlendMode(GLOW_BLEND)
             end
+
             local glowSize = size * GLOW_SCALE
             frame.glow:SetSize(glowSize, glowSize)
             frame.glow:SetPoint("CENTER", frame.texture, "CENTER")
@@ -958,7 +1043,6 @@ do
         local offsetX = (marker.offsetX or 0) * scale
         local offsetY = (marker.offsetY or 0) * scale
         frame:SetPoint("CENTER", canvas, "TOPLEFT", posX + offsetX, posY + offsetY)
-
         frame.markerData = {
             coord = marker.coord,
             offsetX = marker.offsetX,
@@ -967,45 +1051,41 @@ do
             icon = marker.icon,
             isIcon = true,
         }
-
         SetupMouseInteraction(frame, marker)
         frame:Show()
+
         return frame
     end
 
     local function CreateMarker(canvas, marker, mapW, mapH, cityScale)
         local mode = RoyMapGuideDB and RoyMapGuideDB.mapMarkersMode or "TEXT"
+
         if mode == "ICON" then
             if not marker.icon then return nil end
+
             return CreateIconMarker(canvas, marker, mapW, mapH, cityScale)
         end
+
         return CreateTextMarker(canvas, marker, mapW, mapH, cityScale)
     end
 
     local function ProcessDynamicPin(pin, nameTable, defaultColor)
         if not RoyMapGuideDB or not RoyMapGuideDB.isMapMarkers then return end
         if not nameTable then return end
-
         local mapID = WorldMapFrame:GetMapID()
         if not mapID then return end
-
         local pinName = pin.name or ""
         if pinName == "" then return end
         pinName = pinName:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
-
         local data = nameTable[pinName]
         if not data then return end
-
         local text = data.text or pinName
         local color = data.color or defaultColor
         if not CheckColorSwitch(color) then return end
-
         local coord = GetPinCoord(pin)
         if not coord then return end
-
         local uniqueKey = mapID .. "_" .. pinName .. "_" .. coord
         if Markers.persistent[uniqueKey] then return end
-
         local marker = {
             coord = coord,
             text = text,
@@ -1014,7 +1094,6 @@ do
             isDynamic = true,
             mapID = mapID,
         }
-
         Markers.persistent[uniqueKey] = marker
         Markers.dynamic[#Markers.dynamic + 1] = marker
 
@@ -1024,6 +1103,7 @@ do
             local mapData = DB[mapID]
             local cityScale = GetCityScale(mapData)
             local frame = CreateMarker(canvas, marker, canvas:GetWidth(), canvas:GetHeight(), cityScale)
+
             if frame then
                 Markers.active[#Markers.active + 1] = frame
             end
@@ -1031,42 +1111,47 @@ do
     end
 
     local function ClearAllMarkers()
+
         for _, frame in ipairs(Markers.active) do
             ReturnToPool(frame)
         end
+
         Markers.active = {}
     end
 
     local function RenderMarkers()
+
         if not RoyMapGuideDB or not RoyMapGuideDB.isMapMarkers then
             ClearAllMarkers()
+
             return
         end
 
         local canvas = WorldMapFrame:GetCanvas()
         if not canvas then return end
-
         local mapID = WorldMapFrame:GetMapID()
         if not mapID then return end
-
         local mapData = DB[mapID]
+
         if not ShouldShowByCity(mapData) then
             ClearAllMarkers()
+
             return
         end
 
         local mode = RoyMapGuideDB and RoyMapGuideDB.mapMarkersMode or "TEXT"
+
         if mode ~= Markers.currentMode then
             for _, f in ipairs(Markers.pool) do
                 if f.fontString then f.fontString:SetText("") end
                 if f.texture then f.texture:SetTexture(nil) end
             end
+
             Markers.pool = {}
             Markers.currentMode = mode
         end
 
         ClearAllMarkers()
-
         local mapW = canvas:GetWidth()
         local mapH = canvas:GetHeight()
         local cityScale = GetCityScale(mapData)
@@ -1074,10 +1159,13 @@ do
         if mapData then
             for i = 1, #mapData do
                 local raw = mapData[i]
+
                 if type(raw) == "table" and raw.coord then
                     local marker = ResolveMarker(raw)
+
                     if ShouldShowByType(marker) and ShouldShowByProfession(marker) and ShouldShowByZoom(marker) then
                         local frame = CreateMarker(canvas, marker, mapW, mapH, cityScale)
+
                         if frame then
                             Markers.active[#Markers.active + 1] = frame
                         end
@@ -1087,12 +1175,15 @@ do
         end
 
         local seen = {}
+
         for _, marker in ipairs(Markers.dynamic) do
             if marker.mapID == mapID then
                 local key = marker.coord
+
                 if not seen[key] and CheckColorSwitch(marker.color) then
                     seen[key] = true
                     local frame = CreateMarker(canvas, marker, mapW, mapH, cityScale)
+
                     if frame then
                         Markers.active[#Markers.active + 1] = frame
                     end
@@ -1104,6 +1195,7 @@ do
     local function OnMapChanged()
         local mapID = WorldMapFrame:GetMapID()
         Markers.dynamic = {}
+
         if mapID then
             for _, marker in pairs(Markers.persistent) do
                 if marker.mapID == mapID then
@@ -1111,24 +1203,27 @@ do
                 end
             end
         end
+
         RenderMarkers()
     end
 
     function ns.OnMapMarkersChanged()
         RebuildColorTable()
+
         if WorldMapFrame and WorldMapFrame:IsShown() then
             RenderMarkers()
         end
     end
 
     EventUtil.ContinueOnAddOnLoaded(addonName, function()
+
         if not next(DB) then
             print("|cFF33FF99BF|r丨|cFFEE8800" .. L["地图标记数据库加载失败"] .. "|r")
         end
 
         RebuildColorTable()
-
         WorldMapFrame:HookScript("OnShow", function()
+
             if RoyMapGuideDB and RoyMapGuideDB.isMapMarkers then
                 OnMapChanged()
             end
@@ -1141,6 +1236,7 @@ do
         end)
 
         hooksecurefunc(WorldMapFrame, "OnMapChanged", function()
+
             if RoyMapGuideDB and RoyMapGuideDB.isMapMarkers and WorldMapFrame:IsShown() then
                 OnMapChanged()
             end
@@ -1148,11 +1244,14 @@ do
 
         if WorldMapFrame.ScrollContainer then
             hooksecurefunc(WorldMapFrame.ScrollContainer, "ZoomIn", function()
+
                 if RoyMapGuideDB and RoyMapGuideDB.isMapMarkers and WorldMapFrame:IsShown() then
                     RenderMarkers()
                 end
             end)
+
             hooksecurefunc(WorldMapFrame.ScrollContainer, "ZoomOut", function()
+
                 if RoyMapGuideDB and RoyMapGuideDB.isMapMarkers and WorldMapFrame:IsShown() then
                     RenderMarkers()
                 end
@@ -1164,6 +1263,7 @@ do
         profFrame:RegisterEvent("SKILL_LINES_CHANGED")
         profFrame:SetScript("OnEvent", function()
             UpdatePlayerProfessions()
+
             if RoyMapGuideDB and RoyMapGuideDB.isMapMarkers and WorldMapFrame:IsShown() then
                 RenderMarkers()
             end
@@ -1173,6 +1273,7 @@ do
             hooksecurefunc(AreaPOIPinMixin, "OnAcquired", function(pin)
                 local mapID = WorldMapFrame:GetMapID()
                 local mapData = mapID and DB[mapID]
+
                 if mapData and mapData.poiNames then
                     ProcessDynamicPin(pin, mapData.poiNames, "special")
                 end
@@ -1183,6 +1284,7 @@ do
             hooksecurefunc(MapLinkPinMixin, "OnAcquired", function(pin)
                 local mapID = WorldMapFrame:GetMapID()
                 local mapData = mapID and DB[mapID]
+
                 if mapData and mapData.maplinkNames then
                     ProcessDynamicPin(pin, mapData.maplinkNames, "portal")
                 end
@@ -1193,6 +1295,7 @@ do
             hooksecurefunc(DungeonEntrancePinMixin, "OnAcquired", function(pin)
                 local mapID = WorldMapFrame:GetMapID()
                 local mapData = mapID and DB[mapID]
+
                 if mapData and mapData.instanceNames then
                     ProcessDynamicPin(pin, mapData.instanceNames, "instance")
                 end
@@ -1203,6 +1306,7 @@ do
             hooksecurefunc(DelveEntrancePinMixin, "OnAcquired", function(pin)
                 local mapID = WorldMapFrame:GetMapID()
                 local mapData = mapID and DB[mapID]
+
                 if mapData and mapData.delveNames then
                     ProcessDynamicPin(pin, mapData.delveNames, "delve")
                 end
@@ -1216,11 +1320,9 @@ do
         end)
     end)
 end
-
 do
     local button = nil
     local label = nil
-
     local COLOR_ON = {r = 1, g = 0.82, b = 0}
     local COLOR_OFF = {r = 0.5, g = 0.5, b = 0.5}
 
@@ -1228,6 +1330,7 @@ do
         if not button then return end
         local mode = RoyMapGuideDB and RoyMapGuideDB.mapMarkersMode or "TEXT"
         label:SetText(mode == "TEXT" and L["文"] or L["图"])
+
         if RoyMapGuideDB and RoyMapGuideDB.isMapMarkers then
             button:SetAlpha(1.0)
             label:SetTextColor(COLOR_ON.r, COLOR_ON.g, COLOR_ON.b)
@@ -1257,13 +1360,12 @@ do
         })
         button:SetBackdropColor(0, 0, 0, 0.8)
         button:SetBackdropBorderColor(0.5, 0.5, 0.5, 1)
-
         label = button:CreateFontString(nil, "OVERLAY", "GameFontNormal")
         label:SetFont(STANDARD_TEXT_FONT, 14, "OUTLINE")
         label:SetPoint("CENTER")
-
         button:SetScript("OnClick", function(_, btn)
             if not RoyMapGuideDB then return end
+
             if btn == "LeftButton" then
                 RoyMapGuideDB.isMapMarkers = not RoyMapGuideDB.isMapMarkers
                 UpdateButton()
@@ -1296,6 +1398,7 @@ do
 
     local function ApplyButtonVisibility()
         if not RoyMapGuideDB then return end
+
         if RoyMapGuideDB.isMapMarkersButton then
             CreateButton()
             if button then button:SetShown(WorldMapFrame:IsShown()) end
@@ -1316,6 +1419,7 @@ do
 
     EventUtil.ContinueOnAddOnLoaded(addonName, function()
         WorldMapFrame:HookScript("OnShow", function()
+
             if RoyMapGuideDB and RoyMapGuideDB.isMapMarkersButton then
                 CreateButton()
                 if button then button:Show() end

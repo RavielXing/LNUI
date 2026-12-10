@@ -4,28 +4,23 @@ local C = rematch.constants
 local settings = rematch.settings
 rematch.toolbar = rematch.frame.ToolBar
 rematch.frame:Register("toolbar")
-
 local toolbarLayouts = {
     [0] = {"HealButton","BandageButton","SafariHatButton",1,2,"PetSatchelButton","SummonPetButton","FindBattleButton"},
     [1] = {"HealButton","BandageButton","SafariHatButton",1,2,"PetSatchelButton","SummonPetButton"},
     [2] = {"HealButton","BandageButton","SafariHatButton","LesserPetTreatButton","PetTreatButton","LevelingStoneButton","RarityStoneButton","ImportTeamButton","ExportTeamButton","RandomTeamButton","SummonPetButton"},
     [3] = {"HealButton","BandageButton","SafariHatButton","LesserPetTreatButton","PetTreatButton","LevelingStoneButton","RarityStoneButton","ImportTeamButton","ExportTeamButton","RandomTeamButton","SummonPetButton"}
 }
-
 local displayLayout = {}
-
 rematch.toolbar.petSatchelButtons = {
     {"LesserPetTreatButton","PetTreatButton"},
     {"LevelingStoneButton","RarityStoneButton"},
     {"ImportTeamButton","ExportTeamButton"},
     {"RandomTeamButton","SaveAsButton"},
 }
-
 rematch.events:Register(rematch.toolbar,"PLAYER_LOGIN",function(self)
     rematch.frame.TopTileStreaks:SetParent(rematch.toolbar)
     rematch.frame.TopTileStreaks:SetPoint("TOPLEFT")
     rematch.frame.TopTileStreaks:SetPoint("TOPRIGHT")
-
     rematch.events:Register(self,"REMATCH_TEAM_LOADED",self.REMATCH_TEAM_LOADED)
     rematch.timer:Start(0.1,rematch.toolbar.CacheSafariHat)
 end)
@@ -40,12 +35,14 @@ function rematch.toolbar:Configure()
     end
 
     local from,to,step = 1,#layout,1
+
     if settings.ReverseToolbar then
         from,to,step = #layout,1,-1
     end
 
     if layout then
         local xoff = -2
+
         for i=from,to,step do
             local button = rematch.toolbar[layout[i]]
             button:SetPoint("RIGHT",xoff,0)
@@ -59,7 +56,6 @@ function rematch.toolbar:Configure()
     self.TotalsButton:SetShown(mode~=0)
     self.TotalsButton.Border:SetShown(mode>1)
     self.TotalsButton:SetPoint("LEFT",rematch.journal:IsActive() and 56 or 3,0)
-
     self.AchievementTotal:SetShown(mode>1)
     self.AchievementTotal:SetPoint("LEFT",self.TotalsButton,"RIGHT",2,0)
     self.AchievementTotal:SetPoint("RIGHT",leftMostButton,"LEFT",-2,0)
@@ -70,29 +66,36 @@ end
 
 function rematch.toolbar:Update(fromEvent)
     local layout = self:GetToolbarLayout()
+
     for _,buttonName in ipairs(layout) do
         local button = rematch.toolbar[buttonName]
+
         if button and button.Update then
             button:Update(fromEvent)
         end
+
         if button:IsMouseMotionFocus() then
             button:GetScript("OnEnter")(button)
         end
     end
+
     if settings.DisplayUniqueTotal then
         self.TotalsButton.Text:SetText(format("%s \124cffffffff%d",L["UNIQUE_PETS"],rematch.roster:GetNumUniqueOwned()))
     else
         self.TotalsButton.Text:SetText(format("%s \124cffffffff%d",L["TOTAL_PETS"],(select(2,C_PetJournal.GetNumPets()))))
     end
+
     self.AchievementTotal.Text:SetText(GetCategoryAchievementPoints(C.PET_ACHIEVEMENT_CATEGORY,true))
 end
 
 function rematch.toolbar:GetToolbarLayout()
     wipe(displayLayout)
     local mode = rematch.layout:GetMode(C.CURRENT)
+
     if mode>1 and settings.AlwaysUsePetSatchel then
         mode=1
     end
+
     local layout = mode and toolbarLayouts[mode]
     assert(layout,"No toolbar layout for mode "..(mode or "nil"))
 
@@ -101,13 +104,16 @@ function rematch.toolbar:GetToolbarLayout()
             tinsert(displayLayout,layout[i])
         elseif type(layout[i])=="number" then
             local satchelIndex = settings.PetSatchelIndex
+
             if not satchelIndex or satchelIndex<1 or satchelIndex > #rematch.toolbar.petSatchelButtons then
                 satchelIndex = 1
                 settings.PetSatchelIndex = 1
             end
+
             tinsert(displayLayout,rematch.toolbar.petSatchelButtons[satchelIndex][layout[i]])
         end
     end
+
     return displayLayout
 end
 
@@ -133,6 +139,7 @@ function rematch.toolbar:OnHide()
 end
 
 function rematch.toolbar:CacheSafariHat()
+
     if not C_Item.GetItemInfo(C.SAFARI_HAT_ITEM_ID) then
         rematch.timer:Start(0.1,rematch.toolbar.CacheSafariHat)
     end
@@ -143,6 +150,7 @@ function rematch.toolbar:SPELL_UPDATE_COOLDOWN()
     self:SetCooldown(self.SummonPetButton.Cooldown,"spell",C.GCD_SPELL_ID)
     self:SetCooldown(self.SafariHatButton.Cooldown,"item",C.SAFARI_HAT_ITEM_ID)
     self:SetCooldown(self.BandageButton.Cooldown,C.BANDAGE_ITEM_ID)
+
     if self.LevelingStoneButton:IsVisible() then
         self:SetCooldown(self.LevelingStoneButton.Cooldown,"item",self.LevelingStoneButton:GetAttribute("item"))
         self:SetCooldown(self.RarityStoneButton.Cooldown,"item",self.RarityStoneButton:GetAttribute("item"))
@@ -157,6 +165,7 @@ function rematch.toolbar:COMPANION_UPDATE()
 end
 
 function rematch.toolbar:UNIT_AURA(unit)
+
     if unit=="player" then
         self.SafariHatButton.needsUpdate = true
         self.LesserPetTreatButton.needsUpdate = true
@@ -186,6 +195,7 @@ function rematch.toolbar:REMATCH_LOADOUTS_CHANGED()
 end
 
 function rematch.toolbar:REMATCH_TEAM_LOADED()
+
     if settings.SafariHatShine and not rematch.frame:IsVisible() and not rematch.utils:GetItemBuff(C.SAFARI_HAT_ITEM_ID) and PlayerHasToy(C.SAFARI_HAT_ITEM_ID) and rematch.loadouts:NotAllMaxLevel() then
         rematch.frame:Toggle(true)
     end
@@ -195,24 +205,31 @@ function rematch.toolbar:PickBestStone(stoneList,defaultStone)
     local petID = C_PetJournal.GetSummonedPetGUID()
     local petInfo = rematch.petInfo:Fetch(petID)
     local numTypes = C_PetJournal.GetNumPetTypes()
+
     if petInfo.isValid then
         local itemID = stoneList[petInfo.petType]
+
         if itemID and C_Item.GetItemCount(itemID)>0 then
             return itemID
         end
     end
+
     for i=numTypes+1,#stoneList do
         local itemID = stoneList[i]
+
         if C_Item.GetItemCount(itemID)>0 then
             return itemID
         end
     end
+
     return defaultStone
 end
 
 function rematch.toolbar:SetCooldown(cooldown,cooldownType,id)
+
     if cooldownType=="spell" then
         local info = C_Spell.GetSpellCooldown(id)
+
         if info then
             cooldown:SetCooldown(info.startTime,info.duration,info.modRate)
         end
@@ -224,18 +241,23 @@ end
 
 function rematch.toolbar.AchievementTotal:OnClick()
     ToggleAchievementFrame()
+
     if AchievementFrame:IsVisible() then
         if not AchievementFrameCategories.ScrollBox:HasDataProvider() then
             AchievementFrameCategories_UpdateDataProvider()
         end
+
         local categoryIndex
+
         for index,info in AchievementFrameCategories.ScrollBox:GetDataProvider():Enumerate() do
             if info.id==C.PET_ACHIEVEMENT_CATEGORY then
                 categoryIndex = index
             end
         end
+
         if categoryIndex then
             local elementData = AchievementFrameCategories.ScrollBox:ScrollToElementDataIndex(categoryIndex, ScrollBoxConstants.AlignCenter);
+
             if elementData then
                 AchievementFrameCategories_SelectElementData(elementData)
             end
@@ -261,9 +283,11 @@ function rematch.toolbar.TotalsButton:OnMouseDown()
 end
 
 function rematch.toolbar.TotalsButton:OnMouseUp()
+
     if self:IsMouseMotionFocus() then
         self.Highlight:Show()
     end
+
     self.Back:SetTexCoord(0,0.421875,0,0.109375)
     self.Text:SetPoint("CENTER")
 end

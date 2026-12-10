@@ -3,9 +3,7 @@ if not(GetLocale() == "zhTW") then
 end
 
 local ADDON_NAME, ItemInfoOverlay = ...
-
 local L = ItemInfoOverlay.Locale
-
 L["addon.name"] = ADDON_NAME
 L["addon.sanluliUtils.tooltip"] = "\n\n|cffff0000此功能來自「SanluliUtils」，若你已載入該插件，此功能不會生效|r"
 L["characterFrame.durability.title"] = "顯示耐久度"
@@ -125,7 +123,6 @@ L["equipmentSummary.style.transparent"] = "透明"
 L["equipmentSummary.title"] = "裝備總覽"
 L["equipmentSummary.title.font"] = "標題字體"
 L["equipmentSummary.title.fontSize"] = "標題文字大小"
-L["item.uniqueness.embellished"] = "美化"--lnui
 L["itemInfoOverlay.bonding.boe"] = "裝綁"
 L["itemInfoOverlay.bonding.btw"] = "戰團"
 L["itemInfoOverlay.bonding.wue"] = "戰團"
@@ -156,7 +153,6 @@ L["itemInfoOverlay.itemLevel.fontSize"] = "物品等級文字大小"
 L["itemInfoOverlay.itemLevel.title"] = "顯示物品等級"
 L["itemInfoOverlay.itemLevel.tooltip"] = "在物品圖示上顯示裝備類物品、套裝兌換物的物品等級\n\n傳奇鑰石的層數也會顯示在圖示上"
 L["itemInfoOverlay.itemType.alias"] = {
-
 }
 L["itemInfoOverlay.itemType.font"] = "物品分類字型"
 L["itemInfoOverlay.itemType.fontSize"] = "物品分類文字大小"

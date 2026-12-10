@@ -1,5 +1,4 @@
 BuildEnv(...)
-
 -- 跟界面库那个UI:GetClass('CheckBox')不是一个东西：这个是集合石自建的，勾选后会Fire('OnChanged')，
 -- 赛季副本过滤面板和屏蔽名单面板要的就是这个回调。
 CheckBox = Addon:NewClass('CheckBox', 'Frame')
@@ -24,7 +23,6 @@ function CheckBox:Constructor()
     end
 
     self:SetHeight(20)
-
     self.Check = Check
     self.Check:SetChecked(false)
 end

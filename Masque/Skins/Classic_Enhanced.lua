@@ -1,16 +1,12 @@
 local _, Core = ...
-
 local L = Core.Locale
-
 Core.AddSkin("Classic Enhanced", {
 	Shape = "Modern",
 	Template = "Blizzard Classic",
-
 	Authors = {"StormFX", "|cff999999Maul|r", "|cff999999Blizzard Entertainment|r"},
 	Description = L["A modified version of the classic button style."],
 	Discord = Core.Discord,
 	Websites = Core.Websites,
-
 	Backdrop = {
 		Texture = [[Interface\Buttons\UI-Quickslot]],
 		Color = {1, 1, 1, 0.8},

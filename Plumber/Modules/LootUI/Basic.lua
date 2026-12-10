@@ -1,29 +1,21 @@
 local _, addon = ...
 local L = addon.L;
 local API = addon.API;
-
 local LootUI = {};
 addon.LootUI = LootUI;
-
 LootUI.Templates = {};
 LootUI.QualityColorGetter = API.GetItemQualityColor;
-
 LootUI.Defination = {
-
 	SLOT_TYPE_CURRENCY = 3,
 	SLOT_TYPE_CUSTOM = -1,
 	SLOT_TYPE_MONEY = 10,
 	SLOT_TYPE_OVERFLOW = 128,
 	SLOT_TYPE_REP = 9,
 	SLOT_TYPE_ITEM = 1,
-
 	QUEST_TYPE_NEW = 2,
 	QUEST_TYPE_ONGOING = 1,
-
 	IS_CLASSIC = addon.IS_CLASSIC,
-
 	AUTO_LOOT_ENABLE_TOOLTIP = true,
-
 	BG_OPACITY = 0.5,
 	LOOT_UNDER_MOUSE = false,
 	SHOW_ITEM_COUNT = false,
@@ -37,11 +29,9 @@ LootUI.Defination = {
 	TAKE_ALL_KEY = "E";
 	TAKE_ALL_MODIFIER_KEY = nil;
 };
-
 local MainFrame = CreateFrame("Frame", "PlumberLootWindow", UIParent);
 LootUI.MainFrame = MainFrame;
 MainFrame:Hide();
-
 local Formatter = {};
 LootUI.Formatter = Formatter;
 do
@@ -60,6 +50,7 @@ do
 	end
 
 	function Formatter:CalculateDimensions(fontSize)
+
 		if not (type(fontSize) == "number" and fontSize and fontSize >= 10 and fontSize <= 16) then
 			fontSize = nil;
 		end
@@ -73,13 +64,12 @@ do
 		end
 
 		local Round = API.Round;
-
 		local fontObject = PlumberLootUIFont;
 		local fontFlag = "OUTLINE";
 		fontObject:SetFont(fontFile, Round(fontSize), fontFlag);
 		fontObject:SetShadowOffset(0, 0);
-
 		local locale = GetLocale();
+
 		if locale == "zhCN" or locale == "zhTW" then
 			normalizedFontSize = Round(0.8 * fontSize);
 		else
@@ -97,7 +87,6 @@ do
 		self.BUTTON_WIDTH = self.ICON_SIZE + self.ICON_TEXT_GAP + fontSize + self.COUNT_NAME_GAP + self.NAME_WIDTH;
 		self.BUTTON_SPACING = 12;
 		self.UI_BUTTON_HEIGHT = Round(fontSize + 2 * 12);
-
 		self.numberWidths = {};
 
 		if MainFrame.Header then
@@ -115,9 +104,11 @@ do
 
 		if not self.numberWidths[digits] then
 			local text = "+";
+
 			for i = 1, digits do
 				text = text .. "8";
 			end
+
 			text = text.." ";
 			self.DummyFontString:SetText(text);
 			self.numberWidths[digits] = API.Round(self.DummyFontString:GetWidth());
@@ -127,10 +118,12 @@ do
 	end
 
 	function Formatter:GetPixelPerfectScale()
+
 		if not self.pixelPerfectScale then
 			local _, screenHeight = GetPhysicalScreenSize();
 			self.pixelPerfectScale = 768 / screenHeight;
 		end
+
 		return self.pixelPerfectScale;
 	end
 
@@ -140,17 +133,16 @@ do
 
 	function Formatter:PixelSizeForScale(pixelSize, objectScale)
 		local scale0 = self:GetPixelPerfectScale();
+
 		return pixelSize * scale0 / objectScale;
 	end
 end
-
 do
 	local ItemToGroupID = {};
 	local ItemGroupName = {};
 
 	function LootUI.MergeSimilarItems(d1, d2)
 		if not (d1.id and d2.id) then return; end
-
 		local group1 = ItemToGroupID[d1.id];
 		local group2 = ItemToGroupID[d2.id];
 
@@ -161,6 +153,7 @@ do
 			if d1.mergedData then
 				for _, data in ipairs(d1.mergedData) do
 					v = idToData[data.id];
+
 					if v then
 						v.quantity = v.quantity + data.quantity;
 					else
@@ -169,6 +162,7 @@ do
 				end
 			else
 				v = idToData[d1.id];
+
 				if v then
 					v.quantity = v.quantity + d1.quantity;
 				else
@@ -179,6 +173,7 @@ do
 			if d2.mergedData then
 				for _, data in ipairs(d2.mergedData) do
 					v = idToData[data.id];
+
 					if v then
 						v.quantity = v.quantity + data.quantity;
 					else
@@ -187,6 +182,7 @@ do
 				end
 			else
 				v = idToData[d2.id];
+
 				if v then
 					v.quantity = v.quantity + d2.quantity;
 				else
@@ -219,44 +215,39 @@ do
 		return ItemGroupName[itemID];
 	end
 end
-
 do
 	local RareItems = {
-
 		[224025] = true,
 	};
-
 	local TertiaryStats = {
-
 		"ITEM_MOD_CR_LIFESTEAL_SHORT",
 		"ITEM_MOD_CR_AVOIDANCE_SHORT",
 		"ITEM_MOD_CR_SPEED_SHORT",
 		"ITEM_MOD_CR_STURDINESS_SHORT",
 	};
-
 	local ItemStatExclusion = {
-
 		[251783] = "ITEM_MOD_CR_SPEED_SHORT",
 		[262754] = "ITEM_MOD_CR_SPEED_SHORT",
 	};
 
 	function LootUI.IsRareItem(data)
+
 		if RareItems[data.id] then
 			return true;
 		elseif data.classID == 15 and (data.subclassID == 2 or data.subclassID == 5) then
-
 			return true;
 		elseif data.classID == 17 then
-
 			return true;
 		elseif (data.classID == 2 or data.classID == 4) and data.link and C_Item.GetItemStats then
-
 			local stats = C_Item.GetItemStats(data.link);
+
 			if stats then
 				local excludeStat = ItemStatExclusion[data.id];
+
 				for _, k in ipairs(TertiaryStats) do
 					if stats[k] and k ~= excludeStat then
 						local subtitle = _G[k];
+
 						return true, subtitle;
 					end
 				end
@@ -264,7 +255,6 @@ do
 		end
 	end
 end
-
 do
 	local CLASS_SORT_ORDER = {
 		[0] = 0,
@@ -290,6 +280,7 @@ do
 	};
 
 	local function SortFunc_LootSlot(a, b)
+
 		if a.looted ~= b.looted then
 			return b.looted
 		end

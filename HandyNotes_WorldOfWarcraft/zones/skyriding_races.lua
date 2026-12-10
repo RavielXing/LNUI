@@ -1,11 +1,7 @@
-
 local ADDON_NAME, ns = ...
 local Map = ns.Map
-
 local SkyridingRace = ns.node.SkyridingRace
-
 local Achievement = ns.reward.Achievement
-
 local Felwood = ns.maps[77] or Map({id = 77, settings = true})
 local Winterspring = ns.maps[83] or Map({id = 83, settings = true})
 local Hyjal = ns.maps[198] or Map({id = 198, settings = true})
@@ -20,7 +16,6 @@ local Feralas = ns.maps[69] or Map({id = 69, settings = true})
 local Silithus = ns.maps[81] or Map({id = 81, settings = true})
 local Uldum = ns.maps[249] or Map({id = 249, settings = true})
 local UngoroCrater = ns.maps[78] or Map({id = 78, settings = true})
-
 local Gilneas = ns.maps[217] or Map({id = 217, settings = true})
 local LochModan = ns.maps[48] or Map({id = 48, settings = true})
 local SearingGorge = ns.maps[32] or Map({id = 32, settings = true})
@@ -57,7 +52,6 @@ Felwood.nodes[58181079] = SkyridingRace({
     reverse = {2372, 65, 62},
     rewards = Kalimdor_Rewards(1)
 })
-
 Winterspring.nodes[68836804] = SkyridingRace({
     label = '{quest:75310}',
     normal = {2313, 81, 76},
@@ -65,7 +59,6 @@ Winterspring.nodes[68836804] = SkyridingRace({
     reverse = {2373, 73, 70},
     rewards = Kalimdor_Rewards(2)
 })
-
 Hyjal.nodes[56702790] = SkyridingRace({
     label = '{quest:75317}',
     normal = {2314, 50, 45},
@@ -73,7 +66,6 @@ Hyjal.nodes[56702790] = SkyridingRace({
     reverse = {2374, 46, 41},
     rewards = Kalimdor_Rewards(3)
 })
-
 Hyjal.nodes[21905420] = SkyridingRace({
     label = '{quest:75330}',
     normal = {2315, 75, 70},
@@ -81,7 +73,6 @@ Hyjal.nodes[21905420] = SkyridingRace({
     reverse = {2375, 72, 67},
     rewards = Kalimdor_Rewards(4)
 })
-
 Azshara.nodes[67202617] = SkyridingRace({
     label = '{quest:75347}',
     normal = {2316, 105, 100},
@@ -89,7 +80,6 @@ Azshara.nodes[67202617] = SkyridingRace({
     reverse = {2376, 100, 94},
     rewards = Kalimdor_Rewards(5)
 })
-
 Ashenvale.nodes[37043058] = SkyridingRace({
     label = '{quest:75378}',
     normal = {2317, 69, 64},
@@ -97,7 +87,6 @@ Ashenvale.nodes[37043058] = SkyridingRace({
     reverse = {2377, 64, 59},
     rewards = Kalimdor_Rewards(6)
 })
-
 Durotar.nodes[56906286] = SkyridingRace({
     label = '{quest:75385}',
     normal = {2318, 85, 80},
@@ -105,7 +94,6 @@ Durotar.nodes[56906286] = SkyridingRace({
     reverse = {2378, 78, 73},
     rewards = Kalimdor_Rewards(7)
 })
-
 StonetalonMontains.nodes[66778681] = SkyridingRace({
     label = '{quest:75394}',
     normal = {2319, 85, 80},
@@ -113,7 +101,6 @@ StonetalonMontains.nodes[66778681] = SkyridingRace({
     reverse = {2379, 75, 70},
     rewards = Kalimdor_Rewards(8)
 })
-
 Desolace.nodes[28106328] = SkyridingRace({
     label = '{quest:75409}',
     normal = {2320, 80, 75},
@@ -121,7 +108,6 @@ Desolace.nodes[28106328] = SkyridingRace({
     reverse = {2380, 75, 70},
     rewards = Kalimdor_Rewards(9)
 })
-
 SouthernBarrens.nodes[41431300] = SkyridingRace({
     label = '{quest:75412}',
     normal = {2321, 53, 48},
@@ -129,7 +115,6 @@ SouthernBarrens.nodes[41431300] = SkyridingRace({
     reverse = {2381, 49, 44},
     rewards = Kalimdor_Rewards(10)
 })
-
 SouthernBarrens.nodes[42809308] = SkyridingRace({
     label = '{quest:75437}',
     normal = {2322, 58, 53},
@@ -137,7 +122,6 @@ SouthernBarrens.nodes[42809308] = SkyridingRace({
     reverse = {2382, 52, 47},
     rewards = Kalimdor_Rewards(11)
 })
-
 ThousandNeedles.nodes[09731735] = SkyridingRace({
     label = '{quest:75463}',
     normal = {2323, 92, 87},
@@ -145,7 +129,6 @@ ThousandNeedles.nodes[09731735] = SkyridingRace({
     reverse = {2383, 82, 77},
     rewards = Kalimdor_Rewards(12)
 })
-
 Feralas.nodes[64125435] = SkyridingRace({
     label = '{quest:75468}',
     normal = {2324, 94, 89},
@@ -153,7 +136,6 @@ Feralas.nodes[64125435] = SkyridingRace({
     reverse = {2384, 89, 84},
     rewards = Kalimdor_Rewards(13)
 })
-
 Silithus.nodes[39548419] = SkyridingRace({
     label = '{quest:75472}',
     normal = {2325, 80, 75},
@@ -161,7 +143,6 @@ Silithus.nodes[39548419] = SkyridingRace({
     reverse = {2385, 74, 69},
     rewards = Kalimdor_Rewards(14)
 })
-
 Uldum.nodes[55764218] = SkyridingRace({
     label = '{quest:75481}',
     normal = {2326, 89, 84},
@@ -169,7 +150,6 @@ Uldum.nodes[55764218] = SkyridingRace({
     reverse = {2386, 81, 76},
     rewards = Kalimdor_Rewards(15)
 })
-
 UngoroCrater.nodes[53379308] = SkyridingRace({
     label = '{quest:75485}',
     normal = {2327, 105, 100},
@@ -177,7 +157,6 @@ UngoroCrater.nodes[53379308] = SkyridingRace({
     reverse = {2387, 96, 91},
     rewards = Kalimdor_Rewards(16)
 })
-
 local KALIMDOR_POIS = {
     [7494] = Felwood.nodes[58181079],
     [7495] = Winterspring.nodes[68836804],
@@ -196,7 +175,6 @@ local KALIMDOR_POIS = {
     [7508] = Uldum.nodes[55764218],
     [7509] = UngoroCrater.nodes[53379308]
 }
-
 ns.hooks.skyridingrace.Add(ns.groups.SKYRIDING_RACE, KALIMDOR_POIS,
     {showNote = true})
 
@@ -221,7 +199,6 @@ Gilneas.nodes[58611160] = SkyridingRace({
     reverse = {2568, 77, 74},
     rewards = EasternKingdoms_Rewards(1)
 })
-
 LochModan.nodes[46921391] = SkyridingRace({
     label = '{quest:76339}',
     normal = {2537, 68, 63},
@@ -229,7 +206,6 @@ LochModan.nodes[46921391] = SkyridingRace({
     reverse = {2569, 66, 63},
     rewards = EasternKingdoms_Rewards(2)
 })
-
 SearingGorge.nodes[73244238] = SkyridingRace({
     label = '{quest:76357}',
     normal = {2538, 57, 52},
@@ -237,7 +213,6 @@ SearingGorge.nodes[73244238] = SkyridingRace({
     reverse = {2570, 46, 43},
     rewards = EasternKingdoms_Rewards(3)
 })
-
 TwilightHighlands.nodes[34797786] = SkyridingRace({
     label = '{quest:76364}',
     normal = {2539, 78, 73},
@@ -245,7 +220,6 @@ TwilightHighlands.nodes[34797786] = SkyridingRace({
     reverse = {2571, 69, 66},
     rewards = EasternKingdoms_Rewards(4)
 })
-
 DeadwindPass.nodes[46227221] = SkyridingRace({
     label = '{quest:76380}',
     normal = {2540, 65, 60},
@@ -253,7 +227,6 @@ DeadwindPass.nodes[46227221] = SkyridingRace({
     reverse = {2572, 62, 59},
     rewards = EasternKingdoms_Rewards(5)
 })
-
 ElwynnForest.nodes[64704879] = SkyridingRace({
     label = '{quest:76397}',
     normal = {2541, 78, 73},
@@ -261,7 +234,6 @@ ElwynnForest.nodes[64704879] = SkyridingRace({
     reverse = {2573, 66, 63},
     rewards = EasternKingdoms_Rewards(6)
 })
-
 local GurubashiGala = SkyridingRace({
     label = '{quest:76438}',
     normal = {2542, 61, 56},
@@ -270,9 +242,7 @@ local GurubashiGala = SkyridingRace({
     rewards = EasternKingdoms_Rewards(7),
     parent = StranglethornVale.id
 })
-
 NorthernStranglethorn.nodes[70102655] = GurubashiGala
-
 DunMorogh.nodes[74133398] = SkyridingRace({
     label = '{quest:76445}',
     normal = {2543, 75, 70},
@@ -280,7 +250,6 @@ DunMorogh.nodes[74133398] = SkyridingRace({
     reverse = {2575, 63, 60},
     rewards = EasternKingdoms_Rewards(8)
 })
-
 BlastedLands.nodes[62662616] = SkyridingRace({
     label = '{quest:76469}',
     normal = {2544, 74, 69},
@@ -288,7 +257,6 @@ BlastedLands.nodes[62662616] = SkyridingRace({
     reverse = {2576, 67, 64},
     rewards = EasternKingdoms_Rewards(9)
 })
-
 EasternPlaguelands.nodes[34753792] = SkyridingRace({
     label = '{quest:76510}',
     normal = {2545, 68, 63},
@@ -296,7 +264,6 @@ EasternPlaguelands.nodes[34753792] = SkyridingRace({
     reverse = {2577, 61, 58},
     rewards = EasternKingdoms_Rewards(10)
 })
-
 local BootyBayBlast = SkyridingRace({
     label = '{quest:76515}',
     normal = {2546, 68, 63},
@@ -305,9 +272,7 @@ local BootyBayBlast = SkyridingRace({
     rewards = EasternKingdoms_Rewards(11),
     parent = StranglethornVale.id
 })
-
 CapeOfStranglethorn.nodes[40417782] = BootyBayBlast
-
 Badlands.nodes[67113676] = SkyridingRace({
     label = '{quest:76523}',
     normal = {2547, 69, 64},
@@ -315,7 +280,6 @@ Badlands.nodes[67113676] = SkyridingRace({
     reverse = {2579, 61, 58},
     rewards = EasternKingdoms_Rewards(12)
 })
-
 TwilightHighlands.nodes[72892784] = SkyridingRace({
     label = '{quest:76527}',
     normal = {2548, 76, 71},
@@ -323,7 +287,6 @@ TwilightHighlands.nodes[72892784] = SkyridingRace({
     reverse = {2580, 65, 62},
     rewards = EasternKingdoms_Rewards(13)
 })
-
 RedridgeMountains.nodes[40822500] = SkyridingRace({
     label = '{quest:76536}',
     normal = {2549, 62, 57},
@@ -331,7 +294,6 @@ RedridgeMountains.nodes[40822500] = SkyridingRace({
     reverse = {2581, 55, 52},
     rewards = EasternKingdoms_Rewards(14)
 })
-
 local EASTERN_KINGDOMS_POIS = {
     [7571] = Gilneas.nodes[58611160],
     [7572] = LochModan.nodes[46921391],
@@ -348,6 +310,5 @@ local EASTERN_KINGDOMS_POIS = {
     [7583] = TwilightHighlands.nodes[72892784],
     [7584] = RedridgeMountains.nodes[40822500]
 }
-
 ns.hooks.skyridingrace.Add(ns.groups.SKYRIDING_RACE, EASTERN_KINGDOMS_POIS,
     {showNote = true})

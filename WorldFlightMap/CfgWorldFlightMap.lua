@@ -6,11 +6,9 @@ U1RegisterAddon("WorldFlightMap", {
     defaultEnable = 1,
     pics = 1,
     icon = [[Interface\Icons\Icon_PetFamily_Flying]],
-
     toggle = function(name, info, enable, justload)
         if justload or not WorldFlightMap then return end
         WorldFlightMap:SetEnabled(enable and true or false)
     end
 });
-
 U1RegisterAddon("!WorldFlightMapLoader", { hide = 1, protected = 1, load = "NORMAL" });

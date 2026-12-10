@@ -6,32 +6,27 @@
 -- 发给业务的回调（SetCallback）：OnTextChanged(userInput)、OnEditFocusGained、OnEditFocusLost、OnValueChanged(number)、OnMinMaxChanged(min, max)。
 -- 脚本都挂同名方法，业务另外HookScript('OnTextChanged'/'OnMouseWheel')也照样生效。
 local UI = LibStub('FoehnUI-1.0')
-
 local floor, max, min, tostring, type, error = math.floor, math.max, math.min, tostring, type, error
-
 local BORDER = [[Interface\Common\Common-Input-Border]]
 local BORDER_CAP_WIDTH, BORDER_HEIGHT = 8, 20
 local BORDER_V = 0.625
 local TEXT_INSET = 8
 local LABEL_GAP = 5
-
 local SEARCH_ICON = [[Interface\Common\UI-Searchbox-Icon]]
 local SEARCH_ICON_SIZE = 14
 local SEARCH_TEXT_LEFT, SEARCH_TEXT_RIGHT = 21, 20
 local ICON_IDLE, ICON_ACTIVE = 0.6, 1
-
 local CLEAR_ICON = [[Interface\FriendsFrame\ClearBroadcastIcon]]
 local CLEAR_SIZE = 17
 local CLEAR_IDLE_ALPHA, CLEAR_HOVER_ALPHA = 0.3, 1
-
 local NUMBER_MIN, NUMBER_MAX, NUMBER_STEP = 0, 99, 1
-
 local InputBox = UI:NewClass('InputBox', 'EditBox')
 
 local function AddBorderPiece(box, left, right)
     local piece = box:CreateTexture(nil, 'BACKGROUND')
     piece:SetTexture(BORDER)
     piece:SetTexCoord(left, right, 0, BORDER_V)
+
     return piece
 end
 
@@ -46,8 +41,10 @@ function InputBox:Constructor()
             local texture = self:CreateTexture(nil, 'BORDER')
             texture:SetTexture([[Interface\Buttons\WHITE8X8]])
             texture:SetVertexColor(0.5, 0.5, 0.54, 1)
+
             return texture
         end
+
         local top = line()
         top:SetPoint('TOPLEFT', 1, -1)
         top:SetPoint('TOPRIGHT', -1, -1)
@@ -85,11 +82,9 @@ function InputBox:Constructor()
     prompt:SetJustifyV('TOP')
     prompt:SetPoint('LEFT', TEXT_INSET, 0)
     self.Prompt = prompt
-
     self:SetFontObject('GameFontHighlightSmall')
     self:SetAutoFocus(false)
     self:SetTextInsets(TEXT_INSET, TEXT_INSET, 0, 0)
-
     self:SetScript('OnEscapePressed', self.ClearFocus)
     self:SetScript('OnEnterPressed', self.ClearFocus)
     self:SetScript('OnEditFocusGained', self.OnEditFocusGained)
@@ -101,9 +96,11 @@ end
 
 -- nil当空串：EditBox:SetText(nil)会报错，业务有拿可能为nil的存档值直接填的。
 function InputBox:SetText(text)
+
     if text == nil then
         text = ''
     end
+
     return self:SuperCall('SetText', text)
 end
 
@@ -119,58 +116,72 @@ end
 -- 框外的标签，默认在左边，anchor给'RIGHT'放右边。传空就藏起来。
 function InputBox:SetLabel(text, anchor, spacing)
     local label = self.Label
+
     if not text or text == '' then
         if label then
             label:Hide()
         end
+
         return
     end
+
     if not label then
         label = self:CreateFontString(nil, 'OVERLAY', 'GameFontHighlight')
         self.Label = label
     end
+
     spacing = spacing or LABEL_GAP
     label:ClearAllPoints()
+
     if anchor == 'RIGHT' then
         label:SetPoint('LEFT', self, 'RIGHT', spacing, 0)
     else
         label:SetPoint('RIGHT', self, 'LEFT', -spacing, 0)
     end
+
     label:SetText(text)
     label:Show()
 end
 
 function InputBox:OnTextChanged(userInput)
+
     if self.numeric then
         return self:OnNumberChanged(userInput)
     end
+
     self.Prompt:SetShown(self:GetText() == '')
     self:Fire('OnTextChanged', userInput)
 end
 
 function InputBox:OnEditFocusGained()
     self:HighlightText()
+
     if self.SearchIcon then
         self.SearchIcon:SetVertexColor(ICON_ACTIVE, ICON_ACTIVE, ICON_ACTIVE)
         self.ClearButton:Show()
     end
+
     self:Fire('OnEditFocusGained')
 end
 
 -- 数字框失焦只按上下限把值夹一遍，不发OnEditFocusLost（一直是这样，设置页的范围框靠它回填）。
 function InputBox:OnEditFocusLost()
+
     if self.numeric then
         return self:OnNumberChanged()
     end
+
     if self.SearchIcon and self:GetText() == '' then
         self:DimSearchIcon()
     end
+
     self:HighlightText(0, 0)
     self:Fire('OnEditFocusLost')
 end
 
 -- 灰掉时提示字和输入字一起变暗；提示没显示（框里有字）时不动字体。
 function InputBox:OnDisable()
+
     if self.Prompt:IsShown() then
         self.Prompt:SetAlpha(0.5)
         self:SetFontObject('GameFontDisableSmall')
@@ -178,6 +189,7 @@ function InputBox:OnDisable()
 end
 
 function InputBox:OnEnable()
+
     if self.Prompt:IsShown() then
         self.Prompt:SetAlpha(1)
         self:SetFontObject('GameFontHighlightSmall')
@@ -185,7 +197,6 @@ function InputBox:OnEnable()
 end
 
 -- 搜索框
-
 local function ClearOnEnter(button)
     button:GetNormalTexture():SetAlpha(CLEAR_HOVER_ALPHA)
 end
@@ -196,6 +207,7 @@ end
 
 -- 按下时图标往右下沉一像素，松开回原位。
 local function ClearOnMouseDown(button)
+
     if button:IsEnabled() then
         button:GetNormalTexture():SetPoint('TOPLEFT', 1, -1)
     end
@@ -215,7 +227,6 @@ function InputBox:EnableSearchStyle()
     icon:SetSize(SEARCH_ICON_SIZE, SEARCH_ICON_SIZE)
     icon:SetPoint('LEFT', 5, -2)
     icon:SetVertexColor(ICON_IDLE, ICON_IDLE, ICON_IDLE)
-
     local clear = CreateFrame('Button', nil, self)
     clear:SetSize(CLEAR_SIZE, CLEAR_SIZE)
     clear:SetPoint('RIGHT', -3, 0)
@@ -230,10 +241,8 @@ function InputBox:EnableSearchStyle()
     clear:SetScript('OnMouseUp', ClearOnMouseUp)
     clear:SetScript('OnClick', ClearOnClick)
     clear:Hide()
-
     self.SearchIcon = icon
     self.ClearButton = clear
-
     self:SetPrompt(SEARCH)
     self:SetTextInsets(SEARCH_TEXT_LEFT, SEARCH_TEXT_RIGHT, 0, 0)
     self.Prompt:ClearAllPoints()
@@ -263,7 +272,6 @@ function InputBox:OnSearchHide()
 end
 
 -- 数字框
-
 function InputBox:EnableNumeric()
     self.numeric = true
     self:SetNumeric(true)
@@ -281,12 +289,15 @@ function InputBox:SetNumber(number)
 end
 
 function InputBox:SetMinMaxValues(minValue, maxValue)
+
     if type(minValue) ~= 'number' or type(maxValue) ~= 'number' then
         error('FoehnUI: SetMinMaxValues needs two numbers', 2)
     end
+
     if minValue < 0 or minValue > maxValue then
         error('FoehnUI: SetMinMaxValues needs 0 <= min <= max', 2)
     end
+
     self.minValue = floor(minValue)
     self.maxValue = floor(maxValue)
     -- 比上限多留一位：打满位数时才夹（见OnNumberChanged），多出的那一位用来认出“已经打满了”。
@@ -304,13 +315,16 @@ end
 function InputBox:OnNumberChanged(userInput)
     local value = self:GetNumber()
     local full = #self:GetText() == self:GetMaxBytes() - 1
+
     if (full or not userInput) and Clamp(self, value) ~= value then
         return self:SetNumber(value)
     end
+
     self:Fire('OnValueChanged', value)
 end
 
 function InputBox:OnMouseWheel(delta)
+
     if self:IsEnabled() then
         self:SetNumber(self:GetNumber() + delta * self.step)
     end
@@ -326,12 +340,15 @@ function UI:CreateNativeSearchBox(parent)
     local box = CreateFrame('EditBox', nil, parent, 'SearchBoxTemplate')
     box.GetQuery = GetSearchQuery
     box:SetHeight(26)
+
     for _, key in ipairs({ 'Left', 'Right', 'Middle' }) do
         local piece = box[key]
+
         if piece then
             piece:SetHeight(26)
         end
     end
+
     return box
 end
 

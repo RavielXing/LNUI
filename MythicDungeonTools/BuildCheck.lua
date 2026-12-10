@@ -1,7 +1,6 @@
 local addonName, MDT = ...
 local API = {}
 _G.MythicDungeonToolsAPI = API
-
 MDT.API = API
 MDT.AddonName = addonName
 MDT.L = setmetatable({
@@ -25,6 +24,7 @@ MDT.L = setmetatable({
 
 function MDT:IsRetail()
   local gameVersion = select(4, GetBuildInfo())
+
   return gameVersion >= 120000
 end
 

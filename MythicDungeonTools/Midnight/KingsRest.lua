@@ -10,14 +10,11 @@ MDT.mapInfo[dungeonIndex] = {
   englishName = "King's Rest",
   mapID = 249
 };
-
 MDT:RegisterDungeonLocation(dungeonIndex, {
   zoneIds = { 862, 1004 },
   subzoneAreaIDs = { 9404 },
 })
-
 MDT.dungeonTotalCount[dungeonIndex] = { normal = 608 }
-
 MDT.dungeonMaps[dungeonIndex] = {
   [0] = "",
   [1] = { customTextures = 'Interface\\AddOns\\'..addonName..'\\Midnight\\Textures\\KingsRest' },
@@ -25,7 +22,6 @@ MDT.dungeonMaps[dungeonIndex] = {
 MDT.dungeonSubLevels[dungeonIndex] = {
   [1] = L["Kings' Rest Sublevel"],
 }
-
 MDT.mapPOIs[dungeonIndex] = {
   [1] = {
     [1] = {
@@ -36,7 +32,6 @@ MDT.mapPOIs[dungeonIndex] = {
     },
   },
 };
-
 MDT.dungeonEnemies[dungeonIndex] = {
   [1] = {
     ["name"] = "Animated Guardian",

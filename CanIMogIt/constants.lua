@@ -1,6 +1,4 @@
-
 local L = CanIMogIt.L
-
 CanIMogIt.KNOWN_ICON = "|TInterface\\Addons\\CanIMogIt\\Icons\\KNOWN:0|t "
 CanIMogIt.KNOWN_ICON_OVERLAY = "Interface\\Addons\\CanIMogIt\\Icons\\KNOWN_OVERLAY"
 CanIMogIt.KNOWN_SOULBOUND_ICON = "|TInterface\\Addons\\CanIMogIt\\Icons\\KNOWN_BOP:0|t "
@@ -35,7 +33,6 @@ CanIMogIt.NOT_TRANSMOGABLE_WARBOUND_ICON = "|TInterface\\Addons\\CanIMogIt\\Icon
 CanIMogIt.NOT_TRANSMOGABLE_WARBOUND_ICON_OVERLAY = "Interface\\Addons\\CanIMogIt\\Icons\\NOT_TRANSMOGABLE_WARBOUND_OVERLAY"
 CanIMogIt.QUESTIONABLE_ICON = "|TInterface\\Addons\\CanIMogIt\\Icons\\QUESTIONABLE:0|t "
 CanIMogIt.QUESTIONABLE_ICON_OVERLAY = "Interface\\Addons\\CanIMogIt\\Icons\\QUESTIONABLE_OVERLAY"
-
 CanIMogIt.BLUE =   "|cff15abff"
 CanIMogIt.BLUE_GREEN = "|cff009e73"
 CanIMogIt.PINK = "|cffcc79a7"
@@ -44,7 +41,6 @@ CanIMogIt.RED_ORANGE = "|cffff9333"
 CanIMogIt.YELLOW = "|cfff0e442"
 CanIMogIt.GRAY =   "|cff888888"
 CanIMogIt.WHITE =   "|cffffffff"
-
 local KNOWN =                                           L["Learned."]
 local KNOWN_BOE =                                       L["Learned."]
 local KNOWN_FROM_ANOTHER_ITEM =                         L["Learned from another item."]
@@ -63,7 +59,6 @@ local NOT_TRANSMOGABLE =                                L["Cannot be learned."]
 local NOT_TRANSMOGABLE_BOE =                            L["Cannot be learned."]
 local NOT_TRANSMOGABLE_WARBOUND =                       L["Cannot be learned."]
 local CANNOT_DETERMINE =                                L["Cannot determine status on other characters."]
-
 CanIMogIt.KNOWN =                                           CanIMogIt.KNOWN_ICON .. CanIMogIt.BLUE .. KNOWN
 CanIMogIt.KNOWN_BOE =                                       CanIMogIt.KNOWN_BOE_ICON .. CanIMogIt.YELLOW .. KNOWN
 CanIMogIt.KNOWN_WARBOUND =                                  CanIMogIt.KNOWN_WARBOUND_ICON .. CanIMogIt.PINK .. KNOWN
@@ -85,7 +80,6 @@ CanIMogIt.NOT_TRANSMOGABLE =                                CanIMogIt.NOT_TRANSM
 CanIMogIt.NOT_TRANSMOGABLE_BOE =                            CanIMogIt.NOT_TRANSMOGABLE_BOE_ICON .. CanIMogIt.YELLOW .. NOT_TRANSMOGABLE
 CanIMogIt.NOT_TRANSMOGABLE_WARBOUND =                       CanIMogIt.NOT_TRANSMOGABLE_WARBOUND_ICON .. CanIMogIt.PINK .. NOT_TRANSMOGABLE
 CanIMogIt.CANNOT_DETERMINE =                                CanIMogIt.QUESTIONABLE_ICON
-
 CanIMogIt.tooltipIcons = {
     [CanIMogIt.KNOWN] = CanIMogIt.KNOWN_ICON,
     [CanIMogIt.KNOWN_BOE] = CanIMogIt.KNOWN_BOE_ICON,
@@ -109,7 +103,6 @@ CanIMogIt.tooltipIcons = {
     [CanIMogIt.NOT_TRANSMOGABLE_WARBOUND] = CanIMogIt.NOT_TRANSMOGABLE_WARBOUND_ICON,
     [CanIMogIt.CANNOT_DETERMINE] = CanIMogIt.QUESTIONABLE_ICON,
 }
-
 CanIMogIt.tooltipOverlayIcons = {
     [CanIMogIt.KNOWN] = CanIMogIt.KNOWN_ICON_OVERLAY,
     [CanIMogIt.KNOWN_BOE] = CanIMogIt.KNOWN_BOE_ICON_OVERLAY,
@@ -133,10 +126,8 @@ CanIMogIt.tooltipOverlayIcons = {
     [CanIMogIt.NOT_TRANSMOGABLE_WARBOUND] = CanIMogIt.NOT_TRANSMOGABLE_WARBOUND_ICON_OVERLAY,
     [CanIMogIt.CANNOT_DETERMINE] = CanIMogIt.QUESTIONABLE_ICON_OVERLAY,
 }
-
 CanIMogIt.DATABASE_START_UPDATE_TEXT = L["Updating appearances database."]
 CanIMogIt.DATABASE_DONE_UPDATE_TEXT = L["Items updated: "]
-
 CanIMogIt.ICON_LOCATIONS = {
     ["TOPLEFT"] = {"TOPLEFT", 2, -2},
     ["TOPRIGHT"] = {"TOPRIGHT", -2, -2},
@@ -149,18 +140,12 @@ CanIMogIt.ICON_LOCATIONS = {
     ["TOP"] = {"TOP", 0, -2},
     ["AUCTION_HOUSE"] = {"LEFT", 137, 0}
 }
-
 CanIMogIt.NUM_BLACKMARKET_BUTTONS = 12
-
 CanIMogIt.MAX_CONTAINER_ITEMS = MAX_CONTAINER_ITEMS or 40
-
 CanIMogIt.NUM_BANK_ITEMS = 112
-
 CanIMogIt.NUM_ENCOUNTER_JOURNAL_ENCOUNTER_LOOT_FRAMES = 10
 CanIMogIt.NUM_MAIL_INBOX_ITEMS = 7
-
 CanIMogIt.NUM_GROUP_LOOT_FRAMES = 4
-
 CanIMogIt.BLIZZARD_RED = "|cffff1919"
 CanIMogIt.BLIZZARD_GREEN = "|cff19ff19"
 CanIMogIt.BLIZZARD_DARK_GREEN = "|cff40c040"

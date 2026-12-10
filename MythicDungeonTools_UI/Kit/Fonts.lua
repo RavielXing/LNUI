@@ -1,13 +1,9 @@
 local _, MDT = ...
 local UI = MDT.UI
-
 local Fonts = {}
 UI.Fonts = Fonts
-
 Fonts.alphabets = { "roman", "russian", "korean", "simplifiedchinese", "traditionalchinese" }
-
 Fonts.defaultFile = "Interface\\AddOns\\MythicDungeonTools\\Fonts\\ArchivoNarrow-Bold.ttf"
-
 Fonts.files = {
   roman = MDT.userFontFile or Fonts.defaultFile,
   russian = "Fonts\\FRIZQT___CYR.TTF",
@@ -15,9 +11,7 @@ Fonts.files = {
   simplifiedchinese = "Fonts\\ARKai_T.ttf",
   traditionalchinese = "Fonts\\blei00d.TTF",
 }
-
 Fonts.heightScale = { roman = 1, russian = 1, korean = 1.05, simplifiedchinese = 1.05, traditionalchinese = 1.05 }
-
 local clientAlphabets = { ruRU = "russian", koKR = "korean", zhCN = "simplifiedchinese", zhTW = "traditionalchinese" }
 
 function Fonts.ClientAlphabet(locale)
@@ -27,8 +21,10 @@ end
 function Fonts.Plan(locale, roles, flags)
   local client = Fonts.ClientAlphabet(locale)
   local plan = {}
+
   for role, def in pairs(roles) do
     local members = {}
+
     local function add(alphabet)
       members[#members + 1] = {
         alphabet = alphabet,
@@ -37,12 +33,16 @@ function Fonts.Plan(locale, roles, flags)
         flags = flags or "",
       }
     end
+
     add(client)
+
     for _, alphabet in ipairs(Fonts.alphabets) do
       if alphabet ~= client then add(alphabet) end
     end
+
     plan[role] = members
   end
+
   return plan
 end
 
@@ -54,11 +54,11 @@ function Fonts.FallbackAlphabet(text, locale)
   elseif found == "cjk" then needed = locale == "zhTW" and "traditionalchinese" or "simplifiedchinese"
   else return nil end
   if needed == Fonts.ClientAlphabet(locale) then return nil end
+
   return needed
 end
 
 Fonts.objects = { plain = {}, outline = {} }
-
 Fonts.fallbacks = { plain = {}, outline = {} }
 local VARIANTS = { plain = { suffix = "", flags = "" }, outline = { suffix = "_outline", flags = "OUTLINE" } }
 Fonts.locale = "enUS"
@@ -71,18 +71,23 @@ end
 
 function Fonts.Setup()
   Fonts.locale = GetLocale()
+
   for variant, spec in pairs(VARIANTS) do
     local plan = Fonts.Plan(Fonts.locale, UI.Theme.data.font, spec.flags)
+
     for role, members in pairs(plan) do
       local name = familyName(role, variant)
       local ok = type(CreateFontFamily) == "function" and pcall(CreateFontFamily, name, members)
       local font = ok and _G[name] or nil
+
       if not (font and samePath(font:GetFont(), Fonts.files.roman)) then
         font = CreateFont(name)
         font:SetFont(members[1].file, members[1].height, members[1].flags)
       end
+
       Fonts.objects[variant][role] = font
       Fonts.fallbacks[variant][role] = {}
+
       for _, member in ipairs(members) do
         if member.alphabet ~= members[1].alphabet then
           local fallback = CreateFont(name.."_"..member.alphabet)

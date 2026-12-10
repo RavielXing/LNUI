@@ -1,21 +1,20 @@
 local AddonName, KeystoneLoot = ...;
-
 local Favorites = KeystoneLoot.Favorites;
 local DB = KeystoneLoot.DB;
 local Query = KeystoneLoot.Query;
 local Character = KeystoneLoot.Character;
 
 local function GetSourceInfo(itemId)
-    
+
     if (KeystoneLoot.CatalystDatabase[itemId]) then
         return;
     end
 
-    
     for _, dungeon in ipairs(Query:GetDungeons()) do
         for _, lootItemId in ipairs(dungeon.lootTable) do
             if (lootItemId == itemId) then
                 local name = C_ChallengeMode.GetMapUIInfo(dungeon.challengeModeId);
+
                 return {
                     type = "dungeon",
                     name = name,
@@ -25,7 +24,6 @@ local function GetSourceInfo(itemId)
         end
     end
 
-    
     for _, raid in ipairs(Query:GetRaids()) do
         for _, boss in ipairs(raid.bossList) do
             for _, lootTable in pairs(boss.lootTable) do
@@ -33,6 +31,7 @@ local function GetSourceInfo(itemId)
                     if (lootItemId == itemId) then
                         local bossName = EJ_GetEncounterInfo(boss.bossId);
                         local raidName = EJ_GetInstanceInfo(raid.journalInstanceId);
+
                         return {
                             type = "raid",
                             name = raidName,
@@ -47,12 +46,11 @@ local function GetSourceInfo(itemId)
 end
 
 local function OnTooltipSetItem(Tooltip)
-    
+
     if (Tooltip ~= GameTooltip and Tooltip ~= ItemRefTooltip) then
         return;
     end
 
-    
     if (not DB:Get("settings.favoriteTooltip")) then
         return;
     end
@@ -61,28 +59,30 @@ local function OnTooltipSetItem(Tooltip)
         return;
     end
 
-    
     local _, itemLink = Tooltip:GetItem();
+
     if (not itemLink) then
         return;
     end
 
     local itemId = tonumber(itemLink:match("item:(%d+)"));
+
     if (not itemId) then
         return;
     end
 
-    
     if (KeystoneLoot.CatalystDatabase[itemId]) then
         return;
     end
 
     local tier = Favorites:GetAnyTier(itemId, true);
+
     if (tier == 0) then
         return;
     end
 
     local sourceInfo = GetSourceInfo(itemId);
+
     if (not sourceInfo) then
         return;
     end
@@ -94,10 +94,12 @@ local function OnTooltipSetItem(Tooltip)
 
     for _, spec in ipairs(allSpecs) do
         local specTier = specTiers[spec.specId];
+
         if (specTier) then
             if (not tierSpecNames[specTier]) then
                 tierSpecNames[specTier] = {};
             end
+
             table.insert(tierSpecNames[specTier], spec.name);
         end
     end
@@ -108,14 +110,14 @@ local function OnTooltipSetItem(Tooltip)
         sourceName = "|A:questlog-questtypeicon-raid:16:16:0:0|a " .. string.format("%s - %s", sourceInfo.name, sourceInfo.bossName);
     end
 
-    
     local _, _, _, _, _, _, _, currentInstanceId = GetInstanceInfo();
     local inCorrectInstance = currentInstanceId == sourceInfo.instanceId;
-
     Tooltip:AddLine(" ");
     Tooltip:AddLine("|cff9d5db8KeystoneLoot|r");
+
     for _, currentTier in ipairs(Favorites.TIER_ORDER) do
         local specNames = tierSpecNames[currentTier];
+
         if (specNames) then
             local specText = #specNames >= #allSpecs and ALL_SPECS or table.concat(specNames, " / ");
             Tooltip:AddLine(string.format("|T%s:16:16|t %s (%s)", Favorites:GetTierIcon(currentTier), Favorites:GetTierName(currentTier), specText));
@@ -128,6 +130,5 @@ local function OnTooltipSetItem(Tooltip)
 
     Tooltip:Show();
 end
-
 
 TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, OnTooltipSetItem);

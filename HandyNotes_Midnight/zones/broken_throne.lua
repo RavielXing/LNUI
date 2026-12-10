@@ -1,18 +1,13 @@
-
 local ADDON_NAME, ns = ...
 local L = ns.locale
 local Map = ns.Map
-
 local Node = ns.node.Node
 local RitualCollectible = ns.node.RitualCollectible
-
 local Mount = ns.reward.Mount
 local Pet = ns.reward.Pet
 local POI = ns.poi.POI
-
 local map = Map({id = 2585, settings = true, secret = true})
 local zulaman = ns.maps[2437]
-
 map.nodes[55803880] = RitualCollectible({
     icon = 7263309,
     label = L['chewed_meat'],
@@ -21,7 +16,6 @@ map.nodes[55803880] = RitualCollectible({
         Mount({item = 257225, id = 2779})
     }
 })
-
 map.nodes[50604730] = RitualCollectible({
     icon = 135664,
     label = L['ritual_circle'],
@@ -34,7 +28,6 @@ map.nodes[50604730] = RitualCollectible({
         POI({51504780, label = '{item:271999}'})
     }
 })
-
 map.nodes[45806480] = RitualCollectible({
     icon = 7210236,
     label = L['void_tainted_nest'],
@@ -44,7 +37,6 @@ map.nodes[45806480] = RitualCollectible({
     },
     pois = {POI({49507830, label = L['updraft']})}
 })
-
 map.nodes[55804960] = RitualCollectible({
     icon = 7523130,
     label = '{spell:1286634}',
@@ -53,7 +45,6 @@ map.nodes[55804960] = RitualCollectible({
         Pet({item = 269836, id = 5019})
     }
 })
-
 map.nodes[40906760] = RitualCollectible({
     icon = 7390433,
     label = L['rustling_fern'],
@@ -68,7 +59,6 @@ map.nodes[40906760] = RitualCollectible({
         })
     }
 })
-
 zulaman.nodes[29567930] = Node({
     label = L['ritual_site_broken_throne'],
     note = L['broken_throne_entry_note'],
@@ -79,5 +69,6 @@ zulaman.nodes[29567930] = Node({
     OnClick = function()
         if not InCombatLockdown() then C_Map.OpenWorldMap(2585) end
     end,
+
     clabel = L['change_map']
 })

@@ -1,8 +1,5 @@
--- states that appear in all game versions
 local _, Addon = ...
-
 local config = {}
-
 config.modifier = {
     { 'selfcast', macro = '[mod:SELFCAST]', label = AUTO_SELF_CAST_KEY_TEXT },
     { 'ctrlAltShift', macro = '[mod:alt,mod:ctrl,mod:shift]', label = strjoin('+', CTRL_KEY_TEXT, ALT_KEY_TEXT, SHIFT_KEY_TEXT) },
@@ -14,8 +11,8 @@ config.modifier = {
     { 'shift', macro = '[mod:shift]', label = SHIFT_KEY_TEXT },
     { 'meta', macro = '[mod:meta]', label = META_KEY_TEXT },
 }
-
 config.page = {}
+
 for i = 2, NUM_ACTIONBAR_PAGES do
     config.page[#config.page+1] = {
         id = ('page%d'):format(i),
@@ -29,11 +26,9 @@ config.race = {
         { 'shadowmeld', macro = '[stealth]', label = { 58984, 20580 } },
     }
 }
-
 config.target = {
     { 'help', macro = '[help]' },
     { 'harm', macro = '[harm]' },
     { 'notarget', macro = '[noexists]' },
 }
-
 Addon.BarStates:Load(config)

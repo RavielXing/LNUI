@@ -1,27 +1,21 @@
-
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local L = ns.locale
 local Map = ns.Map
-
 local Collectible = ns.node.Collectible
 local PetBattle = ns.node.PetBattle
 local Rare = ns.node.Rare
 local RareElite = ns.node.RareElite
 local Treasure = ns.node.Treasure
-
 local Achievement = ns.reward.Achievement
 local Item = ns.reward.Item
 local Toy = ns.reward.Toy
 local Transmog = ns.reward.Transmog
-
 local POI = ns.poi.POI
 local Path = ns.poi.Path
-
 local map = Map({id = 630, settings = true})
 local nar = Map({id = 631})
 local cove = Map({id = 632})
-
 map.nodes[35483320] = Rare({
     id = 107657,
     quest = 42505,
@@ -37,7 +31,6 @@ map.nodes[35483320] = Rare({
         })
     }
 })
-
 map.nodes[59861206] = Rare({
     id = 90244,
     quest = 37932,
@@ -47,7 +40,6 @@ map.nodes[59861206] = Rare({
         Transmog({item = 129085, slot = L['cloth']})
     }
 })
-
 map.nodes[32352992] = Rare({
     id = 91187,
     quest = 38238,
@@ -58,7 +50,6 @@ map.nodes[32352992] = Rare({
     },
     pois = {Path({32083009, 32352992, 32532875, 32722834, 33352833})}
 })
-
 map.nodes[29295365] = Rare({
     id = 107327,
     quest = 42417,
@@ -66,7 +57,6 @@ map.nodes[29295365] = Rare({
         Transmog({item = 129079, slot = L['leather']})
     }
 })
-
 map.nodes[55144573] = Rare({
     id = 107127,
     quest = 42450,
@@ -75,7 +65,6 @@ map.nodes[55144573] = Rare({
         Transmog({item = 129086, slot = L['plate']})
     }
 })
-
 map.nodes[59304630] = Rare({
     id = 91100,
     quest = 38212,
@@ -86,7 +75,6 @@ map.nodes[59304630] = Rare({
         Transmog({item = 129068, slot = L['mail']})
     }
 })
-
 map.nodes[33434116] = Rare({
     id = 107105,
     quest = 44670,
@@ -96,7 +84,6 @@ map.nodes[33434116] = Rare({
     },
     pois = {POI({33314250})}
 })
-
 map.nodes[52372300] = Rare({
     id = 91289,
     quest = 38268,
@@ -104,7 +91,6 @@ map.nodes[52372300] = Rare({
         Transmog({item = 129063, slot = L['leather']})
     }
 })
-
 map.nodes[53454397] = Rare({
     id = 89846,
     quest = 37821,
@@ -113,20 +99,17 @@ map.nodes[53454397] = Rare({
         Transmog({item = 129066, slot = L['leather']})
     }
 })
-
 map.nodes[65645690] = Rare({
     id = 106990,
     quest = 42221,
     note = L['chief_bitterbrine_note'],
     rewards = {Achievement({id = 11261, criteria = 33269})}
 })
-
 Map({id = 633}).nodes[62783072] = Rare({
     id = 108255,
     quest = 42699,
     parent = {id = map.id, pois = {POI({56096851})}}
 })
-
 map.nodes[51143172] = Rare({
     id = 90057,
     quest = 37869,
@@ -135,7 +118,6 @@ map.nodes[51143172] = Rare({
         Transmog({item = 129084, slot = L['mail']})
     }
 })
-
 map.nodes[50525203] = Rare({
     id = 112637,
     quest = 44081,
@@ -145,7 +127,6 @@ map.nodes[50525203] = Rare({
         POI({60274618})
     }
 })
-
 map.nodes[43152815] = Rare({
     id = 91579,
     quest = 38352,
@@ -155,7 +136,6 @@ map.nodes[43152815] = Rare({
         Achievement({id = 11186, criteria = 1})
     }
 })
-
 map.nodes[43532458] = Rare({
     id = 105938,
     quest = 42069,
@@ -166,7 +146,6 @@ map.nodes[43532458] = Rare({
         Transmog({item = 129087, slot = L['leather']})
     }
 })
-
 map.nodes[45205783] = RareElite({
     id = 89884,
     quest = 37824,
@@ -175,14 +154,12 @@ map.nodes[45205783] = RareElite({
         Transmog({item = 129090, slot = L['cloak']})
     }
 })
-
 map.nodes[65164000] = Rare({
     id = 89816,
     quest = 37820,
     note = L['golza_note'],
     rewards = {Achievement({id = 11261, criteria = 33249})}
 })
-
 map.nodes[30784800] = Rare({
     id = 107136,
     quest = 42286,
@@ -190,7 +167,6 @@ map.nodes[30784800] = Rare({
         Transmog({item = 141873, slot = L['mail']})
     }
 })
-
 map.nodes[35325038] = Rare({
     id = 90803,
     quest = 38037,
@@ -200,7 +176,6 @@ map.nodes[35325038] = Rare({
         Transmog({item = 129083, slot = L['plate']})
     }
 })
-
 map.nodes[28435219] = Rare({
     id = 107269,
     quest = 42376,
@@ -213,13 +188,11 @@ map.nodes[28435219] = Rare({
         POI({26824905})
     }
 })
-
 map.nodes[50043466] = Rare({
     id = 89865,
     quest = 37823,
     rewards = {Achievement({id = 11261, criteria = 33257})}
 })
-
 map.nodes[49500880] = Rare({
     id = 90217,
     quest = 37928,
@@ -232,7 +205,6 @@ map.nodes[49500880] = Rare({
         POI({50140777})
     }
 })
-
 map.nodes[56112907] = Rare({
     id = 90901,
     quest = 38061,
@@ -241,7 +213,6 @@ map.nodes[56112907] = Rare({
         Transmog({item = 138395, slot = L['leather']})
     }
 })
-
 map.nodes[32604875] = Rare({
     id = 109504,
     quest = 44108,
@@ -253,7 +224,6 @@ map.nodes[32604875] = Rare({
         POI({34814982})
     }
 })
-
 map.nodes[41014179] = Rare({
     id = 89016,
     quest = 37537,
@@ -262,7 +232,6 @@ map.nodes[41014179] = Rare({
         Transmog({item = 129080, slot = L['leather']})
     }
 })
-
 map.nodes[67135159] = Rare({
     id = 90505,
     quest = 37989,
@@ -271,7 +240,6 @@ map.nodes[67135159] = Rare({
         Transmog({item = 129064, slot = L['plate']})
     }
 })
-
 map.nodes[58687964] = Rare({
     id = 108136,
     quest = 44671,
@@ -283,7 +251,6 @@ map.nodes[58687964] = Rare({
         POI({58447849})
     }
 })
-
 map.nodes[59685517] = Rare({
     id = 89850,
     quest = 37822,
@@ -292,7 +259,6 @@ map.nodes[59685517] = Rare({
         Transmog({item = 129065, slot = L['cloth']})
     }
 })
-
 map.nodes[61306200] = Rare({
     id = 91113,
     quest = 38217,
@@ -301,7 +267,6 @@ map.nodes[61306200] = Rare({
         Transmog({item = 129062, slot = L['mail']})
     }
 })
-
 map.nodes[47453446] = Rare({
     id = 89650,
     quest = 37726,
@@ -310,7 +275,6 @@ map.nodes[47453446] = Rare({
         Transmog({item = 129082, slot = L['cloth']})
     }
 })
-
 map.nodes[37274322] = Rare({
     id = 107113,
     quest = 42280,
@@ -319,7 +283,6 @@ map.nodes[37274322] = Rare({
         Transmog({item = 141875, slot = L['mail']})
     }
 })
-
 map.nodes[49105520] = Rare({
     id = 90164,
     quest = 37909,
@@ -329,7 +292,6 @@ map.nodes[49105520] = Rare({
     },
     pois = {Path({51475623, 50325564, 49555540, 48105415, 47855347, 47365290})}
 })
-
 local Treasure = Class('Treasure', Treasure, {
     label = L['small_treasure_chest'],
     rewards = {
@@ -341,9 +303,7 @@ local Treasure = Class('Treasure', Treasure, {
         })
     }
 })
-
 map.nodes[53033726] = Treasure({quest = 37596})
-
 cove.nodes[69294839] = Treasure({
     quest = 37649,
     label = L['glimmering_treasure_chest'],
@@ -353,9 +313,7 @@ cove.nodes[69294839] = Treasure({
         pois = {POI({50725877, 49025877, 45945522, 47835075})}
     }
 })
-
 map.nodes[44473946] = Treasure({quest = 37713, label = L['treasure_chest']})
-
 map.nodes[49384536] = Treasure({
     quest = 37828,
     label = L['treasure_chest'],
@@ -363,7 +321,6 @@ map.nodes[49384536] = Treasure({
         Toy({item = 122681})
     }
 })
-
 map.nodes[53176444] = Treasure({quest = 37829, label = L['treasure_chest']})
 map.nodes[58364378] = Treasure({
     quest = 37830,
@@ -371,14 +328,12 @@ map.nodes[58364378] = Treasure({
 })
 map.nodes[49653448] = Treasure({quest = 37831})
 map.nodes[63231521] = Treasure({quest = 37832, label = L['treasure_chest']})
-
 map.nodes[57901220] = Treasure({
     quest = 37958,
     label = L['treasure_chest'],
     note = L['treasure_37958'],
     pois = {POI({57271300})}
 })
-
 map.nodes[58381229] = Treasure({
     quest = 37980,
     label = L['treasure_chest'],
@@ -387,7 +342,6 @@ map.nodes[58381229] = Treasure({
         POI({58701410})
     }
 })
-
 map.nodes[65066978] = Treasure({
     quest = 38239,
     label = L['seemingly_unguarded_treasure'],
@@ -396,21 +350,18 @@ map.nodes[65066978] = Treasure({
         Item({item = 129070, note = L['ring']})
     }
 })
-
 map.nodes[56443481] = Treasure({quest = 38251, label = L['treasure_chest']})
 map.nodes[40575767] = Treasure({quest = 38316, label = L['treasure_chest']})
 map.nodes[42600810] = Treasure({
     quest = 38367,
     label = L['glimmering_treasure_chest']
 })
-
 map.nodes[49415800] = Treasure({
     quest = 38370,
     rewards = {
         Item({item = 141882, note = L['ring']})
     }
 })
-
 map.nodes[55905690] = Treasure({quest = 38365, label = L['disputed_treasure']})
 map.nodes[57153106] = Treasure({quest = 38419})
 map.nodes[55621855] = Treasure({
@@ -418,7 +369,6 @@ map.nodes[55621855] = Treasure({
     label = L['treasure_chest'],
     note = L['treasure_40711']
 })
-
 map.nodes[66064345] = Treasure({quest = 40751})
 map.nodes[58645340] = Treasure({quest = 40752})
 map.nodes[59876316] = Treasure({quest = 42272})
@@ -431,35 +381,29 @@ map.nodes[63005420] = Treasure({
 map.nodes[52004210] = Treasure({quest = 42281})
 map.nodes[53684396] = Treasure({quest = 42282, note = L['treasure_42282']})
 map.nodes[53504545] = Treasure({quest = 42283, note = L['treasure_42283']})
-
 nar.nodes[61968380] = Treasure({
     quest = 42284,
     note = L['in_academy'],
     parent = {id = map.id, pois = {POI({53794043})}}
 })
-
 nar.nodes[71802155] = Treasure({
     quest = 42285,
     note = L['in_academy'],
     parent = {id = map.id, pois = {POI({53794043})}}
 })
-
 map.nodes[54313633] = Treasure({quest = 42287, note = L['treasure_42287']})
 map.nodes[55362774] = Treasure({quest = 42288})
-
 map.nodes[51502430] = Treasure({
     quest = 42289,
     label = L['treasure_chest'],
     note = L['in_cave'],
     pois = {POI({47932503})}
 })
-
 map.nodes[50215029] = Treasure({
     quest = 42290,
     note = L['in_cave'],
     pois = {POI({50094879})}
 })
-
 cove.nodes[45346686] = Treasure({
     quest = 42291,
     note = L['in_oceanus_cove'],
@@ -468,13 +412,11 @@ cove.nodes[45346686] = Treasure({
         pois = {POI({50725877, 49025877, 45945522, 47835075})}
     }
 })
-
 map.nodes[41393075] = Treasure({
     quest = 42292,
     label = L['treasure_chest'],
     note = L['in_small_cave']
 })
-
 map.nodes[63653919] = Treasure({quest = 42293})
 map.nodes[62814479] = Treasure({quest = 42294})
 map.nodes[47860773] = Treasure({quest = 42295})
@@ -482,45 +424,37 @@ map.nodes[43402243] = Treasure({
     quest = 42297,
     label = L['glimmering_treasure_chest']
 })
-
 map.nodes[56892499] = Treasure({
     quest = 42338,
     note = L['in_small_cave'],
     pois = {POI({55702540})}
 })
-
 map.nodes[52842059] = Treasure({
     quest = 42339,
     label = L['treasure_chest'],
     note = L['in_cave'] .. '\n' .. L['treasure_42339'],
     pois = {POI({53902240})}
 })
-
 map.nodes[65462961] = Treasure({quest = 42958})
 map.nodes[34583556] = Treasure({quest = 44102, note = L['in_small_cave']})
-
 map.nodes[68872973] = Treasure({
     quest = 44103,
     note = L['in_water_cave'],
     pois = {POI({69732953})}
 })
-
 map.nodes[53611813] = Treasure({quest = 44104, note = L['in_small_cave']})
 map.nodes[26254713] = Treasure({quest = 44105, note = L['in_small_cave']})
 map.nodes[54875214] = Treasure({quest = 44405, note = L['in_small_cave']})
-
 map.nodes[50004140] = PetBattle({
     id = 106476,
     note = L['general_pet_tamer_note'],
     rewards = {Achievement({id = 10876, criteria = 31520})}
 })
-
 map.nodes[65604100] = PetBattle({
     id = 105898,
     note = L['general_pet_tamer_note'],
     rewards = {Achievement({id = 10876, criteria = 31518})}
 })
-
 map.nodes[46404040] = PetBattle({
     id = 106552,
     note = L['general_pet_tamer_note'] .. '\n\n' ..
@@ -539,19 +473,16 @@ map.nodes[46404040] = PetBattle({
         Achievement({id = 9695, criteria = 1, oneline = true})
     }
 })
-
 map.nodes[43400860] = PetBattle({
     id = 106417,
     note = L['general_pet_tamer_note'],
     rewards = {Achievement({id = 10876, criteria = 31522})}
 })
-
 map.nodes[53141620] = PetBattle({
     id = 106542,
     note = L['general_pet_tamer_note'],
     rewards = {Achievement({id = 10876, criteria = 31523})}
 })
-
 map.nodes[46904143] = Collectible({
     id = 107376,
     icon = 134915,
@@ -563,7 +494,6 @@ map.nodes[46904143] = Collectible({
         Item({item = 140493})
     }
 })
-
 local Book = Class('Book', Collectible, {
     icon = 134915,
     requires = ns.requirement.Reputation(1900, 7),
@@ -577,14 +507,12 @@ local Book = Class('Book', Collectible, {
         end
     }
 })
-
 map.nodes[68105110] = Book({
     sublabel = L['book_1'],
     note = L['higher_dimensional_learning_note'] .. '\n\n' ..
         L['higher_dimensional_learning_disclaimer'],
     criteriaID = 32196
 })
-
 map.nodes[55207150] = Book({
     sublabel = L['book_2'],
     note = L['higher_dimensional_learning_note'] .. '\n\n' ..
@@ -592,14 +520,12 @@ map.nodes[55207150] = Book({
         L['higher_dimensional_learning_location'],
     criteriaID = 32197
 })
-
 map.nodes[33301110] = Book({
     sublabel = L['book_3'],
     note = L['higher_dimensional_learning_note'] .. '\n\n' ..
         L['higher_dimensional_learning_disclaimer'],
     criteriaID = 32198
 })
-
 map.nodes[58301220] = Book({
     sublabel = L['book_4'],
     note = L['higher_dimensional_learning_note'] .. '\n\n' ..
@@ -607,21 +533,18 @@ map.nodes[58301220] = Book({
     criteriaID = 32199,
     pois = {POI({58701420})}
 })
-
 map.nodes[53102190] = Book({
     sublabel = L['book_5'],
     note = L['higher_dimensional_learning_note'] .. '\n\n' ..
         L['higher_dimensional_learning_disclaimer'],
     criteriaID = 32200
 })
-
 map.nodes[61104630] = Book({
     sublabel = L['book_6'],
     note = L['higher_dimensional_learning_note'] .. '\n\n' ..
         L['higher_dimensional_learning_disclaimer'],
     criteriaID = 32201
 })
-
 map.nodes[55604820] = Book({
     sublabel = L['book_7'],
     note = L['higher_dimensional_learning_note'] .. '\n\n' ..
@@ -629,7 +552,6 @@ map.nodes[55604820] = Book({
         L['higher_dimensional_learning_location'],
     criteriaID = 32202
 })
-
 map.nodes[43001900] = ns.node.Safari.AlbatrossChick({
     pois = {
         POI({
@@ -639,7 +561,6 @@ map.nodes[43001900] = ns.node.Safari.AlbatrossChick({
         })
     }
 })
-
 map.nodes[60203860] = ns.node.Safari.CoastalSandpiper({
     pois = {
         POI({
@@ -650,7 +571,6 @@ map.nodes[60203860] = ns.node.Safari.CoastalSandpiper({
         })
     }
 })
-
 map.nodes[56201760] = ns.node.Safari.EldritchManafiend({
     pois = {
         POI({
@@ -660,7 +580,6 @@ map.nodes[56201760] = ns.node.Safari.EldritchManafiend({
         })
     }
 })
-
 map.nodes[36805580] = ns.node.Safari.Felspider({
     pois = {
         POI({
@@ -673,7 +592,6 @@ map.nodes[36805580] = ns.node.Safari.Felspider({
         })
     }
 })
-
 map.nodes[42802100] = ns.node.Safari.FledglingKingfeather({
     pois = {
         POI({
@@ -683,7 +601,6 @@ map.nodes[42802100] = ns.node.Safari.FledglingKingfeather({
         })
     }
 })
-
 map.nodes[43001900] = ns.node.Safari.FledglingOliveback({
     pois = {
         POI({
@@ -693,7 +610,6 @@ map.nodes[43001900] = ns.node.Safari.FledglingOliveback({
         })
     }
 })
-
 map.nodes[59605960] = ns.node.Safari.JuvenileScuttleback({
     pois = {
         POI({
@@ -704,7 +620,6 @@ map.nodes[59605960] = ns.node.Safari.JuvenileScuttleback({
         })
     }
 })
-
 map.nodes[46002980] = ns.node.Safari.OlivetailHare({
     pois = {
         POI({
@@ -714,7 +629,6 @@ map.nodes[46002980] = ns.node.Safari.OlivetailHare({
         })
     }
 })
-
 map.nodes[64404720] = ns.node.Safari.SlitheringBrownscale({
     pois = {POI({48807360, 57406480, 64404720, 65604720})}
 })

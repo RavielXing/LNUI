@@ -1,10 +1,10 @@
-
 local addonTable = select(2, ...)
 
 local function GetKeywordGroups()
   local searchTerms = addonTable.Search.GetKeywords()
   local groups = {}
   local seenInGroup = {}
+
   for _, term in ipairs(searchTerms) do
     groups[term.group] = groups[term.group] or {}
     seenInGroup[term.group] = seenInGroup[term.group] or {}
@@ -16,6 +16,7 @@ local function GetKeywordGroups()
   end
 
   local result = {}
+
   for _, groupTitle in ipairs(addonTable.Search.Constants.KeywordGroupOrder) do
     if groups[groupTitle] then
       table.sort(groups[groupTitle])
@@ -42,10 +43,12 @@ local function GetMatches(text)
   end
 
   table.sort(result)
+
   return result
 end
 
 local function ScaleGoldValue(scaling, value)
+
   if scaling == "g" then
     return value*10000
   elseif scaling == "s" then
@@ -56,6 +59,7 @@ local function ScaleGoldValue(scaling, value)
 end
 
 local function GoldToScale(value)
+
   if value%10000 == 0 then
     return (value / 10000) .. "g"
   elseif value%100 == 0 then
@@ -66,12 +70,10 @@ local function GoldToScale(value)
 end
 
 local groups
-
 local RootType = {
   Term = 1,
   Operator = 2,
 }
-
 local TermType = {
   Keyword = 1,
   Custom = 2,
@@ -81,17 +83,15 @@ local TermType = {
   ItemLevelEquals = 6,
   AuctionValueLess = 7,
   AuctionValueMore = 8,
-
   AuctionValueEquals = 9,
 }
-
 local OperatorType = {
   Any = 1,
   All = 2,
   Not = 3,
 }
-
 local ComponentMixin = {}
+
 function ComponentMixin:Init(mainType, subType, value)
   self.type = mainType
   self.subType = subType
@@ -99,6 +99,7 @@ function ComponentMixin:Init(mainType, subType, value)
 end
 
 local function GetComponent(text)
+
   if text == "&" then
     return CreateAndInitFromMixin(ComponentMixin, RootType.Operator, OperatorType.All, {})
   elseif text == "|" then
@@ -119,7 +120,6 @@ local function GetComponent(text)
     return CreateAndInitFromMixin(ComponentMixin, RootType.Term, TermType.AuctionValueLess, {ScaleGoldValue(text:match("[gsc]"), tonumber(text:match("%d+")))})
   elseif text:match("^>%d+[gsc]$") then
     return CreateAndInitFromMixin(ComponentMixin, RootType.Term, TermType.AuctionValueMore, {ScaleGoldValue(text:match("[gsc]"), tonumber(text:match("%d+")))})
-
   elseif text:match("^=?%d+[gsc]$") then
     return CreateAndInitFromMixin(ComponentMixin, RootType.Term, TermType.AuctionValueEquals, {ScaleGoldValue(text:match("[gsc]"), tonumber(text:match("%d+")))})
   elseif text ~= "(" and text ~= ")" then
@@ -128,40 +128,46 @@ local function GetComponent(text)
 end
 
 local function GetByIndex(root, index)
+
   if #index == 0 then
     return root
   else
     local place = root
+
     for j = 1, #index do
       place = place.value[index[j]]
     end
+
     return place
   end
 end
 
 local function ProcessTerms(rawText)
   local tokens = {}
-
   do
-    rawText = rawText:gsub("^%s*(.-)%s*$", "%1")
-
+    rawText = rawText:gsub("^%s*(.-)%s*$", "%1") 
     local index = 1
     rawText = rawText:gsub("||", "|")
-    while index < #rawText do
 
+    while index < #rawText do
       local opIndexStart, opIndexEnd, op = rawText:find("%s*([%~%&%|%(%)%!])%s*", index)
+
       if op then
         local lead = rawText:sub(index, opIndexStart - 1)
+
         if lead ~= "" then
           table.insert(tokens, lead)
         end
+
         table.insert(tokens, op)
         index = opIndexEnd + 1
       else
         break
       end
     end
+
     local tail = rawText:sub(index, #rawText)
+
     if tail ~= "" then
       table.insert(tokens, tail)
     end
@@ -171,23 +177,23 @@ local function ProcessTerms(rawText)
   local current = root
   local index = {}
 
-  if #tokens == 1 and tokens[1] == "" then
+  if #tokens == 1 and tokens[1] == "" then 
     return root
   end
 
   for _, t in ipairs(tokens) do
-
     while current.subType == OperatorType.Not and #current.value > 0 do
       table.remove(index)
       current = GetByIndex(root, index)
+
       if #index == 0 then
         break
       end
     end
 
     local c = GetComponent(t)
-    if t == "(" then
 
+    if t == "(" then
       c = GetComponent("|")
       c.brackets = true
       table.insert(current.value, c)
@@ -197,19 +203,19 @@ local function ProcessTerms(rawText)
       table.remove(index)
       current = GetByIndex(root, index)
     elseif t == "!" then
-
       if current == root and #root.value == 0 then
         root = c
       else
         table.insert(current.value, c)
         table.insert(index, #current.value)
       end
+
       current = c
     elseif t == "|" then
-
       if current.subType == OperatorType.All and #current.value <= 1 then
         c.value = current.value
         c.brackets = current.brackets
+
         if #index > 0 then
           local tmpIndex = CopyTable(index)
           table.remove(tmpIndex)
@@ -218,8 +224,8 @@ local function ProcessTerms(rawText)
         else
           root = c
         end
-        current = c
 
+        current = c
       elseif current.subType ~= OperatorType.Any then
         if #index == 0 then
           c.value = {root}
@@ -235,10 +241,10 @@ local function ProcessTerms(rawText)
         end
       end
     elseif t == "&" then
-
       if current.subType == OperatorType.Any and #current.value <= 1 then
         c.value = current.value
         c.brackets = current.brackets
+
         if #index > 0 then
           local tmpIndex = CopyTable(index)
           table.remove(tmpIndex)
@@ -247,14 +253,13 @@ local function ProcessTerms(rawText)
         else
           root = c
         end
-        current = c
 
+        current = c
       elseif current.subType == OperatorType.Any then
         table.insert(c.value, table.remove(current.value))
         table.insert(current.value, c)
         table.insert(index, #current.value)
         current = c
-
       elseif current.subType == OperatorType.Not then
         if #index == 0 then
           c.value = {root}
@@ -294,9 +299,11 @@ local function GetOperatorMenu(rootDescription, index, callbackRegistry, event)
   rootDescription:CreateButton(OperatorMap[OperatorType.All].label, function()
     callbackRegistry:TriggerEvent(event, CreateAndInitFromMixin(ComponentMixin, RootType.Operator, OperatorType.All, {}), index)
   end)
+
   rootDescription:CreateButton(OperatorMap[OperatorType.Any].label, function()
     callbackRegistry:TriggerEvent(event, CreateAndInitFromMixin(ComponentMixin, RootType.Operator, OperatorType.Any, {}), index)
   end)
+
   rootDescription:CreateButton(OperatorMap[OperatorType.Not].label, function()
     callbackRegistry:TriggerEvent(event, CreateAndInitFromMixin(ComponentMixin, RootType.Operator, OperatorType.Not, {}), index)
   end)
@@ -306,42 +313,55 @@ local function GetKeywordMenu(rootDescription, index, callbackRegistry, event)
   rootDescription:CreateButton(addonTable.Locales.CUSTOM_SEARCH, function()
     callbackRegistry:TriggerEvent(event, CreateAndInitFromMixin(ComponentMixin, RootType.Term, TermType.Custom, ""), index)
   end)
+
   local itemLevelButton = rootDescription:CreateButton(addonTable.Locales.ITEM_LEVEL)
   itemLevelButton:CreateButton(addonTable.Locales.ITEM_LEVEL_LESS, function()
     callbackRegistry:TriggerEvent(event, CreateAndInitFromMixin(ComponentMixin, RootType.Term, TermType.ItemLevelLess, {-1, -1}), index)
   end)
+
   itemLevelButton:CreateButton(addonTable.Locales.ITEM_LEVEL_MORE, function()
     callbackRegistry:TriggerEvent(event, CreateAndInitFromMixin(ComponentMixin, RootType.Term, TermType.ItemLevelMore, {-1, -1}), index)
   end)
+
   itemLevelButton:CreateButton(addonTable.Locales.ITEM_LEVEL_RANGE, function()
     callbackRegistry:TriggerEvent(event, CreateAndInitFromMixin(ComponentMixin, RootType.Term, TermType.ItemLevelRange, {-1, -1}), index)
   end)
+
   itemLevelButton:CreateButton(addonTable.Locales.ITEM_LEVEL_EQUALS, function()
     callbackRegistry:TriggerEvent(event, CreateAndInitFromMixin(ComponentMixin, RootType.Term, TermType.ItemLevelEquals, {-1, -1}), index)
   end)
+
   local auctionValueButton = rootDescription:CreateButton(addonTable.Locales.AUCTION_VALUE)
   auctionValueButton:CreateButton(addonTable.Locales.ITEM_LEVEL_LESS, function()
     callbackRegistry:TriggerEvent(event, CreateAndInitFromMixin(ComponentMixin, RootType.Term, TermType.AuctionValueLess, {0}), index)
   end)
+
   auctionValueButton:CreateButton(addonTable.Locales.ITEM_LEVEL_MORE, function()
     callbackRegistry:TriggerEvent(event, CreateAndInitFromMixin(ComponentMixin, RootType.Term, TermType.AuctionValueMore, {0}), index)
   end)
+
   auctionValueButton:CreateButton(addonTable.Locales.ITEM_LEVEL_EQUALS, function()
     callbackRegistry:TriggerEvent(event, CreateAndInitFromMixin(ComponentMixin, RootType.Term, TermType.AuctionValueEquals, {0}), index)
   end)
+
   rootDescription:CreateDivider()
+
   for _, group in ipairs(groups) do
     local root = rootDescription:CreateButton(group.label)
+
     for _, entry in ipairs(group.elements) do
       local button = root:CreateButton(entry, function()
         callbackRegistry:TriggerEvent(event, CreateAndInitFromMixin(ComponentMixin, RootType.Term, TermType.Keyword, entry), index)
       end)
+
       button:SetOnEnter(function()
         callbackRegistry:TriggerEvent("OnMenuKeywordEnter", entry)
       end)
+
       button:SetOnLeave(function()
         callbackRegistry:TriggerEvent("OnMenuKeywordLeave", entry)
       end)
+
       root:SetScrollMode(25 * 20)
     end
   end
@@ -361,7 +381,6 @@ function TermButtonMixin:OnLoad()
   self:SetHeight(22)
   self:SetScript("OnEnter", self.OnEnter)
   self:SetScript("OnLeave", self.OnLeave)
-
   self:SetScript("OnMouseDown", function()
     self.Menu:OpenMenu()
   end)
@@ -371,9 +390,7 @@ function TermButtonMixin:OnLoad()
   self.Menu:SetPoint("BOTTOMRIGHT", self, "BOTTOMLEFT", 1, 0)
   self.Menu:SetFrameStrata("LOW")
   self.Menu:RegisterForMouse()
-
   SetupTextures(self)
-
   self.KeywordText = self:CreateFontString(nil, nil, "GameFontHighlight")
   self.KeywordText:SetPoint("TOPLEFT")
   self.KeywordText:SetHeight(22)
@@ -386,25 +403,33 @@ function TermButtonMixin:OnLoad()
     input:SetScript("OnEscapePressed", function()
       input:ClearFocus()
     end)
+
     input:SetScript("OnEnterPressed", function()
       input:ClearFocus()
     end)
+
     input:SetScript("OnEditFocusLost", function()
+
       if input:IsVisible() then
         self.callbackRegistry:TriggerEvent("OnChange")
       end
     end)
+
     input:HookScript("OnEnter", function()
       self:OnEnter()
     end)
+
     input:HookScript("OnLeave", function()
       self:OnLeave()
     end)
+
     input:HookScript("OnMouseDown", function(_, button)
+
       if button == "RightButton" then
         self.Menu:SetMenuOpen(not self.Menu:IsMenuOpen())
       end
     end)
+
     input.WidthChecker = input:CreateFontString(nil, nil, "GameFontHighlight")
     input.WidthChecker:SetPoint("TOPLEFT")
     input.WidthChecker:SetHeight(22)
@@ -414,22 +439,20 @@ function TermButtonMixin:OnLoad()
   end
 
   self.CustomInput = GetInput()
-
   self.CustomInput.Prefix = self.CustomInput:CreateFontString(nil, nil, "GameFontNormal")
   self.CustomInput.Prefix:SetText("\"")
   self.CustomInput.Prefix:SetHeight(22)
   self.CustomInput.Suffix = self.CustomInput:CreateFontString(nil, nil, "GameFontNormal")
   self.CustomInput.Suffix:SetText("\"")
   self.CustomInput.Suffix:SetHeight(22)
-
   self.CustomInput.Prefix:SetPoint("TOPLEFT", self)
   self.CustomInput.WidthChecker:SetPoint("TOPLEFT", self.CustomInput.Prefix, "TOPRIGHT")
   self.CustomInput:SetPoint("TOPLEFT", self.CustomInput.Prefix, "TOPRIGHT")
   self.CustomInput.Suffix:SetPoint("TOPLEFT", self.CustomInput.WidthChecker, "TOPRIGHT")
-
   self.CustomInput:SetScript("OnTextChanged", function()
     self.component.value = self.CustomInput:GetText()
     self.CustomInput:SetText(self.component.value)
+
     if self.CustomInput:GetText() == "" then
       self.CustomInput.WidthChecker:SetText("    ")
       self.CustomInput:SetWidth(self.CustomInput.WidthChecker:GetUnboundedStringWidth() + 20)
@@ -439,6 +462,7 @@ function TermButtonMixin:OnLoad()
       self.CustomInput:SetWidth(self.CustomInput.WidthChecker:GetUnboundedStringWidth() + 20)
       self:SetWidth(self.CustomInput.WidthChecker:GetUnboundedStringWidth() + self.CustomInput.Prefix:GetWidth() + self.CustomInput.Suffix:GetWidth())
     end
+
     self.onResizeFunc()
   end)
 
@@ -450,18 +474,24 @@ function TermButtonMixin:OnLoad()
   self.ItemLevelMinInput.Placeholder:SetText(LIGHTGRAY_FONT_COLOR:WrapTextInColorCode("?"))
   self.ItemLevelMinInput.Placeholder:SetAllPoints(self.ItemLevelMinInput.WidthChecker)
   self.ItemLevelMinInput:SetScript("OnEnterPressed", function()
+
     if self.component.subType == TermType.ItemLevelRange and self.component.value[1] ~= -1 then
       self.component.isAdding = true
     end
+
     self.ItemLevelMinInput:ClearFocus()
   end)
+
   self.ItemLevelMinInput:SetScript("OnTabPressed", function()
+
     if self.component.subType ~= TermType.ItemLevelRange then
       return
     end
+
     self.component.isAdding = true
     self.ItemLevelMinInput:ClearFocus()
   end)
+
   self.ItemLevelMaxInput = GetInput()
   self.ItemLevelMaxInput:SetParent(self.ItemLevelWrapper)
   self.ItemLevelMaxInput.Placeholder = self.ItemLevelMaxInput:CreateFontString(nil, nil, "GameFontNormal")
@@ -492,6 +522,7 @@ function TermButtonMixin:OnLoad()
 
   self.ItemLevelMinInput:SetScript("OnTextChanged", function()
     local text = self.ItemLevelMinInput:GetText()
+
     if not text:match("^%d+$") then
       self.component.value[1] = -1
       self.ItemLevelMinInput:SetText("")
@@ -499,6 +530,7 @@ function TermButtonMixin:OnLoad()
       self.component.value[1] = tonumber(text)
       self.ItemLevelMinInput:SetText(self.component.value[1])
     end
+
     if self.ItemLevelMinInput:GetText() == "" then
       self.ItemLevelMinInput.Placeholder:Show()
       self.ItemLevelMinInput.WidthChecker:SetText("   ")
@@ -508,12 +540,14 @@ function TermButtonMixin:OnLoad()
       self.ItemLevelMinInput.WidthChecker:SetText(self.ItemLevelMinInput:GetText())
       self.ItemLevelMinInput:SetWidth(self.ItemLevelMinInput.WidthChecker:GetUnboundedStringWidth() + 20)
     end
+
     SizeItemLevel()
     self.onResizeFunc()
   end)
 
   self.ItemLevelMaxInput:SetScript("OnTextChanged", function()
     local text = self.ItemLevelMaxInput:GetText()
+
     if not text:match("^%d+$") then
       self.component.value[2] = -1
       self.ItemLevelMaxInput:SetText("")
@@ -521,6 +555,7 @@ function TermButtonMixin:OnLoad()
       self.component.value[2] = tonumber(text)
       self.ItemLevelMaxInput:SetText(self.component.value[2])
     end
+
     if self.ItemLevelMaxInput:GetText() == "" then
       self.ItemLevelMaxInput.Placeholder:Show()
       self.ItemLevelMaxInput.WidthChecker:SetText("   ")
@@ -530,12 +565,14 @@ function TermButtonMixin:OnLoad()
       self.ItemLevelMaxInput.WidthChecker:SetText(self.ItemLevelMaxInput:GetText())
       self.ItemLevelMaxInput:SetWidth(self.ItemLevelMaxInput.WidthChecker:GetUnboundedStringWidth() + 20)
     end
+
     SizeItemLevel()
     self.onResizeFunc()
   end)
 
   self.ItemLevelEqualsInput:SetScript("OnTextChanged", function()
     local text = self.ItemLevelEqualsInput:GetText()
+
     if not text:match("^%d+$") then
       self.component.value[1] = -1
       self.component.value[2] = -1
@@ -545,6 +582,7 @@ function TermButtonMixin:OnLoad()
       self.component.value[2] = tonumber(text)
       self.ItemLevelEqualsInput:SetText(self.component.value[2])
     end
+
     if self.ItemLevelEqualsInput:GetText() == "" then
       self.ItemLevelEqualsInput.Placeholder:Show()
       self.ItemLevelEqualsInput.WidthChecker:SetText("   ")
@@ -554,6 +592,7 @@ function TermButtonMixin:OnLoad()
       self.ItemLevelEqualsInput.WidthChecker:SetText(self.ItemLevelEqualsInput:GetText())
       self.ItemLevelEqualsInput:SetWidth(self.ItemLevelEqualsInput.WidthChecker:GetUnboundedStringWidth() + 20)
     end
+
     SizeItemLevel()
     self.onResizeFunc()
   end)
@@ -588,18 +627,20 @@ function TermButtonMixin:OnLoad()
     self.component.addingPosition = 2
     self.AuctionValueGoldInput:ClearFocus()
   end)
+
   self.AuctionValueGoldInput:SetScript("OnTabPressed", function()
     self.component.isAdding = true
     self.component.addingPosition = 2
     self.AuctionValueGoldInput:ClearFocus()
   end)
+
   self.AuctionValueGoldSymbolText = self.AuctionValueWrapper:CreateFontString("ARTWORK", nil, "GameFontHighlight")
   self.AuctionValueGoldSymbolText:SetText(BLUE_FONT_COLOR:WrapTextInColorCode(GOLD_AMOUNT_SYMBOL))
   self.AuctionValueGoldSymbolText:SetPoint("TOPLEFT", self.AuctionValueGoldInput.WidthChecker, "TOPRIGHT", 0, 0)
   self.AuctionValueGoldSymbolText:SetHeight(22)
-
   self.AuctionValueGoldInput:SetScript("OnTextChanged", function()
     local text = self.AuctionValueGoldInput:GetText()
+
     if not text:match("^%d+$") then
       self.component.value[1] = self.component.value[1]%10000
       self.AuctionValueGoldInput:SetText("")
@@ -607,6 +648,7 @@ function TermButtonMixin:OnLoad()
       self.component.value[1] = self.component.value[1]%10000 + tonumber(text) * 10000
       self.AuctionValueGoldInput:SetText(math.floor(self.component.value[1]/10000))
     end
+
     if self.AuctionValueGoldInput:GetText() == "" or self.AuctionValueGoldInput:GetText() == "0" then
       self.AuctionValueGoldInput:SetText("")
       self.AuctionValueGoldInput.Placeholder:Show()
@@ -617,6 +659,7 @@ function TermButtonMixin:OnLoad()
       self.AuctionValueGoldInput.WidthChecker:SetText(self.AuctionValueGoldInput:GetText())
       self.AuctionValueGoldInput:SetWidth(self.AuctionValueGoldInput.WidthChecker:GetUnboundedStringWidth() + 20)
     end
+
     SizeAuctionValue()
     self.onResizeFunc()
   end)
@@ -632,19 +675,21 @@ function TermButtonMixin:OnLoad()
     self.component.addingPosition = 3
     self.AuctionValueSilverInput:ClearFocus()
   end)
+
   self.AuctionValueSilverInput:SetScript("OnTabPressed", function()
     self.component.isAdding = true
     self.component.addingPosition = 3
     self.AuctionValueSilverInput:ClearFocus()
   end)
+
   self.AuctionValueSilverSymbolText = self.AuctionValueWrapper:CreateFontString("ARTWORK", nil, "GameFontHighlight")
   self.AuctionValueSilverSymbolText:SetText(BLUE_FONT_COLOR:WrapTextInColorCode(SILVER_AMOUNT_SYMBOL))
   self.AuctionValueSilverSymbolText:SetPoint("TOPLEFT", self.AuctionValueSilverInput.WidthChecker, "TOPRIGHT", 0, 0)
   self.AuctionValueSilverSymbolText:SetHeight(22)
   self.AuctionValueSilverInput:SetFrameLevel(self.AuctionValueGoldInput:GetFrameLevel() + 1)
-
   self.AuctionValueSilverInput:SetScript("OnTextChanged", function()
     local text = self.AuctionValueSilverInput:GetText()
+
     if not text:match("^%d+$") then
       self.component.value[1] = self.component.value[1] - self.component.value[1]%10000 + self.component.value[1]%100
       self.AuctionValueSilverInput:SetText("")
@@ -652,6 +697,7 @@ function TermButtonMixin:OnLoad()
       self.component.value[1] = self.component.value[1] - self.component.value[1]%10000 + self.component.value[1]%100 + tonumber(text) * 100
       self.AuctionValueSilverInput:SetText(math.floor(self.component.value[1]%10000/100))
     end
+
     if self.AuctionValueSilverInput:GetText() == "" or self.AuctionValueSilverInput:GetText() == "0" then
       self.AuctionValueSilverInput:SetText("")
       self.AuctionValueSilverInput.Placeholder:Show()
@@ -662,6 +708,7 @@ function TermButtonMixin:OnLoad()
       self.AuctionValueSilverInput.WidthChecker:SetText(self.AuctionValueSilverInput:GetText())
       self.AuctionValueSilverInput:SetWidth(self.AuctionValueSilverInput.WidthChecker:GetUnboundedStringWidth() + 20)
     end
+
     SizeAuctionValue()
     self.onResizeFunc()
   end)
@@ -677,9 +724,9 @@ function TermButtonMixin:OnLoad()
   self.AuctionValueCopperSymbolText:SetPoint("TOPLEFT", self.AuctionValueCopperInput.WidthChecker, "TOPRIGHT", 0, 0)
   self.AuctionValueCopperSymbolText:SetHeight(22)
   self.AuctionValueCopperInput:SetFrameLevel(self.AuctionValueSilverInput:GetFrameLevel() + 1)
-
   self.AuctionValueCopperInput:SetScript("OnTextChanged", function()
     local text = self.AuctionValueCopperInput:GetText()
+
     if not text:match("^%d+$") then
       self.component.value[1] = self.component.value[1] - self.component.value[1]%100
       self.AuctionValueCopperInput:SetText("")
@@ -687,6 +734,7 @@ function TermButtonMixin:OnLoad()
       self.component.value[1] = self.component.value[1] - self.component.value[1]%100 + tonumber(text)
       self.AuctionValueCopperInput:SetText(self.component.value[1]%100)
     end
+
     if self.AuctionValueCopperInput:GetText() == "" or self.AuctionValueCopperInput:GetText() == "0" then
       self.AuctionValueCopperInput:SetText("")
       self.AuctionValueCopperInput.Placeholder:Show()
@@ -697,31 +745,31 @@ function TermButtonMixin:OnLoad()
       self.AuctionValueCopperInput.WidthChecker:SetText(self.AuctionValueCopperInput:GetText())
       self.AuctionValueCopperInput:SetWidth(self.AuctionValueCopperInput.WidthChecker:GetUnboundedStringWidth() + 20)
     end
+
     SizeAuctionValue()
     self.onResizeFunc()
   end)
 end
+
 function TermButtonMixin:OnEnter()
   self.HoverTexture:Show()
 end
+
 function TermButtonMixin:OnLeave()
   self.HoverTexture:Hide()
 end
+
 function TermButtonMixin:Setup(callbackRegistry, component, index, color)
   self.onResizeFunc = function() end
   self.callbackRegistry = callbackRegistry
-
   self.HoverTexture:Hide()
   self:SetAlpha(1)
-
   self.KeywordText:Hide()
   self.CustomInput:Hide()
   self.ItemLevelWrapper:Hide()
   self.AuctionValueWrapper:Hide()
-
   self.component = component
   self.index = index
-
   self:SetEnabled(self.callbackRegistry.enabled)
 
   if component.subType == TermType.Keyword then
@@ -737,9 +785,11 @@ function TermButtonMixin:Setup(callbackRegistry, component, index, color)
     self.CustomInput.Suffix:SetTextColor(color.r, color.g, color.b)
     self.CustomInput:GetScript("OnTextChanged")(self.CustomInput)
     self.CustomInput:SetCursorPosition(0)
+
     if component.isAdding and component.value == "" then
       self.CustomInput:SetFocus()
     end
+
     self.CustomInput:SetEnabled(callbackRegistry.enabled)
   elseif component.subType == TermType.ItemLevelLess then
     self.ItemLevelWrapper:Show()
@@ -747,14 +797,15 @@ function TermButtonMixin:Setup(callbackRegistry, component, index, color)
     self.ItemLevelEqualsInput:Hide()
     self.ItemLevelMinInput:Hide()
     self.ItemLevelMaxInput:Show()
-
     self.ItemLevelMaxInput:SetPoint("TOPLEFT", self.ItemLevelText, "TOPRIGHT")
     self.ItemLevelText:SetText("ilvl < ")
     self.ItemLevelMaxInput:SetText(component.value[2])
     self.ItemLevelMaxInput:GetScript("OnTextChanged")(self.ItemLevelMaxInput)
+
     if component.isAdding then
       self.ItemLevelMaxInput:SetFocus()
     end
+
     self.ItemLevelMaxInput:SetEnabled(callbackRegistry.enabled)
   elseif component.subType == TermType.ItemLevelMore then
     self.ItemLevelWrapper:Show()
@@ -762,14 +813,15 @@ function TermButtonMixin:Setup(callbackRegistry, component, index, color)
     self.ItemLevelEqualsInput:Hide()
     self.ItemLevelMinInput:Show()
     self.ItemLevelMaxInput:Hide()
-
     self.ItemLevelMinInput:SetPoint("TOPLEFT", self.ItemLevelText, "TOPRIGHT")
     self.ItemLevelText:SetText("ilvl > ")
     self.ItemLevelMinInput:SetText(component.value[1])
     self.ItemLevelMinInput:GetScript("OnTextChanged")(self.ItemLevelMinInput)
+
     if component.isAdding then
       self.ItemLevelMinInput:SetFocus()
     end
+
     self.ItemLevelMinInput:SetEnabled(callbackRegistry.enabled)
   elseif component.subType == TermType.ItemLevelRange then
     self.ItemLevelDash:Show()
@@ -777,7 +829,6 @@ function TermButtonMixin:Setup(callbackRegistry, component, index, color)
     self.ItemLevelEqualsInput:Hide()
     self.ItemLevelMinInput:Show()
     self.ItemLevelMaxInput:Show()
-
     self.ItemLevelMinInput:SetPoint("TOPLEFT", self.ItemLevelText, "TOPRIGHT")
     self.ItemLevelMaxInput:SetPoint("TOPLEFT", self.ItemLevelDash, "TOPRIGHT")
     self.ItemLevelText:SetText("ilvls ")
@@ -794,6 +845,7 @@ function TermButtonMixin:Setup(callbackRegistry, component, index, color)
         self.ItemLevelMaxInput:SetFocus()
       end
     end
+
     self.ItemLevelMinInput:SetEnabled(callbackRegistry.enabled)
     self.ItemLevelMaxInput:SetEnabled(callbackRegistry.enabled)
   elseif component.subType == TermType.ItemLevelEquals then
@@ -802,7 +854,6 @@ function TermButtonMixin:Setup(callbackRegistry, component, index, color)
     self.ItemLevelEqualsInput:Show()
     self.ItemLevelMinInput:Hide()
     self.ItemLevelMaxInput:Hide()
-
     self.ItemLevelEqualsInput:SetPoint("TOPLEFT", self.ItemLevelText, "TOPRIGHT")
     self.ItemLevelText:SetText("ilvl = ")
     self.ItemLevelEqualsInput:SetText(component.value[2])
@@ -811,9 +862,11 @@ function TermButtonMixin:Setup(callbackRegistry, component, index, color)
     if component.isAdding then
       self.ItemLevelEqualsInput:SetFocus()
     end
+
     self.ItemLevelEqualsInput:SetEnabled(callbackRegistry.enabled)
   elseif component.subType == TermType.AuctionValueLess or component.subType == TermType.AuctionValueMore or component.subType == TermType.AuctionValueEquals then
     self.AuctionValueWrapper:Show()
+
     if component.subType == TermType.AuctionValueLess then
       self.AuctionValueText:SetText(addonTable.Locales.AUCTION_LOWER .. " < ")
     elseif component.subType == TermType.AuctionValueMore then
@@ -821,12 +874,14 @@ function TermButtonMixin:Setup(callbackRegistry, component, index, color)
     else
       self.AuctionValueText:SetText(addonTable.Locales.AUCTION_LOWER .. " = ")
     end
+
     self.AuctionValueCopperInput:SetText(component.value[1]%100)
     self.AuctionValueCopperInput:GetScript("OnTextChanged")(self.AuctionValueCopperInput)
     self.AuctionValueSilverInput:SetText(math.floor(component.value[1]%10000/100))
     self.AuctionValueSilverInput:GetScript("OnTextChanged")(self.AuctionValueSilverInput)
     self.AuctionValueGoldInput:SetText(math.floor(component.value[1]/10000))
     self.AuctionValueGoldInput:GetScript("OnTextChanged")(self.AuctionValueGoldInput)
+
     if component.isAdding then
       if component.addingPosition == 2 then
         self.AuctionValueSilverInput:SetFocus()
@@ -837,36 +892,40 @@ function TermButtonMixin:Setup(callbackRegistry, component, index, color)
       end
     end
   end
+
   component.isAdding = false
   component.addingPosition = nil
-
   local index = self.index
   self.Menu:Hide()
   self.Menu:SetupMenu(function(_, rootDescription)
     rootDescription:CreateTitle(REPLACE)
     GetKeywordMenu(rootDescription, index, self.callbackRegistry, "Swap")
     rootDescription:CreateDivider()
-    
     local wrapButton = rootDescription:CreateButton(addonTable.Locales.WRAP_WITH)
     GetOperatorMenu(wrapButton, index, self.callbackRegistry, "Wrap")
     rootDescription:CreateDivider()
     rootDescription:CreateButton(addonTable.Locales.COPY, function()
       self.callbackRegistry:TriggerEvent("Copy", self.component)
     end)
+
     rootDescription:CreateButton(addonTable.Locales.CUT, function()
       self.callbackRegistry:TriggerEvent("Copy", self.component)
       self.callbackRegistry:TriggerEvent("Delete", index)
     end)
+
     local deleteButton = rootDescription:CreateButton(DELETE, function()
       self.callbackRegistry:TriggerEvent("Delete", index)
     end)
+
     deleteButton:SetOnEnter(function()
       self:SetAlpha(0.4)
     end)
+
     deleteButton:SetOnLeave(function()
       self:SetAlpha(1)
     end)
   end)
+
   self.Menu:Show()
 end
 
@@ -883,13 +942,11 @@ end
 function OperatorButtonMixin:OnLoad()
   self:SetHeight(22)
   SetupTextures(self)
-
   self.Menu = CreateFrame("DropdownButton", nil, self)
   self.Menu:SetPoint("TOPLEFT", self)
   self.Menu:SetPoint("BOTTOMRIGHT", self, "BOTTOMLEFT", 1, 0)
   self.Menu:SetFrameStrata("LOW")
   self.Menu:RegisterForMouse()
-
   self.AddButton = CreateFrame("Button", nil, self, "UIPanelButtonTemplate")
   self.AddButton:SetSize(26, 24)
   self.AddButton:SetFrameLevel(10000)
@@ -911,13 +968,17 @@ function OperatorButtonMixin:OnLoad()
   self.AddInput:SetFontObject(GameFontHighlight)
   self.AddInput:SetHeight(22)
   self.AddInput:SetAutoFocus(false)
+
   local function ApplyAddInput(raw, index)
     local text = raw:lower():gsub("[()|&#]", "")
+
     if not index then
       index = CopyTable(self.index)
       table.insert(index, #self.component.value + 1)
     end
+
     local component
+
     if text == "any" then
       component = CreateAndInitFromMixin(ComponentMixin, RootType.Operator, OperatorType.Any, {})
     elseif text == "all" then
@@ -929,12 +990,14 @@ function OperatorButtonMixin:OnLoad()
       component = CreateAndInitFromMixin(ComponentMixin, RootType.Term, TermType.Custom, text)
     elseif not text:match("^%s*$") then
       local matches = GetMatches(text)
+
       if matches[1] then
         component = CreateAndInitFromMixin(ComponentMixin, RootType.Term, TermType.Keyword, matches[1])
       else
         component = GetComponent(text)
       end
     end
+
     if component then
       self.callbackRegistry:TriggerEvent("Insert", component, index)
     else
@@ -943,9 +1006,11 @@ function OperatorButtonMixin:OnLoad()
       self:Resize()
     end
   end
+
   self.AddInput:SetScript("OnEscapePressed", function()
     self.AddContextMenu:CloseMenu()
   end)
+
   local enterPressed = false
   self.AddInput:SetScript("OnEnterPressed", function()
     enterPressed = true
@@ -955,11 +1020,14 @@ function OperatorButtonMixin:OnLoad()
 
   self.AddInput.WidthChecker = self.AddInput:CreateFontString(nil, nil, "GameFontNormal")
   self.AddInput:SetScript("OnTextChanged", function()
+
     if not self:IsVisible() then
       return
     end
+
     local text = self.AddInput:GetText():gsub("[()|&#]", "")
     self.AddInput:SetText(text)
+
     if self.AddInput:GetText() == "" then
       self.AddInput.WidthChecker:SetText("")
       self.AddInput.WidthChecker:SetWidth(self.AddButton:GetWidth())
@@ -974,16 +1042,18 @@ function OperatorButtonMixin:OnLoad()
 
     self.AddContextMenu:GenerateMenu()
   end)
-  self.AddInput:SetHeight(22)
 
+  self.AddInput:SetHeight(22)
   self.AddContextMenu = CreateFrame("DropdownButton", nil, self)
   self.AddContextMenu:SetAllPoints(self.AddButton)
   self.AddContextMenu:SetFrameStrata("LOW")
   self.AddContextMenu:Hide()
   self.AddContextMenu:SetupMenu(function(_, rootDescription)
+
     if self.index == nil then
       return
     end
+
     local insertIndex = CopyTable(self.index)
     table.insert(insertIndex, #self.component.value + 1)
 
@@ -998,38 +1068,42 @@ function OperatorButtonMixin:OnLoad()
       end)
     else
       local matches = GetMatches(self.AddInput:GetText())
+
       for _, match in ipairs(matches) do
         rootDescription:CreateButton(match, function()
           ApplyAddInput(match, insertIndex)
         end)
       end
+
       if #matches == 0 then
         rootDescription:CreateTitle(RED_FONT_COLOR:WrapTextInColorCode(addonTable.Locales.NO_MATCHING_KEYWORDS))
       end
     end
   end)
+
   self.AddContextMenu:Show()
   self.AddContextMenu:RegisterCallback("OnMenuClose", function()
+
     if not self.AddInput:IsVisible() then
       return
     end
+
     self.component.isAdding = enterPressed and self.AddInput:GetText() ~= "" and self.component.subType ~= OperatorType.Not
     ApplyAddInput(self.AddInput:GetText())
   end)
-  self.skinned = false
 
+  self.skinned = false
   self.termPool = CreateObjectPool(function()
     local ab = GetTermButton(self)
+
     return ab
   end, FramePool_HideAndClearAnchors or Pool_HideAndClearAnchors)
-
   self.operatorPool = CreateObjectPool(function()
     local ab = GetOperatorButton(self)
+
     return ab
   end, FramePool_HideAndClearAnchors or Pool_HideAndClearAnchors)
-
   self.commaPool = CreateFontStringPool(self, "ARTWORK", 0, "GameFontNormal")
-
   self.OperatorText = self:CreateFontString(nil, nil, "GameFontNormal")
   self.OperatorText:SetPoint("TOPLEFT")
   self.OperatorText:SetHeight(22)
@@ -1037,10 +1111,12 @@ function OperatorButtonMixin:OnLoad()
     self:OnEnter()
     self:Enable()
   end)
+
   self.OperatorText:SetScript("OnLeave", function()
     self:OnLeave()
     self:Disable()
   end)
+
   self.OperatorText:SetScript("OnMouseDown", function()
     self.Menu:OpenMenu()
   end)
@@ -1050,6 +1126,7 @@ function OperatorButtonMixin:OnLoad()
   self.TailText:SetHeight(22)
   self.TailText:SetText(" )")
 end
+
 function OperatorButtonMixin:OnEnter()
   self.HoverTexture:Show()
   GameTooltip:SetOwner(self, "ANCHOR_TOP")
@@ -1057,10 +1134,12 @@ function OperatorButtonMixin:OnEnter()
   GameTooltip:SetText(display.tooltip, display.color.r, display.color.g, display.color.b)
   GameTooltip:Show()
 end
+
 function OperatorButtonMixin:OnLeave()
   self.HoverTexture:Hide()
   GameTooltip:Hide()
 end
+
 function OperatorButtonMixin:Setup(callbackRegistry, component, index)
   local operator, elements = component.subType, component.value
   self.onResizeFunc = function() end
@@ -1073,22 +1152,16 @@ function OperatorButtonMixin:Setup(callbackRegistry, component, index)
 
   self.HoverTexture:Hide()
   self:SetAlpha(1)
-
   self.AddButton:Hide()
   self.AddInput:Hide()
-
   self.component = component
   self.index = index
-
   local display = OperatorMap[operator]
   self.OperatorText:SetText(display.label .. "( ")
   self.OperatorText:SetTextColor(display.color.r, display.color.g, display.color.b)
   self.TailText:SetTextColor(display.color.r, display.color.g, display.color.b)
-
   self:SetEnabled(self.callbackRegistry.enabled)
-
   self.regions = {self.OperatorText}
-
   self.operatorPool:ReleaseAll()
   self.termPool:ReleaseAll()
   self.commaPool:ReleaseAll()
@@ -1097,16 +1170,16 @@ function OperatorButtonMixin:Setup(callbackRegistry, component, index)
     local newIndex = CopyTable(index)
     table.insert(newIndex, i)
     local frame
+
     if entry.type == RootType.Operator then
       frame = self.operatorPool:Acquire()
     else
       frame = self.termPool:Acquire()
     end
+
     frame:Show()
     frame:Setup(self.callbackRegistry, entry, newIndex, display.color)
-
     frame:SetPoint("TOPLEFT", self.regions[#self.regions], "TOPRIGHT")
-
     frame.onResizeFunc = function()
       self:Resize()
     end
@@ -1120,7 +1193,6 @@ function OperatorButtonMixin:Setup(callbackRegistry, component, index)
       comma:SetPoint("TOPLEFT", self.regions[#self.regions], "TOPRIGHT")
       comma:SetTextColor(display.color.r, display.color.g, display.color.b)
       comma:Show()
-
       table.insert(self.regions, comma)
     end
   end
@@ -1142,6 +1214,7 @@ function OperatorButtonMixin:Setup(callbackRegistry, component, index)
     self.AddButton:SetPoint("TOPLEFT", self.regions[#self.regions], "TOPRIGHT", 0, 1)
     table.insert(self.regions, self.AddButton)
   end
+
   table.insert(self.regions, self.TailText)
 
   if component.isAdding then
@@ -1150,60 +1223,68 @@ function OperatorButtonMixin:Setup(callbackRegistry, component, index)
       self.AddButton:Click()
     end)
   end
-  self.component.isAdding = false
 
+  self.component.isAdding = false
   local index = self.index
   self.Menu:Hide()
   self.Menu:SetupMenu(function(_, rootDescription)
     rootDescription:CreateTitle(REPLACE)
     GetOperatorMenu(rootDescription, index, self.callbackRegistry, "Swap")
     rootDescription:CreateDivider()
-    
     local wrapButton = rootDescription:CreateButton(addonTable.Locales.WRAP_WITH)
     GetOperatorMenu(wrapButton, index, self.callbackRegistry, "Wrap")
+
     if self.component.value[1] and (#index > 0 or self.component.value[1].type == RootType.Operator) then
       rootDescription:CreateDivider()
       rootDescription:CreateButton(addonTable.Locales.UNWRAP, function() self.callbackRegistry:TriggerEvent("Unwrap", self.component, index) end)
     end
+
     rootDescription:CreateDivider()
     rootDescription:CreateButton(addonTable.Locales.COPY, function()
       self.callbackRegistry:TriggerEvent("Copy", self.component)
     end)
+
     rootDescription:CreateButton(addonTable.Locales.CUT, function()
       self.callbackRegistry:TriggerEvent("Copy", self.component)
       self.callbackRegistry:TriggerEvent("Delete", index)
     end)
+
     local deleteButton = rootDescription:CreateButton(DELETE, function()
       self.callbackRegistry:TriggerEvent("Delete", index)
     end)
+
     deleteButton:SetOnEnter(function()
       self:SetAlpha(0.4)
     end)
+
     deleteButton:SetOnLeave(function()
       self:SetAlpha(1)
     end)
   end)
-  self.Menu:Show()
 
+  self.Menu:Show()
   self:Resize()
 end
 
 function OperatorButtonMixin:Resize()
   local width = 0
+
   for _, r in ipairs(self.regions) do
     width = width + r:GetWidth()
   end
+
   if self.AddInput:IsShown() then
     width = width + self.AddInput.WidthChecker:GetWidth()
     width = width - self.AddButton:GetWidth()
   end
-  self:SetWidth(width)
 
+  self:SetWidth(width)
   self.onResizeFunc()
 end
 
 local function CombineForOutput(joiner, elements)
   local result = ""
+
   for index, entry in ipairs(elements) do
     if entry.type == RootType.Term then
       if entry.subType == TermType.Custom then
@@ -1254,9 +1335,11 @@ local function CombineForOutput(joiner, elements)
 end
 
 function Syndicator.Search.GetSearchBuilder(parent)
+
   if not groups then
     groups = GetKeywordGroups()
   end
+
   local frame = CreateFrame("Frame", nil, parent)
   frame.enabled = true
   Mixin(frame, CallbackRegistryMixin)
@@ -1266,7 +1349,6 @@ function Syndicator.Search.GetSearchBuilder(parent)
     "Insert", "Swap", "Delete", "Wrap", "Unwrap", "Copy", "Paste", "OnChange", "OnResize", "OnSkin",
     "OnMenuKeywordEnter", "OnMenuKeywordLeave",
   })
-
   local root = CreateAndInitFromMixin(ComponentMixin, RootType.Operator, OperatorType.Any, {})
   local clipboard = CopyTable(root)
 
@@ -1300,7 +1382,6 @@ function Syndicator.Search.GetSearchBuilder(parent)
 
   local rootFrame = GetOperatorButton(frame)
   rootFrame:SetPoint("LEFT")
-
   cb:RegisterCallback("OnChange", function()
     rootFrame:Setup(cb, root, {})
     frame:SetSize(rootFrame:GetSize())
@@ -1308,111 +1389,136 @@ function Syndicator.Search.GetSearchBuilder(parent)
       frame:SetSize(rootFrame:GetSize())
       cb:TriggerEvent("OnResize")
     end
+
     rootFrame:onResizeFunc()
   end)
 
   cb:RegisterCallback("Insert", function(_, component, index)
     local place = root
+
     if #index > 1 then
       for j = 1, #index - 1 do
         place = place.value[index[j]]
       end
     end
+
     component.isAdding = true
     table.insert(place.value, index[#index], component)
     cb:TriggerEvent("OnChange")
   end)
 
   cb:RegisterCallback("Delete", function(_, index)
+
     if #index == 0 then
       root = CreateAndInitFromMixin(ComponentMixin, RootType.Operator, OperatorType.Any, {})
     else
       local place = root
+
       if #index > 1 then
         for j = 1, #index - 1 do
           place = place.value[index[j]]
         end
       end
+
       table.remove(place.value, index[#index])
     end
+
     cb:TriggerEvent("OnChange")
   end)
 
   cb:RegisterCallback("Swap", function(_, component, index)
+
     if #index == 0 then
       assert(component.type == RootType.Operator)
       root.subType = component.subType
+
       if component.subType == OperatorType.Not then
         root.value = {root.value[1]}
       end
+
       cb:TriggerEvent("OnChange")
+
       return
     end
 
     local place = root
+
     if #index > 1 then
       for j = 1, #index - 1 do
         place = place.value[index[j]]
       end
     end
+
     local target = place.value[index[#index]]
+
     if target.type == RootType.Operator and component.type == RootType.Operator then
       target.subType = component.subType
+
       if component.subType == OperatorType.Not then
         target.value = {target.value[1]}
       end
     else
       place.value[index[#index]] = component
     end
+
     if component.type == RootType.Term and component.subType == TermType.Custom then
       component.isAdding = true
     end
+
     cb:TriggerEvent("OnChange")
   end)
 
   cb:RegisterCallback("Wrap", function(_, component, index)
     assert(component.type == RootType.Operator)
+
     if #index == 0 then
       component.value = {root}
       root = component
-
       cb:TriggerEvent("OnChange")
+
       return
     end
 
     local place = root
+
     if #index > 1 then
       for j = 1, #index - 1 do
         place = place.value[index[j]]
       end
     end
+
     component.value = {place.value[index[#index]]}
     place.value[index[#index]] = component
-
     cb:TriggerEvent("OnChange")
   end)
 
   cb:RegisterCallback("Unwrap", function(_, component, index)
+
     if #index == 0 then
       root = component.value[1]
       cb:TriggerEvent("OnChange")
+
       return
     end
 
     local place = root
+
     if #index > 1 then
       for j = 1, #index - 1 do
         place = place.value[index[j]]
       end
     end
+
     if place.subType ~= OperatorType.Not then
       table.remove(place.value, index[#index])
+
       for i = 1, #component.value do
         table.insert(place.value, index[#index] + i - 1, component.value[i])
       end
     else
       place.value[index[#index]] = component.value[1]
     end
+
     cb:TriggerEvent("OnChange")
   end)
 
@@ -1436,9 +1542,11 @@ function Syndicator.Search.GetSearchBuilderScrollable(holder, skinner)
   SearchBox:RegisterCallback("OnResize", function()
     scrollBox:FullUpdate(ScrollBoxConstants.UpdateImmediately)
   end)
+
   SearchBox:RegisterCallback("OnSkin", function(_, ...)
     skinner(...)
   end)
+
   SearchBox.scrollable = true
   SearchBox:SetPoint("TOPLEFT")
   SearchBox:SetHeight(30)
@@ -1453,14 +1561,16 @@ function Syndicator.Search.GetSearchBuilderScrollable(holder, skinner)
       local stepCount = 0
       frame:SetScript("OnUpdate", function(tbl, dt)
         elapsed = elapsed + dt
+
         if elapsed > delay then
           elapsed = 0
-
           local visibleExtentPercentage = scrollBox:GetVisibleExtentPercentage();
+
           if visibleExtentPercentage > 0 then
             local pages = 1 / visibleExtentPercentage;
             local magnitude = .8;
             local span = pages - 1;
+
             if span > 0 then
               scrollBox:ScrollInDirection((1 / span) * magnitude, direction)
             end
@@ -1468,25 +1578,31 @@ function Syndicator.Search.GetSearchBuilderScrollable(holder, skinner)
         end
       end)
     end
+
     local leftButton = CreateFrame("Button", nil, holder)
     leftButton:SetSize(9, 15)
     leftButton:SetPoint("RIGHT", scrollBox, "LEFT", -5, 0)
     leftButton:SetScript("OnEnter", function()
       leftButton:SetAlpha(1)
     end)
+
     leftButton:SetScript("OnLeave", function()
       leftButton:SetAlpha(0.8)
     end)
+
     leftButton:SetAlpha(0.8)
     leftButton:SetScript("OnMouseDown", function()
       Scroll(leftButton, ScrollControllerMixin.Directions.Decrease)
     end)
+
     leftButton:SetScript("OnMouseUp", function()
       leftButton:SetScript("OnUpdate", nil)
     end)
+
     leftButton:SetScript("OnHide", function()
       leftButton:SetScript("OnUpdate", nil)
     end)
+
     leftButton:SetNormalAtlas("Minimal_SliderBar_Button_Left")
     SearchBox:TriggerEvent("OnSkin", "ScrollButton", leftButton, {"left"})
     local rightButton = CreateFrame("Button", nil, holder)
@@ -1495,22 +1611,29 @@ function Syndicator.Search.GetSearchBuilderScrollable(holder, skinner)
     rightButton:SetScript("OnMouseDown", function()
       Scroll(rightButton, ScrollControllerMixin.Directions.Increase)
     end)
+
     rightButton:SetScript("OnMouseUp", function()
       rightButton:SetScript("OnUpdate", nil)
     end)
+
     rightButton:SetScript("OnHide", function()
       rightButton:SetScript("OnUpdate", nil)
     end)
+
     rightButton:SetScript("OnEnter", function()
       rightButton:SetAlpha(1)
     end)
+
     rightButton:SetScript("OnLeave", function()
       rightButton:SetAlpha(0.8)
     end)
+
     rightButton:SetAlpha(0.8)
     rightButton:SetNormalAtlas("Minimal_SliderBar_Button_Right")
     SearchBox:TriggerEvent("OnSkin", "ScrollButton", rightButton, {"right"})
+
     local function Update(scrollPercentage, visibleExtentPercentage)
+
       if visibleExtentPercentage < 1 then
         leftButton:SetShown(scrollPercentage > 0)
         rightButton:SetShown(scrollPercentage < 1)
@@ -1519,16 +1642,21 @@ function Syndicator.Search.GetSearchBuilderScrollable(holder, skinner)
         rightButton:Hide()
       end
     end
+
     scrollBox:RegisterCallback(BaseScrollBoxEvents.OnScroll, function(_, scrollPercentage, visibleExtentPercentage)
       Update(scrollPercentage, visibleExtentPercentage)
     end)
+
     scrollBox:RegisterCallback(BaseScrollBoxEvents.OnSizeChanged, function(_, visibleExtentPercentage)
+
       if visibleExtentPercentage >= 1 then
         leftButton:Hide()
         rightButton:Hide()
       end
     end)
+
     scrollBox:RegisterCallback(BaseScrollBoxEvents.OnAllowScrollChanged, function(_, allowScroll)
+
       if not allowScroll then
         leftButton:Hide()
         rightButton:Hide()

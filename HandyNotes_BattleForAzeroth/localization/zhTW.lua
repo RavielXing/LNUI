@@ -1,7 +1,6 @@
 local ADDON_NAME, ns = ...
 local L = ns.NewLocale('zhTW')
 if not L then return end
-
 L['ancient_sarco_note'] = nil
 L['beshol_note'] = nil
 L['cottontail_matron_note'] = nil
@@ -10,29 +9,23 @@ L['idej_note'] = nil
 L['seething_cache_note'] = nil
 L['the_caterer_note'] = nil
 L['vicemaul_note'] = nil
-
 L['merchants_chest_note'] = nil
 L['wicker_pup_note'] = nil
-
 L['runebound_cache_note'] = nil
 L['runebound_chest_note'] = nil
 L['runebound_coffer_note'] = nil
-
 L['captain_hermes_note'] = nil
 L['dilbert_mcclint_note'] = nil
 L['fizzie_spark_note'] = nil
 L['michael_skarn_note'] = nil
-
 L['cursed_hunter_label'] = nil
 L['cursed_hunter_note'] = nil
 L['options_icons_cursed_hunter_desc'] = nil
 L['options_icons_cursed_hunter'] = nil
-
 L['drust_facts_note'] = nil
 L['stele_forest_note'] = nil
 L['options_icons_drust_facts_desc'] = nil
 L['options_icons_drust_facts'] = nil
-
 L['embers_crossbow_note'] = nil
 L['embers_flask_note'] = nil
 L['embers_hat_note'] = nil
@@ -41,9 +34,7 @@ L['embers_golvar_note'] = nil
 L['golvar_ruins'] = nil
 L['options_icons_ember_relics_desc'] = nil
 L['options_icons_ember_relics'] = nil
-
 L['linda_deepwater_note'] = nil
-
 L['avenger_note'] = '當奧格索普‧奧布諾提斯是訪客時，殺死OOX-Fleetfoot/MG (區域滿地跑)來重生。'
 L['beastbot_note'] = '在帕斯卡K1N6型製作一個［野獸機器人動力包］來啟動。'
 L['cogstar_note'] = '殺死區域內任何地方的升級版哨衛，直到他傳送進來加強小怪。'
@@ -59,7 +50,6 @@ L['scrapclaw_note'] = '離岸在水中。'
 L['sparkqueen_note'] = '當每日任務＂有蟲.好多蟲!＂期間，殺死一定數量蜘蛛出現。'
 L['rusty_note'] = '在帕斯卡K1N6型上製作一個［個人時光移轉裝置］，以進入不同的未來。只有當克羅米不是訪客時才會出現。'
 L['vaultbot_note'] = '風箏到邦多的機械廠的特斯拉線圈，或在帕斯卡K1N6型上製作一個保險庫機器人鑰匙來直接打開。'
-
 L['iron_chest'] = '鐵潮帶鎖箱'
 L['mech_chest'] = '機械箱'
 L['msup_chest'] = '機械補給箱'
@@ -67,13 +57,10 @@ L['rust_chest'] = '老舊生鏽箱子'
 L['iron_chest_note'] = '開啟鐵潮帶鎖箱的鑰匙從西湧列島小怪掉落。'
 L['msup_chest_note'] = '開啟機械補給箱的鑰匙從西湧列島小怪掉落。'
 L['rust_chest_note'] = '開啟老舊生鏽箱子的鑰匙從西湧列島小怪掉落。'
-
 L['rec_rig_note'] = '要啟動困難模式，使用超級對撞機武器來將所有輻射元素轉換為不穩定輻射元素。寵物可以在兩種難度中獲得。'
-
 L['grease_bot_note'] = nil
 L['shock_bot_note'] = nil
 L['welding_bot_note'] = nil
-
 L['options_icons_mech_buffs'] = nil
 L['options_icons_mech_buffs_desc'] = nil
 L['options_icons_mech_chest'] = '機械化箱'
@@ -82,13 +69,10 @@ L['options_icons_locked_chest'] = '鎖定箱子'
 L['options_icons_locked_chest_desc'] = '在西湧列島中顯示上鎖箱子的位置。'
 L['options_icons_recrig'] = '廢料回收機'
 L['options_icons_recrig_desc'] = '顯示廢料回收機的位置以及事件獎賞。'
-
 L['mechagon_snooter_note'] = nil
 L['battlepet_secondary_only_note'] = nil
 L['mechagon_explode_note'] = nil
-
 L['naz_intro_note'] = '完成入門任務鏈，解鎖Nazjatar上的rares，寶藏和世界任務。'
-
 L['alga_note'] = '注意: 被四個小怪遮掩！'
 L['allseer_note'] = '在卡美伊爾低層的任何地方出現。'
 L['anemonar_note'] = '在它上方擊殺巨大的擎天魟來啟動。'
@@ -115,9 +99,7 @@ L['cave_spawn'] = '在洞穴中出現。'
 L['east_spawn'] = '在區域的東半邊任何地方出現。'
 L['ucav_spawn'] = '在水下的洞穴出現。'
 L['zone_spawn'] = '在整個區域出現。'
-
 L['assassin_looted'] = '當為刺客時可以拾取。'
-
 L['arcane_chest'] = '祕法寶箱'
 L['glowing_chest'] = '發光的祕法寶箱'
 L['arcane_chest_01'] = '在一些海藻下。'
@@ -148,17 +130,14 @@ L['glowing_chest_5'] = '在洞穴，防衛鐵塔。'
 L['glowing_chest_6'] = '解開線條。'
 L['glowing_chest_7'] = '消掉四個藍色符文。'
 L['glowing_chest_8'] = '在屋頂上。防衛鐵塔。'
-
 L['prismatic_crystal_note'] = nil
 L['strange_crystal'] = nil
 L['strange_crystal_note'] = nil
 L['options_icons_prismatics'] = nil
 L['options_icons_prismatics_desc'] = nil
-
 L['slimy_cocoon'] = '軟泥的卵'
 L['ravenous_slime_note'] = '使用棱彩水晶控制小動物餵養軟泥。重複五天，直到它產生一個帶有寵物的卵。軟泥將一直持續到下一周重置。'
 L['slimy_cocoon_note'] = '一隻寵物準備從卵中收集！ 如果在您的階段它沒有出現，那麼卵的冷卻時間就會消失。 更改階段或稍後再回來查看。'
-
 L['cat_figurine'] = '水晶貓雕像'
 L['cat_figurine_01'] = '在一個水下洞穴。雕像在露天的地板上。入口在東邊。'
 L['cat_figurine_02'] = '在附近瀑布下的一個洞穴裡。 雕像在牆上的海星下面。'
@@ -171,9 +150,7 @@ L['cat_figurine_08'] = '在一個小洞穴。躲避祕法圈。 小雕像在後�
 L['cat_figurine_09'] = '在一個水下洞穴。雕像位於天花板的岩石拱門上。'
 L['cat_figurine_10'] = '在路徑下方的一個洞穴裡。 雕像在三個桶之間。'
 L['figurines_found'] = nil
-
 L['fabious_desc'] = nil
-
 L['mardivas_lab'] = '瑪爾迪瓦斯實驗室'
 L['no_reagent'] = '不使用水晶'
 L['swater'] = '小深海'
@@ -196,7 +173,6 @@ L['Spawn'] = nil
 L['Herald'] = nil
 L['Salgos'] = nil
 L['tentacle_taco'] = '出售 {item:170100} 如果你是穿著艾薩利怒濤者斗篷。'
-
 L['options_icons_slimes_nazj'] = '飢餓的軟泥'
 L['options_icons_slimes_nazj_desc'] = '顯示已經餵養可以產出戰寵的四種飢餓軟泥的位置。'
 L['options_icons_cats_nazj'] = '貓咪雕像'
@@ -205,45 +181,37 @@ L['options_icons_misc_nazj'] = '其他'
 L['options_icons_misc_nazj_desc'] = '顯示莫洛哥的洞穴以及瑪爾迪瓦斯的實驗室的位置。'
 L['options_icons_fabious'] = '{npc:65090}'
 L['options_icons_fabious_desc'] = nil
-
 L['captain_mukala_note'] = nil
 L['enraged_water_note'] = nil
 L['lucille_note'] = nil
 L['offering_to_bwonsamdi_note'] = nil
 L['shambling_ambusher_note'] = nil
 L['zaamar_note'] = nil
-
 L['grady_prett_note'] = nil
 L['korval_dark_note'] = nil
 L['lozu_note'] = nil
-
 L['tales_bwonsamdi_note'] = nil
 L['tales_hireek_note'] = nil
 L['tales_kragwa_note'] = nil
 L['tales_torga_note'] = nil
-
 L['carved_in_stone_41860'] = nil
 L['carved_in_stone_41861'] = nil
 L['carved_in_stone_41862'] = nil
 L['carved_in_stone_42116'] = nil
 L['options_icons_carved_in_stone'] = nil
 L['options_icons_carved_in_stone_desc'] = nil
-
 L['hoppin_sad_53419'] = nil
 L['hoppin_sad_53420'] = nil
 L['hoppin_sad_53424'] = nil
 L['hoppin_sad_53425'] = nil
 L['hoppin_sad_53426'] = nil
-
 L['options_icons_hoppin_sad'] = nil
 L['options_icons_hoppin_sad_desc'] = nil
-
 L['in_basement'] = nil
 L['jakala_note'] = nil
 L['nestmother_acada_note'] = nil
 L['sabertron_note'] = nil
 L['whiplash_note'] = nil
-
 L['discarded_lunchbox_note'] = nil
 L['hidden_scholars_chest_note'] = nil
 L['honey_vat'] = nil
@@ -251,44 +219,34 @@ L['smugglers_stash_note'] = nil
 L['sunken_strongbox_note'] = nil
 L['venture_co_supply_chest_note'] = nil
 L['weathered_treasure_chest_note'] = nil
-
 L['curious_grain_sack'] = nil
 L['small_treasure_chest'] = nil
 L['small_treasure_51927'] = nil
 L['small_treasure_51940'] = nil
-
 L['eddie_fixit_note'] = nil
 L['ellie_vern_note'] = nil
 L['leana_darkwind_note'] = nil
-
 L['honeyback_harvester_note'] = nil
 L['options_icons_honeybacks'] = nil
 L['options_icons_honeybacks_desc'] = nil
-
 L['lets_bee_friends_note'] = nil
 L['lets_bee_friends_step_1'] = nil
 L['lets_bee_friends_step_2'] = nil
 L['lets_bee_friends_step_3'] = nil
 L['lets_bee_friends_step_4'] = nil
 L['lets_bee_friends_step_5'] = nil
-
 L['these_hills_sing_note'] = nil
-
 L['ancient_tidesage_scroll'] = nil
 L['ancient_tidesage_scroll_note'] = nil
 L['options_icons_tidesage_legends'] = nil
 L['options_icons_tidesage_legends_desc'] = nil
-
 L['long_forgotten_rum_note'] = nil
-
 L['honey_slitherer_note'] = nil
 L['tempestria_note'] = nil
 L['twin_hearted_note'] = nil
 L['wintersail_note'] = nil
-
 L['hay_covered_chest_note'] = nil
 L['pirate_treasure_note'] = nil
-
 L['damp_scroll'] = nil
 L['damp_scroll_note_1'] = nil
 L['damp_scroll_note_2'] = nil
@@ -298,24 +256,19 @@ L['damp_scroll_note_5'] = nil
 L['ominous_altar'] = nil
 L['ominous_altar_note'] = nil
 L['secret_of_the_depths_note'] = nil
-
 L['burly_note'] = nil
 L['delia_hanako_note'] = nil
 L['kwint_note'] = nil
-
 L['shanty_fruit_note'] = nil
 L['shanty_horse_note'] = nil
 L['shanty_inebriation_note'] = nil
 L['shanty_lively_note'] = nil
 L['options_icons_shanty_raid'] = nil
 L['options_icons_shanty_raid_desc'] = nil
-
 L['upright_citizens_node'] = nil
 L['options_icons_upright_citizens'] = nil
 L['options_icons_upright_citizens_desc'] = nil
-
 L['uldum_intro_note'] = '完成前置引導任務鏈，以解鎖奧丹姆中的稀有物品，寶藏和攻擊任務。'
-
 L['aqir_flayer'] = '與亞基蟲巢工人以及亞基收割者共用出生點。'
 L['aqir_titanus'] = '與亞基巨怪共用出生點。'
 L['aqir_warcaster'] = '與亞基虛無法師共用出生點。'
@@ -336,19 +289,16 @@ L['single_chest'] = '此箱子僅在一個位置產生！ 如果不存在，請�
 L['tomb_widow'] = '當柱子上出現白色卵囊時，殺死隱形的蜘蛛來召喚。'
 L['uatka'] = '與其他兩個玩家一起，點擊每個神秘設備。 需要來自阿瑪賽特聖匣的觸日者護符。'
 L['wastewander'] = '與廢土漫遊者隊長共用出生點。'
-
 L['amathet_cache'] = '阿瑪賽特寶箱'
 L['black_empire_cache'] = '黑暗帝國寶箱'
 L['black_empire_coffer'] = '黑暗帝國大寶箱'
 L['infested_cache'] = '被感染的儲藏箱'
 L['infested_strongbox'] = '被感染的保險箱'
 L['amathet_reliquary'] = '阿瑪賽特聖匣'
-
 L['options_icons_assault_events'] = '突擊事件'
 L['options_icons_assault_events_desc'] = '顯示突擊事件可能的位置。'
 L['options_icons_coffers'] = '上鎖的大寶箱'
 L['options_icons_coffers_desc'] = '顯示上鎖的大寶箱的位置 (每次突擊只能拾取一次)。'
-
 L['ambush_settlers'] = '打敗一波波的怪物，直到事件結束。'
 L['burrowing_terrors'] = '跳起來將穴居甲蟲它們壓扁。'
 L['call_of_void'] = '淨化儀式柱。'
@@ -368,16 +318,13 @@ L['titanus_egg'] = '消滅巨怪卵，然後擊敗精英怪年幼巨蟲，打不
 L['unearthed_keeper'] = '消滅出土的守衛者。'
 L['virnall_front'] = '擊敗一波波的小怪，直到戰爭使者麥尼普塔出現。'
 L['voidflame_ritual'] = '熄滅所有虛無之觸蠟燭。'
-
 L['beacon_of_sun_king'] = '向內旋轉所有三個雕像。'
 L['engine_of_ascen'] = '將所有四個雕像移入光束。'
 L['lightblade_training'] = '殺死導師和新進者，直到『拂曉之刃』卡姆斯出生為止。'
 L['raiding_fleet'] = '使用任務物品燃燒所有船隻。'
 L['slave_camp'] = '打開附近的所有籠子。'
 L['unsealed_tomb'] = '保護黑魯免遭怪物的襲擊。'
-
 L['vale_intro_note'] = '完成前置引導任務鏈，以解鎖恆春谷中的稀有物品，寶藏和攻擊任務。'
-
 L['big_blossom_mine'] = '在繁花礦坑內，入口在東北。'
 L['guolai'] = '在郭萊院中。'
 L['guolai_left'] = '在郭萊院中 (左邊通道)。'
@@ -386,12 +333,10 @@ L['guolai_right'] = '在郭萊院中 (右邊通道)。'
 L['left_eye'] = '放下全知之眼玩具的左半部分。'
 L['pools_of_power'] = '在能量之池中，入口在黃金寶塔。'
 L['tisiphon'] = '點擊丹妮爾的幸運釣竿。'
-
 L['ambered_cache'] = '琥珀化寶箱'
 L['ambered_coffer'] = '琥珀寶庫'
 L['mogu_plunder'] = '魔古的財寶'
 L['mogu_strongbox'] = '魔古寶箱'
-
 L['abyssal_ritual'] = '殺死沉沒的擁護者然後殺死深淵巨怪。'
 L['bound_guardian'] = '殺死三隻淵裔束縛者以釋放純淨水滴。'
 L['colored_flames'] = '從火把上收集彩色火焰，並帶到相對應的符文上。'
@@ -421,7 +366,6 @@ L['vault_of_souls'] = '打開金庫，摧毀所有雕像。'
 L['void_conduit'] = '點擊虛空導管並擠壓觀察的眼睛。'
 L['war_banner'] = '燃燒戰旗並殺死小怪，直到指揮官出現。'
 L['weighted_artifact'] = '拿起古怪的重花瓶，穿越迷宮回到基座放置，中途如果被雕像打中花瓶會掉落。'
-
 L['colored_potion'] = '彩色藥水'
 L['colored_potion_note'] = [[
 ％s屍體旁邊的藥水始終指示運行的負面效果藥水的顏色。
@@ -434,7 +378,6 @@ L['colored_potion_note'] = [[
 紫色 => 黑色
 紅色 => 藍色
 ]]
-
 L['bear_spirit_note'] = '殺死憤怒的熊地毯靈和所有小怪，即可獲得10％的加速增益。'
 L['buffs_change'] = '可用的增益每次都會更換。 如果建築物關閉或缺少NPC/物體，則本次該增益沒有提供。'
 L['clear_sight'] = '需要清除視線等級 %d。'
@@ -453,7 +396,6 @@ L['shave_kit_note'] = '在理髮店裡面，拾取桌上的箱子。'
 L['smiths_strength_note'] = '在鐵匠小屋中殺死納羅斯，取得10％的傷害增益。'
 L['spirit_of_wind_note'] = '殺死布旺巴獲得10％的加速和移動速度提升。'
 L['void_skull_note'] = '點擊地面上的頭顱以拾取玩具。'
-
 L['c_alley_corner'] = '在小巷的一個角落。'
 L['c_bar_upper'] = '在酒吧的上層。'
 L['c_behind_bank_counter'] = '在銀行櫃檯的後面。'
@@ -483,7 +425,6 @@ L['c_top_building'] = '在建築物的頂層。'
 L['c_underneath_bridge'] = '在橋下。'
 L['c_walkway_corner'] = '在角落的上層人行道上。'
 L['c_walkway_platform'] = '在上走道上方的平台上。'
-
 L['options_icons_visions_buffs'] = '增益'
 L['options_icons_visions_buffs_desc'] = '顯示可以造成1小時傷害增強的事件的位置。'
 L['options_icons_visions_chest'] = '寶箱'
@@ -494,26 +435,21 @@ L['options_icons_visions_mail'] = '郵箱'
 L['options_icons_visions_mail_desc'] = '顯示郵件咀嚼者坐騎的郵箱位置。'
 L['options_icons_visions_misc'] = '其他'
 L['options_icons_visions_misc_desc'] = '在驚懼幻象中顯示稀有、玩具、藥水和增強的位置。'
-
 L['bloodwing_bonepicker_note'] = nil
 L['nezara_note'] = nil
 L['vathikur_note'] = nil
 L['zunashi_note'] = nil
-
 L['ashvane_spoils_note'] = nil
 L['excavators_greed_note'] = nil
 L['grayals_offering_note'] = nil
 L['kimbul_offerings_note'] = nil
 L['sandsunken_note'] = nil
-
 L['keeyo_note'] = nil
 L['kusa_note'] = nil
 L['sizzik_note'] = nil
-
 L['tales_akunda_note'] = nil
 L['tales_kimbul_note'] = nil
 L['tales_sethraliss_note'] = nil
-
 L['plank_1'] = nil
 L['plank_2'] = nil
 L['plank_3'] = nil
@@ -522,12 +458,9 @@ L['plank_5'] = nil
 L['planks_ridden'] = nil
 L['options_icons_dune_rider'] = nil
 L['options_icons_dune_rider_desc'] = nil
-
 L['options_icons_scavenger_of_the_sands'] = nil
 L['options_icons_scavenger_of_the_sands_desc'] = nil
-
 L['elusive_alpaca'] = '餵羊駝濱海綜合綠色蔬菜以學習坐騎。 在一個位置出現10分鐘，然後很久才重生。'
-
 L['boulderfist_outpost'] = nil
 L['burning_goliath_note'] = nil
 L['cresting_goliath_note'] = nil
@@ -535,10 +468,8 @@ L['rumbling_goliath_note'] = nil
 L['thundering_goliath_note'] = nil
 L['echo_of_myzrael_note'] = nil
 L['frightened_kodo_note'] = nil
-
 L['murderbeak_note'] = nil
 L['vukuba_note'] = nil
-
 L['cache_of_secrets_note'] = nil
 L['da_white_shark_note'] = nil
 L['dazars_forgotten_chest_note'] = nil
@@ -548,18 +479,14 @@ L['riches_of_tornowa_note'] = nil
 L['spoils_of_pandaria_note'] = nil
 L['tiny_voodoo_mask_note'] = nil
 L['warlords_cache_note'] = nil
-
 L['karaga_note'] = nil
 L['talia_spark_note'] = nil
 L['zujai_note'] = nil
-
 L['kuafon_note'] = nil
 L['torcali_note'] = nil
-
 L['totem_of_paku_note'] = nil
 L['options_icons_paku_totems'] = nil
 L['options_icons_paku_totems_desc'] = nil
-
 L['tales_gonk_note'] = nil
 L['tales_gral_note'] = nil
 L['tales_jani_note'] = nil
@@ -568,18 +495,15 @@ L['tales_rezan_note'] = nil
 L['tales_shadra_note'] = nil
 L['tales_torcali_note'] = nil
 L['tales_zandalar_note'] = nil
-
 L['azuresail_note'] = nil
 L['thunderfoot_note'] = nil
 L['options_icons_life_finds_a_way'] = nil
 L['options_icons_life_finds_a_way_desc'] = nil
-
 L['goramor_note'] = nil
 L['makafon_note'] = nil
 L['stompy_note'] = nil
 L['options_icons_brutosaurs'] = nil
 L['options_icons_brutosaurs_desc'] = nil
-
 L['charged_junk_note'] = nil
 L['feathered_junk_note'] = nil
 L['golden_junk_note'] = nil
@@ -594,48 +518,38 @@ L['snapjaw_junk_note'] = nil
 L['vilescale_junk_note'] = nil
 L['options_icons_get_hekd'] = nil
 L['options_icons_get_hekd_desc'] = nil
-
 L['options_icons_mushroom_harvest'] = nil
 L['options_icons_mushroom_harvest_desc'] = nil
-
 L['options_icons_tales_of_de_loa'] = nil
 L['options_icons_tales_of_de_loa_desc'] = nil
-
 L['jani_note'] = nil
 L['rezan_note'] = nil
 L['bow_to_your_masters_note'] = nil
 L['options_icons_bow_to_your_masters'] = nil
 L['options_icons_bow_to_your_masters_desc'] = nil
-
 L['alisha_note'] = nil
 L['elijah_note'] = nil
 L['raal_note'] = nil
 L['sausage_sampler_note'] = nil
 L['options_icons_sausage_sampler'] = nil
 L['options_icons_sausage_sampler_desc'] = nil
-
 L['three_sheets_note'] = nil
 L['options_icons_three_sheets'] = nil
 L['options_icons_three_sheets_desc'] = nil
-
 L['options_icons_daily_chests_desc'] = '顯示寶箱位置 (每日可拾取的)。'
 L['options_icons_daily_chests'] = '寶箱'
-
 L['supply_chest'] = '戰爭補給箱'
 L['supply_chest_note'] = nil
 L['supply_single_drop'] = nil
 L['options_icons_supplies_desc'] = '顯示戰爭補給箱的所有可能位置。'
 L['options_icons_supplies'] = '戰爭補給空投'
-
 L['secret_supply_chest'] = nil
 L['secret_supply_chest_note'] = nil
 L['options_icons_secret_supplies'] = nil
 L['options_icons_secret_supplies_desc'] = nil
-
 L['squirrels_note'] = '你必須對小動物而不是戰寵使用表情 /love'
 L['options_icons_squirrels'] = '{achievement:14730}'
 L['options_icons_squirrels_desc'] = '顯示 {achievement:14730} 成就中小動物的位置'
-
 L['options_icons_battle_safari'] = '{achievement:12930}'
 L['options_icons_battle_safari_desc'] = nil
 L['options_icons_mecha_safari'] = '{achievement:13693}'

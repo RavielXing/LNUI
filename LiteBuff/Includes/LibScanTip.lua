@@ -1,15 +1,14 @@
 local VERSION = 1.03
-
 local type = type
 local strfind = strfind
 local _G = _G
-
 local TIPNAME = "LibScanTip_TooltipFrame"
 local TIPOWNER = WorldFrame
-
 local tooltip = _G[TIPNAME]
+
 if type(tooltip) == "table" then
     local version = tooltip._libversion
+
     if type(version) == "number" and version >= VERSION then
         return
     end
@@ -22,8 +21,8 @@ tooltip:SetScript("OnShow", function(self) self._tipshown = 1 end)
 tooltip:SetScript("OnHide", function(self) self._tipshown = nil end)
 tooltip:Hide()
 tooltip:SetAlpha(0)
-
 local lib = _G.LibScanTip
+
 if type(lib) ~= "table" then
     lib = {}
     _G.LibScanTip = lib
@@ -31,6 +30,7 @@ end
 
 function lib:CallMethod(method, ...)
     local func = tooltip[method]
+
     if type(func) ~= "function" then
         return
     end
@@ -42,6 +42,7 @@ function lib:CallMethod(method, ...)
     tooltip:ClearLines()
     local ok, ret1, ret2, ret3, ret4 = pcall(func, tooltip, ...)
     tooltip:Hide()
+
     if ok then
         return 1, ret1, ret2, ret3, ret4
     end
@@ -56,14 +57,17 @@ local PREFIX_RIGHT = TIPNAME.."TextRight"
 
 function lib:GetText(line, right)
     local fontstring = _G[(right and PREFIX_RIGHT or PREFIX_LEFT)..line]
+
     if fontstring then
         local text = fontstring:GetText()
         local r, g, b = fontstring:GetTextColor()
+
         return text, r, g, b
     end
 end
 
 function lib:FindText(text, wholematch, startline, endline, right)
+
     if type(text) ~= "string" or text == "" then
         return
     end
@@ -73,12 +77,14 @@ function lib:FindText(text, wholematch, startline, endline, right)
     end
 
     local maxline = tooltip:NumLines()
+
     if type(endline) ~= "number" or endline > maxline then
         endline = maxline
     end
 
     for i = startline, endline do
         local line = self:GetText(i, right)
+
         if line then
             if wholematch then
                 if line == text then
@@ -86,6 +92,7 @@ function lib:FindText(text, wholematch, startline, endline, right)
                 end
             else
                 local _, _, content = strfind(line, text)
+
                 if content then
                     return content, i
                 end

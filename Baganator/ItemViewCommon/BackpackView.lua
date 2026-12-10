@@ -1,14 +1,14 @@
----@class addonTableBaganator
 local addonTable = select(2, ...)
-
 BaganatorItemViewCommonBackpackViewMixin = {}
 
 local function PreallocateItemButtons(pool, buttonCount)
   assert(not InCombatLockdown())
+
   for i = 1, buttonCount do
     local button = pool:Acquire()
     addonTable.Skins.AddFrame("ItemButton", button)
   end
+
   pool:ReleaseAll()
 end
 
@@ -28,67 +28,66 @@ function BaganatorItemViewCommonBackpackViewMixin:OnLoad()
   end
 
   self.ButtonsManager = addonTable.Utilities.InitFrameWithMixin(self, addonTable.ItemViewCommon.ButtonsMixin)
-
   self.ButtonsManager:AddButton("topLeft", "bank", function() self:ToggleBank() end)
   self.ButtonsManager:AddButton("topLeft", "guild", function() self:ToggleGuildBank() end, function()
+
     if not self.lastCharacter then
       return false
     end
+
     local guildName = Syndicator.API.GetCharacter(self.lastCharacter).details.guild
+
     return guildName ~= nil and Syndicator.API.GetGuild(guildName)
   end)
+
   self.ButtonsManager:AddButton("topLeft", "allCharacters", nil)
   self.ButtonsManager:AddButton("topLeft", "bagSlots", function() self:ToggleBagSlots() end)
-
   self.ButtonsManager:AddButton("topRight", "toggleGrouping", function()
     addonTable.Config.Set(addonTable.Config.Options.CATEGORY_ITEM_GROUPING, not addonTable.Config.Get(addonTable.Config.Options.CATEGORY_ITEM_GROUPING))
   end, function()
     return addonTable.Config.Get(addonTable.Config.Options.BAG_VIEW_TYPE) == "category"
   end)
+
   self.ButtonsManager:AddButton("topRight", "swap", function() addonTable.Utilities.SwapLayout() end)
   self.ButtonsManager:AddButton("topRight", "transfer",
     function() self:Transfer() end,
     function() return self.isLive and self:IsTransferActive() end
   )
+
   self.ButtonsManager:AddButton("topRight", "sort",
     function(_, button) self:CombineStacksAndSort(button == "RightButton") end,
     function() return self.isLive end,
     function() return self:GetExternalSortMethodName() end
   )
+
   self.ButtonsManager:AddButton("topRight", "customise")
-
   self.liveItemButtonPool = addonTable.ItemViewCommon.GetLiveItemButtonPool(self)
-
   self.Anchor = addonTable.ItemViewCommon.GetAnchorSetter(self, addonTable.Config.Options.MAIN_VIEW_POSITION)
-
-  -- DO NOT REMOVE
-  -- Preallocating is necessary to avoid taint issues if a
-  -- player logs in or first opens their bags when in combat
-  -- 6 is bags + reagent bag (retail) or bags + keyring (wrath)
   PreallocateItemButtons(self.liveItemButtonPool, Syndicator.Constants.MaxBagSize * 6 + addonTable.Constants.ContainerTypes)
-
-  addonTable.Utilities.AddBagSortManager(self) -- self.sortManager
-  addonTable.Utilities.AddBagTransferManager(self) -- self.transferManager
-
+  addonTable.Utilities.AddBagSortManager(self)
+  addonTable.Utilities.AddBagTransferManager(self)
   addonTable.Utilities.AddScrollBar(self)
-
   self.tabsPool = addonTable.ItemViewCommon.GetTabButtonPool(self)
-
   self.refreshState = {}
+
   for _, value in pairs(addonTable.Constants.RefreshReason) do
     self.refreshState[value] = true
   end
 
   addonTable.CallbackRegistry:RegisterCallback("BagCacheAfterNewItemsUpdate",  function(_, character, updatedBags)
     self:SetLiveCharacter(character)
+
     if next(updatedBags.bags) ~= nil then
       self.refreshState[addonTable.Constants.RefreshReason.ItemData] = true
     end
+
     if updatedBags.containerBags.bags then
       self.refreshState[addonTable.Constants.RefreshReason.ItemData] = true
       self.refreshState[addonTable.Constants.RefreshReason.Layout] = true
     end
+
     self:NotifyBagUpdate(updatedBags)
+
     if self:IsVisible() and next(self.refreshState) ~= nil then
       self:UpdateForCharacter(character, true)
     end
@@ -107,9 +106,11 @@ function BaganatorItemViewCommonBackpackViewMixin:OnLoad()
   end)
 
   addonTable.CallbackRegistry:RegisterCallback("SettingChanged",  function(_, settingName)
+
     if not self.lastCharacter then
       return
     end
+
     if settingName == addonTable.Config.Options.MAIN_VIEW_SHOW_BAG_SLOTS and self:IsVisible() then
       self.BagSlots:Update(self.lastCharacter, self.isLive)
       self:OnFinished(true)
@@ -122,9 +123,11 @@ function BaganatorItemViewCommonBackpackViewMixin:OnLoad()
   end)
 
   addonTable.CallbackRegistry:RegisterCallback("CharacterSelect", function(_, character)
+
     if character ~= self.lastCharacter then
       self.refreshState[addonTable.Constants.RefreshReason.ItemData] = true
       self.refreshState[addonTable.Constants.RefreshReason.Layout] = true
+
       if self:IsVisible() then
         self:UpdateForCharacter(character, self.liveCharacter == character)
       else
@@ -134,22 +137,24 @@ function BaganatorItemViewCommonBackpackViewMixin:OnLoad()
   end)
 
   Syndicator.CallbackRegistry:RegisterCallback("GuildNameSet",  function(_, guild)
+
     if self.lastCharacter ~= nil and Syndicator.API.GetCharacter(self.lastCharacter) then
       self.ButtonsManager:Arrange()
     end
   end)
 
   addonTable.Skins.AddFrame("ButtonFrame", self, {"backpack"})
-
   self:SetLiveCharacter(Syndicator.API.GetCurrentCharacter())
 end
 
 function BaganatorItemViewCommonBackpackViewMixin:OnShow()
+
   if addonTable.Config.Get(addonTable.Config.Options.AUTO_SORT_ON_OPEN) then
     C_Timer.After(0, function()
       self:CombineStacksAndSort()
     end)
   end
+
   PlaySound(SOUNDKIT.IG_BACKPACK_OPEN);
   addonTable.Gamepad.AnnounceShow(self, false, not addonTable.ItemViewCommon.WasAutoOpened())
   self.showing = true
@@ -166,6 +171,7 @@ function BaganatorItemViewCommonBackpackViewMixin:SetLiveCharacter(character)
 end
 
 function BaganatorItemViewCommonBackpackViewMixin:OnDragStart()
+
   if not addonTable.Config.Get(addonTable.Config.Options.LOCK_FRAMES) then
     self:StartMoving()
     self:SetUserPlaced(false)
@@ -200,15 +206,13 @@ end
 
 function BaganatorItemViewCommonBackpackViewMixin:UpdateForCharacter(character, isLive)
   addonTable.ReportEntry()
-
   self.searchToApply = self.searchToApply or self.refreshState[addonTable.Constants.RefreshReason.Searches] or self.refreshState[addonTable.Constants.RefreshReason.ItemData] or self.refreshState[addonTable.Constants.RefreshReason.ItemWidgets]
-
   local start = debugprofilestop()
-
   local characterData = Syndicator.API.GetCharacter(character)
 
   if not characterData then
     self:SetTitle("")
+
     return
   else
     self:SetTitle(addonTable.Locales.XS_BAGS:format(characterData.details.character))
@@ -216,6 +220,7 @@ function BaganatorItemViewCommonBackpackViewMixin:UpdateForCharacter(character, 
 
   local oldLast = self.lastCharacter
   self.lastCharacter = character
+
   if oldLast ~= character then
     self.refreshState[addonTable.Constants.RefreshReason.ItemData] = true
     self.refreshState[addonTable.Constants.RefreshReason.Layout] = true
@@ -228,7 +233,6 @@ function BaganatorItemViewCommonBackpackViewMixin:UpdateForCharacter(character, 
   end
 
   self.isLive = isLive
-
   addonTable.Utilities.AddGeneralDropSlot(self, function()
     return Syndicator.API.GetCharacter(Syndicator.API.GetCurrentCharacter()).bags
   end, Syndicator.Constants.AllBagIndexes)
@@ -238,7 +242,6 @@ function BaganatorItemViewCommonBackpackViewMixin:UpdateForCharacter(character, 
   end
 
   local sideSpacing, topSpacing = addonTable.Utilities.GetSpacing()
-
   self.BagSlots:SetPoint("BOTTOMLEFT", self, "TOPLEFT", addonTable.Constants.ButtonFrameOffset, 0)
 
   if self.refreshState[addonTable.Constants.RefreshReason.Layout] then
@@ -251,12 +254,12 @@ function BaganatorItemViewCommonBackpackViewMixin:UpdateForCharacter(character, 
 end
 
 function BaganatorItemViewCommonBackpackViewMixin:OnFinished(forceResize)
+
   if self.refreshState[addonTable.Constants.RefreshReason.Layout] or forceResize then
     local sideSpacing, topSpacing, searchSpacing = addonTable.Utilities.GetSpacing()
-
     local externalVerticalSpacing = (self.BagSlots:GetHeight() > 0 and (self.BagSlots:GetTop() - self:GetTop()) or 0)
-
     local additionalPadding = 0
+
     if addonTable.Config.Get(addonTable.Config.Options.REDUCE_SPACING) then
       additionalPadding = 1
     end
@@ -287,11 +290,13 @@ function BaganatorItemViewCommonBackpackViewMixin:CombineStacks(callback)
 end
 
 function BaganatorItemViewCommonBackpackViewMixin:IsTransferActive()
+
   for _, info in ipairs(addonTable.BagTransfers) do
     if info.condition() then
       return true
     end
   end
+
   return false
 end
 
@@ -304,12 +309,14 @@ function BaganatorItemViewCommonBackpackViewMixin:RunAction(action, getItems)
 end
 
 function BaganatorItemViewCommonBackpackViewMixin:Transfer(force, getItems)
+
   for _, transferDetails in ipairs(addonTable.BagTransfers) do
     if transferDetails.condition() then
       if not force and transferDetails.confirmOnAll and self.SearchWidget.SearchBox:GetText() == "" then
         addonTable.Dialogs.ShowConfirm(addonTable.Locales.CONFIRM_TRANSFER_ALL_ITEMS_FROM_BAG, YES, NO, function()
           self:Transfer(true, self.data)
         end)
+
         break
       else
         self:RunAction(transferDetails.action, getItems)
@@ -321,10 +328,13 @@ end
 
 function BaganatorItemViewCommonBackpackViewMixin:DoSort(isReverse)
   local bagsToSort = {}
+
   for index, bagID in ipairs(Syndicator.Constants.AllBagIndexes) do
     bagsToSort[index] = true
   end
+
   local bagChecks = addonTable.Sorting.GetBagUsageChecks(Syndicator.Constants.AllBagIndexes)
+
   local function DoSortInternal()
     local status = addonTable.Sorting.ApplyBagOrdering(
       Syndicator.API.GetCharacter(self.liveCharacter).bags,
@@ -335,8 +345,10 @@ function BaganatorItemViewCommonBackpackViewMixin:DoSort(isReverse)
       addonTable.Config.Get(addonTable.Config.Options.SORT_IGNORE_SLOTS_AT_END),
       addonTable.Config.Get(addonTable.Config.Options.SORT_IGNORE_BAG_SLOTS_COUNT)
     )
+
     self.sortManager:Apply(status, DoSortInternal, function() end)
   end
+
   DoSortInternal()
 end
 
@@ -352,6 +364,7 @@ function BaganatorItemViewCommonBackpackViewMixin:CombineStacksAndSort(isReverse
     if addonTable.Config.Get(addonTable.Config.Options.SORT_START_AT_BOTTOM) then
       isReverse = not isReverse
     end
+
     addonTable.API.ExternalContainerSorts[sortMethod].callback(isReverse, Baganator.API.Constants.ContainerType.Backpack)
   elseif sortMethod == "combine_stacks_only" then
     self:CombineStacks(function() end)

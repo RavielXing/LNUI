@@ -1,20 +1,13 @@
-
 local ADDON_NAME, ns = ...
-
 local Safari = ns.node.Safari
-
 local POI = ns.poi.POI
-
 local map = ns.Map({id = 22, settings = true})
-
 map.nodes[49807780] = Safari.BlackRat({
     pois = {POI({47206760, 49807780, 52607880})}
 })
-
 map.nodes[43005220] = Safari.Squirrel({
     pois = {POI({32006060, 37606740, 43005220, 50404780})}
 })
-
 map.nodes[29906890] = ns.node.ScavengerPool(3875)
 map.nodes[32607040] = ns.node.ScavengerPool(3875)
 map.nodes[35206930] = ns.node.ScavengerPool(3875)

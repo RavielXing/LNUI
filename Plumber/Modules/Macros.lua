@@ -1,16 +1,11 @@
-
 local _, addon = ...
-
 local HIDE_UNUSABLE = false;
 local UPDATE_FREQUENTLY = false;
-
 local L = addon.L;
 local API = addon.API;
 local CallbackRegistry = addon.CallbackRegistry;
-
 local SecureSpellFlyout = addon.SecureSpellFlyout;
 local GetDBValue = addon.GetDBValue;
-
 local find = string.find;
 local match = string.match;
 local gmatch = string.gmatch;
@@ -33,7 +28,6 @@ local GetActionInfo = GetActionInfo;
 local GetCursorInfo = GetCursorInfo;
 local GetCurrentKeyBoardFocus = GetCurrentKeyBoardFocus;
 local CreateFrame = CreateFrame;
-
 local DoesItemReallyExist = API.DoesItemReallyExist;
 local GetItemIDForItemInfo = C_Item.GetItemIDForItemInfo;
 local GetItemNameByID = C_Item.GetItemNameByID;
@@ -45,36 +39,35 @@ local GetSpellTexture = C_Spell.GetSpellTexture;
 local GetSpellInfo = C_Spell.GetSpellInfo;
 local CanPlayerPerformAction = API.CanPlayerPerformAction;
 local GetItemCraftingQuality = API.GetItemCraftingQuality;
-
 local MacroInterpreter = {};
 local EditorUI = {};
 local EditorSetup = {};
 local DrawerUpdator = CreateFrame("Frame");
-
 local ModifyType = {
 	None = 0,
 	Add = 1,
 	Overwrite = 2,
 };
-
 local GetSpellFullName;
 
 if addon.IS_RETAIL or addon.IS_MISTS then
 	GetSpellFullName = GetSpellName;
 else
 	local GetSpellSubtext = C_Spell.GetSpellSubtext;
-
 	GetSpellFullName = function(id)
 		local name = GetSpellName(id);
+
 		if name then
 			local fullName;
 			local subtext = GetSpellSubtext(id);
+
 			if subtext and subtext ~= "" then
 				fullName = name.."("..subtext..")";
 			else
 				fullName = name;
 				subtext = nil;
 			end
+
 			return fullName, name, subtext;
 		end
 	end
@@ -85,19 +78,23 @@ local function AddExtraLineToMacroBody(extraLine, body)
 	local numRequired = strlenutf8(extraLine) + 3;
 	local numTotal = strlenutf8(body);
 	local overflow;
+
 	if numTotal + numRequired >= 255 then
 		overflow = true;
 		local pattern = "$";
 		local n = 0;
+
 		while n < numRequired do
 			n = n + 1;
 			pattern = "."..pattern;
 		end
+
 		body = gsub(body, pattern, extraLine);
 	else
 		overflow = false;
 		body = body..extraLine;
 	end
+
 	return body, overflow
 end
 
@@ -107,17 +104,18 @@ do
 		name = L["PlumberMacro Drive"],
 		type = ModifyType.Add,
 		spellID = 460013,
-
 		events = {
 			"SPELLS_CHANGED",
 		},
-
 		conditionFunc = function()
 			local uiMapID = API.GetPlayerMap();
+
 			if uiMapID == 2346 or uiMapID == 2374 or uiMapID == 2406 or uiMapID == 2407 or uiMapID == 2408 or uiMapID == 2409 or uiMapID == 2411 or uiMapID == 2428 then
 				return true
 			end
+
 			local abilities = GetActiveAbilities();
+
 			if abilities then
 				for i, ability in ipairs(abilities) do
 					if ability.spellID and FindSpellOverrideByID(ability.spellID) == 460013 then
@@ -125,6 +123,7 @@ do
 					end
 				end
 			end
+
 			return false
 		end,
 
@@ -132,27 +131,24 @@ do
 			local spellName = (GetSpellFullName(PlumberMacros["drive"].spellID)) or "G-99 Breakneck";
 
 			return "/cast "..spellName
-
 		end,
 
 		trueReturn = {
 			icon = 1408996,
 		},
-
 		falseReturn = {
 			icon = 0,
 			bestIconFunc = function(body)
+
 				if find(body, "C_MountJournal.SummonByID(0)", 1, true) then
 					return 413588
 				end
 			end
 		},
 	};
-
 	PlumberMacros["drawer"] = {
 		name = L["PlumberMacro Drawer"],
 		type = ModifyType.None,
-
 		conditionFunc = function ()
 			return true
 		end,
@@ -160,7 +156,6 @@ do
 end
 
 local IsMacroSpell = {};
-
 local EL = CreateFrame("Frame");
 EL.macroIndexMin1 = 1;
 EL.macroIndexMax1 = MAX_ACCOUNT_MACROS or 120;
@@ -184,9 +179,7 @@ function EL:CheckSupportedMacros()
 	self.macroEvents = {};
 	self.activeCommands = {};
 	self.macroIndexCommandInfo = {};
-
 	MacroInterpreter.macroCommand = {};
-
 	local body;
 	local command, commandInfo;
 	local n = 0;
@@ -194,6 +187,7 @@ function EL:CheckSupportedMacros()
 
 	for i = 1, 2 do
 		local fromIndex, toIndex;
+
 		if i == 1 then
 			fromIndex = self.macroIndexMin1;
 			toIndex = fromIndex + numAccountMacros - 1;
@@ -205,12 +199,13 @@ function EL:CheckSupportedMacros()
 		if toIndex >= fromIndex then
 			for index = fromIndex, toIndex do
 				body = GetMacroBody(index);
+
 				if body then
 					command = match(body, "#plumber:(%w+)");
 					commandInfo = command and PlumberMacros[command];
+
 					if commandInfo then
 						n = n + 1;
-
 						local overrideCommand;
 
 						if commandInfo.shouldUseDrawer and commandInfo.shouldUseDrawer() then
@@ -225,6 +220,7 @@ function EL:CheckSupportedMacros()
 						if not self.activeCommands[command] then
 							self.activeCommands[command] = {};
 						end
+
 						tinsert(self.activeCommands[command], index);
 
 						if commandInfo.events then
@@ -232,6 +228,7 @@ function EL:CheckSupportedMacros()
 								if not self.macroEvents[event] then
 									self.macroEvents[event] = {};
 								end
+
 								tinsert(self.macroEvents[event], {
 									index = index,
 									command = command,
@@ -249,8 +246,8 @@ function EL:CheckSupportedMacros()
 	self.anySupported = n > 0;
 
 	if self.anySupported then
-
 		MacroInterpreter:Init();
+
 		for event in pairs(self.macroEvents) do
 			if event == "UNIT_AURA" then
 				self:RegisterUnitEvent(event, "player");
@@ -264,11 +261,14 @@ function EL:CheckSupportedMacros()
 end
 
 function EL:RequestUpdateMacroByEvent(event)
+
 	if not self.eventQueue then
 		self.eventQueue = {};
 	end
+
 	self.t = -0.5;
 	self.eventQueue[event] = true;
+
 	if self:GetScript("OnUpdate") == nil then
 		self:SetScript("OnUpdate", self.OnUpdate_UpdateMacroByEvent);
 	end
@@ -276,16 +276,20 @@ end
 
 function EL:OnUpdate_UpdateMacroByEvent(elapsed)
 	self.t = self.t + elapsed;
+
 	if self.t > 0 then
 		self.t = nil;
 		self:SetScript("OnUpdate", nil);
+
 		if self.eventQueue then
 			local events = {};
 			local n = 0;
+
 			for event in pairs(self.eventQueue) do
 				n = n + 1;
 				events[n] = event;
 			end
+
 			self.eventQueue = nil;
 
 			for _, event in ipairs(events) do
@@ -298,6 +302,7 @@ function EL:OnUpdate_UpdateMacroByEvent(elapsed)
 end
 
 function EL:UpdateMacroByEvent(event)
+
 	if GetCurrentKeyBoardFocus() ~= nil and EditorUI:IsEditBoxFocused() then
 		return
 	end
@@ -308,6 +313,7 @@ function EL:UpdateMacroByEvent(event)
 		if not commands[info.command] then
 			commands[info.command] = {};
 		end
+
 		tinsert(commands[info.command], info.index);
 	end
 
@@ -315,15 +321,14 @@ function EL:UpdateMacroByEvent(event)
 end
 
 function EL:UpdateMacros(commands)
+
 	if self.anySupported then
 		commands = commands or self.activeCommands;
-
 		local inCombat = InCombatLockdown();
 		local anyChange, newState, returns;
 		local name, icon, body, anyEdit;
 		local commandInfo;
 		local prefix;
-
 		local updateList = false;
 		local macroIndexChanged = false;
 		local newIndex;
@@ -331,11 +336,14 @@ function EL:UpdateMacros(commands)
 		for command, list in pairs(commands) do
 			commandInfo = PlumberMacros[command];
 			newState = commandInfo.conditionFunc();
+
 			if commandInfo.alwaysUpdate or newState ~= commandInfo.currentState then
 				anyChange = true;
+
 				if not inCombat then
 					commandInfo.currentState = newState;
 					returns = nil;
+
 					if newState then
 						returns = commandInfo.trueReturn;
 					else
@@ -352,11 +360,14 @@ function EL:UpdateMacros(commands)
 								if returns.icon ~= icon then
 									anyEdit = true;
 								end
+
 								icon = returns.icon;
+
 								if icon == 0 then
 									if returns.bestIconFunc then
 										icon = returns.bestIconFunc(body);
 									end
+
 									icon = icon or 134400;
 								end
 							end
@@ -365,15 +376,18 @@ function EL:UpdateMacros(commands)
 								prefix = "#plumber:"..command;
 								body = gsub(body, ".+##", "");
 								body = gsub(body, prefix, "");
+
 								while find(body, "^\n") do
 									body = gsub(body, "^\n", "");
 								end
+
 								if newState then
 									local extraLine = commandInfo.addFunc();
 									body = prefix.."\n"..extraLine.."\n##\n"..body;
 								else
 									body = prefix.."\n"..body;
 								end
+
 								anyEdit = true;
 							end
 
@@ -383,21 +397,23 @@ function EL:UpdateMacros(commands)
 								if _body then
 									body = _body;
 								end
+
 								if _icon then
 									icon = _icon;
 								end
+
 								anyEdit = true;
 							end
 
 							if anyEdit then
 								newIndex = EditMacro(macroIndex, name, icon, body);
+
 								if newIndex ~= macroIndex then
 									macroIndexChanged = true;
 									break;
 								end
 							end
 						else
-
 							updateList = true;
 						end
 					end
@@ -427,8 +443,10 @@ EL.drawerUpdateFlag = DrawerUpdateFlag.Combat;
 function EL:InitializeDrawerInfo()
 	self:CheckSupportedMacros();
 	local drawers = self.activeCommands and self.activeCommands["drawer"];
+
 	if drawers and #drawers > 0 then
 		local name, icon, body;
+
 		for _, macroIndex in ipairs(drawers) do
 			name, icon, body = GetMacroInfo(macroIndex);
 			MacroInterpreter:GetDrawerInfo(body);
@@ -437,14 +455,17 @@ function EL:InitializeDrawerInfo()
 end
 
 function EL:UpdateDrawers()
+
 	if InCombatLockdown() then
 		self.drawerUpdateFlag = DrawerUpdateFlag.Combat;
+
 		return
 	end
-	self.drawerUpdateFlag = DrawerUpdateFlag.Started;
 
+	self.drawerUpdateFlag = DrawerUpdateFlag.Started;
 	SecureSpellFlyout:ReleaseClickHandlers();
 	local drawers = self.activeCommands and self.activeCommands["drawer"];
+
 	if drawers and #drawers > 0 then
 		local name, icon, body, drawerInfo, overflow, anyOverflow, anyChange;
 		local handlerName;
@@ -469,18 +490,21 @@ function EL:UpdateDrawers()
 			end
 
 			if drawerInfo then
-
 				handlerName = SecureSpellFlyout:AddActionsAndGetHandler(drawerInfo);
+
 				if handlerName then
 					body, anyChange = SecureSpellFlyout:RemoveClickHandlerFromMacro(body);
 					local extraLine = "/click "..handlerName;
 					body, overflow = AddExtraLineToMacroBody(extraLine, body);
 					newIndex = EditMacro(macroIndex, name, icon, body);
+
 					if overflow then
 						anyOverflow = true;
 					end
+
 					if newIndex ~= macroIndex then
 						self:RequestUpdateMacros(0.0);
+
 						return;
 					end
 				end
@@ -496,16 +520,20 @@ function EL:UpdateDrawers()
 end
 
 function EL:UpdateMacrosAndDrawers()
+
 	if InCombatLockdown() then
 		self:RegisterEvent("PLAYER_REGEN_ENABLED");
+
 		return
 	end
+
 	self:UnregisterEvent("PLAYER_REGEN_ENABLED");
 	self:UpdateMacros();
 end
 
 function EL:OnUpdate_UpdateMacros(elapsed)
 	self.t = self.t + elapsed;
+
 	if self.t > 0 then
 		self.t = nil;
 		self:SetScript("OnUpdate", nil);
@@ -544,24 +572,23 @@ function EL:RequestCheckMacros(delay)
 end
 
 function EL:LoadSpellAndItem()
+
 	for _, commandInfo in pairs(PlumberMacros) do
 		if commandInfo.spellID then
 			RequestLoadSpellData(commandInfo.spellID);
 			IsMacroSpell[commandInfo.spellID] = true;
 		end
+
 		if commandInfo.itemID then
 			RequestLoadItemDataByID(commandInfo.itemID);
 		end
 	end
 end
-
 do
 	function EditorUI:OnLoad()
 		self.OnLoad = nil;
-
 		self:SetScript("OnShow", self.OnShow);
 		self:SetScript("OnHide", self.OnHide);
-
 		self.args = {};
 		self.objectPools = {};
 
@@ -574,9 +601,11 @@ do
 
 	function EditorUI:OnShow()
 		self.args = {};
+
 		if self.ExtraFrame then
 			self.ExtraFrame:UpdatePixel();
 		end
+
 		self:RequestSearchInEditBox();
 	end
 
@@ -600,6 +629,7 @@ do
 	end
 
 	function EditorUI.OnTextChanged(editBox, userInput)
+
 		if userInput then
 			EditorUI:RequestSearchInEditBox(0.5);
 		else
@@ -615,6 +645,7 @@ do
 
 	function EditorUI:OnUpdate_EditBox(elapsed)
 		self.t = self.t + elapsed;
+
 		if self.t > 0 then
 			self.t = 0;
 			self:SetScript("OnUpdate", nil);
@@ -624,15 +655,18 @@ do
 
 	function EditorUI:HideUI()
 		self.args = {};
+
 		if self.ExtraFrame then
 			self.ExtraFrame:Hide();
 		end
+
 		if self.MouseBlocker then
 			self.MouseBlocker:Hide();
 		end
 	end
 
 	function EditorUI:TriggerMouseBlocker()
+
 		if self.MouseBlocker then
 			self.MouseBlocker:Show();
 			C_Timer.After(0, function()
@@ -642,11 +676,14 @@ do
 	end
 
 	function EditorUI:SearchInEditBoxForSupportedCommand(forceUpdate)
+
 		if forceUpdate then
 			self.args = {};
 		end
+
 		local body = self.SourceEditBox:GetText();
 		local command = match(body, "#plumber:(%w+)");
+
 		if command and PlumberMacros[command] and self.ExtraFrame and PlumberMacros[command].editorSetupFunc then
 			self.ExtraFrame:Show();
 			PlumberMacros[command].editorSetupFunc(body);
@@ -656,6 +693,7 @@ do
 	end
 
 	function EditorUI:SetFrameHeight(height)
+
 		if self.ExtraFrame then
 			self.ExtraFrame:SetHeight(height);
 		end
@@ -666,10 +704,12 @@ do
 	end
 
 	function EditorUI:HighlightIconButton(iconButton, colorIndex)
+
 		if self.HighlightFrame then
 			self.HighlightFrame:Hide();
 			self.HighlightFrame:ClearAllPoints();
 		end
+
 		if iconButton then
 			self.HighlightFrame:SetParent(iconButton);
 			self.HighlightFrame:SetPoint("TOPLEFT", iconButton.Border, "TOPLEFT", 0, 0);
@@ -688,8 +728,10 @@ do
 	end
 
 	function EditorUI:RaiseIconButtonLevel(iconButton)
+
 		if self.objectPools.iconButtonPool then
 			local baseFrameLevel = self.ExtraFrame:GetFrameLevel() + 1;
+
 			for i, object in ipairs(self.objectPools.iconButtonPool.objects) do
 				if object == iconButton then
 					object:SetFrameLevel(baseFrameLevel + 20);
@@ -723,28 +765,32 @@ do
 	end
 
 	function EditorUI:AddRemovableElements(object)
+
 		if not self.otherElements then
 			self.otherElements = {};
 		end
+
 		tinsert(self.otherElements, object);
 	end
 
 	function EditorUI:GetCurrentMacroIndex()
 		local selectedMacroIndex = MacroFrame:GetSelectedIndex();
 		local actualIndex = MacroFrame:GetMacroDataIndex(selectedMacroIndex);
+
 		return actualIndex
 	end
 
 	function EditorUI:SaveMacroBody(body)
+
 		if not InCombatLockdown() then
 			EditorUI.SourceEditBox:SetText(body);
-
 			EditMacro(self:GetCurrentMacroIndex(), nil, nil, body);
 			EL:RequestUpdateMacros(0.0);
 		end
 	end
 
 	function EditorUI:SetMacroIcon(icon)
+
 		if not InCombatLockdown() then
 			EditMacro(self:GetCurrentMacroIndex(), nil, icon);
 			EL:RequestUpdateMacros(0.0);
@@ -758,12 +804,10 @@ end
 
 local function CreateEditorUI(parent)
 	if not parent then return end;
-
 	local f = CreateFrame("Frame", nil, parent);
 	API.Mixin(f, EditorUI);
 	EditorUI = f;
 	f:OnLoad();
-
 	local ef = API.CreateNewSliceFrame(f, "RoughWideFrame");
 	f.ExtraFrame = ef;
 	ef:Hide();
@@ -771,34 +815,32 @@ local function CreateEditorUI(parent)
 		ef:Hide();
 		ef:UnregisterAllEvents();
 	end);
+
 	ef:SetScript("OnShow", function()
 		ef:UpdatePixel();
 	end);
+
 	local offsetY = -4;
 	ef:SetPoint("TOPLEFT", parent, "BOTTOMLEFT", 0, offsetY);
 	ef:SetPoint("TOPRIGHT", parent, "BOTTOMRIGHT", 0, offsetY);
 	ef:EnableMouse(true);
 	ef:SetFrameStrata("HIGH");
-
 	f.Note = ef:CreateFontString(nil, "OVERLAY", "GameFontNormal");
 	f.Note:SetJustifyH("CENTER");
 	f.Note:SetTextColor(0.8, 0.8, 0.8);
 	f.Note:SetPoint("LEFT", ef, "LEFT", 16, 0);
 	f.Note:SetPoint("RIGHT", ef, "RIGHT", -16, 0);
 	f.Note:SetSpacing(2);
-
 	f.HighlightFrame = CreateFrame("Frame", nil, ef);
 	f.HighlightFrame.Texture = f.HighlightFrame:CreateTexture(nil, "OVERLAY");
 	f.HighlightFrame.Texture:SetAllPoints(true);
 	f.HighlightFrame:Hide();
-
 	f.MouseBlocker = CreateFrame("Frame", nil, ef);
 	f.MouseBlocker:SetAllPoints(true);
 	f.MouseBlocker:SetFrameLevel(128);
 	f.MouseBlocker:SetFixedFrameLevel(true);
 	f.MouseBlocker:EnableMouse(true);
 	f.MouseBlocker:Hide();
-
 	f:SetFrameHeight(72);
 	f:RequestSearchInEditBox();
 end
@@ -808,6 +850,7 @@ local function RequestUpdateMacros()
 end
 
 local function CreateEditorUI_Blizzard()
+
 	if MacroSaveButton then
 		MacroSaveButton:HookScript("OnClick", RequestUpdateMacros);
 	end
@@ -821,11 +864,11 @@ local function CreateEditorUI_Blizzard()
 	end
 
 	local frame = MacroFrame;
+
 	if frame then
 		CreateEditorUI(frame);
 
 		if frame.SelectMacro then
-
 			hooksecurefunc(frame, "SelectMacro", function()
 				EL:RequestCheckMacros();
 			end);
@@ -834,8 +877,8 @@ local function CreateEditorUI_Blizzard()
 end
 
 local function CreateEditorUI_MacroToolkit()
-
 	local SaveButton = MacroToolkitSave;
+
 	if SaveButton then
 		SaveButton:HookScript("OnClick", function()
 			EL:RequestUpdateMacros();
@@ -850,14 +893,15 @@ local function CreateEditorUI_MacroToolkit()
 
 	if MacroToolkitFrame then
 		CreateEditorUI(MacroToolkitFrame);
-
 		local pauseUpdate;
 
 		local function UpdateMacroTooltipFrame()
+
 			if not pauseUpdate then
 				pauseUpdate = true;
 				C_Timer.After(0.03, function()
 					pauseUpdate = nil;
+
 					if not InCombatLockdown() then
 						securecall(MacroToolkit.MacroFrameUpdate, MacroToolkit);
 					end
@@ -870,6 +914,7 @@ local function CreateEditorUI_MacroToolkit()
 		end
 
 		function EditorUI:SaveMacroBody(body)
+
 			if not InCombatLockdown() then
 				EditorUI.SourceEditBox:SetText(body);
 				EditMacro(self:GetCurrentMacroIndex(), nil, nil, body);
@@ -880,6 +925,7 @@ local function CreateEditorUI_MacroToolkit()
 		end
 
 		function EditorUI:SetMacroIcon(icon)
+
 			if not InCombatLockdown() then
 				EditMacro(self:GetCurrentMacroIndex(), nil, icon);
 				SaveButton:Click("LeftButton");
@@ -891,8 +937,8 @@ local function CreateEditorUI_MacroToolkit()
 end
 
 if MacroFrame_LoadUI then
-
 	hooksecurefunc("MacroFrame_LoadUI", function()
+
 		if not EditorUI.macroFrameHooked then
 			if MacroFrame then
 				EditorUI.macroFrameHooked = true;
@@ -917,20 +963,18 @@ function EL:OnEvent(event, ...)
 	elseif event == "PLAYER_REGEN_ENABLED" then
 		self:UpdateMacrosAndDrawers();
 	elseif event == "UPDATE_MACROS" then
-
 		self:UnregisterEvent(event);
 		self:InitializeDrawerInfo();
 	elseif self.macroEvents and self.macroEvents[event] then
 		self:RequestUpdateMacroByEvent(event);
 	end
 end
+
 EL:SetScript("OnEvent", EL.OnEvent);
 EL:RegisterEvent("UPDATE_MACROS");
 EL:RegisterEvent("PLAYER_ENTERING_WORLD");
-
 do
 	MacroInterpreter.macroCommand = {};
-
 	local MacroHandlers = {
 		["(/randomfavoritepet)"] = "SetRandomFavoritePet",
 		["(/randompet)"] = "SetRandomPet",
@@ -944,19 +988,20 @@ do
 
 	function MacroInterpreter:Init()
 		self.Init = function() end;
-
 		local tooltipDataType = Enum.TooltipDataType and Enum.TooltipDataType.Macro;
+
 		if tooltipDataType and TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall then
 			local function Callback(tooltip)
 				local tooltipData = tooltip.infoList and tooltip.infoList[1] and tooltip.infoList[1].tooltipData;
+
 				if tooltipData and tooltipData.type == tooltipDataType then
 					local action = tooltip.infoList[1].getterArgs[1];
+
 					if action then
 						local actionType, id, subType = GetActionInfo(action);
 
 						if actionType == "macro" then
 							if subType == "" then
-
 							elseif subType == "spell" and IsMacroSpell[id] then
 								local macroName = tooltipData.lines and tooltipData.lines[1]and tooltipData.lines[1].leftText;
 								id = macroName and GetMacroIndexByName(macroName);
@@ -971,6 +1016,7 @@ do
 					end
 				end
 			end
+
 			TooltipDataProcessor.AddTooltipPostCall(tooltipDataType, Callback);
 		else
 			if addon.IS_MODERN then
@@ -982,7 +1028,6 @@ do
 	function MacroInterpreter:GetDrawerInfo(body, checkUsability, hideUnusable, alwaysShowConsumables, forEditor)
 		if not body then return end;
 		if not find(body, "#plumber:drawer") then return end;
-
 		local tbl;
 		local n = 0;
 		local processed, usable;
@@ -1003,9 +1048,11 @@ do
 
 			if not processed then
 				tempID = match(line, "/use%s+mount:(%d+)");
+
 				if not tempID then
 					tempID = match(line, "/cast%s+mount:(%d+)");
 				end
+
 				if tempID then
 					processed = true;
 					actionType = "mount";
@@ -1015,12 +1062,14 @@ do
 
 			if not processed then
 				tempID = match(line, "/sp%s+pet:(%d+)");
+
 				if tempID then
 					processed = true;
 					actionType = "SetSummonPet";
 					id = tonumber(tempID);
 					name, usable = API.GetPetNameAndUsability(id, true);
 					id = name;
+
 					if name then
 						macroText = "/summonpet "..name;
 					else
@@ -1035,6 +1084,7 @@ do
 			if not processed then
 				id = match(line, "/cast%s+spell:(%d+)");
 				id = tonumber(id);
+
 				if id then
 					processed = true;
 					actionType = "spell";
@@ -1047,6 +1097,7 @@ do
 
 			if not processed then
 				name = match(line, "/cast%s+(.+)");
+
 				if name then
 					processed = true;
 					actionType = "spell";
@@ -1056,6 +1107,7 @@ do
 			if not processed then
 				id = match(line, "/use%s+item:(%d+)");
 				id = tonumber(id);
+
 				if id then
 					processed = true;
 					actionType = "item";
@@ -1064,6 +1116,7 @@ do
 
 			if not processed then
 				name = match(line, "/use%s+(.+)");
+
 				if name then
 					processed = true;
 					actionType = "item";
@@ -1072,11 +1125,14 @@ do
 
 			if not processed then
 				local professionIndex = match(line, "/prof(%d)");
+
 				if professionIndex then
 					processed = true;
 					professionIndex = tonumber(professionIndex);
+
 					if professionIndex == 1 or professionIndex == 2 then
 						local info = API.GetProfessionSpellInfo(professionIndex);
+
 						if info then
 							icon = info.texture;
 							name = info.name;
@@ -1099,9 +1155,9 @@ do
 			if not processed then
 				if find(line, "/home") then
 					local h = addon.Housing;
+
 					if h then
 						if h.DoesPlayerHaveMultipleHomes() and not forEditor then
-
 							processed = true;
 							actionType = nil;
 
@@ -1126,8 +1182,10 @@ do
 
 			if not processed then
 				local arg;
+
 				for pattern, handler in pairs(MacroHandlers) do
 					arg = match(line, pattern);
+
 					if arg then
 						id = arg;
 						actionType = handler;
@@ -1142,18 +1200,22 @@ do
 				if actionType == "spell" then
 					if (not id) and name then
 						local spellInfo = GetSpellInfo(name);
+
 						if spellInfo then
 							usable = true;
 							id = spellInfo.spellID;
 							icon = spellInfo.iconID;
 						end
 					end
+
 					if id and (not icon) then
 						icon = GetSpellTexture(id) or 134400;
 					end
+
 					if id and CanPlayerPerformAction(actionType, id) then
 						usable = true;
 					end
+
 					if name then
 						macroText = "/cast "..name;
 					end
@@ -1161,14 +1223,15 @@ do
 					if (not id) and name then
 						id = GetItemIDForItemInfo(name);
 					end
+
 					if id and DoesItemReallyExist(id) then
 						name = GetItemNameByID(id);
 						icon = GetItemIconByID(id);
 						macroText = format("/use \"item:%d\"", id);
 						craftingQuality = GetItemCraftingQuality(id);
+
 						if name and craftingQuality then
 							name = format("%s T%s", name, craftingQuality);
-
 						end
 					end
 				elseif actionType == "mount" then
@@ -1188,7 +1251,6 @@ do
 						id = _spellID;
 					end
 				elseif actionType == "profession" then
-
 				elseif actionType == "macro" then
 					local macroIndex = id and GetMacroIndexByName(id);
 					usable = macroIndex and macroIndex ~= 0;
@@ -1201,6 +1263,7 @@ do
 
 				if checkUsability and id and (usable == nil) then
 					canPerform, isConsumable = CanPlayerPerformAction(actionType, id);
+
 					if canPerform then
 						usable = true;
 					elseif isConsumable and alwaysShowConsumables then
@@ -1237,6 +1300,7 @@ do
 
 	function MacroInterpreter.drawer(tooltip, body)
 		local drawerInfo = MacroInterpreter:GetDrawerInfo(body, true);
+
 		if drawerInfo then
 			if EL.drawerUpdateFlag == DrawerUpdateFlag.Combat then
 				tooltip:AddLine(L["PlumberMacro DrawerFlag Combat"], 1, 0.1, 0.1, true);
@@ -1266,8 +1330,10 @@ do
 
 	function MacroInterpreter:TooltipSetMacro(tooltip, macroIndex)
 		local command = self.macroCommand[macroIndex];
+
 		if command and PlumberMacros[command] then
 			tooltip:AddLine(PlumberMacros[command].name, 0, 0.8, 1);
+
 			if self[command] then
 				local body = GetMacroBody(macroIndex);
 				self[command](tooltip, body);
@@ -1277,20 +1343,17 @@ do
 		end
 	end
 end
-
 do
 	EditorSetup.itemButtonSize = 32;
 	EditorSetup.itemButtonGap = 4;
 	EditorSetup.iconButtonContainerHeight = 72;
 
 	function EditorSetup.AcquireIconButton()
+
 		if not EditorUI.objectPools.iconButtonPool then
 			EditorUI.objectPools.iconButtonPool = {};
-
 			local file = "Interface/AddOns/Plumber/Art/Frame/MacroForge.png";
-
 			local IconButtonMixin = {};
-
 			local Placeholder = CreateFrame("Frame", nil, EditorSetup.IconButtonContainer);
 			Placeholder:Hide();
 			Placeholder:SetSize(32, 32);
@@ -1301,10 +1364,8 @@ do
 			Placeholder.Icon = Placeholder:CreateTexture(nil, "OVERLAY");
 			EditorUI:AddRemovableElements(Placeholder);
 			API.DisableSharpening(Placeholder.Border);
-
 			local ReorderController = API.CreateDragReorderController(EditorSetup.IconButtonContainer);
 			EditorUI.ReorderController = ReorderController;
-
 			ReorderController:SetOnDragStartCallback(function()
 				ReorderController:SetObjects(EditorUI.objectPools.iconButtonPool:GetActiveObjects());
 				EditorUI:HighlightIconButton(ReorderController:GetDraggedObject(), 1);
@@ -1315,16 +1376,17 @@ do
 			ReorderController:SetOnDragEndCallback(function(draggedObject, delete)
 				Placeholder:Hide();
 				local body = "#plumber:drawer";
+
 				for _, object in ipairs(ReorderController.objects) do
 					if not(delete and object == draggedObject) then
 						body = body.."\n#"..object.rawMacroText;
 					end
 				end
+
 				EditorUI:SaveMacroBody(body);
 			end);
 
 			ReorderController:SetBoundary(EditorUI.ExtraFrame);
-
 			ReorderController:SetInBoundaryCallback(function()
 				EditorUI:HighlightIconButton(ReorderController:GetDraggedObject(), 1);
 				Placeholder.Border:SetTexCoord(272/512, 344/512, 72/512, 144/512);
@@ -1339,26 +1401,29 @@ do
 				self:SetSize(w, w);
 				self.Border:SetSize(w*72/64, w*72/64);
 				self.Icon:SetSize(w*60/64, w*60/64);
+
 				if self.IconOverlay then
 					self.IconOverlay:SetSize(w * 36/64, w * 36/64);
 				end
 			end
 
 			IconButtonMixin.SetEffectiveSize(Placeholder, EditorSetup.itemButtonSize);
-
 			local hl = EditorUI.HighlightFrame.Texture;
 			hl:SetTexture(file);
 			hl:SetTexCoord(344/512, 416/512, 0, 72/512);
 			API.DisableSharpening(hl);
 
 			function IconButtonMixin:OnEnter()
+
 				if ReorderController:IsDraggingObject() then
 					return
 				end
 
 				EditorUI:HighlightIconButton(self);
+
 				if self:ShowTooltip() then
 					local tooltip = GameTooltip;
+
 					if self.tooltipMethod or self.tooltipFunc then
 						tooltip:AddLine(" ");
 					end
@@ -1382,20 +1447,23 @@ do
 
 			function IconButtonMixin:OnLeave()
 				GameTooltip:Hide();
+
 				if ReorderController:IsDraggingObject() then
 					return
 				end
+
 				EditorUI:HighlightIconButton(nil);
 			end
 
 			function IconButtonMixin:OnMouseDown(mouseButton)
+
 				if mouseButton == "LeftButton" then
 					if InCombatLockdown() then return end;
-
 					GameTooltip:Hide();
 
 					if IsControlKeyDown() then
 						EditorUI:SetMacroIcon(self.Icon:GetTexture());
+
 						return
 					end
 
@@ -1406,9 +1474,11 @@ do
 			end
 
 			function IconButtonMixin:OnMouseUp()
+
 				if ReorderController:IsDraggingObject() then
 					EditorUI:TriggerMouseBlocker();
 				end
+
 				ReorderController:OnMouseUp();
 			end
 
@@ -1427,34 +1497,36 @@ do
 
 			local function CreateObject()
 				local f = CreateFrame("Button", nil, EditorSetup.IconButtonFrame, "PlumberSmallIconButtonTemplate");
-
 				f.Border:SetTexture(file);
 				f.Border:SetTexCoord(272/512, 344/512, 0, 72/512);
 				API.DisableSharpening(f.Border);
-
 				f.IconOverlay = f:CreateTexture(nil, "OVERLAY");
 				f.IconOverlay:SetPoint("BOTTOMRIGHT", f, "CENTER", 0 ,0);
 				f.IconOverlay:Hide();
 				f.IconOverlay:SetTexture("Interface/AddOns/Plumber/Art/Frame/SpellFlyout");
-
 				API.Mixin(f, IconButtonMixin);
 				f:OnLoad();
 				f:SetEffectiveSize(EditorSetup.itemButtonSize);
 
 				return f
 			end
+
 			EditorUI.objectPools.iconButtonPool = API.CreateObjectPool(CreateObject);
 		end
+
 		return EditorUI.objectPools.iconButtonPool:Acquire();
 	end
 
 	function EditorSetup.AcquireCheckbox()
+
 		if not EditorUI.objectPools.checkboxPool then
 			local function CreateCheckbox()
 				return addon.CreateCheckbox(EditorUI.ExtraFrame);
 			end
+
 			EditorUI.objectPools.checkboxPool = API.CreateObjectPool(CreateCheckbox);
 		end
+
 		return EditorUI.objectPools.checkboxPool:Acquire();
 	end
 
@@ -1463,17 +1535,19 @@ do
 			command = "/use",
 			argGetter = function(itemID, itemLink)
 				local name = GetItemNameByID(itemID);
+
 				return name, (itemID and "item:"..itemID) or nil
 			end,
 		},
-
 		spell = {
 			command = "/cast",
 			argGetter = function(spellIndex, bookType, spellID, baseSpellID)
 				local name = GetSpellFullName(spellID);
 				local info;
+
 				for i = 1, 2 do
 					info = API.GetProfessionSpellInfo(i);
+
 					if info and (spellID == info.spellID or baseSpellID == info.spellID) then
 						if i == 1 then
 							return L["Drawer Add Profession1"], nil, "/prof1"
@@ -1482,35 +1556,38 @@ do
 						end
 					end
 				end
+
 				return name, (spellID and "spell:"..spellID) or nil
 			end,
 		},
-
 		battlepet = {
 			command = "/sp",
 			argGetter = function(petGUID)
 				local speciesID, customName, level, xp, maxXp, displayID, favorite, speciesName = C_PetJournal.GetPetInfoByPetID(petGUID);
+
 				return speciesName, (speciesID and "pet:"..speciesID) or nil
 			end,
 		},
-
 		mount = {
 			command = "/use",
 			argGetter = function(mountID, mountIndex)
-				if mountID > 9999 then
 
+				if mountID > 9999 then
 					local name = GetSpellFullName(150544);
+
 					return name, "mount:0"
 				end
+
 				local name = GetMountInfoByID(mountID);
+
 				return name, (mountID and "mount:"..mountID) or nil
 			end,
 		},
-
 		macro = {
 			command = "/macro",
 			validityCheck = function(macroIndex)
 				local name, body = GetMacroInfo(macroIndex);
+
 				if name and body then
 					if match(body, "#plumber") then
 						return false, L["Drawer Error Attempt Adding Plumber Macro"];
@@ -1519,17 +1596,19 @@ do
 					end
 				end
 			end,
+
 			argGetter = function(macroIndex)
 				local name, body = GetMacroInfo(macroIndex);
+
 				if name then
 					return name, name
 				end
 			end,
 		},
-
 	};
 
 	function EditorSetup.DrawerOnEvent(self, event, ...)
+
 		if event == "CURSOR_CHANGED" then
 			local infoType, arg1, arg2, arg3, arg4 = GetCursorInfo();
 
@@ -1560,11 +1639,13 @@ do
 					receptor.Instruction:Hide();
 					local name, commandArg, overrideCommand = info.argGetter(arg1, arg2, arg3, arg4);
 					local newCommand;
+
 					if overrideCommand then
 						newCommand = "#"..overrideCommand;
 					else
 						newCommand = commandArg and format("#%s %s", info.command, commandArg) or nil;
 					end
+
 					name = name or "Unknown";
 
 					local function Receptor_OnEnter(_self)
@@ -1582,10 +1663,12 @@ do
 					end
 
 					local function Receptor_OnClick(_self, button)
+
 						if button == "RightButton" then
 							if not InCombatLockdown() then
 								ClearCursor();
 							end
+
 							return
 						end
 
@@ -1617,15 +1700,19 @@ do
 				else
 					receptor.PlusSign:Hide();
 					receptor.Instruction:Show();
+
 					if not failedReason then
 						failedReason = format(L["Unsupported Action Type Format"], infoType);
 					end
+
 					receptor.Instruction:SetText(failedReason);
+
 					if useRedText then
 						receptor.Instruction:SetTextColor(1, 0.1, 0.1);
 					else
 						receptor.Instruction:SetTextColor(0.6, 0.6, 0.6);
 					end
+
 					receptor:SetScript("OnEnter", nil);
 					receptor:SetScript("OnLeave", nil);
 					receptor:SetScript("OnClick", nil);
@@ -1640,9 +1727,9 @@ do
 	end
 
 	function EditorSetup.DrawerInitFrames()
+
 		if not EditorSetup.IconButtonContainer then
 			local MainFrame = EditorUI.ExtraFrame;
-
 			local IconButtonContainer = CreateFrame("Frame", nil, MainFrame);
 			EditorSetup.IconButtonContainer = IconButtonContainer;
 			IconButtonContainer:SetPoint("TOPLEFT", MainFrame, "TOPLEFT", 0, 0);
@@ -1661,14 +1748,12 @@ do
 				EditorSetup.ReceptorFrame = f;
 				f:SetAllPoints(true);
 				f:RegisterForClicks("LeftButtonUp", "RightButtonUp");
-
 				local PlusSign = f:CreateTexture(nil, "OVERLAY");
 				f.PlusSign = PlusSign;
 				PlusSign:SetSize(32, 32);
 				PlusSign:SetPoint("CENTER", f, "CENTER", 0, 0);
 				PlusSign:SetTexture("Interface/AddOns/Plumber/Art/Frame/MacroForge.png");
 				PlusSign:SetTexCoord(0/512, 64/512, 72/512, 136/512)
-
 				local Instruction = f:CreateFontString(nil, "OVERLAY", "GameFontNormal");
 				f.Instruction = Instruction;
 				Instruction:Hide();
@@ -1685,12 +1770,14 @@ do
 		{label = L["Drawer Option SingleRow"], dbKey = "SpellFlyout_SingleRow", tooltip = L["Drawer Option SingleRow Tooltip"], tooltip2 = L["Drawer Option Global Tooltip"]},
 		{label = L["Drawer Option Hide Unusable"], dbKey = "SpellFlyout_HideUnusable", tooltip = L["Drawer Option Hide Unusable Tooltip"],
 			tooltip2 = function()
+
 				if GetDBValue("SpellFlyout_UpdateFrequently") then
 					return L["Drawer Option Global Tooltip"]
 				else
 					return L["Drawer Option Hide Unusable Tooltip 2"].."\n\n"..L["Drawer Option Global Tooltip"]
 				end
 			end,
+
 			onClickFunc = function()
 				local forceUpdate = true;
 				EditorUI:SearchInEditBoxForSupportedCommand(forceUpdate);
@@ -1703,9 +1790,9 @@ do
 		EditorSetup.DrawerInitFrames();
 		EditorSetup.ReceptorFrame:Hide();
 		EditorSetup.IconButtonFrame:Show();
-
 		local forEditor = true;
 		local drawerInfo = MacroInterpreter:GetDrawerInfo(body, nil, nil, nil, forEditor);
+
 		if drawerInfo and #drawerInfo > 0 then
 			local refresh = false;
 
@@ -1738,9 +1825,11 @@ do
 				local frameWidth = 338;
 				local span = #drawerInfo * (size + gap) - gap;
 				local requiredWidth = span + 48;
+
 				if requiredWidth > frameWidth then
 					frameWidth = requiredWidth;
 				end
+
 				local fromX = 0.5*(frameWidth - span);
 				local button;
 				local baseFrameLevel = container:GetFrameLevel();
@@ -1757,17 +1846,17 @@ do
 				EditorUI.ExtraFrame:ClearAllPoints();
 				EditorUI.ExtraFrame:SetPoint("TOPLEFT", parent, "BOTTOMLEFT", 0, -4);
 				EditorUI.ExtraFrame:SetWidth(frameWidth);
-
 				EditorUI.ReorderController:SetAnchorInfo(container, "LEFT", fromX, 0, EditorSetup.itemButtonGap, 0);
-
 				local visualOffsetY = 4;
 				local padding = 8;
 				local checkboxBaseOffsetX = 24;
 				local extraHeight = padding - visualOffsetY;
 				local checkbox;
 				local valid;
+
 				for _, info in ipairs(EditorSetup.drawerOptions) do
 					valid = true;
+
 					if info.requiredDBValues then
 						for dbKey, value in pairs(info.requiredDBValues) do
 							if GetDBValue(dbKey) ~= value then
@@ -1775,6 +1864,7 @@ do
 								break
 							end
 						end
+
 						fromX = checkboxBaseOffsetX + 20;
 					else
 						fromX = checkboxBaseOffsetX;
@@ -1788,10 +1878,11 @@ do
 						extraHeight = extraHeight + checkbox:GetHeight();
 					end
 				end
+
 				extraHeight = extraHeight + padding + visualOffsetY;
 				EditorUI.ExtraFrame:SetHeight(EditorSetup.iconButtonContainerHeight + extraHeight);
-
 				local Divider = EditorUI.Divider;
+
 				if not Divider then
 					Divider = EditorUI.ExtraFrame:CreateTexture(nil, "OVERLAY");
 					EditorUI.Divider = Divider;
@@ -1801,6 +1892,7 @@ do
 					Divider:SetTexture("Interface/AddOns/Plumber/Art/Frame/MacroForge.png");
 					Divider:SetTexCoord(64/512, 264/512, 72/512, 76/512)
 				end
+
 				Divider:SetPoint("CENTER", EditorUI.ExtraFrame, "TOP", 0, -EditorSetup.iconButtonContainerHeight + visualOffsetY);
 				Divider:SetWidth(frameWidth - 24);
 				Divider:Show();
@@ -1810,13 +1902,14 @@ do
 			EditorUI:DisplayNote(L["Drag And Drop Item Here"]);
 			EditorUI.ExtraFrame:SetHeight(EditorSetup.iconButtonContainerHeight);
 		end
+
 		EditorUI.args.drawerInfo = drawerInfo;
 		EditorUI.ExtraFrame:RegisterEvent("CURSOR_CHANGED");
 		EditorUI.ExtraFrame:SetScript("OnEvent", EditorSetup.DrawerOnEvent);
 	end
+
 	PlumberMacros["drawer"].editorSetupFunc = EditorSetup.Drawer;
 end
-
 do
 	local UpdateEvents_Constant = {
 		["ACTIVE_TALENT_GROUP_CHANGED"] = true,
@@ -1825,7 +1918,6 @@ do
 		["NEW_MOUNT_ADDED"] = true,
 		["SKILL_LINES_CHANGED"] = true,
 	};
-
 	local UpdateEvents_Lazy = {
 		["SPELLS_CHANGED"] = true,
 		["BAG_UPDATE_DELAYED"] = true,
@@ -1834,10 +1926,12 @@ do
 
 	function DrawerUpdator:SetEnabled(state)
 		self.enabled = state;
+
 		if state then
 			for event in pairs(UpdateEvents_Constant) do
 				self:RegisterEvent(event);
 			end
+
 			self:SetScript("OnEvent", self.OnEvent);
 
 			if UPDATE_FREQUENTLY then
@@ -1849,6 +1943,7 @@ do
 			for event in pairs(UpdateEvents_Constant) do
 				self:UnregisterEvent(event);
 			end
+
 			self:EnableAdditionalChecks(false);
 		end
 	end
@@ -1868,6 +1963,7 @@ do
 	end
 
 	function DrawerUpdator:OnEvent(event, ...)
+
 		if UpdateEvents_Constant[event] then
 			if not self.drawerDirty then
 				self.drawerDirty = true;
@@ -1880,6 +1976,7 @@ do
 			end
 		elseif event == "PLAYER_REGEN_ENABLED" then
 			self:UnregisterEvent(event);
+
 			if self.drawerDirty then
 				self:UpdateDrawers();
 			end
@@ -1890,6 +1987,7 @@ do
 		self.drawerDirty = true;
 		delay = delay or 0.2;
 		self.t = -delay;
+
 		if InCombatLockdown() then
 			self:SetScript("OnUpdate", nil);
 			self:RegisterEvent("PLAYER_REGEN_ENABLED");
@@ -1899,6 +1997,7 @@ do
 	end
 
 	function DrawerUpdator:UpdateIfDirty()
+
 		if self.drawerDirty then
 			if not InCombatLockdown() then
 				self:UpdateDrawers();
@@ -1908,9 +2007,11 @@ do
 
 	function DrawerUpdator:OnUpdate(elapsed)
 		self.t = self.t + elapsed;
+
 		if self.t > 0 then
 			self.t = 0;
 			self:SetScript("OnUpdate", nil);
+
 			if InCombatLockdown() then
 				self:RequestUpdate();
 			else
@@ -1923,24 +2024,24 @@ do
 		self.drawerDirty = false;
 		EL:UpdateDrawers();
 		SecureSpellFlyout:Close();
-
 	end
 
 	CallbackRegistry:Register("Macro.UpdateDrawers", DrawerUpdator.RequestUpdate, DrawerUpdator);
 end
-
 do
 	local function UpdateAfterSettingsChanged()
 		EL:RequestUpdateMacros(0.0);
 	end
 
 	CallbackRegistry:RegisterSettingCallback("SpellFlyout_CloseAfterClick", function(state, userInput)
+
 		if userInput then
 			UpdateAfterSettingsChanged();
 		end
 	end);
 
 	CallbackRegistry:RegisterSettingCallback("SpellFlyout_SingleRow", function(state, userInput)
+
 		if userInput then
 			UpdateAfterSettingsChanged();
 		end
@@ -1948,6 +2049,7 @@ do
 
 	CallbackRegistry:RegisterSettingCallback("SpellFlyout_HideUnusable", function(state, userInput)
 		HIDE_UNUSABLE = state;
+
 		if userInput then
 			UpdateAfterSettingsChanged();
 		end
@@ -1956,6 +2058,7 @@ do
 	CallbackRegistry:RegisterSettingCallback("SpellFlyout_UpdateFrequently", function(state, userInput)
 		UPDATE_FREQUENTLY = state;
 		DrawerUpdator:EnableAdditionalChecks(state);
+
 		if userInput then
 			UpdateAfterSettingsChanged();
 		end
@@ -1963,41 +2066,46 @@ do
 
 	CallbackRegistry:Register("Macro.UpdateMacros", UpdateAfterSettingsChanged);
 end
-
 do
 	local function AddPlumberMacro(commandInfo)
 		local command = commandInfo.command;
 		local type = commandInfo.modifyType and ModifyType[commandInfo.modifyType];
+
 		if not commandInfo.conditionFunc then
 			commandInfo.conditionFunc = function()
 				return true
 			end
 		end
+
 		if not PlumberMacros[command] then
 			PlumberMacros[command] = commandInfo;
 		end
 	end
+
 	addon.AddPlumberMacro = AddPlumberMacro;
 
 	local function IsCharacterMarcoFull()
 		local _, numCharacterMacros = GetNumMacros();
+
 		if numCharacterMacros >= EL.maxCharacterMacros then
 			return true
 		end
 	end
+
 	API.IsCharacterMarcoFull = IsCharacterMarcoFull;
 
 	local function CreateCharacterMacro(name, icon, body)
 		local success, reason;
+
 		if InCombatLockdown() then
 			success = false;
 			reason = 1;
 		else
 			local _, numCharacterMacros = GetNumMacros();
+
 			if numCharacterMacros < EL.maxCharacterMacros then
 				local perCharacter = true;
 				local macroID = CreateMacro(name, icon, body, perCharacter);
-
 				EL:CheckSupportedMacros();
 				success = true;
 				reason = macroID;
@@ -2006,12 +2114,12 @@ do
 				reason = 2;
 			end
 		end
+
 		return success, reason
 	end
 
 	local function CanPickupOrCreateCommand(command)
 		if not command then return end;
-
 		local _, numCharacterMacros = GetNumMacros();
 		local fromIndex = EL.macroIndexMin2;
 		local toIndex = fromIndex + numCharacterMacros - 1;
@@ -2021,8 +2129,10 @@ do
 		if toIndex >= fromIndex then
 			for index = fromIndex, toIndex do
 				body = GetMacroBody(index);
+
 				if body then
 					_command = match(body, "#plumber:(%w+)");
+
 					if _command == command then
 						return true
 					end
@@ -2032,6 +2142,7 @@ do
 
 		return not IsCharacterMarcoFull()
 	end
+
 	addon.CanPickupOrCreateCommand = CanPickupOrCreateCommand;
 
 	local function AcquireCharacterMacro(command, generatorFunc)
@@ -2045,8 +2156,10 @@ do
 		if toIndex >= fromIndex then
 			for index = fromIndex, toIndex do
 				body = GetMacroBody(index);
+
 				if body then
 					_command = match(body, "#plumber:(%w+)");
+
 					if _command == command then
 						macroID = index;
 						break
@@ -2058,6 +2171,7 @@ do
 		if (not macroID) and generatorFunc then
 			local name, icon, _body = generatorFunc();
 			local success, arg = CreateCharacterMacro(name, icon, _body);
+
 			if success then
 				macroID = arg;
 			end
@@ -2065,9 +2179,9 @@ do
 
 		return macroID
 	end
+
 	addon.AcquireCharacterMacro = AcquireCharacterMacro;
 end
-
 do
 	local moduleData = {
 		name = L["ModuleName DrawerMacro"],
@@ -2083,6 +2197,5 @@ do
 			"ActionBar", "Combat",
 		},
 	};
-
 	addon.ControlCenter:AddModule(moduleData);
 end

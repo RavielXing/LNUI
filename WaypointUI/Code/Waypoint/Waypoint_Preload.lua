@@ -3,7 +3,6 @@ local Path = env.modules:Import("packages\\path")
 local UIKit = env.modules:Import("packages\\ui-kit")
 local Utils_Texture = env.modules:Import("packages\\utils\\texture")
 local Waypoint_Preload = env.modules:New("@\\Waypoint\\Preload")
-
 local ATLAS = UIKit.Define.Texture_Atlas{ path = Path.Root .. "\\Art\\Waypoint\\Waypoint" }
 Utils_Texture.Preload(Path.Root .. "\\Art\\Waypoint\\Waypoint")
 Waypoint_Preload.UIDEF = {

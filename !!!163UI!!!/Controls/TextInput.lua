@@ -1,8 +1,8 @@
 local __type = "input"
-
 local L = select(2, ...).L
 
 local function titleOnEnter(self)
+
     if(not self._disabled)then
         local r,g,b = self.title:GetFontObject():GetTextColor();
         self.title:SetTextColor(1,1,1-b);
@@ -10,6 +10,7 @@ local function titleOnEnter(self)
 end
 
 local function titleOnLeave(self)
+
     if(not self._disabled)then
         self.title:SetTextColor(self.title:GetFontObject():GetTextColor())
     end
@@ -19,17 +20,20 @@ local methods = {}
 
 local function childOnEnter(self)
     local par = self:GetParent()
+
     if not GameTooltip:IsVisible() then
         par:GetScript("OnEnter")(par);
     else
         titleOnEnter(par)
     end
 end
+
 local function childOnLeave(self)
     self:GetParent():GetScript("OnLeave")(self:GetParent());
 end
 
 local function setAgain(self) self:GetRegions():SetText(self:GetText() or "") end
+
 function methods:CtlLoadValue(v)
     self.edit:SetText(v or "")
     CoreScheduleTimer(false, .1, setAgain, self.edit)
@@ -96,29 +100,24 @@ local creator = function()
     ct:HookScript("OnLeave", titleOnLeave);
     ct:CreateTexture():SetSize(7, 7):SetColorTexture(1,.82,0,0.3):TL(5,-5);
     ct.title = ct:CreateFontString():SetFontObject(CtlFontNormalSmall):TL(17, -3);
-
     ct:EditBox(U1_FRAME_NAME.."C_"..__type..idx, "InputBoxTemplate", "edit")
     :SetScale(.95):TR(-42, -25):Size(150, 24)
     :SetAutoFocus(false)
     :SetMaxLetters(100)
     :SetJustifyH("LEFT")
     :un();
-
     ct.edit:SetScript("OnChar", editOnChar)
     ct.edit:SetScript("OnEnterPressed", confirmValue)
-
     CoreUIEnableTooltip(ct.edit);
-
     ct.edit:HookScript("OnEnter", childOnEnter)
     ct.edit:HookScript("OnLeave", childOnLeave)
     ct.edit:HookScript("OnEditFocusLost", onEditFocusLost);
-
     ct.ok = TplPanelButton(ct):LEFT(ct.edit, "RIGHT", -4, 0)
     :SetScript("OnClick", confirmValue)
     :SetText(OKAY):AddFrameLevel(1, ct.next):Hide():un()
-
     CtlExtend(ct);
     CtlExtend(ct, methods);
+
     return ct:un();
 end
 

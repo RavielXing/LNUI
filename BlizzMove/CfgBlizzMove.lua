@@ -8,12 +8,10 @@ U1RegisterAddon("BlizzMove", {
     tags = { TAG_INTERFACE },
     icon = [[Interface\Icons\INV_Helmet_01]],
     pics = 1,
-
     {
         text = LOCALE_zhCN and "配置选项" or "配置選項",
         callback = function(cfg, v, loading)
 			Settings.OpenToCategory(U1GetSettingCategoryIDByName("BlizzMove"))
         end
     }
-
 });

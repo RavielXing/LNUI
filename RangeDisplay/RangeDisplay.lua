@@ -1,18 +1,14 @@
 local LoadAddOn = LoadAddOn or C_AddOns.LoadAddOn
-
 local AppName, RangeDisplay = ...
 local OptionsAppName = AppName .. "_Options"
 local VERSION = AppName .. "-v6.3.7"
-
 local rc = LibStub("LibRangeCheck-3.0")
 local LSM = LibStub:GetLibrary("LibSharedMedia-3.0", true)
 local LibDualSpec = LibStub("LibDualSpec-1.0", true)
 local L = LibStub("AceLocale-3.0"):GetLocale(AppName)
-
 local uiScale = 1.0
 local _
 local mute = nil
-
 local _G = _G
 local LoadAddOn = _G.LoadAddOn or C_AddOns.LoadAddOn
 local IsClassicWrath = (_G.WOW_PROJECT_ID == _G.WOW_PROJECT_WRATH_CLASSIC)
@@ -28,9 +24,7 @@ local PlaySoundFile = _G.PlaySoundFile
 local ipairs = _G.ipairs
 local pairs = _G.pairs
 local tinsert = _G.tinsert
-
 local UpdateDelay = .1
-
 local DefaultBGTexture = "Blizzard Tooltip"
 local DefaultBGFile = [[Interface\Tooltips\UI-Tooltip-Background]]
 local DefaultEdgeTexture = "Blizzard Tooltip"
@@ -41,7 +35,6 @@ local DefaultFrameWidth = 112
 local DefaultFrameHeight = 36
 local FakeCursorImage = [[Interface\CURSOR\Point]]
 local Icon = [[Interface\Icons\INV_Misc_Spyglass_02]]
-
 local Sections = {
   "crSection",
   "srSection",
@@ -50,13 +43,11 @@ local Sections = {
   "defaultSection",
   "oorSection",
 }
-
 local Sounds = {
   ["DoubleSwoosh"] = [[Interface\AddOns\]] .. AppName .. [[\sounds\19312.ogg]],
   ["Goblet F Medium"] = [[Interface\AddOns\]] .. AppName .. [[\sounds\30600.ogg]],
   ["SwordUnsheathed"] = [[Interface\AddOns\]] .. AppName .. [[\sounds\74833.ogg]],
 }
-
 local DefaultSoundNames = {
   ["crSection"] = "SwordUnsheathed",
   ["srSection"] = "DoubleSwoosh",
@@ -65,24 +56,21 @@ local DefaultSoundNames = {
   ["defaultSection"] = "DoubleSwoosh",
   ["oorSection"] = "Goblet F Medium",
 }
-
 RangeDisplay = LibStub("AceAddon-3.0"):NewAddon(RangeDisplay, AppName, "AceEvent-3.0")
 _G.RangeDisplay = RangeDisplay
-
 RangeDisplay:SetDefaultModuleState(false)
-
 RangeDisplay.version = VERSION
 RangeDisplay.AppName = AppName
 RangeDisplay.Sections = Sections
 
 local function makeColor(r, g, b, a)
   a = a or 1.0
+
   return { ["r"] = r, ["g"] = g, ["b"] = b, ["a"] = a }
 end
 
 local Transparent = makeColor(0, 0, 0, 0)
 local DefaultText = "%d - %d"
-
 local defaults = {
   global = {
     enableArena = true,
@@ -105,11 +93,9 @@ local defaults = {
         enemyOnly = false,
         warnEnemyOnly = true,
         reverse = false,
-
         rangeLimit = 100,
         overLimitDisplay = false,
         overLimitText = "%d +",
-
         frameWidth = DefaultFrameWidth,
         frameHeight = DefaultFrameHeight,
         bgEnabled = false,
@@ -120,7 +106,6 @@ local defaults = {
         bgEdgeSize = 16,
         bgColor = makeColor(0, 0, 0),
         bgBorderColor = makeColor(0.8, 0.6, 0.0),
-
         oorSection = {
           enabled = true,
           color = makeColor(0.9, 0.055, 0.075),
@@ -210,23 +195,30 @@ end
 local function checkTarget(ud)
   local unit = ud.unit
   if not unit then return nil end
-
   local success, result = pcall(function()
+
     if not UnitExists(unit) or UnitIsUnit(unit, "player") then
       return nil
     end
+
     if UnitIsDeadOrGhost(unit) then
       ud.useSound = false
+
       return not ud.db.enemyOnly
     end
+
     if UnitCanAttack("player", unit) then
       ud.useSound = not mute
+
       return true
     elseif UnitCanAssist("player", unit) then
       ud.useSound = not mute and not ud.db.warnEnemyOnly
+
       return not ud.db.enemyOnly
     end
+
     ud.useSound = false
+
     return not ud.db.enemyOnly
   end)
 
@@ -238,9 +230,11 @@ local function checkTarget(ud)
 end
 
 local function targetChanged(ud)
+
   if ud:checkTarget() then
     ud.rangeFrame:Show()
     ud.lastUpdate = UpdateDelay
+
     if not ud.db.targetChangeKeepsSound then
       ud.lastSound = nil
       ud.lastMinRange, ud.lastMaxRange = false, false
@@ -256,6 +250,7 @@ local function profileChanged(ud, db)
 end
 
 local function mediaUpdate(ud, event, mediaType, key)
+
   if mediaType == 'font' then
     if key == ud.db.font then
       ud:applyFontSettings()
@@ -278,25 +273,32 @@ local function mediaUpdate(ud, event, mediaType, key)
 end
 
 local function applyBGSettings(ud)
+
   if not ud.db.bgEnabled then
     ud.mainFrame:SetBackdrop(nil)
     ud.rangeFrame:SetBackdrop(nil)
     ud.bgFrame = nil
     ud.setDisplayColor = setDisplayColor_Text
+
     return
   end
+
   ud.bg = ud.bg or { insets = {} }
   local bg = ud.bg
+
   if LSM then
     bg.bgFile = LSM:Fetch("background", ud.db.bgTexture, true)
+
     if not bg.bgFile then
       bg.bgFile = DefaultBGFile
       LSM.RegisterCallback(ud, "LibSharedMedia_Registered", "mediaUpdate")
     end
+
     if ud.db.bgBorderTexture == 'None' then
       bg.edgeFile = false
     else
       bg.edgeFile = LSM:Fetch("border", ud.db.bgBorderTexture, true)
+
       if not bg.edgeFile then
         bg.edgeFile = DefaultEdgeFile
         LSM.RegisterCallback(ud, "LibSharedMedia_Registered", "mediaUpdate")
@@ -306,6 +308,7 @@ local function applyBGSettings(ud)
     bg.bgFile = DefaultBGFile
     bg.edgeFile = DefaultEdgeFile
   end
+
   bg.tile = ud.db.bgTile
   bg.tileSize = ud.db.bgTileSize
   bg.edgeSize = ud.db.bgEdgeSize
@@ -314,6 +317,7 @@ local function applyBGSettings(ud)
   bg.insets.right = inset
   bg.insets.top = inset
   bg.insets.bottom = inset
+
   if ud.db.bgAutoHide or ud.db.mouseAnchor then
     ud.bgFrame = ud.rangeFrame
     ud.mainFrame:SetBackdrop(nil)
@@ -321,8 +325,10 @@ local function applyBGSettings(ud)
     ud.bgFrame = ud.mainFrame
     ud.rangeFrame:SetBackdrop(nil)
   end
+
   ud.bgFrame:SetBackdrop(bg)
   ud.bgFrame:SetBackdropBorderColor(ud.db.bgBorderColor.r, ud.db.bgBorderColor.g, ud.db.bgBorderColor.b, ud.db.bgBorderColor.a)
+
   if ud.db.bgUseSectionColors then
     ud.setDisplayColor = setDisplayColor_Backdrop
     setDisplayColor_Text(ud, ud.db.bgColor)
@@ -334,8 +340,10 @@ end
 
 local function applyFontSettings(ud)
   local dbFontPath
+
   if LSM then
     dbFontPath = LSM:Fetch("font", ud.db.font, true)
+
     if not dbFontPath then
       dbFontPath = DefaultFontPath
       LSM.RegisterCallback(ud, "LibSharedMedia_Registered", "mediaUpdate")
@@ -343,14 +351,17 @@ local function applyFontSettings(ud)
   else
     dbFontPath = DefaultFontPath
   end
+
   local fontPath, fontSize, fontOutline = ud.rangeFrameText:GetFont()
   fontOutline = fontOutline or ""
+
   if dbFontPath ~= fontPath or ud.db.fontSize ~= fontSize or ud.db.fontOutline ~= fontOutline then
     ud.rangeFrameText:SetFont(dbFontPath, ud.db.fontSize, ud.db.fontOutline)
   end
 end
 
 local function applySettings(ud, whatChanged)
+
   if ud.db.enabled then
     ud:enable()
     ud.mainFrame:ClearAllPoints()
@@ -360,14 +371,17 @@ local function applySettings(ud, whatChanged)
     ud.mainFrame:SetFrameStrata(ud.db.strata)
     ud:applyFontSettings()
     ud:applyBGSettings()
+
     if LSM then
       for _, section in pairs(Sections) do
         if ud.db[section].warnSound then
           ud.sounds[section] = LSM:Fetch("sound", ud.db[section].warnSoundName)
+
           if not ud.sounds[section] then
             if DefaultSoundNames[section] then
               ud.sounds[section] = Sounds[DefaultSoundNames[section]]
             end
+
             LSM.RegisterCallback(ud, "LibSharedMedia_Registered", "mediaUpdate")
           end
         else
@@ -375,9 +389,11 @@ local function applySettings(ud, whatChanged)
         end
       end
     end
+
     if whatChanged == 'enemyOnly' or whatChanged == 'warnEnemyOnly' or whatChanged == 'enabled' then
       ud:targetChanged()
     end
+
     ud.lastMinRange, ud.lastMaxRange = false, false
     ud:update()
   else
@@ -387,11 +403,9 @@ end
 
 local function createOverlay(ud)
   local unit = ud.unit
-
   ud.overlay = ud.mainFrame:CreateTexture("RangeDisplayOverlay_" .. unit, "OVERLAY")
   ud.overlay:SetColorTexture(0, 0.42, 0, 0.42)
   ud.overlay:SetAllPoints()
-
   ud.overlayText = ud.mainFrame:CreateFontString("RangeDisplayOverlayText_" .. unit, "OVERLAY", "GameFontNormal")
   ud.overlayText:SetFont(DefaultFontPath, 10, "")
   ud.overlayText:SetJustifyH("CENTER")
@@ -402,18 +416,23 @@ end
 local function update(ud)
   local success, minRange, maxRange = pcall(function()
     local unit = ud.unit
+
     return rc:GetRange(unit, ud.db.checkVisible)
   end)
+
   if not success then
     minRange = nil
     maxRange = nil
   end
+
   if minRange == ud.lastMinRange and maxRange == ud.lastMaxRange then return end
   ud.lastMinRange, ud.lastMaxRange = minRange, maxRange
   local fmt = ""
   local section = nil
+
   if minRange then
     if minRange >= ud.db.rangeLimit then maxRange = nil end
+
     if maxRange then
       if ud.db.crSection.enabled and maxRange <= ud.db.crSection.range then
         section = "crSection"
@@ -428,6 +447,7 @@ local function update(ud)
       else
         section = "defaultSection"
       end
+
       fmt = ud.db[section].text
     elseif ud.db.overLimitDisplay then
       if ud.db.oorSection.enabled and minRange >= ud.db.oorSection.range then
@@ -435,21 +455,26 @@ local function update(ud)
       else
         section = "defaultSection"
       end
+
       fmt = ud.db.overLimitText
       maxRange = minRange
     end
   end
+
   if ud.db.reverse then
     ud.rangeFrameText:SetFormattedText(fmt, maxRange, minRange)
   else
     ud.rangeFrameText:SetFormattedText(fmt, minRange, maxRange)
   end
+
   if section then
     ud:setDisplayColor(ud.db[section].color)
     local sound = ud.sounds[section]
+
     if sound and ud.useSound and sound ~= ud.lastSound then
       PlaySoundFile(sound)
     end
+
     ud.lastSound = sound
   else
     ud:setDisplayColor(Transparent)
@@ -457,10 +482,13 @@ local function update(ud)
 end
 
 local function updateCheckValid(ud)
+
   if not ud:checkTarget() then
     ud.rangeFrame:Hide()
+
     return
   end
+
   update(ud)
 end
 
@@ -477,7 +505,6 @@ local function onUpdateWithMousePos(frame, elapsed)
   local x, y = GetCursorPosition()
   ud.mainFrame:ClearAllPoints()
   ud.mainFrame:SetPoint(ud.db.point, UIParent, "BOTTOMLEFT", (x / uiScale) + ud.db.x, (y / uiScale) + ud.db.y)
-
   ud.lastUpdate = ud.lastUpdate + elapsed
   if ud.lastUpdate < UpdateDelay then return end
   ud.lastUpdate = 0
@@ -499,25 +526,24 @@ local function createFrame(ud)
   ud.mainFrame:SetWidth(ud.db.frameWidth)
   ud.mainFrame:SetHeight(ud.db.frameHeight)
   ud.mainFrame:SetPoint(ud.db.point, UIParent, ud.db.relPoint, ud.db.x, ud.db.y)
-
   ud.rangeFrame = CreateFrame("Frame", "RangeDisplayFrame_" .. unit, ud.mainFrame, BackdropTemplateMixin and "BackdropTemplate" or nil)
   ud.rangeFrame:SetPoint("CENTER", ud.mainFrame, "CENTER", 0, 0)
   ud.rangeFrame:SetAllPoints()
   ud.rangeFrame:Hide()
-
   ud.rangeFrameText = ud.rangeFrame:CreateFontString("RangeDisplayFrameText_" .. unit, "ARTWORK", "GameFontNormal")
   ud.rangeFrameText:SetFont(DefaultFontPath, ud.db.fontSize, ud.db.fontOutline)
   ud.rangeFrameText:SetJustifyH("CENTER")
   ud.rangeFrameText:SetPoint("CENTER", ud.rangeFrame, "CENTER", 0, 0)
-
   ud.lastUpdate = 0
-
   ud.mainFrame:SetScript("OnMouseDown", function(frame, button)
+
     if button == "LeftButton" then
       if IsControlKeyDown() then
         RangeDisplay:toggleLocked(true)
+
         return
       end
+
       ud.mainFrame:StartMoving()
       ud.isMoving = true
       GameTooltip:Hide()
@@ -525,13 +551,16 @@ local function createFrame(ud)
       RangeDisplay:openConfigDialog(ud)
     end
   end)
+
   ud.mainFrame:SetScript("OnMouseUp", function(frame, button)
+
     if ud.isMoving and button == "LeftButton" then
       ud.mainFrame:StopMovingOrSizing()
       ud.isMoving = false
       ud.db.point, _, ud.db.relPoint, ud.db.x, ud.db.y = ud.mainFrame:GetPoint()
     end
   end)
+
   ud.mainFrame:SetScript("OnEnter", function(frame)
     GameTooltip:SetOwner(frame)
     GameTooltip:AddLine("RangeDisplay: " .. ud.name)
@@ -541,6 +570,7 @@ local function createFrame(ud)
     GameTooltip:AddLine(L["|cffeda55fDrag|r to move the frame"])
     GameTooltip:Show()
   end)
+
   ud.mainFrame:SetScript("OnLeave", function(frame)
     GameTooltip:Hide()
   end)
@@ -550,22 +580,27 @@ local function createFrame(ud)
 end
 
 local function enable(ud)
+
   if not ud.mainFrame then
     ud:createFrame()
   end
+
   if not ud.sounds then
     ud.sounds = {}
   end
+
   if ud.locked then
     ud:lock()
   else
     ud:unlock()
   end
+
   ud.mainFrame:Show()
   RangeDisplay:registerTargetChangedEvent(ud)
 end
 
 local function disable(ud)
+
   if ud.mainFrame then
     ud.mainFrame:Hide()
     RangeDisplay:unregisterTargetChangedEvent(ud)
@@ -574,8 +609,10 @@ end
 
 local function lock(ud)
   ud.locked = true
+
   if ud.db.enabled then
     ud.mainFrame:EnableMouse(false)
+
     if ud.overlay then
       ud.overlay:Hide()
       ud.overlayText:Hide()
@@ -585,10 +622,12 @@ end
 
 local function unlock(ud)
   ud.locked = false
+
   if ud.db.enabled then
     if not ud.overlay then
       createOverlay(ud)
     end
+
     ud.mainFrame:EnableMouse(true)
     ud.overlay:Show()
     ud.overlayText:Show()
@@ -616,6 +655,7 @@ local units = {
     event = "UPDATE_MOUSEOVER_UNIT",
     mouseAnchor = true,
     applyMouseSettings = function(ud)
+
         if ud.db.enabled then
           if ud.locked and ud.db.mouseAnchor then
             ud.rangeFrame:SetScript("OnUpdate", onUpdateWithMousePos)
@@ -626,6 +666,7 @@ local units = {
             ud.mainFrame:ClearAllPoints()
             ud.mainFrame:SetPoint(ud.db.point, UIParent, ud.db.relPoint, ud.db.x, ud.db.y)
           end
+
           if not ud.locked and ud.db.mouseAnchor then
             if not ud.fakeCursor then
               ud.fakeCursor = UIParent:CreateTexture("RangeDisplayFakeCursor", "OVERLAY")
@@ -635,6 +676,7 @@ local units = {
               ud.fakeCursor:SetVertexColor(0, .42, 0)
               ud.fakeCursor:SetAlpha(0.42)
             end
+
             ud.fakeCursor:Show()
           else
             if ud.fakeCursor then
@@ -647,20 +689,25 @@ local units = {
           end
         end
       end,
+
     lock = function(ud)
         lock(ud)
         ud:applyMouseSettings()
       end,
+
     unlock = function(ud)
         unlock(ud)
         ud:applyMouseSettings()
       end,
+
     disable = function(ud)
         disable(ud)
+
         if ud.fakeCursor then
           ud.fakeCursor:Hide()
         end
       end,
+
     update = updateCheckValid,
   },
 }
@@ -675,19 +722,21 @@ if IsMainline or IsClassicWrath then
 end
 
 local arenaUnits
-
 local arenaMasterUnit = {
   unit = ("arena%d"):format(1),
   name = L["arena%d"]:format(1),
   event = "ARENA_OPPONENT_UPDATE",
   eventHandler = function()
+
       for _, ud in ipairs(arenaUnits) do
         if ud.db.enabled then
           targetChanged(ud)
         end
       end
     end,
+
   applySettings = function(mud, whatChanged)
+
       if whatChanged == 'enabled' then
         for _, ud in ipairs(arenaUnits) do
           ud.db.enabled = mud.db.enabled
@@ -700,12 +749,15 @@ local arenaMasterUnit = {
 }
 
 function RangeDisplay:OnInitialize()
+
   if LSM then
     for sound, fileName in pairs(Sounds) do
       LSM:Register("sound", sound, fileName)
     end
   end
+
   self.db = LibStub("AceDB-3.0"):New("RangeDisplayDB3", defaults, true)
+
   if LibDualSpec then
     LibDualSpec:EnhanceDatabase(self.db, AppName)
   end
@@ -714,6 +766,7 @@ function RangeDisplay:OnInitialize()
     arenaUnits = {}
     tinsert(arenaUnits, arenaMasterUnit)
     tinsert(units, arenaMasterUnit)
+
     for i = 2, 5 do
       local au = {
         unit = ("arena%d"):format(i),
@@ -723,6 +776,7 @@ function RangeDisplay:OnInitialize()
       tinsert(units, au)
     end
   end
+
   for _, ud in ipairs(units) do
     ud.profileChanged = ud.profileChanged or profileChanged
     ud.applySettings = ud.applySettings or applySettings
@@ -746,8 +800,10 @@ function RangeDisplay:OnInitialize()
   self:profileChanged()
   self:loadOptions()
   self:setupLDB()
+
   if not self.db.profile.locked then
     self:RegisterEvent("PLAYER_REGEN_DISABLED", function()
+
       if not self.db.profile.locked then
         self:toggleLocked(true)
       end
@@ -760,17 +816,22 @@ function RangeDisplay:OnEnable(first)
 end
 
 function RangeDisplay:OnDisable()
+
   for _, ud in ipairs(units) do
     ud:disable()
   end
+
   self:UnregisterAllEvents()
 end
 
 function RangeDisplay:applySettings()
+
   if not self:IsEnabled() then
     self:OnDisable()
+
     return
   end
+
   for _, ud in ipairs(units) do
     if ud.db.enabled then
       ud:enable()
@@ -779,20 +840,24 @@ function RangeDisplay:applySettings()
       ud:disable()
     end
   end
+
   self:toggleLocked(self.db.profile.locked == true)
   self:toggleMute(self.db.profile.mute == true)
 end
 
 function RangeDisplay:registerTargetChangedEvent(ud)
+
   if ud.event then
     ud.eventHandler = ud.eventHandler or function(...)
       ud:targetChanged(...)
     end
+
     self:RegisterEvent(ud.event, ud.eventHandler)
   end
 end
 
 function RangeDisplay:unregisterTargetChangedEvent(ud)
+
   if ud.event then
     self:UnregisterEvent(ud.event)
   end
@@ -800,16 +865,19 @@ end
 
 function RangeDisplay:profileChanged()
   local locked = self.db.profile.locked
+
   for _, ud in ipairs(units) do
     ud.locked = locked
     local db = self.db.profile.units[ud.unit]
     ud:profileChanged(db)
   end
+
   self:applySettings()
 end
 
 function RangeDisplay:lock()
   self.db.profile.locked = true
+
   for _, ud in ipairs(units) do
     ud:lock()
   end
@@ -817,18 +885,22 @@ end
 
 function RangeDisplay:unlock()
   self.db.profile.locked = false
+
   for _, ud in ipairs(units) do
     ud:unlock()
   end
 end
 
 function RangeDisplay:toggleLocked(flag)
+
   if flag == nil then
     flag = not self.db.profile.locked
   end
+
   if flag ~= self.db.profile.locked then
     self:updateMainOptions()
   end
+
   if flag then
     self:lock()
   else
@@ -837,14 +909,18 @@ function RangeDisplay:toggleLocked(flag)
 end
 
 function RangeDisplay:toggleMute(flag)
+
   if flag == nil then
     flag = not self.db.profile.mute
   end
+
   if flag ~= self.db.profile.mute then
     self:updateMainOptions()
   end
+
   self.db.profile.mute = flag
   mute = flag
+
   for _, ud in ipairs(units) do
     if ud.db.enabled then
       ud:checkTarget()
@@ -859,6 +935,7 @@ function RangeDisplay:setupLDB()
     type = "launcher",
     icon = Icon,
     OnClick = function(frame, button)
+
       if button == "LeftButton" then
         if IsShiftKeyDown() then
           self:toggleMute()
@@ -869,6 +946,7 @@ function RangeDisplay:setupLDB()
         self:openConfigDialog()
       end
     end,
+
     OnTooltipShow = function(tt)
       tt:AddLine(self.AppName)
       tt:AddLine(L["|cffeda55fLeft Click|r to lock/unlock frames"])
@@ -892,8 +970,10 @@ function RangeDisplay:updateMainOptions()
 end
 
 SLASH_RANGEDISPLAY1 = "/rangedisplay"
+
 SlashCmdList["RANGEDISPLAY"] = function(msg)
   msg = strtrim(msg or "")
+
   if msg == "locked" then
     RangeDisplay:toggleLocked()
   else
@@ -903,6 +983,7 @@ end
 
 CONFIGMODE_CALLBACKS = CONFIGMODE_CALLBACKS or {}
 CONFIGMODE_CALLBACKS[AppName] = function(action)
+
   if action == "ON" then
      RangeDisplay:toggleLocked(false)
   elseif action == "OFF" then

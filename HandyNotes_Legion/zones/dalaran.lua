@@ -1,19 +1,13 @@
-
 local ADDON_NAME, ns = ...
 local L = ns.locale
 local Map = ns.Map
-
 local Collectible = ns.node.Collectible
 local PetBattle = ns.node.PetBattle
-
 local Achievement = ns.reward.Achievement
 local Toy = ns.reward.Toy
-
 local POI = ns.poi.POI
-
 local map = Map({id = 627, settings = true})
 local swrs = Map({id = 628, settings = true})
-
 map.nodes[45144682] = Collectible({
     icon = 'chest_gy',
     scale = 1.5,
@@ -23,9 +17,7 @@ map.nodes[45144682] = Collectible({
         Toy({item = 129055})
     }
 })
-
 map.nodes[47364124] = Collectible({
-
     icon = 'chest_gy',
     scale = 1.5,
     label = '{item:143534}',
@@ -34,7 +26,6 @@ map.nodes[47364124] = Collectible({
         Toy({item = 143534})
     }
 })
-
 map.nodes[28082610] = PetBattle({
     id = 107489,
     note = L['general_pet_tamer_note'] .. '\n\n' .. L['amalia_note'],
@@ -52,7 +43,6 @@ map.nodes[28082610] = PetBattle({
         Achievement({id = 9695, criteria = 4, oneline = true})
     }
 })
-
 map.nodes[26992530] = PetBattle({
     id = 99210,
     note = L['general_pet_tamer_note'] .. '\n\n' .. L['bohdi_sunwayver_note'],
@@ -70,13 +60,11 @@ map.nodes[26992530] = PetBattle({
         Achievement({id = 9695, criteria = 2, oneline = true})
     }
 })
-
 map.nodes[26742377] = PetBattle({
     id = 99742,
     note = L['general_pet_tamer_note'],
     rewards = {Achievement({id = 10876, criteria = 31526})}
 })
-
 map.nodes[27192195] = PetBattle({
     id = 99182,
     note = L['general_pet_tamer_note'] .. '\n\n' .. L['sir_galveston_note'],
@@ -94,19 +82,16 @@ map.nodes[27192195] = PetBattle({
         Achievement({id = 9695, criteria = 5, oneline = true})
     }
 })
-
 map.nodes[28382151] = PetBattle({
     id = 105241,
     note = L['general_pet_tamer_note'],
     rewards = {Achievement({id = 10876, criteria = 31528})}
 })
-
 map.nodes[29252257] = PetBattle({
     id = 105840,
     note = L['general_pet_tamer_note'],
     rewards = {Achievement({id = 10876, criteria = 31529})}
 })
-
 map.nodes[29672412] = PetBattle({
     id = 97804,
     note = L['general_pet_tamer_note'] .. '\n\n' .. L['tiffany_nelson_note'],
@@ -124,7 +109,6 @@ map.nodes[29672412] = PetBattle({
         Achievement({id = 9695, criteria = 3, oneline = true})
     }
 })
-
 swrs.nodes[52805260] = ns.node.Safari.BlindRat({
     parent = {
         id = map.id,
@@ -145,7 +129,6 @@ swrs.nodes[52805260] = ns.node.Safari.BlindRat({
         })
     }
 })
-
 map.nodes[50406400] = ns.node.Safari.DustBunny({
     pois = {
         POI({

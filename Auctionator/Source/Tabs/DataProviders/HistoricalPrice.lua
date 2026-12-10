@@ -30,7 +30,6 @@ local HISTORICAL_PRICE_PROVIDER_LAYOUT ={
     cellParameters = { "date" }
   },
 }
-
 AuctionatorHistoricalPriceProviderMixin = CreateFromMixins(AuctionatorDataProviderMixin)
 
 function AuctionatorHistoricalPriceProviderMixin:OnShow()
@@ -39,10 +38,7 @@ end
 
 function AuctionatorHistoricalPriceProviderMixin:SetItem(dbKey)
   self:Reset()
-
-  -- Reset columns
   self.onSearchStarted()
-
   local entries = Auctionator.Database:GetPriceHistory(dbKey)
 
   for _, entry in ipairs(entries) do
@@ -73,7 +69,6 @@ local COMPARATORS = {
 
 function AuctionatorHistoricalPriceProviderMixin:Sort(fieldName, sortDirection)
   local comparator = COMPARATORS[fieldName](sortDirection, fieldName)
-
   table.sort(self.results, function(left, right)
     return comparator(left, right)
   end)

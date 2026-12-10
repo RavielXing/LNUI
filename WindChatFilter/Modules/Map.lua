@@ -1,12 +1,9 @@
 local W, F, L = unpack(select(2, ...))
 local CORE = W:GetModule("Core")
-
 local next = next
 local pairs = pairs
-
 local C_Map_GetBestMapForUnit = C_Map.GetBestMapForUnit
 local C_Timer_After = C_Timer.After
-
 local mainCityMaps = {
 	[84] = true,
 	[85] = true,
@@ -21,6 +18,7 @@ local mainCityMaps = {
 }
 
 local function getMapFilter(rule)
+
 	if not rule.map or not rule.map.enabled then
 		return nil
 	end
@@ -30,14 +28,17 @@ local function getMapFilter(rule)
 	end
 
 	return function(data)
+
 		if CORE.mapChanging then
 			C_Timer_After(1, function()
 				CORE:Log("debug", "Map changing, ignore this event. message: " .. data.message)
 			end)
+
 			return true
 		end
 
 		local map = C_Map_GetBestMapForUnit("player")
+
 		if not map then
 			return false
 		end

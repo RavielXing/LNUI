@@ -1,10 +1,8 @@
 local AF = select(2, ...)
 local LSM = AF.Libs.LSM
 local L = AF.L
-
 local strlower = string.lower
 local tinsert, tconcat = table.insert, table.concat
-
 LSM:Register("font", "Accidental Presidency", AF.GetFont("Accidental_Presidency"), 255)
 LSM:Register("font", "Cal Sans", AF.GetFont("CalSans"), 255)
 LSM:Register("font", "Dolphin", AF.GetFont("Dolphin"), 255)
@@ -12,20 +10,20 @@ LSM:Register("font", "Emblem", AF.GetFont("Emblem"), 255)
 LSM:Register("font", "Expressway", AF.GetFont("Expressway"), 255)
 LSM:Register("font", "Visitor", AF.GetFont("Visitor"), 255)
 LSM:Register("font", "Unifont", AF.GetFont("Unifont.otf"), 255)
-
 LSM:Register("statusbar", "AF Plain", AF.GetPlainTexture())
 LSM:Register("statusbar", "AF", AF.GetTexture("Bar_AF"))
 LSM:Register("statusbar", "AF Underline", AF.GetTexture("Bar_Underline"))
 LSM:Register("statusbar", "pfUI-S", AF.GetTexture("Bar_pfUI_S"))
 LSM:Register("statusbar", "pfUI-U", AF.GetTexture("Bar_pfUI_U"))
-
 local DEFAULT_BAR_TEXTURE = AF.GetPlainTexture()
 local DEFAULT_FONT = GameFontNormal:GetFont()
 
 function AF.LSM_GetBarTexture(name)
+
     if name and LSM:IsValid("statusbar", name) then
         return LSM:Fetch("statusbar", name)
     end
+
     return DEFAULT_BAR_TEXTURE
 end
 
@@ -46,11 +44,13 @@ function AF.LSM_GetBarTextureDropdownItems()
 end
 
 function AF.LSM_GetFont(name)
+
     if name and LSM:IsValid("font", name) then
         return LSM:Fetch("font", name)
     elseif type(name) == "string" and name:lower():find(".ttf$") then
         return name
     end
+
     return DEFAULT_FONT
 end
 
@@ -82,6 +82,7 @@ function AF.LSM_GetFontOutlineDropdownItems()
 end
 
 function AF.SetFont(fs, font, size, outline, shadow)
+
     if type(font) == "table" then
         local _font, _size, _outline, _shadow = unpack(font)
         font = _font
@@ -92,8 +93,8 @@ function AF.SetFont(fs, font, size, outline, shadow)
 
     font = AF.LSM_GetFont(font)
     outline = strlower(outline or "none")
-
     local flag1
+
     if outline:find("thickoutline") then
         flag1 = "THICKOUTLINE"
     elseif outline:find("outline") then
@@ -101,6 +102,7 @@ function AF.SetFont(fs, font, size, outline, shadow)
     end
 
     local flag2
+
     if outline:find("monochrome") then
         flag2 = "MONOCHROME"
     end
@@ -126,7 +128,6 @@ end
 
 function AF.UpdateFont(fontObj, font, size, outline)
     local _font, _size, _flags = fontObj:GetFont()
-
     font = font and AF.LSM_GetFont(font) or _font
     size = size or _size
     outline = outline or _flags
@@ -136,10 +137,8 @@ function AF.UpdateFont(fontObj, font, size, outline)
     end
 
     AF.SetFont(fontObj, font, size, outline)
-
     local shadowX, shadowY = fontObj:GetShadowOffset()
     local shadowR, shadowG, shadowB, shadowA = fontObj:GetShadowColor()
-
     fontObj:SetShadowOffset(shadowX or 0, shadowY or 0)
     fontObj:SetShadowColor(shadowR or 0, shadowG or 0, shadowB or 0, shadowA or 0)
 end
@@ -147,7 +146,6 @@ end
 function AF.SetFontShadow(fontObj, shadowPos, shadowColor)
     shadowPos = shadowPos or {1, -1}
     shadowColor = shadowColor or "font_shadow"
-
     fontObj:SetShadowOffset(AF.Unpack2(shadowPos))
 
     if type(shadowColor) == "string" then

@@ -1,13 +1,4 @@
-
-
-
-
-
-
-
-
 local Data = select(2, ...)
-
 local BattleGroundEnemies = BattleGroundEnemies
 local L = Data.L
 local IsTestmodeActive = BattleGroundEnemies.IsTestmodeActive
@@ -34,7 +25,6 @@ local previewCasts = {
   { spellID = 118, name = "Polymorph", notInterruptible = false },
   { spellID = 118, name = "Polymorph", notInterruptible = true },
 }
-
 if
   DoesTemplateExist("CastingBarFrameStagePipTemplate")
   and DoesTemplateExist("CastingBarFrameStagePipFXTemplate")
@@ -55,23 +45,17 @@ then
   }
 end
 
-
 local CAST_BAR_LABEL_HEIGHT = 12
-
 local templates = {
-  
   Normal = { name = "CastingBarFrameTemplate", width = 208, height = 11 },
-  
   Small = { name = "SmallCastingBarFrameTemplate", width = 150, height = 10 },
   Arena = DoesTemplateExist("ArenaCastingBarFrameTemplate") and { name = "ArenaCastingBarFrameTemplate" },
 }
-
 local styles = {
   Arena = templates.Arena and ARENA or nil,
   Normal = L.NormalCastingBar,
   Small = L.SmallCastingBar,
 }
-
 local defaultSettings = {
   Parent = "Button",
   ActivePoints = 1,
@@ -80,7 +64,6 @@ local defaultSettings = {
   EnableIcon = true,
   IconScale = 1,
 }
-
 local options = function()
   return {
     Style = {
@@ -131,8 +114,6 @@ local castBar = BattleGroundEnemies:NewButtonModule({
   events = { "UnitIdUpdate", "OnTestmodeDisabled" },
   enabledInThisExpansion = true,
 })
-
-
 local spellCastEvents = {
   UNIT_SPELLCAST_START = false,
   UNIT_SPELLCAST_DELAYED = false,
@@ -148,7 +129,6 @@ local spellCastEvents = {
   UNIT_SPELLCAST_INTERRUPTIBLE = false,
   UNIT_SPELLCAST_NOT_INTERRUPTIBLE = false,
 }
-
 local directUnitTokens = {
   player = true,
   target = true,
@@ -158,7 +138,6 @@ local directUnitTokens = {
 }
 
 local function isCastBarUnit(unit)
-  
   return unit
     and (
       directUnitTokens[unit]
@@ -188,38 +167,42 @@ end
 local function createCastBarDisplay(parent, style)
   local template = templates[style]
   local bar = CreateFrame("StatusBar", nil, parent, template.name)
-  
-  
   bar:SetScript("OnEvent", nil)
   bar:SetScript("OnUpdate", nil)
   bar:SetScript("OnShow", nil)
   bar:Hide()
-
   configureCastBarIcon(bar, style, parent.playerButton.PlayerIsEnemy)
   bar.Flash:Hide()
+
   if bar.CastTimeText then
     bar.CastTimeText:Hide()
   end
+
   bar:SetStatusBarTexture("ui-castingbar-filling-standard")
   bar.Spark:ClearAllPoints()
   bar.Spark:SetPoint("CENTER", bar:GetStatusBarTexture(), "RIGHT")
+
   return bar
 end
 
 local function readUnitCast(unit)
   local name, text, texture, _, _, isTradeSkill, _, notInterruptible, _, castBarID = UnitCastingInfo(unit)
+
   if name then
     if not isTradeSkill then
       return UnitCastingDuration(unit), StatusBarTimerDirection.ElapsedTime, text, texture, notInterruptible, castBarID
     end
+
     return
   end
 
   local isEmpowered
   name, text, texture, _, _, isTradeSkill, notInterruptible, _, isEmpowered, _, castBarID = UnitChannelInfo(unit)
+
   if not name or isTradeSkill then
     return
   end
+
   if isEmpowered then
     return UnitEmpoweredChannelDuration(unit),
       StatusBarTimerDirection.ElapsedTime,
@@ -229,6 +212,7 @@ local function readUnitCast(unit)
       castBarID,
       UnitEmpoweredStagePercentages(unit)
   end
+
   return UnitChannelDuration(unit), StatusBarTimerDirection.RemainingTime, text, texture, notInterruptible, castBarID
 end
 
@@ -237,10 +221,11 @@ local function applyCastBarAppearance(bar, direction, text, texture, notInterrup
   local atlas = direction == StatusBarTimerDirection.RemainingTime and "ui-castingbar-filling-channel"
     or "ui-castingbar-filling-standard"
   fill:SetAtlas(atlas)
-  
+
   if type(notInterruptible) ~= "boolean" then
     notInterruptible = false
   end
+
   fill:SetDesaturated(notInterruptible)
   bar.Text:SetText(text)
   bar.Icon:SetTexture(texture)
@@ -257,19 +242,20 @@ local function createEmpowerStage(bar, index)
   tier.Normal:SetAtlas(("ui-castingbar-tier%d-empower"):format(index))
   tier.Disabled:SetAtlas(("ui-castingbar-disabled-tier%d-empower"):format(index))
   tier.Glow:SetAtlas(("ui-castingbar-glow-tier%d-empower"):format(index))
-
   local curve = CreateCurve()
   curve:SetType(StepCurve)
+
   return { pip = pip, tier = tier, curve = curve }
 end
 
 local function positionEmpowerStage(bar, stage, startFraction, endFraction)
+
   if stage.startFraction == startFraction and stage.endFraction == endFraction then
     return
   end
+
   stage.startFraction = startFraction
   stage.endFraction = endFraction
-
   local width = bar:GetWidth()
   local startOffset = width * startFraction
   stage.pip:ClearAllPoints()
@@ -281,7 +267,6 @@ local function positionEmpowerStage(bar, stage, startFraction, endFraction)
   stage.tier.Normal:SetTexCoord(startFraction, endFraction, 0, 1)
   stage.tier.Disabled:SetTexCoord(startFraction, endFraction, 0, 1)
   stage.tier.Glow:SetTexCoord(startFraction, endFraction, 0, 1)
-
   stage.curve:ClearPoints()
   stage.curve:AddPoint(0, 0)
   stage.curve:AddPoint(startFraction, 1)
@@ -292,9 +277,11 @@ local function hideEmpowerStage(stage)
   stage.tier.Normal:SetAlpha(0)
   stage.tier.FlashAnim:Stop()
   stage.tier.Glow:SetAlpha(0)
+
   if stage.pip.StageAnim then
     stage.pip.StageAnim:Stop()
   end
+
   stage.pip:Hide()
   stage.tier:Hide()
 end
@@ -308,63 +295,81 @@ local function setEmpowerCursor(bar, enabled)
 end
 
 local function clearEmpowerStages(bar)
+
   if not bar.empowerStageCount then
     return
   end
+
   for i = 1, bar.empowerStageCount do
     hideEmpowerStage(bar.empowerStages[i])
   end
+
   if bar.StageFlash then
     bar.StageFlash:Stop()
     bar.StageFinish:Stop()
     bar.ChargeFlash:SetAlpha(0)
   end
+
   if bar.empowerDuration then
     bar:SetScript("OnUpdate", nil)
     bar.empowerDuration = nil
   end
+
   bar.empowerStageCount = nil
   setEmpowerCursor(bar, false)
 end
 
 local function layoutEmpowerStages(bar, percentages)
+
   if not percentages or #percentages < 2 then
     clearEmpowerStages(bar)
+
     return
   end
+
   if not bar.empowerStages then
     bar.empowerStages = {}
   end
+
   local previousCount = bar.empowerStageCount or 0
+
   if previousCount == 0 then
     setEmpowerCursor(bar, true)
   end
+
   local count = #percentages - 1
   local fraction = 0
+
   for i = 1, count do
     local stage = bar.empowerStages[i]
+
     if not stage then
       stage = createEmpowerStage(bar, i)
       bar.empowerStages[i] = stage
     end
+
     fraction = fraction + percentages[i]
     local endFraction = i == count and 1 or fraction + percentages[i + 1]
     positionEmpowerStage(bar, stage, fraction, endFraction)
     stage.pip:Show()
     stage.tier:Show()
   end
+
   for i = count + 1, previousCount do
     hideEmpowerStage(bar.empowerStages[i])
   end
+
   bar.empowerStageCount = count
 end
 
 local function playEmpowerStageEffects(bar, index)
   local stage = bar.empowerStages[index]
   stage.tier.FlashAnim:Play()
+
   if stage.pip.StageAnim then
     stage.pip.StageAnim:Play()
   end
+
   if bar.StageFlash then
     if index == bar.empowerStageCount then
       bar.StageFinish:Play()
@@ -376,17 +381,21 @@ end
 
 local function updateEmpowerStages(bar, progress, animate)
   local stageReached
+
   for i = 1, bar.empowerStageCount do
     local stage = bar.empowerStages[i]
     local charged = progress >= stage.startFraction
+
     if charged ~= stage.charged then
       stage.charged = charged
       stage.tier.Normal:SetAlpha(charged and 1 or 0)
+
       if charged then
         stageReached = i
       end
     end
   end
+
   if animate and stageReached then
     playEmpowerStageEffects(bar, stageReached)
   end
@@ -394,6 +403,7 @@ end
 
 local function updateSecretEmpowerStages(bar)
   local duration = bar.empowerDuration
+
   for i = 1, bar.empowerStageCount do
     local stage = bar.empowerStages[i]
     stage.charged = nil
@@ -409,18 +419,21 @@ local function showCastBar(bar, duration, direction, text, texture, notInterrupt
   applyCastBarAppearance(bar, direction, text, texture, notInterruptible)
   bar:SetTimerDuration(duration, StatusBarInterpolation.Immediate, direction)
   layoutEmpowerStages(bar, stages)
+
   if bar.empowerStageCount then
     bar.empowerDuration = duration
     local update = duration:HasSecretValues() and updateSecretEmpowerStages or updateLiveEmpowerStages
     bar:SetScript("OnUpdate", update)
     update(bar)
   end
+
   bar:Show()
 end
 
 local function clearCastBar(self)
   self.castBarID = nil
   local bar = self.CastBar
+
   if bar then
     clearEmpowerStages(bar)
     bar:Hide()
@@ -429,25 +442,32 @@ end
 
 local function refreshCastBar(self)
   local duration, direction, text, texture, notInterruptible, castBarID, stages = readUnitCast(self.unit)
+
   if not duration then
     clearCastBar(self)
+
     return
   end
+
   if castBarID ~= self.castBarID then
     clearEmpowerStages(self.CastBar)
   end
+
   self.castBarID = castBarID
   showCastBar(self.CastBar, duration, direction, text, texture, notInterruptible, stages)
 end
 
 local function onSpellCastEvent(self, event, ...)
   local stopIDIndex = spellCastEvents[event]
+
   if not stopIDIndex then
     refreshCastBar(self)
+
     return
   end
 
   local castBarID = select(stopIDIndex, ...)
+
   if not castBarID or not self.castBarID or castBarID == self.castBarID then
     clearCastBar(self)
   end
@@ -457,15 +477,18 @@ local function resetCastBar(self)
   self.unit = nil
   self:UnregisterAllEvents()
   local bar = self.CastBar
+
   if bar and bar.previewElapsed then
     bar:SetScript("OnUpdate", nil)
     bar.previewElapsed = nil
     bar.previewCast = nil
   end
+
   clearCastBar(self)
 end
 
 local function updatePreviewCastProgress(bar, animate)
+
   if bar.empowerStageCount then
     bar:SetValue(bar.previewElapsed)
     updateEmpowerStages(bar, bar.previewElapsed / PREVIEW_CAST_CYCLE, animate)
@@ -484,23 +507,28 @@ local function showPreviewCast(bar, cast)
     spell and spell.iconID or PREVIEW_FALLBACK_ICON,
     cast.notInterruptible
   )
+
   layoutEmpowerStages(bar, cast.stages)
   bar:SetMinMaxValues(0, cast.stages and PREVIEW_CAST_CYCLE or PREVIEW_CAST_DURATION)
   updatePreviewCastProgress(bar, false)
 end
 
 local function updateCastBarPreview(bar, elapsed)
+
   if not BattleGroundEnemies.states.testmodeAnimationEnabled then
     return
   end
 
   bar.previewElapsed = bar.previewElapsed + elapsed
+
   if bar.previewElapsed >= PREVIEW_CAST_CYCLE then
     bar.previewElapsed = bar.previewElapsed % PREVIEW_CAST_CYCLE
     local cast = math_random(#previewCasts - 1)
+
     if cast >= bar.previewCast then
       cast = cast + 1
     end
+
     bar.previewCast = cast
     showPreviewCast(bar, previewCasts[cast])
   else
@@ -510,6 +538,7 @@ end
 
 local function startCastBarPreview(self)
   local bar = self.CastBar
+
   if bar.previewElapsed then
     return
   end
@@ -523,31 +552,39 @@ local function startCastBarPreview(self)
 end
 
 local function endCastBarPreview(self)
+
   if self.CastBar and self.CastBar.previewElapsed then
     resetCastBar(self)
   end
 end
 
 local function bindCastBarUnit(self, unit)
+
   if not self.CastBar or self.CastBar.previewElapsed or self.unit == unit then
     return
   end
+
   resetCastBar(self)
+
   if not isCastBarUnit(unit) then
     return
   end
+
   for event in pairs(spellCastEvents) do
     if not self:RegisterUnitEvent(event, unit) then
       self:UnregisterAllEvents()
+
       return
     end
   end
+
   self.unit = unit
   self:RegisterEvent("PLAYER_ENTERING_WORLD")
   refreshCastBar(self)
 end
 
 local function applyCastBarStyle(self, style)
+
   if not templates[style] then
     style = defaultSettings.Style
     OnetimeInformation(
@@ -555,6 +592,7 @@ local function applyCastBarStyle(self, style)
       "The Castbar style/template doesnt exist on this client. Automatically set castbar style to: " .. style
     )
   end
+
   if style == self.style then
     return
   end
@@ -563,9 +601,11 @@ local function applyCastBarStyle(self, style)
   local template = templates[style]
   local bar = createCastBarDisplay(self, style)
   local width, height = template.width, template.height
+
   if not width then
     width, height = bar:GetSize()
   end
+
   local labelHeight = bar.TextBorder and CAST_BAR_LABEL_HEIGHT or 0
   self:SetSize(width, height + labelHeight)
   bar:SetPoint("TOPLEFT", self, "TOPLEFT")
@@ -575,9 +615,11 @@ local function applyCastBarStyle(self, style)
 end
 
 local function applyCastBarSettings(self)
+
   if not self.config then
     return
   end
+
   applyCastBarStyle(self, self.config.Style)
   self:SetScale(self.config.Scale)
   applyCastBarIconSettings(self.CastBar, self.config)
@@ -604,5 +646,6 @@ function castBar:AttachToPlayerButton(playerButton)
   frame.Disable = resetCastBar
   frame.ApplyAllSettings = applyCastBarSettings
   playerButton.CastBar = frame
+
   return frame
 end

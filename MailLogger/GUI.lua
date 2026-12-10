@@ -1,9 +1,7 @@
 local _, Addon = ...
-
 local Output = Addon.Output
 local Config = Addon.Config
 local L = Addon.L
-
 --初始化Export窗口
 function Output:Initialize()
     local f = CreateFrame("Frame", nil, UIParent, BackdropTemplateMixin and "BackdropTemplate")
@@ -24,16 +22,20 @@ function Output:Initialize()
     f:SetMovable(true)
     f:RegisterForDrag("LeftButton")
     f:SetScript("OnDragStart", function(self)
+
         if not InCombatLockdown() then
             f:StartMoving()
         end
     end)
+
     f:SetScript("OnDragStop", function(self)
         f:StopMovingOrSizing()
         Config.OutputFramePos[1], _, Config.OutputFramePos[3], Config.OutputFramePos[4], Config.OutputFramePos[5] = f:GetPoint()
     end)
+
     f:SetPropagateKeyboardInput(false)
     f:SetScript("OnKeyDown", function(self, key)
+
         if key == "ESCAPE" then
             f:SetPropagateKeyboardInput(false)
             f:Hide()
@@ -42,6 +44,7 @@ function Output:Initialize()
             f:SetPropagateKeyboardInput(true)
         end
     end)
+
     f:Hide()
 	self.background = f
     do -- 创建框体标题栏纹理
@@ -68,6 +71,7 @@ function Output:Initialize()
             f:Hide()
             Addon.Calendar.background:Hide()
         end)
+
         local all = CreateFrame("Button", nil, f, "GameMenuButtonTemplate") -- 显示全部
         all:SetWidth(70)
         all:SetHeight(23)
@@ -105,7 +109,6 @@ function Output:Initialize()
         local t = f:CreateFontString(nil, "ARTWORK", "GameFontNormalSmallLeft")
         t:SetText(L["Alt Name"])
         t:SetPoint("LEFT", d, "LEFT", -60, 2)
-
         local value = {}
         local text = {}
         local index = 1
@@ -119,6 +122,7 @@ function Output:Initialize()
         UIDropDownMenu_Initialize(d, function(self)
             local info = UIDropDownMenu_CreateInfo()
             d.text = text
+
             for i = 1, #text do
                 info.text = text[i]
                 info.value = value[i]
@@ -133,29 +137,34 @@ function Output:Initialize()
                         Addon:PrintTradeLog(Addon.Config.Mode, Addon.Config.SelectName)
                     end
                 end
+
                 info.arg1, info.arg2 = d, value[i]
                 UIDropDownMenu_AddButton(info)
             end
         end)
+
         d.SetValue = function(v) Addon.Config.SelectName = text[v] end
         d:SetScript("OnShow", function(self)
             UIDropDownMenu_SetText(self, Config.SelectName)
         end)
+
         UIDropDownMenu_JustifyText(d, "CENTER")
         UIDropDownMenu_SetWidth(d, 120)
         UIDropDownMenu_SetButtonWidth(d, 120)
         d:SetPoint("TOPLEFT", 80, -35)
-
         local sift = CreateFrame("Button", nil, f, "GameMenuButtonTemplate")
         sift:SetWidth(100)
         sift:SetHeight(23)
         sift:SetPoint("LEFT", d, "LEFT", 160, 3)
+
         if not Config.OnlyThisCharacter then
             sift:SetText(L["Sift"])
         else
             sift:SetText(L["Cancel Sift"])
         end
+
         sift:SetScript("OnClick", function()
+
             if not Config.OnlyThisCharacter then
                 Addon.Config.OnlyThisCharacter = true
                 sift:SetText(L["Cancel Sift"])
@@ -165,6 +174,7 @@ function Output:Initialize()
                 sift:SetText(L["Sift"])
                 Addon:PrintTradeLog(Config.Mode, nil)
             end
+
             -- 點擊篩選/取消篩選時，更新日曆可用日期並刷新顯示
             Addon:GetAvailableDate(false)
             Addon:RefreshCalendar()
@@ -179,7 +189,6 @@ function Output:Initialize()
         t:SetPoint("TOPLEFT", f, 25, -70)
         t:SetWidth(290)
         t:SetHeight(390)
-
         local edit = CreateFrame("EditBox", nil, t)
         edit.cursorOffset = 0
         edit:SetWidth(290)
@@ -193,22 +202,21 @@ function Output:Initialize()
         edit:SetScript("OnTextChanged", function(self)
             ScrollingEdit_OnTextChanged(self, t)
         end)
+
         edit:SetScript("OnCursorChanged", ScrollingEdit_OnCursorChanged)
         edit:SetScript("OnEditFocusGained", function() edit:HighlightText() end)
         edit:SetScript("OnEscapePressed", function() f:Hide() Addon.Calendar.background:Hide() end)
         edit:Disable()
-
         edit:SetScript("OnEnter", function()
+
             if not InCombatLockdown() then
                 edit:Enable()
             end
         end)
+
         edit:SetScript("OnLeave", function() edit:HighlightText(0, 0) edit:Disable() end)
-
         self.export = edit
-
         t:SetScrollChild(edit)
-
         t:Hide()
     end
 end

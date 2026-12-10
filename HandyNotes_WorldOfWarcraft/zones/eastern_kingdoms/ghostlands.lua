@@ -1,17 +1,11 @@
-
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local L = ns.locale
-
 local Rare = ns.node.Rare
 local Safari = ns.node.Safari
-
 local Transmog = ns.reward.Transmog
-
 local POI = ns.poi.POI
-
 local map = ns.Map({id = 95, settings = true})
-
 local Whitherlimb = Class('whitherlimb', Rare, {
     id = 22062,
     fgroup = 'whitherlimb',
@@ -22,9 +16,7 @@ local Whitherlimb = Class('whitherlimb', Rare, {
     },
     pois = {POI({40344988, 29268891, 35788914})}
 })
-
 map.nodes[34314754] = Whitherlimb()
-
 map.nodes[44003860] = Safari.Larva({
     pois = {
         POI({
@@ -38,7 +30,6 @@ map.nodes[44003860] = Safari.Larva({
         })
     }
 })
-
 map.nodes[39203680] = Safari.Maggot({
     pois = {
         POI({
@@ -51,7 +42,6 @@ map.nodes[39203680] = Safari.Maggot({
         })
     }
 })
-
 map.nodes[28403360] = Safari.SmallFrog({
     pois = {
         POI({
@@ -60,9 +50,7 @@ map.nodes[28403360] = Safari.SmallFrog({
         })
     }
 })
-
 map.nodes[51405020] = Safari.Snake({pois = {POI({76200760, 76204360})}})
-
 map.nodes[14604640] = Safari.SpiritCrab({
     pois = {
         POI({
@@ -86,7 +74,6 @@ map.nodes[14604640] = Safari.SpiritCrab({
         })
     }
 })
-
 map.nodes[69401580] = Safari.Toad({
     pois = {
         POI({

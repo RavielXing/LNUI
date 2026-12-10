@@ -2,9 +2,7 @@ local _, MDT = ...
 local L = MDT.L
 local UI = MDT.UI
 local Theme, Fonts = UI.Theme, UI.Fonts
-
 local ROW_HEIGHT = 22
-
 local RouteRow = {}
 
 function RouteRow:OnCreate()
@@ -41,24 +39,30 @@ function RouteRow:Bind(item)
   local hasAuthor = item.author ~= nil and item.author ~= ""
   self.kitAuthor:SetShown(hasAuthor)
   self.kitSlash:SetShown(hasAuthor)
+
   if hasAuthor then
     Fonts.SetUserText(self.kitAuthor, item.author, "body")
     Theme.Bind(self.kitAuthor, item.authorColor or "text.secondary")
   end
+
   Fonts.SetUserText(self.kitName, item.name, "body")
   Theme.Bind(self.kitName, item.isCurrent and "text.normal" or "text.secondary")
   self.kitName:ClearAllPoints()
+
   if hasAuthor then
     self.kitName:SetPoint("LEFT", self.kitSlash, "RIGHT", Theme.Space("xs"), 0)
   else
     self.kitName:SetPoint("LEFT", self.kitHandle, "RIGHT", Theme.Space("xs"), 0)
   end
+
   self.kitLive:SetShown(item.isLive)
+
   if item.isLive then
     self.kitName:SetPoint("RIGHT", self.kitLive, "LEFT", -Theme.Space("sm"), 0)
   else
     self.kitName:SetPoint("RIGHT", self, "RIGHT", -Theme.Space("md"), 0)
   end
+
   self.kitCurrent:SetShown(item.isCurrent)
   self.kitMarker:SetShown(item.isCurrent)
 end
@@ -66,5 +70,4 @@ end
 MDT.RouteListKinds = {
   route = { height = ROW_HEIGHT, mixin = RouteRow, handle = { tooltip = L["Drag to reorder"] } },
 }
-
 MDT.RouteListRowHeight = ROW_HEIGHT

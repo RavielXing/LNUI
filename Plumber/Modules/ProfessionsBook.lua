@@ -1,9 +1,7 @@
-
 local _, addon = ...
 local L = addon.L
 local API = addon.API;
 local GameTooltipManager = addon.GameTooltipManager:GetSpellManager();
-
 local GetProfessions = GetProfessions;
 local GetProfessionInfo = GetProfessionInfo;
 local C_ProfSpecs = C_ProfSpecs;
@@ -20,22 +18,21 @@ local GetTreeNodes = C_Traits.GetTreeNodes;
 local CanPurchaseRank = C_Traits.CanPurchaseRank;
 local GetAllProfessionTradeSkillLines = C_TradeSkillUI.GetAllProfessionTradeSkillLines;
 local GetProfessionInfoBySkillLineID = C_TradeSkillUI.GetProfessionInfoBySkillLineID;
-
 local EL = CreateFrame("Frame");
-
 local Debug = {};
 
 local function GetPrimaryProfessionID(index)
 	local prof = select(index, GetProfessions());
+
 	if prof then
 		local subcateogryName = select(11, GetProfessionInfo(prof));
 		if not subcateogryName or subcateogryName == "" then return; end
-
 		local info;
 		local skillLines = GetAllProfessionTradeSkillLines();
 
 		for i, skillLine in ipairs(skillLines) do
 			info = GetProfessionInfoBySkillLineID(skillLine)
+
 			if info and info.professionName == subcateogryName then
 				return skillLine, info.professionName;
 			end
@@ -44,12 +41,12 @@ local function GetPrimaryProfessionID(index)
 end
 
 local function GetNodeRanks(configID, nodeInfo, nodeID)
-
 	local unlockNodeEntry = GetUnlockEntryForPath(nodeID);
 	local nodeEntryInfo = GetEntryInfo(configID, unlockNodeEntry);
 	local numUnlockPoints = nodeEntryInfo and nodeEntryInfo.maxRanks or 0;
 	local currRank = (nodeInfo.currentRank > 0) and (nodeInfo.currentRank - numUnlockPoints) or nodeInfo.currentRank;
 	local maxRank = nodeInfo.maxRanks - numUnlockPoints;
+
 	return currRank, maxRank;
 end
 
@@ -68,12 +65,15 @@ local function GetProfessionUnspentPoints(index)
 		for treeOrder, treeID in ipairs(tabTreeIDs) do
 			tabInfo = GetTabInfo(treeID);
 			tabSpendCurrency = GetSpendCurrencyForPath(tabInfo.rootNodeID);
+
 			if not (tabCurrencyCount[tabSpendCurrency]) then
 				treeCurrencyInfo = GetTreeCurrencyInfo(configID, treeID, excludeStagedChangesForCurrencies);
 				treeCurrencyInfoMap = {};
+
 				for _, treeCurrency in ipairs(treeCurrencyInfo) do
 					treeCurrencyInfoMap[treeCurrency.traitCurrencyID] = treeCurrency;
 				end
+
 				currencyInfo = treeCurrencyInfoMap[tabSpendCurrency];
 				currencyCount = currencyInfo and currencyInfo.quantity or 0;
 				tabCurrencyCount[tabSpendCurrency] = currencyCount;
@@ -90,16 +90,16 @@ local function GetProfessionUnspentPoints(index)
 
 			for _, nodeID in ipairs(nodeIDs) do
 				nodeInfo = GetNodeInfo(configID, nodeID);
+
 				if nodeInfo and nodeInfo.isVisible then
 					activeEntryID = nodeInfo.activeEntry and nodeInfo.activeEntry.entryID or nil;
+
 					if CanPurchaseRank(configID, nodeID, activeEntryID) then
 						canPurchased = canPurchased + 1;
 						anyPurchasableNode = true;
 					end
-
 				end
 			end
-
 		end
 	end
 
@@ -111,11 +111,14 @@ end
 local PointsDisplayMixin = {};
 do
 	function PointsDisplayMixin:SetPoints(points)
+
 		if points and points > 0 and EL.enabled then
 			self.points = points;
+
 			if points > 99 then
 				points = "99+";
 			end
+
 			self.Text:SetText(points);
 			self:Show();
 		else
@@ -139,19 +142,15 @@ do
 
 	function PointsDisplayMixin:OnLoad()
 		self.OnLoad = nil;
-
 		self:SetSize(24, 24);
-
 		self.Background = self:CreateTexture(nil, "ARTWORK");
 		self.Background:SetSize(30, 24);
 		self.Background:SetPoint("CENTER", self, "CENTER", 0, 0);
 		self.Background:SetTexture("Interface/AddOns/Plumber/Art/Delves/Delves-Scenario");
 		self.Background:SetTexCoord(0, 60/256, 0, 48/256);
-
 		self.Text = self:CreateFontString(nil, "OVERLAY", "TextStatusBarText");
 		self.Text:SetJustifyH("CENTER");
 		self.Text:SetPoint("CENTER", self, "CENTER", 0, 0);
-
 		self:SetScript("OnEnter", self.OnEnter);
 		self:SetScript("OnLeave", self.OnLeave);
 	end
@@ -170,6 +169,7 @@ end
 
 function EL:OnUpdate(elapse)
 	self.t = self.t + elapse;
+
 	if self.t > 1.0 then
 		self.t = 0;
 		self:SetScript("OnUpdate", nil);
@@ -191,23 +191,27 @@ function EL:CreateWidgets()
 
 	if not self.widgets then
 		local BlizFrame = ProfessionsBookFrame;
+
 		if BlizFrame then
 			for i = 1, 2 do
 				local widget = CreateFrame("Frame", nil, BlizFrame);
 				API.Mixin(widget, PointsDisplayMixin);
 				widget:OnLoad();
 				widget:Hide();
-				local buttonName = string.format("PrimaryProfession%dSpellButtonBottom", i);
-				local parent = _G[buttonName];
+				local buttonKey = string.format("ProfessionsBookFrame.ProfessionsContentFrame.PrimaryProfession%s.SpellButton1", i);
+				local parent = API.GetGlobalObject(buttonKey);
+
 				if parent then
 					widget:SetPoint("RIGHT", parent, "TOPLEFT", 5, -6);
 					widget:SetFrameLevel(parent:GetFrameLevel() + 2);
 				else
-					Debug[buttonName] = false;
+					Debug[buttonKey] = false;
 				end
+
 				if not self.widgets then
 					self.widgets = {};
 				end
+
 				self.widgets[i] = widget;
 			end
 		end
@@ -215,6 +219,7 @@ function EL:CreateWidgets()
 end
 
 function EL:ListenEvents(state)
+
 	if state then
 		self:RegisterEvent("TRAIT_TREE_CURRENCY_INFO_UPDATED");
 		self:RegisterEvent("TRAIT_CONFIG_UPDATED");
@@ -229,10 +234,11 @@ function EL:ListenEvents(state)
 end
 
 local function ProfessionsBookFrame_OnLoaded(ProfessionsBookFrame)
+
 	if not EL.initialized then
 		EL.initialized = true;
-
 		ProfessionsBookFrame:HookScript("OnShow", function()
+
 			if EL.enabled then
 				EL:ListenEvents(true);
 				EL:UpdateCurrency();
@@ -256,6 +262,7 @@ local function ProfessionsBookFrame_OnLoaded(ProfessionsBookFrame)
 end
 
 function EL:EnableModule(state)
+
 	if state then
 		if self.enabled then return; end
 		self.enabled = true;
@@ -263,15 +270,16 @@ function EL:EnableModule(state)
 	elseif self.enabled then
 		self.enabled = false;
 		self:ListenEvents(false)
+
 		if self.widgets then
 			for _, widget in ipairs(self.widgets) do
 				widget:Hide();
 			end
 		end
+
 		addon.BlizzardFrameUtil:RemoveFrameModifier("ProfessionsBookFrame", ProfessionsBookFrame_OnLoaded);
 	end
 end
-
 do
 	local function EnableModule(state)
 		EL:EnableModule(state);
@@ -289,10 +297,8 @@ do
 			"Profession",
 		},
 	};
-
 	addon.ControlCenter:AddModule(moduleData);
 end
-
 do
 	local function PlumberDebug()
 		local n = 0;
@@ -304,6 +310,7 @@ do
 
 		for i = 1, 2 do
 			local points, id, name = GetProfessionUnspentPoints(i);
+
 			if id then
 				Print(string.format("%s (%s)  Unspent Knowledge: %s", name, id, points));
 			else
@@ -328,15 +335,13 @@ do
 			end
 		end
 	end
-
 end
-
 do
 	local SubModule = GameTooltipManager:CreateSubModule("TooltipProfessionKnowledge", true);
 
 	function SubModule:ProcessData(tooltip, spellID)
-		if self.enabled then
 
+		if self.enabled then
 			if self.isDirty then
 				self:UpdateProfessionInfo();
 			end
@@ -345,6 +350,7 @@ do
 				if not self.unspentPoints1 then
 					self.unspentPoints1 = GetProfessionUnspentPoints(1) or 0;
 				end
+
 				if self.unspentPoints1 > 0 then
 					tooltip:AddLine(" ");
 					tooltip:AddLine(L["Available Knowledge Format"]:format(self.unspentPoints1), 1, 0.82, 0, true);
@@ -353,6 +359,7 @@ do
 				if not self.unspentPoints2 then
 					self.unspentPoints2 = GetProfessionUnspentPoints(2) or 0;
 				end
+
 				if self.unspentPoints2 > 0 then
 					tooltip:AddLine(" ");
 					tooltip:AddLine(L["Available Knowledge Format"]:format(self.unspentPoints2), 1, 0.82, 0, true);
@@ -366,6 +373,7 @@ do
 	end
 
 	function SubModule:OnEnabledStateChanged(enabled)
+
 		if enabled then
 			self:SetScript("OnEvent", self.OnEvent);
 			self:UpdateProfessionInfo();
@@ -384,16 +392,18 @@ do
 
 		for i = 1, 2 do
 			local info = API.GetProfessionSpellInfo(i);
+
 			if info and info.spellID then
 				local tbl = self["prof"..i.."Spells"];
+
 				if not tbl then
 					tbl = {};
 					self["prof"..i.."Spells"] = tbl;
 				end
+
 				tbl[info.spellID] = true;
 
 				if info.skillLine == 202 then
-
 					tbl[20219] = true;
 					tbl[20222] = true;
 				end
@@ -406,6 +416,7 @@ do
 	end
 
 	function SubModule:OnEvent(event, ...)
+
 		if event == "SKILL_LINES_CHANGED" then
 			self.isDirty = true;
 			self:UnregisterEvent(event);
@@ -418,6 +429,7 @@ do
 	end
 
 	local function EnableModule(state)
+
 		if state then
 			SubModule:SetEnabled(true);
 			GameTooltipManager:AddSubModule(SubModule);
@@ -438,6 +450,5 @@ do
 			"Profession",
 		},
 	};
-
 	addon.ControlCenter:AddModule(moduleData);
 end

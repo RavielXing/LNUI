@@ -1,18 +1,12 @@
-
 local ADDON_NAME, ns = ...
 local L = ns.locale
 local Map = ns.Map
-
 local Rare = ns.node.Rare
 local Safari = ns.node.Safari
-
 local Transmog = ns.reward.Transmog
-
 local Path = ns.poi.Path
 local POI = ns.poi.POI
-
 local map = Map({id = 76, settings = true})
-
 map.nodes[62607840] = Rare({
     id = 6650,
     rewards = {
@@ -26,7 +20,6 @@ map.nodes[62607840] = Rare({
         }), Path({62197710, 62607657, 61917750})
     }
 })
-
 map.nodes[48768382] = ns.node.AnniversaryBoss({
     id = 121820,
     quest = 47462,
@@ -43,7 +36,6 @@ map.nodes[48768382] = ns.node.AnniversaryBoss({
         Transmog({item = 150421, slot = L['2h_sword']})
     }
 })
-
 map.nodes[42007580] = Safari.RabidNutVarmint5000({
     pois = {
         POI({
@@ -54,7 +46,6 @@ map.nodes[42007580] = Safari.RabidNutVarmint5000({
         })
     }
 })
-
 map.nodes[67001820] = Safari.Roach({
     pois = {
         POI({
@@ -63,7 +54,6 @@ map.nodes[67001820] = Safari.Roach({
         })
     }
 })
-
 map.nodes[41607520] = Safari.RoboChick({
     pois = {
         POI({
@@ -73,7 +63,6 @@ map.nodes[41607520] = Safari.RoboChick({
         })
     }
 })
-
 map.nodes[34602300] = Safari.ShoreCrab({
     pois = {
         POI({
@@ -92,7 +81,6 @@ map.nodes[34602300] = Safari.ShoreCrab({
         })
     }
 })
-
 map.nodes[41007040] = Safari.Skunk({
     pois = {
         POI({
@@ -106,7 +94,6 @@ map.nodes[41007040] = Safari.Skunk({
         })
     }
 })
-
 map.nodes[67201800] = Safari.Spider({
     pois = {
         POI({
@@ -115,7 +102,6 @@ map.nodes[67201800] = Safari.Spider({
         })
     }
 })
-
 map.nodes[29606840] = Safari.Squirrel({
     pois = {
         POI({
@@ -127,7 +113,6 @@ map.nodes[29606840] = Safari.Squirrel({
         })
     }
 })
-
 map.nodes[42204940] = Safari.TurquoiseTurtle({
     pois = {
         POI({
@@ -148,7 +133,6 @@ map.nodes[42204940] = Safari.TurquoiseTurtle({
         })
     }
 })
-
 map.nodes[69201660] = Safari.TwilightBeetle({
     pois = {
         POI({
@@ -158,7 +142,6 @@ map.nodes[69201660] = Safari.TwilightBeetle({
         })
     }
 })
-
 map.nodes[66001440] = Safari.TwilightSpider({
     pois = {
         POI({

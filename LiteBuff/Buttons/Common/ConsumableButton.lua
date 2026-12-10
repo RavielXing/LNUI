@@ -15,10 +15,12 @@ function addon.CreateConsumableWheelButton(key, title, allEntries, onUpdateEntry
         Ids = EntryIds,
         OnUpdate = function(btn, entry, itemID)
             btn.currentItemID = itemID
+
             if onUpdateEntry then
                 onUpdateEntry(btn, entry)
             end
         end,
+
         OnClickTooltip = ClickTooltip,
         OnTooltip = onTooltip,
     })

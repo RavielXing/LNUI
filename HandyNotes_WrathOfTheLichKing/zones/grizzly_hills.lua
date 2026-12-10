@@ -1,22 +1,16 @@
-
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local Map = ns.Map
 local L = ns.locale
-
 local Rare = ns.node.Rare
 local Safari = ns.node.Safari
 local Squirrel = ns.node.Squirrel
-
 local Achievement = ns.reward.Achievement
 local Transmog = ns.reward.Transmog
-
 local Circle = ns.poi.Circle
 local Path = ns.poi.Path
 local POI = ns.poi.POI
-
 local map = Map({id = 116, settings = true})
-
 local SeethingHate = Class('seethinghate', Rare, {
     id = 32429,
     fgroup = 'seethinghate',
@@ -26,7 +20,6 @@ local SeethingHate = Class('seethinghate', Rare, {
     },
     pois = {POI({40485098, 39654877, 38334966, 28174545, 26524685})}
 })
-
 map.nodes[39454965] = SeethingHate({
     pois = {Path({Circle({origin = 39454965, radius = 1.5})})}
 })
@@ -36,7 +29,6 @@ map.nodes[34204945] = SeethingHate({
 map.nodes[27104605] = SeethingHate({
     pois = {Path({Circle({origin = 27104605, radius = 1})})}
 })
-
 map.nodes[20205620] = Rare({
     id = 32422,
     rewards = {
@@ -57,7 +49,6 @@ map.nodes[20205620] = Rare({
         })
     }
 })
-
 map.nodes[65003000] = Rare({
     id = 32438,
     rewards = {
@@ -76,22 +67,18 @@ map.nodes[65003000] = Rare({
             })
     }
 })
-
 map.nodes[31005580] = Rare({
     id = 38453,
     rewards = Transmog({item = 51958, type = L['leather']})
 })
-
 map.nodes[32205480] = Squirrel({
     id = 31889,
     rewards = {Achievement({id = 2557, criteria = 6})}
 })
-
 map.nodes[57553532] = Squirrel({
     id = 31890,
     rewards = {Achievement({id = 2557, criteria = 9})}
 })
-
 map.nodes[28403760] = Safari.GrizzlySquirrel({
     pois = {
         POI({
@@ -108,7 +95,6 @@ map.nodes[28403760] = Safari.GrizzlySquirrel({
         })
     }
 })
-
 map.nodes[56803560] = Safari.ImperialEagleChick({
     pois = {
         POI({
@@ -130,7 +116,6 @@ map.nodes[56803560] = Safari.ImperialEagleChick({
         })
     }
 })
-
 map.nodes[31606740] = Safari.MountainSkunk({
     pois = {POI({14605320, 22807380, 31606740, 38805480, 40803220, 47203000})}
 })

@@ -1,25 +1,21 @@
----@class addonTableBaganator
 local addonTable = select(2, ...)
 BaganatorCategoryViewBankViewWarbandViewMixin = CreateFromMixins(BaganatorItemViewCommonBankViewWarbandViewMixin)
 
 function BaganatorCategoryViewBankViewWarbandViewMixin:OnLoad()
   BaganatorItemViewCommonBankViewWarbandViewMixin.OnLoad(self)
-
   self.Container.Layouts = {}
   self.LiveLayouts = {}
   self.CachedLayouts = {}
-
   self.LayoutManager = CreateFrame("Frame", nil, self)
   Mixin(self.LayoutManager, addonTable.CategoryViews.BagLayoutMixin)
   self.LayoutManager:OnLoad()
   self.location = "warband_bank"
-
   self:RegisterEvent("CURSOR_CHANGED")
   self:RegisterEvent("MODIFIER_STATE_CHANGED")
-
   addonTable.CallbackRegistry:RegisterCallback("CategoryAddItemStart", function(_, fromCategory, itemID, itemLink, addedDirectly)
     self.addToCategoryMode = fromCategory
     self.addedToFromCategory = addedDirectly == true
+
     if self:IsVisible() and addonTable.CategoryViews.Utilities.GetAddButtonsState() then
       self.refreshState[addonTable.Constants.RefreshReason.Layout] = true
       self:GetParent():UpdateView()
@@ -28,8 +24,10 @@ function BaganatorCategoryViewBankViewWarbandViewMixin:OnLoad()
 end
 
 function BaganatorCategoryViewBankViewWarbandViewMixin:OnEvent(eventName, ...)
+
   if eventName == "CURSOR_CHANGED" and self.addToCategoryMode and not C_Cursor.GetCursorItem() then
     self.addToCategoryMode = nil
+
     if self:IsVisible() then
       self.refreshState[addonTable.Constants.RefreshReason.Layout] = true
       self:GetParent():UpdateView()
@@ -44,13 +42,16 @@ end
 
 function BaganatorCategoryViewBankViewWarbandViewMixin:GetSearchMatches()
   local matches = {}
+
   for _, layouts in ipairs(self.LiveLayouts) do
     tAppendAll(matches, layouts.SearchMonitor:GetMatches())
   end
+
   return matches
 end
 
 function BaganatorCategoryViewBankViewWarbandViewMixin:TransferCategory(sourceKey)
+
   if not self.isLive then
     return
   end
@@ -59,21 +60,26 @@ function BaganatorCategoryViewBankViewWarbandViewMixin:TransferCategory(sourceKe
 end
 
 function BaganatorCategoryViewBankViewWarbandViewMixin:TransferSection(tree)
+
   if not self.isLive then
     return
   end
 
   self:RemoveSearchMatches(function()
     local matches = {}
+
     for _, layout in ipairs(self:GetActiveLayouts()) do
       if layout.type == "category" then
         local rootMatch = true
+
         for index, label in ipairs(tree) do
           rootMatch = layout.section[index] == label
+
           if not rootMatch then
             break
           end
         end
+
         if rootMatch then
           tAppendAll(matches, layout.SearchMonitor:GetMatches())
         end
@@ -89,7 +95,6 @@ function BaganatorCategoryViewBankViewWarbandViewMixin:GetActiveLayouts()
 end
 
 function BaganatorCategoryViewBankViewWarbandViewMixin:NotifyBagUpdate(updatedBags)
-  --self.LayoutManager:NotifyBagUpdate(updatedBags.bags)
 end
 
 function BaganatorCategoryViewBankViewWarbandViewMixin:ShowTab(tabIndex, isLive)
@@ -100,7 +105,6 @@ function BaganatorCategoryViewBankViewWarbandViewMixin:ShowTab(tabIndex, isLive)
   end
 
   local sideSpacing, topSpacing = addonTable.Utilities.GetSpacing()
-
   self.isGrouping = not self.isLive and addonTable.Config.Get(addonTable.Config.Options.CATEGORY_ITEM_GROUPING)
   self.splitStacksDueToTransfer = self.isLive
 
@@ -111,6 +115,7 @@ function BaganatorCategoryViewBankViewWarbandViewMixin:ShowTab(tabIndex, isLive)
   local warbandData = Syndicator.API.GetWarband(1)
   local bagData, bagTypes, bagIndexes = {}, {}, nil
   local bagWidth = addonTable.Config.Get(addonTable.Config.Options.WARBAND_BANK_VIEW_WIDTH)
+
   if self.currentTab > 0 then
     table.insert(bagData, warbandData.bank[tabIndex].slots)
     table.insert(bagTypes, 0)
@@ -120,26 +125,27 @@ function BaganatorCategoryViewBankViewWarbandViewMixin:ShowTab(tabIndex, isLive)
       table.insert(bagData, tab.slots)
       table.insert(bagTypes, 0)
     end
+
     bagWidth = bagWidth * 2
     bagIndexes = Syndicator.Constants.AllWarbandIndexes
   end
+
   self.LayoutManager:Layout(bagData, bagWidth, bagTypes, bagIndexes, sideSpacing, topSpacing, function(maxWidth, maxHeight)
     self.Container:SetSize(
       math.max(addonTable.CategoryViews.Utilities.GetMinWidth(bagWidth), self:GetButtonsWidth(sideSpacing), maxWidth),
       maxHeight
     )
-    self:OnFinished()
 
+    self:OnFinished()
     local searchText = self:GetParent().SearchWidget.SearchBox:GetText()
+
     if self.searchToApply then
       self.searchToApply = false
       self:ApplySearch(searchText)
     end
 
     self.refreshState = {}
-
     addonTable.CallbackRegistry:TriggerEvent("ViewComplete")
-
     self:GetParent():OnTabFinished()
   end)
 end

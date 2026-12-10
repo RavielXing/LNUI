@@ -1,6 +1,5 @@
 local _, MDT = ...
 local L = MDT.L
-
 local tinsert, tremove, tonumber, pairs = table.insert, table.remove, tonumber, pairs
 local defaultSavedVars = MDT:GetDefaultSavedVariables()
 local db
@@ -30,6 +29,7 @@ function MDT:GetCurrentRouteAuthor()
   local _, _, classIdx = UnitClass("player")
   if not name or not classIdx then return end
   if not realm or realm == "" then realm = GetRealmName and GetRealmName() or "" end
+
   return {
     name = name,
     realm = realm,
@@ -38,10 +38,13 @@ function MDT:GetCurrentRouteAuthor()
 end
 
 function MDT:EnsurePresetCreatedBy(preset, force)
+
   if preset.text == L["Default"] then
     preset.createdBy = nil
+
     return
   end
+
   if not force and type(preset.createdBy) == "table" then return end
   local author = self:GetCurrentRouteAuthor()
   if author then preset.createdBy = author end
@@ -63,26 +66,31 @@ function MDT:GetClassColoredRouteAuthorName(createdBy)
   if not classFile then return end
   local _, _, _, classHexString = GetClassColor(classFile)
   if not classHexString then return end
+
   return WrapTextInColorCode(createdBy.name, classHexString)
 end
 
 function MDT:GetPresetDropdownText(preset)
   local text = preset.text or ""
   local authorName = self:GetClassColoredRouteAuthorName(preset.createdBy)
+
   if authorName then
     return authorName.." - "..text
   end
+
   return text
 end
 
 function MDT:GetCurrentPreset()
   initializeDB()
+
   return db.presets[db.currentDungeonIdx][db.currentPreset[db.currentDungeonIdx]]
 end
 
 function MDT:GetCurrentLivePreset()
   initializeDB()
   if not self.livePresetUID then return end
+
   if self.liveUpdateFrameOpen then
     for fullName, cachedPreset in pairs(self.transmissionCache) do
       if cachedPreset.uid == self.livePresetUID then
@@ -90,6 +98,7 @@ function MDT:GetCurrentLivePreset()
       end
     end
   end
+
   for dungeonIdx, presets in pairs(db.presets) do
     for presetIdx, preset in pairs(presets) do
       if preset.uid and preset.uid == self.livePresetUID then
@@ -101,7 +110,6 @@ end
 
 function MDT:ReturnToLivePreset()
   local preset, presetIdx = self:GetCurrentLivePreset()
-
   self:UpdateToDungeon(preset.value.currentDungeonIdx, true)
   db.currentPreset[db.currentDungeonIdx] = presetIdx
   self:UpdateMap()
@@ -115,12 +123,12 @@ function MDT:SetLivePreset()
     self:LiveSession_SendPreset(preset)
     self:RefreshSidebar()
   end
+
   MDT:CheckPresetSize(callback)
 end
 
 function MDT:NormalizeCurrentPreset()
   initializeDB()
-
   local seasonList = MDT:GetSeasonList()
   if db.alwaysOverwriteRoutesByUID == nil then db.alwaysOverwriteRoutesByUID = false end
   db.selectedDungeonList = db.selectedDungeonList or defaultSavedVars.global.selectedDungeonList
@@ -129,7 +137,9 @@ function MDT:NormalizeCurrentPreset()
     db.currentDungeonIdx = defaultSavedVars.global.currentDungeonIdx
     db.selectedDungeonList = defaultSavedVars.global.selectedDungeonList
   end
+
   local preset = MDT:GetCurrentPreset()
+
   if preset.value == 0 then
     db.presets[db.currentDungeonIdx] = {
       [1] = {
@@ -143,17 +153,21 @@ function MDT:NormalizeCurrentPreset()
     db.currentPreset[db.currentDungeonIdx] = 1
     preset = MDT:GetCurrentPreset()
   end
+
   if preset.objects then
     local isValid = true
+
     for _, obj in pairs(preset.objects) do
       if type(obj) ~= "table" then
         isValid = false
       end
     end
+
     if not isValid then
       preset.objects = nil
     end
   end
+
   preset.week = nil
   db.currentPreset[db.currentDungeonIdx] = db.currentPreset[db.currentDungeonIdx] or 1
   db.presets[db.currentDungeonIdx][db.currentPreset[db.currentDungeonIdx]].value.currentDungeonIdx = db.currentDungeonIdx
@@ -168,6 +182,7 @@ function MDT:NormalizeCurrentPreset()
   end
 
   local sublevel = MDT:GetCurrentSubLevel()
+
   if not MDT.dungeonMaps[db.currentDungeonIdx][sublevel] then
     db.presets[db.currentDungeonIdx][db.currentPreset[db.currentDungeonIdx]].value.currentSublevel = 1
   end
@@ -176,19 +191,20 @@ function MDT:NormalizeCurrentPreset()
     preset.value.pulls = {}
   else
     for pullIdx, pull in pairs(preset.value.pulls) do
-
       if pullIdx == 0 or pullIdx > #preset.value.pulls then
         preset.value.pulls[pullIdx] = nil
       end
 
       for enemyIdx, clones in pairs(pull) do
         local assignmentIdx = 1
+
         if type(clones) == "table" then
           for actualIndex, cloneIdx in pairs(clones) do
             if actualIndex ~= assignmentIdx then
               clones[assignmentIdx] = cloneIdx
               clones[actualIndex] = nil
             end
+
             assignmentIdx = assignmentIdx + 1
           end
         end
@@ -213,11 +229,9 @@ function MDT:NormalizeCurrentPreset()
   for pullIdx, pull in pairs(preset.value.pulls) do
     for enemyIdx, clones in pairs(pull) do
       if tonumber(enemyIdx) then
-
         if not MDT.dungeonEnemies[db.currentDungeonIdx][enemyIdx] then
           pull[enemyIdx] = nil
         else
-
           for k, v in pairs(clones) do
             if not MDT.dungeonEnemies[db.currentDungeonIdx][enemyIdx]["clones"][v] then
               clones[k] = nil
@@ -226,15 +240,17 @@ function MDT:NormalizeCurrentPreset()
         end
       end
     end
+
     pull["color"] = pull["color"] or "228b22"
   end
 
   preset.difficulty = preset.difficulty or db.currentDifficulty
-
   local maxSublevel = -1
+
   for _, _ in pairs(MDT.dungeonMaps[db.currentDungeonIdx]) do
     maxSublevel = maxSublevel + 1
   end
+
   if preset.value.currentSublevel > maxSublevel then preset.value.currentSublevel = maxSublevel end
 end
 
@@ -252,28 +268,34 @@ end
 
 function MDT:DeletePresets(doomed)
   initializeDB()
+
   for dungeonIdx, presets in pairs(db.presets) do
     local function deletes(index)
       local preset = presets[index]
+
       return index > 1 and doomed[preset] and preset.value ~= 0
         and not (MDT.liveSessionActive and preset.uid and preset.uid == MDT.livePresetUID)
     end
+
     local shown = db.currentPreset[dungeonIdx] or 1
     while deletes(shown) do shown = shown - 1 end
     local shownPreset = presets[shown]
     local deleted = false
+
     for index = #presets, 2, -1 do
       if deletes(index) then
         tremove(presets, index)
         deleted = true
       end
     end
+
     if deleted then
       for index, preset in ipairs(presets) do
         if preset == shownPreset then db.currentPreset[dungeonIdx] = index end
       end
     end
   end
+
   MDT:UpdateMap()
 end
 
@@ -287,9 +309,11 @@ function MDT:ReorderPresets(order)
   for i, index in ipairs(order) do slots[i], moved[i] = index, presets[index] end
   table.sort(slots)
   for i, slot in ipairs(slots) do presets[slot] = moved[i] end
+
   for index, preset in ipairs(presets) do
     if preset == shown then db.currentPreset[dungeonIdx] = index end
   end
+
   MDT:RefreshSidebar()
 end
 
@@ -297,7 +321,6 @@ function MDT:ClearPreset(preset, silent)
   if preset == self:GetCurrentPreset() then silent = false end
   table.wipe(preset.value.pulls)
   preset.value.currentPull = 1
-
   self:EnsureDBTables()
   if not silent then self:UpdateMap() end
   MDT:ColorPull()
@@ -306,13 +329,16 @@ end
 function MDT:AddPreset(dungeonIdx, preset, index)
   initializeDB()
   local presets = db.presets[dungeonIdx]
+
   if not index then
     local last = presets[#presets]
     index = db.newRoutesOnTop and 2 or last and last.value == 0 and #presets or #presets + 1
   end
+
   tinsert(presets, index, preset)
   local shown = db.currentPreset[dungeonIdx]
   if shown and shown >= index then db.currentPreset[dungeonIdx] = shown + 1 end
+
   return index
 end
 
@@ -321,6 +347,7 @@ function MDT:CreateNewPreset(name, startingPointIdx)
   if not MDT:SanitizePresetName(name) then return end
   local dungeonIdx = db.currentDungeonIdx
   local preset
+
   if startingPointIdx and startingPointIdx > 0 then
     preset = CopyTable(db.presets[dungeonIdx][startingPointIdx])
     preset.text = name
@@ -344,10 +371,12 @@ function MDT:SanitizePresetName(text)
   else
     local duplicate = false
     local countPresets = 0
+
     for k, v in pairs(db.presets[db.currentDungeonIdx]) do
       countPresets = countPresets + 1
       if v.text == text then duplicate = true end
     end
+
     return not duplicate and text or false
   end
 end
@@ -363,6 +392,7 @@ function MDT:IsRouteShapeValid(preset)
   if not preset.value.currentSublevel then return false end
   if not preset.value.pulls then return false end
   if type(preset.value.pulls) ~= "table" then return false end
+
   return true
 end
 
@@ -372,24 +402,27 @@ function MDT:ValidateImportPreset(preset, allowKnownDungeon)
       not (allowKnownDungeon and MDT.knownDungeons and MDT.knownDungeons[preset.value.currentDungeonIdx]) then
     return false
   end
+
   return true
 end
 
 function MDT:ImportPreset(preset, fromLiveSession)
   initializeDB()
+
   if not MDT:AreFramesInitialized() then
     MDT:RunAfterFramesInitialized(function()
       MDT:ImportPreset(preset, fromLiveSession)
     end)
+
     return
   end
 
   MDT:SetDungeonList(nil, preset.value.currentDungeonIdx)
   MDT:UpdateDungeonDropDown()
   MDT:UpdateToDungeon(preset.value.currentDungeonIdx, true)
-
   local updateIndex
   local duplicatePreset
+
   for k, v in pairs(db.presets[db.currentDungeonIdx]) do
     if preset.uid and v.uid and v.uid == preset.uid then
       updateIndex = k
@@ -401,8 +434,10 @@ function MDT:ImportPreset(preset, fromLiveSession)
   local finishImport = function()
     self:UpdateMap()
     self.liveUpdateFrameOpen = nil
+
     if fromLiveSession then
       self.main_frame.SendingStatusBar:Hide()
+
       if self.main_frame.LoadingSpinner then
         self.main_frame.LoadingSpinner:Hide()
         self.main_frame.LoadingSpinner.Anim:Stop()
@@ -411,6 +446,7 @@ function MDT:ImportPreset(preset, fromLiveSession)
   end
 
   local dungeonIdx = db.currentDungeonIdx
+
   local function returnToDungeon()
     if db.currentDungeonIdx == dungeonIdx then return end
     MDT:SetDungeonList(nil, dungeonIdx)
@@ -419,17 +455,20 @@ function MDT:ImportPreset(preset, fromLiveSession)
   end
 
   local copyCallback
-
   local updateCallback = function()
     returnToDungeon()
     local presets = db.presets[dungeonIdx]
+
     if presets[updateIndex] ~= duplicatePreset then
       updateIndex = nil
+
       for index, existing in ipairs(presets) do
         if existing == duplicatePreset then updateIndex = index end
       end
+
       if not updateIndex then return copyCallback(true) end
     end
+
     presets[updateIndex] = preset
     db.currentPreset[dungeonIdx] = updateIndex
     finishImport()
@@ -439,13 +478,16 @@ function MDT:ImportPreset(preset, fromLiveSession)
     returnToDungeon()
     local name = preset.text
     local num = 2
+
     for k, v in pairs(db.presets[db.currentDungeonIdx]) do
       if name == v.text then
         name = preset.text.." "..num
         num = num + 1
       end
     end
+
     preset.text = name
+
     if fromLiveSession then
       if not preserveUid and duplicatePreset then duplicatePreset.uid = nil end
       MDT:SetUniqueID(preset)
@@ -453,14 +495,18 @@ function MDT:ImportPreset(preset, fromLiveSession)
       if not preserveUid then preset.uid = nil end
       MDT:SetUniqueID(preset)
     end
+
     db.currentPreset[db.currentDungeonIdx] = MDT:AddPreset(db.currentDungeonIdx, preset)
     finishImport()
   end
+
   local closeCallback = function()
     self.liveUpdateFrameOpen = nil
     self:LiveSession_Disable()
+
     if fromLiveSession then
       self.main_frame.SendingStatusBar:Hide()
+
       if self.main_frame.LoadingSpinner then
         self.main_frame.LoadingSpinner:Hide()
         self.main_frame.LoadingSpinner.Anim:Stop()
@@ -471,20 +517,22 @@ function MDT:ImportPreset(preset, fromLiveSession)
   if updateIndex then
     if db.alwaysOverwriteRoutesByUID then
       updateCallback()
+
       return
     end
+
     local prompt = string.format(L["Earlier Version"], duplicatePreset.text, "\n", "", "", "")
     local checkboxCallback = function(value)
       db.alwaysOverwriteRoutesByUID = value
       self:Settings_Refresh()
     end
+
     if fromLiveSession then self.liveUpdateFrameOpen = true end
     MDT.UI.Dialogs.Confirm({
       key = "importOverwrite", width = 450, title = L["Import Preset"], text = prompt,
       confirm = { text = L["Overwrite"], onClick = updateCallback },
       alt = { text = L["Make copy"], onClick = function() copyCallback(false) end },
       checkbox = { text = L["Always overwrite matching routes on import"], value = db.alwaysOverwriteRoutesByUID, onChange = checkboxCallback },
-
       onClose = fromLiveSession and function(_, reason)
         if reason ~= "confirm" and reason ~= "alt" then closeCallback() end
       end or nil,
@@ -498,21 +546,24 @@ function MDT:SetPresetColorPaletteInfo()
   local preset = MDT:GetCurrentPreset()
   preset.colorPaletteInfo = {}
   preset.colorPaletteInfo.autoColoring = db.colorPaletteInfo.autoColoring
+
   if preset.colorPaletteInfo.autoColoring then
     preset.colorPaletteInfo.colorPaletteIdx = db.colorPaletteInfo.colorPaletteIdx
+
     if preset.colorPaletteInfo.colorPaletteIdx == 6 then
       preset.colorPaletteInfo.customPaletteValues = db.colorPaletteInfo.customPaletteValues
       preset.colorPaletteInfo.numberCustomColors = db.colorPaletteInfo.numberCustomColors
     end
   end
-
 end
 
 function MDT:GetPresetColorPaletteInfo(preset)
   preset = preset or MDT:GetCurrentPreset()
+
   if not preset.colorPaletteInfo then
     MDT:SetPresetColorPaletteInfo()
   end
+
   return preset.colorPaletteInfo
 end
 

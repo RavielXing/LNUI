@@ -1,23 +1,15 @@
 local _, Core = ...
-
 local error, type = error, type
-
 if not AssistedCombatManager then return end
-
 local GetFlipBookAnimation, GetTexCoords = Core.GetFlipBookAnimation, Core.GetTexCoords
-
 local BASE_ATLAS = "RotationHelper_Ants_Flipbook"
 local BASE_UID = "_uID_ACH"
-
 local STR_MODERN = "Modern"
-
 local TYPE_STRING = "string"
 local TYPE_TABLE = "table"
-
 local MSQ_COORDS = {0, 0.1640625, 0, 0.1640625}
 local MSQ_FRAME_SIZE = 84
 local MSQ_SIZE = 45
-
 local FlipBooks = {
 	["Circle"] = {
 		Texture = [[Interface\AddOns\Masque\Textures\Circle\AssistedCombatHighlight-Ants]],
@@ -62,6 +54,7 @@ local FlipBooks = {
 }
 
 local function FixGlitch(AnimGroup)
+
 	if AnimGroup and (not AnimGroup:IsPlaying()) then
 		AnimGroup:Play()
 		AnimGroup:Stop()
@@ -70,30 +63,22 @@ end
 
 local function Reset_AssistedCombatHighlight(Region, Button)
 	local _mcfg = Button._MSQ_CFG
-
 	Region:SetAtlas(BASE_ATLAS)
 	Region:SetSize(_mcfg:GetScaleSize(53, 53))
-
 	local AnimGroup = Region.Anim
 	local Animation = GetFlipBookAnimation(AnimGroup)
-
 	Animation:SetFlipBookFrameWidth(0)
 	Animation:SetFlipBookFrameHeight(0)
-
 	FixGlitch(AnimGroup)
-
 	_mcfg:UpdateUID(BASE_UID, true)
 end
 
 local function Skin_AssistedCombatHighlight(Region, Button, Skin)
 	local _mcfg = Button._MSQ_CFG
-
 	local Shape = _mcfg.Shape or STR_MODERN
 	local Style = FlipBooks[Shape] or FlipBooks.Modern
-
 	Region:SetTexture(Style.Texture)
 	Region:SetTexCoord(GetTexCoords(Style.TexCoords or MSQ_COORDS))
-
 	local Width = Style.Width
 	local Height = Style.Height
 
@@ -103,24 +88,18 @@ local function Skin_AssistedCombatHighlight(Region, Button, Skin)
 	end
 
 	Region:SetSize(_mcfg:GetScaleSize(Width, Height))
-
 	local AnimGroup = Region.Anim
 	local Animation = GetFlipBookAnimation(AnimGroup)
-
 	Animation:SetFlipBookFrameWidth(Style.FrameWidth or MSQ_FRAME_SIZE)
 	Animation:SetFlipBookFrameHeight(Style.FrameHeight or MSQ_FRAME_SIZE)
-
 	FixGlitch(AnimGroup)
-
 	_mcfg:UpdateUID(BASE_UID)
 end
 
 local function Update_AssistedCombatHighlight(Region, Button)
 	if not Region then return end
-
 	local _mcfg = Button._MSQ_CFG
 	local AnimGroup = Region.Anim
-
 	local Skin  = _mcfg.Skin
 	Skin = Skin and Skin.AssistedCombatHighlight
 
@@ -129,11 +108,9 @@ local function Update_AssistedCombatHighlight(Region, Button)
 			if _mcfg:NeedsUpdate(BASE_UID, true) then
 				Reset_AssistedCombatHighlight(Region, Button)
 			end
-
 		elseif _mcfg:NeedsUpdate(BASE_UID) then
 			Skin_AssistedCombatHighlight(Region, Button, Skin)
 		end
-
 	elseif _mcfg:NeedsUpdate(BASE_UID, true) then
 		Reset_AssistedCombatHighlight(Region, Button)
 	end
@@ -145,18 +122,13 @@ Core.Update_AssistedCombatHighlight = Update_AssistedCombatHighlight
 
 local function Hook_AssistedCombatHighlight(Parent, Button)
 	local Frame = Button.AssistedCombatHighlightFrame
-
 	if not Frame then return end
-
 	local _mcfg = Button._MSQ_CFG
-
 	if (not _mcfg) or (not _mcfg.Scale) then return end
-
 	Update_AssistedCombatHighlight(Frame.Flipbook, Button)
 end
 
 hooksecurefunc(AssistedCombatManager, "SetAssistedHighlightFrameShown", Hook_AssistedCombatHighlight)
-
 local API = Core.API
 
 function API:AddAssistedCombatHighlightStyle(Shape, Data)
@@ -166,12 +138,13 @@ function API:AddAssistedCombatHighlightStyle(Shape, Data)
 		if Debug then
 			error("Bad argument to API method 'AddAssistedCombatHighlightStyle'. 'Shape' must be a unique string.", 2)
 		end
-		return
 
+		return
 	elseif (type(Data) ~= TYPE_TABLE) then
 		if Debug then
 			error("Bad argument to API method 'AddAssistedCombatHighlightStyle'. 'Data' must be a table.", 2)
 		end
+
 		return
 	end
 
@@ -179,10 +152,12 @@ function API:AddAssistedCombatHighlightStyle(Shape, Data)
 end
 
 function API:GetAssistedCombatHighlightStyle(Shape)
+
 	if type(Shape) ~= TYPE_STRING then
 		if Core.Debug then
 			error("Bad argument to API method 'GetAssistedCombatHighlightStyle'. 'Shape' must be a string.", 2)
 		end
+
 		return
 	end
 
@@ -190,6 +165,7 @@ function API:GetAssistedCombatHighlightStyle(Shape)
 end
 
 function API:UpdateAssistedCombatHighlight(Button)
+
 	if type(Button) ~= TYPE_TABLE then
 		return
 	end

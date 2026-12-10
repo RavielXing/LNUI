@@ -5,21 +5,24 @@ local pairs,ipairs,next,wipe,assert,type,tinsert,select,tremove,GetTime,setmeta,
 local n2s_small,n2s_big,n2s_float,n2s_format,n2s_pad_cache={},{},{},{"%.1f","%.2f","%.3f","%.4f","%.5f",[0]="%d"},{"0","00","000","0000","00000"}
 for i=0, 100 do n2s_small[i] = tostring(i) end
 for i=0, 9 do for j=0, 9 do n2s_float[i+j/10] = format("%.1f", i+j/10) end end
-
 _empty_table = {};
 _temp_table = {};
 
 function u1copy(fromTable, toTable)
     toTable = toTable or {}
     if not fromTable then return end
+
     for k,v in pairs(fromTable) do
         toTable[k] = v;
     end
+
     return toTable;
 end
+
 copy = copy or u1copy
 
 function deepmix(targetTable, dataTable)
+
     for k, v in pairs(dataTable) do
         if type(v) == "table" and type(targetTable[k]) == "table" then
             deepmix(targetTable[k], v)
@@ -30,6 +33,7 @@ function deepmix(targetTable, dataTable)
 end
 
 function tremovedata(t, data)
+
     for i=#t,1,-1 do
         if t[i]==data then
             tremove(t, i)
@@ -38,40 +42,51 @@ function tremovedata(t, data)
 end
 
 function tinsertdata(array, data)
+
     for i=1,#array do
         if(array[i]==data) then return end
     end
+
     tinsert(array, data);
+
     return true;
 end
 
 function tcovers(table1, table2)
+
     for k,v in pairs(table2) do
         if v ~= table1[k] then
             return false
         end
     end
+
     return true
 end
 
 function escape_pattern(str)
     return str:gsub("%%", "%%%%"):gsub("%-","%%-"):gsub("%+","%%+"):gsub("%.","%%."):gsub("%[", "%%["):gsub("%]", "%%]"):gsub("%(", "%%("):gsub("%)", "%%)");
 end
+
 function nocase(s)
     return string.gsub(escape_pattern(s), "%a", function (c)
         return string.format("[%s%s]", string.lower(c),
             string.upper(c))
     end)
 end
+
 function uncolor(s)
     return s and s:gsub("|c%x%x%x%x%x%x%x%x(.-)|r", "%1") or nil
 end
+
 local function ExtractColorValueFromHex(str, index)
 	return tonumber(str:sub(index, index + 1), 16) / 255;
 end
+
 function hex2rgba(hexColor)
+
     if #hexColor == 8 then
         local a, r, g, b = ExtractColorValueFromHex(hexColor, 1), ExtractColorValueFromHex(hexColor, 3), ExtractColorValueFromHex(hexColor, 5), ExtractColorValueFromHex(hexColor, 7);
+
         return r, g, b, a;
     else
         error("format should be AARRGGBB")
@@ -82,13 +97,16 @@ function CoreBuildLocale(debug)
     return setmeta({ _DEBUG = debug and {} or nil }, {
         __index = function(self, key)
             if(debug) then tinsert(self._DEBUG, key) end
+
             return key
         end,
+
         __call = function(self, key) return self[key]  end
     })
 end
 
 function SetOrHookScript(target,eventName,func)
+
 	if target:GetScript(eventName) then
 		return target:HookScript(eventName,func)
 	else
@@ -117,18 +135,20 @@ local function CreateDispatcher(argCount)
 
 		return dispatch
 	]]
-
     local ARGS = {}
     for i = 1, argCount do ARGS[i] = "arg"..i end
     code = code:gsub("ARGS", table.concat(ARGS, ", "))
+
     return assert(loadstring(code, "safecall Dispatcher["..argCount.."]"))(xpcall, errorhandler)
 end
 
 local Dispatchers = setmetatable({}, {__index=function(self, argCount)
     local dispatcher = CreateDispatcher(argCount)
     rawset(self, argCount, dispatcher)
+
     return dispatcher
 end})
+
 Dispatchers[0] = function(func)
     return xpcall(func, errorhandler)
 end
@@ -141,8 +161,11 @@ function n2s_pad(str, length)
     length = length - #str
     if length > 0 then return n2s_pad_cache[length]..str else return str end
 end
+
 local n2s_02d = {} for i=0, 100 do n2s_02d[i]=format("%02d", i) end
+
 function n2s(n, pad, useceil)
+
     if n >= 0 then
         if n <= 100 then
             if pad then
@@ -154,14 +177,17 @@ function n2s(n, pad, useceil)
             end
         elseif n <=10000 then
             local n2s_res = n2s_big[n]
+
             if not n2s_res then
                 n = (useceil and ceil or floor)(n)
                 n2s_res = n2s_big[n]
+
                 if not n2s_res then
                     n2s_res = format("%d", n)
                     n2s_big[(useceil and ceil or floor)(n)] = n2s_res
                 end
             end
+
             if pad then
                 pad = pad - #n2s_res if pad > 0 then return n2s_pad_cache[pad]..n2s_res else return n2s_res end
             else
@@ -177,15 +203,18 @@ end
 
 function f2s(n, radius)
     radius = radius or 0
+
     if n>=0 and n<=100 and radius<=1 then
         if radius == 0 then
             return n2s_small[floor(n+0.5)]
         else
             local n2s_res = n2s_float[floor(n*10+.5)/10]
+
             if not n2s_res then
                 n2s_res = format("%.1f", n)
                 n2s_float[n] = n2s_res
             end
+
             return n2s_res
         end
     else
@@ -194,27 +223,36 @@ function f2s(n, radius)
 end
 
 LibStub("AceTimer-3.0"):Embed(core)
+
 function CoreScheduleTimer(repeating, delay, callback, arg)
+
     if(repeating)then
         return core:ScheduleRepeatingTimer(callback, delay, arg)
     else
         return core:ScheduleTimer(callback, delay, arg)
     end
 end
+
 function CoreCancelTimer(handle, silent)
     return core:CancelTimer(handle, silent);
 end
+
 local allTimers = {}
+
 function CoreScheduleBucket(timerName, delay, callback, arg)
+
     if allTimers[timerName] then
         CoreCancelTimer(allTimers[timerName])
     end
+
     local timer = CoreScheduleTimer(false, delay, function(...) allTimers[timerName] = nil callback(...) end, arg)
     allTimers[timerName] = timer
+
     return timer
 end
 
 function CoreCancelBucket(timerName)
+
     if allTimers[timerName] then
         CoreCancelTimer(allTimers[timerName])
     end
@@ -227,6 +265,7 @@ local runOnNextKeyCount = 0
 local runOnNextKey = {}
 
 local function updateNextFrameState()
+
     if runOnNextCount > 0 or runOnNextKeyCount > 0 then
         core.frame:Show()
     else
@@ -235,56 +274,73 @@ local function updateNextFrameState()
 end
 
 core.frame:SetScript("OnUpdate", function(self)
+
     if runOnNextKeyCount > 0 then
         local callbacks = runOnNextKey
         runOnNextKey = {}
         runOnNextKeyCount = 0
+
         for k,v in next, callbacks do
             safecall(v, k);
         end
     end
+
     if runOnNextCount > 0 then
         local oldCount = runOnNextCount
+
         for i=1, oldCount do
             local v = runOnNextFrame[i];
+
             if v[1] then
                 safecall(v[1], select(2, unpack(v)));
             end
+
             wipe(v);
         end
+
         local remaining = runOnNextCount - oldCount
+
         for i=1, remaining do
             local oldIndex = oldCount + i
             u1copy(runOnNextFrame[oldIndex], runOnNextFrame[i]);
             wipe(runOnNextFrame[oldIndex]);
         end
+
         runOnNextCount = remaining
     end
+
     updateNextFrameState()
 end)
+
 core.frame:Hide()
 
 function RunOnNextFrame(func, ...)
     runOnNextCount = runOnNextCount+1;
     local data=runOnNextFrame[runOnNextCount];
+
     if(not data)then
         data={};
         runOnNextFrame[runOnNextCount]=data;
     end
+
     data[1]=func;
+
     for i=1,select("#", ...) do
         data[i+1]=select(i, ...);
     end
+
     updateNextFrameState()
 end
 
 local function setRunOnNextFrameKey(key, func)
     local oldFunc = runOnNextKey[key]
+
     if oldFunc ~= nil and func == nil then
         runOnNextKeyCount = runOnNextKeyCount - 1
     elseif oldFunc == nil and func ~= nil then
         runOnNextKeyCount = runOnNextKeyCount + 1
     end
+
     runOnNextKey[key] = func
     updateNextFrameState()
 end
@@ -298,49 +354,63 @@ function RunOnNextFrameKeyCancel(key)
 end
 
 local CoreDispatchEventFunc;
+
 function CoreDispatchEvent(frame, addon)
     frame.addon = addon or frame;
     CoreDispatchEventFunc = CoreDispatchEventFunc or function(self, event, ...)
         local func = self.addon[event];
+
         if(type(func)=="function")then
             func(self.addon, event, ...);
         else
             func = self.addon.DEFAULT_EVENT;
+
             if(type(func)~="function") then
                 print("No function for ["..event.."]");
+
                 return
             end
+
             func(self.addon, event, ...);
         end
     end
+
     frame:SetScript("OnEvent", CoreDispatchEventFunc);
 end
 
 local eventRegistration = {}
+
 function CoreAddEvent(event)
     eventRegistration[event] = eventRegistration[event] or {};
 end
+
 function CoreRegisterEvent(event, obj)
     local reg = eventRegistration[event];
     assert(reg, "No event '"..event.."' is defined.");
     tinsert(reg, (WW and WW.un) and WW:un(obj) or obj._F or obj);
+
     if event == "INIT_COMPLETED" and U1IsInitComplete() then
         local obj = reg[#reg]
         safecall(obj[event], obj);
     end
 end
+
 function CoreUnregisterEvent(event, obj)
     local reg = eventRegistration[event];
     assert(reg, "No event '"..event.."' is defined.");
     tremovedata(reg, WW and WW:un(obj) or obj._F or obj);
 end
+
 function CoreUnregisterAllEvents(obj)
+
     for k, v in pairs(eventRegistration) do
         CoreUnregisterEvent(k, obj);
     end
 end
+
 function CoreFireEvent(event, ...)
     local reg = eventRegistration[event];
+
     if(reg)then
         for i=1, #reg do
             local obj = reg[i]
@@ -351,13 +421,16 @@ end
 
 function CoreDependCall(addon, func, ...)
     local func = type(func) == "function" and func or _G[func];
+
     if(C_AddOns.IsAddOnLoaded(addon) and type(func)=="function") then
         func(...)
     else
         local params = {...}
         CoreOnEvent("ADDON_LOADED", function(event, name)
+
             if(name:lower() == addon:lower())then
                 func(unpack(params));
+
                 return true;
             end
         end)
@@ -365,9 +438,11 @@ function CoreDependCall(addon, func, ...)
 end
 
 local leaveCombatCalls = {}
+
 function CoreLeaveCombatCall(key, message, func)
     local func = type(func) == "function" and func or _G[func];
     assert(type(func)=="function", "param #2 should be function or function name.")
+
     if not InCombatLockdown() then
         safecall(func, key)
     else
@@ -380,15 +455,20 @@ local eventFuncs = {}
 local eventBucket, checkBucket = {}, false
 core.frame:RegisterEvent("PLAYER_REGEN_ENABLED")
 core.frame:SetScript("OnEvent", function(self, event, ...)
+
     if event=="PLAYER_REGEN_ENABLED" then
         for key, func in next, leaveCombatCalls do safecall(func, key) end
         wipe(leaveCombatCalls);
     end
+
     local eventTable = eventFuncs[event];
+
     if eventTable then
         local i = 1;
+
         while i<=#eventTable do
             local status, result = safecall(eventTable[i], event, ...);
+
             if status and result then
                 tremove(eventTable, i);
             else
@@ -396,11 +476,14 @@ core.frame:SetScript("OnEvent", function(self, event, ...)
             end
         end
     end
+
     local eventTable = eventBucket[event]
+
     if eventTable then
         for i=1,#eventTable do
             local v=eventTable[i]
             local timer = v[3]
+
             if timer == nil then
                 safecall(v[1], event)
                 v[3] = v[2]
@@ -410,14 +493,18 @@ core.frame:SetScript("OnEvent", function(self, event, ...)
         end
     end
 end)
+
 CoreScheduleTimer(true, 0.2, function()
     if not checkBucket then return end
+
     for event, eventTable in pairs(eventBucket) do
         for i = 1, #eventTable do
             local v = eventTable[i]
             local timer = v[3];
+
             if timer then
                 timer = timer - 0.2
+
                 if timer<=0 then
                     if v[4] then
                         safecall(v[1], event);
@@ -427,6 +514,7 @@ CoreScheduleTimer(true, 0.2, function()
                         timer = nil
                     end
                 end
+
                 v[3] = timer
             end
         end
@@ -434,6 +522,7 @@ CoreScheduleTimer(true, 0.2, function()
 end)
 
 function CoreOnEvent(event, func, frame)
+
     if frame then
         if type(frame)=="table" then
             frame:RegisterEvent(event);
@@ -443,6 +532,7 @@ function CoreOnEvent(event, func, frame)
             CoreDispatchEvent(f)
             f:RegisterEvent(event);
             f[event] = func;
+
             return f;
         end
     end
@@ -450,15 +540,18 @@ function CoreOnEvent(event, func, frame)
     if(not core.frame:IsEventRegistered(event)) then
         core.frame:RegisterEvent(event);
     end
+
     local eventTable = eventFuncs[event];
     if(eventTable==nil)then eventTable={} eventFuncs[event]=eventTable end
     tinsert(eventTable, func);
 end
 
 function CoreOnEventBucket(event, interval, func)
+
     if(not core.frame:IsEventRegistered(event)) then
         core.frame:RegisterEvent(event);
     end
+
     local eventTable = eventBucket[event];
     if(eventTable==nil) then eventTable={} eventBucket[event]=eventTable end
     tinsert(eventTable, {func, interval, 0})
@@ -467,22 +560,27 @@ end
 
 local petBattleHideFrames = {}
 CoreOnEvent("PET_BATTLE_OPENING_START", function()
+
     for frame, _ in pairs(petBattleHideFrames) do
         frame._previous_state = frame:IsShown()
+
         if not issecurevariable(frame, "Show") and not frame._163show then
             frame._163show = frame.Show
             frame.Show = noop
         end
+
         frame:Hide()
     end
 end)
 
 CoreOnEvent("PET_BATTLE_CLOSE", function()
+
     for frame, _ in pairs(petBattleHideFrames) do
         if frame._163show then
             frame.Show = frame._163show
             frame._163show = nil
         end
+
         if frame._previous_state then
             frame:Show()
             frame._previous_state = nil
@@ -498,23 +596,29 @@ end
 function EncodeURL(obj)
     local currentIndex = 1;
     local charArray = {}
+
     while currentIndex <= #obj do
         local char = string.byte(obj, currentIndex);
         charArray[currentIndex] = char
         currentIndex = currentIndex + 1
     end
+
     local converchar = "";
+
     for _, char in ipairs(charArray) do
         converchar = converchar..string.format("%%%X", char)
     end
+
     return converchar;
 end
 
 function CoreRawHook(obj, name, func, isscript)
     if type(obj) == "string" then name, func, isscript, obj = obj, name, func, _G end
     if DEBUG_MODE and not isscript and name:find("^On") then print(L["忘记设置isscript了？"], name) end
+
     if isscript then
         local origin = obj:GetScript(name)
+
         if not origin then
             obj:SetScript(name, func)
         else
@@ -522,6 +626,7 @@ function CoreRawHook(obj, name, func, isscript)
         end
     else
         local origin = obj[name]
+
         if not origin then
             obj[name] = func
         else
@@ -529,13 +634,13 @@ function CoreRawHook(obj, name, func, isscript)
         end
     end
 end
+
 CoreGlobalHooks = {}
+
 function hook(store, name, func)
     assert(type(_G[name])=="function", "Bad arg1, string function name expected")
     assert(type(func)=="function", "Bad arg2, function expected")
-
     store = store or CoreGlobalHooks;
-
     store._origins = store._origins or {}
     store._hooks = store._hooks or {}
     store._copies = store._copies or {}
@@ -547,6 +652,7 @@ function hook(store, name, func)
 
     store._hooks[name] = func
 end
+
 function unhook(store, name)
     store = store or CoreGlobalHooks;
     if not store._origins or not store._origins[name] then return end
@@ -554,26 +660,34 @@ function unhook(store, name)
     store._copies[name] = store._hooks[name];
     store._hooks[name] = store._origins[name];
 end
+
 function rehook(store, name, func)
     store = store or CoreGlobalHooks;
+
     if not store._origins or not store._origins[name] then
         if(func)then hook(store, name, func) end
+
         return
     end
+
     if not store._copies or not store._copies[name] then return end
     store._hooks[name] = store._copies[name]
     store._copies[name] = nil;
 end
+
 function togglehook(store, name, func, tohook)
     if tohook then rehook(store, name, func) else unhook(store, name) end
 end
+
 function toggleposthook(hooktype, store, object, name, func, tohook)
     assert(type(store)=="table", "para #1 store must be a table.")
     if object == nil then object = "NIL" end
     store[object] = store[object] or {}
+
     if not store[object][name] then
         store[object][name] = {func, tohook }
         local func = function(...) if(store[object][name][2]) then store[object][name][1](...) end end
+
         if hooktype =="hooksecurefunc" then
             if object == "NIL" then
                 hooksecurefunc(name, func)
@@ -588,22 +702,28 @@ function toggleposthook(hooktype, store, object, name, func, tohook)
         store[object][name][2] = tohook
     end
 end
+
 function togglesecurehook(store, object, name, func, tohook) return toggleposthook("hooksecurefunc", store, object, name, func, tohook) end
+
 function togglescripthook(store, object, name, func, tohook) return toggleposthook("HookScript", store, object, name, func, tohook) end
 
 function CoreCall(funcName, ...)
     local func = _G[funcName]
+
     return func and func(...);
 end
 
 function CoreHookScript(frame, scriptName, func, keep)
+
     if( frame:GetScript(scriptName) ) then
         frame:HookScript(scriptName, func);
     else
         frame:SetScript(scriptName, func);
     end
+
     if keep then
         hooksecurefunc(frame, "SetScript", function(self, name)
+
             if name==scriptName then
                 self:HookScript(scriptName, func)
             end
@@ -613,15 +733,19 @@ end
 
 local function createEnumAndHookClosure(creationFuncHook)
     local flag = "_aby_hooked"
+
     return function (pool, includeInactive)
         RunOnNextFrame(function()
+
             for one in pool:EnumerateActive() do
                 if not one[flag] then
                     creationFuncHook(one, pool.frameType, pool.frameTemplate)
                     one[flag] = true
                 end
             end
+
             if includeInactive ~= "includeInactive" then return end
+
             for _, one in pool:EnumerateInactive() do
                 if not one[flag] then
                     creationFuncHook(one, pool.frameType, pool.frameTemplate)
@@ -631,14 +755,18 @@ local function createEnumAndHookClosure(creationFuncHook)
         end)
     end
 end
+
 function CoreUIHookPoolCollection(poolCollection, creationFuncHook)
     local enumAndHook = createEnumAndHookClosure(creationFuncHook)
+
     for poolKey, pool in pairs(poolCollection.pools) do
         hooksecurefunc(pool, "creationFunc", enumAndHook)
         enumAndHook(pool, "includeInactive")
     end
+
     hooksecurefunc(poolCollection, "CreatePool", function(self, frameType, parent, template, resetterFunc, forbidden, specialization)
         local pool = self:GetPool(template, specialization)
+
         if pool then
             hooksecurefunc(pool, "creationFunc", enumAndHook)
         end
@@ -650,22 +778,26 @@ function CoreUIHookPool(pool, creationFuncHook)
     hooksecurefunc(pool, "creationFunc", enumAndHook)
     enumAndHook(pool, "includeInactive")
 end
-
 do
     local tcache = {}
     local tcache_expires = {}
+
     function CoreCacheSet(key, value, duration)
         tcache[key] = value
+
         if value == nil then
             tcache_expires[key] = nil
         else
             tcache_expires[key] = GetTime() + duration
         end
     end
+
     function CoreCacheGet(key)
         local et = tcache_expires[key]
+
         if et then
             if type(et) == "table" then error("Cached value is a list") end
+
             if et >= GetTime() then
                 return tcache[key]
             else
@@ -674,25 +806,31 @@ do
             end
         end
     end
+
     function CoreCacheListSet(key, value, duration)
         tcache[key] = tcache[key] or {}
         tcache[key][#tcache[key]+1] = value
         tcache_expires[key] = tcache_expires[key] or {}
         tcache_expires[key][#tcache_expires[key]+1] = GetTime() + duration
     end
+
     function CoreCacheListRemove(key, index)
         local et = tcache_expires[key]
+
         if et then
             if type(et) ~= "table" then error("Cached value is not a list") end
             table.remove(et, index)
             table.remove(tcache[key], index)
         end
     end
+
     function CoreCacheListGet(key)
         local et = tcache_expires[key]
+
         if et then
             if type(et) ~= "table" then error("Cached value is not a list") end
             local i = 1
+
             while( i <= #et ) do
                 if et[i] < GetTime() then
                     table.remove(et, i)
@@ -702,9 +840,12 @@ do
                 end
             end
         end
+
         return tcache[key]
     end
+
     CoreScheduleTimer(true, 10, function()
+
         for k,v in pairs(tcache_expires) do
             if type(v) == "table" then
                 CoreCacheListGet(k)
@@ -716,18 +857,23 @@ do
 end
 
 core.frame.tex = core.frame:CreateTexture()
+
 function CoreIsTextureExists(picAddOn, name)
     local info = U1GetAddonInfo(name)
     if not (info and info.registered) then return false end
     if info.nopic then return false end
+
     return not not (info.pics and info.pics > 0)
 end
 
 function CoreEncodeHTML(s, keepColor)
+
     if not keepColor then
         s = s:gsub("|c%x%x%x%x%x%x%x%x%[(.-)%]|r", "%1"):gsub("|c%x%x%x%x%x%x%x%x(.-)|r", "%1")
     end
+
     s = s:gsub("&", "&amp;"):gsub("<", "&lt;"):gsub(">", "&gt;")
+
     return s;
 end
 
@@ -770,7 +916,6 @@ U1STAFF={
     ["草东-白银之手"]="|cFFFFFF00★|r|cffFF7D00GroupFinder（队伍查找器）|r|cff00ffd2 - |r|cffFF6BED作|r|cffFF546A者|r|cFFFFFF00★|r",
     ["青胤-血环"]="|cFFFFFF00★|r|cffff5900飞|r|cffffb300机|r|cfff0ff00头|r|cFFFFFF00★|r", ["青胤-血环"]="|cFFFFFF00★|r|cffff5900飞|r|cffffb300机|r|cfff0ff00头|r|cFFFFFF00★|r",
 }
-
 U1STAFFDY={
     ["斜月如霜-伊森利恩"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00just one|r|cFFFFFF00★|r",
     ["冰曦乄格格-死亡之翼"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00格格 yoyobart（抖音号：15646843）|r|cFFFFFF00★|r", ["格格乄孜萱-死亡之翼"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00格格 yoyobart（抖音号：15646843）|r|cFFFFFF00★|r", ["喜欢吃蔬菜-死亡之翼"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00格格 yoyobart（抖音号：15646843）|r|cFFFFFF00★|r",
@@ -807,7 +952,6 @@ U1STAFFDY={
     ["杀杀孩-无尽之海"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00YoLi|r|cFFFFFF00★|r",
     ["明玥寄相思-国王之谷"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00月色薇薇凉 |r|cFFFFFF00★|r", ["琉璃玥色-国王之谷"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00月色薇薇凉|r|cFFFFFF00★|r", ["紫色丶蔷薇-国王之谷"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00月色薇薇凉|r|cFFFFFF00★|r", ["月影谜离-国王之谷"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00月色薇薇凉|r|cFFFFFF00★|r", ["猫咪丶王后-国王之谷"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00月色薇薇凉|r|cFFFFFF00★|r", ["月色薇薇凉-国王之谷"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00月色薇薇凉|r|cFFFFFF00★|r", ["梨小洛-凤凰之神"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00月色薇薇凉|r|cFFFFFF00★|r", ["雨落花开-燃烧之刃"]="|cFFFFFF00★|r|cffff5900抖|r|cffffb300音|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00月色薇薇凉|r|cFFFFFF00★|r",
 }
-
 U1STAFFBZ={
     ["胖尔萨斯-迦拉克隆"]="|cFFFFFF00★|r|cffff5900B|r|cffffb300站|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00魔兽海川|r|cFFFFFF00★|r",
     ["戚家军-无尽之海"]="|cFFFFFF00★|r|cffff5900B|r|cffffb300站|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00武僧戚家军|r|cFFFFFF00★|r",
@@ -816,7 +960,6 @@ U1STAFFBZ={
     ["铁牛小和尚-贫瘠之地"]="|cFFFFFF00★|r|cffff5900B|r|cffffb300站|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00铁牛爸爸666|r|cFFFFFF00★|r",
     ["光之尘曦-凤凰之神"]="|cFFFFFF00★|r|cffff5900B|r|cffffb300站|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00诶哟-北风嘛|r|cFFFFFF00★|r", ["乜芝麻的烧饼-末日行者"]="|cFFFFFF00★|r|cffff5900B|r|cffffb300站|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00诶哟-北风嘛|r|cFFFFFF00★|r", ["真的不会法斯-罗宁"]="|cFFFFFF00★|r|cffff5900B|r|cffffb300站|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00诶哟-北风嘛|r|cFFFFFF00★|r", ["神奇皮卡丘-凤凰之神"]="|cFFFFFF00★|r|cffff5900B|r|cffffb300站|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00诶哟-北风嘛|r|cFFFFFF00★|r", ["潇潇北风-凤凰之神"]="|cFFFFFF00★|r|cffff5900B|r|cffffb300站|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00诶哟-北风嘛|r|cFFFFFF00★|r", ["丷池寒枫丷-凤凰之神"]="|cFFFFFF00★|r|cffff5900B|r|cffffb300站|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00诶哟-北风嘛|r|cFFFFFF00★|r", ["落叶蘸秋风-格瑞姆巴托"]="|cFFFFFF00★|r|cffff5900B|r|cffffb300站|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00诶哟-北风嘛|r|cFFFFFF00★|r", ["從未被超越-罗宁"]="|cFFFFFF00★|r|cffff5900B|r|cffffb300站|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00诶哟-北风嘛|r|cFFFFFF00★|r", ["真的不会木诗-布兰卡德"]="|cFFFFFF00★|r|cffff5900B|r|cffffb300站|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00诶哟-北风嘛|r|cFFFFFF00★|r",
 }
-
 U1STAFFDYZ={
 	["昭昭素月明-燃烧之刃"]="|cFFFFFF00★|r|cffff5900斗|r|cffffb300鱼|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00无虞zzz|r|cFFFFFF00★|r", ["岁岁不知春-白银之手"]="|cFFFFFF00★|r|cffff5900斗|r|cffffb300鱼|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00无虞zzz|r|cFFFFFF00★|r",
 	["小天真-伊森利恩"]="|cFFFFFF00★|r|cffff5900斗|r|cffffb300鱼|r|cfff0ff00主|r|cff96ff00播|r|cff3cff00：|r|cffFF7D00小天真么么哒（魔兽世界第一大美女）|r|cFFFFFF00★|r",
@@ -826,13 +969,16 @@ U1STAFFDYZ={
 
 function U1AddDonatorTitle(self, partOrFullName, returnOnly)
     if self._ChangingByAbyUI then return end
+
     if partOrFullName then
         if issecretvalue and issecretvalue(partOrFullName) then return end
         local okFind, hasDash = pcall(string.find, partOrFullName, "%-")
         if not okFind then return end
+
         if not hasDash then
             partOrFullName = partOrFullName .. "-" .. GetRealmName()
         end
+
         local aby = U1GetDonatorTitles(partOrFullName)
         if aby then self:AddLine(aby, 0.1,0.8,0.98) end
         if not self.fadeOut then self._ChangingByAbyUI = 1 self:Show() self._ChangingByAbyUI = nil end
@@ -850,10 +996,13 @@ RunOnNextFrame(function()
                 if not ok2 or not isPlayer then return end
                 U1AddDonatorTitle(tip, U1UnitFullName(unit))
             end)
+
             hooksecurefunc(GameTooltip, "Show", function(self)
                 local owner = self:GetOwner()
+
                 if owner and owner.GetMemberInfo then
                     local memberInfo = owner:GetMemberInfo()
+
                     if memberInfo then
                         U1AddDonatorTitle(self, memberInfo.name)
                     end
@@ -868,22 +1017,26 @@ local fpsStartTime, fpsCount, fpsTotalCount, fpsTotalTime = nil, 0, 0, 0
 debugFrame:SetScript("OnUpdate", function(self)
     fpsCount = fpsCount + 1
 end)
-debugFrame:Hide()
 
+debugFrame:Hide()
 debugFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
 debugFrame:RegisterEvent("PLAYER_REGEN_DISABLED")
 debugFrame:SetScript("OnEvent", function(self, event, ...)
+
     if event=="PLAYER_REGEN_ENABLED" then
         self:Hide()
+
         if fpsStartTime and DEBUG_MODE then
             local time = GetTime() - fpsStartTime;
             local fps = fpsCount / time
             fpsTotalCount = fpsTotalCount + fpsCount
             fpsTotalTime = fpsTotalTime + time
+
             if time>10 then
                 U1Message(format("本次战斗帧数: %.1f，平均: %.1f", fps, fpsTotalCount/fpsTotalTime))
             end
         end
+
         fpsStartTime = nil
         fpsCount = 0
     elseif event=="PLAYER_REGEN_DISABLED" and DEBUG_MODE then
@@ -897,34 +1050,44 @@ function CoreSetParaParam(cvar, data, start, len)
     local c = GetCVar(cvar)
     local p = c:find("%.")
     local frac = strsub(c, p + 1);
+
     if frac:len() < start - 1 then
         frac = frac..strrep("0", start - 1 - frac:len());
     end
+
     frac = strsub(frac, 1, start-1)..format("%0"..len.."d", data)..strsub(frac, start + len)
     SetCVar(cvar, c:sub(1, p)..frac);
 end
+
 function CoreGetParaParam(cvar, start, len)
     local c = GetCVar(cvar)
     local p = c:find("%.")
     if not p then return 0 end
     local frac = strsub(c, p + 1);
+
     if frac:len() < start + len - 1 then
         frac = frac..strrep("0", start + len - 1 - frac:len());
     end
+
     return tonumber(strsub(frac, start, start + len - 1));
 end
 
 function CoreUIGetUIPanelWindowInfo(frame, name)
+
 	if ( not frame:GetAttribute("UIPanelLayout-defined") ) then
 	    local info = UIPanelWindows[frame:GetName()];
+
 	    if ( not info ) then
 			return;
 	    end
+
 		frame:SetAttribute("UIPanelLayout-defined", true);
+
 	    for name,value in pairs(info) do
 			frame:SetAttribute("UIPanelLayout-"..name, value);
 		end
 	end
+
 	return frame:GetAttribute("UIPanelLayout-"..name);
 end
 
@@ -944,9 +1107,11 @@ hooksecurefunc("AddonTooltip_Update", function(owner)
 end)
 
 function U1CheckVersionedData(data, version)
+
     if data and data._build and data._version then
         local c1, c2 = strsplit(".", (GetBuildInfo()))
         local d1, d2 = strsplit(".", data._build)
+
         if c1==d1 and c2==d2 and data._version==version then
             return true
         end
@@ -961,5 +1126,6 @@ end
 function U1UnitFullName(unit)
     local ok, name, realm = pcall(UnitName, unit)
     if not ok or not name then return nil end
+
     return name .. "-" .. (realm and realm~="" and realm or GetRealmName())
 end

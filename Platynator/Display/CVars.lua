@@ -1,6 +1,4 @@
----@class addonTablePlatynator
 local addonTable = select(2, ...)
-
 local cvars = {
   ["nameplateMaxAlpha"] = "1",
   ["nameplateMaxAlphaDistance"] = "40",
@@ -18,11 +16,12 @@ local cvars = {
   ["nameplateOverlapV"] = "1",
 }
 
-
 function addonTable.Display.SetCVars()
+
   if not addonTable.Config.Get(addonTable.Config.Options.APPLY_CVARS) then
     return
   end
+
   for name, value in pairs(cvars) do
     if C_CVar.GetCVarInfo(name) then
       C_CVar.SetCVar(name, value)

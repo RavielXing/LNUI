@@ -1,25 +1,18 @@
-
 local ADDON_NAME, ns = ...
 local L = ns.locale
-
 local Rare = ns.node.Rare
 local Safari = ns.node.Safari
-
 local Section = ns.reward.Section
 local Transmog = ns.reward.Transmog
-
 local POI = ns.poi.POI
-
 local map = ns.Map({id = 57, settings = true})
 local darnassus = ns.Map({id = 89, settings = true})
 local shadowglen = ns.Map({id = 460, settings = true})
-
 map.nodes[53004460] = Rare({
     id = 14432,
     location = L['in_cave'],
     rewards = {Transmog({item = 18610, type = L['1h_sword']})}
 })
-
 map.nodes[47204560] = Rare({
     id = 2162,
     location = L['in_small_cave'],
@@ -29,12 +22,10 @@ map.nodes[47204560] = Rare({
         Transmog({item = 68746, type = L['cloak']})
     }
 })
-
 map.nodes[65405160] = Rare({
     id = 14428,
     rewards = {Transmog({item = 18611, type = L['leather']})}
 })
-
 map.nodes[38803420] = Rare({
     id = 14431,
     rewards = {
@@ -42,7 +33,6 @@ map.nodes[38803420] = Rare({
     },
     pois = {POI({37003040, 38803420, 39603740})}
 })
-
 map.nodes[54405260] = Safari.CrestedOwl({
     pois = {
         POI({
@@ -60,12 +50,10 @@ map.nodes[54405260] = Safari.CrestedOwl({
         })
     }
 })
-
 shadowglen.nodes[37807420] = Safari.CrestedOwl({
     parent = map.id,
     pois = {POI({37807420, 46004380})}
 })
-
 darnassus.nodes[41208160] = Safari.ElfinRabbit({
     parent = map.id,
     pois = {
@@ -75,7 +63,6 @@ darnassus.nodes[41208160] = Safari.ElfinRabbit({
         })
     }
 })
-
 map.nodes[49404740] = Safari.ElfinRabbit({
     pois = {
         POI({
@@ -84,7 +71,6 @@ map.nodes[49404740] = Safari.ElfinRabbit({
         })
     }
 })
-
 darnassus.nodes[61205100] = Safari.ForestMoth({
     parent = map.id,
     pois = {
@@ -94,11 +80,9 @@ darnassus.nodes[61205100] = Safari.ForestMoth({
         })
     }
 })
-
 map.nodes[61205100] = Safari.ForestMoth({
     pois = {POI({40603020, 56005400, 62005020})}
 })
-
 map.nodes[42405680] = Safari.SmallFrog({
     pois = {
         POI({

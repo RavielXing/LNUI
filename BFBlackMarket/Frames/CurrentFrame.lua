@@ -2,14 +2,12 @@ local BFBM = select(2, ...)
 local L = BFBM.L
 local AF = _G.AbstractFramework
 local LRI = LibStub("LibRealmInfoCN")
-
 local BAG_ITEM_QUALITY_COLORS = BAG_ITEM_QUALITY_COLORS
 local BIDS = BIDS
 local DressUpLink = DressUpLink
 local ChatEdit_ChooseBoxForSend = ChatEdit_ChooseBoxForSend
 local IsControlKeyDown = IsControlKeyDown
 local IsShiftKeyDown = IsShiftKeyDown
-
 local currentFrame
 local serverDropdown, itemList, noDataText, lastUpdateText
 local updateRequired, LoadItems, LoadServerDropdown
@@ -19,8 +17,8 @@ local function CreateCurrentFrame()
     currentFrame = AF.CreateFrame(BFBMMainFrame, "BFBMCurrentFrame")
     AF.SetPoint(currentFrame, "TOPLEFT", BFBMMainFrame, 10, -40)
     AF.SetPoint(currentFrame, "BOTTOMRIGHT", BFBMMainFrame, -10, 7)
-
     currentFrame:SetOnShow(function()
+
         if updateRequired then
             LoadServerDropdown()
             LoadItems(selectedServer)
@@ -51,15 +49,12 @@ local function CreateCurrentFrame()
     itemList = AF.CreateScrollList(currentFrame, nil, 5, 5, 6, 40, 5)
     AF.SetPoint(itemList, "TOPLEFT", serverDropdown, "BOTTOMLEFT", 0, -10)
     AF.SetPoint(itemList, "TOPRIGHT", serverDropdown, "BOTTOMRIGHT", 0, -10)
-
     noDataText = AF.CreateFontString(itemList, AF.UpperEachWord(L["No data"]), "firebrick", "AF_FONT_TITLE")
     noDataText:SetPoint("CENTER")
     noDataText:Hide()
-
     local tips = AF.CreateTipsButton(currentFrame)
     tips:SetPoint("BOTTOMRIGHT")
     tips:SetTips(L["Last Update"], L["Only update time when data changes"])
-
     lastUpdateText = AF.CreateFontString(currentFrame, nil, "gray")
     lastUpdateText:SetPoint("RIGHT", tips, "LEFT")
 end
@@ -68,6 +63,7 @@ local TIME_LEFT = "AUCTION_TIME_LEFT%d"
 local TIME_LEFT_DETAIL = "AUCTION_TIME_LEFT%d_DETAIL"
 
 local function GetTimeLeftColor(timeLeft)
+
     if timeLeft == 0 then
         return "darkgray"
     elseif timeLeft == 1 then
@@ -87,6 +83,7 @@ local function Pane_OnEnter(self)
     if BFBM_DB.config.requireCtrlForItemTooltips then
         AF.Tooltip:RequireModifier("ctrl")
     end
+
     AF.Tooltip:SetOwner(self, "ANCHOR_NONE")
     AF.Tooltip:SetPoint("TOPRIGHT", self, "TOPLEFT", -5, 0)
     AF.Tooltip:SetItem(self.itemID)
@@ -104,7 +101,6 @@ end
 
 local function Pane_OnLeave(self)
     self:SetBackdropColor(AF.GetColorRGB("sheet_normal"))
-
     AF.Tooltip:Hide()
     AF.Tooltip2:Hide()
 
@@ -114,10 +110,12 @@ local function Pane_OnLeave(self)
 end
 
 local function Pane_OnMouseUp(self)
+
     if IsControlKeyDown() then
         DressUpLink(self.t.link)
     elseif IsShiftKeyDown() then
         local editBox = ChatEdit_ChooseBoxForSend()
+
         if editBox:HasFocus() then
             editBox:Insert(self.t.link)
         end
@@ -129,11 +127,9 @@ end
 local function Pane_Load(self, itemID, t)
     self.itemID = itemID
     self.t = t
-
     self.icon:SetTexture(t.texture)
     self.name:SetText(t.name)
     self.type:SetText(t.itemType)
-
     local currBid = AF.FormatMoney(t.currBid, nil, true, true)
     local numBids = AF.WrapTextInColor(t.numBids == 0 and "" or (t.numBids .. " " .. BIDS), "gray")
     self.bid:SetText((t.currBid >= BFBM.MAX_BID and AF.WrapTextInColor(currBid, "firebrick") or currBid) .. " " .. numBids)
@@ -162,6 +158,7 @@ local function Pane_Load(self, itemID, t)
         self.favorite:SetIcon(AF.GetIcon("Star"))
         self.favorite:SetColor("darkgray")
         self.favorite:SetHoverColor("white")
+
         if not self:IsMouseOver() then
             self.favorite:Hide()
         end
@@ -175,25 +172,22 @@ local itemPanePool = AF.CreateObjectPool(function()
     pane:SetOnEnter(Pane_OnEnter)
     pane:SetOnLeave(Pane_OnLeave)
     pane:SetOnMouseUp(Pane_OnMouseUp)
-
     pane.iconBG = AF.CreateTexture(pane, AF.GetPlainTexture(), "black", "BORDER")
     AF.SetPoint(pane.iconBG, "TOPLEFT", 5, -5)
     AF.SetPoint(pane.iconBG, "BOTTOMRIGHT", pane, "BOTTOMLEFT", 35, 5)
-
     pane.icon = AF.CreateTexture(pane)
     AF.SetOnePixelInside(pane.icon, pane.iconBG)
     AF.ApplyDefaultTexCoord(pane.icon)
-
     pane.timeLeft = AF.CreateTexture(pane, AF.GetIcon("Clock_Round"), nil, "OVERLAY", nil, nil, nil, "TRILINEAR")
     pane.timeLeft:SetPoint("TOPLEFT")
     AF.SetSize(pane.timeLeft, 14, 14)
-
     pane.favorite = AF.CreateIconButton(pane, nil, 15, 15, 0, "darkgray", "darkgray")
     AF.SetPoint(pane.favorite, "TOPRIGHT", -4, -4)
     pane.favorite:Hide()
     pane.favorite:HookOnEnter(pane:GetOnEnter())
     pane.favorite:HookOnLeave(pane:GetOnLeave())
     pane.favorite:SetOnClick(function()
+
         if BFBM_DB.favorites[pane.itemID] then
             BFBM_DB.favorites[pane.itemID] = nil
             pane.favorite:SetIcon(AF.GetIcon("Star"))
@@ -205,6 +199,7 @@ local itemPanePool = AF.CreateObjectPool(function()
             pane.favorite:SetColor(AF.GetColorTable("gold", 0.7))
             pane.favorite:SetHoverColor("gold")
         end
+
         LoadItems(selectedServer)
         BFBM.UpdateHistoryItems()
     end)
@@ -214,22 +209,19 @@ local itemPanePool = AF.CreateObjectPool(function()
     pane.name:SetWordWrap(false)
     AF.SetPoint(pane.name, "TOPLEFT", pane.iconBG, "TOPRIGHT", 5, 0)
     AF.SetPoint(pane.name, "RIGHT", pane.favorite, "LEFT", -5, 0)
-
     pane.quantity = AF.CreateFontString(pane, nil, "white", "AF_FONT_OUTLINE")
     pane.quantity:SetPoint("BOTTOMRIGHT", pane.icon, 1, 1)
-
     pane.type = AF.CreateFontString(pane, nil, "gray")
     AF.SetPoint(pane.type, "BOTTOMRIGHT", -5, 5)
-
     pane.bid = AF.CreateFontString(pane)
     AF.SetPoint(pane.bid, "BOTTOMLEFT", pane.iconBG, "BOTTOMRIGHT", 5, 0)
-
     pane.Load = Pane_Load
 
     return pane
 end)
 
 local function ServerComparator(a, b)
+
     if a[2] ~= b[2] then
         return a[2]
     end
@@ -248,16 +240,20 @@ function LoadServerDropdown()
     for server, t in pairs(BFBM_DB.data.servers) do
         table.insert(servers, {server, server == AF.player.realm, t.lastUpdate or 0})
     end
+
     table.sort(servers, ServerComparator)
 
     for i, v in ipairs(servers) do
         local text
+
         if AF.portal == "CN" then
             local connected = LRI.GetConnectedRealmName(v[1], nil, true)
+
             if connected then
                 if connected[1] == AF.player.realm then
                     connected[1] = AF.WrapTextInColor(v[1], "softlime")
                 end
+
                 text = table.concat(connected, ",")
             elseif v[2] then
                 text = AF.WrapTextInColor(v[1], "softlime")
@@ -276,6 +272,7 @@ function LoadServerDropdown()
 end
 
 local function Comparator(a, b)
+
     if BFBM_DB.favorites[a.itemID] ~= BFBM_DB.favorites[b.itemID] then
         return BFBM_DB.favorites[a.itemID]
     end
@@ -286,6 +283,7 @@ local function Comparator(a, b)
         elseif b.t.timeLeft == 0 then
             return true
         end
+
         return a.t.timeLeft < b.t.timeLeft
     end
 
@@ -305,9 +303,7 @@ end
 LoadItems = function(server)
     selectedServer = server or selectedServer or AF.player.realm
     serverDropdown:SetSelectedValue(selectedServer)
-
     local data = BFBM_DB.data.servers[selectedServer]
-
     itemPanePool:ReleaseAll()
 
     for itemID, t in pairs(data.items) do
@@ -317,7 +313,6 @@ LoadItems = function(server)
 
     local widgets = itemPanePool:GetAllActives()
     sort(widgets, Comparator)
-
     itemList:SetWidgets(widgets)
 
     if data.lastUpdate then
@@ -326,6 +321,7 @@ LoadItems = function(server)
         else
             lastUpdateText:SetText(AF.WrapTextInColor(AF.FormatRelativeTime(data.lastUpdate), "firebrick"))
         end
+
         noDataText:Hide()
     else
         lastUpdateText:SetText(L["No data"])
@@ -334,12 +330,14 @@ LoadItems = function(server)
 end
 
 function BFBM.UpdateCurrentItems(server, force)
+
     if currentFrame and currentFrame:IsShown() then
         LoadServerDropdown()
     end
 
     if selectedServer ~= server and not force then
         updateRequired = true
+
         return
     end
 
@@ -363,6 +361,7 @@ function BFBM.OpenCurrentFrame(_, _, server, itemID)
 
     if not BFBM_DB.data.servers[server] then
         BFBMMainFrame:Hide()
+
         return
     end
 
@@ -382,12 +381,14 @@ function BFBM.OpenCurrentFrame(_, _, server, itemID)
 end
 
 AF.RegisterCallback("BFBM_ShowFrame", function(_, which)
+
     if which == "current" then
         if not currentFrame then
             CreateCurrentFrame()
             LoadServerDropdown()
             LoadItems()
         end
+
         currentFrame:Show()
     else
         if currentFrame then

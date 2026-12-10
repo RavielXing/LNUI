@@ -1,13 +1,10 @@
 local addonName, addonTable = ...
-
 local RAID_VOICE_ENCOUNTERS = {
     [3470] = true,
     [3455] = true,
     [3492] = true,
 }
-
 addonTable.AudioTimeline = {
-
     [2139] = {
         interval = 65,
         startOffset = 0,
@@ -22,16 +19,13 @@ addonTable.AudioTimeline = {
             [49] = "AnQuan.ogg",
         }
     },
-
     [2142] = {
         interval = 999,
         startOffset = 0,
         alerts = {
             [33] = "ZhuanHuoXiaoGuai.ogg",
-
         }
     },
-
     [2606] = {
         interval = 40,
         startOffset = 0,
@@ -39,7 +33,6 @@ addonTable.AudioTimeline = {
             [13]  = "ZhuanHuoDaGuai.ogg",
         }
     },
-
     [3103] = {
         interval = 57,
         startOffset = 0,
@@ -47,7 +40,6 @@ addonTable.AudioTimeline = {
             [14]  = "ZhunBeiXiaoGuai.ogg",
         }
     },
-
     [3105] = {
         interval = 999,
         startOffset = 0,
@@ -58,7 +50,6 @@ addonTable.AudioTimeline = {
             [205]  = "DianMen.ogg",
         }
     },
-
     [3209] = {
         interval = 65,
         startOffset = 0,
@@ -77,7 +68,6 @@ addonTable.AudioTimeline = {
             [48]  = "TanKeJieQuan.ogg",
         }
     },
-
     [3285] = {
         interval = 70,
         startOffset = 0,
@@ -86,7 +76,6 @@ addonTable.AudioTimeline = {
             [51]  = "DuoQuan.ogg",
         }
     },
-
     [3286] = {
         interval = 50,
         startOffset = 0,
@@ -94,7 +83,6 @@ addonTable.AudioTimeline = {
             [35]  = { circle = 3 },
         }
     },
-
     [3287] = {
         interval = 53,
         startOffset = 0,
@@ -102,7 +90,6 @@ addonTable.AudioTimeline = {
             [24]  = { file = "KuaiKaiJianShang.ogg", role = {"HEALER", "DAMAGER"} },
         }
     },
-
     [3456] = {
         interval = 999,
         startOffset = 0,
@@ -112,7 +99,6 @@ addonTable.AudioTimeline = {
             [28] = "ZhuYiJieQuan.ogg",
         }
     },
-
     [3470] = {
         interval = 999,
         startOffset = 0,
@@ -121,7 +107,6 @@ addonTable.AudioTimeline = {
             [22] = { file = "QuSanMoFa.ogg", role = "HEALER" },
         }
     },
-
     [3455] = {
         [16] = {
             interval = 999,
@@ -138,7 +123,6 @@ addonTable.AudioTimeline = {
             }
         },
     },
-
     [3492] = {
         [15] = {
             interval = 999,
@@ -195,9 +179,7 @@ addonTable.AudioTimeline = {
                 [594] = "YiShangJieShu.ogg",
             }
         },
-
     },
-
     [3379] = {
             [16] = {
                 interval = 999,
@@ -206,43 +188,33 @@ addonTable.AudioTimeline = {
                     [33]   = "DaoShu3.ogg",
                     [34]   = "DaoShu2.ogg",
                     [35]   = "DaoShu1.ogg",
-
                     [79]   = "DaoShu3.ogg",
                     [80]   = "DaoShu2.ogg",
                     [81]   = "DaoShu1.ogg",
-
                     [93]   = { file = "GeRenJianShang.ogg", role = {"HEALER", "DAMAGER"} },
-
                     [143]   = "DaoShu3.ogg",
                     [144]   = "DaoShu2.ogg",
                     [145]   = "DaoShu1.ogg",
-
                     [187]   = "DaoShu3.ogg",
                     [188]   = "DaoShu2.ogg",
                     [189]   = "DaoShu1.ogg",
-
                     [253]   = "DaoShu3.ogg",
                     [254]   = "DaoShu2.ogg",
                     [255]   = "DaoShu1.ogg",
-
                     [363]   = "DaoShu3.ogg",
                     [364]   = "DaoShu2.ogg",
                     [365]   = "DaoShu1.ogg",
-
                     [370]   = { file = "GeRenJianShang.ogg", role = {"HEALER", "DAMAGER"} },
-
                     [407]   = "DaoShu3.ogg",
                     [408]   = "DaoShu2.ogg",
                     [409]   = "DaoShu1.ogg",
                 }
             },
         },
-
 }
 
 local function ResolveDifficultyData(bossData)
     if bossData.interval ~= nil then return bossData end
-
     local _, _, difficultyID = GetInstanceInfo()
 
     return difficultyID and bossData[difficultyID] or nil
@@ -251,32 +223,27 @@ end
 local startTime = 0
 local currentEncounterID = 0
 local lastPlayedSecond = -1
-
 local frame = CreateFrame("Frame")
 
 local function OnUpdate(self, elapsed)
     if startTime == 0 or currentEncounterID == 0 then return end
-
     local now = GetTime()
     local currentSecond = math.floor(now - startTime)
     if currentSecond < 0 or currentSecond == lastPlayedSecond then return end
     lastPlayedSecond = currentSecond
-
     local bossData = addonTable.AudioTimeline[currentEncounterID]
     if not bossData then return end
-
     bossData = ResolveDifficultyData(bossData)
     if not bossData then return end
-
     if DiGuaTimelineAudioHelper and DiGuaTimelineAudioHelper.raidVoiceDisabled
         and RAID_VOICE_ENCOUNTERS[currentEncounterID] then
         return
     end
 
     local relativeTime = now - startTime - bossData.startOffset
+
     if relativeTime >= 0 then
         local moduloTime = relativeTime % bossData.interval
-
         local playerRole = UnitGroupRolesAssigned("player")
 
         for triggerTime, alert in pairs(bossData.alerts) do
@@ -294,6 +261,7 @@ local function OnUpdate(self, elapsed)
                 end
 
                 local roleMatched = false
+
                 if not requiredRole then
                     roleMatched = true
                 elseif type(requiredRole) == "string" then
@@ -312,28 +280,33 @@ local function OnUpdate(self, elapsed)
                         local potionOnCD = soundFile == "BaoFaYaoShui.ogg"
                             and addonTable.IsBurstPotionOnCooldown
                             and addonTable.IsBurstPotionOnCooldown()
+
                         if not potionOnCD then
                             PlaySoundFile(addonTable.GetMediaPath() .. soundFile, DiGuaTimelineAudioHelper.audioChannel)
                         end
                     end
 
                     local circleSeconds, circleCheck = nil, nil
+
                     if type(circleCfg) == "table" then
                         circleSeconds, circleCheck = circleCfg.seconds, circleCfg.checkCast
                     else
                         circleSeconds, circleCheck = circleCfg, circleCheckCast
                     end
+
                     if circleSeconds and addonTable.StartCircleTimerBySeconds then
                         addonTable.StartCircleTimerBySeconds(circleSeconds, circleCheck)
                     end
 
                     if type(extraFunc) == "function" then
                         local ok, err = pcall(extraFunc)
+
                         if not ok then
                             print("|cffffd100[DiGua]|r 时间轴自定义函数出错: " .. tostring(err))
                         end
                     end
                 end
+
                 break
             end
         end
@@ -345,6 +318,7 @@ frame:RegisterEvent("ENCOUNTER_END")
 
 local function SafeRegisterAuras()
     C_Timer.After(0.5, function()
+
         if not DiGuaTimelineAudioHelper.bossVoiceEnabled then
             if addonTable.RegisterNormalAuras then
                 addonTable.RegisterNormalAuras()
@@ -354,11 +328,13 @@ local function SafeRegisterAuras()
 end
 
 frame:SetScript("OnEvent", function(self, event, encounterID)
+
     if event == "ENCOUNTER_START" then
         if not DiGuaTimelineAudioHelper.bossVoiceEnabled then
             if addonTable.UnregisterNormalAuras then
                 addonTable.UnregisterNormalAuras()
             end
+
             return
         end
 
@@ -366,7 +342,6 @@ frame:SetScript("OnEvent", function(self, event, encounterID)
         startTime = GetTime()
         lastPlayedSecond = -1
         frame:SetScript("OnUpdate", OnUpdate)
-
     elseif event == "ENCOUNTER_END" then
         startTime = 0
         currentEncounterID = 0
@@ -379,7 +354,6 @@ frame:SetScript("OnEvent", function(self, event, encounterID)
                 self:RegisterEvent("PLAYER_REGEN_ENABLED")
             end
         end
-
     elseif event == "PLAYER_REGEN_ENABLED" then
         SafeRegisterAuras()
         self:UnregisterEvent("PLAYER_REGEN_ENABLED")
@@ -387,4 +361,5 @@ frame:SetScript("OnEvent", function(self, event, encounterID)
 end)
 
 function addonTable.GetStartTime() return startTime end
+
 function addonTable.GetEncounterID() return currentEncounterID end

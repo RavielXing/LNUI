@@ -1,17 +1,12 @@
 local ADDON_NAME = ...
-
 local GetCursorPosition = GetCursorPosition;
-
 local cos, sin = math.cos, math.sin;
 local min, max = math.min, math.max;
 local deg, rad = math.deg, math.rad;
 local sqrt = math.sqrt;
 local atan2 = math.atan2;
-
 local L = BtWQuests.L;
-
 local minimapShapes = {
-
 	["ROUND"] 					= { true,  true,  true,  true},
 	["SQUARE"] 					= {false, false, false, false},
 	["CORNER-TOPLEFT"] 			= {false, false, false,  true},
@@ -27,15 +22,19 @@ local minimapShapes = {
 	["TRICORNER-BOTTOMLEFT"] 	= { true,  true, false,  true},
 	["TRICORNER-BOTTOMRIGHT"] 	= { true,  true,  true, false},
 }
+
 function BtWQuests.ShowMinimap()
     BtWQuestsMinimapButton:Show()
 end
+
 function BtWQuests.HideMinimap()
     BtWQuestsMinimapButton:Hide()
 end
+
 function BtWQuestsMinimapButton_Toggle()
 	BtWQuests.Settings.minimapShown = not BtWQuests.Settings.minimapShown
 end
+
 function BtWQuestsMinimapButton_Reposition(degrees)
 	local rounding = 10;
 	local angle = rad(degrees or 195);
@@ -43,25 +42,26 @@ function BtWQuestsMinimapButton_Reposition(degrees)
 	local cos = cos(angle);
 	local sin = sin(angle);
 	local q = 1;
+
 	if cos < 0 then
 		q = q + 1;
 	end
+
 	if sin > 0 then
 		q = q + 2;
 	end
 
 	local hRadius = Minimap:GetWidth() / 2 + 5
 	local vRadius = Minimap:GetHeight() / 2 + 5
-
 	local minimapShape = GetMinimapShape and GetMinimapShape() or "ROUND";
 	local quadTable = minimapShapes[minimapShape];
+
 	if quadTable[q] then
 		x = cos * hRadius;
 		y = sin * vRadius;
 	else
 		local hDiagRadius = sqrt(2*(hRadius)^2) - rounding
 		local vDiagRadius = sqrt(2*(vRadius)^2) - rounding
-
 		x = max(-hRadius, min(cos * hDiagRadius, hRadius));
 		y = max(-vRadius, min(sin * vDiagRadius, vRadius));
 	end
@@ -72,16 +72,15 @@ end
 function BtWQuestsMinimapButtonDraggingFrame_OnUpdate()
 	local px,py = GetCursorPosition()
     local mx,my = Minimap:GetCenter()
-
     local scale = Minimap:GetEffectiveScale()
     px, py = px / scale, py / scale
-
 	local angle = deg(atan2(py - my, px - mx));
 	BtWQuests_Settings.minimapAngle = angle;
 	BtWQuestsMinimapButton_Reposition(angle);
 end
 
 function BtWQuestsMinimapButton_OnClick(self, button)
+
 	if button == "RightButton" then
 		BtWQuestsOptionsMenu:Toggle(self, 0, 0)
 	else
@@ -92,19 +91,23 @@ function BtWQuestsMinimapButton_OnClick(self, button)
 		end
 	end
 end
+
 function BtWQuestsMinimapButton_OnEnter(self)
     GameTooltip:SetOwner(self, "ANCHOR_BOTTOMLEFT", 32);
     GameTooltip:SetText("BtWQuests", 1, 1, 1);
     GameTooltip:AddLine(L["MINIMAP_TOOLTIP_MESSAGE"], nil, nil, nil, true);
     GameTooltip:Show();
 end
+
 function BtWQuestsMinimapButton_OnLeave()
     GameTooltip:Hide();
 end
 
 local launcher
+
 function BtWQuests.CreateLauncher()
 	local LDB = LibStub and LibStub("LibDataBroker-1.1", true)
+
 	if LDB then
 		local tempTooltip
 		launcher = LDB:NewDataObject(ADDON_NAME, {
@@ -112,6 +115,7 @@ function BtWQuests.CreateLauncher()
 			label = "BtWQuests",
 			icon = "Interface\\QuestFrame\\UI-QuestLog-BookIcon",
 			OnClick = function(clickedframe, button)
+
 				if button == "LeftButton" then
 					if BtWQuestsFrame:IsShown() then
 						BtWQuestsFrame:Hide()
@@ -126,9 +130,9 @@ function BtWQuests.CreateLauncher()
 					BtWQuestsOptionsMenu:Toggle(clickedframe, 0, 0)
 				end
 			end,
+
 			OnTooltipShow = function(tooltip)
 				tempTooltip = tooltip
-
 				tooltip:SetText("BtWQuests", 1, 1, 1);
 				tooltip:AddLine(L["MINIMAP_TOOLTIP_MESSAGE"], nil, nil, nil, true);
 				tooltip:Show();
@@ -136,19 +140,20 @@ function BtWQuests.CreateLauncher()
 		})
 	end
 end
+
 function BtWQuests.CreateLauncherMinimapIcon()
 	local icon = LibStub and LibStub("LibDBIcon-1.0", true)
+
 	if icon and launcher then
 		BtWQuests.Settings.LDBIcon = BtWQuests.Settings.LDBIcon or {
 			minimapPos = BtWQuests.Settings.minimapAngle,
 		}
-
 		BtWQuestsMinimapButton:SetEnabled(false)
-
 		icon:Register(ADDON_NAME, launcher, setmetatable({}, {
 			__index = function (t, k)
 				return BtWQuests.Settings.LDBIcon[k]
 			end,
+
 			__newindex = function (t, k, v)
 				BtWQuests.Settings.LDBIcon[k] = v
 			end,
@@ -157,6 +162,7 @@ function BtWQuests.CreateLauncherMinimapIcon()
 
 		if ElvUI and ElvUI[1] and ElvUI[1].GetModule then
 			local MB = ElvUI[1]:GetModule("MinimapButtons", true)
+
 			if MB then
 				MB:SkinMinimapButtons()
 			end
@@ -165,11 +171,13 @@ function BtWQuests.CreateLauncherMinimapIcon()
 		function BtWQuests.ShowMinimap()
 			icon:Show(ADDON_NAME)
 		end
+
 		function BtWQuests.HideMinimap()
 			icon:Hide(ADDON_NAME)
 		end
 
 		C_Timer.After(0, function ()
+
 			if not BtWQuests.Settings.minimapShown then
 				icon:Hide(ADDON_NAME)
 			end
@@ -178,13 +186,14 @@ function BtWQuests.CreateLauncherMinimapIcon()
 		BtWQuestsMinimapButton.isSkinned = nil
 	end
 end
+
 function BtWQuests.RefreshLauncherMinimapIcon()
 	local icon = LibStub and LibStub("LibDBIcon-1.0", true)
+
 	if icon then
 		BtWQuests.Settings.LDBIcon = BtWQuests.Settings.LDBIcon or {
 			minimapPos = BtWQuests.Settings.minimapAngle,
 		}
-
 		icon:Refresh(ADDON_NAME)
 	end
 end

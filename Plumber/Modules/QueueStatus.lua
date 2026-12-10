@@ -1,38 +1,41 @@
 local _, addon = ...
 local L = addon.L;
 local API = addon.API;
-
 local GetTime = GetTime;
 local SecondsToClock = API.SecondsToClock;
-
 local SHOW_TIME = false;
-
 local BlizzardWidget = QueueStatusButton;
 local ProgressDisplay;
 local DemoFrame;
 
 local function GetValidTextPositionIndex()
-
 	local index = addon.GetDBValue("QueueStatus_TextPosition");
+
 	if type(index) ~= "number" then
 		index = 1;
 	end
+
 	index = API.Clamp(index, 0, 4);
+
 	return index
 end
 
 local function SetTextPositionByIndex(fontString, relativeTo, index)
 	local isCenter;
 	local offset = 0;
+
 	if not index then
 		index = GetValidTextPositionIndex();
 	end
+
 	fontString:ClearAllPoints();
+
 	if index == 0 then
 		isCenter = true;
 		fontString:SetPoint("CENTER", relativeTo, "CENTER", 0, 0);
 	else
 		isCenter = false;
+
 		if index == 2 then
 			fontString:SetPoint("LEFT", relativeTo, "RIGHT", offset, 0);
 		elseif index == 3 then
@@ -43,13 +46,13 @@ local function SetTextPositionByIndex(fontString, relativeTo, index)
 			fontString:SetPoint("BOTTOM", relativeTo, "TOP", 0, offset);
 		end
 	end
+
 	return isCenter
 end
 
 local CreateProgressDisplay;
 do
 	local TEXUTRE_FILE = "Interface/AddOns/Plumber/Art/Frame/QueueStatusEye.png";
-
 	local ProgressDisplayMixin = {};
 
 	function ProgressDisplayMixin:Attach()
@@ -72,10 +75,13 @@ do
 	end
 
 	function ProgressDisplayMixin:UpdateQueueTime()
+
 		if self.queueStartTime then
 			local diff;
+
 			if self.myWait then
 				diff = GetTime() - self.queueStartTime - self.myWait;
+
 				if diff < 0 then
 					diff = -diff;
 					self.TimeText:SetTextColor(1, 1, 1, 0.6);
@@ -86,12 +92,12 @@ do
 				diff = GetTime() - self.queueStartTime;
 				self.TimeText:SetTextColor(1, 1, 1, 0.6);
 			end
+
 			self.TimeText:SetText(SecondsToClock(diff));
 		end
 	end
 
 	function ProgressDisplayMixin:UpdateLabelPosition()
-
 		local positionIndex = GetValidTextPositionIndex();
 		self.BlackOverlay:SetShown(positionIndex == 0);
 		self.Spinner:SetShown(positionIndex == 0);
@@ -100,6 +106,7 @@ do
 
 	function ProgressDisplayMixin:OnUpdate(elapsed)
 		self.t = self.t + elapsed;
+
 		if self.t > 0.5 then
 			self.t = self.t - 0.5;
 			self:UpdateQueueTime();
@@ -107,6 +114,7 @@ do
 	end
 
 	function ProgressDisplayMixin:SetQueueTime(myWait, queueStartTime)
+
 		if myWait and myWait <= 0 then
 			myWait = nil;
 		end
@@ -129,7 +137,6 @@ do
 		local f = addon.CreateRadialProgressBar(UIParent);
 		ProgressDisplay = f;
 		Mixin(f, ProgressDisplayMixin);
-
 		f:Hide();
 		f:SetSize(48, 48);
 		f:SetFrameStrata("HIGH");
@@ -141,17 +148,14 @@ do
 		f.Background:SetTexture(TEXUTRE_FILE);
 		f.Background:SetTexCoord(0/256, 96/256, 96/256, 192/256);
 		f:SetEdgeScale(1);
-
 		f.TimeText = f:CreateFontString(nil, "OVERLAY", "WhiteNormalNumberFont", 4);
 		f.TimeText:SetJustifyH("CENTER");
 		f.TimeText:SetJustifyV("TOP");
 		f.TimeText:SetPoint("BOTTOM", f, "BOTTOM", 0, 0);
-
 		f.Spinner:SetTexture(TEXUTRE_FILE);
 		f.Spinner:SetTexCoord(96/256, 192/256, 96/256, 192/256);
 		f.Spinner:Hide();
 		f.Spinner:SetAlpha(0.5);
-
 		f.BlackOverlay = f:CreateTexture(nil, "BACKGROUND", nil, -1);
 		f.BlackOverlay:SetSize(36, 36);
 		f.BlackOverlay:SetPoint("CENTER", f, "CENTER", 0, 0);
@@ -168,7 +172,6 @@ do
 	local GetBattlefieldStatus = GetBattlefieldStatus;
 	local GetPVPTimeInQueue = GetBattlefieldTimeWaited;
 	local GetPVPWaitTime = GetBattlefieldEstimatedWaitTime;
-
 	local LFGCategories = {
 		1,
 		3,
@@ -226,6 +229,7 @@ do
 
 	function EL:OnUpdate(elapsed)
 		self.t = self.t + elapsed;
+
 		if self.t > 0.2 then
 			self.t = 0;
 			self:SetScript("OnUpdate", nil);
@@ -234,6 +238,7 @@ do
 	end
 
 	function EL:HideWidget()
+
 		if ProgressDisplay then
 			ProgressDisplay:Detach();
 		end
@@ -244,26 +249,23 @@ do
 
 		for _, category in ipairs(LFGCategories) do
 			local hasData, leaderNeeds, tankNeeds, healerNeeds, dpsNeeds, totalTanks, totalHealers, totalDPS, instanceType, instanceSubType, instanceName, averageWait, tankWait, healerWait, damageWait, myWait, queuedTime, activeID = GetLFGQueueStats(category);
+
 			if activeID then
-
 				if averageWait then
-
 					averageWait = averageWait < 0 and 0 or averageWait;
 					myWait = myWait < 0 and 0 or myWait;
-
 					local total = totalTanks + totalHealers + totalDPS;
+
 					if total <= 1 then
 						percentage = 1;
 					else
 						if totalTanks > 0 and totalHealers > 0 and totalDPS > 0 then
-
 							local part = 1 / 3;
 							local tankWeight = part / totalTanks;
 							local healerWeight = part / totalHealers;
 							local dpsWeight = part / totalDPS;
 							percentage = (totalTanks - tankNeeds) * tankWeight + (totalHealers - healerNeeds) * healerWeight + (totalDPS - dpsNeeds) * dpsWeight;
 						else
-
 							percentage = 1 - (tankNeeds + healerNeeds + dpsNeeds) / total;
 						end
 					end
@@ -275,16 +277,15 @@ do
 					hasValidQueue = true;
 					waitTime = myWait;
 					queueStartTime = queuedTime;
-
 					break
 				end
 			end
 		end
 
 		if (not hasValidQueue) and SHOW_TIME then
-
 			for i = 1, GetMaxBattlefieldID() do
 				local status = GetBattlefieldStatus(i);
+
 				if status == "queued" then
 					hasValidQueue = true;
 					percentage = 0;
@@ -300,6 +301,7 @@ do
 			if not ProgressDisplay then
 				CreateProgressDisplay();
 			end
+
 			ProgressDisplay:Attach();
 			ProgressDisplay:SetPercentage(percentage);
 			ProgressDisplay:UpdateLabelPosition();
@@ -333,21 +335,26 @@ do
 		if self.t >= 1 then
 			self.t = 0;
 			self.total = self.total + 1;
+
 			if self.total > self.cycle then
 				self.total = 0;
 			end
+
 			local diff = self.total - 0.5 * self.cycle;
+
 			if diff < 0 then
 				diff = -diff;
 				self.TimeText:SetTextColor(1, 1, 1, 0.6);
 			else
 				self.TimeText:SetTextColor(1.000, 0.125, 0.125, 1);
 			end
+
 			self.TimeText:SetText(SecondsToClock(diff));
 		end
 
 		if self.t2 > 0.2 then
 			self.t2 = 0;
+
 			if self:IsMouseOver() then
 				if not self.focused then
 					self.focused = true;
@@ -364,12 +371,14 @@ do
 		if self.shouldFade then
 			if self.focused then
 				self.nodeAlpha = self.nodeAlpha + 5 * elapsed;
+
 				if self.nodeAlpha >= 1 then
 					self.nodeAlpha = 1;
 					self.shouldFade = nil;
 				end
 			else
 				self.nodeAlpha = self.nodeAlpha - 5 * elapsed;
+
 				if self.nodeAlpha <= self.unfocusedAlpha then
 					self.nodeAlpha = self.unfocusedAlpha;
 					self.shouldFade = nil;
@@ -382,6 +391,7 @@ do
 
 	function DemoFrameMixin:UpdateNodes()
 		local positionIndex = GetValidTextPositionIndex();
+
 		if positionIndex == 0 and SHOW_TIME then
 			DemoFrame.Background:SetTexCoord(0.5, 1, 0, 1);
 		else
@@ -413,28 +423,25 @@ do
 	end
 
 	function AcquireDemoFrame()
+
 		if not DemoFrame then
 			DemoFrame = CreateFrame("Frame");
 			API.Mixin(DemoFrame, DemoFrameMixin);
 			DemoFrame:SetSize(192, 96);
 			DemoFrame.cycle = 10;
 			DemoFrame.unfocusedAlpha = 0.4;
-
 			DemoFrame.Background = DemoFrame:CreateTexture(nil, "ARTWORK");
 			DemoFrame.Background:SetPoint("CENTER", DemoFrame, "CENTER", 0, 0);
 			DemoFrame.Background:SetSize(64, 64);
 			DemoFrame.Background:SetTexture("Interface/AddOns/Plumber/Art/ControlCenter/Demo_QueueStatus.png");
-
 			DemoFrame.TimeText = DemoFrame:CreateFontString(nil, "OVERLAY", "WhiteNormalNumberFont", 4);
 			DemoFrame.TimeText:SetJustifyH("CENTER");
 			DemoFrame.TimeText:SetJustifyV("TOP");
-
 			local NodeContainer = CreateFrame("Frame", nil, DemoFrame);
 			DemoFrame.NodeContainer = NodeContainer;
 			NodeContainer:SetSize(48, 48);
 			NodeContainer:SetPoint("CENTER", DemoFrame.Background, "CENTER", 0, 0);
 			NodeContainer:SetAlpha(DemoFrame.unfocusedAlpha);
-
 			local nodes = {};
 			DemoFrame.nodes = nodes;
 
@@ -466,7 +473,6 @@ do
 		moduleDBKey = "QueueStatus",
 		widgets = {
 			{type = "Checkbox", label = L["QueueStatus Show Time"], onClickFunc = Checkbox_OnClick, dbKey = "QueueStatus_ShowTime", tooltip = L["QueueStatus Show Time Tooltip"]},
-
 			{type = "Divider"},
 			{type = "Custom", onAcquire = AcquireDemoFrame, align = "center"},
 		},
@@ -474,14 +480,15 @@ do
 
 	function OptionToggle_OnClick(self, button)
 		local OptionFrame = addon.ToggleSettingsDialog(self, OPTIONS_SCHEMATIC);
+
 		if OptionFrame then
 			OptionFrame:ConvertAnchor();
 		end
 	end
 end
-
 do
 	local function EnableModule(state)
+
 		if state then
 			EL:Enable();
 		else
@@ -502,6 +509,5 @@ do
 			"Instance",
 		},
 	};
-
 	addon.ControlCenter:AddModule(moduleData);
 end

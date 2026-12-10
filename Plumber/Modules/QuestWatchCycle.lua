@@ -1,4 +1,3 @@
-
 local _, addon = ...
 
 local function CompareQuestWatchInfos(info1, info2)
@@ -21,6 +20,7 @@ end
 
 local function FocusQuestByDelta(delta)
 	local total = C_QuestLog.GetNumQuestWatches();
+
 	if total < 1 then
 		return
 	end
@@ -28,11 +28,12 @@ local function FocusQuestByDelta(delta)
 	local trackedQuestID = C_SuperTrack.GetSuperTrackedQuestID() or 0;
 	local QuestCache = QuestCache;
 	local GetQuestIDForQuestWatchIndex = C_QuestLog.GetQuestIDForQuestWatchIndex;
-
 	local objectiveTrackers = {"CampaignQuestObjectiveTracker", "QuestObjectiveTracker"};
 	local numShown = 0;
+
 	for _, name in ipairs(objectiveTrackers) do
 		local f = _G[name];
+
 		if f and f:IsShown() and f.usedBlocks then
 			for _, template in pairs(f.usedBlocks) do
 				for _, block in pairs(template) do
@@ -43,13 +44,16 @@ local function FocusQuestByDelta(delta)
 	end
 
 	local infos = {};
+
 	for i = 1, numShown do
 		local questID = GetQuestIDForQuestWatchIndex(i);
+
 		if questID then
 			local quest = QuestCache:Get(questID);
 			table.insert(infos, { quest = quest, index = i, questID = questID});
 		end
 	end
+
 	table.sort(infos, CompareQuestWatchInfos);
 
 	if not infos[1] then
@@ -75,6 +79,7 @@ local function FocusQuestByDelta(delta)
 					newQuestID = lastQuestID;
 				end
 			end
+
 			break
 		end
 	end
@@ -100,7 +105,6 @@ end
 
 _G.Plumber_FocusNextQuest = FocusNextQuest;
 _G.Plumber_FocusPreviousQuest = FocusPreviousQuest;
-
 do
 	local moduleData = {
 		name = addon.L["ModuleName QuestWatchCycle"],
@@ -117,6 +121,5 @@ do
 			"Console",
 		},
 	};
-
 	addon.ControlCenter:AddModule(moduleData);
 end

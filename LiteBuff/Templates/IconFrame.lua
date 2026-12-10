@@ -1,7 +1,5 @@
-
 local type = type
 local CreateFrame = CreateFrame
-
 local _, addon = ...
 local templates = addon.templates
 
@@ -10,21 +8,29 @@ local function IconFrame_UpdateCooldown(self)
 	if self.itemCooldown then
 		return
 	end
+
 	local spell = self.data and self.data.id
 	local cooldown = self.cooldown
+
 	if not spell or (C_Secrets and C_Secrets.ShouldSpellCooldownBeSecret and C_Secrets.ShouldSpellCooldownBeSecret(spell)) then
 		cooldown:Hide()
+
 		return
 	end
+
 	local info = C_Spell.GetSpellCooldown(spell)
 	local start = info and info.startTime
 	local duration = info and info.duration
 	local enable = info and info.isEnabled
+
 	if issecretvalue and (issecretvalue(start) or issecretvalue(duration) or issecretvalue(enable)) then
 		cooldown:Hide()
+
 		return
 	end
+
 	local enabled = enable == true or (type(enable) == "number" and enable > 0)
+
 	if type(start) == "number" and type(duration) == "number" and start > 0 and duration > 0 and enabled then
 		cooldown:SetCooldown(start, duration)
 		cooldown:Show()
@@ -40,6 +46,7 @@ local function IconFrame_SetSpell(self, data)
 end
 
 local function IconFrame_SetIcon(self, icon)
+
 	if icon then
 		self.icon:SetTexture(icon)
 	else
@@ -49,6 +56,7 @@ local function IconFrame_SetIcon(self, icon)
 end
 
 local function IconFrame_SetActive(self, active)
+
 	if active then
 		IconFrame_SetIcon(self, type(active) == "string" and active or "Interface\\Icons\\Spell_Nature_WispSplode")
 	else
@@ -58,6 +66,7 @@ end
 
 local function IconFrame_SetDesaturated(self, desaturated)
 	self.desaturated = desaturated
+
 	if desaturated then
 		self.icon:SetVertexColor(0.3, 0.3, 0.3)
 	else
@@ -67,6 +76,7 @@ end
 
 local function IconFrame_SetText(self, text, r, g, b)
 	self.text:SetText(text)
+
 	if r then
 		self.text:SetTextColor(r, g, b, 1)
 	end
@@ -75,38 +85,34 @@ end
 local cooldownRegistry = setmetatable({}, { __mode = "k" })
 local cooldownUpdater = CreateFrame("Frame")
 cooldownUpdater:SetScript("OnEvent", function(self, event)
+
 	for frame in pairs(cooldownRegistry) do
 		IconFrame_UpdateCooldown(frame)
 	end
 end)
+
 cooldownUpdater:RegisterEvent("SPELL_UPDATE_COOLDOWN")
 
 function templates.CreateIconFrame(parent)
 	local frame = CreateFrame('Button', '$parentIcon', parent, 'ActionButtonTemplate')
 	frame:EnableMouse(false)
-
 	frame.icon = _G[frame:GetName()..'Icon']
-
 	local outset = 0
 	frame.border = frame:CreateTexture('$parentBorder', 'OVERLAY')
 	frame.border:SetSize(62, 62)
 	frame.border:SetPoint("CENTER")
 	frame.border:SetTexture[[Interface\Buttons\UI-ActionButton-Border]]
 	frame.border:SetBlendMode("ADD")
-
 	frame.text = frame:CreateFontString(nil, "OVERLAY", "TextStatusBarText")
 	frame.text:ClearAllPoints()
 	frame.text:SetPoint("BOTTOM", frame, "BOTTOMRIGHT", -12, 5)
-
 	frame.cooldown = CreateFrame("Cooldown", nil, frame, "CooldownFrameTemplate")
 	frame.cooldown:SetAllPoints(frame.icon)
 	frame.cooldown.noCooldownCount = true
 	frame.cooldown:SetAlpha(0.8)
 	frame.cooldown:SetDrawEdge(true)
 	frame.cooldown:SetFrameLevel(frame:GetFrameLevel())
-
 	cooldownRegistry[frame] = true
-
 	frame.SetSpell = IconFrame_SetSpell
 	frame.SetIcon = IconFrame_SetIcon
 	frame.SetActive = IconFrame_SetActive

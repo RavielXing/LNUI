@@ -5,62 +5,56 @@ local GetDBValue = addon.GetDBValue;
 local GetDBBool = addon.GetDBBool;
 local SecondsToClock = API.SecondsToClock;
 local time = time;
-
 local Def = {
 	TimeHeight = 48,
 	TitleHeight = 14,
-
 	TooltipHeight = 12,
 	TooltipTextGapH = 24;
 	TooltipIdleAlpha = 0.6,
 	TooltipFocusedAlpha = 0.72,
 	TooltipParagraphSpacing = 16,
 	TooltipMaxWidth = 240,
-
 	DotOffsetX = 12,
 	ButtonTextOffsetX = 40,
-
 	InactiveAlpha = 0.5,
 	CountdownDuration = 10 * 60,
 	TextureFile = "Interface/AddOns/Plumber/Art/Frame/Watch.png",
 };
-
 local Options = {
 	CycleDuration = {
 		minVal = 30,
 		maxVal = 60,
 		default = 30,
 	},
-
 	RestDuration = {
 		minVal = 2,
 		maxVal = 10,
 		default = 5,
 	},
-
 	DelayDuration = {
 		minVal = 2,
 		maxVal = 10,
 		default = 5,
 	},
 };
-
 local Controller = CreateFrame("Frame");
 local ClockUI;
 local OnUpdate = {};
 local DotButtonMixin = {};
 
 local function HideClockUI(resetBreakTime)
+
 	if ClockUI then
 		ClockUI:Hide();
+
 		if resetBreakTime then
 			Controller:DisableCounting();
 			Controller.timeLeft = nil;
 		end
 	end
+
 	Controller.Scheduler.pauseUpdate = nil;
 end
-
 do
 	local TooltipSegmentMixin = {};
 
@@ -102,7 +96,6 @@ do
 	end
 
 	function DotButtonMixin:SetFormattedTooltip(minutes)
-
 	end
 
 	function DotButtonMixin:UpdateTooltip()
@@ -111,6 +104,7 @@ do
 	end
 
 	function DotButtonMixin:CreateTooltipSegments(numSegments)
+
 		if self.TooltipSegments then
 			for i, seg in ipairs(self.TooltipSegments) do
 				seg:Hide();
@@ -124,6 +118,7 @@ do
 
 		for i = 1, numSegments do
 			local seg = self.TooltipSegments[i];
+
 			if not seg then
 				seg = self.TooltipContainer:CreateFontString(nil, "OVERLAY");
 				self.TooltipSegments[i] = seg;
@@ -133,18 +128,17 @@ do
 				seg:SetShadowColor(0, 0, 0);
 				seg:SetTextColor(1, 1, 1);
 				seg:SetWidth(Def.TooltipMaxWidth);
-
 				local Div = self.TooltipContainer:CreateTexture(nil, "OVERLAY");
 				Div:SetSize(2, 8);
 				Div:SetColorTexture(1, 1, 1, 0.5);
 				seg.Div = Div;
-
 				Mixin(seg, TooltipSegmentMixin);
 			end
 
 			if self.isLeft then
 				seg:SetJustifyH("RIGHT");
 				seg.Div:SetPoint("CENTER", seg, "RIGHT", 0.5*Def.TooltipTextGapH, 0);
+
 				if i == 1 then
 					seg:SetPoint("TOPRIGHT", self.TooltipContainer, "TOPRIGHT", 0, 0);
 				else
@@ -153,6 +147,7 @@ do
 			else
 				seg:SetJustifyH("LEFT");
 				seg.Div:SetPoint("CENTER", seg, "LEFT", -0.5*Def.TooltipTextGapH, 0);
+
 				if i == 1 then
 					seg:SetPoint("TOPLEFT", self.TooltipContainer, "TOPLEFT", 0, 0);
 				else
@@ -163,21 +158,22 @@ do
 	end
 
 	function DotButtonMixin:ShowTooltip()
-
 	end
 
 	function DotButtonMixin:HideTooltip()
-
 	end
 
 	function DotButtonMixin:LayoutTooltip()
 		local totalHeight = 0;
+
 		for i, seg in ipairs(self.TooltipSegments) do
 			totalHeight = totalHeight + seg.height;
+
 			if i > 1 then
 				totalHeight = totalHeight + Def.TooltipParagraphSpacing;
 			end
 		end
+
 		self.TooltipContainer:SetHeight(totalHeight);
 	end
 end
@@ -188,6 +184,7 @@ do
 
 	function ClockUIMixin:ShowButtonText(state)
 		self.ButtonContainer.alpha = self.ButtonContainer:GetAlpha();
+
 		if state then
 			self.LeftDot:Hide();
 			self.RightDot:Hide();
@@ -196,11 +193,13 @@ do
 			self.ButtonContainer.CancelButton:UpdateTooltip();
 			self.ButtonContainer:SetScript("OnUpdate", function(f, elapsed)
 				f.alpha = f.alpha + 5 * elapsed;
+
 				if f.alpha >= 1 then
 					f.alpha = 1;
 					f.t = 0;
 					f:SetScript("OnUpdate", OnUpdate.ButtonContainer_UpdateTooltip);
 				end
+
 				self.ButtonContainer:SetAlpha(f.alpha);
 			end);
 		else
@@ -208,16 +207,19 @@ do
 			self.RightDot:Show();
 			self.ButtonContainer:SetScript("OnUpdate", function(f, elapsed)
 				f.alpha = f.alpha - 5 * elapsed;
+
 				if f.alpha <= 0 then
 					f.alpha = 0;
 					f:SetScript("OnUpdate", nil);
 				end
+
 				self.ButtonContainer:SetAlpha(f.alpha);
 			end);
 		end
 	end
 
 	function ClockUIMixin:UpdateFrameStrata(settingsShown)
+
 		if (addon.ControlCenter.SettingsPanel:IsVisible()) or settingsShown then
 			self:SetFrameStrata("LOW");
 		else
@@ -227,15 +229,12 @@ do
 
 	function InitClockUI()
 		if ClockUI then return end;
-
 		ClockUI = CreateFrame("Frame", nil, UIParent, "PlumberBreakTimeReminderTemplate");
 		Mixin(ClockUI, ClockUIMixin);
-
 		ClockUI.Background:SetTexture(Def.TextureFile);
 		ClockUI.Background:SetTexCoord(0, 1, 0, 0.5);
 		ClockUI.Dial:SetTexture(Def.TextureFile);
 		ClockUI.Dial:SetTexCoord(0, 0.5, 0.5, 1);
-
 		local cheeringTexture = "Interface/AddOns/Plumber/Art/Frame/WatchFace.png";
 		ClockUI.CheeringFace:SetTexture(cheeringTexture);
 		ClockUI.CheeringFace:SetTexCoord(0.5, 0.75, 0, 0.125);
@@ -243,8 +242,8 @@ do
 		ClockUI.CheeringLeftArm:SetTexCoord(0, 0.5, 0, 0.5);
 		ClockUI.CheeringRightArm:SetTexture(cheeringTexture);
 		ClockUI.CheeringRightArm:SetTexCoord(0.5, 0, 0, 0.5);
-
 		local _SetAlpha = ClockUI.ButtonContainer.SetAlpha;
+
 		function ClockUI.ButtonContainer:SetAlpha(alpha)
 			ClockUI.LeftDot:SetAlpha(1 - alpha);
 			ClockUI.RightDot:SetAlpha(1 - alpha);
@@ -252,11 +251,13 @@ do
 		end
 
 		local font;
+
 		if GetLocale() == "enUS" then
 			font = PlumberFont_Clock48:GetFont();
 		else
 			font = GameFontNormal:GetFont();
 		end
+
 		Def.FontFile = font;
 		ClockUI.Title:SetFont(font, Def.TitleHeight, "OUTLINE");
 		ClockUI.Title:SetText(L["BreakTime Title AllCaps"]);
@@ -267,14 +268,11 @@ do
 			button:SetScript("OnLeave", DotButtonMixin.OnLeave);
 			button:SetScript("OnMouseDown", DotButtonMixin.OnMouseDown);
 			button:SetScript("OnMouseUp", DotButtonMixin.OnMouseUp);
-
 			button.ButtonText:ClearAllPoints();
 			button.TooltipContainer:ClearAllPoints();
 			button.Highlight:ClearAllPoints();
-
 			button.ButtonText:SetFont(font, Def.TitleHeight, "");
 			button.ButtonText:SetShadowOffset(1, -1);
-
 			button.TooltipContainer:SetAlpha(Def.TooltipIdleAlpha);
 			button.isLeft = isLeft;
 
@@ -287,7 +285,6 @@ do
 			button.Dot:SetTexture(Def.TextureFile);
 			button.Dot:SetTexCoord(0.5, 0.625, 0.5, 0.625);
 			button.Dot:ClearAllPoints();
-
 			button.Highlight:SetTexture(Def.TextureFile);
 
 			if isLeft then
@@ -299,8 +296,8 @@ do
 				button.Highlight:SetTexCoord(1, 0.625, 0.5, 1);
 				button.Highlight:SetPoint("RIGHT", ClockUI, "CENTER", -32, 0);
 				button.timeGetter = Controller.GetDefaultDelayInMinutes;
-
 				button:CreateTooltipSegments(1);
+
 				function button:SetFormattedTooltip(minutes)
 					button.TooltipSegments[1]:SetTooltipText(L["BreakTime Delay Button Tooltip Format"]:format(minutes));
 				end
@@ -317,7 +314,6 @@ do
 				button.Highlight:SetTexCoord(0.625, 1, 0.5, 1);
 				button.Highlight:SetPoint("LEFT", ClockUI, "CENTER", 32, 0);
 				button.timeGetter = Controller.GetMinutesAfterSkip;
-
 				button.onMouseDownFunc = function()
 					button.AnimFadeOutText:Stop();
 					button.AnimFadeOutText:Play();
@@ -327,12 +323,14 @@ do
 				end
 
 				button:CreateTooltipSegments(2);
+
 				function button:SetFormattedTooltip(minutes)
 					button.TooltipSegments[1]:SetTooltipText(L["BreakTime Cancel Button Tooltip Format 1"]:format(minutes));
 					button.TooltipSegments[2]:SetTooltipText(L["BreakTime Cancel Button Tooltip 2"]);
 				end
 
 				button:SetScript("OnClick", function()
+
 					if not addon.IsClickAndHoldInProgress() then
 						Controller.SkipCurrentCycle();
 					end
@@ -345,7 +343,6 @@ do
 
 		SetupDotButton(ClockUI.ButtonContainer.DelayButton, true);
 		SetupDotButton(ClockUI.ButtonContainer.CancelButton, false);
-
 		ClockUI.MouseoverFrame:SetScript("OnEnter", function()
 			ClockUI:ShowButtonText(true);
 		end);
@@ -355,21 +352,22 @@ do
 		end);
 
 		addon.InitClickAndHoldCallback();
-
 		addon.CallbackRegistry:Register("SettingsPanel.Show", function()
 			ClockUI:UpdateFrameStrata(true);
 		end);
+
 		addon.CallbackRegistry:Register("SettingsPanel.Hide", function()
 			ClockUI:UpdateFrameStrata(false);
 		end);
 	end
 end
-
 do
 	function OnUpdate.CallAfterDelay(self, elapsed)
 		self.t = self.t + elapsed;
+
 		if self.t >= 0 then
 			self:SetScript("OnUpdate", nil);
+
 			if self.delayFinishedCallback then
 				local callback = self.delayFinishedCallback;
 				self.delayFinishedCallback = nil;
@@ -379,14 +377,15 @@ do
 	end
 
 	function OnUpdate.Counting(self, elapsed)
-
 		self.radian = self.radian + 0.1*elapsed * self.pi2;
+
 		if self.radian > self.pi2 then
 			self.radian = self.radian - self.pi2;
 		end
-		ClockUI.Dial:SetRotation(-self.radian);
 
+		ClockUI.Dial:SetRotation(-self.radian);
 		self.second = self.second + elapsed;
+
 		while self.second > 1 do
 			self.second = self.second - 1;
 			self.timeLeft = self.timeLeft - 1;
@@ -402,10 +401,12 @@ do
 
 		if self.alphaDirty then
 			self.alpha = self.alpha + 1 * elapsed;
+
 			if self.alpha >= 1 then
 				self.alpha = 1;
 				self.alphaDirty = nil;
 			end
+
 			ClockUI.TimeText:SetAlpha(self.alpha);
 			ClockUI.Dial:SetAlpha(self.alpha);
 		end
@@ -413,16 +414,19 @@ do
 
 	function OnUpdate.PauseCountdown(self, elapsed)
 		self.alpha = self.alpha - 2 * elapsed;
+
 		if self.alpha <= Def.InactiveAlpha then
 			self.alpha = Def.InactiveAlpha;
 			self:SetScript("OnUpdate", nil);
 		end
+
 		ClockUI.Dial:SetAlpha(self.alpha);
 		ClockUI.TimeText:SetAlpha(self.alpha);
 	end
 
 	function OnUpdate.ButtonContainer_UpdateTooltip(self, elapsed)
 		self.t = self.t + elapsed;
+
 		if self.t > 5 then
 			self.t = 0;
 			self.DelayButton:UpdateTooltip();
@@ -434,6 +438,7 @@ end
 local OptionToggle_OnClick;
 do
 	local function GetValidValue(value, valueDefination)
+
 		if type(value) == "number" then
 			if value > valueDefination.maxVal or value < valueDefination.minVal then
 				value = nil;
@@ -452,11 +457,13 @@ do
 	function Options.GetValidatedDurationsInMinutes()
 		local cycle = GetValidValue(GetDBValue("BreakTime_Cycle"), Options.CycleDuration);
 		local rest = GetValidValue(GetDBValue("BreakTime_Rest"), Options.RestDuration);
+
 		return cycle, rest
 	end
 
 	function Options.GetValidatedDurationsInSeconds()
 		local cycle, rest = Options.GetValidatedDurationsInMinutes();
+
 		return 60 * cycle, 60 * rest
 	end
 
@@ -465,22 +472,26 @@ do
 	end
 
 	function Options.TryUpdateDemoFrame()
+
 		if Options.UpdateDemoFrame then
 			Options.UpdateDemoFrame();
 		end
 	end
 
 	function Options.GetScheduleTooltip()
+
 		if GetDBBool("BreakTime") then
 			local cycle, rest = Options.GetValidatedDurationsInMinutes();
 			local scheduleText = L["BreakTime Current Schedule Format"]:format(rest, cycle);
 			local tooltip;
+
 			if Controller.isCancelledForSession then
 				tooltip = scheduleText.."\n\n|cffd4641c"..L["BreakTime Announce Timer Cancelled"].."|r";
 			else
 				local nextText = L["BreakTime Announce Time Before Alert Format"]:format(Controller.GetMinutesUntilNextGoOff());
 				tooltip = scheduleText.."\n\n"..nextText;
 			end
+
 			return string.gsub(tooltip, "|cffffffff", "|cffd7c0a3");
 		end
 	end
@@ -489,11 +500,9 @@ do
 
 	local function AcquireDemoFrame()
 		if DemoFrame then return DemoFrame end;
-
 		local f = CreateFrame("Frame");
 		DemoFrame = f;
 		f:SetSize(192, 96);
-
 		f.Title = f:CreateFontString(nil, "OVERLAY", "GameFontNormal");
 		f.Title:SetJustifyH("CENTER");
 		f.Title:SetWidth(288);
@@ -504,13 +513,16 @@ do
 		function Options.UpdateDemoFrame()
 			local cycle, rest = Options.GetValidatedDurationsInMinutes();
 			local scheduleText = L["BreakTime Current Schedule Format"]:format(rest, cycle);
+
 			if Controller.isCancelledForSession then
 				f.Title:SetText(scheduleText.."\n|cff808080"..L["BreakTime Announce Timer Cancelled"].."|r");
 			else
 				local nextText = L["BreakTime Announce Time Before Alert Format"]:format(Controller.GetMinutesUntilNextGoOff());
+
 				if Controller.Scheduler.isAFK then
 					nextText = nextText.."\n|cff808080"..L["BreakTime AFK Pause"].."|r";
 				end
+
 				f.Title:SetText(scheduleText.."\n"..nextText);
 			end
 		end
@@ -518,6 +530,7 @@ do
 		f.t = 0;
 		f:SetScript("OnUpdate", function(self, elapsed)
 			self.t = self.t + elapsed;
+
 			if self.t >= 2 then
 				self.t = 0;
 				Options.UpdateDemoFrame();
@@ -540,9 +553,11 @@ do
 		local _, restSeconds = Options.GetValidatedDurationsInSeconds();
 		Controller.timeLeft = restSeconds;
 		Controller.second = 1;
+
 		if ClockUI then
 			ClockUI.TimeText:SetText(SecondsToClock(Controller.timeLeft, true));
 		end
+
 		Controller:UpdateSchedule();
 	end
 
@@ -561,6 +576,7 @@ do
 	end
 
 	local function IsAnyScheduleCancelled()
+
 		if GetDBBool("BreakTimeFlag_Cancelled") then
 			return true
 		end
@@ -570,9 +586,11 @@ do
 
 	local function ResetCancelledSchedule()
 		local current = time();
+
 		if PlumberDB.lastLoginTime and PlumberDB.lastLoginTime > current then
 			Controller:UpdateLastLoginTime();
 		end
+
 		Controller.OnNewGameSessionBegin();
 		addon.UpdateSettingsDialog();
 	end
@@ -583,15 +601,12 @@ do
 		widgets = {
 			{type = "Custom", onAcquire = AcquireDemoFrame, align = "center"},
 			{type = "UIPanelButton", label = L["BreakTime Reset Cancellation"], onClickFunc = ResetCancelledSchedule, stateCheckFunc = IsAnyScheduleCancelled, widgetKey = "ResetButton", validityCheckFunc = IsAnyScheduleCancelled},
-
 			{type = "Divider"},
 			{type = "Slider", label = L["BreakTime Option Rest"], tooltip = L["BreakTime Option Rest Tooltip"], minValue = Options.RestDuration.minVal, maxValue = Options.RestDuration.maxVal, valueStep = 1, onValueChangedFunc = Rest_Slider_OnValueChanged, formatValueFunc = FormatNumericValue, dbKey = "BreakTime_Rest"},
 			{type = "Slider", label = L["BreakTime Option Cycle"], tooltip = L["BreakTime Option Cycle Tooltip"], minValue = Options.CycleDuration.minVal, maxValue = Options.CycleDuration.maxVal, valueStep = 5, onValueChangedFunc = Cycle_Slider_OnValueChanged, formatValueFunc = FormatNumericValue, dbKey = "BreakTime_Cycle"},
-
 			{type = "Divider"},
 			{type = "Slider", label = L["BreakTime Option Delay"], tooltip = L["BreakTime Option Delay Tooltip"], minValue = Options.DelayDuration.minVal, maxValue = Options.DelayDuration.maxVal, valueStep = 1, onValueChangedFunc = Delay_Slider_OnValueChanged, formatValueFunc = FormatNumericValue, dbKey = "BreakTime_Delay"},
 			{type = "Checkbox", label = L["BreakTime Option FlashTaskbar"], tooltip = L["BreakTime Option FlashTaskbar Tooltip"], dbKey = "BreakTime_FlashTaskbar"},
-
 			{type = "Divider"},
 			{type = "Header", label = L["BreakTime Option DND"]};
 			{type = "Checkbox", label = L["BreakTime Option DNDCombat"], tooltip = L["BreakTime Option DNDCombat Tooltip"], dbKey = "BreakTime_DNDCombat", stateCheckFunc = function() return false end},
@@ -601,18 +616,16 @@ do
 
 	function OptionToggle_OnClick(self, button)
 		local OptionFrame = addon.ToggleSettingsDialog(self, OPTIONS_SCHEMATIC, true);
+
 		if OptionFrame then
 			OptionFrame:ConvertAnchor();
 		end
 	end
 end
-
 do
 	Controller.pi2 = 2*math.pi;
-
 	local Scheduler = CreateFrame("Frame");
 	Controller.Scheduler = Scheduler;
-
 	Scheduler:SetScript("OnEvent", function(self, event, unit)
 
 		if unit == "player" then
@@ -626,6 +639,7 @@ do
 		if isAFK ~= self.isAFK then
 			if (self.isAFK and not isAFK) and self.afkStartTime then
 				local _, restSeconds = Options.GetValidatedDurationsInSeconds();
+
 				if time() - self.afkStartTime > 0.98 * restSeconds then
 					Controller:UpdateLastLoginTime();
 					Controller:UpdateSchedule();
@@ -648,7 +662,6 @@ do
 		PLAYER_STOPPED_LOOKING = true,
 		PLAYER_STOPPED_TURNING = true,
 	};
-
 	local UnhealthyEvents = {
 		PLAYER_STARTED_MOVING = true,
 		PLAYER_STARTED_LOOKING = true,
@@ -656,6 +669,7 @@ do
 	};
 
 	local function RegisterEvent(frame, events, state)
+
 		if state then
 			for event in pairs(events) do
 				frame:RegisterEvent(event);
@@ -680,6 +694,7 @@ do
 	end
 
 	function Controller:OnEvent_ClockReady(event, ...)
+
 		if UnhealthyEvents[event] then
 			self:PauseCountdown();
 		elseif HealthyEvents[event] then
@@ -698,6 +713,7 @@ do
 	end
 
 	function Controller:EvaluateCountdown()
+
 		if IsMouselooking() or IsPlayerMoving() then
 			return
 		else
@@ -708,6 +724,7 @@ do
 	function Controller:StartCoundown()
 		self.alpha = ClockUI.Dial:GetAlpha();
 		self.alphaDirty = true;
+
 		if self.timeLeft then
 			self:SetScript("OnUpdate", OnUpdate.Counting);
 		end
@@ -728,7 +745,6 @@ do
 		self:Stop();
 		self.radian = 0;
 		self.second = self.second or 0;
-
 		ClockUI:StopAnimating();
 		ClockUI:SetScript("OnUpdate", nil);
 		ClockUI.ButtonContainer:Hide();
@@ -766,7 +782,6 @@ do
 		ClockUI.TimeText:SetAlpha(Def.InactiveAlpha);
 		ClockUI.Dial:SetAlpha(Def.InactiveAlpha);
 		ClockUI.MouseoverFrame:Show();
-
 		self.alpha = Def.InactiveAlpha;
 		self:Stop();
 		self:OnClockReady();
@@ -782,10 +797,12 @@ do
 	end
 
 	function Controller:DisableCounting()
+
 		if self:GetScript("OnUpdate") == OnUpdate.Counting or self:GetScript("OnUpdate") == OnUpdate.PauseCountdown then
 			self:SetScript("OnUpdate", nil);
 			RegisterEvent(self, HealthyEvents, false);
 			RegisterEvent(self, UnhealthyEvents, false);
+
 			if self:GetScript("OnEvent") == self.OnEvent_ClockReady then
 				self:SetScript("OnEvent", nil);
 			end
@@ -801,14 +818,15 @@ do
 		PlumberDB.lastLoginTime = time() - (cycleSeconds - delaySeconds);
 		Controller:DisableCounting();
 		Controller:UpdateSchedule();
-
 		Options.TryUpdateDemoFrame();
 	end
 
 	function Controller.SkipCurrentCycle()
+
 		if Controller.isCancelledForSession then
 			return
 		end
+
 		HideClockUI(true);
 		Controller.second = 0;
 
@@ -832,6 +850,7 @@ do
 		addon.SetDBValue("BreakTimeFlag_Cancelled", false);
 		Controller:UpdateSchedule();
 	end
+
 	addon.CallbackRegistry:Register("NewGameSessionBegin", Controller.OnNewGameSessionBegin);
 
 	function Controller:GetNextGoOffTime()
@@ -847,6 +866,7 @@ do
 	end
 
 	function Controller.GetMinutesUntilNextGoOff()
+
 		if Scheduler.remainingTime then
 			return math.ceil(Scheduler.remainingTime / 60)
 		else
@@ -856,8 +876,10 @@ do
 
 	function Controller.GetMinutesAfterSkip()
 		local scheduledGoOff = Controller.GetMinutesUntilNextGoOff();
+
 		if Controller.lastCycleComplete then
 			local cycleSeconds = Options.GetValidatedDurationsInSeconds();
+
 			return math.ceil(scheduledGoOff + cycleSeconds / 60)
 		else
 			return scheduledGoOff
@@ -874,7 +896,6 @@ do
 			else
 				local nextGoOff, remainingTime = Controller:GetNextGoOffTime();
 				Scheduler.remainingTime = remainingTime;
-
 				Scheduler:SetScript("OnUpdate", function(f, elapsed)
 
 					if f.isAFK or f.pauseUpdate then
@@ -882,18 +903,18 @@ do
 					end
 
 					f.remainingTime = f.remainingTime - elapsed;
+
 					if f.remainingTime <= 0 then
 						f.remainingTime = 0;
 						f:SetScript("OnUpdate", nil);
-
 						if self.isCancelledForSession then return end;
-
 						local _, restSeconds = Options.GetValidatedDurationsInSeconds();
+
 						if (not Controller.timeLeft) or Controller.timeLeft > restSeconds then
 							Controller.timeLeft = restSeconds;
 						end
-						Controller.lastCycleComplete = false;
 
+						Controller.lastCycleComplete = false;
 						self:TryShowTimer();
 					end
 				end);
@@ -924,21 +945,23 @@ do
 		self.lastCycleComplete = true;
 		self.second = 0;
 		self:Stop();
+
 		if ClockUI:IsShown() then
 			ClockUI.MouseoverFrame:Hide();
 			ClockUI.ButtonContainer:Hide();
 			Scheduler.pauseUpdate = true;
 			self:PlayCheeringAnimation();
+
 			for event in pairs(AutoCloseEvents) do
 				self:RegisterEvent(event);
 			end
+
 			self:SetScript("OnEvent", self.OnEvent_CountdownComplete);
 		end
 	end
 
 	local InCombatLockdown = InCombatLockdown;
 	local IsPlayerInInstance = API.IsPlayerInInstance;
-
 	local DeferredEvents = {
 		PLAYER_REGEN_ENABLED = true,
 		LOADING_SCREEN_DISABLED = true,
@@ -947,12 +970,14 @@ do
 	};
 
 	function Controller:OnEvent_TryShowTimer(event)
+
 		if DeferredEvents[event] then
 			self:CallAfterDelay(1, self.TryShowTimer);
 		end
 	end
 
 	function Controller:TryShowTimer()
+
 		if API.IsInPvP() or InCombatLockdown() or (GetDBBool("BreakTime_DNDInstances") and IsPlayerInInstance()) then
 			if self:GetScript("OnEvent") ~= self.OnEvent_TryShowTimer then
 				self:SetScript("OnEvent", self.OnEvent_TryShowTimer);
@@ -966,6 +991,7 @@ do
 			self:UpdateLastLoginTime();
 			self:UpdateSchedule();
 			Scheduler.pauseUpdate = nil;
+
 			if GetDBBool("BreakTime_FlashTaskbar") then
 				FlashClientIcon();
 			end
@@ -974,6 +1000,7 @@ do
 
 	function Controller.EnableModule(state)
 		Controller:UpdateSchedule();
+
 		if state then
 			Controller.Scheduler:RegisterUnitEvent("PLAYER_FLAGS_CHANGED", "player");
 			Controller.Scheduler:UpdateAFKStatus();
@@ -982,7 +1009,6 @@ do
 		end
 	end
 end
-
 do
 	local moduleData = {
 		name = L["ModuleName BreakTime"],
@@ -996,12 +1022,11 @@ do
 			"Signature",
 		},
 	};
-
 	addon.ControlCenter:AddModule(moduleData);
 end
-
 do
 	function addon.TryAddBreakTimeToTooltip(tooltip)
+
 		if GetDBBool("BreakTime") and not GetDBBool("BreakTimeFlag_Cancelled") then
 			tooltip:AddLine(" ");
 			tooltip:AddLine(L["BreakTime Shared Countdown Tooltip Format"]:format(Controller.GetMinutesUntilNextGoOff()), 1, 0.82, 0, false);

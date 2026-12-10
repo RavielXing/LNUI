@@ -2,14 +2,13 @@ U1ChangeLogFrame.TitleText:SetText("|cff19CCF9老|cffffb300农|cffD56AFF整|cffF
 
 if not U1ChangeLogFrame._lnuiFixed then
     U1ChangeLogFrame._lnuiFixed = true
-
     U1ChangeLogFrame:EnableMouse(true)
-
     U1ChangeLogFrame:SetMovable(true)
     U1ChangeLogFrame:RegisterForDrag("LeftButton")
     U1ChangeLogFrame:SetScript("OnDragStart", function(self)
         self:StartMoving()
     end)
+
     U1ChangeLogFrame:SetScript("OnDragStop", function(self)
         self:StopMovingOrSizing()
     end)
@@ -25,6 +24,7 @@ if display then
         display.HeaderText:SetPoint("TOPRIGHT", display, "TOPRIGHT", -30, 0)
         display.HeaderText:SetJustifyH("CENTER")
     end
+
     display.HeaderText:SetText("|cffFFD100★衷心感谢 KeiraMetz @ NGA 鼎力帮助，修复众多插件问题★|r\n|cff959697--日常交流、建议反馈请加QQ粉丝群：36070228--|r")
 end
 
@@ -35,9 +35,9 @@ if display and display.HeaderText then
     U1ChangeLogFrame.ContentText:SetPoint("TOPLEFT", display.HeaderText, "BOTTOMLEFT", 0, -8)
     U1ChangeLogFrame.ContentText:SetPoint("TOPRIGHT", display.HeaderText, "BOTTOMRIGHT", 0, -8)
     U1ChangeLogFrame.ContentText:SetJustifyH("LEFT")
-
     local ContentText = U1ChangeLogFrame.ContentText
     local _OriginalSetText = ContentText.SetText
+
     function ContentText:SetText(text)
         _OriginalSetText(ContentText, text)
         local headerH = display.HeaderText:GetHeight()
@@ -46,7 +46,24 @@ if display and display.HeaderText then
     end
 end
 
-U1ChangeLogFrame.ContentText:SetText([[|cff19CCF9[2026年12月9日更新内容][630版]：|r
+U1ChangeLogFrame.ContentText:SetText([[|cff19CCF9[2026年12月11日更新内容][632版]：|r
+1.战斗计时(163UI_CombatTimer)升级到20261210
+|cff959697  -- 优化“进出战斗”动画效果，新增“左右划入”选项|r
+2.装备装等观察(ItemInfoOverlay)升级到2.5.1
+3.PVP战场框体(BattleGroundEnemiesFixed)升级到12.1.7.1
+4.冷却管理器(Coolinator)升级到194
+5.家宅装饰清单(HousingCodex)升级到3.8.1
+6.坐骑收集日志(MCL)升级到3.14.8
+7.全职业天赋汇总(MurlokExport) 升级到20261209.093142
+8.背包物品同步(Syndicator)升级到295
+9.世界任务增强(WorldQuestTab)升级到12.1.06
+10.库文件(!!!Libs)升级到20261210
+11.老农工具箱(LNui)升级到20261210
+|cff959697  -- 更新说明窗口倒计时结束，可以用Esc键关闭了|r
+12.老农插件中心(!!!163UI!!!)升级到20261210
+13.修复一些已知问题
+
+|cff19CCF9[2026年12月9日更新内容][630、631版]：|r
 1.Cell团队框架(Cell)升级到323_MiliUI
 2.冷却管理器(Coolinator)升级到191
 3.多米诺动作条(Dominos)升级到12.2.0

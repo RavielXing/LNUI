@@ -1,11 +1,11 @@
 ﻿local name = "WorldFlightMap";
 local addonName, addon = ...
 local WQT = addon.WQT;
-
 local _V = addon.variables;
 
 local function ReAnchor(source, anchor)
 	local enumListAnchorType = _V:GetListAnchorTypeEnum();
+
 	if (anchor == enumListAnchorType.taxi or anchor == enumListAnchorType.flight) then
 		WQT_WorldQuestFrame:ChangeAnchorLocation(enumListAnchorType.world);
 	end

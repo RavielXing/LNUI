@@ -78,10 +78,13 @@
 						</Texture>
 					</Layer>
 
+
 					<Layer level="ARTWORK" textureSubLevel="-1">
+						<!-- This serves as a background for the timer -->
 						<Texture parentKey="RingBG" alpha="1" file="Interface\Addons\WorldQuestTab\Images\PoIRingBG" />
 					</Layer>
 					<Layer level="ARTWORK" textureSubLevel="2">
+						<!-- Edge highlight of the timer. Custom so it can be colored -->
 						<Texture parentKey="Pointer" alpha="1" file="Interface\Addons\WorldQuestTab\Images\PoIRingPointer" />
 					</Layer>
 					<Layer level="ARTWORK" textureSubLevel="5">

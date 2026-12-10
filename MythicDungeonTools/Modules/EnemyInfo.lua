@@ -3,7 +3,6 @@ local L = MDT.L
 local UI = MDT.UI
 local Theme, Fonts = UI.Theme, UI.Fonts
 local db
-
 local DEFAULT_DISPLAY_ID = 39490
 local UNKNOWN_SPELL_ICON = 134400
 local SPELL_ROW_HEIGHT = 22
@@ -11,16 +10,11 @@ local SPELL_ICON_SIZE = 18
 local STATUS_ICON_SIZE = 14
 local TOOLTIP_ICON_SIZE = 12
 local CHARACTERISTIC_ICON_SIZE = 16
-
 local CARD_OFFSET = 30
 local MODEL_ROTATION_SPEED = math.pi / 4
-
 local PINNED_LEVEL_BASE, PINNED_LEVEL_STEP, PINNED_STACKED = 5, 15, 6
-
 local HEADER_BUTTON_SIZE = 24
-
 local PAD_X, PAD_Y = "md", "sm"
-
 local LAYOUT = {
   hover = {
     width = 250, modelWidth = 56, modelHeight = 64, spells = 3, strata = "TOOLTIP",
@@ -31,12 +25,10 @@ local LAYOUT = {
     font = { title = "title", body = "body", small = "small" },
   },
 }
-
 local STEALTH_FLAGS = {
   { key = "stealth", label = "Enemy Info NPC Stealth", icon = "Interface\\ICONS\\ability_stealth", coords = UI.Icon.ZOOMED_COORDS },
   { key = "stealthDetect", label = "Enemy Info NPC Stealth Detect", icon = 166057 },
 }
-
 local CHARACTERISTICS = {
   { key = "Stun", icon = "Interface\\ICONS\\spell_frost_stun" },
   { key = "Sap", icon = "Interface\\ICONS\\ability_sap" },
@@ -63,7 +55,6 @@ local CHARACTERISTICS = {
   { key = "Turn Evil", icon = "Interface\\ICONS\\ability_paladin_turnevil" },
   { key = "Mind Soothe", icon = "Interface\\ICONS\\spell_holy_mindsooth" },
 }
-
 local SPELL_STATUSES = {
   { key = "interruptible", atlas = "icons_16x16_interrupt", label = L["Interruptible"], devKey = "I" },
   { key = "magic", atlas = "icons_16x16_magic", label = L["Magic"], devKey = "M" },
@@ -75,7 +66,6 @@ local SPELL_STATUSES = {
 }
 local STATUS_BY_DEV_KEY = {}
 for _, status in ipairs(SPELL_STATUSES) do STATUS_BY_DEV_KEY[status.devKey] = status end
-
 local DEV_DELETE_KEY, DEV_PRINT_KEY = "R", "S"
 local DEV_HELP
 do
@@ -85,11 +75,8 @@ do
 end
 
 local hoverCard
-
 local pinnedCards, sparePinnedCards = {}, {}
-
 local hoverBlip, heldOverBlip
-
 local lastSpot
 
 local function spellItems(spells, font)
@@ -97,17 +84,19 @@ local function spellItems(spells, font)
   for spellId in pairs(spells or {}) do spellIds[#spellIds + 1] = spellId end
   table.sort(spellIds)
   local items = {}
+
   for _, spellId in ipairs(spellIds) do
     if not C_Spell.IsSpellDataCached(spellId) then C_Spell.RequestLoadSpellData(spellId) end
-
     local info = C_Spell.GetSpellInfo(spellId)
     local statuses, flags = {}, {}
+
     for _, status in ipairs(SPELL_STATUSES) do
       if spells[spellId][status.key] then
         statuses[#statuses + 1] = status
         flags[#flags + 1] = status.devKey
       end
     end
+
     local name = info and info.name or tostring(spellId)
     items[#items + 1] = {
       kind = "spell", key = spellId, sig = name.."|"..table.concat(flags),
@@ -115,10 +104,12 @@ local function spellItems(spells, font)
       icon = info and C_Spell.GetSpellTexture(spellId) or UNKNOWN_SPELL_ICON,
     }
   end
+
   return items
 end
 
 local function pinnedCardFor(blip)
+
   for _, card in ipairs(pinnedCards) do
     if card.enemyIdx == blip.enemyIdx and card.cloneIdx == blip.cloneIdx then return card end
   end
@@ -130,6 +121,7 @@ local function pinnedEnemyBlip(card)
   if not clone then return nil end
   local blip = MDT:GetBlip(card.enemyIdx, card.cloneIdx)
   if blip and blip.data == data then return blip end
+
   return { data = data, clone = clone, enemyIdx = card.enemyIdx, cloneIdx = card.cloneIdx }
 end
 
@@ -139,6 +131,7 @@ end
 
 function MDT:GetEnemyInfoEnemyIdx()
   local front = pinnedCards[#pinnedCards]
+
   return front and front.enemyIdx or nil
 end
 
@@ -146,6 +139,7 @@ local function showSpellTooltip(row, item)
   MDTTooltip:SetOwner(row, "ANCHOR_BOTTOMLEFT", 0, row:GetHeight())
   MDTTooltip:ClearLines()
   MDTTooltip:SetSpellByID(item.spellId)
+
   for _, status in ipairs(item.statuses) do
     if CreateAtlasMarkup then
       MDTTooltip:AddLine(CreateAtlasMarkup(status.atlas, TOOLTIP_ICON_SIZE, TOOLTIP_ICON_SIZE)..status.label)
@@ -153,6 +147,7 @@ local function showSpellTooltip(row, item)
       MDTTooltip:AddLine(status.label)
     end
   end
+
   MDTTooltip:Show()
 end
 
@@ -161,10 +156,13 @@ local function onDevKey(row, key)
   local enemy = cardEnemy(row.card)
   local spell = enemy and enemy.spells and enemy.spells[row.spellId]
   if not spell then return end
+
   if key == DEV_PRINT_KEY then
     print(row.spellId)
+
     return
   end
+
   if key == DEV_DELETE_KEY then
     enemy.spells[row.spellId] = nil
   elseif STATUS_BY_DEV_KEY[key] then
@@ -173,6 +171,7 @@ local function onDevKey(row, key)
   else
     return
   end
+
   MDT:UpdateEnemyInfoFrame()
 end
 
@@ -192,6 +191,7 @@ function SpellRow:OnCreate()
   self.kitMore:Hide()
   Theme.Bind(self.kitMore, "text.muted")
   self.kitStatusIcons = {}
+
   for i, status in ipairs(SPELL_STATUSES) do
     local icon = self:CreateTexture(nil, "OVERLAY")
     icon:SetSize(STATUS_ICON_SIZE, STATUS_ICON_SIZE)
@@ -199,6 +199,7 @@ function SpellRow:OnCreate()
     icon:Hide()
     self.kitStatusIcons[i] = icon
   end
+
   UI.Script(self, "OnKeyDown", onDevKey)
   UI.HookScript(self, "OnSizeChanged", function(row) row:kitLayoutName() end)
   self:EnableKeyboard(false)
@@ -208,16 +209,18 @@ function SpellRow:kitLayoutName()
   local name, more, gap = self.kitName, self.kitMore, Theme.Space("xs")
   name:ClearAllPoints()
   name:SetPoint("LEFT", self.kitIcon, "RIGHT", Theme.Space("sm"), 0)
+
   if not more:IsShown() then
     local nameEnd = self.kitNameEnd
     name:SetPoint("RIGHT", nameEnd or self, nameEnd and "LEFT" or "RIGHT", -gap, 0)
+
     return
   end
+
   local moreWidth = math.ceil(more:GetUnboundedStringWidth())
   more:SetWidth(moreWidth)
   local room = self:GetWidth() - SPELL_ICON_SIZE - Theme.Space("sm") - self.kitStatusWidth - moreWidth - Theme.Space("sm")
   local nameWidth = math.ceil(name:GetUnboundedStringWidth())
-
   if self:GetWidth() > 0 then nameWidth = math.max(1, math.min(nameWidth, room)) end
   name:SetWidth(nameWidth)
   more:ClearAllPoints()
@@ -232,28 +235,34 @@ function SpellRow:Bind(item)
   for _, icon in ipairs(self.kitStatusIcons) do icon:Hide() end
   local gap = Theme.Space("xs")
   local previous
+
   for i = #SPELL_STATUSES, 1, -1 do
     for _, status in ipairs(item.statuses) do
       if status == SPELL_STATUSES[i] then
         local icon = self.kitStatusIcons[i]
         icon:ClearAllPoints()
+
         if previous then
           icon:SetPoint("RIGHT", previous, "LEFT", -gap, 0)
         else
           icon:SetPoint("RIGHT", self, "RIGHT", -gap, 0)
         end
+
         icon:Show()
         previous = icon
       end
     end
   end
+
   self.kitNameEnd = previous
   self.kitStatusWidth = gap + #item.statuses * (STATUS_ICON_SIZE + gap)
   self.kitMore:SetShown(item.more ~= nil)
+
   if item.more then
     self.kitMore:SetFontObject(Fonts.Get(item.moreFont))
     self.kitMore:SetText(string.format(L["+%d more"], item.more))
   end
+
   self:kitLayoutName()
 end
 
@@ -266,6 +275,7 @@ local SPELL_KINDS = { spell = { height = SPELL_ROW_HEIGHT, mixin = SpellRow } }
 
 local function insertSpellLink(item)
   local editBox = DEFAULT_CHAT_FRAME.editBox
+
   if editBox and editBox:IsVisible() then
     editBox:SetText(editBox:GetText()..(C_Spell.GetSpellLink(item.spellId) or ""))
   end
@@ -278,6 +288,7 @@ local function linkSpells(card)
   local distribution = (UnitInRaid("player") and "RAID") or (IsInGroup() and "PARTY")
   if not distribution then return end
   C_ChatInfo.SendChatMessage(string.format(L["MDT: Spells for %s:"], L[enemy.name]), distribution)
+
   for i, item in ipairs(items) do
     C_ChatInfo.SendChatMessage(i..". "..(C_Spell.GetSpellLink(item.spellId) or item.name), distribution)
   end
@@ -287,7 +298,6 @@ local function setModel(card, data)
   card.modelData = data
   local model = card.model
   if data.displayId then model:SetDisplayInfo(data.displayId) else model:SetCreature(data.id or DEFAULT_DISPLAY_ID) end
-
   local resetModel = rawget(model, "ResetModel")
   if resetModel then resetModel(model) end
   model:SetPosition(0, 0, 0)
@@ -296,8 +306,10 @@ end
 local function spellList(content, card, layout)
   local items = card.spells
   local rows = math.min(#items, layout.spells)
+
   if card.kind == "hover" then
     items = { unpack(items, 1, rows) }
+
     if #card.spells > rows then
       local last = {}
       for key, value in pairs(items[rows]) do last[key] = value end
@@ -306,20 +318,22 @@ local function spellList(content, card, layout)
       items[rows] = last
     end
   end
+
   local gap = Theme.Space("xs")
   UI.List(content, {
     id = "spells", kinds = SPELL_KINDS, items = items, gap = gap, scrollbar = #items > rows,
     height = rows * SPELL_ROW_HEIGHT + math.max(0, rows - 1) * gap,
     onHover = function(item, _, row)
       showSpellTooltip(row, item)
-
       row.card = card
       if card.kind == "pinned" and db.devMode then row:EnableKeyboard(true) end
     end,
+
     onHoverEnd = function(_, _, row)
       if MDTTooltip:IsOwned(row) then MDTTooltip:Hide() end
       row:EnableKeyboard(false)
     end,
+
     onActivate = function(item, _, mods)
       if mods.shift then insertSpellLink(item) end
     end,
@@ -342,12 +356,12 @@ local function fill(card, blip)
   local contentWidth = layout.width - Theme.Space(PAD_X) * 2
   content:SetWidth(contentWidth)
   content:Batch(function()
-
     local title = L[data.name]
     if clone.g then title = string.format(L["G%d:"], clone.g).." "..title end
     if not data.isBoss then title = title.." #"..blip.cloneIdx end
     local header = UI.Row(content, { id = "header", gap = "sm", valign = "center" })
     UI.Text(header, { id = "name", text = title, font = layout.font.title, width = contentWidth - Theme.Space("sm") - HEADER_BUTTON_SIZE })
+
     if pinned then
       UI.CloseButton(header, { tooltip = L["Close"], onClick = function() card:Hide() end })
     else
@@ -359,15 +373,18 @@ local function fill(card, blip)
 
     local forcesText = MDT:FormatEnemyForces(count)
     local stealthFlags = {}
+
     for _, entry in ipairs(STEALTH_FLAGS) do
       if data[entry.key] then stealthFlags[#stealthFlags + 1] = entry end
     end
+
     local function stealthIcons(row)
       if #stealthFlags == 0 then return end
       local iconWidth = CHARACTERISTIC_ICON_SIZE + 2
       local icons = UI.Row(row, {
         id = "stealthIcons", gap = "xs", width = #stealthFlags * iconWidth + (#stealthFlags - 1) * Theme.Space("xs"),
       })
+
       for _, entry in ipairs(stealthFlags) do
         UI.Button(icons, {
           id = entry.key, variant = "icon", icon = entry.icon, iconCoords = entry.coords, iconSize = CHARACTERISTIC_ICON_SIZE,
@@ -386,11 +403,11 @@ local function fill(card, blip)
 
     if pinned then
       local small = layout.font.small
+
       local function detail(id, text) UI.Text(portrait, { id = id, text = text, font = small, color = "text.muted" }) end
       local stats = UI.Stack(portrait, { id = "stats", gap = 0 })
       UI.Text(stats, { id = "health", text = L["Health"]..": "..MDT:FormatEnemyHealth(health), font = small, color = "text.muted" })
       UI.Text(stats, { id = "forces", text = L["Enemy Info NPC Enemy Forces"]..": "..forcesText, font = small, color = "text.muted" })
-
       if #stealthFlags > 0 then stealthIcons(UI.Row(stats, { gap = "xs" })) end
       detail("efficiency", L["Efficiency Score"]..": "..MDT:GetEfficiencyScoreString(count, data.health))
       detail("level", string.format(L["Level %d %s"], data.level, L[data.creatureType]))
@@ -413,19 +430,24 @@ local function fill(card, blip)
 
     if not pinned then
       UI.Text(content, { id = "ctrlHint", text = L["enemyInfoHoldCtrlTip"], font = layout.font.small, color = "text.muted", justify = "CENTER" })
+
       if db.devMode then
         UI.Text(content, { id = "devHint", text = L["devModeShiftDragHint"].."\n"..L["devModeCtrlDragHint"], font = layout.font.small, color = "text.muted" })
       end
+
       return
     end
 
     local affected = {}
+
     for _, characteristic in ipairs(CHARACTERISTICS) do
       if data.characteristics and data.characteristics[characteristic.key] then affected[#affected + 1] = characteristic end
     end
+
     if #affected > 0 then
       local icons = UI.Row(content, { id = "characteristics", gap = "xs", wrap = true })
       UI.Text(icons, { text = L["Affected by:"], font = layout.font.small, color = "text.muted", wrap = false })
+
       for _, characteristic in ipairs(affected) do
         UI.Button(icons, {
           variant = "icon", icon = characteristic.icon, iconCoords = UI.Icon.ZOOMED_COORDS, iconSize = CHARACTERISTIC_ICON_SIZE,
@@ -445,8 +467,8 @@ local function fill(card, blip)
   model:SetPoint("BOTTOMRIGHT", card.modelHost, "BOTTOMRIGHT", -1, 1)
   model:SetFrameLevel(card.modelHost:GetFrameLevel() + 2)
   setModel(card, data)
-  if pinned then
 
+  if pinned then
     local header, name = content:Find("header"), content:Find("name")
     local handle = card.dragHandle
     handle:ClearAllPoints()
@@ -474,10 +496,12 @@ local function placeBeside(card, blip)
 end
 
 local function hideHover()
+
   if hoverCard and hoverCard:IsShown() then
     lastSpot = { blip = hoverBlip, left = hoverCard:GetLeft(), top = hoverCard:GetTop() }
     hoverCard:Hide()
   end
+
   hoverBlip, heldOverBlip = nil, nil
 end
 
@@ -519,43 +543,49 @@ end
 
 local function stackPinned()
   local count = #pinnedCards
+
   for i, card in ipairs(pinnedCards) do
     card:SetFrameLevel(PINNED_LEVEL_BASE + math.max(0, i - 1 - math.max(0, count - PINNED_STACKED)) * PINNED_LEVEL_STEP)
   end
 end
 
 local function bringToFront(card)
+
   for i = #pinnedCards, 1, -1 do
     if pinnedCards[i] == card then table.remove(pinnedCards, i) end
   end
+
   pinnedCards[#pinnedCards + 1] = card
   stackPinned()
   UI.Escape.Push(card.escape)
 end
 
 local function holdsMouseFocus(card)
+
   for _, focus in ipairs(GetMouseFoci()) do
     local frame = focus
+
     while frame do
       if frame == card then return true end
       frame = frame:GetParent()
     end
   end
+
   return false
 end
 
 local DRAG_THROUGH = { Stack = true, Row = true, Text = true, Heading = true }
-
 local DRAG_THRESHOLD = 4
 
 local function cardUnderContentPress()
-
   local frame = GetMouseFoci()[1]
   if not (frame and frame.kit and DRAG_THROUGH[frame.kit.name]) then return nil end
+
   while frame do
     for _, card in ipairs(pinnedCards) do
       if frame == card then return card end
     end
+
     if not (frame.kit and DRAG_THROUGH[frame.kit.name]) then return nil end
     frame = frame:GetParent()
   end
@@ -575,10 +605,13 @@ end
 local frontWatcher = CreateFrame("Frame")
 UI.Script(frontWatcher, "OnEvent", function(_, _, button)
   local pressed = button == "LeftButton" and cardUnderContentPress()
+
   if pressed then
     bringToFront(pressed)
+
     return watchPress(pressed)
   end
+
   for i = 1, #pinnedCards - 1 do
     local card = pinnedCards[i]
     if holdsMouseFocus(card) then return bringToFront(card) end
@@ -607,6 +640,7 @@ local function createCard(kind)
     card:SetSize(content:GetWidth() + Theme.Space(PAD_X) * 2, content:GetHeight() + Theme.Space(PAD_Y) * 2)
   end })
   card.content:SetPoint("TOPLEFT", card, "TOPLEFT", Theme.Space(PAD_X), -Theme.Space(PAD_Y))
+
   if kind == "pinned" then
     card.model = CreateFrame("PlayerModel", nil, card, "ModelWithControlsTemplate")
     UI.Script(card.model, "OnEnter", nil)
@@ -618,18 +652,20 @@ local function createCard(kind)
       UI.Script(frame, "OnDragStart", function() startDrag(card) end)
       UI.Script(frame, "OnDragStop", function() stopDrag(card) end)
     end
-    card.escape = { close = function() card:Hide() end }
 
+    card.escape = { close = function() card:Hide() end }
     UI.Script(card, "OnHide", function()
       card:Hide()
       stopDrag(card)
       UI.Escape.Remove(card.escape)
+
       for i = #pinnedCards, 1, -1 do
         if pinnedCards[i] == card then
           table.remove(pinnedCards, i)
           sparePinnedCards[#sparePinnedCards + 1] = card
         end
       end
+
       card.blip, card.enemyIdx, card.cloneIdx = nil, nil, nil
       stackPinned()
       if #pinnedCards == 0 then frontWatcher:UnregisterEvent("GLOBAL_MOUSE_DOWN") end
@@ -641,38 +677,41 @@ local function createCard(kind)
       model.facing = (model.facing + elapsed * MODEL_ROTATION_SPEED) % (math.pi * 2)
       model:SetFacing(model.facing)
     end)
+
     UI.Script(card, "OnUpdate", watchHover)
   end
 
   UI.HookScript(card.model, "OnShow", function() if card.modelData then setModel(card, card.modelData) end end)
   card:Hide()
+
   return card
 end
 
 local watchingMapSize = false
-
 pin = function(blip)
   hideHover()
   local card = pinnedCardFor(blip)
   if card then return bringToFront(card) end
+
   if not watchingMapSize then
     watchingMapSize = true
-
     UI.HookScript(MDT.main_frame.scrollFrame, "OnSizeChanged", function()
       for _, pinned in ipairs(pinnedCards) do keepOnMap(pinned) end
     end)
   end
+
   card = table.remove(sparePinnedCards) or createCard("pinned")
   local spot = lastSpot and lastSpot.blip == blip and lastSpot or nil
   anchorAt(card, blip)
   fill(card, blip)
-  if spot then
 
+  if spot then
     placeOnMap(card, spot.left, spot.top)
   else
     placeBeside(card, blip)
     keepOnMap(card)
   end
+
   card:Show()
   bringToFront(card)
   frontWatcher:RegisterEvent("GLOBAL_MOUSE_DOWN")
@@ -701,10 +740,13 @@ end
 function MDT:DisplayBlipTooltip(blip, shown)
   if not shown or MDT:IsPullLabelHovered() or MDT:IsEnemyDragging() then return end
   if pinnedCardFor(blip) then return end
+
   if IsControlKeyDown() and hoverCard and hoverCard:IsShown() then
     heldOverBlip = blip
+
     return
   end
+
   showHover(blip)
 end
 
@@ -730,9 +772,11 @@ function MDT:CloseEnemyInfo()
 end
 
 function MDT:UpdateEnemyInfoFrame()
+
   for i = #pinnedCards, 1, -1 do
     local card = pinnedCards[i]
     local blip = pinnedEnemyBlip(card)
+
     if not blip then
       card:Hide()
     else
@@ -749,6 +793,7 @@ end
 
 function MDT:GetEnemyInfoCard(kind)
   if kind == "pinned" then return pinnedCards[#pinnedCards] end
+
   return hoverCard
 end
 

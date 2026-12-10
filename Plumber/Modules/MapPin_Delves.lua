@@ -1,51 +1,42 @@
-
 local _, addon = ...
 local L = addon.L;
 local API = addon.API;
 local PinController = addon.MapPinController;
-
 local GetAreaPOIInfo = C_AreaPoiInfo.GetAreaPOIInfo;
 local GetDelvesForMap = C_AreaPoiInfo.GetDelvesForMap;
 local C_UIWidgetManager = C_UIWidgetManager;
-
 local MAPID_KHAZALGAR = 2274;
-
 local DelvePOI = {
-
 	{2248, 7863, 7787},
 	{2248, 7864, 7779},
 	{2248, 7865, 7781},
-
 	{2214, 7867, 7788},
 	{2214, 7866, 7782},
 	{2214, 8143, 8181},
-
 	{2215, 7869, 7780},
 	{2215, 7868, 7785},
 	{2215, 7871, 7789},
 	{2215, 7870, 7783},
-
 	{2255, 7873, 7784},
 	{2255, 7874, 7790},
 	{2255, 7872, 7786},
-
 	{2346, 8140, 8246},
-
 	{2371, 8274, 8273},
-
 };
-
 local POILocation = {};
 
 local function IsOverchargedDelve(poiInfo)
 
 	if poiInfo.iconWidgetSet then
 		local widgets = C_UIWidgetManager.GetAllWidgetsBySetID(poiInfo.iconWidgetSet);
+
 		if widgets then
 			local widgetInfo;
+
 			for _, widget in ipairs(widgets) do
 				if widget.widgetType == 22 then
 					widgetInfo = C_UIWidgetManager.GetSpacerVisualizationInfo(widget.widgetID);
+
 					if widgetInfo.shownState == 1 and widgetInfo.scriptedAnimationEffectID == 183 then
 						return true
 					end
@@ -60,8 +51,10 @@ do
 	local ICON_WIDTH, ICON_HEIGHT = 20, 20;
 
 	function DelvesPinMixin:PostMouseEnter()
+
 		if self.data.uiMapID and self.data.poiID then
 			local poiInfo = GetAreaPOIInfo(self.data.uiMapID, self.data.poiID);
+
 			if poiInfo then
 				local tooltip = GameTooltip;
 				tooltip:Hide();
@@ -72,6 +65,7 @@ do
 					if self.data.bountiful then
 						tooltip:AddLine(poiInfo.description, 1, 0.82, 0, true);
 					end
+
 					if self.data.overcharged then
 						tooltip:AddLine(L["Overcharged Delve"], 0.000, 0.800, 1.000, true);
 					end
@@ -92,28 +86,32 @@ do
 	end
 
 	function DelvesPinMixin:OnMouseClickAction(mouseButton)
-
 	end
 
 	function DelvesPinMixin:Update()
+
 		if self.data.overcharged then
 			if self.data.bountiful then
 				self:SetTexture("Interface/AddOns/Plumber/Art/MapPin/Delve-OverchargedBountiful", "LINEAR");
 			else
 				self:SetTexture("Interface/AddOns/Plumber/Art/MapPin/Delve-OverchargedOnly", "LINEAR");
 			end
+
 			self.sizeMultiplier = 2;
 		else
 			self:SetTexture("Interface/AddOns/Plumber/Art/MapPin/Delve-Bountiful", "LINEAR");
 			self.sizeMultiplier = 1;
 		end
+
 		self:SetTexCoord(0, 1, 0, 1);
 	end
 
 	function DelvesPinMixin:SetSizeScale(scale)
+
 		if not self.sizeMultiplier then
 			self.sizeMultiplier = 1;
 		end
+
 		self.Texture:SetSize(ICON_WIDTH * scale * self.sizeMultiplier, ICON_HEIGHT * scale * self.sizeMultiplier);
 	end
 end
@@ -123,23 +121,24 @@ do
 	local POIxDelveIndex;
 
 	function DelvesPinDataProvider:GetPinDataForMap(_uiMapID)
-
 		if _uiMapID ~= MAPID_KHAZALGAR then return end;
-
 		local data = {};
 		local poiID;
 		local n = 0;
-
 		local ipairs = ipairs;
 
 		if not POIxDelveIndex then
 			POIxDelveIndex = {};
+
 			for delveIndex, info in ipairs(DelvePOI) do
 				poiID = info[2];
+
 				if poiID then
 					POIxDelveIndex[poiID] = delveIndex;
 				end
+
 				poiID = info[3];
+
 				if poiID then
 					POIxDelveIndex[poiID] = delveIndex;
 				end
@@ -165,11 +164,9 @@ do
 			end
 
 			if poiInfo then
-
 			end
 
 			if poiInfo and (bountiful or overcharged) then
-
 				if POILocation[poiID] then
 					n = n + 1;
 
@@ -187,7 +184,6 @@ do
 						bountiful = bountiful,
 						overcharged = overcharged,
 					};
-
 				else
 					if poiInfo then
 						if not positionToCache then
@@ -203,7 +199,6 @@ do
 							x = x,
 							y = y,
 						};
-
 						positionToCache[p] = position;
 					end
 				end
@@ -222,24 +217,24 @@ do
 			texture:SetTexCoord(0, 0.25, 0, 0.25);
 		end
 	};
-
 	DelvesPinDataProvider.OptionData = OptionData;
-
 	PinController:AddMapDataProvider(MAPID_KHAZALGAR, DelvesPinDataProvider);
 end
-
 do
 	local function Yeet()
 		local tbl = {};
 		local index = 0;
+
 		for _, data in ipairs(DelvePOI) do
 			index = index + 1;
 			tbl[index] = {data[1], data[2]};
 		end
+
 		for _, data in ipairs(DelvePOI) do
 			index = index + 1;
 			tbl[index] = {data[1], data[3]};
 		end
+
 		addon.SavePOIPosition(tbl)
 	end
 end
@@ -343,7 +338,6 @@ POILocation = {
 		["poiID"] = 8246,
 		["continent"] = 2274,
 	},
-
 	[8273] = {
 		["uiMapID"] = 2371,
 		["y"] = 0.290,

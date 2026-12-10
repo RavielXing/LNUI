@@ -1,14 +1,11 @@
 ﻿HandyNotes = LibStub("AceAddon-3.0"):NewAddon("HandyNotes", "AceConsole-3.0", "AceEvent-3.0")
 local HandyNotes = HandyNotes
 local L = LibStub("AceLocale-3.0"):GetLocale("HandyNotes", false)
-
 local HBD = LibStub("HereBeDragons-2.0")
 local HBDPins = LibStub("HereBeDragons-Pins-2.0")
 local HBDMigrate = LibStub("HereBeDragons-Migrate")
-
 local WoWForever = (WOW_PROJECT_ID == WOW_PROJECT_CAMELOT)
 local WoWClassic = (WOW_PROJECT_ID ~= WOW_PROJECT_MAINLINE and WOW_PROJECT_ID ~= WOW_PROJECT_CAMELOT)
-
 local db
 local options
 local defaults = {
@@ -23,12 +20,10 @@ local defaults = {
 		},
 	},
 }
-
 local floor, min, max = floor, math.min, math.max
 local pairs, next, type = pairs, next, type
 local CreateFrame = CreateFrame
 local Minimap = Minimap
-
 local xpcall = xpcall
 
 local function errorhandler(err)
@@ -36,6 +31,7 @@ local function errorhandler(err)
 end
 
 local function safecall(func, ...)
+
 	if type(func) == "function" then
 		return xpcall(func, errorhandler, ...)
 	end
@@ -51,6 +47,7 @@ local function recyclePin(pin)
 end
 
 local function clearAllPins(t)
+
 	for key, pin in pairs(t) do
 		recyclePin(pin)
 		t[key] = nil
@@ -59,10 +56,13 @@ end
 
 local function getNewPin()
 	local pin = next(pinCache)
+
 	if pin then
 		pinCache[pin] = nil
+
 		return pin
 	end
+
 	pinCount = pinCount + 1
 	pin = CreateFrame("Button", "HandyNotesPin"..pinCount, Minimap)
 	pin:SetFrameLevel(5)
@@ -78,6 +78,7 @@ local function getNewPin()
 	pin:RegisterForClicks("AnyUp", "AnyDown")
 	pin:SetMovable(true)
 	pin:Hide()
+
 	return pin
 end
 
@@ -85,23 +86,28 @@ HandyNotes.plugins = {}
 local pluginsOptionsText = {}
 
 function HandyNotes:RegisterPluginDB(pluginName, pluginHandler, optionsTable)
+
 	if self.plugins[pluginName] ~= nil then
 		error(pluginName.." is already registered by another plugin.")
 	else
 		self.plugins[pluginName] = pluginHandler
 	end
+
 	minimapPins[pluginName] = {}
 	options.args.plugins.args[pluginName] = optionsTable
 	pluginsOptionsText[pluginName] = optionsTable and optionsTable.name or pluginName
 end
 
 local pinsHandler = {}
+
 function pinsHandler:OnEnter(motion)
 	safecall(HandyNotes.plugins[self.pluginName].OnEnter, self, self.mapFile or self.uiMapID, self.coord)
 end
+
 function pinsHandler:OnLeave(motion)
 	safecall(HandyNotes.plugins[self.pluginName].OnLeave, self, self.mapFile or self.uiMapID, self.coord)
 end
+
 function pinsHandler:OnClick(button, down)
 	safecall(HandyNotes.plugins[self.pluginName].OnClick, self, button, down, self.mapFile or self.uiMapID, self.coord)
 end
@@ -112,7 +118,6 @@ local continentZoneList = (WoWClassic or WoWForever) and {
 	[1945] = true,
 	[113] = true,
 	[424] = true,
-
 	["Kalimdor"]              = 1414,
 	["Azeroth"]               = 1415,
 	["Expansion01"]           = 1945,
@@ -136,7 +141,6 @@ or {
 	[1978] = true,
 	[2274] = true,
 	[2537] = true,
-
 	["Kalimdor"]              = 12,
 	["Azeroth"]               = 13,
 	["Expansion01"]           = 101,
@@ -150,8 +154,8 @@ or {
 
 local function fillContinentZoneList(continent)
 	continentZoneList[continent] = {}
-
 	local children = C_Map.GetMapChildrenInfo(continent)
+
 	if children then
 		for _, child in ipairs(children) do
 			if child.mapType == Enum.UIMapType.Zone then
@@ -163,15 +167,20 @@ end
 
 function HandyNotes:GetContinentZoneList(uiMapIdOrmapFile)
 	if not continentZoneList[uiMapIdOrmapFile] then return nil end
+
 	if type(continentZoneList[uiMapIdOrmapFile]) ~= "table" then
 		if type(uiMapIdOrmapFile) == "string" then
 			local uiMapIdContinent = continentZoneList[uiMapIdOrmapFile]
+
 			if type(continentZoneList[uiMapIdContinent]) ~= "table" then
 				fillContinentZoneList(uiMapIdContinent)
 			end
+
 			continentZoneList[uiMapIdOrmapFile] = {}
+
 			for _, uiMapId in ipairs(continentZoneList[uiMapIdContinent]) do
 				local mapId = HBDMigrate:GetLegacyMapInfo(uiMapId)
+
 				if mapId then
 					table.insert(continentZoneList[uiMapIdOrmapFile], mapId)
 				end
@@ -180,12 +189,14 @@ function HandyNotes:GetContinentZoneList(uiMapIdOrmapFile)
 			fillContinentZoneList(uiMapIdOrmapFile)
 		end
 	end
+
 	return continentZoneList[uiMapIdOrmapFile]
 end
 
 function HandyNotes:getCoord(x, y)
 	return floor(x * 10000 + 0.5) * 10000 + floor(y * 10000 + 0.5)
 end
+
 function HandyNotes:getXY(id)
 	return floor(id / 10000) / 10000, (id % 10000) / 10000
 end
@@ -194,34 +205,43 @@ function HandyNotes:GetMapFiletoMapID(mapFile)
 	if not mapFile then return end
 	local uiMapId = HBDMigrate:GetUIMapIDFromMapFile(mapFile)
 	local mapID = HBDMigrate:GetLegacyMapInfo(uiMapId)
+
 	return mapID
 end
+
 function HandyNotes:GetMapIDtoMapFile(mapID)
 	if not mapID then return end
 	local uiMapId = HBDMigrate:GetUIMapIDFromMapAreaId(mapID)
 	local _, _, mapFile = HBDMigrate:GetLegacyMapInfo(uiMapId)
+
 	return mapFile
 end
 
 local function LegacyNodeIterator(t, state)
 	local coord, mapFile2, iconpath, scale, alpha, level2 = t.iter(t.data, state)
 	local uiMapID = HBDMigrate:GetUIMapIDFromMapFile(mapFile2 or t.mapFile, level2 or t.level)
+
 	return coord, uiMapID, iconpath, scale, alpha
 end
 
 local emptyTbl = {}
+
 local function IterateNodes(pluginName, uiMapID, minimap)
 	local handler = HandyNotes.plugins[pluginName]
 	assert(handler)
+
 	if handler.GetNodes2 then
 		return handler:GetNodes2(uiMapID, minimap)
 	elseif handler.GetNodes then
 		local _mapID, level, mapFile = HBDMigrate:GetLegacyMapInfo(uiMapID)
+
 		if not mapFile then
 			return next, emptyTbl
 		end
+
 		local iter, data, state = handler:GetNodes(mapFile, minimap, level)
 		local t = { mapFile = mapFile, level = level, iter = iter, data = data }
+
 		return LegacyNodeIterator, t, state
 	else
 		error(("Plugin %s does not have GetNodes or GetNodes2"):format(pluginName))
@@ -231,6 +251,7 @@ end
 HandyNotes.WorldMapDataProvider = CreateFromMixins(MapCanvasDataProviderMixin)
 
 function HandyNotes.WorldMapDataProvider:RemoveAllData()
+
 	if self:GetMap() then
 		self:GetMap():RemoveAllPinsByTemplate("HandyNotesWorldMapPinTemplate")
 	end
@@ -247,6 +268,7 @@ end
 
 function HandyNotes.WorldMapDataProvider:RefreshPlugin(pluginName)
 	if not self:GetMap() then return end
+
 	for pin in self:GetMap():EnumeratePinsByTemplate("HandyNotesWorldMapPinTemplate") do
 		if pin.pluginName == pluginName then
 			self:GetMap():RemovePin(pin)
@@ -259,13 +281,17 @@ function HandyNotes.WorldMapDataProvider:RefreshPlugin(pluginName)
 
 	for coord, uiMapID2, iconpath, scale, alpha in IterateNodes(pluginName, uiMapID, false) do
 		local x, y = floor(coord / 10000) / 10000, (coord % 10000) / 10000
+
 		if uiMapID2 and uiMapID ~= uiMapID2 then
 			x, y = HBD:TranslateZoneCoordinates(x, y, uiMapID2, uiMapID)
 		end
+
 		local mapFile
+
 		if not HandyNotes.plugins[pluginName].GetNodes2 then
 			mapFile = select(3, HBDMigrate:GetLegacyMapInfo(uiMapID2 or uiMapID))
 		end
+
 		if x and y then
 			self:GetMap():AcquirePin("HandyNotesWorldMapPinTemplate", pluginName, x, y, iconpath, scale or 1.0, alpha or 1.0, coord, uiMapID2 or uiMapID, mapFile)
 		end
@@ -285,7 +311,6 @@ function HandyNotesWorldMapPinMixin:OnAcquired(pluginName, x, y, iconpath, scale
 	self.coord = originalCoord
 	self.uiMapID = originalMapID
 	self.mapFile = legacyMapFile
-
 	self:SetPosition(x, y)
 
 	if self.SetPassThroughButtons then
@@ -295,19 +320,21 @@ function HandyNotesWorldMapPinMixin:OnAcquired(pluginName, x, y, iconpath, scale
 	local size = 12 * db.icon_scale * scale
 	self:SetSize(size, size)
 	self:SetAlpha(min(max(db.icon_alpha * alpha, 0), 1))
-
 	local t = self.texture
+
 	if type(iconpath) == "table" then
 		if iconpath.tCoordLeft then
 			t:SetTexCoord(iconpath.tCoordLeft, iconpath.tCoordRight, iconpath.tCoordTop, iconpath.tCoordBottom)
 		else
 			t:SetTexCoord(0, 1, 0, 1)
 		end
+
 		if iconpath.r then
 			t:SetVertexColor(iconpath.r, iconpath.g, iconpath.b, iconpath.a)
 		else
 			t:SetVertexColor(1, 1, 1, 1)
 		end
+
 		t:SetTexture(iconpath.icon)
 	else
 		t:SetTexCoord(0, 1, 0, 1)
@@ -345,14 +372,11 @@ function HandyNotes:UpdateWorldMap()
 end
 
 function HandyNotes:UpdateMinimapPlugin(pluginName)
-
 	HBDPins:RemoveAllMinimapIcons("HandyNotes" .. pluginName)
 	clearAllPins(minimapPins[pluginName])
 	if not db.enabledPlugins[pluginName] then return end
-
 	local uiMapID = HBD:GetPlayerZone()
 	if not uiMapID then return end
-
 	local ourScale, ourAlpha = 12 * db.icon_scale_minimap, db.icon_alpha_minimap
 	local frameLevel = Minimap:GetFrameLevel() + 5
 	local frameStrata = Minimap:GetFrameStrata()
@@ -367,23 +391,27 @@ function HandyNotes:UpdateMinimapPlugin(pluginName)
 		icon:SetWidth(scale)
 		icon:SetAlpha(min(max(ourAlpha * (alpha or 1.0), 0), 1))
 		local t = icon.texture
+
 		if type(iconpath) == "table" then
 			if iconpath.tCoordLeft then
 				t:SetTexCoord(iconpath.tCoordLeft, iconpath.tCoordRight, iconpath.tCoordTop, iconpath.tCoordBottom)
 			else
 				t:SetTexCoord(0, 1, 0, 1)
 			end
+
 			if iconpath.r then
 				t:SetVertexColor(iconpath.r, iconpath.g, iconpath.b, iconpath.a)
 			else
 				t:SetVertexColor(1, 1, 1, 1)
 			end
+
 			t:SetTexture(iconpath.icon)
 		else
 			t:SetTexCoord(0, 1, 0, 1)
 			t:SetVertexColor(1, 1, 1, 1)
 			t:SetTexture(iconpath)
 		end
+
 		icon:SetScript("OnClick", nil)
 		icon:SetScript("OnEnter", pinsHandler.OnEnter)
 		icon:SetScript("OnLeave", pinsHandler.OnLeave)
@@ -394,22 +422,26 @@ function HandyNotes:UpdateMinimapPlugin(pluginName)
 		minimapPins[pluginName][icon] = icon
 		icon.pluginName = pluginName
 		icon.coord = coord
+
 		if not HandyNotes.plugins[pluginName].GetNodes2 then
 			icon.mapFile = select(3, HBDMigrate:GetLegacyMapInfo(uiMapID2 or uiMapID))
 		else
 			icon.mapFile = nil
 		end
+
 		icon.uiMapID = uiMapID2 or uiMapID
 	end
 end
 
 function HandyNotes:UpdateMinimap()
+
 	for pluginName in pairs(self.plugins) do
 		safecall(self.UpdateMinimapPlugin, self, pluginName)
 	end
 end
 
 function HandyNotes:UpdatePluginMap(message, pluginName)
+
 	if self.plugins[pluginName] then
 		self:UpdateMinimapPlugin(pluginName)
 		self:UpdateWorldMapPlugin(pluginName)
@@ -431,6 +463,7 @@ options = {
 				db.enabled = v
 				if v then HandyNotes:Enable() else HandyNotes:Disable() end
 			end,
+
 			disabled = false,
 		},
 		overall_settings = {
@@ -442,12 +475,14 @@ options = {
 			set = function(info, v)
 				local arg = info.arg
 				db[arg] = v
+
 				if arg == "icon_scale" or arg == "icon_alpha" then
 					HandyNotes:UpdateWorldMap()
 				else
 					HandyNotes:UpdateMinimap()
 				end
 			end,
+
 			disabled = function() return not db.enabled end,
 			args = {
 				desc = {
@@ -507,6 +542,7 @@ options = {
 					get = function(info, k)
 						return db.enabledPlugins[k]
 					end,
+
 					set = function(info, k, v)
 						db.enabledPlugins[k] = v
 						HandyNotes:UpdatePluginMap(nil, k)
@@ -524,18 +560,18 @@ function HandyNotes:OnInitialize()
 	self.db.RegisterCallback(self, "OnProfileCopied", "OnProfileChanged")
 	self.db.RegisterCallback(self, "OnProfileReset", "OnProfileChanged")
 	db = self.db.profile
-
 	LibStub("AceConfigRegistry-3.0"):RegisterOptionsTable("HandyNotes", options)
 	self:RegisterChatCommand("handynotes", function() LibStub("AceConfigDialog-3.0"):Open("HandyNotes") end)
 	LibStub("AceConfigDialog-3.0"):AddToBlizOptions("HandyNotes", "HandyNotes")
-
 	options.args.profiles = LibStub("AceDBOptions-3.0"):GetOptionsTable(self.db)
 	options.args.profiles.disabled = options.args.overall_settings.disabled
 end
 
 function HandyNotes:OnEnable()
+
 	if not db.enabled then
 		self:Disable()
+
 		return
 	end
 
@@ -547,13 +583,16 @@ function HandyNotes:OnEnable()
 end
 
 function HandyNotes:OnDisable()
+
 	for pluginName in pairs(self.plugins) do
 		HBDPins:RemoveAllMinimapIcons("HandyNotes" .. pluginName)
 		clearAllPins(minimapPins[pluginName])
 	end
+
 	if WorldMapFrame.dataProviders[HandyNotes.WorldMapDataProvider] then
 		WorldMapFrame:RemoveDataProvider(HandyNotes.WorldMapDataProvider)
 	end
+
 	HBD.UnregisterCallback(self, "PlayerZoneChanged")
 end
 

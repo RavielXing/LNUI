@@ -1,26 +1,17 @@
 local addonName, addonTable = ...
-
 local UNIT = "boss1"
 local WIDTH, HEIGHT = 260, 32
 local POS_X, POS_Y = 0, 223
-
 local MAX_MODE = "keystone"
-
 local KEYSTONE_BASE_LEVEL = 12
 local KEYSTONE_BASE_VALUE = 5000000
 local KEYSTONE_STEP = 0.09
-
 local VALUE_MAX = 5000000
-
 local CAPTURE_WINDOW = 0.6
 local USE_AURA_TRIGGER = true
-
 local HIDE_WHEN_NO_SHIELD = true
-
 local DEBUG = false
-
 local POLL_INTERVAL = 0.2
-
 local bar, valueText, percentSign
 local peak
 local captureUntil = 0
@@ -46,6 +37,7 @@ end
 
 local function IsEnabled()
     local g = DiGuaTimelineAudioHelper
+
     return g ~= nil and g.targetAbsorbBarEnabled == true
 end
 
@@ -53,19 +45,24 @@ local function CompareAbsorb(v)
     local ok, greater = pcall(function() return v > 0 end)
     if not ok then return nil end
     if greater then return true end
+
     return false
 end
 
 local keystoneLevel, keystoneValue
+
 local function KeystoneMaxValue()
     local level = KEYSTONE_BASE_LEVEL
+
     if C_ChallengeMode and C_ChallengeMode.GetActiveKeystoneInfo then
         local ok, l = pcall(function()
             local v = C_ChallengeMode.GetActiveKeystoneInfo()
             if type(v) ~= "number" then return nil end
             if v < 0 then return nil end
+
             return v
         end)
+
         if ok and l and l > 0 then level = l end
     end
 
@@ -75,6 +72,7 @@ local function KeystoneMaxValue()
         if v < 1 then v = 1 end
         keystoneValue = v
     end
+
     return keystoneValue
 end
 
@@ -82,8 +80,10 @@ local function CalibrateFullWidth()
     local ok, w = pcall(function()
         bar:SetMinMaxValues(0, 1)
         bar:SetValue(1)
+
         return bar:GetStatusBarTexture():GetWidth()
     end)
+
     if ok and w and w >= WIDTH * 0.5 and w <= WIDTH + 5 then fullW = w end
 end
 
@@ -91,9 +91,12 @@ local function TryFillWidth()
     local ok, w = pcall(function()
         local width = bar:GetStatusBarTexture():GetWidth()
         if width < 0 then return 0 end
+
         return width
     end)
+
     if ok and type(w) == "number" then return w end
+
     return nil
 end
 
@@ -112,9 +115,12 @@ local function TryPercentText(fillW)
     local ok, text = pcall(function()
         local p = fillW / fullW * 100
         if p < 0 then p = 0 elseif p > 100 then p = 100 end
+
         return string.format("%d%%", math.floor(p + 0.5))
     end)
+
     if ok then return text end
+
     return nil
 end
 
@@ -132,8 +138,10 @@ local function CalibrateProbe()
     local ok, w = pcall(function()
         probe:SetMinMaxValues(0, 1)
         probe:SetValue(1)
+
         return probe:GetStatusBarTexture():GetWidth()
     end)
+
     if ok and w and w > 95 and w < 105 then probeOK = true end
 end
 
@@ -149,10 +157,12 @@ local PCT_OPTIONS = {
     },
 }
 local pctFormatOK
+
 local function InitPercentFormat()
     if pctFormatOK ~= nil then return end
     pctFormatOK = false
     local ok, sample = pcall(AbbreviateLargeNumbers, 45.2345, PCT_OPTIONS)
+
     if ok and type(sample) == "string" and not sample:find("%.") and not sample:find(",") then
         pctFormatOK = true
     end
@@ -166,9 +176,12 @@ local function ProbePercentText(absorb, maxValue)
         probe:SetValue(absorb)
         local w = probe:GetStatusBarTexture():GetWidth()
         if pctFormatOK then return AbbreviateLargeNumbers(w, PCT_OPTIONS) end
+
         return AbbreviateNumbers(w)
     end)
+
     if ok and type(text) == "string" then return text end
+
     return nil
 end
 
@@ -191,6 +204,7 @@ local function Paint()
     end
 
     local maxValue
+
     if MAX_MODE == "peak" and peak then
         maxValue = peak
     elseif MAX_MODE == "keystone" then
@@ -202,13 +216,12 @@ local function Paint()
     if not fullW then CalibrateFullWidth() end
     bar:SetMinMaxValues(0, maxValue or 1)
     bar:SetValue(absorb)
-
     local fillW = TryFillWidth()
     TrackWidth(fillW)
-
     if not probeOK then CalibrateProbe() end
     local pctText = ProbePercentText(absorb, maxValue)
     if not pctText then pctText = TryPercentText(fillW) end
+
     if pctText then
         valueText:SetText(pctText)
         if percentSign then percentSign:Show() end
@@ -236,6 +249,7 @@ local function Paint()
             .. "|" .. (captureUntil > GetTime() and "cap" or "-")
             .. "|" .. tostring(lastPctOK) .. "|" .. tostring(fullW)
             .. "|" .. tostring(WidthIsTrustworthy())
+
         if sig ~= lastSig then
             lastSig = sig
             print("[护盾条] 值类型=" .. (hasShield == nil and "secret" or "普通数字")
@@ -254,9 +268,12 @@ local function Paint()
         local okA, a = pcall(function()
             local alpha = bar:GetAlpha()
             if alpha < 0 then return 0 end
+
             return string.format("%.2f", alpha)
         end)
+
         alphaInfo = (okA and a) or "secret/读不到"
+
         if alphaInfo ~= lastAlphaInfo then
             lastAlphaInfo = alphaInfo
             print("[护盾条] alpha=" .. alphaInfo
@@ -268,10 +285,13 @@ end
 
 local function Refresh()
     if not bar then return end
+
     if not IsEnabled() then
         bar:Hide()
+
         return
     end
+
     if UnitExists(UNIT) then
         bar:Show()
         Paint()
@@ -297,13 +317,11 @@ local function BuildBar()
     })
     bar:SetBackdropColor(0, 0, 0, 0.35)
     bar:SetBackdropBorderColor(0, 0, 0, 0.7)
-
     valueText = bar:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     valueText:SetPoint("CENTER", bar, "CENTER", 0, 0)
     valueText:SetTextColor(1, 1, 1)
     valueText:SetShadowColor(0, 0, 0, 1)
     valueText:SetShadowOffset(1, -1)
-
     percentSign = bar:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     percentSign:SetPoint("LEFT", valueText, "RIGHT", 1, 0)
     percentSign:SetText("%")
@@ -311,8 +329,8 @@ local function BuildBar()
     percentSign:SetShadowColor(0, 0, 0, 1)
     percentSign:SetShadowOffset(1, -1)
     percentSign:Hide()
-
     bar:Hide()
+
     return bar
 end
 
@@ -335,21 +353,24 @@ moveFrame.text:SetTextColor(1, 1, 1, 0.9)
 moveFrame.text:SetJustifyH("CENTER")
 ApplySavedPosition(moveFrame)
 moveFrame:Hide()
-
 moveFrame:SetScript("OnMouseDown", function(self, button)
+
     if button == "LeftButton" and self:IsMovable() then
         self:StartMoving()
         self.isMoving = true
     end
 end)
+
 moveFrame:SetScript("OnMouseUp", function(self)
     if not self.isMoving then return end
     self:StopMovingOrSizing()
     self.isMoving = false
     local x, y = self:GetLeft() or 0, self:GetTop() or 0
+
     if addonTable.NormalizeFrameToUIParentCenter then
         x, y = addonTable.NormalizeFrameToUIParentCenter(self)
     end
+
     local g = DiGuaTimelineAudioHelper
     if g then g.targetAbsorbX, g.targetAbsorbY = x, y end
     if bar then ApplySavedPosition(bar) end
@@ -357,11 +378,14 @@ moveFrame:SetScript("OnMouseUp", function(self)
 end)
 
 local function ShouldShowAnchor(isConsoleShown)
+
     if isConsoleShown == nil then
         isConsoleShown = (DiGuaTimelineMainFrame and DiGuaTimelineMainFrame:IsShown()) and true or false
     end
+
     if isConsoleShown ~= true then return false, "控制台没打开" end
     if not IsEnabled() then return false, "总开关关着" end
+
     return true, "控制台开着 + 总开关勾着"
 end
 
@@ -380,32 +404,36 @@ function addonTable.RefreshTargetAbsorbAnchor(isConsoleShown)
 end
 
 function addonTable.SetTargetAbsorbBarEnabled(on)
+
     if on then
         Refresh()
     else
         if bar then bar:Hide() end
         peak = nil
     end
+
     ApplyAnchorVisibility()
 end
 
 local f = CreateFrame("Frame")
 f:RegisterUnitEvent("UNIT_ABSORB_AMOUNT_CHANGED", UNIT)
 f:RegisterUnitEvent("UNIT_MAXHEALTH", UNIT)
+
 if MAX_MODE == "peak" then
     f:RegisterUnitEvent("UNIT_AURA", UNIT)
 end
+
 f:RegisterEvent("PLAYER_ENTERING_WORLD")
 f:RegisterEvent("PLAYER_LOGIN")
 f:RegisterEvent("PLAYER_REGEN_DISABLED")
 f:RegisterEvent("PLAYER_REGEN_ENABLED")
 f:RegisterEvent("INSTANCE_ENCOUNTER_ENGAGE_UNIT")
+
 if UNIT == "target" or UNIT == "focus" then
     f:RegisterEvent("PLAYER_TARGET_CHANGED")
 end
 
 f:Show()
-
 local pollAcc = 0
 f:SetScript("OnUpdate", function(_, elapsed)
     pollAcc = pollAcc + elapsed
@@ -416,9 +444,11 @@ f:SetScript("OnUpdate", function(_, elapsed)
 end)
 
 f:SetScript("OnEvent", function(_, event, arg1, arg2)
+
     if event == "PLAYER_LOGIN" then
         ApplySavedPosition(moveFrame)
         if bar then ApplySavedPosition(bar) end
+
         return
     end
 
@@ -427,22 +457,27 @@ f:SetScript("OnEvent", function(_, event, arg1, arg2)
     if event == "UNIT_AURA" then
         if USE_AURA_TRIGGER and MAX_MODE == "peak" then
             local ok, hasHelpful = pcall(function()
+
                 for _, aura in ipairs(arg2.addedAuras) do
                     if aura.isHelpful then return true end
                 end
+
                 return false
             end)
+
             if ok and hasHelpful then
                 StartCapture()
                 Refresh()
             end
         end
+
         return
     end
 
     if event == "PLAYER_REGEN_ENABLED" or event == "INSTANCE_ENCOUNTER_ENGAGE_UNIT" then
         peak = nil
         Refresh()
+
         return
     end
 

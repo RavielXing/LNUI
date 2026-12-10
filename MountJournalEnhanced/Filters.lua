@@ -1,5 +1,4 @@
 local _, ADDON = ...
-
 local FamilyDB = ADDON.DB.Family
 local SourceDB = ADDON.DB.Source
 local ExpansionDB = ADDON.DB.Expansion
@@ -9,15 +8,17 @@ local IgnoredDB = ADDON.DB.Ignored
 local RecentDB = ADDON.DB.Recent
 local ColorsDB = ADDON.DB.Colors
 local LibMountsRarity
-
 local cachedColor, cachedColorResults = {}, {}
 
 local function FilterByName(searchString, name)
     name = name:lower()
     local pos = strfind(name, searchString, 1, true)
+
     return pos ~= nil
 end
+
 local function FilterByDescription(searchString, mountId)
+
     if ADDON.settings.searchInDescription then
         local _, description, sourceText = C_MountJournal.GetMountInfoExtraByID(mountId)
         description = description:lower()
@@ -35,9 +36,12 @@ local function FilterByDescription(searchString, mountId)
 
     return false
 end
+
 local function FilterByFamilyName(searchString, mountId)
+
     if ADDON.settings.searchInFamilyName then
         local L = ADDON.L
+
         for topFamily, topItems in pairs(FamilyDB) do
             if topItems[mountId] and strfind((L[topFamily] or topFamily):lower(), searchString, 1, true) ~= nil then
                 return true
@@ -59,9 +63,12 @@ local function FilterByFamilyName(searchString, mountId)
 
     return false
 end
+
 local function FilterByNote(searchString, mountId)
+
     if ADDON.settings.searchInNotes then
         local note = ADDON.settings.notes[mountId]
+
         if note then
             if strfind(note:lower(), searchString, 1, true) ~= nil then
                 return true
@@ -75,6 +82,7 @@ end
 local function FilterUserHiddenMounts(spellId)
     return ADDON.settings.filter.hidden or not ADDON.settings.hiddenMounts[spellId]
 end
+
 local function FilterIngameHiddenMounts(shouldHideOnChar, mountId)
     return not shouldHideOnChar or (ADDON.settings.filter.hiddenIngame and not IgnoredDB[mountId])
 end
@@ -103,14 +111,15 @@ local function FilterCollectedMounts(collected)
 end
 
 local function FilterByColor(mountID)
-
     local filter = ADDON.settings.filter.color
+
     if #filter == 0 then
         return true
     end
 
     if cachedColor[1] == filter[1] and cachedColor[2] == filter[2] and cachedColor[3] == filter[3] then
         local cachedResult = cachedColorResults[mountID]
+
         if cachedResult ~= nil then
             return cachedResult
         end
@@ -121,6 +130,7 @@ local function FilterByColor(mountID)
 
     local squaredDistance = 10000
     local mountColors = ColorsDB[mountID]
+
     if mountColors then
         for _, mountColor in pairs(mountColors) do
             local dr = mountColor[1] - filter[1]
@@ -129,24 +139,29 @@ local function FilterByColor(mountID)
 
             if (dr * dr) + (dg * dg) + (db * db) <= squaredDistance then
                 cachedColorResults[mountID] = true
+
                 return true
             end
         end
     end
 
     cachedColorResults[mountID] = false
+
     return false
 end
 
 local function CheckAllSettings(settings)
     local allDisabled = true
     local allEnabled = true
+
     for _, value in pairs(settings) do
         if type(value) == "table" then
             local subResult = CheckAllSettings(value)
+
             if subResult ~= false then
                 allDisabled = false
             end
+
             if subResult ~= true then
                 allEnabled = false
             end
@@ -176,6 +191,7 @@ local function CheckMountInList(settings, sourceData, spellId)
     for setting, value in pairs(settings) do
         if type(value) == "table" then
             local subResult = CheckMountInList(value, sourceData[setting], spellId)
+
             if subResult then
                 return true
             elseif subResult == false then
@@ -198,11 +214,10 @@ local function CheckMountInList(settings, sourceData, spellId)
 end
 
 local function prepareSettings(settings, sourceData)
-
     local result = {}
+
     for key, sourceList in pairs(sourceData) do
         if settings[key] ~= nil then
-
             if type(settings[key]) == "table" then
                 for subId, subValue in pairs(prepareSettings(settings[key], sourceData[key])) do
                     if not result[subId] then
@@ -229,11 +244,13 @@ local function FilterByFaction(isFaction, faction)
 end
 
 local function FilterBySource(mountId, spellId, sourceType, preparedSettings)
+
     if preparedSettings[spellId] ~= nil then
         return preparedSettings[spellId]
     end
 
     local fallback = true
+
     for source, value in pairs(ADDON.settings.filter.source) do
         if SourceDB[source] and ((
                 SourceDB[source]["sourceType"] and tContains(SourceDB[source]["sourceType"], sourceType)
@@ -242,6 +259,7 @@ local function FilterBySource(mountId, spellId, sourceType, preparedSettings)
         )) then
             if value then
                 SourceDB[source][spellId] = true
+
                 return true
             else
                 fallback = false
@@ -253,6 +271,7 @@ local function FilterBySource(mountId, spellId, sourceType, preparedSettings)
 end
 
 local function FilterByFamily(mountId, preparedSettings)
+
     if preparedSettings[mountId] ~= nil then
         return preparedSettings[mountId]
     end
@@ -261,6 +280,7 @@ local function FilterByFamily(mountId, preparedSettings)
 end
 
 local function FilterByExpansion(mountId, preparedSettings)
+
     if preparedSettings[mountId] ~= nil then
         return preparedSettings[mountId]
     end
@@ -277,6 +297,7 @@ local function FilterByExpansion(mountId, preparedSettings)
 end
 
 local function FilterByType(mountID, preparedSettings)
+
     if preparedSettings[mountID] then
         return true
     end
@@ -288,6 +309,7 @@ local function FilterByType(mountID, preparedSettings)
     end
 
     local result
+
     for category, value in pairs(ADDON.settings.filter.mountType) do
         if TypeDB[category] and
                 TypeDB[category].typeIDs and
@@ -298,6 +320,7 @@ local function FilterByType(mountID, preparedSettings)
 
     if result == nil then
         result = true
+
         if preparedSettings[mountID] ~= nil then
             result = preparedSettings[mountID]
         end
@@ -325,8 +348,8 @@ function ADDON:FilterMounts()
     local result = {}
     local resultCounter = 0
     local ids = C_MountJournal.GetMountIDs()
-
     local searchText = MountJournal and MountJournal.searchBox:GetText() or ""
+
     if searchText ~= "" then
         searchText = searchText:lower()
 
@@ -346,21 +369,25 @@ function ADDON:FilterMounts()
         end
     else
         local allSettingsSource, preparedSource = CheckAllSettings(ADDON.settings.filter.source)
+
         if not allSettingsSource then
             preparedSource = prepareSettings(ADDON.settings.filter.source, SourceDB)
         end
 
         local allSettingsType, preparedTypes = CheckAllSettings(ADDON.settings.filter.mountType)
+
         if not allSettingsType then
             preparedTypes = prepareSettings(ADDON.settings.filter.mountType, TypeDB)
         end
 
         local allSettingsFamily, preparedFamily = CheckAllSettings(ADDON.settings.filter.family)
+
         if not allSettingsFamily then
             preparedFamily = prepareSettings(ADDON.settings.filter.family, FamilyDB)
         end
 
         local allSettingsExpansion, preparedExpansion = CheckAllSettings(ADDON.settings.filter.expansion)
+
         if not allSettingsExpansion then
             preparedExpansion = prepareSettings(ADDON.settings.filter.expansion, ExpansionDB)
         end
@@ -391,6 +418,7 @@ function ADDON:FilterMounts()
     end
 
     local dataProvider = ADDON.Api:GetDataProvider()
+
     if resultCounter == 0 then
         dataProvider:Flush()
     else
@@ -398,6 +426,7 @@ function ADDON:FilterMounts()
         local toRemove = {}
         local removeCounter = 0
         dataProvider:ForEach(function(data)
+
             if result[data.mountID] then
                 skipAdd[data.mountID] = true
             else
@@ -405,17 +434,21 @@ function ADDON:FilterMounts()
                 toRemove[removeCounter] = data
             end
         end)
+
         if removeCounter > 0 then
             dataProvider:Remove(unpack(toRemove))
         end
+
         local toAdd = {}
         local addCounter = 0
+
         for mountId, _ in pairs(result) do
             if not skipAdd[mountId] then
                 addCounter = addCounter + 1
                 toAdd[addCounter] = { index = mountId, mountID = mountId }
             end
         end
+
         if addCounter > 0 then
             dataProvider:InsertTable(toAdd)
         end

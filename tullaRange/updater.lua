@@ -1,32 +1,24 @@
 local _, Addon = ...
-
 local states = {}
 local registered = {}
 
 local function actionButton_Update(button)
     local iconState, outOfRange = Addon.GetActionState(button.action)
     local icon = button.icon
-
     states[icon] = iconState
-
     local iconColor = Addon.sets[iconState]
     icon:SetVertexColor(iconColor[1], iconColor[2], iconColor[3], iconColor[4])
     icon:SetDesaturated(iconColor.desaturate)
-
     local hotkey = button.HotKey
     local hotkeyState = outOfRange and 'oor' or 'normal'
-
     states[hotkey] = hotkeyState
-
     local hotkeyColor = Addon.sets[hotkeyState]
     hotkey:SetVertexColor(hotkeyColor[1], hotkeyColor[2], hotkeyColor[3])
 end
 
 local function actionButton_UpdateRange(button, checksRange, inRange)
     if not registered[button] then return end
-
     local oor = checksRange and not inRange
-
     local icon = button.icon
     local iconState = states[icon]
     local newIconState
@@ -39,7 +31,6 @@ local function actionButton_UpdateRange(button, checksRange, inRange)
 
     if newIconState then
         states[icon] = newIconState
-
         local iconColor = Addon.sets[newIconState]
         icon:SetVertexColor(iconColor[1], iconColor[2], iconColor[3], iconColor[4])
         icon:SetDesaturated(iconColor.desaturate)
@@ -57,13 +48,13 @@ local function actionButton_UpdateRange(button, checksRange, inRange)
 
     if newHotkeyState then
         states[hotkey] = newHotkeyState
-
         local hotkeyColor = Addon.sets[newHotkeyState]
         hotkey:SetVertexColor(hotkeyColor[1], hotkeyColor[2], hotkeyColor[3])
     end
 end
 
 local function actionButton_Register(button)
+
     if not registered[button] then
         hooksecurefunc(button, "UpdateUsable", actionButton_Update)
 
@@ -78,6 +69,7 @@ local function actionButton_Register(button)
 end
 
 local function petButton_Register(button)
+
     if not registered[button] then
         if Addon:HandleAttackAnimations() then
             hooksecurefunc(button, "StartFlash", Addon.StartAttackAnimation)
@@ -91,15 +83,13 @@ end
 
 local function petBar_Update(bar)
     if not PetHasActionBar() then return end
-
     local getState = Addon.GetPetActionState
+
     for index, button in pairs(bar.actionButtons) do
         if button.icon:IsVisible() then
             local icon = button.icon
             local iconState, outOfRange = getState(index)
-
             states[icon] = iconState
-
             local iconColor = Addon.sets[iconState]
             icon:SetVertexColor(iconColor[1], iconColor[2], iconColor[3], iconColor[4])
             icon:SetDesaturated(iconColor.desaturate)
@@ -114,7 +104,6 @@ function Addon:Enable()
     end)
 
     hooksecurefunc('ActionButton_UpdateRangeIndicator', actionButton_UpdateRange)
-
     ActionBarButtonUpdateFrame:SetScript("OnUpdate", nil)
 
     if self:HandlePetActions() then
@@ -134,6 +123,7 @@ function Addon:UNIT_POWER_UPDATE()
 end
 
 function Addon:RequestUpdate()
+
     if not self.updateRequested then
         C_Timer.After(1 / 30, function()
             ActionBarButtonEventsFrame:ForEachFrame(actionButton_Update)

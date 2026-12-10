@@ -1,21 +1,17 @@
 local Type, Version = "SFX-Header", 1
 local AceGUI = LibStub and LibStub("AceGUI-3.0", true)
-
 if not AceGUI or (AceGUI:GetWidgetVersion(Type) or 0) >= Version then return end
-
 local gsub, pairs = string.gsub, pairs
-
 local CreateFrame, UIParent = CreateFrame, UIParent
 
 local function UpdateBorders(self)
+
 	if self.disabled then
 		self.Left:Hide()
 		self.Right:Hide()
-
 	elseif self.Center then
 		self.Left:Show()
 		self.Right:Show()
-
 	else
 		self.Left:Hide()
 		self.Right:Show()
@@ -23,7 +19,6 @@ local function UpdateBorders(self)
 end
 
 local Methods = {
-
 	OnAcquire = function(self)
 		self.disabled = nil
 		self:SetText()
@@ -34,7 +29,6 @@ local Methods = {
 	SetCenter = function(self, Center)
 		Center = (Center and self.Text ~= "") or nil
 		self.Center = Center
-
 		local Label = self.Label
 
 		if Center then
@@ -58,7 +52,6 @@ local Methods = {
 	SetText = function(self, Text)
 		local Title, Count = gsub(Text or "", ">>>", "")
 		self.Text = Title
-
 		local Label = self.Label
 		Label:SetText(Title)
 
@@ -70,18 +63,15 @@ local Methods = {
 
 		self:SetCenter(Count > 0)
 	end,
-
 }
 
 local function Constructor()
 	local Frame = CreateFrame("Frame", nil, UIParent)
 	Frame:Hide()
-
 	local Label = Frame:CreateFontString(nil, "BACKGROUND", "GameFontNormal")
 	Label:SetJustifyH("CENTER")
 	Label:SetPoint("TOPLEFT")
 	Label:SetPoint("BOTTOMLEFT")
-
 	local Left = Frame:CreateTexture(nil, "BACKGROUND")
 	Left:SetTexture(137057)
 	Left:SetTexCoord(0.81, 0.94, 0.5, 1)
@@ -89,7 +79,6 @@ local function Constructor()
 	Left:SetHeight(8)
 	Left:SetPoint("LEFT")
 	Left:SetPoint("RIGHT", Label, "LEFT", -5, 0)
-
 	local Right = Frame:CreateTexture(nil, "BACKGROUND")
 	Right:SetTexture(137057)
 	Right:SetTexCoord(0.81, 0.94, 0.5, 1)
@@ -97,11 +86,9 @@ local function Constructor()
 	Right:SetHeight(8)
 	Right:SetPoint("RIGHT")
 	Right:SetPoint("LEFT", Label, "RIGHT", 5, 0)
-
 	local Widget = {
 		type  = Type,
 		frame = Frame,
-
 		Label = Label,
 		Left  = Left,
 		Right = Right,

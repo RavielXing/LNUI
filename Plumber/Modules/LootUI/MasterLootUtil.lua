@@ -1,6 +1,5 @@
 local _, addon = ...
 local LootUI = addon.LootUI;
-
 local IS_PLAYER_MASTER_LOOTER = false;
 
 function LootUI.IsMasterLooter()
@@ -8,7 +7,6 @@ function LootUI.IsMasterLooter()
 end
 
 function LootUI.UpdateMasterLooter()
-
 end
 
 local LOOT_METHOD_MASTER = Enum.LootMethod.Masterlooter;
@@ -26,15 +24,16 @@ if C_PartyInfo.GetAvailableLootMethods then
 end
 
 if not IS_MASTER_LOOT_AVAILABLE then return; end
-
 local UnitIsUnit = UnitIsUnit;
 local GetLootMethod = C_PartyInfo.GetLootMethod;
 
 local function UpdateMasterLooter()
 	local method, masterLootPartyID, masterLooterRaidID = GetLootMethod();
 	local isPlayerMasterLooter = false;
+
 	if method == LOOT_METHOD_MASTER then
 		local unit;
+
 		if masterLooterRaidID then
 			unit = "raid"..masterLooterRaidID;
 		elseif masterLootPartyID then
@@ -44,6 +43,7 @@ local function UpdateMasterLooter()
 				unit = "party"..masterLootPartyID;
 			end
 		end
+
 		if unit and UnitIsUnit(unit, "player") then
 			isPlayerMasterLooter = true;
 		end
@@ -54,8 +54,8 @@ local function UpdateMasterLooter()
 		LootUI.TryResolveSystemStatus();
 	end
 end
-LootUI.UpdateMasterLooter = UpdateMasterLooter;
 
+LootUI.UpdateMasterLooter = UpdateMasterLooter;
 local EL = CreateFrame("Frame");
 EL:RegisterEvent("PARTY_LOOT_METHOD_CHANGED");
 EL:SetScript("OnEvent", function(self, event, ...)

@@ -6,10 +6,10 @@ function ItemUpgradeTipDataProviderMixin:OnLoad()
     self.insertedKeys = {}
     self.entriesToProcess = {}
     self.processCountPerUpdate = 200
-
     self.onEntryProcessed = function(_)
         self:NotifyCacheUsed()
     end
+
     self.onUpdate = function(_) end
     self.onSearchStarted = function() end
     self.onSearchEnded = function() end
@@ -18,6 +18,7 @@ function ItemUpgradeTipDataProviderMixin:OnLoad()
 end
 
 function ItemUpgradeTipDataProviderMixin:OnUpdate(elapsed)
+
     if elapsed >= 0 then
         self:CheckForEntriesToProcess()
     end
@@ -25,12 +26,10 @@ end
 
 function ItemUpgradeTipDataProviderMixin:Reset()
     self.cachedResults = self.cachedResults or self.results or {}
-
     self.results = {}
     self.insertedKeys = {}
     self.entriesToProcess = {}
     self.processingIndex = 0
-
     self:SetDirty()
 end
 
@@ -75,42 +74,44 @@ function ItemUpgradeTipDataProviderMixin:SetOnResetScrollCallback(onResetScrollC
 end
 
 function ItemUpgradeTipDataProviderMixin:AppendEntries(entries)
+
     for _, entry in ipairs(entries) do
         table.insert(self.entriesToProcess, entry)
     end
 end
 
 function ItemUpgradeTipDataProviderMixin:CheckForEntriesToProcess()
+
     if #self.entriesToProcess == 0 then
         if self.isDirty then
             self.cachedResults = self.results
             self.onUpdate(self.results)
             self.isDirty = false
         end
+
         return
     end
 
     local processCount = 0
     local entry
     local key
-
     self.cacheUsedCount = 0
 
     while processCount < self.processCountPerUpdate + self.cacheUsedCount and self.processingIndex < #self.entriesToProcess do
         self.processingIndex = self.processingIndex + 1
         entry = self.entriesToProcess[self.processingIndex]
-
         key = self:UniqueKey(entry)
+
         if self.insertedKeys[key] == nil then
             processCount = processCount + 1
             self.insertedKeys[key] = entry
             table.insert(self.results, entry)
-
             self.onEntryProcessed(entry)
         end
     end
 
     local resetQueue = false
+
     if self.processingIndex == #self.entriesToProcess then
         self.entriesToProcess = {}
         self.processingIndex = 0
@@ -120,7 +121,6 @@ function ItemUpgradeTipDataProviderMixin:CheckForEntriesToProcess()
     self.cachedResults = self.results
     self.onUpdate(self.results)
     self.isDirty = false
-
 end
 
 function ItemUpgradeTipDataProviderMixin:UniqueKey(entry)

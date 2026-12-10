@@ -1,6 +1,5 @@
 local env = select(2, ...)
 local Utils_Blizzard = env.modules:New("packages\\utils\\blizzard")
-
 local GetContainerNumSlots = C_Container.GetContainerNumSlots
 local GetContainerItemID = C_Container.GetContainerItemID
 local GetContainerItemLink = C_Container.GetContainerItemLink
@@ -14,11 +13,9 @@ local lower = string.lower
 local band = bit.band
 local GetServerTime = GetServerTime
 local date = date
-
 do
     function Utils_Blizzard.FindItemInInventory(itemName)
         if not itemName or issecretvalue(itemName) then return nil, nil end
-
         local targetName = lower(itemName)
 
         for bagIndex = 0, 4 do
@@ -28,6 +25,7 @@ do
 
                 if itemLink then
                     local bagItemName = GetItemInfo(itemLink)
+
                     if bagItemName and lower(bagItemName) == targetName then
                         return itemID, itemLink
                     end
@@ -38,7 +36,6 @@ do
         return nil
     end
 end
-
 do
     function Utils_Blizzard.ShowColorPicker(initialColor, callback, opacityCallback, confirmCallback, cancelCallback)
         ColorPickerFrame:SetupColorPickerAndShow(initialColor)
@@ -55,7 +52,6 @@ do
         ColorPickerFrame:Hide()
     end
 end
-
 do
     function Utils_Blizzard.NewConfirmPopup(popupInfo)
         assert(popupInfo, "Invalid variable `popupInfo`")
@@ -85,7 +81,6 @@ do
         StaticPopup_Hide(popupId)
     end
 end
-
 do
     local SPAWN_TIME_MASK = 0x7FFFFF
     local SPAWN_TIME_MOD = 0x800000
@@ -93,6 +88,7 @@ do
     local function ParseGUID(guid)
         if not guid then return end
         local typeStr, typeID, serverID, instanceID, zoneUID, unitID, spawnUID = strsplit("-", guid)
+
         return typeStr, typeID, serverID, instanceID, zoneUID, unitID, spawnUID
     end
 
@@ -100,7 +96,6 @@ do
         if not spawnSeconds then return end
         local now = GetServerTime()
         if not now then return spawnSeconds end
-
         local base = now - (now % SPAWN_TIME_MOD) + spawnSeconds
 
         if base > (now + SPAWN_TIME_MOD / 2) then
@@ -116,23 +111,27 @@ do
         if not spawnUID then return end
         local numericSpawn = tonumber(spawnUID, 16) or tonumber(spawnUID)
         if not numericSpawn then return end
+
         return band(numericSpawn, SPAWN_TIME_MASK)
     end
 
     function Utils_Blizzard.ParseUnitGUID(guid)
         local typeStr, typeID, serverID, instanceID, zoneUID, unitID, spawnUID = ParseGUID(guid)
+
         return typeStr, typeID, serverID, instanceID, zoneUID, unitID, spawnUID
     end
 
     function Utils_Blizzard.ParseGameObjectGUID(guid)
         local typeStr, typeID, serverID, instanceID, zoneUID, gameObjectID, spawnUID = ParseGUID(guid)
         if typeStr ~= "GameObject" then return end
+
         return typeStr, typeID, serverID, instanceID, zoneUID, gameObjectID, spawnUID
     end
 
     function Utils_Blizzard.ParseVignetteGUID(guid)
         local typeStr, typeID, serverID, instanceID, zoneUID, vignetteID, spawnUID = ParseGUID(guid)
         if typeStr ~= "Vignette" then return end
+
         return typeStr, typeID, serverID, instanceID, zoneUID, vignetteID, spawnUID
     end
 
@@ -140,6 +139,7 @@ do
         if not guid then return end
         local typeStr, serverID, playerUID = strsplit("-", guid)
         if typeStr ~= "Player" then return end
+
         return typeStr, serverID, playerUID
     end
 
@@ -147,30 +147,35 @@ do
         if not guid then return end
         local typeStr, serverID, itemUID = strsplit("-", guid)
         if typeStr ~= "Item" then return end
+
         return typeStr, serverID, itemUID
     end
 
     function Utils_Blizzard.ParseCorpseGUID(guid)
         local typeStr, typeID, serverID, instanceID, zoneUID, corpseID, spawnUID = ParseGUID(guid)
         if typeStr ~= "Corpse" then return end
+
         return typeStr, typeID, serverID, instanceID, zoneUID, corpseID, spawnUID
     end
 
     function Utils_Blizzard.GetSpawnTimeFromGUID(guid)
         local _, _, _, _, _, _, spawnUID = ParseGUID(guid)
         if not spawnUID then return end
+
         return GetSpawnTimeFromSpawnUID(spawnUID)
     end
 
     function Utils_Blizzard.GetSpawnTimeFromGUID_Epoch(guid)
         local spawnSeconds = Utils_Blizzard.GetSpawnTimeFromGUID(guid)
         if not spawnSeconds then return end
+
         return ResolveSpawnEpoch(spawnSeconds)
     end
 
     function Utils_Blizzard.GetSpawnTimeFromGUID_String(guid, formatString)
         local epoch = Utils_Blizzard.GetSpawnEpochFromGUID(guid)
         if not epoch then return end
+
         return date(formatString or "%Y-%m-%d %H:%M:%S", epoch)
     end
 end

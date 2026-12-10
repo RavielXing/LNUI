@@ -1,24 +1,14 @@
-
-
-
-
 local Type, Version = "Slider", 24
 local AceGUI = LibStub and LibStub("AceGUI-3.0", true)
 if not AceGUI or (AceGUI:GetWidgetVersion(Type) or 0) >= Version then return end
-
-
 local min, max, floor = math.min, math.max, math.floor
 local tonumber, pairs = tonumber, pairs
-
-
 local PlaySound = PlaySound
 local CreateFrame, UIParent = CreateFrame, UIParent
 
-
-
-
 local function UpdateText(self)
 	local value = self.value or 0
+
 	if self.ispercent then
 		self.editbox:SetText(("%s%%"):format(floor(value * 1000 + 0.5) / 10))
 	else
@@ -28,6 +18,7 @@ end
 
 local function UpdateLabels(self)
 	local min_value, max_value = (self.min or 0), (self.max or 100)
+
 	if self.ispercent then
 		self.lowtext:SetFormattedText("%s%%", (min_value * 100))
 		self.hightext:SetFormattedText("%s%%", (max_value * 100))
@@ -36,9 +27,6 @@ local function UpdateLabels(self)
 		self.hightext:SetText(max_value)
 	end
 end
-
-
-
 
 local function Control_OnEnter(frame)
 	frame.obj:Fire("OnEnter")
@@ -55,15 +43,18 @@ end
 
 local function Slider_OnValueChanged(frame, newvalue)
 	local self = frame.obj
+
 	if not frame.setup then
 		if self.step and self.step > 0 then
 			local min_value = self.min or 0
 			newvalue = floor((newvalue - min_value) / self.step + 0.5) * self.step + min_value
 		end
+
 		if newvalue ~= self.value and not self.disabled then
 			self.value = newvalue
 			self:Fire("OnValueChanged", newvalue)
 		end
+
 		if self.value then
 			UpdateText(self)
 		end
@@ -77,13 +68,16 @@ end
 
 local function Slider_OnMouseWheel(frame, v)
 	local self = frame.obj
+
 	if not self.disabled then
 		local value = self.value
+
 		if v > 0 then
 			value = min(value + (self.step or 1), self.max)
 		else
 			value = max(value - (self.step or 1), self.min)
 		end
+
 		self.slider:SetValue(value)
 	end
 end
@@ -95,6 +89,7 @@ end
 local function EditBox_OnEnterPressed(frame)
 	local self = frame.obj
 	local value = frame:GetText()
+
 	if self.ispercent then
 		value = value:gsub('%%', '')
 		value = tonumber(value) / 100
@@ -103,7 +98,7 @@ local function EditBox_OnEnterPressed(frame)
 	end
 
 	if value then
-		PlaySound(856) 
+		PlaySound(856)
 		self.slider:SetValue(value)
 		self:Fire("OnMouseUp", value)
 	end
@@ -117,9 +112,6 @@ local function EditBox_OnLeave(frame)
 	frame:SetBackdropBorderColor(0.3, 0.3, 0.3, 0.8)
 end
 
-
-
-
 local methods = {
 	["OnAcquire"] = function(self)
 		self:SetWidth(200)
@@ -131,16 +123,14 @@ local methods = {
 		self.slider:EnableMouseWheel(false)
 	end,
 
-	
-
 	["SetDisabled"] = function(self, disabled)
 		self.disabled = disabled
+
 		if disabled then
 			self.slider:EnableMouse(false)
 			self.label:SetTextColor(.5, .5, .5)
 			self.hightext:SetTextColor(.5, .5, .5)
 			self.lowtext:SetTextColor(.5, .5, .5)
-			
 			self.editbox:SetTextColor(.5, .5, .5)
 			self.editbox:EnableMouse(false)
 			self.editbox:ClearFocus()
@@ -149,7 +139,6 @@ local methods = {
 			self.label:SetTextColor(1, .82, 0)
 			self.hightext:SetTextColor(1, 1, 1)
 			self.lowtext:SetTextColor(1, 1, 1)
-			
 			self.editbox:SetTextColor(1, 1, 1)
 			self.editbox:EnableMouse(true)
 		end
@@ -180,9 +169,11 @@ local methods = {
 		frame:SetMinMaxValues(min_value or 0,max_value or 100)
 		UpdateLabels(self)
 		frame:SetValueStep(step or 1)
+
 		if self.value then
 			frame:SetValue(self.value)
 		end
+
 		frame.setup = nil
 	end,
 
@@ -192,17 +183,12 @@ local methods = {
 		UpdateText(self)
 	end
 }
-
-
-
-
 local SliderBackdrop  = {
 	bgFile = "Interface\\Buttons\\UI-SliderBar-Background",
 	edgeFile = "Interface\\Buttons\\UI-SliderBar-Border",
 	tile = true, tileSize = 8, edgeSize = 8,
 	insets = { left = 3, right = 3, top = 6, bottom = 6 }
 }
-
 local ManualBackdrop = {
 	bgFile = "Interface\\ChatFrame\\ChatFrameBackground",
 	edgeFile = "Interface\\ChatFrame\\ChatFrameBackground",
@@ -211,16 +197,13 @@ local ManualBackdrop = {
 
 local function Constructor()
 	local frame = CreateFrame("Frame", nil, UIParent)
-
 	frame:EnableMouse(true)
 	frame:SetScript("OnMouseDown", Frame_OnMouseDown)
-
 	local label = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 	label:SetPoint("TOPLEFT")
 	label:SetPoint("TOPRIGHT")
 	label:SetJustifyH("CENTER")
 	label:SetHeight(15)
-
 	local slider = CreateFrame("Slider", nil, frame, "BackdropTemplate")
 	slider:SetOrientation("HORIZONTAL")
 	slider:SetHeight(15)
@@ -236,13 +219,10 @@ local function Constructor()
 	slider:SetScript("OnLeave", Control_OnLeave)
 	slider:SetScript("OnMouseUp", Slider_OnMouseUp)
 	slider:SetScript("OnMouseWheel", Slider_OnMouseWheel)
-
 	local lowtext = slider:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
 	lowtext:SetPoint("TOPLEFT", slider, "BOTTOMLEFT", 2, 3)
-
 	local hightext = slider:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
 	hightext:SetPoint("TOPRIGHT", slider, "BOTTOMRIGHT", -2, 3)
-
 	local editbox = CreateFrame("EditBox", nil, frame, "BackdropTemplate")
 	editbox:SetAutoFocus(false)
 	editbox:SetFontObject(GameFontHighlightSmall)
@@ -258,7 +238,6 @@ local function Constructor()
 	editbox:SetScript("OnLeave", EditBox_OnLeave)
 	editbox:SetScript("OnEnterPressed", EditBox_OnEnterPressed)
 	editbox:SetScript("OnEscapePressed", EditBox_OnEscapePressed)
-
 	local widget = {
 		label       = label,
 		slider      = slider,
@@ -269,9 +248,11 @@ local function Constructor()
 		frame       = frame,
 		type        = Type
 	}
+
 	for method, func in pairs(methods) do
 		widget[method] = func
 	end
+
 	slider.obj, editbox.obj = widget, widget
 	C_Timer.After(0.3, function() editbox:SetText(" ") UpdateText(widget) end) 
 

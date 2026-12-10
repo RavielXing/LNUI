@@ -1,10 +1,7 @@
 if select(2, UnitClass("player")) ~= "DEATHKNIGHT" then return end
-
 local UnitExists = UnitExists
-
 local _, addon = ...
 local L = addon.L
-
 local button = addon:CreateActionButton("DeathKnightGhoul", L["pets"], nil, nil, "DUAL")
 button:SetSpell(46584)
 button:SetAttribute("spell1", button.spell)

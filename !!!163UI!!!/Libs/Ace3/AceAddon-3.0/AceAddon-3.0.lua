@@ -1,21 +1,17 @@
 local MAJOR, MINOR = "AceAddon-3.0", 99913
 local AceAddon, oldminor = LibStub:NewLibrary(MAJOR, MINOR)
-
 if not AceAddon then return end
-
 AceAddon.frame = AceAddon.frame or CreateFrame("Frame", "AceAddon30Frame")
 AceAddon.addons = AceAddon.addons or {}
 AceAddon.statuses = AceAddon.statuses or {}
 AceAddon.initializequeue = AceAddon.initializequeue or {}
 AceAddon.enablequeue = AceAddon.enablequeue or {}
 AceAddon.embeds = AceAddon.embeds or setmetatable({}, {__index = function(tbl, key) tbl[key] = {} return tbl[key] end })
-
 local tinsert, tconcat, tremove = table.insert, table.concat, table.remove
 local fmt, tostring = string.format, tostring
 local select, pairs, next, type, unpack = select, pairs, next, type, unpack
 local loadstring, assert, error = loadstring, assert, error
 local setmetatable, getmetatable, rawset, rawget = setmetatable, getmetatable, rawset, rawget
-
 local xpcall = xpcall
 
 local function errorhandler(err)
@@ -34,17 +30,20 @@ local Enable, Disable, EnableModule, DisableModule, Embed, NewModule, GetModule,
 local function addontostring( self ) return self.name end
 
 local function queuedForInitialization(addon)
+
 	for i = 1, #AceAddon.initializequeue do
 		if AceAddon.initializequeue[i] == addon then
 			return true
 		end
 	end
+
 	return false
 end
 
 function AceAddon:NewAddon(objectorname, ...)
 	local object,name
 	local i=1
+
 	if type(objectorname)=="table" then
 		object=objectorname
 		name=...
@@ -52,23 +51,25 @@ function AceAddon:NewAddon(objectorname, ...)
 	else
 		name=objectorname
 	end
+
 	if type(name)~="string" then
 		error(("Usage: NewAddon([object,] name, [lib, lib, lib, ...]): 'name' - string expected got '%s'."):format(type(name)), 2)
 	end
+
 	if self.addons[name] then
 		error(("Usage: NewAddon([object,] name, [lib, lib, lib, ...]): 'name' - Addon '%s' already exists."):format(name), 2)
 	end
 
 	object = object or {}
 	object.name = name
-
 	local addonmeta = {}
 	local oldmeta = getmetatable(object)
+
 	if oldmeta then
 		for k, v in pairs(oldmeta) do addonmeta[k] = v end
 	end
-	addonmeta.__tostring = addontostring
 
+	addonmeta.__tostring = addontostring
 	setmetatable( object, addonmeta )
 	self.addons[name] = object
 	object.modules = {}
@@ -76,19 +77,22 @@ function AceAddon:NewAddon(objectorname, ...)
 	object.defaultModuleLibraries = {}
 	Embed( object )
 	self:EmbedLibraries(object, select(i,...))
-
 	tinsert(self.initializequeue, object)
+
 	return object
 end
 
 function AceAddon:GetAddon(name, silent)
+
 	if not silent and not self.addons[name] then
 		error(("Usage: GetAddon(name): 'name' - Cannot find an AceAddon '%s'."):format(tostring(name)), 2)
 	end
+
 	return self.addons[name]
 end
 
 function AceAddon:EmbedLibraries(addon, ...)
+
 	for i=1,select("#", ... ) do
 		local libname = select(i, ...)
 		self:EmbedLibrary(addon, libname, false, 4)
@@ -97,11 +101,13 @@ end
 
 function AceAddon:EmbedLibrary(addon, libname, silent, offset)
 	local lib = LibStub:GetLibrary(libname, true)
+
 	if not lib and not silent then
 		error(("Usage: EmbedLibrary(addon, libname, silent, offset): 'libname' - Cannot find a library instance of %q."):format(tostring(libname)), offset or 2)
 	elseif lib and type(lib.Embed) == "function" then
 		lib:Embed(addon)
 		tinsert(self.embeds[addon], libname)
+
 		return true
 	elseif lib then
 		error(("Usage: EmbedLibrary(addon, libname, silent, offset): 'libname' - Library '%s' is not Embed capable"):format(libname), offset or 2)
@@ -109,9 +115,11 @@ function AceAddon:EmbedLibrary(addon, libname, silent, offset)
 end
 
 function GetModule(self, name, silent)
+
 	if not self.modules[name] and not silent then
 		error(("Usage: GetModule(name, silent): 'name' - Cannot find module '%s'."):format(tostring(name)), 2)
 	end
+
 	return self.modules[name]
 end
 
@@ -120,11 +128,8 @@ local function IsModuleTrue(self) return true end
 function NewModule(self, name, prototype, ...)
 	if type(name) ~= "string" then error(("Usage: NewModule(name, [prototype, [lib, lib, lib, ...]): 'name' - string expected got '%s'."):format(type(name)), 2) end
 	if type(prototype) ~= "string" and type(prototype) ~= "table" and type(prototype) ~= "nil" then error(("Usage: NewModule(name, [prototype, [lib, lib, lib, ...]): 'prototype' - table (prototype), string (lib) or nil expected got '%s'."):format(type(prototype)), 2) end
-
 	if self.modules[name] then error(("Usage: NewModule(name, [prototype, [lib, lib, lib, ...]): 'name' - Module '%s' already exists."):format(name), 2) end
-
 	local module = AceAddon:NewAddon(fmt("%s_%s", self.name or tostring(self), name))
-
 	module.IsModule = IsModuleTrue
 	module:SetEnabledState(self.defaultModuleState)
 	module.moduleName = name
@@ -134,6 +139,7 @@ function NewModule(self, name, prototype, ...)
 	else
 		AceAddon:EmbedLibraries(module, ...)
 	end
+
 	AceAddon:EmbedLibraries(module, unpack(self.defaultModuleLibraries))
 
 	if not prototype or type(prototype) == "string" then
@@ -167,40 +173,50 @@ end
 
 function Disable(self)
 	self:SetEnabledState(false)
+
 	return AceAddon:DisableAddon(self)
 end
 
 function EnableModule(self, name)
 	local module = self:GetModule( name )
+
 	return module:Enable()
 end
 
 function DisableModule(self, name)
 	local module = self:GetModule( name )
+
 	return module:Disable()
 end
 
 function SetDefaultModuleLibraries(self, ...)
+
 	if next(self.modules) then
 		error("Usage: SetDefaultModuleLibraries(...): cannot change the module defaults after a module has been registered.", 2)
 	end
+
 	self.defaultModuleLibraries = {...}
 end
 
 function SetDefaultModuleState(self, state)
+
 	if next(self.modules) then
 		error("Usage: SetDefaultModuleState(state): cannot change the module defaults after a module has been registered.", 2)
 	end
+
 	self.defaultModuleState = state
 end
 
 function SetDefaultModulePrototype(self, prototype)
+
 	if next(self.modules) then
 		error("Usage: SetDefaultModulePrototype(prototype): cannot change the module defaults after a module has been registered.", 2)
 	end
+
 	if type(prototype) ~= "table" then
 		error(("Usage: SetDefaultModulePrototype(prototype): 'prototype' - table expected got '%s'."):format(type(prototype)), 2)
 	end
+
 	self.defaultModulePrototype = prototype
 end
 
@@ -229,6 +245,7 @@ local mixins = {
 	IterateEmbeds = IterateEmbeds,
 	GetName = GetName,
 }
+
 local function IsModule(self) return false end
 local pmixins = {
 	defaultModuleState = true,
@@ -237,9 +254,11 @@ local pmixins = {
 }
 
 function Embed(target, skipPMixins)
+
 	for k, v in pairs(mixins) do
 		target[k] = v
 	end
+
 	if not skipPMixins then
 		for k, v in pairs(pmixins) do
 			target[k] = target[k] or v
@@ -249,54 +268,54 @@ end
 
 function AceAddon:InitializeAddon(addon)
 	safecall(addon.OnInitialize, addon)
-
 	local embeds = self.embeds[addon]
+
 	for i = 1, #embeds do
 		local lib = LibStub:GetLibrary(embeds[i], true)
 		if lib then safecall(lib.OnEmbedInitialize, lib, addon) end
 	end
-
 end
 
 function AceAddon:EnableAddon(addon)
 	if type(addon) == "string" then addon = AceAddon:GetAddon(addon) end
 	if self.statuses[addon.name] or not addon.enabledState then return false end
-
 	self.statuses[addon.name] = true
-
 	safecall(addon.OnEnable, addon)
 
 	if self.statuses[addon.name] then
 		local embeds = self.embeds[addon]
+
 		for i = 1, #embeds do
 			local lib = LibStub:GetLibrary(embeds[i], true)
 			if lib then safecall(lib.OnEmbedEnable, lib, addon) end
 		end
 
 		local modules = addon.orderedModules
+
 		for i = 1, #modules do
 			self:EnableAddon(modules[i])
 		end
 	end
+
 	return self.statuses[addon.name]
 end
 
 function AceAddon:DisableAddon(addon)
 	if type(addon) == "string" then addon = AceAddon:GetAddon(addon) end
 	if not self.statuses[addon.name] then return false end
-
 	self.statuses[addon.name] = false
-
 	safecall( addon.OnDisable, addon )
 
 	if not self.statuses[addon.name] then
 		local embeds = self.embeds[addon]
+
 		for i = 1, #embeds do
 			local lib = LibStub:GetLibrary(embeds[i], true)
 			if lib then safecall(lib.OnEmbedDisable, lib, addon) end
 		end
 
 		local modules = addon.orderedModules
+
 		for i = 1, #modules do
 			self:DisableAddon(modules[i])
 		end
@@ -310,8 +329,8 @@ function AceAddon:IterateAddons() return pairs(self.addons) end
 function AceAddon:IterateAddonStatus() return pairs(self.statuses) end
 
 function AceAddon:IterateEmbedsOnAddon(addon) return pairs(self.embeds[addon]) end
-function AceAddon:IterateModulesOfAddon(addon) return pairs(addon.modules) end
 
+function AceAddon:IterateModulesOfAddon(addon) return pairs(addon.modules) end
 local BlizzardEarlyLoadAddons = {
 	Blizzard_DebugTools = true,
 	Blizzard_TimeManager = true,
@@ -322,6 +341,7 @@ local BlizzardEarlyLoadAddons = {
 }
 
 local function onEvent(this, event, arg1)
+
 	if (event == "ADDON_LOADED"  and (arg1 == nil or not BlizzardEarlyLoadAddons[arg1])) or event == "PLAYER_LOGIN" then
 		while(#AceAddon.initializequeue > 0) do
 			local addon = tremove(AceAddon.initializequeue, 1)
@@ -352,6 +372,7 @@ end
 if oldminor and oldminor < 10 then
 	for name, addon in pairs(AceAddon.addons) do
 		addon.orderedModules = {}
+
 		for module_name, module in pairs(addon.modules) do
 			tinsert(addon.orderedModules, module)
 		end

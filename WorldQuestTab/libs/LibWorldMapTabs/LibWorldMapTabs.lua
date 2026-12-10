@@ -1,14 +1,10 @@
 local lib, oldminor = LibStub:NewLibrary('LibWorldMapTabs', 6);
-
 if not lib then return; end
-
 EventRegistry:UnregisterCallback("WorldMapOnShow", lib);
 EventRegistry:UnregisterCallback("QuestLog.SetDisplayMode", lib);
-
 lib.tabs = lib.tabs or {};
 lib.contentFrames = lib.contentFrames or {};
 lib.internal = lib.internal or {};
-
 local MAX_TABS_PER_COLUMN = 8;
 local DISPLAYMODE_FORMAT = "LWMT_%d";
 local TAB_NAME_FORMAT = "LWMT_Tab_%d";
@@ -34,8 +30,8 @@ if (not LWMT_DefaultTabMixin) then
 
 	function LWMT_DefaultTabMixin:SetChecked(checked)
 		if (not self.Icon or not self.SelectedTexture) then return; end
-
 		local alpha = 1;
+
 		if (self.activeAtlas) then
 			if (not self.inactiveAtlas) then
 				self.inactiveAtlas = self.activeAtlas;
@@ -50,7 +46,6 @@ if (not LWMT_DefaultTabMixin) then
 			if (not self.useAtlasSize) then
 				self.Icon:SetSize(28, 28);
 			end
-
 		elseif (self.activeTexture) then
 			if (not self.inactiveTexture) then
 				self.inactiveTexture = self.activeTexture;
@@ -62,6 +57,7 @@ if (not LWMT_DefaultTabMixin) then
 				self.Icon:SetTexture(self.inactiveTexture or self.activeTexture);
 				alpha = self.activeTexture == self.inactiveTexture and 0.55 or 1;
 			end
+
 			self.Icon:SetSize(28, 28);
 			self.SelectedTexture:SetShown(checked);
 		end
@@ -75,8 +71,8 @@ function lib.internal:PlaceTabs()
 	local shownTabs = {};
 	local unofficialTabs = {};
 	local mapChildren = { QuestMapFrame:GetChildren() };
-
 	local officialModes = {};
+
 	for id, value in pairs(QuestLogDisplayMode) do
 		officialModes[value] = true;
 	end
@@ -98,7 +94,6 @@ function lib.internal:PlaceTabs()
 	for k, tab in ipairs(unofficialTabs) do
 		local numShown = #shownTabs;
 		local row = numShown % MAX_TABS_PER_COLUMN;
-
 		local relativePoint = "BOTTOMLEFT";
 		local offsetX = 0;
 		local offsetY = -3;
@@ -121,15 +116,18 @@ function lib.internal:PlaceTabs()
 end
 
 function lib.internal:OnMouseUpInternal(tab, button, upInside)
+
 	if (button == "LeftButton" and upInside) then
 		lib:SetDisplayMode(tab.displayMode);
 	end
 end
 
 function lib.internal:OnShowInternal(tab)
+
 	if(tab.fromDirectShowCall) then
 		lib.internal:PlaceTabs();
 	end
+
 	tab.fromDirectShowCall = false;
 end
 
@@ -146,23 +144,26 @@ end
 function lib.internal:WorldMapOnShow(...)
 	lib.internal:PlaceTabs();
 	C_Timer.After(0, function() lib.internal:PlaceTabs(); end);
-
 	if (not lib.tabs) then return end
+
 	for _, tab in ipairs(lib.tabs) do
 		if (tab.displayMode == lib.activeDisplayMode) then
 			if (not tab:IsShown()) then
 				QuestMapFrame:SetDisplayMode(QuestLogDisplayMode.Quests);
 			end
+
 			break;
 		end
 	end
 end
 
 function lib.internal:OnSetDisplayMode(source, displayMode)
+
 	if (displayMode) then
 		for k, contentFrame in ipairs(lib.contentFrames) do
 			contentFrame:Hide();
 		end
+
 		for k, tab in ipairs(lib.tabs) do
 			tab:SetChecked(false);
 		end
@@ -175,11 +176,13 @@ WorldMapFrame.QuestLog:HookScript("OnShow", function(...) lib.internal:WorldMapO
 EventRegistry:RegisterCallback("QuestLog.SetDisplayMode", function(...) lib.internal:OnSetDisplayMode(...); end, lib);
 
 function lib.internal:RegisterTab(tab)
+
 	for _, v in ipairs(QuestMapFrame.TabButtons) do
 		if (v == tab) then
 			error("The tab you are trying to register is in QuestMapFrame.TabButtons. This will cause taint.");
 		end
 	end
+
 	for _, v in ipairs(lib.tabs) do
 		if (v == tab) then
 			error("The tab you are trying to register is already registered");
@@ -188,12 +191,10 @@ function lib.internal:RegisterTab(tab)
 
 	tab.displayMode = string.format(DISPLAYMODE_FORMAT, #lib.tabs);
 	tinsert(lib.tabs, tab);
-
 	tab:SetParent(QuestMapFrame);
 	tab:ClearAllPoints();
 	tab:SetPoint("LEFT", QuestMapFrame, "RIGHT");
 	tab:SetChecked(false);
-
 	local originalSetShown = tab.SetShown;
 	tab.SetShown = function(...)
 		tab.fromDirectShowCall = true;
@@ -209,7 +210,6 @@ function lib.internal:RegisterTab(tab)
 	tab:HookScript("OnMouseUp", function(...) lib.internal:OnMouseUpInternal(...); end);
 	tab:HookScript("OnShow", function(...) lib.internal:OnShowInternal(...); end);
 	tab:HookScript("OnHide", function(...) lib.internal:OnHideInternal(...); end);
-
 	self:PlaceTabs();
 end
 
@@ -218,6 +218,7 @@ function lib:CreateTab(data, name)
 	local usingTemplate = type(data) == "string";
 	local template = usingTemplate and data or "LargeSideTabButtonTemplate";
 	local newTab = CreateFrame("BUTTON", name, QuestMapFrame, template);
+
 	if (not usingTemplate) then
 		Mixin(newTab, LWMT_DefaultTabMixin);
 	end
@@ -243,6 +244,7 @@ function lib:AddCustomTab(tab)
 end
 
 function lib:CreateContentFrameForTab(tab, template, name)
+
 	if (not tab or not tab.displayMode) then
 		error("First parameter should be a tab frame with the displayMode attribute.");
 	end
@@ -252,10 +254,12 @@ function lib:CreateContentFrameForTab(tab, template, name)
 	tinsert(lib.contentFrames, contentFrame);
 	contentFrame:SetAllPoints(QuestMapFrame.ContentsAnchor);
 	lib:LinkTabToContentFrame(tab, contentFrame)
+
 	return contentFrame;
 end
 
 function lib:LinkTabToContentFrame(tab, contentFrame)
+
 	if (not tab or not tab.displayMode) then
 		error("First parameter should be a tab frame with the displayMode attribute.");
 	end
@@ -266,15 +270,12 @@ function lib:LinkTabToContentFrame(tab, contentFrame)
 
 	contentFrame.displayMode = tab.displayMode;
 	contentFrame:SetParent(QuestMapFrame);
-
 	tinsert(lib.contentFrames, contentFrame);
-
 	contentFrame:Hide();
 end
 
 function lib:SetDisplayMode(displayMode)
 	lib.activeDisplayMode = displayMode;
-
 	QuestMapFrame:SetDisplayMode();
 
 	for k, contentFrame in ipairs(lib.contentFrames) do

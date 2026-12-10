@@ -1,4 +1,4 @@
-## Interface: 120200, 120107
+﻿## Interface: 120200, 120107
 ## Title:|cff19CCF9[老农整合包]|r World Quest Tab
 ## Title-zhCN:|cff19CCF9[老农整合包]|r 世界任务增强
 ## Title-zhTW:|cff19CCF9[老農整合包]|r 世界任務增強
@@ -10,7 +10,7 @@
 ## Notes: Creates a new quest tab to keep track of world quests.
 ## IconAtlas: Worldquest-icon
 ## Author: LanceDH
-## Version: 12.1.05
+## Version: 12.1.06
 ## SavedVariables: BWQDB
 
 WorldQuestTab.xml

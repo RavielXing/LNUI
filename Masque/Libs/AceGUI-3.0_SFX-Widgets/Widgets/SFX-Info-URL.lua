@@ -1,12 +1,8 @@
 local Type, Version = "SFX-Info-URL", 2
 local AceGUI = LibStub and LibStub("AceGUI-3.0", true)
-
 if not AceGUI or (AceGUI:GetWidgetVersion(Type) or 0) >= Version then return end
-
 local max, pairs = math.max, pairs
-
 local CreateFrame, UIParent = CreateFrame, UIParent
-
 local L = {
 	["Click to select this text."] = "Click to select this text.",
 	["Copy"] = "Copy",
@@ -16,7 +12,6 @@ local L = {
 	["Press %s to copy."] = "Press %s to copy.",
 	["Select"] = "Select"
 }
-
 local Locale = GetLocale()
 
 if Locale == "deDE" then
@@ -34,9 +29,7 @@ local KEY_COPY = "|cffffcc00"..L["CTRL+C"].."|r"
 local KEY_EXIT = "|cffffcc00"..L["ESC"].."|r"
 local TXT_COPY = (L["Press %s to copy."]):format(KEY_COPY)
 local TXT_EXIT = (L["Press %s to cancel."]):format(KEY_EXIT)
-
 local Tooltip = CreateFrame("GameTooltip", "SFX-Widgets-Tooltip", UIParent, "GameTooltipTemplate")
-
 local EditBox
 
 local function EditBox_OnEnter(self)
@@ -57,6 +50,7 @@ local function EditBox_OnFocusGained(self)
 end
 
 local function EditBox_OnFocusLost(self)
+
 	if self.obj then
 		self.obj.Info:Show()
 		self.obj = nil
@@ -67,7 +61,6 @@ end
 
 local function EditBox_OnTextChanged(self)
 	local Text = (self:GetParent()).Value or ""
-
 	self:SetText(Text)
 	EditBox_OnFocusGained(self)
 end
@@ -88,29 +81,23 @@ end
 local function Button_OnClick(self)
 	EditBox:ClearFocus()
 	EditBox:SetParent(self)
-
 	local obj = self.obj
 	local Info = obj.Info
 	local Text = self.Value or obj:GetText() or ""
-
 	EditBox:ClearAllPoints()
 	EditBox:SetPoint("TOPLEFT", Info, -2, 2)
 	EditBox:SetPoint("BOTTOMRIGHT", Info, 0, -2)
 	EditBox:SetText(Text)
-
 	local Height = Info:GetStringHeight()
 	local Multi = ((Height > 14) and true) or false
-
 	EditBox:SetMultiLine(Multi)
 	EditBox:Show()
 	EditBox:SetFocus()
 	EditBox.obj = obj
-
 	Info:Hide()
 end
 
 local Methods = {
-
 	OnAcquire = function(self)
 		self:SetDisabled(true)
 		self:SetLabel()
@@ -136,7 +123,6 @@ local Methods = {
 			end
 
 			Info:SetTextColor(1, 1, 1)
-
 		else
 			if not EditBox then
 				EditBox = CreateFrame("EditBox", "AceGUI-3.0_SFX-InfoRow_EditBox", self.frame, "BackdropTemplate")
@@ -153,7 +139,6 @@ local Methods = {
 				EditBox:SetJustifyH("LEFT")
 				EditBox:SetJustifyV("TOP")
 				EditBox:SetTextInsets(2, 1, 1, 1)
-
 				EditBox:SetScript("OnEnter", EditBox_OnEnter)
 				EditBox:SetScript("OnLeave", EditBox_OnLeave)
 				EditBox:SetScript("OnTextChanged", EditBox_OnTextChanged)
@@ -161,7 +146,6 @@ local Methods = {
 				EditBox:SetScript("OnEscapePressed", EditBox.ClearFocus)
 				EditBox:SetScript("OnEditFocusLost", EditBox_OnFocusLost)
 				EditBox:SetScript("OnEditFocusGained", EditBox_OnFocusGained)
-
 				EditBox:Hide()
 			end
 
@@ -169,6 +153,7 @@ local Methods = {
 
 			if not Button then
 				local i = #Buttons
+
 				if i > 0 then
 					Button = Buttons[i]
 					Buttons[i] = nil
@@ -186,7 +171,6 @@ local Methods = {
 			Button:ClearAllPoints()
 			Button:SetAllPoints(Info)
 			Button:Show()
-
 			self.Button = Button
 			Info:SetTextColor(0, 0.6, 1)
 		end
@@ -211,43 +195,35 @@ local Methods = {
 
 	SetText = function(self, Text)
 		Text = Text or ""
-
 		local Info = self.Info
 		Info:SetText(Text)
-
 		local Height = max(self.Label:GetStringHeight(), Info:GetStringHeight())
 		self:SetHeight(Height)
 	end,
-
 }
 
 local function Constructor()
 	local Frame = CreateFrame("Frame", nil, UIParent)
-
 	local Label = Frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 	Label:SetPoint("TOPLEFT", Frame, "TOPLEFT")
 	Label:SetPoint("BOTTOM", Frame, "BOTTOM")
 	Label:SetWidth(75)
 	Label:SetJustifyH("RIGHT")
 	Label:SetJustifyV("TOP")
-
 	local Colon = Frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 	Colon:SetPoint("TOPLEFT", Label, "TOPRIGHT")
 	Colon:SetPoint("BOTTOM", Frame, "BOTTOM")
 	Colon:SetWidth(8)
 	Colon:SetJustifyH("LEFT")
 	Colon:SetJustifyV("TOP")
-
 	local Info = Frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
 	Info:SetPoint("TOPLEFT", Colon, "TOPRIGHT")
 	Info:SetPoint("BOTTOMRIGHT", Frame, "BOTTOMRIGHT")
 	Info:SetJustifyH("LEFT")
 	Info:SetJustifyV("TOP")
-
 	local Widget = {
 		type  = Type,
 		frame = Frame,
-
 		Label = Label,
 		Colon = Colon,
 		Info = Info,

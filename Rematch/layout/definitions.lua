@@ -1,9 +1,7 @@
 local _,rematch = ...
 local L = rematch.localization
 local C = rematch.constants
-
 rematch.layout.definitions = {
-
     {
         mode=0,view="minimized",
         width=C.PANEL_MINIMIZED_WIDTH,height=C.PANEL_MINIMIZED_HEIGHT,hasTempTarget=true,
@@ -21,7 +19,6 @@ rematch.layout.definitions = {
             {"MiniLoadoutPanel","TOPLEFT","LoadedTeamPanel","BOTTOMLEFT",0,-2,"BOTTOMRIGHT","LoadedTargetPanel","TOPRIGHT",0,2}
         }
     },
-
     {
         mode=1,view="pets",
         width=C.PANEL_SINGLE_WIDTH,height=C.PANEL_HEIGHT,tab=L["TAB_PETS"],hasTempTarget=true,
@@ -105,7 +102,6 @@ rematch.layout.definitions = {
             {"OptionsPanel","TOPLEFT","Canvas","TOPLEFT",0,0,"BOTTOMRIGHT","Canvas","BOTTOMRIGHT",0,0}
         }
     },
-
     {
         mode=2,view="pets",
         width=C.PANEL_WIDTH*2+2,height=C.PANEL_HEIGHT,tab=L["TAB_PETS"],
@@ -167,7 +163,6 @@ rematch.layout.definitions = {
             {"OptionsPanel","TOPLEFT","Canvas","TOP",1,0,"BOTTOMRIGHT","Canvas","BOTTOMRIGHT",0,0}
         }
     },
-
     {
         mode=3,view="teams",
         width=C.PANEL_WIDTH*3+4,height=C.PANEL_HEIGHT,tab=L["TAB_TEAMS"],

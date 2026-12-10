@@ -1,14 +1,15 @@
----@class addonTableBaganator
 local addonTable = select(2, ...)
-
 addonTable.CallbackRegistry:RegisterCallback("NewItemsAcquired", function(_, items)
   local ticker
   local waiting = {}
+
   for _, itemLocation in ipairs(items) do
     waiting[itemLocation] = true
   end
+
   ticker = C_Timer.NewTicker(0.05, function()
     local refresh = false
+
     for itemLocation in pairs(waiting) do
       if not C_Item.DoesItemExist(itemLocation) then
         waiting[itemLocation] = nil
@@ -17,9 +18,11 @@ addonTable.CallbackRegistry:RegisterCallback("NewItemsAcquired", function(_, ite
         refresh = true
       end
     end
+
     if next(waiting) == nil then
       ticker:Cancel()
     end
+
     if refresh then
       Baganator.API.RequestItemButtonsRefresh()
     end

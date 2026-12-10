@@ -1,43 +1,30 @@
 local _, Cell = ...
 local F = Cell.funcs
-
--------------------------------------------------
--- fix from MiliUI: ping marker on unit buttons
--------------------------------------------------
 -- 有人 ping 一個隊友時，暴雪會在自己的精簡團隊框那一格畫一顆標記。這裡把它鏡射到 Cell 的按鈕上。
 -- 做法照成熟的同類團隊框（2026-11-28 對照過兩家，寫法取不在暴雪框上寫欄位的那一家）。
---
 -- 沒有直接管道：
 --   * UNIT_PING_PIN_ADDED / _REMOVED 對插件是受限事件 —— RegisterEvent 不會報錯，但一次都收不到
 --     （2026-11-28 實機探針：ping 自己、隊友、敵人，只來 CHAT_MSG_PING）。
 --   * 唯一的消費者 UnitPingIconFrameTemplate 是 forbidden，插件建不出來。
 --   * 聊天那一行（CHAT_MSG_PING）只有組好的文字、沒有 GUID，而且首領戰／傳奇鑰石中是秘密值。
 --     試過拿文字對名字，沒有意義，已經拿掉。
---
 -- 碰得到的是：暴雪已經建在**它自己**每一格精簡框上的那顆圖示（cuf.pingIconFrame）是普通物件。
 -- 暴雪的處理流程會把被 ping 的 GUID 對到那一格、檢查 showPingsOnRaidFrames，再呼叫圖示的
 -- ShowPing(kit)／ClearPing()。在這兩個方法後面接 secure post-hook，就拿得到標記種類與那一格的
 -- 單位 token，再對到我們的按鈕、畫同一組 atlas。事件是暴雪自己收的，所以不受聊天限制。
---
 -- ⚠ 前提：暴雪的精簡框要在背景活著（名冊變動時照樣排版、每一格有正確的單位）。
 --   所以這個功能開著時，HideBlizzard.lua 只把團隊管理員面板搬到隱藏的父層、**不解它的事件**，
 --   由它繼續帶著容器排版（見那邊 PingMarkerOn 的說明）。關掉這個選項就回到原本整組停掉的做法，
 --   暴雪框不在背景跑。開關要重載才生效（停掉是單向的）。
---
 -- ⚠ 對暴雪框**只讀不寫**：掛過哪顆圖示、哪顆圖示點亮了哪些按鈕，全記在自己的弱鍵表裡。
 --   hook 本體跑在暴雪的執行流程裡，只取值、把工作丟到下一幀。
--------------------------------------------------
 local issecretvalue = issecretvalue or function() return false end
-
 -- 圖示的原生大小是 30；按鈕通常比暴雪團隊框矮，縮一點
 local SCALE = 0.8
-
 local hooked = setmetatable({}, {__mode = "k"}) -- 暴雪圖示 -> true（掛了）/ false（永遠不掛）
 local lit = setmetatable({}, {__mode = "k"})    -- 暴雪圖示 -> { 我們點亮的按鈕, ... }
 local overlays = setmetatable({}, {__mode = "k"}) -- 我們的按鈕 -> 標記框
-
 -- 給 /run 看的診斷（實機確認「暴雪圖示有沒有在被呼叫」用）：
---   /dump Cell.pingStats
 Cell.pingStats = {hooked = 0, shown = 0, cleared = 0, lit = 0}
 
 local function Enabled()
@@ -47,8 +34,10 @@ end
 -- 每種標記的框用圖只查一次。技能類的 ping（Available／Unavailable…）沒有框用圖：暴雪自己的
 -- SetAtlas 會失敗、圖示停在上一張，所以那種不亮。尺寸一律拿 atlas 資訊，不讀貼圖當下的大小。
 local art = {}
+
 local function KitArt(kit)
     local a = art[kit]
+
     if a == nil then
         local bg, icon = "Ping_Frame_BG_" .. kit, "Ping_Frame_" .. kit
         local bgInfo, iconInfo = C_Texture.GetAtlasInfo(bg), C_Texture.GetAtlasInfo(icon)
@@ -58,6 +47,7 @@ local function KitArt(kit)
         } or false
         art[kit] = a
     end
+
     return a
 end
 
@@ -86,6 +76,7 @@ local function Overlay(button)
     a:SetSmoothing("IN_OUT")
     o:Hide()
     overlays[button] = o
+
     return o
 end
 
@@ -99,9 +90,11 @@ end
 -- 顯示幾秒：Cell 自己的設定（一般 → 可見性的滑桿，預設 3）。只看這個秒數，不跟暴雪清掉自己
 -- 那顆的時間 —— 跟著它收的話，設得比暴雪的標記壽命長就沒有作用。
 local DEFAULT_SECONDS = 3
+
 local function Seconds()
     local secs = CellDB and CellDB["general"] and tonumber(CellDB["general"]["pingMarkerSeconds"])
     if secs and secs >= 1 then return secs end
+
     return DEFAULT_SECONDS
 end
 
@@ -120,6 +113,7 @@ local function Light(button, kitArt)
     C_Timer.After(Seconds(), function()
         if o.stamp == stamp then HideOverlay(button) end
     end)
+
     Cell.pingStats.lit = Cell.pingStats.lit + 1
 end
 
@@ -139,23 +133,29 @@ local function Apply(icon, unit, kit)
     -- 隊友的 GUID 是明文；讀不到（秘密值）就退回用 token 直接查
     local guid = UnitGUID(unit)
     local normal, spotlights
+
     if guid and not issecretvalue(guid) then
         normal, spotlights = F.GetUnitButtonByGUID(guid, true)
     end
+
     if not normal and not spotlights then
         normal, spotlights = F.GetUnitButtonByUnit(unit, true)
     end
+
     local list = {}
+
     if normal then
         list[#list + 1] = normal
         Light(normal, kitArt)
     end
+
     if spotlights then
         for _, b in ipairs(spotlights) do
             list[#list + 1] = b
             Light(b, kitArt)
         end
     end
+
     if #list > 0 then lit[icon] = list end
 end
 
@@ -179,15 +179,21 @@ local function HookCuf(cuf)
     if not icon or hooked[icon] ~= nil then return end
     -- 名條的精簡框帶著同一顆子框，不是我們要鏡射的
     local okN, name = pcall(cuf.GetName, cuf)
+
     if okN and type(name) == "string" and name:find("^NamePlate") then
         hooked[icon] = false
+
         return
     end
+
     local okF, forbidden = pcall(icon.IsForbidden, icon)
+
     if not okF or forbidden then
         hooked[icon] = false
+
         return
     end
+
     hooked[icon] = true
     hooksecurefunc(icon, "ShowPing", OnShowPing)
     hooksecurefunc(icon, "ClearPing", OnClearPing)
@@ -204,8 +210,10 @@ sweeper:RegisterEvent("PLAYER_ENTERING_WORLD")
 sweeper:RegisterEvent("GROUP_ROSTER_UPDATE")
 sweeper:SetScript("OnEvent", function()
     for i = 1, 40 do HookCuf(_G["CompactRaidFrame" .. i]) end
+
     for g = 1, 8 do
         for i = 1, 5 do HookCuf(_G["CompactRaidGroup" .. g .. "Member" .. i]) end
     end
+
     for i = 1, 5 do HookCuf(_G["CompactPartyFrameMember" .. i]) end
 end)

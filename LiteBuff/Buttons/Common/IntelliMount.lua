@@ -1,13 +1,10 @@
 local _, LiteBuff = ...
 local L = LiteBuff.L
-
 local mountSpellInfo = C_Spell.GetSpellInfo(150544)
 local iconID = mountSpellInfo and mountSpellInfo.iconID
-
 local button = LiteBuff:CreateActionButton('IntelliMount', '智能坐骑', nil, nil, 'DUAL')
 button:SetFlyProtect('type1', 'macro', 'type2', 'macro')
 button.icon:SetIcon(iconID)
-
 button.OnTooltipText = function(self, tooltip)
     GameTooltip:AddLine(L["left click"]..L["intelli favorite mount"], 1, 1, 1, 1)
     GameTooltip:AddLine(L["right click"]..'载客坐骑', 1, 1, 1, 1)
@@ -41,23 +38,22 @@ button:SetAttribute('shift-macrotext1', '/run LBIntelliMountSummon("auction")')
 button:SetAttribute('shift-macrotext2', '/run LBIntelliMountSummon("transmog")')
 button:SetAttribute('ctrl-macrotext1', '/run LBIntelliMountSummon("nofly")')
 button:SetAttribute('ctrl-macrotext2', '/run LBIntelliMountSummon("mail")')
-
 button:SetAttribute('dark_when_combat', "1")
-
 button:SetAttribute('_onmouseup', [[
     self:ChildUpdate('onmouseup', '_onmouseup')
 ]])
 button.OnMountStateChanged = function(self, mounted)
     self.status = mounted and "Y" or nil
+
     return self:UpdateStatus()
 end
+
 button:SetAttribute('_onstate-mountstate', [[
     self:CallMethod('OnMountStateChanged', newstate == 1)
 ]])
 RegisterStateDriver(button, 'mountstate', '[mounted][flying] 1; 0')
 button:SetAttribute('_onstate-combatstate', [[self:CallMethod('OnMountStateChanged', false)]])
 RegisterStateDriver(button, 'combatstate', '[combat] 1; 0')
-
 local utilityMounts = {
     { id =  30174, underwater = 1 },
     { id =  60424, passenger = 1 },
@@ -93,9 +89,7 @@ local utilityMounts = {
     { id = 142515, mail = 1, vendor = 1, },
     { id = 1313788, auction = 1, mail = 1, passenger = 1, },
 }
-
 local staticByMountID = {}
-
 local GROUND_TYPES = {
 	[230] = true,
 	[241] = true,
@@ -103,8 +97,10 @@ local GROUND_TYPES = {
 	[408] = true,
 	[269] = true,
 }
+
 for _, v in ipairs(utilityMounts) do
     local mountID = C_MountJournal.GetMountFromSpell(v.id)
+
     if mountID then
         staticByMountID[mountID] = v
     end
@@ -113,16 +109,17 @@ end
 local dynamicMountsData = {}
 local maw = {}
 local chosen = {}
-
 local flyingModeOpenCache = nil
 local flyingModeOpenCacheTime = 0
 
 local function GetFlyingModeOpen()
     local now = GetTime()
+
     if now - flyingModeOpenCacheTime > 2 then
         flyingModeOpenCache = C_UnitAuras.GetPlayerAuraBySpellID(404464)
         flyingModeOpenCacheTime = now
     end
+
     return flyingModeOpenCache
 end
 
@@ -133,10 +130,11 @@ end
 local function UpdateMountsData()
     table.wipe(maw)
     table.wipe(dynamicMountsData)
-
     local mountIDs = C_MountJournal.GetMountIDs()
+
     for _, mountID in ipairs(mountIDs) do
         local creatureName, spellId, icon, active, usable, source, isFavorite, isFactionSpecific, faction, hideOnChar, isCollected, _, isSteadyFlight = C_MountJournal.GetMountInfoByID(mountID)
+
         if creatureName and not hideOnChar and isCollected then
             local data = {
                 owned = 1,
@@ -145,6 +143,7 @@ local function UpdateMountsData()
             }
             dynamicMountsData[mountID] = data
             local flags = staticByMountID[mountID]
+
             if flags then
                 for k, v in pairs(flags) do
                     if k ~= "id" then
@@ -156,9 +155,11 @@ local function UpdateMountsData()
             end
 
             local mountType = select(5, C_MountJournal.GetMountInfoExtraByID(mountID))
+
             if GROUND_TYPES[mountType] then
                 data.groundOnly = 1
             end
+
             if isSteadyFlight then
                 data.normalFlyOnly = 1
             end
@@ -178,6 +179,7 @@ local function UpdateMountsData()
                     table.remove(maw, j)
                 end
             end
+
             break
         end
     end
@@ -186,6 +188,7 @@ local function UpdateMountsData()
         local f = CreateFrame("Frame", "LB_MOUNT_MAW_FRAME")
         f:RegisterEvent("UI_ERROR_MESSAGE")
         f:SetScript("OnEvent", function(self, event, arg1, arg2)
+
             if arg2 == SPELL_FAILED_CUSTOM_ERROR_511 then
                 C_MountJournal.SummonByID(maw[math.random(1, #maw)])
             end
@@ -194,7 +197,6 @@ local function UpdateMountsData()
 end
 
 UpdateMountsData()
-
 local eventFrame = CreateFrame("Frame")
 eventFrame:RegisterEvent("NEW_MOUNT_ADDED")
 eventFrame:RegisterEvent("COMPANION_LEARNED")
@@ -202,9 +204,11 @@ eventFrame:RegisterEvent("COMPANION_UNLEARNED")
 eventFrame:RegisterEvent("MOUNT_JOURNAL_USABILITY_CHANGED")
 eventFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
 eventFrame:SetScript("OnEvent", function(self, event)
+
     if event == "PLAYER_ENTERING_WORLD" then
         self:UnregisterEvent("PLAYER_ENTERING_WORLD")
     end
+
     UpdateMountsData()
 end)
 
@@ -212,12 +216,13 @@ hooksecurefunc(C_MountJournal, "SetIsFavorite", UpdateMountsData)
 
 function LBIntelliMountSummon(utility)
     if IsFlying() then U1Message("正在飞行, 请珍惜生命……") return end
-
     local nofly = false
+
     if utility == "nofly" then
         nofly = true
         utility = "normal"
     end
+
     table.wipe(chosen)
 
     if nofly then
@@ -226,6 +231,7 @@ function LBIntelliMountSummon(utility)
                 table.insert(chosen, id)
             end
         end
+
         if #chosen == 0 then
             for id, data in pairs(dynamicMountsData) do
                 if data.groundOnly then
@@ -240,6 +246,7 @@ function LBIntelliMountSummon(utility)
                     table.insert(chosen, id)
                 end
             end
+
             if #chosen == 0 then
                 for id, data in pairs(dynamicMountsData) do
                     if data.favorite and not data.groundOnly then
@@ -273,8 +280,10 @@ function LBIntelliMountSummon(utility)
 
         for _, id in ipairs(chosen) do
             local data = dynamicMountsData[id]
+
             if not data.groundOnly then
                 hasFlyer = true
+
                 if not (FlyingModeOpen and data.normalFlyOnly) then
                     hasDynamic = true
                     break
@@ -285,6 +294,7 @@ function LBIntelliMountSummon(utility)
         if hasFlyer then
             for i = #chosen, 1, -1 do
                 local data = dynamicMountsData[chosen[i]]
+
                 if data.groundOnly or (FlyingModeOpen and hasDynamic and data.normalFlyOnly) then
                     table.remove(chosen, i)
                 end
@@ -296,6 +306,7 @@ function LBIntelliMountSummon(utility)
         C_MountJournal.SummonByID(0)
     else
         local pick = chosen[math.random(1, #chosen)]
+
         if pick and dynamicMountsData[pick] then
             C_MountJournal.SummonByID(dynamicMountsData[pick].mountID)
         end

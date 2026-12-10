@@ -1,24 +1,17 @@
-
 local ADDON_NAME, ns = ...
-
 local Safari = ns.node.Safari
-
 local POI = ns.poi.POI
-
 local map = ns.Map({id = 94, settings = true})
 local sunstrider_isle = ns.Map({id = 467, settings = true})
 local silvermoon = ns.Map({id = 110, settings = true})
-
 sunstrider_isle.nodes[59404120] = Safari.Cat({
     parent = map.id,
     pois = {POI({59404120, 61004120})}
 })
-
 silvermoon.nodes[91205600] = Safari.Cat({
     parent = map.id,
     pois = {POI({91205600, 91805780})}
 })
-
 map.nodes[45805160] = Safari.RubySapling({
     pois = {
         POI({
@@ -56,7 +49,6 @@ map.nodes[45805160] = Safari.RubySapling({
         })
     }
 })
-
 map.nodes[43804220] = Safari.SmallFrog({
     pois = {
         POI({
@@ -65,7 +57,6 @@ map.nodes[43804220] = Safari.SmallFrog({
         })
     }
 })
-
 map.nodes[44003540] = Safari.Snake({
     pois = {
         POI({

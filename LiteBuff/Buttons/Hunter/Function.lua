@@ -1,13 +1,12 @@
-
 if select(2, UnitClass("player")) ~= "HUNTER" then return end
 local _, addon = ...
 local IsSpellKnown = addon.IsSpellKnown
 local L = addon.L
-
 -- 新编号的技能优先, 没学就用旧的那个
 local SPELLS = { 1232995, 125050 }
 
 local function CurrentSpell()
+
 	for _, spell in ipairs(SPELLS) do
 		if IsSpellKnown(spell) then
 			return spell
@@ -29,8 +28,10 @@ local function ApplySpell()
 	end
 
 	local spell = CurrentSpell()
+
 	if not spell then
 		button:Hide()
+
 		return
 	end
 
@@ -53,7 +54,6 @@ end
 -- 登录时那一次法术书可能还没读好, 进世界后(法术已就绪)补一次;
 -- 用前置钩子挂, 不覆盖OnEnterWorld本身(原来的刷图标/文字照旧跑)
 button:HookMethod("OnEnterWorld", ApplySpell)
-
 -- 以后学会/换到另一个技能时跟上; 战斗中由ApplySpell自己挡
 function button:OnSpellUpdate()
 	ApplySpell()

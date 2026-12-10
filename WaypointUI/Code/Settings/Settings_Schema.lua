@@ -1,4 +1,3 @@
-
 local env = select(2, ...)
 local Config = env.Config
 local L = env.L
@@ -12,9 +11,7 @@ local Settings_Define = env.modules:Import("@\\Settings\\Define")
 local Settings_Enum = env.modules:Import("@\\Settings\\Enum")
 local Settings_Preload = env.modules:Import("@\\Settings\\Preload")
 local Settings_Schema = env.modules:New("@\\Settings\\Schema")
-
 Settings_Schema.BINDING_BUTTON_OPTIONS = nil
-
 local IsAddOnLoaded = C_AddOns.IsAddOnLoaded
 local SettingsPrompt = _G[Settings_Preload.FRAME_NAME].Prompt
 
@@ -38,12 +35,12 @@ local RESET_PROMPT = {
     hideOnEscape = true,
     timeout      = 10
 }
-
 do
     local function CalculateDistance(yds) return function() return SharedUtil:CalculateDistance(yds) end end
-    local function FormatDistance(value) return SharedUtil:FormatDistance(value) end
-    local function FormatPercentage(value) return string.format("%0.0f", value * 100) .. "%" end
 
+    local function FormatDistance(value) return SharedUtil:FormatDistance(value) end
+
+    local function FormatPercentage(value) return string.format("%0.0f", value * 100) .. "%" end
     Settings_Schema.SCHEMA = {
         {
             widgetName = L["CONFIG_GENERAL"],
@@ -58,14 +55,18 @@ do
                             widgetType               = Settings_Enum.WidgetType.SelectionMenu,
                             widgetSelectionMenu_data = function()
                                 UIFont.CustomFont:RefreshFontList()
+
                                 return UIFont.CustomFont:GetFontNames()
                             end,
+
                             widgetSelectionMenu_get  = function(value)
                                 return UIFont.CustomFont.GetFontIndexForPath(value)
                             end,
+
                             widgetSelectionMenu_set  = function(index)
                                 return UIFont.CustomFont.GetFontPathForIndex(index)
                             end,
+
                             key                      = "fontPath"
                         },
                         {
@@ -95,7 +96,6 @@ do
             widgetType = Settings_Enum.WidgetType.Tab,
             children   = {
                 {
-
                     widgetType               = Settings_Enum.WidgetType.SelectionMenu,
                     widgetTransparent        = true,
                     widgetSelectionMenu_data = {
@@ -306,12 +306,15 @@ do
                             widgetSelectionMenu_data = function()
                                 return Navigation:GetAvailablePathProviderNames()
                             end,
+
                             widgetSelectionMenu_get  = function(value)
                                 return Navigation:GetAvailablePathProviderVisibleIndex(Config.DBGlobal:GetVariable("PathfindingProvider"))
                             end,
+
                             widgetSelectionMenu_set  = function(index)
                                 return Navigation:GetAvailablePathProviderID(index)
                             end,
+
                             showWhen                 = function() return Config.DBGlobal:GetVariable("PathfindingEnabled") == true end,
                             key                      = "PathfindingProvider",
                             indent                   = 1
@@ -405,6 +408,7 @@ do
                                 return Config.DBGlobal:GetVariable("WaypointBeam") ==
                                     true
                             end,
+
                             indent                         = 1,
                             widgetRange_min                = 0.1,
                             widgetRange_max                = 1,
@@ -423,12 +427,15 @@ do
                                     L["MONOCHROME"]
                                 }
                             end,
+
                             widgetSelectionMenu_get  = function(value)
                                 return Config.DBGlobal:GetVariable("WaypointDistanceTextFontFlags")
                             end,
+
                             widgetSelectionMenu_set  = function(index)
                                 return Config.DBGlobal:SetVariable("WaypointDistanceTextFontFlags", index)
                             end,
+
                             key                      = "WaypointDistanceTextFontFlags"
                         },
                         {
@@ -511,12 +518,15 @@ do
                                     L["MONOCHROME"]
                                 }
                             end,
+
                             widgetSelectionMenu_get  = function(value)
                                 return Config.DBGlobal:GetVariable("PinpointFontFlags")
                             end,
+
                             widgetSelectionMenu_set  = function(index)
                                 return Config.DBGlobal:SetVariable("PinpointFontFlags", index)
                             end,
+
                             key                      = "PinpointFontFlags"
                         },
                         {
@@ -529,12 +539,15 @@ do
                                     L["TRAILING"]
                                 }
                             end,
+
                             widgetSelectionMenu_get  = function(value)
                                 return Config.DBGlobal:GetVariable("PinpointTextAlignment")
                             end,
+
                             widgetSelectionMenu_set  = function(index)
                                 return Config.DBGlobal:SetVariable("PinpointTextAlignment", index)
                             end,
+
                             key                      = "PinpointTextAlignment"
                         }
                     }
@@ -834,7 +847,6 @@ do
                 {
                     widgetName = L["CONFIG_AUDIO_GENERAL"],
                     widgetType = Settings_Enum.WidgetType.Container,
-
                     children   = {
                         {
                             widgetName = L["CONFIG_AUDIO_GENERAL_ENABLEGLOBALAUDIO"],
@@ -884,6 +896,7 @@ do
                                     widgetInput_placeholder = L["CONFIG_AUDIO_CUSTOMSOUNDID_PLACEHOLDER"],
                                     key                     = "AudioProximitySound",
                                     set                     = function(_, value)
+
                                         if tonumber(value) then
                                             Config.DBGlobal:SetVariable("AudioProximitySound", tonumber(value))
                                         else
@@ -937,6 +950,7 @@ do
                                     widgetInput_placeholder = L["CONFIG_AUDIO_CUSTOMSOUNDID_PLACEHOLDER"],
                                     key                     = "AudioProximityLeavingSound",
                                     set                     = function(_, value)
+
                                         if tonumber(value) then
                                             Config.DBGlobal:SetVariable("AudioProximityLeavingSound", tonumber(value))
                                         else
@@ -993,6 +1007,7 @@ do
                                     widgetInput_placeholder = L["CONFIG_AUDIO_CUSTOMSOUNDID_PLACEHOLDER"],
                                     key                     = "AudioCustomShowWaypoint",
                                     set                     = function(_, value)
+
                                         if tonumber(value) then
                                             Config.DBGlobal:SetVariable("AudioCustomShowWaypoint", tonumber(value))
                                         else
@@ -1038,6 +1053,7 @@ do
                                     widgetInput_placeholder = L["CONFIG_AUDIO_CUSTOMSOUNDID_PLACEHOLDER"],
                                     key                     = "AudioCustomShowPinpoint",
                                     set                     = function(_, value)
+
                                         if tonumber(value) then
                                             Config.DBGlobal:SetVariable("AudioCustomShowPinpoint", tonumber(value))
                                         else
@@ -1083,6 +1099,7 @@ do
                                     widgetInput_placeholder = L["CONFIG_AUDIO_CUSTOMSOUNDID_PLACEHOLDER"],
                                     key                     = "AudioCustomNewUserNavigation",
                                     set                     = function(_, value)
+
                                         if tonumber(value) then
                                             Config.DBGlobal:SetVariable("AudioCustomNewUserNavigation", tonumber(value))
                                         else

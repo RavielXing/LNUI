@@ -2,7 +2,6 @@ local _, MDT = ...
 MDT.U = {}
 local U = MDT.U
 local tinsert = table.insert
-
 U.count_if = function(t, func)
   local count = 0
 
@@ -34,6 +33,7 @@ U.iremove_if = function(t, condition)
   for old_index = 1, #t do
     local new_index = old_index - removed
     local entry = t[new_index]
+
     if entry then
       if condition(entry) then
         removed = removed + 1
@@ -46,6 +46,7 @@ U.iremove_if = function(t, condition)
 end
 
 U.contains = function(t, needle)
+
   for k, v in pairs(t) do
     if type(v) == type(needle) and v == needle then
       return true
@@ -67,14 +68,18 @@ local function getGroupMembers(reversed, forceParty)
   local unit            = (not forceParty and IsInRaid()) and 'raid' or 'party'
   local numGroupMembers = forceParty and GetNumSubgroupMembers() or GetNumGroupMembers()
   local i               = reversed and numGroupMembers or (unit == 'party' and 0 or 1)
+
   return function()
     local ret
+
     if i == 0 and unit == 'party' then
       ret = 'player'
     elseif i <= numGroupMembers and i > 0 then
       ret = unit..i
     end
+
     i = i + (reversed and -1 or 1)
+
     return ret
   end
 end
@@ -84,6 +89,7 @@ U.GetGroupMembers = function()
 
   for unit in getGroupMembers(false, false) do
     local name = UnitName(unit)
+
     if name then
       local _, class = UnitClass(unit)
       local _, _, _, classHexString = GetClassColor(class)
@@ -91,11 +97,13 @@ U.GetGroupMembers = function()
       tinsert(groupMembers, coloredName)
     end
   end
+
   return groupMembers
 end
 
 U.GetClassColoredClassNames = function()
   local res = {}
+
   for class, localizedClass in pairs(LOCALIZED_CLASS_NAMES_MALE) do
     if class ~= "Adventurer" then
       local _, _, _, classHexString = GetClassColor(class)
@@ -103,13 +111,14 @@ U.GetClassColoredClassNames = function()
       tinsert(res, coloredName)
     end
   end
+
   return res
 end
 
 function U.TableToString(tbl)
   local result = "{"
-  for k, v in pairs(tbl) do
 
+  for k, v in pairs(tbl) do
     if type(k) == "string" then
       result = result.."[\""..k.."\"]".."="
     end
@@ -121,11 +130,13 @@ function U.TableToString(tbl)
     else
       result = result.."\""..v.."\""
     end
+
     result = result..","
   end
 
   if result ~= "" then
     result = result:sub(1, result:len() - 1)
   end
+
   return result.."}"
 end

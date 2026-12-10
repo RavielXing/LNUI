@@ -3,7 +3,6 @@ local UIKit_Primitives_Utils_Texture = env.modules:Import("packages\\ui-kit\\pri
 local UIKit_Define = env.modules:Import("packages\\ui-kit\\define")
 local UIKit_Utils = env.modules:Import("packages\\ui-kit\\utils")
 local UIKit_Renderer_Background = env.modules:New("packages\\ui-kit\\renderer\\background")
-
 local UIKit_Define_Texture = UIKit_Define.Texture
 local UIKit_Define_Texture_NineSlice = UIKit_Define.Texture_NineSlice
 local UIKit_Define_Texture_Backdrop = UIKit_Define.Texture_Backdrop
@@ -22,9 +21,11 @@ end
 
 function UIKit_Renderer_Background.SetBackground(frame, isMaskTexture)
     local backgroundInfo = frame.uk_prop_background
+
     if not backgroundInfo then
         if not frame.Background or not frame.Background:IsShown() then return end
         frame.Background:Hide()
+
         return
     end
 
@@ -48,7 +49,6 @@ end
 function UIKit_Renderer_Background.SetBackgroundColor(frame)
     local color = frame.uk_prop_backgroundColor
     if not color or not frame.Background then return end
-
     frame.Background:SetColor(UIKit_Utils:ProcessColor(color))
 end
 
@@ -56,27 +56,23 @@ function UIKit_Renderer_Background.SetBackdropColor(frame)
     local backgroundColor = frame.uk_prop_backdropColor_background
     local borderColor = frame.uk_prop_backdropColor_border or frame.uk_prop_backdropColor_background
     if not backgroundColor or not borderColor or not frame.Background.backdrop then return end
-
     frame.Background:SetBackdropColor(UIKit_Utils:ProcessColor(backgroundColor), UIKit_Utils:ProcessColor(borderColor))
 end
 
 function UIKit_Renderer_Background.SetRotation(frame)
     local rotation = frame.uk_prop_backgroundRotation
     if not rotation or not frame.Background then return end
-
     frame.Background:SetRotation(rotation)
 end
 
 function UIKit_Renderer_Background.SetBlendMode(frame)
     local backgroundBlendMode = frame.uk_prop_blendMode
     if not backgroundBlendMode or not frame.Background then return end
-
     frame.Background:SetBlendMode(backgroundBlendMode)
 end
 
 function UIKit_Renderer_Background.SetDesaturated(frame)
     local backgroundDesaturated = frame.uk_prop_desaturated
     if not backgroundDesaturated or not frame.Background then return end
-
     frame.Background:SetDesaturated(backgroundDesaturated)
 end

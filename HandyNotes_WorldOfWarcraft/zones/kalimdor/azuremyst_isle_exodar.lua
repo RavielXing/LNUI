@@ -1,14 +1,9 @@
-
 local ADDON_NAME, ns = ...
-
 local Safari = ns.node.Safari
-
 local POI = ns.poi.POI
-
 local map = ns.Map({id = 97, settings = true})
 local exodar = ns.Map({id = 103, settings = true})
 local ammenvale = ns.Map({id = 468, settings = true})
-
 map.nodes[37201180] = Safari.GreyMoth({
     pois = {
         POI({
@@ -34,12 +29,10 @@ map.nodes[37201180] = Safari.GreyMoth({
         })
     }
 })
-
 ammenvale.nodes[37201180] = Safari.GreyMoth({
     parent = map.id,
     pois = {POI({49205740, 54603200})}
 })
-
 exodar.nodes[60804800] = Safari.Mouse({
     parent = map.id,
     pois = {
@@ -49,7 +42,6 @@ exodar.nodes[60804800] = Safari.Mouse({
         })
     }
 })
-
 map.nodes[36801520] = Safari.Skunk({
     pois = {
         POI({

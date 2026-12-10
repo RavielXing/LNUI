@@ -1,8 +1,6 @@
-
 if GetLocale() ~= "zhCN" then return end
 local _, addon = ...
 local L = addon.L
-
 L["wear set"] = "穿上套装"
 L["save set"] = "保存套装"
 L["rename set"] = "重命名套装"
@@ -33,6 +31,5 @@ L["please type value"] = "请输入\"%s\"数值 (%d-%d):"
 L["hide toolbar"] = "隐藏快捷条"
 L["show toolbar"] = "显示快捷条"
 L["reset toolbar"] = "重置快捷条"
-
 L["create new"] = "创建套装方案"
 L["tooltip replace"] = "<ALT点击左键替换此套方案>"

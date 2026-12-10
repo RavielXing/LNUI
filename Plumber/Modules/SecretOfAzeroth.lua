@@ -1,14 +1,10 @@
-
 local _, addon = ...
 local API = addon.API;
 local QuickSlot = addon.QuickSlot;
 local QuestAreaTrigger = addon.QuestAreaTrigger;
-
 local QUICKSLOT_NAME = "secret_of_azeroth";
-
 local QuestData = {
 	[84363] = {
-
 	};
 }
 

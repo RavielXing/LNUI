@@ -1,25 +1,19 @@
-
 local ADDON_NAME, ns = ...
 local Map = ns.Map
 local L = ns.locale
 local Class = ns.Class
-
 local Rare = ns.node.Rare
 local RareElite = ns.node.RareElite
 local Treasure = ns.node.Treasure
 local Squirrel = ns.node.Squirrel
 local Lorewalker = ns.node.Lorewalker
-
 local Achievement = ns.reward.Achievement
 local Mount = ns.reward.Mount
 local Transmog = ns.reward.Transmog
 local Item = ns.reward.Item
-
 local POI = ns.poi.POI
 local Path = ns.poi.Path
-
 local map = Map({id = 371, settings = true})
-
 map.nodes[52601900] = RareElite({
     id = 69842,
     note = L['zandalari_warbringer_note'],
@@ -34,7 +28,6 @@ map.nodes[52601900] = RareElite({
         Mount({item = 94231, id = 536})
     }
 })
-
 map.nodes[54202760] = Rare({
     id = 69768,
     rewards = {
@@ -50,7 +43,6 @@ map.nodes[54202760] = Rare({
         })
     }
 })
-
 map.nodes[33555078] = Rare({
     id = 50750,
     rewards = {
@@ -67,7 +59,6 @@ map.nodes[33555078] = Rare({
         Transmog({item = 87587, slot = L['leather']})
     }
 })
-
 map.nodes[53804560] = Rare({
     id = 51078,
     note = L['multiple_spawns'],
@@ -86,7 +77,6 @@ map.nodes[53804560] = Rare({
     },
     pois = {POI({52004460, 56404800, 53604960, 54204240})}
 })
-
 map.nodes[44007400] = Rare({
     id = 50338,
     rewards = {
@@ -104,7 +94,6 @@ map.nodes[44007400] = Rare({
     },
     pois = {Path({43607220, 43807320, 44007400, 44007500, 44007580})}
 })
-
 map.nodes[39526260] = Rare({
     id = 50363,
     rewards = {
@@ -122,7 +111,6 @@ map.nodes[39526260] = Rare({
         Transmog({item = 87587, slot = L['leather']})
     }
 })
-
 map.nodes[42543885] = Rare({
     id = 50823,
     rewards = {
@@ -140,7 +128,6 @@ map.nodes[42543885] = Rare({
         Transmog({item = 87587, slot = L['leather']})
     }
 })
-
 map.nodes[46601680] = Rare({
     id = 50350,
     note = L['multiple_spawns'],
@@ -160,7 +147,6 @@ map.nodes[46601680] = Rare({
     },
     pois = {POI({40801520, 42601620, 42201760, 48001840, 48202060})}
 })
-
 map.nodes[64437409] = Rare({
     id = 50782,
     note = L['in_small_cave'],
@@ -179,7 +165,6 @@ map.nodes[64437409] = Rare({
         Transmog({item = 87587, slot = L['leather']})
     }
 })
-
 map.nodes[57377169] = Rare({
     id = 50808,
     rewards = {
@@ -197,7 +182,6 @@ map.nodes[57377169] = Rare({
         Transmog({item = 87587, slot = L['leather']})
     }
 })
-
 map.nodes[39400730] = Treasure({
     label = '{item:85776}',
     quest = 31397,
@@ -209,7 +193,6 @@ map.nodes[39400730] = Treasure({
         Transmog({item = 85776, slot = L['dagger']})
     }
 })
-
 map.nodes[43021161] = Treasure({
     label = '{item:86198}',
     quest = 31403,
@@ -222,7 +205,6 @@ map.nodes[43021161] = Treasure({
     },
     pois = {POI({40171367, 41191375, 41761763})}
 })
-
 local cave = Map({id = 373, settings = true})
 local AncientPick = Class('AncientPick', Treasure, {
     label = '{item:85777}',
@@ -235,7 +217,6 @@ local AncientPick = Class('AncientPick', Treasure, {
         Transmog({item = 85777, slot = L['1h_axe']})
     }
 })
-
 map.nodes[45972897] = AncientPick({note = L['ancient_pick']})
 cave.nodes[33107800] = AncientPick()
 cave.nodes[44007050] = AncientPick()
@@ -243,7 +224,6 @@ cave.nodes[43703850] = AncientPick()
 cave.nodes[38704750] = AncientPick()
 cave.nodes[32606270] = AncientPick()
 cave.nodes[38231394] = AncientPick()
-
 map.nodes[47106740] = Treasure({
     label = '{item:86196}',
     quest = 31402,
@@ -256,7 +236,6 @@ map.nodes[47106740] = Treasure({
     },
     pois = {POI({46207120, 44906460})}
 })
-
 map.nodes[39254665] = Treasure({
     label = '{item:86199}',
     quest = 31307,
@@ -268,7 +247,6 @@ map.nodes[39254665] = Treasure({
         Transmog({item = 86199, slot = L['1h_sword']})
     }
 })
-
 map.nodes[26203240] = Treasure({
     label = '{item:85780}',
     icon = 'chest_yw',
@@ -281,7 +259,6 @@ map.nodes[26203240] = Treasure({
         Item({item = 85780})
     }
 })
-
 map.nodes[31902780] = Treasure({
     label = '{item:85781}',
     icon = 'chest_yw',
@@ -294,7 +271,6 @@ map.nodes[31902780] = Treasure({
         Item({item = 85781})
     }
 })
-
 map.nodes[23503500] = Treasure({
     label = '{item:86216}',
     icon = 'chest_yw',
@@ -307,7 +283,6 @@ map.nodes[23503500] = Treasure({
         Item({item = 86216})
     }
 })
-
 map.nodes[51009999] = Treasure({
     quest = 31864,
     label = L['ships_locker'],
@@ -320,81 +295,65 @@ map.nodes[51009999] = Treasure({
         })
     }
 })
-
 map.nodes[24605320] = Treasure({
     quest = 31864,
     label = L['chest_of_supplies'],
     icon = 'chest_bn',
     note = L['chest_of_supplies_note']
 })
-
 map.nodes[46308070] = Treasure({
     quest = 31865,
     label = L['offering_of_rememberance'],
     note = L['offering_of_rememberance_note'],
     icon = 'chest_bn'
 })
-
 map.nodes[62402750] = Treasure({
     quest = 31866,
     label = L['stash_of_gems'],
     note = L['stash_of_gems_note'],
     icon = 'chest_bn'
 })
-
 map.nodes[26392833] = Lorewalker({
     rewards = {Achievement({id = 6850, criteria = 19781})}
 })
-
 map.nodes[35763047] = Lorewalker({
     rewards = {Achievement({id = 6858, criteria = 19803})}
 })
-
 map.nodes[37303012] = Lorewalker({
     rewards = {Achievement({id = 7230, criteria = 20416})}
 })
-
 map.nodes[42271746] = Lorewalker({
     rewards = {Achievement({id = 6754, criteria = 19664})}
 })
-
 map.nodes[67722935] = Lorewalker({
     rewards = {Achievement({id = 6716, criteria = 19618})}
 })
-
 map.nodes[47074511] = Lorewalker({
     rewards = {Achievement({id = 6855, criteria = 19785})}
 })
-
 map.nodes[42251745] = Lorewalker({
     rewards = {Achievement({id = 6754, criteria = 19664})}
 })
-
 map.nodes[66028756] = Lorewalker({
     rewards = {Achievement({id = 6846, criteria = 19768})}
 })
-
 map.nodes[55885684] = Lorewalker({
     rewards = {Achievement({id = 6855, criteria = 19786})}
 })
-
 map.nodes[33135178] = Squirrel({
     id = 59770,
     fgroup = 'shrine_fly',
     rewards = {Achievement({id = 6350, criteria = 15})}
 })
-
 map.nodes[36675848] = Squirrel({
     id = 59770,
     fgroup = 'shrine_fly',
     rewards = {Achievement({id = 6350, criteria = 15})}
 })
-
 map.nodes[45116052] = Squirrel({
     id = 64774,
     rewards = {Achievement({id = 6350, criteria = 9})}
 })
-
 map.nodes[66058568] = Squirrel({
     id = 59356,
     rewards = {Achievement({id = 6350, criteria = 4})}

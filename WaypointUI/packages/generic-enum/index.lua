@@ -1,7 +1,6 @@
 local env = select(2, ...)
 local UIKit = env.modules:Import("packages\\ui-kit")
 local GenericEnum = env.modules:New("packages\\generic-enum")
-
 GenericEnum.ItemRarity = {
     Poor      = 0,
     Common    = 1,
@@ -13,7 +12,6 @@ GenericEnum.ItemRarity = {
     Heirloom  = 7,
     WoWToken  = 8
 }
-
 GenericEnum.ItemRarityColor = {
     [0] = UIKit.Define.Color_RGBA{ r = 157, g = 157, b = 157 },
     [1] = UIKit.Define.Color_RGBA{ r = 255, g = 255, b = 255 },
@@ -25,7 +23,6 @@ GenericEnum.ItemRarityColor = {
     [7] = UIKit.Define.Color_RGBA{ r = 0, g = 204, b = 255 },
     [8] = UIKit.Define.Color_RGBA{ r = 0, g = 204, b = 255 }
 }
-
 GenericEnum.UIColorRGB = {
     ACCOUNT_WIDE_FONT_COLOR                              = UIKit.Define.Color_RGBA{ r = 0, g = 204, b = 255, a = 1 },
     ACHIEVEMENT_COLOR                                    = UIKit.Define.Color_RGBA{ r = 255, g = 255, b = 0, a = 1 },
@@ -369,7 +366,6 @@ GenericEnum.UIColorRGB = {
     YELLOW_FONT_COLOR                                    = UIKit.Define.Color_RGBA{ r = 255, g = 255, b = 0, a = 1 },
     YELLOW_THREAT_COLOR                                  = UIKit.Define.Color_RGBA{ r = 255, g = 255, b = 119, a = 1 }
 }
-
 GenericEnum.ColorRGB01 = {
     ACCOUNT_WIDE_FONT_COLOR                              = { r = 0, g = 0.8, b = 1 },
     ACHIEVEMENT_COLOR                                    = { r = 1, g = 1, b = 0 },
@@ -713,7 +709,6 @@ GenericEnum.ColorRGB01 = {
     YELLOW_FONT_COLOR                                    = { r = 1, g = 1, b = 0 },
     YELLOW_THREAT_COLOR                                  = { r = 1, g = 1, b = 0.466667 }
 }
-
 GenericEnum.ColorRGB255 = {
     ACCOUNT_WIDE_FONT_COLOR                              = { r = 0, g = 204, b = 255 },
     ACHIEVEMENT_COLOR                                    = { r = 255, g = 255, b = 0 },
@@ -1057,7 +1052,6 @@ GenericEnum.ColorRGB255 = {
     YELLOW_FONT_COLOR                                    = { r = 255, g = 255, b = 0 },
     YELLOW_THREAT_COLOR                                  = { r = 255, g = 255, b = 119 }
 }
-
 GenericEnum.ColorHEX = {
     ACCOUNT_WIDE_FONT_COLOR                              = "|cff00ccff",
     ACHIEVEMENT_COLOR                                    = "|cffffff00",

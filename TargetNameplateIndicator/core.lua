@@ -1,9 +1,6 @@
 local addon, TNI = ...
-
 local LNR = LibStub("LibNameplateRegistry-1.0")
-
 LibStub("AceAddon-3.0"):NewAddon(TNI, addon, "AceConsole-3.0")
-
 local print, format = print, string.format
 
 local function errorPrint(fatal, formatString, ...)
@@ -13,6 +10,7 @@ end
 
 function TNI:OnError_FatalIncompatibility(callback, incompatibilityType)
 	local detailedMessage
+
 	if incompatibilityType == "TRACKING: OnHide" or incompatibilityType == "TRACKING: OnShow" then
 		detailedMessage = "LibNameplateRegistry missed several nameplate show and hide events."
 	elseif incompatibilityType == "TRACKING: OnShow missed" then
@@ -25,7 +23,6 @@ function TNI:OnError_FatalIncompatibility(callback, incompatibilityType)
 end
 
 local defaults
-
 do
 	local function CreateUnitReactionTypeDefaults()
 		return {
@@ -64,25 +61,24 @@ do
 end
 
 local hasSecretRestrictions = C_Secrets and C_Secrets.ShouldUnitComparisonBeSecret and true or false
-
 TNI.hasSecretRestrictions = hasSecretRestrictions
 
 function TNI:OnInitialize()
 	LNR:Embed(self)
 	self.db = LibStub("AceDB-3.0"):New("TargetNameplateIndicatorDB", defaults, true)
 	self:RegisterOptions()
-
 	self:LNR_RegisterCallback("LNR_ERROR_FATAL_INCOMPATIBILITY", "OnError_FatalIncompatibility")
-
 end
 
 function TNI:OnEnable()
+
 	for unit, indicator in pairs(self.Indicators) do
 		indicator:Show()
 	end
 end
 
 function TNI:OnDisable()
+
 	for unit, indicator in pairs(self.Indicators) do
 		indicator:Hide()
 	end
@@ -99,27 +95,25 @@ function TNI:RefreshIndicator(unit)
 end
 
 TNI.Indicators = {}
-
 local Indicator = {}
 
 function Indicator:Update(nameplate, skipConfigCheck)
 	self.currentNameplate = nameplate
 	self.Texture:ClearAllPoints()
-
 	local config
+
 	if not skipConfigCheck then
 		local unitConfig = TNI.db.profile[self.unit]
-
 		config = UnitIsUnit("player", self.unit) and unitConfig.self or
 			UnitIsFriend("player", self.unit) and unitConfig.friendly or
 			unitConfig.hostile
-
 		self:SetShown(unitConfig.enable)
 		self.enabled = unitConfig.enable;
 	end
 
 	if nameplate and config and config.enable then
 		local texture = config.texture
+
 		if texture == "custom" then
 			texture = config.textureCustom
 		end
@@ -163,6 +157,7 @@ function Indicator:CheckAndHideLowerPriorityIndicators()
 end
 
 local GetNamePlateUnit
+
 if NamePlateBaseMixin and NamePlateBaseMixin.GetUnit then
 	GetNamePlateUnit = function(nameplate)
 		return nameplate:GetUnit()
@@ -174,10 +169,10 @@ else
 end
 
 function Indicator:VerifyNameplateUnit()
+
 	if self.currentNameplate and not GetNamePlateUnit(self.currentNameplate) then
 		TNI.db.profile[self.unit].enable = false
 		self:Hide()
-
 		error((
 			"TargetNameplateIndicator: %s indicator found a nameplate without a unit token and as such is unable to function." ..
 			" This is usually caused by AddOns that replace the default nameplates (e.g. EKPlates)." ..
@@ -190,18 +185,13 @@ end
 
 local function CreateIndicator(unit, priority)
 	local indicator = CreateFrame("Frame", "TargetNameplateIndicator_" .. unit)
-
 	indicator:SetFrameStrata("BACKGROUND")
 	indicator.Texture = indicator:CreateTexture("$parentTexture", "OVERLAY")
-
 	indicator.unit = unit
 	indicator.priority = priority
-
 	LNR:Embed(indicator)
 	Mixin(indicator, Indicator)
-
 	indicator:LNR_RegisterCallback("LNR_ON_RECYCLE_PLATE", "OnRecyclePlate")
-
 	indicator:SetScript("OnEvent", function(self, event, ...)
 		self[event](self, ...)
 	end)
@@ -214,21 +204,21 @@ end
 local NonTargetIndicator = {}
 
 function NonTargetIndicator:Disable()
-
 	self:Update(nil, true)
 	self.enabled = false
 	self:Hide()
 end
 
 function NonTargetIndicator:Enable()
-
 	self:Show()
 	self:Refresh()
 end
 
 function NonTargetIndicator:OnUpdate()
+
 	if hasSecretRestrictions and C_Secrets.ShouldUnitComparisonBeSecret(self.unit, "nameplate1") then
 		self:Disable()
+
 		return
 	end
 
@@ -241,7 +231,6 @@ function NonTargetIndicator:OnUpdate()
 	end
 
 	local nameplate = C_NamePlate.GetNamePlateForUnit(self.unit)
-
 	local shouldDisplay = self:CheckAndHideLowerPriorityIndicators()
 
 	if shouldDisplay then
@@ -260,9 +249,7 @@ end
 
 local function CreateNonTargetIndicator(unit, priority)
 	local indicator = CreateIndicator(unit, priority)
-
 	Mixin(indicator, NonTargetIndicator)
-
 	indicator:SetScript("OnUpdate", indicator.OnUpdate)
 
 	if hasSecretRestrictions then
@@ -283,7 +270,6 @@ function TargetIndicator:PLAYER_TARGET_CHANGED()
 end
 
 function TargetIndicator:OnTargetPlateOnScreen(callback, nameplate, plateData)
-
 	local shouldDisplay = self:CheckAndHideLowerPriorityIndicators()
 
 	if shouldDisplay then
@@ -295,13 +281,8 @@ end
 
 TargetIndicator:RegisterEvent("PLAYER_TARGET_CHANGED")
 TargetIndicator:LNR_RegisterCallback("LNR_ON_TARGET_PLATE_ON_SCREEN", "OnTargetPlateOnScreen")
-
 local MouseoverIndicator = CreateNonTargetIndicator("mouseover", 10)
-
 local SoftEnemyIndicator = CreateNonTargetIndicator("softenemy", 70)
-
 local SoftFriendIndicator = CreateNonTargetIndicator("softfriend", 80)
-
 local FocusIndicator = CreateNonTargetIndicator("focus", 90)
-
 local TargetOfTargetIndicator = not hasSecretRestrictions and CreateNonTargetIndicator("targettarget", 50) or nil

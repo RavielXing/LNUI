@@ -1,11 +1,8 @@
 local GetAddOnEnableState = GetAddOnEnableState or function(character, name) return C_AddOns.GetAddOnEnableState(name, character) end
-
 local _, ns = ...
-
 if( GetAddOnEnableState(U1PlayerName,"yClassColors")>=2 ) then return end
 local ycc = {}
 ns.ycc = ycc
-
 local GUILD_INDEX_MAX = 12
 local SMOOTH = {
 	1, 0, 0,
@@ -13,20 +10,21 @@ local SMOOTH = {
 	0, 1, 0,
 }
 ycc.myName = UnitName'player'
-
 local BC = {}
+
 for k, v in pairs(LOCALIZED_CLASS_NAMES_MALE) do
 	BC[v] = k
 end
+
 for k, v in pairs(LOCALIZED_CLASS_NAMES_FEMALE) do
 	BC[v] = k
 end
 
 local RAID_CLASS_COLORS = CUSTOM_CLASS_COLORS or RAID_CLASS_COLORS
-
 local WHITE_HEX = '|cffffffff'
 
 local function Hex(r, g, b)
+
 	if(type(r) == 'table') then
 		if(r.r) then r, g, b = r.r, r.g, r.b else r, g, b = unpack(r) end
 	end
@@ -39,16 +37,18 @@ local function Hex(r, g, b)
 end
 
 local function ColorGradient(perc, ...)
+
 	if perc >= 1 then
 		local r, g, b = select(select('#', ...) - 2, ...)
+
 		return r, g, b
 	elseif perc <= 0 then
 		local r, g, b = ...
+
 		return r, g, b
 	end
 
 	local num = select('#', ...) / 3
-
 	local segment, relperc = math.modf(perc*(num-1))
 	local r1, g1, b1, r2, g2, b2 = select((segment*3)+1, ...)
 
@@ -57,10 +57,13 @@ end
 
 ycc.guildRankColor = setmetatable({}, {
 	__index = function(t, i)
+
 		if i then
 			local c = Hex(ColorGradient(i/GUILD_INDEX_MAX, unpack(SMOOTH)))
+
             if(c) then
                 t[i] = c
+
                 return c
             else
                 t[i] = t[0]
@@ -69,34 +72,35 @@ ycc.guildRankColor = setmetatable({}, {
 	end
 })
 ycc.guildRankColor[0] = WHITE_HEX
-
 ycc.diffColor = setmetatable({}, {
 	__index = function(t,i)
 		local c = i and GetQuestDifficultyColor(i)
         t[i] = c and Hex(c) or t[0]
+
         return t[i]
 	end
 })
 ycc.diffColor[0] = WHITE_HEX
-
 ycc.classColor = setmetatable({}, {
 	__index = function(t,i)
 		local c = i and RAID_CLASS_COLORS[BC[i] or i]
+
         if(c) then
             t[i] = Hex(c)
+
             return t[i]
         else
             return WHITE_HEX
         end
 	end
 })
-
 local WHITE = {1,1,1}
 ycc.classColorRaw = setmetatable({}, {
     __index = function(t, i)
         local c = i and RAID_CLASS_COLORS[BC[i] or i]
         if not c then return WHITE end
         t[i] = c
+
         return c
     end
 })

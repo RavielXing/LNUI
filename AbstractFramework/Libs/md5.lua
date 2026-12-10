@@ -3,13 +3,12 @@ local MINOR_VERSION = 1
 if not LibStub then error(MAJOR_VERSION .. " requires LibStub.") end
 local md5, oldversion = LibStub:NewLibrary(MAJOR_VERSION, MINOR_VERSION)
 if not md5 then return end
-
 local char, byte, format, rep, sub =
     string.char, string.byte, string.format, string.rep, string.sub
 local bit_or, bit_and, bit_not, bit_xor, bit_rshift, bit_lshift
-
 local ok, bit = pcall(require, 'bit')
 local ok_ffi, ffi = pcall(require, 'ffi')
+
 if ok then
     bit_or, bit_and, bit_not, bit_xor, bit_rshift, bit_lshift = bit.bor, bit.band, bit.bnot, bit.bxor, bit.rshift, bit.lshift
 else
@@ -17,7 +16,6 @@ else
 
     if ok then
         bit_not = bit.bnot
-
         local tobit = function(n)
             return n <= 0x7fffffff and n or -(bit_not(n) + 1)
         end
@@ -32,28 +30,32 @@ else
         local function tbl2number(tbl)
             local result = 0
             local power = 1
+
             for i = 1, #tbl do
                 result = result + tbl[i] * power
                 power = power * 2
             end
+
             return result
         end
 
         local function expand(t1, t2)
             local big, small = t1, t2
+
             if (#big < #small) then
                 big, small = small, big
             end
+
             for i = #small + 1, #big do
                 small[i] = 0
             end
         end
 
         local to_bits
-
         bit_not = function(n)
             local tbl = to_bits(n)
             local size = math.max(#tbl, 32)
+
             for i = 1, size do
                 if (tbl[i] == 1) then
                     tbl[i] = 0
@@ -61,16 +63,20 @@ else
                     tbl[i] = 1
                 end
             end
+
             return tbl2number(tbl)
         end
 
         to_bits = function(n)
+
             if (n < 0) then
                 return to_bits(bit_not(math.abs(n)) + 1)
             end
+
             local tbl = {}
             local cnt = 1
             local last
+
             while n > 0 do
                 last = n % 2
                 tbl[cnt] = last
@@ -85,8 +91,8 @@ else
             local tbl_m = to_bits(m)
             local tbl_n = to_bits(n)
             expand(tbl_m, tbl_n)
-
             local tbl = {}
+
             for i = 1, #tbl_m do
                 if (tbl_m[i] == 0 and tbl_n[i] == 0) then
                     tbl[i] = 0
@@ -102,8 +108,8 @@ else
             local tbl_m = to_bits(m)
             local tbl_n = to_bits(n)
             expand(tbl_m, tbl_n)
-
             local tbl = {}
+
             for i = 1, #tbl_m do
                 if (tbl_m[i] == 0 or tbl_n[i] == 0) then
                     tbl[i] = 0
@@ -119,8 +125,8 @@ else
             local tbl_m = to_bits(m)
             local tbl_n = to_bits(n)
             expand(tbl_m, tbl_n)
-
             local tbl = {}
+
             for i = 1, #tbl_m do
                 if (tbl_m[i] ~= tbl_n[i]) then
                     tbl[i] = 1
@@ -134,6 +140,7 @@ else
 
         bit_rshift = function(n, bits)
             local high_bit = 0
+
             if (n < 0) then
                 n = bit_not(math.abs(n)) + 1
                 high_bit = 0x80000000
@@ -145,10 +152,12 @@ else
                 n = n / 2
                 n = bit_or(floor(n), high_bit)
             end
+
             return floor(n)
         end
 
         bit_lshift = function(n, bits)
+
             if (n < 0) then
                 n = bit_not(math.abs(n)) + 1
             end
@@ -156,27 +165,32 @@ else
             for i = 1, bits do
                 n = n * 2
             end
+
             return bit_and(n, 0xFFFFFFFF)
         end
     end
 end
 
 local lei2str
+
 if ok_ffi then
     local ct_IntType = ffi.typeof("int[1]")
     lei2str = function(i) return ffi.string(ct_IntType(i), 4) end
 else
     lei2str = function(i)
         local f = function(s) return char(bit_and(bit_rshift(i, s), 255)) end
+
         return f(0) .. f(8) .. f(16) .. f(24)
     end
 end
 
 local function str2bei(s)
     local v = 0
+
     for i = 1, #s do
         v = v * 256 + byte(s, i)
     end
+
     return v
 end
 
@@ -187,14 +201,17 @@ if ok_ffi then
     local ct_constintptr = ffi.typeof("const int*")
     str2lei = function(s)
         local int = ct_constcharptr(s)
+
         return ffi.cast(ct_constintptr, int)[0]
     end
 else
     str2lei = function(s)
         local v = 0
+
         for i = #s, 1, -1 do
             v = v * 256 + byte(s, i)
         end
+
         return v
     end
 end
@@ -239,20 +256,19 @@ local CONSTS = {
     0xf7537e82, 0xbd3af235, 0x2ad7d2bb, 0xeb86d391,
     0x67452301, 0xefcdab89, 0x98badcfe, 0x10325476
 }
-
 local f = function(x, y, z) return bit_or(bit_and(x, y), bit_and(-x - 1, z)) end
 local g = function(x, y, z) return bit_or(bit_and(x, z), bit_and(y, -z - 1)) end
 local h = function(x, y, z) return bit_xor(x, bit_xor(y, z)) end
 local i = function(x, y, z) return bit_xor(y, bit_or(x, -z - 1)) end
 local z = function(ff, a, b, c, d, x, s, ac)
     a = bit_and(a + ff(b, c, d) + x + ac, 0xFFFFFFFF)
+
     return bit_or(bit_lshift(bit_and(a, bit_rshift(0xFFFFFFFF, s)), s), bit_rshift(a, 32 - s)) + b
 end
 
 local function transform(A, B, C, D, X)
     local a, b, c, d = A, B, C, D
     local t = CONSTS
-
     a = z(f, a, b, c, d, X[0], 7, t[1])
     d = z(f, d, a, b, c, X[1], 12, t[2])
     c = z(f, c, d, a, b, X[2], 17, t[3])
@@ -269,7 +285,6 @@ local function transform(A, B, C, D, X)
     d = z(f, d, a, b, c, X[13], 12, t[14])
     c = z(f, c, d, a, b, X[14], 17, t[15])
     b = z(f, b, c, d, a, X[15], 22, t[16])
-
     a = z(g, a, b, c, d, X[1], 5, t[17])
     d = z(g, d, a, b, c, X[6], 9, t[18])
     c = z(g, c, d, a, b, X[11], 14, t[19])
@@ -286,7 +301,6 @@ local function transform(A, B, C, D, X)
     d = z(g, d, a, b, c, X[2], 9, t[30])
     c = z(g, c, d, a, b, X[7], 14, t[31])
     b = z(g, b, c, d, a, X[12], 20, t[32])
-
     a = z(h, a, b, c, d, X[5], 4, t[33])
     d = z(h, d, a, b, c, X[8], 11, t[34])
     c = z(h, c, d, a, b, X[11], 16, t[35])
@@ -303,7 +317,6 @@ local function transform(A, B, C, D, X)
     d = z(h, d, a, b, c, X[12], 11, t[46])
     c = z(h, c, d, a, b, X[15], 16, t[47])
     b = z(h, b, c, d, a, X[2], 23, t[48])
-
     a = z(i, a, b, c, d, X[0], 6, t[49])
     d = z(i, d, a, b, c, X[7], 10, t[50])
     c = z(i, c, d, a, b, X[14], 15, t[51])
@@ -329,28 +342,28 @@ local function md5_update(self, s)
     s = tostring(s)
     self.pos = self.pos + #s
     s = self.buf .. s
+
     for ii = 1, #s - 63, 64 do
         local X = cut_le_str(sub(s, ii, ii + 63))
         assert(#X == 16)
         X[0] = table.remove(X, 1)
         self.a, self.b, self.c, self.d = transform(self.a, self.b, self.c, self.d, X)
     end
+
     self.buf = sub(s, math.floor(#s / 64) * 64 + 1, #s)
+
     return self
 end
 
 local function md5_finish(self)
     local msgLen = self.pos
     local padLen = 56 - msgLen % 64
-
     if msgLen % 64 > 56 then padLen = padLen + 64 end
-
     if padLen == 0 then padLen = 64 end
-
     local s = char(128) .. rep(char(0), padLen - 1) .. lei2str(bit_and(8 * msgLen, 0xFFFFFFFF)) .. lei2str(math.floor(msgLen / 0x20000000))
     md5_update(self, s)
-
     assert(self.pos % 64 == 0)
+
     return lei2str(self.a) .. lei2str(self.b) .. lei2str(self.c) .. lei2str(self.d)
 end
 

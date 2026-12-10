@@ -1,28 +1,23 @@
 local W, F, L = unpack(select(2, ...))
 local CORE = W:GetModule("Core")
-
 local next = next
 local pairs = pairs
 local strfind = strfind
-
 local tradeChannelNames = {
 	"^Trade",
 	"^交易",
 }
-
 local generalChannelNames = {
 	"^General",
 	"^綜合",
 	"^综合",
 }
-
 local newcomerChannelNames = {
 	"Newcommer Chat",
 	"新人频道",
 	"新手聊天",
 	"新手頻道",
 }
-
 local availableConfigKeys = {
 	"battleground",
 	"boss",
@@ -42,11 +37,13 @@ local availableConfigKeys = {
 }
 
 local function getChannelFilter(rule)
+
 	if not rule.channel or not rule.channel.enabled then
 		return nil
 	end
 
 	local configIsValid = false
+
 	for _, key in pairs(availableConfigKeys) do
 		if rule.channel[key] then
 			configIsValid = true
@@ -63,6 +60,7 @@ local function getChannelFilter(rule)
 	end
 
 	return function(data)
+
 		if not data.channel then
 			return false
 		end

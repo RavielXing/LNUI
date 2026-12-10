@@ -1,15 +1,9 @@
-
 local ADDON_NAME, ns = ...
-
 local Safari = ns.node.Safari
-
 local POI = ns.poi.POI
-
 local map = ns.Map({id = 1, settings = true})
 local orgrimmar = ns.Map({id = 85, settings = true})
-
 local valleyoftrials = ns.Map({id = 461, settings = true})
-
 map.nodes[44201980] = Safari.Adder({
     pois = {
         POI({
@@ -23,9 +17,7 @@ map.nodes[44201980] = Safari.Adder({
         })
     }
 })
-
 map.nodes[49404000] = Safari.Cockroach({pois = {POI({49404000, 49604020})}})
-
 map.nodes[48202680] = Safari.CreepyCrawly({
     pois = {
         POI({
@@ -42,7 +34,6 @@ map.nodes[48202680] = Safari.CreepyCrawly({
         })
     }
 })
-
 orgrimmar.nodes[50607940] = Safari.DungBeetle({
     parent = map.id,
     pois = {
@@ -73,7 +64,6 @@ orgrimmar.nodes[50607940] = Safari.DungBeetle({
         })
     }
 })
-
 map.nodes[52403440] = Safari.DungBeetle({
     pois = {
         POI({
@@ -85,7 +75,6 @@ map.nodes[52403440] = Safari.DungBeetle({
         })
     }
 })
-
 map.nodes[42601740] = Safari.Hare({
     pois = {
         POI({
@@ -121,7 +110,6 @@ map.nodes[42601740] = Safari.Hare({
         })
     }
 })
-
 valleyoftrials.nodes[34006300] = Safari.Hare({
     parent = map.id,
     pois = {
@@ -131,7 +119,6 @@ valleyoftrials.nodes[34006300] = Safari.Hare({
         })
     }
 })
-
 orgrimmar.nodes[39608300] = Safari.RoboChick({
     parent = map.id,
     pois = {
@@ -140,7 +127,6 @@ orgrimmar.nodes[39608300] = Safari.RoboChick({
         })
     }
 })
-
 orgrimmar.nodes[47807600] = Safari.SpinyLizard({
     parent = map.id,
     pois = {
@@ -162,7 +148,6 @@ orgrimmar.nodes[47807600] = Safari.SpinyLizard({
         })
     }
 })
-
 map.nodes[59002500] = Safari.SpinyLizard({
     pois = {
         POI({
@@ -173,7 +158,6 @@ map.nodes[59002500] = Safari.SpinyLizard({
         })
     }
 })
-
 map.nodes[40804040] = Safari.Toad({
     pois = {
         POI({
@@ -197,7 +181,6 @@ map.nodes[40804040] = Safari.Toad({
         })
     }
 })
-
 orgrimmar.nodes[31606800] = Safari.Toad({
     parent = map.id,
     pois = {
@@ -212,7 +195,6 @@ orgrimmar.nodes[31606800] = Safari.Toad({
         })
     }
 })
-
 map.nodes[40003700] = Safari.WaterSnake({
     pois = {
         POI({
@@ -237,7 +219,6 @@ map.nodes[40003700] = Safari.WaterSnake({
         })
     }
 })
-
 orgrimmar.nodes[37407600] = Safari.WaterSnake({
     parent = map.id,
     pois = {

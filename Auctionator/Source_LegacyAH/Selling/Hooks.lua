@@ -1,7 +1,7 @@
 local owner = {}
+
 local function SelectOwnItem(self)
   ClearCursor()
-
   local itemLocation = ItemLocation:CreateFromBagAndSlot(self:GetParent():GetID(), self:GetID())
 
   if not C_Item.DoesItemExist(itemLocation) then
@@ -9,7 +9,6 @@ local function SelectOwnItem(self)
   end
 
   local itemLink = C_Item.GetItemLink(itemLocation)
-
   AuctionatorTabs_Selling:Click()
   Auctionator.EventBus:RegisterSource(owner, "SellingTabBagHooks")
   Auctionator.Groups.CallbackRegistry:RegisterCallback("BagCacheUpdated", function(_, cache)
@@ -17,6 +16,7 @@ local function SelectOwnItem(self)
     Auctionator.Groups.CallbackRegistry:TriggerEvent("BagCacheOff")
     cache:CacheLinkInfo(itemLink, function()
       local info = Auctionator.Groups.Utilities.ToPostingItem(AuctionatorBagCacheFrame:GetByLinkInstant(itemLink, true))
+
       if info.location then
         info.location = itemLocation
         Auctionator.EventBus:Fire(owner, Auctionator.Selling.Events.BagItemClicked, info)

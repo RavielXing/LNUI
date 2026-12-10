@@ -12,9 +12,11 @@ function Postal_CarbonCopy:OnEnable()
 end
 
 function Postal_CarbonCopy:OnDisable()
+
 	if self.button then
 		self.button:Hide()
 	end
+
 	self:UnregisterEvent("MAIL_INBOX_UPDATE")
 end
 
@@ -26,6 +28,7 @@ function Postal_CarbonCopy:OpenMail_Update()
 		if self.CreateButton then
 			self:CreateButton()
 		end
+
 		self.button:Show()
 	else
 		if self.button then
@@ -40,27 +43,33 @@ function Postal_CarbonCopy:CopyMail()
 	subject = MAIL_SUBJECT_LABEL.." "..subject.."\r\n\r\n"
 	local bodyText, _, _, isInvoice = GetInboxText(InboxFrame.openMailID)
 	bodyText = bodyText or ""
+
 	if isInvoice then
 		local invoiceType, itemName, playerName, bid, buyout, deposit, consignment = GetInboxInvoiceInfo(InboxFrame.openMailID)
+
 		if playerName then
 			if invoiceType == "buyer" then
 				bodyText = bodyText..ITEM_PURCHASED_COLON.." "..itemName
+
 				if bid == buyout then
 					bodyText = bodyText.." ("..BUYOUT..")\r\n"
 				else
 					bodyText = bodyText.." ("..HIGH_BIDDER..")\r\n"
 				end
+
 				bodyText = bodyText..SOLD_BY_COLON.." "..playerName.."\r\n"
 					.."----------------------------------------\r\n"
 					..AMOUNT_PAID_COLON.." "..Postal:GetMoneyStringPlain(bid)
 			elseif invoiceType == "seller" then
 				bodyText = bodyText..ITEM_SOLD_COLON.." "..itemName.."\r\n"
 				..PURCHASED_BY_COLON.." "..playerName
+
 				if bid == buyout then
 					bodyText = bodyText.." ("..BUYOUT..")\r\n\r\n"
 				else
 					bodyText = bodyText.." ("..HIGH_BIDDER..")\r\n\r\n"
 				end
+
 				bodyText = bodyText..SALE_PRICE_COLON.." "..Postal:GetMoneyStringPlain(bid).."\r\n"
 					..DEPOSIT_COLON.." "..Postal:GetMoneyStringPlain(deposit).."\r\n"
 					..AUCTION_HOUSE_CUT_COLON.." "..Postal:GetMoneyStringPlain(consignment).."\r\n"
@@ -73,6 +82,7 @@ function Postal_CarbonCopy:CopyMail()
 	if Postal.CreateAboutFrame then
 		Postal:CreateAboutFrame()
 	end
+
 	Postal.aboutFrame:Show()
 	Postal.aboutFrame.editBox:SetText(sender..subject..bodyText.."\r\n")
 	Postal.aboutFrame.editBox:HighlightText(0)
@@ -84,15 +94,18 @@ function Postal_CarbonCopy:CreateButton()
 	button:SetPoint("TOPRIGHT", OpenMailScrollFrame, "TOPRIGHT", 0, 0)
 	button:SetHeight(10)
 	button:SetWidth(10)
+
 	if select(4, GetBuildInfo()) >= 110000 then
 		button:SetNormalTexture(135994)
 	else
 		button:SetNormalTexture(select(3, GetSpellInfo(586)))
 	end
+
 	button:SetHighlightTexture([[Interface\Buttons\ButtonHilight-Square]])
 	button:SetScript("OnClick", function()
 		Postal_CarbonCopy:CopyMail()
 	end)
+
 	button:SetScript("OnEnter", function(self)
 		self:SetHeight(28)
 		self:SetWidth(28)
@@ -101,11 +114,13 @@ function Postal_CarbonCopy:CreateButton()
 		GameTooltip:AddLine(L["Copy this mail"])
 		GameTooltip:Show()
 	end)
+
 	button:SetScript("OnLeave", function(self)
 		self:SetHeight(10)
 		self:SetWidth(10)
 		GameTooltip:Hide()
 	end)
+
 	self.button = button
 	OpenMailScrollFrame.PostalCarbonCopyButton = button
 	self.CreateButton = nil

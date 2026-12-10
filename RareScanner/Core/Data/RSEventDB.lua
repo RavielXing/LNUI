@@ -1,34 +1,22 @@
------------------------------------------------------------------------
--- AddOn namespace.
------------------------------------------------------------------------
 local ADDON_NAME, private = ...
-
 local RSEventDB = private.NewLib("RareScannerEventDB")
-
--- RareScanner database libraries
 local RSMapDB = private.ImportLib("RareScannerMapDB")
 local RSProfessionDB = private.ImportLib("RareScannerProfessionDB")
-
--- Locales
 local AL = LibStub("AceLocale-3.0"):GetLocale("RareScanner");
-
--- RareScanner libraries
 local RSLogger = private.ImportLib("RareScannerLogger")
 local RSConstants = private.ImportLib("RareScannerConstants")
 local RSUtils = private.ImportLib("RareScannerUtils")
 local RSTimeUtils = private.ImportLib("RareScannerTimeUtils")
 
----============================================================================
--- Completed events database
----============================================================================
-
 function RSEventDB.InitEventCompletedDB()
+
 	if (not private.dbchar.events_completed) then
 		private.dbchar.events_completed = {}
 	end
 end
 
 function RSEventDB.IsEventCompleted(eventID)
+
 	if (eventID and private.dbchar.events_completed[eventID]) then
 		return true;
 	end
@@ -41,6 +29,7 @@ function RSEventDB.GetAllEventsCompletedRespawnTimes()
 end
 
 function RSEventDB.GetEventCompletedRespawnTime(eventID)
+
 	if (RSEventDB.IsEventCompleted(eventID)) then
 		return private.dbchar.events_completed[eventID]
 	end
@@ -49,6 +38,7 @@ function RSEventDB.GetEventCompletedRespawnTime(eventID)
 end
 
 function RSEventDB.SetEventCompleted(eventID, respawnTime)
+
 	if (eventID) then
 		if (not respawnTime) then
 			private.dbchar.events_completed[eventID] = RSConstants.ETERNAL_COMPLETED
@@ -59,15 +49,11 @@ function RSEventDB.SetEventCompleted(eventID, respawnTime)
 end
 
 function RSEventDB.DeleteEventCompleted(eventID)
+
 	if (eventID) then
 		private.dbchar.events_completed[eventID] = nil
 	end
 end
-
----============================================================================
--- Event internal database
------ Stores events information included with the addon
----============================================================================
 
 function RSEventDB.GetAllInternalEventInfo()
 	return private.EVENT_INFO
@@ -78,6 +64,7 @@ function RSEventDB.GetEventIDsByMapID(mapID, includeSubmaps)
 end
 
 function RSEventDB.GetInternalEventInfo(eventID)
+
 	if (eventID) then
 		return private.EVENT_INFO[eventID]
 	end
@@ -86,6 +73,7 @@ function RSEventDB.GetInternalEventInfo(eventID)
 end
 
 function RSEventDB.GetInternalEventInfoByMapID(eventID, mapID)
+
 	if (eventID and mapID) then
 		if (RSEventDB.IsInternalEventMultiZone(eventID)) then
 			for internalMapID, eventInfo in pairs (RSEventDB.GetInternalEventInfo(eventID).zoneID) do
@@ -95,6 +83,7 @@ function RSEventDB.GetInternalEventInfoByMapID(eventID, mapID)
 			end
 		elseif (RSEventDB.IsInternalEventMonoZone(eventID)) then
 			local eventInfo = RSEventDB.GetInternalEventInfo(eventID)
+
 			return eventInfo
 		end
 	end
@@ -103,8 +92,10 @@ function RSEventDB.GetInternalEventInfoByMapID(eventID, mapID)
 end
 
 function RSEventDB.GetInternalEventCoordinates(eventID, mapID)
+
 	if (eventID and mapID) then
 		local eventInfo = RSEventDB.GetInternalEventInfoByMapID(eventID, mapID)
+
 		if (eventInfo) then
 			return RSUtils.Lpad(eventInfo.x, 4, '0'), RSUtils.Lpad(eventInfo.y, 4, '0')
 		end
@@ -114,8 +105,10 @@ function RSEventDB.GetInternalEventCoordinates(eventID, mapID)
 end
 
 function RSEventDB.GetInternalEventOverlay(eventID, mapID)
+
 	if (eventID and mapID) then
 		local eventInfo = RSEventDB.GetInternalEventInfoByMapID(eventID, mapID)
+
 		if (eventInfo) then
 			return eventInfo.overlay
 		end
@@ -126,15 +119,18 @@ end
 
 function RSEventDB.IsInternalEventMultiZone(eventID)
 	local eventInfo = RSEventDB.GetInternalEventInfo(eventID)
+
 	return eventInfo and type(eventInfo.zoneID) == "table"
 end
 
 function RSEventDB.IsInternalEventMonoZone(eventID)
 	local eventInfo = RSEventDB.GetInternalEventInfo(eventID)
+
 	return eventInfo and type(eventInfo.zoneID) ~= "table"
 end
 
 function RSEventDB.IsInternalEventInMap(eventID, mapID)
+
 	if (eventID and mapID) then
 		if (RSEventDB.IsInternalEventMultiZone(eventID)) then
 			for internalMapID, internalEventInfo in pairs(RSEventDB.GetInternalEventInfo(eventID).zoneID) do
@@ -144,6 +140,7 @@ function RSEventDB.IsInternalEventInMap(eventID, mapID)
 			end
 		elseif (RSEventDB.IsInternalEventMonoZone(eventID)) then
 			local eventInfo = RSEventDB.GetInternalEventInfo(eventID)
+
 			if (eventInfo.zoneID == mapID and (not eventInfo.artID or RSUtils.Contains(eventInfo.artID, C_Map.GetMapArtID(mapID)))) then
 				return true;
 			end
@@ -154,33 +151,34 @@ function RSEventDB.IsInternalEventInMap(eventID, mapID)
 end
 
 function RSEventDB.IsWorldMap(eventID)
+
 	if (eventID) then
 		local eventInfo = RSEventDB.GetInternalEventInfo(eventID)
+
 		return eventInfo and eventInfo.worldmap
 	end
 end
 
 function RSEventDB.IsDisabledEvent(eventID)
+
 	if (eventID) then
 		local eventInfo = RSEventDB.GetInternalEventInfo(eventID)
+
 		return eventInfo and eventInfo.event and not RSTimeUtils.IsHolidayEventActive(eventInfo.event)
 	end
-	
+
 	return false
 end
 
----============================================================================
--- Event quest IDs database
------ Stores Events hidden quest IDs
----============================================================================
-
 function RSEventDB.InitEventQuestIdFoundDB()
+
 	if (RSConstants.DEBUG_MODE and not private.dbglobal.event_quest_ids) then
 		private.dbglobal.event_quest_ids = {}
 	end
 end
 
 function RSEventDB.ResetEventQuestIdFoundDB()
+
 	if (private.dbglobal.event_quest_ids) then
 		if (RSConstants.DEBUG_MODE) then
 			private.dbglobal.event_quest_ids = {}
@@ -191,6 +189,7 @@ function RSEventDB.ResetEventQuestIdFoundDB()
 end
 
 function RSEventDB.SetEventQuestIdFound(eventID, questID)
+
 	if (eventID and questID) then
 		private.dbglobal.event_quest_ids[eventID] = { questID }
 		RSLogger:PrintDebugMessage(string.format("Evento [%s]. Calculado questID [%s]", eventID, questID))
@@ -198,6 +197,7 @@ function RSEventDB.SetEventQuestIdFound(eventID, questID)
 end
 
 function RSEventDB.GetEventQuestIdFound(eventID)
+
 	if (eventID and private.dbglobal.event_quest_ids[eventID]) then
 		return private.dbglobal.event_quest_ids[eventID]
 	end
@@ -206,17 +206,14 @@ function RSEventDB.GetEventQuestIdFound(eventID)
 end
 
 function RSEventDB.RemoveEventQuestIdFound(eventID)
+
 	if (eventID) then
 		private.dbglobal.event_quest_ids[eventID] = nil
 	end
 end
 
----============================================================================
--- Events names database
------ Stores names of events included with the addon
----============================================================================
-
 function RSEventDB.InitEventNamesDB()
+
 	if (not private.dbglobal.event_names) then
 		private.dbglobal.event_names = {}
 	end
@@ -231,23 +228,27 @@ function RSEventDB.GetAllEventNames()
 end
 
 function RSEventDB.SetEventName(eventID, name)
+
 	if (eventID and name) then
 		private.dbglobal.event_names[GetLocale()][eventID] = name
 	end
 end
 
 function RSEventDB.GetEventName(eventID)
+
 	if (eventID) then
 		if (private.dbglobal.event_names[GetLocale()][eventID]) then
 			return private.dbglobal.event_names[GetLocale()][eventID]
 		elseif (private.dbglobal.rare_names[GetLocale()][eventID]) then
 			local eventName = private.dbglobal.rare_names[GetLocale()][eventID]
 			RSEventDB.SetEventName(eventID, eventName)
+
 			return eventName
 		elseif (AL[string.format("EVENT_%s", eventID)] ~= string.format("EVENT_%s", eventID)) then
 			return AL[string.format("EVENT_%s", eventID)]
 		elseif (RSUtils.Contains(RSConstants.EVENTS_SCRAP_HEAP, eventID)) then
 			private.dbglobal.object_names[GetLocale()][eventID] = AL["EVENTS_SCRAP_HEAP"]
+
 			return AL["EVENTS_SCRAP_HEAP"]
 		end
 	end
@@ -258,17 +259,18 @@ end
 function RSEventDB.GetActiveEventIDsWithNamesByMapID(mapID, includeSubmaps)
 	local eventIDs = RSEventDB.GetEventIDsByMapID(mapID, includeSubmaps)
 	local eventIDsWithNames = nil
-	
+
 	if (RSUtils.GetTableLength(eventIDs) > 0) then
 		eventIDsWithNames = {}
+
 		for _, eventID in ipairs(eventIDs) do
 			local eventInfo = RSEventDB.GetInternalEventInfo(eventID)
+
 			if (eventInfo and eventInfo.prof and not RSProfessionDB.HasPlayerProfession(eventInfo.prof)) then
-				-- Wrong profession
 			elseif (RSEventDB.IsDisabledEvent(eventID)) then
-				-- World event disabled
 			else
 				local eventName = RSEventDB.GetEventName(eventID)
+
 				if (eventName) then
 					eventIDsWithNames[eventID] = string.format("%s (%s)", eventName, eventID)
 				else
@@ -276,9 +278,9 @@ function RSEventDB.GetActiveEventIDsWithNamesByMapID(mapID, includeSubmaps)
 				end
 			end
 		end
-		
+
 		return eventIDsWithNames
 	end
-	
+
 	return eventIDsWithNames
 end

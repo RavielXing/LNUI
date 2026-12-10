@@ -1,5 +1,5 @@
-
 function GetKSLStyle1ArrowButtonState(button)
+
 	if button:IsEnabled() then
 		if button:IsDownOver() then
 			return "common-dropdown-a-button-pressedhover";
@@ -13,11 +13,12 @@ function GetKSLStyle1ArrowButtonState(button)
 			return "common-dropdown-a-button";
 		end
 	end
+
 	return "common-dropdown-a-button-disabled";
 end
 
-
 function GetKSLStyle1ArrowButtonShadowlessState(button)
+
 	if button:IsEnabled() then
 		if button:IsDownOver() then
 			return "common-dropdown-a-button-pressedhover-shadowless";
@@ -31,6 +32,7 @@ function GetKSLStyle1ArrowButtonShadowlessState(button)
 			return "common-dropdown-a-button-shadowless";
 		end
 	end
+
 	return "common-dropdown-a-button-disabled-shadowless";
 end
 
@@ -40,11 +42,13 @@ end
 
 function KSLStyle1ArrowDropdownMixin:OnButtonStateChanged()
 	local atlas = nil;
+
 	if self.hasShadow then
 		atlas = GetKSLStyle1ArrowButtonState(self);
 	else
 		atlas = GetKSLStyle1ArrowButtonShadowlessState(self);
 	end
+
 	self.Arrow:SetAtlas(atlas, TextureKitConstants.UseAtlasSize);
 end
 
@@ -53,18 +57,16 @@ KSLMenuStyle1Mixin = CreateFromMixins(KSLMenuStyleMixin);
 function KSLMenuStyle1Mixin:Generate()
 	local background = self:AttachTexture();
 	background:SetAtlas("common-dropdown-bg");
-
 	local x, y = 10, 3;
 	background:SetPoint("TOPLEFT", -x, y);
 	background:SetPoint("BOTTOMRIGHT", x, -y);
 	background:SetAlpha(.925);
 end
-
 do
-	local inset = 
+	local inset =
 	{
-		left = 8, 
-		top = 8, 
+		left = 8,
+		top = 8,
 		right = 8,
 		bottom = 15,
 	};
@@ -73,12 +75,11 @@ do
 		return inset;
 	end
 end
-
 do
-	local padding = 
+	local padding =
 	{
-		width = 20, 
-		height = 0, 
+		width = 20,
+		height = 0,
 	};
 
 	function KSLMenuStyle1Mixin:GetChildExtentPadding()

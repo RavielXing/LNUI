@@ -1,19 +1,12 @@
 local _, Core = ...
-
 local error, rawget, setmetatable = error, rawget, setmetatable
 local table_insert, table_sort, type = table.insert, table.sort, type
-
 local Hidden = Core._Hidden
-
 local Layers = Core.TypeConfig.Default
-
 local STR_SQUARE = "Square"
-
 local AddedSkins, CoreSkins = {}, {}
 local Skins, SkinList, SkinOrder = {}, {}, {}
-
 local Prototype
-
 local UniqueKeys = {
 	API_VERSION = true,
 	Author = true,
@@ -22,15 +15,16 @@ local UniqueKeys = {
 }
 
 local function GetShape(Shape)
+
 	if type(Shape) ~= "string" then
 		Shape = STR_SQUARE
 	end
+
 	return Shape
 end
 
 local function SortSkins()
 	table_sort(AddedSkins)
-
 	local c = #CoreSkins
 
 	for k, v in ipairs(AddedSkins) do
@@ -52,33 +46,26 @@ local function UpdateSubSkins(Skin)
 	end
 
 	local border = Skin.Border
-
 	if type(border) ~= "table" then border = nil end
-
 	local debuff = border and border.Debuff
 	local enchant = border and border.Enchant
 	local item = border and border.Item
-
 	Skin.DebuffBorder = Skin.DebuffBorder or debuff or border
 	Skin.EnchantBorder = Skin.EnchantBorder or enchant or border
 	Skin.IconBorder = Skin.IconBorder or item or border
-
 	Skin.ChargeCooldown = Skin.ChargeCooldown or Skin.Cooldown
 	Skin.CooldownLoC = Skin.CooldownLoC or Skin.Cooldown
 end
 
 local function AddSkin(SkinID, SkinData, IsCore, IsBase)
 	UpdateSubSkins(SkinData)
-
 	SkinData.SkinID = SkinID
 
 	if not IsBase then
-
 		local Template = SkinData.Template
 
 		if Template then
 			setmetatable(SkinData, {__index = Skins[Template]})
-
 		else
 			for Key in pairs(UniqueKeys) do
 				if SkinData[Key] == nil then
@@ -102,15 +89,12 @@ local function AddSkin(SkinID, SkinData, IsCore, IsBase)
 
 			if sType == "string" then
 				SkinData[Layer] = SkinData[Skin]
-
 			elseif Info.Hide then
 				SkinData[Layer] = Hidden
-
 			elseif (sType == "table") then
 				if Skin.Hide then
 					SkinData[Layer] = (Info.CanHide and Hidden) or nil
 				end
-
 			elseif Skin ~= nil then
 				SkinData[Layer] = nil
 			end
@@ -136,7 +120,6 @@ Core.AddSkin = AddSkin
 Core.Skins = Skins
 Core.SkinList = SkinList
 Core.SkinOrder = SkinOrder
-
 local API = Core.API
 
 function API:AddSkin(SkinID, SkinData)
@@ -146,6 +129,7 @@ function API:AddSkin(SkinID, SkinData)
 		if Debug then
 			error("Bad argument to API method 'AddSkin'. 'SkinID' must be a string.", 2)
 		end
+
 		return
 	end
 
@@ -155,6 +139,7 @@ function API:AddSkin(SkinID, SkinData)
 		if Debug then
 			error("Bad argument to API method 'AddSkin'. 'SkinData' must be a table.", 2)
 		end
+
 		return
 	end
 
@@ -165,6 +150,7 @@ function API:AddSkin(SkinID, SkinData)
 			if Debug then
 				error(("Invalid template reference by skin '%s'. 'Template' must be a string."):format(SkinID), 2)
 			end
+
 			return
 		end
 
@@ -174,6 +160,7 @@ function API:AddSkin(SkinID, SkinData)
 			if Debug then
 				error(("Invalid template reference by skin '%s'. Template '%s' does not exist or is not a table."):format(SkinID, Template), 2)
 			end
+
 			return
 		end
 	end

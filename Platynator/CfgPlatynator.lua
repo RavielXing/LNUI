@@ -5,7 +5,6 @@
     icon = [[Interface\AddOns\Platynator\Assets\logo.tga]],
     desc = LOCALE_zhCN and "多功能源生血条增强插件。" or "多功能源生血條增強插件。",
     pics = 1,
-
     {
         text = LOCALE_zhCN and "配置选项" or "配置選項",
         callback = function(cfg, v, loading)

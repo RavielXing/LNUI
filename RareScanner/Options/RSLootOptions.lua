@@ -1,35 +1,18 @@
------------------------------------------------------------------------
--- AddOn namespace.
------------------------------------------------------------------------
 local ADDON_NAME, private = ...
-
 local LibStub = _G.LibStub
 local RareScanner = LibStub("AceAddon-3.0"):GetAddon("RareScanner")
 local AL = LibStub("AceLocale-3.0"):GetLocale("RareScanner", false)
 local LibDialog = LibStub("LibDialog-1.0RS")
-
 local RSLootOptions = private.NewLib("RareScannerLootOptions")
-
--- RareScanner database libraries
 local RSConfigDB = private.ImportLib("RareScannerConfigDB")
 local RSGeneralDB = private.ImportLib("RareScannerGeneralDB")
 local RSCollectionsDB  = private.ImportLib("RareScannerCollectionsDB")
-
--- RareScanner internal libraries
 local RSConstants = private.ImportLib("RareScannerConstants")
 local RSUtils = private.ImportLib("RareScannerUtils")
 local RSLogger = private.ImportLib("RareScannerLogger")
-
--- RareScanner service libraries
 local RSMinimap = private.ImportLib("RareScannerMinimap")
 local RSMap = private.ImportLib("RareScannerMap")
-
 local options
-
------------------------------------------------------------------------
--- Item qualities
------------------------------------------------------------------------
-
 private.ITEM_QUALITY = {
 	[Enum.ItemQuality.Poor] = ITEM_QUALITY0_DESC,
 	[Enum.ItemQuality.Common] = ITEM_QUALITY1_DESC,
@@ -41,9 +24,9 @@ private.ITEM_QUALITY = {
 	[Enum.ItemQuality.Heirloom] = ITEM_QUALITY7_DESC,
 }
 
--- Same qualities with the color of each one (used by the dropdowns)
 local function GetColoredItemQualities()
 	local qualities = {}
+
 	for quality, name in pairs(private.ITEM_QUALITY) do
 		qualities[quality] = ITEM_QUALITY_COLORS[quality].color:WrapTextInColorCode(name)
 	end
@@ -51,63 +34,50 @@ local function GetColoredItemQualities()
 	return qualities
 end
 
------------------------------------------------------------------------
--- Item classes
------------------------------------------------------------------------
-
-local SPEAR_ID = 17 --CHECK (none uses it)
-
+local SPEAR_ID = 17
 private.ITEM_CLASSES = {
-	[Enum.ItemClass.Consumable] = { 0, 1, 2, 3, 5, 7, 8, 9 }, --consumables
-	[Enum.ItemClass.Container] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 }, --bags
-	[Enum.ItemClass.Weapon] = { Enum.ItemWeaponSubclass.Axe1H, Enum.ItemWeaponSubclass.Axe2H, Enum.ItemWeaponSubclass.Bows, Enum.ItemWeaponSubclass.Guns, Enum.ItemWeaponSubclass.Mace1H, Enum.ItemWeaponSubclass.Mace2H, Enum.ItemWeaponSubclass.Polearm, Enum.ItemWeaponSubclass.Sword1H, Enum.ItemWeaponSubclass.Sword2H, Enum.ItemWeaponSubclass.Warglaive, Enum.ItemWeaponSubclass.Staff, Enum.ItemWeaponSubclass.Bearclaw, Enum.ItemWeaponSubclass.Catclaw, Enum.ItemWeaponSubclass.Unarmed, Enum.ItemWeaponSubclass.Generic, Enum.ItemWeaponSubclass.Dagger, Enum.ItemWeaponSubclass.Thrown, SPEAR_ID, Enum.ItemWeaponSubclass.Crossbow, Enum.ItemWeaponSubclass.Wand, Enum.ItemWeaponSubclass.Fishingpole }, --weapons
-	[Enum.ItemClass.Gem] = { Enum.ItemGemSubclass.Intellect, Enum.ItemGemSubclass.Agility, Enum.ItemGemSubclass.Strength, Enum.ItemGemSubclass.Stamina, Enum.ItemGemSubclass.Spirit, Enum.ItemGemSubclass.Criticalstrike, Enum.ItemGemSubclass.Mastery, Enum.ItemGemSubclass.Haste, Enum.ItemGemSubclass.Versatility, 9, Enum.ItemGemSubclass.Multiplestats, Enum.ItemGemSubclass.Artifactrelic }, --gemes
-	[Enum.ItemClass.Armor] = { Enum.ItemArmorSubclass.Generic, Enum.ItemArmorSubclass.Cloth, Enum.ItemArmorSubclass.Leather, Enum.ItemArmorSubclass.Mail, Enum.ItemArmorSubclass.Plate, Enum.ItemArmorSubclass.Cosmetic, Enum.ItemArmorSubclass.Shield, Enum.ItemArmorSubclass.Libram, Enum.ItemArmorSubclass.Idol, Enum.ItemArmorSubclass.Totem, Enum.ItemArmorSubclass.Sigil, Enum.ItemArmorSubclass.Relic }, --armor
-	[Enum.ItemClass.Reagent] = { 0, 1 }, --consumable
-	[Enum.ItemClass.Projectile] = { 2, 3 }, --projectile
-	[Enum.ItemClass.Tradegoods] = { 1, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 16 }, --tradeables
-	[Enum.ItemClass.ItemEnhancement] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14 }, --object improvements
-	[Enum.ItemClass.Recipe] = { Enum.ItemRecipeSubclass.Book, Enum.ItemRecipeSubclass.Leatherworking, Enum.ItemRecipeSubclass.Tailoring, Enum.ItemRecipeSubclass.Engineering, Enum.ItemRecipeSubclass.Blacksmithing, Enum.ItemRecipeSubclass.Cooking, Enum.ItemRecipeSubclass.Alchemy, Enum.ItemRecipeSubclass.FirstAid, Enum.ItemRecipeSubclass.Enchanting, Enum.ItemRecipeSubclass.Fishing, Enum.ItemRecipeSubclass.Jewelcrafting, Enum.ItemRecipeSubclass.Inscription }, --recipes
-	-- [10] = { }, --money (obsolete)
-	-- [Enum.ItemClass.Quiver] = { 0 }, --quiver  (obsolete)
-	[Enum.ItemClass.Questitem] = { 0 }, --quests
-	[Enum.ItemClass.Key] = { 0, 1 }, --keys
-	-- [14] = { }, --permanent (obsolete)
-	[Enum.ItemClass.Miscellaneous] = { Enum.ItemMiscellaneousSubclass.Junk, Enum.ItemMiscellaneousSubclass.Reagent, Enum.ItemMiscellaneousSubclass.CompanionPet, Enum.ItemMiscellaneousSubclass.Holiday, Enum.ItemMiscellaneousSubclass.Other, Enum.ItemMiscellaneousSubclass.Mount }, --miscellaneous
-	--[Enum.ItemClass.Glyph] = { 0 }, --glyphs
-	[Enum.ItemClass.Battlepet] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 }, --battle pets
-	--[Enum.ItemClass.WowToken] = { 0 }, --wow token
+	[Enum.ItemClass.Consumable] = { 0, 1, 2, 3, 5, 7, 8, 9 },
+	[Enum.ItemClass.Container] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 },
+	[Enum.ItemClass.Weapon] = { Enum.ItemWeaponSubclass.Axe1H, Enum.ItemWeaponSubclass.Axe2H, Enum.ItemWeaponSubclass.Bows, Enum.ItemWeaponSubclass.Guns, Enum.ItemWeaponSubclass.Mace1H, Enum.ItemWeaponSubclass.Mace2H, Enum.ItemWeaponSubclass.Polearm, Enum.ItemWeaponSubclass.Sword1H, Enum.ItemWeaponSubclass.Sword2H, Enum.ItemWeaponSubclass.Warglaive, Enum.ItemWeaponSubclass.Staff, Enum.ItemWeaponSubclass.Bearclaw, Enum.ItemWeaponSubclass.Catclaw, Enum.ItemWeaponSubclass.Unarmed, Enum.ItemWeaponSubclass.Generic, Enum.ItemWeaponSubclass.Dagger, Enum.ItemWeaponSubclass.Thrown, SPEAR_ID, Enum.ItemWeaponSubclass.Crossbow, Enum.ItemWeaponSubclass.Wand, Enum.ItemWeaponSubclass.Fishingpole },
+	[Enum.ItemClass.Gem] = { Enum.ItemGemSubclass.Intellect, Enum.ItemGemSubclass.Agility, Enum.ItemGemSubclass.Strength, Enum.ItemGemSubclass.Stamina, Enum.ItemGemSubclass.Spirit, Enum.ItemGemSubclass.Criticalstrike, Enum.ItemGemSubclass.Mastery, Enum.ItemGemSubclass.Haste, Enum.ItemGemSubclass.Versatility, 9, Enum.ItemGemSubclass.Multiplestats, Enum.ItemGemSubclass.Artifactrelic },
+	[Enum.ItemClass.Armor] = { Enum.ItemArmorSubclass.Generic, Enum.ItemArmorSubclass.Cloth, Enum.ItemArmorSubclass.Leather, Enum.ItemArmorSubclass.Mail, Enum.ItemArmorSubclass.Plate, Enum.ItemArmorSubclass.Cosmetic, Enum.ItemArmorSubclass.Shield, Enum.ItemArmorSubclass.Libram, Enum.ItemArmorSubclass.Idol, Enum.ItemArmorSubclass.Totem, Enum.ItemArmorSubclass.Sigil, Enum.ItemArmorSubclass.Relic },
+	[Enum.ItemClass.Reagent] = { 0, 1 },
+	[Enum.ItemClass.Projectile] = { 2, 3 },
+	[Enum.ItemClass.Tradegoods] = { 1, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 16 },
+	[Enum.ItemClass.ItemEnhancement] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14 },
+	[Enum.ItemClass.Recipe] = { Enum.ItemRecipeSubclass.Book, Enum.ItemRecipeSubclass.Leatherworking, Enum.ItemRecipeSubclass.Tailoring, Enum.ItemRecipeSubclass.Engineering, Enum.ItemRecipeSubclass.Blacksmithing, Enum.ItemRecipeSubclass.Cooking, Enum.ItemRecipeSubclass.Alchemy, Enum.ItemRecipeSubclass.FirstAid, Enum.ItemRecipeSubclass.Enchanting, Enum.ItemRecipeSubclass.Fishing, Enum.ItemRecipeSubclass.Jewelcrafting, Enum.ItemRecipeSubclass.Inscription },
+	[Enum.ItemClass.Questitem] = { 0 },
+	[Enum.ItemClass.Key] = { 0, 1 },
+	[Enum.ItemClass.Miscellaneous] = { Enum.ItemMiscellaneousSubclass.Junk, Enum.ItemMiscellaneousSubclass.Reagent, Enum.ItemMiscellaneousSubclass.CompanionPet, Enum.ItemMiscellaneousSubclass.Holiday, Enum.ItemMiscellaneousSubclass.Other, Enum.ItemMiscellaneousSubclass.Mount },
+	[Enum.ItemClass.Battlepet] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 },
 }
-
------------------------------------------------------------------------
--- Functions
------------------------------------------------------------------------
-
 local main_categories
 
 local function GetMainCategories()
+
 	if (not main_categories) then
 		main_categories = {}
-		
+
 		for k, v in pairs(private.ITEM_CLASSES) do
 			main_categories[k] = C_Item.GetItemClassInfo(k)
 		end
 	end
-	
+
 	return main_categories
 end
 
 local function LoadSubcategoryCombo(mainClassID)
 	options.args.filters.args.category_filters.args.lootFilters.values = {}
+
 	for _, subcategoryID in ipairs(private.ITEM_CLASSES[mainClassID]) do
 		options.args.filters.args.category_filters.args.lootFilters.values[subcategoryID] = C_Item.GetItemSubClassInfo(mainClassID, subcategoryID)
 	end
 end
 
--- Drop chance inputs: empty means no limit, otherwise a number between 0 and 100 (dot or comma as decimal separator)
 local CHANCE_PATTERN = "^%d*[%.,]?%d*$"
 
 local function ParseChance(value)
+
 	if (not value or value == "") then
 		return nil
 	end
@@ -119,13 +89,14 @@ local function GetChanceText(chance)
 	return chance and tostring(chance) or ""
 end
 
--- Returns true if valid, or the error message to show
 local function ValidateChance(value, otherChance, isMin)
+
 	if (value == "") then
 		return true
 	end
 
 	local chance = ParseChance(value)
+
 	if (not chance or chance < 0 or chance > 100) then
 		return AL["LOOT_FILTER_CHANCE_RANGE_ERROR"]
 	end
@@ -141,19 +112,20 @@ local function ValidateChance(value, otherChance, isMin)
 	return true
 end
 
--- Items filtered individually (from the explorer, the tooltips or this panel) matching the search
 local function GetFilteredItems()
 	local items = {}
 	local search = private.loot_individual_filter_input
+
 	for itemID, _ in pairs(RSConfigDB.GetAllFilteredItems()) do
 		local itemName, itemLink, _, _, _, _, _, _, _, icon = C_Item.GetItemInfo(itemID)
+
 		if (itemLink) then
 			if (not search or search == "" or RSUtils.Contains(itemName, search)) then
 				items[itemID] = string.format("|T%s:16|t %s", icon or 134400, itemLink)
 			end
 		else
-			-- Not cached yet, it will be shown the next time the panel is refreshed
 			C_Item.RequestLoadItemDataByID(itemID)
+
 			if (not search or search == "") then
 				items[itemID] = string.format("[%s]", itemID)
 			end
@@ -163,19 +135,14 @@ local function GetFilteredItems()
 	return items
 end
 
------------------------------------------------------------------------
--- Options tab: Display
------------------------------------------------------------------------
-
 local customLine = "custom_%s_line"
 
-function RSLootOptions.GetLootOptions()	
+function RSLootOptions.GetLootOptions()
 	local customItemsPosition = 10
-	
+
 	if (not options) then
 		private.loot_toggle_all = true
 		private.loot_main_category_ID = nil
-		
 		options = {
 			type = "group",
 			name = AL["LOOT_OPTIONS"],
@@ -191,6 +158,7 @@ function RSLootOptions.GetLootOptions()
 					set = function(_, value)
 						RSConfigDB.SetDisplayingLootBar(value)
 					end,
+
 					width = "full",
 				},
 				display_options = {
@@ -210,6 +178,7 @@ function RSLootOptions.GetLootOptions()
 							set = function(_, value)
 								RSConfigDB:SetLootTooltipPosition(value)
 							end,
+
 							width = "double",
 							disabled = function() return (not RSConfigDB.IsDisplayingLootBar() and not RSConfigDB.IsShowingLootOnWorldMap()) end,
 						},
@@ -227,6 +196,7 @@ function RSLootOptions.GetLootOptions()
 							set = function(_, value)
 								RSConfigDB.SetLootOrder(value)
 							end,
+
 							width = "double",
 							disabled = function() return (not RSConfigDB.IsDisplayingLootBar() and not RSConfigDB.IsShowingLootOnWorldMap()) end,
 						},
@@ -243,6 +213,7 @@ function RSLootOptions.GetLootOptions()
 							set = function(_, value)
 								RSConfigDB.SetMaxNumItemsToShow(value)
 							end,
+
 							width = "full",
 							disabled = function() return (not RSConfigDB.IsDisplayingLootBar() and not RSConfigDB.IsShowingLootOnWorldMap()) end,
 						},
@@ -259,6 +230,7 @@ function RSLootOptions.GetLootOptions()
 							set = function(_, value)
 								RSConfigDB.SetNumItemsPerRow(value)
 							end,
+
 							width = "full",
 							disabled = function() return (not RSConfigDB.IsDisplayingLootBar() and not RSConfigDB.IsShowingLootOnWorldMap()) end,
 						}
@@ -280,6 +252,7 @@ function RSLootOptions.GetLootOptions()
 							set = function(_, value)
 								RSConfigDB.SetShowingLootTooltipsCommands(value)
 							end,
+
 							width = "full",
 							disabled = function() return (not RSConfigDB.IsDisplayingLootBar() and not RSConfigDB.IsShowingLootOnWorldMap()) end,
 						},
@@ -292,6 +265,7 @@ function RSLootOptions.GetLootOptions()
 							set = function(_, value)
 								RSConfigDB.SetShowingCovenantRequirement(value)
 							end,
+
 							width = "full",
 							disabled = function() return (not RSConfigDB.IsDisplayingLootBar() and not RSConfigDB.IsShowingLootOnWorldMap()) end,
 						},
@@ -304,6 +278,7 @@ function RSLootOptions.GetLootOptions()
 							set = function(_, value)
 								RSConfigDB.SetShowingLootCanimogitTooltip(value)
 							end,
+
 							width = "full",
 							disabled = function() return (not CanIMogIt or (not RSConfigDB.IsDisplayingLootBar() and not RSConfigDB.IsShowingLootOnWorldMap())) end,
 						},
@@ -316,6 +291,7 @@ function RSLootOptions.GetLootOptions()
 							set = function(_, value)
 								RSConfigDB.SetShowingLootTSMTooltip(value)
 							end,
+
 							width = "full",
 							disabled = function() return (not TSM_APITSM_API or not TSM_API.GetCustomPriceValue or (not RSConfigDB.IsDisplayingLootBar() and not RSConfigDB.IsShowingLootOnWorldMap())) end,
 						}
@@ -346,12 +322,14 @@ function RSLootOptions.GetLootOptions()
 							desc = AL["LOOT_EXPLORER_FILTER_DESC"],
 							get = function() return RSConfigDB.IsFilteringByExplorerResults() end,
 							set = function(_, value)
+
 								if (value and RSUtils.GetTableLength(RSCollectionsDB.GetAllEntitiesCollectionsLoot()) == 0) then
 									LibDialog:Spawn(RSConstants.EXPLORER_SCAN_NOT_DONE)
 								else
 									RSConfigDB.SetFilteringByExplorerResults(value)
 								end
 							end,
+
 							width = "full"
 						},
 						show_mounts = {
@@ -363,6 +341,7 @@ function RSLootOptions.GetLootOptions()
 							set = function(_, value)
 								RSConfigDB.SetShowingMissingMounts(value)
 							end,
+
 							width = "full",
 							disabled = function() return (not RSConfigDB.IsFilteringByExplorerResults()) end,
 						},
@@ -375,6 +354,7 @@ function RSLootOptions.GetLootOptions()
 							set = function(_, value)
 								RSConfigDB.SetShowingMissingPets(value)
 							end,
+
 							width = "full",
 							disabled = function() return (not RSConfigDB.IsFilteringByExplorerResults()) end,
 						},
@@ -387,6 +367,7 @@ function RSLootOptions.GetLootOptions()
 							set = function(_, value)
 								RSConfigDB.SetShowingMissingToys(value)
 							end,
+
 							width = "full",
 							disabled = function() return (not RSConfigDB.IsFilteringByExplorerResults()) end,
 						},
@@ -398,10 +379,12 @@ function RSLootOptions.GetLootOptions()
 							get = function() return RSConfigDB.IsShowingMissingAppearances() end,
 							set = function(_, value)
 								RSConfigDB.SetShowingMissingAppearances(value)
+
 								if (not value) then
 									RSConfigDB.SetShowingMissingClassAppearances(value)
 								end
 							end,
+
 							width = "full",
 							disabled = function() return (not RSConfigDB.IsFilteringByExplorerResults()) end,
 						},
@@ -414,6 +397,7 @@ function RSLootOptions.GetLootOptions()
 							set = function(_, value)
 								RSConfigDB.SetShowingMissingClassAppearances(value)
 							end,
+
 							width = "full",
 							disabled = function() return (not RSConfigDB.IsFilteringByExplorerResults() or not RSConfigDB.IsShowingMissingAppearances()) end,
 						},
@@ -426,6 +410,7 @@ function RSLootOptions.GetLootOptions()
 							set = function(_, value)
 								RSConfigDB.SetShowingMissingDrakewatcher(value)
 							end,
+
 							width = "full",
 							disabled = function() return (not RSConfigDB.IsFilteringByExplorerResults()) end,
 						},
@@ -438,6 +423,7 @@ function RSLootOptions.GetLootOptions()
 							set = function(_, value)
 								RSConfigDB.SetShowingMissingDecors(value)
 							end,
+
 							width = "full",
 							disabled = function() return (not RSConfigDB.IsFilteringByExplorerResults()) end,
 						},
@@ -446,9 +432,10 @@ function RSLootOptions.GetLootOptions()
 							name = AL["LOOT_EXPLORER_OPEN"],
 							desc = AL["LOOT_EXPLORER_OPEN"],
 							type = "execute",
-							func = function() 
+							func = function()
 								RSExplorerFrame:Show()
 							end,
+
 							width = "normal",
 						},
 						separator_reset = {
@@ -461,10 +448,11 @@ function RSLootOptions.GetLootOptions()
 							name = AL["LOOT_RESET"],
 							desc = AL["LOOT_RESET_DESC"],
 							type = "execute",
-							func = function() 
-								RSConfigDB.ResetLootFilters() 
+							func = function()
+								RSConfigDB.ResetLootFilters()
 								RSLogger:PrintMessage(AL["LOOT_RESET_DONE"])
 							end,
+
 							width = "normal",
 						},
 						category_filters = {
@@ -481,20 +469,20 @@ function RSLootOptions.GetLootOptions()
 									desc = AL["LOOT_MAIN_CATEGORY"],
 									values = GetMainCategories(),
 									get = function(_, key)
-										-- initialize
+
 										if (not private.loot_main_category_ID) then
 											private.loot_main_category_ID = 0
 											LoadSubcategoryCombo(private.loot_main_category_ID)
 										end
-		
+
 										return private.loot_main_category_ID
 									end,
+
 									set = function(_, key, value)
 										private.loot_main_category_ID = key
-		
-										-- load subcategory combo
 										LoadSubcategoryCombo(key)
 									end,
+
 									width = "normal",
 									disabled = function() return (not RSConfigDB.IsDisplayingLootBar() and not RSConfigDB.IsShowingLootOnWorldMap()) end,
 								},
@@ -509,16 +497,18 @@ function RSLootOptions.GetLootOptions()
 									desc = AL["TOGGLE_FILTERS_DESC"],
 									type = "execute",
 									func = function()
+
 										if (private.loot_toggle_all) then
 											private.loot_toggle_all = false
 										else
 											private.loot_toggle_all = true
 										end
-		
+
 										for k, _ in pairs(options.args.filters.args.category_filters.args.lootFilters.values) do
 											RSConfigDB.SetLootFilterByCategory(private.loot_main_category_ID, k, private.loot_toggle_all)
 										end
 									end,
+
 									width = "full",
 									disabled = function() return (not RSConfigDB.IsDisplayingLootBar() and not RSConfigDB.IsShowingLootOnWorldMap()) end,
 								},
@@ -533,6 +523,7 @@ function RSLootOptions.GetLootOptions()
 										RSLogger:PrintDebugMessage(string.format("Cambiando el valor de ClassID [%s], SubClassID [%s]", private.loot_main_category_ID, key))
 										RSConfigDB.SetLootFilterByCategory(private.loot_main_category_ID, key, value);
 									end,
+
 									disabled = function() return (not RSConfigDB.IsDisplayingLootBar() and not RSConfigDB.IsShowingLootOnWorldMap()) end,
 								}
 							},
@@ -554,6 +545,7 @@ function RSLootOptions.GetLootOptions()
 									set = function(_, value)
 										private.loot_individual_filter_input = value
 									end,
+
 									width = "full",
 									disabled = function() return (not RSConfigDB.IsDisplayingLootBar() and not RSConfigDB.IsShowingLootOnWorldMap()) end,
 								},
@@ -567,6 +559,7 @@ function RSLootOptions.GetLootOptions()
 									set = function(_, itemID, value)
 										RSConfigDB.SetItemFiltered(itemID, value)
 									end,
+
 									disabled = function() return (not RSConfigDB.IsDisplayingLootBar() and not RSConfigDB.IsShowingLootOnWorldMap()) end,
 								}
 							}
@@ -588,6 +581,7 @@ function RSLootOptions.GetLootOptions()
 									set = function(_, value)
 										RSConfigDB.SetLootFilterMinQuality(value)
 									end,
+
 									width = "double",
 									disabled = function() return (not RSConfigDB.IsDisplayingLootBar() and not RSConfigDB.IsShowingLootOnWorldMap()) end,
 								},
@@ -600,6 +594,7 @@ function RSLootOptions.GetLootOptions()
 									set = function(_, value)
 										RSConfigDB.SetFilteringLootByNotEquipableItems(value)
 									end,
+
 									width = "full",
 									disabled = function() return (not RSConfigDB.IsDisplayingLootBar() and not RSConfigDB.IsShowingLootOnWorldMap()) end,
 								},
@@ -612,6 +607,7 @@ function RSLootOptions.GetLootOptions()
 									set = function(_, value)
 										RSConfigDB.SetFilteringLootByNotUsable(value)
 									end,
+
 									width = "full",
 									disabled = function() return (not RSConfigDB.IsDisplayingLootBar() and not RSConfigDB.IsShowingLootOnWorldMap()) end,
 								},
@@ -624,6 +620,7 @@ function RSLootOptions.GetLootOptions()
 									set = function(_, value)
 										RSConfigDB.SetFilteringAnimaItems(value)
 									end,
+
 									width = "full",
 									disabled = function() return (not RSConfigDB.IsDisplayingLootBar() and not RSConfigDB.IsShowingLootOnWorldMap()) end,
 								},
@@ -636,6 +633,7 @@ function RSLootOptions.GetLootOptions()
 									set = function(_, value)
 										RSConfigDB.SetFilteringConduitItems(value)
 									end,
+
 									width = "full",
 									disabled = function() return (not RSConfigDB.IsDisplayingLootBar() and not RSConfigDB.IsShowingLootOnWorldMap()) end,
 								},
@@ -651,6 +649,7 @@ function RSLootOptions.GetLootOptions()
 									set = function(_, value)
 										RSConfigDB.SetLootFilterMinChance(ParseChance(value))
 									end,
+
 									disabled = function() return (not RSConfigDB.IsDisplayingLootBar() and not RSConfigDB.IsShowingLootOnWorldMap()) end,
 								},
 								filterMaxChance = {
@@ -665,6 +664,7 @@ function RSLootOptions.GetLootOptions()
 									set = function(_, value)
 										RSConfigDB.SetLootFilterMaxChance(ParseChance(value))
 									end,
+
 									disabled = function() return (not RSConfigDB.IsDisplayingLootBar() and not RSConfigDB.IsShowingLootOnWorldMap()) end,
 								},
 							},
@@ -674,8 +674,7 @@ function RSLootOptions.GetLootOptions()
 			},
 		}
 	end
-		
-	-- Load custom item filters
+
 	for groupKey, groupName in pairs(RSCollectionsDB.GetItemGroups()) do
 		options.args.filters.args[string.format(customLine, groupKey)] = {
 			order = customItemsPosition,
@@ -686,11 +685,12 @@ function RSLootOptions.GetLootOptions()
 			set = function(_, value)
 				RSConfigDB.SetShowingCustomItems(groupKey, value)
 			end,
+
 			width = "full",
 			disabled = function() return (not RSConfigDB.IsFilteringByExplorerResults()) end,
 		}
 		customItemsPosition = customItemsPosition + 1
 	end
-	
+
 	return options
 end

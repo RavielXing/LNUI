@@ -1,9 +1,7 @@
 if select(2, UnitClass("player")) ~= "MAGE" then return end
-
 local _, addon = ...
 local IsSpellKnown = addon.IsSpellKnown
 local L = addon.L
-
 -- 部落：传送ID / 传送门ID
 local hordeSpells = {
     {tele = 3567,   portal = 11417},    -- 奥格瑞玛
@@ -24,7 +22,6 @@ local hordeSpells = {
     {tele = 446540, portal = 446534},   -- 多恩诺嘉尔
     {tele = 1259190, portal = 1259194}, -- 银月城
 }
-
 -- 联盟：传送ID / 传送门ID
 local allianceSpells = {
     {tele = 3561,   portal = 10059},    -- 暴风城
@@ -45,26 +42,20 @@ local allianceSpells = {
     {tele = 446540, portal = 446534},   -- 多恩诺嘉尔
     {tele = 1259190, portal = 1259194}, -- 银月城
 }
-
 local button = addon:CreateActionButton('MagePortal', '传送门', nil, nil, 'DUAL')
-
 local _scrollSnippet = [[
     local spell2 = self:GetAttribute('spell2List'..index)
     self:SetAttribute('spell2', spell2)
 ]]
-
 button:SetFlyProtect()
 local spellList = {}
 local spellList2 = {}
-
 local update = function()
     wipe(spellList)
     wipe(spellList2)
-
     local faction = UnitFactionGroup("player")
     local spellPairs = (faction == "Alliance") and allianceSpells or hordeSpells
     local knownPairs = {}
-
     -- 收集已学会的传送/传送门配对
     for _, pair in ipairs(spellPairs) do
         local teleId = pair.tele
@@ -76,6 +67,7 @@ local update = function()
             if knownPortalId and not IsSpellKnown(knownPortalId) then
                 knownPortalId = nil
             end
+
             table.insert(knownPairs, {
                 tele = teleId,
                 portal = knownPortalId or teleId
@@ -85,7 +77,6 @@ local update = function()
 
     -- 按传送ID降序排列，最新的传送（ID较大）排在前面
     table.sort(knownPairs, function(a, b) return a.tele > b.tele end)
-
     -- 构建左右键技能列表
     for _, pair in ipairs(knownPairs) do
         addon:BuildSpellList(spellList, pair.tele)

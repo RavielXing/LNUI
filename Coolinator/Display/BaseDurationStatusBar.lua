@@ -1,18 +1,13 @@
----@class addonTableCoolinator
 local addonTable = select(2, ...)
-
 local textsByKey = {
   Duration = "duration",
   Name = "name",
 }
-
 addonTable.Display.BaseDurationStatusBarMixin = {}
 
 function addonTable.Display.BaseDurationStatusBarMixin:OnLoad()
   self:SetIgnoringChildrenForBounds(true)
-
   self.statusBar = CreateFrame("StatusBar", nil, self)
-
   self.background = self.statusBar:CreateTexture(nil, "BACKGROUND")
   self.background:SetAllPoints(self.statusBar)
   self.borderWrapper = CreateFrame("Frame", nil, self)
@@ -21,17 +16,13 @@ function addonTable.Display.BaseDurationStatusBarMixin:OnLoad()
   self.border:SetPoint("CENTER", self.statusBar)
   self.borderMask = self.statusBar:CreateMaskTexture()
   self.borderMask:SetAllPoints(self.statusBar)
-
   self.Icon = self:CreateTexture(nil, "OVERLAY")
   self.Icon:SetSize(addonTable.Constants.nativeSize, addonTable.Constants.nativeSize)
   self.Icon:SetPoint("CENTER")
-
   addonTable.Display.GenerateTexts(self, textsByKey)
-
   self.DurationBinding = C_DurationUtil.CreateDurationTextBinding()
   self.DurationBinding:SetFontString(self.TextsContainer.Duration)
   self.DurationBinding:SetZeroDurationText("0")
-
   self.paddingH, self.paddingV = 0, 0
   self.sizingWidth, self.sizingHeight = 0, 0
 end
@@ -39,17 +30,14 @@ end
 function addonTable.Display.BaseDurationStatusBarMixin:Setup(details)
   self:SetCollapsesLayout(addonTable.Config.Get(addonTable.Config.Options.COMPRESS_LAYOUT))
   self.details = details
-
   self.rawWidth, self.rawHeight, self.borderWidth, self.borderHeight, self.lowerScale = addonTable.Display.ApplyStatusBar(details, self.statusBar, self.border, self.borderMask, self.background)
-
   self.borderWrapper:SetFrameLevel(self.statusBar:GetFrameLevel() + 2)
   self.TextsContainer:SetFrameLevel(self.statusBar:GetFrameLevel() + 4)
-
   addonTable.Display.ApplyTexts(self, details, textsByKey, details.scale)
-
   local format = "{}"
   local components = {}
   local display = self.details.texts.duration.display
+
   if #display == 2 then
     format = "{}/{}"
     components = {
@@ -68,6 +56,7 @@ function addonTable.Display.BaseDurationStatusBarMixin:Setup(details)
       formatter = addonTable.Display.GetDurationFormatter(self.details.texts.duration.showFractions),
     }}
   end
+
   self.DurationBinding:SetTextFormat(format, components)
 
   if details.icon then
@@ -86,6 +75,7 @@ function addonTable.Display.BaseDurationStatusBarMixin:ApplySize(width, height)
   self.sizingWidth, self.sizingHeight = sizing.rawWidth, sizing.rawHeight
   self.statusBar:SetSize(sizing.statusWidth * self.lowerScale, sizing.statusHeight * self.lowerScale)
   self.border:SetSize(sizing.borderWidth * self.lowerScale, sizing.borderHeight * self.lowerScale)
+
   if self.details.icon and sizing.iconSize > 0 then
     self.Icon:Show()
     self.Icon:SetSize(sizing.iconSize, sizing.iconSize)
@@ -96,6 +86,7 @@ function addonTable.Display.BaseDurationStatusBarMixin:ApplySize(width, height)
   self.Icon:ClearAllPoints()
   self.statusBar:ClearAllPoints()
   self.TextsContainer.Duration:ClearAllPoints()
+
   if self.details.icon then
     if self.details.layout == "horizontal" then
       self.Icon:SetPoint(self.details.icon.position == "left" and "LEFT" or "RIGHT")
@@ -107,6 +98,7 @@ function addonTable.Display.BaseDurationStatusBarMixin:ApplySize(width, height)
   else
       self.statusBar:SetPoint("CENTER")
   end
+
   addonTable.Display.SizeTextsForBar(self, self.details, textsByKey, self.details.scale)
 end
 

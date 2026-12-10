@@ -1,4 +1,3 @@
-
 local type = type
 local strfind = strfind
 local HideDropDownMenu = HideDropDownMenu
@@ -7,7 +6,6 @@ local UIDropDownMenu_AddButton = UIDropDownMenu_AddButton
 local GameTooltip = GameTooltip
 local NUM_GEARSET_ICONS_SHOWN = NUM_GEARSET_ICONS_SHOWN
 local _G = _G
-
 local _, addon = ...
 local L = addon.L
 local EMPANEL = PaperDollFrame.EquipmentManagerPane
@@ -55,6 +53,7 @@ local t_funcs_OnMenuBindSetToTalent = {
 	OnMenuBindSetToTalent3,
 	OnMenuBindSetToTalent4,
 }
+
 local function OnMenuShowHelm()
 	addon:ToggleShowHelm(curSetName)
 end
@@ -65,6 +64,7 @@ end
 
 function addon:SetMenuSet(setID)
 	local name, icon
+
 	if type(setID) ~= "number" then
 		setID = nil
 	else
@@ -84,6 +84,7 @@ function addon:SetMenuSet(setID)
 	end
 
 	curSetName, curSetIcon, curSetID = name, icon, setID
+
 	return name, icon, setID
 end
 
@@ -93,9 +94,12 @@ end
 
 local frame = CreateFrame("Button", "GearManagerExDropDownMenu", EMPANEL, "UIDropDownMenuTemplate")
 local lastOwner
+
 function addon:ToggleMenu(parent, point, relativeTo, relativePoint, xOffset, yOffset)
+
 	if not curSetName then
 		HideDropDownMenu(1)
+
 		return
 	end
 
@@ -112,6 +116,7 @@ function addon:ToggleMenu(parent, point, relativeTo, relativePoint, xOffset, yOf
 	end
 
 	ToggleDropDownMenu(nil, nil, frame)
+
 	return 1
 end
 
@@ -122,14 +127,17 @@ local function BuildMenu()
 	UIDropDownMenu_AddButton({ text = L["rename set"], disabled = not addon.activeSet or addon.activeSet ~= curSetName, func = OnMenuRenameSet, notCheckable = 1 })
 	UIDropDownMenu_AddButton({ text = L["put into bank"], disabled = not addon.bankOpened, func = OnMenuDepositSet, notCheckable = 1 })
 	UIDropDownMenu_AddButton({ text = L["take from bank"], disabled = not addon.bankOpened, func = OnMenuWithdrawSet, notCheckable = 1 })
+
 	if GetNumSpecializations() > 1 then
 		local numSpecs = GetNumSpecializations();
 		local sex = UnitSex("player");
+
 		for i = 1, numSpecs do
 			local _, name, description, icon = GetSpecializationInfo(i, false, false, nil, sex);
 			UIDropDownMenu_AddButton({ text = L["bind to"]..name, checked = C_EquipmentSet.GetEquipmentSetForSpec(i) == curSetID, func = t_funcs_OnMenuBindSetToTalent[i], isNotRadio = true })
 		end
 	end
+
 	UIDropDownMenu_AddButton({ text = CLOSE, notCheckable = 1 })
 end
 
@@ -138,44 +146,55 @@ function addon:BuildMenu()
 end
 
 function addon:BuildDewdropMenu(dewdrop)
+
 	if type(dewdrop) ~= "table" or type(dewdrop.AddLine) ~= "function" then
 		return
 	end
+
 	dewdrop:AddLine("text", curSetName, "isTitle", 1, "icon", curSetIcon)
 	dewdrop:AddLine("text", L["save set"], "disabled", addon.activeSet and addon.activeSet ~= curSetName, "func", OnMenuResaveSet)
 	dewdrop:AddLine("text", L["delete set"], "func", OnMenuDeleteSet)
 	dewdrop:AddLine("text", L["rename set"], "disabled", not addon.activeSet or addon.activeSet ~= curSetName, "func", OnMenuRenameSet)
 	dewdrop:AddLine("text", L["put into bank"], "disabled", not addon.bankOpened, "func", OnMenuDepositSet)
 	dewdrop:AddLine("text", L["take from bank"], "disabled", not addon.bankOpened, "func", OnMenuWithdrawSet)
+
 	if GetNumSpecializations() > 1 then
 		local numSpecs = GetNumSpecializations();
 		local sex = UnitSex("player");
+
 		for i = 1, numSpecs do
 			local _, name, description, icon = GetSpecializationInfo(i, false, false, nil, sex);
 			dewdrop:AddLine("text", L["bind to"]..name, "checked", C_EquipmentSet.GetEquipmentSetForSpec(i) == curSetID, "func", t_funcs_OnMenuBindSetToTalent[i])
 		end
 	end
+
 	dewdrop:AddLine("text", CLOSE)
 end
 
 UIDropDownMenu_Initialize(frame, BuildMenu, "MENU")
 
 local function GearSetButton_OnMouseDown(self, button)
+
 	if button == "RightButton" and type(self.setID) == "number" then
 		addon:SetMenuSet(self.setID)
 		addon:ToggleMenu(EMPANEL, "TOPLEFT", self, "BOTTOMLEFT", -4, -4)
 	end
+
 	GameTooltip:Hide()
 end
 
 local managerPaneShown
 EMPANEL:HookScript("OnShow", function(self)
+
 	if managerPaneShown then
 		return
 	end
+
 	managerPaneShown = 1
+
 	for i = 1, 20 do
 		local button = nil
+
 		if button then
 			button:HookScript("OnMouseDown", GearSetButton_OnMouseDown)
 		end

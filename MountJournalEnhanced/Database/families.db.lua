@@ -1,5 +1,4 @@
 local _, ADDON = ...
-
 ADDON.DB.Family = {
 ["Amphibian"] = {
 ["Crawgs"] = {

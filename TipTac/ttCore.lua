@@ -1,11 +1,9 @@
 local MOD_NAME = ...;
 local tt = CreateFrame("Frame", MOD_NAME, UIParent, BackdropTemplateMixin and "BackdropTemplate");
 tt:Hide();
-
 local LibDataBroker = LibStub:GetLibrary("LibDataBroker-1.1");
 local LibDBIcon = LibStub:GetLibrary("LibDBIcon-1.0");
 local LibFroznFunctions = LibStub:GetLibrary("LibFroznFunctions-1.0");
-
 local original_FormatNumber = LibFroznFunctions.FormatNumber
 
 function LibFroznFunctions:FormatNumber(number, abbreviate, numberIsSecretValue)
@@ -67,21 +65,15 @@ function LibFroznFunctions:FormatNumber(number, abbreviate, numberIsSecretValue)
 end
 
 local configDb, cfg;
-
 local TT_DefaultConfig = {
-
 	left = nil,
 	top = nil,
-
 	optionsLeft = nil,
 	optionsBottom = nil,
-
 	version_TipTac_Config = nil,
-
 	showMinimapIcon = true,
 	minimapConfig = {},
 	gttScale = 1,
-
 	showUnitTip = true,
 	showStatus = true,
 	showTargetedBy = true,
@@ -115,28 +107,22 @@ local TT_DefaultConfig = {
 	hideSpecializationAndClassText = true,
 	hideRightClickForFrameSettingsTextInUnitTip = true,
 	highlightTipTacDeveloper = true,
-
 	enableColorName = true,
 	colorName = { HIGHLIGHT_FONT_COLOR:GetRGBA() },
 	colorNameByReaction = true,
 	colorNameByClass = true,--lnui
-
 	colorGuild = { 0, 0.5, 0.8, 1 },
 	colorSameGuild = { 1, 0.2, 1, 1 },
 	colorGuildByReaction = true,
-
 	colorRace = { HIGHLIGHT_FONT_COLOR:GetRGBA() },
 	colorLevel = { 0.8, 0.8, 0.8, 1 },
-
 	factionText = true,
 	enableColorFaction = false,
 	colorFactionAlliance = { PLAYER_FACTION_COLOR_ALLIANCE:GetRGBA() },
 	colorFactionHorde = { PLAYER_FACTION_COLOR_HORDE:GetRGBA() },
 	colorFactionNeutral = { HIGHLIGHT_FONT_COLOR:GetRGBA() },
 	colorFactionOther = { HIGHLIGHT_FONT_COLOR:GetRGBA() },
-
 	classColoredBorder = true,
-
 	enableCustomClassColors = false,
 	colorCustomClassWarrior = {},
 	colorCustomClassPaladin = {},
@@ -151,14 +137,11 @@ local TT_DefaultConfig = {
 	colorCustomClassDruid = {},
 	colorCustomClassDemonhunter = {},
 	colorCustomClassEvoker = {},
-
 	reactColoredBorder = false,
 	reactIcon = false,
-
 	reactText = false,
 	colorReactText = { HIGHLIGHT_FONT_COLOR:GetRGBA() },
 	reactColoredText = true,
-
 	["colorReactText" .. LFF_UNIT_REACTION_INDEX.tapped] = { 0.75, 0.75, 0.75, 1 },
 	["colorReactText" .. LFF_UNIT_REACTION_INDEX.hostile] = { 1, 0, 0, 1 },
 	["colorReactText" .. LFF_UNIT_REACTION_INDEX.caution] = { 1, 0.5, 0, 1 },
@@ -170,9 +153,7 @@ local TT_DefaultConfig = {
 	["colorReactText" .. LFF_UNIT_REACTION_INDEX.reveredNPC] = { 0, 0.76, 0.56, 1 },
 	["colorReactText" .. LFF_UNIT_REACTION_INDEX.exaltedNPC] = { 0, 0.76, 0.76, 1 },
 	["colorReactText" .. LFF_UNIT_REACTION_INDEX.dead] = { 0.5, 0.5, 0.5, 1 },
-
 	reactColoredBackdrop = false,
-
 	["colorReactBack" .. LFF_UNIT_REACTION_INDEX.tapped] = { 0.2, 0.2, 0.2, 1 },
 	["colorReactBack" .. LFF_UNIT_REACTION_INDEX.hostile] = { 0.3, 0, 0, 1 },
 	["colorReactBack" .. LFF_UNIT_REACTION_INDEX.caution] = { 0.3, 0.15, 0, 1 },
@@ -184,7 +165,6 @@ local TT_DefaultConfig = {
 	["colorReactBack" .. LFF_UNIT_REACTION_INDEX.reveredNPC] = { 0, 0.2, 0.15, 1 },
 	["colorReactBack" .. LFF_UNIT_REACTION_INDEX.exaltedNPC] = { 0, 0.2, 0.2, 1 },
 	["colorReactBack" .. LFF_UNIT_REACTION_INDEX.dead] = { 0.1, 0.1, 0.1, 1 },
-
 	enableBackdrop = true,
 	tipBackdropBG = "Interface\\DialogFrame\\UI-DialogBox-Background", --LNui
 	tipBackdropBGLayout = "tile",
@@ -192,20 +172,17 @@ local TT_DefaultConfig = {
 	pixelPerfectBackdrop = false,
 	backdropEdgeSize = 14,
 	backdropInsets = 2.5,
-
 	tipColor = { 0.1, 0.1, 0.2, 1 },
 	tipBorderColor = { 0.3, 0.3, 0.4, 1 },
 	gradientTip = true,
 	gradientColor = { 0.8, 0.8, 0.8, 0.15 },
 	gradientHeight = 32,
-
 	modifyFonts = false,
 	fontFace = "",
 	fontSize = 0,
 	fontFlags = "",
 	fontSizeDeltaHeader = 2,
 	fontSizeDeltaSmall = -2,
-
 	classification_minus = "-%s",
 	classification_trivial = "~%s",
 	classification_normal = "%s",
@@ -213,12 +190,10 @@ local TT_DefaultConfig = {
 	classification_worldboss = "%s|r (|cFFFF0000首领|r)",--lnui
 	classification_rare = "%s|r (|cFFFF33FF稀有|r)",--lnui
 	classification_rareelite = "+%s|r (|cFFFF33FF稀有精英|r)",--lnui
-
 	overrideFade = true,
 	preFadeTime = 0.1,
 	fadeTime = 0.1,
 	hideWorldTips = true,
-
 	enableBars = true,
 	healthBar = true,
 	healthBarText = "full",
@@ -248,7 +223,6 @@ local TT_DefaultConfig = {
 	barHeight = 8,--lnui
 	barEnableTipMinimumWidth = true,
 	barTipMinimumWidth = 170,
-
 	enableAuras = false,--lnui
 	showBuffs = false,--lnui
 	showDebuffs = false,--lnui
@@ -260,7 +234,6 @@ local TT_DefaultConfig = {
 	auraMaxRows = 2,
 	aurasAtBottom = false,
 	auraOffset = 0,
-
 	enableIcons = true,
 	iconUnitIsSecretValue = false,--lnui
 	iconRaid = true,
@@ -275,9 +248,7 @@ local TT_DefaultConfig = {
 	iconAnchorGrowDirection = "DOWN",
 	iconOffsetX = 0,
 	iconOffsetY = 0,
-
 	enableAnchor = true,
-
 	anchorWorldUnitType = "mouse", --LNui
 	anchorWorldUnitPoint = "TOPLEFT", --LNui
 	anchorWorldTipType = "mouse", --LNui
@@ -286,7 +257,6 @@ local TT_DefaultConfig = {
 	anchorFrameUnitPoint = "TOPLEFT", --LNui
 	anchorFrameTipType = "mouse", --LNui
 	anchorFrameTipPoint = "TOPLEFT", --LNui
-
 	enableAnchorOverrideWorldUnitDuringChallengeModeInCombat = false,
 	anchorWorldUnitTypeDuringChallengeModeInCombat = "normal",
 	anchorWorldUnitPointDuringChallengeModeInCombat = "BOTTOMRIGHT",
@@ -299,7 +269,6 @@ local TT_DefaultConfig = {
 	enableAnchorOverrideFrameTipDuringChallengeModeInCombat = false,
 	anchorFrameTipTypeDuringChallengeModeInCombat = "normal",
 	anchorFrameTipPointDuringChallengeModeInCombat = "BOTTOMRIGHT",
-
 	enableAnchorOverrideWorldUnitDuringChallengeMode = false,
 	anchorWorldUnitTypeDuringChallengeMode = "normal",
 	anchorWorldUnitPointDuringChallengeMode = "BOTTOMRIGHT",
@@ -312,7 +281,6 @@ local TT_DefaultConfig = {
 	enableAnchorOverrideFrameTipDuringChallengeMode = false,
 	anchorFrameTipTypeDuringChallengeMode = "normal",
 	anchorFrameTipPointDuringChallengeMode = "BOTTOMRIGHT",
-
 	enableAnchorOverrideWorldUnitDuringInstance = false,
 	anchorWorldUnitTypeDuringInstance = "normal",
 	anchorWorldUnitPointDuringInstance = "BOTTOMRIGHT",
@@ -325,7 +293,6 @@ local TT_DefaultConfig = {
 	enableAnchorOverrideFrameTipDuringInstance = false,
 	anchorFrameTipTypeDuringInstance = "normal",
 	anchorFrameTipPointDuringInstance = "BOTTOMRIGHT",
-
 	enableAnchorOverrideWorldUnitDuringInstanceInCombat = false,
 	anchorWorldUnitTypeDuringInstanceInCombat = "normal",
 	anchorWorldUnitPointDuringInstanceInCombat = "BOTTOMRIGHT",
@@ -338,7 +305,6 @@ local TT_DefaultConfig = {
 	enableAnchorOverrideFrameTipDuringInstanceInCombat = false,
 	anchorFrameTipTypeDuringInstanceInCombat = "normal",
 	anchorFrameTipPointDuringInstanceInCombat = "BOTTOMRIGHT",
-
 	enableAnchorOverrideWorldUnitDuringSkyriding = false,
 	anchorWorldUnitTypeDuringSkyriding = "normal",
 	anchorWorldUnitPointDuringSkyriding = "BOTTOMRIGHT",
@@ -351,7 +317,6 @@ local TT_DefaultConfig = {
 	enableAnchorOverrideFrameTipDuringSkyriding = false,
 	anchorFrameTipTypeDuringSkyriding = "normal",
 	anchorFrameTipPointDuringSkyriding = "BOTTOMRIGHT",
-
 	enableAnchorOverrideWorldUnitInCombat = false,
 	anchorWorldUnitTypeInCombat = "normal",
 	anchorWorldUnitPointInCombat = "BOTTOMRIGHT",
@@ -364,16 +329,13 @@ local TT_DefaultConfig = {
 	enableAnchorOverrideFrameTipInCombat = false,
 	anchorFrameTipTypeInCombat = "normal",
 	anchorFrameTipPointInCombat = "BOTTOMRIGHT",
-
 	enableAnchorOverrideCF = false,
 	anchorOverrideCFType = "normal",
 	anchorOverrideCFPoint = "BOTTOMRIGHT",
-
    	mouseOffsetX = 30, --LNui
    	mouseOffsetY = 0, --LNui
     top = 115,
     left = (GetScreenWidth() or 2000) - -550,
-
 	hideTipsDuringChallengeModeInCombatWorldUnits = false,
 	hideTipsDuringChallengeModeInCombatWorldTips = false,
 	hideTipsDuringChallengeModeInCombatFrameUnits = false,
@@ -383,7 +345,6 @@ local TT_DefaultConfig = {
 	hideTipsDuringChallengeModeInCombatItemTips = false,
 	hideTipsDuringChallengeModeInCombatActionTips = false,
 	hideTipsDuringChallengeModeInCombatExpBarTips = false,
-
 	hideTipsDuringChallengeModeWorldUnits = false,
 	hideTipsDuringChallengeModeWorldTips = false,
 	hideTipsDuringChallengeModeFrameUnits = false,
@@ -393,7 +354,6 @@ local TT_DefaultConfig = {
 	hideTipsDuringChallengeModeItemTips = false,
 	hideTipsDuringChallengeModeActionTips = false,
 	hideTipsDuringChallengeModeExpBarTips = false,
-
 	hideTipsDuringInstanceInCombatWorldUnits = false,
 	hideTipsDuringInstanceInCombatWorldTips = false,
 	hideTipsDuringInstanceInCombatFrameUnits = false,
@@ -403,7 +363,6 @@ local TT_DefaultConfig = {
 	hideTipsDuringInstanceInCombatItemTips = false,
 	hideTipsDuringInstanceInCombatActionTips = false,
 	hideTipsDuringInstanceInCombatExpBarTips = false,
-
 	hideTipsDuringInstanceWorldUnits = false,
 	hideTipsDuringInstanceWorldTips = false,
 	hideTipsDuringInstanceFrameUnits = false,
@@ -413,7 +372,6 @@ local TT_DefaultConfig = {
 	hideTipsDuringInstanceItemTips = false,
 	hideTipsDuringInstanceActionTips = false,
 	hideTipsDuringInstanceExpBarTips = false,
-
 	hideTipsDuringSkyridingWorldUnits = false,
 	hideTipsDuringSkyridingWorldTips = false,
 	hideTipsDuringSkyridingFrameUnits = false,
@@ -423,7 +381,6 @@ local TT_DefaultConfig = {
 	hideTipsDuringSkyridingItemTips = false,
 	hideTipsDuringSkyridingActionTips = false,
 	hideTipsDuringSkyridingExpBarTips = false,
-
 	hideTipsInCombatWorldUnits = false,
 	hideTipsInCombatWorldTips = false,
 	hideTipsInCombatFrameUnits = false,
@@ -433,7 +390,6 @@ local TT_DefaultConfig = {
 	hideTipsInCombatItemTips = false,
 	hideTipsInCombatActionTips = false,
 	hideTipsInCombatExpBarTips = false,
-
 	hideTipsWorldUnits = false,
 	hideTipsWorldTips = false,
 	hideTipsFrameUnits = false,
@@ -443,18 +399,12 @@ local TT_DefaultConfig = {
 	hideTipsItemTips = false,
 	hideTipsActionTips = false,
 	hideTipsExpBarTips = false,
-
 	hideTipsEJDungeonRaidSetItemsSTT = false,
-
 	showHiddenModifierKey = "shift",
-
 	enableChatHoverTips = true
 };
-
 local TT_ExtendedConfig = {};
-
 TT_ExtendedConfig.customClassColors = {};
-
 TT_ExtendedConfig.oldGameTooltipText = {
 	fontFace = "",
 	fontSize = 0,
@@ -470,9 +420,7 @@ TT_ExtendedConfig.oldGameTooltipTextSmall = {
 	fontSize = 0,
 	fontFlags = ""
 };
-
 TT_ExtendedConfig.oldGameTooltipFontsRemembered = false;
-
 TT_ExtendedConfig.tipBackdrop = {
 	bgFile = "",
 	edgeFile = "",
@@ -482,10 +430,8 @@ TT_ExtendedConfig.tipBackdrop = {
 	edgeSize = 0,
 	insets = { left = 0, right = 0, top = 0, bottom = 0 }
 };
-
 TT_ExtendedConfig.backdropColor = CreateColor(0, 0, 0, 0);
 TT_ExtendedConfig.backdropBorderColor = CreateColor(0, 0, 0, 0);
-
 TT_ExtendedConfig.tipPaddingForGameTooltip = {
 	right = 0,
 	bottom = 0,
@@ -493,10 +439,8 @@ TT_ExtendedConfig.tipPaddingForGameTooltip = {
 	top = 0,
 	offset = -TT_DefaultConfig.backdropInsets
 };
-
 TT_ExtendedConfig.defaultAnchorType = "normal";
 TT_ExtendedConfig.defaultAnchorPoint = "BOTTOMRIGHT";
-
 TT_ExtendedConfig.tipsToModify = {
 	[MOD_NAME] = {
 		frames = {
@@ -526,8 +470,8 @@ TT_ExtendedConfig.tipsToModify = {
 			["ItemRefTooltip"] = {
 				applyAppearance = true, applyScaling = true, applyAnchor = false,
 				hookFnForFrame = function(TT_CacheForFrames, tip)
-
 					LibFroznFunctions:HookSecureFuncIfExists("DisplayDungeonScoreLink", function(link)
+
 						if (cfg.classColoredBorder) and (tip:IsShown()) then
 							local splits = StringSplitIntoTable(":", link);
 
@@ -537,7 +481,6 @@ TT_ExtendedConfig.tipsToModify = {
 
 							local classID = splits[5];
 							local classColor = LibFroznFunctions:GetClassColor(classID, 5, cfg.enableCustomClassColors and TT_ExtendedConfig.customClassColors or nil);
-
 							tt:SetBackdropBorderColorLocked(tip, classColor.r, classColor.g, classColor.b);
 						end
 					end);
@@ -555,26 +498,22 @@ TT_ExtendedConfig.tipsToModify = {
 						end
 
 						local currentDisplayParams = frameParams.currentDisplayParams;
-
 						local titleRight = _G[tip:GetName() .. "TextRight1"];
 						local titleLeft = _G[tip:GetName() .. "TextLeft1"];
 
 						if (titleRight) and (titleRight:GetText()) and (titleRight:GetRight() - closeButton:GetLeft() > 0) or (titleLeft) and (titleLeft:GetRight() - closeButton:GetLeft() > 0) then
 							local xPadding = closeButton:GetWidth() - 8;
 							currentDisplayParams.extraPaddingRightForCloseButton = xPadding;
-
 							tt:SetPaddingToTip(tip);
 						end
 					end
 
 					LibFroznFunctions:HookSecureFuncIfExists(ItemRefTooltip, "ItemRefSetHyperlink", function(self, link)
-
 						adjustPaddingForCloseButton(self, self.CloseButton);
 					end);
 
 					if (ItemRefCloseButton) then
 						hooksecurefunc(ItemRefTooltip, "SetHyperlink", function (self, link)
-
 							adjustPaddingForCloseButton(self, ItemRefCloseButton);
 						end);
                     end
@@ -613,7 +552,6 @@ TT_ExtendedConfig.tipsToModify = {
 			["QuestScrollFrame.CampaignTooltip"] = { applyAppearance = true, applyScaling = true, applyAnchor = true },
 			["WorldMapTooltip"] = { applyAppearance = true, applyScaling = true, applyAnchor = true },
 			["SettingsTooltip"] = { applyAppearance = true, applyScaling = true, applyAnchor = true },
-
 			["AceConfigDialogTooltip"] = { applyAppearance = true, applyScaling = true, applyAnchor = true },
 			["LibDBIconTooltip"] = { applyAppearance = true, applyScaling = true, applyAnchor = true },
 			["AtlasLootTooltip"] = { applyAppearance = true, applyScaling = true, applyAnchor = true },
@@ -625,15 +563,14 @@ TT_ExtendedConfig.tipsToModify = {
 
 			if (LFGListFrame) then
 				local function LFGLFAVSB_OnEnter_Hook(self)
+
 					if (cfg.classColoredBorder) and (GameTooltip:IsShown()) then
 						local applicantID = self:GetParent().applicantID;
 						local memberIdx = self.memberIdx;
-
 						local name, classFile, localizedClass, level, itemLevel, honorLevel, tank, healer, damage, assignedRole, relationship, dungeonScore, pvpItemLevel = C_LFGList.GetApplicantMemberInfo(applicantID, memberIdx);
 
 						if (name) then
 							local classColor = LibFroznFunctions:GetClassColorByClassFile(classFile, "PRIEST", cfg.enableCustomClassColors and TT_ExtendedConfig.customClassColors or nil);
-
 							tt:SetBackdropBorderColorLocked(GameTooltip, classColor.r, classColor.g, classColor.b);
 						end
 					end
@@ -655,10 +592,12 @@ TT_ExtendedConfig.tipsToModify = {
 				end
 
 				local function applyHooksToLFGLFAVSBFn2(button, applicantID)
+
 					if (button) then
 						applyHooksToLFGLFAVSBFn(button, applicantID);
 					else
 						local self = LFGListFrame.ApplicationViewer;
+
 						if (self.applicants) then
 							for index = 1, #self.applicants do
 								local applicantID = self.applicants[index];
@@ -690,7 +629,6 @@ TT_ExtendedConfig.tipsToModify = {
 			end
 
 			local function reapplyAppearanceToUIDropDownMenu(fenv, nameUIDROPDOWNMENU_OPEN_MENU, prefixName, level, value, dropDownFrame, anchorName, xOffset, yOffset, menuList, button, autoHideDelay, overrideDisplayMode)
-
 				local _level = (level or 1);
 				local tip = _G[prefixName .. _level];
 
@@ -699,7 +637,6 @@ TT_ExtendedConfig.tipsToModify = {
 				end
 
 				tt:SetAppearanceToTip(tip);
-
 				local frameParams = TT_CacheForFrames[tip];
 
 				if (not frameParams) then
@@ -722,6 +659,7 @@ TT_ExtendedConfig.tipsToModify = {
 				local point, relativePoint, relativeTo;
 
 				local function GetChild(frame, name, key)
+
 					if (frame[key]) then
 						return frame[key];
 					else
@@ -736,25 +674,27 @@ TT_ExtendedConfig.tipsToModify = {
 				local anchorFrame;
 
 				if (_level == 1) then
-
 					tip:ClearAllPoints();
 
 					if (not anchorName) then
-
 						if (dropDownFrame.xOffset) then
 							xOffset = dropDownFrame.xOffset;
 						end
+
 						if (dropDownFrame.yOffset) then
 							yOffset = dropDownFrame.yOffset;
 						end
+
 						if (dropDownFrame.point) then
 							point = dropDownFrame.point;
 						end
+
 						if (dropDownFrame.relativeTo) then
 							relativeTo = dropDownFrame.relativeTo;
 						else
 							relativeTo = GetChild(UIDROPDOWNMENU_OPEN_MENU, UIDROPDOWNMENU_OPEN_MENU:GetName(), "Left");
 						end
+
 						if (dropDownFrame.relativePoint) then
 							relativePoint = dropDownFrame.relativePoint;
 						end
@@ -765,6 +705,7 @@ TT_ExtendedConfig.tipsToModify = {
 						if (not xOffset) then
 							xOffset = 0;
 						end
+
 						if (not yOffset) then
 							yOffset = 0;
 						end
@@ -772,32 +713,38 @@ TT_ExtendedConfig.tipsToModify = {
 						xOffset = cursorX + xOffset;
 						yOffset = cursorY + yOffset;
 					else
-
 						if (dropDownFrame.xOffset) then
 							xOffset = dropDownFrame.xOffset;
 						end
+
 						if (dropDownFrame.yOffset) then
 							yOffset = dropDownFrame.yOffset;
 						end
+
 						if (dropDownFrame.point) then
 							point = dropDownFrame.point;
 						end
+
 						if (dropDownFrame.relativeTo) then
 							relativeTo = dropDownFrame.relativeTo;
 						else
 							relativeTo = anchorName;
 						end
+
 						if (dropDownFrame.relativePoint) then
 							relativePoint = dropDownFrame.relativePoint;
 						end
 					end
+
 					if (not xOffset or not yOffset) then
 						xOffset = 8;
 						yOffset = 22;
 					end
+
 					if (not point) then
 						point = "TOPLEFT";
 					end
+
 					if (not relativePoint) then
 						relativePoint = "BOTTOMLEFT";
 					end
@@ -807,6 +754,7 @@ TT_ExtendedConfig.tipsToModify = {
 					if (not dropDownFrame) then
 						dropDownFrame = UIDROPDOWNMENU_OPEN_MENU;
 					end
+
 					tip:ClearAllPoints();
 
 					if (strsub(button:GetParent():GetName(), 0, prefixName:len()) == prefixName and strlen(button:GetParent():GetName()) == prefixName:len() + 1) then
@@ -814,6 +762,7 @@ TT_ExtendedConfig.tipsToModify = {
 					else
 						anchorFrame = button:GetParent();
 					end
+
 					point = "TOPLEFT";
 					relativePoint = "TOPRIGHT";
 					tip:SetPoint(point, anchorFrame, relativePoint, 0, 0);
@@ -822,13 +771,12 @@ TT_ExtendedConfig.tipsToModify = {
 				local x, y = tip:GetCenter();
 
 				if (_level == 1) then
-
 					local offLeft = tip:GetLeft() * tipEffectiveScale;
 					local offRight = GetScreenWidth() * TT_UIScale - tip:GetRight() * tipEffectiveScale;
 					local offTop = GetScreenHeight() * TT_UIScale - tip:GetTop() * tipEffectiveScale;
 					local offBottom = tip:GetBottom() * tipEffectiveScale;
-
 					local xAddOffset, yAddOffset = 0, 0;
+
 					if (offLeft < 0) then
 						xAddOffset = -offLeft;
 					elseif (offRight < 0) then
@@ -842,16 +790,15 @@ TT_ExtendedConfig.tipsToModify = {
 					end
 
 					tip:ClearAllPoints();
-					if (anchorName == "cursor") then
 
+					if (anchorName == "cursor") then
 						tip:SetPoint(point, relativeTo, relativePoint, (xOffset + xAddOffset) / tipEffectiveScale, (yOffset + yAddOffset) / tipEffectiveScale);
 					else
-
 						tip:SetPoint(point, relativeTo, relativePoint, (xOffset + xAddOffset) / tipEffectiveScale, (yOffset + yAddOffset) / tipEffectiveScale);
 					end
 				else
-
 					local offscreenY, offscreenX;
+
 					if ((y - tip:GetHeight()/2) < 0) then
 						offscreenY = 1;
 					end
@@ -859,6 +806,7 @@ TT_ExtendedConfig.tipsToModify = {
 					if (tip:GetRight() * tipEffectiveScale > GetScreenWidth() * TT_UIScale) then
 						offscreenX = 1;
 					end
+
 					if (offscreenY and offscreenX) then
 						point = gsub(point, "TOP(.*)", "BOTTOM%1");
 						point = gsub(point, "(.*)LEFT", "%1RIGHT");
@@ -882,14 +830,12 @@ TT_ExtendedConfig.tipsToModify = {
 					end
 
 					tip:ClearAllPoints();
-
 					tip:SetPoint(point, anchorFrame, relativePoint, xOffset / TT_UIScale, yOffset / TT_UIScale);
 				end
 			end
 
 			local function styleUIDropDownMenu(fenv, nameUIDROPDOWNMENU_MAXLEVELS, nameUIDROPDOWNMENU_OPEN_MENU, tbl, returningSelf, prefixName)
 				local last_UIDROPDOWNMENU_MAXLEVELS = 0;
-
 				last_UIDROPDOWNMENU_MAXLEVELS = addUIDropDownMenuFrames(fenv, last_UIDROPDOWNMENU_MAXLEVELS, nameUIDROPDOWNMENU_MAXLEVELS, prefixName);
 
 				if (tbl) then
@@ -911,36 +857,30 @@ TT_ExtendedConfig.tipsToModify = {
 				if (tbl) then
 					if (returningSelf) then
 						hooksecurefunc(tbl, "ToggleDropDownMenu", function(self, level, value, dropDownFrame, anchorName, xOffset, yOffset, menuList, button, autoHideDelay, overrideDisplayMode)
-
 							reapplyAppearanceToUIDropDownMenu(fenv, nameUIDROPDOWNMENU_OPEN_MENU, prefixName, level, value, dropDownFrame, anchorName, xOffset, yOffset, menuList, button, autoHideDelay, overrideDisplayMode);
 						end);
 					else
 						hooksecurefunc(tbl, "ToggleDropDownMenu", function(level, value, dropDownFrame, anchorName, xOffset, yOffset, menuList, button, autoHideDelay, overrideDisplayMode)
-
 							reapplyAppearanceToUIDropDownMenu(fenv, nameUIDROPDOWNMENU_OPEN_MENU, prefixName, level, value, dropDownFrame, anchorName, xOffset, yOffset, menuList, button, autoHideDelay, overrideDisplayMode);
 						end);
 					end
 				else
 					hooksecurefunc("ToggleDropDownMenu", function(level, value, dropDownFrame, anchorName, xOffset, yOffset, menuList, button, autoHideDelay, overrideDisplayMode)
-
 						reapplyAppearanceToUIDropDownMenu(fenv, nameUIDROPDOWNMENU_OPEN_MENU, prefixName, level, value, dropDownFrame, anchorName, xOffset, yOffset, menuList, button, autoHideDelay, overrideDisplayMode);
 					end);
 				end
 			end
 
 			styleUIDropDownMenu(_G, "UIDROPDOWNMENU_MAXLEVELS", "UIDROPDOWNMENU_OPEN_MENU", nil, nil, "DropDownList");
-
 			local LibUIDropDownMenu = LibStub:GetLibrary("LibUIDropDownMenu-4.0", true);
 
 			if (LibUIDropDownMenu) then
-
 				styleUIDropDownMenu(_G, "L_UIDROPDOWNMENU_MAXLEVELS", "L_UIDROPDOWNMENU_OPEN_MENU", LibUIDropDownMenu, true, "L_DropDownList");
 			end
 
 			local LibDropDownMenu = LibStub:GetLibrary("LibDropDownMenu", true);
 
 			if (LibDropDownMenu) then
-
 				styleUIDropDownMenu(LibDropDownMenu, "UIDROPDOWNMENU_MAXLEVELS", "UIDROPDOWNMENU_OPEN_MENU", LibDropDownMenu, false, "LibDropDownMenu_List");
 			end
 
@@ -949,12 +889,12 @@ TT_ExtendedConfig.tipsToModify = {
 			if (LibDropdown) then
 				local oldLibDropdownOpenAce3Menu = LibDropdown.OpenAce3Menu;
 				local LDDOAMBhooked = {};
-
 				LibDropdown.OpenAce3Menu = function(self, t, parent, ...)
 					local openMenu = oldLibDropdownOpenAce3Menu(self, t, parent, ...);
 
 					if (openMenu) then
 						local function hookLibDropdownButtons(frame)
+
 							for _, button in ipairs(frame.buttons) do
 								if (not LDDOAMBhooked[button]) then
 									button:HookScript("OnEnter", function(button)
@@ -986,12 +926,12 @@ TT_ExtendedConfig.tipsToModify = {
 			if (LibDropdownMC) then
 				local oldLibDropdownMCOpenAce3Menu = LibDropdownMC.OpenAce3Menu;
 				local LDDMCOAMBhooked = {};
-
 				LibDropdownMC.OpenAce3Menu = function(self, t, parent, ...)
 					local openMenu = oldLibDropdownMCOpenAce3Menu(self, t, parent, ...);
 
 					if (openMenu) then
 						local function hookLibDropdownMCButtons(frame)
+
 							for _, button in ipairs(frame.buttons) do
 								if (not LDDMCOAMBhooked[button]) then
 									button:HookScript("OnEnter", function(button)
@@ -1022,10 +962,8 @@ TT_ExtendedConfig.tipsToModify = {
 
 			if (LibQTip) then
 				local oldLibQTipAcquire = LibQTip.Acquire;
-
 				LibQTip.Acquire = function(self, key, ...)
 					local tooltip = oldLibQTipAcquire(self, key, ...);
-
 					tt:AddModifiedTipExtended(tooltip, {
 						applyAppearance = true,
 						applyScaling = true,
@@ -1044,7 +982,6 @@ TT_ExtendedConfig.tipsToModify = {
 			if (LibExtraTip) then
 				local oldLibExtraTipGetFreeExtraTipObject = LibExtraTip.GetFreeExtraTipObject;
 				local LETEThooked = {};
-
 				LibExtraTip.GetFreeExtraTipObject = function(self, ...)
 					local extraTip = oldLibExtraTipGetFreeExtraTipObject(self, ...);
 
@@ -1070,7 +1007,6 @@ TT_ExtendedConfig.tipsToModify = {
 			["PetJournalSecondaryAbilityTooltip"] = { applyAppearance = true, applyScaling = true, applyAnchor = true }
 		},
 		hookFnForAddOn = function(TT_CacheForFrames)
-
 			LibFroznFunctions:HookSecureFuncIfExists("SharedPetBattleAbilityTooltip_UpdateSize", function(self)
 
 				if (LibFroznFunctions:ExistsInTable(self, { PetJournalPrimaryAbilityTooltip, PetJournalSecondaryAbilityTooltip })) then
@@ -1081,15 +1017,14 @@ TT_ExtendedConfig.tipsToModify = {
 	},
 	["Blizzard_Communities"] = {
 		hookFnForAddOn = function(TT_CacheForFrames)
-
 			hooksecurefunc(CommunitiesMemberListEntryMixin, "OnEnter", function(self)
+
 				if (cfg.classColoredBorder) and (GameTooltip:IsShown()) then
 					local classColor;
 					local memberInfo = self.memberInfo;
 
 					if (memberInfo) then
 						local classID = memberInfo.classID;
-
 						classColor = LibFroznFunctions:GetClassColor(classID, 5, cfg.enableCustomClassColors and TT_ExtendedConfig.customClassColors or nil);
 					else
 						classColor = LibFroznFunctions:GetClassColor(5, nil, cfg.enableCustomClassColors and TT_ExtendedConfig.customClassColors or nil);
@@ -1121,8 +1056,8 @@ TT_ExtendedConfig.tipsToModify = {
 			["PetBattlePrimaryAbilityTooltip"] = { applyAppearance = true, applyScaling = true, applyAnchor = true }
 		},
 		hookFnForAddOn = function(TT_CacheForFrames)
-
 			hooksecurefunc("PetBattleAbilityButton_OnEnter", function(self)
+
 				if (PetBattlePrimaryAbilityTooltip:IsShown()) then
 					PetBattlePrimaryAbilityTooltip:ClearAllPoints();
 					PetBattlePrimaryAbilityTooltip:SetPoint("BOTTOMLEFT", self, "TOPRIGHT", 0, 0);
@@ -1130,19 +1065,15 @@ TT_ExtendedConfig.tipsToModify = {
 			end);
 		end
 	},
-
 	["BulkMail2Inbox"] = {
 		hookFnForAddOn = function(TT_CacheForFrames)
-
 			local AceAddon = LibStub:GetLibrary("AceAddon-3.0", true);
 
 			if (AceAddon) then
 				local BulkMailInbox = AceAddon:GetAddon("BulkMailInbox", true);
 
 				if (BulkMailInbox) then
-
 					local BMI_isAdjustingTipsSizeAndPosition = false;
-
 					hooksecurefunc(BulkMailInbox, "AdjustSizeAndPosition", function(self, tooltip)
 
 						if (BMI_isAdjustingTipsSizeAndPosition) then
@@ -1150,16 +1081,11 @@ TT_ExtendedConfig.tipsToModify = {
 						end
 
 						BMI_isAdjustingTipsSizeAndPosition = false;
-
 						local BMI_oldScale = self.db.profile.scale;
-
 						self.db.profile.scale = tooltip:GetScale();
-
 						BMI_isAdjustingTipsSizeAndPosition = true;
 						self:AdjustSizeAndPosition(tooltip);
-
 						self.db.profile.scale = BMI_oldScale;
-
 						BMI_isAdjustingTipsSizeAndPosition = false;
 					end);
 				end
@@ -1191,7 +1117,6 @@ TT_ExtendedConfig.tipsToModify = {
 		}
 	}
 };
-
 local TT_COLOR = {
 	text = {
 		default = HIGHLIGHT_FONT_COLOR,
@@ -1205,11 +1130,8 @@ local TT_COLOR = {
 		backdropBorder = CreateColor(0.1, 0.1, 0.1, 1)
 	}
 };
-
 local TT_TipsToModifyFromOtherMods = {};
-
 local TT_CacheForFrames = {};
-
 local TT_TIP_CONTENT = {
 	unit = 1,
 	aura = 2,
@@ -1220,10 +1142,8 @@ local TT_TIP_CONTENT = {
 	unknownOnShow = 7,
 	unknownOnCleared = 8
 };
-
 local TT_IsConfigLoaded = false;
 local TT_IsApplyTipAppearanceAndHooking = false;
-
 local replacementsForChatFrame = {
 	["{caption:"] = TT_COLOR.text.caption:GenerateHexColorMarkup(),
 	["{highlight:"] = TT_COLOR.text.highlight:GenerateHexColorMarkup(),
@@ -1251,15 +1171,12 @@ tt:SetMovable(true);
 tt:EnableMouse(true);
 tt:SetToplevel(true);
 tt:SetClampedToScreen(true);
-
 tt.text = tt:CreateFontString(nil, "ARTWORK", "GameFontHighlight");
 tt.text:SetText(MOD_NAME .. "锚点");
 tt.text:SetPoint("LEFT", 6, 0);
-
 tt.close = CreateFrame("Button", nil, tt, "UIPanelCloseButton");
 tt.close:SetSize(24, 24);
 tt.close:SetPoint("RIGHT");
-
 tt:SetScript("OnShow", function(self)
 	cfg.left, cfg.top = self:GetLeft(), self:GetTop();
 end);
@@ -1275,11 +1192,9 @@ end);
 
 local function showTipTacAnchorOnDefaultPosition()
 	tt:ClearAllPoints();
-
 	tt.SetOwner = function() end;
 	GameTooltip_SetDefaultAnchor(tt);
 	tt.SetOwner = nil;
-
 	tt:Show();
 end
 
@@ -1288,13 +1203,12 @@ LibFroznFunctions:RegisterForGroupEvents(MOD_NAME, {
 
 		if (not cfg.left) or (not cfg.top) then
 			showTipTacAnchorOnDefaultPosition()
-
 		else
 			tt:ClearAllPoints();
 			tt:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", cfg.left, cfg.top);
-
 		end
 	end,
+
 	OnApplyConfig = function(self, TT_CacheForFrames, configDb, cfg, TT_ExtendedConfig)
 
 		if (not cfg.left) or (not cfg.top) then
@@ -1302,13 +1216,13 @@ LibFroznFunctions:RegisterForGroupEvents(MOD_NAME, {
 		end
 	end
 }, MOD_NAME .. " - TipTac锚点");
-
 tt:Hide();
 
 function tt:ADDON_LOADED(event, addOnName, containsBindings)
-	if (TT_IsConfigLoaded) then
 
+	if (TT_IsConfigLoaded) then
 		self:ApplyConfig();
+
 		return;
 	end
 
@@ -1317,21 +1231,15 @@ function tt:ADDON_LOADED(event, addOnName, containsBindings)
 	end
 
 	self:SetupConfig();
-
 	LibFroznFunctions:FireGroupEvent(MOD_NAME, "OnConfigPreLoaded", TT_CacheForFrames, configDb, cfg, TT_ExtendedConfig);
-
 	TT_IsConfigLoaded = true;
-
 	LibFroznFunctions:FireGroupEvent(MOD_NAME, "OnConfigLoaded", TT_CacheForFrames, configDb, cfg, TT_ExtendedConfig);
 end
 
 function tt:PLAYER_LOGIN(event)
 	TT_IsApplyTipAppearanceAndHooking = true;
-
 	self:ApplyConfig();
-
 	LibFroznFunctions:FireGroupEvent(MOD_NAME, "OnApplyTipAppearanceAndHooking", TT_CacheForFrames, configDb, cfg, TT_ExtendedConfig);
-
 	self:UnregisterEvent(event);
 	self[event] = nil;
 end
@@ -1357,30 +1265,25 @@ end
 
 LibFroznFunctions:RegisterAddOnCategory((function()
 	local frame = CreateFrame("Frame");
-
 	frame:SetScript("OnShow", function(self)
 		self.header = self:CreateFontString(nil, "ARTWORK");
 		self.header:SetFontObject(GameFontNormalLarge);
 		self.header:SetPoint("TOPLEFT", 16, -16);
 		self.header:SetText(TT_COLOR.text.caption:WrapTextInColorCode(MOD_NAME));
-
 		self.vers1 = self:CreateFontString(nil, "ARTWORK");
 		self.vers1:SetFontObject(GameFontHighlight);
 		self.vers1:SetJustifyH("LEFT");
 		self.vers1:SetPoint("TOPLEFT", self.header, "BOTTOMLEFT", 0, -8);
 		self.vers1:SetText(TT_COLOR.text.highlight:WrapTextInColorCode(MOD_NAME .. ": \nWoW: "));
-
 		self.vers2 = self:CreateFontString(nil, "ARTWORK");
 		self.vers2:SetFontObject(GameFontHighlight);
 		self.vers2:SetJustifyH("LEFT");
 		self.vers2:SetPoint("TOPLEFT", self.vers1, "TOPRIGHT");
 		self.vers2:SetText(C_AddOns.GetAddOnMetadata(MOD_NAME, "Version") .. "\n" .. GetBuildInfo());
-
 		self.notes = self:CreateFontString(nil, "ARTWORK");
 		self.notes:SetFontObject(GameFontHighlight);
 		self.notes:SetPoint("TOPLEFT", self.vers1, "BOTTOMLEFT", 0, -8);
 		self.notes:SetText(C_AddOns.GetAddOnMetadata(MOD_NAME, "Notes"));
-
 		self.btnOptions = CreateFrame("Button", nil, self, "UIPanelButtonTemplate");
 		self.btnOptions:SetPoint("TOPLEFT", self.notes, "BOTTOMLEFT", -2, -8);
 		self.btnOptions:SetText(GAMEOPTIONS_MENU);
@@ -1391,9 +1294,11 @@ LibFroznFunctions:RegisterAddOnCategory((function()
 			GameTooltip:AddLine(TT_COLOR.text.default:WrapTextInColorCode("/tip\n/tiptac"), nil, nil, nil, true);
 			GameTooltip:Show();
 		end);
+
 		self.btnOptions:SetScript("OnLeave", function()
 			GameTooltip:Hide();
 		end);
+
 		self.btnOptions:SetScript("OnClick", function()
 			tt:ToggleOptions();
 		end);
@@ -1412,7 +1317,6 @@ function tt:SetAddonCompartmentText(tip)
 end
 
 function TipTac_OnAddonCompartmentClick(addonName, mouseButton)
-
 	tt:ToggleOptions();
 end
 
@@ -1427,7 +1331,6 @@ function TipTac_OnAddonCompartmentLeave(addonName, button)
 end
 
 LibFroznFunctions:RegisterNewSlashCommands(MOD_NAME, { "/tip", "/tiptac" }, function(msg)
-
 	local parameters = LibFroznFunctions:CreatePushArray();
 
 	for parameter in tostring(msg):gmatch("([^%s]+)") do
@@ -1436,11 +1339,13 @@ LibFroznFunctions:RegisterNewSlashCommands(MOD_NAME, { "/tip", "/tiptac" }, func
 
 	if (parameters:GetCount() == 0) then
 		tt:ToggleOptions();
+
 		return;
 	end
 
 	if (parameters[1] == "anchor") then
 		tt:SetShown(not tt:IsShown());
+
 		return;
 	end
 
@@ -1448,14 +1353,13 @@ LibFroznFunctions:RegisterNewSlashCommands(MOD_NAME, { "/tip", "/tiptac" }, func
 		wipe(cfg);
 		tt:ApplyConfig();
 		tt:AddMessageToChatFrame("{caption:" .. MOD_NAME .. "}: 所有设置{highlight:" .. MOD_NAME .. "} 已重置为默认值。");
+
 		return;
 	end
 
 	local versionWoW, build = GetBuildInfo();
 	local versionTipTac = C_AddOns.GetAddOnMetadata(MOD_NAME, "版本");
-
 	UpdateAddOnMemoryUsage();
-
 	tt:AddMessageToChatFrame("----- {highlight:%s %s} ----- {highlight:%.2f kb} ----- {highlight:WoW " .. versionWoW .. "} ----- ", MOD_NAME, versionTipTac, GetAddOnMemoryUsage(MOD_NAME));
 	tt:AddMessageToChatFrame("以下{highlight:parameters}对此插件有效：");
 	tt:AddMessageToChatFrame("  {highlight:anchor} = 显示提示工具的锚点");
@@ -1468,17 +1372,14 @@ TT_LDB_DataObject = LibDataBroker:NewDataObject(MOD_NAME, {
 	label = MOD_NAME,
 	text = MOD_NAME,
 	OnTooltipShow = function(tip)
-
 		tt:SetAddonCompartmentText(tip);
 	end,
-	OnClick = function(self, mouseButton)
 
+	OnClick = function(self, mouseButton)
 		tt:ToggleOptions();
 	end
 });
-
 local minimapIconRegistered = false;
-
 LibFroznFunctions:RegisterForGroupEvents(MOD_NAME, {
 	OnConfigLoaded = function(self, TT_CacheForFrames, configDb, cfg, TT_ExtendedConfig)
 
@@ -1487,9 +1388,9 @@ LibFroznFunctions:RegisterForGroupEvents(MOD_NAME, {
 		end
 
 		LibDBIcon:Register(MOD_NAME, TT_LDB_DataObject, LibFroznFunctions:CreateLinkedTableFromTableWithKey(cfg, "minimapConfig"));
-
 		minimapIconRegistered = true;
 	end,
+
 	OnApplyConfig = function(self, TT_CacheForFrames, configDb, cfg, TT_ExtendedConfig)
 
 		if (cfg.showMinimapIcon) then
@@ -1507,7 +1408,6 @@ LibFroznFunctions:RegisterForGroupEvents(MOD_NAME, {
 		end
 	end
 }, MOD_NAME .. " - 小地图图标");
-
 local TT_PhysicalScreenWidth, TT_PhysicalScreenHeight, TT_UIUnitFactor, TT_UIScale;
 
 function tt:GetNearestPixelSize(tip, size, pixelPerfect, ignoreScale)
@@ -1521,7 +1421,6 @@ end
 
 function tt:UpdatePixelPerfectScale()
 	local currentConfig = (TT_IsConfigLoaded and cfg or TT_DefaultConfig);
-
 	TT_PhysicalScreenWidth, TT_PhysicalScreenHeight = GetPhysicalScreenSize();
 	TT_UIUnitFactor = 768.0 / TT_PhysicalScreenHeight;
 	TT_UIScale = UIParent:GetEffectiveScale();
@@ -1530,17 +1429,14 @@ end
 tt:UpdatePixelPerfectScale();
 
 function tt:UI_SCALE_CHANGED(event)
-
 	self:ApplyConfig();
 end
 
 hooksecurefunc(UIParent, "SetScale", function()
-
 	tt:ApplyConfig();
 end);
 
 function tt:DISPLAY_SIZE_CHANGED(event)
-
 	self:ApplyConfig();
 end
 
@@ -1548,7 +1444,6 @@ tt:RegisterEvent("UI_SCALE_CHANGED");
 tt:RegisterEvent("DISPLAY_SIZE_CHANGED");
 
 function tt:SetupConfig()
-
 	local numClasses = GetNumClasses();
 
 	for i = 1, numClasses do
@@ -1571,15 +1466,11 @@ function tt:SetupConfig()
 	TT_DefaultConfig.fontFace, TT_DefaultConfig.fontSize, TT_DefaultConfig.fontFlags = GameFontNormal:GetFont();
 	TT_DefaultConfig.fontSize = Round(TT_DefaultConfig.fontSize);
 	TT_DefaultConfig.fontFlags = TT_DefaultConfig.fontFlags:match("^[^,]*");
-
 	TT_DefaultConfig.barFontFace, TT_DefaultConfig.barFontSize, TT_DefaultConfig.barFontFlags = NumberFontNormalSmall:GetFont();
 	TT_DefaultConfig.barFontSize = Round(TT_DefaultConfig.barFontSize);
 	TT_DefaultConfig.barFontFlags = TT_DefaultConfig.barFontFlags:match("^[^,]*");
-
 	configDb, cfg = LibFroznFunctions:CreateDbWithLibAceDB("TipTac_Config", TT_DefaultConfig);
-
 	self:SetCustomClassColorsConfig();
-
 	self:SetTipBackdropConfig();
 end
 
@@ -1592,7 +1483,6 @@ function tt:SetCustomClassColorsConfig()
 
 		if (classFile) then
 			local camelCasedClassFile = LibFroznFunctions:CamelCaseText(classFile);
-
 			TT_ExtendedConfig.customClassColors[classFile] = CreateColor(unpack(currentConfig["colorCustomClass" .. camelCasedClassFile]));
 		end
 	end
@@ -1604,24 +1494,21 @@ function tt:SetTipBackdropConfig()
 	if (currentConfig.tipBackdropBG == "nil") then
 		TT_ExtendedConfig.tipBackdrop.bgFile = nil;
 	else
-
 		if (TT_IsConfigLoaded) and (not LibFroznFunctions:TextureExists(currentConfig.tipBackdropBG)) then
 			currentConfig.tipBackdropBG = nil;
 			configDb:RegisterDefaults(configDb.defaults);
-
 			self:AddMessageToChatFrame("{caption:" .. MOD_NAME .. "}: {错误:选项标签{highlight:背景}中未设置有效的背景材质，已切换为默认背景材质。}");
 		end
 
 		TT_ExtendedConfig.tipBackdrop.bgFile = currentConfig.tipBackdropBG;
 	end
+
 	if (currentConfig.tipBackdropEdge == "nil") then
 		TT_ExtendedConfig.tipBackdrop.edgeFile = nil;
 	else
-
 		if (TT_IsConfigLoaded) and (not LibFroznFunctions:TextureExists(currentConfig.tipBackdropEdge)) then
 			currentConfig.tipBackdropEdge = nil;
 			configDb:RegisterDefaults(configDb.defaults);
-
 			self:AddMessageToChatFrame("{caption:" .. MOD_NAME .. "}: {错误:选项标签{highlight:背景}中未设置有效的背景材质，已切换为默认背景材质。}");
 		end
 
@@ -1630,15 +1517,12 @@ function tt:SetTipBackdropConfig()
 
 	TT_ExtendedConfig.tipBackdrop.tile = (currentConfig.tipBackdropBGLayout == "tile");
 	TT_ExtendedConfig.tipBackdrop.edgeSize = currentConfig.backdropEdgeSize;
-
 	TT_ExtendedConfig.tipBackdrop.insets.left = currentConfig.backdropInsets;
 	TT_ExtendedConfig.tipBackdrop.insets.right = currentConfig.backdropInsets;
 	TT_ExtendedConfig.tipBackdrop.insets.top = currentConfig.backdropInsets;
 	TT_ExtendedConfig.tipBackdrop.insets.bottom = currentConfig.backdropInsets;
-
 	TT_ExtendedConfig.backdropColor:SetRGBA(unpack(currentConfig.tipColor));
 	TT_ExtendedConfig.backdropBorderColor:SetRGBA(unpack(currentConfig.tipBorderColor));
-
 	self:SetTipPaddingConfig();
 end
 
@@ -1660,11 +1544,8 @@ function tt:SetTipPaddingConfig()
 end
 
 function tt:ApplyConfig()
-
 	self:UpdatePixelPerfectScale();
-
 	self:SetCustomClassColorsConfig();
-
 	self:SetTipBackdropConfig();
 
 	if (not TT_IsApplyTipAppearanceAndHooking) then
@@ -1693,16 +1574,13 @@ function tt:SetFontToGameTooltip()
 		TT_ExtendedConfig.oldGameTooltipText.fontFace, TT_ExtendedConfig.oldGameTooltipText.fontSize, TT_ExtendedConfig.oldGameTooltipText.fontFlags = GameTooltipText:GetFont();
 		TT_ExtendedConfig.oldGameTooltipHeaderText.fontFace, TT_ExtendedConfig.oldGameTooltipHeaderText.fontSize, TT_ExtendedConfig.oldGameTooltipHeaderText.fontFlags = GameTooltipHeaderText:GetFont();
 		TT_ExtendedConfig.oldGameTooltipTextSmall.fontFace, TT_ExtendedConfig.oldGameTooltipTextSmall.fontSize, TT_ExtendedConfig.oldGameTooltipTextSmall.fontFlags = GameTooltipTextSmall:GetFont();
-
 		TT_ExtendedConfig.oldGameTooltipFontsRemembered = true;
 	end
 
 	if (cfg.modifyFonts) then
-
 		if (not LibFroznFunctions:FontExists(cfg.fontFace)) then
 			cfg.fontFace = nil;
 			configDb:RegisterDefaults(configDb.defaults);
-
 			self:AddMessageToChatFrame("{caption:" .. MOD_NAME .. "}: {错误：在选项标签{highlight:Font}未找到有效字体设置，切換回默认字体。}");
 		end
 
@@ -1713,9 +1591,11 @@ function tt:SetFontToGameTooltip()
 		if (LibFroznFunctions:FontExists(TT_ExtendedConfig.oldGameTooltipText.fontFace)) then
 			GameTooltipText:SetFont(TT_ExtendedConfig.oldGameTooltipText.fontFace, TT_ExtendedConfig.oldGameTooltipText.fontSize, TT_ExtendedConfig.oldGameTooltipText.fontFlags);
 		end
+
 		if (LibFroznFunctions:FontExists(TT_ExtendedConfig.oldGameTooltipHeaderText.fontFace)) then
 			GameTooltipHeaderText:SetFont(TT_ExtendedConfig.oldGameTooltipHeaderText.fontFace, TT_ExtendedConfig.oldGameTooltipHeaderText.fontSize, TT_ExtendedConfig.oldGameTooltipHeaderText.fontFlags);
 		end
+
 		if (LibFroznFunctions:FontExists(TT_ExtendedConfig.oldGameTooltipTextSmall.fontFace)) then
 			GameTooltipTextSmall:SetFont(TT_ExtendedConfig.oldGameTooltipTextSmall.fontFace, TT_ExtendedConfig.oldGameTooltipTextSmall.fontSize, TT_ExtendedConfig.oldGameTooltipTextSmall.fontFlags);
 		end
@@ -1725,7 +1605,6 @@ function tt:SetFontToGameTooltip()
 end
 
 function tt:SetAppearanceToTip(tip)
-
 	local frameParams = TT_CacheForFrames[tip];
 
 	if (not frameParams) then
@@ -1754,9 +1633,7 @@ function tt:ResolveTipsToModify()
 			if (addOnConfig.frames) then
 				for frameName, tipParams in pairs(addOnConfig.frames) do
 					LibFroznFunctions:CallFunctionDelayed(tipParams.waitSecondsForLookupFrameName, function()
-
 						local tip = LibFroznFunctions:GetValueFromObjectByPath(_G, frameName);
-
 						tt:AddTipToCache(tip, frameName, tipParams);
 					end);
 				end
@@ -1766,7 +1643,6 @@ function tt:ResolveTipsToModify()
 
 			local addOnConfig_hookFnForAddOn = addOnConfig.hookFnForAddOn;
 			local addOnConfig_waitSecondsForHooking = addOnConfig.waitSecondsForHooking;
-
 			wipe(addOnConfig);
 			TT_ExtendedConfig.tipsToModify[addOnName] = nil;
 
@@ -1779,7 +1655,6 @@ function tt:ResolveTipsToModify()
 	end
 
 	for tip, tipParams in pairs(TT_TipsToModifyFromOtherMods) do
-
 		self:AddTipToCache(tip, tip:GetDebugName(), tipParams);
 	end
 
@@ -1805,7 +1680,6 @@ function tt:AddTipToCache(tip, frameName, tipParams)
 	};
 
 	if (tipParams.applyAppearance) and (BackdropTemplateMixin) then
-
 		LibFroznFunctions:MixinDifferingObjects(tip, BackdropTemplateMixin);
 
 		if (not tipParams.noHooks) then
@@ -1827,13 +1701,11 @@ function tt:AddTipToCache(tip, frameName, tipParams)
 		end
 
 		if (tip.NineSlice) then
-
 			LibFroznFunctions:MixinDifferingObjects(tip.NineSlice, BackdropTemplateMixin);
 		end
 	end
 
 	self:SetAppearanceToTip(tip);
-
 	self:ResetCurrentDisplayParams(tip);
 
 	if (not tipParams.noHooks) then
@@ -1851,41 +1723,53 @@ function tt:AddTipToCache(tip, frameName, tipParams)
 				LibFroznFunctions:HookSecureFuncIfExists(tip, "Show", function(tip)
 					tt:SetCurrentDisplayParams(tip, TT_TIP_CONTENT.unknownOnShow);
 				end);
+
 				LibFroznFunctions:HookSecureFuncIfExists(tip, "SetUnit", function(tip)
 					tt:SetCurrentDisplayParams(tip, TT_TIP_CONTENT.unit);
 				end);
+
 				LibFroznFunctions:HookSecureFuncIfExists(tip, "SetUnitAura", function(tip)
 					tt:SetCurrentDisplayParams(tip, TT_TIP_CONTENT.aura);
 				end);
+
 				LibFroznFunctions:HookSecureFuncIfExists(tip, "SetUnitBuff", function(tip)
 					tt:SetCurrentDisplayParams(tip, TT_TIP_CONTENT.aura);
 				end);
+
 				LibFroznFunctions:HookSecureFuncIfExists(tip, "SetUnitDebuff", function(tip)
 					tt:SetCurrentDisplayParams(tip, TT_TIP_CONTENT.aura);
 				end);
+
 				LibFroznFunctions:HookSecureFuncIfExists(tip, "SetUnitBuffByAuraInstanceID", function(tip)
 					tt:SetCurrentDisplayParams(tip, TT_TIP_CONTENT.aura);
 				end);
+
 				LibFroznFunctions:HookSecureFuncIfExists(tip, "SetUnitDebuffByAuraInstanceID", function(tip)
 					tt:SetCurrentDisplayParams(tip, TT_TIP_CONTENT.aura);
 				end);
+
 				LibFroznFunctions:HookScriptOnTooltipSetUnit(tip, function(tip)
 					tt:SetCurrentDisplayParams(tip, TT_TIP_CONTENT.unit);
 				end);
+
 				LibFroznFunctions:HookScriptOnTooltipSetItem(tip, function(tip)
 					tt:SetCurrentDisplayParams(tip, TT_TIP_CONTENT.item);
 				end);
+
 				LibFroznFunctions:HookScriptOnTooltipSetSpell(tip, function(tip)
 					tt:SetCurrentDisplayParams(tip, TT_TIP_CONTENT.spell);
 				end);
+
 				LibFroznFunctions:HookSecureFuncIfExists(tip, "SetAction", function(tip)
 					tt:SetCurrentDisplayParams(tip, TT_TIP_CONTENT.action);
 				end);
+
 				LibFroznFunctions:HookSecureFuncIfExists(tip, "SetHyperlink", function(tip)
 					tt:SetCurrentDisplayParams(tip, TT_TIP_CONTENT.others);
 				end);
 
 				tip:HookScript("OnTooltipCleared", function(tip)
+
 					if (not tip:IsForbidden()) and (tip:IsShown()) and (tip:GetObjectType() == "GameTooltip") and (tip.shouldRefreshData) then
 						return;
 					end
@@ -1918,7 +1802,6 @@ function tt:AddTipToCache(tip, frameName, tipParams)
 end
 
 function tt:SetCurrentDisplayParams(tip, tipContent)
-
 	local frameParams = TT_CacheForFrames[tip];
 
 	if (not frameParams) then
@@ -1941,15 +1824,14 @@ function tt:SetCurrentDisplayParams(tip, tipContent)
 
 	if (currentDisplayParams.hideTip) then
 		self:HideTip(tip);
+
 		return;
 	end
 
 	local tipContentUnknown = LibFroznFunctions:ExistsInTable(tipContent, { TT_TIP_CONTENT.unknownOnShow, TT_TIP_CONTENT.unknownOnCleared });
 
 	if (not ((currentDisplayParams.isSet) or (currentDisplayParams.isSetTemporarily) and (tipContentUnknown))) then
-
 		currentDisplayParams.tipContent = tipContent;
-
 		LibFroznFunctions:FireGroupEvent(MOD_NAME, "OnTipSetCurrentDisplayParams", TT_CacheForFrames, tip, currentDisplayParams, tipContent);
 		LibFroznFunctions:FireGroupEvent(MOD_NAME, "OnTipPostSetCurrentDisplayParams", TT_CacheForFrames, tip, currentDisplayParams, tipContent);
 
@@ -1966,6 +1848,7 @@ function tt:SetCurrentDisplayParams(tip, tipContent)
 
 	if (currentDisplayParams.hideTip) then
 		self:HideTip(tip);
+
 		return;
 	end
 
@@ -1983,7 +1866,6 @@ function tt:SetCurrentDisplayParams(tip, tipContent)
 end
 
 function tt:ResetCurrentDisplayParams(tip, noFireGroupEvent)
-
 	local frameParams = TT_CacheForFrames[tip];
 
 	if (not frameParams) then
@@ -2003,21 +1885,21 @@ function tt:ResetCurrentDisplayParams(tip, noFireGroupEvent)
 
 	currentDisplayParams.isSet = false;
 	currentDisplayParams.isSetTemporarily = false;
-
 	currentDisplayParams.isSetTimestamp = nil;
-
 	currentDisplayParams.hideTip = false;
 	currentDisplayParams.hideShoppingTips = false;
 	currentDisplayParams.ignoreNextSetCurrentDisplayParams = nil;
 end
 
 function tt:HideTip(tip)
+
 	if (not tip:IsForbidden()) and (tip:IsShown()) then
 		tip:Hide();
 	end
 end
 
 function tt:HideShoppingTips(tip)
+
 	if (not tip:IsForbidden()) and (tip:IsShown()) then
 		GameTooltip_HideShoppingTooltips(tip);
 	end
@@ -2031,7 +1913,6 @@ function tt:HideTipsIfNeedToBeHidden()
 end
 
 function tt:HideTipIfNeedsToBeHidden(tip)
-
 	local frameParams = TT_CacheForFrames[tip];
 
 	if (not frameParams) then
@@ -2052,7 +1933,6 @@ function tt:HideTipIfNeedsToBeHidden(tip)
 
 	if (currentDisplayParams.hideTip) then
 		self:HideTip(tip);
-
 	elseif (currentDisplayParams.hideShoppingTips) then
 		self:HideShoppingTips(tip);
 	end
@@ -2067,14 +1947,12 @@ function tt:SetScaleToTip(tip, noFireGroupEvent)
 	end
 
 	isSettingScaleToTip = false;
-
 	if (tip:IsForbidden()) or
 			(tip.isEmbedded) and (tip.Tooltip) and
 				((tip.Tooltip:IsForbidden()) or
 				(tip.Tooltip:IsShown()) and
 					((LibFroznFunctions:IsSecretValue(tip.Tooltip:GetWidth())) or (LibFroznFunctions:IsSecretValue(tip.Icon:GetWidth())))) or
 			(LibFroznFunctions:IsSecretValue(tip:GetWidth())) then
-
 		return;
 	end
 
@@ -2103,7 +1981,6 @@ function tt:SetScaleToTip(tip, noFireGroupEvent)
 
 	local tipScale = tip:GetScale();
 	local tipEffectiveScale = tip:GetEffectiveScale();
-
 	local newTipScale = cfg.gttScale * TT_UIScale / (tipEffectiveScale / tipScale);
 	local newTipEffectiveScale = tipEffectiveScale * newTipScale / tipScale;
 
@@ -2113,21 +1990,22 @@ function tt:SetScaleToTip(tip, noFireGroupEvent)
 
 	if (not tipParams.isFromLibQTip) then
 		LibFroznFunctions:RecalculateSizeOfGameTooltip(tip);
-
 		local tipWidthWithNewScaling = tip:GetWidth() * newTipEffectiveScale;
 		local tipHeightWithNewScaling = tip:GetHeight() * newTipEffectiveScale;
-
 		local leftOffset, rightOffset, topOffset, bottomOffset = tip:GetClampRectInsets();
 
 		if (leftOffset) then
 			tipWidthWithNewScaling = tipWidthWithNewScaling + leftOffset * newTipEffectiveScale;
 		end
+
 		if (rightOffset) then
 			tipWidthWithNewScaling = tipWidthWithNewScaling + rightOffset * newTipEffectiveScale;
 		end
+
 		if (topOffset) then
 			tipHeightWithNewScaling = tipHeightWithNewScaling + topOffset * newTipEffectiveScale;
 		end
+
 		if (bottomOffset) then
 			tipHeightWithNewScaling = tipHeightWithNewScaling + bottomOffset * newTipEffectiveScale;
 		end
@@ -2163,7 +2041,6 @@ function tt:SetScaleToTip(tip, noFireGroupEvent)
 
 	isSettingScaleToTip = true;
 	tip:SetScale(newTipScale);
-
 	currentDisplayParams.lastTipScale = newTipScale;
 
 	if (not noFireGroupEvent) then
@@ -2186,7 +2063,6 @@ function tt:SetGradientToTip(tip)
 	end
 
 	local tipParams = frameParams.config;
-
 	local gradientForFrame = frameParams.gradient;
 
 	if (not cfg.enableBackdrop) or (not cfg.gradientTip) or (not tipParams.applyAppearance) then
@@ -2221,7 +2097,6 @@ function tt:SetGradientToTip(tip)
 
 	gradientForFrame:SetPoint("TOPLEFT", self:GetNearestPixelSize(tip, TT_ExtendedConfig.tipBackdrop.insets.left, cfg.pixelPerfectBackdrop, cfg.pixelPerfectBackdrop), -self:GetNearestPixelSize(tip, TT_ExtendedConfig.tipBackdrop.insets.top, cfg.pixelPerfectBackdrop, cfg.pixelPerfectBackdrop));
 	gradientForFrame:SetPoint("BOTTOMRIGHT", tip, "TOPRIGHT", -self:GetNearestPixelSize(tip, TT_ExtendedConfig.tipBackdrop.insets.right, cfg.pixelPerfectBackdrop, cfg.pixelPerfectBackdrop), -cfg.gradientHeight);
-
 	gradientForFrame:Show();
 end
 
@@ -2238,7 +2113,6 @@ function tt:AddModifiedTipExtended(tipNameOrFrame, tipParams)
 	local tip;
 
 	if (type(tipNameOrFrame) == "string") then
-
 		tip = LibFroznFunctions:GetValueFromObjectByPath(_G, tipNameOrFrame);
 	else
 		tip = tipNameOrFrame;
@@ -2249,27 +2123,22 @@ function tt:AddModifiedTipExtended(tipNameOrFrame, tipParams)
 	end
 
 	TT_TipsToModifyFromOtherMods[tip] = tipParams;
-
 	self:ApplyConfig();
 end
 
 function tt:PLAYER_REGEN_ENABLED(event)
-
 	LibFroznFunctions:FireGroupEvent(MOD_NAME, "OnPlayerRegenEnabled", TT_CacheForFrames);
 end
 
 function tt:PLAYER_REGEN_DISABLED(event)
-
 	LibFroznFunctions:FireGroupEvent(MOD_NAME, "OnPlayerRegenDisabled", TT_CacheForFrames);
 end
 
 function tt:UPDATE_BONUS_ACTIONBAR(event)
-
 	LibFroznFunctions:FireGroupEvent(MOD_NAME, "OnUpdateBonusActionbar", TT_CacheForFrames);
 end
 
 function tt:MODIFIER_STATE_CHANGED(event)
-
 	LibFroznFunctions:FireGroupEvent(MOD_NAME, "OnModifierStateChanged", TT_CacheForFrames);
 end
 
@@ -2277,10 +2146,8 @@ tt:RegisterEvent("PLAYER_REGEN_ENABLED");
 tt:RegisterEvent("PLAYER_REGEN_DISABLED");
 tt:RegisterEvent("UPDATE_BONUS_ACTIONBAR");
 tt:RegisterEvent("MODIFIER_STATE_CHANGED");
-
 LibFroznFunctions:RegisterForGroupEvents(MOD_NAME, {
 	OnTipAddedToCache = function(self, TT_CacheForFrames, tip)
-
 		local frameParams = TT_CacheForFrames[tip];
 
 		if (not frameParams) then
@@ -2295,45 +2162,43 @@ LibFroznFunctions:RegisterForGroupEvents(MOD_NAME, {
 
 		LibFroznFunctions:CallFunctionDelayed(tipParams.waitSecondsForHooking, function()
 			hooksecurefunc(tip, "SetScale", function(tip)
-
 				tt:SetScaleToTip(tip);
 			end);
 		end);
 	end,
+
 	OnTipSetStyling = function(self, TT_CacheForFrames, tip, currentDisplayParams, tipContent)
-
 		tt:SetScaleToTip(tip);
 	end,
+
 	OnTipResized = function(self, TT_CacheForFrames, tip, currentDisplayParams)
-
 		tt:SetScaleToTip(tip);
 	end,
-	OnTipRescaled = function(self, TT_CacheForFrames, tip, currentDisplayParams)
 
+	OnTipRescaled = function(self, TT_CacheForFrames, tip, currentDisplayParams)
 		tt:SetGradientToTip(tip);
 	end,
+
 	OnPlayerRegenEnabled = function(self, TT_CacheForFrames)
-
 		tt:HideTipsIfNeedToBeHidden();
 	end,
+
 	OnPlayerRegenDisabled = function(self, TT_CacheForFrames)
-
 		tt:HideTipsIfNeedToBeHidden();
 	end,
+
 	OnUpdateBonusActionbar = function(self, TT_CacheForFrames)
-
 		tt:HideTipsIfNeedToBeHidden();
 	end,
+
 	OnModifierStateChanged = function(self, TT_CacheForFrames)
-
 		tt:HideTipsIfNeedToBeHidden();
 	end,
-	OnTipResetCurrentDisplayParams = function(self, TT_CacheForFrames, tip, currentDisplayParams)
 
+	OnTipResetCurrentDisplayParams = function(self, TT_CacheForFrames, tip, currentDisplayParams)
 		currentDisplayParams.lastTipScale = nil;
 	end
 }, MOD_NAME .. " - Apply Config");
-
 local isSettingBackdropToTip = false;
 
 function tt:SetBackdropToTip(tip)
@@ -2343,7 +2208,6 @@ function tt:SetBackdropToTip(tip)
 	end
 
 	isSettingBackdropToTip = false;
-
 	if (tip:IsForbidden()) or
 			(LibFroznFunctions:HasTipTaintedWidgetContainer(tip)) or
 			(tip.isEmbedded) and (tip.Tooltip) and
@@ -2351,7 +2215,6 @@ function tt:SetBackdropToTip(tip)
 				(tip.Tooltip:IsShown()) and
 					((LibFroznFunctions:IsSecretValue(tip.Tooltip:GetWidth())) or (LibFroznFunctions:IsSecretValue(tip.Icon:GetWidth())))) or
 			(LibFroznFunctions:IsSecretValue(tip:GetWidth())) then
-
 		return;
 	end
 
@@ -2369,7 +2232,6 @@ function tt:SetBackdropToTip(tip)
 
 	if (tip.NineSlice) then
 		LibFroznFunctions:StripTextures(tip.NineSlice);
-
 		tip.NineSlice.layoutType = nil;
 		tip.NineSlice.layoutTextureKit = nil;
 		tip.NineSlice.backdropInfo = nil;
@@ -2378,7 +2240,6 @@ function tt:SetBackdropToTip(tip)
 	tip.layoutType = nil;
 	tip.layoutTextureKit = nil;
 	tip.backdropInfo = nil;
-
 	local isAddOnElvUI_MerathilisUILoaded = LibFroznFunctions:IsAddOnFinishedLoading("ElvUI_MerathilisUI");
 
 	if (isAddOnElvUI_MerathilisUILoaded) then
@@ -2398,8 +2259,8 @@ function tt:SetBackdropToTip(tip)
 		if (tipName:match("^DropDownList(%d+)")) or (tipName:match("^L_DropDownList(%d+)")) or (tipName:match("^LibDropDownMenu_List(%d+)")) then
 			local dropDownListBackdrop = _G[tipName.."Backdrop"];
 			local dropDownListMenuBackdrop = _G[tipName.."MenuBackdrop"];
-
 			LibFroznFunctions:StripTextures(dropDownListBackdrop);
+
 			if (dropDownListBackdrop.Bg) then
 				dropDownListBackdrop.Bg:SetTexture(nil);
 				dropDownListBackdrop.Bg:SetAtlas(nil);
@@ -2428,11 +2289,8 @@ function tt:SetBackdropToTip(tip)
 
 	isSettingBackdropToTip = true;
 	self:SetBackdropLocked(tip, TT_ExtendedConfig.tipBackdrop);
-
 	self:SetBackdropAndBackdropBorderColorToTip(tip)
-
 	self:SetPaddingToTip(tip);
-
 	isSettingBackdropToTip = false;
 end
 
@@ -2445,7 +2303,6 @@ function tt:SetBackdropAndBackdropBorderColorToTip(tip)
 	end
 
 	isSettingBackdropAndBackdropBorderColorToTip = false;
-
 	local frameParams = TT_CacheForFrames[tip];
 
 	if (not frameParams) then
@@ -2460,7 +2317,6 @@ function tt:SetBackdropAndBackdropBorderColorToTip(tip)
 
 	local backdropColor = frameParams.currentDisplayParams.lockedBackdropColor and frameParams.currentDisplayParams.lockedBackdropColor or TT_ExtendedConfig.backdropColor;
 	local backdropBorderColor = frameParams.currentDisplayParams.lockedBackdropBorderColor and frameParams.currentDisplayParams.lockedBackdropBorderColor or TT_ExtendedConfig.backdropBorderColor;
-
 	isSettingBackdropAndBackdropBorderColorToTip = true;
 	self:SetBackdropColorLocked(tip, backdropColor:GetRGBA());
 	self:SetBackdropBorderColorLocked(tip, backdropBorderColor:GetRGBA());
@@ -2492,7 +2348,6 @@ function tt:SetPaddingToTip(tip)
 	end
 
 	local currentDisplayParams = frameParams.currentDisplayParams;
-
 	local oldPaddingRight, oldPaddingBottom, oldPaddingLeft, oldPaddingTop = tip:GetPadding();
 	oldPaddingLeft = oldPaddingLeft or 0;
 	oldPaddingTop = oldPaddingTop or 0;
@@ -2502,11 +2357,9 @@ function tt:SetPaddingToTip(tip)
 	end
 
 	local newPaddingRight, newPaddingBottom, newPaddingLeft, newPaddingTop;
-
 	local itemTooltip = tip.ItemTooltip;
 	local isItemTooltipShown = (itemTooltip and itemTooltip:IsShown());
 	local isBottomFontStringShown = (tip.BottomFontString and tip.BottomFontString:IsShown());
-
 	isSettingPaddingToTip = true;
 
 	if (isItemTooltipShown) then
@@ -2514,13 +2367,12 @@ function tt:SetPaddingToTip(tip)
 
 		if (LibFroznFunctions:IsSecretValue(itemWidth)) then
 			isSettingPaddingToTip = false;
+
 			return;
 		end
 
 		tip:SetPadding(0, 0, 0, 0);
-
 		GameTooltip_CalculatePadding(tip);
-
 		newPaddingRight, newPaddingBottom, newPaddingLeft, newPaddingTop = tip:GetPadding();
 		newPaddingLeft = newPaddingLeft or 0;
 		newPaddingTop = newPaddingTop or 0;
@@ -2529,16 +2381,14 @@ function tt:SetPaddingToTip(tip)
 	end
 
 	newPaddingRight, newPaddingBottom, newPaddingLeft, newPaddingTop = newPaddingRight + self:GetNearestPixelSize(tip, TT_ExtendedConfig.tipPaddingForGameTooltip.right, cfg.pixelPerfectBackdrop, cfg.pixelPerfectBackdrop), newPaddingBottom + self:GetNearestPixelSize(tip, TT_ExtendedConfig.tipPaddingForGameTooltip.bottom, cfg.pixelPerfectBackdrop, cfg.pixelPerfectBackdrop), newPaddingLeft + self:GetNearestPixelSize(tip, TT_ExtendedConfig.tipPaddingForGameTooltip.left, cfg.pixelPerfectBackdrop, cfg.pixelPerfectBackdrop), newPaddingTop + self:GetNearestPixelSize(tip, TT_ExtendedConfig.tipPaddingForGameTooltip.top, cfg.pixelPerfectBackdrop, cfg.pixelPerfectBackdrop);
-
 	newPaddingRight = newPaddingRight + (currentDisplayParams.extraPaddingRightForMinimumWidth or 0) + (currentDisplayParams.extraPaddingRightForCloseButton or 0);
 	newPaddingBottom = newPaddingBottom + (currentDisplayParams.extraPaddingBottomForBars or 0) + (currentDisplayParams.extraPaddingBottomForRemovedUnwantedLines or 0);
-
 	newPaddingRight, newPaddingBottom, newPaddingLeft, newPaddingTop = self:GetNearestPixelSize(tip, newPaddingRight), self:GetNearestPixelSize(tip, newPaddingBottom), self:GetNearestPixelSize(tip, newPaddingLeft), self:GetNearestPixelSize(tip, newPaddingTop);
-
 	local tipEffectiveScale = tip:GetEffectiveScale();
 
 	if (math.abs((newPaddingRight - oldPaddingRight) * tipEffectiveScale) <= 0.5) and (math.abs((newPaddingBottom - oldPaddingBottom) * tipEffectiveScale) <= 0.5) and (math.abs((newPaddingLeft - oldPaddingLeft) * tipEffectiveScale) <= 0.5) and (math.abs((newPaddingTop - oldPaddingTop) * tipEffectiveScale) <= 0.5) then
 		isSettingPaddingToTip = false;
+
 		return;
 	end
 
@@ -2556,10 +2406,8 @@ function tt:SetPaddingToTip(tip)
 end
 
 local isHandlingSizeChange = false;
-
 LibFroznFunctions:RegisterForGroupEvents(MOD_NAME, {
 	OnTipAddedToCache = function(self, TT_CacheForFrames, tip)
-
 		local frameParams = TT_CacheForFrames[tip];
 
 		if (not frameParams) then
@@ -2585,7 +2433,6 @@ LibFroznFunctions:RegisterForGroupEvents(MOD_NAME, {
 				end
 
 				isHandlingSizeChange = false;
-
 				local frameParams = TT_CacheForFrames[tip];
 
 				if (not frameParams) then
@@ -2599,44 +2446,37 @@ LibFroznFunctions:RegisterForGroupEvents(MOD_NAME, {
 				end
 
 				isHandlingSizeChange = true;
-
 				LibFroznFunctions:FireGroupEvent(MOD_NAME, "OnTipResized", TT_CacheForFrames, tip, currentDisplayParams);
-
 				tt:SetPaddingToTip(tip);
-
 				LibFroznFunctions:RecalculateSizeOfGameTooltip(tip);
-
 				isHandlingSizeChange = false;
 			end);
 		end);
 	end,
+
 	OnApplyTipAppearanceAndHooking = function(self, TT_CacheForFrames, configDb, cfg, TT_ExtendedConfig)
-
 		hooksecurefunc("SharedTooltip_SetBackdropStyle", function(tip, style, embedded)
-
 			tt:SetBackdropToTip(tip);
 		end);
 
 		hooksecurefunc("GameTooltip_CalculatePadding", function(tip)
-
 			tt:SetPaddingToTip(tip);
 		end);
 	end,
+
 	OnTipSetStyling = function(self, TT_CacheForFrames, tip, currentDisplayParams, tipContent)
 
 		if (LibFroznFunctions:ExistsInTable(tipContent, { TT_TIP_CONTENT.unit, TT_TIP_CONTENT.unknownOnShow })) then
-
 			tt:SetPaddingToTip(tip);
 		end
 	end,
+
 	OnTipRescaled = function(self, TT_CacheForFrames, tip, currentDisplayParams)
-
 		tt:SetBackdropToTip(tip);
-
 		tt:SetPaddingToTip(tip);
 	end,
-	OnTipResetCurrentDisplayParams = function(self, TT_CacheForFrames, tip, currentDisplayParams)
 
+	OnTipResetCurrentDisplayParams = function(self, TT_CacheForFrames, tip, currentDisplayParams)
 		currentDisplayParams.lockedBackdropInfo = TT_ExtendedConfig.tipBackdrop;
 
 		if (currentDisplayParams.lockedBackdropColor) then
@@ -2656,10 +2496,9 @@ LibFroznFunctions:RegisterForGroupEvents(MOD_NAME, {
 		currentDisplayParams.extraPaddingBottomForBars = nil;
 		currentDisplayParams.extraPaddingBottomForRemovedUnwantedLines = nil;
 	end,
+
 	OnTipPostResetCurrentDisplayParams = function(self, TT_CacheForFrames, tip, currentDisplayParams)
-
 		tt:SetBackdropAndBackdropBorderColorToTip(tip);
-
 		tt:SetPaddingToTip(tip);
 	end
 }, MOD_NAME .. " - Tooltip Backdrop");
@@ -2721,31 +2560,37 @@ function tt:ApplyColorLockingFeature(tip)
 			colorLockingFnForApplySetClearBackdrop(tip);
 		end);
 	end
+
 	if (tip.SetBackdrop) then
 		hooksecurefunc(tip, "SetBackdrop", function(tip)
 			colorLockingFnForApplySetClearBackdrop(tip);
 		end);
 	end
+
 	if (tip.ClearBackdrop) then
 		hooksecurefunc(tip, "ClearBackdrop", function(tip)
 			colorLockingFnForApplySetClearBackdrop(tip);
 		end);
 	end
+
 	if (tip.SetBackdropColor) then
 		hooksecurefunc(tip, "SetBackdropColor", function(tip)
 			colorLockingFnForSetBackdropColor(tip);
 		end);
 	end
+
 	if (tip.SetBackdropBorderColor) then
 		hooksecurefunc(tip, "SetBackdropBorderColor", function(tip)
 			colorLockingFnForSetBackdropBorderColor(tip);
 		end);
 	end
+
 	if (tip.SetCenterColor) then
 		hooksecurefunc(tip, "SetCenterColor", function(tip)
 			colorLockingFnForSetCenterColor(tip);
 		end);
 	end
+
 	if (tip.SetBorderColor) then
 		hooksecurefunc(tip, "SetBorderColor", function(tip)
 			colorLockingFnForSetBorderColor(tip);
@@ -2763,6 +2608,7 @@ function tt:ApplyColorLockingFeature(tip)
 				colorLockingFnForApplySetClearBackdrop(tip:GetParent(), tip);
 			end);
 		end
+
 		if (tip.NineSlice.SetBackdrop) then
 			hooksecurefunc(tip.NineSlice, "SetBackdrop", function(tip)
 
@@ -2773,6 +2619,7 @@ function tt:ApplyColorLockingFeature(tip)
 				colorLockingFnForApplySetClearBackdrop(tip:GetParent(), tip);
 			end);
 		end
+
 		if (tip.NineSlice.ClearBackdrop) then
 			hooksecurefunc(tip.NineSlice, "ClearBackdrop", function(tip)
 
@@ -2783,6 +2630,7 @@ function tt:ApplyColorLockingFeature(tip)
 				colorLockingFnForApplySetClearBackdrop(tip:GetParent(), tip);
 			end);
 		end
+
 		if (tip.NineSlice.SetBackdropColor) then
 			hooksecurefunc(tip.NineSlice, "SetBackdropColor", function(tip)
 
@@ -2793,6 +2641,7 @@ function tt:ApplyColorLockingFeature(tip)
 				colorLockingFnForSetBackdropColor(tip:GetParent(), tip);
 			end);
 		end
+
 		if (tip.NineSlice.SetBackdropBorderColor) then
 			hooksecurefunc(tip.NineSlice, "SetBackdropBorderColor", function(tip)
 
@@ -2803,6 +2652,7 @@ function tt:ApplyColorLockingFeature(tip)
 				colorLockingFnForSetBackdropBorderColor(tip:GetParent(), tip);
 			end);
 		end
+
 		if (tip.NineSlice.SetCenterColor) then
 			hooksecurefunc(tip.NineSlice, "SetCenterColor", function(tip)
 
@@ -2813,6 +2663,7 @@ function tt:ApplyColorLockingFeature(tip)
 				colorLockingFnForSetCenterColor(tip:GetParent(), tip);
 			end);
 		end
+
 		if (tip.NineSlice.SetBorderColor) then
 			hooksecurefunc(tip.NineSlice, "SetBorderColor", function(tip)
 
@@ -2859,14 +2710,11 @@ function tt:SetBackdropLocked(tip, backdropInfo)
 	end
 
 	local newBackDropInfo = CopyTable(backdropInfo);
-
 	newBackDropInfo.edgeSize = self:GetNearestPixelSize(tip, newBackDropInfo.edgeSize, cfg.pixelPerfectBackdrop, cfg.pixelPerfectBackdrop);
-
 	newBackDropInfo.insets.left = self:GetNearestPixelSize(tip, newBackDropInfo.insets.left, cfg.pixelPerfectBackdrop, cfg.pixelPerfectBackdrop);
 	newBackDropInfo.insets.right = self:GetNearestPixelSize(tip, newBackDropInfo.insets.right, cfg.pixelPerfectBackdrop, cfg.pixelPerfectBackdrop);
 	newBackDropInfo.insets.top = self:GetNearestPixelSize(tip, newBackDropInfo.insets.top, cfg.pixelPerfectBackdrop, cfg.pixelPerfectBackdrop);
 	newBackDropInfo.insets.bottom = self:GetNearestPixelSize(tip, newBackDropInfo.insets.bottom, cfg.pixelPerfectBackdrop, cfg.pixelPerfectBackdrop);
-
 	isSettingBackdropLocked = true;
 	tip:SetBackdrop(newBackDropInfo);
 	isSettingBackdropLocked = false;
@@ -3038,7 +2886,6 @@ end
 
 LibFroznFunctions:RegisterForGroupEvents(MOD_NAME, {
 	SetBackdropBorderColorLocked = function(self, tip, r, g, b, a)
-
 		tt:SetBackdropBorderColorLocked(tip, r, g, b, a);
 	end
 }, MOD_NAME .. " - Color Locking Feature");
@@ -3063,12 +2910,10 @@ function tt:SetClampRectInsetsToTip(tip, left, right, top, bottom)
 
 	currentDisplayParams.modifiedOffsetsForPreventingOffScreen = true;
 	currentDisplayParams.failedResetModifiedOffsetsForPreventingOffScreen = nil;
-
 	tip:SetClampRectInsets(left, right, top, bottom);
 end
 
 function tt:ResetClampRectInsetsToTip(tip, onlyConsiderFailedReset)
-
 	local frameParams = TT_CacheForFrames[tip];
 
 	if (not frameParams) then
@@ -3087,6 +2932,7 @@ function tt:ResetClampRectInsetsToTip(tip, onlyConsiderFailedReset)
 
 	if (tip:IsForbidden()) then
 		currentDisplayParams.failedResetModifiedOffsetsForPreventingOffScreen = true;
+
 		return;
 	end
 
@@ -3096,7 +2942,6 @@ function tt:ResetClampRectInsetsToTip(tip, onlyConsiderFailedReset)
 
 	currentDisplayParams.modifiedOffsetsForPreventingOffScreen = nil;
 	currentDisplayParams.failedResetModifiedOffsetsForPreventingOffScreen = nil;
-
 	tip:SetClampRectInsets(frameParams.originalLeftOffsetForPreventingOffScreen, frameParams.originalRightOffsetForPreventingOffScreen, frameParams.originalTopOffsetForPreventingOffScreen, frameParams.originalBottomOffsetForPreventingOffScreen);
 end
 
@@ -3120,16 +2965,16 @@ LibFroznFunctions:RegisterForGroupEvents(MOD_NAME, {
 			frameParams.originalLeftOffsetForPreventingOffScreen, frameParams.originalRightOffsetForPreventingOffScreen, frameParams.originalTopOffsetForPreventingOffScreen, frameParams.originalBottomOffsetForPreventingOffScreen = leftOffset, rightOffset, topOffset, bottomOffset;
 		end
 	end,
-	OnTipSetCurrentDisplayParams = function(self, TT_CacheForFrames, tip, currentDisplayParams, tipContent)
 
+	OnTipSetCurrentDisplayParams = function(self, TT_CacheForFrames, tip, currentDisplayParams, tipContent)
 		tt:ResetClampRectInsetsToTip(tip, true);
 	end,
-	OnTipResetCurrentDisplayParams = function(self, TT_CacheForFrames, tip, currentDisplayParams)
 
+	OnTipResetCurrentDisplayParams = function(self, TT_CacheForFrames, tip, currentDisplayParams)
 		tt:ResetClampRectInsetsToTip(tip);
 	end,
-	SetClampRectInsetsToTip = function(self, tip, left, right, top, bottom)
 
+	SetClampRectInsetsToTip = function(self, tip, left, right, top, bottom)
 		tt:SetClampRectInsetsToTip(tip, left, right, top, bottom);
 	end
 }, MOD_NAME .. " - Preventing Off-Screen");
@@ -3159,7 +3004,6 @@ function tt:SetAnchorToTip(tip)
 	end
 
 	local anchorFrameName, anchorType, anchorPoint = currentDisplayParams.anchorFrameName, currentDisplayParams.anchorType or TT_ExtendedConfig.defaultAnchorType, currentDisplayParams.anchorPoint or TT_ExtendedConfig.defaultAnchorPoint;
-
 	local offsetX, offsetY
 
 	if (tip:GetObjectType() == "GameTooltip") then
@@ -3195,10 +3039,8 @@ function tt:SetAnchorToTip(tip)
 	end
 
 	if (anchorType == "normal") then
-
 		anchorFn(anchorPoint, false, tt, tip, UIParent);
 	elseif (anchorType == "mouse") then
-
 		self:AnchorTipToMouse(tip);
 
 		return;
@@ -3206,14 +3048,12 @@ function tt:SetAnchorToTip(tip)
 		local parentFrame = currentDisplayParams.defaultAnchoredParentFrame;
 
 		if (parentFrame) and (parentFrame ~= UIParent) then
-
 			local anchored = anchorFn(anchorPoint, true, parentFrame, tip, UIParent);
 
 			if (not anchored) then
 				anchorFn(anchorPoint, false, tt, tip, UIParent);
 			end
 		else
-
 			anchorFn(anchorPoint, false, tt, tip, UIParent);
 		end
 	end
@@ -3234,7 +3074,6 @@ function tt:AnchorTipToMouse(tip)
 	end
 
 	local currentDisplayParams = frameParams.currentDisplayParams;
-
 	local tipParams = frameParams.config;
 
 	if (not cfg.enableAnchor) or (not tipParams.applyAnchor) then
@@ -3263,7 +3102,6 @@ function tt:AnchorTipToMouse(tip)
 
 	if (anchorType == "mouse") then
 		local x, y = LibFroznFunctions:GetCursorPosition();
-
 		tip:ClearAllPoints();
 		tip:SetPoint(anchorPoint, UIParent, "BOTTOMLEFT", self:GetNearestPixelSize(tip, x + cfg.mouseOffsetX, false, true), self:GetNearestPixelSize(tip, y + cfg.mouseOffsetY, false, true));
 	end
@@ -3273,7 +3111,6 @@ end
 
 function tt:GetAnchorPosition(tip)
 	local frameParams = TT_CacheForFrames[tip];
-
 	local isUnit;
 
 	if (frameParams) then
@@ -3292,9 +3129,7 @@ function tt:GetAnchorPosition(tip)
 
 	local anchorFrameName = (LibFroznFunctions:WorldFrameIsMouseMotionFocus() and "World" or "Frame") .. (isUnit and "Unit" or "Tip");
 	local var = "anchor" .. anchorFrameName;
-
 	local anchorOverride = "";
-
 	local inCombat = UnitAffectingCombat("player");
 	local anchorOverridePartInCombat = (inCombat and "InCombat" or "");
 
@@ -3334,16 +3169,13 @@ function tt:GetAnchorPosition(tip)
 	local anchorType, anchorPoint = cfg[var .. "Type" .. anchorOverride], cfg[var .. "Point" .. anchorOverride];
 
 		if (not tip:IsForbidden()) then
-
 		if (cfg.enableAnchorOverrideCF) and (anchorFrameName == "FrameTip") and (LibFroznFunctions:ExistsInTable(tip, { GameTooltip, BattlePetTooltip, PetJournalPrimaryAbilityTooltip })) then
 			local tipOwner = ((tip == GameTooltip) and (tip:GetOwner())) or ((frameParams) and (frameParams.currentDisplayParams.defaultAnchoredParentFrame));
-
 			if (tipOwner) and (LibFroznFunctions:IsFrameBackInFrameChain(tipOwner, {
 						"^ChatFrame(%d+)",
 						(LibFroznFunctions:IsAddOnFinishedLoading("Blizzard_Communities") and CommunitiesFrame.Chat.MessageFrame),
 						"^WIM3_msgFrame(%d+)ScrollingMessageFrame"
 					}, 1)) then
-
 				return anchorFrameName, cfg.anchorOverrideCFType, cfg.anchorOverrideCFPoint;
 			end
 		end
@@ -3359,13 +3191,11 @@ function tt:AnchorTipToMouseOnUpdate(tip)
 	end
 
 	tip:HookScript("OnUpdate", function(tip)
-
 		tt:AnchorTipToMouse(tip);
 	end);
 end
 
 function tt:SetDefaultAnchorHook(tip, parent)
-
 	local frameParams = TT_CacheForFrames[tip];
 
 	if (not frameParams) then
@@ -3373,12 +3203,9 @@ function tt:SetDefaultAnchorHook(tip, parent)
 	end
 
 	local currentDisplayParams = frameParams.currentDisplayParams;
-
 	currentDisplayParams.defaultAnchored = true;
 	currentDisplayParams.defaultAnchoredParentFrame = parent;
-
 	currentDisplayParams.anchorFrameName, currentDisplayParams.anchorType, currentDisplayParams.anchorPoint = self:GetAnchorPosition(tip);
-
 	self:SetAnchorToTip(tip);
 end
 
@@ -3390,7 +3217,6 @@ function tt:SetAnchorToTipsIfNeedToBeSet()
 end
 
 function tt:SetAnchorToTipIfNeedsToBeSet(tip)
-
 	local frameParams = TT_CacheForFrames[tip];
 
 	if (not frameParams) then
@@ -3414,12 +3240,10 @@ function tt:SetAnchorToTipIfNeedsToBeSet(tip)
 	end
 
 	currentDisplayParams.anchorFrameName, currentDisplayParams.anchorType, currentDisplayParams.anchorPoint = self:GetAnchorPosition(tip);
-
 	self:SetAnchorToTip(tip);
 end
 
 function tt:ResetCurrentDisplayParamsForAnchoring(tip, resetOnlyDefaultAnchor)
-
 	local frameParams = TT_CacheForFrames[tip];
 
 	if (not frameParams) then
@@ -3442,7 +3266,6 @@ end
 
 LibFroznFunctions:RegisterForGroupEvents(MOD_NAME, {
 	OnTipAddedToCache = function(self, TT_CacheForFrames, tip)
-
 		local frameParams = TT_CacheForFrames[tip];
 
 		if (not frameParams) then
@@ -3476,72 +3299,65 @@ LibFroznFunctions:RegisterForGroupEvents(MOD_NAME, {
 			tt:AnchorTipToMouseOnUpdate(tip);
 		end);
 	end,
+
 	OnTipSetCurrentDisplayParams = function(self, TT_CacheForFrames, tip, currentDisplayParams, tipContent)
-
 		currentDisplayParams.defaultAnchored = not not currentDisplayParams.defaultAnchored;
-
 		currentDisplayParams.anchorFrameName, currentDisplayParams.anchorType, currentDisplayParams.anchorPoint = tt:GetAnchorPosition(tip);
 	end,
-	OnTipSetStyling = function(self, TT_CacheForFrames, tip, currentDisplayParams, tipContent)
 
+	OnTipSetStyling = function(self, TT_CacheForFrames, tip, currentDisplayParams, tipContent)
 		tt:SetAnchorToTip(tip);
 	end,
+
 	OnTipPostSetStyling = function(self, TT_CacheForFrames, tip, currentDisplayParams, tipContent)
-
 		LibFroznFunctions:RefreshAnchorShoppingTooltips(tip);
 	end,
+
 	OnTipRescaled = function(self, TT_CacheForFrames, tip, currentDisplayParams)
-
 		tt:AnchorTipToMouse(tip);
-
 		LibFroznFunctions:RefreshAnchorShoppingTooltips(tip);
 	end,
-	OnApplyTipAppearanceAndHooking = function(self, TT_CacheForFrames, configDb, cfg, TT_ExtendedConfig)
 
+	OnApplyTipAppearanceAndHooking = function(self, TT_CacheForFrames, configDb, cfg, TT_ExtendedConfig)
 		hooksecurefunc("GameTooltip_SetDefaultAnchor", function(tip, parent)
 			tt:SetDefaultAnchorHook(tip, parent);
 		end);
 
 		if (GameTooltip_AnchorComparisonTooltips) then
 			hooksecurefunc("GameTooltip_AnchorComparisonTooltips", function(self, anchorFrame, shoppingTooltip1, shoppingTooltip2, primaryItemShown, secondaryItemShown)
-
 				shoppingTooltip1:SetCompareItem(shoppingTooltip2, self);
-
 				LibFroznFunctions:RefreshAnchorShoppingTooltips(self);
 			end);
 		else
 			hooksecurefunc(TooltipComparisonManager, "AnchorShoppingTooltips", function(self, primaryShown, secondaryShown)
-
 				local tip = self.tooltip;
-
 				LibFroznFunctions:RefreshAnchorShoppingTooltips(tip);
 			end);
 		end
 	end,
-	SetDefaultAnchorHook = function(self, tip, parent)
 
+	SetDefaultAnchorHook = function(self, tip, parent)
 		tt:SetDefaultAnchorHook(tip, parent);
 	end,
+
 	OnPlayerRegenEnabled = function(self, TT_CacheForFrames)
-
 		tt:SetAnchorToTipsIfNeedToBeSet();
 	end,
+
 	OnPlayerRegenDisabled = function(self, TT_CacheForFrames)
-
 		tt:SetAnchorToTipsIfNeedToBeSet();
 	end,
+
 	OnUpdateBonusActionbar = function(self, TT_CacheForFrames)
-
 		tt:SetAnchorToTipsIfNeedToBeSet();
 	end,
-	OnTipResetCurrentDisplayParams = function(self, TT_CacheForFrames, tip, currentDisplayParams)
 
+	OnTipResetCurrentDisplayParams = function(self, TT_CacheForFrames, tip, currentDisplayParams)
 		tt:ResetCurrentDisplayParamsForAnchoring(tip);
 	end
 }, MOD_NAME .. " - Anchoring");
 
 function tt:SetUnitRecordFromTip(tip)
-
 	local frameParams = TT_CacheForFrames[tip];
 
 	if (not frameParams) then
@@ -3549,12 +3365,10 @@ function tt:SetUnitRecordFromTip(tip)
 	end
 
 	local currentDisplayParams = frameParams.currentDisplayParams;
-
 	local _, unitID = LibFroznFunctions:GetUnitFromTooltip(tip);
 
 	if (LibFroznFunctions:IsSecretValue(unitID)) or (not unitID) then
 		local mouseFocus = LibFroznFunctions:GetMouseFocus();
-
 		unitID = mouseFocus and mouseFocus.GetAttribute and mouseFocus:GetAttribute("unit");
 	end
 
@@ -3564,11 +3378,13 @@ function tt:SetUnitRecordFromTip(tip)
 
 	if (LibFroznFunctions:IsSecretValue(unitID)) then
 		currentDisplayParams.unitRecord = LFF_UNIT_RECORD.SecretValue;
+
 		return;
 	end
 
 	if (not unitID) then
 		currentDisplayParams.unitRecord = nil;
+
 		return;
 	end
 
@@ -3576,6 +3392,7 @@ function tt:SetUnitRecordFromTip(tip)
 
 	if (tipLine) and (LibFroznFunctions:IsSecretValue(tipLine:GetText())) then
 		currentDisplayParams.unitRecord = LFF_UNIT_RECORD.SecretValue;
+
 		return;
 	end
 
@@ -3589,7 +3406,6 @@ function tt:SetUnitRecordFromTip(tip)
 end
 
 function tt:SetUnitAppearanceToTip(tip, first)
-
 	local frameParams = TT_CacheForFrames[tip];
 
 	if (not frameParams) then
@@ -3597,7 +3413,6 @@ function tt:SetUnitAppearanceToTip(tip, first)
 	end
 
 	local currentDisplayParams = frameParams.currentDisplayParams;
-
 	local unitRecord = currentDisplayParams.unitRecord;
 
 	if (not unitRecord) then
@@ -3616,25 +3431,19 @@ function tt:SetUnitAppearanceToTip(tip, first)
 
 	if (cfg.classColoredBorder) and (unitRecord ~= LFF_UNIT_RECORD.SecretValue) and (unitRecord.isPlayer) then
 		local classColor = LibFroznFunctions:GetClassColor(unitRecord.classID, 5, cfg.enableCustomClassColors and TT_ExtendedConfig.customClassColors or nil);
-
 		self:SetBackdropBorderColorLocked(tip, classColor:GetRGBA());
 	elseif (cfg.reactColoredBorder) and (unitRecord ~= LFF_UNIT_RECORD.SecretValue) then
 		self:SetBackdropBorderColorLocked(tip, unpack(cfg["colorReactText" .. unitRecord.reactionIndex]));
 	end
 
 	LibFroznFunctions:FireGroupEvent(MOD_NAME, "OnUnitTipStyle", TT_CacheForFrames, tip, currentDisplayParams, first);
-
 	LibFroznFunctions:RecalculateSizeOfGameTooltip(tip);
-
 	LibFroznFunctions:FireGroupEvent(MOD_NAME, "OnUnitTipResize", TT_CacheForFrames, tip, currentDisplayParams, first);
-
 	LibFroznFunctions:FireGroupEvent(MOD_NAME, "OnUnitTipPostStyle", TT_CacheForFrames, tip, currentDisplayParams, first);
-
 	self:SetPaddingToTip(tip);
 end
 
 function tt:UpdateUnitAppearanceToTip(tip, force)
-
 	local frameParams = TT_CacheForFrames[tip];
 
 	if (not frameParams) then
@@ -3642,7 +3451,6 @@ function tt:UpdateUnitAppearanceToTip(tip, force)
 	end
 
 	local currentDisplayParams = frameParams.currentDisplayParams;
-
 	local timestampStartUnitAppearance = currentDisplayParams.timestampStartUnitAppearance;
 
 	if (not timestampStartUnitAppearance) then
@@ -3660,7 +3468,6 @@ function tt:UpdateUnitAppearanceToTip(tip, force)
 	end
 
 	LibFroznFunctions:UpdateUnitRecord(unitRecord);
-
 	tt:SetUnitAppearanceToTip(tip);
 	currentDisplayParams.timestampStartUnitAppearance = GetTime();
 end
@@ -3694,6 +3501,7 @@ LibFroznFunctions:RegisterForGroupEvents(MOD_NAME, {
 			end);
 		end);
 	end,
+
 	OnTipSetCurrentDisplayParams = function(self, TT_CacheForFrames, tip, currentDisplayParams, tipContent)
 
 		if (tipContent == TT_TIP_CONTENT.unit) then
@@ -3705,20 +3513,19 @@ LibFroznFunctions:RegisterForGroupEvents(MOD_NAME, {
 		currentDisplayParams.firstCallDoneUnitAppearance = false;
 		currentDisplayParams.timestampStartUnitAppearance = nil;
 	end,
-	OnTipSetStyling = function(self, TT_CacheForFrames, tip, currentDisplayParams, tipContent)
 
+	OnTipSetStyling = function(self, TT_CacheForFrames, tip, currentDisplayParams, tipContent)
 		tt:SetUnitAppearanceToTip(tip, not currentDisplayParams.firstCallDoneUnitAppearance);
 		currentDisplayParams.firstCallDoneUnitAppearance = true;
 		currentDisplayParams.timestampStartUnitAppearance = GetTime();
 	end,
-	OnTipResetCurrentDisplayParams = function(self, TT_CacheForFrames, tip, currentDisplayParams)
 
+	OnTipResetCurrentDisplayParams = function(self, TT_CacheForFrames, tip, currentDisplayParams)
 		currentDisplayParams.unitRecord = nil;
 		currentDisplayParams.firstCallDoneUnitAppearance = false;
 		currentDisplayParams.timestampStartUnitAppearance = nil;
 	end
 }, MOD_NAME .. " - Unit Appearance");
-
 LibFroznFunctions:RegisterForGroupEvents(MOD_NAME, {
 	OnTipAddedToCache = function(self, TT_CacheForFrames, tip)
 
@@ -3756,7 +3563,6 @@ LibFroznFunctions:RegisterForGroupEvents(MOD_NAME, {
 				end
 
 				local currentDisplayParams = frameParams.currentDisplayParams;
-
 				local unitRecord = currentDisplayParams.unitRecord;
 
 				if (not unitRecord) then
@@ -3765,6 +3571,7 @@ LibFroznFunctions:RegisterForGroupEvents(MOD_NAME, {
 
 				if (cfg.preFadeTime == 0) and (cfg.fadeTime == 0) then
 					tip:Hide();
+
 					return;
 				end
 
@@ -3774,7 +3581,6 @@ LibFroznFunctions:RegisterForGroupEvents(MOD_NAME, {
 			end);
 
 			tip:HookScript("OnUpdate", function(tip)
-
 				local frameParams = TT_CacheForFrames[tip];
 
 				if (not frameParams) then
@@ -3782,20 +3588,16 @@ LibFroznFunctions:RegisterForGroupEvents(MOD_NAME, {
 				end
 
 				local currentDisplayParams = frameParams.currentDisplayParams;
-
 				local timestampStartCustomUnitFadeout = currentDisplayParams.timestampStartCustomUnitFadeout;
 
 				if (not timestampStartCustomUnitFadeout) then
-
 					if (not cfg.overrideFade) then
 						return;
 					end
 
 					local unitRecord = currentDisplayParams.unitRecord;
-
 					if (LibFroznFunctions.hasWoWFlavor.GameTooltipFadeOutNotBeCalledForWorldFrameUnitTips) and
 							(unitRecord) and (not UnitExists(unitRecord.id)) then
-
 						tip:FadeOut();
 					end
 
@@ -3810,6 +3612,7 @@ LibFroznFunctions:RegisterForGroupEvents(MOD_NAME, {
 
 				if (fadingTime >= cfg.preFadeTime + cfg.fadeTime) then
 					tip:Hide();
+
 					return;
 				end
 
@@ -3817,34 +3620,30 @@ LibFroznFunctions:RegisterForGroupEvents(MOD_NAME, {
 			end);
 		end);
 	end,
-	OnTipSetCurrentDisplayParams = function(self, TT_CacheForFrames, tip, currentDisplayParams, tipContent)
 
+	OnTipSetCurrentDisplayParams = function(self, TT_CacheForFrames, tip, currentDisplayParams, tipContent)
 		currentDisplayParams.timestampStartCustomUnitFadeout = nil;
 	end,
-	OnTipResetCurrentDisplayParams = function(self, TT_CacheForFrames, tip, currentDisplayParams)
 
+	OnTipResetCurrentDisplayParams = function(self, TT_CacheForFrames, tip, currentDisplayParams)
 		currentDisplayParams.timestampStartCustomUnitFadeout = nil;
 	end
 }, MOD_NAME .. " - Custom Unit Fadeout");
 
 function tt:HideWorldTipsInstantly()
+
 	if (cfg.hideWorldTips) and (GameTooltip:IsShown()) and (GameTooltip:IsOwned(UIParent)) and (not TT_CacheForFrames[GameTooltip].currentDisplayParams.unitRecord) then
-
 		local oldGameTooltipTextLeft1Text = GameTooltipTextLeft1:GetText();
-
 		GameTooltip:Hide();
-
 		GameTooltipTextLeft1:SetText(oldGameTooltipTextLeft1Text);
 	end
 end
 
 function tt:CURSOR_CHANGED(event)
-
 	self:HideWorldTipsInstantly();
 end
 
 local eventsForHideWorldTipsHooked = false;
-
 LibFroznFunctions:RegisterForGroupEvents(MOD_NAME, {
 	OnApplyConfig = function(self, TT_CacheForFrames, configDb, cfg, TT_ExtendedConfig)
 
@@ -3860,6 +3659,7 @@ LibFroznFunctions:RegisterForGroupEvents(MOD_NAME, {
 			end
 		end
 	end,
+
 	OnTipAddedToCache = function(self, TT_CacheForFrames, tip)
 
 		if (tip:IsForbidden()) then
@@ -3884,7 +3684,6 @@ LibFroznFunctions:RegisterForGroupEvents(MOD_NAME, {
 
 		LibFroznFunctions:CallFunctionDelayed(tipParams.waitSecondsForHooking, function()
 			hooksecurefunc(tip, "FadeOut", function(tip)
-
 				local frameParams = TT_CacheForFrames[tip];
 
 				if (not frameParams) then
@@ -3892,7 +3691,6 @@ LibFroznFunctions:RegisterForGroupEvents(MOD_NAME, {
 				end
 
 				local currentDisplayParams = frameParams.currentDisplayParams;
-
 				local unitRecord = currentDisplayParams.unitRecord;
 
 				if (unitRecord) then
@@ -3904,13 +3702,10 @@ LibFroznFunctions:RegisterForGroupEvents(MOD_NAME, {
 		end);
 	end
 }, MOD_NAME .. " - Hide World Tips Instantly");
-
 LibFroznFunctions:RegisterForGroupEvents(MOD_NAME, {
 	OnApplyTipAppearanceAndHooking = function(self, TT_CacheForFrames, configDb, cfg, TT_ExtendedConfig)
-
 		hooksecurefunc("GameTooltip_ShowCompareItem", function(self, anchorFrame)
 			local tip = (self or GameTooltip);
-
 			local frameParams = TT_CacheForFrames[tip];
 
 			if (not frameParams) then
@@ -3924,8 +3719,8 @@ LibFroznFunctions:RegisterForGroupEvents(MOD_NAME, {
 			end
 		end);
 	end,
-	OnTipSetHidden = function(self, TT_CacheForFrames, tip, currentDisplayParams, tipContent)
 
+	OnTipSetHidden = function(self, TT_CacheForFrames, tip, currentDisplayParams, tipContent)
 		local isTipFromExpBar = false;
 
 		if (tip == GameTooltip) then
@@ -3953,9 +3748,11 @@ LibFroznFunctions:RegisterForGroupEvents(MOD_NAME, {
 		if (cfg.showHiddenModifierKey == "shift") and (IsShiftKeyDown()) then
 			return;
 		end
+
 		if (cfg.showHiddenModifierKey == "ctrl") and (IsControlKeyDown()) then
 			return;
 		end
+
 		if (cfg.showHiddenModifierKey == "alt") and (IsAltKeyDown()) then
 			return;
 		end
@@ -3998,6 +3795,7 @@ LibFroznFunctions:RegisterForGroupEvents(MOD_NAME, {
 		if (currentDisplayParams.anchorFrameName) then
 			if (cfg["hideTips" .. hidingTip .. currentDisplayParams.anchorFrameName .. "s"]) then
 				currentDisplayParams.hideTip = true;
+
 				return;
 			end
 		end
@@ -4006,22 +3804,20 @@ LibFroznFunctions:RegisterForGroupEvents(MOD_NAME, {
 
 		if (cfg["hideTips" .. hidingTip .. tipContentName .. "Tips"]) then
 			currentDisplayParams.hideTip = true;
+
 			return;
 		end
 
 		if (tip == GameTooltip) then
-
 			if (cfg.hideTipsEJDungeonRaidSetItemsSTT) and (not currentDisplayParams.hideShoppingTips) then
 				local isAddOnBlizzard_EncounterJournalLoaded = LibFroznFunctions:IsAddOnFinishedLoading("Blizzard_EncounterJournal");
 
 				if (isAddOnBlizzard_EncounterJournalLoaded) then
 					local tipOwner = tip:GetOwner();
-
 					if (tipOwner) and (LibFroznFunctions:IsFrameBackInFrameChain(tipOwner, {
 								EncounterJournalEncounterFrameInfo.LootContainer.ScrollBox.ScrollTarget,
 								(EncounterJournal.LootJournalItems and EncounterJournal.LootJournalItems.ItemSetsFrame.ScrollBox.ScrollTarget)
 							}, 3)) then
-
 						currentDisplayParams.hideShoppingTips = true;
 					end
 				end
@@ -4029,12 +3825,9 @@ LibFroznFunctions:RegisterForGroupEvents(MOD_NAME, {
 		end
 	end
 }, MOD_NAME .. " - 隐藏提示");
-
 LibFroznFunctions:RegisterForGroupEvents(MOD_NAME, {
 	OnConfigPreLoaded = function(self, TT_CacheForFrames, configDb, cfg, TT_ExtendedConfig)
-
 		local configChanges = {
-
 			{
 				["24.08.05"] = function()
 			cfg.enableAnchorOverrideWorldUnitDuringSkyriding = cfg.enableAnchorOverrideWorldUnitDuringDragonriding;
@@ -4061,7 +3854,6 @@ LibFroznFunctions:RegisterForGroupEvents(MOD_NAME, {
 			cfg.anchorFrameTipTypeDuringDragonriding = nil;
 			cfg.anchorFrameTipPointDuringSkyriding = cfg.anchorFrameTipPointDuringDragonriding;
 			cfg.anchorFrameTipPointDuringDragonriding = nil;
-
 			cfg.hideTipsDuringSkyridingWorldUnits = cfg.hideTipsDuringDragonridingWorldUnits;
 			cfg.hideTipsDuringDragonridingWorldUnits = nil;
 			cfg.hideTipsDuringSkyridingFrameUnits = cfg.hideTipsDuringDragonridingFrameUnits;
@@ -4080,13 +3872,11 @@ LibFroznFunctions:RegisterForGroupEvents(MOD_NAME, {
 			cfg.hideTipsDuringDragonridingActionTips = nil;
 				end
 			},
-
 			{
 				["25.07.07"] = function()
 					cfg.t_gearScoreAlgorithm = 2;
 				end
 			},
-
 			{
 				["25.08.13"] = function()
 					cfg.hideRightClickForFrameSettingsTextInUnitTip = cfg.hideRightClickForFrameSettingsText;
@@ -4099,13 +3889,11 @@ LibFroznFunctions:RegisterForGroupEvents(MOD_NAME, {
 
 			if (not cfg.version_TipTac_Config) or (cfg.version_TipTac_Config < configChangeVersion) then
 				configChangeFn();
-
 				cfg.version_TipTac_Config = configChangeVersion;
 			end
 		end
 
 		local versionTipTac = C_AddOns.GetAddOnMetadata(MOD_NAME, "Version");
-
 		cfg.version_TipTac_Config = versionTipTac;
 	end
 }, MOD_NAME .. " - Options Module TEMP");

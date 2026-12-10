@@ -1,20 +1,14 @@
-
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local Map = ns.Map
 local L = ns.locale
-
 local Rare = ns.node.Rare
 local Safari = ns.node.Safari
-
 local Achievement = ns.reward.Achievement
 local Transmog = ns.reward.Transmog
-
 local Path = ns.poi.Path
 local POI = ns.poi.POI
-
 local map = Map({id = 108, settings = true})
-
 map.nodes[49407100] = Rare({
     id = 18689,
     rewards = {
@@ -33,7 +27,6 @@ map.nodes[49407100] = Rare({
         })
     }
 })
-
 local Jurim = Class('jurim', Rare, {
     id = 18686,
     fgroup = 'jurim',
@@ -45,7 +38,6 @@ local Jurim = Class('jurim', Rare, {
         Transmog({item = 31232, slot = L['plate']})
     }
 })
-
 map.nodes[64493941] = Jurim({
     pois = {
         Path({
@@ -77,7 +69,6 @@ map.nodes[35893990] = Jurim({
         })
     }
 })
-
 local Okrek = Class('okrek', Rare, {
     id = 18685,
     fgroup = 'okrek',
@@ -89,7 +80,6 @@ local Okrek = Class('okrek', Rare, {
         Transmog({item = 31227, slot = L['plate']})
     }
 })
-
 map.nodes[56556849] = Okrek({
     pois = {
         Path({
@@ -101,7 +91,6 @@ map.nodes[56556849] = Okrek({
 map.nodes[58922406] = Okrek()
 map.nodes[49601822] = Okrek()
 map.nodes[31044312] = Okrek()
-
 map.nodes[57805500] = Safari.FlayerYoungling({
     pois = {
         POI({
@@ -112,7 +101,6 @@ map.nodes[57805500] = Safari.FlayerYoungling({
         })
     }
 })
-
 map.nodes[36605180] = Safari.Rat({
     pois = {
         POI({
@@ -123,7 +111,6 @@ map.nodes[36605180] = Safari.Rat({
         })
     }
 })
-
 map.nodes[49403480] = Safari.Skunk({
     pois = {
         POI({
@@ -139,7 +126,6 @@ map.nodes[49403480] = Safari.Skunk({
         })
     }
 })
-
 map.nodes[58803620] = Safari.Squirrel({
     pois = {
         POI({
@@ -154,7 +140,6 @@ map.nodes[58803620] = Safari.Squirrel({
         })
     }
 })
-
 map.nodes[41005260] = Safari.StripeTailedScorpid({
     pois = {
         POI({
@@ -167,7 +152,6 @@ map.nodes[41005260] = Safari.StripeTailedScorpid({
         })
     }
 })
-
 map.nodes[41802460] = Safari.WarpstalkerHatchling({
     pois = {
         POI({

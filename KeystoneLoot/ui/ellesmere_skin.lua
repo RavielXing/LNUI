@@ -18,7 +18,6 @@ local function SkinMainFrame(Frame)
     skin.Dropdown(Frame.ClassDropdown);
     skin.Dropdown(Frame.SlotDropdown);
     skin.Dropdown(Frame.ItemLevelDropdown);
-
     skin.Font(Frame.FooterText);
 end
 
@@ -33,12 +32,12 @@ local function SkinPopupFrame(Frame)
 end
 
 local function SkinMenu(Menu)
+
     if (Menu:IsForbidden()) then
         return;
     end
 
     skin.Panel(Menu, { noBg = true });
-
     local r, g, b, a = skin.GetPanelColor();
 
     for _, Region in ipairs({ Menu:GetRegions() }) do
@@ -53,6 +52,7 @@ local function SkinMenu(Menu)
 end
 
 local function SkinRaidBlocks(Frame)
+
     for Block in Frame.blockPool:EnumerateActive() do
         skin.Inset(Block.Inset);
         skin.FadeRegions(Block.BorderFrame);
@@ -61,7 +61,6 @@ end
 
 local function SkinIconHolder(Holder)
     skin.SquareIcon(Holder.Icon, Holder);
-
     Holder.IconBorder:SetAlpha(0);
 
     for _, key in ipairs({ "FavoriteIcon", "VoidcoreIcon", "OwnedIcon" }) do
@@ -72,6 +71,7 @@ local function SkinIconHolder(Holder)
 end
 
 local function SkinWidgets(Frame)
+
     for _, Child in ipairs({ Frame:GetChildren() }) do
         if (Child.Icon and Child.IconBorder) then
             SkinIconHolder(Child);
@@ -89,14 +89,11 @@ local function Apply()
     SkinMainFrame(KeystoneLootFrame);
     SkinSidePanel(KeystoneLootFrame.CatalystFrame);
     SkinSidePanel(KeystoneLootFrame.CustomItemFrame);
-
     skin.Inset(KeystoneLootFrame.DungeonsFrame.Inset);
     skin.FadeRegions(KeystoneLootFrame.DungeonsFrame.BorderFrame);
     skin.Dropdown(KeystoneLootFrame.RaidsFrame.DropdownButton);
-
     hooksecurefunc(KeystoneLootFrame.RaidsFrame, "Refresh", SkinRaidBlocks);
     SkinRaidBlocks(KeystoneLootFrame.RaidsFrame);
-
     for _, Frame in ipairs({ KeystoneLootFrame.DungeonsFrame, KeystoneLootFrame.RaidsFrame,
         KeystoneLootFrame.CatalystFrame, KeystoneLootFrame.CustomItemFrame,
         KeystoneLootDropNotificationFrame }) do
@@ -106,7 +103,6 @@ local function Apply()
 
     hooksecurefunc(KeystoneLootReminderFrame, "Open", SkinWidgets);
     SkinWidgets(KeystoneLootMythicPlusNotificationFrame);
-
     hooksecurefunc(KSLMenuStyle1Mixin, "Generate", function(Menu)
         RunNextFrame(function()
             SkinMenu(Menu);
@@ -120,6 +116,5 @@ end
 
 EllesmereUI.RegisterSkin(AddonName, function(S)
     skin = S;
-
     KeystoneLoot.API:RegisterCallback("READY", Apply, AddonName);
 end);

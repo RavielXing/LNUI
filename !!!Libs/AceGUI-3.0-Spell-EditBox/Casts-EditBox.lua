@@ -6,7 +6,6 @@ do
 
 	local function spellFilter(self, spellID)
 		if( filterCache[spellID] ~= nil ) then return filterCache[spellID] end
-
 		self.tooltip:SetHyperlink("spell:" .. spellID)
 		local r, g, b = self.tooltip.TextLeft1:GetTextColor()
 		r = math.floor(r + 0.10)
@@ -15,16 +14,19 @@ do
 
 		if( r ~= 1 or g ~= 1 or b ~= 1 ) then
 			filterCache[spellID] = false
+
 			return false
 		end
 
 		filterCache[spellID] = select(7, GetSpellInfo(spellID)) > 0
+
 		return filterCache[spellID]
 	end
 
 	local function Constructor()
 		local self = AceGUI:Create("Predictor_Base")
 		self.spellFilter = spellFilter
+
 		return self
 	end
 

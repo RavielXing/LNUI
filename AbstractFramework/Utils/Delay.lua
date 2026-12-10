@@ -1,10 +1,8 @@
 local AF = select(2, ...)
-
 local type, select = type, select
 local unpack, next = unpack, next
 local assert = assert
 local NewTimer = C_Timer.NewTimer
-
 local delayed = {}
 
 function AF.DelayedInvoke(delay, func, ...)
@@ -19,12 +17,14 @@ function AF.DelayedInvoke(delay, func, ...)
     local a1, a2, a3, a4, a5, a6, a7 = ...
     local numArgs = select("#", ...)
     local args
+
     if numArgs > 7 then
         args = {...}
     end
 
     delayed[func] = NewTimer(delay, function()
         delayed[func] = nil
+
         if numArgs == 0 then
             func()
         elseif numArgs == 1 then
@@ -62,8 +62,8 @@ function AF.DelayedInvokeForObj(delay, obj, func, ...)
     assert(type(delay) == "number", "delay must be a number")
     assert(obj ~= nil, "obj must not be nil")
     assert(type(func) == "function", "func must be a function")
-
     local row = delayedForObj[obj]
+
     if not row then
         row = {}
         delayedForObj[obj] = row
@@ -77,12 +77,14 @@ function AF.DelayedInvokeForObj(delay, obj, func, ...)
     local a1, a2, a3, a4, a5, a6, a7 = ...
     local numArgs = select("#", ...)
     local args
+
     if numArgs > 7 then
         args = {...}
     end
 
     row[func] = NewTimer(delay, function()
         row[func] = nil
+
         if not next(row) then
             delayedForObj[obj] = nil
         end

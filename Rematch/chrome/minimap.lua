@@ -3,13 +3,13 @@ local L = rematch.localization
 local C = rematch.constants
 local settings = rematch.settings
 rematch.minimap = RematchMinimapButton
-
 rematch.events:Register(rematch.minimap,"PLAYER_LOGIN",function(self)
     self:Configure()
     rematch.menus:Register("MinimapFavorites",{})
 end)
 
 function rematch.minimap:OnEnter()
+
     if not self.isDragging then
         rematch.tooltip:ShowSimpleTooltip(self,L["Rematch"],format(L["%s Toggle Window\n%s Load Favorite Team"],C.LMB_TEXT_ICON,C.RMB_TEXT_ICON),"BOTTOMRIGHT",self,"TOPLEFT",8,-8)
     end
@@ -34,12 +34,14 @@ local function loadTeam(self)
 end
 
 function rematch.minimap:OnClick(button)
+
     if button=="RightButton" then
         rematch.tooltip:Hide()
         local menu = rematch.menus:GetDefinition("MinimapFavorites")
         wipe(menu)
         tinsert(menu,{title=L["Favorite Teams"]})
         local teams = rematch.savedGroups["group:favorites"].teams
+
         if not teams or #teams==0 then
             tinsert(menu,{text=format(L["%sNo favorite teams :("],C.HEX_GREY)})
         else
@@ -49,7 +51,6 @@ function rematch.minimap:OnClick(button)
         end
 
         rematch.menus:Register("MinimapFavorites",menu)
-
         rematch.menus:Toggle("MinimapFavorites",self,nil,"TOPRIGHT",self,"BOTTOMLEFT",8,8)
     else
         rematch.frame:Toggle()

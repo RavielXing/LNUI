@@ -1,10 +1,7 @@
 if select(2, UnitClass("player")) ~= "WARRIOR" then return end
-
 local UnitClass = UnitClass
-
 local _, addon = ...
 local L = addon.L
-
 local button = addon:CreateActionButton("WarriorShouts", L["shouts"], nil, 3600, "GROUP_AURA")
 button:SetSpell(6673, "ATTACK_POWER")
 button:SetAttribute("spell", button.spell)
@@ -12,13 +9,16 @@ button:RequireSpell(6673)
 button:SetFlyProtect()
 
 function button:OnGroupVerifyUnit(unit)
+
 	if self.index == 2 then
 		return true
 	end
 
 	local class = select(2, UnitClass(unit))
+
 	if issecretvalue and issecretvalue(class) then
 		return false
 	end
+
 	return class ~= "MAGE" and class ~= "WARLOCK" and class ~= "PRIEST"
 end

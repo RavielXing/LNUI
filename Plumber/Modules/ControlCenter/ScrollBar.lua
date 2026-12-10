@@ -1,26 +1,23 @@
 local _, addon = ...
 local API = addon.API;
 local ControlCenter = addon.ControlCenter;
-
 local GetCursorPosition = GetCursorPosition;
-
 local ArrowButtonMixin = {};
 do
 	function ArrowButtonMixin:OnLoad()
 		self.OnLoad = nil;
-
 		self:SetScript("OnMouseDown", self.OnMouseDown);
 		self:SetScript("OnMouseUp", self.OnMouseUp);
 		self:SetScript("OnEnable", self.OnEnable);
 		self:SetScript("OnDisable", self.OnDisable);
 		self:SetScript("OnEnter", self.OnEnter);
 		self:SetScript("OnLeave", self.OnLeave);
-
 		self.Highlight:SetAlpha(0.5);
 	end
 
 	function ArrowButtonMixin:OnMouseDown(button)
 		if not self:IsEnabled() then return end;
+
 		if button == "LeftButton" then
 			self.Highlight:SetAlpha(1);
 			self:GetParent().ScrollView:OnMouseWheel(self.delta);
@@ -58,19 +55,18 @@ local ThumbButtonMixin = {};
 do
 	function ThumbButtonMixin:OnLoad()
 		self.OnLoad = nil;
-
 		self:SetScript("OnMouseDown", self.OnMouseDown);
 		self:SetScript("OnMouseUp", self.OnMouseUp);
 		self:SetScript("OnEnter", self.OnEnter);
 		self:SetScript("OnLeave", self.OnLeave);
 		self:SetScript("OnHide", self.OnHide);
-
 		self.HighlightTop:SetAlpha(0.2);
 		self.HighlightMiddle:SetAlpha(0.2);
 		self.HighlightBottom:SetAlpha(0.2);
 	end
 
 	function ThumbButtonMixin:OnMouseDown(button)
+
 		if button == "LeftButton" then
 			self.HighlightTop:SetAlpha(0.5);
 			self.HighlightMiddle:SetAlpha(0.5);
@@ -82,6 +78,7 @@ do
 	end
 
 	function ThumbButtonMixin:OnMouseUp(button)
+
 		if button == "LeftButton" then
 			self.HighlightTop:SetAlpha(0.2);
 			self.HighlightMiddle:SetAlpha(0.2);
@@ -94,20 +91,24 @@ do
 
 	local function Thumb_Expand_OnUpdate(self, elapsed)
 		self.capSize = self.capSize + 128 * elapsed;
+
 		if self.capSize >= 16 then
 			self.capSize = 16;
 			self:SetScript("OnUpdate", nil);
 		end
+
 		self.Top:SetSize(self.capSize, self.capSize);
 		self.Bottom:SetSize(self.capSize, self.capSize);
 	end
 
 	local function Thumb_Shrink_OnUpdate(self, elapsed)
 		self.capSize = self.capSize - 128 * elapsed;
+
 		if self.capSize <= 16 then
 			self.capSize = 16;
 			self:SetScript("OnUpdate", nil);
 		end
+
 		self.Top:SetSize(self.capSize, self.capSize);
 		self.Bottom:SetSize(self.capSize, self.capSize);
 	end
@@ -120,7 +121,6 @@ do
 		self.HighlightTop:SetTexCoord(0/512, 32/512, 264/512, 296/512);
 		self.HighlightMiddle:SetTexCoord(0/512, 32/512, 296/512, 360/512);
 		self.HighlightBottom:SetTexCoord(0/512, 32/512, 360/512, 392/512);
-
 		self.capSize = self.Top:GetWidth() * 0.5;
 		self:SetScript("OnUpdate", Thumb_Expand_OnUpdate);
 		Thumb_Expand_OnUpdate(self, 0);
@@ -133,7 +133,6 @@ do
 		self.HighlightTop:SetTexCoord(0/512, 32/512, 132/512, 164/512);
 		self.HighlightMiddle:SetTexCoord(0/512, 32/512, 164/512, 228/512);
 		self.HighlightBottom:SetTexCoord(0/512, 32/512, 228/512, 260/512);
-
 		self.capSize = self.Top:GetWidth() * 2;
 		self:SetScript("OnUpdate", Thumb_Shrink_OnUpdate);
 		Thumb_Shrink_OnUpdate(self, 0);
@@ -156,7 +155,6 @@ local ScrollBarMixin = {};
 do
 	function ScrollBarMixin:OnLoad()
 		self.OnLoad = nil;
-
 		Mixin(self.UpArrow, ArrowButtonMixin);
 		Mixin(self.DownArrow, ArrowButtonMixin);
 		Mixin(self.Thumb, ThumbButtonMixin);
@@ -165,7 +163,6 @@ do
 		self.DownArrow:OnLoad();
 		self.DownArrow.delta = -1;
 		self.Thumb:OnLoad();
-
 		self.textureObjects = {};
 
 		local function AddTexture(obj)
@@ -180,20 +177,18 @@ do
 		SetTexCoord(self.Rail.Top, 0, 32, 0, 32);
 		SetTexCoord(self.Rail.Middle, 0, 32, 32, 96);
 		SetTexCoord(self.Rail.Bottom, 0, 32, 96, 128);
-
 		SetTexCoord(self.Thumb.Top, 0, 32, 132, 164);
 		SetTexCoord(self.Thumb.HighlightTop, 0, 32, 132, 164);
 		SetTexCoord(self.Thumb.Middle, 0, 32, 164, 228);
 		SetTexCoord(self.Thumb.HighlightMiddle, 0, 32, 164, 228);
 		SetTexCoord(self.Thumb.Bottom, 0, 32, 228, 260);
 		SetTexCoord(self.Thumb.HighlightBottom, 0, 32, 228, 260);
-
 		SetTexCoord(self.UpArrow.Texture, 0, 32, 396, 428);
 		SetTexCoord(self.UpArrow.Highlight, 0, 32, 396, 428);
 		SetTexCoord(self.DownArrow.Texture, 0, 32, 428, 460);
 		SetTexCoord(self.DownArrow.Highlight, 0, 32, 428, 460);
-
 		self.Rail:SetScript("OnMouseDown", function(_, button)
+
 			if button == "LeftButton" then
 				self:ScrollToMouseDownPosition();
 				addon.LandingPageUtil.PlayUISound("ScrollBarThumbDown");
@@ -210,6 +205,7 @@ do
 	end
 
 	function ScrollBarMixin:SetTexure(texture)
+
 		for obj in pairs(self.textureObjects) do
 			obj:SetTexture(texture);
 		end
@@ -218,11 +214,10 @@ do
 	function ScrollBarMixin:ShowArrowButtons(showArrows)
 		if showArrows == self.showArrows then return end;
 		self.showArrows = showArrows;
-
 		self.UpArrow:SetShown(showArrows);
 		self.DownArrow:SetShown(showArrows);
-
 		local offsetY;
+
 		if showArrows then
 			offsetY = 16;
 		else
@@ -236,9 +231,11 @@ do
 
 	function ScrollBarMixin:SetVisibleExtentPercentage(ratio)
 		local height = API.Round(ratio * self.Rail:GetHeight());
+
 		if height < 32 then
 			height = 32;
 		end
+
 		self.Thumb:SetHeight(height);
 	end
 
@@ -246,9 +243,11 @@ do
 		local range = self.ScrollView:GetScrollRange();
 		local viewHeight = self.ScrollView:GetHeight();
 		local ratio = viewHeight / (viewHeight + range);
+
 		if ratio > 0.95 then
 			ratio = 0.95;
 		end
+
 		self:SetVisibleExtentPercentage(ratio);
 		self:UpdateThumbRange();
 		self:SetValueByRatio(self.ratio or 0);
@@ -259,6 +258,7 @@ do
 	end
 
 	function ScrollBarMixin:SetValueByRatio(ratio)
+
 		if ratio < 0.001 then
 			ratio = 0;
 			self.isTop = true;
@@ -292,6 +292,7 @@ do
 		local railLength = self.Rail:GetHeight();
 		local range = API.Round(railLength - self.Thumb:GetHeight());
 		self.thumbRange = range;
+
 		if range > 0 then
 			self.ratioPerUnit = 1 / range;
 		else
@@ -300,6 +301,7 @@ do
 	end
 
 	function ScrollBarMixin:SetScrollable(scrollable)
+
 		if scrollable then
 			self.Thumb:Show();
 			self.UpArrow:Show();
@@ -315,6 +317,7 @@ do
 			self.isBottom = true;
 			self:SetAlpha(0.5);
 		end
+
 		self.scrollable = scrollable;
 		self.UpArrow:SetEnabled(not self.isTop);
 		self.DownArrow:SetEnabled(not self.isBottom);
@@ -322,6 +325,7 @@ do
 	end
 
 	function ScrollBarMixin:UpdateVisual()
+
 		if self.Rail:IsMouseMotionFocus() or self.Thumb:IsMouseMotionFocus() or self:IsDraggingThumb() then
 			if not self.expanded then
 				self.expanded = true;
@@ -375,6 +379,7 @@ do
 
 	function ScrollBarMixin:OnUpdate_ArrowPushed(elapsed)
 		self.t = self.t + elapsed;
+
 		if self.t > 0.3 then
 			self.t = 0;
 			self.ScrollView:SteadyScroll(-self.delta);
@@ -395,11 +400,10 @@ do
 		local x, y = GetCursorPosition();
 		local scale = self:GetEffectiveScale();
 		x, y = x/scale, y/scale;
-
 		local top = self.Rail:GetTop();
 		local bottom = self.Rail:GetBottom();
-
 		local ratio;
+
 		if (top - y) < 4 then
 			ratio = 0;
 		elseif (y - bottom) < 4 then
@@ -419,46 +423,38 @@ end
 local DebugScrollView = {};
 do
 	function DebugScrollView:ScrollToRatio()
-
 	end
 
 	function DebugScrollView:SnapToRatio()
-
 	end
 
 	function DebugScrollView:OnMouseWheel()
-
 	end
 
 	function DebugScrollView:IsAtTop()
-
 	end
 
 	function DebugScrollView:IsAtBottom()
-
 	end
 
 	function DebugScrollView:SteadyScroll()
-
 	end
 
 	function DebugScrollView:StopSteadyScroll()
-
 	end
 end
 
 local function CreateScrollBarWithDynamicSize(parent)
 	local f = CreateFrame("Frame", nil, parent, "PlumberScrollBarWithDynamicSizeTemplate");
-
 	Mixin(f, ScrollBarMixin);
 	f:OnLoad();
 	f:SetTexure("Interface/AddOns/Plumber/Art/ControlCenter/SettingsPanelWidget.png");
 	f:ShowArrowButtons(true);
 	f:UpdateThumbRange();
 	f:SetValueByRatio(0);
-
 	f.ScrollView = DebugScrollView;
 
 	return f
 end
+
 ControlCenter.CreateScrollBarWithDynamicSize = CreateScrollBarWithDynamicSize;

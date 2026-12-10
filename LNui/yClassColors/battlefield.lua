@@ -2,7 +2,6 @@ do return end
 local _, ns = ...
 local ycc = ns.ycc
 if(not ycc) then return end
-
 hooksecurefunc('WorldStateScoreFrame_Update', function()
     local inArena = IsActiveBattlefieldArena()
     local offset = FauxScrollFrame_GetOffset(WorldStateScoreScrollFrame)
@@ -21,6 +20,7 @@ hooksecurefunc('WorldStateScoreFrame_Update', function()
 
             if(r) then
                 local color
+
                 if inArena then
                     if faction == 1 then
                         color = '|cffffd100'
@@ -34,13 +34,13 @@ hooksecurefunc('WorldStateScoreFrame_Update', function()
                         color = '|cffff1919'
                     end
                 end
+
                 r = color .. r .. '|r'
                 n = n .. '|cffffffff - |r' .. r
             end
 
             local button = _G['WorldStateScoreButton' .. i]
             button.name.text:SetText(n)
-
         end
     end
 end)

@@ -1,10 +1,8 @@
 local AF = select(2, ...)
-
 local tt = CreateFrame("GameTooltip", nil, nil, "GameTooltipTemplate")
 local SetOwner = tt.SetOwner
 local SetItemByID = tt.SetItemByID
 local SetSpellByID = tt.SetSpellByID
-
 local anchorOverride = {
     ["LEFT"] = "RIGHT",
     ["RIGHT"] = "LEFT",
@@ -17,14 +15,15 @@ local anchorOverride = {
 }
 
 function AF.ShowTooltip(widget, anchor, x, y, lines)
+
     if type(lines) ~= "table" or #lines == 0 then
         AF.Tooltip:Hide()
+
         return
     end
 
     x = AF.ConvertPixelsForRegion(x, AF.Tooltip)
     y = AF.ConvertPixelsForRegion(y, AF.Tooltip)
-
     AF.Tooltip:ClearLines()
 
     if widget._tooltipOwner then
@@ -40,10 +39,8 @@ function AF.ShowTooltip(widget, anchor, x, y, lines)
     end
 
     local r, g, b = AF.GetColorRGB(widget.accentColor or "accent")
-
     AF.Tooltip.accentColor = widget.accentColor
     AF.Tooltip:SetBackdropBorderColor(r, g, b)
-
     AF.Tooltip:AddLine(lines[1], r, g, b)
 
     for i = 2, #lines do
@@ -55,29 +52,33 @@ function AF.ShowTooltip(widget, anchor, x, y, lines)
     end
 
     AF.Tooltip:SetFrameStrata("TOOLTIP")
+
     if AF.Tooltip.SetCustomWordWrapMinWidth then
         AF.Tooltip:SetCustomWordWrapMinWidth(widget._tooltipWordWrapMinWidth or 300)
     end
+
     AF.Tooltip:Show()
 end
 
 function AF.SetTooltip(widget, anchor, x, y, ...)
+
     if type(select(1, ...)) == "table" then
         widget._tooltip = ...
     else
         widget._tooltip = {...}
     end
+
     widget._tooltipAnchor = anchor
     widget._tooltipX = x
     widget._tooltipY = y
 
     if not widget._tooltipInited then
         widget._tooltipInited = true
-
         widget:HookScript("OnEnter", function()
             if widget.IsEnabled and not widget:IsEnabled() then return end
             AF.ShowTooltip(widget, anchor, x, y, widget._tooltip)
         end)
+
         widget:HookScript("OnLeave", function()
             AF.Tooltip:Hide()
         end)
@@ -89,7 +90,9 @@ function AF.ClearTooltip(widget)
 end
 
 local tooltips = {}
+
 function AF.HideTooltip(hideAll)
+
     if hideAll == true then
         for _, tooltip in pairs(tooltips) do
             tooltip:Hide()
@@ -102,6 +105,7 @@ end
 local strupper = strupper
 
 local function IsRequiredModifierKeyDown(self)
+
     if not self.requiredModifier then
         return true
     end
@@ -122,6 +126,7 @@ local function MODIFIER_STATE_CHANGED(self, event, key, down)
 end
 
 local function TOOLTIP_DATA_UPDATE(self)
+
     if self:IsVisible() then
         if self.itemID then
             self:SetItemByID(self.itemID, self.showIcon)
@@ -139,7 +144,6 @@ local function GameTooltip_OnHide(self)
     self.itemID = nil
     self.spellID = nil
     self.waitingForData = false
-
     GameTooltip_ClearMoney(self)
     GameTooltip_ClearStatusBars(self)
     GameTooltip_ClearProgressBars(self)
@@ -150,6 +154,7 @@ local function GameTooltip_OnHide(self)
     if self.ItemTooltip then
         EmbeddedItemTooltip_Hide(self.ItemTooltip)
     end
+
     self:SetPadding(0, 0, 0, 0)
 
     if AF.isRetail then
@@ -169,6 +174,7 @@ end
 
 function AF_TooltipMixin:UpdatePixels()
     AF.ReBorder(self)
+
     if self.icon then
         AF.RePoint(self.iconBG)
         AF.RePoint(self.icon)
@@ -178,9 +184,7 @@ end
 function AF_TooltipMixin:OnHide()
     AF.ClearPoints(self)
     GameTooltip_OnHide(self)
-
     self:SetBackdropBorderColor(AF.GetColorRGB("accent"))
-
     self:ClearLines()
 
     if self.icon then
@@ -207,19 +211,20 @@ function AF_TooltipMixin:SetItemByID(itemID, showIcon)
     self.itemID = itemID
     self.spellID = nil
     self.showIcon = showIcon
-
     SetItemByID(self, itemID)
-
     local quality = GetItemQualityByID(itemID)
+
     if quality then
         self:SetBackdropBorderColor(AF.GetItemQualityColor(quality))
     end
 
     if showIcon then
         local icon = GetItemIconByID(itemID) or AF.GetIcon("QuestionMark")
+
         if not self.icon then
             self:SetupIcon("TOPRIGHT", "TOPLEFT", -1, 0)
         end
+
         self.icon:SetTexture(icon)
         self:ShowIcon()
     else
@@ -236,14 +241,15 @@ function AF_TooltipMixin:SetSpellByID(spellID, showIcon)
     self.spellID = spellID
     self.itemID = nil
     self.showIcon = showIcon
-
     SetSpellByID(self, spellID)
 
     if showIcon then
         local icon = GetSpellTexture(spellID) or AF.GetIcon("QuestionMark")
+
         if not self.icon then
             self:SetupIcon("TOPRIGHT", "TOPLEFT", -1, 0)
         end
+
         self.icon:SetTexture(icon)
         self:ShowIcon()
     else
@@ -257,38 +263,39 @@ end
 AF_TooltipMixin.SetSpell = AF_TooltipMixin.SetSpellByID
 
 function AF_TooltipMixin:SetupIcon(point, relativePoint, x, y)
+
     if not self.icon then
         local iconBG = self:CreateTexture(nil, "BORDER")
         self.iconBG = iconBG
         AF.SetSize(iconBG, 35, 35)
         iconBG:Hide()
-
         local icon = self:CreateTexture(nil, "ARTWORK")
         self.icon = icon
         AF.SetOnePixelInside(icon, iconBG)
         AF.ApplyDefaultTexCoord(icon)
         icon:Hide()
-
         hooksecurefunc(self, "SetBackdropBorderColor", function(self, r, g, b)
             self.iconBG:SetColorTexture(r, g, b)
         end)
     end
 
     self.iconBG:SetColorTexture(AF.GetColorRGB(self.accentColor or "accent"))
-
     AF.ClearPoints(self.iconBG)
     AF.SetPoint(self.iconBG, point, self, relativePoint, x, y)
 end
 
 function AF_TooltipMixin:ShowIcon()
+
     if not self.icon then
         self:SetupIcon("TOPRIGHT", "TOPLEFT", -1, 0)
     end
+
     self.iconBG:Show()
     self.icon:Show()
 end
 
 function AF_TooltipMixin:HideIcon()
+
     if self.icon then
         self.iconBG:Hide()
         self.icon:Hide()
@@ -301,16 +308,12 @@ local function CreateTooltip(name)
     AF.ApplyDefaultBackdrop(tooltip)
     tooltip:SetBackdropColor(0.1, 0.1, 0.1, 0.9)
     tooltip:SetBackdropBorderColor(AF.GetColorRGB("accent"))
-
     AF.AddEventHandler(tooltip)
     Mixin(tooltip, AF_BaseWidgetMixin)
     Mixin(tooltip, AF_TooltipMixin)
-
         tooltip:RegisterEvent("TOOLTIP_DATA_UPDATE", TOOLTIP_DATA_UPDATE)
-
     tooltip:SetOnHide(tooltip.OnHide)
     tooltip:SetOnShow(tooltip.OnShow)
-
     AF.AddToPixelUpdater_OnShow(tooltip)
 
     return tooltip

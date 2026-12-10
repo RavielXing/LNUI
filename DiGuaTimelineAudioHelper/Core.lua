@@ -1,8 +1,6 @@
 local addonName, addonTable = ...
 local frame = CreateFrame("Frame")
-
 local MEDIA_PATH
-
 local DEFAULT_MEDIA_PATH = "Interface\\AddOns\\DiGuaTimelineAudioHelper\\Media\\"
 local MUTE_MEDIA_PATH = "Interface\\AddOns\\DiGuaTimelineAudioHelper\\Mute\\"
 local currentVoicePackName
@@ -10,20 +8,25 @@ local currentVoicePackName
 local function FindVoicePackName()
     local candidates = {}
     local numAddOns = C_AddOns.GetNumAddOns and C_AddOns.GetNumAddOns()
+
     if numAddOns then
         for i = 1, numAddOns do
             local name = C_AddOns.GetAddOnInfo(i)
+
             if name and name:sub(1, 6) == "DiGua-" and C_AddOns.IsAddOnLoaded(name) then
                 candidates[#candidates + 1] = name
             end
         end
     end
+
     table.sort(candidates, function(a, b) return a:lower() < b:lower() end)
+
     return candidates[1]
 end
 
 local function RefreshMediaPath()
     currentVoicePackName = nil
+
     if DiGuaTimelineAudioHelper and DiGuaTimelineAudioHelper.enabled == false then
         MEDIA_PATH = MUTE_MEDIA_PATH
     else
@@ -37,10 +40,11 @@ end
 frame:RegisterEvent("ADDON_LOADED")
 frame:RegisterEvent("PLAYER_LOGIN")
 frame:RegisterEvent("PLAYER_ENTERING_WORLD")
-
 frame:SetScript("OnEvent", function(self, event, ...)
+
     if event == "ADDON_LOADED" then
         local loadedAddon = ...
+
         if loadedAddon == addonName then
             DiGuaTimelineAudioHelper = DiGuaTimelineAudioHelper or {}
             local db = DiGuaTimelineAudioHelper
@@ -76,25 +80,25 @@ frame:SetScript("OnEvent", function(self, event, ...)
             if db.autoGossipEnabled == nil then db.autoGossipEnabled = true end
             if db.coTankGrowLeft == nil then db.coTankGrowLeft = false end
             if db.playerDebuffGrowLeft == nil then db.playerDebuffGrowLeft = false end
+
             if db.targetAbsorbBarEnabled == nil or db.targetAbsorbBarMigrated == nil then
                 db.targetAbsorbBarEnabled = false
                 db.targetAbsorbBarMigrated = true
             end
+
             db.targetAbsorbAnchorEnabled = nil
             if db.targetAbsorbX == nil then db.targetAbsorbX = 0 end
             if db.targetAbsorbY == nil or db.targetAbsorbY == 370 then db.targetAbsorbY = 223 end
-
             self:UnregisterEvent("ADDON_LOADED")
         end
-
     elseif event == "PLAYER_LOGIN" then
         RefreshMediaPath()
+
         if currentVoicePackName then
         end
 
         if addonTable.ClearAllTimelineSounds then addonTable.ClearAllTimelineSounds() end
         if addonTable.RegisterAllTimelineSounds then addonTable.RegisterAllTimelineSounds() end
-
         if addonTable.RegisterNormalAuras then addonTable.RegisterNormalAuras() end
 
         if DiGuaTimelineAudioHelper.forceEncounterWarnings and not C_AddOns.IsAddOnLoaded("BigWigs") then
@@ -102,7 +106,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
         end
 
         SetCVar("Sound_NumChannels", 128)
-
         C_Timer.After(2, function()
         end)
 
@@ -132,7 +135,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
             DiGuaTimelinePlayerDebuffGrowLeftCheck:SetChecked(DiGuaTimelineAudioHelper.playerDebuffGrowLeft)
             DiGuaTimelineTargetAbsorbAnchorCheck:SetChecked(DiGuaTimelineAudioHelper.targetAbsorbBarEnabled == true)
         end
-
     elseif event == "PLAYER_ENTERING_WORLD" then
         if DiGuaTimelineAudioHelper.forceEncounterWarnings then
             C_Timer.After(3, function()
@@ -151,7 +153,6 @@ f:RegisterForDrag("LeftButton")
 f:SetScript("OnDragStart", f.StartMoving)
 f:SetScript("OnDragStop", f.StopMovingOrSizing)
 f:Hide()
-
 f.title = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
 f.title:SetPoint("TOP", f.TitleBg, "TOP", 0, -3)
 f.title:SetText("DiGua 控制台")
@@ -162,6 +163,7 @@ local function GetAddonVersion()
     local ok, ver = pcall(fn, addonName, "Version")
     if not ok or ver == nil then return nil end
     if issecretvalue and issecretvalue(ver) then return nil end
+
     return tostring(ver)
 end
 
@@ -176,6 +178,7 @@ local function CreateColumnTitle(text, xOffset, yOffset)
     label:SetPoint("TOPLEFT", xOffset, yOffset)
     label:SetText(text)
     label:SetTextColor(1, 0.82, 0)
+
     return label
 end
 
@@ -185,7 +188,6 @@ divider:SetPoint("BOTTOM", f, "BOTTOM", 0, 12)
 divider:SetWidth(1)
 divider:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8" })
 divider:SetBackdropColor(1, 1, 1, 0.5)
-
 CreateColumnTitle("声音", 110, -30)
 CreateColumnTitle("图形", 340, -30)
 
@@ -196,10 +198,12 @@ local function CreateCheckButton(name, labelText, xOffset, yOffsetY, onClickFunc
     cbText:SetText(labelText)
     cbText:SetTextColor(1, 0.82, 0)
     cb:SetScript("OnClick", onClickFunc)
+
     return cb
 end
 
 local SLIDER_H = 34
+
 local function CreateSizeSlider(name, labelText, xOffset, yOffsetY, minStep, maxStep)
     local s = CreateFrame("Slider", name, f, "OptionsSliderTemplate")
     s:SetPoint("TOPLEFT", xOffset, yOffsetY)
@@ -208,8 +212,8 @@ local function CreateSizeSlider(name, labelText, xOffset, yOffsetY, minStep, max
     s:SetObeyStepOnDrag(true)
     s:SetWidth(190 * 0.92)
     s:SetHeight(16)
-
     local text = _G[name .. "Text"]
+
     if text then
         text:ClearAllPoints()
         text:SetPoint("TOP", s, "BOTTOM", 0, -3)
@@ -218,11 +222,13 @@ local function CreateSizeSlider(name, labelText, xOffset, yOffsetY, minStep, max
         text:SetTextColor(1, 0.82, 0)
         text:Show()
     end
+
     local value = _G[name .. "Value"]
     if value then value:Hide() end
     local low, high = _G[name .. "Low"], _G[name .. "High"]
     if low then low:Hide() end
     if high then high:Hide() end
+
     return s, text, value, low, high
 end
 
@@ -250,9 +256,7 @@ end)
 local cbBossVoice = CreateCheckButton("DiGuaTimelineBossVoiceCheck", "开启首领语音警报", 20, -130, function(self)
     local isEnabled = self:GetChecked()
     DiGuaTimelineAudioHelper.bossVoiceEnabled = isEnabled
-
     if addonTable.ReloadTimelineSounds then addonTable.ReloadTimelineSounds() end
-
     print("|cffffd100[DiGua]|r 首领语音警报功能: " .. (isEnabled and "|cff00ff00已开启|r" or "|cffff0000已关闭|r"))
 end)
 
@@ -274,11 +278,13 @@ end)
 local cbAuraSound = CreateCheckButton("DiGuaTimelineAuraSoundCheck", "关闭光环音效", 20, -230, function(self)
     local disabled = self:GetChecked()
     DiGuaTimelineAudioHelper.normalAuraSoundEnabled = not disabled
+
     if disabled then
         if addonTable.UnregisterNormalAuras then addonTable.UnregisterNormalAuras() end
     else
         if addonTable.ReloadNormalAuras then addonTable.ReloadNormalAuras() end
     end
+
     print("|cffffd100[DiGua]|r 关闭光环音效: " .. (disabled and "|cffff0000已关闭（光环静音）|r" or "|cff00ff00已开启（光环有声）|r"))
 end)
 
@@ -292,18 +298,18 @@ end)
 local cbRaidVoice = CreateCheckButton("DiGuaTimelineRaidVoiceCheck", "禁用团本语音", 20, -345, function(self)
     local disabled = self:GetChecked()
     DiGuaTimelineAudioHelper.raidVoiceDisabled = disabled
-
     if addonTable.ReloadTimelineSounds then addonTable.ReloadTimelineSounds() end
     if addonTable.ReloadNormalAuras then addonTable.ReloadNormalAuras() end
-
     print("|cffffd100[DiGua]|r 禁用团本语音: " .. (disabled and "|cffff0000已勾选（团本首领语音静音）|r" or "|cff00ff00未勾选（正常播放）|r"))
 end)
 
 local cbRing = CreateCheckButton("DiGuaTimelineRingCheck", "显示倒计时圆环", 250, -55, function(self)
     DiGuaTimelineAudioHelper.ringEnabled = self:GetChecked()
+
     if not DiGuaTimelineAudioHelper.ringEnabled and addonTable.ForceHideRingFrame then
         addonTable.ForceHideRingFrame()
     end
+
     if addonTable.RefreshForeignDebuffRing then addonTable.RefreshForeignDebuffRing() end
     print("|cffffd100[DiGua]|r 倒计时圆环图标状态: " .. (DiGuaTimelineAudioHelper.ringEnabled and "|cff00ff00已显示|r" or "|cffff0000已隐藏|r"))
     if addonTable.RefreshRingAnchor then addonTable.RefreshRingAnchor(f:IsShown()) end
@@ -312,16 +318,17 @@ end)
 local cbRaidRing = CreateCheckButton("DiGuaTimelineRaidRingCheck", "团本中关闭倒计时圆环", 250, -475, function(self)
     local disabled = self:GetChecked()
     DiGuaTimelineAudioHelper.raidRingDisabled = disabled
+
     if disabled and addonTable.ForceHideRingFrame then
         addonTable.ForceHideRingFrame()
     end
+
     print("|cffffd100[DiGua]|r 团本中关闭倒计时圆环: " .. (disabled and "|cffff0000已勾选（团本战斗中不显示圆环）|r" or "|cff00ff00未勾选（团本正常显示）|r"))
 end)
 
 local cbCoTank = CreateCheckButton("DiGuaTimelineCoTankCheck", "副坦减益监控", 250, -80, function(self)
     DiGuaTimelineAudioHelper.coTankAuraEnabled = self:GetChecked()
     print("|cffffd100[DiGua]|r 副坦减益图标: " .. (DiGuaTimelineAudioHelper.coTankAuraEnabled and "|cff00ff00已开启|r" or "|cffff0000已关闭|r"))
-
     if addonTable.RefreshAnchorState then addonTable.RefreshAnchorState(f:IsShown()) end
     if addonTable.UpdateRaidTankAuras then addonTable.UpdateRaidTankAuras() end
 end)
@@ -332,17 +339,20 @@ local cbCoTankGrowLeft = CreateCheckButton("DiGuaTimelineCoTankGrowLeftCheck", "
     if addonTable.SetCoTankGrowLeft then addonTable.SetCoTankGrowLeft(isEnabled) end
     print("|cffffd100[DiGua]|r 副坦减益图标生长方向: " .. (isEnabled and "|cff00ff00向左|r" or "|cff00ff00向右|r"))
 end)
+
 cbCoTank:SetHitRectInsets(0, -95, 0, 0)
 cbCoTankGrowLeft:SetHitRectInsets(0, -65, 0, 0)
-
 local coTankSizeSlider, coTankSizeText, coTankSizeValue, coTankSizeLow, coTankSizeHigh =
     CreateSizeSlider("DiGuaTimelineCoTankSizeSlider", "副坦减益图标大小", 250, -120, -2, 9)
 local coTankSizeUpdating = false
+
 local function UpdateCoTankSizeLabel(value)
+
     if coTankSizeValue then
         coTankSizeValue:SetText(format("%d%%", math.floor((1 + (value or 0) * 0.1) * 100 + 0.5)))
     end
 end
+
 coTankSizeSlider:SetScript("OnValueChanged", function(self, value)
     if coTankSizeUpdating then return end
     value = math.floor(value + 0.5)
@@ -350,17 +360,19 @@ coTankSizeSlider:SetScript("OnValueChanged", function(self, value)
     if addonTable.SetCoTankAuraSize then addonTable.SetCoTankAuraSize(value) end
     UpdateCoTankSizeLabel(value)
 end)
+
 coTankSizeUpdating = true
 coTankSizeSlider:SetValue(tonumber((DiGuaTimelineAudioHelper or {}).coTankSize) or 0)
 coTankSizeUpdating = false
 UpdateCoTankSizeLabel(coTankSizeSlider:GetValue())
-
 local cbForceWarnings = CreateCheckButton("DiGuaTimelineForceWarningsCheck", "自动开启暴雪文字预警", 250, -170, function(self)
     local isEnabled = self:GetChecked()
     DiGuaTimelineAudioHelper.forceEncounterWarnings = isEnabled
+
     if isEnabled then
         SetCVar("encounterWarningsEnabled", 1)
     end
+
     print("|cffffd100[DiGua]|r 自动开启暴雪文字预警: " .. (isEnabled and "|cff00ff00已开启|r" or "|cffff0000已关闭|r"))
 end)
 
@@ -384,18 +396,21 @@ local cbPlayerDebuffGrowLeft = CreateCheckButton("DiGuaTimelinePlayerDebuffGrowL
     if addonTable.SetPlayerDebuffGrowLeft then addonTable.SetPlayerDebuffGrowLeft(isEnabled) end
     print("|cffffd100[DiGua]|r 玩家减益图标生长方向: " .. (isEnabled and "|cff00ff00向左|r" or "|cff00ff00向右|r"))
 end)
+
 cbPlayerDebuff:SetHitRectInsets(0, -95, 0, 0)
 cbPlayerDebuffGrowLeft:SetHitRectInsets(0, -65, 0, 0)
-
 local playerDebuffSizeSlider, playerDebuffSizeText, playerDebuffSizeValue,
     playerDebuffSizeLow, playerDebuffSizeHigh =
     CreateSizeSlider("DiGuaTimelinePlayerDebuffSizeSlider", "玩家减益图标大小", 250, -325, -2, 9)
 local playerDebuffSizeUpdating = false
+
 local function UpdatePlayerDebuffSizeLabel(value)
+
     if playerDebuffSizeValue then
         playerDebuffSizeValue:SetText(format("%d%%", math.floor((1 + (value or 0) * 0.1) * 100 + 0.5)))
     end
 end
+
 playerDebuffSizeSlider:SetScript("OnValueChanged", function(self, value)
     if playerDebuffSizeUpdating then return end
     value = math.floor(value + 0.5)
@@ -403,11 +418,11 @@ playerDebuffSizeSlider:SetScript("OnValueChanged", function(self, value)
     if addonTable.SetPlayerDebuffSize then addonTable.SetPlayerDebuffSize(value) end
     UpdatePlayerDebuffSizeLabel(value)
 end)
+
 playerDebuffSizeUpdating = true
 playerDebuffSizeSlider:SetValue(tonumber((DiGuaTimelineAudioHelper or {}).playerDebuffSize) or 0)
 playerDebuffSizeUpdating = false
 UpdatePlayerDebuffSizeLabel(playerDebuffSizeSlider:GetValue())
-
 local cbFocusCastBar = CreateCheckButton("DiGuaTimelineFocusCastBarCheck", "焦点特定技能施法条(测试版)", 250, -375, function(self)
     DiGuaTimelineAudioHelper.focusCastBarEnabled = self:GetChecked()
     print("|cffffd100[DiGua]|r 焦点特定技能施法条(测试版): " .. (DiGuaTimelineAudioHelper.focusCastBarEnabled and "|cff00ff00已开启|r" or "|cffff0000已关闭|r"))
@@ -442,11 +457,13 @@ end)
 local cbTargetAbsorbAnchor = CreateCheckButton("DiGuaTimelineTargetAbsorbAnchorCheck", "boss1 护盾条", 250, -525, function(self)
     local isEnabled = self:GetChecked()
     DiGuaTimelineAudioHelper.targetAbsorbBarEnabled = isEnabled
+
     if addonTable.SetTargetAbsorbBarEnabled then
         addonTable.SetTargetAbsorbBarEnabled(isEnabled)
     elseif addonTable.RefreshTargetAbsorbAnchor then
         addonTable.RefreshTargetAbsorbAnchor(f:IsShown())
     end
+
     print("|cffffd100[DiGua]|r boss1 护盾条: " .. (isEnabled and "|cff00ff00已开启（含定位框）|r" or "|cffff0000已关闭|r"))
 end)
 
@@ -457,35 +474,43 @@ masterVolumeSlider:SetValueStep(0.05)
 masterVolumeSlider:SetWidth(150)
 if masterVolumeLow then masterVolumeLow:SetText("0%") end
 if masterVolumeHigh then masterVolumeHigh:SetText("100%") end
+
 if masterVolumeValue then
     masterVolumeValue:ClearAllPoints()
     masterVolumeValue:SetPoint("TOP", masterVolumeSlider, "BOTTOM", 0, -16)
     masterVolumeValue:Show()
 end
+
 local masterVolumeUpdating = false
+
 local function UpdateMasterVolumeLabel(value)
+
     if masterVolumeValue then
         masterVolumeValue:SetText(format("%d%%", math.floor((value or 0) * 100 + 0.5)))
     end
 end
+
 masterVolumeSlider:SetScript("OnValueChanged", function(self, value)
     if masterVolumeUpdating then return end
     SetCVar("Sound_MasterVolume", value)
     UpdateMasterVolumeLabel(value)
 end)
+
 masterVolumeUpdating = true
 masterVolumeSlider:SetValue(tonumber(GetCVar("Sound_MasterVolume")) or 1)
 masterVolumeUpdating = false
 UpdateMasterVolumeLabel(masterVolumeSlider:GetValue())
-
 local centerSizeSlider, centerSizeText, centerSizeValue, centerSizeLow, centerSizeHigh =
     CreateSizeSlider("DiGuaTimelineCenterSizeSlider", "中央倒计时整体大小", 250, -235)
 local centerSizeUpdating = false
+
 local function UpdateCenterSizeLabel(value)
+
     if centerSizeValue then
         centerSizeValue:SetText(format("%d档", math.floor((value or 0) + 0.5) + 1))
     end
 end
+
 centerSizeSlider:SetScript("OnValueChanged", function(self, value)
     if centerSizeUpdating then return end
     value = math.floor(value + 0.5)
@@ -493,36 +518,41 @@ centerSizeSlider:SetScript("OnValueChanged", function(self, value)
     if addonTable.SetCenterCountdownSize then addonTable.SetCenterCountdownSize(value) end
     UpdateCenterSizeLabel(value)
 end)
+
 centerSizeUpdating = true
 centerSizeSlider:SetValue(tonumber((DiGuaTimelineAudioHelper or {}).centerCountdownSize) or 0)
 centerSizeUpdating = false
 UpdateCenterSizeLabel(centerSizeSlider:GetValue())
-
 f:SetScript("OnShow", function()
     if addonTable.RefreshAnchorState then addonTable.RefreshAnchorState(true) end
+
     if coTankSizeSlider then
         coTankSizeUpdating = true
         coTankSizeSlider:SetValue(tonumber((DiGuaTimelineAudioHelper or {}).coTankSize) or 0)
         coTankSizeUpdating = false
         UpdateCoTankSizeLabel(coTankSizeSlider:GetValue())
     end
+
     if addonTable.RefreshFocusCastBarState then addonTable.RefreshFocusCastBarState(true) end
     if addonTable.RefreshTargetAbsorbAnchor then addonTable.RefreshTargetAbsorbAnchor(true) end
     if addonTable.RefreshPlayerDebuffAnchor then addonTable.RefreshPlayerDebuffAnchor(true) end
     if addonTable.RefreshBossHealthPctAnchor then addonTable.RefreshBossHealthPctAnchor(true) end
     if addonTable.RefreshRingAnchor then addonTable.RefreshRingAnchor(true) end
+
     if masterVolumeSlider then
         masterVolumeUpdating = true
         masterVolumeSlider:SetValue(tonumber(GetCVar("Sound_MasterVolume")) or 1)
         masterVolumeUpdating = false
         UpdateMasterVolumeLabel(masterVolumeSlider:GetValue())
     end
+
     if centerSizeSlider then
         centerSizeUpdating = true
         centerSizeSlider:SetValue(tonumber((DiGuaTimelineAudioHelper or {}).centerCountdownSize) or 0)
         centerSizeUpdating = false
         UpdateCenterSizeLabel(centerSizeSlider:GetValue())
     end
+
     if playerDebuffSizeSlider then
         playerDebuffSizeUpdating = true
         playerDebuffSizeSlider:SetValue(tonumber((DiGuaTimelineAudioHelper or {}).playerDebuffSize) or 0)
@@ -530,6 +560,7 @@ f:SetScript("OnShow", function()
         UpdatePlayerDebuffSizeLabel(playerDebuffSizeSlider:GetValue())
     end
 end)
+
 f:SetScript("OnHide", function()
     if addonTable.RefreshAnchorState then addonTable.RefreshAnchorState(false) end
     if addonTable.RefreshFocusCastBarState then addonTable.RefreshFocusCastBarState(false) end
@@ -541,8 +572,10 @@ end)
 
 SLASH_DIGUA1 = "/digua"
 SLASH_DIGUA2 = "/dg"
+
 SlashCmdList["DIGUA"] = function(msg)
     msg = tostring(msg or ""):lower():gsub("^%s+", ""):gsub("%s+$", "")
+
     if msg == "sliderinfo" then
         local function rel(frame)
             if not frame or not frame.GetTop then return nil end
@@ -550,8 +583,10 @@ SlashCmdList["DIGUA"] = function(msg)
             local bottom = select(2, frame:GetBottom())
             local pTop = select(1, f:GetTop())
             if not top or not pTop then return nil end
+
             return top - pTop, bottom - pTop
         end
+
         local list = {
             { "副坦减益图标大小", coTankSizeSlider },
             { "中央倒计时整体大小", centerSizeSlider },
@@ -559,6 +594,7 @@ SlashCmdList["DIGUA"] = function(msg)
             { "主音量", masterVolumeSlider },
         }
         print("|cffffd100[DiGua]|r 滑块几何诊断（相对面板顶边，单位像素）：")
+
         for _, item in ipairs(list) do
             local label, s = item[1], item[2]
             local sTop, sBottom = rel(s)
@@ -573,10 +609,13 @@ SlashCmdList["DIGUA"] = function(msg)
                 tostring(lTop and math.floor(lTop + 0.5)),
                 tostring(lBottom and math.floor(lBottom + 0.5))))
         end
+
         return
     end
+
     if f:IsShown() then f:Hide() else f:Show() end
 end
+
 addonTable.GetMediaPath = function() return MEDIA_PATH end
 addonTable.GetDefaultMediaPath = function() return DEFAULT_MEDIA_PATH end
 addonTable.GetAudioChannel = function() return DiGuaTimelineAudioHelper and DiGuaTimelineAudioHelper.audioChannel or "Master" end

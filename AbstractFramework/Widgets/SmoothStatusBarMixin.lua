@@ -1,13 +1,12 @@
 local AF = select(2, ...)
-
 local FrameDeltaLerp = FrameDeltaLerp
 local abs = math.abs
-
 local g_updatingBars = {}
 
 local function IsCloseEnough(bar, newValue, targetValue)
     local min, max = bar:GetMinMaxValues()
     local range = max - min
+
     if range > 0.0 then
         return abs((newValue - targetValue) / range) < 0.00001
     end
@@ -16,6 +15,7 @@ local function IsCloseEnough(bar, newValue, targetValue)
 end
 
 local function ProcessSmoothStatusBars()
+
     for bar, targetValue in pairs(g_updatingBars) do
         local newValue = FrameDeltaLerp(bar:GetValue(), targetValue, 0.25)
 
@@ -29,11 +29,11 @@ local function ProcessSmoothStatusBars()
 end
 
 C_Timer.NewTicker(0, ProcessSmoothStatusBars)
-
 AF_SmoothStatusBarMixin = {}
 
 function AF_SmoothStatusBarMixin:ResetSmoothedValue(value)
     local targetValue = g_updatingBars[self]
+
     if targetValue then
         g_updatingBars[self] = nil
         self:SetValue(value or targetValue)
@@ -48,10 +48,11 @@ end
 
 function AF_SmoothStatusBarMixin:SetMinMaxSmoothedValue(min, max)
     self:SetMinMaxValues(min, max)
-
     local targetValue = g_updatingBars[self]
+
     if targetValue then
         local ratio = 1
+
         if max ~= 0 and self.lastSmoothedMax and self.lastSmoothedMax ~= 0 then
             ratio = max / self.lastSmoothedMax
         end

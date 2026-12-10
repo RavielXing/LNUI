@@ -2,20 +2,15 @@ local SetPropagateMouseMotion = function(frame, propagate)
 	frame:SetPropagateMouseMotion(propagate);
 end;
 
-
 local SetPropagateMouseMotionDelegate = SetPropagateMouseMotion;
-
 KSLMenuTemplates = {};
-
-
-
-
 
 local function DebugShouldPrint()
 	return KSLMenuConstants.PrintSecure;
 end
 
 local function DebugPrintSecure()
+
 	if IsPublicBuild() or (not securecallfunction(DebugShouldPrint)) then
 		return;
 	end
@@ -34,12 +29,14 @@ local function CreateMenuElementDescription(template, initializer, data)
 end
 
 local function CallFunctionWithVarArgAsParam(func, ...)
+
 	for index = 1, select("#", ...) do
 		func(select(index, ...));
 	end
 end
 
 local function GetCheckboxSoundKit(description)
+
 	if description:IsSelected() then
 		return KSLMenuVariants.GetCheckboxCheckSoundKit();
 	else
@@ -51,16 +48,10 @@ local function GetButtonSoundKit(description)
 	return KSLMenuVariants.GetButtonSoundKit();
 end
 
-
-
-
-
 local function ButtonFinalInitializer(button, description, menu)
 	KSLMenuTemplates.RecurseSetupFontString(button);
-
 	local enabled = description:IsEnabled();
 	button:SetEnabled(enabled);
-
 	KSLMenuTemplates.SetHierarchyEnabled(button, enabled);
 end
 
@@ -74,13 +65,12 @@ end
 
 local function OnButtonClick(button, buttonName)
 	local description = button:GetElementDescription();
+
 	if not description:CanOpenSubmenu() or description:ShouldPlaySoundOnSubmenuClick() then
 		PlaySound(description:GetSoundKit());
 	end
 
 	description:Pick(KSLMenuInputContext.MouseButton, buttonName);
-
-	
 end
 
 local function ShowHighlight(button, description)
@@ -97,22 +87,14 @@ local function OnButtonLeave(button)
 end
 
 local function ButtonInitializer(button, description, menu)
+
 	if description:CanOpenSubmenu() then
 		KSLMenuVariants.CreateSubmenuArrow(button);
 	end
 
 	KSLMenuVariants.CreateHighlight(button);
-
-	
-
-
-
 	button.OnEnter = OnButtonEnter;
 	button.OnLeave = OnButtonLeave;
-
-	
-
-
 
 	if button:IsMouseMotionFocus() then
 		ShowHighlight(button, description);
@@ -133,23 +115,14 @@ end
 local function CreateButtonDescription(data)
 	local elementDescription = CreateMenuElementDescription("Button", ButtonInitializer, data);
 	elementDescription:SetFinalInitializer(ButtonFinalInitializer);
+
 	return elementDescription;
 end
 
 function KSLMenuTemplates.RecurseSetupFontString(frame)
-	
-
-
-
-
-
-	
-
-
-
-
 
 	local function TrySetupFontString(region)
+
 		if region:IsObjectType("FontString") then
 			local fontString = region;
 			local autoEnableTextColors =
@@ -157,12 +130,9 @@ function KSLMenuTemplates.RecurseSetupFontString(frame)
 				[true] = CreateColor(fontString:GetTextColor()),
 				[false] = DISABLED_FONT_COLOR,
 			};
-
-			
-			
-			
 			local originalSetTextColor;
 			local mt = getmetatable(fontString);
+
 			if type(mt.__index) == "function" then
 				originalSetTextColor = mt.__index(fontString, "SetTextColor");
 			elseif not fontString.autoEnableTextColors then
@@ -171,29 +141,33 @@ function KSLMenuTemplates.RecurseSetupFontString(frame)
 
 			if originalSetTextColor then
 				fontString.SetTextColor = function(self, r, g, b, a)
-					
-					
-					
+
 					if not IsRGBAEqualToColor(r, g, b, a, autoEnableTextColors[false]) then
 						autoEnableTextColors[true] = CreateColor(r, g, b, a);
 					end
+
 					originalSetTextColor(self, r, g, b, a);
 				end;
+
 				fontString.autoEnableTextColors = autoEnableTextColors;
 			end
 		end
 	end
+
 	CallFunctionWithVarArgAsParam(TrySetupFontString, frame:GetRegions());
 	CallFunctionWithVarArgAsParam(KSLMenuTemplates.RecurseSetupFontString, frame:GetChildren());
 end
 
 function KSLMenuTemplates.SetHierarchyEnabled(frame, enabled)
+
 	local function Recurse(frame)
+
 		if frame.noRecurseHierarchy then
 			return;
 		end
 
 		local function SetAutoEnabled(region)
+
 			if region.noRecurseHierarchy then
 				return;
 			end
@@ -210,6 +184,7 @@ function KSLMenuTemplates.SetHierarchyEnabled(frame, enabled)
 				region:SetDesaturation(enabled and 0 or 1);
 			end
 		end
+
 		CallFunctionWithVarArgAsParam(SetAutoEnabled, frame:GetRegions());
 		CallFunctionWithVarArgAsParam(Recurse, frame:GetChildren());
 	end
@@ -226,6 +201,7 @@ function KSLMenuTemplates.CreateTemplate(template, initializer, data)
 end
 
 function KSLMenuTemplates.CreateTitle(text)
+
 	local function Initializer(frame, description, menu)
 		local fontString = KSLMenuVariants.CreateFontString(frame);
 		frame.fontString = fontString;
@@ -236,6 +212,7 @@ function KSLMenuTemplates.CreateTitle(text)
 end
 
 function KSLMenuTemplates.CreateButton(text, callback, data)
+
 	local function Initializer(button, description, menu)
 		local fontString = KSLMenuVariants.CreateFontString(button);
 		button.fontString = fontString;
@@ -246,20 +223,16 @@ function KSLMenuTemplates.CreateButton(text, callback, data)
 	elementDescription:SetSoundKit(GetButtonSoundKit);
 	elementDescription:AddInitializer(Initializer);
 	elementDescription:SetResponder(callback);
+
 	return elementDescription;
 end
-
-
-
-
 
 function KSLMenuTemplates.CreateSelectionTextures(frame, isSelected, data, unselectedAtlas, selectedAtlas)
 	local leftTexture1 = frame:AttachTexture();
 	frame.leftTexture1 = leftTexture1;
 	leftTexture1:SetAtlas(unselectedAtlas, TextureKitConstants.UseAtlasSize);
-
-	
 	local leftTexture2 = nil;
+
 	if isSelected(data) then
 		leftTexture2 = frame:AttachTexture();
 		local layer, drawLevel = leftTexture1:GetDrawLayer();
@@ -268,10 +241,12 @@ function KSLMenuTemplates.CreateSelectionTextures(frame, isSelected, data, unsel
 	end
 
 	frame.leftTexture2 = leftTexture2;
+
 	return leftTexture1, leftTexture2;
 end
 
 function KSLMenuTemplates.CreateCheckbox(text, isSelected, onSelect, data)
+
 	local function Initializer(button, description, menu)
 		KSLMenuVariants.CreateCheckbox(text, button, isSelected, data);
 	end
@@ -282,10 +257,12 @@ function KSLMenuTemplates.CreateCheckbox(text, isSelected, onSelect, data)
 	elementDescription:SetIsSelected(isSelected);
 	elementDescription:SetResponder(onSelect);
 	elementDescription:SetResponse(KSLMenuResponse.Refresh);
+
 	return elementDescription;
 end
 
 function KSLMenuTemplates.CreateRadio(text, isSelected, onSelect, data)
+
 	local function Initializer(button, description, menu)
 		KSLMenuVariants.CreateRadio(text, button, isSelected, data);
 	end
@@ -296,18 +273,18 @@ function KSLMenuTemplates.CreateRadio(text, isSelected, onSelect, data)
 	elementDescription:SetRadio(true);
 	elementDescription:SetIsSelected(isSelected);
 	elementDescription:SetResponder(onSelect);
+
 	return elementDescription;
 end
 
 function KSLMenuTemplates.CreateHighlightRadio(text, isSelected, onSelect, data, onEnter)
 	local optionDescription = CreateMenuElementDescription("KSLMenuDropdownHighlightRadioTemplate");
-
 	local truncated = false;
 
 	local function OnEnter(button)
 		button.HighlightBGTex:SetAlpha(0.15);
-
 		local description = button:GetElementDescription();
+
 		if description:IsEnabled() and not description:IsSelected() then
 			button.Text:SetTextColor(HIGHLIGHT_FONT_COLOR:GetRGB());
 		end
@@ -325,8 +302,8 @@ function KSLMenuTemplates.CreateHighlightRadio(text, isSelected, onSelect, data,
 
 	local function OnLeave(button)
 		button.HighlightBGTex:SetAlpha(0);
-
 		local description = button:GetElementDescription();
+
 		if description:IsEnabled() and not description:IsSelected() then
 			button.Text:SetTextColor(VERY_LIGHT_GRAY_COLOR:GetRGB());
 		end
@@ -339,16 +316,12 @@ function KSLMenuTemplates.CreateHighlightRadio(text, isSelected, onSelect, data,
 			description:Pick(KSLMenuInputContext.MouseButton, buttonName);
 		end);
 
-		
-		
-		
 		button.Text:Show();
 		button.Text:SetTextToFit(text);
 		button.Text:SetWidth(button.Text:GetWidth() + 10);
-
 		button.HighlightBGTex:SetAlpha(0);
-
 		local fontColor = nil;
+
 		if description:IsSelected() then
 			button.Text:SetTextColor(NORMAL_FONT_COLOR:GetRGBA());
 		elseif description:IsEnabled() then
@@ -358,7 +331,6 @@ function KSLMenuTemplates.CreateHighlightRadio(text, isSelected, onSelect, data,
 		end
 
 		truncated = button.Text:IsTruncated();
-
 		button:Layout();
 	end);
 
@@ -373,6 +345,7 @@ function KSLMenuTemplates.CreateHighlightRadio(text, isSelected, onSelect, data,
 end
 
 function KSLMenuTemplates.CreateSpacer(extent)
+
 	local function Initializer(frame, description, menu)
 		frame:SetHeight(extent or 10);
 	end
@@ -381,6 +354,7 @@ function KSLMenuTemplates.CreateSpacer(extent)
 end
 
 function KSLMenuTemplates.CreateDivider()
+
 	local function Initializer(frame, description, menu)
 		frame.divider = KSLMenuVariants.CreateDivider(frame);
 	end
@@ -389,11 +363,11 @@ function KSLMenuTemplates.CreateDivider()
 end
 
 function KSLMenuTemplates.CreateColorSwatch(text, callback, colorInfo)
+
 	local function Initializer(frame, description, menu)
 		local fontString = KSLMenuVariants.CreateFontString(frame);
 		frame.fontString = fontString;
 		frame.fontString:SetTextToFit(text);
-
 		local colorSwatch = frame:AttachTemplate("ColorSwatchTemplate");
 		frame.colorSwatch = colorSwatch;
 		colorSwatch:SetPoint("RIGHT");
@@ -405,9 +379,9 @@ function KSLMenuTemplates.CreateColorSwatch(text, callback, colorInfo)
 	elementDescription:SetSoundKit(GetButtonSoundKit);
 	elementDescription:AddInitializer(Initializer);
 	elementDescription:SetResponder(callback);
+
 	return elementDescription;
 end
-
 do
 	local function OnAutoHideButtonLeave(button)
 		KSLMenuUtil.HideTooltip(button);
@@ -415,17 +389,12 @@ do
 
 	function KSLMenuTemplates.AttachAutoHideButton(parent, textureName)
 		local button = parent:AttachTemplate("KSLMenuAutoHideButtonTemplate");
-		button:SetFrameStrata(parent:GetFrameStrata()); 
+		button:SetFrameStrata(parent:GetFrameStrata());
 		button:Hide();
-
-		
 		SetPropagateMouseMotionDelegate(button, true);
-
 		button:SetScript("OnLeave", OnAutoHideButtonLeave);
-
 		local texture = button.Texture;
 		texture:SetTexture(textureName);
-
 		local onEnter = parent.OnEnter or nop;
 		parent.OnEnter = function(...)
 			onEnter(parent, ...);
@@ -438,19 +407,16 @@ do
 			onLeave(parent, ...);
 			button:Hide();
 		end
+
 		return button;
 	end
 end
 
 function KSLMenuTemplates.AttachBasicButton(parent, width, height)
 	local button = parent:AttachFrame("Button");
-	button:SetFrameStrata(parent:GetFrameStrata()); 
-
-	
+	button:SetFrameStrata(parent:GetFrameStrata());
 	button:Show();
-
 	SetPropagateMouseMotionDelegate(button, true);
-
 	button:SetMouseClickEnabled(true);
 	button:SetMouseMotionEnabled(true);
 	button:SetSize(width or 16, height or 16);
@@ -461,11 +427,13 @@ end
 function KSLMenuTemplates.AttachUtilityButton(parent, textureAsset, width, height)
 	local button = KSLMenuTemplates.AttachAutoHideButton(parent, textureAsset);
 	button:SetSize(width or 16, height or 16);
+
 	return button;
 end
 
 function KSLMenuTemplates.SetUtilityButtonClickHandler(button, handler)
 	button:SetScript("OnClick", function(_b, mouseButton, _isDown)
+
 		if mouseButton == "LeftButton" then
 			handler();
 		end
@@ -497,8 +465,8 @@ end
 
 function KSLMenuTemplates.AttachNewFeatureFrame(parent)
 	local newFeatureFrame = parent:AttachTemplate("NewFeatureLabelTemplate");
-
 	newFeatureFrame.noRecurseHierarchy = true;
+
 	return newFeatureFrame;
 end
 
@@ -519,6 +487,7 @@ end
 KSLDropdownTextMixin = {};
 
 function KSLDropdownTextMixin:OnLoad()
+
 	if self.text then
 		self:SetText(self.text);
 	end
@@ -563,11 +532,6 @@ function KSLDropdownTextMixin:UpdateToMenuSelections(menuDescription, currentSel
 	self:UpdateText();
 end
 
-
-
-
-
-
 KSLDropdownSelectionTextMixin = CreateFromMixins(KSLDropdownTextMixin);
 
 local function DefaultSelectionTranslator(selection)
@@ -576,7 +540,6 @@ end
 
 function KSLDropdownSelectionTextMixin:OnLoad()
 	KSLDropdownTextMixin.OnLoad(self);
-
 	self:SetSelectionTranslator(DefaultSelectionTranslator);
 end
 
@@ -602,6 +565,7 @@ function KSLDropdownSelectionTextMixin:SetSelectionText(selectionFunc)
 end
 
 function KSLDropdownSelectionTextMixin:OverrideText(text)
+
 	if not text then
 		return;
 	end
@@ -611,6 +575,7 @@ function KSLDropdownSelectionTextMixin:OverrideText(text)
 end
 
 function KSLDropdownSelectionTextMixin:UpdateToMenuSelections(menuDescription, currentSelections)
+
 	if self.disableSelectionText then
 		return;
 	end
@@ -648,8 +613,6 @@ function KSLDropdownSelectionTextMixin:UpdateToMenuSelections(menuDescription, c
 end
 
 function KSLDropdownSelectionTextMixin:OnShow()
-	
-	
 	self:GenerateMenu();
 end
 
@@ -670,6 +633,7 @@ function KSLDropdownSelectionTextMixin:SetTooltip(tooltipFunc)
 end
 
 function KSLDropdownSelectionTextMixin:ShowTooltip()
+
 	if self.tooltipFunc then
 		KSLMenuUtil.ShowTooltip(self, self.tooltipFunc);
 	else
@@ -681,22 +645,19 @@ end
 
 function KSLDropdownSelectionTextMixin:OnLeave()
 	ButtonStateBehaviorMixin.OnLeave(self);
-
 	KSLMenuUtil.HideTooltip(self);
 end
-
-
 
 KSLDropdownFilterBehaviorMixin = {};
 
 function KSLDropdownFilterBehaviorMixin:OnLoad()
 	self.ResetButton:SetScript("OnClick", function(button, buttonName, down)
+
 		if self.defaultCallback then
 			 self.defaultCallback();
 		end
 
 		self.ResetButton:Hide();
-
 		PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON);
 	end);
 end
@@ -705,22 +666,20 @@ function KSLDropdownFilterBehaviorMixin:OnShow()
 	self:ValidateResetState();
 end
 
-
 function KSLDropdownFilterBehaviorMixin:SetDefaultCallback(callback)
 	self.defaultCallback = callback;
 end
 
-
 function KSLDropdownFilterBehaviorMixin:SetIsDefaultCallback(callback)
 	self.isDefaultCallback = callback;
 end
-
 
 function KSLDropdownFilterBehaviorMixin:SetUpdateCallback(callback)
 	self.notifyUpdateCallback = callback;
 end
 
 function KSLDropdownFilterBehaviorMixin:NotifyUpdate(description)
+
 	if self.notifyUpdateCallback then
 		self.notifyUpdateCallback(description);
 	end
@@ -731,17 +690,16 @@ function KSLDropdownFilterBehaviorMixin:Reset()
 end
 
 function KSLDropdownFilterBehaviorMixin:ValidateResetState()
+
 	if self.isDefaultCallback then
 		self.ResetButton:SetShown(not self.isDefaultCallback());
 	end
 end
 
-
 function KSLDropdownFilterBehaviorMixin:OnMenuResponse(menu, description)
 	self:ValidateResetState();
 	self:NotifyUpdate(description);
 end
-
 
 function KSLDropdownFilterBehaviorMixin:OnMenuAssigned()
 	self:ValidateResetState();
@@ -769,6 +727,7 @@ end
 
 function KSLStyle1DropdownMixin:OnButtonStateChanged()
 	local enabled = self:IsEnabled();
+
 	if enabled then
 		self.Text:SetTextColor(HIGHLIGHT_FONT_COLOR:GetRGB());
 	else
@@ -777,10 +736,6 @@ function KSLStyle1DropdownMixin:OnButtonStateChanged()
 
 	self.Arrow:SetAtlas(self:GetArrowAtlas(), TextureKitConstants.UseAtlasSize);
 end
-
-
-
-
 
 KSLStyle1FilterDropdownMixin = CreateFromMixins(ButtonStateBehaviorMixin, KSLDropdownTextMixin, KSLFilterButtonMixin);
 
@@ -801,6 +756,7 @@ function KSLStyle1FilterDropdownMixin:OnLoad()
 end
 
 function KSLStyle1FilterDropdownMixin:GetBackgroundAtlas()
+
 	if self:IsEnabled() then
 		if self:IsDownOver() then
 			return KSLStyle1FilterDropdownStateDownOver;
@@ -814,6 +770,7 @@ function KSLStyle1FilterDropdownMixin:GetBackgroundAtlas()
 			return KSLStyle1FilterDropdownStateEnabled;
 		end
 	end
+
 	return KSLStyle1FilterDropdownStateDisabled;
 end
 
@@ -823,20 +780,13 @@ end
 
 function KSLStyle1FilterDropdownMixin:OnEnable()
 	ButtonStateBehaviorMixin.OnEnable(self);
-
 	self.Text:SetFontObject(self.baseFontObject);
 end
 
 function KSLStyle1FilterDropdownMixin:OnDisable()
 	ButtonStateBehaviorMixin.OnDisable(self);
-
 	self.Text:SetFontObject(self.disableFontObject);
 end
-
-
-
-
-
 
 KSLStyle2DropdownMixin = CreateFromMixins(ButtonStateBehaviorMixin, KSLDropdownSelectionTextMixin, KSLFilterButtonMixin);
 
@@ -844,7 +794,6 @@ function KSLStyle2DropdownMixin:OnLoad()
 	ButtonStateBehaviorMixin.OnLoad(self);
 	KSLDropdownSelectionTextMixin.OnLoad(self);
 	KSLFilterButtonMixin.OnLoad(self);
-
 	local x, y = 2, -1;
 	self:SetDisplacedRegions(x, y, self.Text);
 end
@@ -855,6 +804,7 @@ function KSLStyle2DropdownMixin:OnShow()
 end
 
 function KSLStyle2DropdownMixin:GetBackgroundAtlas()
+
 	if self:IsEnabled() then
 		if self:IsDownOver() then
 			return "common-dropdown-c-button-pressedhover-1";
@@ -874,6 +824,7 @@ end
 
 function KSLStyle2DropdownMixin:OnButtonStateChanged()
 	local enabled = self:IsEnabled();
+
 	if enabled then
 		self.Text:SetTextColor(NORMAL_FONT_COLOR:GetRGB());
 	else
@@ -882,19 +833,16 @@ function KSLStyle2DropdownMixin:OnButtonStateChanged()
 
 	self.Arrow:SetShown(self:IsOver());
 	self.Arrow:SetDesaturated(not enabled);
-
 	self.Background:SetAtlas(self:GetBackgroundAtlas(), TextureKitConstants.UseAtlasSize);
 end
 
 function KSLStyle2DropdownMixin:OnMenuOpened(menu)
 	KSLDropdownButtonMixin.OnMenuOpened(self, menu);
-
 	self:OnButtonStateChanged();
 end
 
 function KSLStyle2DropdownMixin:OnMenuClosed(menu, closeReason)
 	KSLDropdownButtonMixin.OnMenuClosed(self, menu, closeReason);
-
 	self:OnButtonStateChanged();
 end
 
@@ -911,11 +859,9 @@ KSLMenuStyleMixin = {};
 function KSLMenuStyleMixin:Generate()
 	local texture = self:AttachTexture();
 	texture:SetAllPoints();
-
 	local r, g, b = GREEN_FONT_COLOR:GetRGB();
 	texture:SetColorTexture(r, g, b, .5);
 end
-
 do
 	local inset =
 	{
@@ -929,7 +875,6 @@ do
 		return inset;
 	end
 end
-
 do
 	local padding =
 	{
@@ -942,13 +887,11 @@ do
 	end
 end
 
-
 KSLRandomColorStyleMenuMixin = CreateFromMixins(KSLMenuStyleMixin);
 
 function KSLRandomColorStyleMenuMixin:Generate()
 	local texture = self:AttachTexture();
 	texture:SetAllPoints();
-
 	local c = .5;
 	local r, g, b = math.random() * c, math.random() * c, math.random() * c;
 	texture:SetColorTexture(r, g, b, 1);
@@ -959,7 +902,6 @@ KSLBlackColorStyleMenuMixin = CreateFromMixins(KSLMenuStyleMixin);
 function KSLBlackColorStyleMenuMixin:Generate()
 	local texture = self:AttachTexture();
 	texture:SetAllPoints();
-
 	texture:SetColorTexture(0, 0, 0, 1);
 end
 
@@ -971,7 +913,6 @@ function KSLMenuStyle2Mixin:Generate()
 	background:SetPoint("TOPLEFT", -17, 12);
 	background:SetPoint("BOTTOMRIGHT", 17, -22);
 end
-
 do
 	local inset =
 	{
@@ -986,17 +927,16 @@ do
 	end
 end
 
-
 KSLStyle2IconButtonMixin = CreateFromMixins(ButtonStateBehaviorMixin);
 
 function KSLStyle2IconButtonMixin:OnLoad()
 	self:OnButtonStateChanged();
-
 	local x, y = 2, -1;
 	self:SetDisplacedRegions(x, y, self.Icon);
 end
 
 function KSLStyle2IconButtonMixin:GetBackgroundAtlas()
+
 	if self:IsEnabled() then
 		if self:IsDownOver() then
 			return "common-dropdown-c-button-pressedhover-2";
@@ -1014,7 +954,6 @@ end
 
 function KSLStyle2IconButtonMixin:OnButtonStateChanged()
 	self.Background:SetAtlas(self:GetBackgroundAtlas(), TextureKitConstants.UseAtlasSize);
-
 	local icon = self:IsEnabled() and self.normalAtlas or self.disabledAtlas;
 	self.Icon:SetAtlas(icon, TextureKitConstants.UseAtlasSize);
 end

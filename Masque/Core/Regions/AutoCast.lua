@@ -1,14 +1,10 @@
 local _, Core = ...
-
 local SkinBase = Core.SKIN_BASE
-
 local GetColor, GetTexCoords, SetSkinPoint = Core.GetColor, Core.GetTexCoords, Core.SetSkinPoint
-
 local FRAME_BASE = SkinBase.AutoCast_Frame
 local SHINE_BASE = SkinBase.AutoCast_Shine
 local MASK_BASE = SkinBase.AutoCast_Mask
 local CORNER_BASE = SkinBase.AutoCast_Corners
-
 local BASE_BLEND = SkinBase.BlendMode
 local BASE_SIZE = SkinBase.Size
 local BASE_WRAP = SkinBase.WrapMode
@@ -18,10 +14,8 @@ local function SkinTexture(Region, Button, Frame, Skin, Default, IsMask)
 
 	if texture then
 		local wrap = IsMask and BASE_WRAP or nil
-
 		Region:SetTexture(texture, wrap, wrap)
 		Region:SetTexCoord(GetTexCoords(Skin.TexCoords))
-
 	else
 		local atlas = Default.Atlas
 
@@ -43,7 +37,6 @@ local function SkinTexture(Region, Button, Frame, Skin, Default, IsMask)
 
 	if not setAllPoints then
 		local size = Default.Size or BASE_SIZE
-
 		Region:SetSize(Button._MSQ_CFG:GetScaleSize(Skin.Width or size, Skin.Height or size))
 	end
 
@@ -52,11 +45,8 @@ end
 
 function Core.Skin_AutoCast(Button, Skin)
 	local frame = Button.AutoCastOverlay
-
 	if not frame then return end
-
 	local shine = frame.Shine
-
 	local frameBase = FRAME_BASE
 	local frameSkin = Skin.AutoCast_Frame
 

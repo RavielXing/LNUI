@@ -1,47 +1,24 @@
 if not (MultiCastActionBarFrame and UnitClassBase('player') == 'SHAMAN') then return end
-
---------------------------------------------------------------------------------
--- Totem flyout
--- an arrow over the hovered totem button opens a flyout of the slot's totems.
--- the arrow is the secure header for the flyout, its entries and close button
---------------------------------------------------------------------------------
-
 local _, Addon = ...
-
 local TotemArt = Addon.TotemArt
 local TotemFlyout = {}
-
 local MAX_ENTRIES = 12
 local ENTRY_SIZE = 24
 local PADDING = 4
 local SPACING = 2
-
--- seconds
 local HIDE_DELAY = 0.25
-
--- close button plus blizzard's gap
 local ENDCAP_SIZE = 2 + TotemArt.ARROW_HEIGHT
-
--- point anchors to the button's relPoint, far is the flyout's far end, x y is
--- the way it grows
 local DIRECTIONS = {
     UP = { point = 'BOTTOM', relPoint = 'TOP', far = 'TOP', x = 0, y = 1 },
     DOWN = { point = 'TOP', relPoint = 'BOTTOM', far = 'BOTTOM', x = 0, y = -1 },
     LEFT = { point = 'RIGHT', relPoint = 'LEFT', far = 'LEFT', x = -1, y = 0 },
     RIGHT = { point = 'LEFT', relPoint = 'RIGHT', far = 'RIGHT', x = 1, y = 0 },
 }
-
---------------------------------------------------------------------------------
--- Secure Handlers
---------------------------------------------------------------------------------
-
 local arrow_Show = [[
     arrow:Show()
     arrow:RegisterAutoHide(HideDelay)
     arrow:AddToAutoHide(hovered)
 ]]
-
--- clicking an empty slot toggles the flyout
 local totemButton_OnClick = [[
     if button == 'LeftButton' then
         if not HasAction(self:GetAttribute('action')) then
@@ -59,7 +36,6 @@ local totemButton_OnClick = [[
         end
     end
 ]]
-
 local totemButton_OnEnter = [[
     if hovered ~= self then
         flyout:Hide()
@@ -76,8 +52,6 @@ local totemButton_OnEnter = [[
         arrow:RunAttribute('ShowArrow')
     end
 ]]
-
--- no totem, then every totem for the slot
 local arrow_ToggleFlyout = [[
     if flyout:IsShown() then
         flyout:Hide()
@@ -135,11 +109,6 @@ local arrow_ToggleFlyout = [[
 
     self:CallMethod('UpdateFlyoutArt', slot)
 ]]
-
---------------------------------------------------------------------------------
--- Frames
---------------------------------------------------------------------------------
-
 local function entry_OnEnter(self)
     local spellId = self:GetAttribute('spell')
 
@@ -158,10 +127,8 @@ end
 
 local FlyoutMixin = {}
 
--- textures are fine in combat
 function FlyoutMixin:UpdateFlyoutArt(slot)
     local direction = self:GetAttribute('flyoutDirection')
-
     TotemArt:SetFlyoutArt(self.flyout.cap, self.flyout.body, slot, direction)
     TotemArt:SetCloseArt(self.close, slot, direction)
 
@@ -180,8 +147,8 @@ function FlyoutMixin:UpdateFlyoutArt(slot)
     end
 end
 
--- protected frames, so not in combat
 function FlyoutMixin:SetDirection(direction)
+
     if InCombatLockdown() or self:GetAttribute('flyoutDirection') == direction then
         return
     end
@@ -191,24 +158,19 @@ function FlyoutMixin:SetDirection(direction)
     local close = self.close
     local thickness = TotemArt.FLYOUT_THICKNESS
     local capLength = TotemArt.FLYOUT_CAP_LENGTH
-
     self:SetAttribute('flyoutDirection', direction)
     self:SetAttribute('flyoutPoint', d.point)
     self:SetAttribute('flyoutRelPoint', d.relPoint)
     self:SetAttribute('flyoutX', d.x)
     self:SetAttribute('flyoutY', d.y)
-
     flyout:Hide()
     self:Hide()
     self:SetSize(TotemArt:GetArrowSize(direction))
-
     close:ClearAllPoints()
     close:SetPoint(d.far, flyout, d.far)
     close:SetSize(TotemArt:GetArrowSize(direction))
-
     flyout.cap:ClearAllPoints()
     flyout.cap:SetPoint(d.far, flyout, d.far, -d.x * TotemArt.FLYOUT_CAP_INSET, -d.y * TotemArt.FLYOUT_CAP_INSET)
-
     flyout.body:ClearAllPoints()
     flyout.body:SetPoint(d.far, flyout.cap, d.point)
     flyout.body:SetPoint(d.point, flyout, d.point)
@@ -229,31 +191,22 @@ function FlyoutMixin:SetHoveredSlot(slot)
     TotemArt:SetArrowArt(self, slot, self:GetAttribute('flyoutDirection'))
 end
 
--- after Tooltips, so ours is the outer wrap. its wrap can cancel OnEnter
 function FlyoutMixin:HookButton(button)
     Addon:GetModule('Tooltips'):Register(button)
-
-    -- wrapping turns mouse on, put it back for click through
     local mouseEnabled = button:IsMouseEnabled()
-
     self:WrapScript(button, 'OnEnter', totemButton_OnEnter)
     self:WrapScript(button, 'OnClick', totemButton_OnClick)
-
     button:EnableMouse(mouseEnabled)
 end
 
 function FlyoutMixin:UnhookButton(button)
     local mouseEnabled = button:IsMouseEnabled()
-
     self:UnwrapScript(button, 'OnEnter')
     self:UnwrapScript(button, 'OnClick')
-
     button:EnableMouse(mouseEnabled)
-
     Addon:GetModule('Tooltips'):Unregister(button)
 end
 
--- the post body only runs when the pre body returns a message
 local function wrapCloseOnClick(frame, arrow)
     arrow:WrapScript(frame, 'OnClick', [[ return nil, 'close' ]], [[ flyout:Hide() ]])
 end
@@ -263,22 +216,16 @@ local function createEntry(flyout, arrow)
     entry:SetSize(ENTRY_SIZE, ENTRY_SIZE)
     entry:RegisterForClicks('LeftButtonUp')
     entry:SetAttribute('type', 'multispell')
-
-    -- ActionButtonUseKeyDown would skip up clicks
     entry:SetAttribute('useOnKeyDown', false)
     entry:SetHighlightTexture('Interface\\Buttons\\ButtonHilight-Square', 'ADD')
     entry:SetScript('OnEnter', entry_OnEnter)
     entry:SetScript('OnLeave', entry_OnLeave)
     entry:Hide()
-
     Addon:GetModule('Tooltips'):Register(entry)
-
     entry.icon = entry:CreateTexture(nil, 'BACKGROUND')
     entry.icon:SetAllPoints()
-
     arrow:SetFrameRef('entry', entry)
     arrow:Execute([[ entries[#entries + 1] = self:GetFrameRef('entry') ]])
-
     wrapCloseOnClick(entry, arrow)
 
     return entry
@@ -290,7 +237,6 @@ local function createClose(flyout, arrow)
     close:SetAttribute('useOnKeyDown', false)
     close:SetNormalTexture(TotemArt.TEXTURE_FILE)
     close:SetHighlightTexture(TotemArt.TEXTURE_FILE, 'ADD')
-
     wrapCloseOnClick(close, arrow)
 
     return close
@@ -302,25 +248,18 @@ function TotemFlyout:Create(bar)
     arrow:SetNormalTexture(TotemArt.TEXTURE_FILE)
     arrow:SetHighlightTexture(TotemArt.TEXTURE_FILE, 'ADD')
     arrow:Hide()
-
     Mixin(arrow, FlyoutMixin)
     arrow.entries = {}
-
-    -- not the arrow's child, the arrow hides while the flyout is open
     local flyout = CreateFrame('Frame', nil, bar, 'SecureHandlerBaseTemplate')
     flyout:SetFrameStrata('DIALOG')
     flyout:SetSize(TotemArt.FLYOUT_THICKNESS, TotemArt.FLYOUT_THICKNESS)
     flyout:EnableMouse(true)
     flyout:Hide()
-
     flyout.cap = flyout:CreateTexture(nil, 'BACKGROUND')
     flyout.body = flyout:CreateTexture(nil, 'BACKGROUND')
-
     arrow.flyout = flyout
     arrow.close = createClose(flyout, arrow)
-
     arrow:SetFrameRef('flyout', flyout)
-
     arrow:Execute(([[
         arrow = self
         flyout = self:GetFrameRef('flyout')
@@ -334,7 +273,6 @@ function TotemFlyout:Create(bar)
         FlyoutThickness = %d
         FlyoutEndcap = %d
     ]]):format(HIDE_DELAY, ENTRY_SIZE + SPACING, PADDING, SPACING, TotemArt.FLYOUT_THICKNESS, ENDCAP_SIZE))
-
     for i = 1, MAX_ENTRIES do
         arrow.entries[i] = createEntry(flyout, arrow)
     end
@@ -342,11 +280,9 @@ function TotemFlyout:Create(bar)
     arrow:SetAttribute('ShowArrow', arrow_Show)
     arrow:SetAttribute('ToggleFlyout', arrow_ToggleFlyout)
     arrow:SetAttribute('_onclick', [[ self:RunAttribute('ToggleFlyout') ]])
-
     arrow:SetDirection('UP')
 
     return arrow
 end
 
--- export
 Addon.TotemFlyout = TotemFlyout

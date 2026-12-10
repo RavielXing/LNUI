@@ -8,6 +8,7 @@ local function Reserve(pool, capacity)
         for index = 1, pool.capacity do
             pool:Acquire()
         end
+
         pool:ReleaseAll()
     end
 end
@@ -19,21 +20,22 @@ end
 local PoolBaseMixin = {}
 
 function PoolBaseMixin:Acquire()
+
     if self:GetNumActive() == self.capacity then
         return nil, false
     end
 
     local object = self:PopInactiveObject()
     local new = object == nil
+
     if new then
         object = self:CallCreate()
-
         assert(type(object) == "table")
-
         self:CallReset(object, new)
     end
 
     self:AddObject(object)
+
     return object, new
 end
 
@@ -46,7 +48,6 @@ function PoolBaseMixin:Release(object, canFailToFindObject)
 
     if active then
         self:CallReset(object)
-
         self:ReclaimObject(object)
     end
 
@@ -54,6 +55,7 @@ function PoolBaseMixin:Release(object, canFailToFindObject)
 end
 
 function PoolBaseMixin:Dump()
+
     for index, object in self:EnumerateActive() do
         print(tostring(object))
     end
@@ -67,7 +69,6 @@ function PoolMixin:Init(createFunc, resetFunc, capacity)
     self.activeObjects = {}
     self.inactiveObjects = {}
     self.activeObjectCount = 0
-
     Reserve(self, capacity)
 end
 
@@ -97,6 +98,7 @@ function PoolMixin:ReclaimObject(object)
 end
 
 function PoolMixin:ReleaseAll()
+
     for object in pairs(self.activeObjects) do
         self:Release(object)
     end
@@ -121,5 +123,6 @@ end
 function Pool.New(createFunc, resetFunc, capacity)
     local pool = CreateFromMixins(PoolMixin)
     pool:Init(createFunc, resetFunc, capacity)
+
     return pool
 end

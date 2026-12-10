@@ -36,13 +36,11 @@ local RAID_DATA_PROVIDER_LAYOUT = {
         cellParameters = { "mythicTier" },
     }
 }
-
 ItemUpgradeTipRaidDataProviderMixin = CreateFromMixins(ItemUpgradeTipDisplayDataProviderMixin)
 
 function ItemUpgradeTipRaidDataProviderMixin:Refresh()
     self.onPreserveScroll()
     self:Reset()
-
     local results = {}
     local raidInfo = ItemUpgradeTip:GetRaidInfo();
     local raidCurrencyInfo = ItemUpgradeTip:GetRaidCurrencyInfo();
@@ -57,7 +55,6 @@ function ItemUpgradeTipRaidDataProviderMixin:Refresh()
             index = index,
             selected = self:IsSelected(index),
         }
-
         table.insert(results, bossData)
     end
 
@@ -65,22 +62,18 @@ function ItemUpgradeTipRaidDataProviderMixin:Refresh()
     local normalIcon = raidCurrencyInfo.normalCurrency.icon and CreateTextureMarkup(raidCurrencyInfo.normalCurrency.icon, 64, 64, 0, 0, 0.1, 0.9, 0.1, 0.9) or ""
     local heroicIcon = raidCurrencyInfo.heroicCurrency.icon and CreateTextureMarkup(raidCurrencyInfo.heroicCurrency.icon, 64, 64, 0, 0, 0.1, 0.9, 0.1, 0.9) or ""
     local mythicIcon = raidCurrencyInfo.mythicCurrency.icon and CreateTextureMarkup(raidCurrencyInfo.mythicCurrency.icon, 64, 64, 0, 0, 0.1, 0.9, 0.1, 0.9) or ""
-
     local raidCurrencyData = {
         boss = _G["ITEMUPGRADETIP_L_CREST_TYPE"],
         lfrTier = lfrIcon .. " " .. raidCurrencyInfo.lfrCurrency.colorData.color:WrapTextInColorCode(raidCurrencyInfo.lfrCurrency.shortName),
         normalTier = normalIcon .. " " .. raidCurrencyInfo.normalCurrency.colorData.color:WrapTextInColorCode(raidCurrencyInfo.normalCurrency.shortName),
         heroicTier = heroicIcon .. " " .. raidCurrencyInfo.heroicCurrency.colorData.color:WrapTextInColorCode(raidCurrencyInfo.heroicCurrency.shortName),
         mythicTier = mythicIcon .. " " .. raidCurrencyInfo.mythicCurrency.colorData.color:WrapTextInColorCode(raidCurrencyInfo.mythicCurrency.shortName),
-
         lfrTierCurrencyId = raidCurrencyInfo.lfrCurrency.currencyId,
         normalTierCurrencyId = raidCurrencyInfo.normalCurrency.currencyId,
         heroicTierCurrencyId = raidCurrencyInfo.heroicCurrency.currencyId,
         mythicTierCurrencyId = raidCurrencyInfo.mythicCurrency.currencyId,
     }
-
     table.insert(results, raidCurrencyData)
-
     self:AppendEntries(results)
 end
 

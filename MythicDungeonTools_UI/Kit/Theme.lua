@@ -1,15 +1,12 @@
 local _, MDT = ...
 local UI = MDT.UI
 local Color = UI.Color
-
 local Theme = {}
 UI.Theme = Theme
-
 Theme.data = {
   color = {
     ["bg.panel"] = "111113", ["bg.sunken"] = "0b0b0c", ["bg.raised"] = "17171a", ["bg.raised2"] = "1b1b1f",
     ["bg.overlay"] = "141417", ["bg.dim"] = "00000099",
-
     ["bg.hoverTint"] = "ffffff14", ["bg.selectedTint"] = "ffffff24",
     ["border.normal"] = "2b2b30", ["border.strong"] = "303036", ["border.divider"] = "1f1f23",
     ["text.normal"] = "e9e6e1", ["text.secondary"] = "cfcac2", ["text.muted"] = "8e8a84", ["text.disabled"] = "55534f", ["text.inverse"] = "111113",
@@ -28,7 +25,6 @@ Theme.data = {
   size = { sm = 22, md = 26, lg = 30, row = 28 },
   font = {
     body = { size = 12 }, small = { size = 10 }, title = { size = 15 }, heading = { size = 13 }, number = { size = 12 }, display = { size = 20 },
-
     bodyCompact = { size = 11 }, smallCompact = { size = 9 }, titleCompact = { size = 14 },
   },
   skin = {
@@ -60,7 +56,6 @@ Theme.data = {
       selected = { bg = "bg.selectedTint", border = false, text = "accent" },
       disabled = { bg = false, border = false, text = "text.disabled" },
     },
-
     bare = {
       normal = { bg = false, border = false, text = "text.muted" },
       hover = { bg = false, border = false, text = "accent" },
@@ -68,7 +63,6 @@ Theme.data = {
       selected = { bg = false, border = false, text = "accent" },
       disabled = { bg = false, border = false, text = "text.disabled" },
     },
-
     plain = {
       normal = { bg = false, border = false, text = "text.normal" },
       hover = { bg = "bg.hoverTint", border = false, text = "accent" },
@@ -109,12 +103,12 @@ Theme.data = {
   alpha = { disabled = 0.45, dragSource = 0.35 },
   motion = { commitDelay = 0.4, dragScrollMax = 600, dragEdge = 24, dragSlide = 24, submenuDelay = 0.15 },
 }
-
 local resolved = {}
 
 local function resolveAll(data)
   local out = {}
   for token, hex in pairs(data.color) do out[token] = Color.FromHex(hex) end
+
   for token, rule in pairs(data.derived) do
     local base = out[rule[1]] or error("Theme: derived token "..token.." uses unknown base "..tostring(rule[1]))
     if rule[2] == "lighten" then out[token] = Color.Lighten(base, rule[3])
@@ -126,8 +120,10 @@ local function resolveAll(data)
       error("Theme: unknown derivation "..tostring(rule[2]).." for "..token)
     end
   end
+
   return out
 end
+
 Theme.ResolveAll = resolveAll
 resolved = resolveAll(Theme.data)
 
@@ -135,6 +131,7 @@ function Theme.Resolve(token)
   if type(token) == "table" then return token[1], token[2], token[3], token[4] or 1 end
   local c = resolved[token]
   if not c then error("Theme: unknown color token "..tostring(token), 2) end
+
   return c[1], c[2], c[3], c[4]
 end
 
@@ -145,16 +142,19 @@ end
 function Theme.Space(space)
   if space == nil then return 0 end
   if type(space) == "number" then return space end
+
   return Theme.data.space[space] or error("Theme: unknown space token "..tostring(space), 2)
 end
 
 function Theme.Size(size)
   if type(size) == "number" then return size end
+
   return Theme.data.size[size] or error("Theme: unknown size token "..tostring(size), 2)
 end
 
 function Theme.Skin(variant, state)
   local rows = Theme.data.skin[variant] or error("Theme: unknown variant "..tostring(variant), 2)
+
   return rows[state] or rows.normal
 end
 
@@ -162,6 +162,7 @@ local bound = setmetatable({}, { __mode = "k" })
 
 local function apply(region, token)
   local r, g, b, a = Theme.Resolve(token)
+
   if region:IsObjectType("FontString") or region:IsObjectType("EditBox") then
     region:SetTextColor(r, g, b, a)
   else

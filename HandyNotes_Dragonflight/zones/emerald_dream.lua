@@ -1,9 +1,7 @@
-
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local L = ns.locale
 local Map = ns.Map
-
 local Collectible = ns.node.Collectible
 local Dragonglyph = ns.node.Dragonglyph
 local ElusiveCreature = ns.node.ElusiveCreature
@@ -15,9 +13,7 @@ local RareElite = ns.node.RareElite
 local Boss = ns.node.Boss
 local Treasure = ns.node.Treasure
 local Vendor = ns.node.Vendor
-
 local WarSupply = ns.node.WarSupply
-
 local Achievement = ns.reward.Achievement
 local Currency = ns.reward.Currency
 local Item = ns.reward.Item
@@ -28,19 +24,14 @@ local Section = ns.reward.Section
 local Spacer = ns.reward.Spacer
 local Toy = ns.reward.Toy
 local Transmog = ns.reward.Transmog
-
 local Path = ns.poi.Path
 local POI = ns.poi.POI
 local Circle = ns.poi.Circle
-
 local ItemStatus = ns.tooltip.ItemStatus
 local QuestStatus = ns.tooltip.QuestStatus
-
 local DC = ns.DRAGON_CUSTOMIZATIONS
-
 local map = Map({id = 2200, settings = true})
 local bor = Map({id = 2254, settings = false})
-
 local DRUID_GLYPH = Class('DRUID_GLYPH', Item, {class = 'DRUID'})
 
 function DRUID_GLYPH:Count(count)
@@ -85,13 +76,10 @@ ns.DRUID_GLYPHS = {
         PrismaticWhiskerfish = DRUID_GLYPH({item = 210753, quest = 78516})
     }
 }
-
 local DG = ns.DRUID_GLYPHS
-
 local DruidSpacer = Class('DruidSpacer', Spacer, {
     IsEnabled = function() return ns.class == 'DRUID' end
 })
-
 map.nodes[51253128] = Rare({
     id = 210050,
     quest = 77942,
@@ -102,7 +90,6 @@ map.nodes[51253128] = Rare({
         Transmog({item = 208376, slot = L['bow']})
     }
 })
-
 map.nodes[64178399] = RareElite({
     id = 209898,
     quest = 77867,
@@ -116,7 +103,6 @@ map.nodes[64178399] = RareElite({
         Transmog({item = 209882, slot = L['2h_sword']})
     }
 })
-
 map.nodes[66036318] = Rare({
     id = 209909,
     quest = 77862,
@@ -127,7 +113,6 @@ map.nodes[66036318] = Rare({
         Transmog({item = 208364, slot = L['1h_sword']})
     }
 })
-
 map.nodes[34716316] = RareElite({
     id = 209929,
     quest = 77878,
@@ -142,7 +127,6 @@ map.nodes[34716316] = RareElite({
         Transmog({item = 208365, slot = L['polearm']})
     }
 })
-
 map.nodes[29862077] = RareElite({
     id = 209893,
     quest = 78015,
@@ -156,7 +140,6 @@ map.nodes[29862077] = RareElite({
         Transmog({item = 209881, slot = L['dagger']})
     }
 })
-
 bor.nodes[54153685] = Rare({
     id = 209913,
     quest = 77846,
@@ -179,7 +162,6 @@ bor.nodes[54153685] = Rare({
         POI({54394037, color = 'Red'})
     }
 })
-
 map.nodes[54034142] = RareElite({
     id = 209936,
     quest = 77982,
@@ -190,7 +172,6 @@ map.nodes[54034142] = RareElite({
         Achievement({id = 19316, criteria = 62932})
     }
 })
-
 map.nodes[47062974] = Rare({
     id = 210075,
     quest = 77944,
@@ -200,7 +181,6 @@ map.nodes[47062974] = Rare({
         Transmog({item = 208357, slot = L['cloak']})
     }
 })
-
 map.nodes[58775119] = Rare({
     id = 209620,
     quest = 77864,
@@ -211,7 +191,6 @@ map.nodes[58775119] = Rare({
         Transmog({item = 208383, slot = L['1h_mace']})
     }
 })
-
 map.nodes[37433171] = Rare({
     id = 209919,
     quest = 77989,
@@ -224,7 +203,6 @@ map.nodes[37433171] = Rare({
     },
     pois = {POI({38113211})}
 })
-
 map.nodes[40685084] = Rare({
     id = 210046,
     quest = 78211,
@@ -243,20 +221,17 @@ map.nodes[40685084] = Rare({
         })
     }
 })
-
 map.nodes[41107328] = Rare({
     id = 210051,
     quest = 78213,
     location = L['in_small_cave'],
     rewards = {
-
         Transmog({item = 208343, slot = L['cloth']}),
         Transmog({item = 208339, slot = L['plate']}),
         Transmog({item = 208379, slot = L['1h_axe']}),
         DG.Travel.DreamtalonMatriarch
     }
 })
-
 map.nodes[45781879] = Rare({
     id = 208658,
     quest = 77941,
@@ -265,7 +240,6 @@ map.nodes[45781879] = Rare({
         Toy({item = 205463})
     }
 })
-
 map.nodes[63793624] = Rare({
     id = 210064,
     quest = 77943,
@@ -276,7 +250,6 @@ map.nodes[63793624] = Rare({
         Transmog({item = 208358, slot = L['shield']})
     }
 })
-
 map.nodes[40467258] = Rare({
     id = 210045,
     quest = 78210,
@@ -289,7 +262,6 @@ map.nodes[40467258] = Rare({
     },
     pois = {POI({38817158})}
 })
-
 map.nodes[54953674] = Rare({
     id = 210070,
     quest = 77940,
@@ -300,7 +272,6 @@ map.nodes[54953674] = Rare({
         DG.Guardian.DarkUmbraclaw
     }
 })
-
 map.nodes[61747187] = RareElite({
     id = 209113,
     quest = 77570,
@@ -312,7 +283,6 @@ map.nodes[61747187] = RareElite({
         Transmog({item = 209880, slot = L['bow']})
     }
 })
-
 map.nodes[44473929] = Rare({
     id = 210161,
     quest = 77890,
@@ -327,7 +297,6 @@ map.nodes[44473929] = Rare({
         POI({44923692, 44293595})
     }
 })
-
 map.nodes[43484697] = Rare({
     id = 210047,
     quest = 78212,
@@ -342,7 +311,6 @@ map.nodes[43484697] = Rare({
         })
     }
 })
-
 map.nodes[61755220] = Rare({
     id = 209365,
     quest = 77863,
@@ -353,7 +321,6 @@ map.nodes[61755220] = Rare({
         Transmog({item = 208361, slot = L['staff']})
     }
 })
-
 local SurgingLasher = Class('SurgingLasher', Rare, {
     id = 210111,
     quest = 78263,
@@ -366,12 +333,10 @@ local SurgingLasher = Class('SurgingLasher', Rare, {
         Transmog({item = 208367, slot = L['dagger']})
     }
 })
-
 map.nodes[42413092] = SurgingLasher()
 map.nodes[57015167] = SurgingLasher({vignette = 5859})
 map.nodes[58967188] = SurgingLasher()
 map.nodes[59896202] = SurgingLasher()
-
 local Talthonei = Class('Talthonei', Rare, {
     id = 209902,
     quest = 77994,
@@ -384,7 +349,6 @@ local Talthonei = Class('Talthonei', Rare, {
         DG.Travel.SmolderingDreamstag
     }
 })
-
 map.nodes[34775492] = Talthonei({sublabel = L['talthonei_ashwisper_wq_note']})
 map.nodes[35132264] = Talthonei()
 map.nodes[36922240] = Talthonei()
@@ -397,7 +361,6 @@ map.nodes[62805220] = Talthonei()
 map.nodes[62805520] = Talthonei()
 map.nodes[63877009] = Talthonei()
 map.nodes[64446660] = Talthonei()
-
 map.nodes[26022656] = Rare({
     id = 209911,
     quest = 77990,
@@ -408,7 +371,6 @@ map.nodes[26022656] = Rare({
         Transmog({item = 208389, slot = L['polearm']})
     }
 })
-
 map.nodes[38436213] = Rare({
     id = 210508,
     quest = 78214,
@@ -418,7 +380,6 @@ map.nodes[38436213] = Rare({
     },
     pois = {POI({38176157})}
 })
-
 map.nodes[22743226] = Rare({
     id = 210559,
     quest = 78039,
@@ -427,7 +388,6 @@ map.nodes[22743226] = Rare({
         Transmog({item = 208356, slot = L['cloak']})
     }
 })
-
 local AUROSTOR_REWARDS = {
     Transmog({item = 208440, slot = L['cloth']}),
     Transmog({item = 208441, slot = L['cloth']}),
@@ -441,17 +401,14 @@ local AUROSTOR_REWARDS = {
     DG.Guardian.HibernatingRunebear,
     DC.FlourishingWhimsydrake.SunriseScales
 }
-
 map.nodes[39465371] = Boss({
     id = 209574,
     quest = 76367,
     rewards = AUROSTOR_REWARDS
 })
-
 ns.hooks.worldquest.Add(ns.groups.RARE, {
     [76367] = {rewards = AUROSTOR_REWARDS, npcID = 209574}
 })
-
 map.nodes[74002700] = Node({
     icon = 5390645,
     label = L['zone_drops_label'],
@@ -472,11 +429,9 @@ map.nodes[74002700] = Node({
         DC.GrottoNetherwingDrake.BarbedTail,
         DC.GrottoNetherwingDrake.ShortHorns,
         DC.GrottoNetherwingDrake.TripleSpikedCrest, Spacer(),
-
         Currency({id = 2003})
     }
 })
-
 map.nodes[39146553] = Treasure({
     quest = 77950,
     location = L['in_a_tree'],
@@ -486,7 +441,6 @@ map.nodes[39146553] = Treasure({
         Item({item = 208047, note = '50%'})
     }
 })
-
 map.nodes[47493485] = Treasure({
     label = L['hidden_moonkin_stash_label'],
     quest = 77858,
@@ -497,7 +451,6 @@ map.nodes[47493485] = Treasure({
         Toy({item = 210725})
     }
 })
-
 map.nodes[61625960] = Treasure({
     quest = 78005,
     note = L['magical_bloom_note'],
@@ -508,7 +461,6 @@ map.nodes[61625960] = Treasure({
     },
     pois = {POI({64346131})}
 })
-
 map.nodes[55275726] = Treasure({
     quest = 78006,
     location = L['in_a_tree'],
@@ -518,7 +470,6 @@ map.nodes[55275726] = Treasure({
         Item({item = 208067})
     }
 })
-
 map.nodes[37263069] = Treasure({
     quest = 78120,
     location = L['pineshrew_cache_note'],
@@ -527,7 +478,6 @@ map.nodes[37263069] = Treasure({
         Toy({item = 210411})
     }
 })
-
 bor.nodes[63863509] = Treasure({
     quest = 78359,
     location = L['in_cave'],
@@ -545,7 +495,6 @@ bor.nodes[63863509] = Treasure({
         POI({38686649, color = 'Green'})
     }
 })
-
 map.nodes[64231928] = Treasure({
     quest = 78360,
     note = L['reliquary_of_aviana_note'],
@@ -555,7 +504,6 @@ map.nodes[64231928] = Treasure({
     },
     pois = {POI({64532091, color = 'Green'})}
 })
-
 map.nodes[32938325] = Treasure({
     quest = 78361,
     location = L['in_small_cave'],
@@ -569,7 +517,6 @@ map.nodes[32938325] = Treasure({
         POI({30828069, color = 'Green'})
     }
 })
-
 map.nodes[47055309] = Treasure({
     quest = 78107,
     note = L['reliquary_of_ursol_note'],
@@ -579,7 +526,6 @@ map.nodes[47055309] = Treasure({
     },
     pois = {POI({48015246, color = 'Green'})}
 })
-
 map.nodes[34105633] = Treasure({
     label = '{npc:210060}',
     note = L['triflesnatchs_roving_trove_note'],
@@ -593,27 +539,20 @@ map.nodes[34105633] = Treasure({
         Path({39715215, 42225630, 41756256, 34105633})
     }
 })
-
 local Book = Class('Book', ns.node.Item, {icon = 133741})
-
 map.nodes[49816171] = Book({
     id = 210049,
     quest = 78831,
     location = L['inside_building']
 })
-
 map.nodes[54462464] = Book({id = 208649, quest = 78833})
-
 map.nodes[59641910] = Book({id = 210346, quest = 78834})
-
 map.nodes[53712395] = Book({
     id = 208619,
     quest = 78835,
     location = L['inside_building']
 })
-
 map.nodes[60834489] = Book({id = 210737, quest = 78911})
-
 local UnwakingEcho = Class('UnwakingEcho', Treasure, {
     icon = 'chest_gn',
     label = L['unwaking_echo_label'],
@@ -621,32 +560,26 @@ local UnwakingEcho = Class('UnwakingEcho', Treasure, {
     requires = ns.requirement.Spell(421216),
     rlabel = ns.status.LightBlue('+200 ' .. L['rep'])
 })
-
 map.nodes[46408615] = UnwakingEcho({
     quest = 78552,
     rewards = {Transmog({item = 210682, slot = L['dagger']})}
 })
-
 map.nodes[55672258] = UnwakingEcho({
     quest = 78547,
     rewards = {Transmog({item = 210675, slot = L['staff']})}
 })
-
 map.nodes[55324538] = UnwakingEcho({
     quest = 78551,
     location = L['in_small_cave'],
     rewards = {Transmog({item = 210678, slot = L['polearm']})},
     pois = {POI({54774452})}
 })
-
 map.nodes[69575284] = UnwakingEcho({
     quest = 78550,
     location = L['inside_building'],
     rewards = {Transmog({item = 210686, slot = L['shield']})}
 })
-
 map.nodes[54043264] = PT.Alchemy({id = 210184, quest = 78264, level = 25})
-
 bor.nodes[50934991] = PT.Alchemy({
     id = 210185,
     quest = 78269,
@@ -657,49 +590,37 @@ bor.nodes[50934991] = PT.Alchemy({
         pois = {POI({63457161})}
     }
 })
-
 map.nodes[36264653] = PT.Alchemy({id = 210190, quest = 78275, level = 25})
-
 map.nodes[46152058] = PT.Enchanting({id = 210231, quest = 78309, level = 25})
-
 map.nodes[38373020] = PT.Enchanting({id = 210228, quest = 78308, level = 25})
-
 map.nodes[66367419] = PT.Enchanting({
     id = 210234,
     quest = 78310,
     level = 25,
     note = L['essence_of_dreams_note']
 })
-
 map.nodes[55642751] = PT.Inscription({id = 210458, quest = 78411, level = 25})
-
 map.nodes[63507151] = PT.Inscription({
     id = 210459,
     quest = 78412,
     level = 25,
     note = L['grove_keepers_pillar_note']
 })
-
 map.nodes[36044664] = PT.Inscription({id = 210460, quest = 78413, level = 25})
-
 map.nodes[37262292] = PT.Blacksmithing({id = 210466, quest = 78419, level = 25})
-
 map.nodes[49836299] = PT.Blacksmithing({
     id = 210464,
     quest = 78417,
     level = 25,
     note = L['amirdrassil_defenders_shield_note']
 })
-
 map.nodes[36344680] = PT.Blacksmithing({id = 210465, quest = 78418, level = 25})
-
 map.nodes[39575227] = PT.Engineering({
     id = 210193,
     quest = 78278,
     level = 25,
     note = L['experimental_dreamcatcher_note']
 })
-
 bor.nodes[49486918] = PT.Engineering({
     id = 210194,
     quest = 78279,
@@ -707,63 +628,52 @@ bor.nodes[49486918] = PT.Engineering({
     location = L['in_cave'],
     parent = map.id
 })
-
 map.nodes[62683626] = PT.Engineering({id = 210197, quest = 78281, level = 25})
-
 map.nodes[53272791] = PT.Tailoring({
     id = 210461,
     quest = 78414,
     level = 25,
     note = L['exceedingly_soft_wildercloth_note']
 })
-
 map.nodes[49826149] = PT.Tailoring({
     id = 210462,
     quest = 78415,
     level = 25,
     note = L['plush_pillow_note']
 })
-
 map.nodes[40708615] = PT.Tailoring({
     id = 210463,
     quest = 78416,
     level = 25,
     note = L['snuggle_buddy_note']
 })
-
 map.nodes[33204656] = PT.Jewelcrafting({
     id = 210200,
     quest = 78282,
     level = 25,
     note = L['petrified_hope_note']
 })
-
 map.nodes[43513336] = PT.Jewelcrafting({
     id = 210201,
     quest = 78283,
     level = 25,
     note = L['handful_of_pebbles_note']
 })
-
 map.nodes[58945389] = PT.Jewelcrafting({id = 210202, quest = 78285, level = 25})
-
 map.nodes[41766650] =
     PT.Leatherworking({id = 210208, quest = 78298, level = 25})
-
 map.nodes[37467101] = PT.Leatherworking({
     id = 210211,
     quest = 78299,
     level = 25,
     note = L['molted_faerie_dragon_scales_note']
 })
-
 map.nodes[33992968] = PT.Leatherworking({
     id = 210215,
     quest = 78305,
     level = 25,
     note = L['dreamtalon_claw_note']
 })
-
 map.nodes[60363011] = Dragonglyph({rewards = {Achievement({id = 19296})}})
 map.nodes[21212676] = Dragonglyph({rewards = {Achievement({id = 19297})}})
 map.nodes[33794564] = Dragonglyph({rewards = {Achievement({id = 19298})}})
@@ -772,7 +682,6 @@ map.nodes[45514581] = Dragonglyph({rewards = {Achievement({id = 19300})}})
 map.nodes[49996433] = Dragonglyph({rewards = {Achievement({id = 19301})}})
 map.nodes[31888059] = Dragonglyph({rewards = {Achievement({id = 19302})}})
 map.nodes[61677548] = Dragonglyph({rewards = {Achievement({id = 19303})}})
-
 local MoonkinHatchling = Class('Hatchling', Collectible, {
     icon = 467894,
     group = ns.groups.MOONKIN_HATCHLING,
@@ -791,87 +700,70 @@ function MoonkinHatchling:IsCollected()
     local _, _, completed = GetAchievementCriteriaInfoByID(19293,
         self.criteriaID)
     if not completed then return false end
+
     return true
 end
 
 map.nodes[37136593] = MoonkinHatchling({criteriaID = 62785})
-
 map.nodes[39096598] = MoonkinHatchling({criteriaID = 62776})
-
 map.nodes[36457124] = MoonkinHatchling({
     criteriaID = 62788,
     pois = {POI({36147092})}
 })
-
 map.nodes[36386277] = MoonkinHatchling({
     criteriaID = 62790,
     location = L['in_small_cave']
 })
-
 map.nodes[38436958] = MoonkinHatchling({criteriaID = 62775})
-
 map.nodes[39347178] = MoonkinHatchling({
     criteriaID = 62779,
     location = L['in_cave'],
     pois = {POI({38817158})}
 })
-
 map.nodes[38696352] = MoonkinHatchling({criteriaID = 62789})
-
 map.nodes[35756700] = MoonkinHatchling({
     criteriaID = 62773,
     location = L['in_small_cave']
 })
-
 map.nodes[37767327] = MoonkinHatchling({criteriaID = 62784})
-
 map.nodes[35686969] = MoonkinHatchling({
     criteriaID = 62783,
     location = L['in_small_cave']
 })
-
 map.nodes[35656941] = MoonkinHatchling({
     criteriaID = 62787,
     location = L['in_small_cave']
 })
-
 map.nodes[37427231] = MoonkinHatchling({criteriaID = 62782})
-
 map.nodes[37846926] = MoonkinHatchling({
     criteriaID = 62777,
     location = L['in_small_cave'],
     pois = {POI({37526855})}
 })
-
 map.nodes[40317156] = MoonkinHatchling({
     criteriaID = 62778,
     location = L['in_cave'],
     pois = {POI({38817158})}
 })
-
 map.nodes[36357161] = MoonkinHatchling({
     criteriaID = 62780,
     pois = {POI({36147092})}
 })
-
 map.nodes[38446932] = MoonkinHatchling({
     criteriaID = 62786,
     location = L['in_cave'],
     pois = {POI({37536964})}
 })
-
 map.nodes[38757048] = MoonkinHatchling({
     criteriaID = 62791,
     location = L['in_cave'],
     pois = {POI({37536964})}
 })
-
 map.nodes[37777028] = MoonkinHatchling({
     criteriaID = 62781,
     location = L['in_cave'],
     pois = {POI({37536964})}
 })
-
 local AgelessBlossom = Class('AgelessBlossom', Collectible, {
     requires = ns.requirement.Quest(78172),
     icon = 464030,
@@ -882,11 +774,9 @@ local AgelessBlossom = Class('AgelessBlossom', Collectible, {
     label = format('%s - %s', L['dreamseed_soil_label'],
         GetAchievementCriteriaInfoByID(19013, 62396))
 })
-
 map.nodes[59201737] = AgelessBlossom()
 map.nodes[59731584] = AgelessBlossom()
 map.nodes[60101818] = AgelessBlossom()
-
 local EmeraldBounty = Class('EmeraldBounty', Node, {
     note = L['dreamseed_soil_note'],
     requires = {
@@ -898,8 +788,10 @@ local EmeraldBounty = Class('EmeraldBounty', Node, {
         label = function(self)
             local id = self.criteriaID
             local name = GetAchievementCriteriaInfoByID(19013, id)
+
             return format('%s - %s', L['dreamseed_soil_label'], name)
         end,
+
         rewards = function(self)
             return {
                 Achievement({id = 19013, criteria = self.criteriaID}),
@@ -933,7 +825,6 @@ local EmeraldBounty = Class('EmeraldBounty', Node, {
         end
     }
 })
-
 map.nodes[38455920] = EmeraldBounty({criteriaID = 62185})
 map.nodes[40025269] = EmeraldBounty({criteriaID = 62035})
 map.nodes[40682478] = EmeraldBounty({criteriaID = 62027})
@@ -951,13 +842,11 @@ map.nodes[59245876] = EmeraldBounty({criteriaID = 62028})
 map.nodes[63035284] = EmeraldBounty({criteriaID = 62031})
 map.nodes[63504710] = EmeraldBounty({criteriaID = 62032})
 map.nodes[63966484] = EmeraldBounty({criteriaID = 62030})
-
 ns.hook.Vignette({
     group = ns.groups.DREAM_OF_SEEDS,
     showNote = true,
     vignetteID = 5971
 })
-
 map.nodes[51555972] = Collectible({
     icon = 3939983,
     label = '{quest:78319}',
@@ -1005,13 +894,11 @@ map.nodes[51555972] = Collectible({
         Transmog({item = 210666, slot = L['cloak']})
     }
 })
-
 local Dreamfruit = Class('Dreamfruit', Collectible, {
     icon = 5390643,
     label = L['dreamfruit_label'],
     group = ns.groups.DREAMFRUIT
 })
-
 map.nodes[51265990] = Dreamfruit({
     note = L['dreamfruit_note_1'],
     requires = {
@@ -1026,20 +913,16 @@ map.nodes[51265990] = Dreamfruit({
                 62911,
                 62912,
                 62913,
-
                 62915,
-
                 62919,
                 62920,
                 62921,
                 62922,
                 62923
-
             }
         })
     }
 })
-
 map.nodes[52847357] = Dreamfruit({
     note = L['dreamfruit_note_2'],
     requires = {
@@ -1050,13 +933,10 @@ map.nodes[52847357] = Dreamfruit({
         Achievement({
             id = 19310,
             criteria = {
-
                 62914,
-
                 62916,
                 62917,
                 62918,
-
                 62924,
                 62925,
                 62926,
@@ -1067,7 +947,6 @@ map.nodes[52847357] = Dreamfruit({
         })
     }
 })
-
 map.nodes[46276304] = Dreamfruit({
     note = L['dreamfruit_note_2'],
     requires = {
@@ -1078,13 +957,10 @@ map.nodes[46276304] = Dreamfruit({
         Achievement({
             id = 19310,
             criteria = {
-
                 62914,
-
                 62916,
                 62917,
                 62918,
-
                 62924,
                 62925,
                 62926,
@@ -1095,20 +971,17 @@ map.nodes[46276304] = Dreamfruit({
         })
     }
 })
-
 local DruidGlyph = Class('DruidGlyph', Collectible, {
     icon = 625999,
     group = ns.groups.DRUID_GLYPH,
     class = 'DRUID'
 })
-
 map.nodes[68002700] = DruidGlyph({
     label = L['druid_glyphs_label'],
     sublabel = L['druid_glyphs_sublabel'],
     scale = 1.5,
     note = L['druid_glyphs_note'],
     rewards = {
-
         Section('{spell:24858}'),
         DG.Moonkin.FireMoonkin:Note('{npc:210601}'),
         Spacer(),
@@ -1142,14 +1015,13 @@ map.nodes[68002700] = DruidGlyph({
         Spacer(),
         Section('{spell:276012}'),
         DG.Aquatic.PrismaticWhiskerfish:Note('{spell:51294}, ' .. L['amirdrassil'])
-
     }
 })
-
 local RareKill = Class('RareKill', ns.reward.Reward)
 
 function RareKill:IsEnabled()
     local completed = C_QuestLog.IsQuestFlaggedCompleted(self.nQuest)
+
     return not completed
 end
 
@@ -1162,6 +1034,7 @@ end
 function RareKill:GetStatus()
     local Green = ns.status.Green
     local Red = ns.status.Red
+
     return self:IsObtained() and Green(L['completed']) or Red(L['incomplete'])
 end
 
@@ -1179,7 +1052,6 @@ map.nodes[70003000] = DruidGlyph({
         RareKill({id = 209574, nQuest = 78528, kQuest = 76367})
     }
 })
-
 map.nodes[60341694] = DruidGlyph({
     id = 212903,
     note = L['thaelishar_vendor_note'] .. '\n\n' .. L['silent_mark_note'],
@@ -1191,7 +1063,6 @@ map.nodes[60341694] = DruidGlyph({
     },
     pois = {POI({50054897}), Path({60341694, 50054897})}
 })
-
 map.nodes[50054897] = DruidGlyph({
     label = L['silent_mark_label'],
     note = L['silent_mark_note'],
@@ -1208,14 +1079,12 @@ map.nodes[50054897] = DruidGlyph({
         Path({Circle({origin = 55603820, radius = 2})})
     }
 })
-
 map.nodes[63743916] = DruidGlyph({
     label = '{item:210727}',
     note = L['pollenfused_bristlebruin_fur_sample_note'],
     requires = ns.requirement.Quest(78046),
     rewards = {DG.Guardian.AshenBristlebruin}
 })
-
 map.nodes[34656926] = DruidGlyph({
     label = '{npc:210524}',
     note = L['azure_somnowl_note'],
@@ -1223,7 +1092,6 @@ map.nodes[34656926] = DruidGlyph({
     rewards = {DG.Flight.AzureSomnowl},
     pois = {POI({50786208})}
 })
-
 local PrismaticWhiskerfish = Class('PrismaticWhiskerfish', DruidGlyph, {
     label = '{item:210753}',
     location = L['prismatic_location'],
@@ -1235,13 +1103,12 @@ function PrismaticWhiskerfish.getters:note()
     note = note .. '\n\n' .. L['prismatic_note_2']
     note = note .. '\n\n' .. L['prismatic_note_3']
     note = note .. '\n\n' .. L['prismatic_note_4']
+
     return note .. '\n\n' .. L['prismatic_note_5']
 end
 
 map.nodes[29703103] = PrismaticWhiskerfish()
-
 local wel = ns.maps[2232] or Map({id = 2232, settings = false, secret = true})
-
 wel.nodes[50706200] = PrismaticWhiskerfish({
     pois = {
         POI({50705700}),
@@ -1249,16 +1116,13 @@ wel.nodes[50706200] = PrismaticWhiskerfish({
         Path({Circle({origin = 43002000, radius = 3})})
     }
 })
-
 local tsh = ns.maps[2244] or Map({id = 2244, settings = false, secret = true})
-
 tsh.nodes[55006800] = PrismaticWhiskerfish({
     pois = {
         Path({Circle({origin = 55005900, radius = 7})}),
         Path({Circle({origin = 78008900, radius = 3})})
     }
 })
-
 local SlumberingSomnowl = Class('SlumberingSomnowl', DruidGlyph, {
     label = '{item:210535}',
     rewards = {DG.Flight.SlumberingSomnowl}
@@ -1270,6 +1134,7 @@ function SlumberingSomnowl.getters:note()
     note = note .. ItemStatus(4291, 1, L['slumbering_somnowl_note_b'])
     note = note .. ItemStatus(210566, 1, L['slumbering_somnowl_note_c'])
     note = note .. ItemStatus(194864, 1, L['slumbering_somnowl_note_d'])
+
     return note .. '\n\n' .. L['slumbering_somnowl_note_e']
 end
 
@@ -1281,14 +1146,12 @@ map.nodes[54507698] = SlumberingSomnowl({
         })
     }
 })
-
 local Dragonblight = ns.maps[115] or Map({id = 115, settings = true})
 local Valsharah = ns.maps[641] or Map({id = 641, settings = true})
 local Duskwood = ns.maps[47] or Map({id = 47, settings = true})
 local Moonglade = ns.maps[80] or Map({id = 80, settings = true})
 local ShadowmoonValley = ns.maps[539] or Map({id = 539, settings = true})
 local TerokkarForest = ns.maps[108] or Map({id = 108, settings = true})
-
 local EMPTY_VIALS = {
     [1] = {
         coordinates = 49143328,
@@ -1352,27 +1215,31 @@ local EMPTY_VIALS = {
         zoneID = 641
     }
 }
-
 local MoonBlessedClaw = Class('MoonBlessedClaw', DruidGlyph, {
     quest = 78521,
     rewards = {DG.Feral.MoonBlessedDreamsaber}
 })
 
 function MoonBlessedClaw.getters:note()
+
     local function complete(rlabel, vialFilledID)
+
         if ns.PlayerHasItem(vialFilledID) or ns.PlayerHasItem(210977) then
             return ns.status.Green(rlabel)
         end
+
         return ns.status.Red(rlabel)
     end
 
     local note = L['mbc_note_start'] .. '\n'
+
     for _, vial in ipairs(EMPTY_VIALS) do
         local mName = C_Map.GetMapInfo(vial.map.id).name
         local pName = C_Map.GetMapInfo(vial.parentMapID).name
         local iDone = complete(vial.rlabel, vial.vialFilledID)
         note = note .. format('\n%s %s (%s)', iDone, mName, pName)
     end
+
     return note .. '\n\n' .. L['mbc_note_end']
 end
 
@@ -1380,7 +1247,6 @@ map.nodes[54922542] = MoonBlessedClaw({
     label = '{item:210991}',
     pois = {POI({41566694}), Path({41566694, 54922542})}
 })
-
 map.nodes[41756694] = MoonBlessedClaw({
     label = L['mbc_feral_dreamstone_label'],
     pois = {POI({54922542}), Path({54922542, 41566694})}
@@ -1401,14 +1267,17 @@ for num, vial in ipairs(EMPTY_VIALS) do
         playerHasItem = {vial.vialFilledID, 210977},
         rewards = {Item({item = vial.vialFilledID, count = '1'})},
         IsCompleted = function(self)
+
             if C_QuestLog.IsQuestFlaggedCompleted(78521) then
                 return true
             end
+
             if self.playerHasItem then
                 for i, v in ipairs(self.playerHasItem) do
                     if ns.PlayerHasItem(v) then return true end
                 end
             end
+
             return Node.IsCompleted(self)
         end
     })
@@ -1427,7 +1296,6 @@ local Somnut = Class('Somnut', Node, {
         DC.WindingSlitherdrake.SmallSpikedCrest
     }
 })
-
 map.nodes[26213140] = Somnut()
 map.nodes[28553410] = Somnut()
 map.nodes[32936562] = Somnut({location = L['in_a_tree']})
@@ -1492,7 +1360,6 @@ map.nodes[63457357] = Somnut()
 map.nodes[65985217] = Somnut()
 map.nodes[66085014] = Somnut()
 map.nodes[66246327] = Somnut()
-
 map.nodes[32402360] = WarSupply({fgroup = 'supply_emerald_dream'})
 map.nodes[37705440] = WarSupply({fgroup = 'supply_emerald_dream'})
 map.nodes[39002520] = WarSupply({fgroup = 'supply_emerald_dream'})
@@ -1500,10 +1367,8 @@ map.nodes[47202180] = WarSupply({fgroup = 'supply_emerald_dream'})
 map.nodes[52703340] = WarSupply({fgroup = 'supply_emerald_dream'})
 map.nodes[62206172] = WarSupply({fgroup = 'supply_emerald_dream'})
 map.nodes[47984506] = WarSupply({fgroup = 'supply_emerald_dream'})
-
 local EmeraldDream_Safari = Class('EmeraldDream_Safari', ns.node.Safari,
     {group = ns.groups.EMERALD_DREAM_SAFARI})
-
 map.nodes[51606080] = EmeraldDream_Safari({
     id = 212557,
     rewards = {Achievement({id = 19401, criteria = 63271}), Pet({id = 4304})},
@@ -1515,7 +1380,6 @@ map.nodes[51606080] = EmeraldDream_Safari({
         })
     }
 })
-
 map.nodes[48607360] = EmeraldDream_Safari({
     id = 211110,
     rewards = {Achievement({id = 19401, criteria = 63272}), Pet({id = 4275})},
@@ -1527,7 +1391,6 @@ map.nodes[48607360] = EmeraldDream_Safari({
         })
     }
 })
-
 map.nodes[39604820] = EmeraldDream_Safari({
     id = 211177,
     rewards = {Achievement({id = 19401, criteria = 63273}), Pet({id = 4276})},
@@ -1543,7 +1406,6 @@ map.nodes[39604820] = EmeraldDream_Safari({
         })
     }
 })
-
 map.nodes[46607960] = EmeraldDream_Safari({
     id = 211288,
     rewards = {Achievement({id = 19401, criteria = 63274}), Pet({id = 4278})},
@@ -1562,7 +1424,6 @@ map.nodes[46607960] = EmeraldDream_Safari({
         })
     }
 })
-
 map.nodes[34316765] = EmeraldDream_Safari({
     requires = ns.requirement.Toy(209944),
     id = 212437,
@@ -1575,7 +1436,6 @@ map.nodes[34316765] = EmeraldDream_Safari({
         })
     }
 })
-
 map.nodes[37203600] = EmeraldDream_Safari({
     id = 211302,
     rewards = {Achievement({id = 19401, criteria = 63276}), Pet({id = 4280})},
@@ -1592,7 +1452,6 @@ map.nodes[37203600] = EmeraldDream_Safari({
         })
     }
 })
-
 map.nodes[54207320] = EmeraldDream_Safari({
     id = 211182,
     rewards = {Achievement({id = 19401, criteria = 63277}), Pet({id = 4277})},
@@ -1608,7 +1467,6 @@ map.nodes[54207320] = EmeraldDream_Safari({
         })
     }
 })
-
 map.nodes[48207640] = EmeraldDream_Safari({
     id = 211295,
     rewards = {Achievement({id = 19401, criteria = 63278}), Pet({id = 4279})},
@@ -1620,13 +1478,11 @@ map.nodes[48207640] = EmeraldDream_Safari({
         })
     }
 })
-
 map.nodes[57602620] = EmeraldDream_Safari({
     id = 212459,
     rewards = {Achievement({id = 19401, criteria = 63279}), Pet({id = 4303})},
     pois = {POI({25602280, 33606900, 37405760, 49604780, 57602620, 65406960})}
 })
-
 map.nodes[43994990] = ElusiveCreature({
     label = '{npc:212090}',
     quest = 78394,
@@ -1637,7 +1493,6 @@ map.nodes[43994990] = ElusiveCreature({
     },
     pois = ({Path({Circle({origin = 43994990, radius = 3})})})
 })
-
 map.nodes[58434177] = ElusiveCreature({
     label = '{npc:212133}',
     quest = 78397,
@@ -1648,7 +1503,6 @@ map.nodes[58434177] = ElusiveCreature({
     },
     pois = ({Path({Circle({origin = 58434177, radius = 3})})})
 })
-
 local SeedbloomVendor = Class('SeedbloomVendor', Vendor, {
     note = L['sylvia_vendor_note'],
     rewards = {
@@ -1667,15 +1521,12 @@ local SeedbloomVendor = Class('SeedbloomVendor', Vendor, {
         Section(ns.requirement.Reputation(2574, 18, true):GetText()),
         Mount({item = 209950, id = 1810, count = '1'}),
         Mount({item = 209947, id = 1808, count = '1'}),
-
         Mount({item = 210057, id = 1817, count = '1'}),
         Mount({item = 210058, id = 1816, count = '1'})
     }
 })
-
 map.nodes[59761689] = SeedbloomVendor({id = 211265})
 map.nodes[49776211] = SeedbloomVendor({id = 212797})
-
 local Elianna = Class('Elianna', Vendor, {
     id = 211209,
     requires = {ns.requirement.Reputation(2574, 5, true)},
@@ -1698,20 +1549,18 @@ local Elianna = Class('Elianna', Vendor, {
 })
 
 function Elianna.getters:note()
-
     local n = format('\124T1394953:0\124t \124cFF00FF00[%s]\124r', L['dream_energy_name'])
-
     local currencyInfo = C_CurrencyInfo.GetCurrencyInfo(2649)
     local q = currencyInfo.quantity
     local m = currencyInfo.maxQuantity
     local p = (q / m) * 100
     local note = format(L['elianna_vendor_note'], n, n)
     note = note .. '\n\n' .. format(L['dream_energy_info'], n, q, m, p)
+
     return note
 end
 
 map.nodes[50226180] = Elianna()
-
 map.nodes[58137730] = Collectible({
     label = '{item:210864}',
     icon = 614747,
@@ -1720,14 +1569,12 @@ map.nodes[58137730] = Collectible({
     rewards = {Toy({item = 210864})},
     pois = {POI({58037780})}
 })
-
 map.nodes[52016363] = Collectible({
     label = '{item:210633}',
     icon = 3071791,
     note = L['kalandu_note'],
     rewards = {Pet({item = 210633, id = 4297})}
 })
-
 local OchreDreamtalon = Class('OchreDreamtalon', Collectible, {
     id = 209253,
     icon = 5370985,
@@ -1750,11 +1597,11 @@ function OchreDreamtalon.getters:note()
     note = note .. QuestStatus(self.quest[3], 3, L['ochre_note_stage3'], true)
     note = note .. QuestStatus(self.quest[4], 4, L['ochre_note_stage4'], true)
     note = note .. QuestStatus(self.quest[5], 5, L['ochre_note_stage5'], true)
+
     return note
 end
 
 map.nodes[48676789] = OchreDreamtalon()
-
 local ThornLadenHeart = Class('ThornLadenHeart', Node, {
     label = '{item:209860}',
     rlabel = ns.status.Gray('1/4'),
@@ -1769,13 +1616,12 @@ function ThornLadenHeart.getters:note()
     note = note .. ItemStatus(209860, 1, format(L['thorn_beast_stag'], 209860))
     note = note .. ItemStatus(209861, 1, format(L['thorn_beast_saber'], 209861))
     note = note .. ItemStatus(209862, 1, format(L['thorn_beast_bear'], 209862))
+
     return note .. '\n\n' .. L['thorn_laden_heart_note_2']
 end
 
 map.nodes[49645610] = ThornLadenHeart()
-
 local drustvar = ns.maps[896] or Map({id = 896, settings = false})
-
 local Athainne = Class('Athainne', NPC, {
     id = 140044,
     rlabel = ns.status.Gray('2/4'),
@@ -1786,6 +1632,7 @@ local Athainne = Class('Athainne', NPC, {
         local spawn = 'nighttime'
         local hour, _ = GetGameTime()
         if hour >= 5 and hour < 19 then spawn = 'daytime' end
+
         return self.spawn == spawn
     end
 })
@@ -1796,6 +1643,7 @@ function Athainne.getters:note()
     note = note .. ItemStatus(209863, 1, format(L['thorn_beast_stag'], 209863))
     note = note .. ItemStatus(209864, 1, format(L['thorn_beast_saber'], 209864))
     note = note .. ItemStatus(209865, 1, format(L['thorn_beast_bear'], 209865))
+
     return note .. '\n\n' .. L['athainne_note_2']
 end
 
@@ -1804,7 +1652,6 @@ drustvar.nodes[44924547] = Athainne({
     spawn = 'daytime',
     pois = {POI({46124524})}
 })
-
 drustvar.nodes[51653967] = Athainne({
     spawn = 'nighttime',
     pois = {
@@ -1814,7 +1661,6 @@ drustvar.nodes[51653967] = Athainne({
         })
     }
 })
-
 local Ulfar = Class('Ulfar', NPC, {
     id = 141159,
     rlabel = ns.status.Gray('3/4'),
@@ -1829,11 +1675,11 @@ function Ulfar.getters:note()
     note = note .. ItemStatus(209866, 1, format(L['thorn_beast_stag'], 209866))
     note = note .. ItemStatus(209867, 1, format(L['thorn_beast_saber'], 209867))
     note = note .. ItemStatus(209868, 1, format(L['thorn_beast_bear'], 209868))
+
     return note .. '\n\n' .. L['ulfar_note_2']
 end
 
 drustvar.nodes[45194585] = Ulfar()
-
 map.nodes[44646425] = NPC({
     id = 210976,
     rlabel = ns.status.Gray('4/4'),
@@ -1850,7 +1696,6 @@ map.nodes[44646425] = NPC({
         })
     }
 })
-
 map.nodes[57204780] = NPC({
     id = 210975,
     rlabel = ns.status.Gray('4/4'),
@@ -1864,7 +1709,6 @@ map.nodes[57204780] = NPC({
         L['thorn_saber_note'],
     pois = {POI({57294864})}
 })
-
 map.nodes[36596203] = NPC({
     id = 210977,
     rlabel = ns.status.Gray('4/4'),
@@ -1876,7 +1720,6 @@ map.nodes[36596203] = NPC({
     note = format(L['thornbeast_disclaimer'], 209866) .. '\n\n' ..
         L['thorn_bear_note']
 })
-
 map.nodes[45507220] = NPC({
     id = 210908,
     icon = 5171363,
@@ -1892,7 +1735,6 @@ map.nodes[45507220] = NPC({
         })
     }
 })
-
 map.nodes[58305820] = NPC({
     id = 210868,
     icon = 2446018,
@@ -1907,7 +1749,6 @@ map.nodes[58305820] = NPC({
         })
     }
 })
-
 local Alarashinu = Class('Alarashinu', Collectible, {
     icon = 5061798,
     quest = {78606, 78622, 78623, 78660, 78677, 78678},
@@ -1924,13 +1765,12 @@ function Alarashinu.getters:note()
     n = n .. QuestStatus(self.quest[4], 4, L['alarashinu_note_stage4'], true)
     n = n .. QuestStatus(self.quest[5], 5, L['alarashinu_note_stage5'], true)
     n = n .. QuestStatus(self.quest[6], 6, L['alarashinu_note_stage6'], true)
+
     return n .. '\n' .. L['alarashinu_note_end']
 end
 
 map.nodes[50536096] = Alarashinu({id = 213029})
-
 local brokenshore = ns.maps[646] or Map({id = 646, settings = false})
 brokenshore.nodes[71674147] = Alarashinu({id = 213114})
-
 local valsharah = ns.maps[641] or Map({id = 641, settings = false})
 valsharah.nodes[51185689] = Alarashinu({id = 213186})

@@ -1,22 +1,15 @@
 local MAJOR, MINOR = "HereBeDragons-Pins-2.0", 16
 assert(LibStub, MAJOR .. " requires LibStub")
-
 local pins, oldversion = LibStub:NewLibrary(MAJOR, MINOR)
 if not pins then return end
-
 local HBD = LibStub("HereBeDragons-2.0")
-
 local MinimapRadiusAPI = C_Minimap and C_Minimap.GetViewRadius
-
 pins.updateFrame          = pins.updateFrame or CreateFrame("Frame")
-
 pins.minimapPins          = pins.minimapPins or {}
 pins.activeMinimapPins    = pins.activeMinimapPins or {}
 pins.minimapPinRegistry   = pins.minimapPinRegistry or {}
-
 pins.worldmapPins         = pins.worldmapPins or {}
 pins.worldmapPinRegistry  = pins.worldmapPinRegistry or {}
-
 pins.worldmapProvider     = pins.worldmapProvider or CreateFromMixins(MapCanvasDataProviderMixin)
 pins.worldmapProviderPin  = pins.worldmapProviderPin or CreateFromMixins(MapCanvasPinMixin)
 
@@ -34,24 +27,18 @@ if not pins.worldmapPinsPool then
 end
 
 pins.Minimap = pins.Minimap or Minimap
-
 local WORLD_MAP_ID = 947
-
 local cos, sin, max = math.cos, math.sin, math.max
 local type, pairs = type, pairs
-
 local GetPlayerFacing = GetPlayerFacing
-
 local minimapPins         = pins.minimapPins
 local activeMinimapPins   = pins.activeMinimapPins
 local minimapPinRegistry  = pins.minimapPinRegistry
-
 local worldmapPins        = pins.worldmapPins
 local worldmapPinRegistry = pins.worldmapPinRegistry
 local worldmapPinsPool    = pins.worldmapPinsPool
 local worldmapProvider    = pins.worldmapProvider
 local worldmapProviderPin = pins.worldmapProviderPin
-
 local minimap_size = {
     indoor = {
         [0] = 300,
@@ -70,7 +57,6 @@ local minimap_size = {
         [5] = 133 + 1/3,
     },
 }
-
 local minimap_shapes = {
     ["SQUARE"]                = { false, false, false, false },
     ["CORNER-TOPLEFT"]        = { true,  false, false, false },
@@ -86,16 +72,17 @@ local minimap_shapes = {
     ["TRICORNER-BOTTOMLEFT"]  = { true,  true,  false, true },
     ["TRICORNER-BOTTOMRIGHT"] = { false, true,  true,  true },
 }
-
 local tableCache = setmetatable({}, {__mode='k'})
 
 local function newCachedTable()
     local t = next(tableCache)
+
     if t then
         tableCache[t] = nil
     else
         t = {}
     end
+
     return t
 end
 
@@ -104,9 +91,7 @@ local function recycle(t)
 end
 
 local rotateMinimap = GetCVar("rotateMinimap") == "1"
-
 local indoors = GetCVar("minimapZoom")+0 == pins.Minimap:GetZoom() and "outdoor" or "indoor"
-
 local minimapPinCount, queueFullUpdate = 0, false
 local minimapScale, minimapShape, mapRadius, minimapWidth, minimapHeight, mapSin, mapCos
 local lastZoom, lastFacing, lastXY, lastYY
@@ -122,10 +107,11 @@ local function drawMinimapPin(pin, data)
 
     local diffX = xDist / mapRadius
     local diffY = yDist / mapRadius
-
     local isRound = true
+
     if minimapShape and not (xDist == 0 or yDist == 0) then
         isRound = (xDist < 0) and 1 or 3
+
         if yDist < 0 then
             isRound = minimapShape[isRound]
         else
@@ -134,6 +120,7 @@ local function drawMinimapPin(pin, data)
     end
 
     local dist
+
     if isRound then
         dist = (diffX*diffX + diffY*diffY) / 0.9^2
     else
@@ -160,27 +147,31 @@ end
 
 local function IsParentMap(originMapId, toCheckMapId)
     local parentMapID = HBD.mapData[originMapId].parent
+
     while parentMapID and HBD.mapData[parentMapID] do
         local mapType = HBD.mapData[parentMapID].mapType
+
         if mapType ~= Enum.UIMapType.Zone and mapType ~= Enum.UIMapType.Dungeon and mapType ~= Enum.UIMapType.Micro then
             return false
         end
+
         if parentMapID == toCheckMapId then
             return true
         end
+
         parentMapID = HBD.mapData[parentMapID].parent
     end
+
     return false
 end
 
 local function UpdateMinimapPins(force)
     local x, y, instanceID = HBD:GetPlayerWorldPosition()
     local mapID = HBD:GetPlayerZone()
-
     local zoom = pins.Minimap:GetZoom()
     local diffZoom = zoom ~= lastZoom
-
     local facing
+
     if rotateMinimap then
         facing = GetPlayerFacing()
     else
@@ -189,14 +180,17 @@ local function UpdateMinimapPins(force)
 
     if not x or not y or (rotateMinimap and not facing) then
         minimapPinCount = 0
+
         for pin in pairs(activeMinimapPins) do
             pin:Hide()
             activeMinimapPins[pin] = nil
         end
+
         return
     end
 
     local newScale = pins.Minimap:GetScale()
+
     if minimapScale ~= newScale then
         minimapScale = newScale
         force = true
@@ -206,6 +200,7 @@ local function UpdateMinimapPins(force)
         minimapShape = GetMinimapShape and minimap_shapes[GetMinimapShape() or "ROUND"]
         minimapWidth = pins.Minimap:GetWidth() / 2
         minimapHeight = pins.Minimap:GetHeight() / 2
+
         if MinimapRadiusAPI then
             mapRadius = C_Minimap.GetViewRadius()
         else
@@ -230,6 +225,7 @@ local function UpdateMinimapPins(force)
         end
 
         minimapPinCount = 0
+
         for pin, data in pairs(activeMinimapPins) do
             if not data.keep then
                 pin:Hide()
@@ -243,19 +239,19 @@ local function UpdateMinimapPins(force)
 end
 
 local function UpdateMinimapIconPosition()
-
     local zoom = pins.Minimap:GetZoom()
     local diffZoom = zoom ~= lastZoom
+
     if diffZoom then
         UpdateMinimapPins()
+
         return
     end
 
     if minimapPinCount == 0 then return end
-
     local x, y = HBD:GetPlayerWorldPosition()
-
     local facing
+
     if rotateMinimap then
         facing = GetPlayerFacing()
     else
@@ -264,11 +260,13 @@ local function UpdateMinimapIconPosition()
 
     if not x or not y or (rotateMinimap and not facing) then
         UpdateMinimapPins()
+
         return
     end
 
     local refresh
     local newScale = pins.Minimap:GetScale()
+
     if minimapScale ~= newScale then
         minimapScale = newScale
         refresh = true
@@ -280,6 +278,7 @@ local function UpdateMinimapIconPosition()
         else
             mapRadius = minimap_size[indoors][zoom] / 2
         end
+
         lastXY, lastYY = x, y
         lastFacing = facing
 
@@ -295,11 +294,14 @@ local function UpdateMinimapIconPosition()
 end
 
 local function UpdateMinimapZoom()
+
     if not MinimapRadiusAPI then
         local zoom = pins.Minimap:GetZoom()
+
         if GetCVar("minimapZoom") == GetCVar("minimapInsideZoom") then
             pins.Minimap:SetZoom(zoom < 2 and zoom + 1 or zoom - 1)
         end
+
         indoors = GetCVar("minimapZoom")+0 == pins.Minimap:GetZoom() and "outdoor" or "indoor"
         pins.Minimap:SetZoom(zoom)
     end
@@ -309,20 +311,20 @@ worldmapPinsPool.parent = WorldMapFrame:GetCanvas()
 worldmapPinsPool.createFunc = function()
     local frame = CreateFrame("Frame", nil, WorldMapFrame:GetCanvas())
     frame:SetSize(1, 1)
+
     return Mixin(frame, worldmapProviderPin)
 end
+
 worldmapPinsPool.resetFunc = function(pinPool, pin)
     pin:Hide()
     pin:ClearAllPoints()
     pin:OnReleased()
-
     pin.pinTemplate = nil
     pin.owningMap = nil
 end
 
 worldmapPinsPool.creationFunc = worldmapPinsPool.createFunc
 worldmapPinsPool.resetterFunc = worldmapPinsPool.resetFunc
-
 WorldMapFrame.pinPools["HereBeDragonsPinsTemplate"] = worldmapPinsPool
 
 function worldmapProvider:RemoveAllData()
@@ -330,6 +332,7 @@ function worldmapProvider:RemoveAllData()
 end
 
 function worldmapProvider:RemovePinByIcon(icon)
+
     for pin in self:GetMap():EnumeratePinsByTemplate("HereBeDragonsPinsTemplate") do
         if pin.icon == icon then
             self:GetMap():RemovePin(pin)
@@ -338,6 +341,7 @@ function worldmapProvider:RemovePinByIcon(icon)
 end
 
 function worldmapProvider:RemovePinsByRef(ref)
+
     for pin in self:GetMap():EnumeratePinsByTemplate("HereBeDragonsPinsTemplate") do
         if pin.icon and worldmapPinRegistry[ref][pin.icon] then
             self:GetMap():RemovePin(pin)
@@ -355,19 +359,18 @@ end
 
 function worldmapProvider:HandlePin(icon, data)
     local uiMapID = self:GetMap():GetMapID()
-
     if not uiMapID then return end
-
     local x, y
+
     if uiMapID == WORLD_MAP_ID then
         if uiMapID ~= data.uiMapID and data.worldMapShowFlag ~= HBD_PINS_WORLDMAP_SHOW_WORLD then return end
-
         x, y = HBD:GetAzerothWorldMapCoordinatesFromWorld(data.x, data.y, data.instanceID)
     else
         if not HBD.mapData[uiMapID] then return end
 
         if uiMapID ~= data.uiMapID then
             local mapType = HBD.mapData[uiMapID].mapType
+
             if not data.uiMapID then
                 if mapType == Enum.UIMapType.Continent and data.worldMapShowFlag >= HBD_PINS_WORLDMAP_SHOW_CONTINENT then
                 elseif mapType ~= Enum.UIMapType.Zone and mapType ~= Enum.UIMapType.Dungeon and mapType ~= Enum.UIMapType.Micro then
@@ -376,6 +379,7 @@ function worldmapProvider:HandlePin(icon, data)
             else
                 local show = false
                 local parentMapID = HBD.mapData[data.uiMapID].parent
+
                 while parentMapID and HBD.mapData[parentMapID] do
                     if parentMapID == uiMapID then
                         local parentMapType = HBD.mapData[parentMapID].mapType
@@ -386,6 +390,7 @@ function worldmapProvider:HandlePin(icon, data)
                             parentMapType == Enum.UIMapType.Continent then
                             show = true
                         end
+
                         break
                     else
                         parentMapID = HBD.mapData[parentMapID].parent
@@ -398,6 +403,7 @@ function worldmapProvider:HandlePin(icon, data)
 
         x, y = HBD:GetZoneCoordinatesFromWorldInstance(data.x, data.y, data.instanceID, uiMapID)
     end
+
     if x and y then
         self:GetMap():AcquirePin("HereBeDragonsPinsTemplate", icon, x, y, data.frameLevelType)
     end
@@ -411,7 +417,6 @@ end
 function worldmapProviderPin:OnAcquired(icon, x, y, frameLevelType)
     self:UseFrameLevelType(frameLevelType or "PIN_FRAME_LEVEL_AREA_POI")
     self:SetPosition(x, y)
-
     self.icon = icon
     icon:SetParent(self)
     icon:ClearAllPoints()
@@ -420,6 +425,7 @@ function worldmapProviderPin:OnAcquired(icon, x, y, frameLevelType)
 end
 
 function worldmapProviderPin:OnReleased()
+
     if self.icon then
         self.icon:Hide()
         self.icon:SetParent(UIParent)
@@ -429,7 +435,6 @@ function worldmapProviderPin:OnReleased()
 end
 
 worldmapProviderPin.SetPassThroughButtons = function() end
-
 WorldMapFrame:AddDataProvider(worldmapProvider)
 
 local function UpdateMinimap()
@@ -442,9 +447,9 @@ local function UpdateWorldMap()
 end
 
 local last_update = 0
+
 local function OnUpdateHandler(frame, elapsed)
     last_update = last_update + elapsed
-
     if pins.Minimap and not pins.Minimap:IsVisible() then return end
 
     if last_update > 1 or queueFullUpdate then
@@ -455,11 +460,14 @@ local function OnUpdateHandler(frame, elapsed)
         UpdateMinimapIconPosition()
     end
 end
+
 pins.updateFrame:SetScript("OnUpdate", OnUpdateHandler)
 
 local function OnEventHandler(frame, event, ...)
+
     if event == "CVAR_UPDATE" then
         local cvar, value = ...
+
         if cvar == "rotateMinimap" or cvar == "ROTATE_MINIMAP" then
             rotateMinimap = (value == "1")
             queueFullUpdate = true
@@ -480,16 +488,18 @@ pins.updateFrame:RegisterEvent("CVAR_UPDATE")
 pins.updateFrame:RegisterEvent("MINIMAP_UPDATE_ZOOM")
 pins.updateFrame:RegisterEvent("PLAYER_LOGIN")
 pins.updateFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
-
 HBD.RegisterCallback(pins, "PlayerZoneChanged", UpdateMinimap)
 
 function pins:AddMinimapIconWorld(ref, icon, instanceID, x, y, floatOnEdge)
+
     if not ref then
         error(MAJOR..": AddMinimapIconWorld: 'ref' must not be nil", 2)
     end
+
     if type(icon) ~= "table" or not icon.SetPoint then
         error(MAJOR..": AddMinimapIconWorld: 'icon' must be a frame", 2)
     end
+
     if type(instanceID) ~= "number" or type(x) ~= "number" or type(y) ~= "number" then
         error(MAJOR..": AddMinimapIconWorld: 'instanceID', 'x' and 'y' must be numbers", 2)
     end
@@ -499,7 +509,6 @@ function pins:AddMinimapIconWorld(ref, icon, instanceID, x, y, floatOnEdge)
     end
 
     minimapPinRegistry[ref][icon] = true
-
     local t = minimapPins[icon] or newCachedTable()
     t.instanceID = instanceID
     t.x = x
@@ -507,29 +516,28 @@ function pins:AddMinimapIconWorld(ref, icon, instanceID, x, y, floatOnEdge)
     t.floatOnEdge = floatOnEdge
     t.uiMapID = nil
     t.showInParentZone = nil
-
     minimapPins[icon] = t
     queueFullUpdate = true
-
     icon:SetParent(pins.Minimap)
 end
 
 function pins:AddMinimapIconMap(ref, icon, uiMapID, x, y, showInParentZone, floatOnEdge)
+
     if not ref then
         error(MAJOR..": AddMinimapIconMap: 'ref' must not be nil", 2)
     end
+
     if type(icon) ~= "table" or not icon.SetPoint then
         error(MAJOR..": AddMinimapIconMap: 'icon' must be a frame", 2)
     end
+
     if type(uiMapID) ~= "number" or type(x) ~= "number" or type(y) ~= "number" then
         error(MAJOR..": AddMinimapIconMap: 'uiMapID', 'x' and 'y' must be numbers", 2)
     end
 
     local xCoord, yCoord, instanceID = HBD:GetWorldCoordinatesFromZone(x, y, uiMapID)
     if not xCoord then return end
-
     self:AddMinimapIconWorld(ref, icon, instanceID, xCoord, yCoord, floatOnEdge)
-
     minimapPins[icon].uiMapID = uiMapID
     minimapPins[icon].showInParentZone = showInParentZone
 end
@@ -545,30 +553,36 @@ end
 function pins:RemoveMinimapIcon(ref, icon)
     if not ref or not icon or not minimapPinRegistry[ref] then return end
     minimapPinRegistry[ref][icon] = nil
+
     if minimapPins[icon] then
         recycle(minimapPins[icon])
         minimapPins[icon] = nil
         activeMinimapPins[icon] = nil
     end
+
     icon:Hide()
 end
 
 function pins:RemoveAllMinimapIcons(ref)
     if not ref or not minimapPinRegistry[ref] then return end
+
     for icon in pairs(minimapPinRegistry[ref]) do
         recycle(minimapPins[icon])
         minimapPins[icon] = nil
         activeMinimapPins[icon] = nil
         icon:Hide()
     end
+
     wipe(minimapPinRegistry[ref])
 end
 
 function pins:SetMinimapObject(minimapObject)
     pins.Minimap = minimapObject or Minimap
+
     for pin in pairs(minimapPins) do
         pin:SetParent(pins.Minimap)
     end
+
     UpdateMinimapPins(true)
 end
 
@@ -577,15 +591,19 @@ HBD_PINS_WORLDMAP_SHOW_CONTINENT = 2
 HBD_PINS_WORLDMAP_SHOW_WORLD     = 3
 
 function pins:AddWorldMapIconWorld(ref, icon, instanceID, x, y, showFlag, frameLevel)
+
     if not ref then
         error(MAJOR..": AddWorldMapIconWorld: 'ref' must not be nil", 2)
     end
+
     if type(icon) ~= "table" or not icon.SetPoint then
         error(MAJOR..": AddWorldMapIconWorld: 'icon' must be a frame", 2)
     end
+
     if type(instanceID) ~= "number" or type(x) ~= "number" or type(y) ~= "number" then
         error(MAJOR..": AddWorldMapIconWorld: 'instanceID', 'x' and 'y' must be numbers", 2)
     end
+
     if showFlag ~= nil and type(showFlag) ~= "number" then
         error(MAJOR..": AddWorldMapIconWorld: 'showFlag' must be a number (or nil)", 2)
     end
@@ -595,7 +613,6 @@ function pins:AddWorldMapIconWorld(ref, icon, instanceID, x, y, showFlag, frameL
     end
 
     worldmapPinRegistry[ref][icon] = true
-
     local t = worldmapPins[icon] or newCachedTable()
     t.instanceID = instanceID
     t.x = x
@@ -603,22 +620,24 @@ function pins:AddWorldMapIconWorld(ref, icon, instanceID, x, y, showFlag, frameL
     t.uiMapID = nil
     t.worldMapShowFlag = showFlag or 0
     t.frameLevelType = frameLevel
-
     worldmapPins[icon] = t
-
     worldmapProvider:HandlePin(icon, t)
 end
 
 function pins:AddWorldMapIconMap(ref, icon, uiMapID, x, y, showFlag, frameLevel)
+
     if not ref then
         error(MAJOR..": AddWorldMapIconMap: 'ref' must not be nil", 2)
     end
+
     if type(icon) ~= "table" or not icon.SetPoint then
         error(MAJOR..": AddWorldMapIconMap: 'icon' must be a frame", 2)
     end
+
     if type(uiMapID) ~= "number" or type(x) ~= "number" or type(y) ~= "number" then
         error(MAJOR..": AddWorldMapIconMap: 'uiMapID', 'x' and 'y' must be numbers", 2)
     end
+
     if showFlag ~= nil and type(showFlag) ~= "number" then
         error(MAJOR..": AddWorldMapIconMap: 'showFlag' must be a number (or nil)", 2)
     end
@@ -631,7 +650,6 @@ function pins:AddWorldMapIconMap(ref, icon, uiMapID, x, y, showFlag, frameLevel)
     end
 
     worldmapPinRegistry[ref][icon] = true
-
     local t = worldmapPins[icon] or newCachedTable()
     t.instanceID = instanceID
     t.x = xCoord
@@ -639,28 +657,30 @@ function pins:AddWorldMapIconMap(ref, icon, uiMapID, x, y, showFlag, frameLevel)
     t.uiMapID = uiMapID
     t.worldMapShowFlag = showFlag or 0
     t.frameLevelType = frameLevel
-
     worldmapPins[icon] = t
-
     worldmapProvider:HandlePin(icon, t)
 end
 
 function pins:RemoveWorldMapIcon(ref, icon)
     if not ref or not icon or not worldmapPinRegistry[ref] then return end
     worldmapPinRegistry[ref][icon] = nil
+
     if worldmapPins[icon] then
         recycle(worldmapPins[icon])
         worldmapPins[icon] = nil
     end
+
     worldmapProvider:RemovePinByIcon(icon)
 end
 
 function pins:RemoveAllWorldMapIcons(ref)
     if not ref or not worldmapPinRegistry[ref] then return end
+
     for icon in pairs(worldmapPinRegistry[ref]) do
         recycle(worldmapPins[icon])
         worldmapPins[icon] = nil
     end
+
     worldmapProvider:RemovePinsByRef(ref)
     wipe(worldmapPinRegistry[ref])
 end
@@ -669,7 +689,6 @@ function pins:GetVectorToIcon(icon)
     if not icon then return nil, nil end
     local data = minimapPins[icon] or worldmapPins[icon]
     if not data then return nil, nil end
-
     local x, y, instance = HBD:GetPlayerWorldPosition()
     if not x or not y or instance ~= data.instanceID then return nil end
 

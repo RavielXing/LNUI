@@ -7,14 +7,11 @@ local UICSharedMixin = env.modules:Import("packages\\uic-sharedmixin")
 local GenericEnum = env.modules:Import("packages\\generic-enum")
 local UICCommonPreload = env.modules:Import("packages\\uic-common\\preload")
 local UICCommonButton = env.modules:New("packages\\uic-common\\button")
-
 local Mixin = Mixin
 local CreateFromMixins = CreateFromMixins
-
 local UIDEF = {
     Close                           = UICCommonPreload.ATLAS{ left = 319 / 1024, right = 345 / 1024, top = 185 / 512, bottom = 211 / 512 },
     SelectionMenu                   = UICCommonPreload.ATLAS{ left = 344 / 1024, right = 370 / 1024, top = 186 / 512, bottom = 212 / 512 },
-
     UIRedButton                     = UICCommonPreload.ATLAS{ inset = 14, scale = 0.7, left = 7 / 1024, right = 100 / 1024, top = 54 / 512, bottom = 95 / 512 },
     UIRedButton_Highlighted         = UICCommonPreload.ATLAS{ inset = 14, scale = 0.7, left = 106 / 1024, right = 199 / 1024, top = 54 / 512, bottom = 95 / 512 },
     UIRedButton_Pushed              = UICCommonPreload.ATLAS{ inset = 14, scale = 0.7, left = 205 / 1024, right = 298 / 1024, top = 54 / 512, bottom = 95 / 512 },
@@ -23,7 +20,6 @@ local UIDEF = {
     UIRedButtonCompact_Highlighted  = UICCommonPreload.ATLAS{ inset = 14, scale = 0.7, left = 54 / 1024, right = 95 / 1024, top = 148 / 512, bottom = 189 / 512 },
     UIRedButtonCompact_Pushed       = UICCommonPreload.ATLAS{ inset = 14, scale = 0.7, left = 101 / 1024, right = 142 / 1024, top = 148 / 512, bottom = 189 / 512 },
     UIRedButtonCompact_Disabled     = UICCommonPreload.ATLAS{ inset = 14, scale = 0.7, left = 148 / 1024, right = 189 / 1024, top = 148 / 512, bottom = 189 / 512 },
-
     UIGrayButton                    = UICCommonPreload.ATLAS{ inset = 14, scale = 0.7, left = 7 / 1024, right = 100 / 1024, top = 7 / 512, bottom = 48 / 512 },
     UIGrayButton_Highlighted        = UICCommonPreload.ATLAS{ inset = 14, scale = 0.7, left = 106 / 1024, right = 199 / 1024, top = 7 / 512, bottom = 48 / 512 },
     UIGrayButton_Pushed             = UICCommonPreload.ATLAS{ inset = 14, scale = 0.7, left = 205 / 1024, right = 298 / 1024, top = 7 / 512, bottom = 48 / 512 },
@@ -33,7 +29,6 @@ local UIDEF = {
     UIGrayButtonCompact_Pushed      = UICCommonPreload.ATLAS{ inset = 14, scale = 0.7, left = 101 / 1024, right = 142 / 1024, top = 101 / 512, bottom = 142 / 512 },
     UIGrayButtonCompact_Disabled    = UICCommonPreload.ATLAS{ inset = 14, scale = 0.7, left = 148 / 1024, right = 189 / 1024, top = 101 / 512, bottom = 142 / 512 }
 }
-
 do
     local CONTENT_SIZE = UIKit.Define.Percentage{ value = 100, operator = "-", delta = 19 }
     local CONTENT_SIZE_SQUARE = UIKit.Define.Percentage{ value = 100 }
@@ -42,14 +37,12 @@ do
     local CONTENT_Y_PRESSED = -1
     local CONTENT_ALPHA_ENABLED = 1
     local CONTENT_ALPHA_DISABLED = 0.5
-
     local ButtonMixin = CreateFromMixins(UICSharedMixin.ButtonMixin)
 
     function ButtonMixin:OnLoad(isRed, isCompact)
         self:InitButton()
         self.isRed = isRed
         self.isCompact = isCompact
-
         self:RegisterMouseEvents()
         self:HookButtonStateChange(self.UpdateAnimation)
         self:HookEnableChange(self.UpdateAnimation)
@@ -65,7 +58,6 @@ do
             local texture =
                 self.isCompact and (self.isRed and UIDEF.UIRedButtonCompact_Disabled or UIDEF.UIGrayButtonCompact_Disabled) or
                 (self.isRed and UIDEF.UIRedButton_Disabled or UIDEF.UIGrayButton_Disabled)
-
             self.Texture:background(texture)
             self.Content:ClearAllPoints()
             self.Content:SetPoint("CENTER", self, "CENTER", 0, CONTENT_Y)
@@ -73,7 +65,6 @@ do
             local texture =
                 self.isCompact and (self.isRed and UIDEF.UIRedButtonCompact or UIDEF.UIGrayButtonCompact) or
                 (self.isRed and UIDEF.UIRedButton or UIDEF.UIGrayButton)
-
             self.Texture:background(texture)
             self.Content:ClearAllPoints()
             self.Content:SetPoint("CENTER", self, "CENTER", 0, CONTENT_Y)
@@ -81,7 +72,6 @@ do
             local texture =
                 self.isCompact and (self.isRed and UIDEF.UIRedButtonCompact_Highlighted or UIDEF.UIGrayButtonCompact_Highlighted) or
                 (self.isRed and UIDEF.UIRedButton_Highlighted or UIDEF.UIGrayButton_Highlighted)
-
             self.Texture:background(texture)
             self.Content:ClearAllPoints()
             self.Content:SetPoint("CENTER", self, "CENTER", -CONTENT_Y_HIGHLIGHTED, CONTENT_Y_HIGHLIGHTED)
@@ -89,7 +79,6 @@ do
             local texture =
                 self.isCompact and (self.isRed and UIDEF.UIRedButtonCompact_Pushed or UIDEF.UIGrayButtonCompact_Pushed) or
                 (self.isRed and UIDEF.UIRedButton_Pushed or UIDEF.UIGrayButton_Pushed)
-
             self.Texture:background(texture)
             self.Content:ClearAllPoints()
             self.Content:SetPoint("CENTER", self, "CENTER", -CONTENT_Y_PRESSED, CONTENT_Y_PRESSED)
@@ -115,10 +104,8 @@ do
             })
             :background(UIKit.UI.TEXTURE_NIL)
             :_updateMode(UIKit.Enum.UpdateMode.ExcludeVisibilityChanged)
-
         frame.Texture = frame:GetTextureFrame()
         frame.Content = UIKit.GetElementById("Content", id)
-
         Mixin(frame, ButtonMixin)
         frame:OnLoad(true)
 
@@ -138,10 +125,8 @@ do
             })
             :background(UIKit.UI.TEXTURE_NIL)
             :_updateMode(UIKit.Enum.UpdateMode.ExcludeVisibilityChanged)
-
         frame.Texture = frame:GetTextureFrame()
         frame.Content = UIKit.GetElementById("Content", id)
-
         Mixin(frame, ButtonMixin)
         frame:OnLoad(false)
 
@@ -161,10 +146,8 @@ do
             })
             :background(UIKit.UI.TEXTURE_NIL)
             :_updateMode(UIKit.Enum.UpdateMode.ExcludeVisibilityChanged)
-
         frame.Texture = frame:GetTextureFrame()
         frame.Content = UIKit.GetElementById("Content", id)
-
         Mixin(frame, ButtonMixin)
         frame:OnLoad(true, true)
 
@@ -184,23 +167,19 @@ do
             })
             :background(UIKit.UI.TEXTURE_NIL)
             :_updateMode(UIKit.Enum.UpdateMode.ExcludeVisibilityChanged)
-
         frame.Texture = frame:GetTextureFrame()
         frame.Content = UIKit.GetElementById("Content", id)
-
         Mixin(frame, ButtonMixin)
         frame:OnLoad(false, true)
 
         return frame
     end)
 end
-
 do
     local RED_TEXT_COLOR = GenericEnum.UIColorRGB.NORMAL_FONT_COLOR
     local RED_TEXT_COLOR_HIGHLIGHTED = UIKit.Define.Color_RGBA{ r = 255, g = 255, b = 255, a = 1 }
     local GRAY_TEXT_COLOR = UIKit.Define.Color_RGBA{ r = 216, g = 216, b = 216, a = 1 }
     local GRAY_TEXT_COLOR_HIGHLIGHTED = UIKit.Define.Color_RGBA{ r = 255, g = 255, b = 255, a = 1 }
-
     local TextButtonMixin = {}
 
     function TextButtonMixin:TextButton_OnLoad()
@@ -240,13 +219,10 @@ do
                     :textColor(RED_TEXT_COLOR)
                     :size(UIKit.UI.FILL)
                     :_updateMode(UIKit.Enum.UpdateMode.ExcludeVisibilityChanged),
-
                 unpack(children)
             })
             :id("Button", id)
-
         frame.Text = UIKit.GetElementById("Text", id)
-
         Mixin(frame, TextButtonMixin)
         frame:TextButton_OnLoad()
 
@@ -261,22 +237,17 @@ do
                     :fontObject(UIFont.UIFontObjectNormal12)
                     :size(UIKit.UI.FILL)
                     :_updateMode(UIKit.Enum.UpdateMode.ExcludeVisibilityChanged),
-
                 unpack(children)
             })
-
         frame.Text = UIKit.GetElementById("Text", id)
-
         Mixin(frame, TextButtonMixin)
         frame:TextButton_OnLoad()
 
         return frame
     end)
 end
-
 do
     local SIZE = UIKit.Define.Percentage{ value = 62 }
-
     UICCommonButton.RedCloseButton = UIKit.Template(function(id, name, children, ...)
         local frame =
             UICCommonButton.RedCompactButton(name, {
@@ -286,17 +257,14 @@ do
                     :background(UIDEF.Close)
                     :size(SIZE, SIZE)
                     :_updateMode(UIKit.Enum.UpdateMode.ExcludeVisibilityChanged),
-
                 unpack(children)
             })
-
         frame.Close = UIKit.GetElementById("Close", id)
         frame.CloseTexture = frame.Close:GetTextureFrame()
 
         return frame
     end)
 end
-
 do
     local SelectionMenuButtonMixin = CreateFromMixins(UICSharedMixin.SelectionMenuRemoteMixin)
 
@@ -313,13 +281,10 @@ do
                     :background(UIDEF.SelectionMenu)
                     :size(12, 12)
                     :_updateMode(UIKit.Enum.UpdateMode.ExcludeVisibilityChanged),
-
                 unpack(children)
             })
-
         frame.Text:textAlignment("LEFT", "MIDDLE")
         frame.Arrow = UIKit.GetElementById("Arrow", id)
-
         Mixin(frame, SelectionMenuButtonMixin)
         frame:OnLoad()
 

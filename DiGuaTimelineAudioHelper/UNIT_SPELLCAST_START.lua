@@ -1,5 +1,4 @@
 local addonName, addonTable = ...
-
 local frame = CreateFrame("Frame")
 addonTable.SpellCastCounter = addonTable.SpellCastCounter or {}
 addonTable.SpellCastStartTime = addonTable.SpellCastStartTime or {}
@@ -8,15 +7,13 @@ addonTable.DuoKaiTouQianLock = nil
 addonTable.CaiJueChongJiLock = nil
 addonTable.SpellCastDuration = addonTable.SpellCastDuration or {}
 addonTable.HasCastFearRoar = addonTable.HasCastFearRoar or {}
-
 frame:RegisterEvent("UNIT_SPELLCAST_START")
 frame:SetScript("OnEvent", function(self, event, ...)
+
     if event == "UNIT_SPELLCAST_START" then
         local unitTarget = ...
-
         local MEDIA_PATH = addonTable.GetMediaPath and addonTable.GetMediaPath() or ""
         local audioChannel = DiGuaTimelineAudioHelper and DiGuaTimelineAudioHelper.audioChannel or "Master"
-
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget)
             and select(8, GetInstanceInfo()) == 2993
             and UnitLevel(unitTarget) == UnitLevel("player") + 1
@@ -34,11 +31,12 @@ frame:SetScript("OnEvent", function(self, event, ...)
                     addonTable.CustomEncounterBar(132274, 24, "准备诱捕", unitTarget)
                     PlaySoundFile(MEDIA_PATH .. "ZhunBeiYouBu.ogg", DiGuaTimelineAudioHelper.audioChannel)
                 end
+
                 C_Timer.After(4.2, function()
+
                     if UnitGroupRolesAssigned("player") == "HEALER" and UnitExists(unitTarget) then
                     end
                 end)
-
             else
                 if not addonTable.DuoKaiTouQianLock then
                     addonTable.DuoKaiTouQianLock = true
@@ -69,6 +67,7 @@ frame:SetScript("OnEvent", function(self, event, ...)
                 PlaySoundFile(MEDIA_PATH .. "TanKeJianCi.ogg", DiGuaTimelineAudioHelper.audioChannel)
                 C_Timer.After(1, function() addonTable.SpellCastAudioTriggered = nil end)
             end
+
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget)
             and select(8, GetInstanceInfo()) == 2993
             and ((C_Map.GetBestMapForUnit("player") or 0) == 2588 or (C_Map.GetBestMapForUnit("player") or 0) == 2590)
@@ -81,7 +80,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
             and not UnitSpellTargetName(unitTarget)
             then addonTable.CustomEncounterBar(132334, 23, "准备吸奶盾", unitTarget)
             PlaySoundFile(MEDIA_PATH .. "ZhunBeiXiNaiDun.ogg", DiGuaTimelineAudioHelper.audioChannel) end
-
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget)
             and select(8, GetInstanceInfo()) == 2993
             and (C_Map.GetBestMapForUnit("player") or 0) == 2589
@@ -97,7 +95,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
             and UnitGroupRolesAssigned("player") ~= "DAMAGER"
             then addonTable.CustomEncounterBar(136067, 28, "坦克尖刺", unitTarget)
             PlaySoundFile(MEDIA_PATH .. "TanKeJianCi.ogg", DiGuaTimelineAudioHelper.audioChannel) end
-
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget)
             and select(8, GetInstanceInfo()) == 2993
             and (C_Map.GetBestMapForUnit("player") or 0) == 2589
@@ -113,7 +110,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
             if UnitGroupRolesAssigned("player") ~= "TANK" then addonTable.StartCircleTimerBySeconds(3) end
             addonTable.CustomEncounterBar(6238561, 28, "准备AOE", unitTarget)
             PlaySoundFile(MEDIA_PATH .. "ZhunBeiAOE.ogg", DiGuaTimelineAudioHelper.audioChannel) end
-
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget)
             and select(8, GetInstanceInfo()) == 2993
             and ((C_Map.GetBestMapForUnit("player") or 0) == 2589 or (C_Map.GetBestMapForUnit("player") or 0) == 2590)
@@ -131,7 +127,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
             then PlaySoundFile(MEDIA_PATH .. "QunTiZhongDu.ogg", DiGuaTimelineAudioHelper.audioChannel)
             addonTable.SpellCastCounter[unitTarget] = true
             C_Timer.After(7, function() if addonTable.SpellCastCounter[unitTarget] then addonTable.SpellCastCounter[unitTarget] = nil end end) end
-
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget)
             and select(8, GetInstanceInfo()) == 2993
             and (C_Map.GetBestMapForUnit("player") or 0) == 2590
@@ -150,8 +145,8 @@ frame:SetScript("OnEvent", function(self, event, ...)
 
             if currentCount % 2 == 1 then
                 addonTable.CustomEncounterBar(132211, 36, "准备小怪", unitTarget)
-
                 C_Timer.After(2, function()
+
                     if UnitExists(unitTarget) and UnitGroupRolesAssigned("player") ~= "TANK" then
                         addonTable.StartCircleTimerBySeconds(5)
                     end
@@ -180,7 +175,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
             and UnitSpellTargetName(unitTarget)
             then addonTable.CustomEncounterBar(5764918, 36.6, "坦克头前", unitTarget)
             PlaySoundFile(MEDIA_PATH .. "TanKeTouQian.ogg", DiGuaTimelineAudioHelper.audioChannel) end
-
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget)
             and select(8, GetInstanceInfo()) == 2993
             and (C_Map.GetBestMapForUnit("player") or 0) == 2589
@@ -198,6 +192,7 @@ frame:SetScript("OnEvent", function(self, event, ...)
             and UnitGroupRolesAssigned("player") ~= "HEALER"
             then
                 addonTable.JuDuWeiSuoCounter = (addonTable.JuDuWeiSuoCounter or 0) + 1
+
                 if addonTable.JuDuWeiSuoCounter == 1 then
                     PlaySoundFile(MEDIA_PATH .. "YiDaDuan.ogg", DiGuaTimelineAudioHelper.audioChannel)
                 elseif addonTable.JuDuWeiSuoCounter == 2 then
@@ -206,6 +201,7 @@ frame:SetScript("OnEvent", function(self, event, ...)
                     PlaySoundFile(MEDIA_PATH .. "SanDaDuan.ogg", DiGuaTimelineAudioHelper.audioChannel)
                     addonTable.JuDuWeiSuo = false
                 end
+
                 return
             end
 
@@ -220,7 +216,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
             and (C_ScenarioInfo.GetCriteriaInfo(1) and C_ScenarioInfo.GetCriteriaInfo(1).completed or false) == false
             and UnitSpellTargetName(unitTarget)
             then PlaySoundFile(MEDIA_PATH .. "TanKeJianCi.ogg", DiGuaTimelineAudioHelper.audioChannel) end
-
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget)
             and select(8, GetInstanceInfo()) == 2521
             and (C_Map.GetBestMapForUnit("player") or 0) == 2095
@@ -237,11 +232,13 @@ frame:SetScript("OnEvent", function(self, event, ...)
                 addonTable.CaiJueChongJiLock = true
                 C_Timer.After(4, function() addonTable.CaiJueChongJiLock = nil end)
                 C_Timer.After(0.1, function()
+
                     if UnitExists(unitTarget) and UnitExists(unitTarget .. "target") then
                         addonTable.CustomEncounterBar(136025, 28, "准备AOE", unitTarget)
                         if UnitGroupRolesAssigned("player") ~= "TANK" then addonTable.StartCircleTimerBySeconds(3.5) end
                         PlaySoundFile(MEDIA_PATH .. "ZhunBeiAOE.ogg", DiGuaTimelineAudioHelper.audioChannel)
                         C_Timer.After(3.3, function()
+
                             if UnitExists(unitTarget) then
                                 PlaySoundFile(MEDIA_PATH .. "ZhuYiDuoQuan.ogg", DiGuaTimelineAudioHelper.audioChannel)
                             end
@@ -266,7 +263,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
             addonTable.CustomEncounterBar(237517, 21, "躲开冲锋", unitTarget)
             PlaySoundFile(MEDIA_PATH .. "DuoKaiChongFeng.ogg", DiGuaTimelineAudioHelper.audioChannel)
             C_Timer.After(10, function() addonTable.SpellCastAudioTriggered = nil end) end end) end
-
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget)
             and select(8, GetInstanceInfo()) == 2521
             and (C_Map.GetBestMapForUnit("player") or 0) == 2094
@@ -281,7 +277,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
             PlaySoundFile(MEDIA_PATH .. "ZhunBeiDianMing.ogg", DiGuaTimelineAudioHelper.audioChannel)
             C_Timer.After(1.4, function() if UnitExists(unitTarget) and UnitGroupRolesAssigned("player") == "HEALER"
             then PlaySoundFile(MEDIA_PATH .. "QuSanMoFa.ogg", DiGuaTimelineAudioHelper.audioChannel) end end) end
-
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget)
             and select(8, GetInstanceInfo()) == 2521
             and (C_Map.GetBestMapForUnit("player") or 0) == 2094
@@ -297,10 +292,13 @@ frame:SetScript("OnEvent", function(self, event, ...)
             then
             if addonTable.SpellCastCounter[unitTarget] == nil then
                 PlaySoundFile(MEDIA_PATH .. "DuoKaiTouQian.ogg", DiGuaTimelineAudioHelper.audioChannel)
+
                 return
             end
+
             addonTable.SpellCastCounter[unitTarget] = (addonTable.SpellCastCounter[unitTarget] or 0) + 1
             local currentCount = addonTable.SpellCastCounter[unitTarget]
+
             if currentCount % 2 == 1 then
                 if UnitGroupRolesAssigned("player") ~= "DAMAGER" then
                     PlaySoundFile(MEDIA_PATH .. "TanKeJianCi.ogg", DiGuaTimelineAudioHelper.audioChannel)
@@ -308,6 +306,7 @@ frame:SetScript("OnEvent", function(self, event, ...)
             else
                 PlaySoundFile(MEDIA_PATH .. "DuoKaiTouQian.ogg", DiGuaTimelineAudioHelper.audioChannel)
             end
+
             return
             end
 
@@ -324,7 +323,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
             and UnitSpellTargetName(unitTarget)
             and UnitGroupRolesAssigned("player") ~= "HEALER"
             then addonTable.CustomEncounterBar(1387354, 15, "打断大怪", unitTarget) end
-
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget)
             and select(8, GetInstanceInfo()) == 2521
             and (C_Map.GetBestMapForUnit("player") or 0) == 2094
@@ -338,6 +336,7 @@ frame:SetScript("OnEvent", function(self, event, ...)
             and addonTable.SpellCastAudioTriggered == nil
             then
                 C_Timer.After(0.2, function()
+
                     if UnitExists(unitTarget) and UnitExists(unitTarget .. "target") then
                         addonTable.CustomEncounterBar(460698, 25.5, "准备AOE", unitTarget)
                         if UnitGroupRolesAssigned("player") ~= "TANK" then addonTable.StartCircleTimerBySeconds(3.5) end
@@ -361,7 +360,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
             and addonTable.GetEncounterID() == 0
             then C_Timer.After(0.2, function() if UnitExists(unitTarget) and not UnitExists(unitTarget .. "target")
             then PlaySoundFile(MEDIA_PATH .. "DuoKaiDaQuan.ogg", DiGuaTimelineAudioHelper.audioChannel) end end) end
-
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget)
             and select(8, GetInstanceInfo()) == 2521
             and (C_Map.GetBestMapForUnit("player") or 0) == 2094
@@ -375,16 +373,13 @@ frame:SetScript("OnEvent", function(self, event, ...)
             and addonTable.GetEncounterID() ~= 0
             and UnitGroupRolesAssigned("player") ~= "HEALER"
             then
-
             addonTable.SpellCastCounter[unitTarget] = (addonTable.SpellCastCounter[unitTarget] or 0) + 1
             local currentCount = addonTable.SpellCastCounter[unitTarget]
-
             local interruptSounds = {
                 [1] = "YiDaDuan.ogg",
                 [2] = "ErDaDuan.ogg",
                 [0] = "SanDaDuan.ogg",
             }
-
             local currentRound = currentCount % 3
             local soundFile = interruptSounds[currentRound]
 
@@ -411,7 +406,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
             and UnitGroupRolesAssigned("player") ~= "HEALER"
             then addonTable.CustomEncounterBar(463562, 18.2, "打断大怪", unitTarget)
             PlaySoundFile(MEDIA_PATH .. "DaDuanDaGuai.ogg", DiGuaTimelineAudioHelper.audioChannel) end
-
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget)
             and select(8, GetInstanceInfo()) == 2521
             and (C_Map.GetBestMapForUnit("player") or 0) == 2094
@@ -425,7 +419,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
             and UnitSpellTargetName(unitTarget)
             and UnitGroupRolesAssigned("player") ~= "DAMAGER"
             then PlaySoundFile(MEDIA_PATH .. "TanKeJianCi.ogg", DiGuaTimelineAudioHelper.audioChannel) end
-
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget)
             and select(8, GetInstanceInfo()) == 1877
             and (C_Map.GetBestMapForUnit("player") or 0) == 1038
@@ -440,7 +433,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
             and UnitGroupRolesAssigned("player") ~= "DAMAGER"
             then addonTable.CustomEncounterBar(132318, 21.9, "坦克尖刺", unitTarget)
             PlaySoundFile(MEDIA_PATH .. "TanKeJianCi.ogg", DiGuaTimelineAudioHelper.audioChannel) end
-
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget)
             and select(8, GetInstanceInfo()) == 1877
             and (C_Map.GetBestMapForUnit("player") or 0) == 1038
@@ -457,14 +449,15 @@ frame:SetScript("OnEvent", function(self, event, ...)
                 addonTable.CustomEncounterBar(132358, 31.5, "小心击退", unitTarget)
                 PlaySoundFile(MEDIA_PATH .. "XiaoXinJiTui.ogg", DiGuaTimelineAudioHelper.audioChannel)
                 C_Timer.After(1, function()
+
                     if UnitExists(unitTarget) then
                         PlaySoundFile(MEDIA_PATH .. "DaoShu3.ogg", DiGuaTimelineAudioHelper.audioChannel)
-
                         C_Timer.After(1, function()
+
                             if UnitExists(unitTarget) then
                                 PlaySoundFile(MEDIA_PATH .. "DaoShu2.ogg", DiGuaTimelineAudioHelper.audioChannel)
-
                                 C_Timer.After(1, function()
+
                                     if UnitExists(unitTarget) then
                                         PlaySoundFile(MEDIA_PATH .. "DaoShu1.ogg", DiGuaTimelineAudioHelper.audioChannel)
                                     else
@@ -489,7 +482,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
             and (C_ScenarioInfo.GetCriteriaInfo(1) and C_ScenarioInfo.GetCriteriaInfo(1).completed or false) == false
             and not UnitSpellTargetName(unitTarget)
             then addonTable.SpellCastStartTime[unitTarget] = GetTime() end
-
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget)
             and select(8, GetInstanceInfo()) == 1877
             and (C_Map.GetBestMapForUnit("player") or 0) == 1038
@@ -520,6 +512,7 @@ frame:SetScript("OnEvent", function(self, event, ...)
             then
                 addonTable.CustomEncounterBar(2011146, 27.8, "召唤小怪", unitTarget)
                 C_Timer.After(0.5, function()
+
                     if UnitExists(unitTarget) and UnitExists(unitTarget .. "target") then
                         PlaySoundFile(MEDIA_PATH .. "ZhaoHuanXiaoGuai.ogg", DiGuaTimelineAudioHelper.audioChannel)
                     end
@@ -554,7 +547,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
             and addonTable.GetEncounterID() ~= 0
             and addonTable.GetSpecPosition() == "MELEE"
             then PlaySoundFile(MEDIA_PATH .. "JinZhanDaQuan.ogg", DiGuaTimelineAudioHelper.audioChannel) end
-
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget)
             and select(8, GetInstanceInfo()) == 1877
             and (C_Map.GetBestMapForUnit("player") or 0) == 1038
@@ -571,7 +563,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
             and not UnitSpellTargetName(unitTarget)
             then C_Timer.After(1.3, function() if UnitExists(unitTarget) and not UnitExists(unitTarget .. "target")
             then PlaySoundFile(MEDIA_PATH .. "ZhuYiDuoQuan.ogg", DiGuaTimelineAudioHelper.audioChannel) end end) end
-
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget)
             and select(8, GetInstanceInfo()) == 1877
             and (C_Map.GetBestMapForUnit("player") or 0) == 1038
@@ -588,7 +579,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
             and not UnitSpellTargetName(unitTarget)
             then C_Timer.After(1.6, function() if UnitExists(unitTarget) and not addonTable.SpellCastSuccessTriggered[unitTarget]
             then PlaySoundFile(MEDIA_PATH .. "AOE.ogg", DiGuaTimelineAudioHelper.audioChannel) end end) end
-
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget)
             and select(8, GetInstanceInfo()) == 1877
             and (C_Map.GetBestMapForUnit("player") or 0) == 1043
@@ -623,12 +613,14 @@ frame:SetScript("OnEvent", function(self, event, ...)
                 addonTable.CustomEncounterBar(5764923, 26.7, "准备AOE", unitTarget)
                 PlaySoundFile(MEDIA_PATH .. "ZhunBeiAOE.ogg", DiGuaTimelineAudioHelper.audioChannel)
                 C_Timer.After(0.5, function()
+
                     if UnitExists(unitTarget) then
                         C_Timer.After(1, function()
+
                             if UnitExists(unitTarget) then
                                 PlaySoundFile(MEDIA_PATH .. "DaoShu2.ogg", DiGuaTimelineAudioHelper.audioChannel)
-
                                 C_Timer.After(1, function()
+
                                     if UnitExists(unitTarget) then
                                         PlaySoundFile(MEDIA_PATH .. "DaoShu1.ogg", DiGuaTimelineAudioHelper.audioChannel)
                                     else
@@ -640,7 +632,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
                     else
                     end
                 end)
-
             end
 
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget)
@@ -660,7 +651,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
             then PlaySoundFile(MEDIA_PATH .. "BaMaFenSan.ogg", DiGuaTimelineAudioHelper.audioChannel)
             addonTable.CustomEncounterBar(7264184, 20.1, "八码分散", unitTarget)
             end end) end
-
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget)
             and select(8, GetInstanceInfo()) == 1877
             and (C_Map.GetBestMapForUnit("player") or 0) == 1038
@@ -675,7 +665,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
             and UnitSpellTargetName(unitTarget)
             and UnitGroupRolesAssigned("player") ~= "DAMAGER"
             then PlaySoundFile(MEDIA_PATH .. "TanKeJianCi.ogg", DiGuaTimelineAudioHelper.audioChannel) end
-
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget)
             and addonTable.ShouldWarnInterruptWithFocus(unitTarget)
             and select(8, GetInstanceInfo()) == 2923
@@ -689,7 +678,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
             and C_ChallengeMode.GetActiveKeystoneInfo()
             and C_ChallengeMode.GetActiveKeystoneInfo() >= 2
             then PlaySoundFile(MEDIA_PATH .. "AnYingJianYu.ogg", DiGuaTimelineAudioHelper.audioChannel) end
-
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget)
             and select(8, GetInstanceInfo()) == 2923
             and UnitLevel(unitTarget) == UnitLevel("player") + 1
@@ -720,8 +708,8 @@ frame:SetScript("OnEvent", function(self, event, ...)
             local currentCount = addonTable.SpellCastCounter[unitTarget]
 
             if currentCount % 2 == 1 then
-
                 C_Timer.After(1.1, function()
+
                     if UnitExists(unitTarget) then
                         addonTable.CustomEncounterBar(613397, 32.2, "转火宝珠", unitTarget)
                         PlaySoundFile(MEDIA_PATH .. "ZhuanHuoBaoZhu.ogg", DiGuaTimelineAudioHelper.audioChannel)
@@ -731,9 +719,11 @@ frame:SetScript("OnEvent", function(self, event, ...)
                 if UnitGroupRolesAssigned("player") ~= "TANK" then
                     addonTable.StartCircleTimerBySeconds(3)
                 end
+
                 addonTable.CustomEncounterBar(237589, 32.1, "注意躲圈", unitTarget)
                 PlaySoundFile(MEDIA_PATH .. "ZhunBeiAOE.ogg", audioChannel)
                 C_Timer.After(2.8, function()
+
                     if UnitExists(unitTarget) then
                         PlaySoundFile(MEDIA_PATH .. "ZhuYiDuoQuan.ogg", DiGuaTimelineAudioHelper.audioChannel)
                     end
@@ -771,7 +761,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
             then C_Timer.After(0.2, function() if UnitExists(unitTarget) and UnitExists(unitTarget .. "target")
             then addonTable.CustomEncounterBar(6035322, 35.3, "准备拉人", unitTarget)
             PlaySoundFile(MEDIA_PATH .. "ZhunBeiLaRen.ogg", DiGuaTimelineAudioHelper.audioChannel) end end) end
-
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget)
             and select(8, GetInstanceInfo()) == 2923
             and (C_Map.GetBestMapForUnit("player") or 0) == 2574
@@ -785,7 +774,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
             and not UnitSpellTargetName(unitTarget)
             then C_Timer.After(0.2, function() if UnitExists(unitTarget) and not UnitExists(unitTarget .. "target")
             then PlaySoundFile(MEDIA_PATH .. "ZhuYiDuoQuan.ogg", DiGuaTimelineAudioHelper.audioChannel) end end) end
-
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget)
             and select(8, GetInstanceInfo()) == 2923
             and (C_Map.GetBestMapForUnit("player") or 0) == 2572
@@ -797,7 +785,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
             and (C_ScenarioInfo.GetCriteriaInfo(1) and C_ScenarioInfo.GetCriteriaInfo(1).completed or false) == false
             and not UnitSpellTargetName(unitTarget)
             then addonTable.SpellCastStartTime[unitTarget] = GetTime() end
-
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget)
             and addonTable.ShouldWarnInterruptWithFocus(unitTarget)
             and select(8, GetInstanceInfo()) == 2923
@@ -812,7 +799,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
             and UnitGroupRolesAssigned("player") ~= "HEALER"
             then C_Timer.After(1.2, function() if addonTable.SpellCastSuccessTriggered[unitTarget] == nil
             then PlaySoundFile(MEDIA_PATH .. "DaDuanXiaoGuai.ogg", DiGuaTimelineAudioHelper.audioChannel) end end) end
-
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget)
             and select(8, GetInstanceInfo()) == 2923
             and (C_Map.GetBestMapForUnit("player") or 0) == 2572
@@ -825,7 +811,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
             and not UnitSpellTargetName(unitTarget)
             then addonTable.CustomEncounterBar(1127958, 22, "躲开冲锋", unitTarget)
             PlaySoundFile(MEDIA_PATH .. "DuoKaiChongFeng.ogg", DiGuaTimelineAudioHelper.audioChannel) return end
-
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget)
             and select(8, GetInstanceInfo()) == 2923
             and (C_Map.GetBestMapForUnit("player") or 0) == 2572
@@ -839,7 +824,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
             and UnitGroupRolesAssigned("player") ~= "DAMAGER"
             then addonTable.CustomEncounterBar(1127958, 23, "坦克击退", unitTarget)
             PlaySoundFile(MEDIA_PATH .. "TanKeJiTui.ogg", DiGuaTimelineAudioHelper.audioChannel) return end
-
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget)
             and addonTable.ShouldWarnInterruptWithFocus(unitTarget)
             and select(8, GetInstanceInfo()) == 2923
@@ -854,7 +838,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
             and not UnitSpellTargetName(unitTarget)
             and UnitGroupRolesAssigned("player") ~= "HEALER"
             then PlaySoundFile(MEDIA_PATH .. "DaDuanXiaoGuai.ogg", DiGuaTimelineAudioHelper.audioChannel) return end
-
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget)
             and select(8, GetInstanceInfo()) == 2923
             and (C_Map.GetBestMapForUnit("player") or 0) == 2572
@@ -870,10 +853,12 @@ frame:SetScript("OnEvent", function(self, event, ...)
             then
                 addonTable.SpellCastCounter[unitTarget] = (addonTable.SpellCastCounter[unitTarget] or 0) + 1
                 local currentCount = addonTable.SpellCastCounter[unitTarget]
+
                 if currentCount % 2 == 1 then
                     addonTable.CustomEncounterBar(4622488, 25.6, "分摊伤害", unitTarget)
                     PlaySoundFile(MEDIA_PATH .. "FenTanShangHai.ogg", DiGuaTimelineAudioHelper.audioChannel)
                     C_Timer.After(4.9, function()
+
                         if UnitExists(unitTarget) then
                             PlaySoundFile(MEDIA_PATH .. "DuoKaiDaQuan.ogg", DiGuaTimelineAudioHelper.audioChannel)
                         end
@@ -883,6 +868,7 @@ frame:SetScript("OnEvent", function(self, event, ...)
                         PlaySoundFile(MEDIA_PATH .. "ZhuYiDianMing.ogg", DiGuaTimelineAudioHelper.audioChannel)
                     end
                 end
+
             return
             end
 
@@ -900,7 +886,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
             and addonTable.SpellCastSuccessTriggered[unitTarget] == true
             and UnitGroupRolesAssigned("player") ~= "DAMAGER"
             then PlaySoundFile(MEDIA_PATH .. "TanKeJianCi.ogg", DiGuaTimelineAudioHelper.audioChannel) end
-
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget)
             and select(8, GetInstanceInfo()) == 2923
             and (C_Map.GetBestMapForUnit("player") or 0) == 2573
@@ -916,18 +901,21 @@ frame:SetScript("OnEvent", function(self, event, ...)
             then
                 addonTable.HasCastFearRoar[unitTarget] = true
                 C_Timer.After(0.5, function()
+
                     if UnitExists(unitTarget) and not UnitExists(unitTarget .. "target") then
                         addonTable.StartCircleTimerBySeconds(4)
                         addonTable.CustomEncounterBar(136185, 30, "准备击退", unitTarget)
                         PlaySoundFile(MEDIA_PATH .. "ZhunBeiJiTui.ogg", DiGuaTimelineAudioHelper.audioChannel)
                         C_Timer.After(1, function()
+
                             if UnitExists(unitTarget) then
                                 PlaySoundFile(MEDIA_PATH .. "DaoShu3.ogg", DiGuaTimelineAudioHelper.audioChannel)
                                 C_Timer.After(1, function()
+
                                     if UnitExists(unitTarget) then
                                         PlaySoundFile(MEDIA_PATH .. "DaoShu2.ogg", DiGuaTimelineAudioHelper.audioChannel)
-
                                         C_Timer.After(1, function()
+
                                             if UnitExists(unitTarget) then
                                                 PlaySoundFile(MEDIA_PATH .. "DaoShu1.ogg", DiGuaTimelineAudioHelper.audioChannel)
                                             else
@@ -958,7 +946,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
             and UnitGroupRolesAssigned("player") ~= "DAMAGER"
             and addonTable.HasCastFearRoar[unitTarget] == true
             then PlaySoundFile(MEDIA_PATH .. "TanKeJianCi.ogg", DiGuaTimelineAudioHelper.audioChannel) end
-
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget)
             and select(8, GetInstanceInfo()) == 1762
             and (C_Map.GetBestMapForUnit("player") or 0) == 1004
@@ -994,10 +981,12 @@ frame:SetScript("OnEvent", function(self, event, ...)
                 addonTable.CustomEncounterBar(2576091, 24, "准备AOE", unitTarget)
                 PlaySoundFile(MEDIA_PATH .. "ZhuYiJiaoXia.ogg", DiGuaTimelineAudioHelper.audioChannel)
                 C_Timer.After(1, function()
+
                     if UnitExists(unitTarget) then
                         if UnitGroupRolesAssigned("player") ~= "TANK" then
                             addonTable.StartCircleTimerBySeconds(3)
                         end
+
                         PlaySoundFile(MEDIA_PATH .. "ZhunBeiAOE.ogg", DiGuaTimelineAudioHelper.audioChannel)
                     end
                 end)
@@ -1015,7 +1004,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
             and not UnitSpellTargetName(unitTarget)
             and not UnitExists(unitTarget .. "target")
             then PlaySoundFile(MEDIA_PATH .. "JiNu.ogg", DiGuaTimelineAudioHelper.audioChannel) end
-
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget)
             and addonTable.ShouldWarnInterruptWithFocus(unitTarget)
             and select(8, GetInstanceInfo()) == 1762
@@ -1029,7 +1017,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
             and UnitGroupRolesAssigned("player") ~= "HEALER"
             then addonTable.CustomEncounterBar(615099, 24, "打断大怪", unitTarget)
             PlaySoundFile(MEDIA_PATH .. "DaDuanDaGuai.ogg", DiGuaTimelineAudioHelper.audioChannel) end
-
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget)
             and select(8, GetInstanceInfo()) == 1762
             and (C_Map.GetBestMapForUnit("player") or 0) == 1004
@@ -1060,7 +1047,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
             and (C_ScenarioInfo.GetCriteriaInfo(2) and C_ScenarioInfo.GetCriteriaInfo(2).completed or false) == false
             and not UnitSpellTargetName(unitTarget)
             then PlaySoundFile(MEDIA_PATH .. "JinZhanDaQuan.ogg", DiGuaTimelineAudioHelper.audioChannel) return end
-
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget)
             and select(8, GetInstanceInfo()) == 1762
             and (C_Map.GetBestMapForUnit("player") or 0) == 1004
@@ -1077,7 +1063,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
             and addonTable.HaiGuShouLieXunMengLong == true
             and addonTable.PaTeLaNvWang == false
             then PlaySoundFile(MEDIA_PATH .. "ZhunBeiJiNu.ogg", DiGuaTimelineAudioHelper.audioChannel) end
-
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget)
             and select(8, GetInstanceInfo()) == 1762
             and (C_Map.GetBestMapForUnit("player") or 0) == 1004
@@ -1127,7 +1112,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
             and UnitSpellTargetName(unitTarget)
             and addonTable.TiMaJiDaWang == true
             then PlaySoundFile(MEDIA_PATH .. "ZhuYiDianMing.ogg", DiGuaTimelineAudioHelper.audioChannel) return end
-
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget)
             and select(8, GetInstanceInfo()) == 1762
             and (C_Map.GetBestMapForUnit("player") or 0) == 1004
@@ -1146,18 +1130,19 @@ frame:SetScript("OnEvent", function(self, event, ...)
             if UnitGroupRolesAssigned("player") ~= "TANK" then
                 addonTable.StartCircleTimerBySeconds(2)
             end
+
             addonTable.CustomEncounterBar(451169, 11, "准备AOE", unitTarget)
             PlaySoundFile(MEDIA_PATH .. "ZhunBeiAOE.ogg", DiGuaTimelineAudioHelper.audioChannel)
-
             C_Timer.After(8, function()
+
                 if UnitExists(unitTarget) and not UnitIsDeadOrGhost(unitTarget) then
                     PlaySoundFile(MEDIA_PATH .. "DaoShu3.ogg", DiGuaTimelineAudioHelper.audioChannel)
-
                     C_Timer.After(1, function()
+
                         if UnitExists(unitTarget) and not UnitIsDeadOrGhost(unitTarget) then
                             PlaySoundFile(MEDIA_PATH .. "DaoShu2.ogg", DiGuaTimelineAudioHelper.audioChannel)
-
                             C_Timer.After(1, function()
+
                                 if UnitExists(unitTarget) and not UnitIsDeadOrGhost(unitTarget) then
                                     PlaySoundFile(MEDIA_PATH .. "DaoShu1.ogg", DiGuaTimelineAudioHelper.audioChannel)
                                 else
@@ -1170,6 +1155,7 @@ frame:SetScript("OnEvent", function(self, event, ...)
                 end
             end)
             end
+
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget)
             and select(8, GetInstanceInfo()) == 1762
             and (C_Map.GetBestMapForUnit("player") or 0) == 1004
@@ -1186,7 +1172,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
             and addonTable.GetEncounterID() == 0
             then addonTable.CustomEncounterBar(236399, 23.1, "准备救人", unitTarget)
             PlaySoundFile(MEDIA_PATH .. "ZhunBeiJiuRen.ogg", DiGuaTimelineAudioHelper.audioChannel) end
-
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget)
             and select(8, GetInstanceInfo()) == 1762
             and (C_Map.GetBestMapForUnit("player") or 0) == 1004
@@ -1201,7 +1186,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
             and not UnitSpellTargetName(unitTarget)
             and addonTable.GetEncounterID() == 2142
             then PlaySoundFile(MEDIA_PATH .. "DaDuanXiaoGuai.ogg", DiGuaTimelineAudioHelper.audioChannel) end
-
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget)
             and select(8, GetInstanceInfo()) == 1762
             and (C_Map.GetBestMapForUnit("player") or 0) == 1004
@@ -1216,7 +1200,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
             and (C_ScenarioInfo.GetCriteriaInfo(3) and C_ScenarioInfo.GetCriteriaInfo(3).completed or false) == false
             and UnitSpellTargetName(unitTarget)
             then addonTable.SpellCastStartTime[unitTarget] = GetTime() end
-
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget)
             and select(8, GetInstanceInfo()) == 1762
             and (C_Map.GetBestMapForUnit("player") or 0) == 1004
@@ -1253,7 +1236,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
             and (C_ScenarioInfo.GetCriteriaInfo(3) and C_ScenarioInfo.GetCriteriaInfo(3).completed or false) == false
             and not UnitSpellTargetName(unitTarget)
             then addonTable.SpellCastStartTime[unitTarget] = GetTime() end
-
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget)
             and select(8, GetInstanceInfo()) == 1762
             and (C_Map.GetBestMapForUnit("player") or 0) == 1004
@@ -1268,7 +1250,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
             and not UnitSpellTargetName(unitTarget)
             then addonTable.CustomEncounterBar(1022945, 22, "注意点名", unitTarget)
             PlaySoundFile(MEDIA_PATH .. "ZhuYiDianMing.ogg", DiGuaTimelineAudioHelper.audioChannel) end
-
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget)
             and select(8, GetInstanceInfo()) == 1762
             and (C_Map.GetBestMapForUnit("player") or 0) == 1004
@@ -1290,6 +1271,7 @@ frame:SetScript("OnEvent", function(self, event, ...)
                     end
                 else
                     C_Timer.After(2.1, function()
+
                         if UnitExists(unitTarget) then
                             if addonTable.SpellCastSuccessTriggered[unitTarget] == nil then
                                 if UnitGroupRolesAssigned("player") ~= "DAMAGER" then
@@ -1317,8 +1299,10 @@ frame:SetScript("OnEvent", function(self, event, ...)
             and UnitSpellTargetName(unitTarget)
             then
                 C_Timer.After(2.1, function()
+
                     if addonTable.SpellCastSuccessTriggered[unitTarget] == true then
                         C_Timer.After(0.4, function()
+
                             if UnitExists(unitTarget) and addonTable.ShiXueFeiFuAudioLock == nil then
                                 if UnitGroupRolesAssigned("player") == "HEALER" then
                                     addonTable.ShiXueFeiFuAudioLock = true
@@ -1347,7 +1331,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
             and C_ChallengeMode.GetActiveKeystoneInfo()
             and C_ChallengeMode.GetActiveKeystoneInfo() >= 12
             then PlaySoundFile(MEDIA_PATH .. "DaDuanJianYu.ogg", DiGuaTimelineAudioHelper.audioChannel) end
-
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget)
             and select(8, GetInstanceInfo()) == 2859
             and (C_Map.GetBestMapForUnit("player") or 0) == 2500
@@ -1361,7 +1344,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
             then addonTable.SpellCastCounter[unitTarget] = true
             if UnitGroupRolesAssigned("player") ~= "DAMAGER"
             then PlaySoundFile(MEDIA_PATH .. "TanKeJianCi.ogg", DiGuaTimelineAudioHelper.audioChannel) end end
-
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget)
             and UnitCanAttack("player", unitTarget)
             and select(8, GetInstanceInfo()) == 2859
@@ -1375,7 +1357,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
             and not UnitSpellTargetName(unitTarget) then
             C_Timer.After(0.5, function() if not UnitExists(unitTarget .. "target")
             then PlaySoundFile(MEDIA_PATH .. "DuoKaiTouQian.ogg", DiGuaTimelineAudioHelper.audioChannel) return end end) end
-
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget)
             and UnitCastingInfo(unitTarget)
             and select(8, GetInstanceInfo()) == 2859
@@ -1387,7 +1368,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
             and UnitClassification(unitTarget) == "elite"
             and not UnitSpellTargetName(unitTarget)
             then addonTable.SpellCastStartTime[unitTarget] = GetTime() end
-
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget)
             and UnitCastingInfo(unitTarget)
             and select(8, GetInstanceInfo()) == 2859
@@ -1400,7 +1380,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
             and not UnitSpellTargetName(unitTarget)
             and (addonTable.SpellCastDuration[unitTarget] or 0) <= 1.75
             then
-
             C_Timer.After(0.5, function()
                 local targetUnit = unitTarget .. "target"
                 local exists = UnitExists(targetUnit)
@@ -1410,13 +1389,15 @@ frame:SetScript("OnEvent", function(self, event, ...)
                         addonTable.CustomEncounterBar(7291441, 33.9, "小心击退", unitTarget)
                         PlaySoundFile(MEDIA_PATH .. "XiaoXinJiTui.ogg", DiGuaTimelineAudioHelper.audioChannel)
                         C_Timer.After(0.5, function()
+
                             if UnitExists(unitTarget) then
                                 if UnitGroupRolesAssigned("player") ~= "TANK" then
                                     addonTable.StartCircleTimerBySeconds(2)
                                 end
-                                PlaySoundFile(MEDIA_PATH .. "DaoShu2.ogg", DiGuaTimelineAudioHelper.audioChannel)
 
+                                PlaySoundFile(MEDIA_PATH .. "DaoShu2.ogg", DiGuaTimelineAudioHelper.audioChannel)
                                 C_Timer.After(1, function()
+
                                     if UnitExists(unitTarget) then
                                         PlaySoundFile(MEDIA_PATH .. "DaoShu1.ogg", DiGuaTimelineAudioHelper.audioChannel)
                                     else
@@ -1425,6 +1406,7 @@ frame:SetScript("OnEvent", function(self, event, ...)
                             else
                             end
                         end)
+
                         addonTable.SpellCastCounter[unitTarget] = nil
                     else
                         addonTable.CustomEncounterBar(132862, 32.1, "准备AOE", unitTarget)
@@ -1445,7 +1427,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
             and not select(2, UnitCreatureFamily(unitTarget))
             and not UnitSpellTargetName(unitTarget)
             then addonTable.SpellCastStartTime[unitTarget] = GetTime() end
-
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget)
             and addonTable.ShouldWarnInterruptWithFocus(unitTarget)
             and select(8, GetInstanceInfo()) == 2859
@@ -1482,9 +1463,9 @@ frame:SetScript("OnEvent", function(self, event, ...)
             and UnitSpellTargetName(unitTarget)
             then
                 addonTable.SpellCastCounter = addonTable.SpellCastCounter or {}
-
                 local previousCount = addonTable.SpellCastCounter[unitTarget] or 0
                 addonTable.SpellCastCounter[unitTarget] = 0
+
                 if UnitGroupRolesAssigned("player") ~= "DAMAGER" then
                     addonTable.CustomEncounterBar(252175, 27.2, "坦克击飞", unitTarget)
                     PlaySoundFile(MEDIA_PATH .. "TanKeJiFei.ogg", DiGuaTimelineAudioHelper.audioChannel)
@@ -1506,6 +1487,7 @@ frame:SetScript("OnEvent", function(self, event, ...)
             then
                 addonTable.SpellCastCounter[unitTarget] = (addonTable.SpellCastCounter[unitTarget] or 0) + 1
                 local currentCount = addonTable.SpellCastCounter[unitTarget]
+
                 if currentCount % 2 == 1 then
                     addonTable.CustomEncounterBar(236999, 27.9, "召唤小怪", unitTarget)
                     PlaySoundFile(MEDIA_PATH .. "ZhaoHuanXiaoGuai.ogg", DiGuaTimelineAudioHelper.audioChannel)
@@ -1513,6 +1495,7 @@ frame:SetScript("OnEvent", function(self, event, ...)
                     addonTable.CustomEncounterBar(136016, 26.7, "准备中毒", unitTarget)
                     PlaySoundFile(MEDIA_PATH .. "ZhunBeiZhongDu.ogg", DiGuaTimelineAudioHelper.audioChannel)
                 end
+
             return
             end
 
@@ -1529,16 +1512,20 @@ frame:SetScript("OnEvent", function(self, event, ...)
             and UnitGroupRolesAssigned("player") ~= "HEALER"
             then
                 local encID = addonTable.GetEncounterID()
+
                 if addonTable.GuangMangJianEnc ~= encID then
                     addonTable.GuangMangJianEnc = encID
                     addonTable.GuangMangJianCounter = 0
                 end
+
                 addonTable.GuangMangJianCounter = (addonTable.GuangMangJianCounter or 0) + 1
+
                 if addonTable.GuangMangJianCounter % 2 == 1 then
                     PlaySoundFile(MEDIA_PATH .. "YiDaDuan.ogg", DiGuaTimelineAudioHelper.audioChannel)
                 else
                     PlaySoundFile(MEDIA_PATH .. "ErDaDuan.ogg", DiGuaTimelineAudioHelper.audioChannel)
                 end
+
                 return
             end
 
@@ -1564,6 +1551,7 @@ frame:SetScript("OnEvent", function(self, event, ...)
 
             return
             end
+
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget)
             and select(8, GetInstanceInfo()) == 2813
             and (C_Map.GetBestMapForUnit("player") or 0) == 2433
@@ -1580,7 +1568,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
             addonTable.DuanXinYaoGaoLock = true
             PlaySoundFile(MEDIA_PATH .. "ZhunBeiZhongDu.ogg", DiGuaTimelineAudioHelper.audioChannel)
             C_Timer.After(3, function() addonTable.DuanXinYaoGaoLock = nil end) end
-
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget)
             and select(8, GetInstanceInfo()) == 2813
             and (C_Map.GetBestMapForUnit("player") or 0) == 2433
@@ -1596,17 +1583,21 @@ frame:SetScript("OnEvent", function(self, event, ...)
             local remain = 1.8
             local ok, value = pcall(function()
                 local _, _, _, _, endTimeMS = UnitCastingInfo(unitTarget)
+
                 if endTimeMS == nil then
                     _, _, _, _, endTimeMS = UnitChannelInfo(unitTarget)
                 end
+
                 if endTimeMS == nil then return nil end
                 local seconds = (endTimeMS / 1000) - GetTime()
                 if seconds > 0 then return seconds end
+
                 return nil
             end)
-            if ok and value then remain = value end
 
+            if ok and value then remain = value end
             local canCompare, isMine = pcall(function() return PlayerIsSpellTarget(unitTarget) == true end)
+
             if not canCompare then
                 addonTable.StartCircleTimerBySeconds(remain, false, PlayerIsSpellTarget(unitTarget))
             elseif isMine then
@@ -1630,7 +1621,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
             then if UnitGroupRolesAssigned("player") ~= "TANK" then addonTable.StartCircleTimerBySeconds(2) end
             addonTable.CustomEncounterBar(1305149, 22.7, "准备AOE", unitTarget)
             PlaySoundFile(MEDIA_PATH .. "ZhunBeiAOE.ogg", DiGuaTimelineAudioHelper.audioChannel) return end
-
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget)
             and select(8, GetInstanceInfo()) == 2813
             and (C_Map.GetBestMapForUnit("player") or 0) == 2434
@@ -1647,7 +1637,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
             and not UnitSpellTargetName(unitTarget)
             then C_Timer.After(0.4, function() if UnitExists(unitTarget) and UnitExists(unitTarget .. "target")
             then PlaySoundFile(MEDIA_PATH .. "ZhuYiDuoQuan.ogg", DiGuaTimelineAudioHelper.audioChannel) end end) end
-
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget)
             and select(8, GetInstanceInfo()) == 2813
             and (C_Map.GetBestMapForUnit("player") or 0) == 2434
@@ -1664,7 +1653,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
             and not UnitSpellTargetName(unitTarget)
             then C_Timer.After(0.4, function() if UnitExists(unitTarget) and UnitExists(unitTarget .. "target")
             then PlaySoundFile(MEDIA_PATH .. "ZhuYiDuoQuan.ogg", DiGuaTimelineAudioHelper.audioChannel) end end) end
-
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget)
             and select(8, GetInstanceInfo()) == 2813
             and (C_Map.GetBestMapForUnit("player") or 0) == 2434
@@ -1680,7 +1668,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
             and not UnitSpellTargetName(unitTarget)
             then C_Timer.After(0.4, function() if UnitExists(unitTarget) and not UnitExists(unitTarget .. "target")
             then PlaySoundFile(MEDIA_PATH .. "DaGuaiQiangHua.ogg", DiGuaTimelineAudioHelper.audioChannel) end end) end
-
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget)
             and select(8, GetInstanceInfo()) == 2813
             and (C_Map.GetBestMapForUnit("player") or 0) == 2434
@@ -1696,6 +1683,7 @@ frame:SetScript("OnEvent", function(self, event, ...)
             then
                 addonTable.SpellCastStartTime[unitTarget] = GetTime()
                 C_Timer.After(0.6, function()
+
                     if addonTable.IsMobTargetAndPlayerFingerprintMatch(unitTarget) == true then
                         if UnitGroupRolesAssigned("player") ~= "TANK" and addonTable.PlayerSpellStatus.spells[58984] == true then
                             PlaySoundFile(MEDIA_PATH .. "YingDun.ogg", DiGuaTimelineAudioHelper.audioChannel)
@@ -1719,7 +1707,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
             and UnitIsLieutenant(unitTarget) == true
             and UnitSpellTargetName(unitTarget)
             then PlaySoundFile(MEDIA_PATH .. "ZhuYiSheXian.ogg", DiGuaTimelineAudioHelper.audioChannel) end
-
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget)
             and select(8, GetInstanceInfo()) == 2825
             and (C_Map.GetBestMapForUnit("player") or 0) == 2514
@@ -1733,8 +1720,10 @@ frame:SetScript("OnEvent", function(self, event, ...)
             then
             addonTable.SpellCastCounter[unitTarget] = (addonTable.SpellCastCounter[unitTarget] or 0) + 1
             local currentCount = addonTable.SpellCastCounter[unitTarget]
+
             if currentCount % 2 == 1 then
                 C_Timer.After(1.6, function()
+
                     if UnitExists(unitTarget) and UnitGroupRolesAssigned("player") ~= "HEALER" then
                         addonTable.CustomEncounterBar(2101983, 24.2, "转火图腾", unitTarget)
                         PlaySoundFile(MEDIA_PATH .. "ZhuanHuoTuTeng.ogg", DiGuaTimelineAudioHelper.audioChannel)
@@ -1744,6 +1733,7 @@ frame:SetScript("OnEvent", function(self, event, ...)
                 addonTable.CustomEncounterBar(3154546, 25.5, "准备AOE", unitTarget)
                 PlaySoundFile(MEDIA_PATH .. "ZhunBeiAOE.ogg", audioChannel)
             end
+
             return
             end
 
@@ -1762,7 +1752,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
             and not UnitSpellTargetName(unitTarget)
             and UnitGroupRolesAssigned("player") ~= "HEALER"
             then PlaySoundFile(MEDIA_PATH .. "DaDuanXiaoGuai.ogg", DiGuaTimelineAudioHelper.audioChannel) end
-
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget)
             and addonTable.ShouldWarnInterruptWithFocus(unitTarget)
             and select(8, GetInstanceInfo()) == 2825
@@ -1779,7 +1768,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
             and (C_ScenarioInfo.GetCriteriaInfo(2) and C_ScenarioInfo.GetCriteriaInfo(2).completed or false) == false
             and not UnitSpellTargetName(unitTarget)
             then PlaySoundFile(MEDIA_PATH .. "DaDuanXiaoGuai.ogg", DiGuaTimelineAudioHelper.audioChannel) end
-
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget)
             and addonTable.ShouldWarnInterruptWithFocus(unitTarget)
             and select(8, GetInstanceInfo()) == 2825
@@ -1795,7 +1783,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
             and not UnitSpellTargetName(unitTarget)
             and UnitGroupRolesAssigned("player") ~= "HEALER"
             then PlaySoundFile(MEDIA_PATH .. "DaDuanXiaoGuai.ogg", DiGuaTimelineAudioHelper.audioChannel) end
-
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget)
             and select(8, GetInstanceInfo()) == 2825
             and (C_Map.GetBestMapForUnit("player") or 0) == 2514
@@ -1810,7 +1797,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
             then C_Timer.After(0.5, function() if UnitExists(unitTarget) and UnitExists(unitTarget .. "target")
             then addonTable.CustomEncounterBar(236209, 18, "准备定身", unitTarget)
             PlaySoundFile(MEDIA_PATH .. "ZhunBeiDingShen.ogg", DiGuaTimelineAudioHelper.audioChannel) end end) end
-
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget)
             and select(8, GetInstanceInfo()) == 2825
             and (C_Map.GetBestMapForUnit("player") or 0) == 2514
@@ -1826,7 +1812,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
             then C_Timer.After(0.5, function() if UnitExists(unitTarget) and not UnitExists(unitTarget .. "target")
             then addonTable.CustomEncounterBar(132318, 28.7, "近战大圈", unitTarget)
             PlaySoundFile(MEDIA_PATH .. "JinZhanDaQuan.ogg", DiGuaTimelineAudioHelper.audioChannel) end end) end
-
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget)
             and select(8, GetInstanceInfo()) == 2825
             and (C_Map.GetBestMapForUnit("player") or 0) == 2513
@@ -1839,7 +1824,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
             and (C_ScenarioInfo.GetCriteriaInfo(2) and C_ScenarioInfo.GetCriteriaInfo(2).completed or false) == true
             and not UnitSpellTargetName(unitTarget)
             then addonTable.SpellCastStartTime[unitTarget] = GetTime() end
-
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget)
             and select(8, GetInstanceInfo()) == 2825
             and (C_Map.GetBestMapForUnit("player") or 0) == 2513
@@ -1855,7 +1839,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
             then if UnitGroupRolesAssigned("player") ~= "TANK" then addonTable.StartCircleTimerBySeconds(3) end
             addonTable.CustomEncounterBar(463283, 23.1, "准备AOE", unitTarget)
             PlaySoundFile(MEDIA_PATH .. "ZhunBeiAOE.ogg", DiGuaTimelineAudioHelper.audioChannel) end
-
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget)
             and select(8, GetInstanceInfo()) == 2825
             and (C_Map.GetBestMapForUnit("player") or 0) == 2513
@@ -1869,7 +1852,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
             and not UnitSpellTargetName(unitTarget)
             and addonTable.SpellCastSuccessTriggered[unitTarget] == true
             then PlaySoundFile(MEDIA_PATH .. "ZhuYiDuoQuan.ogg", DiGuaTimelineAudioHelper.audioChannel) end
-
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget)
             and addonTable.ShouldWarnInterruptWithFocus(unitTarget)
             and select(8, GetInstanceInfo()) == 2825
@@ -1887,6 +1869,7 @@ frame:SetScript("OnEvent", function(self, event, ...)
             and UnitSpellTargetName(unitTarget)
             then
                 C_Timer.After(2.6, function()
+
                     if UnitExists(unitTarget) and UnitCastingInfo(unitTarget) and addonTable.SpellCastSuccessTriggered[unitTarget] == nil then
                         PlaySoundFile(MEDIA_PATH .. "DaDuanXiaoGuai.ogg", DiGuaTimelineAudioHelper.audioChannel)
                     end
@@ -1908,7 +1891,6 @@ frame:SetScript("OnEvent", function(self, event, ...)
             addonTable.SpellCastStartTime[unitTarget] = GetTime()
             addonTable.SpellCastCounter[unitTarget] = (addonTable.SpellCastCounter[unitTarget] or 0) + 1
             local currentCount = addonTable.SpellCastCounter[unitTarget]
-
             local currentRound = currentCount % 3
 
             if currentRound == 1 or currentRound == 0 then

@@ -1,13 +1,9 @@
-
 local ADDON_NAME, ns = ...
 local L = ns.locale
 local Map = ns.Map
-
 local Pet = ns.reward.Pet
 local Transmog = ns.reward.Transmog
-
 local map = Map({id = 75, settings = true, secret = true})
-
 map.nodes[50704110] = ns.node.AnniversaryNPC({
     id = 158061,
     icon = 136235,

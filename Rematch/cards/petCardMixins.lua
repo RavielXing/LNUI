@@ -2,11 +2,11 @@ local _,rematch = ...
 local L = rematch.localization
 local C = rematch.constants
 local settings = rematch.settings
-
 RematchPetCardTopButtonMixin = {}
 
 function RematchPetCardTopButtonMixin:OnEnter()
     self.Highlight:Show()
+
     if not settings.PetCardNoMouseoverFlip then
         rematch.petCard.softFlip = true
         rematch.petCard:FlipCard()
@@ -15,6 +15,7 @@ end
 
 function RematchPetCardTopButtonMixin:OnLeave()
     self.Highlight:Hide()
+
     if not settings.PetCardNoMouseoverFlip then
         rematch.petCard.softFlip = false
         rematch.petCard:FlipCard()
@@ -26,6 +27,7 @@ function RematchPetCardTopButtonMixin:OnMouseDown()
 end
 
 function RematchPetCardTopButtonMixin:OnMouseUp()
+
     if self:IsMouseMotionFocus() then
         self.Highlight:Show()
     end
@@ -33,6 +35,7 @@ end
 
 function RematchPetCardTopButtonMixin:OnClick()
     local petInfo = rematch.petInfo:Fetch(rematch.petCard.petID)
+
     if not petInfo.isSpecialType then
         rematch.petCard.hardFlip = not rematch.petCard.hardFlip
         rematch.petCard:FlipCard()
@@ -55,6 +58,7 @@ function RematchPetCardAbilityMixin:OnLeave()
 end
 
 function RematchPetCardAbilityMixin:OnClick(button)
+
     if rematch.utils:HandleSpecialAbilityClicks(self.abilityID,rematch.petCard.petID) then
         return
     elseif button=="RightButton" then
@@ -69,6 +73,7 @@ function RematchPetCardStatusBarMixin:OnEnter()
 end
 
 function RematchPetCardStatusBarMixin:OnLeave()
+
     if not settings.PetCardAlwaysShowHPXPText then
         self.Text:Hide()
     end
@@ -83,11 +88,14 @@ end
 
 function RematchPetCardStatMixin:OnEnter()
     local info = rematch.petCardStats[self:GetID()]
+
     if info then
         self.Highlight:Show()
+
         if self.Icon then
             rematch.textureHighlight:Show(self.Icon)
         end
+
         local petInfo = rematch.petInfo:Fetch(rematch.petCard.petID)
 
         if info.enter then
@@ -97,6 +105,7 @@ function RematchPetCardStatMixin:OnEnter()
         else
             local tooltipTitle = rematch.utils:Evaluate(rematch.utils:Evaluate(info.tooltipTitle,rematch.petCard,petInfo))
             local tooltipBody = rematch.utils:Evaluate(rematch.utils:Evaluate(info.tooltipBody,rematch.petCard,petInfo))
+
             if tooltipTitle then
                 rematch.tooltip:ShowSimpleTooltip(self,tooltipTitle,tooltipBody)
             end
@@ -106,23 +115,30 @@ end
 
 function RematchPetCardStatMixin:OnLeave()
     local info = rematch.petCardStats[self:GetID()]
+
     if info then
         self.Highlight:Hide()
+
         if self.Icon then
             rematch.textureHighlight:Hide()
         end
+
         rematch.petCard:HideBreedTable()
+
         if info.leave then
             info.leave(self,rematch.petInfo:Fetch(rematch.petCard.petID))
         end
     end
+
     rematch.tooltip:Hide()
 end
 
 function RematchPetCardStatMixin:OnMouseDown()
     local info = rematch.petCardStats[self:GetID()]
+
     if info then
         self.Highlight:Hide()
+
         if self.Icon then
             rematch.textureHighlight:Hide()
         end
@@ -131,8 +147,10 @@ end
 
 function RematchPetCardStatMixin:OnMouseUp()
     local info = rematch.petCardStats[self:GetID()]
+
     if info then
         self.Highlight:Show()
+
         if self.Icon then
             rematch.textureHighlight:Hide(self.Icon)
         end
@@ -141,6 +159,7 @@ end
 
 function RematchPetCardStatMixin:OnClick()
     local info = rematch.petCardStats[self:GetID()]
+
     if info and info.click then
         info.click(self,rematch.petInfo:Fetch(rematch.petCard.petID))
     end

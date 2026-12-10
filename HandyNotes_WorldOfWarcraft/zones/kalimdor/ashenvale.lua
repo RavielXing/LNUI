@@ -1,19 +1,13 @@
-
 local ADDON_NAME, ns = ...
 local L = ns.locale
 local Map = ns.Map
-
 local Rare = ns.node.Rare
 local Safari = ns.node.Safari
-
 local Section = ns.reward.Section
 local Spacer = ns.reward.Spacer
 local Transmog = ns.reward.Transmog
-
 local POI = ns.poi.POI
-
 local map = Map({id = 63, settings = true})
-
 map.nodes[53083751] = Rare({
     id = 3792,
     rewards = {
@@ -21,7 +15,6 @@ map.nodes[53083751] = Rare({
     },
     pois = {POI({75207100, 75207100})}
 })
-
 map.nodes[93604000] = ns.node.AnniversaryBoss({
     id = 121911,
     quest = 47463,
@@ -40,7 +33,6 @@ map.nodes[93604000] = ns.node.AnniversaryBoss({
         Transmog({item = 150408, slot = L['staff']})
     }
 })
-
 map.nodes[72207220] = Safari.ForestMoth({
     pois = {
         POI({
@@ -71,7 +63,6 @@ map.nodes[72207220] = Safari.ForestMoth({
         })
     }
 })
-
 map.nodes[69206280] = Safari.Frog({
     pois = {
         POI({
@@ -92,7 +83,6 @@ map.nodes[69206280] = Safari.Frog({
         })
     }
 })
-
 map.nodes[20204020] = Safari.Maggot({
     pois = {
         POI({
@@ -111,7 +101,6 @@ map.nodes[20204020] = Safari.Maggot({
         })
     }
 })
-
 map.nodes[12003240] = Safari.Rat({
     pois = {
         POI({
@@ -121,7 +110,6 @@ map.nodes[12003240] = Safari.Rat({
         })
     }
 })
-
 map.nodes[73606280] = Safari.Roach({
     pois = {
         POI({
@@ -129,7 +117,6 @@ map.nodes[73606280] = Safari.Roach({
         })
     }
 })
-
 map.nodes[12201420] = Safari.RustySnail({
     pois = {
         POI({
@@ -148,7 +135,6 @@ map.nodes[12201420] = Safari.RustySnail({
         })
     }
 })
-
 map.nodes[64608400] = Safari.Squirrel({
     pois = {
         POI({
@@ -164,7 +150,6 @@ map.nodes[64608400] = Safari.Squirrel({
         })
     }
 })
-
 map.nodes[73805200] = Safari.Toad({
     pois = {
         POI({
@@ -183,7 +168,6 @@ map.nodes[73805200] = Safari.Toad({
         })
     }
 })
-
 map.nodes[08401350] = ns.node.ScavengerPool(3874)
 map.nodes[10401680] = ns.node.ScavengerPool(3874)
 map.nodes[10602830] = ns.node.ScavengerPool(3874)

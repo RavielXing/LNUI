@@ -1,17 +1,15 @@
 local _, addon = ...
 local API = addon.API;
-
 local SecondsToClock = API.SecondsToClock;
 local TimeLeftTextToSeconds = API.TimeLeftTextToSeconds;
-
 local GetSuperTrackedMapPin = C_SuperTrack.GetSuperTrackedMapPin;
 local GetBestMapForUnit = C_Map.GetBestMapForUnit;
 local GetAreaPOIInfo = C_AreaPoiInfo.GetAreaPOIInfo;
 local GetTextWithStateWidgetVisualizationInfo = C_UIWidgetManager.GetTextWithStateWidgetVisualizationInfo;
-
 local EL = CreateFrame("Frame");
 
 function EL:OnEvent(event, ...)
+
 	if event == "SUPER_TRACKING_CHANGED" then
 		self:OnSuperTrackingChanged();
 	end
@@ -22,8 +20,8 @@ local function GetTimeLeftFromWidget(widgetID)
 
 	if info and info.shownState == 1 and info.enabledState ~= 0 then
 		local seconds = TimeLeftTextToSeconds(info.text);
-		if seconds > 0 then
 
+		if seconds > 0 then
 			return seconds
 		end
 	end
@@ -36,14 +34,16 @@ function EL:OnSuperTrackingChanged()
 	if type and type == 0 and id then
 		local uiMapID = GetBestMapForUnit("player");
 		local info = GetAreaPOIInfo(uiMapID, id);
-		if info then
 
+		if info then
 			if info.tooltipWidgetSet and info.tooltipWidgetSet ~= 0 then
 				local widgets = C_UIWidgetManager.GetAllWidgetsBySetID(info.tooltipWidgetSet);
 				local seconds;
+
 				for _, widgetInfo in ipairs(widgets) do
 					if widgetInfo.widgetType == 8 then
 						seconds = GetTimeLeftFromWidget(widgetInfo.widgetID);
+
 						if seconds then
 							timeLeft = seconds;
 							timerWidgetID = widgetInfo.widgetID;
@@ -63,6 +63,7 @@ function EL:OnSuperTrackingChanged()
 end
 
 function EL:HideTimer()
+
 	if self.hasTimer then
 		self.hasTimer = nil;
 		self.TimerFrame:StopCountdown();
@@ -72,8 +73,8 @@ function EL:HideTimer()
 end
 
 local function TimerFrame_OnUpdate(self, elapsed)
-
 	self.interval = self.interval + elapsed;
+
 	if self.interval >= 1 then
 		self.seconds = self.seconds - self.interval;
 
@@ -93,6 +94,7 @@ local function TimerFrame_OnUpdate(self, elapsed)
 			while self.interval >= 1 do
 				self.interval = self.interval - 1;
 			end
+
 			self:DisplaySeconds(self.seconds);
 		else
 			self.interval = 0;
@@ -101,11 +103,14 @@ local function TimerFrame_OnUpdate(self, elapsed)
 	end
 
 	self.syncTime = self.syncTime + elapsed;
+
 	if self.syncTime > 5 then
 		self.syncTime = 0;
 		local timeLeft = GetTimeLeftFromWidget(self.timerWidgetID);
+
 		if timeLeft and timeLeft > 0 then
 			local diff = timeLeft - self.seconds;
+
 			if diff > 2 or diff < -2 then
 				self.seconds = timeLeft;
 				self:DisplaySeconds(self.seconds);
@@ -117,22 +122,22 @@ local function TimerFrame_OnUpdate(self, elapsed)
 
 	if self.changeAlpha then
 		self.alpha = self.alpha + elapsed * self.alphaBlend;
+
 		if (self.alphaBlend > 0 and self.alpha > self.toAlpha) or (self.alphaBlend < 0 and self.alpha < self.toAlpha) then
 			self.changeAlpha = nil;
 			self.alpha = self.toAlpha;
 		end
+
 		self:SetAlpha(self.alpha);
 	end
 end
 
 function EL:InitTimerFrame()
 	if self.TimerFrame then return end;
-
 	local f = CreateFrame("Frame", nil, SuperTrackedFrame);
 	f.owner = SuperTrackedFrame;
 	self.TimerFrame = f;
 	f:SetSize(12, 12);
-
 	f.Text = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight");
 	f.Text:SetPoint("TOP", f, "TOP", 0, 0);
 	f.Text:SetJustifyH("CENTER");
@@ -148,6 +153,7 @@ function EL:InitTimerFrame()
 	end
 
 	function f:DisplaySeconds(seconds)
+
 		if seconds and seconds < 900 then
 			f.Text:SetText(SecondsToClock(seconds));
 		else
@@ -162,9 +168,12 @@ function EL:InitTimerFrame()
 	end
 
 	f.alpha = 1;
+
 	function f:FadeToAlpha(alpha)
+
 		if self.alpha ~= alpha then
 			self.changeAlpha = true;
+
 			if alpha > self.alpha then
 				self.alphaBlend = 2;
 			else
@@ -173,11 +182,13 @@ function EL:InitTimerFrame()
 		else
 			self.changeAlpha = nil;
 		end
+
 		self.toAlpha = alpha;
 	end
 end
 
 function EL:ShowTimer(timerWidgetID, timeLeft)
+
 	if not timeLeft then
 		timeLeft = GetTimeLeftFromWidget(timerWidgetID);
 	end
@@ -194,6 +205,7 @@ function EL:ShowTimer(timerWidgetID, timeLeft)
 end
 
 function EL:EnableModule(state)
+
 	if state then
 		self.enabled = true;
 		self:RegisterEvent("SUPER_TRACKING_CHANGED");
@@ -206,7 +218,6 @@ function EL:EnableModule(state)
 		self:HideTimer();
 	end
 end
-
 do
 	local function EnableModule(state)
 		EL:EnableModule(state);
@@ -222,6 +233,5 @@ do
 		moduleAddedTime = 1737460000,
 		categoryKeys = {"Map"},
 	};
-
 	addon.ControlCenter:AddModule(moduleData);
 end

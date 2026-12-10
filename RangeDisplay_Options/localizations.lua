@@ -1,7 +1,6 @@
 local AppName = ...
 local AL = LibStub("AceLocale-3.0")
 local L = AL:NewLocale(AppName, "enUS", true)
-
 L["The text to display when you are further than range limit"] = "The text to display when you are further than range limit\n(%d is the min range value)"
 L["The text to display for this section"] = "The text to display for this section\n(%d, %d is min, max range)"
 L["Anchor to Mouse"] = "Anchor to Mouse"
@@ -68,8 +67,8 @@ L["Use warning sound for enemy targets only"] = "Use warning sound for enemy tar
 L["Warning Sound"] = "Warning Sound"
 L["Warning Sound Name"] = "Warning Sound Name"
 L["Width"] = "Width"
-
 L = AL:NewLocale(AppName, "zhCN")
+
 if L then
 L["Auto hide"] = "自动隐藏"
 L["Background Color"] = "背景颜色"
@@ -139,6 +138,7 @@ L["Width"] = "宽度"
 end
 
 L = AL:NewLocale(AppName, "zhTW")
+
 if L then
 L["Auto hide"] = "自動隱藏"
 L["Background Color"] = "背景顏色"

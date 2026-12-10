@@ -4,7 +4,6 @@ local n2s,safecall,u1copy,tinsertdata,tremovedata = n2s,safecall,u1copy,tinsertd
 local _, U1 = ...
 local L = U1.L;
 U1.PINYIN = U1.PINYIN or {}
-
 local addonInfo = {}
 local tagInfo = {}
 local currAddons = {}
@@ -14,15 +13,12 @@ local reloadList = {}
 local initComplete
 local AceDBs = {}
 local loadedNormalAddons = {}
-
 CoreAddEvent("CURRENT_ADDONS_UPDATED")
 CoreAddEvent("CURRENT_TAGS_UPDATED")
 CoreAddEvent("ADDON_SELECTED")
 CoreAddEvent("DB_LOADED")
 CoreAddEvent("INIT_COMPLETED")
-
 local addonToLoad = {}
-
 local defaultDB = {
     first_run = true,
     selectedTag = UI163_USER_MODE and "ALL" or "ABYUI",
@@ -42,36 +38,37 @@ local defaultDB = {
     configs = {},
 }
 local db;
-
 local pcall = safecall;
-
 _G["U1"] = U1
 U1.addonInfo = addonInfo
 U1.tagInfo = tagInfo
 U1.currTags = currTags;
 U1.currAddons = currAddons;
 gai = function(...) return U1GetAddonInfo(...) end
-
 local knownAddonPacks = { "elvui", "duowan", "bigfoot", "mogu", "ace2", "ace3", "fish!!!" }
+
 local function getInitialAddonInfo()
+
     for i = 1, C_AddOns.GetNumAddOns() do
         local name, title, notes, _, reason = C_AddOns.GetAddOnInfo(i)
         title = title:gsub(LOCALE_zhCN and "%|cff880303%[爱不易%]%|r " or "%|cff880303%[愛不易%]%|r ", "")
-
         local realDeps = { C_AddOns.GetAddOnDependencies(i) }
         local realOptDeps = { C_AddOns.GetAddOnOptionalDependencies(i) }
         for k = 1, #realDeps do realDeps[k] = realDeps[k]:lower() end
         for k = 1, #realOptDeps do realOptDeps[k] = realOptDeps[k]:lower() end
-
         local deps = u1copy(realDeps)
+
         for _, known in ipairs(knownAddonPacks) do
             tremovedata(deps, known:lower())
         end
+
         local temporarilyForceDisable
+
         for j=#deps, 1, -1 do
             if deps[j]:find("todo:abyui") then
                 temporarilyForceDisable = 1
             end
+
             if (deps[j]:find("^blizzard_") and select(6, C_AddOns.GetAddOnInfo(deps[j]))=="SECURE") then
                 tremove(deps, j);
             end
@@ -87,14 +84,12 @@ local function getInitialAddonInfo()
             realDeps = realDeps,
             realOptDeps = realOptDeps,
             desc = notes,
-
             installed = i,
             realLOD = C_AddOns.IsAddOnLoadOnDemand(i),
             lod = C_AddOns.IsAddOnLoadOnDemand(i),
             vendor = C_AddOns.GetAddOnMetadata(i, "X-Vendor") == "LNui", --LNui
             version = C_AddOns.GetAddOnMetadata(i, "Version"),
             xcategories = UI163_USE_X_CATEGORIES and C_AddOns.GetAddOnMetadata(i, "X-Category"),
-
             originEnabled = C_AddOns.GetAddOnEnableState(i, U1PlayerGuid)>=2,
         }
 
@@ -103,7 +98,6 @@ local function getInitialAddonInfo()
             table.remove(deps, 1)
             addonInfo[name:lower()].optdeps = deps
         end
-
     end
 
     for k, v in pairs(addonInfo) do
@@ -111,6 +105,7 @@ local function getInitialAddonInfo()
         for i = #v.realOptDeps, 1, -1 do if not addonInfo[v.realOptDeps[i]] then tremove(v.realOptDeps, i) end end
         if #v.realDeps == 0    then v.realDeps = nil    end
         if #v.realOptDeps == 0 then v.realOptDeps = nil end
+
         if v.realOptDeps then
             v.optdeps = v.optdeps or {}
             for _, dep in ipairs(v.realOptDeps) do tinsert(v.optdeps, dep) end
@@ -119,6 +114,7 @@ local function getInitialAddonInfo()
 
     for _, v in ipairs(U1.removedAddOns or _empty_table) do
         local info = addonInfo[v:lower()]
+
         if info and info.vendor then
         end
     end
@@ -131,12 +127,15 @@ end
 function U1EncodeNIL(value)
     return (value==nil) and "_NIL" or value
 end
+
 function U1DecodeNIL(value)
     if value == "_NIL" then return nil end
+
     return value;
 end
 
 function U1LoadDBDefault(cfg)
+
     if cfg.default then
         if type(cfg.default) == "function" then
             return true, cfg.default()
@@ -149,10 +148,13 @@ function U1LoadDBDefault(cfg)
 end
 
 local default_cache = {}
+
 function U1LoadDBValue(cfg)
     local v = db.configs[cfg._path]
+
     if(v == nil) then
         local has, default = U1LoadDBDefault(cfg)
+
         if has then
             if type(default) == "table" then
                 v = u1copy(default)
@@ -160,18 +162,22 @@ function U1LoadDBValue(cfg)
                 v = default
             end
         end
+
         default_cache[cfg._path] = U1EncodeNIL(v)
     end
+
     return U1DecodeNIL(v)
 end
 
 function U1SaveDBValue(cfg, value)
     if U1.PROFILE_CHANGED then return end
     local old = U1EncodeNIL(U1LoadDBValue(cfg))
+
     if cfg.dontCompareDefaultWhenSave then
         U1DB.configs[cfg._path] = U1EncodeNIL(value);
     else
         local has_default, default = U1LoadDBDefault(cfg)
+
         if type(value) == "table" then
             if has_default and type(default) == "table" and tcovers(value, default) and tcovers(default, value) then
                 U1DB.configs[cfg._path] = nil
@@ -184,15 +190,19 @@ function U1SaveDBValue(cfg, value)
             U1DB.configs[cfg._path] = U1EncodeNIL(value);
         end
     end
+
     -- lnui: 方案B —— 设置变更双写到全账号共享方案(规则同 SyncToSharedProfile:共享开启才写、启动期抑制)
     if U1DB and U1DB.shareAddonEnable and U1Profiles and U1.sharedSyncReady ~= false and cfg and cfg._path then
         U1Profiles:SyncConfigToSharedProfile(cfg, U1DB.configs[cfg._path])
     end
+
     return old
 end
+
 function U1CfgCallBack(cfg, forceValue, loading)
     local value = forceValue;
     if value == nil then value = U1LoadDBValue(cfg); end
+
     if cfg.visible ~= false and cfg.callback then
         pcall(cfg.callback, cfg, value, loading);
     end
@@ -200,6 +210,7 @@ end
 
 function U1ChangeCfg(path, value)
     local _, cfg = U1GetCfgValue(path)
+
     if(cfg)then
         U1SaveDBValue(cfg, value)
         U1CfgCallBack(cfg)
@@ -212,13 +223,16 @@ end
 
 function U1CfgFindChild(cfg, var)
     local children = cfg;
+
     if type(cfg) == "string" then
         children = U1GetPage(cfg);
     end
+
     if children then
         for _, sub in ipairs(children) do
             if(sub.var==var or sub.id==var) then return sub end
         end
+
         for _, sub in ipairs(children) do
             if sub.type == "text" then
                 local textsub = U1CfgFindChild(sub, var)
@@ -230,6 +244,7 @@ end
 
 local function U1GetCfgValueDeep(cfg, first, ...)
     cfg = U1CfgFindChild(cfg, first)
+
     if cfg then
         if select('#', ...) == 0 then
             return cfg
@@ -240,16 +255,20 @@ local function U1GetCfgValueDeep(cfg, first, ...)
 end
 
 function U1GetCfgValue(addon, path, safe)
+
     if not path then
         local pos = addon:find("/")
         path = addon:sub(pos+1)
         addon = addon:sub(1, pos-1)
     end
+
     local cfg = U1GetCfgValueDeep(addon:lower(), strsplit("/", path));
     if safe and not cfg then return end
     assert(cfg, format("Error, can't find config [%s] of addon [%s].", path, addon));
+
     return U1LoadDBValue(cfg), cfg;
 end
+
 U1SetCfgValue = U1ChangeCfg
 
 function U1GetCfgValueFast(addon, path, safe)
@@ -258,6 +277,7 @@ function U1GetCfgValueFast(addon, path, safe)
     if v ~= nil then return U1DecodeNIL(v) end
     v = default_cache[_path]
     if v ~= nil then return U1DecodeNIL(v) end
+
     return U1GetCfgValue(addon, path, safe)
 end
 
@@ -268,22 +288,26 @@ end
 function U1ShowCfg(addon, pattern)
     print(strrep("=",30))
     addon = addon:lower()
+
     for k,v in pairs(db.configs) do
         if strsplit("/", k):find(addon) and (not pattern or k:lower():find(pattern:lower())) then print(format("[[%s]] = '|cff00ff00%s|r'", k, tostring(U1DecodeNIL(v)))) end
     end
 end
 
 function U1CfgResetAddOn(addon)
+
     for k,v in pairs(db.configs) do
         if strsplit("/", k) == addon:lower() then
             db.configs[k] = nil
         end
     end
-    ReloadUI()
+
+    U1ReloadUI()
 end
 
 function U1RegisterTag(v)
     local tag = tagInfo[v];
+
     if not tag then
         local tagDef = U1.TAGS[v];
         tag = {
@@ -293,6 +317,7 @@ function U1RegisterTag(v)
         }
         tagInfo[v] = tag;
     end
+
     tag.num = tag.num + 1;
 end
 
@@ -305,15 +330,18 @@ function U1SearchAbbr(data, pattern)
 end
 
 function U1UpdateTags(onlyAffectLoaded, addonName)
+
     for k, v in pairs(U1.TAGS) do
         if (type(v)=="table" and v.filter) then
             if not tagInfo[k] then U1RegisterTag(k) end
             tagInfo[k].num = 0;
             tagInfo[k].caption = nil;
+
             for name, info in pairs(addonInfo) do
                 if (info.parent == nil and not info.hide) then
                     info.tags = info.tags or {};
                     info.tags[k] = v.filter(name, info);
+
                     if(info.tags[k])then
                         U1RegisterTag(k);
                     end
@@ -323,9 +351,11 @@ function U1UpdateTags(onlyAffectLoaded, addonName)
     end
 
     wipe(currTags);
+
     for k, v in pairs(tagInfo) do
         local tagDef = U1.TAGS[k]
         local hide = type(tagDef)=='table' and tagDef.hide
+
         if v.num > 0 and not hide then
             tinsert(currTags, k);
         end
@@ -346,6 +376,7 @@ end
 function U1AddonHasTag(name, tag)
     name = name:lower();
     local info = addonInfo[name]
+
     return info.tags and info.tags[tag];
 end
 
@@ -356,6 +387,7 @@ end
 local tagComparator = function(v1, v2)
     local o1 = tagInfo[v1].order or math.huge;
     local o2 = tagInfo[v2].order or math.huge;
+
     if o1 < 0 and o2 > 0 then
         return false
     elseif o1 > 0 and o2 < 0 then
@@ -375,11 +407,13 @@ end
 function U1SearchTag(text)
     local pattern = nocase(text);
     wipe(currTags);
+
     for k, v in pairs(tagInfo) do
         if (v.num > 0 and U1SearchPinyin(v.text, pattern)) then
             tinsert(currTags, k);
         end
     end
+
     U1SortTag();
 end
 
@@ -397,17 +431,21 @@ end
 
 function U1GetTagInfoByName(name)
     local info = tagInfo[name];
+
     if not info then
         name = UI163_USER_MODE and "ALL" or "ABYUI"
         info = tagInfo[name]
     end
+
     info.caption = info.caption or info.text .. ((name=="LOADED" or name=="NLOADED") and "(" .. info.num .. ")" or "");
     local desc = L["TAG_DESC_" .. name] or ""
+
     return name, info.num, info.caption, info.order and true, desc;
 end
 
 function U1GetTagInfo(index)
     local name = currTags[index];
+
     return U1GetTagInfoByName(name)
 end
 
@@ -422,20 +460,24 @@ end
 
 local order = 1;
 U1.parentTags = {};
+
 function U1RegisterAddon(name, infoReg)
     local infoRaw = addonInfo[name:lower()];
     if not infoRaw and not infoReg.dummy then U1.parentTags[name:lower()] = infoReg.tags return end
+
     if infoReg.dummy then
         local hasOne;
         for _, v in ipairs(infoReg.children) do if U1IsAddonInstalled(v) then hasOne = true break; end end
         if not hasOne then return end
     end
+
     if infoRaw.registered then
         for _, tag in ipairs(infoReg.tags) do
             if not tContains(infoRaw.tags, tag) then
                 tinsert(infoRaw.tags, tag)
             end
         end
+
         return
     end
 
@@ -446,14 +488,15 @@ function U1RegisterAddon(name, infoReg)
     infoReg.ldbIcon = infoReg.ldbIcon == 1 and infoReg.icon or infoReg.ldbIcon;
     if(infoReg.minimap)then CoreCall("U1_MMBAddDefaultCollect", infoReg.minimap) end
     name = name:lower();
-
     addonInfo[name] = infoReg;
+
     if (infoRaw) then
         if(not infoRaw.realLOD and infoReg.load == nil) then
             infoReg.load = infoReg.load or (UI163_USER_MODE and not infoRaw.vendor and "NORMAL" or "LATER")
         end
 
         infoRaw.lod = (infoRaw.realLOD and infoReg.load==nil) or (infoReg.load=="DEMAND");
+
         for k, v in pairs(infoRaw) do
             if k=="optdeps" then
                 if infoReg.optdeps then
@@ -463,6 +506,7 @@ function U1RegisterAddon(name, infoReg)
                         end
                     end
                 end
+
                 infoReg[k] = v
             else
                 infoReg[k] = infoReg[k] or v
@@ -496,17 +540,19 @@ function U1RegisterAddon(name, infoReg)
             U1_message_temporarilyForceDisable = (U1_message_temporarilyForceDisable or 0) + 1
             U1Message(format(LOCALE_zhCN and "版本更新，暂时禁用|cFFFFFF00【%s】|r(%s)，请耐心等待修复" or "版本更新，暫時禁用|cFFFFFF00【%s】|r(%s)，請耐心等待修復", infoReg.title, infoReg.name))
         end
+
         U1DisableAddOn(name)
         infoReg.originEnabled = false
+
         for i, _ in ipairs(infoReg) do
             infoReg[i] = nil
         end
+
         infoReg.desc = LOCALE_zhCN and "|cffff0000暂时禁用，请耐心等待更新|r``" or "|cffff0000暫時禁用，請耐心等待更新|r``" .. (infoReg.desc or "")
     end
 end
 
 function U1ConfigsLoaded()
-
     local addonInfo = U1.addonInfo;
 
     for _, info in pairs(addonInfo) do
@@ -515,22 +561,27 @@ function U1ConfigsLoaded()
             info.parent = nil
         end
     end
+
     wipe(U1.parentTags); U1.parentTags = nil
 
     for k,v in pairs(addonInfo) do
         if not v.registered then v.lod = v.realLOD end
+
         if v.registered and v.defaultEnable == nil and v.parent == nil and not v.hide and k~=strlower(_) then
             U1Message(format(LOCALE_zhCN and "插件 %s 没有设置defaultEnable" or "插件 %s 沒有設置defaultEnable", v.name))
         end
+
         if not v.registered and v.xcategories then
             U1RegisterAddon(v.name, { registered = false, tags = {strsplit(",", v.xcategories:gsub(",[ ]+", ","))}})
         end
+
         v.xcategories = nil
     end
 
     for k,v in pairs(addonInfo) do
         if v.lod and not v.parent and not v.nolodbutton then
             tinsert(v, 1, {text=L["强制加载"], enableOnNotLoad = 1, disableOnLoad = 1, tip=L["说明`本插件会在满足条件时自动加载，如果现在就要加载请点击此按钮` `|cffff0000注意：有可能会出错|r"], callback=function()
+
                 if not C_AddOns.IsAddOnLoaded(k) then
                     local loaded, reason = C_AddOns.LoadAddOn(k)
                     U1OutputAddonLoaded(k, loaded, reason);
@@ -541,10 +592,12 @@ function U1ConfigsLoaded()
 
         local pinfo = v.parent and addonInfo[v.parent]
         if not pinfo then v.parent = nil end
+
         if not v.registered and v.parent and pinfo and pinfo.registered then
             v.load = pinfo.load;
             v.registered = true
         end
+
         if (v.registered and v.load~="NORMAL" and not v.realLOD) and k~=strlower(_) then
             U1DisableAddOn(k);
         end
@@ -569,8 +622,10 @@ function U1ConfigsLoaded()
     for _, info in pairs(addonInfo) do
         if not info.parent and not info.hide then
             info.tags = info.tags or (info.xcategories and {strsplit(",", info.xcategories:gsub(",[ ]+", ","))})
+
             for _, v in ipairs(info.tags or _empty_table) do
                 if v == "CLASS" then info._classAddon = true end
+
                 if true or info.vendor then
                     info.tags[v] = true;
                     U1RegisterTag(v);
@@ -586,9 +641,11 @@ end
 
 local function U1FixCoolinatorConflict()
     if not db or not db.addons then return end
+
     for name, state in pairs(db.addons) do
         if state == 1 then
             local info = addonInfo[name]
+
             if info and not info.originEnabled and not info.protected and not info.dummy then
                 U1EnableAddOn(name)
                 info.originEnabled = true
@@ -599,11 +656,13 @@ end
 
 CoreOnEvent("VARIABLES_LOADED", function()
     C_Timer.After(0.5, U1FixCoolinatorConflict)
+
     return true
 end)
 
 function U1ChangeTags(name, tags, add)
     local info = U1GetAddonInfo(name)
+
     if info and (UI163_USER_MODE or info.registered) then
         if not add then
             for _, v in ipairs(info.tags or _empty_table) do
@@ -611,8 +670,10 @@ function U1ChangeTags(name, tags, add)
                 info.tags[v] = nil;
                 tagInfo[v].num = tagInfo[v].num - 1;
             end
+
             info.tags = {};
         end
+
         for _, v in ipairs(tags) do
             if v == "CLASS" then info._classAddon = true end
             info.tags[v] = true;
@@ -628,6 +689,7 @@ end
 
 function U1GetAddonInfo(name)
     name = name:lower();
+
     return addonInfo[name]
 end
 
@@ -638,23 +700,28 @@ end
 function U1IsAddonInstalled(name)
     name = name:lower();
     local info = addonInfo[name]
+
     return info and info.installed and true
 end
 
 function U1IsAddonRegistered(name)
     name = name:lower();
     local info = addonInfo[name]
+
     return info and info.registered, info and (info.vendor or info.dummy)
 end
 
 function U1GetAddonModsAndMemory(addonName)
     local subNum, subLoaded, mem, subMem = 0, 0, 0, 0
     local info = U1GetAddonInfo(addonName);
+
     if (info.dummy and U1IsAddonEnabled(addonName)) or C_AddOns.IsAddOnLoaded(addonName) then
         mem = GetAddOnMemoryUsage(addonName);
+
         for subName, subInfo in U1IterateAllAddons() do
             if subInfo.parent == addonName then
                 subNum = subNum + 1;
+
                 if (U1IsAddonEnabled(subName))then
                     subLoaded = subLoaded + 1;
                     subMem = subMem + GetAddOnMemoryUsage(subName);
@@ -662,12 +729,14 @@ function U1GetAddonModsAndMemory(addonName)
             end
         end
     end
+
     return subNum, subLoaded, mem+subMem
 end
 
 local comparatorAddonMemory = function(v1, v2)
     local _, _, mem1 = U1GetAddonModsAndMemory(v1);
     local _, _, mem2 = U1GetAddonModsAndMemory(v2);
+
     if(mem2==mem1)then
         return v1<v2;
     else
@@ -680,15 +749,18 @@ local comparatorAddonTitle = function(v1, v2)
     t1 = U1.PINYIN[t1] and U1.PINYIN[t1][1] or t1;
     local t2 = U1GetAddonTitle(v2);
     t2 = U1.PINYIN[t2] and U1.PINYIN[t2][1] or t2;
+
     return t1 < t2;
 end
 
 function U1SortAddons()
+
     if U1DB.sortByName then
         table.sort(currAddons, comparatorAddonTitle);
     else
         table.sort(currAddons, comparatorAddonMemory)
     end
+
     CoreFireEvent("CURRENT_ADDONS_UPDATED")
 end
 
@@ -713,6 +785,7 @@ end
 
 function U1GetCurrentAddOnInfo(i)
     local name = currAddons[i]
+
     return name, addonInfo[name];
 end
 
@@ -728,9 +801,11 @@ function U1GetSelectedAddon()
 end
 
 local function deepSearch(cfg, pattern)
+
     if cfg.text then
         if(cfg.text and cfg.text:find(pattern)) then return 1 end
     end
+
     if #cfg > 0 then
         for _, v in ipairs(cfg) do
             if deepSearch(v, pattern) then return 1 end
@@ -741,12 +816,15 @@ end
 local function searchAddonPage(addonName, pattern)
     local page = U1GetPage(addonName);
     local info = U1GetAddonInfo(addonName);
+
     if info.hide then
         return false
     end
+
     if(addonName:find(pattern) or U1SearchAbbr(addonName, pattern) or (info.title and U1SearchPinyin(info.title , pattern))) then
         return true;
     end
+
     if page then
         for _, cfg in ipairs(page) do
             if deepSearch(cfg, pattern) then
@@ -757,6 +835,7 @@ local function searchAddonPage(addonName, pattern)
 end
 
 local function searchAddonDesc(addonName, addonInfo, pattern)
+
     if addonInfo.desc then
         if type(addonInfo.desc)=="table" then
             for _, s in ipairs(addonInfo.desc) do
@@ -767,6 +846,7 @@ local function searchAddonDesc(addonName, addonInfo, pattern)
         end
     end
     do return end
+
     for subName, subInfo in U1IterateAllAddons() do
         if subInfo.parent == addonName then
             if searchAddonDesc(subName, subInfo, pattern) then
@@ -779,11 +859,13 @@ end
 function U1SearchAddon(text)
     if db then db.lastSearch = text~="" and text or nil end
     local pattern = nocase(text);
+
     for k, v in U1IterateAllAddons() do
         if k:find(pattern) or (v.title and U1SearchPinyin(v.title, pattern)) then
             v.filtered = nil;
         else
             v.filtered = 1;
+
             if(searchAddonPage(k, pattern)) then
                 v.filtered = nil;
             else
@@ -796,6 +878,7 @@ function U1SearchAddon(text)
                     end
                 end
             end
+
             if false and v.filtered then
                 if searchAddonDesc(k, v, pattern) then
                     v.filtered = nil
@@ -803,25 +886,32 @@ function U1SearchAddon(text)
             end
         end
     end
+
     U1UpdateCurrentAddOns(text~="");
 end
 
 local outputOnce = {}
+
 function U1OutputAddonState(text, addon, duration, force)
     local dtext = ""
     duration = duration or 0
+
     if duration > 0 then
         local color = (duration > 700 and "ff0000") or ( duration > 550 and "ff7f00" ) or "7fff7f"
         dtext = "，用时" .. format("|cff%s%.0f|rms", color, duration)
     end
+
     if duration > 550 or (DEBUG_MODE and duration > 30) or force or (initComplete and not outputOnce[addon]) then
         if not U1GetAddonInfo(addon).hide and (not U1GetAddonInfo(addon).parent or U1GetAddonInfo(U1GetAddonInfo(addon).parent).dummy) then
             U1Message(format(text .. dtext, format(L["插件-|cffffd100%s|r-"], U1GetAddonTitle(addon))));
         end
+
         outputOnce[addon] = 1;
     end
 end
+
 function U1OutputAddonLoaded(name, loaded, reason, duration)
+
     if(loaded)then
         U1OutputAddonState(L["%s加载成功"], name, duration);
     else
@@ -834,6 +924,7 @@ function U1GetReloadList()
 end
 
 function U1ChangeReloadList(name, isCfg, oldValue, newValue)
+
     if not isCfg then
         reloadList[name.."/__disable"] = oldValue
     else
@@ -854,6 +945,7 @@ function U1IsAddonEnabled(name)
     if not info then return nil end
     local state = db and db.addons[name];
     if(not state) then return info.originEnabled end
+
     return state==1 and (info.installed or info.dummy or info.protected)
 end
 
@@ -869,6 +961,7 @@ function U1GetAddonTitle(name)
     local info = U1GetAddonInfo(name);
     if info.dummy then return info.title end
     local originName = info.name
+
     return U1GetShowOrigin() and originName or uncolor(info.title or originName)
 end
 
@@ -887,23 +980,20 @@ local eventCaptured = {
     LOADING_SCREEN_DISABLED = {},
 }
 U1.captureEvents = eventCaptured
-
 local secureEvents = {
     GROUP_ROSTER_UPDATE = 1,
     UNIT_AURA = 1,
     UNIT_NAME_UPDATE = 1,
     UNIT_PET = 1,
 }
-
 local capturing;
 local bundleLoading;
 local bundleSimNames = {};
-function U1IsBundleLoading() return bundleLoading end
 
+function U1IsBundleLoading() return bundleLoading end
 local captureHook = function(frame, event, special)
     if not capturing then return end
     if frame:GetName() == "AceEvent30Frame" then return end
-
     if secureEvents[event] and select(2, frame:IsProtected()) then return end
 
     if(eventCaptured[event])then
@@ -914,9 +1004,9 @@ local captureHook = function(frame, event, special)
 end
 
 local captureHookAceEvent = function(self, eventname, method, ... )
+
     if(capturing and type(eventname)=="string" and eventCaptured[eventname]) then
         local RegisterName = "RegisterEvent"
-
         method = method or eventname
 
         if type(method) ~= "string" and type(method) ~= "function" then
@@ -956,21 +1046,24 @@ local captureHookAceEvent = function(self, eventname, method, ... )
         for i, v in ipairs(eventCaptured[eventname]) do
             if v[1] and v[1]==self then v[2]=regfunc return end
         end
+
         tinsert(eventCaptured[eventname], {self, regfunc})
     end
 end
 
 local frameTypes = { "Frame", "GameTooltip", "ScrollFrame", "Cooldown", "StatusBar", "MessageFrame", "ScrollingMessageFrame", "Button", "Slider", "CheckButton", "EditBox", "ItemButton"}
-
 local metaHooked = {}
+
 for _, v in ipairs(frameTypes) do
     local f = CreateFrame(v) f:Hide()
     local meta = getmetatable(f).__index
+
     if (meta and meta.RegisterEvent and metaHooked[meta] == nil) then
         metaHooked[meta] = 1
         hooksecurefunc(meta, "RegisterEvent", captureHook);
     end
 end
+
 wipe(metaHooked) metaHooked = nil
 
 local function startCapturing()
@@ -978,6 +1071,7 @@ local function startCapturing()
     wipe(bundleSimNames)
     for k, v in pairs(eventCaptured) do wipe(v); end
     local aceevent = LibStub:GetLibrary("AceEvent-3.0", true)
+
     if aceevent and not aceevent.origin then
         aceevent.origin = aceevent.RegisterEvent;
         aceevent.RegisterEvent = function(self, event, method, ...)
@@ -999,6 +1093,7 @@ function U1SimulateEvent(event, ...)
 
     for i=1,#eventCaptured[event] do
         local v=eventCaptured[event][i]
+
         if #v==2 then
             pcall(v[2], event, ...);
         else
@@ -1010,12 +1105,15 @@ function U1SimulateEvent(event, ...)
             end
         end
     end
+
     capturing = nil;
 end
 
 local function deepLoad(cfg)
+
     if(cfg.var)then
         U1CfgCallBack(cfg, nil, true)
+
         if( #cfg > 0 and (cfg.type~="checkbox" or U1LoadDBValue(cfg)) )then
             for i=1,#cfg do
                 deepLoad(cfg[i]);
@@ -1029,12 +1127,14 @@ local function deepLoad(cfg)
 end
 
 local optionsAfterVarInfos, optionsAfterLoginInfos ={},{}
+
 local function simEventsAndLoadCfgs(beforeLogin)
 
     for i=1, #bundleSimNames do
         local name = bundleSimNames[i]
         local page = U1GetPage(name);
         local info = U1GetAddonInfo(name);
+
         if page then
             if info.optionsAfterLogin then
                 tinsert(optionsAfterLoginInfos,page)
@@ -1052,8 +1152,8 @@ local function simEventsAndLoadCfgs(beforeLogin)
         local page = optionsAfterVarInfos[i];
         for j=1,#page do deepLoad(page[j]) end
     end
-    wipe(optionsAfterVarInfos)
 
+    wipe(optionsAfterVarInfos)
     bundleLoading = nil;
     U1SimulateEvent("PLAYER_LOGIN");
 
@@ -1061,6 +1161,7 @@ local function simEventsAndLoadCfgs(beforeLogin)
         local page = optionsAfterLoginInfos[i];
         for j=1,#page do deepLoad(page[j]) end
     end
+
     wipe(optionsAfterLoginInfos)
 
     if not beforeLogin then
@@ -1079,6 +1180,7 @@ local function simEventsAndLoadCfgs(beforeLogin)
         local name = bundleSimNames[i]
         local info = U1GetAddonInfo(name);
         if(info.toggle) then pcall(info.toggle, name, info, true, true) end
+
         if info.frames then
             for j=1,#info.frames do
                 local fn = info.frames[j]
@@ -1092,6 +1194,7 @@ local function simEventsAndLoadCfgs(beforeLogin)
 end
 
 local loadPath = {}
+
 function U1LoadAddOn(name, bundleSim)
     local before = u1debugprofilestop()
     wipe(loadPath)
@@ -1099,23 +1202,30 @@ function U1LoadAddOn(name, bundleSim)
     local result, reason = select(2, _G.pcall(U1LoadAddOnBackend, name))
     if not bundleSim then simEventsAndLoadCfgs(); end
     local duration = u1debugprofilestop() - before
+
     return result, reason, duration
 end
+
 function U1LoadAddOnBackend(name)
+
     if C_AddOns.IsAddOnLoaded(name) then
         -- lnui: 兜底 —— 插件已被(暴雪等)直接加载时,若注册了 frames 则补执行位置注册/恢复,
         local info = U1GetAddonInfo(name)
+
         if info and info.frames then
             for j=1,#info.frames do
                 local fn = info.frames[j]
+
                 if _G[fn] then
                     U1FramePosReg(fn)
                     U1FramePosRestore(fn)
                 end
             end
         end
+
         return 1
     end
+
     local ii = U1GetAddonInfo(name);
     if not ii then return false, "MISSING" end
 
@@ -1123,29 +1233,38 @@ function U1LoadAddOnBackend(name)
         for _, other in ipairs(ii.conflicts) do
             if C_AddOns.IsAddOnLoaded(other) then
                 U1DisableAddOn(name)
+
                 return false, (LOCALE_zhCN and "不能与-" or "不能與-")..U1GetAddonTitle(other)..(LOCALE_zhCN and "-同时开启" or "-同時開啟")
             end
         end
     end
 
     local iip = ii.parent and U1GetAddonInfo(ii.parent);
+
     if(ii.parent and not C_AddOns.IsAddOnLoaded(ii.parent) and not iip.dummy and not loadPath[ii.parent]) then
         local loaded = U1LoadAddOnBackend(ii.parent);
+
         if(not loaded) then
             U1OutputAddonState(L["%s加载失败，依赖插件["]..ii.parent..L["]无法加载。"], name, nil, true);
+
             return false, "DEP_CORRUPT";
         end
+
         U1GetAddonInfo(ii.parent).load = "NORMAL";
     end
+
     if(ii.deps) then
         local deps = ii.deps;
         if type(deps)=="string" then deps = {deps}; end
+
         for _, dep in ipairs(deps) do
             if not C_AddOns.IsAddOnLoaded(dep) and not loadPath[dep] then
                 if C_AddOns.GetAddOnEnableState(dep, U1PlayerGuid)<2 then U1EnableAddOn(dep) end
                 local loaded = U1LoadAddOnBackend(dep);
+
                 if(not loaded) then
                     U1OutputAddonState(L["%s加载失败，依赖插件["]..dep..L["]无法加载。"], ii.name, nil, true);
+
                     return false, "DEP_CORRUPT";
                 end
             end
@@ -1153,6 +1272,7 @@ function U1LoadAddOnBackend(name)
     end
 
     loadPath[name] = 1
+
     if(ii.optdeps) then
         for _, dep in ipairs(ii.optdeps) do
             if not loadPath[dep] and not C_AddOns.IsAddOnLoaded(dep) and U1IsAddonEnabled(dep) then
@@ -1163,10 +1283,10 @@ function U1LoadAddOnBackend(name)
     end
 
     if C_AddOns.GetAddOnEnableState(name, U1PlayerGuid)<2 then U1EnableAddOn(name) end
-
     capturing = name
     local status, loaded, reason = safecall(C_AddOns.LoadAddOn, name);
     capturing = nil
+
     if loaded then
         local info = U1GetAddonInfo(name);
         if info.runAfterLoad then pcall(info.runAfterLoad, info, name) end
@@ -1178,6 +1298,7 @@ end
 
 function U1ToggleChildren(name, enabled, noset, deepToggleChildren, bundleSim)
     local reloadChildren = false
+
     for subName, subInfo in U1IterateAllAddons() do
         if(subInfo.parent==name) then
             if deepToggleChildren and not subInfo.ignoreLoadAll then
@@ -1199,48 +1320,58 @@ function U1ToggleChildren(name, enabled, noset, deepToggleChildren, bundleSim)
             end
         end
     end
+
     return reloadChildren
 end
-function U1ToggleAddon(name, enabled, noset, deepToggleChildren, bundleSim)
 
+function U1ToggleAddon(name, enabled, noset, deepToggleChildren, bundleSim)
     local wasVisible = UUI and UUI() and UUI():IsVisible()
     local isCoolinator = enabled and name and name:lower() == "coolinator"
-
     local info = addonInfo[name];
+
     if not info then
         return
     end
+
     -- lnui: 受保护插件不允许被关闭
     if info.protected and not info.temporarilyForceDisable and not enabled then
         U1KeepProtectedEnabled(name)
+
         return
     end
+
     if info.temporarilyForceDisable and info.vendor then
         U1Message(format(LOCALE_zhCN and "版本更新，暂时禁用部分插件，请耐心等待修复" or "版本更新，暫時禁用部分插件，請耐心等待修復", info.title, info.name))
+
         return
     end
+
     local reload = false;
     local status;
     local before, realLoaded = u1debugprofilestop(), false;
-
     if not bundleSim then startCapturing(name); end
 
     if info.dummy then
         if not noset then
             db.addons[name] = enabled and 1 or 0;
+
             if U1DB and U1DB.shareAddonEnable and U1Profiles then
                 U1Profiles:SyncToSharedProfile(name, enabled and 1 or 0)
             end
+
             U1UpdateTags("LOADED", name)
         end
     else
         if not noset then
             db.addons[name] = enabled and 1 or 0;
+
             if U1DB and U1DB.shareAddonEnable and U1Profiles then
                 U1Profiles:SyncToSharedProfile(name, enabled and 1 or 0)
             end
+
             if(enabled)then U1EnableAddOn(name); else U1DisableAddOn(name) end
         end
+
         if(C_AddOns.IsAddOnLoaded(name)) then
             if(not enabled)then
                 if(info.toggle) then
@@ -1257,15 +1388,14 @@ function U1ToggleAddon(name, enabled, noset, deepToggleChildren, bundleSim)
                 end
             else
                 if(info.toggle) then pcall(info.toggle, name, info, true, false) end
-
                 if not noset then U1OutputAddonState(L["%s不再停用"], name); end
                 U1ChangeReloadList(name, nil, nil)
             end
-
         else
             if(enabled)then
                 if(not info.lod or info.loadWith and C_AddOns.IsAddOnLoaded(info.loadWith))then
                     local loaded, reason, duration = U1LoadAddOn(name, true);
+
                     if not loaded then
                         U1OutputAddonLoaded(name, loaded, reason, duration);
                     else
@@ -1279,9 +1409,7 @@ function U1ToggleAddon(name, enabled, noset, deepToggleChildren, bundleSim)
     end
 
     local reloadChildren = U1ToggleChildren(name, enabled, noset, deepToggleChildren, true)
-
     if not bundleSim then simEventsAndLoadCfgs(); end
-
     if not noset and realLoaded then U1OutputAddonLoaded(name, true, "", u1debugprofilestop() - before); end
 
     if isCoolinator and wasVisible and UUI and UUI() and not UUI():IsVisible() then
@@ -1293,6 +1421,7 @@ end
 
 local function deepInit(p, cfg, addonName)
     cfg._parent = p;
+
     if(cfg.var) then
         cfg.type = cfg.type or "checkbox";
         cfg._path = p and (p._path.."/"..cfg.var) or (addonName.."/"..cfg.var);
@@ -1300,8 +1429,8 @@ local function deepInit(p, cfg, addonName)
         cfg._path = p and p._path or addonName;
         cfg.type = cfg.type or "button";
     end
-    cfg._depth = p and p._depth+1 or 0
 
+    cfg._depth = p and p._depth+1 or 0
     cfg.ldbIcon = cfg.ldbIcon == 1 and cfg.icon or cfg.ldbIcon;
 
     if #cfg > 0 then
@@ -1313,21 +1442,25 @@ end
 
 function U1DeepInitConfigs(name, info)
     if name then name = name:lower() end
+
     for i=1,#info do
         deepInit(nil, info[i], name);
     end
 end
 
 local function initPageConfigs()
+
     for name, info in pairs(addonInfo) do
         U1DeepInitConfigs(name, info)
     end
 end
 
 local function loadNormalCfgs(asap, afterVar, afterLogin)
+
     for i=1,#loadedNormalAddons do
         local name = loadedNormalAddons[i]
         local info = U1GetAddonInfo(name)
+
         if ((asap and not info.optionsAfterVar and not info.optionsAfterLogin) or (afterVar and info.optionsAfterVar) or (afterLogin and info.optionsAfterLogin)) then
             if(info.runAfterLoad) then pcall(info.runAfterLoad, info, name) end
             if(info.toggle) then pcall(info.toggle, name, info, true, true) end
@@ -1336,35 +1469,41 @@ local function loadNormalCfgs(asap, afterVar, afterLogin)
         end
     end
 end
-
 do
     local gotOptionCategory = {}
     local funcOpenCategory = function(cfg, v, loading) local func = CoreIOF_OTC or InterfaceOptionsFrame_OpenToCategory func(gotOptionCategory[cfg._path]) end
     local exclude = { ["!!!163ui!!!"]=1, ["ace-3.0"]=1 }
     hooksecurefunc("InterfaceOptions_AddCategory", function(frm)
+
         if frm.name and frm.parent==nil then
             local stack = debugstack()
             stack = stack:lower()
+
             for line in string.gmatch(stack, "([^\n]*)") do
                 if not line:find("aceconfigdialog") then
                     local _,_,addon = line:find("interface[/\\]addons[/\\]([^/\\]+)[/\\]")
+
                     if addon and not exclude[addon] and not gotOptionCategory[addon] then
                         gotOptionCategory[addon] = frm
                         local info = U1GetAddonInfo(addon)
+
                         if info and not info.registered then
                             table.insert(info, { text = MAIN_MENU or "Options", callback = funcOpenCategory, })
                             deepInit(nil, info, addon)
                         end
+
                         break
                     end
                 end
             end
+
             frm:Hide();
         end
     end)
 end
 
 local f = U1.eventframe
+
 function U1Initialize()
     getInitialAddonInfo();
     CoreDispatchEvent(f, U1);
@@ -1374,8 +1513,10 @@ local function shouldLoadAddon(name, info, when)
     if(info.dummy or not info.registered) then return end
     local should = (not info.lod or info.loadWith and C_AddOns.IsAddOnLoaded(info.loadWith)) and not C_AddOns.IsAddOnLoaded(name) and U1IsAddonEnabled(name);
     should = should and (info.load==when)
+
     if(should)then
         local checked = {}
+
         while(info.parent) do
             if checked[info.parent] then break end
             checked[info.parent] = true
@@ -1383,10 +1524,12 @@ local function shouldLoadAddon(name, info, when)
             if(not U1IsAddonEnabled(info.parent))then
                 return false
             end
+
             info = U1GetAddonInfo(info.parent);
             if not info then break end
         end
     end
+
     return should
 end
 
@@ -1404,7 +1547,6 @@ function U1:PLAYER_LOGIN()
     end
 
     if DEBUG_MODE then U1Message(L["玩家登陆中"] .. U1.get_timestamp()) end
-
     startCapturing();
 
     for name,info in pairs(addonInfo) do
@@ -1415,15 +1557,14 @@ function U1:PLAYER_LOGIN()
     end
 
     simEventsAndLoadCfgs(true);
-
     if DEBUG_MODE then U1Message(L["玩家登陆完毕"] .. U1.get_timestamp()) end
     CoreFireEvent("LOGIN_ADDONS_LOADED")
-
     f:UnregisterEvent("PLAYER_LOGIN") U1.PLAYER_LOGIN = nil
 end
 
 local function processAceDBs()
     local acedb = LibStub("AceDB-3.0", true);
+
     if(acedb) then
         tinsertdata(AceDBs, acedb);
         acedb.frame:UnregisterEvent("PLAYER_LOGOUT");
@@ -1432,6 +1573,7 @@ end
 
 local function processDefaultEnable()
     local game_version, _, _, toc_version = GetBuildInfo()
+
     if U1DBG.lastGameVersion ~= game_version or U1DBG.lastTocVersion ~= toc_version then
         for name,info in pairs(addonInfo) do
             if db.addons[name] then
@@ -1439,14 +1581,15 @@ local function processDefaultEnable()
                 if not info.originEnabled then U1DisableAddOn(name) end
             end
         end
+
         U1DBG.lastGameVersion = game_version
         U1DBG.lastTocVersion = toc_version
     end
 
     for name,info in pairs(addonInfo) do
-
         if info.protected then
             db.addons[name] = 1
+
             if not info.originEnabled and not info.parent then
                 U1EnableAddOn(name)
                 info.originEnabled = true
@@ -1455,13 +1598,17 @@ local function processDefaultEnable()
 
         if not db.addons[name] then
             local enabled = false
+
             if info.parent and info.defaultEnable == nil then
                 info.defaultEnable = 1
             end
+
             if info.defaultEnable == 0 then info.defaultEnable = false end
             if info.defaultEnable == 1 then info.defaultEnable = true end
+
             if (info.defaultEnable~=nil) then
                 enabled = info.defaultEnable
+
                 if info.load=="NORMAL" and info.registered then
                     if not enabled and info.originEnabled then
                         U1DisableAddOn(name)
@@ -1474,6 +1621,7 @@ local function processDefaultEnable()
                     enabled = info.originEnabled
                 end
             end
+
             db.addons[name] = enabled and 1 or 0
         else
             if(db == defaultDB or db.enteredWorld) then
@@ -1482,6 +1630,7 @@ local function processDefaultEnable()
                         U1EnableAddOn(name)
                         info.originEnabled = true
                     end
+
                     db.addons[name] = (info.protected or info.originEnabled) and 1 or 0;
                 end
             end
@@ -1494,17 +1643,21 @@ local function processSpecialDeps()
         ["PlexusStatusRaidDebuff"] = { "Grid", "Plexus" }
     }
     local forceDisables = {}
+
     for addon, deps in pairs(SpecialDependencies) do
         if select(5, C_AddOns.GetAddOnInfo(addon)) ~= "MISSING" then
             local mustDisable = true
+
             for _, dep in ipairs(deps) do
                 if C_AddOns.GetAddOnEnableState(dep, UnitGUID("player")) ~= 0 then
                     mustDisable = false
                     break
                 end
             end
+
             if mustDisable then
                 forceDisables[addon:lower()] = true
+
                 if C_AddOns.GetAddOnEnableState(addon, UnitGUID("player")) ~= 0 then
                     U1DisableAddOn(addon)
                 end
@@ -1516,19 +1669,22 @@ end
 local EnableOrLoadDependencies
 
 function U1:ADDON_LOADED(event, name)
-    if name == _ then
 
+    if name == _ then
         db = U1DB or defaultDB;
         U1DB = db;
         db.LS = nil;
 
         if db.addons then
             local test = db.addons[strlower(name)]
+
             if test and type(test)=="table" then
                 local new = {}
+
                 for k, v in pairs(db.addons) do
                     new[k] = v.enabled and 1 or 0
                 end
+
                 wipe(db.addons)
                 db.addons = new;
             end
@@ -1544,14 +1700,17 @@ function U1:ADDON_LOADED(event, name)
 
         if U1.restoreFromDisableAll then
             U1Message(LOCALE_zhCN and "检测到只开启了控制台，还原全关之前的状态..." or "檢測到只開啟了控製臺，還原全關之前的狀態...")
+
             for k, state in pairs(U1DB and U1DB.addons or {}) do
                 if state == 1 and k~=string.lower(_) then
                     local v = addonInfo[k]
+
                     if v then
                         if (v.registered and v.load~="NORMAL" and not v.realLOD) and k~=strlower(_) then
                         else
                             U1EnableAddOn(k)
                         end
+
                         v.originEnabled = true
                     end
                 end
@@ -1565,9 +1724,11 @@ function U1:ADDON_LOADED(event, name)
                 if(info.originEnabled)then
                     tinsert(addonsToEnable, k);
                 end
+
                 for tag, tinfo in pairs(tagInfo) do
                     if(U1AddonHasTag(k, tag)) then tinfo.num = tinfo.num -1 end
                 end
+
                 addonInfo[k] = nil
             end
         end
@@ -1577,12 +1738,14 @@ function U1:ADDON_LOADED(event, name)
         end
 
         local pageself = U1GetPage(_)
+
         if pageself then
             for j=1,#pageself do deepLoad(pageself[j]) end
         end
 
         if U1DB.first_run then
             U1DB.first_run = nil
+
             for k, info in pairs(addonInfo) do
                 if not info.registered then
                     U1DisableAddOn(k)
@@ -1593,7 +1756,6 @@ function U1:ADDON_LOADED(event, name)
         end
 
         processDefaultEnable()
-
         processSpecialDeps()
 
         for name,info in pairs(addonInfo) do
@@ -1605,26 +1767,29 @@ function U1:ADDON_LOADED(event, name)
         end
 
         db.enteredWorld = nil;
-
         local saveState = function(name, value)
             name = C_AddOns.GetAddOnInfo(name);
             if not name then return end
             name = name:lower();
+
             if(db.addons[name]) then
                 db.addons[name] = value;
             end
+
             if U1DB and U1DB.shareAddonEnable and U1Profiles then
                 U1Profiles:SyncToSharedProfile(name, value)
             end
+
             U1UpdateTags("LOADED", name)
         end
+
         hooksecurefunc(C_AddOns, "EnableAddOn",  function(name) saveState(name, 1) end)
         hooksecurefunc(C_AddOns, "DisableAddOn", function(name) saveState(name, 0) end)
-
         -- lnui: 修复"全局通用配置"空转 bug
         if U1Profiles and U1Profiles.Initialize then
             U1Profiles:Initialize()
         end
+
         CoreFireEvent("DB_LOADED");
 
         if true or db.disableLaterLoading then
@@ -1634,35 +1799,38 @@ function U1:ADDON_LOADED(event, name)
         end
 
         CoreCall("U1MMB_ADDON_LOADED")
-
         CoreCall("U1_CreateMinimapButton");
-
         local loaded = {}
+
         for name, info in U1IterateAllAddons() do
             if info.load=="NORMAL" and info.deps then
                 local tmp = info;
+
                 while(tmp) do
                     if not U1IsAddonEnabled(tmp.name) then break; end
                     if not tmp.parent then tmp=true; break; end
                     tmp = U1GetAddonInfo(tmp.parent);
                 end
+
                 if tmp==true then
                     EnableOrLoadDependencies(name, info, loaded)
                 end
             end
         end
-
     else
         if(name=="Blizzard_InspectUI")then
             local InspectGuildFrame_Update_Origin = InspectGuildFrame_Update
             InspectGuildFrame_Update = function()
+
                 if InspectFrame.unit and GetGuildInfo(InspectFrame.unit) then
                     InspectGuildFrame_Update_Origin()
                 end
             end
+
             local function showUnitNameWithTitle(self)
                 local unit = self.unit;
                 if not unit then return end
+
                 if title then
                     InspectFrameTitleText:SetText("|cffff00ff" .. title .. "|r " .. GetUnitName(unit, true));
                 else
@@ -1670,28 +1838,34 @@ function U1:ADDON_LOADED(event, name)
                     local pvpname = UnitPVPName(unit)
                     if not pvpname then return end
                     pvpname = pvpname:gsub(" ", "")
+
                     if true or pvpname:find(name) == 1 then
                         pvpname = GetUnitName(unit, true) .. " " .. pvpname:gsub(name, "")
                     else
                         pvpname = pvpname:gsub(name, "") .. " " .. GetUnitName(unit, true)
                     end
+
                     InspectFrameTitleText:SetText(pvpname);
                 end
             end
+
             InspectFrame:HookScript("OnShow", showUnitNameWithTitle)
             InspectFrame:HookScript("OnEvent", function(self, event, unit, arg1) if event == "UNIT_NAME_UPDATE" and arg1 == self.unit then showUnitNameWithTitle(self) end end)
         end
 
         local info = U1GetAddonInfo(name)
+
         if info then
             if info.loadConfirm then U1Message(format(LOCALE_zhCN and "插件|cffff7f7f%s(%s)|r%s" or "插件|cffff7f7f%s(%s)|r%s", info.title, info.name, info.loadConfirm)) end
             if info.runBeforeLoad then info.runBeforeLoad(info, name) info.runBeforeLoad = nil end
+
             if not U1.variableLoaded and not U1.playerLogin and info.load == "NORMAL" then
                 tinsert(loadedNormalAddons, name);
             end
 
             CoreFireEvent("CURRENT_ADDONS_UPDATED")
             CoreFireEvent("ADDON_SELECTED", U1GetSelectedAddon())
+
             if U1IsInitComplete() then
                 RunOnNextFrameKey("U1MMB_CheckMinimapChildren", CoreCall)
                 CoreFireEvent("SOME_ADDONS_LOADED")
@@ -1700,7 +1874,6 @@ function U1:ADDON_LOADED(event, name)
     end
 
     processAceDBs();
-
 end
 
 local function EnableOrLoad(name, info, realDeps, realOpts, loaded)
@@ -1709,8 +1882,8 @@ local function EnableOrLoad(name, info, realDeps, realOpts, loaded)
     if info.dummy or not info.installed then return end
     if C_AddOns.IsAddOnLoaded(name) or loaded[name] then return end
     if loaded[name] then return end
-
     loaded[name] = true
+
     if realDeps and tContains(realDeps, name) or realOpts and tContains(realOpts, name) then
         EnableOrLoadDependencies(name, info, loaded)
         U1EnableAddOn(name)
@@ -1720,6 +1893,7 @@ local function EnableOrLoad(name, info, realDeps, realOpts, loaded)
 end
 
 function EnableOrLoadDependencies(name, info, loaded)
+
     if info.parent then
         EnableOrLoad(info.parent, U1GetAddonInfo(info.parent), info.realDeps, info.realOptDeps, loaded)
     end
@@ -1736,6 +1910,7 @@ function EnableOrLoadDependencies(name, info, loaded)
 end
 
 function U1:VARIABLES_LOADED(calledFromLogin)
+
     if calledFromLogin~=1 then
         if not U1.playerLogin then
             loadNormalCfgs(1, nil, nil);
@@ -1745,32 +1920,36 @@ function U1:VARIABLES_LOADED(calledFromLogin)
     end
 
     if U1.variableLoaded then return end
-
     U1.variableLoaded = true
 
     if U1DBG.first_run then
         local deep
+
         function deep(cfg)
+
             if cfg.defaultFirstRun ~= nil then
                 if type(cfg.defaultFirstRun) == "function" then
                     cfg.defaultFirstRun = cfg.defaultFirstRun()
                 end
+
                 U1CfgCallBack(cfg, cfg.defaultFirstRun, false)
                 if false then U1Message("U1DBG.first_run " .. cfg.text .. " " .. cfg._path .. "," .. cfg.defaultFirstRun) end
             end
+
             for _, sub in ipairs(cfg) do deep(sub) end
         end
+
         for _, addon in U1IterateAllAddons() do
             for _, cfg in ipairs(addon) do
                 deep(cfg)
             end
         end
+
         U1DBG.first_run = nil
     end
 
     for _, v in ipairs(addonsToEnable) do U1EnableAddOn(v) end
     wipe(addonsToEnable);
-
 end
 
 local loadTimer, loadSpeed, loadCount = nil, 10, 0
@@ -1786,6 +1965,7 @@ local function loadAddon()
             U1Message(format(L["延迟加载 - 还有 |cff00ff00%d|r 个插件将在战斗结束后加载。"], #addonToLoad))
             needSecureLoadAnnounced = true;
         end
+
         return
     else
         if needSecureLoadAnnounced and not secureLoadAnnounced then
@@ -1796,6 +1976,7 @@ local function loadAddon()
 
     local curr = u1debugprofilestop()
     local used = curr - startMillis
+
     if used < loadCount / loadSpeed * 1000 then
         return
     end
@@ -1807,6 +1988,7 @@ local function loadAddon()
         end
 
         local name = tremove(addonToLoad, 1);
+
         if(not C_AddOns.IsAddOnLoaded(name)) then
             local info = U1GetAddonInfo(name)
 
@@ -1816,26 +1998,29 @@ local function loadAddon()
             end
 
             local loaded, reason, duration
+
             if info.bundleSim then
                 loaded, reason, duration = U1ToggleAddon(name, true, "noset", false, false)
             else
                 loaded, reason, duration = U1LoadAddOn(name)
             end
+
             if loaded then loadCount = loadCount + 1 end
             U1OutputAddonLoaded(name, loaded, reason, duration);
         end
-
     else
         if #addonToLoad==0 and not initComplete then
             RunOnNextFrame(function()
                 U1Message(L["全部插件加载完毕。"] .. (U1DBG.lastReloadTime and format(LOCALE_zhCN and "本次重载用时%.1f秒。" or "本次重载用时%.1f秒。", GetTime() - U1DBG.lastReloadTime) or "") .. U1.get_timestamp())
             end)
+
             initComplete = true;
             db.enteredWorld = true;
             CoreFireEvent("INIT_COMPLETED")
             C_AddOns.SaveAddOns()
             wipe(loadedNormalAddons);
         end
+
         CoreCancelTimer(loadTimer)
     end
 
@@ -1851,61 +2036,66 @@ function U1:PLAYER_ENTERING_WORLD(event)
             tinsert(addonToLoad, name);
         end
     end
+
     table.sort(addonToLoad)
-
     if DEBUG_MODE then U1Message(L["进入世界"] .. U1.get_timestamp()) end
-
     loadSpeed = U1DB.loadSpeed2 or U1DB.loadSpeed or 20
     U1DB.loadSpeed2 = nil
     if loadSpeed < 5 then loadSpeed = 5 elseif loadSpeed > 100 then loadSpeed = 100 end
-
     startMillis = u1debugprofilestop()
     loadTimer = CoreScheduleTimer(true, 0.01, loadAddon);
-
     f:UnregisterEvent("PLAYER_ENTERING_WORLD") U1.PLAYER_ENTERING_WORLD = nil;
 end
 
 local function deepSave(cfg)
+
     if(cfg.var and cfg.getvalue)then
         local success, value = pcall(cfg.getvalue);
+
         if success then
             U1SaveDBValue(cfg, value);
         end
     end
+
     if(#cfg > 0)then
         for _,v in ipairs(cfg) do
             deepSave(v);
         end
     end
 end
-
 do
     function U1FramePosGet(name)
         U1DB.frames = U1DB.frames or {};
         U1DB.frames[name] = U1DB.frames[name] or {};
+
         return U1DB.frames[name];
     end
+
     local hookStopMovingOrSizing = function(self)
         local name = self:GetName();
         local pos = U1FramePosGet(name);
         local scale = 1
         pos[1], pos[2], pos[3], pos[4] = self:GetLeft()*scale, self:GetTop()*scale, self:GetWidth(), self:GetHeight()
-
         pos[6], pos[7], pos[8], pos[9], pos[10] = nil, nil, nil, nil, nil
+
         if self:GetNumPoints()==1 then
             local anchor = select(2, self:GetPoint())
+
             if anchor and anchor~=UIParent and anchor.GetName and anchor:GetName() then
                 pos[6], pos[7], pos[8], pos[9], pos[10] = self:GetPoint()
                 pos[7] = pos[7]:GetName();
             end
         end
     end
+
     function U1FramePosReg(name)
         local f = _G[name]
+
         if f then
             hooksecurefunc(f, "StopMovingOrSizing", hookStopMovingOrSizing);
         end
     end
+
     function U1FramePosRestore(name)
         local pos = U1FramePosGet(name);
 
@@ -1913,18 +2103,23 @@ do
             table.foreach(defaultDB.frames[name],function(i,v)
                 pos[i] = v
             end)
+
             pos.integrated = true
         end
 
         local frm = _G[name]
+
         if frm and pos and #pos > 1 then
             if frm:IsResizable() then
                 frm:SetSize(pos[3],pos[4]);
             end
+
             frm:ClearAllPoints();
+
             if not pos[7] or not _G[pos[7]] then
                 local scale = 1
                 frm:SetPoint("TOPLEFT", "UIParent", "BOTTOMLEFT", pos[1]/scale, pos[2]/scale);
+
                 if frm:IsMovable() then
                     frm:StartMoving();
                     frm:StopMovingOrSizing();
@@ -1937,9 +2132,11 @@ do
 end
 
 function U1:PLAYER_LOGOUT(event)
+
     if(not self.PROFILE_CHANGED) then
         for addon, info in U1IterateAllAddons() do
             local page = U1GetPage(addon)
+
             if(page and C_AddOns.IsAddOnLoaded(addon)) then
                 for _, cfg in ipairs(page) do
                     pcall(deepSave, cfg)
@@ -1964,6 +2161,7 @@ U1Initialize();
 function U1IsAddonCombatLockdown(name)
     do return end
     local lockdown = InCombatLockdown()
+
     if lockdown then
         if name==nil then return 1 end
         local info = U1GetAddonInfo(name)
@@ -1977,6 +2175,7 @@ function CoreIOF_OTC(arg)
 end
 
 local function U1FindCategoryMatchingCategoryID(categoryName, category)
+
 	if category:GetName() == categoryName then
 		return category
 	end
@@ -1984,6 +2183,7 @@ local function U1FindCategoryMatchingCategoryID(categoryName, category)
 	if category.subcategories then
 		for index, subcategory in ipairs(category.subcategories) do
 			local foundCategory = U1FindCategoryMatchingCategoryID(categoryName, subcategory)
+
 			if foundCategory then
 				return foundCategory
 			end
@@ -1992,37 +2192,48 @@ local function U1FindCategoryMatchingCategoryID(categoryName, category)
 
 	return nil;
 end
+
 function U1GetSettingCategoryByName(categoryName)
 	local categoryList = SettingsPanel:GetCategoryList()
+
 	for _, tbl in ipairs(categoryList.groups) do
 		for _, category in ipairs(tbl.categories) do
 			local foundCategory = securecallfunction(U1FindCategoryMatchingCategoryID, categoryName, category)
+
 			if foundCategory then
 				return foundCategory
 			end
 		end
 	end
+
 	return nil
 end
 
 function U1GetSettingCategoryIDByName(categoryName)
 	local category = U1GetSettingCategoryByName(categoryName)
+
 	if category then
 		local id = category:GetID()
+
 		if type(id) == "string" then
 			return category
 		end
+
 		return id
 	end
+
 	return nil
 end
 
 local origSettingsOpenToCategory = Settings.OpenToCategory
 Settings.OpenToCategory = function(categoryID)
+
 	if type(categoryID) == "table" and categoryID.GetID then
 		SettingsPanel:Open()
 		SettingsPanel:SelectCategory(categoryID)
+
 		return
 	end
+
 	origSettingsOpenToCategory(categoryID)
 end

@@ -1,18 +1,19 @@
 ﻿local addon = WhisperPop
 local L = addon.L
-
 local GRAY_NONE = "|cff9d9d9d"..NONE.."|r"
-
 local plugin
 local ticker
 local lastUnreadDisplayName
 local registered
 
 local function RegisterBroker()
+
 	if registered then
 		return true
 	end
+
 	local LDB = LibStub and LibStub("LibDataBroker-1.1", true)
+
 	if not LDB then
 		return false
 	end
@@ -25,6 +26,7 @@ local function RegisterBroker()
 		text		= GRAY_NONE,
 		OnClick 	= function() addon:ToggleFrame() end
 	})
+
 	if not plugin then
 		return false
 	end
@@ -34,6 +36,7 @@ local function RegisterBroker()
 
 	function ticker:OnTick()
 		self.hidden = not self.hidden
+
 		if self.hidden then
 			plugin.icon = ""
 		else
@@ -48,9 +51,11 @@ local function RegisterBroker()
 
 	addon:RegisterEventCallback("OnListUpdate", function()
 		local newName = addon:GetNewMessage()
+
 		if newName and newName == lastUnreadDisplayName then
 			return
 		end
+
 		plugin.displayName = newName and "|cff00ff00"..newName.."|r" or GRAY_NONE
 		plugin.text = plugin.displayName
 

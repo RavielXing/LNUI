@@ -1,14 +1,10 @@
-
 local _, addon = ...
 if addon.IS_RETAIL then return end;
-
 local API = addon.API;
 local L = addon.L;
 local CallbackRegistry = addon.CallbackRegistry;
 local GetUnitIDGeneral = API.GetUnitIDGeneral;
-
 local IMPORTANT_CAST_TIME = 1000;
-
 local IsInInstance = IsInInstance;
 local UnitExists = UnitExists;
 local UnitIsBossMob = UnitIsBossMob;
@@ -18,16 +14,17 @@ local DoesSpellExist = C_Spell.DoesSpellExist;
 local tsort = table.sort;
 local pairs = pairs;
 local ipairs = ipairs;
-
 local CURRENT_UID = nil;
 local TOOLTIP_SPELL_ID = true;
 
 local function GetUnitCastingSpellID(unit)
 	local _, spellID;
 	_, _, _, _, _, _, _, _, spellID = UnitCastingInfo(unit);
+
 	if not spellID then
 		_, _, _, _, _, _, _, spellID = UnitChannelInfo(unit);
 	end
+
 	return spellID
 end
 
@@ -37,10 +34,12 @@ do
 	SpellDatabase.sessionData = {};
 
 	function SpellDatabase:AddSpell(uid, spellID)
+
 		if uid and spellID then
 			if (not self.sessionData[uid]) then
 				self:LoadSessionData(uid);
 			end
+
 			self.sessionData[uid][spellID] = true;
 		end
 	end
@@ -48,10 +47,11 @@ do
 	function SpellDatabase:GetSpell(uid)
 		local spells;
 		local n = 0;
-
 		local sessionData = self.sessionData[uid];
+
 		if sessionData then
 			spells = {};
+
 			for spellID in pairs(sessionData) do
 				if DoesSpellExist(spellID) then
 					n = n + 1;
@@ -64,10 +64,10 @@ do
 			if not spells then
 				spells = {};
 			end
+
 			for _, spellID in ipairs(self.allData[uid]) do
 				if DoesSpellExist(spellID) then
 					if sessionData and sessionData[spellID] then
-
 					else
 						n = n + 1;
 						spells[n] = spellID;
@@ -78,11 +78,13 @@ do
 
 		if n > 0 then
 			tsort(spells);
+
 			return spells
 		end
 	end
 
 	function SpellDatabase:LoadSessionData(uid)
+
 		if self.allData[uid] then
 			if not self.sessionData[uid] then
 				self.sessionData[uid] = {};
@@ -97,21 +99,26 @@ do
 	end
 
 	function SpellDatabase:LoadDatabase()
+
 		if PlumberStorage and not PlumberStorage.CreatureSpells then
 			PlumberStorage.CreatureSpells = {};
 		end
+
 		self.allData = PlumberStorage and PlumberStorage.CreatureSpells or {};
 	end
 
 	function SpellDatabase:SaveDatabase()
+
 		if self.sessionData and self.allData then
 			for uid, v in pairs(self.sessionData) do
 				local spells = {};
 				local n = 0;
+
 				for spellID in pairs(v) do
 					n = n + 1;
 					spells[n] = spellID;
 				end
+
 				self.allData[uid] = spells;
 			end
 		end
@@ -124,15 +131,17 @@ do
 		"UNIT_SPELLCAST_CHANNEL_START",
 		"UNIT_SPELLCAST_START",
 		"UNIT_SPELLCAST_SUCCEEDED",
-
 	};
 
 	function EL:OnEvent(event, ...)
+
 		if event == "PLAYER_TARGET_CHANGED" then
 			if UnitExists("target") and (self.inInOpenWorld or (not UnitIsBossMob("target"))) then
 				CURRENT_UID = GetUnitIDGeneral("target");
+
 				if CURRENT_UID then
 					local spellID = GetUnitCastingSpellID("target");
+
 					if spellID then
 						SpellDatabase:AddSpell(CURRENT_UID, spellID);
 					end
@@ -165,30 +174,27 @@ do
 		self:RegisterEvent("PLAYER_LOGOUT");
 		self:RegisterEvent("PLAYER_ENTERING_WORLD");
 		self:RegisterEvent("ZONE_CHANGED_NEW_AREA");
-
 		self:SetScript("OnEvent", self.OnEvent);
-
 		self:UpdateInInstance();
 		self:OnEvent("PLAYER_TARGET_CHANGED");
 	end
 
 	function EL:UnlistenEvents()
+
 		for _, event in ipairs(SpellEvents) do
 			self:UnregisterEvent(event);
 		end
+
 		self:UnregisterEvent("PLAYER_TARGET_CHANGED");
 		self:UnregisterEvent("PLAYER_ENTERING_WORLD");
 		self:UnregisterEvent("ZONE_CHANGED_NEW_AREA");
-
 	end
 
 	function EL:ProcessSpellcast(unitTarget, castGUID, spellID)
-
 		SpellDatabase:AddSpell(CURRENT_UID, spellID);
 	end
 
 	function EL:ProcessSpellChannel(unitTarget, castGUID, spellID)
-
 		SpellDatabase:AddSpell(CURRENT_UID, spellID);
 	end
 
@@ -197,6 +203,7 @@ do
 		if (not spellID) or (endTimeMS - startTimeMS < IMPORTANT_CAST_TIME) then
 			return
 		end
+
 		return true
 	end
 
@@ -208,6 +215,7 @@ end
 local SpellBarOverlayMixin = {};
 do
 	function SpellBarOverlayMixin:OnEvent(event, ...)
+
 		if self:IsMouseMotionFocus() then
 			self:OnEnter();
 		end
@@ -216,7 +224,6 @@ do
 	function SpellBarOverlayMixin:OnEnter()
 		local unit = self:GetParent().unit;
 		if not unit then return end;
-
 		local spellID = GetUnitCastingSpellID(unit);
 
 		if spellID then
@@ -256,6 +263,7 @@ do
 end
 
 local function AttachFrameToCastingBar(bar, overlay)
+
 	if not bar then
 		return false
 	end
@@ -273,11 +281,11 @@ local function AttachFrameToCastingBar(bar, overlay)
 	end
 
 	if bar.Icon and false then
-
 		f:SetPoint("TOPLEFT", bar.Icon, "TOPLEFT", 0, 0);
 	else
 		f:SetPoint("TOPLEFT", bar, "TOPLEFT", 0, 0);
 	end
+
 	f:SetPoint("BOTTOMRIGHT", bar, "BOTTOMRIGHT", 0, 0);
 
 	return f
@@ -287,13 +295,13 @@ local ModifyUnitPopupMenu;
 do
 	local GetSpellTexture = C_Spell.GetSpellTexture;
 	local GetSpellName = C_Spell.GetSpellName;
-
 	local ICON_TEXT_GAP = 6;
 	local UNIT_MENU_ENABLED = false;
 	local MENU_MODIFIED = false;
 
 	local function GetSpellNameForButton(spellID)
 		local spellName = GetSpellName(spellID);
+
 		if spellName and spellName ~= "" then
 			return spellName, true
 		else
@@ -322,35 +330,31 @@ do
 			if Menu and Menu.ModifyMenu then
 				Menu.ModifyMenu("MENU_UNIT_TARGET", function(owner, rootDescription, contextData)
 					if not UNIT_MENU_ENABLED then return end;
-
 					local uid = GetUnitIDGeneral("target");
 					local spells = uid and SpellDatabase:GetSpell(uid);
 
 					if spells then
 						rootDescription:CreateDivider();
-
 						local submenu = rootDescription:CreateButton(L["Abilities"]);
 
 						for _, spellID in ipairs(spells) do
 							local buttonDescription = submenu:CreateButton(spellID);
-
 							buttonDescription:AddInitializer(function(button, description, menu)
 								local leftTexture = button:AttachTexture();
 								leftTexture:SetPoint("LEFT");
 								leftTexture:SetTexture(GetSpellTexture(spellID));
 								leftTexture:SetSize(16, 16);
 								leftTexture:SetTexCoord(0.0625, 0.9375, 0.0625, 0.9375);
-
 								local fontString = button.fontString;
 								fontString:ClearAllPoints();
 								fontString:SetPoint("LEFT", leftTexture, "RIGHT", ICON_TEXT_GAP, 0);
 								fontString:SetTextColor(1, 1, 1);
-
 								local name, loaded = GetSpellNameForButton(spellID);
 								fontString:SetText(name);
 
 								if not loaded then
 									CallbackRegistry:LoadSpell(spellID, function(id)
+
 										if button:IsVisible() and spellID == id then
 											name = GetSpellNameForButton(spellID);
 											fontString:SetText(name);
@@ -361,8 +365,8 @@ do
 
 								local width = fontString:GetUnboundedStringWidth() + leftTexture:GetWidth() + ICON_TEXT_GAP;
 								local height = 20;
-
 								button:SetScript("OnClick", function(_button, buttonName)
+
 									if buttonName == "LeftButton" and IsModifiedClick("CHATLINK") and (not InCombatLockdown()) then
 										local link = C_Spell.GetSpellLink(spellID);
 										ChatEdit_InsertLink(link);
@@ -373,14 +377,13 @@ do
 							end);
 
 							buttonDescription:SetResponder(SubmenuButtonResponder);
-
 							buttonDescription:SetOnEnter(function(f)
 								local tooltip = GameTooltip;
 								tooltip:Hide();
 								tooltip:SetOwner(f, "ANCHOR_NONE");
 								tooltip:SetPoint("RIGHT", f, "LEFT", -8, 0);
-
 								local tooltipPostCall;
+
 								if TOOLTIP_SPELL_ID then
 									function tooltipPostCall()
 										local icon = GetSpellTexture(spellID) or 0;
@@ -401,27 +404,26 @@ do
 				end);
 			end
 		else
-
 		end
 	end
 end
 
 local AttachedBars = {
-
 	TargetFrameSpellBar = {unit = "target"},
 	FocusFrameSpellBar = {unit = "focus"},
-
 	ElvUF_Target_CastBar = {unit = "target"},
 	ElvUF_Focus_CastBar = {unit = "focus"},
 };
 
 local function EnableModule(state)
+
 	if state then
 		SpellDatabase:LoadDatabase();
-
 		local bar;
+
 		for name, data in pairs(AttachedBars) do
 			bar = _G[name];
+
 			if bar then
 				if not data.overlay then
 					AttachedBars[name].overlay = AttachFrameToCastingBar(bar);
@@ -445,7 +447,6 @@ local function EnableModule(state)
 	ModifyUnitPopupMenu(state);
 	TOOLTIP_SPELL_ID = PlumberDB and PlumberDB.SpellcastingInfoSpellID ~= false;
 end
-
 do
 	local moduleData = {
 		name = L["ModuleName SpellcastingInfo"],
@@ -459,6 +460,5 @@ do
 			"UnitFrame",
 		},
 	};
-
 	addon.ControlCenter:AddModule(moduleData);
 end

@@ -1,14 +1,12 @@
 local _, MDT = ...
 local UI = MDT.UI
 local Theme, Fonts = UI.Theme, UI.Fonts
-
 local LABEL_HEIGHT = 14
-
 local TRACK_HEIGHT = 10
 local THUMB_WIDTH, THUMB_HEIGHT = 6, 14
 local NATURAL_WIDTH = 160
-
 local Methods = {}
+
 function Methods:GetValue() return self.kitProps.value end
 
 local function formatValue(self, value)
@@ -16,6 +14,7 @@ local function formatValue(self, value)
   if type(format) == "function" then return format(value) end
   if type(format) == "string" then return string.format(format, value) end
   if value == math.floor(value) then return tostring(value) end
+
   return string.format("%.2f", value)
 end
 
@@ -34,6 +33,7 @@ local function snap(self, value)
   value = math.min(self.kitProps.max, min + math.floor((value - min) / step + 0.5) * step)
   local decimals = 0
   while step * 10 ^ decimals ~= math.floor(step * 10 ^ decimals) and decimals < 6 do decimals = decimals + 1 end
+
   return tonumber(string.format("%."..decimals.."f", value))
 end
 
@@ -83,7 +83,6 @@ UI.Define({
     self.kitValueText:SetPoint("TOPRIGHT", self, "TOPRIGHT", 0, 0)
     self.kitValueText:SetHeight(LABEL_HEIGHT)
     self.kitValueText:SetJustifyH("RIGHT")
-
     self.kitSlider = CreateFrame("Slider", nil, self)
     self.kitSlider:SetOrientation("HORIZONTAL")
     self.kitSlider:SetPoint("BOTTOMLEFT", self, "BOTTOMLEFT", 0, (THUMB_HEIGHT - TRACK_HEIGHT) / 2)
@@ -100,7 +99,6 @@ UI.Define({
     thumb:SetSize(THUMB_WIDTH, THUMB_HEIGHT)
     self.kitSlider:SetThumbTexture(thumb)
     self.kitThumbTexture = thumb
-
     UI.Script(self.kitSlider, "OnValueChanged", function(slider, value, userInput)
       if self.kitSettingValue then return end
       value = snap(self, value)
@@ -109,15 +107,19 @@ UI.Define({
       repaint(self)
       if userInput then self:Emit("onChange", value, self) end
     end)
+
     UI.Script(self.kitSlider, "OnMouseUp", function()
       if self.kitProps.disabled then return end
       self:Emit("onCommit", self.kitProps.value, self)
     end)
+
     self.kitRepaint = repaint
   end,
+
   Measure = function(self, availW)
     local height = THUMB_HEIGHT
     if self.kitProps.label then height = height + LABEL_HEIGHT + Theme.Space("xs") end
+
     return self.kitProps.width or math.min(availW, NATURAL_WIDTH), height
   end,
 })

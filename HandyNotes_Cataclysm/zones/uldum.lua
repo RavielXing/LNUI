@@ -1,19 +1,13 @@
-
 local ADDON_NAME, ns = ...
 local L = ns.locale
 local Map = ns.Map
-
 local Rare = ns.node.Rare
 local RareElite = ns.node.RareElite
 local Safari = ns.node.Safari
-
 local Achievement = ns.reward.Achievement
 local Transmog = ns.reward.Transmog
-
 local POI = ns.poi.POI
-
 local map = Map({id = 249, settings = true})
-
 map.nodes[38206028] = RareElite({
     id = 50063,
     rewards = {
@@ -36,23 +30,19 @@ map.nodes[38206028] = RareElite({
         Transmog({item = 67150, slot = L['mail']})
     }
 })
-
 map.nodes[45054255] = Rare({
     id = 50065,
     rewards = {Transmog({item = 67243, slot = L['2h_mace']})}
 })
-
 local Cyrus = Rare({
     id = 50064,
     fgroup = 'cyrus',
     rewards = {Transmog({item = 67242, slot = L['mail']})}
 })
-
 map.nodes[58406160] = Cyrus
 map.nodes[66606800] = Cyrus
 map.nodes[70807420] = Cyrus
 map.nodes[58008260] = Cyrus
-
 map.nodes[46401380] = Safari.DesertSpider({
     pois = {
         POI({
@@ -66,11 +56,9 @@ map.nodes[46401380] = Safari.DesertSpider({
         })
     }
 })
-
 map.nodes[67803280] = Safari.DungBeetle({
     pois = {POI({48402100, 67001700, 67803280, 68803220, 69404880})}
 })
-
 map.nodes[59006440] = Safari.EmeraldBoa({
     pois = {
         POI({
@@ -86,7 +74,6 @@ map.nodes[59006440] = Safari.EmeraldBoa({
         })
     }
 })
-
 map.nodes[70205800] = Safari.HornedLizard({
     pois = {
         POI({
@@ -114,7 +101,6 @@ map.nodes[70205800] = Safari.HornedLizard({
         })
     }
 })
-
 map.nodes[51402220] = Safari.LeopardScorpid({
     pois = {
         POI({
@@ -141,7 +127,6 @@ map.nodes[51402220] = Safari.LeopardScorpid({
         })
     }
 })
-
 map.nodes[58003300] = Safari.Locust({
     pois = {
         POI({
@@ -177,7 +162,6 @@ map.nodes[58003300] = Safari.Locust({
         })
     }
 })
-
 map.nodes[60808000] = Safari.MacFrog({
     pois = {
         POI({
@@ -217,7 +201,6 @@ map.nodes[60808000] = Safari.MacFrog({
         })
     }
 })
-
 map.nodes[46803360] = Safari.OasisMoth({
     pois = {
         POI({
@@ -242,7 +225,6 @@ map.nodes[46803360] = Safari.OasisMoth({
         })
     }
 })
-
 map.nodes[64401480] = Safari.Sidewinder({
     pois = {
         POI({
@@ -259,7 +241,6 @@ map.nodes[64401480] = Safari.Sidewinder({
         })
     }
 })
-
 map.nodes[45601740] = Safari.TolvirScarab({
     pois = {
         POI({
@@ -276,7 +257,6 @@ map.nodes[45601740] = Safari.TolvirScarab({
         })
     }
 })
-
 local Camel = ns.node.Collectible({
     id = 50409,
     icon = 454772,
@@ -286,7 +266,6 @@ local Camel = ns.node.Collectible({
         ns.reward.Title({id = 143, pattern = '{player}, {title}'})
     }
 })
-
 map.nodes[50503150] = Camel
 map.nodes[52202800] = Camel
 map.nodes[45201600] = Camel

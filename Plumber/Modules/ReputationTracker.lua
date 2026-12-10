@@ -1,35 +1,27 @@
-
 local _, addon = ...
-
 local InCombatLockdown = InCombatLockdown;
 local GetInstanceInfo = GetInstanceInfo;
 local GetFactionDataByID = C_Reputation.GetFactionDataByID;
 local IsMajorFaction = C_Reputation.IsMajorFaction;
 local GetFriendshipReputation = C_GossipInfo.GetFriendshipReputation;
-
 local EL = CreateFrame("Frame");
 EL.factionCache = {};
-
 EL.staticEvents = {
 	"FACTION_STANDING_CHANGED",
 	"PLAYER_ENTERING_BATTLEGROUND",
 	"PLAYER_ENTERING_WORLD",
 };
-
 EL.factionRemap = {
-
 	[2600] = {2601, 2605, 2607},
 };
-
 local MAJOR_FACTION_THRESHOLD = 2500;
 
 function EL:CacheDefaultReputations()
-
 	local factions = {
 		2601, 2605, 2607, 2669, 2673, 2677, 2675, 2671,
 	};
-
 	local majorFactions = C_MajorFactions.GetMajorFactionIDs();
+
 	if majorFactions then
 		for _, factionID in ipairs(majorFactions) do
 			table.insert(factions, factionID);
@@ -37,11 +29,13 @@ function EL:CacheDefaultReputations()
 	end
 
 	local watchedFactionData = C_Reputation.GetWatchedFactionData();
+
 	if watchedFactionData then
 		table.insert(factions, watchedFactionData.factionID);
 	end
 
 	local delvesFactionID = C_DelvesUI.GetDelvesFactionForSeason();
+
 	if delvesFactionID then
 		table.insert(factions, delvesFactionID);
 	end
@@ -53,8 +47,8 @@ end
 
 function EL:CalculateMajorFactionEffectiveStanding(factionID)
 	local data = C_MajorFactions.GetMajorFactionRenownInfo(factionID);
-	if data then
 
+	if data then
 		local value = data.renownLevel * MAJOR_FACTION_THRESHOLD + (data.renownReputationEarned or 0);
 
 		if C_MajorFactions.HasMaximumRenown(factionID) then
@@ -68,47 +62,55 @@ end
 
 function EL:TryAddParagonStanding(factionID, baseStanding)
 	if not baseStanding then return end;
+
 	if C_Reputation.IsFactionParagon(factionID) then
 		local extra = C_Reputation.GetFactionParagonInfo(factionID);
+
 		return baseStanding + extra;
 	end
+
 	return baseStanding
 end
 
 function EL:CacheMajorFaction(factionID)
+
 	if not self.factionCache[factionID] then
 		local data = C_MajorFactions.GetMajorFactionData(factionID);
+
 		if data then
 			local standing = self:CalculateMajorFactionEffectiveStanding(factionID);
+
 			if standing then
 				self.factionCache[factionID] = {
 					name = data.name,
 					standing = standing,
 					isMajorFaction = true,
 				};
-
 			end
 		end
 	end
 end
 
 function EL:CacheStandardFaction(factionID)
+
 	if not self.factionCache[factionID] then
 		local data = GetFactionDataByID(factionID);
+
 		if data then
 			local standing = self:TryAddParagonStanding(factionID, data.currentStanding);
 			self.factionCache[factionID] = {
 				name = data.name,
 				standing = standing,
 			};
-
 		end
 	end
 end
 
 function EL:CacheFriendshipFaction(factionID)
+
 	if not self.factionCache[factionID] then
 		local data = GetFriendshipReputation(factionID);
+
 		if data then
 			local standing = self:TryAddParagonStanding(factionID, data.standing);
 			self.factionCache[factionID] = {
@@ -116,17 +118,18 @@ function EL:CacheFriendshipFaction(factionID)
 				standing = standing,
 				isFriendship = true,
 			};
-
 		end
 	end
 end
 
 function EL:CacheFaction(factionID)
 	local isMajorFaction = IsMajorFaction(factionID);
+
 	if isMajorFaction then
 		self:CacheMajorFaction(factionID);
 	else
 		local data = GetFriendshipReputation(factionID);
+
 		if data and data.friendshipFactionID > 0 then
 			self:CacheFriendshipFaction(factionID);
 		else
@@ -136,6 +139,7 @@ function EL:CacheFaction(factionID)
 end
 
 function EL:OnEvent(event, ...)
+
 	if event == "FACTION_STANDING_CHANGED" then
 		self:SetFactionStanding(...);
 	elseif event == "PLAYER_REGEN_ENABLED" or event == "PLAYER_ENTERING_WORLD" or event == "PLAYER_ENTERING_BATTLEGROUND" then
@@ -144,8 +148,10 @@ function EL:OnEvent(event, ...)
 end
 
 function EL:SetFactionStanding(factionID, updatedStanding)
+
 	if not self.factionCache[factionID] then
 		self:CacheFaction(factionID);
+
 		return
 	end
 
@@ -156,21 +162,24 @@ function EL:SetFactionStanding(factionID, updatedStanding)
 	end
 
 	local info = self.factionCache[factionID];
+
 	if info then
 		if self.suppressed then
 			self.factionDirty[factionID] = true;
+
 			return
 		end
 
 		if InCombatLockdown() then
 			self.factionDirty[factionID] = true;
 			self:RegisterEvent("PLAYER_REGEN_ENABLED");
+
 			return
 		end
 
 		self.factionDirty[factionID] = nil;
-
 		local delta, newStanding;
+
 		if info.isMajorFaction then
 			newStanding = self:CalculateMajorFactionEffectiveStanding(factionID);
 		elseif info.isFriendship then
@@ -179,6 +188,7 @@ function EL:SetFactionStanding(factionID, updatedStanding)
 				updatedStanding = data and data.standing;
 				updatedStanding = self:TryAddParagonStanding(factionID, updatedStanding);
 			end
+
 			newStanding = updatedStanding;
 		else
 			if not updatedStanding then
@@ -186,14 +196,15 @@ function EL:SetFactionStanding(factionID, updatedStanding)
 				updatedStanding = data and data.currentStanding;
 				updatedStanding = self:TryAddParagonStanding(factionID, updatedStanding);
 			end
+
 			newStanding = updatedStanding;
 		end
 
 		if newStanding then
 			delta = newStanding - info.standing;
 			info.standing = newStanding;
-			if info.isMajorFaction and delta > MAJOR_FACTION_THRESHOLD then
 
+			if info.isMajorFaction and delta > MAJOR_FACTION_THRESHOLD then
 				delta = delta - MAJOR_FACTION_THRESHOLD;
 			end
 		end
@@ -211,13 +222,15 @@ end
 
 function EL:OnUpdate(elapsed)
 	self.t = self.t + elapsed;
+
 	if self.t > 1 then
 		self.t = 0;
 		self:SetScript("OnUpdate", nil);
-
 		local _, instanceType = GetInstanceInfo();
+
 		if instanceType == "arena" or instanceType == "pvp" then
 			self.suppressed = true;
+
 			return
 		else
 			self.suppressed = nil;
@@ -225,6 +238,7 @@ function EL:OnUpdate(elapsed)
 
 		if InCombatLockdown() then
 			self:RegisterEvent("PLAYER_REGEN_ENABLED");
+
 			return
 		else
 			self:UnregisterEvent("PLAYER_REGEN_ENABLED");
@@ -239,6 +253,7 @@ end
 
 function EL:RequestCacheReputations()
 	C_Timer.After(1, function()
+
 		if self.enabled then
 			self:CacheDefaultReputations();
 		end
@@ -246,10 +261,12 @@ function EL:RequestCacheReputations()
 end
 
 function EL:EnableModule()
+
 	if not self.enabled then
 		self.enabled = true;
 		self.factionCache = {};
 		self.factionDirty = {};
+
 		if C_EventUtils.IsEventValid("FACTION_STANDING_CHANGED") then
 			self:RequestCacheReputations();
 			self:RequestUpdate();
@@ -260,8 +277,10 @@ function EL:EnableModule()
 end
 
 function EL:DisableModule()
+
 	if self.enabled then
 		self.enabled = nil;
+
 		if C_EventUtils.IsEventValid("FACTION_STANDING_CHANGED") then
 			addon.API.UnregisterFrameForEvents(self, self.staticEvents);
 			self:UnregisterEvent("PLAYER_REGEN_ENABLED");
@@ -272,6 +291,7 @@ function EL:DisableModule()
 end
 
 addon.CallbackRegistry:RegisterCallback("SettingChanged.LootUI_ShowReputation", function(state)
+
 	if state then
 		EL:EnableModule();
 	else

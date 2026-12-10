@@ -4,6 +4,7 @@ ShadowUF.BlockTimers:Inject(Runes, "RUNE_TIMER")
 ShadowUF.DynamicBlocks:Inject(Runes)
 
 function Runes:OnEnable(frame)
+
 	if( not frame.runeBar ) then
 		frame.runeBar = CreateFrame("StatusBar", nil, frame)
 		frame.runeBar:SetMinMaxValues(0, 1)
@@ -35,8 +36,8 @@ end
 
 function Runes:OnLayoutApplied(frame)
 	if( not frame.visibility.runeBar ) then return end
-
 	local barWidth = (frame.runeBar:GetWidth() - 5) / 6
+
 	for id, rune in pairs(frame.runeBar.runes) do
 		if( ShadowUF.db.profile.units[frame.unitType].runeBar.background ) then
 			rune.background:Show()
@@ -49,7 +50,6 @@ function Runes:OnLayoutApplied(frame)
 		rune:SetStatusBarTexture(ShadowUF.Layout.mediaPath.statusbar)
 		rune:GetStatusBarTexture():SetHorizTile(false)
 		rune:SetWidth(barWidth)
-
 		local color = ShadowUF.db.profile.powerColors.RUNES
 		frame:SetBlockColor(rune, "runeBar", color.r, color.g, color.b)
 	end
@@ -71,15 +71,13 @@ local function runeMonitor(self, elapsed)
 	end
 end
 
--- Updates the timers on runes
 function Runes:UpdateUsable(frame, event, id, usable)
-	-- Update ALL runes to be safe.
+
 	for i = 1, 6 do
 		if( frame.runeBar.runes[i] ) then
 			local rune = frame.runeBar.runes[i]
 			local startTime, cooldown, cooled = GetRuneCooldown(i)
-			
-			-- If index is somehow secret or not ready, result might be nil
+
 			if( cooled ~= nil ) then
 				if( not cooled ) then
 					rune.endTime = startTime + cooldown

@@ -1,9 +1,7 @@
-
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local L = ns.locale
 local Map = ns.Map
-
 local Collectible = ns.node.Collectible
 local DisturbedEarth = ns.node.DisturbedEarth
 local PT = ns.node.ProfessionTreasures
@@ -11,11 +9,9 @@ local Rare = ns.node.Rare
 local RareElite = ns.node.RareElite
 local Treasure = ns.node.Treasure
 local Vendor = ns.node.Vendor
-
 local FlightMaster = ns.node.FlightMaster
 local LoreObject = ns.node.LoreObject
 local SkyridingGlyph = ns.node.SkyridingGlyph
-
 local Achievement = ns.reward.Achievement
 local Item = ns.reward.Item
 local Mount = ns.reward.Mount
@@ -25,14 +21,11 @@ local Transmog = ns.reward.Transmog
 local Reputation = ns.reward.Reputation
 local Section = ns.reward.Section
 local Spacer = ns.reward.Spacer
-
 local Circle = ns.poi.Circle
 local Entrance = ns.poi.Entrance
 local Path = ns.poi.Path
 local POI = ns.poi.POI
-
 local map = Map({id = 2214, settings = true})
-
 map.nodes[48431991] = Rare({
     id = 220265,
     quest = 81674,
@@ -44,7 +37,6 @@ map.nodes[48431991] = Rare({
         Transmog({item = 221238, slot = L['staff']})
     }
 })
-
 map.nodes[45396618] = Rare({
     id = 220274,
     quest = 80557,
@@ -57,7 +49,6 @@ map.nodes[45396618] = Rare({
         Transmog({item = 223340, slot = L['plate']})
     }
 })
-
 map.nodes[62072975] = Rare({
     id = 220276,
     quest = 80505,
@@ -70,7 +61,6 @@ map.nodes[62072975] = Rare({
         Transmog({item = 223361, slot = L['cloth']})
     }
 })
-
 map.nodes[37211692] = Rare({
     id = 220267,
     quest = 81562,
@@ -82,7 +72,6 @@ map.nodes[37211692] = Rare({
         Transmog({item = 221249, slot = L['1h_mace']})
     }
 })
-
 map.nodes[53743813] = Rare({
     id = 220266,
     quest = 81511,
@@ -92,7 +81,6 @@ map.nodes[53743813] = Rare({
         Transmog({item = 221226, slot = L['plate']})
     }
 })
-
 map.nodes[46834631] = Rare({
     id = 220269,
     quest = 80560,
@@ -105,7 +93,6 @@ map.nodes[46834631] = Rare({
         Transmog({item = 221254, slot = L['polearm']})
     }
 })
-
 map.nodes[62476887] = Rare({
     id = 220272,
     quest = 81566,
@@ -115,7 +102,6 @@ map.nodes[62476887] = Rare({
         Reputation({id = 2594, gain = 150, quest = 81566})
     }
 })
-
 map.nodes[62885265] = RareElite({
     id = 218393,
     quest = 80003,
@@ -129,7 +115,6 @@ map.nodes[62885265] = RareElite({
         Transmog({item = 221237, slot = L['offhand']})
     }
 })
-
 map.nodes[48840880] = Rare({
     id = 220286,
     quest = 80536,
@@ -149,7 +134,6 @@ map.nodes[48840880] = Rare({
         Transmog({item = 221254, slot = L['polearm']})
     }
 })
-
 map.nodes[61194950] = RareElite({
     id = 221199,
     quest = 81648,
@@ -162,7 +146,6 @@ map.nodes[61194950] = RareElite({
         Transmog({item = 221255, slot = L['dagger']})
     }
 })
-
 map.nodes[42904697] = Rare({
     id = 220287,
     quest = 81485,
@@ -175,7 +158,6 @@ map.nodes[42904697] = Rare({
         Transmog({item = 221253, slot = L['fist']})
     }
 })
-
 map.nodes[38613508] = Rare({
     id = 220275,
     quest = 80547,
@@ -188,7 +170,6 @@ map.nodes[38613508] = Rare({
         Transmog({item = 223352, slot = L['plate']})
     }
 })
-
 map.nodes[56727668] = RareElite({
     id = 220285,
     quest = 81633,
@@ -209,7 +190,6 @@ map.nodes[56727668] = RareElite({
         })
     }
 })
-
 map.nodes[52855473] = Rare({
     id = 220273,
     quest = 81563,
@@ -222,7 +202,6 @@ map.nodes[52855473] = Rare({
         Transmog({item = 223402, slot = L['plate']})
     }
 })
-
 map.nodes[62054622] = RareElite({
     id = 221217,
     quest = 81652,
@@ -241,7 +220,6 @@ map.nodes[62054622] = RareElite({
         })
     }
 })
-
 map.nodes[43461217] = Rare({
     id = 220271,
     quest = 80507,
@@ -254,7 +232,6 @@ map.nodes[43461217] = Rare({
         Transmog({item = 221255, slot = L['dagger']})
     }
 })
-
 map.nodes[67494630] = Rare({
     id = 220268,
     quest = 80574,
@@ -269,7 +246,6 @@ map.nodes[67494630] = Rare({
     },
     pois = {Entrance({68684447})}
 })
-
 map.nodes[47872657] = Rare({
     id = 220270,
     quest = 80506,
@@ -283,7 +259,6 @@ map.nodes[47872657] = Rare({
         Transmog({item = 221251, slot = L['2h_axe']})
     }
 })
-
 map.nodes[58926311] = Treasure({
     quest = 82230,
     rewards = {
@@ -291,7 +266,6 @@ map.nodes[58926311] = Treasure({
         Reputation({id = 2594, gain = 150, quest = 82230})
     }
 })
-
 map.nodes[41351745] = Treasure({
     quest = 82239,
     rewards = {
@@ -299,7 +273,6 @@ map.nodes[41351745] = Treasure({
         Reputation({id = 2594, gain = 150, quest = 82239})
     }
 })
-
 map.nodes[44094896] = Treasure({
     quest = 82820,
     rewards = {
@@ -308,7 +281,6 @@ map.nodes[44094896] = Treasure({
         Pet({item = 221548, id = 4536})
     }
 })
-
 map.nodes[44893163] = Treasure({
     quest = 82464,
     requires = {
@@ -329,7 +301,6 @@ map.nodes[44893163] = Treasure({
         POI({label = '{item:223881}', points = {54943800}})
     }
 })
-
 map.nodes[54856438] = Treasure({
     quest = 82819,
     location = L['in_building'],
@@ -340,7 +311,6 @@ map.nodes[54856438] = Treasure({
         Item({item = 220774, note = L['bag']})
     }
 })
-
 map.nodes[46325349] = Treasure({
     quest = 80485,
     requires = {
@@ -355,7 +325,6 @@ map.nodes[46325349] = Treasure({
     },
     pois = {Entrance({47905314})}
 })
-
 map.nodes[51231385] = Treasure({
     quest = 82235,
     note = L['in_small_cave'],
@@ -365,7 +334,6 @@ map.nodes[51231385] = Treasure({
     },
     pois = {Entrance({50521421})}
 })
-
 map.nodes[54773027] = Treasure({
     quest = 82818,
     rewards = {
@@ -374,7 +342,6 @@ map.nodes[54773027] = Treasure({
         Pet({item = 224439, id = 4470})
     }
 })
-
 map.nodes[62043341] = Treasure({
     quest = 83030,
     rewards = {
@@ -382,7 +349,6 @@ map.nodes[62043341] = Treasure({
         Reputation({id = 2594, gain = 150, quest = 83030})
     }
 })
-
 map.nodes[64703883] = Treasure({
     quest = 79308,
     note = L['in_small_cave'],
@@ -392,7 +358,6 @@ map.nodes[64703883] = Treasure({
     },
     pois = {Entrance({64554072})}
 })
-
 map.nodes[57423760] = ns.node.PetBattle({
     id = 223444,
     rewards = {
@@ -410,14 +375,12 @@ map.nodes[57423760] = ns.node.PetBattle({
         Achievement({id = 40165, criteria = 67175, oneline = true})
     }
 })
-
 map.nodes[62695808] = ns.node.PetBattle({
     id = 222535,
     rewards = {
         Achievement({id = 40153, criteria = 67132, oneline = true})
     }
 })
-
 map.nodes[38052415] = PT.Alchemy({quest = 83842, id = 226267})
 map.nodes[60806175] = PT.Alchemy({quest = 83843, id = 226268})
 map.nodes[43543316] = PT.Blacksmithing({quest = 83850, id = 226278})
@@ -444,43 +407,33 @@ map.nodes[44663286] = PT.Tailoring({
     pois = {Entrance({43543216})}
 })
 map.nodes[59996033] = PT.Tailoring({quest = 83925, id = 226351})
-
 map.nodes[59629482] = SkyridingGlyph({
     rewards = {Achievement({id = 40703, criteria = 69252})}
 })
-
 map.nodes[65303446] = SkyridingGlyph({
     rewards = {Achievement({id = 40703, criteria = 69249})}
 })
-
 map.nodes[44903155] = SkyridingGlyph({
     rewards = {Achievement({id = 40703, criteria = 69246})}
 })
-
 map.nodes[58736604] = SkyridingGlyph({
     rewards = {Achievement({id = 40703, criteria = 69253})}
 })
-
 map.nodes[44906644] = SkyridingGlyph({
     rewards = {Achievement({id = 40703, criteria = 69251})}
 })
-
 map.nodes[53133127] = SkyridingGlyph({
     rewards = {Achievement({id = 40703, criteria = 69248})}
 })
-
 map.nodes[52005608] = SkyridingGlyph({
     rewards = {Achievement({id = 40703, criteria = 69250})}
 })
-
 map.nodes[42781006] = SkyridingGlyph({
     rewards = {Achievement({id = 40703, criteria = 69247})}
 })
-
 map.nodes[42285175] = SkyridingGlyph({
     rewards = {Achievement({id = 40703, criteria = 69254})}
 })
-
 map.nodes[57356421] = Collectible({
     icon = 236316,
     label = '{achievement:40623}',
@@ -488,139 +441,111 @@ map.nodes[57356421] = Collectible({
     group = ns.groups.I_ONLY_NEED_ONE_TRIP,
     rewards = {Achievement({id = 40623})}
 })
-
 local BustedConsole = Class('BustedConsole', Collectible, {
     icon = 134067,
     group = ns.groups.NOT_SO_QUICK_FIX,
     note = L['not_so_quick_fix_note']
 })
-
 map.nodes[41144640] = BustedConsole({
     location = L['water_console_location'],
     rewards = {Achievement({id = 40473, criteria = 68658})}
 })
-
 map.nodes[54889339] = BustedConsole({
     location = L['abyssal_console_location'],
     rewards = {Achievement({id = 40473, criteria = 68659})}
 })
-
 map.nodes[59536115] = BustedConsole({
     location = L['taelloch_console_location'],
     rewards = {Achievement({id = 40473, criteria = 68660})}
 })
-
 map.nodes[64904879] = BustedConsole({
     rewards = {Achievement({id = 40473, criteria = 68661})}
 })
-
 map.nodes[52222253] = BustedConsole({
     location = L['lost_console_location'],
     rewards = {Achievement({id = 40473, criteria = 68662})}
 })
-
 map.nodes[42131411] = BustedConsole({
     rewards = {Achievement({id = 40473, criteria = 68663})}
 })
-
 local MachineSpeakerNote = Class('MachineSpeakerNote', Collectible, {
     icon = 1506451,
     group = ns.groups.NOTABLE_MACHINES,
     note = L['notable_machines_note']
 })
-
 map.nodes[41722881] = MachineSpeakerNote({
     location = L['fragment_I_location'],
     rewards = {Achievement({id = 40628, criteria = 68991})}
 })
-
 map.nodes[44772593] = MachineSpeakerNote({
     location = L['fragment_II_location'],
     rewards = {Achievement({id = 40628, criteria = 68992})}
 })
-
 map.nodes[46911448] = MachineSpeakerNote({
     location = L['fragment_III_location'],
     rewards = {Achievement({id = 40628, criteria = 68993})}
 })
-
 map.nodes[35732099] = MachineSpeakerNote({
     location = L['fragment_IV_location'],
     rewards = {Achievement({id = 40628, criteria = 68994})}
 })
-
 map.nodes[59535878] = MachineSpeakerNote({
     location = L['fragment_V_location'],
     rewards = {Achievement({id = 40628, criteria = 68995})}
 })
-
 map.nodes[60947955] = MachineSpeakerNote({
     location = L['fragment_VI_location'],
     rewards = {Achievement({id = 40628, criteria = 68996})}
 })
-
 local InertEarthen = Class('InertEarthen', Collectible, {
     icon = 5788303,
     group = ns.groups.ROCKED_TO_SLEEP,
     note = L['rocked_to_sleep_note']
 })
-
 map.nodes[44377065] = InertEarthen({
     location = L['alfritha_location'],
     rewards = {Achievement({id = 40504, criteria = 68690})}
 })
-
 map.nodes[58693635] = InertEarthen({
     location = L['attwogaz_location'],
     rewards = {Achievement({id = 40504, criteria = 68684})}
 })
-
 map.nodes[61268379] = InertEarthen({
     location = L['gundrig_location'],
     rewards = {Achievement({id = 40504, criteria = 68691})}
 })
-
 map.nodes[40191354] = InertEarthen({
     location = L['halthaz_location'],
     rewards = {Achievement({id = 40504, criteria = 68682})}
 })
-
 map.nodes[38994087] = InertEarthen({
     location = L['krattdaz_location'],
     rewards = {Achievement({id = 40504, criteria = 68685})}
 })
-
 map.nodes[55019369] = InertEarthen({
     location = L['merunth_location'],
     rewards = {Achievement({id = 40504, criteria = 68688})}
 })
-
 map.nodes[59915574] = InertEarthen({
     location = L['sathilga_location'],
     rewards = {Achievement({id = 40504, criteria = 68692})}
 })
-
 map.nodes[50883023] = InertEarthen({
     location = L['uisgaz_location'],
     rewards = {Achievement({id = 40504, criteria = 68686})}
 })
-
 map.nodes[45204902] = InertEarthen({
     location = L['varerko_location'],
     rewards = {Achievement({id = 40504, criteria = 68689})}
 })
-
 map.nodes[44423175] = InertEarthen({
     location = L['venedaz_location'],
     rewards = {Achievement({id = 40504, criteria = 68687})}
 })
-
 local GobblinWithGlublurp = Class('gobblin_with_glublurp', Collectible, {
     icon = 5763494,
     group = ns.groups.GOBBLIN_WITH_GLUBLURP
-
 })
-
 map.nodes[40155026] = GobblinWithGlublurp({
     id = 227132,
     rewards = {Achievement({id = 40614, criteria = 68929})},
@@ -634,35 +559,30 @@ map.nodes[40155026] = GobblinWithGlublurp({
         Path({color = 'Orange', Circle({origin = 53743351, radius = 1.25})})
     }
 })
-
 map.nodes[35151739] = LoreObject({
     rewards = {
         Achievement({id = 40762, criteria = 69374}),
         Reputation({id = 2594, gain = 250})
     }
 })
-
 map.nodes[60785614] = LoreObject({
     rewards = {
         Achievement({id = 40762, criteria = 69378}),
         Reputation({id = 2594, gain = 250})
     }
 })
-
 map.nodes[47317241] = LoreObject({
     rewards = {
         Achievement({id = 40762, criteria = 69376}),
         Reputation({id = 2594, gain = 250})
     }
 })
-
 map.nodes[67204240] = LoreObject({
     rewards = {
         Achievement({id = 40762, criteria = 69375}),
         Reputation({id = 2594, gain = 250})
     }
 })
-
 map.nodes[46055826] = LoreObject({
     note = L['in_small_cave'],
     rewards = {
@@ -670,7 +590,6 @@ map.nodes[46055826] = LoreObject({
         Reputation({id = 2594, gain = 250})
     }
 })
-
 local CritterLove = Class('CritterLove', Collectible, {
     group = ns.groups.CRITTER_LOVE,
     icon = 3459801,
@@ -704,7 +623,6 @@ map.nodes[50253473] = CritterLove(69805)
 map.nodes[62853878] = CritterLove(68749)
 map.nodes[55244592] = CritterLove(68750)
 map.nodes[38261437] = CritterLove(68751)
-
 map.nodes[43503529] = Vendor({
     id = 216164,
     note = L['gnawbles_ruby_vendor_note'],
@@ -714,7 +632,6 @@ map.nodes[43503529] = Vendor({
         Toy({item = 224643})
     }
 })
-
 local DisturbedEarth_coords = {
     42553076, 43293785, 45201113, 47661194, 48553193, 48831720, 49451070,
     50663031, 51412820, 51513637, 51603100, 51733943, 51736839, 52416361,
@@ -732,19 +649,15 @@ end
 map.nodes[42713337] = FlightMaster({
     rewards = {Achievement({id = 40430, criteria = 68190})}
 })
-
 map.nodes[54006405] = FlightMaster({
     rewards = {Achievement({id = 40430, criteria = 68184})}
 })
-
 map.nodes[57284793] = FlightMaster({
     rewards = {Achievement({id = 40430, criteria = 68191})}
 })
-
 map.nodes[60557808] = FlightMaster({
     rewards = {Achievement({id = 40430, criteria = 68183})}
 })
-
 local ReclamationMachinist = Class('ReclamationMachinist', Collectible, {
     label = '{npc:228056}',
     icon = 'peg_yw',
@@ -762,7 +675,6 @@ local ReclamationMachinist = Class('ReclamationMachinist', Collectible, {
         })
     }
 })
-
 map.nodes[59436298] = ReclamationMachinist()
 map.nodes[59866395] = ReclamationMachinist()
 map.nodes[62736425] = ReclamationMachinist()
@@ -770,6 +682,5 @@ map.nodes[60116487] = ReclamationMachinist({
     location = L['for_the_collective_location'],
     pois = {POI({60706448})}
 })
-
 map.nodes[39401070] = ns.node.WorldsoulMemory({areaPoiID = 7835})
 map.nodes[55187000] = ns.node.WorldsoulMemory({areaPoiID = 7836})

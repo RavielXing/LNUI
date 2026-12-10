@@ -1,15 +1,18 @@
 function CanIMogIt:IsItemToy(itemLink)
     local itemID = CanIMogIt:GetItemID(itemLink)
     if itemID == nil then return false end
+
     if C_ToyBox.GetToyInfo(itemID) then
         return true
     end
+
     return false
 end
 
 function CanIMogIt:PlayerKnowsToy(itemLink)
     local itemID = CanIMogIt:GetItemID(itemLink)
     if itemID == nil then return false end
+
     return PlayerHasToy(itemID)
 end
 
@@ -32,4 +35,5 @@ local function OnLearnedToy(event)
     if event ~= "NEW_TOY_ADDED" then return end
     CanIMogIt:ResetCache()
 end
+
 CanIMogIt.eventFrame:AddSmartEvent(OnLearnedToy, {"NEW_TOY_ADDED"})

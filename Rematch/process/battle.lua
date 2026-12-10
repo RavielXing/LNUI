@@ -3,10 +3,9 @@ local L = rematch.localization
 local C = rematch.constants
 local settings = rematch.settings
 rematch.battle = {}
-
 rematch.battle.NotesButton = CreateFrame("Button","RematchNotesMicroButton")
-
 rematch.events:Register(rematch.battle,"PLAYER_LOGIN",function(self)
+
     if C_AddOns.IsAddOnLoaded("Blizzard_PetBattleUI") then
         self:Setup()
     else
@@ -15,6 +14,7 @@ rematch.events:Register(rematch.battle,"PLAYER_LOGIN",function(self)
 end)
 
 function rematch.battle:ADDON_LOADED(addon)
+
     if addon=="Blizzard_PetBattleUI" then
         self:Setup()
         rematch.events:Unregister(self,"ADDON_LOADED")
@@ -32,12 +32,10 @@ function rematch.battle:Setup()
 
     rematch.cardManager:AddAnchorException(rematch.petCard,PetBattleFrame.ActiveAlly,"TOP",PetBattleFrame.ActiveAlly,"BOTTOM",0,16)
     rematch.cardManager:AddAnchorException(rematch.petCard,PetBattleFrame.ActiveEnemy,"TOP",PetBattleFrame.ActiveEnemy,"BOTTOM",0,16)
-
     rematch.events:Register(self,"PET_BATTLE_FINAL_ROUND",self.PET_BATTLE_FINAL_ROUND)
     rematch.events:Register(self,"PET_BATTLE_CLOSE",self.PET_BATTLE_CLOSE)
     rematch.events:Register(self,"REMATCH_NOTES_CHANGED",self.REMATCH_NOTES_CHANGED)
     rematch.events:Register(self,"REMATCH_TEAM_LOADED",self.REMATCH_NOTES_CHANGED)
-
     local notesButton = self.NotesButton
     notesButton:SetParent(PetBattleFrame.BottomFrame.MicroButtonFrame)
     notesButton:SetSize(32,40)
@@ -76,6 +74,7 @@ function rematch.battle.NotesButton:OnLeave()
 end
 
 function rematch.battle.NotesButton:OnMouseDown()
+
     if self:IsEnabled() then
         self.Background:SetPoint("CENTER",1,-1)
         self.Icon:SetPoint("CENTER",1,-1)
@@ -84,6 +83,7 @@ function rematch.battle.NotesButton:OnMouseDown()
 end
 
 function rematch.battle.NotesButton:OnMouseUp()
+
     if self:IsEnabled() then
         self.Background:SetPoint("CENTER")
         self.Icon:SetPoint("CENTER")
@@ -102,9 +102,11 @@ end
 
 function rematch.battle.NotesButton:Update()
     local teamID = rematch.settings.currentTeamID
+
     if rematch.savedTeams:IsUserTeam(teamID) then
         self.Icon:SetDesaturated(false)
         self.Icon:SetVertexColor(0.9,0.9,0.9,1)
+
         if rematch.savedTeams[teamID].notes then
             self.Icon:SetTexCoord(0,0.5,0,1)
             self.Highlight:SetTexCoord(0,0.5,0,1)
@@ -112,6 +114,7 @@ function rematch.battle.NotesButton:Update()
             self.Icon:SetTexCoord(0.5,1,0,1)
             self.Highlight:SetTexCoord(0.5,1,0,1)
         end
+
         self:Enable()
     else
         self.Icon:SetDesaturated(true)
@@ -123,6 +126,7 @@ function rematch.battle.NotesButton:Update()
 end
 
 function rematch.battle:GetUnitPetID(petOwner,petIndex)
+
     if petOwner==Enum.BattlePetOwner.Ally and petIndex and C_PetBattles.GetNumPets(Enum.BattlePetOwner.Ally)==3 then
         return (rematch.loadouts:GetLoadoutInfo(petIndex))
     elseif petIndex then
@@ -131,6 +135,7 @@ function rematch.battle:GetUnitPetID(petOwner,petIndex)
 end
 
 function rematch.battle:UnitOnEnter()
+
     if settings.PetCardInBattle then
         PetBattlePrimaryUnitTooltip:Hide()
         rematch.cardManager:OnEnter(rematch.petCard,self,rematch.battle:GetUnitPetID(self.petOwner,self.petIndex))
@@ -138,12 +143,14 @@ function rematch.battle:UnitOnEnter()
 end
 
 function rematch.battle:UnitOnLeave()
+
     if settings.PetCardInBattle then
         rematch.cardManager:OnLeave(rematch.petCard,self,rematch.battle:GetUnitPetID(self.petOwner,self.petIndex))
     end
 end
 
 function rematch.battle:UnitOnClick(button)
+
     if button~="RightButton" and settings.PetCardInBattle then
         rematch.cardManager:OnClick(rematch.petCard,self,rematch.battle:GetUnitPetID(self.petOwner,self.petIndex))
     end
@@ -154,16 +161,19 @@ function rematch.battle:PET_BATTLE_FINAL_ROUND(winner)
 end
 
 function rematch.battle:PET_BATTLE_CLOSE()
+
     if settings.ShowAfterBattle and not (self.wasInPVP and settings.ShowAfterPVEOnly) and not rematch.frame:IsVisible() then
         rematch.frame:Toggle(true)
         rematch.timer:Start(C.QUEUE_PROCESS_WAIT,rematch.frame.Update)
     end
+
     if rematch.notes:IsVisible() and not rematch.notes.Content.ScrollFrame.EditBox:HasFocus() and not settings.KeepNotesOnScreen then
         rematch.cardManager:HideCard(rematch.notes)
     end
 end
 
 function rematch.battle:REMATCH_NOTES_CHANGED()
+
     if PetBattleFrame and PetBattleFrame.BottomFrame.MicroButtonFrame:IsVisible() then
         self.NotesButton:Update()
     end

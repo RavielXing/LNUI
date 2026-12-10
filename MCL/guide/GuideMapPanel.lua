@@ -1,45 +1,24 @@
-
-
-
-
-
-
-
-
-
-
-
-
 local _, MCLcore = ...
 local L = MCLcore.L or {}
 local Guide = MCL_GUIDE
-
 Guide.MapPanel = Guide.MapPanel or {}
 local MapPanel = Guide.MapPanel
-
-
 local DISPLAY_MODE = "MCL_MountGuide"
 local MCL_ICON     = "Interface\\AddOns\\MCL\\mcl-logo-32"
-
-
 local f         = CreateFrame("Frame")   
-local panel     = nil                     
-local scrollBox = nil                     
-local tabButton = nil                     
+local panel     = nil
+local scrollBox = nil
+local tabButton = nil
 local refreshQueued = false
-
-
-local cardData          = nil   
-local cardView          = nil   
-local cardScrollBox     = nil   
+local cardData          = nil
+local cardView          = nil
+local cardScrollBox     = nil
 local cardNotesExpanded = false
-
-
-
 
 local function FormatGold(copperAmount)
     if not copperAmount or copperAmount <= 0 then return nil end
     local gold = math.floor(copperAmount / 10000)
+
     if gold >= 1000 then
         return string.format("%s,%03dg", math.floor(gold / 1000), gold % 1000)
     elseif gold >= 1 then
@@ -49,13 +28,12 @@ local function FormatGold(copperAmount)
     end
 end
 
-
-
-
 local function GetDetailText(data)
     local parts = {}
+
     if data.spellId and MCL_GUIDE_CURRENCY_DATA then
         local costData = MCL_GUIDE_CURRENCY_DATA[data.spellId]
+
         if costData then
             for _, entry in ipairs(costData) do
                 if entry.type == "gold" then
@@ -63,6 +41,7 @@ local function GetDetailText(data)
                     if gs then parts[#parts + 1] = gs end
                 elseif entry.type == "currency" and entry.id then
                     local info = C_CurrencyInfo.GetCurrencyInfo(entry.id)
+
                     if info and info.name then
                         local icon = info.iconFileID and ("|T" .. info.iconFileID .. ":12:12|t") or ""
                         local current = info.quantity or 0
@@ -74,57 +53,61 @@ local function GetDetailText(data)
             end
         end
     end
+
     if data.rep then
         local ri   = data.rep
         local name = ri.factionName or ""
         if ri.levelName then name = name .. " - " .. ri.levelName end
         if name ~= "" then parts[#parts + 1] = name end
     end
+
     if data.achievementId then
         local _, achName, _, achDone = GetAchievementInfo(data.achievementId)
+
         if achName then
             local status = achDone and "|cFF4CE04C Done|r" or ""
             parts[#parts + 1] = achName .. status
         end
     end
+
     if data.chance then
         parts[#parts + 1] = "1/" .. tostring(data.chance)
     end
+
     return table.concat(parts, "  |  ")
 end
 
-
-
-
 local function SafeSetVisible(frame, visible)
     if not frame then return end
+
     if frame == panel or frame == tabButton then
         frame._mclPendingVisible = visible and true or false
         frame:SetAlpha(visible and 1 or 0)
+
         return
     end
+
     if InCombatLockdown and InCombatLockdown() then
         frame._mclPendingVisible = visible and true or false
         frame:SetAlpha(visible and 1 or 0)
+
         return
     end
+
     if visible then frame:Show() else frame:Hide() end
 end
-
-
-
 
 local function EnsurePanel(parent)
     local targetParent = QuestMapFrame or parent
     if panel and panel:GetParent() ~= targetParent then panel:SetParent(targetParent) end
     if panel then return panel end
-
     panel = CreateFrame("Frame", "MCL_MapPanel", targetParent, "BackdropTemplate")
     if not InCombatLockdown() then panel:Hide() end
 
     local function anchorPanel()
         local ca = QuestMapFrame and QuestMapFrame.ContentsAnchor
         panel:ClearAllPoints()
+
         if ca and ca.GetWidth and ca:GetWidth() > 0 and ca:GetHeight() > 0 then
             panel:SetPoint("TOPLEFT",     ca, "TOPLEFT",     0, -29)
             panel:SetPoint("BOTTOMRIGHT", ca, "BOTTOMRIGHT", -22, 0)
@@ -143,25 +126,21 @@ local function EnsurePanel(parent)
     else
         panel:SetFrameStrata("HIGH")
     end
+
     panel:SetToplevel(true)
     panel:EnableMouse(true)
     panel:EnableMouseWheel(true)
     SafeSetVisible(panel, false)
-
-    
     local s = CreateFrame("ScrollFrame", "MCL_MapPanelScrollFrame", panel, "ScrollFrameTemplate")
     s:ClearAllPoints()
     s:SetPoint("TOPLEFT")
     s:SetPoint("BOTTOMRIGHT")
-
-    
     local bg = s:CreateTexture(nil, "BACKGROUND")
     if bg.SetAtlas then bg:SetAtlas("QuestLog-main-background", true) end
     bg:ClearAllPoints()
     bg:SetPoint("TOPLEFT",     s, "TOPLEFT",     3, -1)
     bg:SetPoint("BOTTOMRIGHT", s, "BOTTOMRIGHT", -3, 0)
 
-    
     if s.ScrollBar then
         s.ScrollBar:ClearAllPoints()
         s.ScrollBar:SetPoint("TOPLEFT",    s, "TOPRIGHT",    8,  2)
@@ -171,24 +150,17 @@ local function EnsurePanel(parent)
     local content = CreateFrame("Frame", "MCL_MapPanelScrollChild", s)
     content:SetSize(1, 1)
     s:SetScrollChild(content)
-
     panel.Content = content
     panel.Scroll  = s
-
-    
     local blocker = CreateFrame("Frame", nil, panel, "BackdropTemplate")
     blocker:SetAllPoints(s)
     blocker:EnableMouse(false)
     blocker:EnableMouseWheel(false)
     blocker:SetAlpha(0)
     panel.Blocker = blocker
-
-    
     local base = panel:GetFrameLevel() or 1
     s:SetFrameLevel(base + 1)
     content:SetFrameLevel(base + 2)
-
-    
     local bf = CreateFrame("Frame", nil, panel, "QuestLogBorderFrameTemplate")
     bf:ClearAllPoints()
     bf:SetPoint("TOPLEFT",     s, "TOPLEFT",     -3,  7)
@@ -197,18 +169,14 @@ local function EnsurePanel(parent)
     bf:SetFrameLevel((panel:GetFrameLevel() or 2) + 3)
     bf:EnableMouse(false)
     panel.BorderFrame = bf
-
-    
     local title = panel:CreateFontString(nil, "OVERLAY", "Game15Font_Shadow")
     title:SetPoint("BOTTOM", bf, "TOP", -1, 3)
     title:SetText(L["MCL Zone Mounts"])
     panel.Title = title
-
     scrollBox = content
     panel.displayMode = DISPLAY_MODE
-
-    
     s:HookScript("OnSizeChanged", function()
+
         if panel and panel:IsShown() then
             MapPanel:QueueRefresh()
         end
@@ -217,28 +185,24 @@ local function EnsurePanel(parent)
     return panel
 end
 
-
-
-
-
-
-
-
 local TAB_SPACING = -3
+
 local function RepositionMCLTab()
     if not tabButton then return end
     if not QuestMapFrame or not QuestMapFrame.TabButtons then return end
     local lastOther = nil
+
     for _, btn in ipairs(QuestMapFrame.TabButtons) do
         if btn ~= tabButton and (btn:IsShown() or (btn.GetAlpha and btn:GetAlpha() > 0)) then
             lastOther = btn
         end
     end
+
     tabButton:ClearAllPoints()
+
     if lastOther then
         tabButton:SetPoint("TOP", lastOther, "BOTTOM", 0, TAB_SPACING)
     else
-        
         tabButton:SetPoint("TOPRIGHT", QuestMapFrame, "TOPRIGHT", -6, -55)
     end
 end
@@ -246,19 +210,12 @@ end
 local function EnsureTab(parent)
     if tabButton and tabButton:GetParent() ~= parent then tabButton:SetParent(parent) end
     if tabButton then return tabButton end
-
     tabButton = CreateFrame("Button", "MCL_MapPanelTab", parent, "QuestLogTabButtonTemplate")
-    
-    
     tabButton:SetPoint("TOPRIGHT", parent, "TOPRIGHT", -6, -100)
-
-    
     tabButton.activeAtlas   = "questlog-tab-icon-maplegend"
     tabButton.inactiveAtlas = "questlog-tab-icon-maplegend-inactive"
     tabButton.tooltipText   = "MCL Zone Mounts"
     tabButton.displayMode   = DISPLAY_MODE
-
-    
     if tabButton.Icon then tabButton.Icon:SetAlpha(0) end
     local customIcon = tabButton:CreateTexture(nil, "ARTWORK")
     customIcon:SetPoint("CENTER", -2, 0)
@@ -267,42 +224,40 @@ local function EnsureTab(parent)
     customIcon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
     tabButton.CustomIcon = customIcon
 
-    
     if tabButton.Icon then
         hooksecurefunc(tabButton.Icon, "Show",     function(icon) icon:SetAlpha(0) end)
         hooksecurefunc(tabButton.Icon, "SetAtlas",  function(icon) icon:SetAlpha(0) end)
     end
 
-    
     if not tabButton._mclStateHooks then
         hooksecurefunc(tabButton, "SetChecked", function(self, checked)
             if self.CustomIcon then self.CustomIcon:SetDesaturated(not checked) end
         end)
+
         hooksecurefunc(tabButton, "Disable", function(self)
             if self.CustomIcon then self.CustomIcon:SetDesaturated(true) end
         end)
+
         hooksecurefunc(tabButton, "Enable", function(self)
             if self.CustomIcon then self.CustomIcon:SetDesaturated(false) end
         end)
+
         tabButton._mclStateHooks = true
     end
 
-    
     if tabButton.SetChecked then tabButton:SetChecked(false) end
     SafeSetVisible(tabButton, true)
-
-    
     tabButton:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         GameTooltip:SetText(self.tooltipText)
         GameTooltip:Show()
     end)
-    tabButton:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
-    
+    tabButton:SetScript("OnLeave", function() GameTooltip:Hide() end)
     tabButton:SetScript("OnMouseUp", function(self, button, upInside)
         if button ~= "LeftButton" or not upInside then return end
         if not panel then return end
+
         if QuestMapFrame and QuestMapFrame.SetDisplayMode then
             QuestMapFrame:SetDisplayMode(DISPLAY_MODE)
         end
@@ -311,16 +266,12 @@ local function EnsureTab(parent)
     return tabButton
 end
 
-
-
-
 local function GetFilteredMounts(mapID)
     if not Guide.ready or not mapID then return {} end
-
     local includeChildren = MCL_GUIDE_SETTINGS and MCL_GUIDE_SETTINGS.showChildMapPins
     local hideCollected   = MCL_GUIDE_SETTINGS and MCL_GUIDE_SETTINGS.hideCollected
-
     local mapIDs = { mapID }
+
     if includeChildren and Guide.GetAllChildMapIDs then
         for _, childID in ipairs(Guide:GetAllChildMapIDs(mapID)) do
             mapIDs[#mapIDs + 1] = childID
@@ -329,25 +280,32 @@ local function GetFilteredMounts(mapID)
 
     local seen    = {}
     local results = {}
+
     for _, mid in ipairs(mapIDs) do
         local spells = Guide.zoneMounts[mid]
+
         if spells then
             for _, spellId in ipairs(spells) do
                 if not seen[spellId] then
                     seen[spellId] = true
                     local rec = Guide.mountLookup[spellId]
+
                     if rec and type(rec) == "table" then
                         local checkID = Guide.spellToMount[spellId] or rec.mountID
+
                         if checkID then
                             local _, _, _, _, _, _, _, _, _, _, collected = C_MountJournal.GetMountInfoByID(checkID)
                             rec.isCollected = collected
                         end
+
                         if not rec.isCollected then
                             local mName = rec.mountName or rec.name
+
                             if mName and Guide.collectedNames[mName:lower()] then
                                 rec.isCollected = true
                             end
                         end
+
                         if not (hideCollected and rec.isCollected) then
                             results[#results + 1] = rec
                         end
@@ -362,53 +320,60 @@ local function GetFilteredMounts(mapID)
         local aCol = (a.isCollected == true)
         local bCol = (b.isCollected == true)
         if aCol ~= bCol then return not aCol end
+
         return (a.mountName or a.name or "") < (b.mountName or b.name or "")
     end)
 
     return results
 end
 
-
 local function GetFilteredMountsAll(mapID)
     if not Guide.ready or not mapID then return {} end
     local includeChildren = MCL_GUIDE_SETTINGS and MCL_GUIDE_SETTINGS.showChildMapPins
     local mapIDs = { mapID }
+
     if includeChildren and Guide.GetAllChildMapIDs then
         for _, childID in ipairs(Guide:GetAllChildMapIDs(mapID)) do
             mapIDs[#mapIDs + 1] = childID
         end
     end
+
     local seen, results = {}, {}
+
     for _, mid in ipairs(mapIDs) do
         local spells = Guide.zoneMounts[mid]
+
         if spells then
             for _, spellId in ipairs(spells) do
                 if not seen[spellId] then
                     seen[spellId] = true
                     local rec = Guide.mountLookup[spellId]
+
                     if rec and type(rec) == "table" then
                         local checkID = Guide.spellToMount[spellId] or rec.mountID
+
                         if checkID then
                             local _, _, _, _, _, _, _, _, _, _, coll = C_MountJournal.GetMountInfoByID(checkID)
                             rec.isCollected = coll
                         end
+
                         if not rec.isCollected then
                             local mName = rec.mountName or rec.name
+
                             if mName and Guide.collectedNames[mName:lower()] then
                                 rec.isCollected = true
                             end
                         end
+
                         results[#results + 1] = rec
                     end
                 end
             end
         end
     end
+
     return results
 end
-
-
-
 
 local ROW_HEIGHT    = 36
 local LEFT_PADDING  = 12
@@ -420,8 +385,6 @@ local function CreateMountRow(parent, data, width)
     local row = CreateFrame("Button", nil, parent)
     row:SetSize(width, ROW_HEIGHT)
     row.data = data
-
-    
     local icon = row:CreateTexture(nil, "ARTWORK")
     icon:SetPoint("LEFT", 4, 0)
     icon:SetSize(ICON_SIZE, ICON_SIZE)
@@ -429,7 +392,6 @@ local function CreateMountRow(parent, data, width)
     icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
     row.Icon = icon
 
-    
     if data.isCollected then
         icon:SetDesaturated(true)
         icon:SetAlpha(0.6)
@@ -439,24 +401,24 @@ local function CreateMountRow(parent, data, width)
         check:SetAtlas("Tracker-Check")
     end
 
-    
     local nameLabel = row:CreateFontString(nil, "ARTWORK", "GameFontNormal")
     nameLabel:SetPoint("TOPLEFT", icon, "TOPRIGHT", 8, -1)
     nameLabel:SetPoint("RIGHT", -6, 0)
     nameLabel:SetJustifyH("LEFT")
     nameLabel:SetWordWrap(false)
     nameLabel:SetText(data.mountName or data.name or "Unknown")
+
     if data.isCollected then
         nameLabel:SetTextColor(unpack(MCL_COLORS.TEXT_SUCCESS))
     else
         nameLabel:SetTextColor(unpack(MCL_COLORS.TEXT_GOLD))
     end
-    row.Label = nameLabel
 
-    
+    row.Label = nameLabel
     local method = Guide:GetMethodText(data.method)
     local detail = GetDetailText(data)
     local subText = method or ""
+
     if detail and detail ~= "" then
         subText = subText .. "  |  " .. detail
     end
@@ -469,22 +431,21 @@ local function CreateMountRow(parent, data, width)
     subLabel:SetText(subText)
     subLabel:SetTextColor(unpack(MCL_COLORS.TEXT_ACCENT))
     row.SubLabel = subLabel
-
-    
     local hl = row:CreateTexture(nil, "HIGHLIGHT")
     hl:SetAllPoints(row)
+
     if hl.SetAtlas then
         hl:SetAtlas("Options_List_Active", true)
         if hl.SetBlendMode then hl:SetBlendMode("ADD") end
     else
         hl:SetColorTexture(unpack(MCL_COLORS.HIGHLIGHT_WHITE))
     end
-    row:SetHighlightTexture(hl)
 
-    
+    row:SetHighlightTexture(hl)
     row:RegisterForClicks("LeftButtonUp", "RightButtonDown")
     row:SetScript("OnClick", function(self, button)
         if not self.data then return end
+
         if IsControlKeyDown() then
             if self.data.mountID then
                 DressUpMount(self.data.mountID)
@@ -492,20 +453,20 @@ local function CreateMountRow(parent, data, width)
         elseif button == "LeftButton" then
             MapPanel:ShowMountCard(self.data)
         else
-            
             if Guide.MapPins and Guide.MapPins.PinMount then
                 Guide.MapPins:PinMount(self.data)
             end
         end
     end)
 
-    
     row:SetScript("OnEnter", function(self)
+
         if self.SetHighlightLocked then
             self:SetHighlightLocked(true)
         else
             self:LockHighlight()
         end
+
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         local name = self.data and (self.data.mountName or self.data.name) or "Mount"
         GameTooltip:AddLine(name, MCL_SHADE("TEXT_ACCENT", 1))
@@ -514,16 +475,18 @@ local function CreateMountRow(parent, data, width)
         GameTooltip:AddLine(L["Ctrl+click: Preview mount"], 0.70, 0.70, 0.70)
         GameTooltip:Show()
     end)
+
     row:SetScript("OnLeave", function(self)
+
         if self.SetHighlightLocked then
             self:SetHighlightLocked(false)
         else
             self:UnlockHighlight()
         end
+
         GameTooltip:Hide()
     end)
 
-    
     if panel then
         row:SetFrameStrata(panel:GetFrameStrata())
         row:SetFrameLevel((panel:GetFrameLevel() or 1) + 10)
@@ -532,38 +495,32 @@ local function CreateMountRow(parent, data, width)
     return row
 end
 
-
-
-
 local function ClearContent()
     if not scrollBox then return end
+
     for _, child in ipairs({ scrollBox:GetChildren() }) do
         child:Hide()
         child:SetParent(nil)
     end
 end
 
-
-
-
 local function PopulatePanel()
     if not panel then return end
     ClearContent()
-
     local mapID = WorldMapFrame and WorldMapFrame:GetMapID()
+
     if not mapID then
         local msg = scrollBox:CreateFontString(nil, "OVERLAY", "GameFontDisable")
         msg:SetPoint("TOPLEFT", 10, -10)
         msg:SetText(L["Open the World Map to a zone."])
         scrollBox:SetHeight(40)
+
         return
     end
 
-    
     local mapInfo = C_Map.GetMapInfo(mapID)
     local zoneName = mapInfo and mapInfo.name or ("Map " .. mapID)
     if panel.Title then panel.Title:SetText(string.format(L["MCL  -  %s"], zoneName)) end
-
     local mounts = GetFilteredMounts(mapID)
 
     if #mounts == 0 then
@@ -571,34 +528,30 @@ local function PopulatePanel()
         msg:SetPoint("TOPLEFT", 10, -10)
         msg:SetText(L["No mounts found for this zone."])
         scrollBox:SetHeight(40)
+
         return
     end
 
-    
     local allMounts = GetFilteredMountsAll(mapID)
     local total     = allMounts and #allMounts or 0
     local collected = 0
+
     if allMounts then
         for _, m in ipairs(allMounts) do
             if m.isCollected then collected = collected + 1 end
         end
     end
 
-    
     local scrollW      = panel.Scroll:GetWidth() or 330
     local scrollbarW   = (panel.Scroll.ScrollBar and panel.Scroll.ScrollBar:GetWidth()) or 18
     local usableWidth  = math.max(120, scrollW - scrollbarW - 20)
-
     local yOffset = -TOP_PADDING
-
-    
     local header = scrollBox:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     header:SetPoint("TOPLEFT", LEFT_PADDING, yOffset)
     header:SetFont(header:GetFont(), 13, "OUTLINE")
     header:SetText(string.format("Mounts (%d/%d collected)", collected, total))
     yOffset = yOffset - (header:GetStringHeight() or 14) - 6
 
-    
     for _, data in ipairs(mounts) do
         local row = CreateMountRow(scrollBox, data, usableWidth)
         row:SetPoint("TOPLEFT", scrollBox, "TOPLEFT", LEFT_PADDING, yOffset)
@@ -606,23 +559,23 @@ local function PopulatePanel()
     end
 
     scrollBox:SetHeight(math.abs(yOffset) + TOP_PADDING)
+
     if panel.Scroll and panel.Scroll.UpdateScrollChildRect then
         panel.Scroll:UpdateScrollChildRect()
     end
 end
 
-
-
-
-
-
 local noteCache = nil
+
 local function GetMountNote(mountID)
     if not MCLcore or not MCLcore.mountNotes then return nil end
+
     if not noteCache then
         noteCache = {}
+
         for ref, note in pairs(MCLcore.mountNotes) do
             local jid
+
             if type(ref) == "string" and ref:sub(1, 1) == "m" then
                 jid = tonumber(ref:sub(2))
             elseif type(ref) == "number" then
@@ -630,9 +583,11 @@ local function GetMountNote(mountID)
             elseif type(ref) == "string" and tonumber(ref) then
                 jid = C_MountJournal.GetMountFromItem(tonumber(ref))
             end
+
             if jid and note and note ~= "" then noteCache[jid] = note end
         end
     end
+
     return noteCache[mountID]
 end
 
@@ -644,17 +599,12 @@ end
 
 local function EnsureCardView()
     if cardView then return cardView end
-
     cardView = CreateFrame("Frame", "MCL_MapPanelCard", panel)
     cardView:SetAllPoints(panel)
     cardView:Hide()
-
-    
     local bg = cardView:CreateTexture(nil, "BACKGROUND")
     if bg.SetAtlas then bg:SetAtlas("QuestLog-main-background", true) end
     bg:SetAllPoints()
-
-    
     local bb = CreateFrame("Button", nil, cardView)
     bb:SetSize(60, 18)
     bb:SetPoint("TOPLEFT", 8, -6)
@@ -667,8 +617,6 @@ local function EnsureCardView()
     bb:SetScript("OnClick", function() MapPanel:ShowListView() end)
     bb:SetScript("OnEnter", function() bt:SetTextColor(unpack(MCL_COLORS.TEXT_PRIMARY)) end)
     bb:SetScript("OnLeave", function() bt:SetTextColor(unpack(MCL_COLORS.TEXT_ACCENT)) end)
-
-    
     local sf = CreateFrame("ScrollFrame", "MCL_MapPanelCardScroll", cardView, "ScrollFrameTemplate")
     sf:SetPoint("TOPLEFT", 0, -24)
     sf:SetPoint("BOTTOMRIGHT", 0, 0)
@@ -678,6 +626,7 @@ local function EnsureCardView()
         local mx  = self:GetVerticalScrollRange()
         self:SetVerticalScroll(math.max(0, math.min(mx, cur - delta * 40)))
     end)
+
     if sf.ScrollBar then
         sf.ScrollBar:ClearAllPoints()
         sf.ScrollBar:SetPoint("TOPLEFT",    sf, "TOPRIGHT",    8,  2)
@@ -690,6 +639,7 @@ local function EnsureCardView()
     ch:EnableMouseWheel(true)
     ch:SetScript("OnMouseWheel", function(self, delta)
         local p = self:GetParent()
+
         if p and p.GetVerticalScroll then
             local cur = p:GetVerticalScroll()
             local mx  = p:GetVerticalScrollRange()
@@ -700,9 +650,9 @@ local function EnsureCardView()
     cardView.Scroll  = sf
     cardView.Content = ch
     cardScrollBox    = ch
+
     return cardView
 end
-
 
 local function MakeWaypointBtn(parent, mapId, wx, wy, label, xPos, yPos)
     local b = CreateFrame("Button", nil, parent, "BackdropTemplate")
@@ -715,28 +665,28 @@ local function MakeWaypointBtn(parent, mapId, wx, wy, label, xPos, yPos)
     })
     b:SetBackdropColor(MCL_SHADE("SURFACE_ACCENT", 0.9))
     b:SetBackdropBorderColor(MCL_SHADE("BORDER_ACCENT", 0.5))
-
     local ico = b:CreateTexture(nil, "ARTWORK")
     ico:SetSize(12, 12)
     ico:SetPoint("LEFT", 4, 0)
     ico:SetTexture("Interface\\AddOns\\MCL\\icons\\pin")
     ico:SetVertexColor(unpack(MCL_COLORS.TINT_ACCENT))
-
     local tx = b:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     tx:SetPoint("LEFT", ico, "RIGHT", 3, 0)
     tx:SetText(label or "Waypoint")
     tx:SetTextColor(unpack(MCL_COLORS.TEXT_ACCENT))
     b:SetSize(tx:GetStringWidth() + 25, 18)
-
     b:SetScript("OnEnter", function(s)
         s:SetBackdropBorderColor(unpack(MCL_COLORS.BORDER_ACCENT_BRIGHT))
         s:SetBackdropColor(MCL_SHADE("SURFACE_ACCENT", 1))
     end)
+
     b:SetScript("OnLeave", function(s)
         s:SetBackdropBorderColor(MCL_SHADE("BORDER_ACCENT", 0.5))
         s:SetBackdropColor(MCL_SHADE("SURFACE_ACCENT", 0.9))
     end)
+
     b:SetScript("OnClick", function()
+
         if TomTom and TomTom.AddWaypoint then
             TomTom:AddWaypoint(mapId, wx / 100, wy / 100, {
                 title = label or "Mount", persistent = false,
@@ -747,6 +697,7 @@ local function MakeWaypointBtn(parent, mapId, wx, wy, label, xPos, yPos)
             C_Map.SetUserWaypoint(UiMapPoint.CreateFromVector2D(mapId, v))
             C_SuperTrack.SetSuperTrackedUserWaypoint(true)
         end
+
         OpenWorldMap(mapId)
         tx:SetTextColor(unpack(MCL_COLORS.TEXT_SUCCESS))
         tx:SetText(L["Set!"])
@@ -755,36 +706,30 @@ local function MakeWaypointBtn(parent, mapId, wx, wy, label, xPos, yPos)
             tx:SetText(label or "Waypoint")
         end)
     end)
+
     return b
 end
-
 
 local function PopulateCard(data)
     if not cardScrollBox or not data then return end
     ClearCardContent()
-
     local mountID = data.mountID
     if not mountID then return end
-
     local mountName, spellID, icon, _, _, _, _, _, _, _, isCollected =
         C_MountJournal.GetMountInfoByID(mountID)
     if not mountName then return end
-
     local creatureDisplayID, description, blizzSource =
         C_MountJournal.GetMountInfoExtraByID(mountID)
-
     local pw = (panel and panel:GetWidth()) or 300
     local cw = pw - 24
     local y  = -6
     local P  = cardScrollBox
 
-    
     local function Row(label, value, lClr, vClr)
         local l = P:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
         l:SetPoint("TOPLEFT", P, "TOPLEFT", 10, y)
         l:SetText(label)
         l:SetTextColor(unpack(lClr or MCL_COLORS.TEXT_LABEL))
-
         local v = P:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
         v:SetPoint("LEFT", l, "RIGHT", 4, 0)
         v:SetWidth(cw - (l:GetStringWidth() or 40) - 12)
@@ -793,20 +738,18 @@ local function PopulateCard(data)
         v:SetJustifyH("LEFT")
         v:SetWordWrap(false)
         y = y - 16
+
         return l, v
     end
 
-    
     local hdr = CreateFrame("Frame", nil, P)
     hdr:SetSize(cw, 30)
     hdr:SetPoint("TOPLEFT", P, "TOPLEFT", 8, y)
-
     local mi = hdr:CreateTexture(nil, "ARTWORK")
     mi:SetSize(26, 26)
     mi:SetPoint("LEFT")
     mi:SetTexture(icon or data.icon or "Interface\\Icons\\INV_Misc_QuestionMark")
     mi:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-
     local mn = hdr:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
     mn:SetPoint("LEFT", mi, "RIGHT", 8, 0)
     mn:SetPoint("RIGHT", hdr, "RIGHT", -4, 0)
@@ -825,9 +768,8 @@ local function PopulateCard(data)
     else
         mn:SetTextColor(unpack(MCL_COLORS.TEXT_GOLD))
     end
-    y = y - 34
 
-    
+    y = y - 34
     local mH = 160
     local mf = CreateFrame("Frame", nil, P, "BackdropTemplate")
     mf:SetSize(cw, mH)
@@ -851,23 +793,26 @@ local function PopulateCard(data)
             mdl:SetFacing(0)
             mdl:RefreshCamera()
         end)
-        
+
         local drag, lx = false, 0
         mdl:EnableMouse(true)
         mdl:SetScript("OnMouseDown", function(_, b)
             if b == "LeftButton" then drag = true; lx = GetCursorPosition() end
         end)
+
         mdl:SetScript("OnMouseUp", function(_, b)
             if b == "LeftButton" then drag = false end
         end)
+
         mdl:SetScript("OnUpdate", function(s)
+
             if drag then
                 local cx = GetCursorPosition()
                 s:SetFacing(s:GetFacing() + (cx - lx) * 0.01)
                 lx = cx
             end
         end)
-        
+
         local zm = 1.0
         mdl:EnableMouseWheel(true)
         mdl:SetScript("OnMouseWheel", function(s, d)
@@ -880,14 +825,11 @@ local function PopulateCard(data)
         fi:SetPoint("CENTER")
         fi:SetTexture(icon or "Interface\\Icons\\INV_Misc_QuestionMark")
     end
-    y = y - mH - 4
 
-    
+    y = y - mH - 4
     local aRow = CreateFrame("Frame", nil, P)
     aRow:SetSize(cw, 20)
     aRow:SetPoint("TOPLEFT", P, "TOPLEFT", 8, y)
-
-    
     local prevBtn = CreateFrame("Button", nil, aRow, "BackdropTemplate")
     prevBtn:SetSize(70, 18)
     prevBtn:SetPoint("LEFT", aRow, "LEFT", 0, 0)
@@ -905,8 +847,6 @@ local function PopulateCard(data)
     prevBtn:SetScript("OnClick", function() DressUpMount(mountID) end)
     prevBtn:SetScript("OnEnter", function(s) s:SetBackdropBorderColor(MCL_SHADE("BORDER_ACCENT", 0.9)); prevTxt:SetTextColor(unpack(MCL_COLORS.TEXT_PRIMARY)) end)
     prevBtn:SetScript("OnLeave", function(s) s:SetBackdropBorderColor(unpack(MCL_COLORS.BORDER_ACCENT_DIM)); prevTxt:SetTextColor(unpack(MCL_COLORS.TEXT_ACCENT)) end)
-
-    
     local whBtn = CreateFrame("Button", nil, aRow, "BackdropTemplate")
     whBtn:SetSize(70, 18)
     whBtn:SetPoint("LEFT", prevBtn, "RIGHT", 6, 0)
@@ -922,7 +862,7 @@ local function PopulateCard(data)
     whTxt:SetText(L["Wowhead"])
     whTxt:SetTextColor(unpack(MCL_COLORS.TEXT_WARNING))
     whBtn:SetScript("OnClick", function()
-        
+
         if not cardView._copyPopup then
             local cp = CreateFrame("Frame", nil, cardView, "BackdropTemplate")
             cp:SetSize(pw - 20, 28)
@@ -949,9 +889,11 @@ local function PopulateCard(data)
                     if cp:IsShown() and not eb:HasFocus() then cp:Hide() end
                 end)
             end)
+
             cardView._copyPopup = cp
             cardView._copyEB    = eb
         end
+
         local url = "https://www.wowhead.com/mount/" .. mountID
         cardView._copyEB:SetText(url)
         cardView._copyPopup:Show()
@@ -964,12 +906,11 @@ local function PopulateCard(data)
             whTxt:SetText(L["Wowhead"])
         end)
     end)
+
     whBtn:SetScript("OnEnter", function(s) s:SetBackdropBorderColor(MCL_SHADE("BORDER_GOLD", 0.9)); whTxt:SetTextColor(unpack(MCL_COLORS.TEXT_HIGHLIGHT)) end)
     whBtn:SetScript("OnLeave", function(s) s:SetBackdropBorderColor(MCL_SHADE("BORDER_GOLD", 0.6)); whTxt:SetTextColor(unpack(MCL_COLORS.TEXT_WARNING)) end)
-
     y = y - 24
 
-    
     if description and description ~= "" then
         local d = P:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
         d:SetPoint("TOPLEFT", P, "TOPLEFT", 10, y)
@@ -981,24 +922,21 @@ local function PopulateCard(data)
         y = y - d:GetStringHeight() - 6
     end
 
-    
     local sep = P:CreateTexture(nil, "ARTWORK")
     sep:SetHeight(1)
     sep:SetPoint("TOPLEFT", P, "TOPLEFT", 10, y)
     sep:SetWidth(cw - 4)
     sep:SetColorTexture(MCL_SHADE("BORDER_DEFAULT", 0.6))
     y = y - 6
-
-    
     local gd = Guide.mountLookup and Guide.mountLookup[spellID]
     local mt = Guide:GetMethodText(data.method or (gd and gd.method))
     if mt then Row("Source:", mt, nil, MCL_COLORS.TEXT_ACCENT) end
 
     if gd then
-        
         if gd.chance and gd.chance > 0 then
             local pct = (1 / gd.chance) * 100
             local s
+
             if pct >= 1 then
                 s = string.format("1/%d (%d%%)", gd.chance, pct)
             elseif pct >= 0.1 then
@@ -1006,6 +944,7 @@ local function PopulateCard(data)
             else
                 s = string.format("1/%d (%.2f%%)", gd.chance, pct)
             end
+
             local c
             if pct >= 10 then     c = {0.3, 0.85, 0.4, 1}
             elseif pct >= 1 then  c = {0.9, 0.9, 0.2, 1}
@@ -1014,17 +953,16 @@ local function PopulateCard(data)
             Row("Drop Rate:", s, nil, c)
         end
 
-        
         local npc = gd.lockBossName or (gd.coords and gd.coords[1] and gd.coords[1].n)
         if npc then Row("NPC:", npc) end
-
-        
         local instCoords = gd.coords and gd.coords[1] and gd.coords[1].i
         local bossOnly   = gd.lockBossName and not (gd.coords and gd.coords[1])
+
         if not instCoords and not bossOnly and gd.coords and gd.coords[1] and gd.coords[1].m then
             local co = gd.coords[1]
             local zi = C_Map.GetMapInfo(co.m)
             if zi and zi.name then Row(L["Zone:"], zi.name) end
+
             if co.x and co.y then
                 Row(L["Coords:"], string.format("%.1f, %.1f", co.x, co.y))
                 MakeWaypointBtn(P, co.m, co.x, co.y,
@@ -1034,9 +972,9 @@ local function PopulateCard(data)
         end
     end
 
-    
     if MCL_GUIDE_GET_REP_INFO and spellID then
         local rep = MCL_GUIDE_GET_REP_INFO(spellID)
+
         if rep then
             y = y - 4
             local rl = rep.isFriendship and L["Friendship:"] or rep.isRenown and L["Renown:"] or L["Reputation:"]
@@ -1044,6 +982,7 @@ local function PopulateCard(data)
             Row(L["Required:"], rep.requiredText, nil, {0.9, 0.9, 0.2, 1})
             local curClr = rep.isMet and {0.3, 0.85, 0.4, 1} or {0.9, 0.25, 0.25, 1}
             Row(L["Current:"], rep.currentText, nil, curClr)
+
             if rep.vendorName and rep.vendorMapId and rep.vendorX and rep.vendorY then
                 Row(L["Vendor:"], string.format("%s (%.1f, %.1f)", rep.vendorName, rep.vendorX, rep.vendorY))
                 MakeWaypointBtn(P, rep.vendorMapId, rep.vendorX, rep.vendorY, rep.vendorName, 10, y)
@@ -1052,20 +991,24 @@ local function PopulateCard(data)
         end
     end
 
-    
     if MCL_GUIDE_CURRENCY_DATA then
         local gItemId = gd and gd.itemId
+
         if not gItemId and MCL_GUIDE_DATA and MCL_GUIDE_DATA.mounts and spellID then
             local raw = MCL_GUIDE_DATA.mounts[spellID]
             if raw then gItemId = raw.itemId end
         end
+
         local cl = spellID and MCL_GUIDE_CURRENCY_DATA[spellID]
         if not cl and gItemId then cl = MCL_GUIDE_CURRENCY_DATA[gItemId] end
+
         if cl and #cl > 0 then
             y = y - 4
+
             for i, cost in ipairs(cl) do
                 local cn, ci, ph = "?", nil, 0
                 local rq = cost.amount or 0
+
                 if cost.type == "currency" and cost.id > 0 then
                     local inf = C_CurrencyInfo and C_CurrencyInfo.GetCurrencyInfo(cost.id)
                     if inf then cn = inf.name or cn; ci = inf.iconFileID; ph = inf.quantity or 0 end
@@ -1075,6 +1018,7 @@ local function PopulateCard(data)
                 elseif cost.type == "gold" then
                     cn = L["Gold"]; ci = "Interface\\MoneyFrame\\UI-GoldIcon"; ph = GetMoney() or 0
                 end
+
                 local dh = cost.type == "gold" and math.floor(ph / 10000) or ph
                 local dn = cost.type == "gold" and math.floor(rq / 10000) or rq
                 local ok = ph >= rq
@@ -1086,16 +1030,18 @@ local function PopulateCard(data)
         end
     end
 
-    
     if MCL_GUIDE_QUEST_DATA and mountID then
         local qd = MCL_GUIDE_QUEST_DATA[mountID]
+
         if qd and qd.quest and qd.quest ~= "" then
             y = y - 4
             local done = qd.questId and C_QuestLog.IsQuestFlaggedCompleted(qd.questId)
             Row("Quest:", qd.quest .. (done and " |cFF00FF00\226\156\147|r" or ""), nil, {1, 0.82, 0, 1})
+
             if qd.npc and qd.npc ~= "" then
                 local ns = qd.x and qd.y and string.format("%s (%.1f, %.1f)", qd.npc, qd.x, qd.y) or qd.npc
                 Row("Quest Giver:", ns)
+
                 if qd.m and qd.x and qd.y then
                     MakeWaypointBtn(P, qd.m, qd.x, qd.y, qd.npc, 10, y)
                     y = y - 22
@@ -1104,14 +1050,14 @@ local function PopulateCard(data)
         end
     end
 
-    
     if MCL_GUIDE_ACHIEVEMENT_DATA and spellID then
-        
         if not MCL_GUIDE_ACHIEVEMENT_DATA._spellCache and MCL_GUIDE_ACHIEVEMENT_DATA.byAchievement then
             MCL_GUIDE_ACHIEVEMENT_DATA._spellCache = {}
+
             for ak, ad in pairs(MCL_GUIDE_ACHIEVEMENT_DATA.byAchievement) do
                 if ad.itemId and ad.itemId ~= 0 then
                     local m = C_MountJournal.GetMountFromItem(ad.itemId)
+
                     if m then
                         local _, s2 = C_MountJournal.GetMountInfoByID(m)
                         if s2 then MCL_GUIDE_ACHIEVEMENT_DATA._spellCache[s2] = ak end
@@ -1125,21 +1071,23 @@ local function PopulateCard(data)
 
         local aid = MCL_GUIDE_ACHIEVEMENT_DATA._spellCache
                 and MCL_GUIDE_ACHIEVEMENT_DATA._spellCache[spellID]
+
         if not aid and MCL_GUIDE_ACHIEVEMENT_DATA.bySpell then
             local v = MCL_GUIDE_ACHIEVEMENT_DATA.bySpell[spellID]
             aid = type(v) == "table" and v[1] or v
         end
+
         if aid then
             local _, achName, _, achDone = GetAchievementInfo(aid)
+
             if achName then
                 y = y - 4
                 local achClr = achDone and {0.3, 0.85, 0.4, 1} or {0.9, 0.9, 0.2, 1}
                 local _, achVal = Row(L["Achievement:"], achName, nil, achClr)
-
-                
                 local achBtn = CreateFrame("Button", nil, P)
                 achBtn:SetAllPoints(achVal)
                 achBtn:SetScript("OnClick", function()
+
                     if not AchievementFrame then
                         if C_AddOns and C_AddOns.LoadAddOn then
                             C_AddOns.LoadAddOn("Blizzard_AchievementUI")
@@ -1147,11 +1095,13 @@ local function PopulateCard(data)
                             LoadAddOn("Blizzard_AchievementUI")
                         end
                     end
+
                     if AchievementFrame then
                         if not AchievementFrame:IsShown() then ShowUIPanel(AchievementFrame) end
                         if AchievementFrame_SelectAchievement then AchievementFrame_SelectAchievement(aid) end
                     end
                 end)
+
                 achBtn:SetScript("OnEnter", function()
                     achVal:SetTextColor(unpack(MCL_COLORS.TEXT_PRIMARY))
                     GameTooltip:SetOwner(achBtn, "ANCHOR_RIGHT")
@@ -1161,6 +1111,7 @@ local function PopulateCard(data)
                     GameTooltip:AddLine("|cFF00FF00" .. L["Click to view"] .. "|r")
                     GameTooltip:Show()
                 end)
+
                 achBtn:SetScript("OnLeave", function()
                     achVal:SetTextColor(unpack(achClr))
                     GameTooltip:Hide()
@@ -1169,30 +1120,36 @@ local function PopulateCard(data)
         end
     end
 
-    
     local repShown = false
+
     if MCL_GUIDE_GET_REP_INFO and spellID then
         local rc = MCL_GUIDE_GET_REP_INFO(spellID)
         if rc and rc.vendorName then repShown = true end
     end
+
     local guideVendor = gd and gd.method == "VENDOR"
 
     if not repShown and not guideVendor and MCL_GUIDE_VENDOR_DATA and mountID then
         local vr = MCL_GUIDE_VENDOR_DATA[mountID]
         local vl
+
         if vr then
             if vr[1] and type(vr[1]) == "table" then vl = vr
             elseif vr.npc then vl = { vr } end
         end
+
         if vl then
             local pf = UnitFactionGroup("player")
             local fil = {}
+
             for _, vd in ipairs(vl) do
                 if vd.npc and vd.npc ~= "" and (not vd.faction or vd.faction == "" or vd.faction == pf) then
                     fil[#fil + 1] = vd
                 end
             end
+
             if #fil == 0 then fil = vl end
+
             for _, vd in ipairs(fil) do
                 if vd.npc and vd.npc ~= "" then
                     y = y - 4
@@ -1200,6 +1157,7 @@ local function PopulateCard(data)
                         and string.format("%s (%.1f, %.1f)", vd.npc, vd.x, vd.y)
                         or vd.npc
                     Row("Vendor:", vs)
+
                     if vd.m and vd.x and vd.y then
                         MakeWaypointBtn(P, vd.m, vd.x, vd.y, vd.npc, 10, y)
                         y = y - 22
@@ -1209,7 +1167,6 @@ local function PopulateCard(data)
         end
     end
 
-    
     if not gd and blizzSource and blizzSource ~= "" then
         y = y - 4
         local sf2 = P:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
@@ -1222,8 +1179,8 @@ local function PopulateCard(data)
         y = y - sf2:GetStringHeight() - 4
     end
 
-    
     local note = GetMountNote(mountID)
+
     if note then
         y = y - 4
         local sp2 = P:CreateTexture(nil, "ARTWORK")
@@ -1232,17 +1189,15 @@ local function PopulateCard(data)
         sp2:SetWidth(cw - 4)
         sp2:SetColorTexture(MCL_SHADE("BORDER_DEFAULT", 0.6))
         y = y - 6
-
         local lines = {}
         for ln in (note .. "\n"):gmatch("([^\n]*)\n") do lines[#lines + 1] = ln end
-
         local ne = 0
+
         for _, l in ipairs(lines) do
             if (l:match("^%s*(.-)%s*$") or "") ~= "" then ne = ne + 1 end
         end
 
         if not cardNotesExpanded then
-            
             local ib = CreateFrame("Button", nil, P, "BackdropTemplate")
             ib:SetSize(cw, 22)
             ib:SetPoint("TOPLEFT", P, "TOPLEFT", 10, y)
@@ -1253,47 +1208,48 @@ local function PopulateCard(data)
             })
             ib:SetBackdropColor(MCL_SHADE("SURFACE_RAISED", 0.9))
             ib:SetBackdropBorderColor(unpack(MCL_COLORS.BORDER_ACCENT_DIM))
-
             local ii = ib:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
             ii:SetPoint("LEFT", 8, 0)
             ii:SetText(MCL_HEX("TEXT_ACCENT") .. "\226\150\186|r")
-
             local il = ib:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
             il:SetPoint("LEFT", ii, "RIGHT", 4, 0)
             il:SetText(L["Instructions"])
             il:SetTextColor(unpack(MCL_COLORS.TEXT_ACCENT))
-
             local ic = ib:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
             ic:SetPoint("RIGHT", -8, 0)
             ic:SetText(MCL_HEX("TEXT_MUTED") .. "(" .. ne .. " lines)|r")
-
             ib:SetScript("OnClick", function()
                 cardNotesExpanded = true
                 PopulateCard(data)
             end)
+
             ib:SetScript("OnEnter", function(s)
                 s:SetBackdropBorderColor(MCL_SHADE("BORDER_ACCENT", 0.9))
                 il:SetTextColor(unpack(MCL_COLORS.TEXT_ACCENT_BRIGHT))
             end)
+
             ib:SetScript("OnLeave", function(s)
                 s:SetBackdropBorderColor(unpack(MCL_COLORS.BORDER_ACCENT_DIM))
                 il:SetTextColor(unpack(MCL_COLORS.TEXT_ACCENT))
             end)
+
             y = y - 26
         else
-            
             for _, ln in ipairs(lines) do
                 local t = ln:match("^%s*(.-)%s*$") or ""
+
                 if t == "" then
                     y = y - 4
                 elseif t:find("%{%{m:%d") then
-                    
                     local rem = t
+
                     while rem and rem ~= "" do
                         local pre, mid, xr, yr, post =
                             rem:match("^(.-)%{%{m:(%d+),%s*([%d%.]+),%s*([%d%.]+)%}%}(.*)$")
+
                         if pre then
                             local pt = pre:match("^%s*(.-)%s*$") or ""
+
                             if pt ~= "" then
                                 local fs = P:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
                                 fs:SetPoint("TOPLEFT", P, "TOPLEFT", 14, y)
@@ -1304,7 +1260,9 @@ local function PopulateCard(data)
                                 fs:SetWordWrap(true)
                                 y = y - fs:GetStringHeight() - 2
                             end
+
                             local wm, wx2, wy2 = tonumber(mid), tonumber(xr), tonumber(yr)
+
                             if wm and wx2 and wy2 then
                                 local zInfo = C_Map.GetMapInfo(wm)
                                 local zn = zInfo and zInfo.name or ("Map " .. wm)
@@ -1312,9 +1270,11 @@ local function PopulateCard(data)
                                     string.format("%s (%.1f, %.1f)", zn, wx2, wy2), 14, y)
                                 y = y - 22
                             end
+
                             rem = post
                         else
                             local tail = rem:match("^[%.,:;]?%s*(.-)%s*$") or ""
+
                             if tail ~= "" then
                                 local fs = P:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
                                 fs:SetPoint("TOPLEFT", P, "TOPLEFT", 14, y)
@@ -1325,15 +1285,17 @@ local function PopulateCard(data)
                                 fs:SetWordWrap(true)
                                 y = y - fs:GetStringHeight() - 2
                             end
+
                             rem = nil
                         end
                     end
                 elseif t:find("%{%{item:%d") then
-                    
                     local display = t:gsub("%{%{item:(%d+)%}%}", function(id)
                         local iName = C_Item.GetItemInfo(tonumber(id))
+
                         return iName and ("[" .. iName .. "]") or ("[Item " .. id .. "]")
                     end)
+
                     local fs = P:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
                     fs:SetPoint("TOPLEFT", P, "TOPLEFT", 14, y)
                     fs:SetWidth(cw - 8)
@@ -1343,7 +1305,6 @@ local function PopulateCard(data)
                     fs:SetWordWrap(true)
                     y = y - fs:GetStringHeight() - 2
                 else
-                    
                     local fs = P:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
                     fs:SetPoint("TOPLEFT", P, "TOPLEFT", 14, y)
                     fs:SetWidth(cw - 8)
@@ -1355,7 +1316,6 @@ local function PopulateCard(data)
                 end
             end
 
-            
             local cb = CreateFrame("Button", nil, P, "BackdropTemplate")
             cb:SetSize(cw, 22)
             cb:SetPoint("TOPLEFT", P, "TOPLEFT", 10, y)
@@ -1366,59 +1326,53 @@ local function PopulateCard(data)
             })
             cb:SetBackdropColor(MCL_SHADE("SURFACE_RAISED", 0.9))
             cb:SetBackdropBorderColor(unpack(MCL_COLORS.BORDER_ACCENT_DIM))
-
             local cbi = cb:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
             cbi:SetPoint("LEFT", 8, 0)
             cbi:SetText(MCL_HEX("TEXT_ACCENT") .. "\226\150\188|r")
-
             local cbl = cb:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
             cbl:SetPoint("LEFT", cbi, "RIGHT", 4, 0)
             cbl:SetText(L["Collapse"])
             cbl:SetTextColor(unpack(MCL_COLORS.TEXT_ACCENT))
-
             cb:SetScript("OnClick", function()
                 cardNotesExpanded = false
                 PopulateCard(data)
             end)
+
             cb:SetScript("OnEnter", function(s)
                 s:SetBackdropBorderColor(MCL_SHADE("BORDER_ACCENT", 0.9))
                 cbl:SetTextColor(unpack(MCL_COLORS.TEXT_ACCENT_BRIGHT))
             end)
+
             cb:SetScript("OnLeave", function(s)
                 s:SetBackdropBorderColor(unpack(MCL_COLORS.BORDER_ACCENT_DIM))
                 cbl:SetTextColor(unpack(MCL_COLORS.TEXT_ACCENT))
             end)
+
             y = y - 26
         end
     end
 
-    
     P:SetHeight(math.abs(y) + 20)
+
     if cardView and cardView.Scroll and cardView.Scroll.UpdateScrollChildRect then
         cardView.Scroll:UpdateScrollChildRect()
     end
 end
 
-
-
 function MapPanel:ShowMountCard(mountData)
     if not panel or not mountData then return end
-
     EnsureCardView()
     cardData = mountData
     cardNotesExpanded = false
 
-    
     if QuestMapFrame and QuestMapFrame.SetDisplayMode then
         QuestMapFrame:SetDisplayMode(DISPLAY_MODE)
     end
 
-    
     if panel.Scroll then panel.Scroll:Hide() end
     if panel.Title then panel.Title:SetText(L["MCL - Mount Details"]) end
     cardView:Show()
     cardView:SetFrameLevel((panel:GetFrameLevel() or 1) + 5)
-
     PopulateCard(mountData)
 end
 
@@ -1426,20 +1380,19 @@ function MapPanel:ShowListView()
     cardData = nil
     cardNotesExpanded = false
     if cardView then ClearCardContent(); cardView:Hide() end
+
     if panel and panel.Scroll then
         panel.Scroll:Show()
         PopulatePanel()
     end
 end
 
-
-
-
 function MapPanel:QueueRefresh()
     if refreshQueued then return end
     refreshQueued = true
     C_Timer.After(0.05, function()
         refreshQueued = false
+
         if panel and panel:IsShown() and not cardData then
             PopulatePanel()
         end
@@ -1451,125 +1404,107 @@ function MapPanel:Refresh()
     PopulatePanel()
 end
 
-
-
-
 function f:TryInit()
     if not QuestMapFrame then return end
-
     local parent = QuestMapFrame
     EnsurePanel(parent)
 
-    
     if not parent._mclSizeHook then
         parent:HookScript("OnSizeChanged", function()
+
             if panel and panel:GetParent() then
                 panel:ClearAllPoints()
                 local ca = QuestMapFrame and QuestMapFrame.ContentsAnchor
+
                 if ca and ca.GetWidth and ca:GetWidth() > 0 and ca:GetHeight() > 0 then
                     panel:SetPoint("TOPLEFT",     ca, "TOPLEFT",     0, -29)
                     panel:SetPoint("BOTTOMRIGHT", ca, "BOTTOMRIGHT", -22, 0)
                 else
                     panel:SetAllPoints(panel:GetParent())
                 end
+
                 MapPanel:QueueRefresh()
             end
         end)
+
         parent._mclSizeHook = true
     end
 
     if QuestMapFrame.ContentsAnchor and not QuestMapFrame.ContentsAnchor._mclSizeHook then
         QuestMapFrame.ContentsAnchor:HookScript("OnSizeChanged", function()
+
             if panel and panel:GetParent() then
                 panel:ClearAllPoints()
                 local ca = QuestMapFrame and QuestMapFrame.ContentsAnchor
+
                 if ca and ca.GetWidth and ca:GetWidth() > 0 and ca:GetHeight() > 0 then
                     panel:SetPoint("TOPLEFT",     ca, "TOPLEFT",     0, -29)
                     panel:SetPoint("BOTTOMRIGHT", ca, "BOTTOMRIGHT", -22, 0)
                 else
                     panel:SetAllPoints(panel:GetParent())
                 end
+
                 MapPanel:QueueRefresh()
             end
         end)
+
         QuestMapFrame.ContentsAnchor._mclSizeHook = true
     end
 
-    
-    
-    
     if MCL_GUIDE_SETTINGS and MCL_GUIDE_SETTINGS.showLegendTab == false then
         if tabButton then tabButton:Hide() end
         if panel then SafeSetVisible(panel, false) end
+
         return
     end
 
-    
     EnsureTab(parent)
 
-    
-    
-    
-    
     if QuestMapFrame.ContentFrames then
         local exists = false
+
         for _, frame in ipairs(QuestMapFrame.ContentFrames) do
             if frame == panel then exists = true; break end
         end
+
         if not exists then table.insert(QuestMapFrame.ContentFrames, panel) end
     end
 
-    
-    
-    
-    
-    
     local hasLibWorldMapTabs = LibStub and LibStub("LibWorldMapTabs", true)
 
     if hasLibWorldMapTabs then
-        
-        
-        
-        
-        
         if hasLibWorldMapTabs.internal and hasLibWorldMapTabs.internal.PlaceTabs then
             hasLibWorldMapTabs.internal:PlaceTabs()
-            
-            
             C_Timer.After(0.2, function()
                 hasLibWorldMapTabs.internal:PlaceTabs()
             end)
         end
     else
-        
-
-        
         if QuestMapFrame.TabButtons then
             local present = false
+
             for _, b in ipairs(QuestMapFrame.TabButtons) do
                 if b == tabButton then present = true; break end
             end
+
             if not present then table.insert(QuestMapFrame.TabButtons, tabButton) end
         end
 
-        
         if QuestMapFrame.ValidateTabs then QuestMapFrame:ValidateTabs() end
 
-        
         if QuestMapFrame.ValidateTabs and not QuestMapFrame._mclRelayoutHook then
             hooksecurefunc(QuestMapFrame, "ValidateTabs", RepositionMCLTab)
             QuestMapFrame._mclRelayoutHook = true
         end
 
-        
         RepositionMCLTab()
         C_Timer.After(0.5, RepositionMCLTab)
         C_Timer.After(2.0, RepositionMCLTab)
     end
 
-    
     if EventRegistry and not f._mclDisplayEvent then
         EventRegistry:RegisterCallback("QuestLog.SetDisplayMode", function(_, mode)
+
             if mode == DISPLAY_MODE then
                 if tabButton and tabButton.SetChecked then tabButton:SetChecked(true) end
                 if panel then SafeSetVisible(panel, true) end
@@ -1582,86 +1517,92 @@ function f:TryInit()
         f._mclDisplayEvent = true
     end
 
-    
     if QuestMapFrame.SetDisplayMode and not QuestMapFrame._mclSetDisplayHook then
         hooksecurefunc(QuestMapFrame, "SetDisplayMode", function(_, mode)
+
             if mode == DISPLAY_MODE then
                 if panel then SafeSetVisible(panel, true) end
             else
                 if panel then SafeSetVisible(panel, false) end
             end
         end)
+
         QuestMapFrame._mclSetDisplayHook = true
     end
 end
 
-
-
 function MapPanel:UpdateLegendTabVisibility()
+
     if MCL_GUIDE_SETTINGS and MCL_GUIDE_SETTINGS.showLegendTab == false then
         if tabButton then tabButton:Hide() end
         if panel then SafeSetVisible(panel, false) end
     elseif WorldMapFrame and WorldMapFrame:IsShown() then
-        
         f:TryInit()
+
         if QuestMapFrame and QuestMapFrame.ValidateTabs then
             QuestMapFrame:ValidateTabs()
         end
     end
 end
 
-
-
-
 f:RegisterEvent("ADDON_LOADED")
 f:SetScript("OnEvent", function(self, event, arg1)
+
     if event == "ADDON_LOADED" and arg1 == "Blizzard_WorldMap" then
         if WorldMapFrame and not WorldMapFrame._mclPanelHook then
             WorldMapFrame:HookScript("OnShow", function()
                 C_Timer.After(0.1, function()
                     if not Guide.ready then return end
                     f:TryInit()
+
                     if QuestMapFrame and QuestMapFrame.ValidateTabs then
                         QuestMapFrame:ValidateTabs()
                     end
                 end)
             end)
+
             WorldMapFrame._mclPanelHook = true
         end
     end
 
-    
     if WorldMapFrame and not WorldMapFrame._mclMapChangedHook then
         hooksecurefunc(WorldMapFrame, "OnMapChanged", function()
+
             if panel and panel:IsShown() then
                 MapPanel:QueueRefresh()
             end
         end)
+
         WorldMapFrame._mclMapChangedHook = true
     end
 end)
 
-
 if WorldMapFrame then
     C_Timer.After(0, function()
+
         if WorldMapFrame and not WorldMapFrame._mclPanelHook then
             WorldMapFrame:HookScript("OnShow", function()
                 C_Timer.After(0.1, function()
                     if not Guide.ready then return end
                     f:TryInit()
+
                     if QuestMapFrame and QuestMapFrame.ValidateTabs then
                         QuestMapFrame:ValidateTabs()
                     end
                 end)
             end)
+
             WorldMapFrame._mclPanelHook = true
         end
+
         if WorldMapFrame and not WorldMapFrame._mclMapChangedHook then
             hooksecurefunc(WorldMapFrame, "OnMapChanged", function()
+
                 if panel and panel:IsShown() then
                     MapPanel:QueueRefresh()
                 end
             end)
+
             WorldMapFrame._mclMapChangedHook = true
         end
     end)

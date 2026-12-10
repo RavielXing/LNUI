@@ -1,16 +1,11 @@
-
 -- 沐风
-
 if select(2, UnitClass("player")) ~= "WARLOCK" then return end
-
 local UnitGUID = UnitGUID
 local GetTime = GetTime
 local pairs = pairs
-
 local _, addon = ...
 local IsSpellKnown = addon.IsSpellKnown
 local L = addon.L
-
 local spellList = {}
 local curseNames = {}
 local placedTraps = {}
@@ -24,9 +19,11 @@ local function RegisterCurseByList()
 		702, -- 虚弱
 		1714, -- 语言
 	}
+
 	for _, spellId in next, curseList do
 		if (IsSpellKnown(spellId)) then
 			local data = addon:BuildSpellList(spellList, spellId)
+
 			if data then
 				curseNames[data.spell] = data
 			end
@@ -35,7 +32,6 @@ local function RegisterCurseByList()
 end
 
 RegisterCurseByList()
-
 local button = addon:CreateActionButton("WARLOCKCurses", "诅咒", nil, 60, "DUAL")
 button:SetFlyProtect()
 button:SetScrollable(spellList, "spell1")

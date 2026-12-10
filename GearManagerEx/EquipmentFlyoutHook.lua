@@ -1,10 +1,12 @@
 if EquipmentFlyout_CreateButton then
     hooksecurefunc("EquipmentFlyout_CreateButton", function()
+
         for _, button in ipairs(EquipmentFlyoutFrame.buttons) do
             if not button:GetScript("PreClick") then
                 button:RegisterForClicks("LeftButtonUp", "RightButtonUp")
                 button:SetScript("PreClick", function(self, button)
                     if button ~= "RightButton" then return end
+
                     if ( self.location == EQUIPMENTFLYOUT_IGNORESLOT_LOCATION ) then
                         return
                     elseif ( self.location == EQUIPMENTFLYOUT_UNIGNORESLOT_LOCATION ) then
@@ -13,11 +15,14 @@ if EquipmentFlyout_CreateButton then
                         return
                     else
                         local player, bank, bags, voidStorage, slot, bag = EquipmentManager_UnpackLocation(self.location);
+
                         if bank then
                             self.location = nil
+
                             if not bags then
                                 ClearCursor();
                                 PickupInventoryItem(slot)
+
                                 if CursorHasItem() then
                                     for i=0, 4 do
                                         if GetContainerNumFreeSlots(i) > 0 then
@@ -31,6 +36,7 @@ if EquipmentFlyout_CreateButton then
                         end
                     end
                 end)
+
                 WW(button):CreateFontString():Key("labelBank")
                 :Size(40, 12):BOTTOM(0,0)
                 :SetFontObject(ChatFontNormal):SetFontHeightAndFlags(10, "OUTLINE")
@@ -42,9 +48,11 @@ if EquipmentFlyout_CreateButton then
     if EquipmentFlyout_UpdateItems then
         local function EquipmentFlyout_DisplayButton(button, paperDollItemSlot)
             button.labelBank:Hide()
+
             if type(button.location) == "table" then
                 return
             end
+
             if ( button.location == EQUIPMENTFLYOUT_IGNORESLOT_LOCATION ) then
                 return
             elseif ( button.location == EQUIPMENTFLYOUT_UNIGNORESLOT_LOCATION ) then
@@ -53,6 +61,7 @@ if EquipmentFlyout_CreateButton then
                 return
             elseif button.location then
                 local player, bank, bags, voidStorage, slot, bag = EquipmentManager_UnpackLocation(button.location);
+
                 if bank then
                     button.labelBank:Show()
                 end
@@ -62,6 +71,7 @@ if EquipmentFlyout_CreateButton then
         hooksecurefunc("EquipmentFlyout_UpdateItems", function()
             local flyout = EquipmentFlyoutFrame;
             local buttons = flyout.buttons;
+
             for i, button in ipairs(buttons) do
                 if button:IsShown() then
                     EquipmentFlyout_DisplayButton(button)

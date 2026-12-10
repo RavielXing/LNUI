@@ -1,28 +1,28 @@
 local LibStub = LibStub
 local reg = LibStub("AceConfigRegistry-3.0")
-
 local MAJOR, MINOR = "BlizzConfigDialog-1.0", 4
 local BlizzConfigDialog = LibStub:NewLibrary(MAJOR, MINOR)
-
 if not BlizzConfigDialog then return end
-
 local tinsert, tsort, tremove, wipe = table.insert, table.sort, table.remove, table.wipe
 local format = string.format
 local error = error
 local pairs, next, select, type = pairs, next, select, type
-
 local new, del
 do
 	local pool = setmetatable({},{__mode="k"})
+
 	function new()
 		local t = next(pool)
+
 		if t then
 			pool[t] = nil
+
 			return t
 		else
 			return {}
 		end
 	end
+
 	function del(t)
 		wipe(t)
 		pool[t] = true
@@ -30,6 +30,7 @@ do
 end
 
 local function pickfirstset(...)
+
 	for i = 1, select("#", ...) do
 		if select(i,...) ~= nil then
 			return select(i, ...)
@@ -38,6 +39,7 @@ local function pickfirstset(...)
 end
 
 local function GetSubOption(group, key)
+
 	if group.plugins then
 		for _, t in pairs(group.plugins) do
 			if t[key] then
@@ -58,7 +60,6 @@ local isInherited = {
 	disabled = true,
 	hidden = true
 }
-
 local stringIsLiteral = {
 	name = true,
 	desc = true,
@@ -70,7 +71,6 @@ local stringIsLiteral = {
 	fontSize = true,
 	tooltipHyperlink = true
 }
-
 local allIsLiteral = {
 	type = true,
 	descStyle = true,
@@ -80,16 +80,18 @@ local allIsLiteral = {
 
 local function GetOptionsMemberValue(membername, option, options, path, appName, ...)
 	local inherits = isInherited[membername]
-
 	local member
 
 	if inherits then
 		local group = options
+
 		if group[membername] ~= nil then
 			member = group[membername]
 		end
+
 		for i = 1, #path do
 			group = GetSubOption(group, path[i])
+
 			if group[membername] ~= nil then
 				member = group[membername]
 			end
@@ -118,8 +120,8 @@ local function GetOptionsMemberValue(membername, option, options, path, appName,
 		info.type = option.type
 		info.uiType = "dialog"
 		info.uiName = MAJOR
-
 		local a, b, c, d
+
 		if type(member) == "function" then
 			a, b, c, d = member(info, ...)
 		else
@@ -129,7 +131,9 @@ local function GetOptionsMemberValue(membername, option, options, path, appName,
 				error(format("Method %s doesn't exist in handler for type %s", member, membername))
 			end
 		end
+
 		del(info)
+
 		return a, b, c, d
 	else
 		return member
@@ -140,18 +144,24 @@ local tempOrders
 local tempNames
 
 local function compareOptions(a, b)
+
 	if not a then
 		return true
 	end
+
 	if not b then
 		return false
 	end
+
 	local OrderA, OrderB = tempOrders[a] or 100, tempOrders[b] or 100
+
 	if OrderA == OrderB then
 		local NameA = (type(tempNames[a]) == "string") and tempNames[a] or ""
 		local NameB = (type(tempNames[b]) == "string") and tempNames[b] or ""
+
 		return NameA:upper() < NameB:upper()
 	end
+
 	if OrderA < 0 then
 		if OrderB >= 0 then
 			return false
@@ -161,6 +171,7 @@ local function compareOptions(a, b)
 			return true
 		end
 	end
+
 	return OrderA < OrderB
 end
 
@@ -174,7 +185,6 @@ local function BuildSortedOptionsTable(group, keySort, opts, options, path, appN
 				if not opts[k] then
 					tinsert(keySort, k)
 					opts[k] = v
-
 					path[#path + 1] = k
 					tempOrders[k] = GetOptionsMemberValue("order", v, options, path, appName)
 					tempNames[k] = GetOptionsMemberValue("name", v, options, path, appName)
@@ -188,7 +198,6 @@ local function BuildSortedOptionsTable(group, keySort, opts, options, path, appN
 		if not opts[k] then
 			tinsert(keySort, k)
 			opts[k] = v
-
 			path[#path+1] = k
 			tempOrders[k] = GetOptionsMemberValue("order", v, options, path, appName)
 			tempNames[k] = GetOptionsMemberValue("name", v, options, path, appName)
@@ -197,13 +206,13 @@ local function BuildSortedOptionsTable(group, keySort, opts, options, path, appN
 	end
 
 	tsort(keySort, compareOptions)
-
 	del(tempOrders)
 	del(tempNames)
 end
 
 local function CheckOptionHidden(option, options, path, appName)
 	local hidden = pickfirstset(option.dialogHidden, option.guiHidden)
+
 	if hidden ~= nil then
 		return hidden
 	end
@@ -220,7 +229,6 @@ end
 local function FeedOptions(appName, options, path, group, category, layout, isRoot)
 	local keySort = new()
 	local opts = new()
-
 	BuildSortedOptionsTable(group, keySort, opts, options, path, appName)
 
 	for i = 1, #keySort do
@@ -229,15 +237,18 @@ local function FeedOptions(appName, options, path, group, category, layout, isRo
 		tinsert(path, k)
 		local hidden = CheckOptionHidden(v, options, path, appName)
 		local name = GetOptionsMemberValue("name", v, options, path, appName)
+
 		if not hidden then
 			if v.type == "group" then
 				if name and name ~= "" then
 					local hasChildGroups
+
 					for _, v2 in pairs(group.args) do
 						if v2.type == "group" and not pickfirstset(v2.dialogInline, v2.guiInline, v2.inline, false) and not CheckOptionHidden(v2, options, path, appName) then
 							hasChildGroups = true
 						end
 					end
+
 					if group.plugins then
 						for _, t in pairs(group.plugins) do
 							for _, v2 in pairs(t) do
@@ -250,8 +261,8 @@ local function FeedOptions(appName, options, path, group, category, layout, isRo
 
 					if hasChildGroups and not isRoot then
 						local subCategory, subLayout = Settings.RegisterVerticalLayoutSubcategory(category, name);
-
 						local subDesc = GetOptionsMemberValue("desc", v, options, path, appName)
+
 						if subDesc and subDesc ~= "" then
 							subLayout:AddInitializer(CreateSettingsListSectionHeaderInitializer(subDesc));
 						end
@@ -276,19 +287,15 @@ local function FeedOptions(appName, options, path, group, category, layout, isRo
 					local addSearchTags = true;
 					local initializer = CreateSettingsButtonInitializer(name, buttonName or name, v.func, desc, addSearchTags);
 					layout:AddInitializer(initializer);
-
 				elseif v.type == "input" then
-
 				elseif v.type == "toggle" then
 					local value = GetOptionsMemberValue("get", v, options, path, appName)
 					local desc = GetOptionsMemberValue("desc", v, options, path, appName)
 					local defaultValue = GetOptionsMemberValue("defaultValue", v, options, path, appName)
-
 					local setting = Settings.RegisterProxySetting(category, k, type(defaultValue), name, defaultValue, v.get, SetValue)
 					Settings.CreateCheckbox(category, setting, desc)
 					setting:SetValueChangedCallback(OnSettingChanged)
 					setting:SetValue(value)
-
 				elseif v.type == "range" then
 					local value = GetOptionsMemberValue("get", v, options, path, appName)
 					local desc = GetOptionsMemberValue("desc", v, options, path, appName)
@@ -296,15 +303,12 @@ local function FeedOptions(appName, options, path, group, category, layout, isRo
 					local minValue = GetOptionsMemberValue("min", v, options, path, appName)
 					local maxValue = GetOptionsMemberValue("max", v, options, path, appName)
 					local step = GetOptionsMemberValue("step", v, options, path, appName)
-
 					local setting = Settings.RegisterProxySetting(category, k, type(defaultValue), name, defaultValue, v.get, SetValue)
 					local sliderOptions = Settings.CreateSliderOptions(minValue, maxValue, step);
-
 					sliderOptions:SetLabelFormatter(MinimalSliderWithSteppersMixin.Label.Right);
 					Settings.CreateSlider(category, setting, sliderOptions, desc);
 					setting:SetValueChangedCallback(OnSettingChanged)
 					setting:SetValue(value)
-
 				elseif v.type == "select" then
 					local value = GetOptionsMemberValue("get", v, options, path, appName)
 					local desc = GetOptionsMemberValue("desc", v, options, path, appName)
@@ -313,9 +317,11 @@ local function FeedOptions(appName, options, path, group, category, layout, isRo
 
 					local function GetOptions()
 						local container = Settings.CreateControlTextContainer()
+
 						for optionsKey, optionsValue in pairs(values) do
 							container:Add(optionsKey, optionsValue)
 						end
+
 						return container:GetData()
 					end
 
@@ -323,29 +329,23 @@ local function FeedOptions(appName, options, path, group, category, layout, isRo
 					Settings.CreateDropdown(category, setting, GetOptions, desc)
 					setting:SetValueChangedCallback(OnSettingChanged)
 					setting:SetValue(value)
-
 				elseif v.type == "multiselect" then
-
 				elseif v.type == "color" then
-
 				elseif v.type == "keybinding" then
 					local action = GetOptionsMemberValue("action", v, options, path, appName);
 					assert(action ~= "" and action ~= nil)
-
 					local bindingIndex = C_KeyBindings.GetBindingIndex(action);
 					assert(bindingIndex ~= nil)
-
 					local initializer = CreateKeybindingEntryInitializer(bindingIndex, true);
 					initializer:AddSearchTags(GetBindingName(action));
 					layout:AddInitializer(initializer);
-
 				elseif v.type == "header" then
 					layout:AddInitializer(CreateSettingsListSectionHeaderInitializer(name));
-
 				elseif v.type == "description" then
 				end
 			end
 		end
+
 		tremove(path)
 	end
 
@@ -355,14 +355,14 @@ end
 
 local function FeedToBlizPanel(appName, category, layout)
 	local app = reg:GetOptionsTable(appName)
+
 	if not app then
 		error(("%s isn't registed with AceConfigRegistry, unable to open config"):format(appName), 2)
 	end
-	local options = app("dialog", MAJOR)
 
+	local options = app("dialog", MAJOR)
 	local path = new()
 	local group = options
-
 	FeedOptions(appName, options, path, group, category, layout, true)
 end
 
@@ -370,7 +370,6 @@ BlizzConfigDialog.BlizOptions = BlizzConfigDialog.BlizOptions or {}
 
 function BlizzConfigDialog:AddToBlizOptions(appName, name)
 	local BlizOptions = BlizzConfigDialog.BlizOptions
-
 	local key = appName
 
 	if not BlizOptions[appName] then
@@ -380,11 +379,8 @@ function BlizzConfigDialog:AddToBlizOptions(appName, name)
 	if not BlizOptions[appName][key] then
 		local categoryName = name or appName
 		local category, layout = Settings.RegisterVerticalLayoutCategory(categoryName)
-
 		BlizOptions[appName][key] = category
-
 		FeedToBlizPanel(appName, category, layout)
-
 		Settings.RegisterAddOnCategory(category)
 
 		return category, category.ID

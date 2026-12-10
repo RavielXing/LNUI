@@ -1,9 +1,7 @@
 local IsAddOnLoaded = IsAddOnLoaded or C_AddOns.IsAddOnLoaded
 local GetAddOnMetadata = GetAddOnMetadata or C_AddOns.GetAddOnMetadata
 local AF = select(2, ...)
-
 AF.REGISTERED_ADDONS = {}
-
 local PATTERN = (AF.isRetail or AF.isMists) and "\n%[Interface/AddOns/([^/]+)/" or "@Interface/AddOns/([^/]+)/"
 local strmatch = string.gmatch
 local debugstack, print, type = debugstack, print, type
@@ -13,17 +11,20 @@ local GetAddOnMetadata = C_AddOns.GetAddOnMetadata or GetAddOnMetadata
 local DevTools_Dump = DevTools_Dump
 
 function AF.GetAddon()
+
     for addon in strmatch(debugstack(2), PATTERN) do
         if AF.REGISTERED_ADDONS[addon] then
             return addon, AF.REGISTERED_ADDONS[addon]
         end
     end
+
     return nil
 end
 
 function AF.GetAddOnMetadata(fieldName, addon)
     assert(fieldName, "fieldName is required")
     addon = addon or AF.GetAddon()
+
     if addon then
         return GetAddOnMetadata(addon, fieldName)
     end
@@ -31,10 +32,13 @@ end
 
 function AF.GetAddOnVersion(addon)
     addon = addon or AF.GetAddon()
+
     if addon then
         local version = GetAddOnMetadata(addon, "Version")
+
         if version then
             local versionNum = tonumber(version:match("(%d+)$")) or tonumber(version:match("%d+"))
+
             return version, versionNum
         end
     end
@@ -42,6 +46,7 @@ end
 
 local function GetPrefix()
     local addon, alias = AF.GetAddon()
+
     if addon then
         return AF.WrapTextInColor("[" .. (type(alias) == "string" and alias or addon) .. "]", AF.GetAddonAccentColorName(addon))
     else
@@ -51,8 +56,8 @@ end
 
 function AF.Debug(arg, ...)
     if not AFConfig then return end
-
     local addon = AF.GetAddon()
+
     if (addon and AFConfig.debug[addon]) or (not addon and AFConfig.debug.AF) then
         if type(arg) == "string" or type(arg) == "number" or type(arg) == "boolean" then
             print(AF.WrapTextInColor("[DEBUG]", "red") .. GetPrefix(), arg, ...)
@@ -79,11 +84,14 @@ function AF.Printf(msg, ...)
 end
 
 local PRINT_STACK_PATTERN = "\n%[Interface/AddOns/([^/]+)/([^:]+)]:(%d+): in function"
+
 function AF.PrintStack()
     local stack = {}
+
     for addon, file, line in strmatch(debugstack(2), PRINT_STACK_PATTERN) do
         tinsert(stack, AF.WrapTextInColor(addon, "gray") .. ": " .. file .. " (" .. line .. ")")
     end
+
     print(AF.WrapTextInColor("[CALL_STACK] ", "green") .. tconcat(stack, "\n-> "))
 end
 
@@ -95,6 +103,7 @@ end
 function AF.RequireVersion(versionNum)
     if AF.versionNum >= versionNum then return end
     local addon = AF.GetAddon()
+
     if addon then
         AF.ShowGlobalDialog(
             AF.L["AF_VERSION_REQUIRED"]:format(
@@ -102,6 +111,7 @@ function AF.RequireVersion(versionNum)
                 AF.WrapTextInColor("r" .. versionNum, "softlime"),
                 AF.WrapTextInColor(AF.version, "firebrick")
             ),
+
             nil, nil, true
         )
     end
@@ -111,19 +121,23 @@ local issecretvalue = issecretvalue
 local COLON, ARROW
 
 function AF.PrintIsSecret(...)
+
     if not COLON then
         COLON = AF.WrapTextInColor(": ", "darkgray")
         ARROW = AF.WrapTextInColor(" -> ", "darkgray")
     end
 
     print("-- " .. GetTime() .. " ---------------")
+
     for i = 1, select("#", ...) do
         local arg = select(i, ...)
+
         if issecretvalue(arg) then
             arg = AF.WrapTextInColor(tostring(arg), "lightred")
         else
             arg = AF.WrapTextInColor(tostring(arg), "softlime")
         end
+
         print(i .. COLON .. arg)
     end
 end

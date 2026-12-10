@@ -1,7 +1,6 @@
 local addonName = ...
 local L = LibStub("AceLocale-3.0"):NewLocale(addonName, "enUS", true, true)
 if not L then return end
-
 L["!! No talking about specific UI sets !!"] = true
 L["%m-%d-%Y %H:%M:%S"] = true
 L["%s has been removed."] = true

@@ -1,5 +1,4 @@
 U1PLUG["CopyFriendList"] = function()
-
 local menu = CreateFrame'Frame'
 local btn = WW:Button(nil, FriendsListFrame):ALL(FriendsFrameIcon)
 :AddFrameLevel(2, FriendsListFrame)
@@ -7,15 +6,12 @@ local btn = WW:Button(nil, FriendsListFrame):ALL(FriendsFrameIcon)
 :SetScript('OnClick', function(self, key) ToggleDropDownMenu(1, nil, menu, self, 0, 0) end)
 :CreateTexture():SetTexture([[Interface\Minimap\UI-Minimap-ZoomButton-Highlight]]):TL(-10,8):BR(8,-10):ToTexture("Highlight"):up()
 :un()
-
 CoreUIEnableTooltip(btn, LOCALE_zhCN and "点击复制同帐号好友", "点击鼠标按钮会弹出已记录好友的同帐号角色，选中可将其好友复制到本角色中。\n \n撤销上次复制功能可用来删除刚刚复制的好友。" or "點擊復製同帳號好友", "點擊鼠標按鈕會彈出已記錄好友的同帳號角色，選中可將其好友復製到本角色中。\n \n撤銷上次復製功能可用來刪除剛剛復製的好友。")
-
 local curent_user = ('%s - %s'):format(GetRealmName(), UnitName'player')
 local waiting = {}
 
 local function copyfriends(_, name)
     wipe(waiting)
-
     local source = U1DBG.friendlist[curent_user]
     local target = U1DBG.friendlist[name]
 
@@ -27,17 +23,16 @@ local function copyfriends(_, name)
 
     local cur_num = C_FriendList.GetNumFriends()
     local fut_num = #waiting
-
     StaticPopupDialogs.U1_COPY_FRIEND_LIST_CONFIRM.text = LOCALE_zhCN and '将要添加 <'..
         name .. '> 下 ' .. fut_num .. ' 位好友\n完成后你将会有 '..
         (cur_num + fut_num) .. ' 位好友' or '將要添加 <'..
         name .. '> 下 ' .. fut_num .. ' 位好友\n完成後你將會有 '..
         (cur_num + fut_num) .. ' 位好友'
-
     StaticPopup_Show'U1_COPY_FRIEND_LIST_CONFIRM'
 end
 
 local function restore()
+
     for _, v in next, waiting do
         C_FriendList.RemoveFriend(v)
     end
@@ -45,10 +40,11 @@ end
 
 local myrealm = GetRealmName()
 local myself = string.format('%s - %s', myrealm, UnitName'player')
+
 local function should_show(k)
     if(k == myself) then return false end
-
     local realm, player = k:match'^(.*) %- (.*)$'
+
     if(realm and realm == myrealm) then
         return player
     end
@@ -64,13 +60,13 @@ menu.initialize = function()
     info.text = LOCALE_zhCN and '好友复制' or '好友復製'
     UIDropDownMenu_AddButton(info)
     info.isTitle = nil
-
     wipe(info)
     info.notCheckable = true
     info.isNotRadio = true
 
     for k, v in next, U1DBG.friendlist do
         local showPlayer = should_show(k)
+
         if(showPlayer) then
             info.text = showPlayer
             info.func = copyfriends
@@ -82,10 +78,8 @@ menu.initialize = function()
     wipe(info)
     info.isNotRadio = true
     info.notCheckable = true
-
     info.text = ''
     UIDropDownMenu_AddButton(info)
-
     info.isNotRadio = true
     info.notCheckable = true
     info.text = LOCALE_zhCN and '撤销上次复制' or '撤銷上次復製'
@@ -97,6 +91,7 @@ StaticPopupDialogs.U1_COPY_FRIEND_LIST_CONFIRM = {preferredIndex = 3,
 	button1 = YES,
 	button2 = NO,
 	OnAccept = function(self)
+
         for _, v in next, waiting do
             C_FriendList.AddFriend(v)
         end
@@ -110,13 +105,13 @@ StaticPopupDialogs.U1_COPY_FRIEND_LIST_CONFIRM = {preferredIndex = 3,
 local function FRIENDLIST_UPDATE()
     U1DBG.friendlist[myself] = U1DBG.friendlist[myself] or {}
     local list = U1DBG.friendlist[myself]
-
     wipe(list)
     local numFriends = C_FriendList.GetNumFriends()
     if(numFriends == 0) then return end
 
     for i = 1, numFriends do
         local info = C_FriendList.GetFriendInfoByIndex(i)
+
         if(info and info.name) then
             list[info.name] = true
         end
@@ -126,9 +121,9 @@ end
 local init = function()
     U1DBG = U1DBG or {}
     U1DBG.friendlist = U1DBG.friendlist or {}
-
     CoreOnEvent('FRIENDLIST_UPDATE', FRIENDLIST_UPDATE)
     CoreScheduleTimer(nil, 10, C_FriendList.ShowFriends)
+
     return true
 end
 
@@ -137,5 +132,4 @@ if IsLoggedIn() then
 else
     CoreOnEvent('PLAYER_ENTERING_WORLD', init)
 end
-
 end

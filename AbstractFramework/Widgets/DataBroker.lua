@@ -1,14 +1,15 @@
 local AF = select(2, ...)
-
 local LibDBIcon = AF.Libs.LibDBIcon
 local LibDataBroker = AF.Libs.LibDataBroker
 
 function AF.NewMinimapButton(name, icon, db, onClick, tooltip, onEnter, onLeave)
     local onTooltipShow
+
     if type(tooltip) == "function" then
         onTooltipShow = tooltip
     elseif type(tooltip) == "table" then
         onTooltipShow = function(tt)
+
             for _, line in ipairs(tooltip) do
                 if type(line) == "table" then
                     tt:AddDoubleLine(line[1], line[2])
@@ -32,5 +33,6 @@ function AF.NewMinimapButton(name, icon, db, onClick, tooltip, onEnter, onLeave)
         OnLeave = onLeave,
     })
     LibDBIcon:Register(name, dataBroker, db)
+
     return dataBroker
 end

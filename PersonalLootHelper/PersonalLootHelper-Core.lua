@@ -1,22 +1,17 @@
 local GetItemInfo = GetItemInfo or C_Item.GetItemInfo
-
 local DELAY_BETWEEN_INSPECTIONS_LONG	= 12
 local DELAY_BETWEEN_INSPECTIONS_SHORT	= 0.2
 local MIN_DELAY_BETWEEN_CACHE_REFRESHES	= 10
 local MAX_INSPECT_LOOPS 				= 4
-
 local COLOR_PLAYER_LOOTED_ITEM		= _G.LIGHTYELLOW_FONT_COLOR_CODE
 local COLOR_NON_PLAYER_LOOTED_ITEM	= _G.YELLOW_FONT_COLOR_CODE
 local COLOR_HIGHER_ILVL 			= _G.GREEN_FONT_COLOR_CODE
 local COLOR_LOWER_ILVL 				= _G.RED_FONT_COLOR_CODE
 local COLOR_BOE						= _G.ORANGE_FONT_COLOR_CODE
 local COLOR_BUTTON_TEXT				= _G.YELLOW_FONT_COLOR_CODE
-
 local WHISPER_WARNING				= "拾取者没有使用 PLH：如果这件装备你需要，可以直接密语对方求装备。密语内容可在 [/plh] 选项界面里自定义。"
-
 local GFII_results = {}
 setmetatable(GFII_results, {__mode = "v"})
-
 local FII_ITEM						= 'ITEM'
 local FII_QUALITY					= 'QUALITY'
 local FII_BASE_ILVL					= 'BASE_ILVL'
@@ -36,12 +31,10 @@ local FII_HAS_LEECH					= 'HAS_LEECH'
 local FII_HAS_SPEED					= 'HAS_SPEED'
 local FII_XMOGGABLE					= 'XMOGGABLE'
 local FII_IS_AZERITE_ITEM			= 'IS_AZERITE_ITEM'
-
 local CLASS_NAME					= 'CLASS_NAME'
 local SPEC							= 'SPEC'
 local LEVEL							= 'LEVEL'
 local FORCE_REFRESH					= 'FORCE_REFRESH'
-
 local LOOTER_NAME					= 'LOOTER_NAME'
 local FULL_ITEM_INFO				= 'FULL_ITEM_INFO'
 local STATUS						= 'STATUS'
@@ -53,7 +46,6 @@ local REQUESTOR_NAME				= 'REQUESTOR_NAME'
 local REQUESTOR_ROLL				= 'REQUESTOR_ROLL'
 local REQUESTOR_REQUEST_TYPE		= 'REQUESTOR_REQUEST_TYPE'
 local REQUESTOR_SORT_ORDER			= 'REQUESTOR_SORT_ORDER'
-
 local STATUS_DEFAULT				= 'STATUS_DEFAULT'
 local STATUS_HIDDEN					= 'STATUS_HIDDEN'
 local STATUS_OFFERED				= 'STATUS_OFFERED'
@@ -61,12 +53,10 @@ local STATUS_AVAILABLE				= 'STATUS_AVAILABLE'
 local STATUS_KEPT					= 'STATUS_KEPT'
 local STATUS_REQUESTED				= 'STATUS_REQUESTED'
 local STATUS_REQUESTED_VIA_WHISPER	= 'STATUS_REQUESTED_VIA_WHISPER'
-
 local REQUEST_TYPE_MAIN_SPEC		= 'MAIN SPEC'
 local REQUEST_TYPE_OFF_SPEC			= 'OFF SPEC'
 local REQUEST_TYPE_XMOG				= 'XMOG'
 local REQUEST_TYPE_SHARD			= 'SHARD'
-
 local DEATH_KNIGHT					= select(2, GetClassInfo(6))
 local DEMON_HUNTER					= select(2, GetClassInfo(12))
 local DRUID							= select(2, GetClassInfo(11))
@@ -80,7 +70,6 @@ local ROGUE							= select(2, GetClassInfo(4))
 local SHAMAN						= select(2, GetClassInfo(7))
 local WARLOCK						= select(2, GetClassInfo(9))
 local WARRIOR						= select(2, GetClassInfo(1))
-
 local SPECS = {
 	DK_BLOOD						= 250,
 	DK_FROST						= 251,
@@ -123,7 +112,6 @@ local SPECS = {
 	WARRIOR_FURY					= 72,
 	WARRIOR_PROT					= 73
 }
-
 local SPEC_BY_CLASS = {
 	[DEATH_KNIGHT]					= { SPECS.DK_BLOOD, SPECS.DK_FROST, SPECS.DK_UNHOLY },
 	[DEMON_HUNTER]					= { SPECS.DH_HAVOC, SPECS.DH_VENGEANCE, SPECS.DH_DEVOURER },
@@ -139,7 +127,6 @@ local SPEC_BY_CLASS = {
 	[WARLOCK]						= { SPECS.WARLOCK_AFF, SPECS.WARLOCK_DEMO, SPECS.WARLOCK_DESTRO },
 	[WARRIOR]						= { SPECS.WARRIOR_ARMS, SPECS.WARRIOR_FURY, SPECS.WARRIOR_PROT }
 }
-
 local ROLE_BY_SPEC = {
 	[SPECS.DK_BLOOD]				= PLH_ROLE_TANK,
 	[SPECS.DK_FROST]				= PLH_ROLE_STRENGTH_DPS,
@@ -182,7 +169,6 @@ local ROLE_BY_SPEC = {
 	[SPECS.WARRIOR_FURY]			= PLH_ROLE_STRENGTH_DPS,
 	[SPECS.WARRIOR_PROT]			= PLH_ROLE_TANK
 }
-
 local PRIMARY_ATTRIBUTE_BY_SPEC = {
 	[SPECS.DK_BLOOD]				= ITEM_MOD_STRENGTH_SHORT,
 	[SPECS.DK_FROST]				= ITEM_MOD_STRENGTH_SHORT,
@@ -225,7 +211,6 @@ local PRIMARY_ATTRIBUTE_BY_SPEC = {
 	[SPECS.WARRIOR_FURY]			= ITEM_MOD_STRENGTH_SHORT,
 	[SPECS.WARRIOR_PROT]			= ITEM_MOD_STRENGTH_SHORT
 }
-
 local ItemClass = Enum.ItemClass
 local ItemArmorSubclass = Enum.ItemArmorSubclass
 local ItemWeaponSubclass = Enum.ItemWeaponSubclass
@@ -271,7 +256,6 @@ local EQUIPPABLE_ARMOR_BY_SPEC = {
 	[SPECS.WARRIOR_FURY]			= { ItemArmorSubclass.Plate },
 	[SPECS.WARRIOR_PROT]			= { ItemArmorSubclass.Plate, ItemArmorSubclass.Shield }
 }
-
 local EQUIPPABLE_WEAPON_BY_SPEC = {
 	[SPECS.DK_BLOOD]				= { ItemWeaponSubclass.Axe2H, ItemWeaponSubclass.Mace2H, ItemWeaponSubclass.Polearm, ItemWeaponSubclass.Sword2H },
 	[SPECS.DK_FROST]				= { ItemWeaponSubclass.Axe1H, ItemWeaponSubclass.Mace1H, ItemWeaponSubclass.Sword1H },
@@ -314,7 +298,6 @@ local EQUIPPABLE_WEAPON_BY_SPEC = {
 	[SPECS.WARRIOR_FURY]			= { ItemWeaponSubclass.Axe2H, ItemWeaponSubclass.Mace2H, ItemWeaponSubclass.Polearm, ItemWeaponSubclass.Sword2H },
 	[SPECS.WARRIOR_PROT]			= { ItemWeaponSubclass.Axe1H, ItemWeaponSubclass.Mace1H, ItemWeaponSubclass.Sword1H }
 }
-
 local SPECS_EXPECTED_TO_HAVE_OFFHAND = {
 	[SPECS.DK_FROST] 				= true,
 	[SPECS.DH_VENGEANCE]			= true,
@@ -328,25 +311,20 @@ local SPECS_EXPECTED_TO_HAVE_OFFHAND = {
 	[SPECS.SHAMAN_ENH] 				= true,
 	[SPECS.WARRIOR_PROT] 			= true
 }
-
 local eventHandlerFrame
 local enableOrDisableEventFrame
-
 local isEnabled = false
 local priorCacheRefreshTime = 0
 local showedVersionAlert = false
-
 local inspectLoop = 0
 local inspectIndex = 0
 local maxInspectIndex = 0
 local notifyInspectName = nil
-
 local lootedItemsFrame
 local scrollFrame
 local scrollbar
 local contentFrame
 local welcomeLabel
-
 local radioButtons = {}
 local labels = {}
 local labelIndex = 0
@@ -354,20 +332,16 @@ local buttons = {}
 local buttonIndex = 0
 local itemFrames = {}
 local itemFrameIndex = 0
-
 local tooltipLong
-
 local plhUsers = {}
-
 local itemCache = {}
 local playerItemCache = {}
-
 local groupInfoCache = {}
-
 local lootedItems = {}
 
 local function GetItemPrimaryAttribute(item)
 	local stats = C_Item.GetItemStats(item)
+
 	if stats ~= nil then
 		for stat, value in pairs(stats) do
 			if _G[stat] == ITEM_MOD_STRENGTH_SHORT or _G[stat] == ITEM_MOD_INTELLECT_SHORT or _G[stat] == ITEM_MOD_AGILITY_SHORT then
@@ -375,13 +349,16 @@ local function GetItemPrimaryAttribute(item)
 			end
 		end
 	end
+
 	return nil
 end
 
 local function IsPlayer(characterName)
+
 	if characterName == nil then
 		return false
 	end
+
 	return characterName == 'player'
 		or characterName == PLH_GetFullName('player')
 		or characterName == UnitName('player')
@@ -399,19 +376,24 @@ local function GetILVLFromTooltip(tooltip)
 	local ITEM_LEVEL_PATTERN				= _G.ITEM_LEVEL:gsub('%%d', '(%%d+)')
 	local ilvl = nil
 	local text = tooltip.leftside[2]:GetText()
+
 	if text ~= nil then
 		ilvl = text:match(ITEM_LEVEL_PATTERN)
 	end
+
 	if ilvl == nil then
 		text = tooltip.leftside[3]:GetText()
+
 		if text ~= nil then
 			ilvl = text:match(ITEM_LEVEL_PATTERN)
 		end
 	end
+
 	return ilvl
 end
 
 local function GetFullItemInfo(item)
+
 	if GFII_results[item] then
 		return GFII_results[item]
 	else
@@ -423,30 +405,29 @@ local function GetFullItemInfo(item)
 
 		if item ~= nil then
 			fullItemInfo[FII_ITEM] = item
-
 			_, _, fullItemInfo[FII_QUALITY], fullItemInfo[FII_BASE_ILVL], fullItemInfo[FII_REQUIRED_LEVEL], _, _, _, fullItemInfo[FII_ITEM_EQUIP_LOC], _, _, fullItemInfo[FII_CLASS], fullItemInfo[FII_SUB_CLASS], fullItemInfo[FII_BIND_TYPE], _, _, _ = GetItemInfo(item)
-
 			fullItemInfo[FII_IS_EQUIPPABLE] = C_Item.IsEquippableItem(item)
 
 			if fullItemInfo[FII_IS_EQUIPPABLE] then
-
 				tooltipLong = tooltipLong or CreateFrame("GameTooltip", "PLHScanTooltip", nil, "GameTooltipTemplate")
 				tooltipLong:SetOwner(WorldFrame, "ANCHOR_NONE")
 				tooltipLong:ClearLines()
 				tooltipLong:SetHyperlink(item)
 				tooltipLong.leftside = {}
 				local i=1
+
 				while _G["PLHScanTooltipTextLeft" .. i] do
 					tooltipLong.leftside[i] = _G["PLHScanTooltipTextLeft" .. i]
 					i = i + 1
 				end
 
 				local realILVL = GetILVLFromTooltip(tooltipLong)
+
 				if realILVL == nil then
 					realILVL = fullItemInfo[FII_BASE_ILVL]
 				end
-				fullItemInfo[FII_REAL_ILVL] = tonumber(realILVL)
 
+				fullItemInfo[FII_REAL_ILVL] = tonumber(realILVL)
 				local classes = nil
 				local hasBindTradeTimeWarning = nil
 				local hasSocket = false
@@ -457,10 +438,11 @@ local function GetFullItemInfo(item)
 				local xmoggable = false
 				local isAzeriteItem = false
 				local text
-
 				local index = 6
+
 				while tooltipLong.leftside[index] do
 					text = tooltipLong.leftside[index]:GetText()
+
 					if text ~= nil then
 						hasBindTradeTimeWarning = hasBindTradeTimeWarning or text:match(BIND_TRADE_TIME_REMAINING_PATTERN)
 						classes = classes or text:match(ITEM_CLASSES_ALLOWED_PATTERN)
@@ -471,6 +453,7 @@ local function GetFullItemInfo(item)
 						hasSpeed = hasSpeed or text:find(_G.STAT_SPEED) ~= nil
 						xmoggable = xmoggable or text:find(TRANSMOGRIFY_TOOLTIP_APPEARANCE_UNKNOWN_PATTERN) ~= nil or text:find(TRANSMOGRIFY_TOOLTIP_ITEM_UNKNOWN_APPEARANCE_KNOWN_PATTERN) ~= nil
 					end
+
 					index = index + 1
 				end
 
@@ -489,6 +472,7 @@ local function GetFullItemInfo(item)
 				fullItemInfo[FII_XMOGGABLE] = xmoggable
 				fullItemInfo[FII_IS_AZERITE_ITEM] = isAzeriteItem
 			end
+
 			GFII_results[item] = fullItemInfo
 		end
 
@@ -504,6 +488,7 @@ local function IsEquippableItemForCharacter(fullItemInfo, characterName)
 	local characterClass
 	local characterSpec
 	local characterLevel
+
 	if fullItemInfo ~= nil and characterName ~= nil and fullItemInfo[FII_IS_EQUIPPABLE] then
 		if IsPlayer(characterName) then
 			_, characterClass = UnitClass('player')
@@ -515,6 +500,7 @@ local function IsEquippableItemForCharacter(fullItemInfo, characterName)
 			characterLevel = groupInfoCache[characterName][LEVEL]
 		else
 			PLH_SendDebugMessage('Unable to determine class and spec in InEquippableItemForCharacter()!!!! for ' .. characterName)
+
 			return true
 		end
 
@@ -542,10 +528,11 @@ local function IsEquippableItemForCharacter(fullItemInfo, characterName)
 			fullItemInfo[FII_ITEM_EQUIP_LOC] == 'INVTYPE_THROWN' or
 			fullItemInfo[FII_ITEM_EQUIP_LOC] == 'INVTYPE_RANGEDRIGHT' or
 			fullItemInfo[FII_ITEM_EQUIP_LOC] == 'INVTYPE_TRINKET' then
-
 			local itemPrimaryAttribute = GetItemPrimaryAttribute(fullItemInfo[FII_ITEM])
+
 			if itemPrimaryAttribute ~= nil then
 				local isValidPrimaryAttribute = false
+
 				for _, spec in pairs(SPEC_BY_CLASS[characterClass]) do
 					if characterSpec == spec or not PLH_PREFS[PLH_PREFS_CURRENT_SPEC_ONLY] then
 						if PRIMARY_ATTRIBUTE_BY_SPEC[spec] == itemPrimaryAttribute then
@@ -554,6 +541,7 @@ local function IsEquippableItemForCharacter(fullItemInfo, characterName)
 						end
 					end
 				end
+
 				if not isValidPrimaryAttribute then
 					return false
 				end
@@ -568,9 +556,11 @@ local function IsEquippableItemForCharacter(fullItemInfo, characterName)
 					end
 				end
 			end
+
 			return IsTrinketUsable(fullItemInfo[FII_ITEM], PLH_ROLE_UNKNOWN) == true
 		else
 			local subClasses
+
 			for _, spec in pairs(SPEC_BY_CLASS[characterClass]) do
 				if characterSpec == spec or not PLH_PREFS[PLH_PREFS_CURRENT_SPEC_ONLY] then
 					if fullItemInfo[FII_CLASS] == ItemClass.Armor then
@@ -578,6 +568,7 @@ local function IsEquippableItemForCharacter(fullItemInfo, characterName)
 					else
 						subClasses = EQUIPPABLE_WEAPON_BY_SPEC[spec]
 					end
+
 					for _, subClass in pairs(subClasses) do
 						if subClass == fullItemInfo[FII_SUB_CLASS] then
 							return true
@@ -592,12 +583,14 @@ local function IsEquippableItemForCharacter(fullItemInfo, characterName)
 end
 
 local function IsAnUpgrade(itemILVL, equippedILVL, threshold)
+
 	if equippedILVL == nil then
 		return false, 0
 	else
 		if threshold == nil then
 			threshold = 1
 		end
+
 		return itemILVL > equippedILVL + threshold, equippedILVL
 	end
 end
@@ -633,23 +626,27 @@ end
 
 local function GetEquippedItem(characterName, slotID)
 	local item = nil
+
 	if IsPlayer(characterName) then
 		item = playerItemCache[slotID]
 	else
 		local characterDetails = groupInfoCache[characterName]
+
 		if characterDetails ~= nil then
 			item = GetFullItemInfo(characterDetails[slotID])
 		end
 	end
+
 	return item
 end
 
 local function LoadPlayerItems()
 	PLH_SendDebugMessage("Loading Player Items")
-
 	local item
+
 	for slotID = 1, 17 do
 		item = GetInventoryItemLink('player', slotID)
+
 		if item ~= nil then
 			playerItemCache[slotID] = GetFullItemInfo(item)
 		else
@@ -661,7 +658,6 @@ end
 local function IsAnUpgradeForCharacter(fullItemInfo, characterName, threshold, both)
 	local itemEquipLoc = fullItemInfo[FII_ITEM_EQUIP_LOC]
 	local itemRealILVL = fullItemInfo[FII_REAL_ILVL]
-
 	local equippedItem1 = nil
 	local isAnUpgrade1 = false
 	local equippedILVL1 = 0
@@ -680,6 +676,7 @@ local function IsAnUpgradeForCharacter(fullItemInfo, characterName, threshold, b
 		elseif itemEquipLoc == 'INVTYPE_WEAPON' then
 			equippedItem1 = GetEquippedItem(characterName, INVSLOT_MAINHAND)
 			equippedItem2 = GetEquippedItem(characterName, INVSLOT_OFFHAND)
+
 			if equippedItem2 ~= nil and equippedItem2[FII_ITEM_EQUIP_LOC] == 'INVTYPE_SHIELD' then
 				equippedItem2 = nil
 			end
@@ -687,15 +684,18 @@ local function IsAnUpgradeForCharacter(fullItemInfo, characterName, threshold, b
 			slotID = GetSlotID(itemEquipLoc)
 			equippedItem1 = GetEquippedItem(characterName, slotID)
 		end
+
 		if equippedItem1 ~= nil then
 			if equippedItem2 ~= nil then
 				isAnUpgrade1, equippedILVL1 = IsAnUpgrade(itemRealILVL, equippedItem1[FII_REAL_ILVL], threshold)
 				isAnUpgrade2, equippedILVL2 = IsAnUpgrade(itemRealILVL, equippedItem2[FII_REAL_ILVL], threshold)
+
 				if both then
 					isAnUpgrade1 = isAnUpgrade1 and isAnUpgrade2
 				else
 					isAnUpgrade1 = isAnUpgrade1 or isAnUpgrade2
 				end
+
 				equippedILVL1 = min(equippedILVL1, equippedILVL2)
 			else
 				isAnUpgrade1, equippedILVL1 = IsAnUpgrade(itemRealILVL, equippedItem1[FII_REAL_ILVL], threshold)
@@ -709,31 +709,38 @@ end
 local function IsAnUpgradeForAnyCharacter(fullItemInfo)
 	local isAnUpgrade, equippedILVL
 	local isAnUpgradeForAnyCharacterNames = {}
-
 	local index = 1
 	local characterName
+
 	while GetRaidRosterInfo(index) ~= nil do
 		characterName = PLH_GetFullName(select(1, GetRaidRosterInfo(index)))
+
 		if IsEquippableItemForCharacter(fullItemInfo, characterName) then
 			isAnUpgrade, equippedILVL = IsAnUpgradeForCharacter(fullItemInfo, characterName, 0)
+
 			if isAnUpgrade then
 				isAnUpgradeForAnyCharacterNames[#isAnUpgradeForAnyCharacterNames + 1] = Ambiguate(characterName, 'short') .. ' (' .. equippedILVL .. ')'
 			end
 		end
+
 		index = index + 1
 	end
+
 	return #isAnUpgradeForAnyCharacterNames > 0, isAnUpgradeForAnyCharacterNames
 end
 
 function PLH_GetNumberOfPLHUsers()
 	local count = 0
+
 	for _ in pairs(plhUsers) do
 		count = count + 1
 	end
+
 	return count
 end
 
 local function IsPLHUser(characterName)
+
 	if plhUsers[characterName] ~= nil then
 		return true
 	else
@@ -742,6 +749,7 @@ local function IsPLHUser(characterName)
 end
 
 local function IsEnchanting(profession)
+
 	if profession ~= nil then
 		return select(7, GetProfessionInfo(profession)) == 333
 	else
@@ -751,20 +759,24 @@ end
 
 local function IsEnchanter()
 	local profession1, profession2 = GetProfessions()
+
 	return IsEnchanting(profession1) or IsEnchanting(profession2)
 end
 
 local function IsWidgetVisible(widget, tolerance)
+
 	if widget == nil then
 		return false
 	else
 		if tolerance == nil then
 			tolerance = 0
 		end
+
 		local widgetTop = widget:GetTop()
 		local lootedItemFramesBottom = lootedItemsFrame:GetBottom()
 		local widgetBottom = widget:GetBottom()
 		local lootedItemFramesTop = lootedItemsFrame:GetTop()
+
 		if widgetTop ~= nil and lootedItemFramesBottom ~= nil and widgetBottom ~= nil and lootedItemFramesTop ~= nil then
 			return widgetTop > lootedItemFramesBottom + tolerance and widgetBottom < lootedItemFramesTop + tolerance
 		else
@@ -774,6 +786,7 @@ local function IsWidgetVisible(widget, tolerance)
 end
 
 local function HideOffScreenWidgets()
+
 	if contentFrame ~= nil then
 		for i = 1, buttonIndex do
 			if IsWidgetVisible(buttons[i], 0) then
@@ -804,16 +817,19 @@ local function HideOffScreenWidgets()
 end
 
 local function ClearLootedItemsDisplay()
+
 	if welcomeLabel ~= nil and welcomeLabel:IsVisible() then
 		scrollbar:SetValue(0)
 	end
 
 	local kids = { contentFrame:GetRegions() };
+
 	for _, child in ipairs(kids) do
 		child:Hide()
 	end
 
 	local kids = { contentFrame:GetChildren() };
+
 	for _, child in ipairs(kids) do
 		child:Hide()
 	end
@@ -822,14 +838,17 @@ end
 local function GetILVLDifferenceString(lootedItem, characterName)
 	local text = ''
 	local isAnUpgrade, equippedILVL = IsAnUpgradeForCharacter(lootedItem[FULL_ITEM_INFO], characterName, 0)
+
 	if equippedILVL ~= 0 and lootedItem[FULL_ITEM_INFO][FII_REAL_ILVL] ~= 0 then
 		local ilvlDifference = lootedItem[FULL_ITEM_INFO][FII_REAL_ILVL] - equippedILVL
+
 		if ilvlDifference >= 0 then
 			text = COLOR_HIGHER_ILVL .. " +" .. ilvlDifference .. _G.FONT_COLOR_CODE_CLOSE
 		else
 			text = COLOR_LOWER_ILVL .. " " .. ilvlDifference .. _G.FONT_COLOR_CODE_CLOSE
 		end
 	end
+
 	return text
 end
 
@@ -847,6 +866,7 @@ local function ShouldShowLootedItem(lootedItem)
 end
 
 local function ShouldShowLootedItemsDisplay()
+
 	for lootedItemIndex = 1, #lootedItems do
 		if ShouldShowLootedItem(lootedItems[lootedItemIndex]) then
 			return true
@@ -863,10 +883,8 @@ end
 local function SetRequestorSortOrder(requestors)
 	local priorRequestType
 	local priorRoll
-
 	local requestType
 	local roll
-
 	local requestor
 	local nextRequestorIndex = 0
 	local sortOrder = 1
@@ -883,11 +901,9 @@ local function SetRequestorSortOrder(requestors)
 			if requestor[REQUESTOR_SORT_ORDER] == '' then
 				requestType = requestor[REQUESTOR_REQUEST_TYPE]
 				roll = requestor[REQUESTOR_ROLL]
-
 				if (nextRequestorIndex == 0)
 					or (IsRequestTypeHigherPriority(requestType, priorRequestType))
 					or (not IsRequestTypeHigherPriority(priorRequestType, requestType) and roll > priorRoll) then
-
 					nextRequestorIndex = j
 					priorRequestType = requestType
 					priorRoll = roll
@@ -922,18 +938,20 @@ local function CreateItemFrame(itemLabel, item, anchor)
 	itemFrames[itemFrameIndex]:SetSize(itemLabel:GetWidth(), itemLabel:GetHeight())
 	itemFrames[itemFrameIndex]:SetPoint('TOPLEFT', anchor, 'TOPRIGHT')
 	itemFrames[itemFrameIndex]:SetScript('OnEnter', function(self)
+
 		if IsWidgetVisible(self, 11) then
 			GameTooltip:SetOwner(self, 'ANCHOR_CURSOR')
 			GameTooltip:SetHyperlink(item)
 			GameTooltip:Show()
-
 			self:SetScript('OnEvent', function(self, event, arg, ...)
+
 				if self:IsShown() and event == 'MODIFIER_STATE_CHANGED' and (arg == 'LSHIFT' or arg == 'RSHIFT') then
 					GameTooltip:SetOwner(self, 'ANCHOR_CURSOR')
 					GameTooltip:SetHyperlink(item)
 					GameTooltip:Show()
 				end
 			end)
+
 			self:RegisterEvent('MODIFIER_STATE_CHANGED')
 		end
 	end)
@@ -991,29 +1009,26 @@ local function UpdateLootedItemsDisplay()
 	local lootedItem
 	local lootedItemStatus
 	local requestor
-
 	local verticalOffset = -5
 	local VERTICAL_SPACING = -15
 	local INDENT = 15
-
 	local text
 	local color
-
 	labelIndex = 0
 	buttonIndex = 0
 	itemFrameIndex = 0
-
 	ClearLootedItemsDisplay()
 
 	if ShouldShowLootedItemsDisplay() then
-
 		for lootedItemIndex = 1, #lootedItems do
 			lootedItem = lootedItems[lootedItemIndex]
+
 			if ShouldShowLootedItem(lootedItem) then
 				lootedItemStatus = lootedItem[STATUS]
 
 				if IsPlayer(lootedItem[LOOTER_NAME]) then
 					color = COLOR_PLAYER_LOOTED_ITEM
+
 					if lootedItemStatus == STATUS_REQUESTED or lootedItemStatus == STATUS_OFFERED or lootedItem[CONFIRMATION_MESSAGE] ~= nil then
 						text = "你提出进行交易"
 					else
@@ -1021,12 +1036,14 @@ local function UpdateLootedItemsDisplay()
 					end
 				else
 					color = COLOR_NON_PLAYER_LOOTED_ITEM
+
 					if IsPLHUser(lootedItem[LOOTER_NAME]) then
 						text = Ambiguate(lootedItem[LOOTER_NAME], 'all') .. "提出交易"
 					else
 						text = Ambiguate(lootedItem[LOOTER_NAME], 'all') .. "可以交易"
 					end
 				end
+
 				CreateLabel(text, color, contentFrame, 'TOPLEFT', 0, verticalOffset)
 
 				if lootedItem[FULL_ITEM_INFO][FII_BIND_TYPE] == Enum.ItemBind.OnEquip then
@@ -1035,29 +1052,36 @@ local function UpdateLootedItemsDisplay()
 
 				CreateLabel(lootedItem[FULL_ITEM_INFO][FII_ITEM], nil, labels[labelIndex], 'TOPRIGHT')
 				CreateItemFrame(labels[labelIndex], lootedItems[lootedItemIndex][FULL_ITEM_INFO][FII_ITEM], labels[labelIndex - 1])
-
 				text = ''
+
 				if not IsPlayer(lootedItem[LOOTER_NAME]) then
 					text = text .. GetILVLDifferenceString(lootedItem, PLH_GetFullName('player'))
 				end
+
 				if hasBonus(lootedItem[FULL_ITEM_INFO]) then
 					text = text .. COLOR_HIGHER_ILVL
+
 					if lootedItem[FULL_ITEM_INFO][FII_HAS_SOCKET] then
 						text = text .. "珠宝"
 					end
+
 					if lootedItem[FULL_ITEM_INFO][FII_HAS_SPEED] then
 						text = text .. ' ' .. _G.STAT_SPEED
 					end
+
 					if lootedItem[FULL_ITEM_INFO][FII_HAS_LEECH] then
 						text = text .. ' ' .. _G.STAT_LIFESTEAL
 					end
+
 					if lootedItem[FULL_ITEM_INFO][FII_HAS_AVOIDANCE] then
 						text = text .. ' ' .. _G.STAT_AVOIDANCE
 					end
+
 					if lootedItem[FULL_ITEM_INFO][FII_HAS_INDESTRUCTIBLE] then
 						text = text .. ' ' .. _G.STAT_STURDINESS
 					end
 				end
+
 				if not IsPlayer(lootedItem[LOOTER_NAME]) and lootedItem[FULL_ITEM_INFO][FII_XMOGGABLE] then
 					text = text .. ' XMOG'
 				end
@@ -1068,8 +1092,8 @@ local function UpdateLootedItemsDisplay()
 				end
 
 				verticalOffset = verticalOffset + VERTICAL_SPACING
-
 				text = ''
+
 				if lootedItemStatus == STATUS_KEPT  then
 					text = "物品不再可用 - 它已被拾取者保留或交易"
 				elseif lootedItemStatus == STATUS_OFFERED then
@@ -1089,6 +1113,7 @@ local function UpdateLootedItemsDisplay()
 				if text ~= '' then
 					CreateLabel(text, color, contentFrame, 'TOPLEFT', INDENT, verticalOffset)
 					verticalOffset = verticalOffset + VERTICAL_SPACING
+
 					if lootedItem[CONFIRMATION_MESSAGE] ~= nil then
 						verticalOffset = verticalOffset + (VERTICAL_SPACING / 2)
 					end
@@ -1097,28 +1122,34 @@ local function UpdateLootedItemsDisplay()
 				if IsPlayer(lootedItem[LOOTER_NAME]) and lootedItemStatus == STATUS_REQUESTED then
 					radioButtons[lootedItemIndex] = {}
 					SetRequestorSortOrder(lootedItem[REQUESTORS])
+
 					for sortOrder = 1, #lootedItem[REQUESTORS] do
 						for requestorIndex = 1, #lootedItem[REQUESTORS] do
 							requestor = lootedItem[REQUESTORS][requestorIndex]
+
 							if requestor[REQUESTOR_SORT_ORDER] == sortOrder then
 								text = Ambiguate(requestor[REQUESTOR_NAME], 'all') .. "投掷了" .. requestor[REQUESTOR_ROLL] .. "来获取" .. requestor[REQUESTOR_REQUEST_TYPE]
+
 								if requestor[REQUESTOR_REQUEST_TYPE] == REQUEST_TYPE_MAIN_SPEC or requestor[REQUESTOR_REQUEST_TYPE] == REQUEST_TYPE_OFF_SPEC then
 									text = text .. GetILVLDifferenceString(lootedItem, requestor[REQUESTOR_NAME])
 								end
-								CreateLabel(text, COLOR_PLAYER_LOOTED_ITEM, contentFrame, 'TOPLEFT', INDENT + 15, verticalOffset)
 
+								CreateLabel(text, COLOR_PLAYER_LOOTED_ITEM, contentFrame, 'TOPLEFT', INDENT + 15, verticalOffset)
 								radioButtons[lootedItemIndex][requestorIndex] = CreateFrame('CheckButton', nil, contentFrame, 'UIRadioButtonTemplate', requestorIndex)
 								radioButtons[lootedItemIndex][requestorIndex]:SetHeight(15)
 								radioButtons[lootedItemIndex][requestorIndex]:SetWidth(15)
 								radioButtons[lootedItemIndex][requestorIndex]:ClearAllPoints()
 								radioButtons[lootedItemIndex][requestorIndex]:SetPoint('TOPLEFT', contentFrame, 'TOPLEFT', INDENT, verticalOffset)
+
 								if sortOrder == 1 and lootedItem[SELECTED_REQUESTOR_INDEX] == '' then
 									lootedItem[DEFAULT_REQUESTOR_INDEX] = requestorIndex
 									radioButtons[lootedItemIndex][requestorIndex]:SetChecked(true)
 								elseif lootedItem[SELECTED_REQUESTOR_INDEX] == requestorIndex then
 									radioButtons[lootedItemIndex][requestorIndex]:SetChecked(true)
 								end
+
 								radioButtons[lootedItemIndex][requestorIndex]:SetScript('OnClick', function ( self )
+
 									for radioIndex = 1, #radioButtons[lootedItemIndex] do
 										if radioIndex == self:GetID() then
 											radioButtons[lootedItemIndex][radioIndex]:SetChecked(true)
@@ -1126,6 +1157,7 @@ local function UpdateLootedItemsDisplay()
 											radioButtons[lootedItemIndex][radioIndex]:SetChecked(false)
 										end
 									end
+
 									lootedItems[lootedItemIndex][SELECTED_REQUESTOR_INDEX] = requestorIndex
 								end)
 
@@ -1160,19 +1192,23 @@ local function UpdateLootedItemsDisplay()
 						if IsPLHUser(lootedItem[LOOTER_NAME]) then
 								CreateButton("主天赋", 50, INDENT + 65, verticalOffset, PLH_DoRequestItem, lootedItemIndex, REQUEST_TYPE_MAIN_SPEC)
 								CreateButton("副天赋", 50, INDENT + 115, verticalOffset, PLH_DoRequestItem, lootedItemIndex, REQUEST_TYPE_OFF_SPEC)
+
 							if lootedItem[FULL_ITEM_INFO][FII_XMOGGABLE] then
 								CreateButton("幻化", 50, INDENT + 165, verticalOffset, PLH_DoRequestItem, lootedItemIndex, REQUEST_TYPE_XMOG)
 							end
 						else
 							local button = CreateButton("求装备", 80, INDENT + 65, verticalOffset)
 							button:SetScript('OnClick', function(self)
+
 								if PLH_PREFS[PLH_PREFS_WHISPER_MESSAGE] == nil or PLH_PREFS[PLH_PREFS_WHISPER_MESSAGE] == '' then
 									PLH_SendUserMessage("你必须在PLH选项中配置个性化的悄悄话消息[/plh]才能悄悄话请求战利品.")
 								else
 									PLH_DoWhisper(lootedItemIndex)
 								end
 							end)
+
 							button:SetScript('OnEnter', function(self)
+
 								if IsWidgetVisible(self, 0) then
 									if PLH_META[PLH_SHOW_WHISPER_WARNING] == nil or PLH_META[PLH_SHOW_WHISPER_WARNING] then
 										PLH_SendUserMessage(WHISPER_WARNING)
@@ -1195,7 +1231,6 @@ local function UpdateLootedItemsDisplay()
 		end
 
 		HideOffScreenWidgets()
-
 		lootedItemsFrame:Show()
 	else
 		lootedItemsFrame:Hide()
@@ -1208,7 +1243,6 @@ local function SaveMainWindowPosition()
 	local uis = UIParent:GetScale()
 	xOfs = xOfs * s - GetScreenWidth() * uis / 2
 	yOfs = yOfs * s - GetScreenHeight() * uis / 2
-
 	PLH_META[PLH_LOOTED_ITEMS_FRAME_X] = xOfs / uis
 	PLH_META[PLH_LOOTED_ITEMS_FRAME_Y] = yOfs / uis
 	PLH_META[PLH_LOOTED_ITEMS_FRAME_WIDTH] = lootedItemsFrame:GetWidth()
@@ -1220,7 +1254,6 @@ local function RestoreMainWindowPosition()
 	local y = PLH_META[PLH_LOOTED_ITEMS_FRAME_Y]
 	local width = PLH_META[PLH_LOOTED_ITEMS_FRAME_WIDTH]
 	local height = PLH_META[PLH_LOOTED_ITEMS_FRAME_HEIGHT]
-
 	local s = lootedItemsFrame:GetEffectiveScale()
 	local uis = UIParent:GetScale()
 	lootedItemsFrame:SetPoint("CENTER", UIParent, "CENTER", x * uis / s, y * uis / s)
@@ -1239,6 +1272,7 @@ local function CreateLootedItemsDisplay()
 		lootedItemsFrame:StopMovingOrSizing()
 		SaveMainWindowPosition()
 	end)
+
 	lootedItemsFrame:SetResizable(true)
 	lootedItemsFrame:SetResizeBounds(100, 50, 600, 300)
 
@@ -1275,11 +1309,12 @@ local function CreateLootedItemsDisplay()
 	scrollFrame:SetScript("OnVerticalScroll", function(self, offset)
 		HideOffScreenWidgets()
 	end)
+
 	scrollFrame:SetScript("OnShow", function(self)
 		HideOffScreenWidgets()
 	end)
-	lootedItemsFrame.scrollframe = scrollFrame
 
+	lootedItemsFrame.scrollframe = scrollFrame
 	scrollbar = CreateFrame('Slider', nil, scrollFrame, 'UIPanelScrollBarTemplate')
 	scrollbar:SetPoint('TOPLEFT', lootedItemsFrame, 'TOPRIGHT', -19, -38)
 	scrollbar:SetPoint('BOTTOMLEFT', lootedItemsFrame, 'BOTTOMRIGHT', -19, 34)
@@ -1291,14 +1326,13 @@ local function CreateLootedItemsDisplay()
 	scrollbar:SetScript('OnValueChanged', function (self, value)
 		self:GetParent():SetVerticalScroll(value)
 	end)
+
 	lootedItemsFrame.scrollbar = scrollbar
 	scrollbar:Hide()
-
 	contentFrame = CreateFrame('Frame', nil, scrollFrame)
 	contentFrame:SetSize(lootedItemsFrame:GetWidth(), lootedItemsFrame:GetHeight())
 	scrollFrame.content = contentFrame
 	scrollFrame:SetScrollChild(contentFrame)
-
 	local closeButton = CreateFrame('Button', nil, lootedItemsFrame, 'UIPanelCloseButton')
 	closeButton:SetPoint('TOPRIGHT', 2, 0)
 	closeButton:SetHeight(25)
@@ -1307,8 +1341,8 @@ local function CreateLootedItemsDisplay()
 		scrollbar:SetValue(0)
 		HideParentPanel(self)
 	end)
-	lootedItemsFrame.closeButton = closeButton
 
+	lootedItemsFrame.closeButton = closeButton
 	local resizeButton = CreateFrame('Button', nil, lootedItemsFrame)
 	resizeButton:SetSize(16, 16)
 	resizeButton:SetPoint('BOTTOMRIGHT')
@@ -1319,9 +1353,11 @@ local function CreateLootedItemsDisplay()
 		lootedItemsFrame:StartSizing('BOTTOMRIGHT')
 		lootedItemsFrame:SetUserPlaced(true)
 	end)
+
 	resizeButton:SetScript('OnMouseUp', function(self, button)
 		lootedItemsFrame:StopMovingOrSizing()
 		SaveMainWindowPosition()
+
 		if welcomeLabel == nil or not welcomeLabel:IsVisible() then
 			UpdateLootedItemsDisplay()
 			lootedItemsFrame:Show()
@@ -1354,27 +1390,28 @@ local function CreateLootedItemsDisplay()
 	elseif PLH_META[PLH_LAST_SEEN_MESSAGE_VERSION] and not tonumber(PLH_META[PLH_LAST_SEEN_MESSAGE_VERSION]) then
 		PLH_META[PLH_LAST_SEEN_MESSAGE_VERSION] = string.gsub(C_AddOns.GetAddOnMetadata('PersonalLootHelper', 'Version'),'v','')
 	end
-
 end
 
 local function GetLootedItemID(lootedItem)
 	local lootedItemID = -1
 	local lootedItemLink = lootedItem[FULL_ITEM_INFO][FII_ITEM]
+
 	if lootedItemLink ~= nil then
 		lootedItemID = string.match(lootedItemLink, 'item:(%d+):')
 	end
+
 	return lootedItemID
 end
 
 local function FindLootedItemIndex(name, itemID)
 	local lootedItem
 	local lootedItemID
-
 	itemID = '' .. itemID
 
 	for i = 1, #lootedItems do
 		lootedItem = lootedItems[i]
 		lootedItemID = GetLootedItemID(lootedItem)
+
 		if lootedItem[STATUS] ~= STATUS_HIDDEN and lootedItem[LOOTER_NAME] == name and lootedItemID == itemID then
 			return i
 		end
@@ -1385,23 +1422,27 @@ end
 
 local function GetLootedItem(looterName, lootedItemID)
 	local lootedItemIndex = FindLootedItemIndex(looterName, lootedItemID)
+
 	if lootedItemIndex ~= nil then
 		local lootedItem = lootedItems[lootedItemIndex]
+
 		if lootedItem[STATUS] ~= STATUS_HIDDEN then
 			return lootedItem
 		end
 	end
+
 	PLH_SendDebugMessage('   No matching item found.')
+
 	return nil
 end
 
 local function AddLootedItem(fullItemInfo, characterName, status)
+
 	if characterName == nil then
 		return nil
 	end
 
 	local lootedItemIndex = #lootedItems + 1
-
 	lootedItems[lootedItemIndex] = {}
 	lootedItems[lootedItemIndex][LOOTER_NAME] = characterName
 	lootedItems[lootedItemIndex][FULL_ITEM_INFO] = fullItemInfo
@@ -1440,7 +1481,6 @@ end
 local function CreateAddonTextString(process, lootedItem, options)
 	local lootedItemID = GetLootedItemID(lootedItem)
 	local looterName = lootedItem[LOOTER_NAME]
-
 	local addonTextString =
 		process ..
 		'~' ..
@@ -1475,8 +1515,10 @@ function PLH_ProcessKeepItemMessage(looterName, lootedItemID)
 
 	if not IsPlayer(looterName) then
 		local lootedItem = GetLootedItem(looterName, lootedItemID)
+
 		if lootedItem ~= nil then
 			lootedItem[CONFIRMATION_MESSAGE] = nil
+
 			if lootedItem[STATUS] == STATUS_REQUESTED or lootedItem[STATUS] == STATUS_AVAILABLE then
 				lootedItem[STATUS] = STATUS_KEPT
 				UpdateLootedItemsDisplay()
@@ -1488,6 +1530,7 @@ function PLH_ProcessKeepItemMessage(looterName, lootedItemID)
 end
 
 local function GetItemInfoReceivedEvent(self, event, ...)
+
 	for item, looterName in pairs(itemCache) do
 		if GetItemInfo(item) then
 			itemCache[item] = nil
@@ -1497,13 +1540,16 @@ local function GetItemInfoReceivedEvent(self, event, ...)
 end
 
 function PLH_ProcessTradeItemMessage(looterName, item)
+
 	if not IsPlayer(looterName) then
 		if GetItemInfo(item) == nil then
 			itemCache[item] = looterName
 		else
 			local fullItemInfo = GetFullItemInfo(item)
+
 			if shouldAddLootedItem(fullItemInfo) then
 				local lootedItemIndex = AddLootedItem(fullItemInfo, looterName)
+
 				if lootedItemIndex ~= nil then
 					lootedItems[lootedItemIndex][STATUS] = STATUS_AVAILABLE
 					UpdateLootedItemsDisplay()
@@ -1516,16 +1562,17 @@ function PLH_ProcessTradeItemMessage(looterName, item)
 end
 
 function PLH_ProcessOfferItemMessage(looterName, lootedItemID, requestorName)
-
 	local lootedItem = GetLootedItem(looterName, lootedItemID)
 
 	if not IsPlayer(looterName) then
 		if lootedItem ~= nil then
 			lootedItem[CONFIRMATION_MESSAGE] = nil
+
 			if IsPlayer(requestorName) then
 				lootedItem[SELECTED_REQUESTOR_INDEX] = 1
 				PLH_STATS[PLH_ITEMS_RECEIVED] = PLH_STATS[PLH_ITEMS_RECEIVED] + 1
 			end
+
 			if lootedItem[STATUS] == STATUS_REQUESTED or lootedItem[STATUS] == STATUS_AVAILABLE then
 				lootedItem[STATUS] = STATUS_OFFERED
 				UpdateLootedItemsDisplay()
@@ -1538,7 +1585,6 @@ function PLH_ProcessOfferItemMessage(looterName, lootedItemID, requestorName)
 	if lootedItem ~= nil and ShouldAnnounceTrades() then
 		PLH_SendBroadcast(looterName .. '提供了' .. lootedItem[FULL_ITEM_INFO][FII_ITEM] .. '给' .. requestorName, false)
 	end
-
 end
 
 local function FindRequestorIndex(lootedItem, requestorName)
@@ -1547,6 +1593,7 @@ local function FindRequestorIndex(lootedItem, requestorName)
 
 	for i = 1, #requestors do
 		requestor = requestors[i]
+
 		if requestor[REQUESTOR_NAME] == requestorName then
 			return i
 		end
@@ -1559,13 +1606,14 @@ function PLH_ProcessRequestItemMessage(looterName, lootedItemID, requestorName, 
 
 	if IsPlayer(looterName) then
 		local lootedItem = GetLootedItem(looterName, lootedItemID)
+
 		if lootedItem ~= nil then
 			if lootedItem[STATUS] == STATUS_AVAILABLE or lootedItem[STATUS] == STATUS_REQUESTED then
 				local requestorIndex = FindRequestorIndex(lootedItem, requestorName)
+
 				if requestorIndex == nil then
 					lootedItem[STATUS] = STATUS_REQUESTED
 					lootedItem[CONFIRMATION_MESSAGE] = nil
-
 					requestorIndex = #lootedItem[REQUESTORS] + 1
 					lootedItem[REQUESTORS][requestorIndex] = {}
 					requestor = lootedItem[REQUESTORS][requestorIndex]
@@ -1573,7 +1621,6 @@ function PLH_ProcessRequestItemMessage(looterName, lootedItemID, requestorName, 
 					requestor[REQUESTOR_ROLL] = math.random(1, 100)
 					requestor[REQUESTOR_REQUEST_TYPE] = requestType
 					requestor[REQUESTOR_SORT_ORDER] = ''
-
 					UpdateLootedItemsDisplay()
 				else
 					PLH_SendDebugMessage('请求已收到 ' .. requestorName .. '; 忽略新请求')
@@ -1587,9 +1634,11 @@ local function PLH_ProcessVersionMessage(plhUser, version)
 
 	if plhUsers[plhUser] == nil or plhUsers[plhUser] ~= version then
 		plhUsers[plhUser] = version
+
 		if ShouldShowLootedItemsDisplay() then
 			UpdateLootedItemsDisplay()
 		end
+
 		if version > C_AddOns.GetAddOnMetadata('PersonalLootHelper', 'Version') and not showedVersionAlert then
 			PLH_SendUserMessage("你的个人拾取助手版本已过时. 你可以通过Twitch应用程序下载版本" .. version .. "或在curseforge.com上搜索PLH")
 			showedVersionAlert = true
@@ -1598,7 +1647,6 @@ local function PLH_ProcessVersionMessage(plhUser, version)
 end
 
 local function PLH_ProcessIdentifyUsersMessage()
-
 	PLH_SendAddonMessage('VERSION~ ~' .. tostring(PLH_GetFullName('player')) .. '~' .. C_AddOns.GetAddOnMetadata('PersonalLootHelper', 'Version'))
 end
 
@@ -1606,18 +1654,19 @@ local function AddonMessageReceivedEvent(self, event, ...)
 	local prefix, message, _, sender = ...
 
 	if prefix == 'PLH' then
-
 		sender = PLH_GetFullName(sender)
+
 		if sender == nil then
 			return
 		end
 
 		PLH_SendDebugMessage('Received AddonMessage: ' .. message .. ' from ' .. sender)
-
 		local process, lootedItemID, looterName, optional = message:match('(.+)~(.+)~(.+)~(.+)')
+
 		if optional == nil then
 			process, lootedItemID, looterName = message:match('(.+)~(.+)~(.+)')
 		end
+
 		looterName = PLH_GetFullName(looterName)
 
 		if process == "KEEP" then
@@ -1663,27 +1712,29 @@ end
 function PLH_DoTradeItem(lootedItemIndex)
 	local lootedItem = lootedItems[lootedItemIndex]
 	lootedItem[STATUS] = STATUS_AVAILABLE
+
 	if not PLH_PREFS[PLH_PREFS_SKIP_CONFIRMATION] then
 		lootedItem[CONFIRMATION_MESSAGE] = "谢谢你! 其他PLH用户已被告知该物品可用.\n如果有人请求该物品, PLH会通知你."
 	end
+
 	UpdateLootedItemsDisplay()
 	PLH_STATS[PLH_ITEMS_OFFERED] = PLH_STATS[PLH_ITEMS_OFFERED] + 1
-
 	local addonTextString = CreateAddonTextString("TRADE", lootedItem, lootedItem[FULL_ITEM_INFO][FII_ITEM])
 	PLH_SendAddonMessage(addonTextString)
 end
 
 function PLH_DoOfferItem(lootedItemIndex)
 	local lootedItem = lootedItems[lootedItemIndex]
+
 	if lootedItem[SELECTED_REQUESTOR_INDEX] == '' then
 		lootedItem[SELECTED_REQUESTOR_INDEX] = lootedItem[DEFAULT_REQUESTOR_INDEX]
 	end
+
 	local requestorIndex = lootedItem[SELECTED_REQUESTOR_INDEX]
 	local requestor = lootedItem[REQUESTORS][requestorIndex]
 	lootedItem[STATUS] = STATUS_OFFERED
 	UpdateLootedItemsDisplay()
 	PLH_STATS[PLH_ITEMS_GIVEN_AWAY] = PLH_STATS[PLH_ITEMS_GIVEN_AWAY] + 1
-
 	local addonTextString = CreateAddonTextString("OFFER", lootedItem, requestor[REQUESTOR_NAME])
 	PLH_SendAddonMessage(addonTextString)
 end
@@ -1691,12 +1742,13 @@ end
 function PLH_DoRequestItem(lootedItemIndex, requestType)
 	local lootedItem = lootedItems[lootedItemIndex]
 	lootedItem[STATUS] = STATUS_REQUESTED
+
 	if not PLH_PREFS[PLH_PREFS_SKIP_CONFIRMATION] then
 		lootedItem[CONFIRMATION_MESSAGE] = "你的请求正在发送给" .. Ambiguate(lootedItem[LOOTER_NAME], 'all') .. ".\nPLH会在他们做出决定时通知你."
 	end
+
 	UpdateLootedItemsDisplay()
 	PLH_STATS[PLH_ITEMS_REQUESTED] = PLH_STATS[PLH_ITEMS_REQUESTED] + 1
-
 	local addonTextString = CreateAddonTextString("REQUEST", lootedItem, requestType)
 	PLH_SendAddonMessage(addonTextString, lootedItem[LOOTER_NAME])
 end
@@ -1705,7 +1757,6 @@ function PLH_DoWhisper(lootedItemIndex)
 	local lootedItem = lootedItems[lootedItemIndex]
 	lootedItem[STATUS] = STATUS_REQUESTED_VIA_WHISPER
 	UpdateLootedItemsDisplay()
-
 	SendChatMessage(PLH_GetWhisperMessage(lootedItem[FULL_ITEM_INFO][FII_ITEM]), 'WHISPER', nil, Ambiguate(lootedItem[LOOTER_NAME], 'mail'))
 end
 
@@ -1717,20 +1768,25 @@ end
 
 local function ShallowCopy(t)
 	local t2 = {}
+
 	for k, v in pairs(t) do
 		t2[k] = v
 	end
+
 	return t2
 end
 
 local function GetNames(namelist, limit)
 	local names = ''
+
 	if namelist ~= nil then
 		if limit == nil then
 			limit = #namelist
 		end
+
 		if namelist[1] ~= nil then
 			local sortedNamelist = namelist
+
 			if #namelist > 1 then
 				local copiedNamelist = ShallowCopy(namelist)
 				sortedNamelist = {}
@@ -1739,14 +1795,18 @@ local function GetNames(namelist, limit)
 				local ilvl
 				local i = 1
 				local size = #copiedNamelist
+
 				while i <= size do
 					lowestILVL = 1000000
 					lowestIndex = 1
+
 					for j = 1, #copiedNamelist do
 						if copiedNamelist[j] ~= nil then
 							ilvl = string.match(copiedNamelist[j], '(%d+)')
+
 							if ilvl ~= nil then
 								ilvl = tonumber(ilvl)
+
 								if ilvl < lowestILVL then
 									lowestILVL = ilvl
 									lowestIndex = j
@@ -1754,6 +1814,7 @@ local function GetNames(namelist, limit)
 							end
 						end
 					end
+
 					table.insert(sortedNamelist, table.remove(copiedNamelist, lowestIndex))
 					i = i + 1
 				end
@@ -1761,31 +1822,37 @@ local function GetNames(namelist, limit)
 
 			names = sortedNamelist[1]
 			local maxnames = min(#sortedNamelist, limit)
+
 			for i = 2, maxnames do
 				if #sortedNamelist == 2 then
 					names = names .. ' '
 				else
 					names = names .. ', '
 				end
+
 				if i == #sortedNamelist then
 					names = names .. 'and '
 				end
+
 				names = names .. sortedNamelist[i]
 			end
+
 			if #sortedNamelist > limit then
 				names = names .. ', and others'
 			end
 		end
 	end
+
 	return names
 end
 
 local function PerformNotify(fullItemInfo, looterName)
+
 	if ShouldBeEvaluated(fullItemInfo) then
 		if IsPlayer(looterName) then
 			local isTradeable = not IsAnUpgradeForCharacter(fullItemInfo, looterName, 0, true)
-			if isTradeable then
 
+			if isTradeable then
 				local isAnUpgradeForAnyCharacter, isAnUpgradeForAnyCharacterNames = IsAnUpgradeForAnyCharacter(fullItemInfo)
 
 				if PLH_GetNumberOfPLHUsers() > 1 then
@@ -1794,6 +1861,7 @@ local function PerformNotify(fullItemInfo, looterName)
 						UpdateLootedItemsDisplay()
 					end
 				end
+
 				if PLH_PREFS[PLH_PREFS_SHOW_TRADEABLE_ALERT] then
 					if isAnUpgradeForAnyCharacter then
 						local names = GetNames(isAnUpgradeForAnyCharacterNames, 5)
@@ -1817,12 +1885,14 @@ local function LootReceivedEvent(self, event, ...)
 	PLH_SendDebugMessage('LootReceivedEvent')
 	local LOOT_ITEM_SELF_PATTERN 			= _G.LOOT_ITEM_SELF:gsub('%%s', '(.+)')
 	local LOOT_ITEM_PATTERN					= _G.LOOT_ITEM:gsub('%%s', '(.+)')
-
 	local message, _, _, _, looter = ...
+
 	if issecretvalue(message) then
 		return
 	end
+
 	local lootedItem = message:match(LOOT_ITEM_SELF_PATTERN)
+
 	if lootedItem == nil then
 		_, lootedItem = message:match(LOOT_ITEM_PATTERN)
 	end
@@ -1835,6 +1905,7 @@ local function LootReceivedEvent(self, event, ...)
 end
 
 local function GetExpectedItemCount(spec)
+
 	if SPECS_EXPECTED_TO_HAVE_OFFHAND[spec] then
 		return 16
 	else
@@ -1844,22 +1915,25 @@ end
 
 local function GetItemCountFromCache(name)
 	local itemCount = 0
+
 	if name ~= nil and groupInfoCache[name] ~= nil then
 		for slotID, item in pairs(groupInfoCache[name]) do
 			itemCount = itemCount + 1
 		end
+
 		itemCount = itemCount - 4
 	end
+
 	return itemCount
 end
 
 local function UpdateGroupInfoCache(unit)
 	local name = PLH_GetFullName(unit)
-
 	PLH_SendDebugMessage('      Entering UpdateGroupInfoCache() for ' .. tostring(name))
 
 	if name ~= nil then
 		local characterDetails
+
 		if groupInfoCache[name] == nil then
 			characterDetails = {}
 			local _, class = UnitClass(unit)
@@ -1875,10 +1949,12 @@ local function UpdateGroupInfoCache(unit)
 
 		local updatedItemCount = 0
 		local item
+
 		for invslot = _G.INVSLOT_FIRST_EQUIPPED, _G.INVSLOT_LAST_EQUIPPED do
 			if invslot ~= _G.INVSLOT_BODY and invslot ~= INVSLOT_TABARD then
 				if unit ~= nil then
 					item = GetInventoryItemLink(UnitName(unit), invslot)
+
 					if item ~= nil and GetItemInfo(item) ~= nil then
 						if characterDetails[invslot] == nil or characterDetails[invslot] ~= item then
 							updatedItemCount = updatedItemCount + 1
@@ -1904,19 +1980,23 @@ end
 local function IsCharacterInGroup(characterName)
 	local index = 1
 	local name = select(1, GetRaidRosterInfo(index))
+
 	while name ~= nil do
 		if (canaccessvalue(name) and name == characterName) or PLH_GetFullName(name) == characterName then
 			return true
 		end
+
 		index = index + 1
 		name = select(1, GetRaidRosterInfo(index))
 	end
+
 	return false
 end
 
 local function InspectReadyEvent(self, event, ...)
 	local guid = select(1, ...)
 	local name = select(6, GetPlayerInfoByGUID(guid))
+
 	if not canaccessvalue(name) then
 		return
 	end
@@ -1925,9 +2005,11 @@ local function InspectReadyEvent(self, event, ...)
 
 	if notifyInspectName ~= nil and (notifyInspectName == name or notifyInspectName == PLH_GetFullName(name)) then
 		UpdateGroupInfoCache(name)
+
 		if not InspectFrame or not InspectFrame:IsShown() then
 			ClearInspectPlayer()
 		end
+
 		notifyInspectName = nil
 
 		if PLH_PreemptWait(PLH_WAIT_FOR_INSPECT) then
@@ -1937,17 +2019,20 @@ local function InspectReadyEvent(self, event, ...)
 end
 
 local function InspectGroupMember(characterName)
+
 	if characterName ~= nil and not IsPlayer(characterName) then
 		if CanInspect(characterName) and (not InspectFrame or not InspectFrame:IsShown()) then
 			PLH_SendDebugMessage('Calling NotifyInspect for ' .. characterName .. ' (' .. inspectLoop .. ',' .. inspectIndex .. ')')
 			notifyInspectName = characterName
 			NotifyInspect(characterName)
 			PLH_wait(PLH_WAIT_FOR_INSPECT, DELAY_BETWEEN_INSPECTIONS_LONG, PLH_InspectNextGroupMember)
+
 			return true
 		else
 			PLH_SendDebugMessage('   Unable to inspect ' .. characterName)
 		end
 	end
+
 	return false
 end
 
@@ -1955,13 +2040,14 @@ function PLH_InspectNextGroupMember()
 	local characterName
 	local queuedAnInspection = false
 	local spec
-
 	notifyInspectName = nil
 
 	while inspectIndex <= maxInspectIndex  and not queuedAnInspection do
 		characterName = select(1, GetRaidRosterInfo(inspectIndex))
+
 		if characterName ~= nil then
 			local fullname = PLH_GetFullName(characterName)
+
 			if fullname ~= nil then
 				if groupInfoCache[fullname] ~= nil then
 					spec = groupInfoCache[fullname][SPEC]
@@ -1972,13 +2058,16 @@ function PLH_InspectNextGroupMember()
 				end
 			end
 		end
+
 		inspectIndex = inspectIndex + 1
 	end
 
 	if inspectIndex > maxInspectIndex then
 		inspectLoop = inspectLoop + 1
+
 		if inspectLoop <= MAX_INSPECT_LOOPS then
 			inspectIndex = 1
+
 			if not queuedAnInspection then
 				PLH_InspectNextGroupMember()
 			end
@@ -1986,7 +2075,6 @@ function PLH_InspectNextGroupMember()
 			PLH_PrintCache()
 		end
 	end
-
 end
 
 local function PopulateGroupInfoCache()
@@ -2015,6 +2103,7 @@ end
 local function GroupMemberInfoChangedEvent(self, event, ...)
 	local unit = ...
 	local name = PLH_GetFullName(unit)
+
 	if name ~= nil then
 		if groupInfoCache[name] ~= nil then
 			groupInfoCache[name][FORCE_REFRESH] = true
@@ -2041,9 +2130,7 @@ local function Enable()
 	eventHandlerFrame:RegisterEvent('PLAYER_SPECIALIZATION_CHANGED')
 	eventHandlerFrame:RegisterEvent('UNIT_INVENTORY_CHANGED')
 	eventHandlerFrame:RegisterEvent('GET_ITEM_INFO_RECEIVED')
-
 	LoadPlayerItems()
-
 	PLH_SendAddonMessage('IDENTIFY_USERS~ ~' .. tostring(PLH_GetFullName('player')))
 end
 
@@ -2079,15 +2166,18 @@ local function EnableOrDisableEvent(self, event, ...)
 end
 
 local function AddonLoadedEvent(self, event, addonName, ...)
+
 	if addonName == 'PersonalLootHelper' then
 		eventHandlerFrame:UnregisterEvent('ADDON_LOADED')
 
 		if PLH_STATS == nil then
 			PLH_STATS = {}
 		end
+
 		if PLH_META == nil then
 			PLH_META = {}
 		end
+
 		if PLH_PREFS == nil then
 			PLH_PREFS = {}
 		end
@@ -2101,12 +2191,15 @@ local function AddonLoadedEvent(self, event, addonName, ...)
 		if PLH_STATS[PLH_ITEMS_REQUESTED] == nil then
 			PLH_STATS[PLH_ITEMS_REQUESTED] = 0
 		end
+
 		if PLH_STATS[PLH_ITEMS_RECEIVED] == nil then
 			PLH_STATS[PLH_ITEMS_RECEIVED] = 0
 		end
+
 		if PLH_STATS[PLH_ITEMS_OFFERED] == nil then
 			PLH_STATS[PLH_ITEMS_OFFERED] = 0
 		end
+
 		if PLH_STATS[PLH_ITEMS_GIVEN_AWAY] == nil then
 			PLH_STATS[PLH_ITEMS_GIVEN_AWAY] = 0
 		end
@@ -2120,13 +2213,13 @@ local function AddonLoadedEvent(self, event, addonName, ...)
 		end
 
 		C_ChatInfo.RegisterAddonMessagePrefix('PLH')
-
 		CreateLootedItemsDisplay()
 		PLH_CreateOptionsPanel()
 	end
 end
 
 local function ProcessEvent(self, event, ...)
+
 	if event == 'ADDON_LOADED' then
 		AddonLoadedEvent(self, event, ...)
 	elseif event == 'CHAT_MSG_LOOT' then
@@ -2145,6 +2238,7 @@ local function ProcessEvent(self, event, ...)
 end
 
 function SlashCmdList.PLHCommand(msg)
+
 	if msg == nil or msg == '' or string.upper(msg) == 'CONFIG' then
 		Settings.OpenToCategory('Personal Loot Helper')
 	elseif string.upper(msg) == 'SHOW' then
@@ -2154,13 +2248,17 @@ function SlashCmdList.PLHCommand(msg)
 	elseif string.sub(string.upper(msg), 1, 5) == 'TRADE' or string.sub(string.upper(msg), 1, 5) == 'OFFER' then
 		local itemInfo = nil
 		local itemLink = string.match(string.sub(msg, 6), ' (.+)')
+
 		if itemLink ~= nil then
 			itemInfo = GetItemInfo(itemLink)
 		end
+
 		if itemInfo ~= nil then
 			local lootedItemIndex = AddLootedItem(GetFullItemInfo(itemLink), PLH_GetFullName('player'))
+
 			if lootedItemIndex ~= nil then
 				PLH_DoTradeItem(lootedItemIndex)
+
 				if PLH_PREFS[PLH_PREFS_SKIP_CONFIRMATION] then
 				PLH_SendUserMessage("谢谢你! 其他PLH用户已被通知" .. itemLink .. "可用.")
 				end
@@ -2183,18 +2281,22 @@ eventHandlerFrame:SetScript('OnEvent', ProcessEvent)
 eventHandlerFrame:RegisterEvent('ADDON_LOADED')
 
 function PLH_PrintCache(characterName)
+
 	if PLH_PREFS[PLH_PREFS_DEBUG] then
 		local num_characters = 0
 		local item_msg = ''
+
 		for name, characterDetails in pairs(groupInfoCache) do
 			num_characters = num_characters + 1
 			item_msg = item_msg .. GetItemCountFromCache(name) .. '/'
 		end
+
 		PLH_SendDebugMessage('Cache contains ' .. num_characters .. ' member(s). Item count per member: ' .. item_msg)
 
 		if (characterName ~= nil) then
 			for name, details in pairs(groupInfoCache) do
 				PLH_SendDebugMessage('   ' .. name .. ' ' .. GetItemCountFromCache(name) .. ' items')
+
 				if name == PLH_GetFullName(characterName) then
 					if details == nil then
 						PLH_SendDebugMessage('      details is nil')
@@ -2211,13 +2313,16 @@ end
 
 function PLH_PrintLootedItems()
 	local requestor
+
 	if PLH_PREFS[PLH_PREFS_DEBUG] then
 		for lootedItemIndex = 1, #lootedItems do
 			PLH_SendDebugMessage(lootedItems[lootedItemIndex][LOOTER_NAME] .. ' looted ' .. lootedItems[lootedItemIndex][FULL_ITEM_INFO][FII_ITEM])
 			PLH_SendDebugMessage('   ' .. lootedItems[lootedItemIndex][STATUS] .. ' Req = ' .. lootedItems[lootedItemIndex][SELECTED_REQUESTOR_INDEX] .. ', Def = ' .. lootedItems[lootedItemIndex][DEFAULT_REQUESTOR_INDEX])
+
 			if lootedItems[lootedItemIndex][CONFIRMATION_MESSAGE] ~= nil then
 				PLH_SendDebugMessage('   Confirm = ' .. lootedItems[lootedItemIndex][CONFIRMATION_MESSAGE])
 			end
+
 			for requestorIndex = 1, #lootedItems[lootedItemIndex][REQUESTORS] do
 				requestor = lootedItems[lootedItemIndex][REQUESTORS][requestorIndex]
 				PLH_SendDebugMessage('      ' .. requestor[REQUESTOR_NAME] .. ' rolled ' .. requestor[REQUESTOR_ROLL] .. ' for ' .. requestor[REQUESTOR_REQUEST_TYPE])
@@ -2242,17 +2347,19 @@ function PLH_RefreshCache()
 end
 
 function PLH_TestItems(characterIndex)
+
 	if characterIndex == nil then
 		PLH_SendDebugMessage('Usage: PLH_TestItems(characterIndex)')
 	else
 		characterName = select(1, GetRaidRosterInfo(characterIndex))
+
 		if not string.find(characterName, '-') then
 			characterName = PLH_GetFullName(characterName)
 		end
 
 		PLH_SendDebugMessage('Evaluating items equipped by ' .. characterName)
-
 		local item
+
 		for itemIndex = 1, 19 do
 			if characterName == PLH_GetFullName('player') then
 				item = GetInventoryItemLink('player', itemIndex)
@@ -2262,10 +2369,11 @@ function PLH_TestItems(characterIndex)
 
 			if item ~= nil then
 				PLH_SendDebugMessage('   evaluating ' .. item[FII_ITEM])
-
 				local isEquippable
+
 				for evalIndex = 1, GetNumGroupMembers() do
 					evalName = select(1, GetRaidRosterInfo(evalIndex))
+
 					if not string.find(evalName, '-') then
 						evalName = PLH_GetFullName(evalName)
 					end
@@ -2290,27 +2398,16 @@ end
 
 function PLH_Test()
 	PLH_TEST_ITEM_1 = '\124cffa335ee\124Hitem:151973::::::::110::::2:3610:1472:\124h[Collar of Null-Flame]\124h\124r'
-
 	PLH_TEST_ITEM_2 = '\124cffa335ee\124Hitem:152063::::::::110::::2:1502:3611:\124h[Seal of the Portalmaster]\124h\124r'
-
 	PLH_TEST_ITEM_3 = '\124cff0070dd\124Hitem:137533::::::::110::::2:1826:1497:\124h[Ring of Minute Mirrors]\124h\124r'
-
 	PLH_TEST_ITEM_4 = '\124cffa335ee\124Hitem:151991::::::::110::::2:1527:3610:\124h[Belt of Fractured Sanity]\124h\124r'
-
 	PLH_TEST_ITEM_5 = '\124cffa335ee\124Hitem:151943::::::::110::::2:1527:3610:\124h[Crown of Relentless Annihilation]\124h\124r'
-
 	PLH_TEST_ITEM_6 = '\124cffa335ee\124Hitem:151981::::::::110::::2:1522:3610:\124h[Life-Bearing Footpads]\124h\124r'
-
 	PLH_TEST_ITEM_7 = '\124cffa335ee\124Hitem:147424::::::::110::::2:1567:3561:\124h[Treads of Violent Intrusion]\124h\124r'
-
 	PLH_TEST_ITEM_8 = '\124cffa335ee\124Hitem:128885::::::::110::::2:669:1572:\124h[Dreadleather Footpads]\124h\124r'
-
 	PLH_TEST_ITEM_9 = '\124cffa335ee\124Hitem:152412::::::::110::::2:1492:3610:\124h[Depraved Machinist\'s Footpads]\124h\124r'
-
 	PLH_TEST_ITEM_10 = '\124cffa335ee\124Hitem:151588::::::::110::::2:1572:3598:\124h[Empyrial Deep Crown]\124h\124r'
-
 	PLH_TEST_ITEM_11 = "\124cffa335ee\124Hitem:151588::::::::110::::2:1537:3609:\124h[Empyrial Deep Crown]\124h\124r"
-
 	PLH_TEST_ITEM_1 = select(2, GetItemInfo(PLH_TEST_ITEM_1))
 	PLH_TEST_ITEM_2 = select(2, GetItemInfo(PLH_TEST_ITEM_2))
 	PLH_TEST_ITEM_3 = select(2, GetItemInfo(PLH_TEST_ITEM_3))
@@ -2322,7 +2419,6 @@ function PLH_Test()
 	PLH_TEST_ITEM_9 = select(2, GetItemInfo(PLH_TEST_ITEM_9))
 	PLH_TEST_ITEM_10 = select(2, GetItemInfo(PLH_TEST_ITEM_10))
 	PLH_TEST_ITEM_11 = select(2, GetItemInfo(PLH_TEST_ITEM_11))
-
 	local playerName = UnitName('player') .. '-' .. GetRealmName()
 	LootReceivedEvent(self, nil, UnitName('player') .. ' receives loot: ' .. PLH_TEST_ITEM_1 .. '.', nil, nil, nil, playerName)
 	PLH_ProcessTradeItemMessage("Killindmice-Zul'jin", PLH_TEST_ITEM_7)
@@ -2330,7 +2426,6 @@ function PLH_Test()
 end
 
 function PLH_Test2()
-
 	local playerName = UnitName('player') .. '-' .. GetRealmName()
 	PLH_ProcessRequestItemMessage(playerName, 151973, "Venamis-Zul'jin", REQUEST_TYPE_MAIN_SPEC)
 	PLH_ProcessRequestItemMessage(playerName, 151973, "Fockey-Zul'jin", REQUEST_TYPE_MAIN_SPEC)
@@ -2345,9 +2440,11 @@ function PLH_TestInv()
     for bag = 0, NUM_BAG_SLOTS do
         for slot = 1, C_Container.GetContainerNumSlots(bag) do
 			item = C_Container.GetContainerItemLink(bag, slot)
+
 			if C_Item.IsEquippableItem(item) then
 				print(item)
 				fii = GetFullItemInfo(item)
+
 				if fii[FII_TRADE_TIME_WARNING_SHOWN] ~= nil then
 					print('   ' .. fii[FII_TRADE_TIME_WARNING_SHOWN])
 				end

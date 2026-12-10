@@ -1,7 +1,6 @@
 local _, MDT = ...
 local UI = MDT.UI or {}
 MDT.UI = UI
-
 local Color = {}
 UI.Color = Color
 
@@ -12,6 +11,7 @@ function Color.FromHex(hex)
   local g = tonumber(digits:sub(3, 4), 16) / 255
   local b = tonumber(digits:sub(5, 6), 16) / 255
   local a = #digits == 8 and tonumber(digits:sub(7, 8), 16) / 255 or 1
+
   return { r, g, b, a }
 end
 
@@ -20,7 +20,9 @@ function Color.ToHex(c)
 end
 
 function Color.Mix(a, b, t)
+
   local function lerp(x, y) return x + (y - x) * t end
+
   return { lerp(a[1], b[1]), lerp(a[2], b[2]), lerp(a[3], b[3]), lerp(a[4] or 1, b[4] or 1) }
 end
 

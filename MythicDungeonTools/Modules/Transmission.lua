@@ -2,28 +2,29 @@ local _, MDT = ...
 local L = MDT.L
 local MDTcommsObject = MDT.commsObject
 local presetCommPrefix = MDT.presetCommPrefix
-
 local pairs, type, unpack = pairs, type, unpack
-
 local uidCharacters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789()"
-
 local encodingPrefix = "!~MDT2~"
 
 function MDT:TableToString(inTable)
   local serialized = C_EncodingUtil.SerializeCBOR(inTable)
   local compressed = C_EncodingUtil.CompressString(serialized, Enum.CompressionMethod.Deflate)
   local encoded = C_EncodingUtil.EncodeBase64(compressed)
+
   return encodingPrefix..encoded
 end
 
 function MDT:StringToTable(inString)
+
   if inString:sub(1, #encodingPrefix) ~= encodingPrefix then
     return L["Unsupported route format. Only !~MDT2~ routes are supported."]
   end
+
   local decoded = C_EncodingUtil.DecodeBase64(inString:sub(#encodingPrefix + 1))
   if not decoded then return "Error decoding." end
   local decompressed = C_EncodingUtil.DecompressString(decoded, Enum.CompressionMethod.Deflate)
   if not decompressed then return "Error decompressing." end
+
   return C_EncodingUtil.DeserializeCBOR(decompressed) or "Error deserializing."
 end
 
@@ -31,6 +32,7 @@ MDT.transmissionCache = {}
 
 local function diagnosticValue(value)
   if issecretvalue(value) then return "<secret>" end
+
   return tostring(value)
 end
 
@@ -39,19 +41,21 @@ local function printIncompleteRouteMessage(sender)
 end
 
 local function showMapSectionIfNeeded()
+
   if MDT.IsMapSectionActive and MDT.SetCurrentSection and not MDT:IsMapSectionActive() then
     MDT:SetCurrentSection("maps")
   end
 end
 
 function MDT:HandleChatLink(link, text)
+
   if (link and link:sub(0, 19) == "garrmission:mdtlive") then
     local sender = link:sub(21, string.len(link))
     local name, realm = string.match(sender, "(.*)+(.*)")
     sender = name.."-"..realm
-
     local playerName, playerRealm = UnitFullName("player")
     playerName = playerName.."-"..playerRealm
+
     if sender == playerName then
       MDT:Async(function()
         showMapSectionIfNeeded()
@@ -64,18 +68,22 @@ function MDT:HandleChatLink(link, text)
         MDT:LiveSession_Enable()
       end, "showInterfaceLive")
     end
+
     return
   elseif (link and link:sub(0, 15) == "garrmission:mdt") then
     local sender = link:sub(17, string.len(link))
     local name, realm = string.match(sender, "(.*)+(.*)")
+
     if (not name) or (not realm) then
       printIncompleteRouteMessage(sender)
+
       return
     end
 
     local displayName = text and text:match("%[(.-)%]")
     sender = name.."-"..realm
     local preset = MDT.transmissionCache[sender] and MDT.transmissionCache[sender][displayName]
+
     if preset and type(preset) == "table" then
       MDT:Async(function()
         showMapSectionIfNeeded()
@@ -88,24 +96,27 @@ function MDT:HandleChatLink(link, text)
     else
       printIncompleteRouteMessage(sender)
     end
+
     return
   end
 end
 
 function MDTcommsObject:OnCommReceived(prefix, message, distribution, sender)
-
   local name, realm = UnitFullName(sender)
   if not name then return end
+
   if not realm or string.len(realm) < 3 then
     local _, r = UnitFullName("player")
     realm = r
   end
+
   local fullName = name.."-"..realm
 
   if prefix == MDT.versionCheckPrefix then
     if MDT.VersionCheck_OnCommReceived then
       MDT:VersionCheck_OnCommReceived(message, distribution, fullName)
     end
+
     return
   end
 
@@ -114,16 +125,19 @@ function MDTcommsObject:OnCommReceived(prefix, message, distribution, sender)
     if not MDT:ValidateImportPreset(preset, true) then return end
     local presetName = preset.text
     local dungeon = MDT:GetDungeonName(preset.value.currentDungeonIdx, true)
-    if not dungeon then
 
+    if not dungeon then
       local knownDungeon = MDT.knownDungeons[preset.value.currentDungeonIdx]
+
       if knownDungeon then
         local displayName = knownDungeon..": "..presetName
         MDT.transmissionCache[fullName] = MDT.transmissionCache[fullName] or {}
         MDT.transmissionCache[fullName][displayName] = 0
       end
+
       return
     end
+
     local displayName = dungeon..": "..presetName
     MDT.transmissionCache[fullName] = MDT.transmissionCache[fullName] or {}
     MDT.transmissionCache[fullName][displayName] = preset
@@ -132,10 +146,12 @@ function MDTcommsObject:OnCommReceived(prefix, message, distribution, sender)
       MDT:ImportPreset(preset, true)
       MDT.liveSessionAcceptingPreset = false
       MDT.main_frame.SendingStatusBar:Hide()
+
       if MDT.main_frame.LoadingSpinner then
         MDT.main_frame.LoadingSpinner:Hide()
         MDT.main_frame.LoadingSpinner.Anim:Stop()
       end
+
       MDT.liveSessionRequested = false
     end
   end
@@ -152,10 +168,12 @@ function MDTcommsObject:OnCommReceived(prefix, message, distribution, sender)
       local pulls = MDT:StringToTable(message)
       if type(pulls) ~= "table" then return end
       preset.value.pulls = pulls
+
       if not preset.value.pulls[preset.value.currentPull] then
         preset.value.currentPull = #preset.value.pulls
         preset.value.selection = { #preset.value.pulls }
       end
+
       if preset == MDT:GetCurrentPreset() then
         MDT:RefreshSidebar()
         MDT:DrawAllHulls()
@@ -168,6 +186,7 @@ function MDTcommsObject:OnCommReceived(prefix, message, distribution, sender)
     if MDT.liveSessionActive then
       local db = MDT:GetDB()
       local difficulty = tonumber(message)
+
       if difficulty and difficulty ~= db.currentDifficulty then
         db.currentDifficulty = difficulty
         MDT:RefreshSidebar()
@@ -180,12 +199,14 @@ function MDTcommsObject:OnCommReceived(prefix, message, distribution, sender)
     if MDT.liveSessionActive then
       local preset = MDT:GetCurrentLivePreset()
       local deserialized = MDT:StringToTable(message)
+
       if deserialized and type(deserialized) == "table" then
         local sublevel, poiIdx, value = unpack(deserialized)
         preset.value.poiAssignments = preset.value.poiAssignments or {}
         preset.value.poiAssignments[sublevel] = preset.value.poiAssignments[sublevel] or {}
         preset.value.poiAssignments[sublevel][poiIdx] = value
         MDT:UpdateMap()
+
         if sender ~= UnitFullName("player") and MDT:GetCurrentSubLevel() == sublevel then
           local poiFrame = MDT:POI_GetFrameForPOI(poiIdx)
           if poiFrame then UIFrameFlash(poiFrame, 0.5, 1, 1, true, 1, 0); end
@@ -211,6 +232,7 @@ function MDTcommsObject:OnCommReceived(prefix, message, distribution, sender)
   if prefix == MDT.liveSessionPrefixes.reqPre then
     local playerName, playerRealm = UnitFullName("player")
     playerName = playerName.."-"..playerRealm
+
     if playerName == message then
       MDT:SendToGroup(MDT:IsPlayerInGroup(), true, MDT:GetCurrentLivePreset())
     end
@@ -218,12 +240,14 @@ function MDTcommsObject:OnCommReceived(prefix, message, distribution, sender)
 
   if prefix == MDT.liveSessionPrefixes.ping then
     local currentUID = MDT:GetCurrentPreset().uid
+
     if MDT.liveSessionActive and (currentUID and currentUID == MDT.livePresetUID) then
       local x, y, sublevel = string.match(message, "(.*):(.*):(.*)")
       x = tonumber(x)
       y = tonumber(y)
       sublevel = tonumber(sublevel)
       local scale = MDT:GetScale()
+
       if sublevel == MDT:GetCurrentSubLevel() then
         MDT:PingMap(x * scale, y * scale)
       end
@@ -236,6 +260,7 @@ function MDTcommsObject:OnCommReceived(prefix, message, distribution, sender)
       local obj = MDT:StringToTable(message)
       if type(obj) ~= "table" then return end
       local storedObj = MDT:StorePresetObject(obj, true, preset)
+
       if preset == MDT:GetCurrentPreset() then
         local scale = MDT:GetScale()
         local currentPreset = MDT:GetCurrentPreset()
@@ -261,13 +286,14 @@ function MDTcommsObject:OnCommReceived(prefix, message, distribution, sender)
     if MDT.liveSessionActive then
       local preset = MDT:GetCurrentLivePreset()
       local changedObjects = MDT:StringToTable(message)
+
       if changedObjects and type(changedObjects) == "table" then
         for objIdx, obj in pairs(changedObjects) do
-
           if not MDT:ApplyPresetTextUpdate(preset.objects[objIdx], obj) then
             preset.objects[objIdx] = obj
           end
         end
+
         if preset == MDT:GetCurrentPreset() then MDT:DrawAllPresetObjects() end
       end
     end
@@ -286,10 +312,10 @@ function MDTcommsObject:OnCommReceived(prefix, message, distribution, sender)
   if prefix == MDT.liveSessionPrefixes.note then
     if MDT.liveSessionActive then
       local preset = MDT:GetCurrentLivePreset()
-
       local action, noteIdx, text, y = string.match(message, "^(%a+):(%d+):(.*):([^:]*)$")
       noteIdx = tonumber(noteIdx)
       local obj = noteIdx and preset.objects and preset.objects[noteIdx]
+
       if obj then
         if action == "text" then
           obj.d[5] = text
@@ -299,6 +325,7 @@ function MDTcommsObject:OnCommReceived(prefix, message, distribution, sender)
           obj.d[1] = tonumber(text)
           obj.d[2] = tonumber(y)
         end
+
         if preset == MDT:GetCurrentPreset() then MDT:DrawAllPresetObjects() end
       end
     end
@@ -329,12 +356,10 @@ function MDT:MakeSendingStatusBar(f)
   statusbar:GetStatusBarTexture():SetHorizTile(false)
   statusbar:GetStatusBarTexture():SetVertTile(false)
   statusbar:SetStatusBarColor(0.26, 0.42, 1)
-
   statusbar.bg = statusbar:CreateTexture(nil, "BACKGROUND", nil, 0)
   statusbar.bg:SetTexture("Interface\\TARGETINGFRAME\\UI-StatusBar")
   statusbar.bg:SetAllPoints()
   statusbar.bg:SetVertexColor(0.26, 0.42, 1)
-
   statusbar.value = statusbar:CreateFontString(nil, "OVERLAY")
   statusbar.value:SetPoint("CENTER", statusbar, "CENTER", 0, 0)
   statusbar.value:SetFontObject(MDT.UI.Fonts.Get("small"))
@@ -343,10 +368,10 @@ function MDT:MakeSendingStatusBar(f)
   statusbar.value:SetShadowOffset(1, -1)
   statusbar.value:SetTextColor(1, 1, 1)
   statusbar:Hide()
-
   statusbar:HookScript("OnShow", function(self)
     MDT.main_frame.bottomPanelString:Hide()
   end)
+
   statusbar:HookScript("OnHide", function(self)
     MDT.main_frame.bottomPanelString:Show()
   end)
@@ -354,16 +379,21 @@ end
 
 local function reportShareError(context, message)
   local details = {}
+
   for key, value in pairs(context) do
     details[#details + 1] = key..": "..diagnosticValue(value)
   end
+
   table.sort(details)
+
   local function probe(label, func, ...)
+
     local function record(...)
       local values = {}
       for i = 1, select("#", ...) do values[i] = diagnosticValue(select(i, ...)) end
       details[#details + 1] = label..": "..table.concat(values, ", ")
     end
+
     record(pcall(func, ...))
   end
 
@@ -384,10 +414,12 @@ local function reportShareError(context, message)
   probe("Chat lockdown", C_ChatInfo.InChatMessagingLockdown)
   probe("Lockdowns at failure", MDT.GetLockdownState, MDT)
   probe("Live session", function() return MDT.liveSessionActive end)
+
   if context.playerName and context.playerRealm then
     probe("Qualified name", UnitFullName, context.playerName.."-"..context.playerRealm)
     probe("Bare name exists", UnitExists, context.playerName)
   end
+
   MDT:OnError(diagnosticValue(message), table.concat(details, "\n").."\n"..debugstack(), "Share preset", true)
 end
 
@@ -413,18 +445,17 @@ local function updateSendingProgress(userArgs, bytesSent, bytesToSend, didSend, 
       context.playerRealm = diagnosticValue(realm)
       context.dungeon = diagnosticValue(dungeon)
       context.presetName = diagnosticValue(presetName)
-
       local resolvedName, resolvedRealm = UnitFullName(name)
       context.resolvedName = diagnosticValue(resolvedName)
       context.resolvedRealm = diagnosticValue(resolvedRealm)
       name = resolvedName or name
+
       if not resolvedName then
         reportShareError(context, "UnitFullName(name) returned nil; using the original player name")
       end
 
       local fullName = name.."+"..realm
       local message = prefix..fullName.." - "..dungeon..": "..presetName.."]"
-
       C_Timer.After(0.5, function()
         context.stage = "SendChatMessage"
         xpcall(function() C_ChatInfo.SendChatMessage(message, distribution) end,
@@ -450,19 +481,22 @@ MDT.displaySendingProgress = displaySendingProgress
 
 function MDT:GenerateUniqueID(length)
   local s = {}
+
   for i = 1, length do
     local index = math.random(1, #uidCharacters)
     s[i] = uidCharacters:sub(index, index)
   end
+
   return table.concat(s)
 end
 
 function MDT:SetUniqueID(preset)
+
   if not preset.uid then
     local newUid = MDT:GenerateUniqueID(11)
-
     local inUse = false
     local presets = MDT:GetDB().presets
+
     for _, dungeon in pairs(presets) do
       for _, pres in pairs(dungeon) do
         if pres.uid and pres.uid == newUid then
@@ -471,6 +505,7 @@ function MDT:SetUniqueID(preset)
         end
       end
     end
+
     if not inUse then
       preset.uid = newUid
     else
@@ -502,11 +537,9 @@ function MDT:SendToGroup(distribution, silent, preset)
     preset = preset or MDT:GetCurrentPreset()
     context.presetName = diagnosticValue(preset.text)
     context.dungeonIndex = diagnosticValue(preset.value.currentDungeonIdx)
-
     MDT:SetUniqueID(preset)
     MDT:EnsurePresetCreatedBy(preset)
     context.presetUID = diagnosticValue(preset.uid)
-
     local db = MDT:GetDB()
     preset.difficulty = db.currentDifficulty
     local export = MDT:TableToString(preset)

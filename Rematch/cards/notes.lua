@@ -3,9 +3,7 @@ local L = rematch.localization
 local C = rematch.constants
 local settings = rematch.settings
 rematch.notes = RematchNotesCard
-
 rematch.events:Register(rematch.notes,"PLAYER_LOGIN",function(self)
-
     rematch.cardManager:Register("Notes",self,{
         update = self.Update,
         lockUpdate = self.UpdateLock,
@@ -13,7 +11,6 @@ rematch.events:Register(rematch.notes,"PLAYER_LOGIN",function(self)
         noHide = function() return settings.KeepNotesOnScreen end,
         noEscape = function() return settings.KeepNotesOnScreen and settings.NotesNoEsc end,
     })
-
     self.Content.ScrollFrame.ScrollBar:SetPoint("TOPLEFT",self.Content.ScrollFrame,"TOPRIGHT",0,-13)
     self.Content.ScrollFrame.ScrollBar:SetPoint("BOTTOMLEFT",self.Content.ScrollFrame,"BOTTOMRIGHT",0,28)
     self.Content.ScrollFrame.ScrollBar.trackBG:SetAlpha(0.25)
@@ -21,36 +18,37 @@ rematch.events:Register(rematch.notes,"PLAYER_LOGIN",function(self)
     self.Content.Bottom.UndoButton:SetText(L["Undo"])
     self.Content.Bottom.SaveButton:SetText(SAVE)
     rematch.notes.LockButton:Configure()
-
     rematch.dialog:Register("DeleteNotes",{
         title = L["Delete Notes"],
         accept = YES,
         cancel = NO,
         layout = {"Text","CheckButton"},
         refreshFunc = function(self,info,subject,firstRun)
+
             if rematch.utils:GetIDType(subject)=="team" then
                 self.Text:SetText(format(L["Do you want to delete notes for team %s\124r?"],rematch.utils:GetFormattedTeamName(subject)))
             else
                 local petInfo = rematch.petInfo:Fetch(subject)
+
                 if petInfo.isValid then
                     self.Text:SetText(format(L["Do you want to delete notes for pet %s%s\124r?"],petInfo.color.hex,petInfo.name))
                 end
             end
+
             self.CheckButton:SetText(L["Don't Ask When Deleting Notes"])
             self.CheckButton:SetChecked(false)
         end,
+
         acceptFunc = function(self,info,subject)
             rematch.notes:DeleteNotes(subject)
+
             if self.CheckButton:GetChecked() then
                 settings.DontConfirmDeleteNotes = true
             end
         end
     })
-
     self:UpdateFont()
-
     self:SetScript("OnSizeChanged",self.OnSizeChanged)
-
 end)
 
 function rematch.notes:UpdateFont()
@@ -59,6 +57,7 @@ end
 
 function rematch.notes.LockButton:Configure()
     self:SetIcon(settings.LockNotesPosition and "lock" or "unlock")
+
     if settings.LockNotesPosition then
         rematch.notes.Content.ScrollFrame.ResizeGrip:Hide()
         rematch.notes.Content.ScrollFrame.ScrollBar:SetPoint("BOTTOMLEFT",rematch.notes.Content.ScrollFrame,"BOTTOMRIGHT",0,13)
@@ -71,8 +70,10 @@ end
 function rematch.notes:Update(subject)
     self.teamID = nil
     self.petID = nil
+
     if type(subject)=="string" and rematch.savedTeams[subject] then
         local team = rematch.savedTeams[subject]
+
         if team then
             self.teamID = subject
             self.Content.Top.Name:SetText(rematch.utils:GetFormattedTeamName(subject))
@@ -83,6 +84,7 @@ function rematch.notes:Update(subject)
         end
     elseif subject then
         local petInfo = rematch.petInfo:Fetch(subject)
+
         if petInfo.isValid then
             self.petID = subject
             local color = settings.ColorPetNames and petInfo.color
@@ -93,6 +95,7 @@ function rematch.notes:Update(subject)
             self.originalNotes = petInfo.notes
         end
     end
+
 	if settings.NotesLeft then
 		self:SetSize(settings.NotesWidth,settings.NotesHeight)
 		self:ClearAllPoints()
@@ -125,6 +128,7 @@ function rematch.notes.Content.ScrollFrame.EditBox:OnEditFocusGained()
 end
 
 function rematch.notes.Content.ScrollFrame.EditBox:OnEditFocusLost()
+
     if (MouseIsOver(rematch.notes.Content.Bottom) or MouseIsOver(rematch.notes.Content.ScrollFrame.ResizeGrip)) and not self.loseFocus then
         self:SetFocus(true)
     else
@@ -154,12 +158,14 @@ function rematch.notes:OnSizeChanged(width,height)
 end
 
 function rematch.notes.Content.ScrollFrame.ResizeGrip:OnMouseDown()
+
     if not settings.LockNotesPosition then
         rematch.notes:StartSizing()
     end
 end
 
 function rematch.notes.Content.ScrollFrame.ResizeGrip:OnMouseUp()
+
     if not settings.LockNotesPosition then
         rematch.notes:StopMovingOrSizing()
         rematch.notes:SavePosition()
@@ -168,12 +174,14 @@ function rematch.notes.Content.ScrollFrame.ResizeGrip:OnMouseUp()
 end
 
 function rematch.notes:OnMouseDown()
+
     if not settings.LockNotesPosition then
         self:StartMoving()
     end
 end
 
 function rematch.notes:OnMouseUp()
+
     if not settings.LockNotesPosition then
         self:StopMovingOrSizing()
         self:SavePosition()
@@ -195,26 +203,31 @@ end
 
 function rematch.notes.Content.Bottom.SaveButton:OnClick()
     local text = rematch.notes.Content.ScrollFrame.EditBox:GetText():trim()
+
     if rematch.notes.teamID then
         local teamID = rematch.notes.teamID
+
         if teamID and rematch.savedTeams:IsUserTeam(teamID) then
             if text:len()>0 then
                 rematch.savedTeams[teamID].notes = text
             else
                 rematch.savedTeams[teamID].notes = nil
             end
+
             rematch.frame:Update()
             rematch.notes:ClearFocus()
             rematch.events:Fire("REMATCH_NOTES_CHANGED",teamID)
         end
     elseif rematch.notes.petID then
         local speciesID = rematch.petInfo:Fetch(rematch.notes.petID).speciesID
+
         if speciesID then
             if text:len()>0 then
                 settings.PetNotes[speciesID] = text
             else
                 settings.PetNotes[speciesID] = nil
             end
+
             rematch.frame:Update()
             rematch.notes:ClearFocus()
             rematch.events:Fire("REMATCH_NOTES_CHANGED",speciesID)
@@ -231,6 +244,7 @@ function rematch.notes.Content.Bottom.DeleteButton:OnClick()
     rematch.notes:ClearFocus()
     rematch.cardManager:HideCard(rematch.notes)
     local subject = rematch.notes.teamID or rematch.notes.petID
+
     if not settings.DontConfirmDeleteNotes and rematch.notes.originalNotes then
         if subject then
             rematch.dialog:ShowDialog("DeleteNotes",subject)
@@ -241,24 +255,29 @@ function rematch.notes.Content.Bottom.DeleteButton:OnClick()
 end
 
 function rematch.notes:DeleteNotes(subject)
+
     if rematch.utils:GetIDType(subject)=="team" then
         local team = rematch.savedTeams[subject]
+
         if team then
             rematch.savedTeams[subject].notes = nil
             rematch.events:Fire("REMATCH_NOTES_CHANGED",subject)
         end
     elseif subject then
         local speciesID = rematch.petInfo:Fetch(subject).speciesID
+
         if speciesID then
             settings.PetNotes[speciesID] = nil
             rematch.events:Fire("REMATCH_NOTES_CHANGED",speciesID)
         end
     end
+
     rematch.frame:Update()
 end
 
 function rematch.notes:Toggle()
     local teamID = rematch.settings.currentTeamID
+
     if rematch.savedTeams:IsUserTeam(teamID) then
         if rematch.notes:IsVisible() then
             rematch.cardManager:HideCard(rematch.notes)

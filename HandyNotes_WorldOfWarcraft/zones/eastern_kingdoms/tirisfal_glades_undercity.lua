@@ -1,18 +1,11 @@
-
 local ADDON_NAME, ns = ...
 local L = ns.locale
-
 local Rare = ns.node.Rare
 local Safari = ns.node.Safari
-
 local Transmog = ns.reward.Transmog
-
 local POI = ns.poi.POI
-
 local map = ns.Map({id = 18, settings = true})
-
 local undercity = ns.Map({id = 90, settings = true})
-
 map.nodes[56124239] = Rare({
     id = 1944,
     rewards = {
@@ -20,7 +13,6 @@ map.nodes[56124239] = Rare({
         Transmog({item = 4439, type = L['1h_mace']})
     }
 })
-
 map.nodes[34075212] = Rare({
     id = 1936,
     rewards = {
@@ -28,17 +20,14 @@ map.nodes[34075212] = Rare({
         Transmog({item = 3334, type = L['2h_mace']})
     }
 })
-
 map.nodes[72742587] = Rare({
     id = 1911,
     rewards = {Transmog({item = 4303, type = L['1h_mace']})}
 })
-
 map.nodes[35804300] = Rare({
     id = 1910,
     rewards = {Transmog({item = 4302, type = L['dagger']})}
 })
-
 map.nodes[48806020] = Safari.Bat({
     pois = {
         POI({
@@ -51,11 +40,9 @@ map.nodes[48806020] = Safari.Bat({
         })
     }
 })
-
 map.nodes[52205580] = Safari.Chicken({
     pois = {POI({38205160, 52205580, 61405720, 61405780})}
 })
-
 map.nodes[59204780] = Safari.LostOfLordaeron({
     pois = {
         POI({
@@ -79,7 +66,6 @@ map.nodes[59204780] = Safari.LostOfLordaeron({
         })
     }
 })
-
 undercity.nodes[62403480] = Safari.Maggot({
     parent = map.id,
     pois = {
@@ -93,7 +79,6 @@ undercity.nodes[62403480] = Safari.Maggot({
         })
     }
 })
-
 map.nodes[58803380] = Safari.Rat({
     pois = {
         POI({
@@ -105,7 +90,6 @@ map.nodes[58803380] = Safari.Rat({
         })
     }
 })
-
 undercity.nodes[68803680] = Safari.Roach({
     parent = map.id,
     pois = {
@@ -116,9 +100,7 @@ undercity.nodes[68803680] = Safari.Roach({
         })
     }
 })
-
 map.nodes[82405680] = Safari.Spider({pois = {POI({82405680, 86204780})}})
-
 undercity.nodes[56602860] = Safari.UndercityRat({
     parent = map.id,
     pois = {

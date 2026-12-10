@@ -1,11 +1,9 @@
 local TRINKET_AGILITY_DPS = {
-
 	[173943] = true,
 	[173946] = true,
 	[174044] = true,
 	[174277] = true,
 	[173940] = true,
-
 	[167866] = true,
 	[167868] = true,
 	[168965] = true,
@@ -18,14 +16,12 @@ local TRINKET_AGILITY_DPS = {
 	[169318] = true,
 	[169319] = true,
 	[169769] = true,
-
 	[165572] = true,
 	[165579] = true,
 	[165568] = true,
 	[166794] = true,
 	[165573] = true,
 	[165577] = true,
-
 	[161412] = true,
 	[161125] = true,
 	[161119] = true,
@@ -49,7 +45,6 @@ local TRINKET_AGILITY_DPS = {
 	[158216] = true,
 	[155881] = true,
 	[155568] = true,
-
 	[154174] = true,
 	[154173] = true,
 	[153544] = true,
@@ -93,15 +88,12 @@ local TRINKET_AGILITY_DPS = {
 	[129091] = true,
 	[121808] = true
 }
-
 local TRINKET_INTELLECT_DPS = {
-
 	[174060] = true,
 	[174103] = true,
 	[173944] = true,
 	[174044] = true,
 	[174180] = true,
-
 	[169344] = true,
 	[169318] = true,
 	[169316] = true,
@@ -112,7 +104,6 @@ local TRINKET_INTELLECT_DPS = {
 	[168905] = true,
 	[167867] = true,
 	[167865] = true,
-
 	[165569] = true,
 	[165576] = true,
 	[165578] = true,
@@ -120,7 +111,6 @@ local TRINKET_INTELLECT_DPS = {
 	[165581] = true,
 	[166418] = true,
 	[166793] = true,
-
 	[161472] = true,
 	[161461] = true,
 	[161411] = true,
@@ -145,7 +135,6 @@ local TRINKET_INTELLECT_DPS = {
 	[158218] = true,
 	[158216] = true,
 	[155568] = true,
-
 	[156288] = true,
 	[156245] = true,
 	[156021] = true,
@@ -189,15 +178,12 @@ local TRINKET_INTELLECT_DPS = {
 	[136714] = true,
 	[129056] = true
 }
-
 local TRINKET_STRENGTH_DPS = {
-
 	[173943] = true,
 	[173946] = true,
 	[174044] = true,
 	[174277] = true,
 	[173940] = true,
-
 	[169769] = true,
 	[169319] = true,
 	[169318] = true,
@@ -210,14 +196,12 @@ local TRINKET_STRENGTH_DPS = {
 	[168965] = true,
 	[167868] = true,
 	[167866] = true,
-
 	[165580] = true,
 	[166795] = true,
 	[165574] = true,
 	[165570] = true,
 	[165573] = true,
 	[165577] = true,
-
 	[161474] = true,
 	[161463] = true,
 	[161379] = true,
@@ -242,7 +226,6 @@ local TRINKET_STRENGTH_DPS = {
 	[158218] = true,
 	[158216] = true,
 	[155568] = true,
-
 	[154176] = true,
 	[154173] = true,
 	[153544] = true,
@@ -280,15 +263,12 @@ local TRINKET_STRENGTH_DPS = {
 	[130126] = true,
 	[129163] = true
 }
-
 local TRINKET_HEALER = {
-
 	[174060] = true,
 	[174103] = true,
 	[173944] = true,
 	[174044] = true,
 	[174180] = true,
-
 	[169344] = true,
 	[169318] = true,
 	[169316] = true,
@@ -299,7 +279,6 @@ local TRINKET_HEALER = {
 	[168905] = true,
 	[167867] = true,
 	[167865] = true,
-
 	[165569] = true,
 	[165576] = true,
 	[165578] = true,
@@ -307,7 +286,6 @@ local TRINKET_HEALER = {
 	[165581] = true,
 	[166418] = true,
 	[166793] = true,
-
 	[161472] = true,
 	[161461] = true,
 	[161411] = true,
@@ -332,7 +310,6 @@ local TRINKET_HEALER = {
 	[158218] = true,
 	[158216] = true,
 	[155568] = true,
-
 	[156288] = true,
 	[156245] = true,
 	[156021] = true,
@@ -376,15 +353,12 @@ local TRINKET_HEALER = {
 	[136714] = true,
 	[129056] = true
 }
-
 local TRINKET_TANK = {
-
 	[173943] = true,
 	[173946] = true,
 	[174044] = true,
 	[174277] = true,
 	[173940] = true,
-
 	[169769] = true,
 	[169319] = true,
 	[169318] = true,
@@ -397,7 +371,6 @@ local TRINKET_TANK = {
 	[168965] = true,
 	[167868] = true,
 	[167866] = true,
-
 	[165572] = true,
 	[165580] = true,
 	[166795] = true,
@@ -408,7 +381,6 @@ local TRINKET_TANK = {
 	[165570] = true,
 	[165573] = true,
 	[165577] = true,
-
 	[161474] = true,
 	[161463] = true,
 	[161412] = true,
@@ -443,7 +415,6 @@ local TRINKET_TANK = {
 	[158216] = true,
 	[155881] = true,
 	[155568] = true,
-
 	[154176] = true,
 	[154174] = true,
 	[154173] = true,
@@ -499,7 +470,6 @@ local TRINKET_TANK = {
 	[129091] = true,
 	[121808] = true
 }
-
 local TRINKET_UNKNOWN = {
 	[163703] = true,
 	[161473] = true,
@@ -515,7 +485,6 @@ local TRINKET_UNKNOWN = {
 	[159625] = true,
 	[159612] = true,
 	[158215] = true,
-
 	[156458] = true,
 	[156345] = true,
 	[156234] = true,
@@ -629,6 +598,7 @@ local TRINKET_UNKNOWN = {
 
 function PLH_GetTrinketList(role)
 	trinketList = nil
+
 	if role == PLH_ROLE_AGILITY_DPS then
 		trinketList = TRINKET_AGILITY_DPS
 	elseif role == PLH_ROLE_INTELLECT_DPS then
@@ -642,5 +612,6 @@ function PLH_GetTrinketList(role)
 	elseif role == PLH_ROLE_UNKNOWN then
 		trinketList = TRINKET_UNKNOWN
 	end
+
 	return trinketList
 end

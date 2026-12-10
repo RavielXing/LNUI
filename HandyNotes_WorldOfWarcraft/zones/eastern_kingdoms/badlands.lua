@@ -1,18 +1,12 @@
-
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local L = ns.locale
-
 local RareElite = ns.node.RareElite
 local Safari = ns.node.Safari
-
 local Transmog = ns.reward.Transmog
-
 local POI = ns.poi.POI
-
 local map = ns.Map({id = 15, settings = true})
 local uldaman = ns.Map({id = 16, settings = true, secret = true})
-
 local Shovelphlange = Class('shovelphlange', RareElite, {
     id = 7057,
     location = L['shovelphlange_location'],
@@ -24,9 +18,7 @@ local Shovelphlange = Class('shovelphlange', RareElite, {
     parent = {id = map.id, pois = {POI({41681161})}},
     pois = {POI({41681161, 53206980, 32606180, 34408240})}
 })
-
 uldaman.nodes[63605380] = Shovelphlange()
-
 map.nodes[48002800] = Safari.Beetle({
     pois = {
         POI({
@@ -35,7 +27,6 @@ map.nodes[48002800] = Safari.Beetle({
         })
     }
 })
-
 map.nodes[49402860] = Safari.GoldBeetle({
     pois = {
         POI({
@@ -47,7 +38,6 @@ map.nodes[49402860] = Safari.GoldBeetle({
         })
     }
 })
-
 map.nodes[41002780] = Safari.KingSnake({
     pois = {
         POI({
@@ -74,7 +64,6 @@ map.nodes[41002780] = Safari.KingSnake({
         })
     }
 })
-
 map.nodes[50404560] = Safari.Rattlesnake({
     pois = {
         POI({
@@ -88,7 +77,6 @@ map.nodes[50404560] = Safari.Rattlesnake({
         })
     }
 })
-
 map.nodes[41003240] = Safari.SpikyLizard({
     pois = {
         POI({
@@ -102,7 +90,6 @@ map.nodes[41003240] = Safari.SpikyLizard({
         })
     }
 })
-
 map.nodes[34406140] = Safari.StripeTailedScorpid({
     pois = {
         POI({

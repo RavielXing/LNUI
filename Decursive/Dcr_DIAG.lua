@@ -1,4 +1,3 @@
-
 local _G                = _G;
 local GetFramerate      = _G.GetFramerate;
 local GetNetStats       = _G.GetNetStats;
@@ -22,19 +21,14 @@ local InCombatLockdown  = _G.InCombatLockdown;
 local GetSpellInfo      = _G.C_Spell and _G.C_Spell.GetSpellInfo or _G.GetSpellInfo;
 local GetSpellName      = _G.C_Spell and _G.C_Spell.GetSpellName or function (spellId) return (GetSpellInfo(spellId)) end;
 local GetItemInfo       = _G.C_Item and _G.C_Item.GetItemInfo or _G.GetItemInfo;
-
 local addonName, T = ...;
 DecursiveRootTable = T;
-
 DecursiveTemplateMixin = BackdropTemplateMixin and BackdropTemplateMixin or {
     OnBackdropLoaded = function() end;
     OnBackdropSizeChanged = function() end;
 }
-
 T._FatalError_Diaplayed = false;
-
 T._StaticPopupDialogsWasShown = false
-
 T._FatalError = function (TheError)
 
     if not StaticPopupDialogs["DECURSIVE_ERROR_FRAME"] then
@@ -43,8 +37,10 @@ T._FatalError = function (TheError)
             button1 = "OK",
             OnAccept = function()
                 T._FatalError_Diaplayed = false;
+
                 return false;
             end,
+
             timeout = 0,
             whileDead = 1,
             hideOnEscape = 1,
@@ -56,6 +52,7 @@ T._FatalError = function (TheError)
     if not T._FatalError_Diaplayed then
         T._StaticPopupDialogsWasShown = true
         StaticPopup_Show ("DECURSIVE_ERROR_FRAME", TheError);
+
         if T._DiagStatus then
             T._FatalError_Diaplayed = true;
         end
@@ -63,32 +60,27 @@ T._FatalError = function (TheError)
 end
 
 DecursiveInstallCorrupted     = false;
-
 T._C                    = {};
 T._DebugTextTable       = {};
 T._DebugText            = "";
 T._DebugTimerRefName    = "";
-
 T.Dcr = {};
-
 local DC                = T._C;
-
 DC.UI_BACKDROP = {
     bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background",
     edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
     tile = true, tileSize = 16, edgeSize = 16,
     insets = { left = 3, right = 5, top = 5, bottom = 5 }
 }
-
 local DebugTextTable    = T._DebugTextTable;
 local Reported          = {};
-
 local UNPACKAGED = "@pro" .. "ject-version@";
 local VERSION = "2.9.0-RC5";
 
 if not T._LoadedFiles then
     T._LoadedFiles = {};
 end
+
 T._LoadedFiles["Dcr_DIAG.lua"] = false;
 
 if DecursiveInEmbeddedMode == nil then
@@ -96,56 +88,45 @@ if DecursiveInEmbeddedMode == nil then
 else
     T._EmbeddedMode = DecursiveInEmbeddedMode;
     DecursiveInEmbeddedMode = nil;
-
     T._LoadedFiles["embeds.xml"] = DecursiveEmbedsxmlCheck;
     DecursiveEmbedsxmlCheck = nil;
 end
 
 T._LoadOrderedFiles = {
     "Dcr_preload.lua",
-
     "Dcr_DIAG.lua",
     "Dcr_DIAG.xml",
-
     "load.xml",
-
     "enUS.lua",
     "zhCN.lua",
     "zhTW.lua",
-
     "DCR_init.lua",
     "Dcr_LDB.lua",
     "Dcr_utils.lua",
-
     "Dcr_opt.lua",
     "Dcr_Events.lua",
-
     "Dcr_Raid.lua",
-
     "Decursive.lua",
     "Decursive.xml",
-
     "Dcr_lists.lua",
     "Dcr_lists.xml",
-
     "Dcr_DebuffsFrame.lua",
     "Dcr_DebuffsFrame.xml",
-
     "Dcr_12_1_Sounds.lua",
-
     "Dcr_LiveList.lua",
     "Dcr_LiveList.xml",
 };
-
 DC.StartTime = GetTime();
 
 local function _Debug (...)
+
     if T.Dcr and T.Dcr.Debug and T.Dcr.debug then
         T.Dcr:Debug(...);
     end
 end
 
 local function _Print (...)
+
     if T.Dcr and T.Dcr.Print then
         T.Dcr:Print(...);
     end
@@ -156,22 +137,23 @@ local function NiceTime()
 end
 
 local function print(t)
+
     if DEFAULT_CHAT_FRAME then
         DEFAULT_CHAT_FRAME:AddMessage(t);
     end
 end
 
 local function tostring_args(a1, ...)
+
         if select('#', ...) < 1 then
                 return tostring(a1)
         end
+
         return tostring(a1), tostring_args(...)
 end
 
 function T._AddDebugText(a1, ...)
-
     _Debug("Error processed");
-
     local text = "";
 
     if select('#', ...) > 0 then
@@ -206,7 +188,6 @@ function T._AddDebugText(a1, ...)
     if not T.Dcr.DcrFullyInitialized then
         T._ShowDebugReport();
     end
-
 end
 
 function T._DebugFrameOnTextChanged(frame)
@@ -214,14 +195,15 @@ function T._DebugFrameOnTextChanged(frame)
     if frame:GetText() ~= T._DebugText then
         frame:SetText(T._DebugText)
     end
+
     frame:GetParent():UpdateScrollChildRect()
     local _, m = DecursiveDebuggingFrameScrollScrollBar:GetMinMaxValues()
+
     if m > 0 and frame.max ~= m then
         frame.max = m
         DecursiveDebuggingFrameScrollScrollBar:SetValue(0)
     end
 end
-
 do
     local DebugHeader = false;
     local ReportEmail = GetAddOnMetadata("Decursive", "X-eMail") or "Decursive@2072productions.com";
@@ -233,7 +215,6 @@ do
         local addonCount = GetNumAddOns();
         local loadedAddonList = {};
         local version, memoryUsage, name, security, _;
-
         TotalAddonMemoryUsage = 0;
         UpdateAddOnMemoryUsage();
 
@@ -243,51 +224,41 @@ do
             if security == 'INSECURE' and IsAddOnLoaded(addonID) then
                 version = GetAddOnMetadata(addonID, "Version");
                 memoryUsage = GetAddOnMemoryUsage(addonID);
-
                 TotalAddonMemoryUsage = TotalAddonMemoryUsage + memoryUsage;
-
                 table.insert(loadedAddonList, ("%s (%s)[%d]{MU: %d}"):format(name, version or 'N/A', addonID, memoryUsage));
-
             end
         end
 
         table.sort(loadedAddonList);
-
         LoadedAddonNum = #loadedAddonList;
+
         return table.concat(loadedAddonList, "\n");
     end
 
     local function setReportHeader(fromDiag)
-
         local instructionsHeader;
 
         if fromDiag or not T.Dcr.db or not T.Dcr.db.global.NewerVersionName or T._HHTDErrors ~= 0 then
             if T.Dcr.L and T.Dcr.L["DEBUG_REPORT_HEADER"] then
-
                 instructionsHeader = (T.Dcr.L["DEBUG_REPORT_HEADER"]):format(
-
                     ReportEmail:gsub('@', T._HHTDErrors ~= 0 and '+HHTDReport@' or '+Report@'),
                     T._HHTDErrors ~= 0 and 'Decursive / H.H.T.D.' or 'Decursive'
-
                 );
             else
                 instructionsHeader = HeaderFailOver
             end
         else
             instructionsHeader = T.Dcr.L and ((T.Dcr.L["DECURSIVE_DEBUG_REPORT_BUT_NEW_VERSION"]):format(T.Dcr.db.global.NewerVersionName)) or HeaderFailOver;
-
             T.Dcr.db.global.NewVersionsBugMeNot = false;
         end
 
         local TIandBI = T.Dcr.GetTimersInfo and {T.Dcr:GetTimersInfo()} or {-1,-1,-1,-1,-1,0};
         TIandBI[#TIandBI + 1], TIandBI[#TIandBI + 2], TIandBI[#TIandBI + 3], TIandBI[#TIandBI + 4] = GetBuildInfo();
         _Debug(unpack(TIandBI));
-
         local dbcgd = T.Dcr.db and T.Dcr.db.global.delayedDebuffOccurences or -1
         local dbcld = T.Dcr.Status and T.Dcr.Status.delayedDebuffOccurences or -1
         local dbcgud = T.Dcr.db and T.Dcr.db.global.delayedUnDebuffOccurences or -1
         local dbclud = T.Dcr.Status and T.Dcr.Status.delayedUnDebuffOccurences or -1
-
         DebugHeader = ("%s\n2.9.0-RC5  %s(%s)  CT: %0.4f D: %s %s %s DTl: %d DE: %d nDrE: %d Embeded: %s W: %d (LA: %d TAMU: %d) TA: %d NDRTA: %d BUIE: %d dbc: [d:%d-%d, u:%d-%d] TI: [dc:%d, lc:%d, y:%d, LEBY:%d, LB:%d, TTE:%u] (%s, %s, %s, %s)"):format(instructionsHeader,
         tostring(DC.MyClass), tostring(UnitLevel("player") or "??"), NiceTime(), date(), GetLocale(),
         BugGrabber and "BG" .. (T.BugGrabber and "e" or "") or "NBG",
@@ -303,12 +274,10 @@ do
         T._BlizzardUIErrors,
         dbcgd, dbcld, dbcgud, dbclud,
         unpack(TIandBI)
-
         );
     end
 
     function T._ShowDebugReport(fromDiag)
-
         local diagStatus, PBCK = T._SelfDiagnostic();
 
         if PBCK then
@@ -317,13 +286,12 @@ do
 
         if T._HHTDErrors == 0 and not fromDiag and DC.DevVersionExpired and T.Dcr.VersionWarnings then
             T.Dcr:VersionWarnings(true);
+
             return;
         end
 
         local ALASsuccess, loadedAddonList = pcall(GetAddonListAsString);
-
         local ACsuccess, actionsConfiguration = pcall(T._ExportActionsConfiguration);
-
         local BCsuccess, bleedConfiguration = pcall(function ()
             local D = T.Dcr;
             local knownBleedEffectsCount = 0;
@@ -331,7 +299,6 @@ do
             for _ in pairs(D.Status.t_CheckBleedDebuffsActiveIDs) do
                knownBleedEffectsCount = knownBleedEffectsCount + 1;
            end
-
             return ([=[%d Bleed Effects registered.
 Bleed keywords:
 ---
@@ -351,13 +318,13 @@ Active no case version:
             local D = T.Dcr;
             local knownSIDCount = 0;
             local result = ""
-
             if not DC.RESTRICTED_AURAS then return "N/A (not RESTRICTED_AURAS)" end
 
             if D.db and D.db.global and type(D.db.global.t_SpellIDsSoundReg) == "table" then
                 for _ in pairs(D.db.global.t_SpellIDsSoundReg) do
                     knownSIDCount = knownSIDCount + 1;
                 end
+
                 return ("Extra Spell IDs registered for sound: %d"):format(knownSIDCount)
             else
                 return "D.db.global.t_SpellIDsSoundReg not available or not a table"
@@ -366,11 +333,10 @@ Active no case version:
 
         local CSCsuccess, customSpellConfiguration = pcall(T._ExportCustomSpellConfiguration);
         local STPsuccess, spellTable = pcall(T._PrintSpellTable);
-
         local SRTOLEsuccess, SRTOLErrors =
             pcall(function() return T.Dcr:tAsString(T.Dcr.db.global.SRTLerrors) end);
-
         local headerSucess, headerGenErrorm;
+
         if not DebugHeader then
             headerSucess, headerGenErrorm = pcall(setReportHeader, fromDiag);
         else
@@ -378,7 +344,6 @@ Active no case version:
         end
 
         local SEP = "\n\n-- --\n\n";
-
         T._DebugText = (headerSucess and DebugHeader or (HeaderFailOver .. 'Report header gen failed: ' .. (headerGenErrorm and headerGenErrorm or "")))
         .. table.concat(T._DebugTextTable, "")
         .. SEP .. "Bleed Conf:\n" .. bleedConfiguration .. SEP
@@ -391,7 +356,6 @@ Active no case version:
 
         if _G.DecursiveDebuggingFrameText then
             _G.DecursiveDebuggingFrameText:SetText(T._DebugText);
-
             local title = T.Dcr.L and T.Dcr.L["DECURSIVE_DEBUG_REPORT"] or "**** |cFFFF0000Decursive Debug Report|r ****";
 
             if T._HHTDErrors ~= 0 then
@@ -411,6 +375,7 @@ local function PlaySoundFile_RanTooLongheck(message)
     if T._PlayingASound and T._PlayingASound == GetTime() and message:find("ran too long") then
         _Debug('"Script ran too long" while playing sound eaten');
         _Print("|cffff0000*DING!*|r (Decursive failed to play a sound)");
+
         return true;
     end
 
@@ -422,6 +387,7 @@ local function CheckHHTD_Error(errorm, errorml)
         or
         (errorml:find("\\libnameplateregistry") and not errorml:find("couldn't open") and not errorml:find("error loading")) then
         _Debug("CheckHHTD_Error()", true);
+
         return true;
     end
 
@@ -429,9 +395,7 @@ local function CheckHHTD_Error(errorm, errorml)
 end
 
 local AddDebugText = T._AddDebugText;
-
 local IsReporting = false;
-
 T._NonDecursiveErrors = 0;
 T._DecursiveErrors = 0;
 T._TaintingAccusations = 0;
@@ -439,17 +403,14 @@ T._NDRTaintingAccusations = 0;
 T._BlizzardUIErrors = 0;
 T._ErrorLimitStripped = false;
 T._HHTDErrors = 0;
-
 local LastErrorMessage = "!NotSet!";
 
 local function continueErrorReporting (lowerCaseErrorMsg)
     local isSRTLE = lowerCaseErrorMsg:find("script ran too long")
 
     if not isSRTLE then
-
         return true;
     elseif T._CatchAllErrors or not T.Dcr.DcrFullyInitialized then
-
         return true;
     end
 
@@ -464,7 +425,6 @@ local function continueErrorReporting (lowerCaseErrorMsg)
     end
 
     local SRTLerrors = T.Dcr.db.global.SRTLerrors;
-
     SRTLerrors["total"] = SRTLerrors["total"] + 1;
 
     if not SRTLerrors[fname_line] then
@@ -491,11 +451,11 @@ local function continueErrorReporting (lowerCaseErrorMsg)
 end
 
 function T._onError(event, fromBG)
-
     local errorObject = type(fromBG) == "string" and BugGrabber:GetErrorByID(fromBG) or fromBG;
 
     if not errorObject.message then
         _Debug("bad error object", event, "eo=", T.Dcr:tAsString(errorObject), type(errorObject))
+
         return
     end
 
@@ -508,7 +468,6 @@ function T._onError(event, fromBG)
     end
 
     local errorml = errorm:lower();
-
     if not IsReporting
         and ( T._CatchAllErrors or (
         errorml:find("decursive") and
@@ -519,7 +478,6 @@ function T._onError(event, fromBG)
         or ( errorml:find("decursive%."))
         )
         )) then
-
         if not continueErrorReporting(errorml) then
             return;
         end
@@ -544,6 +502,7 @@ function T._onError(event, fromBG)
             T._NonDecursiveErrors = T._NonDecursiveErrors + 1;
             T._TaintingAccusations = T._TaintingAccusations + 1;
             _Debug("False tainting accusation put under the carpet");
+
             return;
         end
     else
@@ -553,7 +512,6 @@ function T._onError(event, fromBG)
             T._NonDecursiveErrors = T._NonDecursiveErrors + 1;
 
             if CheckHHTD_Error(errorm, errorml) then
-
                 if not continueErrorReporting(errorml) then
                     return;
                 end
@@ -568,16 +526,13 @@ function T._onError(event, fromBG)
             elseif errorm:find("FrameXML") or errorm:find("SharedXML") then
                 T._BlizzardUIErrors = T._BlizzardUIErrors + 1;
             end
-
         end
     end
 
     LastErrorMessage = errorm;
 
     if not mine and not T._BugSackLoaded then
-
         if _G.DEBUGLOCALS_LEVEL then
-
             if _G.DEBUGLOCALS_LEVEL == 5 then
                 _G.DEBUGLOCALS_LEVEL = 4
             end
@@ -590,42 +545,36 @@ function T._onError(event, fromBG)
 
             if _G.HandleLuaError then
                 _Debug("Lua error forwarded to Blizzard's handler");
+
                 return _G.HandleLuaError( errorm );
             elseif T._OriginalDebugHandler and T._OriginalDebugHandler ~= geterrorhandler() then
                 _Debug("Lua error forwarded to original handler");
+
                 return T._OriginalDebugHandler ( errorm );
             else
                 _Debug("Lua error could not be forwarded because the original error handler is no longer available.");
             end
-
         else
             _Debug("Lua error NOT forwarded because no original error handler was found!");
         end
     else
         _Debug("Lua error NOT forwarded, mine=", mine, "BugSack loaded:", T._BugSackLoaded);
     end
-
 end
 
 local ProperErrorHandler = false;
-
 local _, _, _, tocversion = GetBuildInfo();
-
 T._CatchAllErrors = false;
 T._tocversion = tocversion;
-
 DC.FOREVER = tocversion >= 16000 and tocversion < 20000
 DC.WOWC = DC.FOREVER or WOW_PROJECT_ID ~= WOW_PROJECT_MAINLINE
-
 DC.TITAN = tocversion >= 38000 and tocversion < 40000
 DC.WOTLK = DC.TITAN or (WOW_PROJECT_WRATH_CLASSIC ~= nil and WOW_PROJECT_ID == WOW_PROJECT_WRATH_CLASSIC)
 DC.CATACLYSM = not DC.TITAN and WOW_PROJECT_CATACLYSM_CLASSIC ~= nil and WOW_PROJECT_ID >= WOW_PROJECT_CATACLYSM_CLASSIC
 DC.TWW = tocversion >= 110000
 DC.MN = tocversion >= 120000
-
 DC.BCC = tocversion >= 20505 and tocversion < 30000
 DC.MOP = tocversion >= 50504 and tocversion < 60000
-
 DC.RESTRICTED_AURAS = DC.FOREVER or DC.MN
 
 function T._DecursiveErrorHandler(err, ...)
@@ -642,16 +591,13 @@ function T._DecursiveErrorHandler(err, ...)
     end
 
     local mine = false;
-
     local currentStackHeight = GetCallstackHeight and GetCallstackHeight() or 3;
 	local errorCallStackHeight = GetErrorCallstackHeight and GetErrorCallstackHeight() or currentStackHeight - 2;
 	local errorStackOffset = errorCallStackHeight and (errorCallStackHeight - 1);
 	local debugStackLevel = currentStackHeight - (errorStackOffset or 0);
-
     _Debug("GetCallstackHeight: ", GetCallstackHeight(), "GetErrorCallstackHeight:", GetErrorCallstackHeight(), "computed stackLevel:", debugStackLevel);
 
     if not IsReporting and (T._CatchAllErrors or errl:find("decursive") and not errl:find("[\\/]libs[\\/]")) then
-
         if not continueErrorReporting(errl) then
             return;
         end
@@ -673,7 +619,6 @@ function T._DecursiveErrorHandler(err, ...)
             T._NonDecursiveErrors = T._NonDecursiveErrors + 1;
 
             if CheckHHTD_Error(err, errl) then
-
                 if not continueErrorReporting(errl) then
                     return;
                 end
@@ -700,22 +645,22 @@ function T._DecursiveErrorHandler(err, ...)
 
     if ProperErrorHandler and not mine then
         if _G.DEBUGLOCALS_LEVEL then
-
             if _G.DEBUGLOCALS_LEVEL == 5 then
                 _G.DEBUGLOCALS_LEVEL = 4
             end
 
             _G.DEBUGLOCALS_LEVEL = _G.DEBUGLOCALS_LEVEL + 3;
         end
+
         return ProperErrorHandler( err, ... );
     end
 end
 
 local WarningDisplayed = false;
+
 function T._TooManyErrors()
 
     if (NiceTime() > 10) then
-
         if not ((T._NDRTaintingAccusations + T._BlizzardUIErrors) > T._NonDecursiveErrors * 0.9) then
             if not WarningDisplayed and T.Dcr and T.Dcr.L and not (#DebugTextTable > 0 or T._TaintingAccusations > 10) then
                 _Print(T.Dcr:ColorText((T.Dcr.L["TOO_MANY_ERRORS_ALERT"]):format(T._NonDecursiveErrors), "FFFF0000"));
@@ -741,13 +686,9 @@ function T._RegisterBugGrabberCallBacks()
 
     if not BugGrabber.RegisterCallback then
         EventRegistry:RegisterCallback("BugGrabber.BugGrabbed", T._onError)
-
 		EventRegistry:TriggerEvent("BugGrabber.DisplayRegistered")
-
     else
-
         pcall (BugGrabber.RegisterCallback, T, "BugGrabber_BugGrabbed", T._onError)
-
     end
 
     return true
@@ -779,19 +720,18 @@ function T._HookErrorHandler()
     end
 
     return true;
-
 end
 
 T._ShowNotice = function (notice)
 
     if not StaticPopupDialogs["DECURSIVE_NOTICE_FRAME"] then
-
         StaticPopupDialogs["DECURSIVE_NOTICE_FRAME"] = {
             text = "|cFFFF0000Decursive Notice:|r\n%s",
             button1 = "OK",
             OnAccept = function()
                 return false;
             end,
+
             timeout = 0,
             whileDead = 1,
             hideOnEscape = false,
@@ -807,14 +747,11 @@ T._ShowNotice = function (notice)
     T._StaticPopupDialogsWasShown = true
     StaticPopup_Show ("DECURSIVE_NOTICE_FRAME", notice);
 end
-
 do
     T._DiagStatus = false;
-
     local PrintMessage = function (message, ...) if T._DiagStatus ~= 2 then _Print("|cFFFFAA55Self diagnostic:|r ", format(message, ...)); end end;
 
     function T._ExportCustomSpellConfiguration ()
-
         local errorPrefix = function (message)
             return "_ExportCustomSpellConfiguration: " .. message;
         end
@@ -829,7 +766,6 @@ do
         for spellID, spellData in pairs(D.classprofile.UserSpells) do
             if not spellData.IsDefault then
                  customSpellConfText[#customSpellConfText + 1] = ("    %s (id: %s) - %s - %s - %s - B: %d - Ts: %s - UF: %s - Macro: %s\n"):format(
-
                  select (2, pcall(function () return tostring(spellData.IsItem and (GetItemInfo(spellID * -1)) or GetSpellName(spellID)) end)), tostring(spellID),
                  spellData.Disabled and "OFF" or "ON",
                  spellData.Pet and "PET" or "PLAYER",
@@ -844,8 +780,8 @@ do
 
         return table.concat(customSpellConfText, "\n");
     end
-    function T._PrintSpellTable()
 
+    function T._PrintSpellTable()
         local errorPrefix = function (message)
             return "_PrintSpellTable: " .. message;
         end
@@ -859,8 +795,8 @@ do
 
         return "\n(left and right side should be 'matching')\n" .. D:tAsString(D:tMap(T._C.DSI, GetSpellName));
     end
-    function T._ExportActionsConfiguration ()
 
+    function T._ExportActionsConfiguration ()
         local errorPrefix = function (message)
             return "_ExportActionsConfiguration: " .. message;
         end
@@ -881,19 +817,18 @@ do
         SpellAssignmentsTexts[1] = "\nSpells assignments:";
 
         for Spell, Prio in pairs(D.Status.CuringSpellsPrio) do
-
             local SpellCuredTypes = {};
-            for typeprio, afflictionType in ipairs(D.Status.ReversedCureOrder) do
 
+            for typeprio, afflictionType in ipairs(D.Status.ReversedCureOrder) do
                 if D.Status.CuringSpells[afflictionType] == Spell then
                     table.insert(SpellCuredTypes, DC.TypeToLocalizableTypeNames[afflictionType])
                 end
             end
 
             SpellCuredTypes = table.concat (SpellCuredTypes, " - ");
-
             SpellAssignmentsTexts[Prio + 1] = string.format("\n    %s -> %s%s", ("%s - %s - (%s)"):format( ("Prio %d:"):format(Prio), SpellCuredTypes, MouseButtons[Prio]), Spell, (D.Status.FoundSpells[Spell] and D.Status.FoundSpells[Spell][5]) and ("\n        MACRO(%d):(%s)"):format(D.Status.FoundSpells[Spell][5]:len(), D.Status.FoundSpells[Spell][5]) or "");
         end
+
         return table.concat(SpellAssignmentsTexts, "\n");
     end
 
@@ -903,6 +838,7 @@ do
     local MissingFile = false;
     local RestartNeeded = false;
     local IncompleteLoad = false;
+
     function T._SelfDiagnostic (force, FromCommand)
 
         if not force and T._DiagStatus then
@@ -910,7 +846,6 @@ do
         end
 
         T._DiagStatus = 0;
-
         local UseLibStub = {
             ["AceAddon-3.0"] = 13,
             ["AceComm-3.0"] = 14,
@@ -921,23 +856,19 @@ do
             ["AceHook-3.0"] = 9,
             ["AceLocale-3.0"] = 6,
             ["AceTimer-3.0"] = 17,
-
             ["AceGUI-3.0"] = 41,
             ["AceConfig-3.0"] = 3,
             ["AceConfigCmd-3.0"] = 14,
             ["AceConfigDialog-3.0"] = 86,
             ["AceConfigRegistry-3.0"] = 21,
-
             ["LibDataBroker-1.1"] = 4,
             ["LibDBIcon-1.0"] = 55,
             ["LibQTip-1.0"] = 49,
             ["CallbackHandler-1.0"] = 8,
             ["LibDualSpec-1.0"] = (DC.CATACLYSM or not DC.WOWC) and 24 or nil,
         };
-
         local GenericErrorMessage1 = "Decursive could not initialize properly because one or several of the required shared libraries (at least |cFF00FF00LibStub|r) could not be found.\n";
         local GenericErrorMessage2 = "Try to re-install Decursive from its original archive or use the |cFF00FF00Curse client|r (Curse.com) to update |cFFFF0000ALL|r your add-ons properly.\nIf that doesn't work, install the add-ons BugGrabber and BugSack in order to detect other errors preventing Decursive from loading properly.\n|cFFF000F0Remember that the WoW client must _NOT_ be running while you install add-ons.|r";
-
         local ErrorFound = false;
         local Errors = {};
         local FatalOccured = false;
@@ -982,9 +913,9 @@ do
 
         local mixedFileVersionsdetection = {};
         local MixedVersionsCount = 0;
+
         if not FatalOccured then
             for order, fileName in ipairs (T._LoadOrderedFiles) do
-
                 local version = T._LoadedFiles[fileName];
 
                 if version and version ~= "@pro" .. "ject-version@" and not mixedFileVersionsdetection[version] then
@@ -1003,8 +934,8 @@ do
         end
 
         if MixedVersionsCount > 1 then
-
             local MixedDetails = "|cFFFF5599The versions of these files differ|r:\n\n";
+
             for k,v in pairs (mixedFileVersionsdetection) do
                 MixedDetails = ("%s%s --> %s\n"):format(MixedDetails, v, k);
             end
@@ -1026,19 +957,19 @@ do
             if _G.DecursiveDebuggingFrame then
                _G.DecursiveDebuggingFrame:Hide();
             end
+
             T._FatalError(ErrorString);
             T._DiagStatus = FatalOccured and 2 or 1;
         end
 
         if force and FromCommand and T._DiagStatus == 0 then
-
             if not _G.GetCallstackHeight or not _G.GetErrorCallstackHeight then
                 AddDebugText("|cFFFF0000WARNING Blizzard GetErrorCallstackHeight or GetErrorCallstackHeight not available...|r");
             end
 
             PrintMessage("|cFF00FF00No problem found in shared libraries or Decursive files!|r");
-
             PrintMessage("Now checking spell translations...");
+
             if T.Dcr:SetSpellsTranslations(true) then
                 PrintMessage("|cFF00FF00No error found in spell translations!|r");
             end
@@ -1046,23 +977,20 @@ do
             AddDebugText("Now checking the event management library...");
             PrintMessage("Now checking the event management library...");
             PrintMessage("If, in about 2 seconds, the message \"|cFF00FF00Event library functionning properly|r\" does not appear then there is a problem");
-
             local OneTimeEvent = "not set"; local ReapeatingEventRate = 1; local ReapeatingEventCount = 0; local CustomEvent = "DCR_TEST_DIAG_EVENT"; local CustomEventCaught = "not set";
             local ConfirmOneTimeEventMessage = "That was a good time!";
             local ConfirmCustomEventMessage = "I was really caught!";
-
             T.Dcr:RegisterMessage(CustomEvent, function(message, DiagTestArg1) CustomEventCaught = DiagTestArg1; _Debug("CustomEvent callback executed"); end);
-
             T.Dcr:ScheduleDelayedCall("DcrDiagOneTimeEvent",
             function(DiagTestArg2)
                 OneTimeEvent = DiagTestArg2;
                 _Debug("OneTimeEvent callback executed");
                 AddDebugText('delayed call executed');
             end, ReapeatingEventRate / 2, ConfirmOneTimeEventMessage);
-
             T.Dcr:ScheduleRepeatedCall("DcrDiagRepeat",
             function (argTest)
                 local argtestdone = false;
+
                 if not argtestdone and argTest ~= "test" then
                     AddDebugText("Event lib management error: argument could not be read!");
                     PrintMessage("|cFFFF0000Event lib management error: argument could not be read!|r");
@@ -1075,8 +1003,8 @@ do
                     PrintMessage("|cFF00FF00Event library functionning properly!|r");
                     PrintMessage("|cFF00FF00Everything seems to be OK.|r");
                     AddDebugText("Event library functionning properly, Everything seems to be OK");
-
                     T._ShowDebugReport(true);
+
                     return;
                 else
                     _Debug(OneTimeEvent, "is not", ConfirmOneTimeEventMessage, "and", CustomEventCaught, "is not", ConfirmCustomEventMessage);
@@ -1089,14 +1017,14 @@ do
                     PrintMessage("|cFFFF0000A problem occured, OneTimeEvent='%q', CustomEventCaught='%q'|r", OneTimeEvent, CustomEventCaught);
                     T.Dcr:CancelDelayedCall("DcrDiagRepeat");
                     T.Dcr:UnregisterMessage(CustomEvent);
+
                     return;
                 end
 
                 ReapeatingEventCount = ReapeatingEventCount + 1;
-
             end,
-            ReapeatingEventRate, "test");
 
+            ReapeatingEventRate, "test");
         end
 
         if T._DiagStatus == 0 then
@@ -1104,12 +1032,10 @@ do
         end
 
         return T._DiagStatus, LibraryIssues or Incompatible or MixedInstall or MissingFile or RestartNeeded;
-
     end
 end
 
 T._HookErrorHandler();
-
 do
     local IsInRaid = _G.IsInRaid;
     local GetNumGroupMembers = _G.GetNumGroupMembers;

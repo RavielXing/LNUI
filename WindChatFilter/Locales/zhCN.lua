@@ -1,7 +1,6 @@
 local addonName = ...
 local L = LibStub("AceLocale-3.0"):NewLocale(addonName, "zhCN")
 if not L then return end
-
 L["!! No talking about specific UI sets !!"] = "!! 不允许讨论 插件整合包 !!"
 L["%m-%d-%Y %H:%M:%S"] = "%Y年%m月%d日 %H时%M分%S秒"
 L["%s has been removed."] = "%s 已被移除."

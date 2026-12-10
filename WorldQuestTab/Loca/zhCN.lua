@@ -1,9 +1,6 @@
 ﻿local _, addon = ...
-
 if (GetLocale() ~= "zhCN") then return end;
-
 local L = {};
-
 L["PIN_SCALE"] = "图标缩放"
 L["PIN_SCALE_TT"] = "更改地图任务点图标的大小。"
 L["PIN_RING_TITLE"] = "圆环颜色"
@@ -133,7 +130,7 @@ L["SHOW_FACTION_TT"] = "在任务列表显示阵营图标"
 L["SHOW_TYPE"] = "显示类型"
 L["SHOW_TYPE_TT"] = "在任务列表显示类型图标"
 L["TASK_NUMBER"] = "任务数字编号"
-L["TASK_NUMBER_TT"] = "用数字（1、2、3…）替换非世界任务的任务图标：右侧追踪列表和大地图标记上的图标都会显示相同的编号"
+L["TASK_NUMBER_TT"] = "用数字（1、2、3…）替换非世界任务的任务图标：右侧追踪列表、大地图标记和任务日志行显示相同编号，编号按任务名排序"
 L["SHOW_ZONE"] = "显示区域"
 L["SHOW_ZONE_TT"] = "显示任务所在区域的名称"
 L["SUGGEST_RELOAD"] = "建议变更后重载"
@@ -176,5 +173,4 @@ L["ENABLE_EXTERNAL"] = "启用整合"
 L["ENABLE_EXTERNAL_TT"] = "允许 World Quest Tab 与此插件添加整合。"
 L["CUSTOM_TOOLIP"] = "自定义鼠标提示"
 L["CUSTOM_TOOLIP_TT"] = "使用自定义鼠标提示，以避免因暴雪鼠标提示问题导致的错误。|n可能与其他插件的鼠标提示修改产生兼容性问题。"
-
 addon.loca:ApplyLocalization(L);

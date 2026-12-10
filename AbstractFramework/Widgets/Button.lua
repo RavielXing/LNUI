@@ -1,24 +1,29 @@
 local AF = select(2, ...)
-
 local PlaySoundFile = PlaySoundFile
 local PlaySound = PlaySound
 
 local function RegisterMouseDownUp(b)
     b:SetScript("OnMouseDown", function()
+
         if b:IsEnabled() and b._pushEffectEnabled and not b._pushed then
             b._pushed = true
             b:HandleMouseDownText()
             b:HandleMouseDownTexture()
         end
     end)
+
     b:SetScript("OnMouseUp", function()
+
         if b._pushed or (b:IsEnabled() and b._pushEffectEnabled) then
             b:HandleMouseUpText()
             b:HandleMouseUpTexture()
         end
+
         b._pushed = nil
     end)
+
     b:SetScript("OnHide", function()
+
         if b._pushed then
             b:HandleMouseUpText()
             b:HandleMouseUpTexture()
@@ -30,16 +35,20 @@ end
 local AF_ButtonMixin = {}
 
 function AF_ButtonMixin:HandleMouseDownText()
+
     if self.texture and self.texture:IsShown() and self.textureJustifyH ~= "RIGHT" then
         return
     end
+
     self.text:AdjustPointsOffset(0, -AF.GetOnePixelForRegion(self))
 end
 
 function AF_ButtonMixin:HandleMouseUpText()
+
     if self.texture and self.texture:IsShown() and self.textureJustifyH ~= "RIGHT" then
         return
     end
+
     AF.RePoint(self.text)
 end
 
@@ -58,10 +67,12 @@ function AF_ButtonMixin:EnablePushEffect(enabled)
 end
 
 function AF_ButtonMixin:SetTextHighlightColor(color)
+
     if color then
         self.highlightText = function()
             self.text:SetColor(color)
         end
+
         self.unhighlightText = function()
             self.text:SetColor("white")
         end
@@ -110,6 +121,7 @@ end
 function AF_ButtonMixin:SetTextPadding(padding)
     self.textPadding = padding
     AF.ClearPoints(self.text)
+
     if self.texture and self.texture:IsShown() then
         if self.textureJustifyH == "RIGHT" then
             AF.SetPoint(self.text, "LEFT", padding, 0)
@@ -125,6 +137,7 @@ function AF_ButtonMixin:SetTextPadding(padding)
 end
 
 function AF_ButtonMixin:SetBorderHighlightColor(color)
+
     if color then
         self._hoverBorderColor = AF.GetColorTable(color)
         self.highlightBorder = function()
@@ -173,7 +186,6 @@ function AF_ButtonMixin:SetColor(color)
     end
 
     self:SetBackdropColor(AF.UnpackColor(self._color))
-
     self:SetScript("OnEnter", Button_OnEnter)
     self:SetScript("OnLeave", Button_OnLeave)
 end
@@ -201,9 +213,9 @@ function AF_ButtonMixin:HookOnClick(func)
 end
 
 function AF_ButtonMixin:SetTexture(tex, size, point, isAtlas, bgColor, justifyH, filterMode)
+
     if not self.texture then
         self.texture = self:CreateTexture(nil, "BORDER")
-
         self:HookScript("OnEnable", function()
             self.realTexture:SetDesaturated(false)
             self.realTexture:SetVertexColor(AF.GetColorRGB("white"))
@@ -219,11 +231,11 @@ function AF_ButtonMixin:SetTexture(tex, size, point, isAtlas, bgColor, justifyH,
         self.point = point or {"CENTER", 0, 0}
         AF.SetPoint(self.texture, unpack(self.point))
         AF.SetSize(self.texture, unpack(size))
-
         self.textureJustifyH = justifyH or "LEFT"
     end
 
     AF.ClearPoints(self.text)
+
     if self.textureJustifyH == "RIGHT" then
         AF.SetPoint(self.text, "LEFT", self.textPadding, 0)
         AF.SetPoint(self.text, "RIGHT", self.texture, "LEFT", -2, 0)
@@ -239,6 +251,7 @@ function AF_ButtonMixin:SetTexture(tex, size, point, isAtlas, bgColor, justifyH,
             self.textureFG = self:CreateTexture(nil, "ARTWORK")
             AF.SetOnePixelInside(self.textureFG, self.texture)
         end
+
         self.texture:SetColorTexture(AF.GetColorRGB(bgColor))
         self.realTexture = self.textureFG
         self.textureFG:Show()
@@ -246,6 +259,7 @@ function AF_ButtonMixin:SetTexture(tex, size, point, isAtlas, bgColor, justifyH,
         if self.textureFG then
             self.textureFG:Hide()
         end
+
         self.realTexture = self.texture
     end
 
@@ -257,24 +271,30 @@ function AF_ButtonMixin:SetTexture(tex, size, point, isAtlas, bgColor, justifyH,
         else
             self.realTexture:SetTexCoord(0, 1, 0, 1)
         end
+
         self.realTexture:SetTexture(tex, nil, nil, filterMode)
     end
 end
 
 function AF_ButtonMixin:SetTextureColor(color)
+
     if self.realTexture then
         self.realTexture:SetVertexColor(AF.GetColorRGB(color))
     end
 end
 
 function AF_ButtonMixin:ShowTexture()
+
     if self.texture then
         self.texture:Show()
     end
+
     if self.textureFG then
         self.textureFG:Show()
     end
+
     AF.ClearPoints(self.text)
+
     if self.textureJustifyH == "RIGHT" then
         AF.SetPoint(self.text, "LEFT", self.textPadding, 0)
         AF.SetPoint(self.text, "RIGHT", self.texture, "LEFT", -2, 0)
@@ -285,12 +305,15 @@ function AF_ButtonMixin:ShowTexture()
 end
 
 function AF_ButtonMixin:HideTexture()
+
     if self.texture then
         self.texture:Hide()
     end
+
     if self.textureFG then
         self.textureFG:Hide()
     end
+
     AF.ClearPoints(self.text)
     AF.SetPoint(self.text, "LEFT", self.textPadding, 0)
     AF.SetPoint(self.text, "RIGHT", -self.textPadding, 0)
@@ -300,7 +323,6 @@ local cooldownPool = AF.CreateObjectPool(function(pool)
     local f = CreateFrame("Frame")
     f:EnableMouse(true)
     f:Hide()
-
     f.texture = AF.CreateTexture(f, nil, AF.GetColorTable("disabled", 0.7), "BORDER", -1)
     f.texture:SetPoint("TOPRIGHT", f)
     f.texture:SetPoint("BOTTOMRIGHT", f)
@@ -308,19 +330,15 @@ local cooldownPool = AF.CreateObjectPool(function(pool)
     function f:SetCooldown(btn, sec)
         self.btn = btn
         btn.cooldown = self
-
         self.duration = sec
         self.width = btn:GetWidth()
         self.start = GetTimePreciseSec()
-
         self:SetParent(btn)
         self:SetAllPoints(btn)
         self:SetFrameLevel(btn:GetFrameLevel() + 1)
         self.texture:SetParent(btn)
         self.texture:SetWidth(self.width)
-
         self:Show()
-
         self.ticker = C_Timer.NewTicker(0, function(ticker)
             local owner = ticker.owner
             owner.newWidth = owner.width * (1 - (GetTimePreciseSec() - owner.start) / owner.duration)
@@ -331,6 +349,7 @@ local cooldownPool = AF.CreateObjectPool(function(pool)
                 owner.texture:SetWidth(owner.newWidth)
             end
         end)
+
         self.ticker.owner = self
     end
 
@@ -340,14 +359,17 @@ local cooldownPool = AF.CreateObjectPool(function(pool)
 
     return f
 end, function(_, f)
+
     if f.ticker then
         f.ticker:Cancel()
         f.ticker = nil
     end
+
     if f.btn then
         f.btn.cooldown = nil
         f.btn = nil
     end
+
     f.duration = nil
     f.width = nil
     f.start = nil
@@ -361,6 +383,7 @@ function AF_ButtonMixin:StartCooldown(sec)
 end
 
 function AF_ButtonMixin:StopCooldown()
+
     if self.cooldown then
         self.cooldown:Release()
     end
@@ -371,16 +394,19 @@ function AF_ButtonMixin:UpdatePixels()
     AF.RePoint(self)
     AF.RePoint(self.text)
     AF.ReBorder(self)
+
     if self.texture then
         AF.ReSize(self.texture)
         AF.RePoint(self.texture)
     end
+
     if self.textureFG then
         AF.RePoint(self.textureFG)
     end
 end
 
 function AF_ButtonMixin:SetClickSound(sound)
+
     if sound == "default" then
         self._customSound = nil
         self._noSound = nil
@@ -406,19 +432,15 @@ function AF.CreateButton(parent, text, color, width, height, template, borderCol
     local b = CreateFrame("Button", nil, parent, template and template..",BackdropTemplate" or "BackdropTemplate")
     if parent then AF.SetFrameLevel(b, 1) end
     AF.SetSize(b, width, height)
-
     Mixin(b, AF_ButtonMixin)
     Mixin(b, AF_BaseWidgetMixin)
-
     RegisterMouseDownUp(b)
     b:EnablePushEffect(true)
-
     b.text = AF.CreateFontString(b, text, nil, font)
     AF.RemoveFromPixelUpdater(b.text)
     b:SetTextPadding(5)
     b.text:SetWordWrap(false)
     b.text:SetText(text)
-
     b:SetScript("OnEnable", function()
         b.text:SetColor("white")
     end)
@@ -438,11 +460,13 @@ function AF.CreateButton(parent, text, color, width, height, template, borderCol
     if backgroundColor ~= "" then
         local bg = b:CreateTexture(nil, "BACKGROUND", nil, -8)
         b.bg = bg
+
         if borderColor == "" then
             bg:SetAllPoints(b)
         else
             AF.SetOnePixelInside(bg, b)
         end
+
         bg:SetColorTexture(AF.GetColorRGB(backgroundColor or "background", 1))
     end
 
@@ -458,6 +482,7 @@ function AF.CreateButton(parent, text, color, width, height, template, borderCol
         b:SetScript("PostClick", function(self, button, down)
             if self._noSound then return end
             local play
+
             if self._isSecure then
                 if down == GetCVarBool("ActionButtonUseKeyDown") then
                     play = true
@@ -465,6 +490,7 @@ function AF.CreateButton(parent, text, color, width, height, template, borderCol
             else
                 play = true
             end
+
             if play then
                 if self._customSound then
                     if strlower(self._customSound):find("^interface") then
@@ -480,6 +506,7 @@ function AF.CreateButton(parent, text, color, width, height, template, borderCol
     else
         b:SetScript("PostClick", function(self)
             if self._noSound then return end
+
             if self._customSound then
                 if strlower(self._customSound):find("^interface") then
                     PlaySoundFile(self._customSound)
@@ -521,24 +548,27 @@ function AF.CreateButtonGroup(buttons, onSelect, onDeselect, onClick, onEnter, o
 
     for _, b in next, buttons do
         b.id = b.id or b:GetText() or b:GetName() or tostring(b)
-
         b:SetScript("OnClick", function()
             Select(b.id)
             if onClick then onClick(b, b.id) end
         end)
 
         b:SetScript("OnEnter", function()
+
             if not b.isSelected and b._hoverColor then
                 b:SetBackdropColor(AF.UnpackColor(b._hoverColor))
             end
+
             if b._tooltip then AF.ShowTooltip(b, b._tooltipAnchor, b._tooltipX, b._tooltipY, b._tooltip) end
             if onEnter then onEnter(b, b.id) end
         end)
 
         b:SetScript("OnLeave", function()
+
             if not b.isSelected and b._color then
                 b:SetBackdropColor(AF.UnpackColor(b._color))
             end
+
             AF.HideTooltip()
             if onLeave then onLeave(b, b.id) end
         end)
@@ -556,16 +586,17 @@ function AF.CreateCloseButton(parent, frameToHide, width, height, iconSize)
     width = width or 20
     height = height or 20
     iconSize = iconSize or 14
-
     local b = AF.CreateButton(parent, nil, "red", width, height)
     b:SetTexture(AF.GetIcon("Close"), {iconSize, iconSize}, {"CENTER", 0, 0})
     b:SetScript("OnClick", function()
+
         if frameToHide then
             frameToHide:Hide()
         else
             parent:Hide()
         end
     end)
+
     return b
 end
 
@@ -596,9 +627,11 @@ function AF_IconButtonMixin:SetTexCoord(...)
 end
 
 function AF_IconButtonMixin:SetIcon(icon, filterMode)
+
     if filterMode then
         self._filterMode = filterMode
     end
+
     self._iconPath = icon
 
     if AF.IsAtlas(icon) then
@@ -611,6 +644,7 @@ end
 function AF_IconButtonMixin:SetColor(color)
     assert(type(color) == "string" or (type(color) == "table" and (#color == 3 or #color == 4)), "color must be a string or a table with 3 or 4 elements")
     self._color = type(color) == "string" and AF.GetColorTable(color) or color
+
     if not self:IsMouseOver() then
         self.icon:SetVertexColor(AF.UnpackColor(self._color))
     end
@@ -619,12 +653,14 @@ end
 function AF_IconButtonMixin:SetHoverColor(color)
     assert(type(color) == "string" or (type(color) == "table" and (#color == 3 or #color == 4)), "color must be a string or a table with 3 or 4 elements")
     self._hoverColor = type(color) == "string" and AF.GetColorTable(color) or color
+
     if self:IsMouseOver() then
         self.icon:SetVertexColor(AF.UnpackColor(self._hoverColor))
     end
 end
 
 function AF_IconButtonMixin:SetHoverBorder(color)
+
     if color then
         if not self.border then
             self.border = CreateFrame("Frame", nil, self, "BackdropTemplate")
@@ -632,16 +668,19 @@ function AF_IconButtonMixin:SetHoverBorder(color)
             AF.ApplyDefaultBackdrop_NoBackground(self.border)
             self.border:Hide()
         end
+
         if type(color) == "string" then
             self.border:SetBackdropBorderColor(AF.GetColorRGB(color))
         elseif type(color) == "table" then
             self.border:SetBackdropBorderColor(AF.UnpackColor(color))
         end
+
         self._hoverBorder = true
     else
         if self.border then
             self.border:Hide()
         end
+
         self._hoverBorder = nil
     end
 end
@@ -664,9 +703,7 @@ end
 function AF.CreateIconButton(parent, icon, width, height, padding, color, hoverColor, filterMode, noPushDownEffect, template)
     local b = CreateFrame("Button", nil, parent, template)
     AF.SetSize(b, width, height)
-
     b.accentColor = AF.GetAddonAccentColorName()
-
     b.icon = b:CreateTexture(nil, "ARTWORK")
     b.icon:SetPoint("CENTER")
     AF.SetInside(b.icon, b, padding)
@@ -679,27 +716,30 @@ function AF.CreateIconButton(parent, icon, width, height, padding, color, hoverC
 
     b._iconPath = icon
     b._filterMode = filterMode
-
     b._color = type(color) == "string" and AF.GetColorTable(color) or (color or AF.GetColorTable("white"))
     b._hoverColor = type(hoverColor) == "string" and AF.GetColorTable(hoverColor) or (hoverColor or AF.GetColorTable("white"))
     b.icon:SetVertexColor(AF.UnpackColor(b._color))
-
     b:SetScript("OnEnter", function()
         b.icon:SetVertexColor(AF.UnpackColor(b._hoverColor))
+
         if b._hoverBorder then
             b.border:Show()
         end
     end)
+
     b:SetScript("OnLeave", function()
         b.icon:SetVertexColor(AF.UnpackColor(b._color))
+
         if b._hoverBorder then
             b.border:Hide()
         end
     end)
+
     b:SetScript("OnEnable", function()
         b.icon:SetDesaturated(false)
         b.icon:SetVertexColor(AF.UnpackColor(b._color))
     end)
+
     b:SetScript("OnDisable", function()
         b.icon:SetDesaturated(true)
         b.icon:SetVertexColor(AF.GetColorRGB("disabled"))
@@ -707,12 +747,10 @@ function AF.CreateIconButton(parent, icon, width, height, padding, color, hoverC
 
     Mixin(b, AF_IconButtonMixin)
     Mixin(b, AF_BaseWidgetMixin)
-
     RegisterMouseDownUp(b)
     b:EnablePushEffect(not noPushDownEffect)
     b.HandleMouseDownText = AF.noop
     b.HandleMouseUpText = AF.noop
-
     AF.AddToPixelUpdater_OnShow(b)
 
     return b
@@ -721,6 +759,7 @@ end
 local AF_TipsButtonMixin = {}
 
 local function TipsButton_OnEnter(self)
+
     if not AF.IsEmpty(self.tips) then
         AF.ShowTooltip(self, self.position, self.x, self.y, self.tips)
     end
@@ -743,12 +782,11 @@ end
 function AF.CreateTipsButton(parent)
     local tipsButton = AF.CreateIconButton(parent, AF.GetIcon("Info_Square"), 16, 16, 0, "gray", "white", "NEAREST", true)
     Mixin(tipsButton, AF_TipsButtonMixin)
-
     tipsButton.accentColor = AF.GetAddonAccentColorName()
-
     tipsButton:SetTipsPosition("TOPRIGHT", 0, 0)
     tipsButton:HookOnEnter(TipsButton_OnEnter)
     tipsButton:HookOnLeave(TipsButton_OnLeave)
+
     return tipsButton
 end
 
@@ -756,6 +794,7 @@ local AF_CheckButtonMixin = {}
 
 function AF_CheckButtonMixin:SetText(text)
     self.label:SetText(text)
+
     if text and strtrim(text) ~= "" then
         self:SetHitRectInsets(0, -self.label:GetStringWidth()-5, 0, 0)
     else
@@ -764,6 +803,7 @@ function AF_CheckButtonMixin:SetText(text)
 end
 
 function AF_CheckButtonMixin:SetTextColor(color)
+
     if type(color) == "string" then
         self.label:SetTextColor(AF.GetColorRGB(color))
     elseif type(color) == "table" then
@@ -788,12 +828,9 @@ function AF_CheckButtonMixin:SetOnCheck(func)
 end
 
 function AF.CreateCheckButton(parent, label, onCheck)
-
     local cb = CreateFrame("CheckButton", nil, parent, "BackdropTemplate")
     AF.SetSize(cb, 14, 14)
-
     cb.accentColor = AF.GetAddonAccentColorName()
-
     cb.onCheck = onCheck
     cb:SetScript("OnClick", function(self)
         PlaySound(self:GetChecked() and SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON or SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_OFF)
@@ -802,31 +839,24 @@ function AF.CreateCheckButton(parent, label, onCheck)
 
     cb.label = cb:CreateFontString(nil, "OVERLAY", "AF_FONT_NORMAL")
     cb.label:SetPoint("LEFT", cb, "RIGHT", 5, 0)
-
     Mixin(cb, AF_CheckButtonMixin)
     Mixin(cb, AF_BaseWidgetMixin)
-
     cb:SetText(label)
-
     AF.ApplyDefaultBackdrop(cb)
     cb:SetBackdropColor(AF.GetColorRGB("widget"))
     cb:SetBackdropBorderColor(0, 0, 0, 1)
-
     local checkedTexture = cb:CreateTexture(nil, "ARTWORK")
     cb.checkedTexture = checkedTexture
     checkedTexture:SetColorTexture(AF.GetColorRGB(cb.accentColor, 0.7))
     AF.SetPoint(checkedTexture, "TOPLEFT", 1, -1)
     AF.SetPoint(checkedTexture, "BOTTOMRIGHT", -1, 1)
-
     local highlightTexture = cb:CreateTexture(nil, "ARTWORK")
     cb.highlightTexture = highlightTexture
     highlightTexture:SetColorTexture(AF.GetColorRGB(cb.accentColor, 0.1))
     AF.SetPoint(highlightTexture, "TOPLEFT", 1, -1)
     AF.SetPoint(highlightTexture, "BOTTOMRIGHT", -1, 1)
-
     cb:SetCheckedTexture(checkedTexture)
     cb:SetHighlightTexture(highlightTexture, "ADD")
-
     cb:SetScript("OnEnable", function()
         cb.label:SetTextColor(1, 1, 1)
         checkedTexture:SetColorTexture(AF.GetColorRGB(cb.accentColor, 0.7))
@@ -847,24 +877,29 @@ end
 local AF_SwitchMixin = {}
 
 function AF_SwitchMixin:SetSelectedValue(value, force)
+
     for _, b in ipairs(self.buttons) do
         if b.value == value then
             if force then
                 b.isSelected = nil
             end
+
             b:SilentClick()
             break
         end
     end
 end
+
 AF_SwitchMixin.SetSelected = AF_SwitchMixin.SetSelectedValue
 
 function AF_SwitchMixin:GetSelectedValue()
     return self.selected
 end
+
 AF_SwitchMixin.GetSelected = AF_SwitchMixin.GetSelectedValue
 
 function AF_SwitchMixin:GetSelectedButton()
+
     for _, b in next, self.buttons do
         if b.isSelected then
             return b
@@ -877,6 +912,7 @@ function AF_SwitchMixin:SetOnSelect(callback)
 end
 
 function AF_SwitchMixin:SetLabel(label)
+
     if not self.label then
         self.label = AF.CreateFontString(self, label)
         self.label:SetJustifyH("LEFT")
@@ -888,12 +924,11 @@ end
 
 function AF_SwitchMixin:SetLabels(labels)
     if type(labels) ~= "table" then return end
-
     local switch = self
     switch.labels = labels
     local n = #labels
-
     local buttons = self.buttons
+
     for i, b in next, buttons do
         if i > n then
             b:Hide()
@@ -906,15 +941,12 @@ function AF_SwitchMixin:SetLabels(labels)
     for i, l in pairs(labels) do
         if not buttons[i] then
             buttons[i] = AF.CreateButton(switch, nil, "none", nil, nil, nil, "", "")
-
             buttons[i].highlight = AF.CreateTexture(buttons[i], nil, AF.GetColorTable(switch.accentColor, 0.7))
             AF.SetPoint(buttons[i].highlight, "BOTTOMLEFT", 1, 1)
             AF.SetPoint(buttons[i].highlight, "BOTTOMRIGHT", -1, 1)
             AF.SetHeight(buttons[i].highlight, 1)
-
             buttons[i]:SetScript("OnClick", function(self)
                 if self.isSelected then return end
-
                 AF.AnimatedResize(self.highlight, nil, AF.ConvertPixelsForRegion(height, self) - AF.ConvertPixelsForRegion(1, self) * 2, 0.017, 5)
                 self.isSelected = true
                 switch.selected = self.value
@@ -924,11 +956,13 @@ function AF_SwitchMixin:SetLabels(labels)
                         if b.isSelected then
                             AF.AnimatedResize(b.highlight, nil, 1, 0.017, 5)
                         end
+
                         b.isSelected = false
                     end
                 end
 
                 local callback = switch.labels[i].onClick or switch.labels[i].callback
+
                 if callback then
                     callback(self.value)
                 elseif switch.callback then
@@ -946,18 +980,17 @@ function AF_SwitchMixin:SetLabels(labels)
         end
 
         buttons[i]:SetEnabled(not labels[i].disabled)
-
         buttons[i].value = labels[i].value or labels[i].text
+
         if buttons[i].isSelected then
             AF.AnimatedResize(buttons[i].highlight, nil, 1, 0.02, 5)
             buttons[i].isSelected = false
         end
 
         buttons[i]:SetText(labels[i].text)
-
         AF.SetHeight(buttons[i], height)
-
         AF.ClearPoints(buttons[i])
+
         if i == 1 then
             AF.SetPoint(buttons[i], "TOPLEFT")
         elseif i == n then
@@ -976,9 +1009,9 @@ end
 function AF_SwitchMixin:AutoResizeLabels()
     local n = #self.labels
     local width = self:GetWidth() + AF.ConvertPixelsForRegion(1, self) * (n - 1)
-
     if n == 0 then return end
     local labelWidth = width / n
+
     for i, b in next, self.buttons do
         if b:IsShown() then
             b:SetSize(labelWidth, AF.ConvertPixelsForRegion(self._height, self))
@@ -988,14 +1021,11 @@ end
 
 function AF.CreateSwitch(parent, width, height)
     local switch = AF.CreateBorderedFrame(parent, nil, width, height or 20, "widget")
-
     switch.accentColor = AF.GetAddonAccentColorName()
-
     switch.highlight = AF.CreateTexture(switch, nil, AF.GetColorTable(switch.accentColor, 0.07))
     AF.SetPoint(switch.highlight, "TOPLEFT", 1, -1)
     AF.SetPoint(switch.highlight, "BOTTOMRIGHT", -1, 1)
     switch.highlight:Hide()
-
     switch:SetScript("OnEnter", function()
         switch.highlight:Show()
     end)
@@ -1005,10 +1035,8 @@ function AF.CreateSwitch(parent, width, height)
     end)
 
     switch.buttons = {}
-
     Mixin(switch, AF_SwitchMixin)
     Mixin(switch, AF_BaseWidgetMixin)
-
     AF.AddToPixelUpdater_OnShow(switch)
 
     return switch
@@ -1016,36 +1044,32 @@ end
 
 function AF.CreateResizeButton(target, minWidth, minHeight, maxWidth, maxHeight)
     target:SetResizable(true)
-
     local b = CreateFrame("Button", nil, target)
     Mixin(b, PanelResizeButtonMixin)
     Mixin(b, AF_BaseWidgetMixin)
-
     local screenW, screenH = GetPhysicalScreenSize()
     maxWidth = maxWidth or screenW
     maxHeight = maxHeight or screenH
     minHeight = minHeight or 16
     minWidth = minWidth or 16
-
     b:Init(target, minWidth, minHeight, maxWidth, maxHeight)
-
     AF.SetSize(b, 16, 16)
     AF.SetPoint(b, "BOTTOMRIGHT", -1, 1)
-
     local tex = b:CreateTexture(nil, "ARTWORK")
     b.tex = tex
     tex:SetAllPoints()
     tex:SetTexture(AF.GetIcon("ResizeButton2"))
     tex:SetAlpha(0.5)
-
     b:SetScript("OnEnter", function(self)
         self:OnEnter()
         self.tex:SetAlpha(1)
     end)
+
     b:SetScript("OnLeave", function(self)
         self:OnLeave()
         self.tex:SetAlpha(0.5)
     end)
+
     b:SetScript("OnMouseDown", b.OnMouseDown)
     b:SetScript("OnMouseUp", b.OnMouseUp)
 

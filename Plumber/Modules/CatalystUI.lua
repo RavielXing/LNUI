@@ -1,15 +1,12 @@
-
 local _, addon = ...
 local API = addon.API;
-
 local MODULE_ENABLED;
-
 local SubModules = {};
 
 local function AddSubModule(subModule)
 	table.insert(SubModules, subModule);
-
 	subModule.callback = function()
+
 		if not subModule.loaded then
 			subModule.loaded = true;
 			subModule.Init();
@@ -25,6 +22,7 @@ do
 
 	function CursorWatcher:OnUpdate(elapsed)
 		self.t = self.t + elapsed;
+
 		if self.t >= 0.1 then
 			self.t = 0;
 			self.anyShown = false;
@@ -33,6 +31,7 @@ do
 
 			for _, func in ipairs(self.checkFuncs) do
 				isShown, hasItem = func();
+
 				if isShown then
 					self.anyShown = true;
 				end
@@ -70,17 +69,18 @@ do
 end
 
 local function SharedButton_OnShow()
+
 	if MODULE_ENABLED then
 		CursorWatcher:Start();
 	end
 end
-
 do
 	local SubModule = {};
 	SubModule.frameName = "ItemInteractionFrame";
 
 	local function GetOutputItemLink()
 		local info = C_TooltipInfo.GetItemInteractionItem();
+
 		if info and info.hyperlink then
 			return info.hyperlink
 		end
@@ -91,6 +91,7 @@ do
 
 		if IsModifiedClick() then
 			local itemLink = GetOutputItemLink();
+
 			if itemLink then
 				if API.CheckAndDisplayErrorIfInCombat() then
 					return
@@ -98,14 +99,15 @@ do
 
 				API.HandleModifiedItemClick(itemLink);
 			end
-
 		end
 	end
 
 	local function OutputSlot_RefreshIcon()
 		if not MODULE_ENABLED then return end;
+
 		if DressUpFrame:IsShown() then
 			local itemLink = GetOutputItemLink();
+
 			if itemLink then
 				DressUpLink(itemLink);
 			end
@@ -115,6 +117,7 @@ do
 	function SubModule.Init()
 		local key = "ItemInteractionFrame.ItemConversionFrame.ItemConversionOutputSlot";
 		local outputSlot = API.GetGlobalObject("ItemInteractionFrame.ItemConversionFrame.ItemConversionOutputSlot");
+
 		if outputSlot then
 			outputSlot:HookScript("OnClick", OutputSlot_OnClick);
 			outputSlot:HookScript("OnShow", SharedButton_OnShow);
@@ -122,6 +125,7 @@ do
 
 			local function IsItemButton()
 				local isShown, hasItem;
+
 				if outputSlot:IsVisible() then
 					isShown = true;
 					hasItem = outputSlot:IsMouseMotionFocus() and ItemInteractionFrame.itemLocation ~= nil
@@ -129,12 +133,13 @@ do
 					isShown = false;
 					hasItem = false;
 				end
+
 				return isShown, hasItem
 			end
 
 			CursorWatcher:AddCheckFunc(IsItemButton);
-
 			local inputSlot = API.GetGlobalObject("ItemInteractionFrame.ItemConversionFrame.ItemConversionInputSlot");
+
 			if inputSlot then
 				inputSlot:HookScript("OnClick", function()
 					GameTooltip:Hide();
@@ -147,16 +152,18 @@ do
 
 	AddSubModule(SubModule);
 end
-
 do
 	local function EnableModule(state)
+
 		if state and not MODULE_ENABLED then
 			MODULE_ENABLED = true;
+
 			for _, subModule in ipairs(SubModules) do
 				addon.BlizzardFrameUtil:AddFrameModifier(subModule.frameName, subModule.callback);
 			end
 		elseif (not state) and MODULE_ENABLED then
 			MODULE_ENABLED = false;
+
 			for _, subModule in ipairs(SubModules) do
 				addon.BlizzardFrameUtil:RemoveFrameModifier(subModule.frameName, subModule.callback);
 			end
@@ -178,6 +185,5 @@ do
 		},
 		consultant = 2,
 	};
-
 	addon.ControlCenter:AddModule(moduleData);
 end

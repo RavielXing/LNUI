@@ -1,8 +1,10 @@
 local addonTable = select(2, ...)
 local class = "SHAMAN"
+
 if UnitClassBase("player") ~= class then
     return
 end
+
 addonTable.Data.Spells[class] = {
   [1] = {
     ['spells'] = {
@@ -736,7 +738,7 @@ addonTable.Data.Spells[class] = {
     ['auraTag'] = 'HELPAURA',
     ['spells'] = {
       [1] = 1223031,
-      [2] = 1238931 -- correct
+      [2] = 1238931
     },
     ['name'] = 'Improved Stormstrike',
     ['isRanked'] = false
@@ -745,7 +747,7 @@ addonTable.Data.Spells[class] = {
     ['auraTag'] = 'HELPAURA',
     ['spells'] = {
       [1] = 16256,
-      [2] = 16257 -- alt
+      [2] = 16257
     },
     ['name'] = 'Flurry',
     ['isRanked'] = false

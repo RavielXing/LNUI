@@ -1,6 +1,6 @@
 local AF = select(2, ...)
-
 local GetAtlasExists = C_Texture.GetAtlasExists or AF.noop_true
+
 function AF.IsAtlas(atlas)
     return type(atlas) == "string" and not atlas:find("[/\\.]") and GetAtlasExists(atlas)
 end
@@ -10,6 +10,7 @@ local AF_TextureMixin = {}
 function AF_TextureMixin:SetColor(color)
     if type(color) == "string" then color = AF.GetColorTable(color) end
     color = color or {1, 1, 1, 1}
+
     if self:HasTexture() then
         self:SetVertexColor(AF.UnpackColor(color))
     else
@@ -18,6 +19,7 @@ function AF_TextureMixin:SetColor(color)
 end
 
 function AF_TextureMixin:SetTextureOrAtlas(texture, ...)
+
     if AF.IsAtlas(texture) then
         self:SetAtlas(texture, ...)
     else
@@ -42,7 +44,6 @@ end
 function AF.CreateTexture(parent, texture, color, drawLayer, subLevel, wrapModeHorizontal, wrapModeVertical, filterMode)
     local tex = parent:CreateTexture(nil, drawLayer or "ARTWORK", nil, subLevel)
     Mixin(tex, AF_TextureMixin)
-
     hooksecurefunc(tex, "SetTexture", SetTexture)
     hooksecurefunc(tex, "SetAtlas", SetAtlas)
 
@@ -78,15 +79,14 @@ end
 function AF.CalcTexCoordPreCrop(crop, targetAspectRatio, originalAspectRatio, anchor, unpack)
     crop = crop or 0
     anchor = anchor and anchor:upper() or "CENTER"
-
     local texCoord = {
         crop, crop,
         crop, 1 - crop,
         1 - crop, crop,
         1 - crop, 1 - crop
     }
-
     targetAspectRatio = targetAspectRatio or 1
+
     if originalAspectRatio then
         targetAspectRatio = targetAspectRatio / originalAspectRatio
     else
@@ -94,8 +94,8 @@ function AF.CalcTexCoordPreCrop(crop, targetAspectRatio, originalAspectRatio, an
 
     local xRatio = targetAspectRatio < 1 and targetAspectRatio or 1
     local yRatio = targetAspectRatio > 1 and 1 / targetAspectRatio or 1
-
     local anchorX, anchorY
+
     if anchor == "CENTER" then
         anchorX, anchorY = 0.5, 0.5
     elseif anchor == "TOPLEFT" then
@@ -132,7 +132,6 @@ end
 function AF.CalcScale(originalWidth, originalHeight, targetWidth, targetHeight, crop)
     local effectiveWidth = originalWidth * (1 - 2 * crop)
     local effectiveHeight = originalHeight * (1 - 2 * crop)
-
     local wScale = targetWidth / effectiveWidth
     local hScale = targetHeight / effectiveHeight
 
@@ -151,13 +150,10 @@ end
 
 function AF.CreateGradientTexture(parent, orientation, color1, color2, texture, drawLayer, subLevel, filterMode)
     texture = texture or AF.GetPlainTexture()
-
     local tex = parent:CreateTexture(nil, drawLayer or "ARTWORK", nil, subLevel)
     Mixin(tex, AF_GradientTextureMixin)
-
     tex:SetTexture(texture, nil, nil, filterMode)
     tex:SetColor(orientation, color1, color2)
-
     AF.AddToPixelUpdater_OnShow(tex)
 
     return tex
@@ -168,7 +164,6 @@ local AF_SeparatorMixin = {}
 function AF_SeparatorMixin:SetColor(color1, color2)
     if type(color1) == "string" then color1 = AF.GetColorTable(color1) end
     color1 = color1 or AF.GetAddonAccentColorTable()
-
     if type(color2) == "string" then color2 = AF.GetColorTable(color2) end
 
     if color2 then
@@ -191,6 +186,7 @@ end
 local function Separator_UpdatePixels(self)
     AF.ReSize(self)
     AF.RePoint(self)
+
     if self.shadow then
         AF.ReSize(self.shadow)
         AF.RePoint(self.shadow)
@@ -200,8 +196,8 @@ end
 function AF.CreateSeparator(parent, size, thickness, color1, color2, isVertical, noShadow)
     local separator = parent:CreateTexture(nil, "ARTWORK", nil, 0)
     Mixin(separator, AF_SeparatorMixin)
-
     separator.isVertical = isVertical or false
+
     if isVertical then
         AF.SetSize(separator, thickness, size)
     else
@@ -211,6 +207,7 @@ function AF.CreateSeparator(parent, size, thickness, color1, color2, isVertical,
     if not noShadow then
         local shadow = parent:CreateTexture(nil, "ARTWORK", nil, -1)
         separator.shadow = shadow
+
         if isVertical then
             AF.SetWidth(shadow, thickness)
             AF.SetPoint(shadow, "TOPLEFT", separator, "TOPRIGHT", 0, -thickness)
@@ -224,16 +221,17 @@ function AF.CreateSeparator(parent, size, thickness, color1, color2, isVertical,
         hooksecurefunc(separator, "Show", function()
             shadow:Show()
         end)
+
         hooksecurefunc(separator, "Hide", function()
             shadow:Hide()
         end)
+
         hooksecurefunc(separator, "SetShown", function(_, shown)
             shadow:SetShown(shown)
         end)
     end
 
     separator:SetColor(color1, color2)
-
     AF.AddToPixelUpdater_OnShow(separator, nil, Separator_UpdatePixels)
 
     return separator
@@ -248,6 +246,7 @@ function AF_IconMixin:SetBackgroundColor(color)
 end
 
 function AF_IconMixin:SetIcon(icon, isAtlas)
+
     if isAtlas then
         self.icon:SetAtlas(icon)
     else
@@ -268,19 +267,15 @@ end
 function AF.CreateIcon(parent, icon, size, bgColor)
     local frame = CreateFrame("Frame", nil, parent)
     AF.SetSize(frame, size or 16, size or 16)
-
     Mixin(frame, AF_IconMixin)
     Mixin(frame, AF_BaseWidgetMixin)
-
     frame.icon = frame:CreateTexture(nil, "ARTWORK")
     AF.ApplyDefaultTexCoord(frame.icon)
     AF.SetOnePixelInside(frame.icon, frame)
     frame:SetIcon(icon or AF.GetIcon("QuestionMark"), (icon and not icon:find("[/\\]") and true or false))
-
     frame.bg = frame:CreateTexture(nil, "BORDER")
     frame.bg:SetAllPoints(frame)
     frame:SetBackgroundColor(bgColor)
-
     AF.AddToPixelUpdater_OnShow(frame)
 
     return frame

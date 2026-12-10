@@ -1,12 +1,7 @@
-
 local ADDON_NAME, ns = ...
-
 local Safari = ns.node.Safari
-
 local POI = ns.poi.POI
-
 local map = ns.Map({id = 50, settings = true})
-
 map.nodes[49004340] = Safari.Beetle({
     parent = 224,
     pois = {
@@ -25,7 +20,6 @@ map.nodes[49004340] = Safari.Beetle({
         })
     }
 })
-
 map.nodes[41804000] = Safari.CrimsonMoth({
     parent = 224,
     pois = {
@@ -40,7 +34,6 @@ map.nodes[41804000] = Safari.CrimsonMoth({
         })
     }
 })
-
 map.nodes[63603400] = Safari.ForestSpiderling({
     parent = 224,
     pois = {
@@ -51,7 +44,6 @@ map.nodes[63603400] = Safari.ForestSpiderling({
         })
     }
 })
-
 map.nodes[53602540] = Safari.LizardHatchling({
     parent = 224,
     pois = {
@@ -80,7 +72,6 @@ map.nodes[53602540] = Safari.LizardHatchling({
         })
     }
 })
-
 map.nodes[48404500] = Safari.Polly({
     parent = 224,
     pois = {
@@ -112,7 +103,6 @@ map.nodes[48404500] = Safari.Polly({
         })
     }
 })
-
 map.nodes[44602040] = Safari.StrandCrab({
     parent = 224,
     pois = {
@@ -136,7 +126,6 @@ map.nodes[44602040] = Safari.StrandCrab({
         })
     }
 })
-
 map.nodes[53002040] = Safari.TreePython({
     parent = 224,
     pois = {
@@ -175,7 +164,6 @@ map.nodes[53002040] = Safari.TreePython({
         })
     }
 })
-
 map.nodes[12102850] = ns.node.ScavengerPool(3873)
 map.nodes[12103180] = ns.node.ScavengerPool(3873)
 map.nodes[17602520] = ns.node.ScavengerPool(3873)

@@ -13,18 +13,14 @@ MDT:RegisterDungeonLocation(dungeonIndex, {
   zoneIds = { 2395, 2492, 2493, 2494, 2496, 2497, 2498, 2499 },
   subzoneAreaIDs = { 16057 },
 })
-
 MDT.dungeonMaps[dungeonIndex] = {
   [0] = "",
   [1] = { customTextures = 'Interface\\AddOns\\'..addonName..'\\Midnight\\Textures\\WindrunnerSpire' }
 }
-
 MDT.dungeonSubLevels[dungeonIndex] = {
   [1] = L["WindrunnerSpire"],
 }
-
 MDT.dungeonTotalCount[dungeonIndex] = { normal = 591 }
-
 MDT.mapPOIs[dungeonIndex] = {
   [1] = {
     [1] = {
@@ -35,7 +31,6 @@ MDT.mapPOIs[dungeonIndex] = {
     },
   },
 };
-
 MDT.dungeonEnemies[dungeonIndex] = {
   [1] = {
     ["name"] = "Restless Steward",

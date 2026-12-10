@@ -1,22 +1,17 @@
-
 local ADDON_NAME, ns = ...
-
 local Addon = LibStub('AceAddon-3.0'):NewAddon(ADDON_NAME, 'AceBucket-3.0',
     'AceConsole-3.0', 'AceEvent-3.0', 'AceTimer-3.0')
 local HandyNotes = LibStub('AceAddon-3.0'):GetAddon('HandyNotes', true)
 local L = LibStub('AceLocale-3.0'):GetLocale(ADDON_NAME)
 if not HandyNotes then return end
-
 local LibDD = LibStub:GetLibrary('LibUIDropDownMenu-4.0')
-
 ns.addon = Addon
 ns.locale = L
 ns.maps = {}
-
 _G[ADDON_NAME] = Addon
-
 local DropdownMenu = LibDD:Create_UIDropDownMenu(ADDON_NAME .. 'DropdownMenu')
 DropdownMenu.displayMode = 'MENU'
+
 local function InitializeDropdownMenu(level, mapID, coord)
     if not level then return end
     local node = ns.maps[mapID].nodes[coord]
@@ -28,9 +23,7 @@ local function InitializeDropdownMenu(level, mapID, coord)
             isTitle = 1,
             notCheckable = 1
         }, level)
-
         LibDD:UIDropDownMenu_AddButton(spacer, level)
-
         LibDD:UIDropDownMenu_AddButton({
             text = L['context_menu_set_waypoint'],
             notCheckable = 1,
@@ -44,9 +37,7 @@ local function InitializeDropdownMenu(level, mapID, coord)
         }, level)
 
         if select(2, C_AddOns.IsAddOnLoaded('TomTom')) then
-
             LibDD:UIDropDownMenu_AddButton(spacer, level)
-
             LibDD:UIDropDownMenu_AddButton({
                 text = L['context_menu_add_tomtom'],
                 notCheckable = 1,
@@ -91,7 +82,6 @@ local function InitializeDropdownMenu(level, mapID, coord)
                 Addon:RefreshImmediate()
             end
         }, level)
-
         LibDD:UIDropDownMenu_AddButton({
             text = L['context_menu_restore_hidden_nodes'],
             notCheckable = 1,
@@ -100,9 +90,7 @@ local function InitializeDropdownMenu(level, mapID, coord)
                 Addon:RefreshImmediate()
             end
         }, level)
-
         LibDD:UIDropDownMenu_AddButton(spacer, level)
-
         LibDD:UIDropDownMenu_AddButton({
             text = CLOSE,
             notCheckable = 1,
@@ -123,7 +111,6 @@ function Addon:OnEnter(mapID, coord)
 
     node:Prepare()
     map:SetFocus(node, coord, true, true)
-
     C_Timer.After(0, function()
         node:Render(GameTooltip, map:CanFocus(node))
         ns.MinimapDataProvider:RefreshAllData()
@@ -145,10 +132,12 @@ end
 function Addon:OnClick(button, down, mapID, coord)
     local map = ns.maps[mapID]
     local node = map.nodes[coord]
+
     if button == 'RightButton' and down then
         DropdownMenu.initialize = function(_, level)
             InitializeDropdownMenu(level, mapID, coord)
         end
+
         LibDD:ToggleDropDownMenu(1, nil, DropdownMenu, self, 0, 0)
     elseif button == 'LeftButton' and down then
         if map:CanFocus(node) then
@@ -166,7 +155,6 @@ function Addon:OnInitialize()
     self.db = LibStub('AceDB-3.0'):New(ADDON_NAME .. 'DB', ns.optionDefaults,
         'Default')
     ns.NameResolver:Load(self.db)
-
     self:RegisterEvent('ZONE_CHANGED_NEW_AREA', function()
         ns.NameResolver:ResetPrepared()
         ns.PreloadSecretNPCs()
@@ -181,17 +169,15 @@ function Addon:OnInitialize()
         if not ns.expansion then
             error('Expansion not set: ' .. ADDON_NAME)
         end
+
         local expansion_name = _G['EXPANSION_NAME' .. (ns.expansion - 1)]
         ns.plugin_name = 'HandyNotes: ' .. expansion_name
         ns.options.name = ('%02d - '):format(ns.expansion) .. expansion_name
     end)
 
     ns.CreateGlobalGroupOptions()
-
     ns.UpdateActiveCalendarEvents()
-
     ns.HookAllPOIS()
-
     local template = ADDON_NAME .. 'WorldMapOptionsButtonTemplate'
     ns.world_map_button = LibStub('Krowi_WorldMapButtons-1.4'):Add(template,
         'DROPDOWNTOGGLEBUTTON')
@@ -200,21 +186,28 @@ end
 function Addon:RegisterWithHandyNotes()
     do
         local map, minimap, force
+
         local function iter(nodes, precoord)
             if not nodes then return nil end
             if minimap and ns:GetOpt('hide_minimap') then return nil end
             local coord, node = next(nodes, precoord)
+
             while coord do
                 if node and (force or map:IsNodeEnabled(node, coord, minimap)) then
                     local icon, scale, alpha =
                         node:GetDisplayInfo(map.id, minimap)
+
                     return coord, nil, icon, scale, alpha
                 end
+
                 coord, node = next(nodes, coord)
             end
+
             return nil, nil, nil, nil
         end
+
         function Addon:GetNodes2(mapID, isMinimap)
+
             if ns:GetOpt('show_debug_map') then
                 ns.Debug('Loading nodes for map: ' .. mapID .. ' (minimap=' ..
                              tostring(isMinimap) .. ')')
@@ -226,6 +219,7 @@ function Addon:RegisterWithHandyNotes()
 
             if map then
                 map:Prepare()
+
                 return iter, map.nodes, nil
             end
 
@@ -234,9 +228,7 @@ function Addon:RegisterWithHandyNotes()
     end
 
     if ns:GetOpt('development') then ns.BootstrapDevelopmentEnvironment() end
-
     HandyNotes:RegisterPluginDB(ADDON_NAME, self, ns.options)
-
     self:RegisterBucketEvent({
         'BAG_UPDATE_DELAYED',
         'CRITERIA_EARNED',
@@ -249,15 +241,15 @@ function Addon:RegisterWithHandyNotes()
         'SHOW_LOOT_TOAST',
         'ZONE_CHANGED_NEW_AREA'
     }, 2, 'Refresh')
-
     hooksecurefunc(WorldMapFrame, 'OnFrameSizeChanged', function(...)
+
         if self.world_map_maximized ~= WorldMapFrame:IsMaximized() then
             self.world_map_maximized = WorldMapFrame:IsMaximized()
             self:RefreshImmediate()
         end
     end)
-    self.world_map_maximized = WorldMapFrame:IsMaximized()
 
+    self.world_map_maximized = WorldMapFrame:IsMaximized()
     self:Refresh()
 end
 
@@ -277,6 +269,7 @@ function Addon:RefreshImmediate()
 end
 
 function Addon:ScheduleTimerRefresh()
+
     if self._timerRefreshTimer then
         self:CancelTimer(self._timerRefreshTimer)
         self._timerRefreshTimer = nil
@@ -284,11 +277,14 @@ function Addon:ScheduleTimerRefresh()
 
     local now = GetServerTime()
     local nearest
+
     for _, map in pairs(ns.maps) do
         for _, node in pairs(map.nodes or {}) do
             local interval = node.interval
+
             if interval and interval.NextBoundaryChange then
                 local change = interval:NextBoundaryChange()
+
                 if change and change > now and (not nearest or change < nearest) then
                     nearest = change
                 end

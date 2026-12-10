@@ -1,12 +1,9 @@
 local W, F, L, P, G, O = unpack(select(2, ...))
 local LDBI = LibStub("LibDBIcon-1.0")
-
 local _G = _G
 local format = format
 local tconcat = table.concat
-
 local StaticPopup_Show = StaticPopup_Show
-
 local wowVersion, wowPatch = GetBuildInfo()
 
 local function green(str)
@@ -26,14 +23,12 @@ local qqGroupNumbers = tconcat({
 	format("%s (%d): %s (%s)", L["QQ Group"], 2, "948518444", grey(L["Almost full"])),
 	format("%s (%d): %s (%s)", L["QQ Group"], 3, "687772809", green(L["Recommended"])),
 }, "\n")
-
 local qqGroupDescription = tconcat({
 	L["This the QQ group for Wind Addons users."],
 	red(L["!! No talking about specific UI sets !!"]),
 	"",
 	L["Click [%s] to show the QQ groups."]:format(green(L["I got it!"])),
 }, "\n")
-
 _G.StaticPopupDialogs["WIND_CHAT_FILTER_EDITBOX"] = {
 	text = "",
 	button1 = _G.OKAY,
@@ -47,35 +42,41 @@ _G.StaticPopupDialogs["WIND_CHAT_FILTER_EDITBOX"] = {
 		self.EditBox:SetText(data)
 		self.EditBox:HighlightText()
 		self.EditBox:SetJustifyH("CENTER")
-
 		self.Text:SetText(self.Text.text_arg1)
 	end,
+
 	OnHide = function(self)
 		self.EditBox:SetWidth(self.EditBox.width or 50)
 		self.EditBox.width = nil
 		self.temptxt = nil
 	end,
+
 	EditBoxOnEnterPressed = function(self)
 		self:GetParent():Hide()
 	end,
+
 	EditBoxOnEscapePressed = function(self)
 		self:GetParent():Hide()
 	end,
+
 	EditBoxOnTextChanged = function(self)
+
 		if self:GetText() ~= self.temptxt then
 			self:SetText(self.temptxt)
 		end
+
 		self:HighlightText()
 		self:ClearFocus()
 	end,
+
 	OnAccept = function()
 		return
 	end,
+
 	whileDead = true,
 	preferredIndex = 3,
 	hideOnEscape = true,
 }
-
 _G.StaticPopupDialogs["WIND_CHAT_FILTER_QQ_GROUP_DIALOG"] = {
 	text = qqGroupDescription,
 	button1 = L["I got it!"],
@@ -84,22 +85,22 @@ _G.StaticPopupDialogs["WIND_CHAT_FILTER_QQ_GROUP_DIALOG"] = {
 		self:Hide()
 		StaticPopup_Show("WIND_CHAT_FILTER_QQ_GROUP_NUMBER_DIALOG")
 	end,
+
 	whileDead = 1,
 	preferredIndex = 3,
 	hideOnEscape = 1,
 }
-
 _G.StaticPopupDialogs["WIND_CHAT_FILTER_QQ_GROUP_NUMBER_DIALOG"] = {
 	text = qqGroupNumbers,
 	button1 = _G.OKAY,
 	OnAccept = function(self)
 		self:Hide()
 	end,
+
 	whileDead = 1,
 	preferredIndex = 3,
 	hideOnEscape = 1,
 }
-
 O.information = {
 	order = 10,
 	type = "group",
@@ -112,12 +113,14 @@ O.information = {
 			type = "toggle",
 			set = function(info, value)
 				W.db.minimapIcon.hide = not value
+
 				if value then
 					LDBI:Show(L["Wind Chat Filter"])
 				else
 					LDBI:Hide(L["Wind Chat Filter"])
 				end
 			end,
+
 			get = function()
 				return not W.db.minimapIcon.hide
 			end,
@@ -136,6 +139,7 @@ O.information = {
 					"https://ko-fi.com/fang2hou"
 				)
 			end,
+
 			width = 1.2,
 		},
 		aiFaDian = {
@@ -153,10 +157,12 @@ O.information = {
 							L["Donate"],
 							L["AiFaDian"]
 						),
+
 					nil,
 					"https://afdian.com/a/fang2hou"
 				)
 			end,
+
 			width = 1.2,
 		},
 		betterAlign = {
@@ -261,6 +267,7 @@ O.information = {
 							"https://nga.178.com/read.php?tid=35272239"
 						)
 					end,
+
 					width = 0.6,
 				},
 				discord = {
@@ -276,6 +283,7 @@ O.information = {
 							"https://discord.gg/CMDsBmhvyW"
 						)
 					end,
+
 					width = 0.6,
 				},
 				qq = {
@@ -286,6 +294,7 @@ O.information = {
 					func = function()
 						StaticPopup_Show("WIND_CHAT_FILTER_QQ_GROUP_DIALOG")
 					end,
+
 					width = 0.6,
 				},
 				github = {
@@ -301,6 +310,7 @@ O.information = {
 							"https://github.com/wind-addons/" .. W.AddonNamePlain .. "/issues"
 						)
 					end,
+
 					width = 0.6,
 				},
 			},

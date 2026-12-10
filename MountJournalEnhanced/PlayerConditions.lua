@@ -5,20 +5,26 @@ local function IsSpellKnown(spellId)
 end
 
 local playerProfessions
+
 local function playerHasProfession(skillId)
 
     if nil == playerProfessions then
         playerProfessions = {}
+
         if GetProfessions then
             local prof1, prof2 = GetProfessions()
+
             if prof1 then
                 local prof1SkillID = select(7, GetProfessionInfo(prof1))
+
                 if prof1SkillID then
                     playerProfessions[prof1SkillID] = true
                 end
             end
+
             if prof2 then
                 local prof2SkillID = select(7, GetProfessionInfo(prof2))
+
                 if prof2SkillID then
                     playerProfessions[prof2SkillID] = true
                 end
@@ -27,9 +33,11 @@ local function playerHasProfession(skillId)
             if IsSpellKnown(2108) or IsSpellKnown(3104) or IsSpellKnown(3811) or IsSpellKnown(10662) or IsSpellKnown(32549) or IsSpellKnown(51302) then
                 playerProfessions[165] = true
             end
+
             if IsSpellKnown(3908) or IsSpellKnown(3909) or IsSpellKnown(3910) or IsSpellKnown(12180) or IsSpellKnown(26790) or IsSpellKnown(51309) then
                 playerProfessions[197] = true
             end
+
             if IsSpellKnown(4036) or IsSpellKnown(4037) or IsSpellKnown(4038) or IsSpellKnown(12656) or IsSpellKnown(30350) or IsSpellKnown(51306) then
                 playerProfessions[202] = true
             end
@@ -40,7 +48,9 @@ local function playerHasProfession(skillId)
 end
 
 local playerClass
+
 local function playerIsClass(class)
+
     if playerClass == nil then
         playerClass = select(2, UnitClass("player"))
     end
@@ -49,7 +59,9 @@ local function playerIsClass(class)
 end
 
 local playerRace
+
 local function playerIsRace(race)
+
     if playerRace == nil then
         playerRace = select(2, UnitRace("player"))
     end
@@ -58,7 +70,9 @@ local function playerIsRace(race)
 end
 
 local playerCovenant
+
 local function playerIsCovenant(covenantId)
+
     if playerCovenant == nil and C_Covenants then
         playerCovenant = C_Covenants.GetActiveCovenantID()
     end
@@ -67,7 +81,9 @@ local function playerIsCovenant(covenantId)
 end
 
 local playerFaction
+
 local function playerIsFaction(factionID)
+
     if playerFaction == nil then
         playerFaction = UnitFactionGroup("player")
     end
@@ -75,6 +91,7 @@ local function playerIsFaction(factionID)
     if factionID == 1 and playerFaction == "Alliance" then
         return true
     end
+
     if factionID == 0 and playerFaction == "Horde" then
         return true
     end
@@ -83,7 +100,9 @@ local function playerIsFaction(factionID)
 end
 
 local playerHasRiding
+
 local function playerCanRide(mountId)
+
     if playerHasRiding == nil then
         playerHasRiding = IsSpellKnown(33388) or IsSpellKnown(33391) or IsSpellKnown(34090) or IsSpellKnown(34091) or IsSpellKnown(90265)
     end
@@ -108,6 +127,7 @@ local Mapping = {
 }
 
 function ADDON.IsPersonalMount(mountId, faction)
+
     if false == playerCanRide(mountId) then
         return false
     end
@@ -117,16 +137,19 @@ function ADDON.IsPersonalMount(mountId, faction)
     end
 
     local restrictions = ADDON.DB.Restrictions[mountId]
+
     if restrictions then
         for type, values in pairs(restrictions) do
             local checkSuccess = false
             local checkFunc = Mapping[type]
+
             for _, value in ipairs(values) do
                 if true == checkFunc(value) then
                     checkSuccess = true
                     break
                 end
             end
+
             if false == checkSuccess then
                 return false
             end

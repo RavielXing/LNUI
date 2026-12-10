@@ -1,19 +1,16 @@
-
 local addonTable = select(2, ...)
-
 SyndicatorEquippedCacheMixin = {}
 
 function SyndicatorEquippedCacheMixin:OnLoad()
   self:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
   self:RegisterUnitEvent("UNIT_INVENTORY_CHANGED", "player")
-
   self.currentCharacter = addonTable.Utilities.GetCharacterFullName()
-
   self:ScanEquipped()
 end
 
 local function GetSlotInfo(slot)
   local location = {equipmentSlotIndex = slot}
+
   if not C_Item.DoesItemExist(location) then
     return {}
   end
@@ -29,6 +26,7 @@ local function GetSlotInfo(slot)
 end
 
 function SyndicatorEquippedCacheMixin:OnEvent(eventName, ...)
+
   if eventName == "PLAYER_EQUIPMENT_CHANGED" then
     local slot = ...
 
@@ -37,12 +35,10 @@ function SyndicatorEquippedCacheMixin:OnEvent(eventName, ...)
     end
 
     local storedOffset = slot + addonTable.Constants.EquippedInventorySlotOffset
-
     local equipped = SYNDICATOR_DATA.Characters[self.currentCharacter].equipped
-
     equipped[storedOffset] = {}
-
     local itemID = GetInventoryItemID("player", slot)
+
     if itemID ~= nil then
       if C_Item.IsItemDataCachedByID(itemID) then
         equipped[storedOffset] = GetSlotInfo(slot)
@@ -62,13 +58,14 @@ end
 
 function SyndicatorEquippedCacheMixin:ScanEquipped()
   local start = debugprofilestop()
-
   local equipped = {}
 
   local function Finish()
+
     if addonTable.Config.Get(addonTable.Config.Options.DEBUG_TIMERS) then
       print("equipped finish", debugprofilestop() - start)
     end
+
     SYNDICATOR_DATA.Characters[self.currentCharacter].equipped = equipped
     addonTable.CallbackRegistry:TriggerEvent("EquippedCacheUpdate", self.currentCharacter)
   end
@@ -88,8 +85,8 @@ function SyndicatorEquippedCacheMixin:ScanEquipped()
   for slot = 0, C_Container.ContainerIDToInventoryID(1) - 1 do
     local storedOffset = slot + addonTable.Constants.EquippedInventorySlotOffset
     equipped[storedOffset] = {}
-
     local itemID = GetInventoryItemID("player", slot)
+
     if itemID ~= nil then
       if C_Item.IsItemDataCachedByID(itemID) then
         waiting = waiting - 1

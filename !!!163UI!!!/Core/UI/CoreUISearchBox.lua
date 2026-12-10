@@ -10,20 +10,24 @@ end
 
 searchBoxHandlers.OnEditFocusGained = function(self)
     self:HighlightText();
+
     if ( self:GetText() == SEARCH ) then
         self:SetText("");
     end
+
     self:SetTextColor(1,1,1);
     self.icon:SetVertexColor(1.0, 1.0, 1.0);
 end
 
 searchBoxHandlers.OnTextChanged = function(self)
     local text = self:GetText();
+
     if text == SEARCH or text == "" then
         self.clear:Hide();
     else
         self.clear:Show();
     end
+
     if(type(self.onTextChanged)=="function")then
         self.onTextChanged(self);
     end
@@ -31,6 +35,7 @@ end
 
 searchBoxHandlers.OnEditFocusLost = function(self)
     self:HighlightText(0, 0);
+
     if ( self:GetText() == "" ) then
         self:SetText(SEARCH);
         self:SetTextColor(0.5, 0.5, 0.5);
@@ -40,6 +45,7 @@ end
 
 searchBoxHandlers.OnEnterPressed = function(self)
     EditBox_ClearFocus(self);
+
     if(type(self.onEnterPressed)=="function")then
         self.onEnterPressed(self);
     end
@@ -58,11 +64,13 @@ end
 local getSearchText = function(self)
     local text = self:GetText();
     if text == SEARCH or text == nil then text = "" end
+
     return text;
 end
 
 local setSearchText = function(self, text)
     self:SetText(text)
+
     if not self:IsVisible() then
         self:GetScript("OnEditFocusGained")(self)
         self:GetScript("OnTextChanged")(self)
@@ -72,7 +80,6 @@ end
 
 function CoreUICreateSearchBox(name, parent, width, height)
     local box = WW:EditBox(name, parent):SetFontObject(height > 20 and ChatFontNormal or ChatFontSmall):SetAutoFocus(false):Size(width,height);
-
     local left = box:Texture(nil, "BACKGROUND", [[Interface\Common\Common-Input-Border]], 0,0.0625,0,0.625):Size(8/20*height,height):TOPLEFT(-5,0);
     local right = box:Texture(nil, "BACKGROUND", [[Interface\Common\Common-Input-Border]], 0.9375,1,0,0.625):Size(8/20*height,height):RIGHT(0,0);
     box:Texture(nil, "BACKGROUND", [[Interface\Common\Common-Input-Border]], 0.0625,0.9375,0,0.625):Size(8/20*height,height):LEFT(left,"RIGHT"):RIGHT(right,"LEFT");
@@ -83,5 +90,6 @@ function CoreUICreateSearchBox(name, parent, width, height)
     box.SetSearchText = setSearchText;
     searchBoxHandlers.OnShow(box);
     for k,v in pairs(searchBoxHandlers) do box:SetScript(k, v); end
+
     return box;
 end

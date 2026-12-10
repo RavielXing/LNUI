@@ -9,23 +9,18 @@ MDT.mapInfo[dungeonIndex] = {
   englishName = "The Blinding Vale",
   mapID = 584
 };
-
 MDT:RegisterDungeonLocation(dungeonIndex, {
   zoneIds = { 2413, 2500 },
   subzoneAreaIDs = { 15933 },
 })
-
 MDT.dungeonMaps[dungeonIndex] = {
   [0] = "",
   [1] = { customTextures = 'Interface\\AddOns\\'..addonName..'\\Midnight\\Textures\\TheBlindingVale' },
 }
-
 MDT.dungeonSubLevels[dungeonIndex] = {
   [1] = L["TheBlindingVale"],
 }
-
 MDT.dungeonTotalCount[dungeonIndex] = { normal = 686 }
-
 MDT.mapPOIs[dungeonIndex] = {
   [1] = {
     [1] = {
@@ -51,7 +46,6 @@ MDT.mapPOIs[dungeonIndex] = {
     },
   },
 };
-
 MDT.dungeonEnemies[dungeonIndex] = {
   [1] = {
     ["name"] = "Lightgorged Lasher",

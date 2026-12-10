@@ -1,9 +1,9 @@
 function Auctionator.Groups.DoesGroupExist(name)
   return Auctionator.Groups.Utilities.IsContainedPredicate(AUCTIONATOR_SELLING_GROUPS.CustomGroups, function(item) return item.name == name end)
 end
+
 function Auctionator.Groups.AddGroup(name)
   assert(not Auctionator.Groups.DoesGroupExist(name), "Group already exists")
-
   table.insert(AUCTIONATOR_SELLING_GROUPS.CustomGroups, {
     name = name,
     type = Auctionator.Groups.Constants.GroupType.List,
@@ -13,11 +13,13 @@ function Auctionator.Groups.AddGroup(name)
 end
 
 function Auctionator.Groups.GetGroupIndex(name)
+
   for index, s in ipairs(AUCTIONATOR_SELLING_GROUPS.CustomGroups) do
     if s.name == name then
       return index
     end
   end
+
   return nil
 end
 
@@ -35,6 +37,7 @@ end
 
 function Auctionator.Groups.UnhideItemLink(itemLink)
   local index = tIndexOf(AUCTIONATOR_SELLING_GROUPS.HiddenItems, itemLink)
+
   if index ~= nil then
     table.remove(AUCTIONATOR_SELLING_GROUPS.HiddenItems, index)
   end

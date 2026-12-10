@@ -1,23 +1,10 @@
-
-
-
-
-
-
-
-
-
 BINDING_HEADER_ACE3 = "Ace3"
 BINDING_NAME_RELOADUI = "ReloadUI"
-
-
 local gui = LibStub("AceGUI-3.0")
 local reg = LibStub("AceConfigRegistry-3.0")
 local dialog = LibStub("AceConfigDialog-3.0")
-
 Ace3 = LibStub("AceAddon-3.0"):NewAddon("Ace3", "AceConsole-3.0")
 local Ace3 = Ace3
-
 local selectedgroup
 local frame
 local select
@@ -30,6 +17,7 @@ local function frameOnClose()
 end
 
 local function RefreshConfigs()
+
 	for name in reg:IterateOptionsTables() do
 		configs[name] = name
 	end
@@ -42,22 +30,28 @@ end
 
 local old_CloseSpecialWindows
 
-
 function Ace3:Open()
+
 	if not old_CloseSpecialWindows then
 		old_CloseSpecialWindows = CloseSpecialWindows
 		CloseSpecialWindows = function()
 			local found = old_CloseSpecialWindows()
+
 			if frame then
 				frame:Hide()
+
 				return true
 			end
+
 			return found
 		end
 	end
+
 	RefreshConfigs()
+
 	if next(configs) == nil then
 		self:Print("No Configs are Registered")
+
 		return
 	end
 
@@ -67,15 +61,16 @@ function Ace3:Open()
 		frame:SetTitle("Ace3 Options")
 		frame:SetLayout("FILL")
 		frame:SetCallback("OnClose", frameOnClose)
-
 		select = gui:Create("DropdownGroup")
 		select:SetGroupList(configs)
 		select:SetCallback("OnGroupSelected", ConfigSelected)
 		frame:AddChild(select)
 	end
+
 	if not selectedgroup then
 		selectedgroup = next(configs)
 	end
+
 	select:SetGroup(selectedgroup)
 	frame:Show()
 end
@@ -86,6 +81,7 @@ local function RefreshOnUpdate(this)
 end
 
 function Ace3:ConfigTableChanged(event, appName)
+
 	if selectedgroup == appName and frame then
 		frame.frame:SetScript("OnUpdate", RefreshOnUpdate)
 	end
@@ -96,6 +92,7 @@ reg.RegisterCallback(Ace3, "ConfigTableChange", "ConfigTableChanged")
 function Ace3:PrintCmd(input)
 	input = input:trim():match("^(.-);*$")
 	local func, err = loadstring("LibStub(\"AceConsole-3.0\"):Print(" .. input .. ")")
+
 	if not func then
 		LibStub("AceConsole-3.0"):Print("Error: " .. err)
 	else

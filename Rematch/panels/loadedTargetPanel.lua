@@ -4,7 +4,6 @@ local C = rematch.constants
 local settings = rematch.settings
 rematch.loadedTargetPanel = rematch.frame.LoadedTargetPanel
 rematch.frame:Register("loadedTargetPanel")
-
 rematch.events:Register(rematch.loadedTargetPanel,"PLAYER_LOGIN",function(self)
     self.BigLoadSaveButton.Text:SetFontObject(GameFontNormal)
     self.MediumLoadButton.Text:SetFontObject(GameFontNormal)
@@ -18,6 +17,7 @@ rematch.events:Register(rematch.loadedTargetPanel,"PLAYER_LOGIN",function(self)
 end)
 
 function rematch.loadedTargetPanel:Configure()
+
     if rematch.layout:GetSubview()=="target" then
         self.Badge:Hide()
         self.Name:Hide()
@@ -33,28 +33,31 @@ function rematch.loadedTargetPanel:Configure()
 end
 
 function rematch.loadedTargetPanel:Update()
+
     if self.npcID ~= rematch.targetInfo.recentTarget or not self.teamIndex then
         self.teamIndex = 1
     end
+
     self.npcID = rematch.targetInfo.recentTarget
     self.teamID = nil
-
     local isMini = rematch.layout:GetSubview()=="target"
     local right = -8
 
     if self.npcID then
         local targetNpcID = UnitExists("target") and rematch.targetInfo:GetUnitNpcID("target")
+
         if targetNpcID and targetNpcID==self.npcID then
             self.Portrait.npcID = self.npcID
             SetPortraitTexture(self.Portrait.Texture,"target")
         elseif self.Portrait.npcID~=self.npcID then
             local displayID = rematch.targetInfo:GetNpcDisplayID(self.npcID)
+
             if displayID then
                 SetPortraitTextureFromCreatureDisplayID(self.Portrait.Texture,displayID)
             end
         end
-        self.Portrait:Show()
 
+        self.Portrait:Show()
         local isSaved = rematch.savedTargets[self.npcID]
         local isWild = rematch.targetInfo:IsWildPet(self.npcID)
         local isNotable = rematch.targetInfo:IsNotable(self.npcID) or isWild
@@ -118,7 +121,6 @@ function rematch.loadedTargetPanel:Update()
             self.SmallSaveButton:Show()
             right = right - (24-3) - (24-2) - (24-2) - (68-2)
         end
-
     else
         self.Portrait:Hide()
         self.BigLoadSaveButton:Hide()
@@ -134,6 +136,7 @@ function rematch.loadedTargetPanel:Update()
         self.Name:SetPoint("TOPRIGHT",right-14,-8)
         self.Underline:SetPoint("TOPRIGHT",right,-22)
         self.ClearButton:SetPoint("TOPRIGHT",right+2,-4)
+
         if self.npcID then
             self.Name:SetText(rematch.utils:GetFormattedTargetName(self.npcID))
             self.ClearButton:Show()
@@ -148,12 +151,12 @@ function rematch.loadedTargetPanel:Update()
         self.Bling:Show()
         self.blingNextUpdate = nil
     end
-
 end
 
 function rematch.loadedTargetPanel:SetBigLoadSaveButton(mode)
     local button = self.BigLoadSaveButton
     button.mode = mode
+
     if mode==C.BUTTON_MODE_LOAD then
         button:SetText(L["Load"])
         button.tooltipTitle = L["Load Team"]
@@ -169,11 +172,14 @@ function rematch.loadedTargetPanel:FillEnemyTeam()
     local npcID = self.npcID
     local numPets = rematch.targetInfo:GetNumPets(npcID)
     local coords = C.PET_BORDER_TEXCOORDS[C.TEAM_SIZE_NORMAL][numPets]
+
     if coords then
         self.EnemyTeam.Border:SetTexCoord(coords[1],coords[2],coords[3],coords[4])
         self.EnemyTeam:SetSize(coords[5],coords[6])
     end
+
     local pets = rematch.targetInfo:GetNpcPets(npcID)
+
     for i,petID in ipairs(pets) do
         local petInfo = rematch.petInfo:Fetch(petID)
         self.EnemyTeam.Pets[i].petID = petID
@@ -181,6 +187,7 @@ function rematch.loadedTargetPanel:FillEnemyTeam()
         self.EnemyTeam.Pets[i]:SetDesaturated(false)
         self.EnemyTeam.Pets[i]:Show()
     end
+
     for i=#pets+1,3 do
         self.EnemyTeam.Pets[i]:Hide()
     end
@@ -189,6 +196,7 @@ end
 function rematch.loadedTargetPanel:FillAllyTeam()
     local npcID = self.npcID
     local teams = rematch.savedTargets[npcID]
+
     if teams and #teams>0 then
         self.teamIndex = max(1,min(self.teamIndex,#teams))
         self.AllyTeam.PrevTeamButton:SetShown(#teams>1)
@@ -200,6 +208,7 @@ function rematch.loadedTargetPanel:FillAllyTeam()
         self.AllyTeam:SetSize(coords[5],coords[6])
         self.teamID = teams[self.teamIndex]
         local team = rematch.savedTeams[self.teamID]
+
         for i,petID in ipairs(team.pets) do
             local petInfo = rematch.petInfo:Fetch(petID)
             self.AllyTeam.Pets[i].teamID = self.teamID
@@ -207,6 +216,7 @@ function rematch.loadedTargetPanel:FillAllyTeam()
             self.AllyTeam.Pets[i]:SetTexture(petInfo.icon)
             self.AllyTeam.Pets[i]:SetDesaturated(petInfo.idType=="species")
             self.AllyTeam.Pets[i]:Show()
+
             if petInfo.isDead then
                 self.AllyTeam.Status[i]:SetTexCoord(0,0.3125,0,0.625)
                 self.AllyTeam.Status[i]:Show()
@@ -229,6 +239,7 @@ function rematch.loadedTargetPanel:OnHide()
 end
 
 function rematch.loadedTargetPanel:SetTarget(npcID,bling)
+
     if not npcID then
         npcID = rematch.targetInfo.currentTarget
     else
@@ -236,13 +247,17 @@ function rematch.loadedTargetPanel:SetTarget(npcID,bling)
             npcID = rematch.targetInfo:GetNpcID(npcID)
         end
     end
+
     if npcID then
         rematch.targetInfo:SetRecentTarget(npcID)
     end
+
     if bling or rematch.savedTargets[npcID] then
         self.blingNextUpdate = true
     end
+
     self:Update()
+
     if rematch.targetsPanel:IsVisible() then
         rematch.targetsPanel:Update()
     end
@@ -255,14 +270,17 @@ end
 
 function rematch.loadedTargetPanel:ShouldShowTarget()
     local npcID = UnitExists("target") and rematch.targetInfo:GetUnitNpcID("target")
+
     if npcID and rematch.savedTargets[npcID] then
         local teams = rematch.savedTargets[npcID]
+
         if #teams==1 and teams[1]==settings.currentTeamID then
             return false
         else
             return true
         end
     end
+
     return false
 end
 
@@ -282,6 +300,7 @@ end
 
 function rematch.loadedTargetPanel.BigLoadSaveButton:OnClick(button)
     local teamID = self:GetParent().teamID
+
     if self.mode==C.BUTTON_MODE_LOAD and teamID then
         rematch.loadTeam:LoadTeamID(self:GetParent().teamID)
     elseif self.mode==C.BUTTON_MODE_SAVE then
@@ -295,6 +314,7 @@ end
 
 function rematch.loadedTargetPanel.SmallTeamsButton:OnClick(button)
     local npcID = self:GetParent().npcID
+
     if npcID then
         rematch.targetMenu:SetTeams(npcID)
     end
@@ -302,6 +322,7 @@ end
 
 function rematch.loadedTargetPanel.SmallRandomButton:OnClick(button)
     local npcID = self:GetParent().npcID
+
     if npcID then
         rematch.randomPets:BuildCounterTeam(npcID)
         rematch.loadTeam:LoadTeamID("counter")
@@ -313,6 +334,7 @@ function rematch.loadedTargetPanel.SmallSaveButton:OnClick(button)
 end
 
 function rematch.loadedTargetPanel:SaveTeamForNpcID(npcID)
+
     if npcID then
         rematch.saveDialog:SidelineLoadouts()
         rematch.savedTeams.sideline.name = rematch.savedTeams:GetUniqueName(rematch.targetInfo:GetNpcName(npcID))

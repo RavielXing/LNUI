@@ -1,14 +1,10 @@
 local _, EM = ...
 local L = EM.L
 local F = EM.funcs
-
 local LRI = LibStub("LibRealmInfo")
-
 local IsSecret = issecretvalue or function() return false end
-
 local COPY_POPUP = "ENHANCED_MENU_COPY_URL"
 local GUILD_POPUP = "ENHANCED_MENU_CONFIRM_GUILD_INVITE"
-
 local realmCache = {}
 
 local function Encode(text)
@@ -27,11 +23,13 @@ end
 
 local function GetRegion()
     local region = LRI:GetCurrentRegion()
+
     if region then
         return region
     end
 
     local locale = GetLocale()
+
     if locale == "zhCN" then
         return "CN"
     elseif locale == "koKR" then
@@ -39,27 +37,31 @@ local function GetRegion()
     elseif locale == "zhTW" then
         return "TW"
     end
+
     return "US"
 end
 
 local function ResolveRealm(realmName)
+
     if type(realmName) ~= "string" then
         return
     end
 
     realmName = strtrim(realmName)
+
     if realmName == "" then
         return
     end
 
     local cached = realmCache[realmName]
+
     if cached then
         return cached
     end
 
     local ok, id, name, nameForAPI, rules, locale, battlegroup, region, timezone, connections, englishName = pcall(LRI.GetRealmInfo, LRI, realmName)
-
     local info
+
     if ok and name then
         info = {
             name = name,
@@ -81,18 +83,22 @@ local function ResolveRealm(realmName)
     end
 
     realmCache[realmName] = info
+
     return info
 end
 
 local function GetCharacterLinks(characterName, realmName)
+
     if type(characterName) ~= "string" or characterName == "" or IsSecret(characterName) then
         return
     end
+
     if type(realmName) ~= "string" or IsSecret(realmName) then
         return
     end
 
     local realm = ResolveRealm(realmName)
+
     if not realm then
         return
     end
@@ -100,8 +106,8 @@ local function GetCharacterLinks(characterName, realmName)
     local region = realm.region
     local regionPath = region:lower()
     local encodedName = Encode(characterName)
-
     local armory
+
     if region == "CN" then
         armory = format("https://wow.blizzard.cn/character/#/%s/%s", realm.webSlug, encodedName)
     else
@@ -120,15 +126,19 @@ local function ShowError(text)
 end
 
 local function ShowCopyPopup(text)
+
     if not text then
         return
     end
+
     StaticPopup_Show(COPY_POPUP, nil, nil, text)
 end
 
 local function ShowNamePopup(characterName, realmName)
+
     if type(characterName) ~= "string" or characterName == "" or IsSecret(characterName) then
         ShowError(L["TARGET_UNAVAILABLE"])
+
         return
     end
 
@@ -153,6 +163,7 @@ StaticPopupDialogs[COPY_POPUP] = {
     hideOnEscape = true,
     OnShow = function(self, data)
         local editBox = GetPopupEditBox(self)
+
         if not editBox then
             return
         end
@@ -164,6 +175,7 @@ StaticPopupDialogs[COPY_POPUP] = {
         if not self.copyKeyHooked then
             self.copyKeyHooked = true
             editBox:HookScript("OnKeyDown", function(_, key)
+
                 if key == "C" and IsControlKeyDown() then
                     C_Timer.After(0.1, function()
                         StaticPopup_Hide(COPY_POPUP)
@@ -173,6 +185,7 @@ StaticPopupDialogs[COPY_POPUP] = {
             end)
         end
     end,
+
     EditBoxOnEscapePressed = function(self)
         self:GetParent():Hide()
     end,
@@ -180,6 +193,7 @@ StaticPopupDialogs[COPY_POPUP] = {
 
 function F:ShowArmoryURL(characterName, realmName)
     local links = GetCharacterLinks(characterName, realmName)
+
     if links then
         ShowCopyPopup(links.armory)
     else
@@ -188,14 +202,18 @@ function F:ShowArmoryURL(characterName, realmName)
 end
 
 function F:ShowWCLURL(characterName, realmName)
+
     if type(characterName) ~= "string" or characterName == "" or IsSecret(characterName) or IsSecret(realmName) then
         ShowNamePopup(characterName, realmName)
+
         return
     end
 
     local realm = ResolveRealm(realmName)
+
     if not realm then
         ShowNamePopup(characterName, realmName)
+
         return
     end
 
@@ -205,6 +223,7 @@ end
 
 function F:ShowRaiderIO(characterName, realmName)
     local links = GetCharacterLinks(characterName, realmName)
+
     if links then
         ShowCopyPopup(links.raiderIO)
     else
@@ -213,13 +232,16 @@ function F:ShowRaiderIO(characterName, realmName)
 end
 
 function F:ShowName(characterName, realmName)
+
     if type(characterName) ~= "string" or characterName == "" or IsSecret(characterName) or IsSecret(realmName) then
         ShowError(L["TARGET_UNAVAILABLE"])
+
         return
     end
 
     local links = GetCharacterLinks(characterName, realmName)
     local fullName = characterName
+
     if links then
         fullName = format("%s-%s", characterName, links.nameForAPI)
     elseif type(realmName) == "string" and realmName ~= "" then
@@ -235,6 +257,7 @@ function F:ShowName(characterName, realmName)
 end
 
 function F:ShowWho(characterName)
+
     if type(characterName) ~= "string" or characterName == "" or IsSecret(characterName) then
         return
     end
@@ -246,6 +269,7 @@ end
 local function InviteToGuild(fullName)
     local guildInfo = C_GuildInfo
     local invite = guildInfo and (guildInfo.Invite or guildInfo.InvitePlayer) or GuildInvite
+
     if not invite then
         return
     end
@@ -268,18 +292,22 @@ StaticPopupDialogs[GUILD_POPUP] = {
 }
 
 function F:ConfirmGuildInvite(characterName, realmName)
+
     if type(characterName) ~= "string" or characterName == "" or IsSecret(characterName) or IsSecret(realmName) then
         ShowError(L["TARGET_UNAVAILABLE"])
+
         return
     end
 
     local playerName = UnitName("player")
+
     if playerName and not IsSecret(playerName) and characterName == playerName then
         return
     end
 
     local links = GetCharacterLinks(characterName, realmName)
     local displayRealm = links and links.nameForAPI or realmName
+
     if type(displayRealm) ~= "string" or displayRealm == "" then
         displayRealm = GetRealmName()
     end
@@ -289,5 +317,6 @@ function F:ConfirmGuildInvite(characterName, realmName)
     StaticPopupDialogs[GUILD_POPUP].OnAccept = function()
         InviteToGuild(fullName)
     end
+
     StaticPopup_Show(GUILD_POPUP)
 end

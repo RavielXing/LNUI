@@ -1,10 +1,7 @@
 if not LOCALE_zhCN then return end
 local L = select(2, ...).L
-
 L["AF_VERSION_REQUIRED"] = "AbstractFramework 版本不匹配\n%s 需要：%s 及以上\n当前：%s"
-
 L["Got It"] = "明白了"
-
 L["Year"] = "年"
 L["Month"] = "月"
 L["Day"] = "日"
@@ -13,7 +10,6 @@ L["Hour"] = "小时"
 L["Minute"] = "分钟"
 L["Second"] = "秒"
 L["Timezone"] = "时区"
-
 L["%d days"] = "%d天"
 L["%d hours"] = "%d小时"
 L["%d minutes"] = "%d分钟"
@@ -25,7 +21,6 @@ L["%s ago"] = "%s前"
 L["%s from now"] = "%s后"
 L["just now"] = "刚刚"
 L["sec"] = "秒"
-
 L["TOPLEFT"] = "左上"
 L["TOPRIGHT"] = "右上"
 L["BOTTOMLEFT"] = "左下"
@@ -35,14 +30,11 @@ L["BOTTOM"] = "下"
 L["LEFT"] = "左"
 L["RIGHT"] = "右"
 L["CENTER"] = "中"
-
 L["Up"] = "上"
 L["Down"] = "下"
 L["Left"] = "左"
 L["Right"] = "右"
-
 L["Arrangement"] = "排列方式"
-
 L["Max Displayed"] = "最大显示个数"
 L["Max Lines"] = "最大行数/列数"
 L["Displayed Per Line"] = "每行/列显示个数"
@@ -50,28 +42,22 @@ L["Max Rows"] = "最大行数"
 L["Displayed Per Row"] = "每行显示个数"
 L["Max Columns"] = "最大列数"
 L["Displayed Per Column"] = "每列显示个数"
-
 L["Sort Method"] = "排序方式"
 L["Sort Direction"] = "排序方向"
 L["Drag to reorder"] = "拖动以重新排序"
-
 L["Time"] = "时间"
 L["Remaining"] = "剩余"
 L["Index"] = "索引"
-
 L["Before"] = "前"
 L["After"] = "后"
 L["From"] = "从"
 L["To"] = "到"
-
 L["Ascending"] = "升序"
 L["Descending"] = "降序"
-
 L["Linear"] = "线性"
 L["Step"] = "阶梯"
 L["Cosine"] = "余弦"
 L["Cubic"] = "三次"
-
 L["Left to Right"] = "从左到右"
 L["Right to Left"] = "从右到左"
 L["Top to Bottom"] = "从上到下"
@@ -84,22 +70,17 @@ L["Top to Bottom, then Left"] = "从上到下再到左"
 L["Top to Bottom, then Right"] = "从上到下再到右"
 L["Bottom to Top, then Left"] = "从下到上再到左"
 L["Bottom to Top, then Right"] = "从下到上再到右"
-
 L["A UI reload is required\nDo it now?"] = "需要重载界面\n现在重载么？"
 L["A UI reload is required"] = "需要重载界面"
-
 L["Addon Default"] = "插件默认"
 L["Module"] = "模块"
 L["Modules"] = "模块"
-
 L["Reset all settings"] = "重置所有设置"
 L["Reset to default settings?"] = "重置为默认设置？"
 L["Confirm deletion?"] = "确认删除？"
 L["Also deletes sub-items"] = "将同时删除子项"
-
 L["Always Show"] = "始终显示"
 L["Always Hide"] = "始终隐藏"
-
 L["Edit Mode"] = "编辑模式"
 L["Anchor Locked"] = "锚点已锁定"
 L["hide mover"] = "隐藏移动框"
@@ -109,17 +90,14 @@ L["move frames"] = "移动框体"
 L["toggle Position Adjustment dialog"] = "打开/关闭微调窗口"
 L["Close this dialog to exit Edit Mode"] = "关闭此窗口以退出编辑模式"
 L["Right Click the Anchor button to lock the anchor"] = "右键单击锚点按钮以锁定锚点"
-
 L["Accent Color"] = "强调色"
 L["Solid"] = "纯色"
 L["Gradient"] = "渐变"
-
 L["Buff"] = "增益"
 L["Buffs"] = "增益"
 L["Debuff"] = "减益"
 L["Debuffs"] = "减益"
 L["Private Auras"] = "个人光环"
-
 L["Feign"] = "假死"
 L["FEIGN"] = "假死"
 L["Dead"] = "死亡"
@@ -129,13 +107,11 @@ L["GHOST"] = "鬼魂"
 L["Offline"] = "离线"
 L["OFFLINE"] = "离线"
 L["AFK"] = "暂离"
-
 L["Curse"] = "诅咒"
 L["Disease"] = "疾病"
 L["Magic"] = "魔法"
 L["Poison"] = "中毒"
 L["Bleed"] = "流血"
-
 L["About"] = "关于"
 L["Author"] = "作者"
 L["Authors"] = "作者"
@@ -159,7 +135,6 @@ L["Changelogs"] = "更新日志"
 L["Undo"] = "撤消"
 L["Version"] = "版本"
 L["WIP"] = "正在开发中"
-
 L["Enable"] = "启用"
 L["Enabled"] = "启用"
 L["Disable"] = "禁用"
@@ -209,25 +184,20 @@ L["Text Color"] = "文本颜色"
 L["Texture"] = "材质"
 L["Path"] = "路径"
 L["Format"] = "格式"
-
 L["Overlay"] = "覆盖"
 L["Fill"] = "填充"
 L["Border"] = "边框"
 L["Normal"] = "正常"
-
 L["Button"] = "按钮"
 L["Icon"] = "图标"
 L["Icons"] = "图标"
 L["Text"] = "文本"
 L["Texts"] = "文本"
-
 L["Popups"] = "通知弹窗"
 L["Right Click the popup to dismiss"] = "右键单击可以关闭弹窗"
-
 L["Export"] = "导出"
 L["Import"] = "导入"
 L["Import & Export"] = "导入 & 导出"
-
 L["Left Click"] = "左键单击"
 L["Left Drag"] = "左键拖动"
 L["Middle Click"] = "中键单击"
@@ -238,7 +208,6 @@ L["Mouse wheel click"] = "鼠标滚轮按下"
 L["Shift Click"] = "按住Shift点击"
 L["Ctrl Click"] = "按住Ctrl点击"
 L["Alt Click"] = "按住Alt点击"
-
 L["Left-click: "] = "左键单击："
 L["Left-drag: "] = "左键拖动："
 L["Middle-click: "] = "中键单击："
@@ -246,7 +215,6 @@ L["Right-click: "] = "右键单击："
 L["Right-drag: "] = "右键拖动："
 L["Mouse wheel: "] = "鼠标滚轮："
 L["Mouse wheel click: "] = "鼠标滚轮按下："
-
 L["Slash Commands"] = "斜杠命令"
 L["New version (%s) available!"] = "发现新版本（%s）！"
 L["New version (%s) available! Please visit %s to get the latest version."] = "发现新版本（%s）！请访问 %s 下载最新版本。"

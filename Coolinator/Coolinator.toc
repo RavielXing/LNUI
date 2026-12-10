@@ -8,9 +8,10 @@
 ## Category: 战斗界面
 ## Category-zhCN: 战斗界面
 ## Category-zhTW: 戰鬥介面
-## Version: 191
+## Version: 194
 ## Author: plusmouse
 ## OptionalDeps: Masque
+## PrivateSavedVariables: 1
 ## SavedVariables: COOLINATOR_CONFIG
 ## SavedVariablesPerCharacter: COOLINATOR_CURRENT_PROFILE, COOLINATOR_LAST_INSTANCE
 ## AddonCompartmentFunc: Coolinator_AddonCompartmentCallback

@@ -1,13 +1,12 @@
 do return end
-
 local addonName = ...
-
 local BF = {}
 LibStub('AceEvent-3.0'):Embed(BF)
 LibStub('AceTimer-3.0'):Embed(BF)
 local requestTimer
 
 function requestBoard()
+
     if(select(2, IsInInstance()) == 'pvp') then
         return RequestBattlefieldScoreData()
     else
@@ -16,6 +15,7 @@ function requestBoard()
 end
 
 function BF:CancelRequestTimer()
+
     if(requestTimer) then
         BF:CancelTimer(requestTimer)
         requestTimer = nil
@@ -25,7 +25,6 @@ end
 function BF:CreateCountText(f, n)
     local txt = f:CreateFontString(nil, 'OVERLAY')
     f[n] = txt
-
     txt:SetFont(STANDARD_TEXT_FONT, 10, 'OUTLINE')
     txt:SetPoint('CENTER', _G[f:GetName()..'Icon'])
 
@@ -34,7 +33,6 @@ end
 
 function BF:UPDATE_BATTLEFIELD_SCORE()
     if(not AlwaysUpFrame2) then return end
-
     local atxt = AlwaysUpFrame1._txt or self:CreateCountText(AlwaysUpFrame1, '_txt')
     local htxt = AlwaysUpFrame2._txt or self:CreateCountText(AlwaysUpFrame2, '_txt')
 
@@ -54,16 +52,19 @@ function BF:Init()
 end
 
 function BF:PLAYER_DEAD()
+
     if(U1GetCfgValue(addonName, 'bfautorelease')) then
         return RepopMe()
     end
 end
-
 do
     local no_scoreboard = (U1IsAddonEnabled'capping' or U1IsAddonEnabled'battleinfo')
+
     function BF:PLAYER_ENTERING_WORLD()
+
         if(select(2, IsInInstance()) == 'pvp') then
             self:RegisterEvent'PLAYER_DEAD'
+
             if(not no_scoreboard) then
                 self:RegisterEvent'UPDATE_BATTLEFIELD_SCORE'
                 RequestBattlefieldScoreData()
@@ -75,6 +76,7 @@ do
         else
             self:UnregisterEvent'PLAYER_DEAD'
             self:UnregisterEvent'UPDATE_BATTLEFIELD_SCORE'
+
             if(requestTimer) then
                 self:CancelRequestTimer()
             end

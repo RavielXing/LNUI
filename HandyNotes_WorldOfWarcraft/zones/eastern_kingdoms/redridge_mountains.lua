@@ -1,17 +1,11 @@
-
 local ADDON_NAME, ns = ...
 local L = ns.locale
-
 local Rare = ns.node.Rare
 local Safari = ns.node.Safari
-
 local Pet = ns.reward.Pet
 local Transmog = ns.reward.Transmog
-
 local POI = ns.poi.POI
-
 local map = ns.Map({id = 49, settings = true})
-
 map.nodes[68603580] = Rare({
     id = 947,
     rewards = {
@@ -19,22 +13,18 @@ map.nodes[68603580] = Rare({
         Transmog({item = 4446, type = L['dagger']})
     }
 })
-
 map.nodes[63406590] = Rare({
     id = 52146,
     rewards = {Transmog({item = 3229, type = L['cloth']})}
 })
-
 map.nodes[38003420] = Rare({
     id = 616,
     rewards = {Transmog({item = 3229, type = L['cloth']})}
 })
-
 map.nodes[25006940] = Rare({
     id = 147222,
     rewards = {Pet({item = 165722, id = 2525})}
 })
-
 map.nodes[34201200] = Rare({
     id = 584,
     rewards = {
@@ -42,7 +32,6 @@ map.nodes[34201200] = Rare({
         Transmog({item = 2058, type = L['2h_mace']})
     }
 })
-
 map.nodes[22204260] = Safari.Chicken({
     pois = {
         POI({
@@ -50,7 +39,6 @@ map.nodes[22204260] = Safari.Chicken({
         })
     }
 })
-
 map.nodes[27003240] = Safari.FledglingBuzzard({
     pois = {
         POI({
@@ -64,7 +52,6 @@ map.nodes[27003240] = Safari.FledglingBuzzard({
         })
     }
 })
-
 map.nodes[38606480] = Safari.MountainCottontail({
     pois = {
         POI({
@@ -97,7 +84,6 @@ map.nodes[38606480] = Safari.MountainCottontail({
         })
     }
 })
-
 map.nodes[30206220] = Safari.RedridgeRat({
     pois = {
         POI({
@@ -112,7 +98,6 @@ map.nodes[30206220] = Safari.RedridgeRat({
         })
     }
 })
-
 map.nodes[47403620] = Safari.Roach({
     pois = {POI({15805540, 26802720, 47403620, 47603860, 60403620, 68004340})}
 })

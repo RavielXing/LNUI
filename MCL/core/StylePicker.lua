@@ -1,34 +1,17 @@
-
-
-
-
-
-
-
-
-
-
-
-
 local _, MCLcore = ...
 local C = MCLcore.C
 local L = MCLcore.L or setmetatable({}, { __index = function(_, k) return k end })
-
 MCLcore.StylePicker = {}
 local Picker = MCLcore.StylePicker
-
 local DIALOG_W, DIALOG_H = 460, 300
 local CARD_W, CARD_H = 196, 170
 
-
-
-
-
-
 local function BuildPreview(parent, theme)
     local colors = theme.colors
+
     local function col(token, fallbackAlpha)
         local c = colors[token] or colors.TEXT_BODY
+
         return c[1], c[2], c[3], fallbackAlpha or c[4] or 1
     end
 
@@ -41,28 +24,22 @@ local function BuildPreview(parent, theme)
     })
     p:SetBackdropColor(col("SURFACE_WINDOW"))
     p:SetBackdropBorderColor(col("BORDER_STRONG"))
-
-    
     local bar = p:CreateTexture(nil, "ARTWORK")
     bar:SetPoint("TOPLEFT", 1, -1)
     bar:SetPoint("TOPRIGHT", -1, -1)
     bar:SetHeight(16)
     bar:SetColorTexture(col("SURFACE_HEADER"))
-
     local title = p:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     title:SetPoint("LEFT", bar, "LEFT", 6, 0)
     title:SetText("MCL")
     title:SetTextColor(col("TEXT_ACCENT"))
-
-    
     local nav = p:CreateTexture(nil, "ARTWORK")
     nav:SetPoint("TOPLEFT", bar, "BOTTOMLEFT", 0, 0)
     nav:SetPoint("BOTTOMLEFT", p, "BOTTOMLEFT", 1, 1)
     nav:SetWidth(44)
     nav:SetColorTexture(col("SURFACE_SUNKEN"))
-
-    
     local rows = { "SURFACE_SELECTED", "SURFACE_RAISED", "SURFACE_RAISED" }
+
     for i, token in ipairs(rows) do
         local r = p:CreateTexture(nil, "OVERLAY")
         r:SetPoint("TOPLEFT", nav, "TOPLEFT", 4, -4 - (i - 1) * 14)
@@ -70,7 +47,6 @@ local function BuildPreview(parent, theme)
         r:SetColorTexture(col(token))
     end
 
-    
     local card = CreateFrame("Frame", nil, p, "BackdropTemplate")
     card:SetPoint("TOPLEFT", nav, "TOPRIGHT", 6, -4)
     card:SetPoint("BOTTOMRIGHT", p, "BOTTOMRIGHT", -6, 6)
@@ -81,18 +57,15 @@ local function BuildPreview(parent, theme)
     })
     card:SetBackdropColor(col("SURFACE_PANEL"))
     card:SetBackdropBorderColor(col("BORDER_SUBTLE"))
-
     local label = card:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     label:SetPoint("TOPLEFT", 6, -5)
     label:SetText(L["Collected"] or "Collected")
     label:SetTextColor(col("TEXT_BODY"))
-
     local track = card:CreateTexture(nil, "ARTWORK")
     track:SetPoint("BOTTOMLEFT", 6, 8)
     track:SetPoint("BOTTOMRIGHT", -6, 8)
     track:SetHeight(9)
     track:SetColorTexture(col("SURFACE_SUNKEN"))
-
     local fill = card:CreateTexture(nil, "OVERLAY")
     fill:SetPoint("TOPLEFT", track, "TOPLEFT", 0, 0)
     fill:SetPoint("BOTTOMLEFT", track, "BOTTOMLEFT", 0, 0)
@@ -101,7 +74,6 @@ local function BuildPreview(parent, theme)
 
     return p
 end
-
 
 local function BuildCard(parent, themeKey, onPick)
     local theme = C.THEMES[themeKey]
@@ -113,8 +85,6 @@ local function BuildCard(parent, themeKey, onPick)
         edgeSize = 2,
     })
 
-    
-    
     local function paint(hover)
         local active = C.COLORS
         card:SetBackdropColor(active.SURFACE_PANEL[1], active.SURFACE_PANEL[2],
@@ -122,15 +92,13 @@ local function BuildCard(parent, themeKey, onPick)
         local edge = hover and active.BORDER_ACCENT_BRIGHT or active.BORDER_DEFAULT
         card:SetBackdropBorderColor(edge[1], edge[2], edge[3], edge[4] or 1)
     end
-    paint(false)
 
+    paint(false)
     local name = card:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
     name:SetPoint("TOP", 0, -10)
     name:SetText(L[theme.name] or theme.name)
-
     local preview = BuildPreview(card, theme)
     preview:SetPoint("TOP", name, "BOTTOM", 0, -8)
-
     local desc = card:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     desc:SetPoint("TOPLEFT", preview, "BOTTOMLEFT", 0, -8)
     desc:SetPoint("TOPRIGHT", preview, "BOTTOMRIGHT", 0, -8)
@@ -138,33 +106,29 @@ local function BuildCard(parent, themeKey, onPick)
     desc:SetJustifyV("TOP")
     desc:SetHeight(34)
     desc:SetText(L[theme.desc] or theme.desc)
-
     card:SetScript("OnEnter", function()
         paint(true)
         name:SetTextColor(C.COLORS.TEXT_ACCENT_BRIGHT[1], C.COLORS.TEXT_ACCENT_BRIGHT[2],
                           C.COLORS.TEXT_ACCENT_BRIGHT[3], 1)
     end)
+
     card:SetScript("OnLeave", function()
         paint(false)
         name:SetTextColor(C.COLORS.TEXT_PRIMARY[1], C.COLORS.TEXT_PRIMARY[2],
                           C.COLORS.TEXT_PRIMARY[3], 1)
     end)
-    card:SetScript("OnClick", function() onPick(themeKey) end)
 
+    card:SetScript("OnClick", function() onPick(themeKey) end)
     name:SetTextColor(C.COLORS.TEXT_PRIMARY[1], C.COLORS.TEXT_PRIMARY[2],
                       C.COLORS.TEXT_PRIMARY[3], 1)
+
     return card
 end
 
-
-
-
-
-
 function Picker:Show(needsReload)
     if self.frame and self.frame:IsShown() then return end
-
     local f = self.frame
+
     if not f then
         f = CreateFrame("Frame", "MCL_StylePicker", UIParent, "BackdropTemplate")
         f:SetSize(DIALOG_W, DIALOG_H)
@@ -194,6 +158,7 @@ function Picker:Show(needsReload)
         f.subtitle = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
         f.subtitle:SetPoint("TOP", f.title, "BOTTOM", 0, -6)
     end
+
     f.title:SetText(L["Choose a style"] or "Choose a style")
     f.title:SetTextColor(C.COLORS.TEXT_ACCENT[1], C.COLORS.TEXT_ACCENT[2],
                          C.COLORS.TEXT_ACCENT[3], 1)
@@ -209,8 +174,8 @@ function Picker:Show(needsReload)
         MCL_SETTINGS.artStyleChosen = true
         C.ApplyTheme(key)
         f:Hide()
+
         if needsReload and previous and previous ~= key then
-            
             Picker:EnsureReloadPrompt()
             StaticPopup_Show("MCL_STYLE_RELOAD")
         end
@@ -220,6 +185,7 @@ function Picker:Show(needsReload)
         f.cards = {}
         local n = #C.THEME_ORDER
         local totalW = n * CARD_W + (n - 1) * 16
+
         for i, key in ipairs(C.THEME_ORDER) do
             local card = BuildCard(f, key, pick)
             card:SetPoint("TOPLEFT", f, "TOPLEFT",
@@ -227,8 +193,6 @@ function Picker:Show(needsReload)
             f.cards[i] = card
         end
     else
-        
-        
         for i, card in ipairs(f.cards) do
             local key = C.THEME_ORDER[i]
             card:SetScript("OnClick", function() pick(key) end)
@@ -238,21 +202,15 @@ function Picker:Show(needsReload)
     f:Show()
 end
 
-
 function Picker:MaybePromptOnLogin()
     if MCL_SETTINGS and MCL_SETTINGS.artStyleChosen then return end
-    
+
     if C_Timer and C_Timer.After then
         C_Timer.After(1.5, function() Picker:Show(false) end)
     else
         Picker:Show(false)
     end
 end
-
-
-
-
-
 
 local reloadPromptRegistered = false
 

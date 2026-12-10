@@ -1,9 +1,7 @@
-local BlizzMoveAPI = _G.BlizzMoveAPI 
+local BlizzMoveAPI = _G.BlizzMoveAPI
 if not BlizzMoveAPI then return; end
-
 local v = BlizzMoveAPI.Versions;
 local ALL_VERSIONS = { [v.Fallback] = true };
-
 BlizzMoveAPI:RegisterFrames({
     ["AddonList"] = {
         Versions = ALL_VERSIONS,
@@ -140,7 +138,6 @@ BlizzMoveAPI:RegisterFrames({
         Versions = {
             [v.Mainline] = true,
         },
-
         SilenceCompatabilityWarnings = true,
         SubFrames = {
             ["ContainerFrame1.TitleContainer"] = {
@@ -477,7 +474,6 @@ BlizzMoveAPI:RegisterFrames({
         },
     },
 });
-
 BlizzMoveAPI:RegisterAddOnFrames({
     ["Blizzard_AccountStore"] = {
         ["AccountStoreFrame"] = {
@@ -604,7 +600,6 @@ BlizzMoveAPI:RegisterAddOnFrames({
             Versions = {
                 [v.Classic] = { Min = 30000 },
             },
-
             SilenceCompatabilityWarnings = true,
         },
     },

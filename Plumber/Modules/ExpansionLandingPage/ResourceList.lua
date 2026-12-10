@@ -3,13 +3,11 @@ local API = addon.API;
 local L = addon.L;
 local CallbackRegistry = addon.CallbackRegistry;
 local LandingPageUtil = addon.LandingPageUtil;
-
 local ipairs = ipairs;
 local GetCurrencyInfo = C_CurrencyInfo.GetCurrencyInfo;
 local GetItemIconByID = C_Item.GetItemIconByID;
 local GetItemCount = C_Item.GetItemCount;
 local GetItemNameByID = C_Item.GetItemNameByID;
-
 local Def = {
 	ButtonWidth = 240,
 	ButtonHeight = 24,
@@ -17,13 +15,14 @@ local Def = {
 	MiniEntrySidePadding = 12,
 	CanCustomize = addon.IS_RETAIL,
 };
-
 local CurrentExpansionResources = {};
 local MainFrame;
 
 local function GetResourcesQuantity(data)
+
 	if data.currencyID then
 		local info = GetCurrencyInfo(data.currencyID);
+
 		return info and info.quantity or 0
 	elseif data.itemID then
 		return GetItemCount(data.itemID, true, false, true, true);
@@ -35,6 +34,7 @@ end
 local CurrencyButtonMixin = {};
 do
 	function CurrencyButtonMixin:TrySetName(name)
+
 		if self.Name then
 			self.Name:SetText(name);
 		end
@@ -66,6 +66,7 @@ do
 	end
 
 	function CurrencyButtonMixin:HasUsableAction()
+
 		if self.usableItemID then
 			return ((not self.criteriaFunc) or self.criteriaFunc()) and API.CanPlayerPerformAction("item", self.usableItemID);
 		end
@@ -77,11 +78,13 @@ do
 
 		if self.currencyID then
 			local info = GetCurrencyInfo(self.currencyID);
+
 			if info then
 				quantity = info.quantity;
 				local totalEarned = info.totalEarned or 0;
 				local maxQuantity = info.maxQuantity or 0;
 				isOverflow = quantity > 0 and maxQuantity > 0 and (((maxQuantity - totalEarned) == 0) or (quantity >= maxQuantity))
+
 				if self.buttonDitry then
 					self.buttonDitry = nil;
 					self:TrySetName(info.name)
@@ -92,14 +95,17 @@ do
 			end
 		elseif self.itemID then
 			quantity = GetItemCount(self.itemID, true, false, true, true);
+
 			if self.buttonDitry then
 				self.buttonDitry = nil;
 				self.Icon:SetTexture(GetItemIconByID(self.itemID));
 				local itemName = GetItemNameByID(self.itemID);
+
 				if itemName then
 					self:TrySetName(itemName);
 				else
 					CallbackRegistry:LoadItem(self.itemID, function(itemID)
+
 						if self.itemID == itemID then
 							self:TrySetName(GetItemNameByID(self.itemID));
 							self.Icon:SetTexture(GetItemIconByID(self.itemID));
@@ -124,26 +130,32 @@ do
 
 			if quantity > 0 or isOverflow then
 				self.anyOwned = true;
+
 				if self.Name then
 					self.Name:SetTextColor(0.922, 0.871, 0.761);
 				end
+
 				self:SetCount(quantity, isOverflow);
 			else
 				self.anyOwned = false;
+
 				if self.Name then
 					self.Name:SetTextColor(0.5, 0.5, 0.5);
 				end
+
 				self:SetCount(quantity);
 			end
 
 			return true
 		else
 			self.anyOwned = false;
+
 			return false
 		end
 	end
 
 	function CurrencyButtonMixin:SetShownAsMinor(isMinor)
+
 		if self.Name then
 			self.Name:SetPoint("LEFT", self, "LEFT", (isMinor and 22) or 8, 0);
 		end
@@ -153,19 +165,21 @@ do
 
 		if not self:HasUsableAction() then
 			self:ReleaseActionButton();
+
 			return;
 		end
 
 		if PlayerIsInCombat() then return; end
-
 		local propagateMouseMotion = true;
 		local propagateMouseClick = true;
 		local actionButton = addon.AcquireSecureActionButton("ExpansionLandingPage", propagateMouseMotion, propagateMouseClick);
+
 		if actionButton then
 			actionButton:SetParent(self);
 			actionButton:CoverParent();
 			actionButton:SetUseItem(self.usableItemID, "RightButton");
 			actionButton:Show();
+
 			return true
 		end
 	end
@@ -223,9 +237,11 @@ do
 
 			if self.itemID ~= self.usableItemID then
 				local itemName = API.GetColorizedItemName(self.usableItemID);
+
 				if itemName then
 					self.contextualTooltipFunc = function(tooltip)
 						tooltip:AddLine(L["Instruction Right Click To Use Format"]:format(itemName), 0.098, 1.000, 0.098, true);
+
 						return true;
 					end
 				else
@@ -236,6 +252,7 @@ do
 			if not self.contextualTooltipFunc then
 				self.contextualTooltipFunc = function(tooltip)
 					tooltip:AddLine(L["Instruction Right Click To Use"], 0.098, 1.000, 0.098, true);
+
 					return true
 				end
 			end
@@ -243,7 +260,6 @@ do
 			if shouldRefreshTooltip then
 				self.UpdateTooltip = self.OnEnter;
 			end
-
 		end
 
 		self:ShowTooltip();
@@ -259,10 +275,12 @@ do
 	end
 
 	function CurrencyButtonMixin:UpdateVisual()
+
 		if self:IsMouseMotionFocus() then
 			if self.Name then
 				self.Name:SetTextColor(1, 1, 1);
 			end
+
 			self.Highlight:Show();
 		else
 			if self.Name then
@@ -272,6 +290,7 @@ do
 					self.Name:SetTextColor(0.5, 0.5, 0.5);
 				end
 			end
+
 			self.Highlight:Hide();
 		end
 	end
@@ -281,24 +300,20 @@ local function CreateStandardEntry(parent)
 	local f = CreateFrame("Button", nil, parent, "PlumberStrikethroughNumberTemplate");
 	f:SetSize(Def.ButtonWidth, Def.ButtonHeight);
 	API.Mixin(f, CurrencyButtonMixin);
-
 	f.Icon = f:CreateTexture(nil, "ARTWORK");
 	f.Icon:SetSize(20, 20);
 	f.Icon:SetPoint("RIGHT", f, "RIGHT", -8, 0);
-
 	f.breakupLargeNumbers = true;
 	f.Count:SetPoint("RIGHT", f, "RIGHT", -32, 0);
 	f.Count:SetJustifyH("RIGHT");
 	f.Count:SetTextColor(1, 1, 1);
 	f.Count:SetText("0");
-
 	f.Name = f:CreateFontString(nil, "ARTWORK", "GameFontNormal");
 	f.Name:SetPoint("LEFT", f, "LEFT", 8, 0);
 	f.Name:SetPoint("RIGHT", f.Count, "LEFT", -20, 0);
 	f.Name:SetJustifyH("LEFT");
 	f.Name:SetTextColor(1, 1, 1);
 	f.Name:SetMaxLines(1);
-
 	f.Highlight = f:CreateTexture(nil, "BACKGROUND");
 	f.Highlight:SetAllPoints(true);
 	f.Highlight:Hide();
@@ -308,7 +323,6 @@ local function CreateStandardEntry(parent)
 	f.Highlight:SetTexture("Interface/AddOns/Plumber/Art/ExpansionLandingPage/SmallListButtonHighlight");
 	f.Highlight:SetBlendMode("ADD");
 	f.Highlight:SetAlpha(0.08);
-
 	f:SetScript("OnEnter", f.OnEnter);
 	f:SetScript("OnLeave", f.OnLeave);
 	f:SetScript("OnClick", f.OnClick);
@@ -321,18 +335,15 @@ local function CreateMiniEntry(parent)
 	f:SetSize(Def.ButtonWidth, Def.ButtonHeight);
 	f.isMiniEntry = true;
 	API.Mixin(f, CurrencyButtonMixin);
-
 	f.Icon = f:CreateTexture(nil, "ARTWORK");
 	f.Icon:SetSize(20, 20);
 	f.Icon:SetPoint("LEFT", f, "LEFT", Def.MiniEntrySidePadding, 0);
-
 	f.breakupLargeNumbers = true;
 	f.Count:SetPoint("RIGHT", f, "RIGHT", -Def.MiniEntrySidePadding, 0);
 	f.Count:SetMaxLines(1);
 	f.Count:SetJustifyH("RIGHT");
 	f.Count:SetTextColor(1, 1, 1);
 	f.Count:SetText("0");
-
 	f.Highlight = f:CreateTexture(nil, "BACKGROUND");
 	f.Highlight:SetAllPoints(true);
 	f.Highlight:Hide();
@@ -342,7 +353,6 @@ local function CreateMiniEntry(parent)
 	f.Highlight:SetTexture("Interface/AddOns/Plumber/Art/ExpansionLandingPage/SmallListButtonHighlight");
 	f.Highlight:SetBlendMode("ADD");
 	f.Highlight:SetAlpha(0.08);
-
 	f:SetScript("OnEnter", f.OnEnter);
 	f:SetScript("OnLeave", f.OnLeave);
 	f:SetScript("OnClick", f.OnClick);
@@ -356,23 +366,24 @@ do
 	ListManager.ignoredItemDBKey = "LandingPage_Resource_IgnoreItem";
 	ListManager.customOrderDBKey = "LandingPage_Resource_CustomOrder";
 	ListManager.customEntryDBKey = "LandingPage_Resource_CustomEntry";
-
 	local ManagerFrame;
-
 	local ManagerEntryMixin = {};
 
 	function ManagerEntryMixin:OnEnter()
 		self:UpdateVisual();
+
 		if not self.EyeButton:IsMouseMotionFocus() then
 			CurrencyButtonMixin.ShowTooltip(self);
 
 			if self.data then
 				local text;
+
 				if self.data.shownIfOwned then
 					text = L["Resource Shown Condition ShownIfOwned"];
 				elseif self.data.shownInDelves or self.data.conditionFunc or self.data.uiMapID then
 					text = L["Resource Shown Condition Generic"];
 				end
+
 				if text then
 					local tooltip = GameTooltip;
 					tooltip:AddLine(" ");
@@ -393,6 +404,7 @@ do
 		self.itemID = nil;
 		self.ignored = ListManager:IsCurrencyFlaggedIgnored(currencyID);
 		local info = GetCurrencyInfo(self.currencyID);
+
 		if info then
 			self.Name:SetText(info.name)
 			self.Icon:SetTexture(info.iconFileID);
@@ -400,6 +412,7 @@ do
 			self.Name:SetText("Currency:"..currencyID);
 			self.Icon:SetTexture(134400);
 		end
+
 		self:OnStateChanged();
 	end
 
@@ -409,16 +422,19 @@ do
 		self.ignored = ListManager:IsItemFlaggedIgnored(itemID);
 		self.Icon:SetTexture(GetItemIconByID(self.itemID));
 		local itemName = GetItemNameByID(self.itemID);
+
 		if itemName then
 			self.Name:SetText(itemName);
 		else
 			CallbackRegistry:LoadItem(self.itemID, function(id)
+
 				if self.itemID == id then
 					self.Name:SetText(GetItemNameByID(self.itemID));
 					self.Icon:SetTexture(GetItemIconByID(self.itemID));
 				end
 			end);
 		end
+
 		self:OnStateChanged();
 	end
 
@@ -427,6 +443,7 @@ do
 	end
 
 	function ManagerEntryMixin:UpdateVisual()
+
 		if self.ignored then
 			self:SetAlpha(0.5);
 		else
@@ -442,7 +459,6 @@ do
 		end
 
 		self.EyeButton:UpdateVisual();
-
 		self.Icon:SetVertexColor(1, 1, 1);
 	end
 
@@ -463,6 +479,7 @@ do
 	local function EyeButton_UpdateVisual(self)
 		local l, r;
 		local t, b = 0, 64;
+
 		if self:IsMouseMotionFocus() then
 			l, r = 128, 192;
 			self.Background:Show();
@@ -473,10 +490,12 @@ do
 			l, r = 64, 128;
 			self.Background:Hide();
 		end
+
 		self.Background:SetTexCoord(l/512, r/512, t/512, b/512);
 	end
 
 	local function DeleteButton_UpdateVisual(self)
+
 		if self.parentEntryMarkedDeleted then
 			self.Icon:SetTexCoord(144/512, 192/512, 64/512, 112/512);
 		else
@@ -485,12 +504,14 @@ do
 
 		local l, r;
 		local t, b = 0, 64;
+
 		if self:IsMouseMotionFocus() then
 			if self.parentEntryMarkedDeleted then
 				l, r = 128, 192;
 			else
 				l, r = 192, 256;
 			end
+
 			self.Background:Show();
 			self.Icon:SetVertexColor(1, 1, 1);
 		else
@@ -501,12 +522,15 @@ do
 				l, r = 64, 128;
 				self.Background:Hide();
 			end
+
 			self.Icon:SetVertexColor(0.922, 0.871, 0.761);
 		end
+
 		self.Background:SetTexCoord(r/512, l/512, t/512, b/512);
 	end
 
 	local function UtilityButton_OnLeave(self)
+
 		if self:GetParent():IsMouseMotionFocus() then
 			self:GetParent():OnEnter();
 		end
@@ -517,18 +541,15 @@ do
 		f:SetSize(Def.ButtonWidth, Def.ButtonHeight);
 		API.Mixin(f, ManagerEntryMixin);
 		f.isManagerEntry = true;
-
 		f.Icon = f:CreateTexture(nil, "ARTWORK");
 		f.Icon:SetSize(20, 20);
 		f.Icon:SetPoint("RIGHT", f, "RIGHT", -2, 0);
-
 		f.Name = f:CreateFontString(nil, "ARTWORK", "GameFontNormal");
 		f.Name:SetPoint("LEFT", f, "LEFT", 32, 0);
 		f.Name:SetPoint("RIGHT", f.Icon, "LEFT", -8, 0);
 		f.Name:SetJustifyH("LEFT");
 		f.Name:SetTextColor(1, 1, 1);
 		f.Name:SetMaxLines(1);
-
 		f.Highlight = f:CreateTexture(nil, "BACKGROUND");
 		f.Highlight:SetAllPoints(true);
 		f.Highlight:Hide();
@@ -538,14 +559,12 @@ do
 		f.Highlight:SetTexture("Interface/AddOns/Plumber/Art/ExpansionLandingPage/SmallListButtonHighlight");
 		f.Highlight:SetBlendMode("ADD");
 		f.Highlight:SetAlpha(0.08);
-
 		f.EyeButton = LandingPageUtil.CreateEyeButton(f);
 		f.EyeButton:SetPoint("LEFT", f, "LEFT", 0, 0);
 		f.EyeButton.UpdateVisual = EyeButton_UpdateVisual;
 		f.EyeButton:SetPropagateMouseMotion(true);
 		f.EyeButton:SetIgnoreParentAlpha(true);
 		f.EyeButton:HookScript("OnLeave", UtilityButton_OnLeave);
-
 		f:SetScript("OnEnter", f.OnEnter);
 		f:SetScript("OnLeave", f.OnLeave);
 
@@ -555,12 +574,9 @@ do
 	function ListManager:Init()
 		self.pendingIgnoredCurrency = {};
 		self.pendingIgnoredItem = {};
-
 		if ManagerFrame then return; end
-
 		local container = MainFrame.listCategoryButton:GetParent();
 		local relativeTo = PlumberExpansionLandingPage.LeftSection;
-
 		local f = CreateFrame("Frame", nil, container);
 		ManagerFrame = f;
 		f:SetPoint("TOPLEFT", relativeTo, "TOPLEFT", 0, 0);
@@ -568,17 +584,14 @@ do
 		f:EnableMouse(true);
 		f:EnableMouseMotion(true);
 		f:SetFrameLevel(227);
-
 		f.Background = f:CreateTexture(nil, "BACKGROUND");
 		f.Background:SetPoint("TOPLEFT", relativeTo, "TOPLEFT", 8, -8);
 		f.Background:SetPoint("BOTTOMRIGHT", relativeTo, "BOTTOMRIGHT", -8, 8);
 		f.Background:SetColorTexture(0.067, 0.040, 0.024);
-
 		local categoryButtonHeight = 36;
 		local categoryButtonOffsetY = 16;
 		local categoryButton = LandingPageUtil.CreateListCategoryButton(f, L["Resources"]);
 		categoryButton:SetPoint("TOP", f, "TOP", 0, -categoryButtonOffsetY);
-
 		local redButtonOffsetY = 18;
 		local redButtonGap = 8;
 		local redbuttonWidth = 0.5 * (Def.ButtonWidth - redButtonGap);
@@ -589,6 +602,7 @@ do
 		f.SaveButton:SetScript("OnClick", function()
 			ListManager:SaveChanges();
 		end);
+
 		f.CancelButton = LandingPageUtil.CreateRedButton(f);
 		f.CancelButton:SetWidth(redbuttonWidth);
 		f.CancelButton:SetButtonText(CANCEL);
@@ -599,7 +613,6 @@ do
 
 		local headerHeight = categoryButtonOffsetY + categoryButtonHeight;
 		local footerHeight = 24 + 2 * redButtonOffsetY;
-
 		local ScrollView = LandingPageUtil.CreateScrollViewForTab(f);
 		f.ScrollView = ScrollView;
 		ScrollView:Hide();
@@ -622,6 +635,7 @@ do
 		end
 
 		local function EntryButton_OnAcquired(obj)
+
 			if ScrollView:IsScrollable() then
 				obj:SetWidth(Def.ButtonWidth - 24);
 			else
@@ -635,32 +649,37 @@ do
 		end
 
 		ScrollView:AddTemplate("ManagerEntry", EntryButton_Create, EntryButton_OnAcquired, EntryButton_OnRemoved);
-
 		addon.CallbackRegistry:Register("LandingPage_TabChanged", self.Cancel, self);
 	end
 
 	local function SavePendingChanges(savedUnderDBKey, pendingTbl)
 		local idList = addon.GetDBValue(savedUnderDBKey) or {};
 		local ignoredID = {};
+
 		for _, id in ipairs(idList) do
 			ignoredID[id] = true;
 		end
+
 		for id, ignored in pairs(pendingTbl) do
 			ignoredID[id] = ignored;
 		end
+
 		local newList = {};
 		local n = 0;
+
 		for id, ignored in pairs(ignoredID) do
 			if ignored then
 				n = n + 1;
 				newList[n] = id;
 			end
 		end
+
 		table.sort(newList, function(a, b) return a < b; end);
 		addon.SetDBValue(savedUnderDBKey, newList);
 	end
 
 	function ListManager:SaveChanges()
+
 		if self.pendingIgnoredCurrency then
 			SavePendingChanges(self.ignoredCurrencyDBKey, self.pendingIgnoredCurrency);
 			self.pendingIgnoredCurrency = nil;
@@ -689,6 +708,7 @@ do
 	end
 
 	function ListManager:HideFrame()
+
 		if ManagerFrame and ManagerFrame:IsShown() then
 			ManagerFrame:Hide();
 			MainFrame:Show();
@@ -697,6 +717,7 @@ do
 	end
 
 	function ListManager:UpdateIfVisible()
+
 		if ManagerFrame and ManagerFrame:IsShown() then
 			self:FullUpdate();
 		end
@@ -722,6 +743,7 @@ do
 				point = "TOPLEFT",
 				offsetX = offsetX,
 			};
+
 			if v.currencyID then
 				content[n].setupFunc = function(obj)
 					obj.data = v;
@@ -733,6 +755,7 @@ do
 					obj:SetItem(v.itemID, v.isMinor, v.appendTooltipFunc, v.useActionButton);
 				end;
 			end
+
 			offsetY = bottom;
 		end
 
@@ -752,10 +775,8 @@ do
 	function ListManager:LoadIgnoreList()
 		local ignoredCurrency = {};
 		local ignoredItem = {};
-
 		self.ignoredCurrency = ignoredCurrency;
 		self.ignoredItem = ignoredItem;
-
 		if not Def.CanCustomize then return; end
 
 		for _, id in ipairs(self:GetIgnoredCurrencyDB()) do
@@ -768,20 +789,25 @@ do
 	end
 
 	function ListManager:IsCurrencyIgnored(currencyID)
+
 		if not self.ignoredCurrency then
 			self:LoadIgnoreList();
 		end
+
 		return self.ignoredCurrency[currencyID];
 	end
 
 	function ListManager:IsItemIgnored(itemID)
+
 		if not self.ignoredItem then
 			self:LoadIgnoreList();
 		end
+
 		return self.ignoredItem[itemID];
 	end
 
 	function ListManager:IsCurrencyFlaggedIgnored(currencyID)
+
 		if self.pendingIgnoredCurrency[currencyID] ~= nil then
 			return self.pendingIgnoredCurrency[currencyID];
 		else
@@ -790,6 +816,7 @@ do
 	end
 
 	function ListManager:IsItemFlaggedIgnored(itemID)
+
 		if self.pendingIgnoredItem[itemID] ~= nil then
 			return self.pendingIgnoredItem[itemID];
 		else
@@ -800,16 +827,19 @@ do
 	function ListManager:ToggleEntryIgnored(managerEntryButton)
 		local newState;
 		local id = managerEntryButton.currencyID;
+
 		if id then
 			newState = not self:IsCurrencyFlaggedIgnored(id);
 			self.pendingIgnoredCurrency[id] = newState;
 		else
 			id = managerEntryButton.itemID;
+
 			if id then
 				newState = not self:IsItemFlaggedIgnored(id);
 				self.pendingIgnoredItem[id] = newState;
 			end
 		end
+
 		if newState ~= nil then
 			managerEntryButton.ignored = newState;
 		end
@@ -817,22 +847,20 @@ do
 
 	function ListManager:GetResourceList()
 		if self.resouceList then return self.resouceList; end
-
 		local customEntry = addon.GetDBValue(self.customEntryDBKey);
 		local customOrder = addon.GetDBValue(self.customOrderDBKey);
 
 		if not (customEntry or customOrder) then
-
 			self.resouceList = CurrentExpansionResources;
 		else
 			local tbl = {};
 			self.resouceList = tbl;
-
 			local n = 0;
 			local trackedCurrency = {};
 			local trackedItem = {};
 
 			local function AssignEntry(entry)
+
 				if entry.currencyID and not trackedCurrency[entry.currencyID]then
 					trackedCurrency[entry.currencyID] = entry;
 				elseif entry.itemID and not trackedItem[entry.itemID] then
@@ -868,12 +896,14 @@ do
 				n = n + 1;
 				tbl[n] = entry;
 			end
+
 			for _, entry in pairs(trackedItem) do
 				n = n + 1;
 				tbl[n] = entry;
 			end
 
 			local function SortFunc(a, b)
+
 				if a.originalOrder and b.originalOrder then
 					return a.originalOrder < b.originalOrder;
 				else
@@ -883,6 +913,7 @@ do
 						return a.originalOrder < b.originalOrder;
 					end
 				end
+
 				return false;
 			end
 
@@ -900,7 +931,6 @@ end
 local CurrencyListMixin = {};
 do
 	function CurrencyListMixin:OnLoad()
-
 		self:OnSizeChanged();
 	end
 
@@ -919,39 +949,49 @@ do
 	end
 
 	function CurrencyListMixin:OnEvent(event, ...)
+
 		if event == "CURRENCY_DISPLAY_UPDATE" then
 			if not self.anyCurrency then return end;
 			local currencyID = ...
 
 			if self.currencyXButton[currencyID] then
 				self.currencyXButton[currencyID]:Refresh();
+
 				return
 			end
 
 			local processFunc = function(obj)
+
 				if obj.currencyID == currencyID then
 					obj:Refresh();
+
 					return true
 				end
 			end
+
 			self.ScrollView:ProcessActiveObjects("CurrencyButton", processFunc);
 		elseif event == "BAG_UPDATE_DELAYED" then
 			if not self.anyItem then return end;
 			local processFunc = function(obj)
+
 				if obj.itemID then
 					obj:Refresh();
 				end
 			end
+
 			self.ScrollView:ProcessActiveObjects("CurrencyButton", processFunc);
 		elseif event == "UPDATE_FACTION" then
 			self.ScrollView:CallObjectMethod("RepBar", "Refresh");
 		elseif event == "PLAYER_IN_COMBAT_CHANGED" then
 			local processFunc = function(obj)
+
 				if obj.usableItemID and obj:IsMouseMotionFocus() then
 					obj:OnEnter();
+
 					return true;
 				end
 			end
+
 			self.ScrollView:ProcessActiveObjects("CurrencyButton", processFunc);
 		end
 	end
@@ -962,7 +1002,6 @@ do
 		self.anyRep = nil;
 		self.anyAction = nil;
 		self.inactiveCurrencyIDs = nil;
-
 		local n = 0;
 		local content = {};
 		local offsetY = 0;
@@ -987,6 +1026,7 @@ do
 
 		for _, v in ipairs(ListManager:GetResourceList()) do
 			valid = true;
+
 			if v.hidden then
 				valid = false;
 			elseif v.shownInDelves then
@@ -1032,9 +1072,11 @@ do
 			if valid and v.currencyID then
 				if API.IsCurrencyUnused(v.currencyID) then
 					valid = false;
+
 					if not self.inactiveCurrencyIDs then
 						self.inactiveCurrencyIDs = {};
 					end
+
 					table.insert(self.inactiveCurrencyIDs, v.currencyID);
 				end
 			end
@@ -1042,6 +1084,7 @@ do
 			if valid then
 				n = n + 1;
 				top = offsetY;
+
 				if v.isHeader then
 					objectHeight = 16;
 					bottom = offsetY + objectHeight + gap;
@@ -1050,6 +1093,7 @@ do
 						setupFunc = function(obj)
 							obj:SetText(v.name);
 						end,
+
 						top = top,
 						bottom = bottom,
 						point = "TOPLEFT",
@@ -1072,13 +1116,16 @@ do
 					};
 				else
 					objectHeight = Def.ButtonHeight;
+
 					if miniEntryMode then
 						local buttonOffsetX;
+
 						if isLeftCol then
 							buttonOffsetX = -0.5 * Def.ButtonWidth;
 						else
 							buttonOffsetX = Def.MiniEntryGap;
 						end
+
 						bottom = offsetY + objectHeight + Def.MiniEntryGap;
 						content[n] = {
 							templateKey = "MiniCurrencyButton",
@@ -1089,7 +1136,6 @@ do
 						};
 
 						if isLeftCol then
-
 							bottom = offsetY;
 						end
 
@@ -1119,6 +1165,7 @@ do
 						end;
 					end
 				end
+
 				offsetY = bottom;
 			end
 		end
@@ -1126,11 +1173,12 @@ do
 		local retainPosition = not resetScrollOffset;
 		self.ScrollView:Show();
 		self.ScrollView:SetContent(content, retainPosition);
-
 		self.currencyXButton = {};
 		local itemUpgradeButtons = LandingPageUtil.GetItemUpgradeButtons();
+
 		if itemUpgradeButtons then
 			self.anyCurrency = true;
+
 			for _, button in ipairs(itemUpgradeButtons) do
 				self.currencyXButton[button.currencyID] = button;
 				button:Refresh();
@@ -1165,6 +1213,7 @@ do
 	end
 
 	function CurrencyListMixin:UpdateScrollViewContent()
+
 		if self.ScrollView then
 			self.ScrollView:CallObjectMethod("CurrencyButton", "Refresh");
 			self.ScrollView:CallObjectMethod("MiniCurrencyButton", "Refresh");
@@ -1172,6 +1221,7 @@ do
 	end
 
 	function CurrencyListMixin:OnSizeChanged()
+
 		if self.ScrollView then
 			self.ScrollView:OnSizeChanged();
 		end
@@ -1179,6 +1229,7 @@ do
 end
 
 local function CategoryButtonOnEnterFunc(listCategoryButton)
+
 	if MainFrame then
 		LandingPageUtil.DisplayInactiveCurrencies(listCategoryButton, MainFrame.inactiveCurrencyIDs);
 	end
@@ -1186,9 +1237,11 @@ end
 
 local function EditButton_TooltipFunc()
 	local tooltipText = L["Manage Activities Tooltip"];
+
 	if ListManager.numIgnored and ListManager.numIgnored > 0 then
 		tooltipText = string.format("%s\n\n|cff808080%s|r", tooltipText, L["Total Ignored Tooltip Format"]:format(ListManager.numIgnored));
 	end
+
 	return tooltipText;
 end
 
@@ -1196,13 +1249,10 @@ local function MenuInfoGetter_ResourceSettings()
 	local tbl = {
 		key = "LandingPageCurrencySettings",
 	};
-
 	local tinsert = table.insert;
-
 	local widgets = {
 		{type = "Header", text = L["Quick Slot Layout"]},
 	};
-
 	local selectedIndex = addon.GetDBValue("LandingPage_Resource_Layout") or 1;
 
 	for i = 1, 2 do
@@ -1214,6 +1264,7 @@ local function MenuInfoGetter_ResourceSettings()
 				addon.SetDBValue("LandingPage_Resource_Layout", i);
 				MainFrame:FullUpdate(true);
 			end,
+
 			selected = i == selectedIndex,
 		});
 	end
@@ -1224,8 +1275,8 @@ local function MenuInfoGetter_ResourceSettings()
 			ListManager:ShowFrame();
 		end,
 	});
-
 	tbl.widgets = widgets;
+
 	return tbl
 end
 
@@ -1233,10 +1284,8 @@ function LandingPageUtil.CreateResourceList(parent)
 	local f = CreateFrame("Frame", nil, parent);
 	MainFrame = f;
 	API.Mixin(f, CurrencyListMixin);
-
 	local height = 7 * Def.ButtonHeight;
 	f:SetSize(Def.ButtonWidth, height);
-
 	local ScrollView = LandingPageUtil.CreateScrollViewForTab(f);
 	f.ScrollView = ScrollView;
 	ScrollView:Hide();
@@ -1257,6 +1306,7 @@ function LandingPageUtil.CreateResourceList(parent)
 	end
 
 	local function CurrencyButton_OnAcquired(obj)
+
 		if ScrollView:IsScrollable() then
 			obj:SetWidth(Def.ButtonWidth - 10);
 		else
@@ -1276,6 +1326,7 @@ function LandingPageUtil.CreateResourceList(parent)
 	end
 
 	local function MiniCurrencyButton_OnAcquired(obj)
+
 		if ScrollView:IsScrollable() then
 			obj:SetWidth((Def.ButtonWidth - Def.MiniEntryGap - 22) / 2);
 		else
@@ -1289,6 +1340,7 @@ function LandingPageUtil.CreateResourceList(parent)
 		local fs = ScrollView:CreateFontString(nil, "OVERLAY", "GameFontNormal");
 		fs:SetSize(208, 16);
 		fs:SetTextColor(0.8, 0.8, 0.8);
+
 		return fs
 	end
 
@@ -1297,10 +1349,12 @@ function LandingPageUtil.CreateResourceList(parent)
 	local function RepBar_Create()
 		local obj = LandingPageUtil.CreateStatusBar(ScrollView);
 		obj:SetPaddingH(8);
+
 		return obj;
 	end
 
 	local function RepBar_OnAcquired(obj)
+
 		if ScrollView:IsScrollable() then
 			obj:SetWidth(Def.ButtonWidth - 20);
 		else
@@ -1314,7 +1368,6 @@ function LandingPageUtil.CreateResourceList(parent)
 	end
 
 	ScrollView:AddTemplate("RepBar", RepBar_Create, RepBar_OnAcquired, RepBar_OnRemoved);
-
 	f:SetScript("OnShow", f.OnShow);
 	f:SetScript("OnHide", f.OnHide);
 	f:SetScript("OnEvent", f.OnEvent);
@@ -1327,13 +1380,16 @@ function LandingPageUtil.CreateResourceList(parent)
 end
 
 local function UpdateIfVisible()
+
 	if MainFrame and MainFrame:IsVisible() then
 		MainFrame:FullUpdate();
 	end
+
 	ListManager:UpdateIfVisible();
 end
 
 CallbackRegistry:Register("LandingPage.SetResourceList", function(list)
+
 	if list then
 		ListManager:ClearResourceList();
 		CurrentExpansionResources = list;

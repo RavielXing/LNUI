@@ -1,4 +1,3 @@
-
 local UnitExists = UnitExists
 local UnitIsConnected = UnitIsConnected
 local UnitIsDeadOrGhost = UnitIsDeadOrGhost
@@ -9,7 +8,6 @@ local pairs = pairs
 local wipe = wipe
 local format = format
 local GetTime = GetTime
-
 local _, addon = ...
 local templates = addon.templates
 local L = addon.L
@@ -17,35 +15,42 @@ local GROUP_TICK = addon.TUNING.groupTick
 local AURA_THROTTLE = addon.TUNING.groupAuraThrottle
 
 local function Button_VerifyUnit(unit)
+
 	if unit == "player" then
 		return 1
 	end
+
 	return unit and UnitExists(unit) and UnitIsConnected(unit) and not UnitIsDeadOrGhost(unit) and UnitIsVisible(unit)
 end
 
 -- 团队的raidN里也有自己; 比较结果读不到时当不是自己, 宁可多算一次也不漏人
 local function IsPlayerUnit(unit)
 	local same = UnitIsUnit(unit, "player")
+
 	if issecretvalue and issecretvalue(same) then
 		return false
 	end
+
 	return same
 end
 
 -- missings里只记单位ID, 名字等悬停时(Button_AddGroupTooltip)再取
 local function Button_GetBuffStatus(self, unit)
+
 	if not Button_VerifyUnit(unit) or (type(self.OnGroupVerifyUnit) == "function" and not self:OnGroupVerifyUnit(unit)) then
 		return
 	end
 
 	local cache = self.cache
 	local expires, count, conflict, conflictIcon, unknown = self:FindAura(unit)
+
 	if conflictIcon then
 		cache.conflict = conflictIcon
 	end
 
 	if expires then
 		cache.has = 1
+
 		if not cache.expires or cache.expires > expires then
 			cache.expires = expires
 		end
@@ -62,14 +67,16 @@ local function Button_OnUpdateTimer(self)
 	local cache = self.cache
 	wipe(cache)
 	wipe(self.missings)
-
 	Button_GetBuffStatus(self, "player")
 	local key, count = addon:IsGrouped()
+
 	if key then
 		-- 自己已经按player算过; 团队里再按raidN算一次, 缺的时候名字出两遍、人数多1
 		local skipSelf = key == "raid"
+
 		for i = 1, count do
 			local unit = key..i
+
 			if skipSelf and IsPlayerUnit(unit) then
 				skipSelf = false
 			else
@@ -79,9 +86,9 @@ local function Button_OnUpdateTimer(self)
 	end
 
 	self:SetConflictIcon(cache.conflict)
-
 	-- U = 没有确知缺的人, 但有人读不到; 确知有人缺时另有人有/读不到都不能说"全无"
 	local status
+
 	if cache.miss then
 		status = (cache.has or cache.unknown) and "Y" or "R"
 	elseif cache.unknown then
@@ -97,10 +104,13 @@ end
 
 local function Button_AddGroupTooltip(self, tooltip)
 	local status = self.status
+
 	if status == "U" then
 		tooltip:AddLine(L["auras unknown"], 0.6, 0.6, 0.6, 1)
+
 		return
 	end
+
 	if not addon:IsGrouped() then
 		return
 	end
@@ -108,16 +118,20 @@ local function Button_AddGroupTooltip(self, tooltip)
 	if status == "Y" then
 		local count = 0
 		local list
+
 		for unit in pairs(self.missings) do
 			count = count + 1
 			local name = addon:GetColoredUnitName(unit) or UNKNOWNOBJECT
+
 			if list then
 				list = list.." "..name
 			else
 				list = name
 			end
 		end
+
 		tooltip:AddLine(format(L["misses"], count)..(list or ""), 1, 0, 0, 1)
+
 		if self.cache.unknown then
 			tooltip:AddLine(format(L["unknown count"], self.cache.unknown), 0.6, 0.6, 0.6, 1)
 		end
@@ -148,14 +162,17 @@ templates.RegisterTemplate("GROUP_AURA", function(button)
 		UpdateStatus(self)
 		self:UpdateTooltip()
 	end
+
 	button:HookMethod("OnRosterChanged", function(self)
 		self.timersChanged = nil
 		self:UpdateTimer()
 	end)
+
 	-- 队友光环变化时也刷新（死亡/补buff后能及时更新）
 	-- 40人团里UNIT_AURA很频繁，这里节流(TUNING.groupAuraThrottle)，避免每次事件都全团扫描
 	button.OnPlayerAura = function(self)
 		local now = GetTime()
+
 		if not self._nextGroupAuraRefresh or now >= self._nextGroupAuraRefresh then
 			self._nextGroupAuraRefresh = now + AURA_THROTTLE
 			self:UpdateTimer()
@@ -167,6 +184,7 @@ templates.RegisterTemplate("GROUP_AURA", function(button)
 	button.OnTick = function(self)
 		if self:GetAttribute("disabled") then return end
 		local now = GetTime()
+
 		if not self._nextGroupAuraTick or now >= self._nextGroupAuraTick then
 			self._nextGroupAuraTick = now + GROUP_TICK
 			self:UpdateTimer()

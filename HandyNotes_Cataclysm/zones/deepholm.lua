@@ -1,96 +1,79 @@
-
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local Group = ns.Group
 local L = ns.locale
 local Map = ns.Map
-
 local Rare = ns.node.Rare
 local RareElite = ns.node.RareElite
 local Safari = ns.node.Safari
 local Collectible = ns.node.Collectible
-
 local Achievement = ns.reward.Achievement
 local Mount = ns.reward.Mount
 local Pet = ns.reward.Pet
 local Transmog = ns.reward.Transmog
-
 local Path = ns.poi.Path
 local POI = ns.poi.POI
-
 local map = Map({id = 207, settings = true})
-
 ns.groups.FUNGAL_FRENZY = Group('fungal_frenzy', 134528, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.ACHIEVEMENT,
     achievement = 5450,
     label = '{achievement:5450}'
 })
-
 ns.groups.ROCK_LOVER = Group('rock_lover', 136024, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.ACHIEVEMENT,
     achievement = 5449,
     label = '{achievement:5449}'
 })
-
 ns.groups.GLOP_FAMILY = Group('glop_family', 134533, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.ACHIEVEMENT,
     achievement = 5446,
     label = '{achievement:5446}'
 })
-
 ns.groups.FUNGALOPHOBIA = Group('fungalophobia', 134527, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.ACHIEVEMENT,
     achievement = 5445,
     label = '{achievement:5445}'
 })
-
 ns.groups.BROODMOTHER = Group('broodmother', 433446, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.ACHIEVEMENT,
     achievement = 5447,
     label = '{achievement:5447}'
 })
-
 local Aeonaxx = Class('Aeonaxx', Rare, {
     id = 50062,
     fgroup = 'aeonaxx',
     rewards = {Mount({item = 63042, id = 393})}
 })
-
 map.nodes[42004360] = Aeonaxx()
 map.nodes[43005080] = Aeonaxx()
 map.nodes[49105560] = Aeonaxx()
 map.nodes[50506350] = Aeonaxx()
 map.nodes[53703970] = Aeonaxx()
 map.nodes[55005410] = Aeonaxx()
-
 map.nodes[37608160] = Rare({
     id = 50059,
     rewards = {Transmog({item = 67237, slot = L['cloth']})},
     pois = {POI({32807640, 39208360, 43208660, 45808420})}
 })
-
 map.nodes[61202260] = Rare({
     id = 49822,
     rewards = {Pet({item = 64494, id = 279})},
     pois = {POI({58402560})}
 })
-
 map.nodes[55202440] = Rare({
     id = 50060,
     rewards = {Transmog({item = 67238, slot = L['plate']})}
 })
-
 map.nodes[43106080] = RareElite({
     id = 50061,
     rewards = {Transmog({item = 69876, slot = L['mail']})},
     pois = {Path({ns.poi.Circle({origin = 50005250, radius = 9})})}
 })
-
 map.nodes[58301342] = Collectible({
     id = 43804,
     icon = 134528,
@@ -145,7 +128,6 @@ map.nodes[58301342] = Collectible({
         })
     }
 })
-
 map.nodes[55371414] = Collectible({
     id = 44945,
     icon = 136024,
@@ -164,7 +146,6 @@ map.nodes[55371414] = Collectible({
         }), POI({58402560}), POI({63072089, icon = 136024, size = 0.8})
     }
 })
-
 map.nodes[59591404] = Collectible({
     id = 44973,
     icon = 134527,
@@ -175,7 +156,6 @@ map.nodes[59591404] = Collectible({
         Achievement({id = 5445})
     }
 })
-
 map.nodes[54581430] = Collectible({
     id = 43806,
     icon = 433446,
@@ -183,7 +163,6 @@ map.nodes[54581430] = Collectible({
     group = ns.groups.BROODMOTHER,
     rewards = {Achievement({id = 5447})}
 })
-
 map.nodes[57401100] = Safari.AmethystShaleHatchling({
     pois = {
         POI({
@@ -196,7 +175,6 @@ map.nodes[57401100] = Safari.AmethystShaleHatchling({
         })
     }
 })
-
 map.nodes[69603860] = Safari.TopazShaleHatchling({
     pois = {
         POI({
@@ -209,11 +187,9 @@ map.nodes[69603860] = Safari.TopazShaleHatchling({
         })
     }
 })
-
 map.nodes[56808480] = Safari.TwilightBeetle({
     pois = {POI({59603800, 60404600, 61603160, 63003020})}
 })
-
 map.nodes[63405440] = Safari.TwilightSpider({
     pois = {
         POI({
@@ -224,14 +200,12 @@ map.nodes[63405440] = Safari.TwilightSpider({
         })
     }
 })
-
 map.nodes[49275030] = ns.node.Node({
     label = L['portal_to_therazane'],
     icon = 'portal_gy',
     pois = {Path({49275030, 57241355})},
     fgroup = 'therazane_portal'
 })
-
 map.nodes[57241355] = ns.node.Node({
     label = L['portal_to_earth_temple'],
     icon = 'portal_gy',

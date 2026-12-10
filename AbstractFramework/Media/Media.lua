@@ -1,8 +1,8 @@
 local AF = select(2, ...)
-
 local format = string.format
 
 function AF.GetMedia(path, addon)
+
     if addon then
         return "Interface\\AddOns\\" .. addon .. "\\Media\\" .. path
     else
@@ -48,6 +48,7 @@ function AF.EscapeRaidIcon(raidIconIndex)
     right = left + coordIncrement
     top = floor(raidIconIndex / 4) * coordIncrement
     bottom = top + coordIncrement
+
     return string.format("|TInterface\\TargetingFrame\\UI-RaidTargetingIcons:0:0:0:0:64:64:%d:%d:%d:%d|t", left * 64, right * 64, top * 64, bottom * 64)
 end
 
@@ -56,6 +57,7 @@ function AF.GetLogo(brand)
 end
 
 function AF.GetTexture(texture, addon)
+
     if addon then
         return "Interface\\AddOns\\" .. addon .. "\\Media\\Textures\\" .. texture
     else
@@ -73,6 +75,7 @@ end
 
 function AF.GetSound(sound, addon)
     local suffix = ""
+
     if not sound:lower():find("%.ogg$") then
         suffix = ".ogg"
     end
@@ -90,6 +93,7 @@ end
 
 function AF.GetFont(font, addon)
     local suffix = ""
+
     if not font:lower():find("%.[ot]tf$") then
         suffix = ".ttf"
     end
@@ -120,9 +124,11 @@ local professions = {
 }
 
 function AF.GetProfessionIcon(profession)
+
     if type(profession) == "number" then
         profession = professions[profession]
     end
+
     if profession then
         return AF.GetIcon("Profession_" .. profession)
     else
@@ -133,6 +139,7 @@ end
 local calendarPath = "Interface\\AddOns\\AbstractFramework\\Media\\Calendar\\Calendar_%s_%s"
 
 function AF.GetCalendarIcon(iconType, index)
+
     if iconType == "day" then
         return calendarPath:format("Day", index)
     elseif iconType == "month" then

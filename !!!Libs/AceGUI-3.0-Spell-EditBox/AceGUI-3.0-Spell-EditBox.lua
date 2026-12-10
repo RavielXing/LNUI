@@ -5,12 +5,10 @@ do
 	local PREDICTION_ROWS = 10
 	local totalSpellsLoaded, spellLoader = 0
 	local spells, indexedSpells, visiblePredicters = {}, {}, {}
-
 	local searchSpells
 
 	local function startLoading()
 		if( spellLoader ) then return end
-
 		spellLoader = CreateFrame("Frame")
 		spellLoader.timeElapsed = 0
 		spellLoader.totalInvalid = 0
@@ -22,21 +20,22 @@ do
 
 			if( self.totalInvalid >= 5000 ) then
 				self:Hide()
+
 				return
 			end
 
 			local spellsLoaded = totalSpellsLoaded
+
 			for i=spellLoader.index + 1, spellLoader.index + 500 do
 				local name, _, icon = GetSpellInfo(i)
-
 				self.totalInvalid = self.totalInvalid + 1
+
 				if( name and icon ~= "Interface\\Icons\\Trade_Engineering" ) then
 					name = string.lower(name)
 
 					if( not spells[name] ) then
 						spells[string.lower(name)] = i
 						table.insert(indexedSpells, name)
-
 						totalSpellsLoaded = totalSpellsLoaded + 1
 						self.totalInvalid = 0
 					end
@@ -55,13 +54,13 @@ do
 
 	searchSpells = function(self, query)
 		for _, button in pairs(self.buttons) do button:Hide() end
-
 		local usedButtons = 0
+
 		for i=1, totalSpellsLoaded do
 			local name = indexedSpells[i]
+
 			if( string.match(name, query) ) then
 				usedButtons = usedButtons + 1
-
 				local spellName, _, spellIcon = GetSpellInfo(spells[name])
 				local button = self.buttons[usedButtons]
 				button.spellID = spells[name]
@@ -103,7 +102,6 @@ do
 		self.frame:ClearAllPoints()
 		self.frame:Hide()
 		self.predictFrame:Hide()
-
 		self:SetDisabled(false)
 	end
 
@@ -120,6 +118,7 @@ do
 	end
 
 	local function ShowButton(self)
+
 		if( self.lasttext ~= "" ) then
 			self.editbox.predictFrame.selectedButton = nil
 			searchSpells(self.editbox.predictFrame, "^" .. string.lower(self.lasttext))
@@ -140,15 +139,18 @@ do
 	end
 
 	local function EditBox_OnEnterPressed(this)
+
 		if( this.predictFrame.selectedButton ) then
 			this.predictFrame.buttons[this.predictFrame.selectedButton]:Click()
 			this.predictFrame.selectedButton = nil
+
 			return
 		end
 
 		local self = this.obj
 		local value = this:GetText()
 		local cancel = self:Fire("OnEnterPressed", value)
+
 		if( not cancel ) then
 			HideButton(self)
 		end
@@ -158,24 +160,19 @@ do
 
 	local function Button_OnClick(this)
 		local editbox = this.obj.editbox
-
 		editbox:ClearFocus()
 		EditBox_OnEnterPressed(editbox)
 	end
 
 	local function Predicter_OnHide(self)
 		self.editbox:SetAltArrowKeyMode(false)
-
 		visiblePredicters[self] = nil
-
 		ClearOverrideBindings(self)
 	end
 
 	local function Predicter_OnShow(self)
 		visiblePredicters[self] = true
-
 		self.editbox:SetAltArrowKeyMode(true)
-
 		SetOverrideBindingClick(self, true, "DOWN", self:GetName(), 1)
 		SetOverrideBindingClick(self, true, "UP", self:GetName(), -1)
 		SetOverrideBindingClick(self, true, "LEFT", self:GetName(), "LEFT")
@@ -189,12 +186,14 @@ do
 	local function EditBox_OnReceiveDrag(this)
 		local self = this.obj
 		local type, id, info = GetCursorInfo()
+
 		if( type == "spell" ) then
 			local name = GetSpellName(id, info)
 			self:SetText(name)
 			self:Fire("OnEnterPressed" ,name)
 			ClearCursor()
 		end
+
 		HideButton(self)
 		AceGUI:ClearFocus()
 	end
@@ -202,6 +201,7 @@ do
 	local function EditBox_OnTextChanged(this)
 		local self = this.obj
 		local value = this:GetText()
+
 		if( value ~= self.lasttext ) then
 			self:Fire("OnTextChanged", value)
 			self.lasttext = value
@@ -214,6 +214,7 @@ do
 	end
 
 	local function EditBox_OnEditFocusGained(self)
+
 		if( self.predictFrame:IsVisible() ) then
 			Predicter_OnShow(self.predictFrame)
 		end
@@ -221,6 +222,7 @@ do
 
 	local function SetDisabled(self, disabled)
 		self.disabled = disabled
+
 		if( disabled ) then
 			self.editbox:EnableMouse(false)
 			self.editbox:ClearFocus()
@@ -237,11 +239,11 @@ do
 		self.lasttext = text or ""
 		self.editbox:SetText(self.lasttext)
 		self.editbox:SetCursorPosition(cursor or 0)
-
 		HideButton(self)
 	end
 
 	local function SetLabel(self, text)
+
 		if( text and text ~= "" ) then
 			self.label:SetText(text)
 			self.label:Show()
@@ -258,12 +260,15 @@ do
 	end
 
 	local function Predicter_OnMouseDown(self, direction)
+
 		if( direction == "LEFT" or direction == "RIGHT" ) then
 			EditBox_FixCursorPosition(self.editbox, direction)
+
 			return
 		end
 
 		self.selectedButton = (self.selectedButton or 0) + direction
+
 		if( self.selectedButton > self.usedButtons ) then
 			self.selectedButton = 1
 		elseif( self.selectedButton <= 0 ) then
@@ -272,9 +277,9 @@ do
 
 		for i=1, self.usedButtons do
 			local button = self.buttons[i]
+
 			if( i == self.selectedButton ) then
 				button:LockHighlight()
-
 				GameTooltip:SetOwner(button, "ANCHOR_BOTTOMRIGHT")
 				GameTooltip:SetHyperlink("spell:" .. button.spellID)
 			else
@@ -289,7 +294,6 @@ do
 
 	local function Spell_OnClick(self)
 		local name = GetSpellInfo(self.spellID)
-
 		SetText(self.parent.obj, name, string.len(name))
 		self.parent.obj:Fire("OnEnterPressed", name)
 	end
@@ -297,7 +301,6 @@ do
 	local function Spell_OnEnter(self)
 		self.parent.selectedButton = nil
 		self:LockHighlight()
-
 		GameTooltip:SetOwner(self, "ANCHOR_BOTTOMRIGHT")
 		GameTooltip:SetHyperlink("spell:" .. self.spellID)
 	end
@@ -318,7 +321,6 @@ do
 		local num  = AceGUI:GetNextWidgetNum(Type)
 		local frame = CreateFrame("Frame", nil, UIParent)
 		local editbox = CreateFrame("EditBox", "AceGUI30SpellEditBox" .. num, frame, "InputBoxTemplate")
-
 		local predictFrame = CreateFrame("Frame", "AceGUI30SpellEditBox" .. num .. "Predicter", UIParent)
 		predictFrame:SetBackdrop(predicterBackdrop)
 		predictFrame:SetBackdropColor(0, 0, 0, 0.85)
@@ -328,7 +330,6 @@ do
 		predictFrame:SetPoint("TOPRIGHT", editbox, "BOTTOMRIGHT", 0, 0)
 		predictFrame:SetFrameStrata("TOOLTIP")
 		predictFrame:Hide()
-
 		predictFrame.buttons = {}
 
 		for i=1, PREDICTION_ROWS do
@@ -357,56 +358,43 @@ do
 			text:SetJustifyH("LEFT")
 			text:SetAllPoints(button)
 			button:SetFontString(text)
-
 			local texture = button:CreateTexture(nil, "ARTWORK")
 			texture:SetTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight")
 			texture:ClearAllPoints()
 			texture:SetPoint("TOPLEFT", button, 0, -2)
 			texture:SetPoint("BOTTOMRIGHT", button, 5, 2)
 			texture:SetAlpha(0.70)
-
 			button:SetHighlightTexture(texture)
 			button:SetHighlightFontObject(GameFontHighlight)
 			button:SetNormalFontObject(GameFontNormal)
-
 			table.insert(predictFrame.buttons, button)
 		end
 
 		local self = {}
 		self.type = Type
 		self.num = num
-
 		self.OnRelease = OnRelease
 		self.OnAcquire = OnAcquire
-
 		self.SetDisabled = SetDisabled
 		self.SetText = SetText
 		self.SetLabel = SetLabel
-
 		frame.obj = self
 		self.frame = frame
-
 		editbox.obj = self
 		editbox.predictFrame = predictFrame
 		self.editbox = editbox
-
 		self.predictFrame = predictFrame
 		predictFrame.editbox = editbox
 		predictFrame.obj = self
-
 		self.alignoffset = 30
-
 		frame:SetHeight(44)
 		frame:SetWidth(200)
-
 		predictFrame:SetScript("OnMouseDown", Predicter_OnMouseDown)
 		predictFrame:SetScript("OnHide", Predicter_OnHide)
 		predictFrame:SetScript("OnShow", Predicter_OnShow)
-
 		editbox:SetScript("OnShow", startLoading)
 		editbox:SetScript("OnEnter", Control_OnEnter)
 		editbox:SetScript("OnLeave", Control_OnLeave)
-
 		editbox:SetAutoFocus(false)
 		editbox:SetFontObject(ChatFontNormal)
 		editbox:SetScript("OnEscapePressed", EditBox_OnEscapePressed)
@@ -416,21 +404,17 @@ do
 		editbox:SetScript("OnMouseDown", EditBox_OnReceiveDrag)
 		editbox:SetScript("OnEditFocusGained", EditBox_OnEditFocusGained)
 		editbox:SetScript("OnEditFocusLost", EditBox_OnEditFocusLost)
-
 		editbox:SetTextInsets(0, 0, 3, 3)
 		editbox:SetMaxLetters(256)
-
 		editbox:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", 6, 0)
 		editbox:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", 0, 0)
 		editbox:SetHeight(19)
-
 		local label = frame:CreateFontString(nil,"OVERLAY","GameFontNormalSmall")
 		label:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, -2)
 		label:SetPoint("TOPRIGHT", frame, "TOPRIGHT", 0, -2)
 		label:SetJustifyH("LEFT")
 		label:SetHeight(18)
 		self.label = label
-
 		local button = CreateFrame("Button",nil,editbox,"UIPanelButtonTemplate")
 		button:SetWidth(40)
 		button:SetHeight(20)
@@ -438,11 +422,10 @@ do
 		button:SetText(OKAY)
 		button:SetScript("OnClick", Button_OnClick)
 		button:Hide()
-
 		self.button = button
 		button.obj = self
-
 		AceGUI:RegisterAsWidget(self)
+
 		return self
 	end
 

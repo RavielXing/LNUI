@@ -1,11 +1,9 @@
 local url = "http://www.wowace.com/addons/saved_instances/localization/"
-
 local SI, L = unpack((select(2, ...)))
-
 local print, format, rawget = print, format, rawget
-
 local Ld, La = {}, {}
 local locale = GAME_LOCALE or GetLocale()
+
 if locale == "enGB" then
   locale = "enUS"
 end
@@ -13,16 +11,17 @@ end
 local localeWarning
 L = setmetatable(L, {
   __index = function(t, s)
+
     if not localeWarning and url and Ld[s] and not La[s] and locale ~= "enUS" then
       localeWarning = true
       print(format("*** SavedInstances needs help translating to your language! (%s)", locale))
       print("*** If you speak English, you can contribute by visiting:")
       print("*** " .. url)
     end
+
     return La[s] or Ld[s] or rawget(t, s) or s
   end,
 })
-
 Ld["|cffffff00Click|r to open weekly rewards"] = "|cffffff00Click|r to open weekly rewards"
 Ld["|cffffff00Left-click|r to detach tooltip"] = "|cffffff00Left-click|r to detach tooltip"
 Ld["|cffffff00Middle-click|r to show Blizzard's Raid Information"] = "|cffffff00Middle-click|r to show Blizzard's Raid Information"
@@ -911,7 +910,6 @@ La["WS"] = "风行"
 La["YARD"] = "垃圾场"
 La["You can combine icons and text in a single indicator if you wish. Simply choose an icon, and insert the word ICON into the text field. Anywhere the word ICON is found, the icon you chose will be substituted in."] = "你可以在指示器上同时显示图标和文字。先选择一个图标，然后在文本中插入“ICON”到想要图标被展示的位置，显示时将被替换为指定图标。"
 La["Zurgaz Corebreaker"] = "祖加兹·破核"
-
 elseif locale == "zhTW" then
   La["|cffffff00Click|r to open weekly rewards"] = "|cffffff00點擊|r來開啟每週獎勵"
 La["|cffffff00Left-click|r to detach tooltip"] = "|cffffff00左鍵|r 分離滑鼠提示"
@@ -1356,5 +1354,4 @@ La["WS"] = "風行者塔"
 La["YARD"] = "廢料場"
 La["You can combine icons and text in a single indicator if you wish. Simply choose an icon, and insert the word ICON into the text field. Anywhere the word ICON is found, the icon you chose will be substituted in."] = "如果想要的話，可以在同個指標上顯示圖示與文字。首先選擇一個圖示，並在文字框中插入「ICON」到想要出現圖示的位置，就會自動替換成你選擇的圖示。"
 La["Zurgaz Corebreaker"] = "祖嘉茲‧破核者"
-
 end

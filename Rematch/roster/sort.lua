@@ -3,19 +3,14 @@ local L = rematch.localization
 local C = rematch.constants
 local settings = rematch.settings
 rematch.sort = {}
-
 local activeSorts = {C.SORT_NAME,C.SORT_LEVEL,C.SORT_RARITY}
 local ascendingSorts = {true,true,true}
 local petInfoSorts = {"speciesName","level","rarity"}
-
 local favorites = {}
 local listFavoritesFirst = false
-
 local searchRelevance
 local sortRelevance = {}
-
 local sortValues = { {},{},{},{} }
-
 local petInfoStats = {
     [C.SORT_NAME] = "speciesName",
     [C.SORT_LEVEL] = "level",
@@ -26,20 +21,23 @@ local petInfoStats = {
     [C.SORT_SPEED] = "speed",
     [C.SORT_TEAMS] = "numTeams",
 }
-
 local stickiedPetIDs = {}
 local stickiedStaging = {}
 
 function rematch.sort:PrepareSort()
+
     for _,v in ipairs(sortValues) do
         wipe(v)
     end
+
     wipe(favorites)
     wipe(sortRelevance)
     local nameSorted = false
+
     for sortLevel=1,3 do
         local sort = rematch.filters:GetSort(sortLevel)
         activeSorts[sortLevel] = sort
+
         if sort==C.SORT_NAME then
             nameSorted = true
             ascendingSorts[sortLevel] = not settings.Filters.Sort[-sortLevel]
@@ -48,12 +46,14 @@ function rematch.sort:PrepareSort()
         else
             ascendingSorts[sortLevel] = settings.Filters.Sort[-sortLevel] or false
         end
+
         if sort==C.SORT_NAME and settings.SortByNickname then
             petInfoSorts[sortLevel] = "name"
         else
             petInfoSorts[sortLevel] = petInfoStats[sort]
         end
     end
+
     if not nameSorted then
         activeSorts[4] = C.SORT_NAME
         ascendingSorts[4] = true
@@ -63,11 +63,13 @@ function rematch.sort:PrepareSort()
         ascendingSorts[4] = nil
         petInfoSorts[4] = nil
     end
+
     listFavoritesFirst = not settings.Filters.Sort.FavoritesNotFirst
     searchRelevance = not settings.DontSortByRelevance and rematch.filters:GetSearchRelevance()
 end
 
 function rematch.sort:Cleanup()
+
     for _,v in ipairs(sortValues) do
         wipe(v)
     end
@@ -75,14 +77,18 @@ end
 
 function rematch.sort:AddSortValues(petID)
     local petInfo = rematch.petInfo:Fetch(petID)
+
     for sortLevel=1,#activeSorts do
         sortValues[sortLevel][petID] = petInfo[petInfoSorts[sortLevel]]
     end
+
     if listFavoritesFirst and petInfo.isFavorite then
         favorites[petID] = true
     end
+
     if searchRelevance then
         local relevance = searchRelevance[petID] or searchRelevance[petInfo.speciesID]
+
         if relevance then
             sortRelevance[petID] = relevance
         end
@@ -91,6 +97,7 @@ end
 
 function rematch.sort:RunSort(list)
     table.sort(list,rematch.sort.SortFunc)
+
     if C_PetJournal.GetNumPetsNeedingFanfare()>0 then
         for _,petID in ipairs(list) do
             if rematch.petInfo:Fetch(petID).needsFanfare then
@@ -98,22 +105,27 @@ function rematch.sort:RunSort(list)
             end
         end
     end
+
     if stickiedPetIDs then
         rematch.sort:MoveStickiedPetsToTop(list)
     end
 end
 
 function rematch.sort:MoveStickiedPetsToTop(list)
+
     if #list<=1 then
         return
     end
+
     wipe(stickiedStaging)
+
     for i=#list,1,-1 do
         if stickiedPetIDs[list[i]] then
             tinsert(stickiedStaging,list[i])
             tremove(list,i)
         end
     end
+
     for _,petID in ipairs(stickiedStaging) do
         tinsert(list,1,petID)
     end
@@ -122,13 +134,16 @@ end
 function rematch.sort:ClearStickiedPetIDs()
     local wasStickied = type(stickiedPetIDs)=="table"
     stickiedPetIDs = nil
+
     return wasStickied
 end
 
 function rematch.sort:AddStickiedPetID(petID)
+
     if not stickiedPetIDs then
         stickiedPetIDs = {}
     end
+
     stickiedPetIDs[petID] = true
 end
 
@@ -137,8 +152,8 @@ function rematch.sort:IsPetIDStickied(petID)
 end
 
 function rematch.sort.SortFunc(pet1,pet2)
-
     local o1,o2 = type(pet1)=="string", type(pet2)=="string"
+
     if o1 and not o2 then
         return true
     elseif o2 and not o1 then

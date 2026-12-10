@@ -1,4 +1,3 @@
----@class addonTablePlatynator
 local addonTable = select(2, ...)
 addonTable.Core = {}
 addonTable.Utilities = {}
@@ -10,5 +9,4 @@ addonTable.Design = {}
 addonTable.CustomiseDialog = {}
 addonTable.Designer = {}
 addonTable.Skins = {}
-
 Platynator = {}

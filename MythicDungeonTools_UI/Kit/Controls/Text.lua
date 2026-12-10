@@ -4,22 +4,28 @@ local Theme, Fonts = UI.Theme, UI.Fonts
 
 local function applyText(self)
   local props = self.kitProps
+
   if props.userText then
     Fonts.SetUserText(self.kitLabel, props.text or "", props.font)
   else
     self.kitLabel:SetFontObject(Fonts.Get(props.font))
     self.kitLabel:SetText(props.text or "")
   end
+
   self:InvalidateLayout()
 end
 
 local function measureText(self, availW)
   local label = self.kitLabel
+
   if self.kitProps.wrap then
     label:SetWidth(availW)
+
     return math.min(availW, math.ceil(label:GetWrappedWidth())), label:GetStringHeight()
   end
+
   label:SetWidth(0)
+
   return label:GetStringWidth(), label:GetStringHeight()
 end
 
@@ -45,9 +51,9 @@ UI.Define({
     self.kitLabel:SetPoint("TOPLEFT", self, "TOPLEFT", 0, 0)
     self.kitLabel:SetJustifyV("TOP")
   end,
+
   Measure = measureText,
 })
-
 UI.Define({
   name = "Heading", frameType = "Frame",
   props = {
@@ -64,8 +70,10 @@ UI.Define({
     self.kitLabel:SetWordWrap(false)
     self.kitRule = UI.Pixel.Border(self, "border.divider", { "bottom" })
   end,
+
   Measure = function(self, availW)
     self.kitLabel:SetWidth(availW)
+
     return availW, self.kitLabel:GetStringHeight() + Theme.Space("sm")
   end,
 })

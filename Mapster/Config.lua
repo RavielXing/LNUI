@@ -1,10 +1,10 @@
 local Mapster = LibStub("AceAddon-3.0"):GetAddon("Mapster")
 local L = LibStub("AceLocale-3.0"):GetLocale("Mapster")
-
 local optGetter, optSetter
 do
 	function optGetter(info)
 		local key = info[#info]
+
 		return Mapster.db.profile[key]
 	end
 
@@ -16,7 +16,9 @@ do
 end
 
 local options, moduleOptions = nil, {}
+
 local function getOptions()
+
 	if not options then
 		options = {
 			type = "group",
@@ -111,6 +113,7 @@ local function getOptions()
 				},
 			},
 		}
+
 		for k,v in pairs(moduleOptions) do
 			options.args[k] = (type(v) == "function") and v() or v
 		end
@@ -127,9 +130,7 @@ function Mapster:SetupOptions()
 	LibStub("AceConfigRegistry-3.0"):RegisterOptionsTable("Mapster", getOptions)
 	local _frame, category = LibStub("AceConfigDialog-3.0"):AddToBlizOptions("Mapster", nil, nil, "general")
 	self.SettingsCategory = category
-
 	self:RegisterModuleOptions("Profiles", LibStub("AceDBOptions-3.0"):GetOptionsTable(self.db), "Profiles")
-
 	LibStub("AceConsole-3.0"):RegisterChatCommand( "mapster", optFunc)
 end
 

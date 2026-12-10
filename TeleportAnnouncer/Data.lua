@@ -1,7 +1,5 @@
 local ADDON_NAME, TeleportAnnouncer = ...
-
 local L = TeleportAnnouncer.Locale
-
 TeleportAnnouncer.teleportSpells = {
     [1254572] = {keystone = true},
     [1254559] = {keystone = true},
@@ -17,7 +15,6 @@ TeleportAnnouncer.teleportSpells = {
     [1286828] = {keystone = true},
     [1286801] = {keystone = true},
     [1286804] = {keystone = true},
-
     [445417] = {keystone = true},
     [445440] = {keystone = true},
     [445416] = {keystone = true},
@@ -28,7 +25,6 @@ TeleportAnnouncer.teleportSpells = {
     [445443] = {keystone = true},
     [445269] = {keystone = true},
     [1237215] = {keystone = true},
-
     [393273] = {keystone = true},
     [393279] = {keystone = true},
     [393267] = {keystone = true},
@@ -38,7 +34,6 @@ TeleportAnnouncer.teleportSpells = {
     [393256] = {keystone = true},
     [393222] = {keystone = true},
     [424197] = {keystone = true},
-
     [354468] = {keystone = true},
     [354465] = {keystone = true},
     [354464] = {keystone = true},
@@ -48,7 +43,6 @@ TeleportAnnouncer.teleportSpells = {
     [354466] = {keystone = true},
     [354467] = {keystone = true},
     [367416] = {keystone = true},
-
     [424187] = {keystone = true},
     [410071] = {keystone = true},
     [373274] = {keystone = true},
@@ -58,14 +52,12 @@ TeleportAnnouncer.teleportSpells = {
     [445418] = {keystone = true},
     [410074] = {keystone = true},
     [424167] = {keystone = true},
-
     [424153] = {keystone = true},
     [393766] = {keystone = true},
     [424163] = {keystone = true},
     [393764] = {keystone = true},
     [373262] = {keystone = true},
     [410078] = {keystone = true},
-
     [159897] = {keystone = true},
     [159895] = {keystone = true},
     [159901] = {keystone = true},
@@ -74,7 +66,6 @@ TeleportAnnouncer.teleportSpells = {
     [159899] = {keystone = true},
     [159898] = {keystone = true},
     [159902] = {keystone = true},
-
     [131225] = {keystone = true},
     [131222] = {keystone = true},
     [131232] = {keystone = true},
@@ -84,11 +75,9 @@ TeleportAnnouncer.teleportSpells = {
     [131206] = {keystone = true},
     [131205] = {keystone = true},
     [131204] = {keystone = true},
-
     [445424] = {keystone = true},
     [424142] = {keystone = true},
     [410080] = {keystone = true},
-
     [373190] = {},
     [373191] = {},
     [373192] = {},
@@ -97,7 +86,6 @@ TeleportAnnouncer.teleportSpells = {
     [432258] = {},
     [1226482] = {},
     [1239155] = {},
-
     [396591] = {item = 202046},
     [189838] = {item = 128353},
     [253937] = {},
@@ -126,7 +114,6 @@ TeleportAnnouncer.teleportSpells = {
     [175608] = {},
     [140295] = {item = 95567},
     [140300] = {item = 95568},
-
     [54406] = {item = 44935},
     [139432] = {item = 144392},
     [139437] = {item = 144391},
@@ -148,7 +135,6 @@ TeleportAnnouncer.teleportSpells = {
     [66238] = {item = 46874},
     [289284] = {item = 166560},
     [289283] = {item = 166559},
-
     [23442] = {item = 18984},
     [23453] = {},
     [36890] = {item = 30542},
@@ -162,7 +148,6 @@ TeleportAnnouncer.teleportSpells = {
     [324031] = {},
     [386379] = {},
     [448126] = {},
-
     [446540] = {},
     [395277] = {},
     [344587] = {},
@@ -190,13 +175,10 @@ TeleportAnnouncer.teleportSpells = {
     [132627] = {},
     [132621] = {},
     [176242] = {},
-
     [18960] = {},
     [193753] = {},
     [147420] = {item = 136849},
-
     [265225] = {},
-
     [26373] = {item = 21711},
     [46149] = {item = 35230},
     [63826] = {item = 45705},
@@ -252,20 +234,23 @@ TeleportAnnouncer.teleportSpells = {
     [460271] = {item = 227669},
     [1234526] = {item = 243056},
 }
-
 TeleportAnnouncer.teleportItems = {}
 local teleportItemsGeneration = 0
+
 function TeleportAnnouncer:buildTeleportItems()
     teleportItemsGeneration = teleportItemsGeneration + 1
     local generation = teleportItemsGeneration
     table.wipe(TeleportAnnouncer.teleportItems)
+
     for inventorySlotID = INVSLOT_FIRST_EQUIPPED, INVSLOT_LAST_EQUIPPED do
         local itemID = GetInventoryItemID("player", inventorySlotID)
+
         if itemID then
             local item = Item:CreateFromItemID(itemID)
             item:ContinueOnItemLoad(function()
                 if generation ~= teleportItemsGeneration or GetInventoryItemID("player", inventorySlotID) ~= itemID then return end
                 local _, spellID = C_Item.GetItemSpell(itemID)
+
                 if spellID and TeleportAnnouncer.teleportSpells[spellID] then
                     TeleportAnnouncer.teleportItems[spellID] = GetInventoryItemLink("player", inventorySlotID)
                 end

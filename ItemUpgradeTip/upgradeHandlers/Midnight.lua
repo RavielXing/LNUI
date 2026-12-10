@@ -1,23 +1,16 @@
 local AddOnFolderName = ...
 local private = select(2, ...)
-
 local L = LibStub("AceLocale-3.0"):GetLocale(AddOnFolderName)
-
 private.currencyIds["adventurerCrest"] = 3442
 private.currencyIndexes[private.currencyIds.adventurerCrest] = true
-
 private.currencyIds["veteranCrest"] = 3443
 private.currencyIndexes[private.currencyIds.veteranCrest] = true
-
 private.currencyIds["championCrest"] = 3444
 private.currencyIndexes[private.currencyIds.championCrest] = true
-
 private.currencyIds["heroCrest"] = 3445
 private.currencyIndexes[private.currencyIds.heroCrest] = true
-
 private.currencyIds["mythCrest"] = 3446
 private.currencyIndexes[private.currencyIds.mythCrest] = true
-
 private.Preferences.DefaultValues.profile.DisabledIntegrations.Crests = false;
 private.Preferences.DisabledIntegrations.Crests = {
     type = "toggle",
@@ -25,7 +18,6 @@ private.Preferences.DisabledIntegrations.Crests = {
     order = 110,
     width = "double",
 }
-
 local upgradeData = {
     ["spark"] = {
         name = L["SPARK_SHORT"],
@@ -35,7 +27,6 @@ local upgradeData = {
         itemId = 274476,
         currencyId = nil
     },
-
     ["adventurerCrests"] = {
         name = L["ADVENTURER_CRESTS"],
         shortName = L["ADVENTURER_CRESTS_SHORT"],
@@ -44,7 +35,6 @@ local upgradeData = {
         itemId = nil,
         currencyId = private.currencyIds.adventurerCrest
     },
-
     ["veteranCrests"] = {
         name = L["VETERAN_CRESTS"],
         shortName = L["VETERAN_CRESTS_SHORT"],
@@ -53,7 +43,6 @@ local upgradeData = {
         itemId = nil,
         currencyId = private.currencyIds.veteranCrest
     },
-
     ["championCrests"] = {
         name = L["CHAMPION_CRESTS"],
         shortName = L["CHAMPION_CRESTS_SHORT"],
@@ -62,7 +51,6 @@ local upgradeData = {
         itemId = nil,
         currencyId = private.currencyIds.championCrest
     },
-
     ["heroCrests"] = {
         name = L["HERO_CRESTS"],
         shortName = L["HERO_CRESTS_SHORT"],
@@ -71,7 +59,6 @@ local upgradeData = {
         itemId = nil,
         currencyId = private.currencyIds.heroCrest
     },
-
     ["mythCrests"] = {
         name = L["MYTH_CRESTS"],
         shortName = L["MYTH_CRESTS_SHORT"],
@@ -81,7 +68,6 @@ local upgradeData = {
         currencyId = private.currencyIds.mythCrest
     },
 }
-
 private.mythicPlusInfo = {
     {keyLevel = 0,  lootDrops = 292, vaultReward = 302, currency = upgradeData["championCrests"]},
     {keyLevel = 2,  lootDrops = 295, vaultReward = 305, currency = upgradeData["championCrests"]},
@@ -94,7 +80,6 @@ private.mythicPlusInfo = {
     {keyLevel = 9,  lootDrops = 308, vaultReward = 315, currency = upgradeData["mythCrests"]},
     {keyLevel = "10+", lootDrops = 311, vaultReward = 318, currency = upgradeData["mythCrests"]},
 }
-
 private.raidInfo = {
     {boss = 1,                      lfr = 279, normal = 292, heroic = 305, mythic = 318},
     {boss = 2,                      lfr = 282, normal = 295, heroic = 308, mythic = 321},
@@ -105,17 +90,12 @@ private.raidInfo = {
     {boss = 7,                      lfr = 289, normal = 302, heroic = 315, mythic = 344},
     {boss = 8,                      lfr = 289, normal = 302, heroic = 315, mythic = 344},
 }
-
  private.raidCurrencyInfo = {
     lfrCurrency = upgradeData["veteranCrests"],
-
     normalCurrency = upgradeData["championCrests"],
-
     heroicCurrency = upgradeData["heroCrests"],
-
     mythicCurrency = upgradeData["mythCrests"],
 }
-
 private.upgradeTrackInfo = {
     {
         itemLevel = 266,
@@ -236,7 +216,6 @@ private.upgradeTrackInfo = {
         currency = upgradeData["mythCrests"]
     },
 }
-
 private.bountifulDelveInfo = {
     {
         tier = 1,
@@ -305,49 +284,38 @@ private.bountifulDelveInfo = {
         currency = upgradeData["heroCrests"]
     }
 }
-
 private.craftingInfo = {
     {itemLevel = 266, currency = upgradeData["adventurerCrests"], currencyAmount = 30, rank = 1, iconPath = "Professions-ChatIcon-Quality-Tier1"},
     {itemLevel = 269, currency = upgradeData["adventurerCrests"], currencyAmount = 30, rank = 2, iconPath = "Professions-ChatIcon-Quality-Tier2"},
     {itemLevel = 272, currency = upgradeData["adventurerCrests"], currencyAmount = 30, rank = 3, iconPath = "Professions-ChatIcon-Quality-Tier3"},
     {itemLevel = 276, currency = upgradeData["adventurerCrests"], currencyAmount = 30, rank = 4, iconPath = "Professions-ChatIcon-Quality-Tier4"},
     {itemLevel = 279, currency = upgradeData["adventurerCrests"], currencyAmount = 30, rank = 5, iconPath = "Professions-ChatIcon-Quality-Tier5"},
-
     {itemLevel = 0, currencyAmount = 0, rank = 0, iconPath = ""},
-
     {itemLevel = 279, currency = upgradeData["veteranCrests"], currencyAmount = 45, rank = 1, iconPath = "Professions-ChatIcon-Quality-Tier1"},
     {itemLevel = 282, currency = upgradeData["veteranCrests"], currencyAmount = 45, rank = 2, iconPath = "Professions-ChatIcon-Quality-Tier2"},
     {itemLevel = 285, currency = upgradeData["veteranCrests"], currencyAmount = 45, rank = 3, iconPath = "Professions-ChatIcon-Quality-Tier3"},
     {itemLevel = 289, currency = upgradeData["veteranCrests"], currencyAmount = 45, rank = 4, iconPath = "Professions-ChatIcon-Quality-Tier4"},
     {itemLevel = 292, currency = upgradeData["veteranCrests"], currencyAmount = 45, rank = 5, iconPath = "Professions-ChatIcon-Quality-Tier5"},
-
     {itemLevel = 0, currencyAmount = 0, rank = 0, iconPath = ""},
-
     {itemLevel = 292, currency = upgradeData["spark"], currencyAmount = 0, rank = 1, iconPath = "Professions-ChatIcon-Quality-Tier1"},
     {itemLevel = 295, currency = upgradeData["spark"], currencyAmount = 0, rank = 2, iconPath = "Professions-ChatIcon-Quality-Tier2"},
     {itemLevel = 298, currency = upgradeData["spark"], currencyAmount = 0, rank = 3, iconPath = "Professions-ChatIcon-Quality-Tier3"},
     {itemLevel = 302, currency = upgradeData["spark"], currencyAmount = 0, rank = 4, iconPath = "Professions-ChatIcon-Quality-Tier4"},
     {itemLevel = 305, currency = upgradeData["spark"], currencyAmount = 0, rank = 5, iconPath = "Professions-ChatIcon-Quality-Tier5"},
-
     {itemLevel = 0, currencyAmount = 0, rank = 0, iconPath = ""},
-
     {itemLevel = 305, currency = upgradeData["heroCrests"], currencyAmount = 45, rank = 1, iconPath = "Professions-ChatIcon-Quality-Tier1"},
     {itemLevel = 308, currency = upgradeData["heroCrests"], currencyAmount = 45, rank = 2, iconPath = "Professions-ChatIcon-Quality-Tier2"},
     {itemLevel = 311, currency = upgradeData["heroCrests"], currencyAmount = 45, rank = 3, iconPath = "Professions-ChatIcon-Quality-Tier3"},
     {itemLevel = 315, currency = upgradeData["heroCrests"], currencyAmount = 45, rank = 4, iconPath = "Professions-ChatIcon-Quality-Tier4"},
     {itemLevel = 318, currency = upgradeData["heroCrests"], currencyAmount = 45, rank = 5, iconPath = "Professions-ChatIcon-Quality-Tier5"},
-
     {itemLevel = 0, currencyAmount = 0, rank = 0, iconPath = ""},
-
     {itemLevel = 318, currency = upgradeData["mythCrests"], currencyAmount = 60, rank = 1, iconPath = "Professions-ChatIcon-Quality-Tier1"},
     {itemLevel = 321, currency = upgradeData["mythCrests"], currencyAmount = 60, rank = 2, iconPath = "Professions-ChatIcon-Quality-Tier2"},
     {itemLevel = 324, currency = upgradeData["mythCrests"], currencyAmount = 60, rank = 3, iconPath = "Professions-ChatIcon-Quality-Tier3"},
     {itemLevel = 328, currency = upgradeData["mythCrests"], currencyAmount = 60, rank = 4, iconPath = "Professions-ChatIcon-Quality-Tier4"},
     {itemLevel = 331, currency = upgradeData["mythCrests"], currencyAmount = 60, rank = 5, iconPath = "Professions-ChatIcon-Quality-Tier5"},
 }
-
 local itemBonusIds = {
-
     [12817] = {
         itemLevel = 266,
         rank = 2,
@@ -546,7 +514,6 @@ local itemBonusIds = {
             }
         }
     },
-
     [12825] = {
         itemLevel = 279,
         rank = 3,
@@ -745,7 +712,6 @@ local itemBonusIds = {
             }
         }
     },
-
     [12833] = {
         itemLevel = 292,
         rank = 4,
@@ -944,7 +910,6 @@ local itemBonusIds = {
             }
         }
     },
-
     [12841] = {
         itemLevel = 305,
         rank = 5,
@@ -1143,7 +1108,6 @@ local itemBonusIds = {
             }
         }
     },
-
     [12849] = {
         itemLevel = 318,
         rank = 6,
@@ -1343,38 +1307,29 @@ local itemBonusIds = {
         }
     }
 }
-
 local inventoryTypeSlotMasks = {
-
     ["INVTYPE_HEAD"] = 1048738,
     ["INVTYPE_CHEST"] = 1048738,
     ["INVTYPE_LEGS"] = 1048738,
     ["INVTYPE_ROBE"] = 1048738,
-
     ["INVTYPE_SHOULDER"] = 5448,
     ["INVTYPE_WAIST"] = 5448,
     ["INVTYPE_FEET"] = 5448,
     ["INVTYPE_HAND"] = 5448,
     ["INVTYPE_TRINKET"] = 5448,
-
     ["INVTYPE_NECK"] = 68100,
     ["INVTYPE_WRIST"] = 68100,
     ["INVTYPE_FINGER"] = 68100,
     ["INVTYPE_CLOAK"] = 68100,
-
     ["INVTYPE_HOLDABLE"] = 8404992,
     ["INVTYPE_SHIELD"] = 8404992,
-
     ["INVTYPE_WEAPON"] = 8192,
-
     ["INVTYPE_RANGED"] = 67272704,
     ["INVTYPE_2HWEAPON"] = 67272704,
     ["INVTYPE_RANGEDRIGHT"] = 67272704,
 }
-
 local inventoryTypeSlotMaskOverrides = {
     ["INVTYPE_2HWEAPON"] = 131072,
-
     ["INVTYPE_WEAPON"] = 67117056,
     ["INVTYPE_RANGEDRIGHT"] = 67117056,
 }
@@ -1418,34 +1373,29 @@ local function ParseUpgradeCost(upgradeCostData)
 
             if upgradeItem.currencyId ~= nil then
                 local currencyInfo = private.currencyInfo[upgradeItem.currencyId]
+
                 if currencyInfo == nil then
                     costLine = WHITE_FONT_COLOR:WrapTextInColorCode(BreakUpLargeNumbers(upgradeCost))
-
                     table.insert(compactCostLine, icon .. " " .. costLine)
                 else
                     local itemCount = currencyInfo.quantity;
                     local requiredColor = itemCount >= upgradeCost and GREEN_FONT_COLOR or ERROR_COLOR;
                     local heldColor = (currencyInfo.maxQuantity > 0 and currencyInfo.quantity == currencyInfo.maxQuantity) and
                     ERROR_COLOR or WHITE_FONT_COLOR
-
                     costLine = requiredColor:WrapTextInColorCode(BreakUpLargeNumbers(upgradeCost)) ..
                     " / " .. heldColor:WrapTextInColorCode(BreakUpLargeNumbers(currencyInfo.quantity))
-
                     table.insert(compactCostLine,
                         icon .. " " .. requiredColor:WrapTextInColorCode(BreakUpLargeNumbers(upgradeCost)))
                 end
             elseif upgradeItem.itemId ~= nil then
                 local itemCount = C_Item.GetItemCount(upgradeItem.itemId, true);
                 local requiredColor = itemCount >= upgradeCost and GREEN_FONT_COLOR or ERROR_COLOR;
-
                 costLine = requiredColor:WrapTextInColorCode(BreakUpLargeNumbers(upgradeCost)) ..
                 " / " .. WHITE_FONT_COLOR:WrapTextInColorCode(BreakUpLargeNumbers(itemCount))
-
                 table.insert(compactCostLine,
                     icon .. " " .. requiredColor:WrapTextInColorCode(BreakUpLargeNumbers(upgradeCost)))
             else
                 costLine = WHITE_FONT_COLOR:WrapTextInColorCode(BreakUpLargeNumbers(upgradeCost))
-
                 table.insert(compactCostLine, icon .. " " .. costLine)
             end
 
@@ -1475,8 +1425,10 @@ local function ParseUpgradeCost(upgradeCostData)
 end
 
 local function HandleCrests(tooltip, inventoryTypeSlotMask, bonusId, bonusInfo, itemLink)
+
     if not bonusId or not bonusInfo then
         private.Debug(bonusId, "or Crests bonus info table was not found");
+
         return
     end
 
@@ -1486,23 +1438,19 @@ local function HandleCrests(tooltip, inventoryTypeSlotMask, bonusId, bonusInfo, 
         Enum.ItemRedundancySlot.MainhandWeapon,
         Enum.ItemRedundancySlot.Offhand,
     };
-
     local characterHighWatermark, accountHighWatermark
-
     local highWatermarkSlot = C_ItemUpgrade.GetHighWatermarkSlotForItem(itemLink);
+
     if highWatermarkSlot then
         if tContains(WeaponSetHighWatermarkSlots, highWatermarkSlot) then
             local twoHandCharacterWatermark, twoHandAccountWatermark = C_ItemUpgrade.GetHighWatermarkForSlot(Enum.ItemRedundancySlot.Twohand)
             local oneHandCharacterWatermark, oneHandAccountWatermark = C_ItemUpgrade.GetHighWatermarkForSlot(Enum.ItemRedundancySlot.OnehandWeapon)
             local mainHandCharacterWatermark, mainHandAccountWatermark = C_ItemUpgrade.GetHighWatermarkForSlot(Enum.ItemRedundancySlot.MainhandWeapon)
             local offHandCharacterWatermark, offHandAccountWatermark = C_ItemUpgrade.GetHighWatermarkForSlot(Enum.ItemRedundancySlot.Offhand)
-
             local highestCharacterWatermarkForSet = 0
             local highestAccountWatermarkForSet = 0
-
             if twoHandCharacterWatermark > highestCharacterWatermarkForSet then highestCharacterWatermarkForSet = twoHandCharacterWatermark end
             if twoHandAccountWatermark > highestAccountWatermarkForSet then highestAccountWatermarkForSet = twoHandAccountWatermark end
-
             if oneHandCharacterWatermark > highestCharacterWatermarkForSet then highestCharacterWatermarkForSet = oneHandCharacterWatermark end
             if oneHandAccountWatermark > highestAccountWatermarkForSet then highestAccountWatermarkForSet = oneHandAccountWatermark end
 
@@ -1515,7 +1463,6 @@ local function HandleCrests(tooltip, inventoryTypeSlotMask, bonusId, bonusInfo, 
             end
 
             characterHighWatermark, accountHighWatermark = C_ItemUpgrade.GetHighWatermarkForSlot(highWatermarkSlot)
-
             private.Debug("2H Character Watermark:", twoHandCharacterWatermark)
             private.Debug("2H Account Watermark:", twoHandAccountWatermark)
             private.Debug("1H Character Watermark:", oneHandCharacterWatermark)
@@ -1538,11 +1485,8 @@ local function HandleCrests(tooltip, inventoryTypeSlotMask, bonusId, bonusInfo, 
     end
 
     local nextUpgradeCost = nil
-
     local nextUpgrade = nil
-
     local maxUpgrade = nil
-
     local totalUpgradeCosts = {
         adventurerCrests = 0,
         veteranCrests = 0,
@@ -1554,9 +1498,9 @@ local function HandleCrests(tooltip, inventoryTypeSlotMask, bonusId, bonusInfo, 
     for _, upgradeInfo in pairs(itemBonusIds) do
         if upgradeInfo.rank == bonusInfo.rank and upgradeInfo.upgradeGroup == bonusInfo.upgradeGroup and upgradeInfo.upgradeLevel > bonusInfo.upgradeLevel then
             local upgradeCosts = GetItemUpgradeCosts(inventoryTypeSlotMask, upgradeInfo);
+
             if upgradeCosts ~= nil then
                 local isCharacterDiscounted = upgradeInfo.itemLevel <= characterHighWatermark
-
                 local adventurerCrests = Round(upgradeCosts.adventurerCrests * (isCharacterDiscounted and 0 or ( 1)))
                 local veteranCrests = Round(upgradeCosts.veteranCrests * (isCharacterDiscounted and 0 or ( 1)))
                 local championCrests = Round(upgradeCosts.championCrests * (isCharacterDiscounted and 0 or ( 1)))
@@ -1565,7 +1509,6 @@ local function HandleCrests(tooltip, inventoryTypeSlotMask, bonusId, bonusInfo, 
 
                 if upgradeInfo.upgradeLevel == (bonusInfo.upgradeLevel + 1) then
                     nextUpgrade = upgradeInfo
-
                     nextUpgradeCost = {
                         adventurerCrests = adventurerCrests,
                         veteranCrests = veteranCrests,
@@ -1637,6 +1580,7 @@ local function HandleCrests(tooltip, inventoryTypeSlotMask, bonusId, bonusInfo, 
 end
 
 local function CheckCrestBonusIDs(tooltip, itemId, itemLink, currentUpgrade, maxUpgrade, bonusIds)
+
     if private.DB.profile.DisabledIntegrations.Crests then
         private.Debug("Crest upgrade integration is disabled");
 
@@ -1645,29 +1589,33 @@ local function CheckCrestBonusIDs(tooltip, itemId, itemLink, currentUpgrade, max
 
     for i = 1, #bonusIds do
         private.Debug("Checking Crest bonus IDs for", bonusIds[i]);
-
         local bonusInfo = itemBonusIds[bonusIds[i]]
+
         if bonusInfo ~= nil then
             private.Debug(bonusIds[i], "matched a Crest bonus ID");
-
             local equipLoc = select(9, C_Item.GetItemInfo(itemLink))
             private.Debug(itemLink, "has equipLoc", equipLoc);
-
             local inventoryTypeSlotMask = inventoryTypeSlotMasks[equipLoc]
+
             if not inventoryTypeSlotMask then
                 private.Debug(equipLoc, "was not found in the Crests inventory slot mask table");
+
                 return false
             end
 
             local inventoryTypeSlotMaskOverride = inventoryTypeSlotMaskOverrides[equipLoc];
+
             if inventoryTypeSlotMaskOverride then
                 local stats = C_Item.GetItemStats(itemLink)
+
                 if not stats then
                     private.Debug("Could not extract Crests item stats from", itemLink);
+
                     return false
                 end
 
                 local hasInt = (stats["ITEM_MOD_INTELLECT_SHORT"] and stats["ITEM_MOD_INTELLECT_SHORT"] > 0)
+
                 if hasInt then
                     private.Debug("Upgrade cost for has been overridden because the item has Intellect on it.");
                     inventoryTypeSlotMask = inventoryTypeSlotMaskOverride
@@ -1676,15 +1624,18 @@ local function CheckCrestBonusIDs(tooltip, itemId, itemLink, currentUpgrade, max
 
             if not bonusInfo.costs[inventoryTypeSlotMask] then
                 private.Debug(inventoryTypeSlotMask, "was not found in the Crests item extended cost lookup table");
+
                 return false
             end
 
             HandleCrests(tooltip, inventoryTypeSlotMask, i, bonusInfo, itemLink)
+
             return true
         end
     end
 
     private.Debug(itemId, "did not match a Crests bonus ID");
+
     return false;
 end
 

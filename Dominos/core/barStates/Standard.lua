@@ -1,6 +1,4 @@
--- the war within specific states
 local _, Addon = ...
-
 Addon.BarStates:LoadClass{
     ALL = {
         { 'dragonriding', macro = '[bonusbar:5]', label = GENERIC_TRAIT_FRAME_DRAGONRIDING_TITLE }

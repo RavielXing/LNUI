@@ -1,46 +1,44 @@
 local MAJOR, MINOR = "LibNameplateRegistry-1.0", 23
-
 local DEBUG = false;
 
 if not LibStub then
     error(MAJOR .. " requires LibStub");
+
     return
 end
 
 if not LibStub("CallbackHandler-1.0") then
     error(MAJOR .. " requires CallbackHandler-1.0");
+
     return;
 end
 
 if not C_Timer then
     error(MAJOR .. "." .. MINOR .. " requires WoW 7.0 (C_Timer missing)");
+
     return;
 end
 
 local _, oldMinor =  LibStub:GetLibrary(MAJOR, true);
-
 local LNR_Private;
 
 if oldMinor and oldMinor < MINOR then
     LNR_Private = LibStub(MAJOR):Quit("newer version loaded");
+
     if not LNR_Private.UpgradeHistory then
         LNR_Private.UpgradeHistory = "";
     end
+
     LNR_Private.UpgradeHistory = LNR_Private.UpgradeHistory .. oldMinor .. "-";
 end
 
 LNR_Private = LNR_Private or {};
-
 local LNR_Public, oldMinor = LibStub:NewLibrary(MAJOR, MINOR)
 if not LNR_Public then return end
-
 local LNR_ENABLED = false;
-
 LNR_Private.callbacks = LNR_Private.callbacks or LibStub("CallbackHandler-1.0"):New(LNR_Private);
 LNR_Private.Fire      = LNR_Private.callbacks.Fire;
-
 LNR_Private.mixinTargets = LNR_Private.mixinTargets or {};
-
 local Mixins = {"GetPlateName", "GetPlateReaction", "GetPlateType", "GetPlateGUID", "GetPlateByGUID", "GetPlateRegion", "EachPlateByName", "LNR_RegisterCallback", "LNR_UnregisterCallback", "LNR_UnregisterAllCallbacks" };
 
 function LNR_Public:Embed(target)
@@ -50,7 +48,6 @@ function LNR_Public:Embed(target)
     end
 
     LNR_Private.mixinTargets[target] = true;
-
 end
 
 local function Debug(level, ...)
@@ -72,35 +69,27 @@ local UnitSelectionColor    = _G.UnitSelectionColor;
 local UnitReaction          = _G.UnitReaction;
 local UnitPlayerControlled  = _G.UnitPlayerControlled;
 local InCombatLockdown      = _G.InCombatLockdown;
-
 local WorldFrame            = _G.WorldFrame;
 local C_Timer               = _G.C_Timer;
-
 local GetNamePlateForUnit   = _G.C_NamePlate.GetNamePlateForUnit
 local GetNamePlateSizes     = _G.C_NamePlate.GetNamePlateSizes
 local GetNamePlates         = _G.C_NamePlate.GetNamePlates
 local canaccessvalue        = _G.canaccessvalue or function(_) return true; end
-
 local ERROR     = 1;
 local WARNING   = 2;
 local INFO      = 3;
 local INFO2     = 4;
-
 local PlateRegistry_per_frame   =  {};
 local ActivePlates_per_frame    =  {};
 local ActivePlateFrames_per_unitToken =  {};
 local CurrentTarget             = false;
 local HasTarget                 = false;
 local _, _, _, tocversion = GetBuildInfo();
-
 local restrictionsCheckNeeded = tocversion >= 120000
-
 local Frame_Children_Cache = setmetatable({}, {__index =
 function(t, frame)
-
     t[frame] = setmetatable({}, {__index =
             function(t, childNum)
-
                 t[childNum] = (select(childNum, frame:GetChildren())) or false;
 
                 if not t[childNum] then
@@ -109,40 +98,35 @@ function(t, frame)
                 end
 
                 return  t[childNum];
-
             end
         })
 
     return t[frame];
 end
-
 });
-
 local Frame_Regions_Cache = setmetatable({}, {__index =
-
 function(t, frame)
     t[frame] = setmetatable({}, {__index =
             function(t, regionNum)
-
                 t[regionNum] = (select(regionNum, frame:GetRegions())) or false;
 
                 if not t[regionNum] then
                     t[regionNum] = nil;
                     error( "CFCache: Region" .. regionNum .. " not found.");
                 end
-                return t[regionNum];
 
+                return t[regionNum];
             end
         })
+
         return t[frame];
     end
 });
-
 local Plate_Parts_Cache = setmetatable ({}, {__index =
-
 function (t, plateFrame)
     t[plateFrame] = setmetatable({}, {__index =
         function (t, regionName)
+
             if regionName == 'name' then
                 t[regionName] =  Frame_Children_Cache[plateFrame][1].name;
             elseif regionName == 'statusBar' then
@@ -152,9 +136,11 @@ function (t, plateFrame)
             else
                 return false;
             end
+
             return t[regionName];
         end
     })
+
     return t[plateFrame];
 end
 })
@@ -175,6 +161,7 @@ function LNR_Private:GetUnitTokenFromPlate (frame)
 end
 
 function LNR_Private:IsPlateTargeted (frame)
+
     if not HasTarget then
         return false;
     end
@@ -191,32 +178,32 @@ function LNR_Private:IsPlateTargeted (frame)
 
     if UnitIsUnit(ActivePlates_per_frame[frame].unitToken, 'target') then
         CurrentTarget = frame;
+
         return true;
     else
         CurrentTarget = false;
+
         return false;
     end
-
 end
-
 do
     local FSPAT = "%s*"..((_G.FOREIGN_SERVER_LABEL:gsub("^%s", "")):gsub("[%*()]", "%%%1")).."$"
 
     function LNR_Private.RawGetPlateName (frame)
         local name = Plate_Parts_Cache[frame].name:GetText()
+
         if name then
             return (name:gsub(FSPAT,""));
         else
             Debug(WARNING, 'RawGetPlateName(): nil name for', frame:GetName());
+
             return 'nilName'..frame:GetName();
         end
     end
 end
 
 function LNR_Private.RawGetPlateType (frame)
-
     local unitToken = LNR_Private:GetUnitTokenFromPlate(frame);
-
     local reaction = UnitReaction('player', unitToken) or 3;
 
     if reaction > 4 then
@@ -231,16 +218,16 @@ function LNR_Private.RawGetPlateType (frame)
 
     return reaction, unitType;
 end
-
 do
-
     local PlateData;
 
     local function IsGUIDValid (plateFrame)
+
         if ActivePlates_per_frame[plateFrame].GUID and ActivePlates_per_frame[plateFrame].name == (UnitName(LNR_Private:GetUnitTokenFromPlate(plateFrame))) then
             return ActivePlates_per_frame[plateFrame].GUID;
         else
             ActivePlates_per_frame[plateFrame].GUID = false;
+
             return false;
         end
     end
@@ -251,6 +238,7 @@ do
         ['type'] = function (plateFrame) return select(2, LNR_Private.RawGetPlateType(plateFrame)); end,
         ['GUID'] = IsGUIDValid,
     };
+
     function LNR_Private:ValidateCache (plateFrame, entry)
         PlateData = ActivePlates_per_frame[plateFrame];
 
@@ -266,23 +254,23 @@ do
             return 0;
         else
             Debug(WARNING, 'Cache validation failed for entry', entry, 'on plate named', PlateData.name, PlateData[entry], 'V/S', (Getters[entry](plateFrame)));
+
             return 1;
         end
     end
 end
-
 do
     local namePlateFrameBase, PlateData, PlateName, PlateUnitID;
-
     local Insane = false;
-
     local dataMeta = {__index =
         function (t, k)
+
             if k == 'name' then
                 t[k] = (UnitName(t.unitToken)) or false;
 
                 if not t[k] or t[k] == 'Unknown' then
                     t[k] = nil;
+
                     return 'Unknown';
                 end
 
@@ -302,13 +290,13 @@ do
         end
 
         Insane = false;
+
         if ActivePlates_per_frame[namePlateFrameBase] then
             Insane = true;
         end
 
         PlateData = PlateRegistry_per_frame[namePlateFrameBase];
         ActivePlates_per_frame[namePlateFrameBase] = PlateData;
-
         PlateData.unitToken = namePlateUnitToken;
         PlateData.name      = UnitName(namePlateUnitToken);
         if canaccessvalue(PlateData.name) and PlateData.name == 'Unknown' then PlateData.name = nil end
@@ -320,7 +308,6 @@ do
         end
 
         LNR_Private:Fire("LNR_ON_NEW_PLATE", namePlateFrameBase, PlateData);
-
         local isNTarget = UnitExists('target') and UnitIsUnit('target', namePlateUnitToken)
 
         if canaccessvalue(isNTarget) and isNTarget then
@@ -345,13 +332,12 @@ do
         if not ActivePlates_per_frame[namePlateFrameBase] then
             Debug(ERROR, "ADDED missed", namePlateUnitToken);
             LNR_Private:FatalIncompatibilityError('Tracking: ADDED missed');
+
             return;
         end
 
         PlateData = PlateRegistry_per_frame[namePlateFrameBase];
-
         LNR_Private:Fire("LNR_ON_RECYCLE_PLATE", namePlateFrameBase, PlateData);
-
         PlateData.name      = false;
         PlateData.unitToken = false;
         PlateData.reaction, PlateData.type = false, false;
@@ -373,7 +359,6 @@ function LNR_Private:PLAYER_REGEN_ENABLED()
 end
 
 function LNR_Private:PLAYER_TARGET_CHANGED()
-
     Debug(INFO, 'Target Changed');
 
     if UnitExists('target') then
@@ -387,16 +372,15 @@ function LNR_Private:PLAYER_TARGET_CHANGED()
         CurrentTarget = false;
         HasTarget = false;
     end
-
 end
 
 local HighlightFailsReported = false;
-function LNR_Private:UPDATE_MOUSEOVER_UNIT()
 
+function LNR_Private:UPDATE_MOUSEOVER_UNIT()
     local unitName = "";
     local mouseoverNameplate, data;
-    if  GetMouseFocus and GetMouseFocus() == WorldFrame or GetMouseFoci and GetMouseFoci()[1] == WorldFrame then
 
+    if  GetMouseFocus and GetMouseFocus() == WorldFrame or GetMouseFoci and GetMouseFoci()[1] == WorldFrame then
         if UnitExists("mouseover") then
             mouseoverNameplate = GetNamePlateForUnit("mouseover");
 
@@ -418,7 +402,6 @@ function LNR_Private:UPDATE_MOUSEOVER_UNIT()
             elseif not data then
                 Debug(WARNING, 'frame reference not found in active plates:', mouseoverNameplate);
             end
-
         end
     end
 end
@@ -450,12 +433,11 @@ function LNR_Public:GetPlateByGUID (GUID)
     end
 
     return nil;
-
 end
+
 LNR_Private.GetPlateByGUID = LNR_Public.GetPlateByGUID;
 
 function LNR_Public:GetPlateRegion (plateFrame, internalRegionNormalizedName)
-
     local region = Plate_Parts_Cache[plateFrame][internalRegionNormalizedName];
 
     if region == false then
@@ -464,11 +446,11 @@ function LNR_Public:GetPlateRegion (plateFrame, internalRegionNormalizedName)
 
     return region;
 end
-
 do
     local CurrentPlate;
     local Data, Name;
     local next = _G.next;
+
     local function iter ()
         CurrentPlate, Data = next (ActivePlates_per_frame, CurrentPlate);
 
@@ -481,7 +463,6 @@ do
         else
             return iter();
         end
-
     end
 
     function LNR_Public:EachPlateByName (name)
@@ -511,8 +492,8 @@ end
 LNR_Private.EventFrame = LNR_Private.EventFrame or CreateFrame("Frame");
 LNR_Private.EventFrame:Hide();
 LNR_Private.EventFrame:SetScript("OnEvent", LNR_Private.OnEvent);
-
 local TimerDivisor = 0
+
 function LNR_Private.Ticker()
 
     if not LNR_ENABLED then
@@ -520,33 +501,29 @@ function LNR_Private.Ticker()
     end
 
     TimerDivisor = TimerDivisor % 101 + 1;
-
     C_Timer.After(0.1, LNR_Private.Ticker);
-
 end
 
 LNR_Private.UsedCallBacks = LNR_Private.UsedCallBacks or 0;
-function LNR_Private.callbacks:OnUsed(target, eventname)
 
+function LNR_Private.callbacks:OnUsed(target, eventname)
     LNR_Private.UsedCallBacks = LNR_Private.UsedCallBacks + 1;
 
     if LNR_Private.UsedCallBacks == 1 then
         LNR_Private:Enable();
     end
-
 end
 
 function LNR_Private.callbacks:OnUnused(target, eventname)
-
     LNR_Private.UsedCallBacks = LNR_Private.UsedCallBacks - 1;
 
     if LNR_Private.UsedCallBacks == 0 then
         LNR_Private:Disable();
     end
-
 end
 
 function LNR_Private:Enable()
+
     if InCombatLockdown() then
         Debug(WARNING, ":Enable(), InCombatLockdown, will retry later...");
         self.EventFrame:RegisterEvent("PLAYER_REGEN_ENABLED");
@@ -556,18 +533,17 @@ function LNR_Private:Enable()
 
     Debug(INFO, "Enable", LNR_ENABLED, debugstack(1,2,0));
     LNR_ENABLED = true;
-
     Debug(INFO, "Registrering events...");
     self.EventFrame:RegisterEvent("PLAYER_TARGET_CHANGED");
     self.EventFrame:RegisterEvent("NAME_PLATE_UNIT_ADDED");
     self.EventFrame:RegisterEvent("NAME_PLATE_UNIT_REMOVED");
     self.EventFrame:RegisterEvent("UPDATE_MOUSEOVER_UNIT");
     Debug(INFO2, "done.");
-
     LNR_Private.EventFrame:Show();
     Debug(INFO, "EventFrameShown!");
 
     local function findPlateUnitToken(plate, tokenID)
+
         if GetNamePlateForUnit("nameplate"..tokenID) == plate then
             return "nameplate"..tokenID
         end
@@ -580,8 +556,8 @@ function LNR_Private:Enable()
     end
 
     Debug(INFO, "Looking for shown nameplates...");
-    for _, PlateFrame in pairs(GetNamePlates()) do
 
+    for _, PlateFrame in pairs(GetNamePlates()) do
         if not PlateFrame:IsShown() then
             Debug(ERROR, 'GetNamePlates returns unshown nameplates!?!');
         end
@@ -592,16 +568,14 @@ function LNR_Private:Enable()
             Debug(INFO, 'START ADDED ', findPlateUnitToken(PlateFrame, 1));
         end
     end
-    Debug(INFO2, "LFSN done.");
 
+    Debug(INFO2, "LFSN done.");
     self:PLAYER_TARGET_CHANGED();
     Debug(INFO2, "Enable END");
-
 end
 
 function LNR_Private:Disable()
     Debug(INFO2, "Disable", debugstack(1,2,0));
-
     LNR_Private.EventFrame:Hide();
 
     for unitToken, frame in pairs(ActivePlateFrames_per_unitToken) do
@@ -609,7 +583,6 @@ function LNR_Private:Disable()
     end
 
     self.EventFrame:UnregisterAllEvents();
-
     LNR_ENABLED = false;
 end
 
@@ -618,24 +591,18 @@ function LNR_Public:GetUpgradeHistory()
 end
 
 function LNR_Public:Quit(reason)
-
     Debug(WARNING, "Quit called", debugstack(1,2,0));
-
     LNR_Private:Disable();
-
     LNR_Private.EventFrame:SetScript("OnEvent", nil);
-
     twipe(Frame_Children_Cache);  Frame_Children_Cache = nil;
     twipe(Frame_Regions_Cache);   Frame_Regions_Cache  = nil;
     twipe(Plate_Parts_Cache);     Plate_Parts_Cache    = nil;
-
     twipe(PlateRegistry_per_frame);         PlateRegistry_per_frame = nil;
     twipe(ActivePlates_per_frame);          ActivePlates_per_frame  = {};
     twipe(ActivePlateFrames_per_unitToken); ActivePlateFrames_per_unitToken  = {};
     CurrentTarget             = nil;
     HasTarget                 = nil;
     TimerDivisor              = nil;
-
     Debug = nil;
     LNR_Public.Quit = function()end;
     LNR_Private.Quit    = LNR_Public.Quit;
@@ -643,13 +610,12 @@ function LNR_Public:Quit(reason)
     LNR_Private.Disable = LNR_Public.Quit;
 
     return LNR_Private;
-
 end
+
 LNR_Private.Quit = LNR_Public.Quit;
 
 function LNR_Private:FatalIncompatibilityError(icompatibilityType)
     LNR_ENABLED = false;
-
     C_Timer.After(0.5, function()
         LNR_Private:Fire("LNR_ERROR_FATAL_INCOMPATIBILITY", icompatibilityType);
         LNR_Private:Quit("Fatal error: "..icompatibilityType);

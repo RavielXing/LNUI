@@ -1,11 +1,8 @@
 if not ExtraActionBarFrame then return end
-
 local AddonName, Addon = ...
 local L = LibStub("AceLocale-3.0"):GetLocale(AddonName)
 local THEME_GROUP = 'Extra Bar'
-
 local bar
-
 local ExtraAbilityBar = Addon:CreateClass('Frame', Addon.Frame)
 
 function ExtraAbilityBar:New()
@@ -36,7 +33,6 @@ end)
 function ExtraAbilityBar:Layout()
     local w, h = 256, 120
     local pW, pH = self:GetPadding()
-
     self:SetSize(w + pW, h + pH)
 end
 
@@ -51,7 +47,6 @@ end
 
 function ExtraAbilityBar:UpdateShowBlizzardTexture()
     local show = self:ShowingBlizzardTexture()
-
     ExtraActionBarFrame.button.style:SetShown(show)
 
     if ZoneAbilityFrame then
@@ -91,7 +86,6 @@ ExtraAbilityBar.contextMenu = Addon.Frame.contextMenu:Extend{
         }
     }
 }
-
 local ExtraAbilityBarModule = Addon:NewModule('ExtraAbilityBar')
 
 function ExtraAbilityBarModule:Load()
@@ -99,6 +93,7 @@ function ExtraAbilityBarModule:Load()
 end
 
 function ExtraAbilityBarModule:Unload()
+
     if bar then
         bar:Free()
         bar = nil
@@ -107,16 +102,12 @@ end
 
 function ExtraAbilityBarModule:OnFirstLoad()
     self:ApplyTitanPanelWorkarounds()
-
-    -- the buttons don't exist until an ability shows up
     Addon:GetModule('ButtonThemer'):CreateGroup(THEME_GROUP)
-
-    -- it can block the UI from being interactive
     ExtraActionBarFrame:EnableMouse(false)
 
-    -- leaving quick keybind mode shows the style texture again
     if ExtraActionBar_CancelForceShow then
         hooksecurefunc('ExtraActionBar_CancelForceShow', function()
+
             if bar then
                 bar:UpdateShowBlizzardTexture()
             end
@@ -126,7 +117,6 @@ function ExtraAbilityBarModule:OnFirstLoad()
     if ExtraAbilityContainer then
         self:ClaimExtraAbilityContainer()
     else
-        -- cata and wrath have no container
         ExtraActionBarFrame.ignoreFramePositionManager = true
     end
 
@@ -137,17 +127,15 @@ end
 
 function ExtraAbilityBarModule:ClaimExtraAbilityContainer()
     ExtraAbilityContainer.ignoreFramePositionManager = true
-
-    -- turning theming off is handled by UpdateShowBlizzardTexture
     hooksecurefunc(ExtraAbilityContainer, 'AddFrame', function()
+
         if bar and not bar:ShowingBlizzardTexture() then
             bar:ThemeBar(true)
         end
     end)
 
-    -- edit mode clears the flag and re-lists the container whenever a layout
-    -- is applied
     hooksecurefunc(ExtraAbilityContainer, 'ApplySystemAnchor', function(frame)
+
         if bar then
             bar:AttachChild(frame)
         end
@@ -155,9 +143,10 @@ function ExtraAbilityBarModule:ClaimExtraAbilityContainer()
 end
 
 function ExtraAbilityBarModule:ClaimZoneAbilityFrame()
-    -- its buttons are created after AddFrame
+
     if ZoneAbilityFrame.UpdateDisplayedZoneAbilities then
         hooksecurefunc(ZoneAbilityFrame, 'UpdateDisplayedZoneAbilities', function()
+
             if bar and not bar:ShowingBlizzardTexture() then
                 bar:ThemeBar(true)
             end
@@ -165,7 +154,6 @@ function ExtraAbilityBarModule:ClaimZoneAbilityFrame()
     end
 end
 
--- titan panel moves these frames unless told another addon is positioning them
 function ExtraAbilityBarModule:ApplyTitanPanelWorkarounds()
     local adjust = TitanMovable_AddonAdjust
     if not adjust then return end

@@ -1,9 +1,6 @@
-
 local _G = _G
 local L = CanIMogIt.L
-
 local CREATE_DATABASE_TEXT = L["Can I Mog It? Important Message: Please log into all of your characters to compile complete transmog appearance data."]
-
 StaticPopupDialogs["CANIMOGIT_NEW_DATABASE"] = {
     text = CREATE_DATABASE_TEXT,
     button1 = L["Okay, I'll go log onto all of my toons!"],
@@ -12,7 +9,6 @@ StaticPopupDialogs["CANIMOGIT_NEW_DATABASE"] = {
     hideOnEscape = true,
     preferredIndex = 3,
 }
-
 local DATABASE_MIGRATION = "Can I Mog It?" .. "\n\n" .. L["We need to update our database. This may freeze the game for a few seconds."]
 
 function CanIMogIt.CreateMigrationPopup(dialogName, onAcceptFunc)
@@ -30,7 +26,6 @@ function CanIMogIt.CreateMigrationPopup(dialogName, onAcceptFunc)
 end
 
 CanIMogIt_OptionsVersion = "28"
-
 CanIMogItOptions_Defaults = {
     ["options"] = {
         ["version"] = CanIMogIt_OptionsVersion,
@@ -52,7 +47,6 @@ CanIMogItOptions_Defaults = {
         ["showDecorItems"] = true,
     },
 }
-
 local basic_options = {
     {
         type = "label",
@@ -113,7 +107,6 @@ local basic_options = {
         description = L["Move the icon to a different location on all frames."],
     },
 }
-
 local toggle_options = {
     {
         type = "label",
@@ -157,7 +150,6 @@ local toggle_options = {
         description = L["Show tooltips and overlays on Decor Items (otherwise, shows as not transmoggable)."],
     },
 }
-
 local options_ui = {
     type = "box",
     direction = "horizontal",
@@ -181,13 +173,11 @@ local options_ui = {
         }
     },
 }
-
 CanIMogIt.frame = CreateFrame("Frame", "CanIMogItOptionsFrame", InterfaceOptionsFramePanelContainer);
 CanIMogIt.frame.name = "Can I Mog It?";
 local category = Settings.RegisterCanvasLayoutCategory(CanIMogIt.frame, CanIMogIt.frame.name)
 CanIMogIt.settingsCategory = category
 Settings.RegisterAddOnCategory(category)
-
 local changesSavedStack = {}
 
 local function changesSavedText()
@@ -195,9 +185,7 @@ local function changesSavedText()
     local text = frame:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
     text:SetJustifyH("RIGHT")
     text:SetText(CanIMogIt.YELLOW .. L["Changes saved!"])
-
     text:SetAllPoints()
-
     frame:SetPoint("BOTTOMRIGHT", -20, 0)
     frame:SetSize(200, 20)
     frame:SetShown(false)
@@ -206,6 +194,7 @@ end
 
 local function hideChangesSaved()
     table.remove(changesSavedStack, #changesSavedStack)
+
     if #changesSavedStack == 0 then
         CanIMogIt.frame.changesSavedText:SetShown(false)
     end
@@ -220,10 +209,10 @@ end
 local function DrawCheckbox(parent, element)
     local checkbox = CreateFrame("CheckButton", "CanIMogItCheckbox_" .. element.var,
             parent, "InterfaceOptionsCheckButtonTemplate")
-
     checkbox.GetValue = function(self)
         return CanIMogItOptions[element.var]
     end
+
     checkbox.SetValue = function(self, value)
         CanIMogItOptions[element.var] = value
     end
@@ -238,21 +227,22 @@ local function DrawCheckbox(parent, element)
     end)
 
     checkbox:SetChecked(checkbox:GetValue())
-
     checkbox.label = _G[checkbox:GetName() .. "Text"]
+
     if checkbox.label then
         checkbox.label:SetText(element.label or "")
     end
 
     checkbox.tooltipText = element.label or ""
     checkbox.tooltipRequirement = element.description or ""
-
     checkbox:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         GameTooltip:SetText(self.tooltipText, 1, 1, 1)
+
         if self.tooltipRequirement and self.tooltipRequirement ~= "" then
             GameTooltip:AddLine(self.tooltipRequirement, 1, 1, 0, true)
         end
+
         GameTooltip:Show()
     end)
 
@@ -261,7 +251,6 @@ local function DrawCheckbox(parent, element)
     end)
 
     element._frame = checkbox
-
     CanIMogIt.frame[element.var] = checkbox
 
     return checkbox
@@ -273,13 +262,14 @@ local function DrawLabel(parent, element)
     label:SetJustifyH("LEFT")
 
     if element.size then
-
         local fontPath = "GameFontHighlight"
+
         if element.size < 12 then
             fontPath = "GameFontHighlightSmall"
         elseif element.size > 14 then
             fontPath = "GameFontHighlightLarge"
         end
+
         label:SetFontObject(fontPath)
     end
 
@@ -296,7 +286,6 @@ local function DrawLabel(parent, element)
 end
 
 local function DrawSlider(parent, element)
-
     print("DrawSlider not yet implemented for: " .. (element.label or "unnamed slider"))
 end
 
@@ -305,29 +294,23 @@ local function DrawRadioGrid(parent, element)
     local frameName = "CanIMogItRadioGrid_" .. variableName
     local frame = CreateFrame("Frame", frameName, parent)
     frame:SetSize(600, 95)
-
     local textureFrame = CreateFrame("Frame", frameName .. "_Texture", frame)
     textureFrame:SetSize(58, 58)
     local texture = textureFrame:CreateTexture("CanIMogItRadioTexture", "BACKGROUND")
     texture:SetTexture("Interface/ICONS/INV_Sword_1H_AllianceToy_A_01.blp")
     texture:SetAllPoints()
     texture:SetVertexColor(0.5, 0.5, 0.5)
-
     local reloadButton = CreateFrame("Button", frameName .. "_ReloadButton", frame, "UIPanelButtonTemplate")
     reloadButton:SetText(L["Reload to apply"])
     reloadButton:SetSize(120, 25)
     reloadButton:SetEnabled(false)
     reloadButton:SetScript("OnClick", function() ReloadUI() end)
-
     local title = frame:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
     title:SetText(L["Icon Location"])
-
     local text = frame:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
     text:SetText(L["Does not affect Quests or Adventure Journal."])
-
     local text2 = frame:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
     text2:SetText(L["Default"] .. ": " .. L["Top Right"])
-
     local radioTopLeft = CreateFrame("CheckButton", frameName .. "_TopLeft", frame, "UIRadioButtonTemplate")
     local radioTop = CreateFrame("CheckButton", frameName .. "_Top", frame, "UIRadioButtonTemplate")
     local radioTopRight = CreateFrame("CheckButton", frameName .. "_TopRight", frame, "UIRadioButtonTemplate")
@@ -337,7 +320,6 @@ local function DrawRadioGrid(parent, element)
     local radioBottomLeft = CreateFrame("CheckButton", frameName .. "_BottomLeft", frame, "UIRadioButtonTemplate")
     local radioBottom = CreateFrame("CheckButton", frameName .. "_Bottom", frame, "UIRadioButtonTemplate")
     local radioBottomRight = CreateFrame("CheckButton", frameName .. "_BottomRight", frame, "UIRadioButtonTemplate")
-
     radioTopLeft:SetChecked(CanIMogItOptions[variableName] == "TOPLEFT")
     radioTop:SetChecked(CanIMogItOptions[variableName] == "TOP")
     radioTopRight:SetChecked(CanIMogItOptions[variableName] == "TOPRIGHT")
@@ -347,7 +329,6 @@ local function DrawRadioGrid(parent, element)
     radioBottomLeft:SetChecked(CanIMogItOptions[variableName] == "BOTTOMLEFT")
     radioBottom:SetChecked(CanIMogItOptions[variableName] == "BOTTOM")
     radioBottomRight:SetChecked(CanIMogItOptions[variableName] == "BOTTOMRIGHT")
-
     local allRadios = {
         radioTopLeft, radioTop, radioTopRight,
         radioLeft, radioCenter, radioRight,
@@ -355,6 +336,7 @@ local function DrawRadioGrid(parent, element)
     }
 
     local function createOnRadioClicked(location)
+
         local function onRadioClicked(self)
             PlaySound(PlaySoundKitID and "igMainMenuOptionCheckBoxOn" or SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
             CanIMogItOptions[variableName] = location
@@ -364,10 +346,12 @@ local function DrawRadioGrid(parent, element)
                     radio:SetChecked(false)
                 end
             end
+
             self:SetChecked(true)
             reloadButton:SetEnabled(true)
             showChangesSaved()
         end
+
         return onRadioClicked
     end
 
@@ -380,7 +364,6 @@ local function DrawRadioGrid(parent, element)
     radioBottomLeft:SetScript("OnClick", createOnRadioClicked("BOTTOMLEFT"))
     radioBottom:SetScript("OnClick", createOnRadioClicked("BOTTOM"))
     radioBottomRight:SetScript("OnClick", createOnRadioClicked("BOTTOMRIGHT"))
-
     title:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, -5)
     radioTopLeft:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -5)
     radioTop:SetPoint("TOPLEFT", radioTopLeft, "TOPRIGHT", 5, 0)
@@ -391,14 +374,11 @@ local function DrawRadioGrid(parent, element)
     radioBottomLeft:SetPoint("TOPLEFT", radioLeft, "BOTTOMLEFT", 0, -5)
     radioBottom:SetPoint("TOPLEFT", radioBottomLeft, "TOPRIGHT", 5, 0)
     radioBottomRight:SetPoint("TOPLEFT", radioBottom, "TOPRIGHT", 5, 0)
-
     text:SetPoint("TOPLEFT", radioTopRight, "TOPRIGHT", 14, -3)
     text2:SetPoint("TOPLEFT", text, "BOTTOMLEFT", 0, -3)
     reloadButton:SetPoint("TOPLEFT", text2, "BOTTOMLEFT", 4, -8)
     textureFrame:SetPoint("TOPLEFT", radioTopLeft, "TOPLEFT")
-
     element._frame = frame
-
     CanIMogIt.frame[element.var] = frame
 
     return frame
@@ -417,28 +397,23 @@ function DrawBox(parent, element)
     end
 
     if element.outline then
-
         local borderColor = {r = 0.5, g = 0.5, b = 0.5, a = 1}
         local borderWidth = 1
-
         local topBorder = box:CreateTexture(nil, "BACKGROUND")
         topBorder:SetColorTexture(borderColor.r, borderColor.g, borderColor.b, borderColor.a)
         topBorder:SetPoint("TOPLEFT", box, "TOPLEFT", 0, 0)
         topBorder:SetPoint("TOPRIGHT", box, "TOPRIGHT", 0, 0)
         topBorder:SetHeight(borderWidth)
-
         local bottomBorder = box:CreateTexture(nil, "BACKGROUND")
         bottomBorder:SetColorTexture(borderColor.r, borderColor.g, borderColor.b, borderColor.a)
         bottomBorder:SetPoint("BOTTOMLEFT", box, "BOTTOMLEFT", 0, 0)
         bottomBorder:SetPoint("BOTTOMRIGHT", box, "BOTTOMRIGHT", 0, 0)
         bottomBorder:SetHeight(borderWidth)
-
         local leftBorder = box:CreateTexture(nil, "BACKGROUND")
         leftBorder:SetColorTexture(borderColor.r, borderColor.g, borderColor.b, borderColor.a)
         leftBorder:SetPoint("TOPLEFT", box, "TOPLEFT", 0, 0)
         leftBorder:SetPoint("BOTTOMLEFT", box, "BOTTOMLEFT", 0, 0)
         leftBorder:SetWidth(borderWidth)
-
         local rightBorder = box:CreateTexture(nil, "BACKGROUND")
         rightBorder:SetColorTexture(borderColor.r, borderColor.g, borderColor.b, borderColor.a)
         rightBorder:SetPoint("TOPRIGHT", box, "TOPRIGHT", 0, 0)
@@ -455,8 +430,8 @@ function DrawBox(parent, element)
     for _, childElement in ipairs(element.children or {}) do
         childElement._parent = box
         childElement._previousSibling = lastChild
-
         local childFrame = DrawElement(box, childElement)
+
         if childFrame then
             if direction == "horizontal" then
                 if lastChild and lastChild._frame then
@@ -471,8 +446,10 @@ function DrawBox(parent, element)
                     childFrame:SetPoint("TOPLEFT", box, "TOPLEFT", x + buffer, y - buffer)
                 end
             end
+
             childElement._frame = childFrame
         end
+
         lastChild = childElement
     end
 
@@ -480,6 +457,7 @@ function DrawBox(parent, element)
 end
 
 function DrawElement(parent, element)
+
     if element.type == "box" then
         return DrawBox(parent, element)
     elseif element.type == "checkbox" then
@@ -494,7 +472,6 @@ function DrawElement(parent, element)
 end
 
 local function createOptionsMenu()
-
     DrawElement(CanIMogIt.frame, options_ui)
     changesSavedText()
 end
@@ -506,7 +483,6 @@ function CanIMogIt.MarkAsInitialized()
 end
 
 function CanIMogIt.frame.Init()
-
     if initializedFlag then return end
 
     if (not CanIMogItOptions) then
@@ -516,20 +492,22 @@ function CanIMogIt.frame.Init()
 
     if (CanIMogItOptions["version"] < CanIMogIt_OptionsVersion) then
         local CanIMogItOptions_temp = CanIMogItOptions_Defaults.options;
+
         for k,v in pairs(CanIMogItOptions) do
             if (CanIMogItOptions_Defaults.options[k]) then
                 CanIMogItOptions_temp[k] = v;
             end
         end
+
         CanIMogItOptions_temp["version"] = CanIMogIt_OptionsVersion;
         CanIMogItOptions = CanIMogItOptions_temp;
     end
+
     createOptionsMenu()
     CanIMogIt.MarkAsInitialized()
 end
 
 C_Timer.After(2, function() CanIMogIt.frame.Init() end)
-
 CanIMogIt:RegisterChatCommand("cimi", "SlashCommands")
 CanIMogIt:RegisterChatCommand("canimogit", "SlashCommands")
 

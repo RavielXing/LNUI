@@ -3,14 +3,11 @@ local API = addon.API;
 local L = addon.L;
 local LandingPageUtil = addon.LandingPageUtil;
 local CallbackRegistry = addon.CallbackRegistry;
-
 local MainFrame;
-
 local Def = {
 	TabButtonHeight = 32,
 	TabButtonTextOffset = 10,
 };
-
 local CreateTabButton;
 do
 	local TabButtonMixin = {};
@@ -23,15 +20,18 @@ do
 
 	function TabButtonMixin:OnEnter()
 		self.Name:SetAlpha(1);
+
 		if not self.selected then
 			self.Name:SetTextColor(1, 1, 1);
 		end
 
 		if self.notificationGetter then
 			local tooltipLines = self.notificationGetter(true);
+
 			if tooltipLines and type(tooltipLines) == "table" then
 				local tooltip = GameTooltip;
 				tooltip:SetOwner(self, "ANCHOR_RIGHT", -8, -4);
+
 				for i, line in ipairs(tooltipLines) do
 					if i == 1 then
 						tooltip:SetText(line, 1, 1, 1, 1, true);
@@ -39,6 +39,7 @@ do
 						tooltip:AddLine(line, 1, 0.82, 0, true);
 					end
 				end
+
 				tooltip:Show();
 			end
 		end
@@ -52,6 +53,7 @@ do
 
 	function TabButtonMixin:SetSelected(state)
 		self.selected = state;
+
 		if state then
 			self.Name:SetTextColor(1, 1, 1);
 		else
@@ -70,14 +72,17 @@ do
 	function TabButtonMixin:SetName(name)
 		self.Name:SetText(name);
 		local width = self.Name:GetWrappedWidth() + 2 * Def.TabButtonTextOffset;
+
 		if width < Def.TabButtonHeight then
 			self.leftOffset = 0.5 * (Def.TabButtonHeight - width);
 			width = Def.TabButtonHeight;
 		else
 			self.leftOffset = Def.TabButtonTextOffset;
 		end
+
 		self.Name:SetPoint("LEFT", self, "LEFT", self.leftOffset, 0);
 		self:SetWidth(width);
+
 		return width
 	end
 
@@ -86,12 +91,15 @@ do
 	end
 
 	function TabButtonMixin:UpdateNotification()
+
 		if self.notificationGetter then
 			if self.notificationGetter() then
 				self:ShowGreenDot(true);
+
 				return
 			end
 		end
+
 		self:ShowGreenDot(false);
 	end
 
@@ -104,11 +112,9 @@ do
 		button:SetScript("OnMouseDown", button.OnMouseDown);
 		button:SetScript("OnMouseUp", button.OnMouseUp);
 		button:SetSize(Def.TabButtonHeight, Def.TabButtonHeight);
-
 		button.Name = button:CreateFontString(nil, "OVERLAY", "PlumberFont_16");
 		button.Name:SetPoint("LEFT", button, "LEFT", Def.TabButtonTextOffset, 0);
 		button.Name:SetAlpha(0.9);
-
 		button.GreenDot = button:CreateTexture(nil, "OVERLAY");
 		button.GreenDot:SetSize(16, 16);
 		button.GreenDot:SetPoint("CENTER", button.Name, "TOPRIGHT", 4, 2);
@@ -125,7 +131,6 @@ do
 	local ExpansionSelectButtonMixin = {};
 
 	function ExpansionSelectButtonMixin:OnClick()
-
 		LandingPageUtil.PlayUISound("SwitchTab");
 		LandingPageUtil.SwitchExpansion();
 	end
@@ -161,15 +166,18 @@ do
 		local names = LandingPageUtil.GetAllExpansionNames();
 		local extraWidth = Def.TabButtonTextOffset + 18;
 		local minWidth = 2*Def.TabButtonHeight;
+
 		for _, name in ipairs(names) do
 			if name then
 				self.Name:SetText(name);
 				local width = math.floor(math.max(self.Name:GetWrappedWidth() + extraWidth, Def.TabButtonHeight));
+
 				if width > minWidth then
 					minWidth = width;
 				end
 			end
 		end
+
 		self:SetWidth(minWidth);
 		self.Name:SetText(nil);
 	end
@@ -185,18 +193,14 @@ do
 		button:SetScript("OnShow", button.OnShow);
 		button:SetSize(Def.TabButtonHeight, Def.TabButtonHeight);
 		button:SetAlpha(0.9);
-
 		button.Name = button:CreateFontString(nil, "OVERLAY", "GameFontNormal");
 		button.Name:SetPoint("RIGHT", button, "RIGHT", -Def.TabButtonTextOffset, 0);
-
 		button.Arrow = button:CreateTexture(nil, "OVERLAY");
 		button.Arrow:SetSize(18, 18);
 		button.Arrow:SetPoint("RIGHT", button.Name, "LEFT", 0, 0);
 		button.Arrow:SetTexture("Interface/AddOns/Plumber/Art/ExpansionLandingPage/ChecklistButton.tga", nil, nil, "TRILINEAR");
 		button.Arrow:SetTexCoord(0, 48/512, 208/512, 256/512);
-
 		button:AdjustToMaxTextWidth();
-
 		CallbackRegistry:Register("LandingPage.ExpansionChanged", function(expansionID)
 			button:Refresh();
 		end);
@@ -204,7 +208,6 @@ do
 		return button
 	end
 end
-
 do
 	PlumberExpansionLandingPageMixin = {};
 
@@ -212,17 +215,12 @@ do
 		self.OnLoad = nil;
 		self:SetScript("OnLoad", nil);
 		PlumberExpansionLandingPageMixin.OnLoad = nil;
-
 		MainFrame = self;
-
 		local NineSlice;
-
 		NineSlice = LandingPageUtil.CreateExpansionThemeFrame(self.LeftSection, 10);
 		self.LeftSection.NineSlice = NineSlice;
-
 		NineSlice = LandingPageUtil.CreateExpansionThemeFrame(self.RightSection, 10);
 		self.RightSection.NineSlice = NineSlice;
-
 		NineSlice:ShowCloseButton(true);
 		NineSlice:SetCloseButtonOwner(self);
 
@@ -230,22 +228,19 @@ do
 			NineSlice.Background:SetAtlas("thewarwithin-landingpage-background", false);
 			local a = 0.25;
 			NineSlice.Background:SetVertexColor(a, a, a);
-
 		end
 
 		local Divider = LandingPageUtil.CreateMajorDivider(self.RightSection.Header);
 		Divider:SetPoint("LEFT", self.RightSection.Header, "BOTTOMLEFT", 32, 0);
 		Divider:SetPoint("RIGHT", self.RightSection.Header, "BOTTOMRIGHT", -32, 0);
-
 		table.insert(UISpecialFrames, self:GetName());
-
 		self:SetScript("OnShow", self.OnShow);
 		self:SetScript("OnHide", self.OnHide);
-
 		CallbackRegistry:Register("LandingPage.UpdateNotification", self.UpdateNotification, self);
 	end
 
 	function PlumberExpansionLandingPageMixin:OnShow()
+
 		if self.InitLeftSection then
 			self:InitLeftSection();
 		end
@@ -263,6 +258,7 @@ do
 
 		self:UpdateTabs();
 		LandingPageUtil.PlayUISound("LandingPageOpen");
+
 		if not self:IsUserPlaced() then
 			self:ResetPosition();
 		end
@@ -282,24 +278,22 @@ do
 
 	function PlumberExpansionLandingPageMixin:InitTabButtons()
 		self.InitTabButtons = nil;
-
 		local buttonContainer = self.RightSection.Header;
-
 		self:UpdateTabButtons();
 
 		local function Header_OnMouseWheel(_, delta)
-
 			LandingPageUtil.SelectTabByDelta(-delta);
 			self:UpdateTabs();
 		end
-		buttonContainer:SetScript("OnMouseWheel", Header_OnMouseWheel);
 
+		buttonContainer:SetScript("OnMouseWheel", Header_OnMouseWheel);
 		local ExpansionSelectButton = CreateExpansionSelectButton(buttonContainer);
 		ExpansionSelectButton:SetPoint("RIGHT", buttonContainer, "RIGHT", -48, -12);
 		ExpansionSelectButton:Refresh();
 	end
 
 	function PlumberExpansionLandingPageMixin:UpdateTabButtons()
+
 		if not self.TabButtons then
 			self.TabButtons = {};
 		end
@@ -315,10 +309,12 @@ do
 
 		for i, tabInfo in LandingPageUtil.EnumerateValidTabInfo() do
 			local button = self.TabButtons[i];
+
 			if not button then
 				button = CreateTabButton(buttonContainer);
 				self.TabButtons[i] = button;
 			end
+
 			button.tabKey = tabInfo.key;
 			button.notificationGetter = tabInfo.notificationGetter;
 			buttonWidth = API.Round(button:SetName(tabInfo.name));
@@ -329,6 +325,7 @@ do
 		end
 
 		local selectedTabKey = LandingPageUtil.GetSelectedTabKey();
+
 		for _, button in ipairs(self.TabButtons) do
 			if button:IsShown() then
 				button:SetSelected(button.tabKey == selectedTabKey);
@@ -338,12 +335,14 @@ do
 	end
 
 	function PlumberExpansionLandingPageMixin:RequestUpdateTabButtons()
+
 		if self:IsVisible() then
 			self:UpdateTabButtons();
 		end
 	end
 
 	function PlumberExpansionLandingPageMixin:UpdateNotification(tabKey)
+
 		if tabKey then
 			for _, button in ipairs(self.TabButtons) do
 				if button.tabKey == tabKey then
@@ -357,7 +356,6 @@ do
 
 	function PlumberExpansionLandingPageMixin:UpdateTabs()
 		self:UpdateTabButtons();
-
 		local selectedTabKey = LandingPageUtil.GetSelectedTabKey();
 		local tabContainer = self.RightSection.TabContainer;
 
@@ -365,10 +363,12 @@ do
 			if tabInfo.key == selectedTabKey then
 				if not tabInfo.frame then
 					local f = LandingPageUtil.AcquireTabFrame(tabContainer, i);
+
 					if f.OnShow then
 						f:OnShow();
 					end
 				end
+
 				break
 			end
 		end
@@ -376,15 +376,12 @@ do
 
 	function PlumberExpansionLandingPageMixin:InitLeftSection()
 		self.InitLeftSection = nil;
-
 		local categories = {
 			{name = L["Great Vault"], frameGetter = LandingPageUtil.CreateGreatVaultFrame, validate = API.IsGreatVaultFeatureAvailable},
 			{name = L["Item Upgrade"], frameGetter = LandingPageUtil.CreateItemUpgradeFrame},
 			{name = L["Resources"], frameGetter = LandingPageUtil.CreateResourceList},
 		};
-
 		local numCategories = #categories;
-
 		local offsetY = 16;
 		local relativeTo = self.LeftSection;
 		local container = self.LeftSection.DefaultFrame;
@@ -404,15 +401,19 @@ do
 					frame.listCategoryButton = categoryButton;
 					frame:SetPoint("TOP", relativeTo, "TOP", 0, -offsetY);
 					offsetY = offsetY + height;
+
 					if k == numCategories then
 						frame:SetPoint("BOTTOM", relativeTo, "BOTTOM", 0, 16);
 					end
+
 					if frame.OnLoad then
 						frame:OnLoad();
 					end
+
 					if frame.OnShow and frame:IsVisible() then
 						frame:OnShow();
 					end
+
 					categoryButton:SetOnEnterFunc(categoryOnEnterFunc);
 
 					if menuInfoGetter then
@@ -433,6 +434,7 @@ do
 	end
 
 	function PlumberExpansionLandingPageMixin:DimBackground(state)
+
 		if addon.IS_MISTS then
 			self.LeftSection.NineSlice.Background:SetAlpha(0.8);
 			self.RightSection.NineSlice.Background:SetAlpha(0.8);
@@ -440,8 +442,8 @@ do
 
 			return
 		end
-		local a = state and 0.25 or 0.4;
 
+		local a = state and 0.25 or 0.4;
 		self.RightSection.NineSlice.Background:SetVertexColor(a, a, a);
 	end
 
@@ -451,6 +453,7 @@ do
 
 	function PlumberExpansionLandingPageMixin:ResetPosition()
 		self:ClearAllPoints();
+
 		if addon.IS_MISTS then
 			self:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 16, -116);
 		else
@@ -473,7 +476,6 @@ do
 			self.TransparencyListener = f;
 			f:Hide();
 			f.t = 0;
-
 			f:SetScript("OnShow", function()
 				API.RegisterFrameForEvents(f, events);
 			end);
@@ -484,19 +486,23 @@ do
 
 			f:SetScript("OnEvent", function(_, event, ...)
 				local alpha;
+
 				if IsMouselooking() or IsPlayerMoving() then
 					alpha = 0.2;
 				else
 					alpha = 0.8;
 				end
+
 				self.RightSection.NineSlice.Background:SetAlpha(alpha);
 			end);
 
 			f:SetScript("OnUpdate", function(_, elapsed)
 				f.t = f.t + elapsed;
+
 				if f.t > 0.25 then
 					f.t = 0;
 					f._isMouseOver = self:IsMouseOver();
+
 					if f.isMouseOver ~= f._isMouseOver then
 						f.isMouseOver = f._isMouseOver;
 					end
@@ -515,34 +521,38 @@ do
 		self:EnableMouse(false);
 	end
 end
-
 do
 	function PlumberExpansionLandingPageMixin:ShowPlayerPowerTab()
 
 		if not self:IsShown() then
 			self:Show();
 		end
+
 		LandingPageUtil.SelectExpansion(12);
 		LandingPageUtil.SelectTab("playerpower");
 		MainFrame:UpdateTabs();
 	end
 
 	function PlumberExpansionLandingPageMixin:ShowFactionTabWithPendingReward()
+
 		if not self:IsShown() then
 			self:Show();
 		end
+
 		local selectedTab = LandingPageUtil.GetSelectedTabKey();
+
 		if selectedTab ~= "faction" then
 			LandingPageUtil.SelectTab("faction");
 			MainFrame:UpdateTabs();
 		end
+
 		local expansionID = addon.FactionUtil:GetBestExpansionIDWithRewardPending();
+
 		if expansionID then
 			LandingPageUtil.SelectExpansion(expansionID);
 		end
 	end
 end
-
 do
 	function LandingPageUtil.ShowLeftFrame(state)
 		MainFrame:ShowLeftFrame(state);
@@ -553,6 +563,7 @@ do
 	end
 
 	function LandingPageUtil.ToggleUI()
+
 		if MainFrame then
 			MainFrame:ToggleUI();
 		end
@@ -566,6 +577,7 @@ do
 	local BlackOverlay;
 
 	function LandingPageUtil.HighlightWidget(widget, highlighted)
+
 		for w, oldLevel in pairs(WidgetLevel) do
 			w:SetFrameLevel(oldLevel);
 		end
@@ -574,6 +586,7 @@ do
 			if BlackOverlay then
 				BlackOverlay:Hide();
 			end
+
 			return;
 		end
 
@@ -581,7 +594,6 @@ do
 			if not BlackOverlay then
 				local offset = 7;
 				local alpha = 0.8;
-
 				BlackOverlay = CreateFrame("Frame", nil, MainFrame);
 
 				local function CreateOverlay(container)
@@ -589,6 +601,7 @@ do
 					overlay:SetColorTexture(0, 0, 0, alpha);
 					overlay:SetPoint("TOPLEFT", container, "TOPLEFT", offset, -offset);
 					overlay:SetPoint("BOTTOMRIGHT", container, "BOTTOMRIGHT", -offset, offset);
+
 					return overlay;
 				end
 
@@ -599,7 +612,6 @@ do
 			WidgetLevel = {
 				[widget] = widget:GetFrameLevel(),
 			};
-
 			local baseFrameLevel = 1208;
 			widget:SetFrameLevel(baseFrameLevel + 10);
 			BlackOverlay:SetFrameLevel(baseFrameLevel);

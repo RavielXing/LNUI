@@ -6,8 +6,10 @@ function Addon.GetActionState(slot)
 
     if actionType == "macro" then
         local name = GetMacroInfo(id)
+
         if name and name:sub(1, 1) == "#" then
             local spellID = GetMacroSpell(id)
+
             if spellID then
                 isUsable, notEnoughMana = C_Spell.IsSpellUsable(spellID)
             end
@@ -19,6 +21,7 @@ function Addon.GetActionState(slot)
     end
 
     local outOfRange = IsActionInRange(slot) == false
+
     if isUsable then
         return outOfRange and 'oor' or 'normal', outOfRange
     end

@@ -1,5 +1,4 @@
 local _, core = ...
-
 core.MAX_LEVEL = 100
 
 if MurlokExportConfig == nil then
@@ -25,12 +24,14 @@ function core:Pairs(t, f)
 	  else return a[i], t[a[i]]
 	  end
 	end
+
 	return iter
 end
 
 function core:IPairs(t, f, asc)
 	local a = {}
 	for n, m in pairs(t) do table.insert(a, {n, m}) end
+
 	if f == nil then
 		if not asc then
 			table.sort(a, function (k1, k2) return k1 ~= nil and k2 ~= nil and k1[2] > k2[2] end)
@@ -40,6 +41,7 @@ function core:IPairs(t, f, asc)
 	else
 		table.sort(a, f)
 	end
+
 	local i = 0
 	local iter = function ()
 	  i = i + 1
@@ -47,12 +49,14 @@ function core:IPairs(t, f, asc)
 	  else return a[i][1], a[i][2]
 	  end
 	end
+
 	return iter
 end
 
 function core:TableLength(T)
   local count = 0
   for _ in pairs(T) do count = count + 1 end
+
   return count
 end
 
@@ -61,9 +65,11 @@ function core:Artwork(path)
 end
 
 function core:GetRankColor(rank)
+
 	if not rank then
 		return
 	end
+
 	if rank == 0 then
 		return ITEM_LEGENDARY_COLOR:GenerateHexColorMarkup()
 	elseif rank >= 1 and rank < 5 then
@@ -75,10 +81,9 @@ function core:GetRankColor(rank)
 	end
 end
 
--- Gorloc Consumables is an optional dependency: nil when it is not installed,
--- or when its API is a version this code was not written against.
 function core:GetConsumablesAPI()
 	local api = GorlocConsumables
+
 	if api and api.API_VERSION == 1 then
 		return api
 	end
@@ -88,19 +93,18 @@ function core:GetPlayerClassSpecHero()
     local specId = GetSpecializationInfo(GetSpecialization())
 	local _, classId = UnitClassBase("player")
 	local heroId = C_ClassTalents.GetActiveHeroTalentSpec()
+
     return classId, specId, heroId
 end
 
 UIMurlokExportMixin = CreateFromMixins(PortraitFrameMixin)
+
 function UIMurlokExportMixin:OnLoad()
 	tinsert(UISpecialFrames, self:GetName())
 	self:SetTitle(MURLOKEXPORT_TITLE)
-
 	self:SetTabs(5, MURLOKEXPORT_CATEGORY_STATS, MURLOKEXPORT_CATEGORY_TALENTS, MURLOKEXPORT_CATEGORY_TRAITS, MURLOKEXPORT_CATEGORY_EQUIPMENT, MURLOKEXPORT_CATEGORY_CONSUMABLES)
-
 	self.MaximizeMinimizeButton:SetOnMaximizedCallback(GenerateClosure(self.OnManualMaximizeClicked, self))
 	self.MaximizeMinimizeButton:SetOnMinimizedCallback(GenerateClosure(self.OnManualMinimizeClicked, self))
-
 	self.PortraitContainer.portrait:SetTexture(core:Artwork(MURLOKEXPORT_TITLE))
 	self.DataExportTime:SetText(MURLOKEXPORT_DATA_EXPORT_TIME .. MurlokExport["timestamp"])
 	self:RegisterForDrag("LeftButton")
@@ -112,13 +116,14 @@ end
 
 function UIMurlokExportMixin:SetTabs(numTabs, ...)
 	self.numTabs = numTabs
-
 	local frameName = self:GetName()
+
 	for i = 1, numTabs do
 		local tab = CreateFrame("Button", frameName .. "CoreTab" .. i, self, "PanelTabButtonTemplate")
 		tab:SetID(i)
 		tab:SetText(select(i, ...))
 		tab:SetScript("OnClick", function() self:TabOnClick(tab) end)
+
 		if (i == 1) then
 			tab:SetPoint("TOPLEFT", self, "BOTTOMLEFT", 300, 2)
 		else
@@ -129,8 +134,10 @@ end
 
 function UIMurlokExportMixin:SetTabsShown(isShown)
 	local frameName = self:GetName()
+
 	for i = 1, self.numTabs do
 		local tab = _G[frameName .. "CoreTab" .. i]
+
 		if tab then
 			tab:SetShown(isShown)
 		end
@@ -139,13 +146,16 @@ end
 
 function UIMurlokExportMixin:SelectedTabOnClick()
 	local tabId = 1
+
 	if self.selectedTab and self.selectedTab > 0 then
 		tabId = self.selectedTab
 	end
+
 	self:TabOnClick(_G[self:GetName() .. "CoreTab" .. tabId])
 end
 
 function UIMurlokExportMixin:GetTabByText(text)
+
 	for i = 1, self.numTabs do
 		if self.Tabs[i]:GetText() == text then
 			return self.Tabs[i]
@@ -156,6 +166,7 @@ end
 function UIMurlokExportMixin:TabOnClick(tab)
 	PanelTemplates_SetTab(self, tab:GetID())
 	local activeFrame
+
 	if tab:GetID() == 1 then
 		activeFrame = self.StatsFrame
 		self.TalentsListFrame:Hide()
@@ -172,24 +183,23 @@ function UIMurlokExportMixin:TabOnClick(tab)
 		self.TalentsListFrame:Hide()
 		self.EquipmentsListFrame:Hide()
 	elseif tab:GetID() == 4 or tab:GetID() == 5 then
-		-- Equipment and Consumables are two views of the same panel
 		activeFrame = self.EquipmentsListFrame
 		self.StatsFrame:Hide()
 		self.TalentsListFrame:Hide()
 		self.TraitsTreeFrame:Hide()
 		self.EquipmentsListFrame:SetConsumablesShown(tab:GetID() == 5)
 	end
+
 	activeFrame:Show()
 	activeFrame:SetSize(425, 520)
 	activeFrame:ClearAllPoints()
 	activeFrame:SetPoint("TOPLEFT", self.ClassListFrame, "TOPRIGHT", 25, 0)
 end
 
--- The Consumables tab: compact view only, and only while there are consumables to show.
--- Hidden while selected, it falls back to the Equipment tab.
 function UIMurlokExportMixin:SetConsumablesTabShown(shown)
 	local frameName = self:GetName()
 	_G[frameName .. "CoreTab5"]:SetShown(shown and MurlokExportConfig.CompactView)
+
 	if not shown and self.selectedTab == 5 then
 		if MurlokExportConfig.CompactView then
 			self:TabOnClick(_G[frameName .. "CoreTab4"])
@@ -211,6 +221,7 @@ end
 
 function UIMurlokExportMixin:UpdateView()
 	self:SetTabsShown(MurlokExportConfig.CompactView)
+
 	if MurlokExportConfig.CompactView then
 		self:SetWidth(math.max(740, self:GetWidth() - 900))
 		self:SelectedTabOnClick()
@@ -221,25 +232,23 @@ function UIMurlokExportMixin:UpdateView()
 		self.StatsFrame:SetSize(450, 225)
 		self.StatsFrame:SetPoint("TOPLEFT", self.ClassListFrame, "TOPRIGHT", 25, 0)
 		self.StatsFrame:SetPoint("BOTTOMRIGHT", self.ClassListFrame, "BOTTOMRIGHT", 450, 275)
-
 		self.TalentsListFrame:Show()
 		self.TalentsListFrame:ClearAllPoints()
 		self.TalentsListFrame:SetSize(450, 250)
 		self.TalentsListFrame:SetPoint("TOPLEFT", self.StatsFrame, "BOTTOMLEFT", 0, -25)
 		self.TalentsListFrame:SetPoint("BOTTOMRIGHT", self.ClassListFrame, "BOTTOMRIGHT", 450, 0)
-
 		self.TraitsTreeFrame:Show()
 		self.TraitsTreeFrame:ClearAllPoints()
 		self.TraitsTreeFrame:SetSize(450, 520)
 		self.TraitsTreeFrame:SetPoint("TOPLEFT", self.StatsFrame, "TOPRIGHT", 25, 0)
 		self.TraitsTreeFrame:SetPoint("BOTTOMRIGHT", self.TalentsListFrame, "BOTTOMRIGHT", 450, 0)
-
 		self.EquipmentsListFrame:Show()
 		self.EquipmentsListFrame:ClearAllPoints()
 		self.EquipmentsListFrame:SetSize(450, 520)
 		self.EquipmentsListFrame:SetPoint("TOPLEFT", self.TraitsTreeFrame, "TOPRIGHT", 25, 0)
 		self.EquipmentsListFrame:SetPoint("BOTTOMRIGHT", self.TraitsTreeFrame, "BOTTOMRIGHT", 450, 0)
 	end
+
 	self.EquipmentsListFrame:UpdateConsumables()
 end
 

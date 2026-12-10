@@ -1,6 +1,5 @@
 local SI, L = unpack((select(2, ...)))
 local Module = SI:NewModule("WorldBoss")
-
 SI.WorldBosses = {
   [691] = { quest = 32099, expansion = 4, level = 35 },
   [725] = { quest = 32098, expansion = 4, level = 35 },
@@ -8,7 +7,6 @@ SI.WorldBosses = {
   [826] = { quest = 32519, expansion = 4, level = 35 },
   [857] = { quest = 33117, expansion = 4, level = 35, name = L["The Four Celestials"] },
   [861] = { quest = nil, expansion = 4, level = 35 },
-
   [1211] = {
     quest = 37462,
     expansion = 5,
@@ -17,7 +15,6 @@ SI.WorldBosses = {
   },
   [1262] = { quest = 37464, expansion = 5, level = 40 },
   [1452] = { quest = 39380, expansion = 5, level = 40 },
-
   [1749] = { quest = 42270, expansion = 6, level = 45 },
   [1756] = { quest = 42269, expansion = 6, level = 45, name = EJ_GetEncounterInfo(1756) },
   [1763] = { quest = 42779, expansion = 6, level = 45 },
@@ -33,14 +30,12 @@ SI.WorldBosses = {
   [1884] = { quest = 46948, expansion = 6, level = 45 },
   [1885] = { quest = 46945, expansion = 6, level = 45 },
   [1956] = { quest = 47061, expansion = 6, level = 45 },
-
   [2010] = { quest = 49169, name = EJ_GetEncounterInfo(2010), expansion = 6, level = 45 },
   [2011] = { quest = 49167, name = EJ_GetEncounterInfo(2011), expansion = 6, level = 45 },
   [2012] = { quest = 49166, name = EJ_GetEncounterInfo(2012), expansion = 6, level = 45 },
   [2013] = { quest = 49170, name = EJ_GetEncounterInfo(2013), expansion = 6, level = 45 },
   [2014] = { quest = 49171, name = EJ_GetEncounterInfo(2014), expansion = 6, level = 45 },
   [2015] = { quest = 49168, name = EJ_GetEncounterInfo(2015), expansion = 6, level = 45 },
-
   [2139] = { quest = 52181, expansion = 7, level = 50 },
   [2141] = { quest = 52169, expansion = 7, level = 50 },
   [2197] = { quest = 52157, expansion = 7, level = 50 },
@@ -55,33 +50,28 @@ SI.WorldBosses = {
   [2363] = { quest = 56056, expansion = 7, level = 50 },
   [2378] = { quest = 58705, expansion = 7, level = 50 },
   [2381] = { quest = 55466, expansion = 7, level = 50 },
-
   [2430] = { quest = 61813, expansion = 8, level = 60 },
   [2431] = { quest = 61816, expansion = 8, level = 60 },
   [2432] = { quest = 61815, expansion = 8, level = 60 },
   [2433] = { quest = 61814, expansion = 8, level = 60 },
   [2456] = { quest = 64531, expansion = 8, level = 60 },
   [2468] = { quest = 65143, expansion = 8, level = 60 },
-
   [2506] = { quest = 69930, expansion = 9, level = 70 },
   [2515] = { quest = 69929, expansion = 9, level = 70 },
   [2517] = { quest = 69927, expansion = 9, level = 70 },
   [2518] = { quest = 69928, expansion = 9, level = 70 },
   [2531] = { quest = 74892, expansion = 9, level = 70 },
   [2562] = { quest = 76367, expansion = 9, level = 70 },
-
   [2625] = { quest = 81624, expansion = 10, level = 80 },
   [2635] = { quest = 82653, expansion = 10, level = 80 },
   [2636] = { quest = 81653, expansion = 10, level = 80 },
   [2637] = { quest = 81630, expansion = 10, level = 80 },
   [2683] = { quest = 85088, expansion = 10, level = 80 },
   [2762] = { quest = 87354, expansion = 10, level = 80 },
-
   [2782] = { quest = 92123, expansion = 11, level = 90 },
   [2827] = { quest = 92560, expansion = 11, level = 90 },
   [2828] = { quest = 92636, expansion = 11, level = 90 },
   [2829] = { quest = 92034, expansion = 11, level = 90 },
-
   [9001] = { quest = 38276, name = GARRISON_LOCATION_TOOLTIP .. " " .. BOSS, expansion = 5, level = 40 },
   [9002] = { quest = 47461, name = L["Lord Kazzak"], expansion = 8, level = 60, remove = true },
   [9003] = { quest = 47462, name = L["Azuregos"], expansion = 8, level = 60, remove = true },

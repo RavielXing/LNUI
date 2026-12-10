@@ -1,7 +1,5 @@
 local AddonName, KeystoneLoot = ...;
-
 KeystoneLoot.Character = {};
-
 local Character = KeystoneLoot.Character;
 local DB = KeystoneLoot.DB;
 
@@ -34,6 +32,7 @@ local function NormalizeRealm(realm)
 end
 
 function Character:FindKey(name, realm)
+
     if (not name or name == "") then
         return nil;
     end
@@ -54,6 +53,7 @@ end
 
 function Character:GetCurrentClassId()
     local _, _, classId = UnitClass("player");
+
     return classId;
 end
 
@@ -84,6 +84,7 @@ end
 
 function Character:GetLootSpecId()
     local lootSpecId = GetLootSpecialization();
+
     if (lootSpecId == 0) then
         lootSpecId = Character:GetCurrentSpecId();
     end
@@ -93,7 +94,6 @@ end
 
 function Character:GetAllSpecs(classId)
     classId = classId or self:GetCurrentClassId();
-
     local specs = {};
 
     for i = 1, GetNumSpecializationsForClassID(classId) do
@@ -128,6 +128,7 @@ function Character:GetAllCharacters(includeHidden)
 
         if (includeHidden or not isHidden or characterKey == currentKey) then
             local info = self:ParseKey(characterKey);
+
             if (info) then
                 table.insert(characters, {
                     key = characterKey,
@@ -142,8 +143,8 @@ function Character:GetAllCharacters(includeHidden)
         end
     end
 
-    
     table.sort(characters, function(a, b)
+
         if (a.classId == b.classId) then
             return a.name < b.name;
         end
@@ -155,11 +156,11 @@ function Character:GetAllCharacters(includeHidden)
 end
 
 function Character:Delete(characterKey)
+
     if (not characterKey) then
         return false;
     end
 
-    
     if (characterKey == self:GetKey()) then
         return false;
     end
@@ -168,8 +169,6 @@ function Character:Delete(characterKey)
 
     if (favorites and favorites[characterKey]) then
         favorites[characterKey] = nil;
-
-        
         DB:Set("favorites", favorites);
 
         return true;

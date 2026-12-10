@@ -15,13 +15,11 @@ local GetCursorInfo = GetCursorInfo
 local ClearCursor = ClearCursor
 local GetSpellInfo = GetSpellInfo
 local GetSpellLink = GetSpellLink
-
 local GetItemInfo = (C_Item and C_Item.GetItemInfo) or GetItemInfo
 local GetItemQualityColor = (C_Item and C_Item.GetItemQualityColor) or GetItemQualityColor
 local pcall = pcall
 local HandleModifiedItemClick = HandleModifiedItemClick
 local GameTooltip = GameTooltip
-
 local NIL = "!2BFF-1B787839!"
 
 local function EncodeData(data)
@@ -33,6 +31,7 @@ local function DecodeData(data)
 end
 
 local function SafeCall(func, ...)
+
 	if type(func) == "function" then
 		return func(...)
 	end
@@ -40,6 +39,7 @@ end
 
 local function Frame_TextureButton(self, textureName, button)
 	local texture = self[textureName]
+
 	if texture then
 		if button then
 			if texture.button ~= button then
@@ -62,18 +62,22 @@ local SPELL_COLOR_R, SPELL_COLOR_G, SPELL_COLOR_B, SPELL_COLOR_CODE = 0x71 / 0xf
 local function GetSpellData(id)
 	local name, _, icon = GetSpellInfo(id)
 	local link = GetSpellLink(id)
+
 	return name, icon, link, SPELL_COLOR_R, SPELL_COLOR_G, SPELL_COLOR_B
 end
 
 local function GetItemData(id)
 	local name, link, quality, _, _, _, _, _, _, icon = GetItemInfo(id)
+
 	if name and quality then
 		local r, g, b = GetItemQualityColor(quality)
+
 		return name, icon, link, r, g, b
 	end
 end
 
 local function GetDataInfo(listType, id)
+
 	if type(id) == "table" and listType == "TABLE" then
 		return id.name, id.icon, id.link, id.r, id.g, id.b
 	end
@@ -89,16 +93,19 @@ end
 
 local function Frame_UpdateButton(self, button, data)
 	local lt = self.listType
+
 	if lt == "ITEM" or lt == "SPELL" or lt == "TABLE" then
 		button._dataLink = nil
 		local name, icon, link, r, g, b = GetDataInfo(lt, data)
 		button._dataLink = link
 		button.icon:SetTexture(icon)
 		button.text:SetText(name)
+
 		if r then
 			button.text:SetTextColor(r, g, b)
 		end
 	end
+
 	SafeCall(self.OnButtonUpdate, self, button, data)
 end
 
@@ -120,6 +127,7 @@ end
 local function Frame_ScheduleRefresh(self)
 	self._updateElapsed = 0
 	self.needRefresh = 1
+
 	if not self:GetScript("OnUpdate") then
 		self:SetScript("OnUpdate", Frame_OnUpdate)
 	end
@@ -130,22 +138,27 @@ local function Frame_GetScrollOffset(self)
 end
 
 local function Frame_SetScrollOffset(self, offset)
+
 	if type(offset) == "number" then
 		self.scrollBar:SetValue(offset)
+
 		return Frame_GetScrollOffset(self)
 	end
 end
 
 local function Frame_ProcessOnReceiveDrag(self)
+
 	if not self:IsDragEnabled() then
 		return
 	end
 
 	local dataType, data, subType, subData = GetCursorInfo()
+
 	if dataType then
 		if SafeCall(self.OnReceiveDrag, self, dataType, data, subType, subData) then
 			ClearCursor()
 		end
+
 		return dataType
 	end
 end
@@ -160,7 +173,6 @@ end
 
 local function ListButton_CreateText(self, justifyH, r, g, b)
 	local text = self:CreateFontString(nil, "ARTWORK", "GameFontNormalLeft")
-
 	text:SetWordWrap(false)
 
 	if justifyH == "CENTER" or justifyH == "RIGHT" then
@@ -185,6 +197,7 @@ local function ListButton_CreateIcon(self, texture, ...)
 	end
 
 	local l, r, t, b = ...
+
 	if l and r and t and b then
 		icon:SetTexCoord(...)
 	end
@@ -194,6 +207,7 @@ end
 
 local function HeaderFrame_AdjustFirstButton(self)
 	local button = self._firstButton
+
 	if not button then
 		return
 	end
@@ -218,19 +232,21 @@ local function HeaderFrame_Hide(self)
 end
 
 local function Frame_ShowHeader(self, show)
+
 	if show then
 		self.headerFrame:_OrigShow()
 	else
 		self.headerFrame:_OrigHide()
 	end
+
 	HeaderFrame_AdjustFirstButton(self.headerFrame)
 end
 
 local function Frame_AddHeaderText(self, text, width, justifyH)
 	local fontString = ListButton_CreateText(self.headerFrame, justifyH)
 	fontString:SetText(text)
-
 	local prev = self.headerTexts[#self.headerTexts]
+
 	if prev then
 		fontString:SetPoint("LEFT", prev, "RIGHT", 2, 0)
 	else
@@ -244,14 +260,17 @@ local function Frame_AddHeaderText(self, text, width, justifyH)
 	end
 
 	tinsert(self.headerTexts, fontString)
+
 	return fontString
 end
 
 local function ListButton_OnEnter(self, motion)
 	local parent = self:GetParent()
+
 	if not parent.selectable or parent.checkedTexture:GetParent() ~= self then
 		Frame_TextureButton(parent, "highlightTexture", self)
 	end
+
 	SafeCall(parent.OnButtonEnter, parent, self, self.data, motion)
 	Frame_OnButtonTooltip(parent, self, self.data)
 end
@@ -269,6 +288,7 @@ end
 
 local function ListButton_OnClick(self, flag, down)
 	local parent = self:GetParent()
+
 	if flag == "LeftButton" then
 		if Frame_ProcessOnReceiveDrag(parent) then
 			return
@@ -276,6 +296,7 @@ local function ListButton_OnClick(self, flag, down)
 
 		if parent.selectable then
 			local dataIndex = ListButton_GetDataIndex(self)
+
 			if parent.selection ~= dataIndex then
 				Frame_TextureButton(self:GetParent(), "checkedTexture", self)
 				Frame_TextureButton(self:GetParent(), "highlightTexture")
@@ -293,6 +314,7 @@ local function ListButton_OnClick(self, flag, down)
 end
 
 local function ListButton_OnDoubleClick(self, flag)
+
 	if flag == "LeftButton" then
 		local parent = self:GetParent()
 		SafeCall(parent.OnButtonDoubleClick, parent, self, self.data)
@@ -309,6 +331,7 @@ end
 
 local function Frame_UpdateButtonData(self, position)
 	local button = Frame_PositionToButton(self, position)
+
 	if button then
 		button.data = DecodeData(self.listData[position])
 		Frame_UpdateButton(self, button, button.data)
@@ -324,7 +347,6 @@ end
 local function Frame_CreateListButton(self, id)
 	local button = CreateFrame("Button", self:GetName().."Button"..id, self, self.buttonTemplate)
 	button:SetID(id)
-
 	button.CreateText = ListButton_CreateText
 	button.CreateIcon = ListButton_CreateIcon
 	button.GetDataIndex = ListButton_GetDataIndex
@@ -336,6 +358,7 @@ local function Frame_CreateListButton(self, id)
 	end
 
 	local prev = self.listButtons[id - 1]
+
 	if prev then
 		button:SetPoint("TOPLEFT", prev, "BOTTOMLEFT")
 		button:SetPoint("TOPRIGHT", prev, "BOTTOMRIGHT")
@@ -356,6 +379,7 @@ local function Frame_CreateListButton(self, id)
 
 	if self.listType then
 		button.icon = ListButton_CreateIcon(button, nil, 0.08, 0.92, 0.08, 0.92)
+
 		if button.check then
 			button.icon:SetPoint("LEFT", button.check, "RIGHT", 4, 0)
 		else
@@ -367,7 +391,6 @@ local function Frame_CreateListButton(self, id)
 	end
 
 	SafeCall(self.OnButtonCreated, self, button, id)
-
 	button:HookScript("OnEnter", ListButton_OnEnter)
 	button:HookScript("OnLeave", ListButton_OnLeave)
 	button:HookScript("OnClick", ListButton_OnClick)
@@ -378,6 +401,7 @@ local function Frame_CreateListButton(self, id)
 end
 
 local function Frame_CheckVisible(self, position)
+
 	if not position then
 		position = self.selection
 	end
@@ -400,10 +424,12 @@ end
 
 local function Frame_EnsureVisible(self, position)
 	local visible = Frame_CheckVisible(self, position)
+
 	if visible then
 		if visible ~= 0 then
 			Frame_SetScrollOffset(self, Frame_GetScrollOffset(self) + visible)
 		end
+
 		return 1
 	end
 end
@@ -413,8 +439,8 @@ local function Frame_UpdateList(self)
 	local pageSize = self.maxButtons
 	local listButtons = self.listButtons
 	local listData = self.listData
-
 	local checkedButton
+
 	for i = 1, pageSize do
 		local button = listButtons[i]
 		local dataIndex = i + offset
@@ -462,6 +488,7 @@ local function Frame_RefreshContents(self)
 	end
 
 	scrollBar:SetMinMaxValues(0, range)
+
 	if scrollBar:GetValue() > range then
 		scrollBar:SetValue(range)
 	end
@@ -479,8 +506,10 @@ end
 
 local function Frame_FindData(self, data, compareFunc)
 	compareFunc = type(compareFunc) == "function" and compareFunc
+
 	for i, stored in ipairs(self.listData) do
 		local d = DecodeData(stored)
+
 		if compareFunc then
 			if compareFunc(d, data) then
 				return i, d
@@ -494,6 +523,7 @@ local function Frame_FindData(self, data, compareFunc)
 end
 
 local function Frame_GetData(self, position)
+
 	if not position then
 		position = self.selection
 	end
@@ -502,6 +532,7 @@ local function Frame_GetData(self, position)
 end
 
 local function Frame_SetData(self, position, data)
+
 	if not position then
 		position = self.selection
 	end
@@ -509,6 +540,7 @@ local function Frame_SetData(self, position, data)
 	if self.listData[position] then
 		self.listData[position] = EncodeData(data)
 		Frame_UpdateButtonData(self, position)
+
 		return 1
 	end
 end
@@ -524,15 +556,18 @@ local function Frame_InsertData(self, data, position)
 	end
 
 	Frame_ScheduleRefresh(self)
+
 	return position
 end
 
 local function Frame_RemoveData(self, position)
+
 	if not position then
 		position = self.selection
 	end
 
 	local data
+
 	if type(position) == "number" then
 		data = tremove(self.listData, position)
 	else
@@ -545,16 +580,19 @@ local function Frame_RemoveData(self, position)
 	end
 
 	local selection = self.selection
+
 	if selection and not self:SetSelection(selection) then
 		self:SetSelection(selection - 1)
 		Frame_OnSelectionChanged(self)
 	end
 
 	Frame_ScheduleRefresh(self)
+
 	return DecodeData(data)
 end
 
 local function Frame_ShiftData(self, position1, position2)
+
 	if not position1 then
 		position1 = self.selection
 	end
@@ -571,6 +609,7 @@ local function Frame_ShiftData(self, position1, position2)
 
 	if self.selection then
 		local selection = self.selection
+
 		if selection == position1 then
 			selection = position2
 		elseif position1 < position2 then
@@ -586,33 +625,40 @@ local function Frame_ShiftData(self, position1, position2)
 		if self.selection ~= selection then
 			self.selection = selection
 			Frame_OnSelectionChanged(self)
+
 			return position2
 		end
 	end
 
 	Frame_UpdateList(self)
+
 	return 1
 end
 
 local function Frame_UpdateData(self, position)
+
 	if not position then
 		position = self.selection
 	end
 
 	local data = self.listData[position]
+
 	if not data then
 		return
 	end
 
 	local low = Frame_GetScrollOffset(self) + 1
 	local high = low + self.maxButtons - 1
+
 	if position < low or position > high then
 		return
 	end
 
 	local button = Frame_PositionToButton(self, position)
+
 	if button then
 		Frame_UpdateButton(self, button, DecodeData(data))
+
 		return 1
 	end
 end
@@ -620,21 +666,26 @@ end
 local function Frame_Clear(self)
 	wipe(self.listData)
 	Frame_SetScrollOffset(self, 0)
+
 	if self.selection then
 		self.selection = nil
 		Frame_OnSelectionChanged(self)
 	end
+
 	Frame_RefreshContents(self)
 end
 
 local function Frame_GetSelection(self)
+
 	if self.selection then
 		local data = self.listData[self.selection]
+
 		return self.selection, DecodeData(data)
 	end
 end
 
 local function Frame_SetSelection(self, position)
+
 	if not self.selectable then
 		return
 	end
@@ -648,10 +699,12 @@ local function Frame_SetSelection(self, position)
 		Frame_TextureButton(self, "checkedTexture", Frame_PositionToButton(self, position))
 		Frame_OnSelectionChanged(self)
 	end
+
 	return 1
 end
 
 local function Frame_SwapData(self, position1, position2)
+
 	if not position1 then
 		position1 = self.selection
 	end
@@ -662,10 +715,10 @@ local function Frame_SwapData(self, position1, position2)
 
 	local data1 = self.listData[position1]
 	local data2 = self.listData[position2]
+
 	if data1 and data2 then
 		self.listData[position1] = data2
 		self.listData[position2] = data1
-
 		Frame_UpdateButtonData(self, position1)
 		Frame_UpdateButtonData(self, position2)
 
@@ -680,6 +733,7 @@ local function Frame_SwapData(self, position1, position2)
 end
 
 local function Frame_MoveData(self, position, direction)
+
 	if not position then
 		position = self.selection
 	end
@@ -702,24 +756,30 @@ end
 local function Frame_OnMouseWheel(self, value)
 	local scrollBar = self.scrollBar
 	local mb = self.maxButtons
+
 	if mb <= 0 then
 		return
 	end
+
 	local configured = self.mouseWheelLines
 	local step
+
 	if type(configured) == "number" and configured >= 1 then
 		step = min(floor(configured), mb)
 	else
 		step = mb
 	end
+
 	if step < 1 then
 		step = 1
 	end
+
 	scrollBar:SetValue(scrollBar:GetValue() - step * value)
 end
 
 local function Frame_SetMouseWheelLines(self, n)
 	n = tonumber(n)
+
 	if n and n >= 1 then
 		self.mouseWheelLines = floor(n)
 	else
@@ -729,13 +789,17 @@ end
 
 local function Frame_OnUpdate(self, elapsed)
 	self._updateElapsed = (self._updateElapsed or 0) + elapsed
+
 	if self._updateElapsed <= 0.2 then
 		return
 	end
+
 	self._updateElapsed = 0
+
 	if self.needRefresh then
 		Frame_RefreshContents(self)
 	end
+
 	if not self.needRefresh then
 		self:SetScript("OnUpdate", nil)
 	end
@@ -752,6 +816,7 @@ end
 local function Frame_EnableDrag(self, enable)
 	self.enableDrag = enable
 	self:EnableMouse(enable)
+
 	if enable then
 		self:SetScript("OnMouseDown", Frame_OnMouseDown)
 		self:SetScript("OnReceiveDrag", Frame_OnReceiveDrag)
@@ -766,6 +831,7 @@ local function Frame_IsDragEnabled(self)
 end
 
 local function Frame_BindDataList(self, list)
+
 	if type(list) == "table" then
 		self.listData = list
 		Frame_RefreshContents(self)
@@ -778,13 +844,13 @@ end
 
 local function Frame_CreateBorder(self, hasBkgnd)
 	local frame = self.borderFrame
+
 	if frame then
 		return frame
 	end
 
 	frame = CreateFrame("Frame", nil, self, "BackdropTemplate")
 	self.borderFrame = frame
-
 	frame:SetBackdrop({ bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background", tile = true, tileSize = 16, edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border", edgeSize = 16, insets = {left = 5, right = 5, top = 5, bottom = 5 } })
 	frame:SetBackdropBorderColor(0.75, 0.75, 0.75, 0.75)
 	frame:SetPoint("TOPLEFT", -4, 5)
@@ -814,11 +880,13 @@ local function ItemEventFrame_OnEvent(self)
 end
 
 local function Frame_SetPageSize(self, size)
+
 	 if type(size) ~= "number" then
 		size = 1
 	end
 
 	size = floor(size)
+
 	if size < 1 then
 		size = 1
 	end
@@ -838,14 +906,18 @@ local function Frame_GetPageSize(self)
 end
 
 function WhisperPop_CreateList(name, parent, pageSize, selectable, checkbox, listType, buttonTemplate)
+
 	if type(name) ~= "string" then
 		error(format("bad argument #1 to 'WhisperPop_CreateList' (string expected, got %s)", type(name)))
+
 		return
 	end
 
 	local frame = CreateFrame("Frame", name, parent)
+
 	if not frame then
 		error("'WhisperPop_CreateList' frame creation failed, check name and parent")
+
 		return
 	end
 
@@ -887,7 +959,6 @@ function WhisperPop_CreateList(name, parent, pageSize, selectable, checkbox, lis
 	scrollBar:SetMinMaxValues(0, 1)
 	scrollBar:SetValue(0)
 	scrollBar.scrollStep = 1
-
 	local headerFrame = CreateFrame("Frame", name.."HeaderFrame", frame, "BackdropTemplate")
 	frame.headerFrame = headerFrame
 	headerFrame:SetPoint("TOPLEFT")
@@ -899,7 +970,6 @@ function WhisperPop_CreateList(name, parent, pageSize, selectable, checkbox, lis
 	headerFrame._OrigHide = headerFrame.Hide
 	headerFrame.Show = HeaderFrame_Show
 	headerFrame.Hide = HeaderFrame_Hide
-
 	frame.highlightTexture = frame:CreateTexture(name.."HighlightTexture", "BORDER")
 	frame.highlightTexture:Hide()
 	frame.highlightTexture:SetTexture("Interface\\QuestFrame\\UI-QuestLogTitleHighlight")
@@ -918,7 +988,6 @@ function WhisperPop_CreateList(name, parent, pageSize, selectable, checkbox, lis
 	frame:SetScript("OnSizeChanged", Frame_ScheduleRefresh)
 	frame:SetScript("OnMouseWheel", Frame_OnMouseWheel)
 	frame:SetScript("OnReceiveDrag", Frame_OnReceiveDrag)
-
 	frame.CreateBorder = Frame_CreateBorder
 	frame.GetSelection = Frame_GetSelection
 	frame.SetSelection = Frame_SetSelection

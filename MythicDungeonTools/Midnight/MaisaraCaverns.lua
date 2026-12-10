@@ -13,18 +13,14 @@ MDT:RegisterDungeonLocation(dungeonIndex, {
   zoneIds = { 2437, 2501 },
   subzoneAreaIDs = { 16199 },
 })
-
 MDT.dungeonMaps[dungeonIndex] = {
   [0] = "",
   [1] = { customTextures = 'Interface\\AddOns\\'..addonName..'\\Midnight\\Textures\\MaisaraCaverns' }
 }
-
 MDT.dungeonSubLevels[dungeonIndex] = {
   [1] = L["MaisaraCaverns"],
 }
-
 MDT.dungeonTotalCount[dungeonIndex] = { normal = 607 }
-
 MDT.mapPOIs[dungeonIndex] = {
   [1] = {
     [1] = {
@@ -397,7 +393,6 @@ MDT.mapPOIs[dungeonIndex] = {
     },
   },
 };
-
 MDT.dungeonEnemies[dungeonIndex] = {
   [1] = {
     ["name"] = "Frenzied Berserker",

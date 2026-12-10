@@ -1,5 +1,4 @@
 local addonName = ...
-
 _G.LNuiL:Register("enUS", {
     ["1、勾选要显示的按钮（Ctrl+左键拖动移动聊天条，Ctrl+右键拖动按钮可排序）"] = "1. Tick the buttons you want (Ctrl+Left drag moves the bar, Ctrl+Right drag reorders buttons)",
     ["ELVUI扁平风格"] = "ELVUI flat style",
@@ -144,7 +143,6 @@ _G.LNuiL:Register("enUS", {
     ["骰"] = "Roll",
     ["默认金色（推荐）"] = "Default gold (recommended)",
 })
-
 _G.LNuiL:Register("enUS", {
     ["左键单击：频道发言\nShift+左键：屏蔽/恢复\n右键：加入/离开"] = "Left-click: post in channel\nShift+Left: mute/unmute\nRight-click: join/leave",
     ["左键双击：重载\n右键：重置副本"] = "Left-double-click: reload UI\nRight-click: reset instances",
@@ -160,7 +158,6 @@ _G.LNuiL:Register("enUS", {
     ["左键：表情图标\n右键：表情动作"] = "Left-click: emote icons\nRight-click: emote actions",
     ["社区频道\n左键：社区频道发言"] = "Community channel\nLeft-click: post in community channel",
 })
-
 _G.LNuiL:Register("enUS", {
     ["%d 天"] = "%d days",
     ["%s %s：%s"] = "%s %s: %s",
@@ -219,11 +216,9 @@ _G.LNuiL:Register("enUS", {
     ["（手动覆盖）"] = " (manual override)",
     ["（自动检测）"] = " (auto-detect)",
 })
-
 _G.LNuiL:Register("enUS", {
     ["%s %s - %s"] = "%s %s - %s",
 })
-
 _G.LNuiL:Register("enUS", {
     ["ELVUI扁平"] = "ELVUI Flat",
     ["彩色"] = "Colorful",
@@ -232,11 +227,9 @@ _G.LNuiL:Register("enUS", {
     ["透明风格"] = "Transparent",
     ["默认金色"] = "Default Gold",
 })
-
 _G.LNuiL:Register("enUS", {
     ["（当前客户端无此频道）"] = " (not available on this client)",
 })
-
 _G.LNuiL:Register("enUS", {
     -- 聊天条频道按钮快捷键（--lnui）
     ["提示：频道按钮可绑定快捷键：ESC → 选项 → 按键设置 →「老农聊天条」独立分类"] = "Note: channel buttons support key bindings (ESC → Options → Key Bindings → LaoNong Chat Bar category)",

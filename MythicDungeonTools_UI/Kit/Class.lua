@@ -1,13 +1,10 @@
 local _, MDT = ...
 local UI = MDT.UI
 local Theme = UI.Theme
-
 UI.Fonts.Setup()
-
 local Holder = CreateFrame("Frame", "MDTKitHolder", UI.Root)
 Holder:Hide()
 UI.Holder = Holder
-
 local Base = {}
 UI.Base = Base
 
@@ -17,39 +14,49 @@ function Base:Emit(name, ...)
   self.kitEmitDepth = (self.kitEmitDepth or 0) + 1
   local results = { UI.Call(fn, ...) }
   self.kitEmitDepth = self.kitEmitDepth - 1
+
   if self.kitEmitDepth == 0 and self.kitReleasePending then
     self.kitReleasePending = nil
     self:Release()
   end
+
   return unpack(results)
 end
 
 function Base:Release()
   if self.kitReleased then return end
+
   if (self.kitEmitDepth or 0) > 0 then
     self.kitReleasePending = true
+
     return
   end
+
   self.kitReleased = true
   self:Hide()
   self.kitHovered, self.kitPressed, self.kitFocused = nil, nil, nil
+
   if self.kitChildren then
     local children = self.kitChildren
     self.kitChildren = {}
+
     for _, child in ipairs(children) do
       if child.kitPersistent then
         self.kitChildren[#self.kitChildren + 1] = child
         child:ReleaseChildren()
       end
     end
+
     for i = #children, 1, -1 do
       local child = children[i]
+
       if not child.kitPersistent then
         child.kitParent = nil
         child:Release()
       end
     end
   end
+
   local def = self.kit
   if def.OnRelease then def.OnRelease(self) end
   if self.kitParent then self.kitParent:kitDisown(self) end
@@ -57,9 +64,11 @@ function Base:Release()
   self:ClearAllPoints()
   self:SetParent(Holder)
   for _, prop in ipairs(def.allProps) do self.kitProps[prop.name] = prop.default end
+
   for _, prop in ipairs(def.allProps) do
     if prop.set then prop.set(self, prop.default) end
   end
+
   self:Hide()
   def.pool:Release(self)
 end
@@ -71,6 +80,7 @@ end
 function Base:kitMeasure(availW)
   local measure = self.kit.Measure
   if measure then return measure(self, availW) end
+
   return self.kitProps.width or self:GetWidth(), self:GetHeight()
 end
 
@@ -83,6 +93,7 @@ function Base:kitState()
   if self.kitPressed then return "pressed" end
   if self.kitProps.selected or self.kitFocused then return "selected" end
   if self.kitHovered then return "hover" end
+
   return "normal"
 end
 
@@ -100,6 +111,7 @@ local function onLeave(self)
 end
 
 function Base:kitForwardHover(...)
+
   for index = 1, select("#", ...) do
     local child = select(index, ...)
     UI.HookScript(child, "OnEnter", function() onEnter(self) end)
@@ -134,25 +146,32 @@ end
 function UI.Define(def)
   assert(def.name and def.frameType and def.props and def.Create, "UI.Define: name, frameType, props and Create are required")
   local allProps, index = {}, {}
+
   for _, prop in ipairs(commonProps) do
     allProps[#allProps + 1] = prop
     index[prop.name] = prop
   end
+
   for _, prop in ipairs(def.props) do
     assert(not index[prop.name], def.name..": prop "..prop.name.." is already declared")
     allProps[#allProps + 1] = prop
     index[prop.name] = prop
   end
+
   def.allProps, def.propIndex = allProps, index
 
   local function definedByMixin(name)
     if Base[name] then return true end
+
     for _, mixin in ipairs(def.mixins or {}) do
       if mixin[name] then return true end
     end
+
     return false
   end
+
   local methods = {}
+
   for _, prop in ipairs(allProps) do
     if not nativeSetters[prop.name] and not definedByMixin("Set"..capitalize(prop.name)) then
       methods["Set"..capitalize(prop.name)] = function(self, value)
@@ -171,56 +190,68 @@ function UI.Define(def)
     frame.kit = def
     frame.kitProps = {}
     def.Create(frame)
-
     if frame:IsObjectType("Button") then frame:SetMotionScriptsWhileDisabled(true) end
+
     if frame:HasScript("OnEnter") then
       UI.HookScript(frame, "OnEnter", onEnter)
       UI.HookScript(frame, "OnLeave", onLeave)
     end
+
     if frame:HasScript("OnMouseDown") then
       UI.HookScript(frame, "OnMouseDown", onMouseDown)
       UI.HookScript(frame, "OnMouseUp", onMouseUp)
     end
+
     return frame
   end
+
   def.pool = CreateObjectPool(creator, nil)
 
   local function construct(parent, spec)
     spec = spec or {}
+
     for key in pairs(spec) do
       if not index[key] then error(def.name..": unknown spec key '"..tostring(key).."'", 2) end
     end
+
     local frame = def.pool:Acquire()
     frame.kitReleased = false
     frame:SetParent(parent)
     UI.Pixel.RefreshFrame(frame)
+
     for _, prop in ipairs(allProps) do
       local value = spec[prop.name]
       if value == nil then value = prop.default end
       frame.kitProps[prop.name] = value
     end
+
     for _, prop in ipairs(allProps) do
       if prop.set then prop.set(frame, frame.kitProps[prop.name]) end
     end
+
     if frame.kitRepaint then frame:kitRepaint() end
     if parent and parent.kitAdopt then parent:kitAdopt(frame) end
+
     return frame
   end
+
   UI[def.name] = construct
+
   return construct
 end
 
 UI.Mixins = {}
-
 local Skinned = {}
 UI.Mixins.Skinned = Skinned
 
 function Skinned:kitSkinInit(variant)
+
   if not self.kitBackground then
     self.kitBackground = self:CreateTexture(nil, "BACKGROUND")
     self.kitBackground:SetAllPoints()
     self.kitBorder = UI.Pixel.Border(self, "border.normal")
   end
+
   self.kitVariant = variant
   self:kitRepaint()
 end
@@ -228,18 +259,21 @@ end
 function Skinned:kitRepaint()
   if not self.kitVariant then return end
   local row = Theme.Skin(self.kitVariant, self:kitState())
+
   if row.bg then
     Theme.Bind(self.kitBackground, row.bg)
     self.kitBackground:Show()
   else
     self.kitBackground:Hide()
   end
+
   if row.border then
     self.kitBorder:SetToken(row.border)
     self.kitBorder:SetShown(true)
   else
     self.kitBorder:SetShown(false)
   end
+
   if self.kitLabel then Theme.Bind(self.kitLabel, self.kitProps.textColor or row.text) end
   if self.kitOnRepaint then self:kitOnRepaint(row) end
 end

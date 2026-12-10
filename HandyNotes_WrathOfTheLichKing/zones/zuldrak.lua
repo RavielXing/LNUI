@@ -1,22 +1,16 @@
-
 local ADDON_NAME, ns = ...
 local Map = ns.Map
 local L = ns.locale
-
 local Collectible = ns.node.Collectible
 local Node = ns.node.Node
 local Rare = ns.node.Rare
 local Safari = ns.node.Safari
 local Squirrel = ns.node.Squirrel
-
 local Achievement = ns.reward.Achievement
 local Transmog = ns.reward.Transmog
-
 local POI = ns.poi.POI
 local Path = ns.poi.Path
-
 local map = Map({id = 121, settings = true})
-
 map.nodes[40255237] = Rare({
     id = 32447,
     rewards = {
@@ -31,7 +25,6 @@ map.nodes[40255237] = Rare({
         }), Path({29007164, 29007857, 29008280, 25128280, 20608280})
     }
 })
-
 map.nodes[22007060] = Rare({
     id = 32471,
     rewards = {
@@ -44,7 +37,6 @@ map.nodes[22007060] = Rare({
         })
     }
 })
-
 local TerrorSpinner = Rare({
     id = 32475,
     fgroup = 'terrorspinner',
@@ -53,25 +45,21 @@ local TerrorSpinner = Rare({
         Transmog({item = 44685, slot = L['mail']})
     }
 })
-
 map.nodes[77204300] = TerrorSpinner
 map.nodes[81253540] = TerrorSpinner
 map.nodes[71302905] = TerrorSpinner
 map.nodes[71802355] = TerrorSpinner
 map.nodes[60903620] = TerrorSpinner
 map.nodes[52453210] = TerrorSpinner
-
 map.nodes[44976090] = Squirrel({
     id = 6653,
     rewards = {Achievement({id = 2557, criteria = 7})}
 })
-
 map.nodes[44606780] = Collectible({
     id = 28202,
     icon = 132196,
     rewards = {Achievement({id = 2556, criteria = 8})}
 })
-
 map.nodes[58005400] = Safari.ArcticHare({
     pois = {
         POI({
@@ -81,7 +69,6 @@ map.nodes[58005400] = Safari.ArcticHare({
         })
     }
 })
-
 map.nodes[27407680] = Safari.HugeToad({
     pois = {
         POI({
@@ -96,9 +83,7 @@ map.nodes[27407680] = Safari.HugeToad({
         })
     }
 })
-
 map.nodes[15007420] = Safari.Snake({pois = {POI({15007420, 35206300})}})
-
 map.nodes[41808220] = Safari.WaterWaveling({
     pois = {
         POI({
@@ -116,7 +101,6 @@ map.nodes[41808220] = Safari.WaterWaveling({
         })
     }
 })
-
 map.nodes[48425635] = Node({
     id = 30007,
     label = '{achievement:4958}',

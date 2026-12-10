@@ -1,11 +1,9 @@
 BuildEnv(...)
-
 -- 一行区间过滤：勾选框、标签、两个数字框，浏览页的大秘境和团队副本面板用。
 -- 勾选框是唯一的开关：勾掉就不参与，框里的数留着；改了数字自动勾上，填0也算改了。
 -- 空框表示这一端不限（GetValues给nil），填0就是真的0，所以不能拿GetNumber()判空。
 -- 两端写反了判定时自动对调（GroupFilter.InRange），失焦时再把框里的显示也对调过来，打字途中不动。
 RangeCheckRow = Addon:NewClass('RangeCheckRow', 'Frame')
-
 -- 36是照文本内缩算的：InputBox左右各留8，26只剩10px，一个数字加光标就顶到边框底下（进了框却看不见）；团本输出上限40，两位数也得放得下。
 local BOX_WIDTH = 36
 local CHECK_WIDTH = 22
@@ -51,13 +49,16 @@ function RangeCheckRow:Constructor()
     -- 滚轮走的是SetNumber（不算userInput），单独挂一下。
     for _, box in ipairs({ MinBox, MaxBox }) do
         box:HookScript('OnTextChanged', function(_, userInput)
+
             if userInput then
                 self:OnBoxEdited()
             end
         end)
+
         box:HookScript('OnMouseWheel', function()
             self:OnBoxEdited()
         end)
+
         box:HookScript('OnEditFocusLost', function()
             self:SortBoxes()
         end)
@@ -92,10 +93,12 @@ end
 
 -- 说明挂在勾选框上（连标签那段），数字框上不挂，免得打字时挡视线。
 function RangeCheckRow:SetTooltip(title, text)
+
     if not self.Check.SetTooltip then
         UI:Embed(self.Check, 'Tooltip')
         self.Check:SetTooltipAnchor('ANCHOR_RIGHT')
     end
+
     self.Check:SetTooltip(title, text)
 end
 
@@ -110,9 +113,11 @@ end
 
 local function ReadBox(box)
     local text = box:GetText()
+
     if text == nil or text == '' then
         return nil
     end
+
     return box:GetNumber()
 end
 
@@ -138,6 +143,7 @@ end
 
 function RangeCheckRow:SortBoxes()
     local low, high = ReadBox(self.MinBox), ReadBox(self.MaxBox)
+
     if low and high and low > high then
         WriteBox(self.MinBox, high)
         WriteBox(self.MaxBox, low)

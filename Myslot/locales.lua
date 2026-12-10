@@ -1,16 +1,15 @@
 local _, MySlot = ...
-
 local L = setmetatable({}, {
     __index = function(table, key)
+
         if key then
             table[key] = tostring(key)
         end
+
         return tostring(key)
     end,
 })
-
 MySlot.L = L
-
 local locale = GetLocale()
 
 if locale == 'enUs' then
@@ -153,7 +152,6 @@ L["Try force importing"] = true
 L["Unsaved"] = true
 L["Use random mount instead of an unattained mount"] = true
 L["You saved changes in the Cooldown Manager, so the layout Myslot saved earlier will not be applied."] = true
-
 elseif locale == 'zhCN' then
 L[" before Import"] = " 导入前"
 L[" during Export"] = " 导出中"
@@ -269,7 +267,6 @@ L["Too many saved talent loadouts, delete one first"] = "已保存的天赋配�
 L["Try force importing"] = "尝试强制导入"
 L["Unsaved"] = "未保存"
 L["Use random mount instead of an unattained mount"] = "使用随机坐骑替代未获得的坐骑"
-
 elseif locale == 'zhTW' then
 L[" before Import"] = " 匯入前"
 L[" during Export"] = " 匯出中"
@@ -385,5 +382,4 @@ L["Too many saved talent loadouts, delete one first"] = "已儲存的天賦配�
 L["Try force importing"] = "嘗試強制匯入"
 L["Unsaved"] = "未保存"
 L["Use random mount instead of an unattained mount"] = "使用隨機坐騎替代未獲得的坐騎"
-
 end

@@ -2,11 +2,9 @@ local _, MDT = ...
 local L = MDT.L
 local mainFrameStrata = "HIGH"
 local canvasDrawLayer = "BORDER"
-
 local tinsert, CreateFrame, tonumber, max, min, abs, pairs, ipairs, GetCursorPosition, MDTTooltip =
     table.insert, CreateFrame, tonumber, math.max, math.min, math.abs, pairs, ipairs, GetCursorPosition,
     MDTTooltip
-
 local sizex = 840
 local sizey = 555
 local defaultSavedVars = MDT:GetDefaultSavedVariables()
@@ -15,11 +13,11 @@ local sidePanelWidth = 251
 local panelHeight = 30
 local framesInitialized
 local frameInitializedCallbacks = {}
-
 local db
 
 local function isOffScreen(f)
   local width, height = MDT.UI.Root:GetSize()
+
   return f.navigationSidebar:GetLeft() >= width or f.sidePanel:GetRight() <= 0
       or f.bottomPanel:GetBottom() >= height or f.topPanel:GetTop() <= 0
 end
@@ -28,6 +26,7 @@ local function onScreenShift(f)
   local width, height = MDT.UI.Root:GetSize()
   local dx = max(0, -f.navigationSidebar:GetLeft()) + min(0, width - f.sidePanel:GetRight())
   local dy = max(0, -f.bottomPanel:GetBottom()) + min(0, height - f.topPanel:GetTop())
+
   return dx, dy
 end
 
@@ -39,16 +38,20 @@ end
 
 local function saveWindowPlacement(dropped)
   local f, Root = MDT.main_frame, MDT.UI.Root
+
   if isOffScreen(f) then
     MDT:PlaceNormalWindow()
+
     return
   end
+
   local point, relativeTo, relativePoint, x, y = f:GetPoint()
 
   if point ~= relativePoint or (relativeTo ~= Root and relativeTo ~= UIParent) then
     point, relativePoint = "TOPLEFT", "TOPLEFT"
     x, y = f:GetLeft() - Root:GetLeft(), f:GetTop() - Root:GetTop()
   end
+
   local dx, dy = onScreenShift(f)
   if dropped then db.windowPartlyOffScreen = abs(dx) > 0.01 or abs(dy) > 0.01 end
   if db.windowPartlyOffScreen then dx, dy = 0, 0 end
@@ -58,9 +61,9 @@ local function saveWindowPlacement(dropped)
 end
 
 local moving
+
 function MDT:RegisterMainFrameDragHandle(dragHandle)
   if not dragHandle then return end
-
   dragHandle:EnableMouse(true)
   dragHandle:RegisterForDrag("LeftButton")
   dragHandle:SetScript("OnDragStart", function()
@@ -69,6 +72,7 @@ function MDT:RegisterMainFrameDragHandle(dragHandle)
     MDT.main_frame:SetMovable(true)
     MDT.main_frame:StartMoving()
   end)
+
   dragHandle:SetScript("OnDragStop", function()
     if not moving then return end
     moving = false
@@ -83,11 +87,15 @@ function MDT:ShowInterface(force)
 end
 
 function MDT:RunAfterFramesInitialized(callback)
+
   if framesInitialized then
     callback()
+
     return true
   end
+
   tinsert(frameInitializedCallbacks, callback)
+
   return false
 end
 
@@ -96,17 +104,23 @@ function MDT:AreFramesInitialized()
 end
 
 function MDT:ShowInterfaceInternal(force)
+
   if not self:IsCompatibleVersion() then
     self:ShowFallbackWindow()
+
     return
   end
+
   if self:CheckAddonConflicts() then
     self.ShowConflictFrame()
+
     return
   end
+
   MDT:DisplayErrors()
   if not framesInitialized then MDT:StartMainFrameInitialization() end
   if not framesInitialized then return end
+
   if self.main_frame:IsShown() and not force then
     MDT:HideInterface()
   else
@@ -125,23 +139,27 @@ function MDT:InitializeFadeFrame()
   self.fadeFrame = CreateFrame("Frame")
   self.fadeFrame:SetScript("OnEvent", function(self, event)
     if not MDT or not MDT.main_frame or not db then return end
+
     if event == "PLAYER_REGEN_DISABLED" then
       MDT.main_frame:SetAlpha(db.fadeOutAlpha or 0.5)
     elseif event == "PLAYER_REGEN_ENABLED" then
       MDT.main_frame:SetAlpha(1)
     end
   end)
+
   self:UpdateFadeEventRegistration()
 end
 
 function MDT:UpdateFadeEventRegistration()
   if not self.fadeFrame then return end
+
   if db and db.fadeOutDuringCombat then
     self.fadeFrame:RegisterEvent("PLAYER_REGEN_DISABLED")
     self.fadeFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
   else
     self.fadeFrame:UnregisterEvent("PLAYER_REGEN_DISABLED")
     self.fadeFrame:UnregisterEvent("PLAYER_REGEN_ENABLED")
+
     if self.main_frame then
       self.main_frame:SetAlpha(1)
     end
@@ -149,19 +167,18 @@ function MDT:UpdateFadeEventRegistration()
 end
 
 function MDT:HideInterface()
+
   if self.main_frame then
     self.main_frame:Hide()
   end
 end
 
 function MDT:CreateMenu()
-
   local UI = MDT.UI
   local closeButton = UI.CloseButton(self.main_frame, { onClick = function() self:HideInterface() end })
   closeButton:SetPoint("TOPRIGHT", self.main_frame.sidePanel, "TOPRIGHT", -4, -4)
   closeButton:SetFrameLevel(10)
   self.main_frame.closeButton = closeButton
-
   db.maximized = db.maximized or false
   local maximizeButton = UI.Button(self.main_frame, {
     variant = "window", icon = MDT:GetIconPath(db.maximized and "minimize" or "maximize"), iconSize = 17, width = 24, height = 24,
@@ -172,7 +189,6 @@ function MDT:CreateMenu()
   maximizeButton:SetPoint("RIGHT", closeButton, "LEFT", -3, 0)
   maximizeButton:SetFrameLevel(10)
   self.main_frame.maximizeButton = maximizeButton
-
   self.main_frame.resizer = CreateFrame("BUTTON", nil, self.main_frame.sidePanel)
   local resizer = self.main_frame.resizer
   resizer:SetPoint("BOTTOMRIGHT", self.main_frame.sidePanel, "BOTTOMRIGHT", 7, -7)
@@ -188,6 +204,7 @@ function MDT:CreateMenu()
       self:SetScale(height / sizey)
     end)
   end)
+
   resizer:SetScript("OnMouseUp", function()
     self.main_frame:StopMovingOrSizing()
     self:SetScale(self.main_frame:GetHeight() / sizey)
@@ -198,6 +215,7 @@ function MDT:CreateMenu()
     self.main_frame:SetScript("OnSizeChanged", function()
     end)
   end)
+
   local normal = resizer:CreateTexture(nil, "OVERLAY", nil, 0)
   normal:SetTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Up")
   normal:SetTexCoord(0, 1, 0, 1)
@@ -224,6 +242,7 @@ end
 
 function MDT:GetScale()
   if not db.scale then db.scale = 1 end
+
   return db.scale
 end
 
@@ -246,14 +265,17 @@ function MDT:SetScale(scale)
   f:SetSize(newSizex, newSizey)
   f.scrollFrame:SetSize(newSizex, newSizey)
   f.mapPanelFrame:SetSize(newSizex, newSizey)
+
   for i = 1, 12 do
     f["mapPanelTile"..i]:SetSize((newSizex / 4 + 5 * scale), (newSizex / 4 + 5 * scale))
   end
+
   for i = 1, 10 do
     for j = 1, 15 do
       f["largeMapPanelTile"..i..j]:SetSize(newSizex / 15, newSizex / 15)
     end
   end
+
   f.scrollFrame:SetVerticalScroll(oldScrollValues.oldScrollV * (newSizey / oldScrollValues.oldSizeY))
   f.scrollFrame:SetHorizontalScroll(oldScrollValues.oldScrollH * (newSizex / oldScrollValues.oldSizeX))
   f.scrollFrame.cursorY = f.scrollFrame.cursorY * (newSizey / oldScrollValues.oldSizeY)
@@ -269,17 +291,21 @@ function MDT:GetFullScreenSizes(screenWidth, screenHeight)
   local newSizex = newSizey * (sizex / sizey)
   local navigationSidebarWidth = MDT:GetNavigationSidebarWidth()
   local isNarrow
+
   if newSizex + sidePanelWidth + navigationSidebarWidth > screenWidth then
     newSizex = screenWidth - sidePanelWidth - navigationSidebarWidth
     newSizey = newSizex * (sizey / sizex)
     isNarrow = true
   end
+
   local scale = newSizey / sizey
+
   return newSizex, newSizey, scale, isNarrow
 end
 
 function MDT:GetNormalWindowScale()
   local _, _, fullscreenScale = MDT:GetFullScreenSizes()
+
   return min(db.nonFullscreenScale, fullscreenScale)
 end
 
@@ -293,15 +319,19 @@ end
 local function pointFractions(point)
   local x = point:find("LEFT") and 0 or point:find("RIGHT") and 1 or 0.5
   local y = point:find("TOP") and 1 or point:find("BOTTOM") and 0 or 0.5
+
   return x, y
 end
 
 local function normalWindowCorner()
   local f, Root = MDT.main_frame, MDT.UI.Root
+
   if not MDT:IsShownMaximized() then
     local top = f.topPanel:GetTop()
+
     return f.navigationSidebar:GetLeft() - Root:GetLeft(), top - Root:GetTop(), top - f.bottomPanel:GetBottom()
   end
+
   local rootWidth, rootHeight = Root:GetSize()
   local scale = MDT:GetNormalWindowScale()
   local width, height = sizex * scale, sizey * scale
@@ -309,6 +339,7 @@ local function normalWindowCorner()
   local toX, toY = pointFractions(db.anchorTo)
   local left = toX * rootWidth + db.xoffset - fromX * width
   local top = toY * rootHeight + db.yoffset + (1 - fromY) * height
+
   return left - MDT:GetNavigationSidebarWidth(), top + panelHeight - rootHeight, height + 2 * panelHeight
 end
 
@@ -317,8 +348,8 @@ local function fitToRoot()
   local fullWidth, fullHeight, fullscreenScale = MDT:GetFullScreenSizes()
   local minScale = min(minNonFullscreenScale, fullscreenScale)
   f:SetResizeBounds(sizex * minScale, sizey * minScale, sizex * fullscreenScale, sizey * fullscreenScale)
-
   local shownMaximized = MDT:IsShownMaximized()
+
   if db.maximized then
     if not shownMaximized or abs(f:GetWidth() - fullWidth) > 0.5 or abs(f:GetHeight() - fullHeight) > 0.5 then MDT:Maximize() end
   elseif shownMaximized or abs(f:GetHeight() - sizey * MDT:GetNormalWindowScale()) > 0.5 then
@@ -334,12 +365,14 @@ end)
 
 function MDT:SetUserScale(scale)
   scale = MDT.UI.ClampUserScale(scale)
+
   if not framesInitialized or scale == db.uiScale then
     db.uiScale = MDT.UI.SetUserScale(scale)
+
     return
   end
-  local left, top, height = normalWindowCorner()
 
+  local left, top, height = normalWindowCorner()
   local ratio = db.uiScale / scale
   local rootWidth, rootHeight = MDT.UI.Root:GetSize()
   local _, _, fullscreenScale = MDT:GetFullScreenSizes(rootWidth * ratio, rootHeight * ratio)
@@ -349,7 +382,6 @@ function MDT:SetUserScale(scale)
   db.xoffset = left * ratio + MDT:GetNavigationSidebarWidth()
   db.yoffset = top * ratio - panelHeight
   db.uiScale = MDT.UI.SetUserScale(scale)
-
   C_Timer.After(0, fitToRoot)
 end
 
@@ -376,15 +408,19 @@ local bottomTips = {
 
 function MDT:UpdateBottomText()
   local f = self.main_frame.bottomPanelString
+
   if db.scale < 1 then
     f:SetText("")
+
     return
   end
+
   f:SetText(bottomTips[math.random(#bottomTips)])
 end
 
 function MDT:MakeTopBottomTextures(frame)
   frame:SetMovable(true)
+
   if frame.topPanel == nil then
     frame.topPanel = CreateFrame("Frame", "MDTTopPanel", frame)
     frame.topPanelTex = frame.topPanel:CreateTexture(nil, "BACKGROUND", nil, 0)
@@ -396,7 +432,6 @@ function MDT:MakeTopBottomTextures(frame)
     frame.topPanelString:SetTextColor(1, 1, 1, 1)
     frame.topPanelString:SetJustifyH("CENTER")
     frame.topPanelString:SetJustifyV("MIDDLE")
-
     frame.topPanelString:SetHeight(20)
     frame.topPanelString:SetText("Mythic Dungeon Tools")
     frame.topPanelString:ClearAllPoints()
@@ -414,7 +449,6 @@ function MDT:MakeTopBottomTextures(frame)
   frame.topPanel:SetHeight(30)
   frame.topPanel:SetPoint("BOTTOMLEFT", frame, "TOPLEFT")
   frame.topPanel:SetPoint("BOTTOMRIGHT", frame, "TOPRIGHT")
-
   MDT:RegisterMainFrameDragHandle(frame.topPanel)
 
   if frame.bottomPanel == nil then
@@ -429,7 +463,6 @@ function MDT:MakeTopBottomTextures(frame)
   frame.bottomPanel:SetHeight(30)
   frame.bottomPanel:SetPoint("TOPLEFT", frame, "BOTTOMLEFT", -MDT:GetNavigationSidebarWidth(), 0)
   frame.bottomPanel:SetPoint("TOPRIGHT", frame, "BOTTOMRIGHT")
-
   frame.bottomPanelString = frame.bottomPanel:CreateFontString("MDTMid")
   frame.bottomPanelString:SetFontObject(MDT.UI.Fonts.Get("body"))
   frame.bottomPanelString:SetJustifyH("CENTER")
@@ -437,17 +470,14 @@ function MDT:MakeTopBottomTextures(frame)
   frame.bottomPanelString:SetPoint("CENTER", frame.bottomPanel, "CENTER", 0, 0)
   frame.bottomPanelString:SetTextColor(1, 1, 1, 1)
   frame.bottomPanelString:Show()
-
   frame.bottomLeftPanelString = frame.bottomPanel:CreateFontString("MDTVersion")
   frame.bottomLeftPanelString:SetFontObject(MDT.UI.Fonts.Get("body"))
   frame.bottomLeftPanelString:SetJustifyH("LEFT")
   frame.bottomLeftPanelString:SetJustifyV("MIDDLE")
   frame.bottomLeftPanelString:SetPoint("LEFT", frame.bottomPanel, "LEFT", 0, 0)
   frame.bottomLeftPanelString:SetTextColor(1, 1, 1, 1)
-
   frame.bottomLeftPanelString:SetText(" v"..C_AddOns.GetAddOnMetadata(MDT.AddonName, "Version"))
   frame.bottomLeftPanelString:Show()
-
   frame.bottomLeftPanelString.clickArea = CreateFrame("Button", "MDTBottomLeftPanelClickArea", frame)
   local clickArea = frame.bottomLeftPanelString.clickArea
   clickArea:Show()
@@ -460,6 +490,7 @@ function MDT:MakeTopBottomTextures(frame)
     MDT:ToggleVersionCheckFrame()
     MDT:ToggleToolbarTooltip(false)
   end)
+
   MDT:CreateHoverHighlight(clickArea, 3)
   clickArea.tooltipText = L["Open changelog / version check"]
   clickArea:SetScript("OnEnter", function()
@@ -470,13 +501,13 @@ function MDT:MakeTopBottomTextures(frame)
     }
     MDT:ToggleToolbarTooltip(true, widget, "ANCHOR_TOPLEFT")
   end)
+
   clickArea:SetScript("OnLeave", function()
     MDT:ToggleToolbarTooltip(false)
   end)
+
   MDT:UpdateVersionCheckDisplay()
-
   MDT:CreateExternalLinkButtons(frame)
-
   frame.statusString = frame.bottomPanel:CreateFontString("MDTStatusLabel")
   frame.statusString:SetFontObject(MDT.UI.Fonts.Get("body"))
   frame.statusString:SetJustifyH("RIGHT")
@@ -484,15 +515,17 @@ function MDT:MakeTopBottomTextures(frame)
   frame.statusString:SetPoint("RIGHT", frame.bottomPanel, "RIGHT", 0, 0)
   frame.statusString:SetTextColor(1, 1, 1, 1)
   frame.statusString:Hide()
-
   MDT:RegisterMainFrameDragHandle(frame.bottomPanel)
 end
 
 function MDT:MakeCopyHelper(frame)
+
   if MDT.copyHelper then
     MDT.copyHelper:SetParent(frame)
+
     return MDT.copyHelper
   end
+
   MDT.copyHelper = CreateFrame("Frame", "MDTCopyHelper", frame)
   MDT.copyHelper:SetFrameStrata("TOOLTIP")
   MDT.copyHelper:SetFrameLevel(200)
@@ -510,6 +543,7 @@ function MDT:MakeCopyHelper(frame)
   MDT.copyHelper.text:SetPoint("CENTER", MDT.copyHelper, "CENTER")
   MDT.copyHelper.text:Show()
   MDT.copyHelper.text:SetTextColor(1, 1, 0)
+
   function MDT.copyHelper:SmartFadeOut(seconds)
     seconds = seconds or 0.3
     MDT.copyHelper.isFading = true
@@ -541,6 +575,7 @@ function MDT:MakeCopyHelper(frame)
 end
 
 function MDT:MakeSidePanel(frame)
+
   if frame.sidePanel == nil then
     frame.sidePanel = CreateFrame("Frame", "MDTSidePanel", frame)
     frame.sidePanelTex = frame.sidePanel:CreateTexture(nil, "BACKGROUND", nil, 0)
@@ -549,13 +584,12 @@ function MDT:MakeSidePanel(frame)
     frame.sidePanelTex:SetColorTexture(unpack(MDT.BackdropColor))
     frame.sidePanelTex:Show()
   end
-  MDT:RegisterMainFrameDragHandle(frame.sidePanel)
 
+  MDT:RegisterMainFrameDragHandle(frame.sidePanel)
   frame.sidePanel:ClearAllPoints()
   frame.sidePanel:SetWidth(sidePanelWidth)
   frame.sidePanel:SetPoint("TOPLEFT", frame, "TOPRIGHT", 0, 30)
   frame.sidePanel:SetPoint("BOTTOMLEFT", frame, "BOTTOMRIGHT", 0, -30)
-
 end
 
 function MDT:ResetMainFramePos()
@@ -570,7 +604,6 @@ function MDT:ResetMainFramePos()
     db.windowPartlyOffScreen = defaults.windowPartlyOffScreen
     local rescaled
     db.uiScale, rescaled = MDT.UI.SetUserScale(defaults.uiScale)
-
     if not rescaled then MDT:Minimize() end
     MDT:Settings_Refresh()
   end, 'resetMainFramePos')
@@ -580,6 +613,7 @@ function MDT:ShowSpinner(timeout)
   if not MDT.initSpinner then return end
   MDT.initSpinner:Show()
   MDT.initSpinner.Anim:Play()
+
   if timeout then
     C_Timer.After(timeout, function()
       MDT:HideSpinner()
@@ -603,7 +637,6 @@ function MDT:InitializeMainFrame()
   initSpinner:Show()
   initSpinner.Anim:Play()
   MDT.initSpinner = initSpinner
-
   local main_frame = CreateFrame("frame", "MDTFrame", MDT.UI.Root)
   main_frame:SetToplevel(true)
   MDT:SetUpModifiers(main_frame)
@@ -615,10 +648,9 @@ function MDT:InitializeMainFrame()
     MDT.UI.Overlay.PopAll("menu", "hidden")
     MDT.UI.Overlay.PopAll("popover", "hidden")
   end)
+
   MDT.UI.Dialogs.SetDefaultParent(function() return MDT.main_frame end)
-
   if MDT.InitializeDevModeCache then MDT:InitializeDevModeCache() end
-
   db.scale = db.maximized and select(3, MDT:GetFullScreenSizes()) or MDT:GetNormalWindowScale()
   main_frame:SetFrameStrata(mainFrameStrata)
   main_frame:SetFrameLevel(1)
@@ -631,15 +663,12 @@ function MDT:InitializeMainFrame()
   main_frame:SetSize(sizex * db.scale, sizey * db.scale)
   main_frame:SetResizable(true)
   MDT.main_frame = main_frame
-
   main_frame.mainFrametex = main_frame:CreateTexture(nil, "BACKGROUND", nil, 0)
   main_frame.mainFrametex:SetAllPoints()
   main_frame.mainFrametex:SetDrawLayer(canvasDrawLayer, -5)
   main_frame.mainFrametex:SetColorTexture(unpack(MDT.BackdropColor))
-
   local version = C_AddOns.GetAddOnMetadata(MDT.AddonName, "Version"):gsub("%.", "")
   db.version = tonumber(version)
-
   anchorWindow(db.xoffset, db.yoffset)
   main_frame.contextDropdown = CreateFrame("frame", "MDTContextDropDown", nil, "UIDropDownMenuTemplate")
   MDT:CheckCurrentZone(true)
@@ -674,23 +703,23 @@ function MDT:InitializeMainFrame()
   coroutine.yield()
   MDT:initToolbar(main_frame)
   coroutine.yield()
+
   if db.toolbarExpanded then
     main_frame.toolbar.toggleButton:Click()
   end
-  MDT:UpdateSectionVisibility()
 
+  MDT:UpdateSectionVisibility()
   MDT:UpdateMap()
   MDT:UpdateSectionVisibility()
   coroutine.yield()
-
   framesInitialized = true
-
   if db.maximized then MDT:Maximize() end
   fitToRoot()
   initSpinner:Hide()
   initSpinner.Anim:Stop()
   local callbacks = frameInitializedCallbacks
   frameInitializedCallbacks = {}
+
   for _, callback in ipairs(callbacks) do
     callback()
   end

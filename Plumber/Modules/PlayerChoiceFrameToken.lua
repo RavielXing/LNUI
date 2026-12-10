@@ -1,40 +1,37 @@
-
 local _, addon = ...
-
 local GetCreatureIDFromGUID = addon.API.GetCreatureIDFromGUID;
 local TokenDisplay;
 local TimerFrame;
-
 local PlayerChoiceXCurrency = {
-
 	[838] = {1, 212493},
 	[841] = {0, 3090},
 };
-
 do
 	local RadiantEcho = {1, 246771};
 	local ChoiceIDs = {827, 829, 830, 831, 832, 833, 854, 855};
+
 	for _, choiceID in ipairs(ChoiceIDs) do
 		PlayerChoiceXCurrency[choiceID] = RadiantEcho;
 	end
 end
-
 do
 	local Runestone = {1, 242241};
 	local ChoiceIDs = {890, 897, 896, 905, 910};
+
 	for _, choiceID in ipairs(ChoiceIDs) do
 		PlayerChoiceXCurrency[choiceID] = Runestone;
 	end
 end
 
 local GUIDXCurrency = {};
-
 local EL = CreateFrame("Frame");
 
 local function HideWigets()
+
 	if TokenDisplay then
 		TokenDisplay:HideTokenFrame();
 	end
+
 	if TimerFrame then
 		TimerFrame:Hide();
 		TimerFrame:Clear();
@@ -46,6 +43,7 @@ local function UpdateChoiceCurrency()
 
 	if not (f and f:IsShown() and f.choiceInfo and f.choiceInfo.choiceID and f.choiceInfo.objectGUID) then
 		HideWigets();
+
 		return
 	end
 
@@ -57,6 +55,7 @@ local function UpdateChoiceCurrency()
 		tokenInfo = PlayerChoiceXCurrency[choiceID];
 	else
 		local creatureID = GetCreatureIDFromGUID(f.choiceInfo.objectGUID);
+
 		if GUIDXCurrency[creatureID] then
 			itemType = 0;
 			tokenInfo = GUIDXCurrency[creatureID];
@@ -67,6 +66,7 @@ local function UpdateChoiceCurrency()
 		if not TokenDisplay then
 			TokenDisplay = addon.CreateTokenDisplay(f);
 		end
+
 		TokenDisplay:DisplayCurrencyOnFrame(tokenInfo, f, "BOTTOM");
 	else
 		HideWigets();
@@ -79,6 +79,7 @@ local function EL_OnUpdate(self, elapsed)
 end
 
 EL:SetScript("OnEvent", function(self, event, ...)
+
 	if event == "PLAYER_CHOICE_UPDATE" then
 		self:RegisterEvent("PLAYER_CHOICE_CLOSE");
 		self:SetScript("OnUpdate", EL_OnUpdate);
@@ -90,6 +91,7 @@ EL:SetScript("OnEvent", function(self, event, ...)
 end);
 
 local function EnableModule(state)
+
 	if state then
 		EL:RegisterEvent("PLAYER_CHOICE_UPDATE");
 		EL:RegisterEvent("PLAYER_CHOICE_CLOSE");
@@ -99,7 +101,6 @@ local function EnableModule(state)
 		HideWigets();
 	end
 end
-
 do
 	local moduleData = {
 		name = addon.L["ModuleName PlayerChoiceFrameToken"],
@@ -113,6 +114,5 @@ do
 			"Inventory",
 		},
 	};
-
 	addon.ControlCenter:AddModule(moduleData);
 end

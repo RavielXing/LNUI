@@ -7,18 +7,18 @@ local PanelTemplates_TabResize = PanelTemplates_TabResize or function(tab)
 	local width = tab.text and tab.text:GetStringWidth() or 32
 	tab:SetWidth(width + 32)
 end
+
 local GameTooltip = GameTooltip
 local _G = _G
-
 local MAJOR_VERSION = 1
 local MINOR_VERSION = 7
-
 if type(UICreateTabFrame_IsNewerVersion) == "function" and not UICreateTabFrame_IsNewerVersion(MAJOR_VERSION, MINOR_VERSION) then return end
 
 local function CreateBorderTexture(parent, tl, tr, tt, tb, corner, spacer)
 	local texture = parent:CreateTexture(nil, "BORDER")
 	texture:SetSize(16, 16)
 	texture:SetTexture(spacer and "Interface\\OptionsFrame\\UI-OptionsFrame-Spacer" or "Interface\\Tooltips\\UI-Tooltip-Border")
+
 	if tl then
 		texture:SetTexCoord(tl, tr, tt, tb)
 	end
@@ -33,6 +33,7 @@ end
 local function TabButton_UpdateTextColor(self)
 	local color
 	local state = self._tabState
+
 	if self._tabSelected then
 		color = HIGHLIGHT_FONT_COLOR
 	elseif self._tabDisabled then
@@ -47,6 +48,7 @@ local function TabButton_UpdateTextColor(self)
 end
 
 local function TabButton_Select(self)
+
 	for _, texture in ipairs(self.deselectTextures) do
 		texture:Hide()
 	end
@@ -57,16 +59,15 @@ local function TabButton_Select(self)
 
 	self.text:ClearAllPoints()
 	self.text:SetPoint("CENTER", 0, -1)
-
 	self:Disable()
 	self._tabSelected = 1
 	TabButton_UpdateTextColor(self)
-
 	local frame = self:GetParent()
 	pcall(frame.OnTabSelected, frame, self:GetID(), self.data)
 end
 
 local function TabButton_Deselect(self, internal)
+
 	for _, texture in ipairs(self.deselectTextures) do
 		texture:Show()
 	end
@@ -77,8 +78,8 @@ local function TabButton_Deselect(self, internal)
 
 	self.text:ClearAllPoints()
 	self.text:SetPoint("CENTER", 0, -3)
-
 	self._tabSelected = nil
+
 	if not self._tabDisabled then
 		self:Enable()
 	end
@@ -92,11 +93,13 @@ local function TabButton_Deselect(self, internal)
 end
 
 local function Frame_SelectTab(self, index)
+
 	if self.selectedTab == index then
 		return index
 	end
 
 	local button = self.tabButtons[index]
+
 	if not button then
 		return
 	end
@@ -104,11 +107,9 @@ local function Frame_SelectTab(self, index)
 	local old = self.selectedTab
 	local oldButton = self.tabButtons[old]
 	self.selectedTab = index
-
 	self.spacer1:ClearAllPoints()
 	self.spacer1:SetPoint("LEFT", self.topLeft, "TOPRIGHT", 0, -1)
 	self.spacer1:SetPoint("RIGHT", button, "BOTTOMLEFT", 10, -2)
-
 	self.spacer2:Show()
 	self.spacer2:ClearAllPoints()
 	self.spacer2:SetPoint("RIGHT", self.topRight, "TOPLEFT", 0, -1)
@@ -119,12 +120,14 @@ local function Frame_SelectTab(self, index)
 	end
 
 	TabButton_Select(button)
+
 	return index
 end
 
 local function Frame_DeselectTab(self)
 	local old = self.selectedTab
 	local button = self.tabButtons[old]
+
 	if not button then
 		return
 	end
@@ -134,16 +137,19 @@ local function Frame_DeselectTab(self)
 	self.spacer1:SetPoint("RIGHT", self.topRight, "TOPLEFT", 0, -1)
 	self.spacer2:Hide()
 	TabButton_Deselect(button)
+
 	return old
 end
 
 local function Frame_GetSelection(self)
 	local tab = self.tabButtons[self.selectedTab]
+
 	return self.selectedTab, tab and tab.data
 end
 
 local function Frame_TabEnabled(self, index)
 	local button = self.tabButtons[index]
+
 	if button then
 		return button:IsEnabled()
 	end
@@ -151,6 +157,7 @@ end
 
 local function Frame_EnableTab(self, index)
 	local button = self.tabButtons[index]
+
 	if button then
 		button:Enable()
 		button._tabDisabled = nil
@@ -160,6 +167,7 @@ end
 
 local function Frame_DisableTab(self, index)
 	local button = self.tabButtons[index]
+
 	if button then
 		button:Disable()
 		button._tabDisabled = 1
@@ -174,7 +182,6 @@ end
 local function TabButton_OnEnter(self)
 	self._tabEntered = 1
 	TabButton_UpdateTextColor(self)
-
 	local frame = self:GetParent()
 	local func = frame.OnTabTooltip
 	local tooltipText = self.tooltipText
@@ -183,11 +190,13 @@ local function TabButton_OnEnter(self)
 		GameTooltip:SetOwner(self, "ANCHOR_LEFT")
 		GameTooltip:ClearLines()
 		GameTooltip:AddLine(self:GetText())
+
 		if func then
 			func(frame, self:GetID(), self.data)
 		else
 			GameTooltip:AddLine(tooltipText, 1, 1, 1, 1)
 		end
+
 		GameTooltip:Show()
 	end
 end
@@ -201,7 +210,6 @@ end
 local function Frame_AddTab(self, text, data, tooltipText)
 	local index = self.numTabs + 1
 	local name = self:GetName().."Tab"..index
-
 	self.numTabs = index
 	local button = CreateFrame("Button", name, self, "PanelTopTabButtonTemplate")
 	button.text = button.Text
@@ -211,15 +219,12 @@ local function Frame_AddTab(self, text, data, tooltipText)
 	button.text:SetFont(STANDARD_TEXT_FONT, 13, "")
 	button:SetFontString(button.text)
 	button:SetText(text)
-
 	button:SetMotionScriptsWhileDisabled(true)
 	button:SetHitRectInsets(10, 10, 5, 0)
-
 	button.deselectTextures = {}
 	tinsert(button.deselectTextures, button.Left)
 	tinsert(button.deselectTextures, button.Middle)
 	tinsert(button.deselectTextures, button.Right)
-
 	button.selectTextures = {}
 	tinsert(button.selectTextures, button.LeftActive)
 	tinsert(button.selectTextures, button.MiddleActive)
@@ -230,9 +235,9 @@ local function Frame_AddTab(self, text, data, tooltipText)
 	else
 		button:SetPoint("BOTTOMLEFT", self, "TOPLEFT", 6, -3)
 	end
+
 	self.lastTab = button
 	tinsert(self.tabButtons, button)
-
 	button:SetScript("OnClick", TabButton_OnClick)
 	button:SetScript("OnEnter", TabButton_OnEnter)
 	button:SetScript("OnLeave", TabButton_OnLeave)
@@ -251,11 +256,13 @@ end
 
 local function Frame_SetTabText(self, index, text)
 	local tab = self.tabButtons[index]
+
 	if not tab then
 		return
 	end
 
 	tab:SetText(text)
+
 	if tab:IsVisible() then
 		PanelTemplates_TabResize(tab, 0)
 	end
@@ -269,24 +276,19 @@ function UICreateTabFrame(name, parent)
 	frame.topRight = CreateBorderTexture(frame, 0.625, 0.75, 0, 1, "TOPRIGHT")
 	local bottomLeft = CreateBorderTexture(frame, 0.75, 0.875, 0, 1, "BOTTOMLEFT")
 	local bottomRight = CreateBorderTexture(frame, 0.875, 1, 0, 1, "BOTTOMRIGHT")
-
 	local left = CreateBorderTexture(frame, 0, 0.125, 0, 1)
 	left:SetPoint("TOPLEFT", frame.topLeft, "BOTTOMLEFT")
 	left:SetPoint("BOTTOMRIGHT", bottomLeft, "TOPRIGHT")
-
 	local right = CreateBorderTexture(frame, 0.125, 0.25, 0, 1)
 	right:SetPoint("TOPLEFT", frame.topRight, "BOTTOMLEFT")
 	right:SetPoint("BOTTOMRIGHT", bottomRight, "TOPRIGHT")
-
 	local bottom = CreateBorderTexture(frame, nil, nil, nil, nil, nil, 1)
 	bottom:SetPoint("BOTTOMLEFT", bottomLeft, "BOTTOMRIGHT", 0, -2)
 	bottom:SetPoint("BOTTOMRIGHT", bottomRight, "BOTTOMLEFT")
-
 	frame.spacer1 =CreateBorderTexture(frame, nil, nil, nil, nil, nil, 1)
 	frame.spacer2 =CreateBorderTexture(frame, nil, nil, nil, nil, nil, 1)
 	frame.spacer1:SetPoint("LEFT", frame.topLeft, "TOPRIGHT", 0, -1)
 	frame.spacer1:SetPoint("RIGHT", frame.topRight, "TOPLEFT", 0, -1)
-
 	frame.numTabs = 0
 	frame.NumTabs = Frame_NumTabs
 	frame.AddTab = Frame_AddTab
@@ -298,10 +300,12 @@ function UICreateTabFrame(name, parent)
 	frame.EnableTab = Frame_EnableTab
 	frame.DisableTab = Frame_DisableTab
 	frame.SetTabText = Frame_SetTabText
+
 	return frame
 end
 
 function UICreateTabFrame_IsNewerVersion(major, minor)
+
 	if type(major) ~= "number" or type(minor) ~= "number" then
 		return false
 	end

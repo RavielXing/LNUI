@@ -8,6 +8,7 @@ function Auctionator.AH.QueueMixin:Init()
 end
 
 local function Dequeue(self)
+
   if #self.queue > 0 then
     Auctionator.AH.Internals.throttling:SearchQueried()
     self.queue[1]()
@@ -25,6 +26,7 @@ end
 
 function Auctionator.AH.QueueMixin:Remove(func)
   local index = tIndexOf(self.queue, func)
+
   if index ~= nil then
     table.remove(self.queue, index)
   end

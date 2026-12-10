@@ -1,9 +1,7 @@
--- Tex coords for Interface\MoneyFrame\UI-MoneyIcons
 local TextureType = {
 	File = 1,
 	Atlas = 2,
 };
-
 AuctionatorRetailImportMoneyDenominationDisplayType = {
 	Copper = { TextureType.File, [[Interface\MoneyFrame\UI-MoneyIcons]], 0.5, 0.75, 0, 1, },
 	Silver = { TextureType.File, [[Interface\MoneyFrame\UI-MoneyIcons]], 0.25, 0.5, 0, 1, },
@@ -12,7 +10,6 @@ AuctionatorRetailImportMoneyDenominationDisplayType = {
 	AuctionHouseSilver = { TextureType.Atlas, "auctionhouse-icon-coin-silver" },
 	AuctionHouseGold = { TextureType.Atlas, "auctionhouse-icon-coin-gold" },
 };
-
 AUCTIONATOR_IMPORT_DENOMINATION_SYMBOLS_BY_DISPLAY_TYPE = {
 	[AuctionatorRetailImportMoneyDenominationDisplayType.Copper] = COPPER_AMOUNT_SYMBOL,
 	[AuctionatorRetailImportMoneyDenominationDisplayType.Silver] = SILVER_AMOUNT_SYMBOL,
@@ -21,14 +18,14 @@ AUCTIONATOR_IMPORT_DENOMINATION_SYMBOLS_BY_DISPLAY_TYPE = {
 	[AuctionatorRetailImportMoneyDenominationDisplayType.AuctionHouseSilver] = SILVER_AMOUNT_SYMBOL,
 	[AuctionatorRetailImportMoneyDenominationDisplayType.AuctionHouseGold] = GOLD_AMOUNT_SYMBOL,
 };
-
 AuctionatorRetailImportMoneyDenominationDisplayMixin = {};
 
 function AuctionatorRetailImportMoneyDenominationDisplayMixin:OnLoad()
 	self.amount = 0;
-	
+
 	if self.displayType == nil then
 		error("A money denomination display needs a type. Add a KeyValue entry, displayType = AuctionatorRetailImportMoneyDenominationDisplayType.[Copper|Silver|Gold|AuctionHouseCopper|AuctionHouseSilver|AuctionHouseGold].");
+
 		return;
 	end
 
@@ -97,26 +94,27 @@ end
 
 function AuctionatorRetailImportMoneyDenominationDisplayMixin:SetAmount(amount)
 	self.amount = amount;
-
 	local shouldBeShown = self:ShouldBeShown();
 	self:SetShown(shouldBeShown);
+
 	if not shouldBeShown then
 		return;
 	end
 
 	local amountText = amount;
+
 	if self.formatter then
 		amountText = self.formatter(amount);
 	end
 
 	local colorblindMode = ENABLE_COLORBLIND_MODE == "1";
+
 	if colorblindMode then
 		amountText = amountText..AUCTIONATOR_IMPORT_DENOMINATION_SYMBOLS_BY_DISPLAY_TYPE[self.displayType];
 	end
 
 	self.Text:SetText(amountText);
 	self.Icon:SetShown(not colorblindMode);
-
 	self:UpdateWidth();
 end
 
@@ -127,10 +125,8 @@ function AuctionatorRetailImportMoneyDenominationDisplayMixin:UpdateWidth()
 	self:SetWidth(self.Text:GetStringWidth() + iconWidth + iconSpacing);
 end
 
-
 AuctionatorRetailImportMoneyDisplayFrameMixin = {};
-
-local DENOMINATION_DISPLAY_WIDTH = 36; -- Space for two characters and an anchor offset.
+local DENOMINATION_DISPLAY_WIDTH = 36;
 
 function AuctionatorRetailImportMoneyDisplayFrameMixin:OnLoad()
 	self.CopperDisplay:SetShowsZeroAmount(true);
@@ -187,7 +183,7 @@ function AuctionatorRetailImportMoneyDisplayFrameMixin:UpdateAnchoring()
 		else
 			self.SilverDisplay:SetPoint("LEFT", self.GoldDisplay, "LEFT");
 		end
-		
+
 		if self.SilverDisplay:ShouldBeShown() then
 			self.CopperDisplay:SetPoint("RIGHT", self.SilverDisplay, "RIGHT", DENOMINATION_DISPLAY_WIDTH, 0);
 		else
@@ -201,7 +197,7 @@ function AuctionatorRetailImportMoneyDisplayFrameMixin:UpdateAnchoring()
 		else
 			self.SilverDisplay:SetPoint("RIGHT", self.CopperDisplay, "RIGHT");
 		end
-		
+
 		if self.SilverDisplay:ShouldBeShown() then
 			self.GoldDisplay:SetPoint("RIGHT", self.SilverDisplay, "RIGHT", -DENOMINATION_DISPLAY_WIDTH, 0);
 		else
@@ -212,7 +208,6 @@ end
 
 function AuctionatorRetailImportMoneyDisplayFrameMixin:SetAmount(rawCopper)
 	self.rawCopper = rawCopper;
-	
 	local gold = floor(rawCopper / (COPPER_PER_SILVER * SILVER_PER_GOLD));
 	local silver = floor((rawCopper - (gold * COPPER_PER_SILVER * SILVER_PER_GOLD)) / COPPER_PER_SILVER);
 	local copper = mod(rawCopper, COPPER_PER_SILVER);
@@ -230,11 +225,13 @@ end
 function AuctionatorRetailImportMoneyDisplayFrameMixin:UpdateWidth()
 	local width = 0;
 	local goldDisplayed = self.GoldDisplay:IsShown()
+
 	if goldDisplayed then
 		width = width + self.GoldDisplay:GetWidth();
 	end
 
 	local silverDisplayed = self.SilverDisplay:IsShown();
+
 	if silverDisplayed then
 		if goldDisplayed then
 			width = width + DENOMINATION_DISPLAY_WIDTH;

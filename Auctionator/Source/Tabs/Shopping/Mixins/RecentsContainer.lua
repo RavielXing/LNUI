@@ -1,5 +1,4 @@
 AuctionatorShoppingTabRecentsContainerMixin = {}
-
 local listHeaderInset = 10
 local buttonSpacing = 60
 local buttonHeight = 20
@@ -32,7 +31,6 @@ end
 
 function AuctionatorShoppingTabRecentsContainerMixin:OnShow()
   self:Populate()
-
   Auctionator.EventBus:Register(self, {
     Auctionator.Shopping.Events.RecentSearchesUpdate
   })
@@ -45,13 +43,16 @@ function AuctionatorShoppingTabRecentsContainerMixin:OnHide()
 end
 
 function AuctionatorShoppingTabRecentsContainerMixin:ReceiveEvent(eventName, eventData)
+
   if eventName == Auctionator.Shopping.Events.RecentSearchesUpdate then
     self:Populate()
   end
 end
 
 function AuctionatorShoppingTabRecentsContainerMixin:SetupContent()
+
   local function OnClick(button)
+
     if self.onSearchRecent then
       self.onSearchRecent(button.elementData)
     end
@@ -72,6 +73,7 @@ function AuctionatorShoppingTabRecentsContainerMixin:SetupContent()
 
   local function OnRecentDeleteOptionClicked(button)
     button = button:GetParent()
+
     if self.onDeleteRecent then
       self.onDeleteRecent(button.elementData)
     end
@@ -79,6 +81,7 @@ function AuctionatorShoppingTabRecentsContainerMixin:SetupContent()
 
   local function OnRecentCopyOptionClicked(button)
     button = button:GetParent()
+
     if self.onCopyRecent then
       self.onCopyRecent(button.elementData)
     end
@@ -88,18 +91,14 @@ function AuctionatorShoppingTabRecentsContainerMixin:SetupContent()
     button.setup = true
     Auctionator.Shopping.Tab.SetupContainerRow(button, buttonHeight, buttonSpacing)
     button.Text:SetPoint("LEFT", listHeaderInset, 0)
-
     button:SetScript("OnEnter", OnEnter)
     button:SetScript("OnLeave", OnLeave)
     button:SetScript("OnClick", OnClick)
-
     button.options1 = Auctionator.Shopping.Tab.CreateOptionButton(button, 0, buttonHeight + 5, buttonHeight)
     button.options2 = Auctionator.Shopping.Tab.CreateOptionButton(button, -buttonHeight - 5, buttonHeight + 5, buttonHeight)
-
     button.options1.Icon:SetTexture("Interface\\AddOns\\Auctionator\\Images\\Trash_Icon")
     button.options1:SetScript("OnClick", OnRecentDeleteOptionClicked)
     button.options1.TooltipText = AUCTIONATOR_L_DELETE
-
     button.options2.Icon:SetTexture("Interface\\AddOns\\Auctionator\\Images\\Copy_Icon")
     button.options2:SetScript("OnClick", OnRecentCopyOptionClicked)
     button.options2.TooltipText = AUCTIONATOR_L_COPY_TO_LIST
@@ -107,19 +106,19 @@ function AuctionatorShoppingTabRecentsContainerMixin:SetupContent()
 
   self.Inset = CreateFrame("Frame", nil, self, "AuctionatorInsetTemplate")
   self.Inset:SetAllPoints()
-
   self.ScrollBox = CreateFrame("Frame", nil, self, "WowScrollBoxList")
   self.ScrollBox:SetPoint("TOPLEFT", 0, -2)
   self.ScrollBox:SetPoint("BOTTOMRIGHT", 0, 2)
-
   self.ScrollBar = CreateFrame("EventFrame", nil, self, "WowTrimScrollBar")
   self.ScrollBar:SetPoint("TOPLEFT", self, "TOPRIGHT")
   self.ScrollBar:SetPoint("BOTTOMLEFT", self, "BOTTOMRIGHT")
 
   local function OnButtonAcquire(button, elementData)
+
     if not button.setup then
       SetupButton(button)
     end
+
     button.elementData = elementData
     button.Text:SetText(Auctionator.Search.PrettifySearchString(elementData))
     button.Selected:Hide()
@@ -129,7 +128,6 @@ function AuctionatorShoppingTabRecentsContainerMixin:SetupContent()
   view:SetElementExtent(buttonHeight)
   view:SetElementInitializer("Button", OnButtonAcquire)
   view:SetPanExtent(50)
-
   ScrollUtil.InitScrollBoxListWithScrollBar(self.ScrollBox, self.ScrollBar, view)
 end
 
@@ -139,5 +137,6 @@ function AuctionatorShoppingTabRecentsContainerMixin:Populate()
   for _, recent in ipairs(Auctionator.Shopping.Recents.GetAll()) do
     table.insert(rows, recent)
   end
+
   self.ScrollBox:SetDataProvider(CreateDataProvider(rows), true)
 end

@@ -3,11 +3,11 @@ local L = addon.L;
 local GameTooltipItemManager = addon.GameTooltipManager:GetItemManager();
 local GetSwatchMarkup = addon.Housing.GetSwatchMarkup;
 local GetDyesByPigmentItemID = addon.Housing.GetDyesByPigmentItemID;
-
 local ItemSubModule = {};
 
 local function ProcessItemTooltip(tooltip, itemID, itemLink)
 	local dyes = GetDyesByPigmentItemID(itemID);
+
 	if dyes then
 		local isItemRefTooltip = tooltip:GetName() == "ItemRefTooltip";
 		local showExtraInfo = ItemSubModule.altModeEnabled or isItemRefTooltip;
@@ -15,8 +15,10 @@ local function ProcessItemTooltip(tooltip, itemID, itemLink)
 		if showExtraInfo then
 			local lineText, numOwned;
 			local r, g, b;
+
 			for i, dyeColorID in ipairs(dyes) do
 				lineText, numOwned = GetSwatchMarkup(dyeColorID, nil, true);
+
 				if i % 5 == 1 then
 					tooltip:AddLine(" ");
 				end
@@ -26,26 +28,27 @@ local function ProcessItemTooltip(tooltip, itemID, itemLink)
 				else
 					r, g, b = 0.4, 0.4, 0.4;
 				end
+
 				tooltip:AddDoubleLine(lineText, numOwned, 1, 0.82, 0, r, g, b);
 			end
 
 			if not isItemRefTooltip then
 				ItemSubModule.altModeState = 1;
 			end
-
 		elseif not isItemRefTooltip then
 			ItemSubModule.altModeState = 0;
 		end
 
 		return true
 	end
+
 	return false
 end
-
 do
 	ItemSubModule.hasAltMode = true;
 
 	function ItemSubModule:ProcessData(tooltip, itemID)
+
 		if self.enabled then
 			return ProcessItemTooltip(tooltip, itemID)
 		else
@@ -66,10 +69,10 @@ do
 		return self.enabled == true
 	end
 end
-
 do
 	local function EnableModule(state)
 		ItemSubModule:SetEnabled(state);
+
 		if state then
 			GameTooltipItemManager:AddSubModule(ItemSubModule);
 		end
@@ -91,6 +94,5 @@ do
 		},
 		consultant = 1,
 	};
-
 	addon.ControlCenter:AddModule(moduleData);
 end

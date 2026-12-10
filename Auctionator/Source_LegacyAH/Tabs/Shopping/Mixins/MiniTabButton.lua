@@ -1,6 +1,5 @@
 local MIN_TAB_WIDTH = 70;
 local TAB_PADDING = 20;
-
 AuctionatorShoppingListsMiniTabButtonMixinMixin = {}
 
 function AuctionatorShoppingListsMiniTabButtonMixinMixin:OnLoad()
@@ -16,6 +15,5 @@ end
 
 function AuctionatorShoppingListsMiniTabButtonMixinMixin:OnClick()
   self:GetParent():SetView(self:GetID())
-
   PlaySound(SOUNDKIT.IG_CHARACTER_INFO_TAB)
 end

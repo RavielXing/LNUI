@@ -10,7 +10,6 @@ U1RegisterAddon("Dominos", {
     tags = { TAG_INTERFACE },
     icon = 'Interface/AddOns/Dominos/Dominos',
     desc = LOCALE_zhCN and "一个简单易用的动作条移动插件，可以移动动作条、施法条、姿态条、宠物条、图腾条等等。" or "一个简单易用的动作条移动插件，可以移动动作条、施法条、姿态条、宠物条、图腾条等等。",
-
     runBeforeLoad = function(info, name)
 		_G.Dominos = LibStub('AceAddon-3.0'):GetAddon('Dominos')
         SLASH_DOMINO_CONFIG1 = '/dmn' SlashCmdList["DOMINO_CONFIG"] = function() Dominos:ToggleLockedFrames() end
@@ -23,6 +22,7 @@ U1RegisterAddon("Dominos", {
     end,
 
     toggle = function(name, info, enable, justload)
+
         if enable and GroupLootContainer and justload then
             GroupLootContainer:EnableMouse(false)
         end
@@ -46,18 +46,17 @@ U1RegisterAddon("Dominos", {
             Dominos:ToggleLockedFrames()
         end
     },
-
     {
         type = 'button',
         text = LOCALE_zhCN and '进入布局模式' or '进入布局模式',
         tip = LOCALE_zhCN and "说明`进入布局设置模式，点击小地图旁边的多米诺按钮也可以进入。" or "说明`进入布局设置模式，点击小地图旁边的多米诺按钮也可以进入。",
         callback = function() Dominos:ToggleLockedFrames() end,
     },
-
     {
         type = 'button',
         text = LOCALE_zhCN and "配置选项" or "配置选项",
         callback = function()
+
             if(not IsAddOnLoaded'Dominos_Config') then
                 LoadAddOn'Dominos_Config'
                 C_Timer.After(GetTickTime()*2, function()
@@ -68,7 +67,6 @@ U1RegisterAddon("Dominos", {
             end
         end,
     },
-
     {
         var = 'overrideui',
         default = true,
@@ -79,7 +77,6 @@ U1RegisterAddon("Dominos", {
             return Dominos:SetUseOverrideUI(v)
         end,
     },
-
 	{
 		var = 'showgrid',
 		text = '显示空按钮',
@@ -89,7 +86,6 @@ U1RegisterAddon("Dominos", {
 			return Dominos:SetShowEmptyButtons(v);
 		end,
 	},
-
     {
         var = 'showbind',
         text = LOCALE_zhCN and '显示绑定热键' or '显示绑定热键',
@@ -97,7 +93,6 @@ U1RegisterAddon("Dominos", {
         getvalue = function() return Dominos:ShowBindingText() end,
         callback = function(_, v) return Dominos:SetShowBindingText(v) end,
     },
-
     {
         var = 'tipcombat',
         text = LOCALE_zhCN and '战斗中显示鼠标提示' or '战斗中显示鼠标提示',
@@ -105,34 +100,35 @@ U1RegisterAddon("Dominos", {
         getvalue = function() return Dominos.db.profile.showTooltipsCombat end,
         callback = function(_,v) return Dominos:SetShowCombatTooltips(v) end,
     },
-
     {
         type = 'button',
         text = LOCALE_zhCN and '按键绑定模式' or '按键绑定模式',
         tip = LOCALE_zhCN and "说明`进入按键绑定模式，可以快速的给动作条设置绑定热键。" or "说明`进入按键绑定模式，可以快速的给动作条设置绑定热键。",
         callback = function() Dominos:ToggleBindingMode() end,
     },
-
 });
 
 local function dominoModuleToggle(name, info, enable, justload)
+
     if info.dominoModule and justload then
         if IsLoggedIn() then
             local module = Dominos:GetModule(info.dominoModule, true)
+
             if module then
                 pcall(module.Unload, module)
                 Dominos.Frame:ForEach('Reanchor')
             end
         end
     end
+
     return true
 end
 
 U1RegisterAddon("Dominos_Config", { title = "配置界面模块", protected = 1, hide = 1, });
-
 U1RegisterAddon("Dominos_CastClassic", { title = "经典施法条模块", defaultEnable = 1, load="NORMAL", dominoModule = 'CastingBar', toggle = dominoModuleToggle, desc = "令系统默认施法条可以移动和配置的多米诺模块,有爱叶子修改。", });
 U1RegisterAddon("Dominos_Cast", { title = "美化施法条模块", defaultEnable = 0, load="NORMAL", ignoreLoadAll = 1, desc = "令系统默认施法条可以移动和配置的多米诺模块,有爱叶子修改。",
     toggle = function(name, info, enable, justload)
+
         if justload then
             if IsLoggedIn() then
                 Dominos:GetModule("CastBar"):Load()
@@ -167,10 +163,13 @@ function debug_RollFrame()
     hooksecurefunc("GroupLootFrame_OpenNewFrame", function(id, time)
         times[id] = GetTime() + time
     end)
+
     GetLootRollItemInfo = function(rollID)
         local name, link, quality, _, _, _, _, _, _, texture = GetItemInfo(rollID)
+
         return texture, name, 1, quality, true, true, true, "", "", "", ""
     end
+
     GetLootRollItemLink = function(rollID) return select(2, GetItemInfo(rollID)) end
     GetLootRollTimeLeft = function(rollID) return times[rollID] or (GetTime() + 10) - GetTime() end
     debug_RollFrame = nil

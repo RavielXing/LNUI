@@ -1,9 +1,7 @@
 local addonName, addon = ...
 local addonPath = "Interface\\AddOns\\" .. addonName
-
 addon.Constants = addon.Constants or {}
 local C = addon.Constants
-
 C.Addon = {
     Name = addonName,
     AceName = "MinimalistCooldownEdge",
@@ -28,12 +26,10 @@ C.Addon = {
     VersionFallback = "Dev",
     SlashCommands = { "mce", "minice", "minimalistcooldownedge" },
 }
-
 C.Assets = {
     Root = addonPath,
     Icon = addonPath .. "\\Assets\\Textures\\MinimalistCooldownEdge",
 }
-
 C.Categories = {
     Actionbar = "actionbar",
     Nameplate = "nameplate",
@@ -49,44 +45,36 @@ C.Categories = {
     Shackled = "shackled",
     PartyRaidRetired = "partyRaidRetired",
 }
-
 C.CooldownManagerViewers = {
     Essential = "essential",
     Utility = "utility",
     BuffIcon = "bufficon",
 }
-
 C.ActionBarFrameTypes = {
     StanceButton = "stancebutton",
 }
-
 C.PlayerAuraTypes = {
     Buff = "buff",
     Debuff = "debuff",
     ExternalDefensiveBuffs = "externalDefensiveBuffs",
 }
-
 C.MiniAurasFrameTypes = {
     CC = "cc",
     RaidFrameAura = "raidframeaura",
     Portrait = "portrait",
     Overlay = "overlay",
-    -- MiniAuras retains these displays only on its pre-12.1 backend.
     LegacyEnemyCD = "enemycd",
     LegacyFriendlyCD = "friendlycd",
 }
-
 C.SArenaFrameTypes = {
     ClassIcon = "classicon",
     DR = "dr",
     Trinket = "trinket",
     Racial = "racial",
 }
-
 C.Chat = {
     Prefix = "|cff00ccffMiniCE|r",
 }
-
 C.Options = {
     SliderDebounceDelay = 0.15,
     FrameWidth = 900,
@@ -95,7 +83,6 @@ C.Options = {
     DefaultAbbrevThreshold = 90,
     DefaultMillisecondsThreshold = 0,
 }
-
 C.Style = {
     Fonts = {
         GameDefault = "GAMEDEFAULT",
@@ -129,7 +116,6 @@ C.Style = {
         Overlay = "OVERLAY",
     },
 }
-
 C.FontOptionsBase = {
     [C.Style.Fonts.GameDefault] = "Game Default",
     [C.Style.Fonts.FrizQuadrata] = "Friz Quadrata",
@@ -141,14 +127,12 @@ C.FontOptionsBase = {
     [C.Style.Fonts.Expressway] = "Expressway",
     [C.Style.Fonts.Bazooka] = "Bazooka",
 }
-
 C.Colors = {
     Highlight = { r = 1, g = 0.8, b = 0, a = 1 },
     White = { r = 1, g = 1, b = 1, a = 1 },
     Gray = { r = 0.67, g = 0.67, b = 0.67, a = 1 },
     Danger = { r = 1, g = 0, b = 0, a = 1 },
 }
-
 C.Defaults = {
     AllowThresholdColorsByCategory = {
         [C.Categories.Actionbar] = true,
@@ -187,7 +171,7 @@ C.Defaults = {
     },
     Actionbar = {
         StanceButtonEnabled = true,
-        HideChargeTimers = true,
+        HideChargeTimers = false,
         ReverseSwipe = false,
         SwipeAlpha = 80,
     },
@@ -204,14 +188,8 @@ C.Defaults = {
         StackAnchor = C.Style.Anchors.BottomRight,
         StackOffsetX = 0,
         StackOffsetY = 0,
-        -- Visibility of auras cast by other players on target/focus. MiniCE owns
-        -- the aura container on 12.1, so Blizzard's own "only my debuffs" option
-        -- no longer applies; these mirror its historical default.
         OnlyMineDebuffs = true,
         OnlyMineBuffs = false,
-        -- Blizzard anchors the Target/Focus spell bar under its own aura
-        -- container, which MiniCE suppresses. Re-anchor it below the MiniCE
-        -- aura rows so it stops overlapping them.
         CastBarReposition = true,
     },
     PlayerAura = {
@@ -247,11 +225,7 @@ C.Defaults = {
     },
     MyDRs = {
         FontSize = 16,
-        -- MyDRs paints its own swipe at full opacity by default, so this
-        -- matches its native look until the slider is changed.
         SwipeAlpha = 100,
-        -- Matches MyDRs' own enableCooldownReverse default until the toggle
-        -- is changed.
         ReverseSwipe = true,
     },
     SArena = {
@@ -264,9 +238,6 @@ C.Defaults = {
     },
     Shackled = {
         FontSize = 18,
-        -- Shackled paints its swipe with Blizzard's default CooldownFrameTemplate
-        -- values (no custom shade/direction), so these match the addon's own
-        -- Actionbar-style re-theme defaults rather than mirroring a native look.
         SwipeAlpha = 80,
         ReverseSwipe = false,
     },
@@ -281,7 +252,6 @@ C.Defaults = {
         DefaultColor = C.Colors.Gray,
     },
 }
-
 C.Urls = {
     CurseForge = "https://www.curseforge.com/wow/addons/minice-cooldown-styler",
     Developer = "https://www.curseforge.com/members/anahkas/projects",
@@ -291,7 +261,6 @@ C.Urls = {
     TellMeWhen = "https://www.curseforge.com/wow/addons/tellmewhen",
     SmartPvPTabTargeting = "https://www.curseforge.com/wow/addons/pvp-tab-targeting",
 }
-
 C.ImportExport = {
     Prefix = "MCE1",
     ImportPattern = "^(%w+):([CN]):(.+)$",
@@ -300,7 +269,6 @@ C.ImportExport = {
         None = "N",
     },
 }
-
 C.Classifier = {
     ScanDepth = 10,
     NameplateObjectType = "NamePlate",
@@ -313,8 +281,6 @@ C.Classifier = {
         "Gw2_","GW2", "Gw2", "GW2_", "Gw_", "GW_",
         "ArenaDrNP_",
         "FloatingChatFrame", "ChatFrame",
-
-        -- Blizzard UIs with cooldown widgets that MiniCE never styles
         "SpellFlyoutButton",
         "ContainerFrame",
         "MailItem",
@@ -327,14 +293,8 @@ C.Classifier = {
         "ReagentBank",
         "CompactPartyFrame",
         "CompactRaidFrame",
-
-        -- Dominos
         "Dominos",
-
-        -- Bartender4
         "BT4", "Bartender4",
-
-        -- Explicit addon blacklists
         "Platynator",
         "Masque", "Masque_Caith",
         "ShadowUF", "ShadowedUF", "SUF",
@@ -346,14 +306,10 @@ C.Classifier = {
         "RaidFrameAuras",
         "RFA_",
         "TrGCD", "trgcd",
-
-        -- EllesmereUI family
         "Ellesmere",
         "EUI_",
         "ERB_",
         "EABR_",
-
-        -- Nameplate GCD Tracker
         "NGCDT",
     },
     BlacklistParentNames = {
@@ -365,8 +321,6 @@ C.Classifier = {
         "ContainerFrameCombinedBagsCooldown",
         "HousingDashboardFrame", "TotemFrame",
         "PlayerFrameBottomManagedFramesContainer",
-
-        -- Blizzard inventory / bank / mail roots
         "ContainerFrame1",
         "ContainerFrame2",
         "ContainerFrame3",
@@ -380,8 +334,6 @@ C.Classifier = {
         "GuildBankFrame",
         "VoidStorageFrame",
         "MailFrame",
-
-        -- Blizzard inspect paper doll slots
         "InspectPaperDollFrame",
         "InspectBackSlot",
         "InspectChestSlot",
@@ -401,8 +353,6 @@ C.Classifier = {
         "InspectTrinket1Slot",
         "InspectWaistSlot",
         "InspectWristSlot",
-
-        -- Explicit addon roots / containers
         "LibDBIcon10_Masque",
         "SUFWrapperFrame",
         "CellParent",
@@ -424,8 +374,6 @@ C.Classifier = {
         "TrGCDItemBLScroll",
         "TrGCDActiveProfileSelect",
         "TrGCDframeConfirmDelete",
-
-        -- EllesmereUI containers / roots
         "EllesmereUIFrame",
         "EllesmereUnlockMode",
         "EllesmereUIPartyModeFrame",
@@ -454,7 +402,6 @@ C.Classifier = {
         "EllesmereUIUnitFrames_Boss6",
         "EllesmereUIUnitFrames_Boss7",
         "EllesmereUIUnitFrames_Boss8",
-
         "CharacterBackSlot",
         "CharacterShirtSlot",
         "CharacterMainHandSlot",
@@ -488,7 +435,6 @@ C.Classifier = {
         BuffIcon = "BuffIconCooldownViewer",
     },
 }
-
 C.Adapter = {
     ActionBars = {
         BlizzardFamilies = {
@@ -550,24 +496,13 @@ C.Adapter = {
         EnemyCooldownPattern = "^HealerCCEnemyIcon%d+Cooldown$",
     },
     MiniAuras = {
-        -- MiniAuras uses both IconSlotContainer and AuraContainerDisplay
-        -- hierarchies; the adapter resolves their named container ancestors.
         MaxNamedFrameID = 20000,
         TrailingNamedFrameMissLimit = 128,
-        -- MiniAuras keeps thousands of pooled cooldowns alive, so discovery
-        -- resumes across frames instead of resolving every named frame in a
-        -- single script call: each pass probes this many names and claims at
-        -- most this many previously unknown cooldowns.
         DiscoveryProbesPerPass = 4000,
         DiscoveryClaimsPerPass = 150,
-        -- MiniAuras paints its swipes at this alpha when it creates the
-        -- cooldown (both display backends) and never re-applies it. MiniCE
-        -- restores this exact value when it releases the frame, so a disabled
-        -- category never leaves the swipe at Blizzard's opaque default.
         NativeSwipeAlpha = 0.8,
     },
     MyDRs = {
-        -- MyDRs names every DR icon button and hangs its cooldown on it.
         ContainerName = "MyDRsContainer",
         IconButtonPrefix = "MyDRsIconTracker",
         IconButtonPattern = "^MyDRsIconTracker%d+$",
@@ -582,9 +517,6 @@ C.Adapter = {
         CooldownNameFragment = "IconModule_CooldownSweepCooldown",
     },
     Shackled = {
-        -- Shackled's icon pool is anonymous (CreateFrame("Frame", nil, bar)); the
-        -- only stable identity is the globally named bar frame every icon is a
-        -- direct child of.
         BarFrameName = "ShackledBar",
     },
     ShinyAuras = {
@@ -592,7 +524,6 @@ C.Adapter = {
         MaxScanDepth = 4,
     },
 }
-
 C.Styler = {
     CooldownMemberKeys = { "cooldown", "Cooldown", "chargeCooldown", "ChargeCooldown" },
     MaxCooldownOwnerScanDepth = 10,
@@ -601,16 +532,9 @@ C.Styler = {
     AlphaPercentMax = 100,
     NumericComparisonEpsilon = 0.001,
     DurationCacheSweepThreshold = 10,
-    -- Hard ceiling on distinct end-time buckets held by the duration object
-    -- cache. Long future cooldowns can outlive the duration color ticker, so
-    -- the cache must bound itself instead of relying on ticker-driven cleanup.
     DurationCacheMaxEntries = 400,
     DurationColorTickerInterval = 0.5,
     AuraRetryMinInterval = 0.25,
-    -- Minimum delay between full player-aura refreshes triggered by a
-    -- UNIT_AURA payload whose unit token is secret (WoW 12.1). Such payloads
-    -- fire for every group member and nameplate, so the refresh is throttled
-    -- rather than coalesced per frame.
     SecretAuraRefreshInterval = 0.25,
     CooldownTextLayer = C.Style.Layers.Overlay,
     CooldownTextSubLevel = 7,

@@ -4,12 +4,14 @@ local methods = {}
 function methods:CtlPlace(parent, cfg, last)
     CtlRegularAnchor(self, parent, cfg, last);
     CtlRegularTip(self, cfg);
+
     if(cfg.ldbIcon)then
         self.icon:Show();
         self.icon.tex:SetTexture(cfg.ldbIcon);
     else
         self.icon:Hide();
     end
+
     self:SetText(cfg.text);
 end
 
@@ -26,16 +28,14 @@ local function OnClick(self)
 end
 
 local creator = function()
-
     local btn = TplPanelButton():Set3Fonts("CfgButtonFont");
     btn:SetWidth(150);
     btn.icon = btn:Button():LEFT(btn, "RIGHT", 3, -1):SetSize(btn:GetHeight()-2)
     :CreateTexture():Key("tex"):ALL():up();
-
     CtlExtend(btn);
     CtlExtend(btn, methods);
-
     btn:SetScript("OnClick", OnClick);
+
     return btn:un();
 end
 

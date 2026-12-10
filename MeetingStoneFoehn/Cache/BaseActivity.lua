@@ -1,8 +1,5 @@
-
 BuildEnv(...)
-
 BaseActivity = Addon:NewClass('BaseActivity', Object)
-
 BaseActivity:InitAttr{
     'ActivityID',
     'GroupID',
@@ -12,12 +9,10 @@ BaseActivity:InitAttr{
     'ItemLevel',
     'HonorLevel',
     'Name',
-
     'Summary',
     'Comment',
     'MinLevel',
     'MaxLevel',
-
     'Leader',
 }
 

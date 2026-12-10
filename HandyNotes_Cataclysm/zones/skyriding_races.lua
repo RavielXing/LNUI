@@ -1,11 +1,7 @@
-
 local ADDON_NAME, ns = ...
 local Map = ns.Map
-
 local SkyridingRace = ns.node.SkyridingRace
-
 local Achievement = ns.reward.Achievement
-
 local Hyjal = ns.maps[198] or Map({id = 198, settings = true})
 local Uldum = ns.maps[249] or Map({id = 249, settings = true})
 local TwilightHighlands = ns.maps[241] or Map({id = 241, settings = true})
@@ -31,7 +27,6 @@ Hyjal.nodes[56702790] = SkyridingRace({
     reverse = {2374, 46, 41},
     rewards = Kalimdor_Rewards(3)
 })
-
 Hyjal.nodes[21905420] = SkyridingRace({
     label = '{quest:75330}',
     normal = {2315, 75, 70},
@@ -39,7 +34,6 @@ Hyjal.nodes[21905420] = SkyridingRace({
     reverse = {2375, 72, 67},
     rewards = Kalimdor_Rewards(4)
 })
-
 Uldum.nodes[55764218] = SkyridingRace({
     label = '{quest:75481}',
     normal = {2326, 89, 84},
@@ -47,13 +41,11 @@ Uldum.nodes[55764218] = SkyridingRace({
     reverse = {2386, 81, 76},
     rewards = Kalimdor_Rewards(15)
 })
-
 local KALIMDOR_POIS = {
     [7496] = Hyjal.nodes[56702790],
     [7497] = Hyjal.nodes[21905420],
     [7508] = Uldum.nodes[55764218]
 }
-
 ns.hooks.skyridingrace.Add(ns.groups.SKYRIDING_RACE, KALIMDOR_POIS,
     {showNote = true})
 
@@ -78,7 +70,6 @@ TwilightHighlands.nodes[34797786] = SkyridingRace({
     reverse = {2571, 69, 66},
     rewards = EasternKingdoms_Rewards(4)
 })
-
 TwilightHighlands.nodes[72892784] = SkyridingRace({
     label = '{quest:76527}',
     normal = {2548, 76, 71},
@@ -86,11 +77,9 @@ TwilightHighlands.nodes[72892784] = SkyridingRace({
     reverse = {2580, 65, 62},
     rewards = EasternKingdoms_Rewards(13)
 })
-
 local EASTERN_KINGDOMS_POIS = {
     [7574] = TwilightHighlands.nodes[34797786],
     [7583] = TwilightHighlands.nodes[72892784]
 }
-
 ns.hooks.skyridingrace.Add(ns.groups.SKYRIDING_RACE, EASTERN_KINGDOMS_POIS,
     {showNote = true})

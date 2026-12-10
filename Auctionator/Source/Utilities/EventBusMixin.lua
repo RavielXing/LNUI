@@ -7,8 +7,10 @@ function AuctionatorEventBusMixin:Init()
 end
 
 function AuctionatorEventBusMixin:Register(listener, eventNames)
+
   if listener.ReceiveEvent == nil then
     error("Attempted to register an invalid listener! ReceiveEvent method must be defined.")
+
     return self
   end
 
@@ -24,13 +26,15 @@ function AuctionatorEventBusMixin:Register(listener, eventNames)
   return self
 end
 
--- Assumes events have been registered exactly once
 function AuctionatorEventBusMixin:Unregister(listener, eventNames)
+
   for _, eventName in ipairs(eventNames) do
     local index = tIndexOf(self.registeredListeners[eventName], listener)
+
     if index ~= nil then
       table.remove(self.registeredListeners[eventName], index, listener)
     end
+
     Auctionator.Debug.Message("AuctionatorEventBusMixin:Unregister", eventName)
   end
 
@@ -54,6 +58,7 @@ function AuctionatorEventBusMixin:UnregisterSource(source)
 end
 
 function AuctionatorEventBusMixin:Fire(source, eventName, ...)
+
   if self.sources[source] == nil then
     error("All sources must be registered (" .. eventName .. ")")
   end
@@ -67,12 +72,12 @@ function AuctionatorEventBusMixin:Fire(source, eventName, ...)
 
   if self.registeredListeners[eventName] ~= nil then
     Auctionator.Debug.Message("ReceiveEvent", #self.registeredListeners[eventName], eventName)
-
     local allListeners = Auctionator.Utilities.Slice(
       self.registeredListeners[eventName],
       1,
       #self.registeredListeners[eventName]
     )
+
     for index, listener in ipairs(allListeners) do
       listener:ReceiveEvent(eventName, ...)
     end

@@ -3,9 +3,7 @@ ShadowUF:RegisterModule(Druid, "druidBar", ShadowUF.L["Druid mana bar"], true, "
 
 function Druid:OnEnable(frame)
 	frame.druidBar = frame.druidBar or ShadowUF.Units:CreateBar(frame)
-
 	frame:RegisterUnitEvent("UNIT_DISPLAYPOWER", self, "PowerChanged")
-
 	frame:RegisterUpdateFunc(self, "PowerChanged")
 	frame:RegisterUpdateFunc(self, "Update")
 end
@@ -16,7 +14,6 @@ end
 
 function Druid:OnLayoutApplied(frame)
 	if( not frame.visibility.druidBar ) then return end
-
 	local color = ShadowUF.db.profile.powerColors.MANA
 	frame:SetBarColor("druidBar", color.r, color.g, color.b)
 end
@@ -25,11 +22,9 @@ function Druid:PowerChanged(frame)
 	local pt = UnitPowerType(frame.unitSUF)
 	local visible = pt ~= Enum.PowerType.Mana and not frame.inVehicle
 	local type = visible and "RegisterUnitEvent" or "UnregisterSingleEvent"
-
 	frame[type](frame, "UNIT_POWER_FREQUENT", self, "Update")
 	frame[type](frame, "UNIT_MAXPOWER", self, "Update")
 	ShadowUF.Layout:SetBarVisibility(frame, "druidBar", visible)
-
 	if( visible ) then self:Update(frame) end
 end
 

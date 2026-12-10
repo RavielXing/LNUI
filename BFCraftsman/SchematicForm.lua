@@ -1,12 +1,11 @@
 local BFC = select(2, ...)
 local L = BFC.L
 local AF = _G.AbstractFramework
-
 local GetCraftingReagentCount = ItemUtil.GetCraftingReagentCount
 local GetCraftingReagentCountUnlocked = function() return 999 end
-
 local forms
 local currentForm
+
 local function SetCurrentForm(frame)
     currentForm = frame
 end
@@ -14,6 +13,7 @@ end
 local unlockButton
 
 local function UpdateUnlockState(trigger)
+
     if trigger == unlockButton then
         unlockButton._unlocked = not unlockButton._unlocked
     else
@@ -34,12 +34,14 @@ local function UpdateUnlockState(trigger)
 end
 
 local function UpdateUnlockButton(frame)
+
     if not unlockButton then
         unlockButton = AF.CreateButton(BFCMainFrame, L["Unlock All Reagents (For Simulation)"], "accent_hover", 200, 18)
         unlockButton:SetOnClick(UpdateUnlockState)
     end
 
     local label = frame.Label
+
     if label and label:IsVisible() then
         unlockButton:SetParent(frame)
         AF.ClearPoints(unlockButton)
@@ -56,13 +58,13 @@ function BFC.SetupSchematicSimulation()
         _G.ProfessionsFrame.CraftingPage.SchematicForm,
         _G.ProfessionsFrame.OrdersPage.OrderView.OrderDetails.SchematicForm
     }
-
     _G.ProfessionsFrame:HookScript("OnHide", UpdateUnlockState)
 
     for _, form in next, forms do
         if not form._BFCHooked then
             form._BFCHooked = true
             form:HookScript("OnShow", SetCurrentForm)
+
             if form.Reagents then
                 form.Reagents:HookScript("OnShow", UpdateUnlockButton)
             end

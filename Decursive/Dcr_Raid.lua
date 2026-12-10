@@ -1,14 +1,13 @@
-
 local addonName, T = ...;
 
 if not T._FatalError then
-
 StaticPopupDialogs["DECURSIVE_ERROR_FRAME"] = {
     text = "|cFFFF0000Decursive Error:|r\n%s",
     button1 = "OK",
     OnAccept = function()
         return false;
     end,
+
     timeout = 0,
     whileDead = 1,
     hideOnEscape = 1,
@@ -21,25 +20,22 @@ end
 if not T._LoadedFiles or not T._LoadedFiles["Dcr_Events.lua"] then
     if not DecursiveInstallCorrupted then T._FatalError("Decursive installation is corrupted! (Dcr_Events.lua not loaded)"); end;
     DecursiveInstallCorrupted = true;
+
     return;
 end
+
 T._LoadedFiles["Dcr_Raid.lua"] = false;
-
 local D = T.Dcr;
-
 local L     = D.L;
 local LC    = D.LC;
 local DC    = T._C;
-
 local RaidRosterCache           = { };
 local SortingTable              = { };
 D.Status.Unit_Array_GUIDToUnit  = { };
 D.Status.Unit_Array_UnitToGUID  = { };
-
 D.Status.InternalPrioList       = { };
 D.Status.InternalSkipList       = { };
 D.Status.Unit_Array             = { };
-
 local _G                    = _G;
 local pairs                 = _G.pairs;
 local ipairs                = _G.ipairs;
@@ -49,7 +45,6 @@ local UnitIsFriend          = _G.UnitIsFriend;
 local UnitCanAttack         = _G.UnitCanAttack;
 local GetNumRaidMembers     = DC.GetNumRaidMembers;
 local GetNumPartyMembers    = _G.GetNumSubgroupMembers;
-
 local GetRaidRosterInfo     = _G.GetRaidRosterInfo;
 local random                = _G.random;
 local UnitIsUnit            = _G.UnitIsUnit;
@@ -65,7 +60,6 @@ local setmetatable          = _G.setmetatable;
 local rawget                = _G.rawget;
 local GetTime               = _G.GetTime;
 local canaccessvalue        = _G.canaccessvalue or function(_) return true; end
-
 DC.ClassNumToLName = {
     [11]        = LC[DC.CLASS_DRUID],
     [12]        = LC[DC.CLASS_HUNTER],
@@ -81,9 +75,7 @@ DC.ClassNumToLName = {
     [22]        = LC[DC.CLASS_DEMONHUNTER],
     [23]        = LC[DC.CLASS_EVOKER],
 }
-
 DC.ClassLNameToNum = D:tReverse(DC.ClassNumToLName);
-
 DC.ClassNumToUName = {
     [11]        = DC.CLASS_DRUID,
     [12]        = DC.CLASS_HUNTER,
@@ -99,24 +91,19 @@ DC.ClassNumToUName = {
     [22]        = DC.CLASS_DEMONHUNTER,
     [23]        = DC.CLASS_EVOKER,
 }
-
 DC.ClassUNameToNum = D:tReverse(DC.ClassNumToUName);
-
 do
-
     local _;
     local D = D;
-
     local MAX_RAID_MEMBERS = _G.MAX_RAID_MEMBERS;
-
     local UnitToGUID = {};
     local GUIDToUnit = {};
-
     local Raidnum;
     local Status;
     local TestMode;
 
     local function _UnitExists (unit)
+
         if not TestMode then
             return UnitExists(unit);
         elseif #SortingTable < D.Status.TestLayoutUNum then
@@ -127,6 +114,7 @@ do
     end
 
     local FakeClasses = {};
+
     local function _UnitClass2(unit)
         local internationalClass = D:SafeUnitClass2(unit)
 
@@ -139,11 +127,13 @@ do
 
             local randomClass = FakeClasses[unit] or DC.ClassNumToUName[random(11,23)];
             FakeClasses[unit] = randomClass;
+
             return randomClass, randomClass;
         end
     end
 
     local function _UnitGUID (unit)
+
         if not TestMode then
             return UnitGUID(unit);
         elseif #SortingTable < D.Status.TestLayoutUNum then
@@ -152,6 +142,7 @@ do
     end
 
     local function _GetNumRaidMembers()
+
         if not TestMode then
             return GetNumRaidMembers();
         elseif D.Status.TestLayoutUNum > 5 then
@@ -163,7 +154,9 @@ do
 
     local FakeGroups = {};
     local FakeGroupsAttribution = {};
+
     local function _GetRaidRosterInfo(i)
+
         if not TestMode then
             return GetRaidRosterInfo(i);
         else
@@ -172,7 +165,6 @@ do
             end
 
             local unit = "raid"..i;
-
             local randomClass = FakeClasses[unit] or DC.ClassNumToUName[random(11,23)];
             FakeClasses[unit] = randomClass;
             local randomGroup;
@@ -182,11 +174,13 @@ do
             else
                 repeat
                     randomGroup = random (1,8);
+
                     if not FakeGroups[randomGroup] then
                         FakeGroups[randomGroup] = 1;
                     elseif FakeGroups[randomGroup] ~= 5 then
                         FakeGroups[randomGroup] = FakeGroups[randomGroup] + 1;
                     end
+
                 until FakeGroups[randomGroup] == 5;
 
                 FakeGroupsAttribution[unit] = randomGroup;
@@ -197,9 +191,12 @@ do
     end
 
     local FakeRoles = {}; local roles = {"HEALER", "TANK", "DAMAGER", "NONE"};
+
     local function _UnitGroupRolesAssigned(unit)
+
         if not TestMode then
             local role = UnitGroupRolesAssigned(unit);
+
             return canaccessvalue(role) and role or "NONE"
         elseif not FakeRoles[unit] then
             FakeRoles[unit] = roles[random(1,4)];
@@ -210,29 +207,27 @@ do
 
     local UnitToGUID_mt = { __index = function(self, unit)
         local GUID = _UnitGUID(unit) or false;
-
         local guidAccessible = canaccessvalue(GUID)
-
         self[unit] = guidAccessible and GUID or unit;
         GUIDToUnit[self[unit]] = unit;
 
         return self[unit];
     end };
-
     local GUIDToUnit_ScannedAll = false;
     local Lookforpets = true;
     local GUIDToUnit_mt = { __index = function(self, GUID)
-
         GUID = GUID ~= "player" and GUID or DC.MyGUID
 
         if GUIDToUnit_ScannedAll and GUID ~= DC.MyGUID then
             self[GUID] = false;
             D:Debug("GUIDToUnit_mt: %s is not in our group!", GUID);
+
             return self[GUID];
         end
 
         if (not GUID) then
             D:errln("GUIDToUnit_mt: no GUID! ");
+
             return false;
         end
 
@@ -265,14 +260,13 @@ do
                 end
             end
         else
-
             local foundmembers = 0;
             local RaidGUID;
+
             for i=1, MAX_RAID_MEMBERS do
                 RaidGUID = UnitToGUID[ "raid"..i];
 
                 if RaidGUID then
-
                     foundmembers = foundmembers + 1;
 
                     if GUID == RaidGUID then
@@ -300,9 +294,9 @@ do
 
         return self[GUID];
     end };
-
     local IPL;
     local ISL;
+
     local function IsInSkipList (GUID, group, classNum, role)
         if (   ISL[GUID]
             or ISL[group]
@@ -325,7 +319,6 @@ do
         else
             return false;
         end
-
     end
 
     local uaVSub;
@@ -334,13 +327,14 @@ do
 
     local function getMinOf4(ui1,ui2,ui3,ui4)
         local t = min(ui1 or 1337, ui2 or 1337, ui3 or 1337, ui4 or 1337)
+
         return t ~= 1337 and t or nil;
     end
 
     local UnitInfo = {};
     local CurrentGroup = 0;
-    local function isUnitBeforeUnit(ua, ub)
 
+    local function isUnitBeforeUnit(ua, ub)
         uaVSub = a_isBefore_b(UnitInfo[ub].isPet, UnitInfo[ua].isPet);
 
         if uaVSub ~= nil then
@@ -348,7 +342,6 @@ do
         end
 
         UIa = UnitInfo[ua]; UIb = UnitInfo[ub];
-
         uaVSub = a_isBefore_b(
             getMinOf4(
                 IPL[UIa.class],
@@ -379,6 +372,7 @@ do
             return uaVSub;
         elseif UnitInfo[ua].GUID == UnitInfo[ub].GUID then
             D:Debug('identity in sort for', UnitInfo[ua].GUID);
+
             return false;
         else
             D:AddDebugText("impossible sort group issue",
@@ -389,11 +383,11 @@ do
                 "iP:", UnitInfo[ua].isPet,  UnitInfo[ub].isPet,
                 "--:", D:tAsString(SortingTable)
             );
+
             if D.RunningADevVersion then
                 error("impossible sort group issue");
             end
         end
-
     end
 
     local function addUnit(unit, id, GUID, group, isPet)
@@ -404,9 +398,7 @@ do
 
         Status.Unit_Array_GUIDToUnit[GUID] = unit;
         Status.Unit_Array_UnitToGUID[unit] = GUID;
-
         t_insert(SortingTable, unit);
-
         UnitInfo[unit] = {
             ["class"]  = DC.ClassUNameToNum[_UnitClass2(unit) or DC.CLASS_WARRIOR];
             ["GUID"]   = GUID;
@@ -415,22 +407,18 @@ do
             ["isPet"]  = isPet;
             ["role"]   = not isPet and _UnitGroupRolesAssigned(unit) or "NONE";
         }
-
     end
 
     local function setInternalList(inList, outList)
-        for i, ListEntry in ipairs(inList) do
 
+        for i, ListEntry in ipairs(inList) do
             if (type(ListEntry) == "string") then
                 if GUIDToUnit[ListEntry] then
                     outList[ListEntry ~= "player" and ListEntry or DC.MyGUID] = i;
                 end
-
             elseif ListEntry > 0 then
-
                 outList[ListEntry] = i;
             else
-
                 outList[roles[-ListEntry]] = i;
             end
         end
@@ -443,14 +431,12 @@ do
         if not self.Groups_datas_are_invalid or DC.MyGUID == "NONE" then
             return;
         end
-        self.Groups_datas_are_invalid = false;
 
+        self.Groups_datas_are_invalid = false;
         local pGUID;
         local unit;
-
         Status   = self.Status;
         local myGUID  = DC.MyGUID;
-
         Status.InternalPrioList         = {};
         IPL                             = Status.InternalPrioList;
         Status.InternalSkipList         = {};
@@ -465,28 +451,22 @@ do
             FakeGroupsAttribution       = {};
             FakeClasses                 = {};
             FakeRoles                   = {};
-
             TestMode = Status.TestLayout;
         end
 
         Raidnum  = _GetNumRaidMembers();
-
         self:Debug ("|cFFFF44FF-->|r Updating Units Array, test mode:", D.Status.TestLayout, D.Status.TestLayoutUNum, Raidnum);
-
         UnitToGUID = setmetatable(UnitToGUID, UnitToGUID_mt);
         GUIDToUnit = setmetatable(GUIDToUnit, GUIDToUnit_mt);
         GUIDToUnit_ScannedAll = false;
-
         Lookforpets = false;
-
         setInternalList(self.profile.PriorityList, IPL);
-
         setInternalList(self.profile.SkipList, ISL);
-
         Lookforpets = true;
 
         if Raidnum == 0 then
             CurrentGroup = 1;
+
             if not IsInSkipList(myGUID, false, DC.ClassUNameToNum[DC.MyClass], _UnitGroupRolesAssigned("player")) then
                 addUnit("player", 0, myGUID, 1)
             end
@@ -495,15 +475,12 @@ do
                 unit = "party"..i;
 
                 if _UnitExists(unit) then
-
                     pGUID = UnitToGUID[unit] or unit;
 
                     if not IsInSkipList(pGUID, nil, DC.ClassUNameToNum[(_UnitClass2(unit))], _UnitGroupRolesAssigned(unit)) then
-
                         addUnit(unit, i, pGUID, 1);
 
                         if self.profile.Scan_Pets then
-
                             unit = "partypet"..i;
 
                             if _UnitExists(unit) then
@@ -528,9 +505,7 @@ do
                 GUID =  UnitToGUID[unit];
 
                 if not IsInSkipList(GUID, rGroup, DC.ClassUNameToNum[rClass], _UnitGroupRolesAssigned(unit)) then
-
                     if (rName) then
-
                         if (not RaidRosterCache[caheID]) then
                             RaidRosterCache[caheID] = {};
                         end
@@ -561,28 +536,21 @@ do
             end
 
             addUnit("player", 0, myGUID, CurrentGroup)
-
             local TempID;
+
             for _, raidMember in ipairs(RaidRosterCache) do
-
                 if not raidMember then break; end;
-
                 addUnit("raid"..raidMember.rIndex, raidMember.rIndex, raidMember.rGUID, raidMember.rGroup)
 
                 if self.profile.Scan_Pets then
                     unit = "raidpet"..raidMember.rIndex;
 
                     if _UnitExists(unit) then
-
                         pGUID = UnitToGUID[unit] or unit;
-
                         addUnit(unit, raidMember.rIndex, pGUID, raidMember.rGroup, true);
                     end
-
                 end
-
             end
-
         end
 
         if self.profile.Scan_Pets and _UnitExists("pet") then
@@ -591,26 +559,18 @@ do
 
         if UnitExists("focus") and (not UnitCanAttack("focus", "player") or UnitIsFriend("focus", "player")) then
             pGUID = UnitToGUID["focus"]
-
             addUnit("focus", 41, pGUID, nil);
         end
 
         Status.Unit_Array = SortingTable
-
         table.sort(Status.Unit_Array, isUnitBeforeUnit);
-
         Status.UnitNum = #Status.Unit_Array;
-
         UnitToGUID = {};
         GUIDToUnit = {};
         D.Status.GroupUpdatedOn = D:NiceTime();
-
         self:Debug ("|cFFFF44FF-->|r Update complete!", Status.UnitNum);
-
         D:Schedule_MN_SoundsRegistration()
-
     end
-
 end
 
 T._LoadedFiles["Dcr_Raid.lua"] = "2.9.0-RC5";

@@ -1,34 +1,8 @@
-﻿
-
-
-
-
-
-
-
-
-local L
-
-
-
-
-
-
-
+﻿local L
 L = PawnLocal.Stats
-
 PawnStatNormal = 1
 PawnStatUnignorable = 2
 PawnStatItemType = 3
-
-
-
-
-
-
-
-
-
 local PawnStatsUnfiltered =
 {
 	{STAT_CATEGORY_ATTRIBUTES},
@@ -38,7 +12,6 @@ local PawnStatsUnfiltered =
 	{SPELL_STAT3_NAME, "Stamina", L.StaminaInfo, PawnStatUnignorable},
 	{SPELL_STAT5_NAME, "Spirit", L.SpiritInfo, PawnStatUnignorable, nil, { PawnStatClassic = true, PawnStatForever = true, PawnStatBurningCrusade = true, PawnStatWrath = true, PawnStatCataclysm = true, PawnStatMists = true, PawnStatDraenor = true }},
 	{ARMOR, "Armor", L.ArmorInfo, PawnStatUnignorable},
-
 	{STAT_CATEGORY_ENHANCEMENTS},
 	{ITEM_MOD_HIT_RATING_SHORT, "HitRating", L.HitInfo, PawnStatNormal, nil, { PawnStatClassic = true, PawnStatForever = true, PawnStatBurningCrusade = true, PawnStatWrath = true, PawnStatCataclysm = true, PawnStatMists = true }},
 	{ITEM_MOD_HIT_SPELL_RATING_SHORT, "SpellHitRating", L.SpellHitInfo, PawnStatNormal, nil, { PawnStatClassic = true, PawnStatBurningCrusade = true }},
@@ -65,10 +38,8 @@ local PawnStatsUnfiltered =
 	{ITEM_MOD_BLOCK_VALUE_SHORT, "BlockValue", L.BlockValueInfo, PawnStatNormal, nil, { PawnStatClassic = true, PawnStatForever = true, PawnStatBurningCrusade = true, PawnStatWrath = true }},
 	{ITEM_MOD_PVP_POWER_SHORT, "SpellPenetration", L.PvPPowerInfo, PawnStatNormal, nil, { PawnStatMists = true }}, 
 	{ITEM_MOD_RESILIENCE_RATING_SHORT, "ResilienceRating", L.ResilienceInfo, PawnStatNormal, nil, { PawnStatBurningCrusade = true, PawnStatWrath = true, PawnStatCataclysm = true, PawnStatMists = true }},
-
 	{L.Sockets, nil, nil, nil, nil, { PawnStatBurningCrusade = true, PawnStatWrath = true, PawnStatCataclysm = true, PawnStatMists = true }},
 	{EMPTY_SOCKET_META, "MetaSocketEffect", L.MetaSocketEffectInfo, PawnStatNormal, nil, { PawnStatBurningCrusade = true, PawnStatWrath = true, PawnStatCataclysm = true, PawnStatMists = true }},
-
 	{L.MinorStats, nil, nil, nil, nil, { PawnStatClassic = true, PawnStatForever = true, PawnStatBurningCrusade = true, PawnStatWrath = true, PawnStatCataclysm = true, PawnStatDraenor = true, PawnStatLegion = true, PawnStatBattle = true, PawnStatMainline = true }},
 	{STAT_MOVEMENT_SPEED, "MovementSpeed", L.MovementSpeedInfo, PawnStatNormal, nil, { PawnStatDraenor = true, PawnStatLegion = true, PawnStatBattle = true, PawnStatMainline = true }},
 	{STAT_AVOIDANCE, "Avoidance", L.AvoidanceInfo, PawnStatNormal, nil, { PawnStatDraenor = true, PawnStatLegion = true, PawnStatBattle = true, PawnStatMainline = true }},
@@ -87,18 +58,15 @@ local PawnStatsUnfiltered =
 	{ITEM_MOD_ARCANE_DAMAGE_DONE_SHORT, "ArcaneSpellDamage", L.ArcaneSpellDamageInfo, PawnStatNormal, nil, { PawnStatClassic = true, PawnStatForever = true, PawnStatBurningCrusade = true, PawnStatWrath = true, PawnStatCataclysm = true }},
 	{ITEM_MOD_FROST_DAMAGE_DONE_SHORT, "FrostSpellDamage", L.FrostSpellDamageInfo, PawnStatNormal, nil, { PawnStatClassic = true, PawnStatForever = true, PawnStatBurningCrusade = true, PawnStatWrath = true, PawnStatCataclysm = true }},
 	{ITEM_MOD_HOLY_DAMAGE_DONE_SHORT, "HolySpellDamage", L.HolySpellDamageInfo, PawnStatNormal, nil, { PawnStatClassic = true, PawnStatForever = true, PawnStatBurningCrusade = true, PawnStatWrath = true, PawnStatCataclysm = true }},
-
 	{L.WeaponStats},
 	{STAT_DPS_SHORT, "Dps", L.DpsInfo, PawnStatUnignorable},
 	{WEAPON_SPEED, "Speed", L.SpeedInfo, PawnStatUnignorable, L.SpeedIs},
-
 	{L.ArmorTypes},
 	{L.Cloth, "IsCloth", L.ClothInfo, PawnStatItemType},
 	{L.Leather, "IsLeather", L.LeatherInfo, PawnStatItemType},
 	{L.Mail, "IsMail", L.MailInfo, PawnStatItemType},
 	{L.Plate, "IsPlate", L.PlateInfo, PawnStatItemType},
 	{L.Shield, "IsShield", L.ShieldInfo, PawnStatItemType},
-
 	{L.WeaponTypes},
 	{L.WeaponType1HAxe, "IsAxe", L.WeaponType1HAxeInfo, PawnStatItemType},
 	{L.WeaponType2HAxe, "Is2HAxe", L.WeaponType2HAxeInfo, PawnStatItemType},
@@ -119,7 +87,6 @@ local PawnStatsUnfiltered =
 	{L.WeaponTypeWarglaive, "IsWarglaive", L.WeaponTypeWarglaiveInfo, PawnStatItemType, nil, { PawnStatLegion = true, PawnStatBattle = true, PawnStatMainline = true }},
 	{L.WeaponTypeOffHand, "IsOffHand", L.WeaponTypeOffHandInfo, PawnStatItemType},
 	{L.WeaponTypeFrill, "IsFrill", L.WeaponTypeFrillInfo, PawnStatItemType},
-
 	{L.SpecialWeaponStats},
 	{L.WeaponMinDamage, "MinDamage", L.WeaponMinDamageInfo, PawnStatUnignorable},
 	{L.WeaponMaxDamage, "MaxDamage", L.WeaponMaxDamageInfo, PawnStatUnignorable},
@@ -149,8 +116,6 @@ local PawnStatsUnfiltered =
 	{L.WeaponTwoHandSpeed, "TwoHandSpeed", L.WeaponTwoHandSpeedInfo, PawnStatUnignorable},
 	{L.SpeedBaseline, "SpeedBaseline", L.SpeedBaselineInfo, PawnStatUnignorable, L.SpeedBaselineIs},
 }
-
-
 local i, Stat
 PawnStats = {}
 
@@ -171,21 +136,7 @@ for i, Stat in pairs(PawnStatsUnfiltered) do
 	end
 end
 
-
-
-
-
-
-
 L = PawnLocal.UI
-
-
-
-
-
-
-
-
 PawnUITabLabels =
 {
 	L.ScaleTab,
@@ -196,28 +147,22 @@ PawnUITabLabels =
 	L.HelpTab,
 	L.AboutTab,
 }
-
-PawnUIHeaders = 
+PawnUIHeaders =
 {
-	L.ScaleHeader, 
-	L.ValuesHeader, 
-	L.CompareHeader, 
-	L.GemsHeader, 
-	L.OptionsHeader, 
-	L.HelpHeader, 
-	L.AboutHeader, 
+	L.ScaleHeader,
+	L.ValuesHeader,
+	L.CompareHeader,
+	L.GemsHeader,
+	L.OptionsHeader,
+	L.HelpHeader,
+	L.AboutHeader,
 }
-
-
 PawnUIFrame_ScaleSelector_Header_Text = L.ScaleSelectorHeader
 PawnUIFrame_ScaleSelector_NoneWarning_Text = L.ScaleSelectorNoneWarning
 PawnUIFrame_ShowScaleCheck_Label_Text = L.ScaleSelectorShowScale
 PawnUIFrame_ShowScaleCheck_Tooltip = L.ScaleSelectorShowScaleTooltip
 PawnUIFrame_ScaleSelector_ShowingSuggestionsFor_Text = L.ScaleSelectorShowingSuggestionsFor
-
-
 PawnUIFrame_ScalesWelcomeLabel_Text = L.ScaleWelcome
-
 PawnUIFrame_RenameScaleButton_Text = L.ScaleRename
 PawnUIFrame_RenameScaleButton_Tooltip = L.ScaleRenameTooltip
 PawnUIFrame_DeleteScaleButton_Text = DELETE
@@ -226,74 +171,51 @@ PawnUIFrame_ScaleColorSwatch_Label_Text = L.ScaleChangeColor
 PawnUIFrame_ScaleColorSwatch_Tooltip = L.ScaleChangeColorTooltip
 PawnUIFrame_ScaleTypeLabel_NormalScaleText = L.ScaleTypeNormal
 PawnUIFrame_ScaleTypeLabel_ReadOnlyScaleText = L.ScaleTypeReadOnly
-
 PawnUIFrame_ScaleSettingsShareHeader_Text = L.ScaleShareHeader
-
 PawnUIFrame_ImportScaleButton_Text = L.ScaleImport
 PawnUIFrame_ImportScaleButton_Tooltip = L.ScaleImportTooltip
 PawnUIFrame_ExportScaleButton_Text = L.ScaleExport
 PawnUIFrame_ExportScaleButton_Tooltip = L.ScaleExportTooltip
-
 PawnUIFrame_ScaleSettingsNewHeader_Text = L.ScaleNewHeader
-
 PawnUIFrame_CopyScaleButton_Text = L.ScaleCopy
 PawnUIFrame_CopyScaleButton_Label_Text = L.ScaleCopyTooltip
 PawnUIFrame_NewScaleButton_Text = L.ScaleEmpty
 PawnUIFrame_NewScaleButton_Label_Text = L.ScaleEmptyTooltip
 PawnUIFrame_NewScaleFromDefaultsButton_Text = L.ScaleDefaults
 PawnUIFrame_NewScaleFromDefaultsButton_Label_Text = L.ScaleDefaultsTooltip
-
 PawnUIFrame_AutoSelectScalesWelcome_Text = L.ScaleAutoWelcome
-
 PawnUIFrame_AutoSelectScalesOnButton_Text = L.ScaleAutoOn
 PawnUIFrame_AutoSelectScalesOnButton_Subtext = L.ScaleAutoOn2
 PawnUIFrame_AutoSelectScalesOnButton_Tooltip = L.ScaleAutoOnTooltip
 PawnUIFrame_AutoSelectScalesOffButton_Text = L.ScaleAutoOff
 PawnUIFrame_AutoSelectScalesOffButton_Subtext = L.ScaleAutoOff2
 PawnUIFrame_AutoSelectScalesOffButton_Tooltip = L.ScaleAutoOffTooltip
-
-
 PawnUIFrame_ValuesWelcomeLabel_NormalText = L.ValuesWelcome
 PawnUIFrame_ValuesWelcomeLabel_NoScalesText = L.ValuesWelcomeNoScales
 PawnUIFrame_ValuesWelcomeLabel_ReadOnlyScaleText = L.ValuesWelcomeReadOnly
-
 PawnUIFrame_ClearValueButton_Text = L.ValuesRemove
 PawnUIFrame_ClearValueButton_Tooltip = L.ValuesRemoveTooltip
-
 PawnUIFrame_IgnoreStatCheck_Tooltip = L.ValuesIgnoreStatTooltip
-
 PawnUIFrame_NoUpgradesCheck_Tooltip = L.ValuesDoNotShowUpgradesTooltip
-
 PawnUIFrame_NormalizeValuesCheck_Text = L.ValuesNormalize
 PawnUIFrame_NormalizeValuesCheck_Tooltip = L.ValuesNormalizeTooltip
-
-
-PawnUIFrame_VersusHeader_Text = L.CompareVersus 
-PawnUIFrame_VersusHeader_NoItem = L.CompareSlotEmpty 
-
+PawnUIFrame_VersusHeader_Text = L.CompareVersus
+PawnUIFrame_VersusHeader_NoItem = L.CompareSlotEmpty
 PawnUIFrame_CompareMissingItemInfo_TextRight = L.CompareWelcomeRight
-
 PawnUIFrame_ClearItemsButton_Label = L.CompareClearItems
 PawnUIFrame_ClearItemsButton_Tooltip = L.CompareClearItemsTooltip
 PawnUIFrame_EquippedItemsHeader_Text = L.CompareEquipped
 PawnUIFrame_BestItemsHeader_Text = L.CompareYourBest
-
 PawnUIFrame_CompareSwapButton_Text = L.CompareSwap
 PawnUIFrame_CompareSwapButton_Tooltip = L.CompareSwapTooltip
-
-
 PawnUIFrame_GemsHeaderLabel_Text = L.GemsWelcome
-
 PawnUIFrame_BestGemsRadio_Text = L.GemsShowBest
 PawnUIFrame_BestGemsRadio_Tooltip = L.GemsShowBestTooltip
 PawnUIFrame_GemsForItemLevelRadio_Text = L.GemsShowForItemLevel
 PawnUIFrame_GemsForItemLevelRadio_Tooltip = L.GemsShowForItemLevelTooltip
 PawnUIFrame_GemQualityLevelBox_Label = L.GemsQualityLevel
 PawnUIFrame_GemQualityLevelBox_Tooltip = L.GemsQualityLevelTooltip
-
-
 PawnUIFrame_OptionsHeaderLabel_Text = L.OptionsWelcome
-
 PawnUIFrame_TooltipOptionsHeaderLabel_Text = L.OptionsTooltipHeader
 PawnUIFrame_EnchantedValuesCheck_Text = L.OptionsCurrentValue
 PawnUIFrame_EnchantedValuesCheck_Tooltip = L.OptionsCurrentValueTooltip
@@ -314,7 +236,6 @@ PawnUIFrame_TooltipUpgradeOnUpgradesOnlyRadio_Text = L.OptionsTooltipUpgradesOnl
 PawnUIFrame_TooltipUpgradeOnUpgradesOnlyRadio_Tooltip = L.OptionsTooltipUpgradesOnlyTooltip
 PawnUIFrame_TooltipUpgradeOffRadio_Text = L.OptionsTooltipValuesOnly
 PawnUIFrame_TooltipUpgradeOffRadio_Tooltip = L.OptionsTooltipValuesOnlyTooltip
-
 PawnUIFrame_UpgradeOptionsHeaderLabel_Text = L.OptionsUpgradeSettingsHeader
 PawnUIFrame_UpgradeTrackingHeaderLabel_Text = L.OptionsUpgradeTrackingHeader
 PawnUIFrame_UpgradeTrackingOffRadio_Text = L.OptionsUpgradeTrackingOff
@@ -323,9 +244,8 @@ PawnUIFrame_UpgradeTrackingOnRadio_Text = L.OptionsUpgradeTrackingOn
 PawnUIFrame_UpgradeTrackingOnRadio_Tooltip = L.OptionsUpgradeTrackingOnTooltip
 PawnUIFrame_IgnoreGemsWhileLevelingCheck_Text = L.OptionsIgnoreGemsWhileLevelingCheck
 PawnUIFrame_IgnoreGemsWhileLevelingCheck_Tooltip = L.OptionsIgnoreGemsWhileLevelingCheckTooltip
-PawnUIFrame_IgnoreItemUpgradesCheck_Text = L.OptionsIgnoreItemUpgradesCheck 
-PawnUIFrame_IgnoreItemUpgradesCheck_Tooltip = L.OptionsIgnoreItemUpgradesCheckTooltip 
-
+PawnUIFrame_IgnoreItemUpgradesCheck_Text = L.OptionsIgnoreItemUpgradesCheck
+PawnUIFrame_IgnoreItemUpgradesCheck_Tooltip = L.OptionsIgnoreItemUpgradesCheckTooltip
 PawnUIFrame_AdvisorOptionsHeaderLabel_Text = L.OptionsAdvisorHeader
 PawnUIFrame_ShowBagUpgradeAdvisorCheck_Text = L.OptionsBagUpgradeAdvisor
 PawnUIFrame_ShowBagUpgradeAdvisorCheck_Tooltip = L.OptionsBagUpgradeAdvisorTooltip
@@ -341,7 +261,6 @@ PawnUIFrame_ShowBoth1HAnd2HUpgradesCheck_Text = L.OptionsUpgradesForBothWeaponTy
 PawnUIFrame_ShowBoth1HAnd2HUpgradesCheck_Tooltip = L.OptionsUpgradesForBothWeaponTypesTooltip
 PawnUIFrame_ShowItemLevelUpgradesCheck_Text = L.OptionsShowItemLevelUpgrades
 PawnUIFrame_ShowItemLevelUpgradesCheck_Tooltip = L.OptionsShowItemLevelUpgradesTooltip
-
 PawnUIFrame_OtherOptionsHeaderLabel_Text = L.OptionsOtherHeader
 PawnUIFrame_DebugCheck_Text = L.OptionsDebug
 PawnUIFrame_DebugCheck_Tooltip = L.OptionsDebugTooltip
@@ -356,27 +275,19 @@ PawnUIFrame_ShowItemIDsCheck_Text = L.OptionsItemIDs
 PawnUIFrame_ShowItemIDsCheck_Tooltip = L.OptionsItemIDsTooltip
 PawnUIFrame_ResetUpgradesButton_Text = L.OptionsResetUpgrades
 PawnUIFrame_ResetUpgradesButton_Tooltip = L.OptionsResetUpgradesTooltip
-
-
 PawnUIFrame_GettingStartedLabel_Text = L.HelpText
-
-
 PawnUIFrame_AboutHeaderLabel_Text = format(PETITION_CREATOR, "Vger-Azjol-Nerub")
 PawnUIFrame_AboutVersionLabel_Text = L.AboutVersion
-PawnUIFrame_AboutTranslationLabel_Text = L.AboutTranslation 
+PawnUIFrame_AboutTranslationLabel_Text = L.AboutTranslation
 PawnUIFrame_ReadmeLabel_Text = L.AboutReadme
 PawnUIFrame_WebsiteLabel_Text = L.AboutWebsite
 PawnUIFrame_MrRobotLabel_Text = L.AboutMrRobot
-
-
 PawnInterfaceOptionsFrame_OptionsHeaderLabel_Text = L.InterfaceOptionsWelcome
 PawnInterfaceOptionsFrame_OptionsSubHeaderLabel_Text = L.InterfaceOptionsBody
-
-
 BINDING_HEADER_PAWN = "Pawn"
-BINDING_NAME_PAWN_TOGGLE_UI = L.KeyBindingShowUI 
+BINDING_NAME_PAWN_TOGGLE_UI = L.KeyBindingShowUI
 PAWN_TOGGLE_UI_DEFAULT_KEY = "P" 
-BINDING_NAME_PAWN_COMPARE_LEFT = L.KeyBindingCompareItemLeft 
+BINDING_NAME_PAWN_COMPARE_LEFT = L.KeyBindingCompareItemLeft
 PAWN_COMPARE_LEFT_DEFAULT_KEY = "[" 
-BINDING_NAME_PAWN_COMPARE_RIGHT = L.KeyBindingCompareItemRight 
+BINDING_NAME_PAWN_COMPARE_RIGHT = L.KeyBindingCompareItemRight
 PAWN_COMPARE_RIGHT_DEFAULT_KEY = "]" 

@@ -17,11 +17,9 @@ local UIKit_Primitives_List = env.modules:Import("packages\\ui-kit\\primitives\\
 local Utils_LazyTable = env.modules:Import("packages\\utils\\lazy-table")
 local UIKit_FrameCache = env.modules:Import("packages\\ui-kit\\frame-cache")
 local UIKit_UI_Parser = env.modules:New("packages\\ui-kit\\ui\\parser")
-
 local type = type
 local Utils_LazyTable_New = Utils_LazyTable.New
 local UIKit_FrameCache_Add = UIKit_FrameCache.Add
-
 local FRAME_CONSTRUCTORS = {
     Frame               = function(name, _, parent, template) return UIKit_Primitives_Frame.New("Frame", name, parent, template) end,
     SecureButton        = UIKit_Primitives_SecureButton.New,
@@ -41,6 +39,7 @@ local FRAME_CONSTRUCTORS = {
 }
 
 local function GetActualParentFrame(parentFrame, parentFrameType)
+
     if (parentFrameType == "ScrollContainer" or parentFrameType == "LazyScrollContainer") and parentFrame.GetContentFrame then
         return parentFrame:GetContentFrame()
     end
@@ -82,7 +81,6 @@ function UIKit_UI_Parser:CreateFrameFromType(frameType, name, children, ...)
     currentFrameID = currentFrameID + 1
     local frame = constructor(name or "undefined", nil, ...)
     UIKit_FrameCache_Add(currentFrameID, frame)
-
     frame.uk_id = currentFrameID
     frame.uk_type = frameType
     frame.uk_ready = false
@@ -91,10 +89,12 @@ function UIKit_UI_Parser:CreateFrameFromType(frameType, name, children, ...)
     if children then
         for i = 1, #children do
             local childFrame = children[i]
+
             if childFrame then
                 if childFrame.SetParent then
                     SetupRegularFrameParent(childFrame, frame, frameType)
                 end
+
                 frame:AddFrameChild(childFrame)
             end
         end

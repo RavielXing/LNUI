@@ -1,11 +1,8 @@
-
 local type = type
 local InCombatLockdown = InCombatLockdown
-
 local _, addon = ...
 local L = addon.L
 local templates = addon.templates
-
 local PREFIX = [[
 	local count = self:GetAttribute("spellCount") or 0
 	if count > 1 then
@@ -22,20 +19,20 @@ local PREFIX = [[
 			self:SetAttribute(attr, spell)
 		end
 ]]
-
 local SURFIX = [[
 		self:CallMethod("_OnIndexChanged", index, 1)
 	end
 ]]
-
 local function Button_UpdateAttribute(self, index)
     if(index) then self:SetAttribute('index', index) end
+
     return self:Execute[[ self:RunAttribute'_onmousewheel' ]]
 end
 
 local function Button_OnIndexChanged(self, index, save)
 	self.index = index
 	self:SetSpell(self.spellList[index])
+
 	if self.spellList2 then
 		self:SetSpell2(self.spellList2[index])
 	end
@@ -48,6 +45,7 @@ local function Button_OnIndexChanged(self, index, save)
 end
 
 local function Button_SetMaxIndex(self, maxIndex)
+
 	if InCombatLockdown() then
 		return
 	end
@@ -57,8 +55,10 @@ local function Button_SetMaxIndex(self, maxIndex)
 	end
 
 	self.maxIndex = maxIndex
+
 	if maxIndex then
 		self:SetAttribute("spellCount", maxIndex)
+
 		if self.index > maxIndex then
 			Button_OnIndexChanged(self, maxIndex, 1)
 			Button_UpdateAttribute(self, maxIndex)
@@ -75,15 +75,16 @@ end
 -- 存档里这个按钮选到第几项; 没记录或超出当前列表就落默认
 local function SavedIndex(self)
 	local index = addon:LoadData("specdb", self.key)
+
 	if type(index) ~= "number" or index < 1 or index > #self.spellList then
 		index = addon.DEFAULTS.scrollIndex
 	end
+
 	return index
 end
 
 local function Button_OnTalentSwitch(self)
 	local index = SavedIndex(self)
-
 	self:SetAttribute("index", index)
 	Button_OnIndexChanged(self, index)
 	Button_UpdateAttribute(self, index)
@@ -95,13 +96,16 @@ local function Button_GetListSpell(self, index)
 end
 
 local function Button_ModifyListSpell(self, index, data)
+
 	if type(data) ~= "table" then
 		return
 	end
 
 	local old = Button_GetListSpell(self, index)
+
 	if data ~= old then
 		self.spellList[index] = data
+
 		if self.index == index then
 			Button_OnIndexChanged(self, index)
 			Button_UpdateAttribute(self, index)
@@ -118,6 +122,7 @@ end
 
 -- 战斗中不能对受保护按钮SetAttribute, 把整个滚轮配置推迟到脱战
 local function ApplyButtonScrollable(button, spellList, attr, snippet)
+
 	if type(attr) ~= "string" then
 		attr = "spell"
 	end
@@ -128,37 +133,42 @@ local function ApplyButtonScrollable(button, spellList, attr, snippet)
 
 	button.spellList = spellList
 	local scrollSnippet = PREFIX
+
 	if type(snippet) == "string" then
 		scrollSnippet = scrollSnippet.."\n"..snippet
 	end
-	scrollSnippet = scrollSnippet.."\n"..SURFIX
 
+	scrollSnippet = scrollSnippet.."\n"..SURFIX
 	-- 学会/遗忘技能时不少按钮会在OnSpellUpdate里重挂列表(变形/图腾/诅咒/毒药),
 	-- 这里直接按存档选中项装好, 不然序号被拨回1, 要等换专精或重新启用才回来
 	-- 文件加载期specdb还没就绪, 读不到就是默认项, 跟原来一样
 	local index = SavedIndex(button)
 	-- 列表变短时清掉多出来的旧项, 换属性时清掉旧属性
 	local previousCount = button.scrollAttributeCount or 0
+
 	for i = #spellList + 1, previousCount do
 		button:SetAttribute("spellList"..i, nil)
 	end
+
 	if button.scrollAttr and button.scrollAttr ~= attr then
 		button:SetAttribute(button.scrollAttr, nil)
 	end
+
 	button.scrollAttributeCount = #spellList
 	button.scrollAttr = attr
-
 	button:SetAttribute("_onmousewheel", scrollSnippet)
 	button:SetAttribute("index", index)
 	button:SetAttribute("spellCount", #spellList)
 	button:SetAttribute(attr, nil)
 	button:SetAttribute("scrollattr", attr)
-
 	local i
+
 	for i = 1, #spellList do
 		local data = spellList[i]
+
 		if type(data) == "table" then
 			button:SetAttribute("spellList"..i, data.id)
+
 			if i == index then
 				button:SetAttribute(attr, data.id)
 			end
@@ -172,23 +182,26 @@ local function ApplyButtonScrollable(button, spellList, attr, snippet)
 	button.ModifyListSpell = Button_ModifyListSpell
 	Button_OnIndexChanged(button, index)
 	button:HookMethod("OnTalentSwitch", Button_OnTalentSwitch)
-
     button.__UpdateScrollAttr_163 = Button_UpdateAttribute
 end
 
 local function Button_ApplyDeferredScroll(self, combat)
+
 	if combat or not self.deferredScroll then
 		return
 	end
+
 	local args = self.deferredScroll
 	self.deferredScroll = nil
 	ApplyButtonScrollable(self, args[1], args[2], args[3])
 end
 
 function templates.SetButtonScrollable(button, spellList, attr, snippet)
+
 	if InCombatLockdown() then
 		button.deferredScroll = { spellList, attr, snippet }
 		button:HookMethod("OnLeaveCombat", Button_ApplyDeferredScroll)
+
 		return
 	end
 

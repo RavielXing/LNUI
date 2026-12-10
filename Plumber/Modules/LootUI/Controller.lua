@@ -5,7 +5,6 @@ local LootUI = addon.LootUI;
 local Def = LootUI.Defination;
 local MainFrame = LootUI.MainFrame;
 local FastLoot = LootUI.FastLoot;
-
 local GetCurrencyDisplayInfo = API.GetCurrencyDisplayInfo;
 local GetCurrencyIDFromLink = C_CurrencyInfo.GetCurrencyIDFromLink;
 local GetCurrencyInfoFromLink = C_CurrencyInfo.GetCurrencyInfoFromLink;
@@ -25,16 +24,14 @@ local IsFishingLoot = IsFishingLoot;
 local Secret_CanAccess = API.Secret_CanAccess;
 local StripHyperlinks = API.StripHyperlinks;
 local time = time;
-
 local EventListeners = {};
 LootUI.EventListeners = EventListeners;
-
 local OverflowWarningShown = {};
-
 local ItemIDxQuestTypes = {};
 
 local function CreateItemDataFromLink(link, slotIndex, icon, name, quantity, quality, locked, questType)
 	local id, _, _, _, texture, classID, subclassID = GetItemInfoInstant(link);
+
 	if not icon then
 		icon = texture;
 	end
@@ -48,21 +45,23 @@ local function CreateItemDataFromLink(link, slotIndex, icon, name, quantity, qua
 	local craftQuality = GetItemCraftingQuality(link);
 
 	if not (name and quality) then
-
 		if classID == 12 then
 			if (not EventListeners.Primary.lootEventTime) or (time() - EventListeners.Primary.lootEventTime) > 2 then
 				return
 			end
 		end
+
 		local itemName, _, itemQuality = GetItemInfo(link);
 		name = name or itemName;
 		quality = quality or itemQuality;
+
 		if craftQuality then
 			name = StripHyperlinks(name);
 		end
 	end
 
 	local hideCount = false;
+
 	if classID == 2 or classID == 4 then
 		hideCount = true;
 	end
@@ -92,10 +91,12 @@ end
 local function CreateCurrencyDataFromCurrencyID(link, currencyID, slotIndex, icon, name, quantity, quality, locked, questType)
 	local itemOverflow;
 	local overflow, numOwned, useTotalEarnedForMaxQty, maxQuantity = API.WillCurrencyRewardOverflow(currencyID, quantity);
+
 	if overflow then
 		if useTotalEarnedForMaxQty then
 			if not OverflowWarningShown[currencyID] then
 				OverflowWarningShown[currencyID] = true;
+
 				if maxQuantity and maxQuantity > 0 and addon.GetPersonalData("CurrencyCap:"..currencyID) ~= maxQuantity then
 					itemOverflow = true;
 					addon.SetPersonalData("CurrencyCap:"..currencyID, maxQuantity);
@@ -157,7 +158,6 @@ local function BuildSlotData(slotIndex)
 	local link = GetLootSlotLink(slotIndex);
 	slotType = GetLootSlotType(slotIndex) or 0;
 	isCoin = isCoin or slotType == 2;
-
 	local data;
 
 	if isCoin then
@@ -169,6 +169,7 @@ local function BuildSlotData(slotIndex)
 			elseif questID or isQuestItem then
 				questType = Def.QUEST_TYPE_ONGOING;
 			end
+
 			data = CreateItemDataFromLink(link, slotIndex, icon, name, quantity, quality, locked, questType);
 		elseif currencyID then
 			data = CreateCurrencyDataFromCurrencyID(link, currencyID, slotIndex, icon, name, quantity, quality, locked, questType);
@@ -181,9 +182,11 @@ end
 local function ShouldRebuildSlotData(slotIndex, existingData)
 	local slotType = GetLootSlotType(slotIndex) or 0;
 	local icon, name, quantity, currencyID, quality, locked, isQuestItem, questID, isActive, isCoin = GetLootSlotInfo(slotIndex);
+
 	if isCoin then
 		slotType = Def.SLOT_TYPE_MONEY;
 	end
+
 	if slotType == existingData.slotType and icon == existingData.icon and quantity == existingData.quantity and quality == existingData.quality then
 		return false;
 	else
@@ -193,38 +196,35 @@ end
 
 local MerchantFrame = MerchantFrame;
 local MailFrame = MailFrame;
-local function IsMerchantFrameVisible()
 
+local function IsMerchantFrameVisible()
 	return MailFrame:IsVisible() or MerchantFrame:IsVisible();
 end
 
 local function ShouldAutoLoot(isAutoLoot)
+
 	if not isAutoLoot then
 		if Def.FORCE_AUTO_LOOT and C_CVar.GetCVarBool("autoLootDefault") and not IsModifiedClick("AUTOLOOTTOGGLE") then
 			isAutoLoot = true;
 		end
 	end
+
 	return isAutoLoot;
 end
-
 do
 	local EL = CreateFrame("Frame");
 	EventListeners.Primary = EL;
-
 	EL.msgListeningDuration = 1.5;
-
 	local StaticEvents = {
 		"LOOT_OPENED", "LOOT_CLOSED", "LOOT_READY",
 		"UI_SCALE_CHANGED", "DISPLAY_SIZE_CHANGED",
-
 	};
-
 	local LootResponseEvents = {
 		"UI_ERROR_MESSAGE",
 		"LOOT_BIND_CONFIRM", "LOOT_SLOT_CHANGED", "LOOT_SLOT_CLEARED",
 	};
-
 	local AlertSystemEvents;
+
 	if C_EventUtils.IsEventValid("SHOW_LOOT_TOAST") then
 		AlertSystemEvents = {
 			"SHOW_LOOT_TOAST",
@@ -234,6 +234,7 @@ do
 	end
 
 	function EL:ListenStaticEvent(state)
+
 		if state then
 			API.RegisterFrameForEvents(self, StaticEvents);
 		else
@@ -249,6 +250,7 @@ do
 	end
 
 	function EL:ListenLootResponseEvent(state)
+
 		if state then
 			API.RegisterFrameForEvents(self, LootResponseEvents);
 		else
@@ -261,8 +263,8 @@ do
 
 		if state then
 			if not EventListeners.enabled then return end;
-
 			self.alertSystemMuted = true;
+
 			for _, event in ipairs(AlertSystemEvents) do
 				self:RegisterEvent(event);
 			end
@@ -294,6 +296,7 @@ do
 	function EL:BuildLootDataAdditive()
 		local numItems = GetNumLootItems();
 		if numItems <= 0 then return; end
+
 		if numItems ~= self.lastLootCount then
 			self:ClearCurrentLootData();
 			self.lastLootCount = numItems;
@@ -302,13 +305,13 @@ do
 		if not self.currentLoot then
 			self.currentLoot = {};
 		end
+
 		if not self.anyLootInSlot then
 			self.anyLootInSlot = {};
 		end
 
 		for slotIndex = 1, numItems do
 			if LootSlotHasItem(slotIndex) then
-
 				if (not self.currentLoot[slotIndex]) or ShouldRebuildSlotData(slotIndex, self.currentLoot[slotIndex]) then
 					local data = BuildSlotData(slotIndex);
 					self.currentLoot[slotIndex] = data;
@@ -317,6 +320,7 @@ do
 						if not self.overflowedCurrencies then
 							self.overflowedCurrencies = {};
 						end
+
 						table.insert(self.overflowedCurrencies, {
 							id = data.id,
 							slotType = Def.SLOT_TYPE_OVERFLOW,
@@ -325,6 +329,7 @@ do
 						});
 					end
 				end
+
 				self.anyLootInSlot[slotIndex] = true;
 			else
 				self.anyLootInSlot[slotIndex] = false;
@@ -339,6 +344,7 @@ do
 	end
 
 	function LootUI.GetSortedLootList()
+
 		if EL.currentLoot then
 			local lootList = {};
 			local n = 0;
@@ -351,6 +357,7 @@ do
 
 			if n > 0 then
 				table.sort(lootList, LootUI.SortFunc_LootSlot);
+
 				return lootList;
 			end
 		end
@@ -377,13 +384,12 @@ do
 	function EL:OnLootOpened(isAutoLoot, acquiredFromItem)
 		self.lootOpened = true;
 		self.dirtySlots = {};
-
 		local useManualMode = not ShouldAutoLoot(isAutoLoot);
-
 		local numItems = GetNumLootItems();
 
 		if numItems == 0 then
 			CloseLoot();
+
 			return
 		end
 
@@ -401,7 +407,6 @@ do
 			MainFrame:DisplayPendingLoot();
 		else
 			if MainFrame.errorMode then
-
 				return
 			end
 
@@ -416,17 +421,16 @@ do
 			if isAutoLoot then
 				FastLoot:LOOT_OPENED(true);
 			else
-
 				FastLoot:Start();
 			end
 		end
 	end
 
 	function EL:SetManualMode(state)
+
 		if state then
 			self:ListenDynamicEvents(false);
 			EventListeners.EmptyLootWatcher:StartWatching();
-
 			EventListeners.QueueFrame:WipeQueue();
 			self.overflowedCurrencies = nil;
 		else
@@ -436,13 +440,13 @@ do
 	end
 
 	function EL:RecordPlayerMoney()
+
 		if not self.playerMoney then
 			self.playerMoney = GetMoney();
 		end
 	end
 
 	function EL:OnLootReady(isAutoLoot)
-
 		self.lootReady = true;
 		self.lootEventTime = time();
 
@@ -451,6 +455,7 @@ do
 				self.soundEffectPlayed = true;
 				PlaySound(SOUNDKIT.FISHING_REEL_IN);
 			end
+
 			self:RecordPlayerMoney();
 			self:ListenDynamicEvents(true);
 			self:RegisterEvent("UI_ERROR_MESSAGE");
@@ -470,24 +475,30 @@ do
 		self.soundEffectPlayed = nil;
 		self:ClearCurrentLootData();
 		CloseLoot();
+
 		if MainFrame.manualMode then
 			EventListeners.QueueFrame:WipeQueue();
 			MainFrame:ClosePendingLoot();
 		end
+
 		MainFrame.errorMode = nil;
 		EventListeners.EmptyLootWatcher:StopWatching();
 		FastLoot:ResetFlags();
+
 		if self.alwaysListenLootMsg then
 			self:ListenDynamicEvents(true);
 		end
+
 		self:ListenLootResponseEvent(false);
 	end
 
 	function EL:OnUpdate_UnregisterDynamicEvents(elapsed)
 		self.t = self.t + elapsed;
+
 		if self.t > self.msgListeningDuration then
 			self.t = 0;
 			self:SetScript("OnUpdate", nil);
+
 			if not self.alwaysListenLootMsg then
 				self:ListenDynamicEvents(false);
 			end
@@ -495,6 +506,7 @@ do
 	end
 
 	function EL:ListenDynamicEvents(state)
+
 		if state and self:GetScript("OnUpdate") == self.OnUpdate_UnregisterDynamicEvents then
 			self.t = 0;
 			self:SetScript("OnUpdate", nil);
@@ -518,7 +530,6 @@ do
 			if not Def.SHOW_ALL_MONEY_CHANGE then
 				self:RegisterEvent("PLAYER_MONEY");
 			end
-
 		elseif (not state) and self.dynamicEventsRegistered then
 			self.dynamicEventsRegistered = nil;
 			self:UnregisterEvent("CHAT_MSG_LOOT");
@@ -528,7 +539,6 @@ do
 		else
 			return;
 		end
-
 	end
 
 	function EL:RequestUnregisterDynamicEvents()
@@ -538,6 +548,7 @@ do
 
 	function EL:OnUpdate_ProcessSlotChanged(elapsed)
 		self.t = self.t + elapsed;
+
 		if self.t > 0.1 then
 			self.t = 0;
 			self:SetScript("OnUpdate", nil);
@@ -556,6 +567,7 @@ do
 		for slotIndex, dirty in pairs(self.dirtySlots) do
 			if dirty then
 				self.dirtySlots[slotIndex] = false;
+
 				if LootSlotHasItem(slotIndex) then
 					MainFrame:UpdateLootSlotData(slotIndex, BuildSlotData(slotIndex));
 				else
@@ -566,6 +578,7 @@ do
 	end
 
 	function EL:OnLootSlotChanged(slotIndex)
+
 		if MainFrame.manualMode then
 			if self.dirtySlots and slotIndex and not self.dirtySlots[slotIndex] then
 				self.dirtySlots[slotIndex] = true;
@@ -579,6 +592,7 @@ do
 	function EL:CheckRemainingLoot()
 		local anyLeft = false;
 		local numItems = GetNumLootItems();
+
 		for slotIndex = 1, numItems do
 			if LootSlotHasItem(slotIndex) then
 				anyLeft = true;
@@ -595,6 +609,7 @@ do
 	end
 
 	function EL:OnLootSlotCleared(slotIndex)
+
 		if MainFrame.manualMode then
 			if self.anyLootInSlot then
 				if self.anyLootInSlot[slotIndex] then
@@ -603,6 +618,7 @@ do
 				end
 			end
 		end
+
 		FastLoot:SetSlotFlag(slotIndex, true);
 	end
 
@@ -613,11 +629,13 @@ do
 			local id, _, _, _, _, classID, subclassID = GetItemInfoInstant(itemLink);
 			local hideCount = false;
 			local craftQuality = 0;
+
 			if classID == 5 or classID == 7 then
 				craftQuality = GetItemCraftingQuality(itemLink);
 			elseif classID == 2 or classID == 4 then
 				hideCount = true;
 			end
+
 			local data = {
 				icon = itemTexture,
 				name = itemName,
@@ -670,7 +688,6 @@ do
 			};
 			LootUI.QueueDisplayLoot(data);
 		elseif typeIdentifier == "honor" then
-
 		end
 	end
 
@@ -681,12 +698,10 @@ do
 		elseif event == "LOOT_READY" then
 			self:OnLootReady(...);
 		elseif event == "LOOT_CLOSED" then
-
 			self:OnLootClosed();
 		elseif event == "UI_SCALE_CHANGED" or event == "DISPLAY_SIZE_CHANGED" then
 			MainFrame:OnUIScaleChanged();
 		elseif event == "UI_ERROR_MESSAGE" or event == "LOOT_BIND_CONFIRM" then
-
 			if self.lootOpened or self.lootReady then
 				local errorType, message = ...
 
@@ -695,7 +710,6 @@ do
 				end
 			end
 		elseif event == "CHAT_MSG_LOOT" or event == "CHAT_MSG_CURRENCY" then
-
 			if not IsMerchantFrameVisible() then
 				if event == "CHAT_MSG_LOOT" then
 					if self:IsMessageSenderPlayer(...) then
@@ -712,18 +726,18 @@ do
 		elseif event == "CURRENCY_DISPLAY_UPDATE" then
 			self:OnCurrencyDisplayUpdate(...);
 		elseif event == "LOOT_SLOT_CHANGED" then
-
 			self:OnLootSlotChanged(...);
 		elseif event == "LOOT_SLOT_CLEARED" then
 			self:OnLootSlotCleared(...);
-
 		end
 	end
 
 	function EL:ProcessMoneyFromLoot()
+
 		if self.playerMoney then
 			local money = GetMoney();
 			local delta = money - self.playerMoney;
+
 			if delta > 0 then
 				local data = {
 					slotType = Def.SLOT_TYPE_MONEY,
@@ -732,6 +746,7 @@ do
 				};
 				LootUI.QueueDisplayLoot(data);
 			end
+
 			if MainFrame:IsVisible() then
 				self.playerMoney = money;
 			else
@@ -741,10 +756,12 @@ do
 	end
 
 	function EL:IsMessageSenderPlayer_Retail(text, playerName, languageName, channelName, playerName2, specialFlags, zoneChannelID, channelIndex, channelBaseName, languageID, lineID, guid)
+
 		if Secret_CanAccess(guid) then
 			return guid == self.playerGUID
 		end
 	end
+
 	EL.IsMessageSenderPlayer = EL.IsMessageSenderPlayer_Retail;
 
 	function EL:IsMessageSenderPlayer_Classic(text, _, _, _, playerName)
@@ -752,6 +769,7 @@ do
 		if not self.playerName then
 			self.playerName = UnitName("player");
 		end
+
 		return playerName == self.playerName
 	end
 
@@ -760,9 +778,11 @@ do
 	end
 
 	local function Debug_LogLootMessage(text)
+
 		if not PlumberDevData.LootMessages then
 			PlumberDevData.LootMessages = {};
 		end
+
 		table.insert(PlumberDevData.CurrencyMessages, text);
 	end
 
@@ -772,19 +792,20 @@ do
 	local ITEM_CHANGED = L["Item Changed"];
 
 	function EL:ProcessMessageItem(text)
-
 		local itemID = match(text, "item:(%d+)", 1);
+
 		if itemID then
 			itemID = tonumber(itemID);
-			if itemID then
 
+			if itemID then
 				local link, name = match(text, "|H(item:.+)|h%[(.+)%]|h");
+
 				if link then
 					if not find(text, ITEM_CHANGED) then
-
 						local slotIndex = 0;
 						local quantity = GetItemCountFromText(text);
 						local data = CreateItemDataFromLink(link, slotIndex, nil, name, quantity);
+
 						if data then
 							data.looted = true;
 							LootUI.QueueDisplayLoot(data);
@@ -797,14 +818,15 @@ do
 
 	function EL:ProcessMessageCurrency(text)
 		if not Secret_CanAccess(text) then return end;
-
 		local currencyID = match(text, "currency:(%d+)", 1);
+
 		if currencyID then
 			currencyID = tonumber(currencyID);
 
 			if currencyID then
 				local link, _name = match(text, "|H(currency:.+)|h%[(.+)%]|h");
 				local currencyInfo = link and GetCurrencyInfoFromLink(link);
+
 				if currencyInfo then
 					local slotIndex = 0;
 					local icon = currencyInfo.iconFileID;
@@ -812,6 +834,7 @@ do
 					local quantity = GetItemCountFromText(text);
 					local quality = currencyInfo.quality;
 					local data = CreateCurrencyDataFromCurrencyID(link, currencyID, slotIndex, icon, name, quantity, quality);
+
 					if data then
 						data.looted = true;
 						LootUI.QueueDisplayLoot(data);
@@ -824,10 +847,12 @@ do
 	function EL:ProcessMessageFaction(text)
 		if not Secret_CanAccess(text) then return end;
 		local factionName, amount = GetReputationChangeFromText(text);
+
 		if factionName then
 			if not self.repDummyIndex then
 				self.repDummyIndex = 0;
 			end
+
 			self.repDummyIndex = self.repDummyIndex - 1;
 			local data = {
 				name = factionName,
@@ -845,26 +870,28 @@ do
 	end
 
 	local ModifiedCurrencyQuantity = {
-
 		[1602] = 0.01,
 		[2123] = 0.01,
 	};
 
 	function EL:OnCurrencyDisplayUpdate(currencyID, quantity, quantityChange, quantityGainSource, destroyReason)
+
 		if quantityChange and quantityChange > 0 then
 			if self.deferCurrencyChange then
 				if not self.currencyCache[currencyID] then
 					local info = C_CurrencyInfo.GetCurrencyInfo(currencyID);
+
 					if info then
 						self.currencyCache[currencyID] = info.quantity;
 					end
 				end
+
 				return
 			end
 
 			local name, icon, quality = GetCurrencyDisplayInfo(currencyID);
-			if name then
 
+			if name then
 				if quantityChange > 2000 and ModifiedCurrencyQuantity[currencyID] then
 					quantityChange = math.floor(quantityChange * 0.01);
 				end
@@ -878,13 +905,16 @@ do
 	end
 
 	function EL:OnLoadingScreenDisabled()
+
 		if API.IsInPvP() then
 			self.deferCurrencyChange = true;
+
 			if not self.currencyCache then
 				self.currencyCache = {};
 			end
 		else
 			self.deferCurrencyChange = nil;
+
 			if self.currencyCache then
 				local tbl = self.currencyCache;
 				self.currencyCache = nil;
@@ -892,8 +922,10 @@ do
 
 				for currencyID, oldQuantity in pairs(tbl) do
 					local info = C_CurrencyInfo.GetCurrencyInfo(currencyID);
+
 					if info then
 						local quantityChange = info.quantity - oldQuantity;
+
 						if quantityChange > 0 then
 							local link = string.format("|Hcurrency:%d|h", currencyID);
 							local slotIndex = 0;
@@ -905,19 +937,20 @@ do
 			end
 		end
 	end
+
 	addon.CallbackRegistry:Register("LOADING_SCREEN_DISABLED", EL.OnLoadingScreenDisabled, EL);
 end
-
 do
 	local QueueFrame = CreateFrame("Frame");
 	EventListeners.QueueFrame = QueueFrame;
 
 	local function OnUpdate_DisplayLootResult(self, elapsed)
-
 		self.t = self.t + elapsed;
+
 		if self.t > 0.15 then
 			self.t = nil;
 			self:SetScript("OnUpdate", nil);
+
 			if not MainFrame:IsInMaualModeOrEditMode() then
 				MainFrame:DisplayLootResult();
 			end
@@ -937,7 +970,6 @@ do
 		end
 
 		table.insert(self.lootQueue, lootData);
-
 		self.t = 0;
 		self:SetScript("OnUpdate", OnUpdate_DisplayLootResult);
 	end
@@ -949,6 +981,7 @@ do
 	end
 
 	function LootUI.QueueDisplayLoot(data)
+
 		if EventListeners.enabled then
 			QueueFrame:QueueDisplayLoot(data);
 		end
@@ -956,12 +989,10 @@ do
 
 	function LootUI.QueueDisplaySpell(spellData)
 		if not (EventListeners.enabled and spellData.spellID) then return false end;
-
 		local spellID = spellData.spellID;
 		local icon = spellData.icon or C_Spell.GetSpellTexture(spellID);
 		local name = spellData.name or C_Spell.GetSpellName(spellID);
 		local quality = spellData.quality or 1;
-
 		if not name then return end;
 
 		if spellData.subtitle then
@@ -981,12 +1012,12 @@ do
 			isNotification = true,
 			slotIndex = 0,
 		};
-
 		LootUI.QueueDisplayLoot(data);
 	end
 
 	local function TooltipFunc_Reputation(tooltip, factionID)
 		local text, factionName = API.GetFactionStatusText(factionID, true, true);
+
 		if text and factionName then
 			tooltip:SetText(factionName, 1, 0.82, 0);
 			tooltip:AddLine(text, 1, 1, 1);
@@ -995,6 +1026,7 @@ do
 	end
 
 	function LootUI.QueueDisplayReputation(factionID, name, quantity)
+
 		if EventListeners.enabled then
 			local data = {
 				slotType = Def.SLOT_TYPE_REP,
@@ -1018,14 +1050,13 @@ do
 		QueueFrame:WipeQueue();
 	end
 end
-
 do
 	local MoneyListener = CreateFrame("Frame");
 	EventListeners.MoneyListener = MoneyListener;
-
 	local IsInteractingWithNpcOfType = C_PlayerInteractionManager.IsInteractingWithNpcOfType;
 
 	function MoneyListener:OnSettingsChanged()
+
 		if addon.GetDBBool("LootUI") and addon.GetDBBool("LootUI_ShowAllMoneyChange") then
 			self:RegisterEvent("PLAYER_MONEY");
 			self:SetScript("OnEvent", self.OnEvent);
@@ -1039,6 +1070,7 @@ do
 	end
 
 	function MoneyListener:OnEvent(event, ...)
+
 		if event == "PLAYER_MONEY" then
 			self.t = - 0.2;
 			self:SetScript("OnUpdate", self.OnUpdate);
@@ -1049,7 +1081,6 @@ do
 	end
 
 	MoneyListener.interactionTypes = {
-
 		3, 4,
 		8, 10,
 		5, 12,
@@ -1063,14 +1094,17 @@ do
 				return true;
 			end
 		end
+
 		return false;
 	end
 
 	function MoneyListener:OnUpdate(elapsed)
 		self.t = self.t + elapsed;
+
 		if self.t >= 0 then
 			self.t = 0;
 			self:SetScript("OnUpdate", nil);
+
 			if self:IsInteracting() then
 				self:RegisterEvent("PLAYER_INTERACTION_MANAGER_FRAME_HIDE");
 			else
@@ -1082,8 +1116,10 @@ do
 
 	function MoneyListener:ProcessMoneyFromAllSources()
 		local money = GetMoney();
+
 		if self.playerMoney then
 			local delta = money - self.playerMoney;
+
 			if delta > 0 then
 				local data = {
 					slotType = Def.SLOT_TYPE_MONEY,
@@ -1094,19 +1130,20 @@ do
 				LootUI.QueueDisplayLoot(data);
 			end
 		end
+
 		self.playerMoney = money;
 	end
 end
-
 do
-
 	local EmptyLootWatcher = CreateFrame("Frame");
 	EventListeners.EmptyLootWatcher = EmptyLootWatcher;
 
 	function EmptyLootWatcher:OnUpdate(elapsed)
 		self.t = self.t + elapsed;
+
 		if self.t > 1.0 then
 			self.t = 0;
+
 			if GetNumLootItems() <= 0 then
 				self:SetScript("OnUpdate", nil);
 				EventListeners.Primary:OnEvent("LOOT_CLOSED");
@@ -1127,17 +1164,14 @@ end
 
 function EventListeners:Enable()
 	self.enabled = true;
-
 	self.Primary:ListenStaticEvent(true);
 	self.Primary:SetScript("OnEvent", self.Primary.OnEvent);
-
 	self.MoneyListener:OnSettingsChanged();
 	FastLoot:ResetFlags();
 end
 
 function EventListeners:Disable()
 	self.enabled = false;
-
 	self.Primary.currentLoot = nil;
 	self.Primary.playerMoney = nil;
 	self.Primary.overflowedCurrencies = nil;
@@ -1147,7 +1181,6 @@ function EventListeners:Disable()
 	self.Primary:ListenAlertSystemEvent(false);
 	self.Primary:SetScript("OnEvent", nil);
 	self.Primary:SetScript("OnUpdate", nil);
-
 	self.MoneyListener:OnSettingsChanged();
 	self.EmptyLootWatcher:StopWatching();
 	self.QueueFrame:WipeQueue();

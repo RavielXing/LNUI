@@ -1,10 +1,9 @@
----@class addonTablePlatynator
 local addonTable = select(2, ...)
-
 addonTable.Display.AnimatedBorderHighlightMixin = {}
 
 function addonTable.Display.AnimatedBorderHighlightMixin:SetUnit(unit)
   self.unit = unit
+
   if self.unit then
     addonTable.Display.RegisterForColorEvents(self, self.details.autoColors)
   else
@@ -25,6 +24,7 @@ end
 function addonTable.Display.AnimatedBorderHighlightMixin:SetColor(...)
   self:SetShown(... ~= nil)
   self.Animation:SetPlaying(... ~= nil)
+
   if ... then
     self.Top:SetVertexColor(...)
     self.Bottom:SetVertexColor(...)

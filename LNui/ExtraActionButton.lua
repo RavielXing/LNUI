@@ -1,15 +1,18 @@
 U1PLUG["ExtraActionButton"] = function()
-
 local GetSpellTexture = C_Spell and C_Spell.GetSpellTexture or GetSpellTexture
 
 function U1ExtraAction1Show(self)
     local _, spellID = GetActionInfo(121);
+
     if not spellID or not HasExtraActionBar() then
         self.icon:SetTexture("Interface\\AddOns\\!!!163UI!!!\\Textures\\UI2-logo");
+
         return;
     end
+
     local texture = spellID == 106466 and "SpellPush-Frame-Ysera" or "SpellPush-Frame"
     self.style:SetTexture("Interface\\UnitPowerBarAlt\\"..texture);
+
     if GetSpellTexture then
         self.icon:SetTexture(GetSpellTexture(spellID))
     end
@@ -25,9 +28,11 @@ local btn = WW:CheckButton("U1ExtraAction1", UIParent, "ActionButtonTemplate, Se
 :SetScript("OnShow", function(self) self:RegisterEvent("ACTIONBAR_UPDATE_COOLDOWN") end)
 :SetScript("OnHide", function(self) self:UnregisterEvent("ACTIONBAR_UPDATE_COOLDOWN") end)
 :SetScript("OnEvent", function(self, event)
+
     if event=="ACTIONBAR_UPDATE_COOLDOWN" then
         if HasExtraActionBar() then
             local start, duration = GetActionCooldown(121)
+
             if start and duration then
                 if start~=self._start or duration~=self._duration then
                     self.cooldown:SetCooldown(start, duration)
@@ -45,6 +50,7 @@ local btn = WW:CheckButton("U1ExtraAction1", UIParent, "ActionButtonTemplate, Se
 end)
 :SetScript("PostClick", function(self)
     self:SetChecked(0);
+
     if(IsControlKeyDown() and IsAltKeyDown()) then
         if(not InCombatLockdown()) then
             self:Hide()
@@ -54,12 +60,11 @@ end)
     end
 end)
 :SetScale(0.75):un()
-
 btn:GetNormalTexture():Hide()
-
 CoreUIMakeMovable(btn)
 btn:SetClampedToScreen(false);
 CoreUIEnableTooltip(btn, nil, function(self, tip)
+
     if HasExtraActionBar() then
         tip:SetAction(121)
     else
@@ -70,5 +75,4 @@ CoreUIEnableTooltip(btn, nil, function(self, tip)
 end)
 
 U1ExtraAction1Show(btn);
-
 end

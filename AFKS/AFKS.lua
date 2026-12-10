@@ -1,5 +1,4 @@
 local AFKS = CreateFrame("Frame")
-
 local wowVersion
 local UIscale = 1
 local panelheight = GetScreenHeight() * 0.1
@@ -33,7 +32,6 @@ local type, select = type, select
 local tonumber, tostring, pcall = tonumber, tostring, pcall
 local pairs = pairs
 local issecretvalue = issecretvalue
-
 local CreateFrame = CreateFrame
 local GetBattlefieldStatus = GetBattlefieldStatus
 local GetGuildInfo = GetGuildInfo
@@ -60,9 +58,7 @@ local GetShapeshiftFormID = GetShapeshiftFormID
 local GetExpansionDisplayInfo = GetExpansionDisplayInfo
 local GetClientDisplayExpansionLevel = GetClientDisplayExpansionLevel
 local NewTicker, NewTimer, TimerAfter = C_Timer.NewTicker, C_Timer.NewTimer, C_Timer.After
-
 local RAID_CLASS_COLORS = RAID_CLASS_COLORS
-
 local GetAtlasInfo = C_Texture and C_Texture.GetAtlasInfo
 local PetBattles_IsInBattle = C_PetBattles and C_PetBattles.IsInBattle
 local IsRecipeRepeating = C_TradeSkillUI and C_TradeSkillUI.IsRecipeRepeating
@@ -70,26 +66,20 @@ local GetStreamInfo = C_Club and C_Club.GetStreamInfo
 local GetClubInfo = C_Club and C_Club.GetClubInfo
 local GetGlidingInfo = C_PlayerInfo and C_PlayerInfo.GetGlidingInfo
 local ShouldUnitIdentityBeSecret = C_Secrets and C_Secrets.ShouldUnitIdentityBeSecret
-
 local IsGameRuleActive = C_GameRules and C_GameRules.IsGameRuleActive
-
 local GetNumDayEvents = C_Calendar and C_Calendar.GetNumDayEvents
 local GetDayEvent = C_Calendar and C_Calendar.GetDayEvent
 local GetSpecializationInfo = C_SpecializationInfo and C_SpecializationInfo.GetSpecializationInfo
 local GetSpecialization = C_SpecializationInfo and C_SpecializationInfo.GetSpecialization
 local GetLFGQueuedList = GetLFGQueuedList
-
 local GetNumTalentTabs = GetNumTalentTabs
 local GetTalentTabInfo = GetTalentTabInfo
-
 local CastingInfo = CastingInfo
 local GetClassicExpansionLevel = GetClassicExpansionLevel
 local GetCurrentGameModeDisplayInfo = C_GameRules and C_GameRules.GetCurrentGameModeDisplayInfo
 local GetPlayerInfoByGUID = GetPlayerInfoByGUID
 local GetClassColor = GetClassColor
-
 local IsHardcoreActive = C_GameRules and C_GameRules.IsHardcoreActive
-
 local animations = {
 	[2] = { name = "dance", id = 69, facing = 6, wait = 30, duration = 300 },
 	[3] = { name = "lean", id = 1260, facing = 5.8, wait = 10, duration = 600 },
@@ -122,9 +112,10 @@ if IsMacClient() then
 end
 
 local isCamp = false
-
 SLASH_AFKSCampToggle1 = "/AFKCAMP"
+
 function SlashCmdList.AFKSCampToggle()
+
 	if isCamp then
 		isCamp = false
 		print(AFKS_CAMPOFF)
@@ -143,7 +134,6 @@ local public_channels = {
 	["bcc"] = {23, 24, 25},
 	["classic"] = {23, 24, 25}
 }
-
 local default_options = {
 	enabled = true,
 	hidechat = true,  --lnui
@@ -153,21 +143,26 @@ local default_options = {
 }
 
 function AFKS:OnEvent(event, ...)
+
 	if event == "VARIABLES_LOADED" then
 		if wowVersion ~= "retail" and wowVersion ~= "forever" and C_AddOns.IsAddOnLoaded("Necrosis") then
 			return
 		end
+
 		AFKS_DB = AFKS_DB or CopyTable(default_options)
 		self.options = AFKS_DB
+
 		if not AFKS_DB.animation then
 			self.options.animation = default_options.animation
 		end
+
 		if not AFKS_DB.spin then
 			self.options.spin = default_options.spin
 		end
 
 		self:Toggle()
 		self:RenderOptions()
+
 		if (wowVersion == "forever" or wowVersion == "classic") and IsHardcoreActive() then
 			self.isHardcore = true
 		end
@@ -177,19 +172,23 @@ function AFKS:OnEvent(event, ...)
 		if (wowVersion == "retail" or wowVersion == "forever") and ShouldUnitIdentityBeSecret("player") then
 			return
 		end
+
 		self:UnregisterEvent("PLAYER_REGEN_ENABLED")
+
 		if self.isInterrupted then
 			TimerAfter(0.5, function() self:SetAFK(false) end)
 			self.isInterrupted = false
 		end
 	elseif event == "UPDATE_BATTLEFIELD_STATUS" or event == "PLAYER_REGEN_DISABLED" or event == "LFG_PROPOSAL_SHOW" or event == "PARTY_INVITE_REQUEST" then
 		local arg1 = ...
+
 		if event ~= "UPDATE_BATTLEFIELD_STATUS" or (GetBattlefieldStatus(arg1) == "confirm") then
 			self:SetAFK(false)
 		end
 
 		if event == "PLAYER_REGEN_DISABLED" then
 			self:RegisterEvent("PLAYER_REGEN_ENABLED", "OnEvent")
+
 			if self.isAFK then
 				self.isInterrupted = true
 			end
@@ -225,8 +224,10 @@ function AFKS:OnEvent(event, ...)
 	if wowVersion == "retail" and GetGlidingInfo() then
 		return
 	end
+
 	if IsInInstance() then
 		local _, instanceType = IsInInstance()
+
 		if instanceType ~= "neighborhood" and instanceType ~= "interior" then
 			return
 		end
@@ -239,27 +240,30 @@ function AFKS:OnEvent(event, ...)
 			return
 		end
 	end
+
 	if UnitIsDeadOrGhost("player") or InCombatLockdown() then
 		return
 	end
+
 	if wowVersion == "retail" or wowVersion == "forever" then
 		if IsRecipeRepeating() then
-
 			TimerAfter(30, function() self:OnEvent() end)
+
 			return
 		elseif ( ProfessionsFrame and ProfessionsFrame:IsShown() ) or ( ProfessionsCustomerOrdersFrame and ProfessionsCustomerOrdersFrame:IsShown() ) then
 			return
 		end
 	else
 		if CastingInfo() then
-
 			TimerAfter(30, function() self:OnEvent() end)
+
 			return
 		end
 	end
 
 	for i = 1, _G.NUM_LE_LFG_CATEGORYS do
 		local list = GetLFGQueuedList(i)
+
 		if next(list) ~= nil then
 			return
 		end
@@ -274,6 +278,7 @@ function AFKS:OnEvent(event, ...)
 end
 
 function AFKS:Toggle()
+
 	if(self.options.enabled) then
 		self:RegisterEvent("PLAYER_FLAGS_CHANGED", "OnEvent")
 		self:RegisterEvent("PLAYER_REGEN_DISABLED", "OnEvent")
@@ -281,10 +286,10 @@ function AFKS:Toggle()
 		self:RegisterEvent("UPDATE_BATTLEFIELD_STATUS", "OnEvent")
 
 		if wowVersion == "retail" then
-
 			self:RegisterEvent("PARTY_INVITE_REQUEST", "OnEvent")
 			self:RegisterEvent("TALKINGHEAD_REQUESTED", "OnEvent")
 		end
+
 		SetCVar("autoClearAFK", "1")
 	else
 		self:UnregisterEvent("PLAYER_FLAGS_CHANGED")
@@ -293,7 +298,6 @@ function AFKS:Toggle()
 		self:UnregisterEvent("UPDATE_BATTLEFIELD_STATUS")
 
 		if wowVersion == "retail" then
-
 			self:UnregisterEvent("PARTY_INVITE_REQUEST")
 			self:UnregisterEvent("TALKINGHEAD_REQUESTED")
 		end
@@ -302,6 +306,7 @@ end
 
 local function OnKeyDown(self, key)
 	if(ignoreKeys[key]) then return end
+
 	if printKeys[key] then
 		Screenshot()
 	else
@@ -312,17 +317,19 @@ local function OnKeyDown(self, key)
 end
 
 local function Chat_MouseDown(self, button)
+
 	if button == "RightButton" then
 		AFKS.AFKMode.chatminbar.minimized = true
 		AFKS.AFKMode.chatminbar.unreadwhisper = 0
 		AFKS.AFKMode.chatminbar.unreadbnet = 0
 		AFKS.AFKMode.chatminbar.unreadchannel = 0
 		AFKS.AFKMode.chatminbar.unreadguild = 0
-
 		local text = format(AFKS_CHATBAR_TEXT, AFKS.AFKMode.chatminbar.unreadwhisper, AFKS.AFKMode.chatminbar.unreadbnet, AFKS.AFKMode.chatminbar.unreadchannel)
+
 		if IsInGuild() then
 			text = text.." "..format(AFKS_CHATBAR_GUILD, AFKS.AFKMode.chatminbar.unreadguild)
 		end
+
 		AFKS.AFKMode.chatminbar.title:SetText(text)
 		AFKS.AFKMode.chatminbar.title:Show()
 		AFKS.AFKMode.chatminbar:SetBackdropColor(.2, .2, .2, .8)
@@ -334,6 +341,7 @@ local function Chat_MouseDown(self, button)
 end
 
 local function Chat_OnMouseWheel(self, delta)
+
 	if delta == 1 then
 		if IsShiftKeyDown() then
 			self:ScrollToTop()
@@ -350,6 +358,7 @@ local function Chat_OnMouseWheel(self, delta)
 end
 
 local function ChatMinBar_MouseDown(self, button)
+
 	if button == "LeftButton" or button == "RightButton" then
 		AFKS.AFKMode.chatminbar.minimized = false
 		AFKS.AFKMode.chatminbar.title:Hide()
@@ -360,15 +369,18 @@ end
 
 local function TruncateToMaxLength(text, maxLength)
 	local length = strlenutf8(text)
+
 	if ( length > maxLength ) then
 		return text:sub(1, maxLength - 2).."..."
 	end
+
 	return text
 end
 
 local function GetCommunityName(clubId, streamId)
 	local communityName = ""
 	local streamInfo = GetStreamInfo(clubId, streamId)
+
 	if streamInfo and streamInfo.streamType == 0 then
 		local clubInfo = GetClubInfo(clubId)
 		communityName = clubInfo and TruncateToMaxLength(clubInfo.shortName or clubInfo.name, 12) or ""
@@ -390,12 +402,11 @@ end
 local function Chat_OnEvent(self, event, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13, arg14)
 	local infotype = strsub(event, 10)
 	local info = _G.ChatTypeInfo[infotype]
-
-	local GetChatCategory = _G.ChatFrameUtil and _G.ChatFrameUtil.GetChatCategory or _G.Chat_GetChatCategory 
+	local GetChatCategory = _G.ChatFrameUtil and _G.ChatFrameUtil.GetChatCategory or _G.Chat_GetChatCategory
 	local GetDecoratedSenderName = _G.ChatFrameUtil and _G.ChatFrameUtil.GetDecoratedSenderName or _G.GetColoredName
-
 	local chatTarget
 	local chatGroup = GetChatCategory(infotype)
+
 	if ( chatGroup == "BN_CONVERSATION" ) then
 		chatTarget = tostring(arg8)
 	elseif ( chatGroup == "WHISPER" or chatGroup == "BN_WHISPER" ) then
@@ -410,25 +421,27 @@ local function Chat_OnEvent(self, event, arg1, arg2, arg3, arg4, arg5, arg6, arg
 		playerLink = format("|Hplayer:%s:%s:%s%s|h", arg2, arg11, chatGroup, linkTarget)
 	else
 		local accountInfo = _G.C_BattleNet.GetAccountInfoByID(arg13)
+
 		if accountInfo and accountInfo.gameAccountInfo.clientProgram ~= "" then
 			texture = _G.BNet_GetClientEmbeddedAtlas(accountInfo.gameAccountInfo.clientProgram, 14, 14)
 		end
+
 		playerLink = texture..format("|HBNplayer:%s:%s:%s:%s%s|h", arg2, arg13, arg11, chatGroup, linkTarget)
+
 		if AFKS.AFKMode.chatminbar.minimized then
 			AFKS.AFKMode.chatminbar.unreadbnet = AFKS.AFKMode.chatminbar.unreadbnet + 1
-
 		end
-	end 
+	end
 
 	local isProtected = MessageIsProtected(arg1)
+
 	if not isProtected then
 		arg1 = gsub(arg1, "%%", "%%%%")
 		arg1 = RemoveExtraSpaces(arg1)
-	end 
+	end
 
 	local isMobile = arg14 and _G.ChatFrame_GetMobileEmbeddedTexture(info.r, info.g, info.b)
 	local message = format("%s%s", isMobile or "", arg1)
-
 	local coloredName = GetDecoratedSenderName(event, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13, arg14)
 	local senderLink = format("%s[%s]|h", playerLink, coloredName)
 	local success, body = pcall(format, _G["CHAT_"..infotype.."_GET"].."%s", senderLink, message)
@@ -439,10 +452,10 @@ local function Chat_OnEvent(self, event, arg1, arg2, arg3, arg4, arg5, arg6, arg
 		local clubId, streamId = channelCode:match("(%d+)%:(%d+)")
 		clubId = tonumber(clubId)
 		streamId = tonumber(streamId)
-
 		infotype = _G.Chat_GetCommunitiesChannel(clubId, streamId)
 		info = _G.ChatTypeInfo[infotype]
 		body = "[" .. prefix .. GetCommunityName(clubId, streamId) .. "] " .. body
+
 		if AFKS.AFKMode.chatminbar.minimized then
 			AFKS.AFKMode.chatminbar.unreadchannel = AFKS.AFKMode.chatminbar.unreadchannel + 1
 		end
@@ -450,13 +463,16 @@ local function Chat_OnEvent(self, event, arg1, arg2, arg3, arg4, arg5, arg6, arg
 		if arg7 == 1 or arg7 == 2 or arg7 == 22 then
 			return
 		end
+
 		for k, v in pairs(public_channels[wowVersion]) do
 			if arg7 == v then
 				return
 			end
 		end
+
 		info = _G.ChatTypeInfo[infotype..arg8]
 		body = "[" .. arg4 .. "]" .. body
+
 		if AFKS.AFKMode.chatminbar.minimized then
 			AFKS.AFKMode.chatminbar.unreadchannel = AFKS.AFKMode.chatminbar.unreadchannel + 1
 		end
@@ -468,26 +484,33 @@ local function Chat_OnEvent(self, event, arg1, arg2, arg3, arg4, arg5, arg6, arg
 	if AFKS.AFKMode.chatminbar.minimized then
 		if infotype == "WHISPER" then
 			AFKS.AFKMode.chatminbar.unreadwhisper = AFKS.AFKMode.chatminbar.unreadwhisper + 1
-
 		elseif infotype == "GUILD" then
 			AFKS.AFKMode.chatminbar.unreadguild = AFKS.AFKMode.chatminbar.unreadguild + 1
 		end
+
 		local unreadwhisper, unreadbnet, unreadchannel = AFKS.AFKMode.chatminbar.unreadwhisper, AFKS.AFKMode.chatminbar.unreadbnet, AFKS.AFKMode.chatminbar.unreadchannel
+
 		if unreadwhisper > 0 then
 			unreadwhisper = "|cffffffff"..unreadwhisper.."|r"
 		end
+
 		if unreadbnet > 0 then
 			unreadbnet = "|cffffffff"..unreadbnet.."|r"
 		end
+
 		if unreadchannel > 0 then
 			unreadchannel = "|cffffffff"..unreadchannel.."|r"
 		end
+
 		local text = format(AFKS_CHATBAR_TEXT, unreadwhisper, unreadbnet, unreadchannel)
+
 		if IsInGuild() then
 			local unreadguild = AFKS.AFKMode.chatminbar.unreadguild
+
 			if unreadguild > 0 then
 				unreadguild = "|cffffffff"..unreadguild.."|r"
 			end
+
 			text = text.." "..format(AFKS_CHATBAR_GUILD, unreadguild)
 		end
 
@@ -499,12 +522,14 @@ end
 
 local function PlayAnimations()
 	local option
+
 	if AFKS.options.animation == 1 then
 		if wowVersion == "retail" or wowVersion == "forever" then
 			option = animations[random(2,11)]
 		else
 			option = animations[random(2,10)]
 		end
+
 		if option.name == "dance" or option.name == "lean" then
 			option.duration = random(25,35)
 		end
@@ -517,7 +542,6 @@ local function PlayAnimations()
 	AFKSPlayerModel.duration = option.duration
 	AFKSPlayerModel.isIdle = false
 	AFKSPlayerModel.idleDuration = random(option.wait*0.33,option.wait)
-
 	AFKSPlayerModel:SetFacing(option.facing)
 	AFKSPlayerModel:SetAnimation(option.id)
 end
@@ -528,6 +552,7 @@ local function FontTemplate(fs, fontSize, outline)
 	if not outline then
 		outline = ""
 	end
+
 	fs:SetFont(_G.STANDARD_TEXT_FONT, fontSize, outline)
 	fs:SetShadowColor(0, 0, 0, 1)
 	fs:SetShadowOffset(1, -1)
@@ -535,7 +560,6 @@ end
 
 local function SetTemplate(Frame)
 	local blank = "Interface/BUTTONS/WHITE8X8"
-
 	Frame:SetBackdrop({
 		bgFile = blank,
 		edgeFile = blank,
@@ -550,60 +574,53 @@ local function SetTemplate(Frame)
 		Frame.InsetTop:SetHeight(1)
 		Frame.InsetTop:SetColorTexture(0,0,0)
 		Frame.InsetTop:SetDrawLayer("BORDER", -7)
-
 		Frame.InsetBottom = Frame:CreateTexture(nil, "BORDER")
 		Frame.InsetBottom:SetPoint("BOTTOMLEFT", Frame, "BOTTOMLEFT", -1, -1)
 		Frame.InsetBottom:SetPoint("BOTTOMRIGHT", Frame, "BOTTOMRIGHT", 1, -1)
 		Frame.InsetBottom:SetHeight(1)
 		Frame.InsetBottom:SetColorTexture(0,0,0)
 		Frame.InsetBottom:SetDrawLayer("BORDER", -7)
-
 		Frame.InsetLeft = Frame:CreateTexture(nil, "BORDER")
 		Frame.InsetLeft:SetPoint("TOPLEFT", Frame, "TOPLEFT", -1, 1)
 		Frame.InsetLeft:SetPoint("BOTTOMLEFT", Frame, "BOTTOMLEFT", 1, -1)
 		Frame.InsetLeft:SetWidth(1)
 		Frame.InsetLeft:SetColorTexture(0,0,0)
 		Frame.InsetLeft:SetDrawLayer("BORDER", -7)
-
 		Frame.InsetRight = Frame:CreateTexture(nil, "BORDER")
 		Frame.InsetRight:SetPoint("TOPRIGHT", Frame, "TOPRIGHT", 1, 1)
 		Frame.InsetRight:SetPoint("BOTTOMRIGHT", Frame, "BOTTOMRIGHT", -1, -1)
 		Frame.InsetRight:SetWidth(1)
 		Frame.InsetRight:SetColorTexture(0,0,0)
 		Frame.InsetRight:SetDrawLayer("BORDER", -7)
-
 		Frame.InsetInsideTop = Frame:CreateTexture(nil, "BORDER")
 		Frame.InsetInsideTop:SetPoint("TOPLEFT", Frame, "TOPLEFT", 1, -1)
 		Frame.InsetInsideTop:SetPoint("TOPRIGHT", Frame, "TOPRIGHT", -1, 1)
 		Frame.InsetInsideTop:SetHeight(1)
 		Frame.InsetInsideTop:SetColorTexture(0,0,0)
 		Frame.InsetInsideTop:SetDrawLayer("BORDER", -7)
-
 		Frame.InsetInsideBottom = Frame:CreateTexture(nil, "BORDER")
 		Frame.InsetInsideBottom:SetPoint("BOTTOMLEFT", Frame, "BOTTOMLEFT", 1, 1)
 		Frame.InsetInsideBottom:SetPoint("BOTTOMRIGHT", Frame, "BOTTOMRIGHT", -1, 1)
 		Frame.InsetInsideBottom:SetHeight(1)
 		Frame.InsetInsideBottom:SetColorTexture(0,0,0)
 		Frame.InsetInsideBottom:SetDrawLayer("BORDER", -7)
-
 		Frame.InsetInsideLeft = Frame:CreateTexture(nil, "BORDER")
 		Frame.InsetInsideLeft:SetPoint("TOPLEFT", Frame, "TOPLEFT", 1, -1)
 		Frame.InsetInsideLeft:SetPoint("BOTTOMLEFT", Frame, "BOTTOMLEFT", -1, 1)
 		Frame.InsetInsideLeft:SetWidth(1)
 		Frame.InsetInsideLeft:SetColorTexture(0,0,0)
 		Frame.InsetInsideLeft:SetDrawLayer("BORDER", -7)
-
 		Frame.InsetInsideRight = Frame:CreateTexture(nil, "BORDER")
 		Frame.InsetInsideRight:SetPoint("TOPRIGHT", Frame, "TOPRIGHT", -1, -1)
 		Frame.InsetInsideRight:SetPoint("BOTTOMRIGHT", Frame, "BOTTOMRIGHT", 1, 1)
 		Frame.InsetInsideRight:SetWidth(1)
 		Frame.InsetInsideRight:SetColorTexture(0,0,0)
 		Frame.InsetInsideRight:SetDrawLayer("BORDER", -7)
-
 		Frame.isInsetDone = true
 	end
 
 	Frame:SetBackdropBorderColor(.31, .31, .31)
+
 	if wowVersion == "retail" then
 		Frame:SetBackdropColor(.06, .06, .06, 0)
 	else
@@ -612,63 +629,50 @@ local function SetTemplate(Frame)
 end
 
 local function SetSpecPanel()
+
 	local function SetLeftEndColor(specid)
 		local ColorBySpecID = {
-
 			[250] = {0.078, 0.078, 0.078},
 			[251] = {0.019, 0.131, 0.203},
 			[252] = {0.075, 0.087, 0.027},
-
 			[577] = {0.049, 0.099, 0.081},
 			[581] = {0.07, 0.055, 0.18},
 			[1480] = {0.047, 0.031, 0.137},
-
 			[102] = {0.086, 0.1, 0.243},
 			[103] = {0.077, 0.112, 0.178},
 			[104] = {0.189, 0.0902, 0.029},
 			[105] = {0.058, 0.086, 0.002},
-
 			[1467] = {0.1, 0.063, 0.1},
 			[1468] = {0.087, 0.146, 0.131},
 			[1473] = {0.083, 0.075, 0.051},
-
 			[253] = {0.09, 0.101, 0.271},
 			[254] = {0.066, 0.09, 0.043},
 			[255] = {0.166, 0.131, 0.123},
-
 			[62] = {0.075, 0.026, 0.171},
 			[63] = {0.095, 0.064, 0.017},
 			[64] = {0.062, 0.078, 0.145},
-
 			[268] = {0.082, 0.09, 0},
 			[269] = {0.125, 0.1, 0.16},
 			[270] = {0.118, 0.149, 0.255},
-
 			[65] = {0.094, 0.072, 0.042},
 			[66] = {0.176, 0.0615, 0.121},
 			[70] = {0.184, 0.145, 0.047},
-
 			[256] = {0.066, 0.086, 0.1},
 			[257] = {0.173, 0.143, 0.1195},
 			[258] = {0.083, 0.068, 0.077},
-
 			[259] = {0.087, 0.058, 0.041},
 			[260] = {0.043, 0.086, 0.082},
 			[261] = {0.058, 0.039, 0.065},
-
 			[262] = {0.04, 0.078, 0.152},
 			[263] = {0.068, 0.074, 0.191},
 			[264] = {0.082, 0.086, 0.121},
-
 			[265] = {0.095, 0.075, 0.254},
 			[266] = {0.078, 0.078, 0.074},
 			[267] = {0.114, 0.055, 0.027},
-
 			[71] = {0.05, 0.078, 0.082},
 			[72] = {0.055, 0.061, 0.07},
 			[73] = {0.1, 0.078, 0.071},
 		}
-
 		local r, g, b = unpack(ColorBySpecID[specid])
 		AFKS.AFKMode.bottom.leftendtex:SetColorTexture(r, g, b)
 		AFKS.AFKMode.bottom.leftendtex:SetSize(GetScreenWidth() - 1567, panelheight - 3)
@@ -676,61 +680,47 @@ local function SetSpecPanel()
 	end
 
 	local SpecIDToBackgroundAtlas = {
-
 		[250] = "talents-background-deathknight-blood",
 		[251] = "talents-background-deathknight-frost",
 		[252] = "talents-background-deathknight-unholy",
-
 		[577] = "talents-background-demonhunter-havoc",
 		[581] = "talents-background-demonhunter-vengeance",
 		[1480] = "talents-background-demonhunter-devourer",
-
 		[102] = "talents-background-druid-balance",
 		[103] = "talents-background-druid-feral",
 		[104] = "talents-background-druid-guardian",
 		[105] = "talents-background-druid-restoration",
-
 		[1467] = "talents-background-evoker-devastation",
 		[1468] = "talents-background-evoker-preservation",
 		[1473] = "talents-background-evoker-augmentation",
-
 		[253] = "talents-background-hunter-beastmastery",
 		[254] = "talents-background-hunter-marksmanship",
 		[255] = "talents-background-hunter-survival",
-
 		[62] = "talents-background-mage-arcane",
 		[63] = "talents-background-mage-fire",
 		[64] = "talents-background-mage-frost",
-
 		[268] = "talents-background-monk-brewmaster",
 		[269] = "talents-background-monk-windwalker",
 		[270] = "talents-background-monk-mistweaver",
-
 		[65] = "talents-background-paladin-holy",
 		[66] = "talents-background-paladin-protection",
 		[70] = "talents-background-paladin-retribution",
-
 		[256] = "talents-background-priest-discipline",
 		[257] = "talents-background-priest-holy",
 		[258] = "talents-background-priest-shadow",
-
 		[259] = "talents-background-rogue-assassination",
 		[260] = "talents-background-rogue-outlaw",
 		[261] =  "talents-background-rogue-subtlety",
-
 		[262] = "talents-background-shaman-elemental",
 		[263] = "talents-background-shaman-enhancement",
 		[264] = "talents-background-shaman-restoration",
-
 		[265] = "talents-background-warlock-affliction",
 		[266] = "talents-background-warlock-demonology",
 		[267] = "talents-background-warlock-destruction",
-
 		[71] = "talents-background-warrior-arms",
 		[72] = "talents-background-warrior-fury",
 		[73] = "talents-background-warrior-protection",
 	}
-
 	local panel_offset = {
 		[63] = 0.059,
 		[64] = 0.099,
@@ -768,7 +758,6 @@ local function SetSpecPanel()
 		[1468] = 0.072,
 		[1473] = 0.072,
 	}
-
 	local model_yoffset = {
 		[1] = 30,
 		[2] = -15,
@@ -788,7 +777,6 @@ local function SetSpecPanel()
 		[34] = -20,
 		[85] = 10,
 	}
-
 	local needs_to_resize = {
 		[3] = 1.6,
 		[8] = 1.8,
@@ -800,8 +788,8 @@ local function SetSpecPanel()
 		[32] = 1.8,
 		[34] = 1.6
 	}
-
 	local yoffset = GetScreenHeight() * 0.1 - 102.4
+
 	if yoffset < 0 then
 		yoffset = yoffset * 2.3
 	else
@@ -860,9 +848,9 @@ local function SetSpecPanel()
 			end
 		end
 	end
+
 	AFKS.AFKMode.bottom.modelHolder:ClearAllPoints()
 	AFKS.AFKMode.bottom.modelHolder:SetPoint("BOTTOMRIGHT", AFKS.AFKMode.bottom, "BOTTOMRIGHT", -220, 265 + yoffset)
-
 	local specid = select(1, GetSpecializationInfo(GetSpecialization()))
 	local atlasname = specid and SpecIDToBackgroundAtlas[specid]
 	local offset = panel_offset[specid] or 0.049
@@ -873,11 +861,11 @@ local function SetSpecPanel()
 		local fixedHeight = (info.bottomTexCoord - info.topTexCoord) * scaleFactor
 		local top = info.topTexCoord + offset
 		local bottom = top + fixedHeight
-
 		AFKS.AFKMode.bottom:SetBackdropColor(.06, .06, .06, 0)
 		AFKS.AFKMode.bottom.specpanel:Show()
 		AFKS.AFKMode.bottom.specpanel:SetTexture(info.file)
 		AFKS.AFKMode.bottom.specpanel:SetTexCoord(info.leftTexCoord, info.rightTexCoord, top, bottom)
+
 		if GetScreenWidth() - 1567 > 0 then
 			SetLeftEndColor(specid)
 		else
@@ -891,9 +879,11 @@ local function SetSpecPanel()
 end
 
 local function SetSpecIcon()
+
 	if UnitLevel("player") >= 10 then
 		if wowVersion == "retail" then
 			local _, _, _, specicon = select(1, GetSpecializationInfo(GetSpecialization()))
+
 			if specicon then
 				AFKS.AFKMode.bottom.specicon:SetTexture(specicon)
 				AFKS.AFKMode.bottom.specicon:Show()
@@ -905,11 +895,13 @@ local function SetSpecIcon()
 			local configInfo = configID and C_Traits.GetConfigInfo(configID)
 			local treeID = configInfo and configInfo.treeIDs and configInfo.treeIDs[1]
 			local groups = treeID and C_Traits.GetGroupDisplayInfoByTreeID(treeID)
+
 			if not groups then
 				AFKS.AFKMode.bottom.specicon:Hide()
 			end
 
 			local groupIDs, icons = {}, {}
+
 			for i = 1, #groups do
 				local group = groups[i]
 				groupIDs[i] = group.groupID
@@ -917,9 +909,11 @@ local function SetSpecIcon()
 			end
 
 			local bestTabicon, maxPoints = nil, 0
+
 			for _, info in ipairs(C_Traits.GetGroupCurrencyInfo(configID, groupIDs)) do
 				local currency = info.currencyInfos[1]
 				local spent = currency and currency.spent or 0
+
 				if spent > maxPoints then
 					bestTabicon, maxPoints = icons[info.traitNodeGroupID], spent
 				end
@@ -933,6 +927,7 @@ local function SetSpecIcon()
 			end
 		elseif wowVersion == "mop" then
 			local specicon = select(4, GetSpecializationInfo(GetSpecialization()))
+
 			if specicon then
 				AFKS.AFKMode.bottom.specicon:SetTexture(specicon)
 				AFKS.AFKMode.bottom.specicon:Show()
@@ -949,6 +944,7 @@ local function SetSpecIcon()
 				talent_points[i]["icon"] = select(4, GetTalentTabInfo(i))
 				talent_points[i]["spent"] = select(5, GetTalentTabInfo(i))
 			end
+
 			for k, v in pairs(talent_points) do
 				if k == 1 then
 					spent = v["spent"]
@@ -960,6 +956,7 @@ local function SetSpecIcon()
 					end
 				end
 			end
+
 			if specicon then
 				AFKS.AFKMode.bottom.specicon:SetTexture(specicon)
 				AFKS.AFKMode.bottom.specicon:Show()
@@ -967,12 +964,12 @@ local function SetSpecIcon()
 				AFKS.AFKMode.bottom.specicon:Hide()
 			end
 		else
-
 			local maxPoints = -1
 			local primaryTalent
 
 			for i = 1, GetNumTalentTabs() do
 				local spentPoints = select(5, GetTalentTabInfo(i))
+
 				if spentPoints >= maxPoints then
 					maxPoints = spentPoints
 					primaryTalent = i
@@ -989,6 +986,7 @@ end
 
 local function SetDate(weekday_str, weekday_num)
 	local weekday
+
 	if eastasian then
 		local localized_weekday = {
 			_G.WEEKDAY_SUNDAY,
@@ -999,7 +997,6 @@ local function SetDate(weekday_str, weekday_num)
 			_G.WEEKDAY_FRIDAY,
 			_G.WEEKDAY_SATURDAY,
 		}
-
 		weekday = localized_weekday[weekday_num+1]
 	else
 		weekday = weekday_str
@@ -1019,9 +1016,11 @@ local function SetDate(weekday_str, weekday_num)
 end
 
 local function GetCalendarSchedule(day, hour)
+
 	for i = 1, GetNumDayEvents(0, day) do
 		local event = GetDayEvent(0, day, i)
 		if issecrettable and issecrettable(event) then break end
+
 		if event and event.calendarType == "PLAYER" and event.startTime.hour > hour then
 			if event.inviteStatus == 2 or event.inviteStatus == 4 then
 				return
@@ -1030,17 +1029,21 @@ local function GetCalendarSchedule(day, hour)
 			if event.inviteStatus == 1 then
 				AFKS.AFKMode.bottom.schedule:SetTextColor(0, 1, 0)
 			end
+
 			AFKS.AFKMode.bottom.calendaricon:SetTexture(event.iconTexture)
 			local minute = event.startTime.minute
+
 			if event.startTime.minute < 10 then
 				minute = "0"..minute
 			end
 
 			local ampm
+
 			if event.startTime.hour < 12 then
 				ampm = _G.TIMEMANAGER_AM
 			else
 				ampm = _G.TIMEMANAGER_PM
+
 				if event.startTime.hour > 12 then
 					event.startTime.hour = event.startTime.hour - 12
 				end
@@ -1051,17 +1054,20 @@ local function GetCalendarSchedule(day, hour)
 			else
 				AFKS.AFKMode.bottom.schedule:SetText(event.title.." in "..event.startTime.hour..":"..minute.." "..ampm)
 			end
+
 			break
 		end
-	end                   
+	end
 end
 
 local function GetWoWLogo()
 	local expansion
 	local rltype
+
 	if wowVersion ~= "retail" then
 		rltype = _G.LE_RELEASE_TYPE_CLASSIC or _G.Enum.ReleaseType.Classic
 	end
+
 	if wowVersion == "retail" or wowVersion == "forever" then
 		expansion = GetExpansionDisplayInfo(GetClientDisplayExpansionLevel())
 	elseif wowVersion == "mop" then
@@ -1071,19 +1077,17 @@ local function GetWoWLogo()
 	else
 		expansion = GetCurrentGameModeDisplayInfo()
 	end
+
 	return expansion and expansion.logo
 end
 
 function AFKS:RenderOptions()
 	local panel = CreateFrame("Frame", "AFKS_OptionPanel")
 	panel.name = "AFKS"
-
 	local category = Settings.RegisterCanvasLayoutCategory(panel, panel.name)
-
 	local title = panel:CreateFontString("ARTWORK", nil, "GameFontNormalLarge")
 	title:SetPoint("TOPLEFT", 10, -10)
 	title:SetText("AFKS")
-
 	local enable = CreateFrame("CheckButton", nil, panel, "ChatConfigCheckButtonTemplate")
 	enable:SetPoint("TOPLEFT", 10, -35)
 	enable.Text:SetText(AFKS_ENABLED_TEXT)
@@ -1092,8 +1096,8 @@ function AFKS:RenderOptions()
 		self.options.enabled = enable:GetChecked()
 		self:Toggle()
 	end)
-	enable:SetChecked(self.options.enabled)
 
+	enable:SetChecked(self.options.enabled)
 	local hidechat = CreateFrame("CheckButton", nil, panel, "ChatConfigCheckButtonTemplate")
 	hidechat:SetPoint("TOPLEFT", 10, -65)
 	hidechat.Text:SetText(AFKS_HIDECHAT_TEXT)
@@ -1101,8 +1105,8 @@ function AFKS:RenderOptions()
 	hidechat:HookScript("OnClick", function(_, btn, down)
 		self.options.hidechat = hidechat:GetChecked()
 	end)
-	hidechat:SetChecked(self.options.hidechat)
 
+	hidechat:SetChecked(self.options.hidechat)
 	local group = CreateFrame("CheckButton", nil, panel, "ChatConfigCheckButtonTemplate")
 	group:SetPoint("TOPLEFT", 10, -95)
 	group.Text:SetText(AFKS_GROUP_TEXT)
@@ -1110,8 +1114,8 @@ function AFKS:RenderOptions()
 	group:HookScript("OnClick", function(_, btn, down)
 		self.options.group = group:GetChecked()
 	end)
-	group:SetChecked(self.options.group)
 
+	group:SetChecked(self.options.group)
 	local spin = CreateFrame("CheckButton", nil, panel, "ChatConfigCheckButtonTemplate")
 	spin:SetPoint("TOPLEFT", 10, -125)
 	spin.Text:SetText(AFKS_SPIN_TEXT)
@@ -1119,8 +1123,8 @@ function AFKS:RenderOptions()
 	spin:HookScript("OnClick", function(_, btn, down)
 		self.options.spin = spin:GetChecked()
 	end)
-	spin:SetChecked(self.options.spin)
 
+	spin:SetChecked(self.options.spin)
 	local animationLabel = panel:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 	animationLabel:SetPoint("TOPLEFT", panel.CheckButton, "TOPLEFT", 0, -30) 
 	animationLabel:SetText(AFKS_ANIMATION_TEXT)
@@ -1131,12 +1135,15 @@ function AFKS:RenderOptions()
 
 	local animation = CreateFrame("DropdownButton", nil, panel, "WowStyle1DropdownTemplate")
 	animation:SetPoint("TOPLEFT", animationLabel, "TOPLEFT", 0, -20)
+
 	if wowVersion ~= "retail" and wowVersion ~= "forever" then
 		animation:SetWidth(100)
 	end
+
 	animation:SetTooltip(function(tooltip)
 		GameTooltip_AddNormalLine(tooltip, AFKS_ANIMATION_TOOLTIP)
 	end)
+
 	animation:SetSelectionText(function(selections)
 		local optiontext = {
 			[1] = AFKS_ANIMATION_RANDOM,
@@ -1152,9 +1159,11 @@ function AFKS:RenderOptions()
 			[11] = AFKS_ANIMATION_FLEX,
 			[12] = AFKS_ANIMATION_TRAIN
 		}
+
 		if wowVersion ~= "retail" and wowVersion ~= "forever" then
 			table.remove(optiontext, 3)
 		end
+
 		return optiontext[AFKS.options.animation]
 	end)
 
@@ -1196,8 +1205,8 @@ end
 function AFKS:Init()
 	local logo = GetWoWLogo()
 	local class = select(2, UnitClass("player"))
-
 	UIscale = UIParent:GetScale()
+
 	if panelheight < 102 then
 		panelheight = 102.4
 	end
@@ -1209,7 +1218,6 @@ function AFKS:Init()
 	self.AFKMode:Hide()
 	self.AFKMode:EnableKeyboard(true)
 	self.AFKMode:SetScript("OnKeyDown", OnKeyDown)
-
 	self.AFKMode.exitpanel = CreateFrame("Frame", nil, self.AFKMode)
 	self.AFKMode.exitpanel:SetSize(30, 30)
 	self.AFKMode.exitpanel:SetPoint("TOPRIGHT", self.AFKMode, "TOPRIGHT", 0, 0)
@@ -1222,22 +1230,20 @@ function AFKS:Init()
 		UIParent:Show()
 		AFKS.AFKMode:Hide()
 		MoveViewLeftStop()
-
 		AFKS.timer:Cancel()
+
 		if AFKS.animTimer then
 			AFKS.animTimer:Cancel()
 		end
-		AFKS.AFKMode.bottom.timer:SetText("00:00")
 
+		AFKS.AFKMode.bottom.timer:SetText("00:00")
 		AFKS.AFKMode.exitbutton:Hide()
 		AFKS.AFKMode.chat:UnregisterAllEvents()
 		AFKS.AFKMode.chat:Clear()
-
 		AFKS.isAFK = false
-
 	end)
-	-- self.AFKMode.exitpanel:SetScript("OnMouseDown", function() AFKS.AFKMode.exitbutton:Show() end) --lnui
 
+	-- self.AFKMode.exitpanel:SetScript("OnMouseDown", function() AFKS.AFKMode.exitbutton:Show() end) --lnui
 	self.AFKMode.chat = CreateFrame("ScrollingMessageFrame", nil, self.AFKMode)
 	self.AFKMode.chat:SetSize(500, 300)
 	self.AFKMode.chat:SetPoint("BOTTOMLEFT", self.AFKMode, "BOTTOMLEFT", 4, 120)
@@ -1255,19 +1261,16 @@ function AFKS:Init()
 	self.AFKMode.chat:SetScript("OnMouseDown", Chat_MouseDown)
 	self.AFKMode.chat:SetScript("OnMouseWheel", Chat_OnMouseWheel)
 	self.AFKMode.chat:SetScript("OnEvent", Chat_OnEvent)
-
 	self.AFKMode.bottom = CreateFrame("Frame", nil, self.AFKMode, BackdropTemplateMixin and "BackdropTemplate")
 	self.AFKMode.bottom:SetFrameLevel(0)
 	SetTemplate(self.AFKMode.bottom)
 	self.AFKMode.bottom:SetPoint("BOTTOM", self.AFKMode, "BOTTOM", 0, -2)
 	self.AFKMode.bottom:SetWidth(GetScreenWidth() + 4)
 	self.AFKMode.bottom:SetHeight(panelheight)
-
 	self.AFKMode.bottom.logo = self.AFKMode:CreateTexture(nil, "OVERLAY")
 	self.AFKMode.bottom.logo:SetSize(192, 192)  --lnui
 	self.AFKMode.bottom.logo:SetPoint("CENTER", self.AFKMode.bottom, "CENTER", 0, 40)  --lnui
 	self.AFKMode.bottom.logo:SetTexture("Interface/AddOns/!!!163UI!!!/Textures/UI2-logo")  --lnui
-
 	self.AFKMode.chatminbar = CreateFrame("Frame", nil, self.AFKMode, BackdropTemplateMixin and "BackdropTemplate")
 	self.AFKMode.chatminbar:SetPoint("BOTTOMLEFT", self.AFKMode.bottom, "TOPLEFT", 0, 2)
 	self.AFKMode.chatminbar:SetSize(350, 20)
@@ -1278,21 +1281,22 @@ function AFKS:Init()
 	})
 	self.AFKMode.chatminbar:SetBackdropColor(.2, .2, .2, .0)
 	self.AFKMode.chatminbar:SetScript("OnMouseDown", ChatMinBar_MouseDown)
-
 	self.AFKMode.chatminbar.title = self.AFKMode.chatminbar:CreateFontString(nil, "OVERLAY")
 	self.AFKMode.chatminbar.title:SetPoint("CENTER", self.AFKMode.chatminbar, "CENTER", 0, 0)
 	FontTemplate(self.AFKMode.chatminbar.title, 20, "OUTLINE")
-
 	local text = format(AFKS_CHATBAR_TEXT, 0, 0, 0)
+
 	if IsInGuild() then
 		text = text.." "..format(AFKS_CHATBAR_GUILD, 0)
 	end
+
 	self.AFKMode.chatminbar.title:SetText(text)
 	self.AFKMode.chatminbar.title:SetTextColor(.6, .6, .6)
 	self.AFKMode.chatminbar.title:Hide()
 
 	if wowVersion == "retail" then
 		local yoffset = panelheight - 102.4
+
 		if yoffset < 0 then
 			yoffset = 0
 		end
@@ -1320,13 +1324,16 @@ function AFKS:Init()
 	local size, offsetX, offsetY = 140, -20, -16
 	local nameOffsetX, nameOffsetY = -10, -28
 	local ratio = tonumber(strsub(GetMonitorAspectRatio(), 0, 3))
+
 	if ratio == 1.6 then
 		nameOffsetY = -45
 	end
+
 	if factionGroup == "Neutral" then
 		factionGroup = "Panda"
 		size, offsetX, offsetY = 90, 15, 10
 		nameOffsetX, nameOffsetY = 20, -5
+
 		if ratio == 1.6 then
 			nameOffsetY = -22
 		end
@@ -1337,6 +1344,7 @@ function AFKS:Init()
 	else
 		self.AFKMode.bottom.faction = self.AFKMode.bottom:CreateTexture(nil, "OVERLAY")
 	end
+
 	self.AFKMode.bottom.faction:SetPoint("BOTTOMLEFT", self.AFKMode.bottom, "BOTTOMLEFT", offsetX, offsetY)
 	self.AFKMode.bottom.faction:SetTexture("Interface\\Timer\\"..factionGroup.."-Logo")
 	self.AFKMode.bottom.faction:SetSize(size, size)
@@ -1346,6 +1354,7 @@ function AFKS:Init()
 	else
 		self.AFKMode.bottom.name = self.AFKMode.bottom:CreateFontString(nil, "OVERLAY")
 	end
+
 	FontTemplate(self.AFKMode.bottom.name, 20, "OUTLINE")
 	self.AFKMode.bottom.name:SetText(format("%s-%s", UnitName("player"), GetRealmName()))
 	self.AFKMode.bottom.name:SetPoint("TOPLEFT", self.AFKMode.bottom.faction, "TOPRIGHT", nameOffsetX, nameOffsetY)
@@ -1353,13 +1362,16 @@ function AFKS:Init()
 
 	if wowVersion == "forever" then
 		local mainName, secondaryName = UnitName("player")
+
 		if IsGameRuleActive(Enum.GameRule.PvPRuleset) then
 			self.AFKMode.bottom.name:SetText(format("%s %s-%s", mainName, secondaryName, "PvP"))
+
 			if IsGameRuleActive(Enum.GameRule.RPRuleset) then
 				self.AFKMode.bottom.name:SetText(format("%s %s-%s", mainName, secondaryName, GDAPI_REALMTYPE_PVP_RP))
 			end
 		else
 			self.AFKMode.bottom.name:SetText(format("%s %s-%s", mainName, secondaryName, GDAPI_REALMTYPE_NORMAL))
+
 			if IsGameRuleActive(Enum.GameRule.RPRuleset) then
 				self.AFKMode.bottom.name:SetText(format("%s %s-%s", mainName, secondaryName, GDAPI_REALMTYPE_RP))
 			end
@@ -1371,6 +1383,7 @@ function AFKS:Init()
 	else
 		self.AFKMode.bottom.specicon = self.AFKMode.bottom:CreateTexture(nil, "OVERLAY")
 	end
+
 	self.AFKMode.bottom.specicon:SetPoint("CENTER", self.AFKMode.bottom.name, "RIGHT", 15, -2)
 	self.AFKMode.bottom.specicon:SetSize(25, 25)
 	self.AFKMode.bottom.specicon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
@@ -1380,6 +1393,7 @@ function AFKS:Init()
 	else
 		self.AFKMode.bottom.guild = self.AFKMode.bottom:CreateFontString(nil, "OVERLAY")
 	end
+
 	FontTemplate(self.AFKMode.bottom.guild, 20, "OUTLINE")
 	self.AFKMode.bottom.guild:SetText(AFKS_NOGUILD)
 	self.AFKMode.bottom.guild:SetPoint("TOPLEFT", self.AFKMode.bottom.name, "BOTTOMLEFT", 0, -6)
@@ -1390,23 +1404,22 @@ function AFKS:Init()
 	else
 		self.AFKMode.bottom.timer = self.AFKMode.bottom:CreateFontString(nil, "OVERLAY")
 	end
+
 	FontTemplate(self.AFKMode.bottom.timer, 20, "OUTLINE")
 	self.AFKMode.bottom.timer:SetText("00:00")
 	self.AFKMode.bottom.timer:SetPoint("TOPLEFT", self.AFKMode.bottom.guild, "BOTTOMLEFT", 0, -6)
 	self.AFKMode.bottom.timer:SetTextColor(0.7, 0.7, 0.7)
-
 	self.AFKMode.bottom.date = self.AFKMode.bottom:CreateFontString(nil, "OVERLAY")
 	FontTemplate(self.AFKMode.bottom.date, 20, "OUTLINE")
 	self.AFKMode.bottom.date:SetPoint("RIGHT", self.AFKMode.bottom, "RIGHT", -10, 25)
 	self.AFKMode.bottom.date:SetTextColor(0.7, 0.7, 0.7)
-
 	self.AFKMode.bottom.time = self.AFKMode.bottom:CreateFontString(nil, "OVERLAY")
 	FontTemplate(self.AFKMode.bottom.time, 20, "OUTLINE")
 	self.AFKMode.bottom.time:SetPoint("CENTER", self.AFKMode.bottom.date, "CENTER", 0, -50)
 	self.AFKMode.bottom.time:SetTextColor(0.7, 0.7, 0.7)
-
 	self.AFKMode.bottom.modelHolder = CreateFrame("Frame", nil, self.AFKMode.bottom)
 	self.AFKMode.bottom.modelHolder:SetSize(150, 150)
+
 	if wowVersion == "retail" then
 		self.AFKMode.bottom.modelHolder:SetPoint("BOTTOMRIGHT", self.AFKMode.bottom, "BOTTOMRIGHT", -220, 265)
 	else
@@ -1420,30 +1433,27 @@ function AFKS:Init()
 	self.AFKMode.bottom.model:SetFacing(6)
 	self.AFKMode.bottom.model:SetScript("OnUpdate", function(self)
 		if self.isIdle then return end
-
 		local timePassed = GetTime() - self.startTime
+
 		if timePassed >= self.duration then
 			self:SetAnimation(0)
 			self.isIdle = true
-
 			AFKS.animTimer = NewTimer(self.idleDuration, PlayAnimations)
 		end
 	end)
 
 	self.isInterrupted = false
-
 	self:SetScript("OnEvent", function(event, ...)
 		self:OnEvent(...)
 	end)
 end
-
 do
 	AFKS:RegisterEvent("VARIABLES_LOADED")
-
 	AFKS:Init()
 
 	if LFGListInviteDialog_Show then
 		hooksecurefunc ("LFGListInviteDialog_Show", function()
+
 			if not InCombatLockdown() then
 				AFKS:SetAFK(false)
 			end
@@ -1456,6 +1466,7 @@ do
 			icon = "Interface\\AddOns\\AFKS\\AFKS-icon.tga",
 			notCheckable = true,
 			func = function()
+
 				if AFKS.settingsCategory then
 					_G.Settings.OpenToCategory(AFKS.settingsCategory.ID)
 				end
@@ -1466,12 +1477,12 @@ end
 
 function AFKS:UpdateTimer()
 	self.AFKMode.bottom.time:SetText(format("%s", GameTime_GetLocalTime(true)))
-
 	local curtime = GetTime() - self.startTime
 	self.AFKMode.bottom.timer:SetText(format("%02d:%02d", floor(curtime/60), curtime % 60))
 
 	if date("%H") == "23" and date("%M") == "59" and tonumber(date("%S")) >= 55 then
 		SetDate(date("%a"), tonumber(date("%w")))
+
 		if wowVersion == "retail" or wowVersion == "forever" or wowVersion == "cata" or wowVersion == "mop" then
 			GetCalendarSchedule(tonumber(date("%d")), tonumber(date("%H")))
 		end
@@ -1479,18 +1490,19 @@ function AFKS:UpdateTimer()
 end
 
 function AFKS:SetAFK(status)
+
 	if status then
 		local currUIscale = UIParent:GetScale()
 
 		if UIscale ~= currUIscale then
 			UIscale = currUIscale
 			panelheight = GetScreenHeight() * 0.1
+
 			if panelheight < 102 then
 				panelheight = 102.4
 			end
 
 			local yoffset = panelheight - 102.4
-
 			self.AFKMode:SetScale(UIscale)
 			self.AFKMode.bottom:SetWidth(GetScreenWidth() + 4)
 			self.AFKMode.bottom:SetHeight(panelheight)
@@ -1500,6 +1512,7 @@ function AFKS:SetAFK(status)
 				if yoffset < 0 then
 					yoffset = 0
 				end
+
 				self.AFKMode.bottom.specpanel:SetPoint("RIGHT", self.AFKMode.bottom, "BOTTOMRIGHT", 0, -285 + yoffset)
 			else
 				if yoffset > 0 then
@@ -1507,6 +1520,7 @@ function AFKS:SetAFK(status)
 				else
 					yoffset = yoffset - 30
 				end
+
 				self.AFKMode.bottom.modelHolder:ClearAllPoints()
 				self.AFKMode.bottom.modelHolder:SetPoint("BOTTOMRIGHT", self.AFKMode.bottom, "BOTTOMRIGHT", -220, 220 + yoffset)
 			end
@@ -1517,10 +1531,9 @@ function AFKS:SetAFK(status)
 		else
 			MoveViewLeftStop()
 		end
+
 		self.AFKMode:Show()
-
 		UIParent:Hide()
-
 		SetDate(date("%a"), tonumber(date("%w")))
 		self.AFKMode.bottom.time:SetText(format("%s", GameTime_GetLocalTime(true)))
 
@@ -1535,6 +1548,7 @@ function AFKS:SetAFK(status)
 
 		if wowVersion == "retail" then
 			SetSpecPanel()
+
 			if PlayerIsTimerunning and PlayerIsTimerunning() then
 				local expansion = GetExpansionDisplayInfo(6)
 				self.AFKMode.bottom.logo:SetTexture("Interface/AddOns/!!!163UI!!!/Textures/UI2-logo")  --lnui
@@ -1560,8 +1574,8 @@ function AFKS:SetAFK(status)
 			self.AFKMode.chatminbar.unreadbnet = 0
 			self.AFKMode.chatminbar.unreadchannel = 0
 			self.AFKMode.chatminbar.unreadguild = 0
-
 			local text = format(AFKS_CHATBAR_TEXT, AFKS.AFKMode.chatminbar.unreadwhisper, AFKS.AFKMode.chatminbar.unreadbnet, AFKS.AFKMode.chatminbar.unreadchannel)
+
 			if IsInGuild() then
 				text = text.." "..format(AFKS_CHATBAR_GUILD, AFKS.AFKMode.chatminbar.unreadguild)
 			end
@@ -1585,6 +1599,7 @@ function AFKS:SetAFK(status)
 	elseif not status and self.isAFK then
 		UIParent:Show()
 		self.AFKMode:Hide()
+
 		if wowVersion == "retail" and HasNewMail() then
 			MinimapCluster.IndicatorFrame.MailFrame.MailIcon:Show()
 		end
@@ -1592,7 +1607,6 @@ function AFKS:SetAFK(status)
 		MoveViewLeftStop()
 		self.timer:Cancel()
 		if self.animTimer then self.animTimer:Cancel() end
-
 		self.AFKMode.bottom.timer:SetText("00:00")
 		-- self.AFKMode.exitbutton:Hide() --lnui
 		self.AFKMode.exitbutton:Show() --lnui
@@ -1605,6 +1619,5 @@ function AFKS:SetAFK(status)
 		end
 
 		self.isAFK = false
-
 	end
 end

@@ -1,13 +1,10 @@
 local major = "AceGUI-3.0-SpellLoader"
 local minor = 1
-
 local SpellLoader = LibStub:NewLibrary(major, minor)
 if( not SpellLoader ) then return end
-
 SpellLoader.predictors = SpellLoader.predictors or {}
 SpellLoader.spellList = SpellLoader.spellList or {}
 SpellLoader.spellsLoaded = SpellLoader.spellsLoaded or 0
-
 local SPELLS_PER_RUN = 500
 local TIMER_THROTTLE = 0.10
 local spells, predictors = SpellLoader.spellList, SpellLoader.predictors
@@ -22,7 +19,6 @@ end
 
 function SpellLoader:StartLoading()
 	if( self.loader ) then return end
-
 	local blacklist = {
 		["Interface\\Icons\\Trade_Alchemy"] = true,
 		["Interface\\Icons\\Trade_BlackSmithing"] = true,
@@ -36,7 +32,6 @@ function SpellLoader:StartLoading()
 		["Interface\\Icons\\Trade_Tailoring"] = true,
 		["Interface\\Icons\\Temp"] = true,
 	}
-
 	local timeElapsed, totalInvalid, currentIndex = 0, 0, 0
 	self.loader = CreateFrame("Frame")
 	self.loader:SetScript("OnUpdate", function(self, elapsed)
@@ -46,6 +41,7 @@ function SpellLoader:StartLoading()
 
 		if( totalInvalid >= 5000 ) then
 			self:Hide()
+
 			return
 		end
 
@@ -54,10 +50,8 @@ function SpellLoader:StartLoading()
 
 			if( name and not blacklist[icon] and rank ~= SPELL_PASSIVE ) then
 				name = string.lower(name)
-
 				SpellLoader.spellsLoaded = SpellLoader.spellsLoaded + 1
 				spells[spellID] = string.lower(name)
-
 				totalInvalid = 0
 			else
 				totalInvalid = totalInvalid + 1

@@ -1,36 +1,40 @@
 local _, addon = ...
 local GameTooltipItemManager = addon.GameTooltipManager:GetItemManager();
-
 local GetFactionStatusText = addon.API.GetFactionStatusText;
 local GetFactionGrantedByItem = addon.GetFactionGrantedByItem;
-
 local MODULE_DB_KEY = "TooltipRepTokens";
-
 local ItemSubModule = GameTooltipItemManager:CreateSubModule(MODULE_DB_KEY)
 do
 	function ItemSubModule:ProcessData(tooltip, itemID)
+
 		if self.enabled then
 			local factionID = GetFactionGrantedByItem(itemID);
+
 			if factionID then
 				if type(factionID) == "table" then
 					tooltip:AddLine(" ");
 					local showFactionName = true;
+
 					for _, id in ipairs(factionID) do
 						local factionStatus = GetFactionStatusText(id, nil, showFactionName);
+
 						if factionStatus then
 							tooltip:AddLine(factionStatus);
 						end
 					end
+
 					return true
 				else
 					local factionStatus = GetFactionStatusText(factionID);
+
 					if factionStatus then
 						tooltip:AddLine(factionStatus);
+
 						return true
 					end
 				end
-
 			end
+
 			return false
 		else
 			return false
@@ -45,7 +49,6 @@ do
 	local GetQuestLogCurrencyInfo = C_QuestLog.GetQuestRewardCurrencyInfo;
 	local GetMerchantItemID = GetMerchantItemID;
 	local GetMerchantItemInfo = C_MerchantFrame.GetItemInfo;
-
 	local SpellXFaction = {
 		[1320747] = 2710,
 		[1320744] = 2696,
@@ -55,8 +58,10 @@ do
 	}
 
 	local function AddFactionStatusToTooltip(tooltip, factionID)
+
 		if factionID then
 			local factionStatus = GetFactionStatusText(factionID);
+
 			if factionStatus then
 				tooltip:AddLine(factionStatus);
 				tooltip:Show();
@@ -71,16 +76,18 @@ do
 
 	function EdgeCaseManager:SetEnabled(state)
 		self.enabled = state;
+
 		if state then
 			if not self.hooked then
 				self.hooked = true;
-
 				hooksecurefunc(GameTooltip, "SetQuestLogCurrency", function(tooltip, type, id)
 					if not self.enabled then return end;
 					local questID = QuestMapFrame.DetailsFrame.questID;
+
 					if questID then
 						local isChoice = type == "choice";
 						local info = GetQuestLogCurrencyInfo(questID, id, isChoice);
+
 						if info and info.currencyID then
 							SetupTooltipByCurrency(tooltip, info.currencyID);
 						end
@@ -90,6 +97,7 @@ do
 				hooksecurefunc(GameTooltip, "SetQuestCurrency", function(tooltip, type, id)
 					if not self.enabled then return end;
 					local info = GetQuestOfferCurrencyInfo(type, id);
+
 					if info and info.currencyID then
 						SetupTooltipByCurrency(tooltip, info.currencyID);
 					end
@@ -98,8 +106,8 @@ do
 				hooksecurefunc(GameTooltip, "SetMerchantItem", function(tooltip, index)
 					if not self.enabled then return end;
 					if (not index) or (GetMerchantItemID(index ) ~= nil) then return; end
-
 					local info = GetMerchantItemInfo(index);
+
 					if info and info.spellID then
 						AddFactionStatusToTooltip(tooltip, SpellXFaction[info.spellID]);
 					end
@@ -108,11 +116,11 @@ do
 		end
 	end
 end
-
 do
 	local function EnableModule(state)
 		ItemSubModule:SetEnabled(state);
 		EdgeCaseManager:SetEnabled(state);
+
 		if state then
 			GameTooltipItemManager:AddSubModule(ItemSubModule);
 		end
@@ -133,6 +141,5 @@ do
 			"Tooltip",
 		},
 	};
-
 	addon.ControlCenter:AddModule(moduleData);
 end

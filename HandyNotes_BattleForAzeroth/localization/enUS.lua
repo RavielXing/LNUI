@@ -1,7 +1,6 @@
 local ADDON_NAME, ns = ...
 local L = ns.NewLocale('enUS')
 if not L then return end
-
 L['ancient_sarco_note'] = 'Open the {object:Ancient Sarcophagus} to summon waves of {npc:128181}.'
 L['beshol_note'] = 'Open the {object:Obviously Safe Chest} to summon the rare.'
 L['cottontail_matron_note'] = 'Study the {object:Beastly Ritual Skull} to summon the rare.'
@@ -10,7 +9,6 @@ L['idej_note'] = 'Stun his {spell:274005} cast or he may kill {npc:139380}!'
 L['seething_cache_note'] = 'Open the {object:Seething Cache} to summon waves of {npc:129031}.'
 L['the_caterer_note'] = 'Study the {object:Ruined Wedding Cake} to activate.'
 L['vicemaul_note'] = 'Click the {npc:127652} to reel in the rare.'
-
 L['merchants_chest_note'] = 'Kill the nearby {npc:137468} that is holding a keyring to acquire {item:163710}'
 L['wicker_pup_note'] = [[
 Light the inactive {npc:143609es} to activate the chest. Combine the items from all four chests to create a {npc:143189}.
@@ -20,27 +18,22 @@ Light the inactive {npc:143609es} to activate the chest. Combine the items from 
 • Ensorcelled: {item:163791}
 • Hexed: {item:163789}
 ]]
-
 local runebound = 'Activate the {npc:143688s} in the order shown on the metal plates behind the chest:\n\n'
 L['runebound_cache_note'] = runebound .. 'Left -> Bottom -> Top -> Right'
 L['runebound_chest_note'] = runebound .. 'Left -> Right -> Bottom -> Top'
 L['runebound_coffer_note'] = runebound .. 'Right -> Top -> Left -> Bottom'
-
 L['captain_hermes_note'] = 'Yeah! Crustacean power!'
 L['dilbert_mcclint_note'] = 'Hey there, name\'s {npc:140461}, Infestation Management. Always nice to battle a fellow arachnoid enthusiast.'
 L['fizzie_spark_note'] = 'You think your pets have a chance against my Azerite infused team? You wish!'
 L['michael_skarn_note'] = 'Just remember as we start this battle, you asked for this.'
-
 L['cursed_hunter_label'] = 'Cursed Animals'
 L['cursed_hunter_note'] = 'Kill one of every type of cursed animal to earn the achievement.'
 L['options_icons_cursed_hunter_desc'] = 'Display animal locations for the {achievement:13094} achievement.'
 L['options_icons_cursed_hunter'] = '{achievement:13094}'
-
 L['drust_facts_note'] = 'Read all of the steles to earn the achievement.'
 L['stele_forest_note'] = 'Inside {location:Ulfar\'s Den}.'
 L['options_icons_drust_facts_desc'] = 'Display stele locations for the {achievement:13064} achievement.'
 L['options_icons_drust_facts'] = '{achievement:13064}'
-
 L['embers_crossbow_note'] = 'Loot the {item:163749} on the ground between two trees, then return it to the ruins of {location:Gol Var}.'
 L['embers_flask_note'] = 'Loot the {item:163746} in the water between two rocks, then return it to the ruins of {location:Gol Var}.'
 L['embers_hat_note'] = 'Loot the {item:163748} from the pile of bones, then return it to the ruins of {location:Gol Var}.'
@@ -49,9 +42,7 @@ L['embers_golvar_note'] = 'Return each relic to the ruins of {location:Gol Var} 
 L['golvar_ruins'] = 'Ruins of {location:Gol Var}'
 L['options_icons_ember_relics_desc'] = 'Display relic locations for the {achievement:13082} achievement.'
 L['options_icons_ember_relics'] = '{achievement:13082}'
-
 L['linda_deepwater_note'] = 'To gain access, you must complete {npc:136458}\'s quest line just outside of {location:Anyport}.'
-
 L['avenger_note'] = 'When {npc:155254} is in {location:Rustbolt}, kill the {npc:151159} (runs all over the zone) to spawn.'
 L['beastbot_note'] = 'Craft a {item:168045} at {npc:150359} to activate.'
 L['cogstar_note'] = 'Kill {npc:150667} mobs anywhere in the zone until he teleports in to reinforce them.'
@@ -73,7 +64,6 @@ L['scrapclaw_note'] = 'Off the shore in the water.'
 L['sparkqueen_note'] = 'Spawns only when {daily:55765} is active.'
 L['rusty_note'] = 'Craft a {item:169114} at {npc:150359} to enter the alternate future. Only spawns when {npc:153993} is NOT present in {location:Rustbolt}.'
 L['vaultbot_note'] = 'Kite to the {npc:151482} in {location:Bondo\'s Yard} or craft a {item:167062} at {npc:150359} to break him open.'
-
 L['iron_chest'] = 'Irontide Lockbox'
 L['mech_chest'] = 'Mechanized Chest'
 L['msup_chest'] = 'Mechanized Supply Chest'
@@ -81,13 +71,10 @@ L['rust_chest'] = 'Old Rusty Chest'
 L['iron_chest_note'] = 'Open with an {item:169872} dropped from mobs in the {location:Western Spray}.'
 L['msup_chest_note'] = 'Open with a {item:169873} dropped from mobs in the {location:Western Spray}.'
 L['rust_chest_note'] = 'Open with an {item:169218} dropped from mobs in the {location:Western Spray}.'
-
 L['rec_rig_note'] = 'To activate hard-mode, use the {spell:292352} weapon to convert all {npc:150825s} into {npc:151049s}. Pets are obtainable on both difficulties.'
-
 L['grease_bot_note'] = 'Click the bot to gain 5% haste and 10% movement speed for 2 hours.'
 L['shock_bot_note'] = 'Click the bot to gain a chain lightning damage proc for 2 hours.'
 L['welding_bot_note'] = 'Click the bot to increase health and healing received by 10% for 2 hours.'
-
 L['options_icons_mech_buffs'] = 'Buff Bots'
 L['options_icons_mech_buffs_desc'] = 'Display locations of {npc:155911}, {npc:155909} and {npc:155910} on the map inside the dungeon.'
 L['options_icons_mech_chest'] = 'Mechanized Chest'
@@ -96,13 +83,10 @@ L['options_icons_locked_chest'] = 'Locked Chest'
 L['options_icons_locked_chest_desc'] = 'Display locations of locked chests in the {location:Western Spray}.'
 L['options_icons_recrig'] = '{npc:150448}'
 L['options_icons_recrig_desc'] = 'Display the location of the {npc:150448} and its rewards.'
-
 L['mechagon_snooter_note'] = '{npc:154769} (pretty rare) and {npc:154767} share the same spawn points.'
 L['battlepet_secondary_only_note'] = 'Can be found only as secondary pet.'
 L['mechagon_explode_note'] = '{note:Beware, it can {spell:90096}, which will kill it and you won\'t be able to catch it.}'
-
 L['naz_intro_note'] = 'Complete the introductory quest chain to unlock rares, treasures, and world quests on {location:Nazjatar}.'
-
 L['alga_note'] = 'CAUTION: Cloaked with four adds!'
 L['allseer_note'] = 'Spawns anywhere in lower {location:Kal\'methir}.'
 L['anemonar_note'] = 'Kill the {npc:150467} on top of him to activate.'
@@ -129,9 +113,7 @@ L['cave_spawn'] = 'Spawns in a cave.'
 L['east_spawn'] = 'Spawns anywhere in the eastern half of the zone.'
 L['ucav_spawn'] = 'Spawns in an underwater cave.'
 L['zone_spawn'] = 'Spawns all over the zone.'
-
 L['assassin_looted'] = 'looted while an assassin.'
-
 L['arcane_chest'] = 'Arcane Chest'
 L['glowing_chest'] = 'Glowing Arcane Trunk'
 L['arcane_chest_01'] = 'Under some seaweed.'
@@ -162,17 +144,14 @@ L['glowing_chest_5'] = 'In a cave. Defend the pylon.'
 L['glowing_chest_6'] = 'Uncross the wires.'
 L['glowing_chest_7'] = 'Match 4 blue runes.'
 L['glowing_chest_8'] = 'On top of the roof. Defend the pylon.'
-
 L['prismatic_crystal_note'] = 'Use these to feed critters to {npc:151782s} in {location:Nazjatar}.'
 L['strange_crystal'] = 'Strange Crystal'
 L['strange_crystal_note'] = 'To unlock {item:167893} spawns, you must first loot the {item:169778} at this location and then turn in {quest:56560}.'
 L['options_icons_prismatics'] = '{item:167893s}'
 L['options_icons_prismatics_desc'] = 'Display {item:167893} locations for feeding {npc:151782s}.'
-
 L['slimy_cocoon'] = 'Slimy Cocoon'
 L['ravenous_slime_note'] = 'Feed the slime a critter using a {item:167893}. Repeat five days until it spawns an egg with a pet inside. The slime will stay gone until the next weekly reset.'
 L['slimy_cocoon_note'] = 'A pet is ready to be collected from the cocoon! If it does not appear for you, the egg in on cooldown in your phase. Change phases or check back later.'
-
 L['cat_figurine'] = 'Crystalline Cat Figurine'
 L['cat_figurine_01'] = 'In an underwater cave. Figurine is on the floor in the open. Entrance to the east.'
 L['cat_figurine_02'] = 'In a cave under the nearby waterfall. Figurine is under a starfish on the wall.'
@@ -185,9 +164,7 @@ L['cat_figurine_08'] = 'In a small cave. Dodge the arcane circles. Figurine is o
 L['cat_figurine_09'] = 'In an underwater cave. Figurine is on the rock archway by the ceiling.'
 L['cat_figurine_10'] = 'In a cave just below the path. Figurine is between three barrels.'
 L['figurines_found'] = 'Crystalline Figurines Found'
-
 L['fabious_desc'] = 'Take a "selfie" picture with {npc:65090} using either the {item:122637} or {item:122674} toy. Long time spawn in random locations and exist for a short time.'
-
 L['mardivas_lab'] = 'Mardivas\'s Laboratory'
 L['no_reagent'] = 'No reagents'
 L['swater'] = 'Small Water'
@@ -210,7 +187,6 @@ L['Spawn'] = nil
 L['Herald'] = nil
 L['Salgos'] = nil
 L['tentacle_taco'] = 'Sells {item:170100} if you are wearing the Benthic {item:169489}.'
-
 L['options_icons_slimes_nazj'] = '{npc:151782s}'
 L['options_icons_slimes_nazj_desc'] = 'Display locations of the four {npc:151782s} that produce pets once fed.'
 L['options_icons_cats_nazj'] = '{achievement:13836}'
@@ -219,45 +195,37 @@ L['options_icons_misc_nazj'] = 'Miscellaneous'
 L['options_icons_misc_nazj_desc'] = 'Display the location of {location:Murloco\'s Hideaway} and {location:Mardivas\'s Laboratory}.'
 L['options_icons_fabious'] = '{npc:65090}'
 L['options_icons_fabious_desc'] = 'Display possible locations of {npc:65090} for the {item:169201} mount.'
-
 L['captain_mukala_note'] = 'Attempt to loot the {object:Cursed Chest} to summon the {npc:125232}.'
 L['enraged_water_note'] = 'Examine the {npc:134295} to summon the elemental.'
 L['lucille_note'] = 'Talk to {npc:134297} to summon the rare.'
 L['offering_to_bwonsamdi_note'] = 'Run up the nearby tree and jump into the broken structure.'
 L['shambling_ambusher_note'] = 'Attempt to loot the {npc:124473} to activate the rare.'
 L['zaamar_note'] = 'Inside the {location:Necropolis Catacombs}, entrance to the south.'
-
 L['grady_prett_note'] = 'Time to get down and battle! Lets do this!'
 L['korval_dark_note'] = 'This place is spooky, lets make this a quick battle.'
 L['lozu_note'] = 'Lets fight with honor, stranger.'
-
 L['tales_bwonsamdi_note'] = 'At the destroyed pillar.'
 L['tales_hireek_note'] = 'A Scroll on the table.'
 L['tales_kragwa_note'] = 'At the destroyed wall.'
 L['tales_torga_note'] = 'Underwater at a destroyed pillar.'
-
 L['carved_in_stone_41860'] = 'Inside a destroyed building near the mountain.'
 L['carved_in_stone_41861'] = 'At the destroyed pillar.'
 L['carved_in_stone_41862'] = 'At the destroyed wall, in front of the huge pillar.'
 L['carved_in_stone_42116'] = 'At a pillar next to {npc:126126}.'
 L['options_icons_carved_in_stone'] = '{achievement:13024}'
 L['options_icons_carved_in_stone_desc'] = 'Display pictograph locations for {achievement:13024} achievement.'
-
 L['hoppin_sad_53419'] = 'Behind two trees under a huge root.'
 L['hoppin_sad_53420'] = 'In the ruins.'
 L['hoppin_sad_53424'] = 'On a cliff.'
 L['hoppin_sad_53425'] = 'On the tree near the waterfall.'
 L['hoppin_sad_53426'] = 'Under a few roots.'
-
 L['options_icons_hoppin_sad'] = '{achievement:13028}'
 L['options_icons_hoppin_sad_desc'] = 'Display {npc:143317} locations for the {achievement:13028} achievement.'
-
 L['in_basement'] = 'In the basement.'
 L['jakala_note'] = 'Talk to {npc:140925}.'
 L['nestmother_acada_note'] = 'Inspect {object:Acada\'s Nest} to spawn the rare.'
 L['sabertron_note'] = 'Kill the {npc:139334} to activate one of the {npc:139328s}.'
 L['whiplash_note'] = 'Only spawns when {wq:Whiplash} is active.'
-
 L['discarded_lunchbox_note'] = 'In the building on top of the bookshelf.'
 L['hidden_scholars_chest_note'] = 'On the roof of the building.'
 L['honey_vat'] = 'Honey Vat'
@@ -265,51 +233,40 @@ L['smugglers_stash_note'] = 'In the water under the platform.'
 L['sunken_strongbox_note'] = 'In the water under the ship.'
 L['venture_co_supply_chest_note'] = 'Climb up the ladder on the ship.'
 L['weathered_treasure_chest_note'] = 'In a hidden cave. There are three entrances, each hidden behind a cluster of trees.'
-
 L['curious_grain_sack'] = 'Curious Grain Sack'
 L['small_treasure_chest'] = 'Small Treasure Chest'
 L['small_treasure_51927'] = 'In the building under the stairs.'
 L['small_treasure_51940'] = 'In the building.'
-
 L['eddie_fixit_note'] = 'Prepare to face my unbeatable team of highly modified and customized robots!'
 L['ellie_vern_note'] = 'I\'ve found the toughest sea creatures around to battle for me, you don\'t stand a chance.'
 L['leana_darkwind_note'] = 'Strange creatures on this island will make for a strange battle I suspect.'
-
 L['honeyback_harvester_note'] = 'Talk to the {npc:155193} to begin the event. {object:The Fresh Jelly Deposit} can be looted once an hour and resets on the hour.'
 L['options_icons_honeybacks'] = '{npc:155193s}'
 L['options_icons_honeybacks_desc'] = 'Display {npc:155193} event locations for farming {faction:2395} reputation.'
-
 L['lets_bee_friends_note'] = 'Complete {daily:53371} seven times to earn the achievement and pet. To unlock the daily:'
 L['lets_bee_friends_step_1'] = 'Complete the {location:Mildenhall Meadery} questline through {quest:50553}.'
 L['lets_bee_friends_step_2'] = 'Kill {npc:133429s} and {npc:131663s} at {location:Mildenhall Meadery} until you find an {item:163699}.'
 L['lets_bee_friends_step_3'] = 'Bring {item:163699} to {npc:143128} in {location:Boralus}.'
 L['lets_bee_friends_step_4'] = 'Bring {item:163702} to {npc:133907} at {location:Mildenhall Meadery}.'
 L['lets_bee_friends_step_5'] = 'Complete {quest:53347} for {npc:133907}.'
-
 local luncheon = (UnitFactionGroup('player') == 'Alliance') and '{npc:138221} in {location:Brennadam}' or '{npc:138096} in {location:Warfang Hold}'
 L['these_hills_sing_note'] = 'Open {item:160485} here. Buy one from ' .. luncheon .. ' or loot one from the {object:Discarded Lunchbox} treasure in {location:Brennadam}.'
-
 L['ancient_tidesage_scroll'] = 'Ancient Tidesage Scroll'
 L['ancient_tidesage_scroll_note'] = 'Read all 8 {object:Ancient Tidesage Scroll} to earn the achievement.'
 L['options_icons_tidesage_legends'] = '{achievement:13051}'
 L['options_icons_tidesage_legends_desc'] = 'Display ancient scroll locations for the {achievement:13051} achievement.'
-
 L['long_forgotten_rum_note'] = 'To enter the cave, {quest:50697} must be completed from {npc:134710} in {location:Deadwash}. Also sold by {npc:137040} in {location:Drustvar}.'
-
 L['honey_slitherer_note'] = 'Talk to {npc:137176} to summon the rare.'
 L['tempestria_note'] = 'Inspect the {object:Suspicious Pile of Meat} to summon the rare.'
 L['twin_hearted_note'] = 'Disturb the {object:Ritual Effigy} to activate the construct.'
 L['wintersail_note'] = 'Destroy the {object:Smuggler\'s Cache} to summon the captain.'
-
 L['hay_covered_chest_note'] = 'Ride the {npc:130350} down the road to {npc:131453} to spawn the treasure.'
 L['pirate_treasure_note'] = [[
 Requires the corresponding treasure map.
 
 The maps drop from any pirate mobs in {location:Kul Tiras}. {location:Freehold} (open world) is a good place to farm pirates.
 ]]
-
 local damp_note = '\n\nRead all five scrolls to gain access to the treasure.'
-
 L['damp_scroll'] = 'A Damp Scroll'
 L['damp_scroll_note_1'] = 'Entrance in {location:Stormsong Monastery}.' .. damp_note
 L['damp_scroll_note_2'] = 'On the floor in a basement behind a {npc:136343}.' .. damp_note
@@ -319,18 +276,15 @@ L['damp_scroll_note_5'] = 'In a corner under the boardwalk.' .. damp_note
 L['ominous_altar'] = 'Ominous Altar'
 L['ominous_altar_note'] = 'Talk to the {object:Ominous Altar} to be teleported to the treasure.'
 L['secret_of_the_depths_note'] = 'Read all five {object:Damp Scroll}, then talk to the {object:Ominous Altar} to teleport to the treasure.'
-
 L['burly_note'] = 'These little guys are pretty strange, but they sure pack a punch. Are you sure you want this fight?'
 L['delia_hanako_note'] = 'Before we start, I just want to remind you to not feel too bad when my team annihilates yours.'
 L['kwint_note'] = 'One person against one shark, maybe an even fight. One person against three? You\'re insane.'
-
 L['shanty_fruit_note'] = 'Loot the {object:Dusty Songbook}, found on the floor in a small cave.'
 L['shanty_horse_note'] = 'Loot the {object:Scoundrel\'s Songbook}, found on the bar inside the tavern.'
 L['shanty_inebriation_note'] = 'Loot {object:Jay\'s Songbook}, found on the floor behind {npc:141066}.'
 L['shanty_lively_note'] = 'Loot {object:Russel\'s Songbook}, found on top of the fireplace mantel.'
 L['options_icons_shanty_raid'] = '{achievement:13057}'
 L['options_icons_shanty_raid_desc'] = 'Display sea shanty locations for the {achievement:13057} achievement.'
-
 L['upright_citizens_node'] = [[
 One of the three NPCs below will appear each time the {wq:Not Too Sober Citizens Brigade} assault quest is active.
 
@@ -342,9 +296,7 @@ Recruit each one to complete the achievement. You will need to check the zone ma
 ]]
 L['options_icons_upright_citizens'] = '{achievement:13285}'
 L['options_icons_upright_citizens_desc'] = 'Display NPC locations for the {achievement:13285} achievement.'
-
 L['uldum_intro_note'] = 'Complete the introductory quest chain to unlock rares, treasures and assault quests in {location:Uldum}.'
-
 L['aqir_flayer'] = 'Shares a spawn with {npc:163114s} and {npc:154365s}.'
 L['aqir_titanus'] = 'Shares a spawn with {npc:154353s}.'
 L['aqir_warcaster'] = 'Shares a spawn with {npc:154352s}.'
@@ -365,19 +317,16 @@ L['single_chest'] = 'This chest spawns in only one location! If it is not there,
 L['tomb_widow'] = 'When the white egg-sacs are present by the pillars, kill the invisible spiders to summon.'
 L['uatka'] = 'Along with two other players, click each Mysterious Device. Requires a {item:171208} from an {object:Amathet Reliquary}.'
 L['wastewander'] = 'Shares a spawn with {npc:154369s}.'
-
 L['amathet_cache'] = 'Amathet Cache'
 L['black_empire_cache'] = 'Black Empire Cache'
 L['black_empire_coffer'] = 'Black Empire Coffer'
 L['infested_cache'] = 'Infested Cache'
 L['infested_strongbox'] = 'Infested Strongbox'
 L['amathet_reliquary'] = 'Amathet Reliquary'
-
 L['options_icons_assault_events'] = 'Assault Events'
 L['options_icons_assault_events_desc'] = 'Display locations for possible assault events.'
 L['options_icons_coffers'] = 'Locked Coffers'
 L['options_icons_coffers_desc'] = 'Display locations of locked coffers (lootable once per assault).'
-
 L['ambush_settlers'] = 'Defeat waves of mobs until the event ends.'
 L['burrowing_terrors'] = 'Jump on the {npc:162073s} to squish them.'
 L['call_of_void'] = 'Cleanse the Ritual Pylon.'
@@ -397,16 +346,13 @@ L['titanus_egg'] = 'Destroy the {npc:163257}, then defeat the {npc:163268}.'
 L['unearthed_keeper'] = 'Destroy the {npc:156849}.'
 L['virnall_front'] = 'Defeat waves of mobs until {npc:152163} spawns.'
 L['voidflame_ritual'] = 'Extinguish all of the voidtouched candles.'
-
 L['beacon_of_sun_king'] = 'Rotate all three statues inward.'
 L['engine_of_ascen'] = 'Move all four statues into the beams.'
 L['lightblade_training'] = 'Kill instructors and unprovens until {npc:152197} spawns.'
 L['raiding_fleet'] = 'Burn all of the boats using the quest item.'
 L['slave_camp'] = 'Open all of the nearby cages.'
 L['unsealed_tomb'] = 'Protect {npc:152439} from waves of mobs.'
-
 L['vale_intro_note'] = 'Complete the introductory quest chain to unlock rares, treasures and assault quests in the {location:Vale of Eternal Blossoms}.'
-
 L['big_blossom_mine'] = 'Inside the {location:Big Blossom Mine}. Entrance to the north-east.'
 L['guolai'] = 'Inside {location:Guo-Lai Halls}.'
 L['guolai_left'] = 'Inside {location:Guo-Lai Halls} (left passage).'
@@ -415,12 +361,10 @@ L['guolai_right'] = 'Inside {location:Guo-Lai Halls} (right passage).'
 L['left_eye'] = 'Drops the left half of the {item:175140} toy.'
 L['pools_of_power'] = 'Inside the {location:Pools of Power}. Entrance at {location:The Golden Pagoda}.'
 L['tisiphon'] = 'Click on {object:Danielle\'s Lucky Fishing Rod}.'
-
 L['ambered_cache'] = 'Ambered Cache'
 L['ambered_coffer'] = 'Ambered Coffer'
 L['mogu_plunder'] = 'Mogu Plunder'
 L['mogu_strongbox'] = 'Mogu Strongbox'
-
 L['abyssal_ritual'] = 'Kill the {npc:153179s} and then the {npc:153171}.'
 L['bound_guardian'] = 'Kill the three {npc:154329s} to free the {npc:154328}.'
 L['colored_flames'] = 'Collect the colored flames from their torches and bring them to the matching runes.'
@@ -450,7 +394,6 @@ L['vault_of_souls'] = 'Open the vault and destroy all the statues.'
 L['void_conduit'] = 'Click the Void Conduit and squish the watching eyes.'
 L['war_banner'] = 'Burn the banners and kill waves of mobs until the commander appears.'
 L['weighted_artifact'] = 'Pick up the {object:Oddly Heavy Vase} and navigate the maze back to the pedestal. Getting stunned by a statue drops the vase.'
-
 L['colored_potion'] = 'Colored Potion'
 L['colored_potion_note'] = [[
 The potion next to the corpse of %s always indicates color of the negative-effect potion for the run.
@@ -463,7 +406,6 @@ Green => Red
 Purple => Black
 Red => Blue
 ]]
-
 L['bear_spirit_note'] = 'Kill the {npc:160404} and all waves of mobs to gain a 10% haste buff.'
 L['buffs_change'] = 'Available buffs change each run. If the building is closed or the NPC/object is missing, that buff is not up this run.'
 L['clear_sight'] = 'Requires {spell:307519} rank %d.'
@@ -482,7 +424,6 @@ L['shave_kit_note'] = 'Inside the barber shop. Loot the crate on the table.'
 L['smiths_strength_note'] = 'Kill {npc:158565} in the blacksmith hut for a 10% damage buff.'
 L['spirit_of_wind_note'] = 'Kill {npc:161140} for a 10% haste and movement speed buff.'
 L['void_skull_note'] = 'Click the skull on the ground to loot the toy.'
-
 L['c_alley_corner'] = 'In a corner in the alleyway.'
 L['c_bar_upper'] = 'In the bar on the upper level.'
 L['c_behind_bank_counter'] = 'In the bank behind the counter in the back.'
@@ -512,7 +453,6 @@ L['c_top_building'] = 'On the top floor of the building.'
 L['c_underneath_bridge'] = 'Underneath the bridge.'
 L['c_walkway_corner'] = 'On the upper walkway in a corner.'
 L['c_walkway_platform'] = 'On a platform above the upper walkway.'
-
 L['options_icons_visions_buffs'] = 'Buffs'
 L['options_icons_visions_buffs_desc'] = 'Display locations of events that grant 1 hour damage buffs.'
 L['options_icons_visions_chest'] = 'Chests'
@@ -523,26 +463,21 @@ L['options_icons_visions_mail'] = 'Mailboxes'
 L['options_icons_visions_mail_desc'] = 'Display mailbox locations for the {item:174653} mount.'
 L['options_icons_visions_misc'] = 'Miscellaneous'
 L['options_icons_visions_misc_desc'] = 'Display rare, toy, potion and ethereal locations inside horrific visions.'
-
 L['bloodwing_bonepicker_note'] = 'Collect the {npc:136390} at the summit to summon the vulture.'
 L['nezara_note'] = 'Cut the ropes attached to all four {npc:128952s} to release the rare.'
 L['vathikur_note'] = 'Kill the {npc:126894s} to summon the rare.'
 L['zunashi_note'] = 'Entrance to the north in the mouth of a large skull.'
-
 L['ashvane_spoils_note'] = 'Ride the {npc:132662} down the hill to spawn the treasure at the bottom.'
 L['excavators_greed_note'] = 'Inside a collapsed tunnel.'
 L['grayals_offering_note'] = 'After completing {quest:50702}, enter {location:Atul\'Aman} and click the {object:Ancient Altar} to spawn the treasure.'
 L['kimbul_offerings_note'] = 'On the hill above the {location:Temple of Kimbul}.'
 L['sandsunken_note'] = 'Click the {object:Abandoned Bobber} to pull the treasure out of the sand.'
-
 L['keeyo_note'] = 'Time for a great adventure!'
 L['kusa_note'] = 'I\'m on a winning streak, you have no chance against me and my team.'
 L['sizzik_note'] = 'I always appreciate a good battle with a new challenger.'
-
 L['tales_akunda_note'] = 'In the pond.'
 L['tales_kimbul_note'] = 'Next to the withered tree.'
 L['tales_sethraliss_note'] = 'On the ground next to the table.'
-
 L['plank_1'] = 'Where the sand ends at the top of the hill.'
 L['plank_2'] = 'Next to a broken building.'
 L['plank_3'] = 'On the side of the pyramid. Path starts at the other nearby plank.'
@@ -551,12 +486,9 @@ L['plank_5'] = 'Follow the serpent\'s tail to find the plank.'
 L['planks_ridden'] = 'rickety planks ridden'
 L['options_icons_dune_rider'] = '{achievement:13018}'
 L['options_icons_dune_rider_desc'] = 'Display rickety plank locations for the {achievement:13018} achievement.'
-
 L['options_icons_scavenger_of_the_sands'] = '{achievement:13016}'
 L['options_icons_scavenger_of_the_sands_desc'] = 'Show junk item locations for the {achievement:13016} achievement.'
-
 L['elusive_alpaca'] = 'Feed {item:161128} to the {npc:162681} to learn it as a mount. Appears for 10 minutes in one location, then a long respawn.'
-
 L['boulderfist_outpost'] = 'Inside {location:Boulderfist Outpost} (a large cave). Entrance to the northeast.'
 L['burning_goliath_note'] = 'When defeated, a {npc:141663} will spawn near {npc:141668}.'
 L['cresting_goliath_note'] = 'When defeated, a {npc:141658} will spawn near {npc:141668}.'
@@ -564,10 +496,8 @@ L['rumbling_goliath_note'] = 'When defeated, a {npc:141659} will spawn near {npc
 L['thundering_goliath_note'] = 'When defeated, a {npc:141648} will spawn near {npc:141668}.'
 L['echo_of_myzrael_note'] = 'Once all four elemental goliaths are defeated, {npc:141668} will appear.'
 L['frightened_kodo_note'] = 'Despawns after a few minutes. Guaranteed to spawn after a server restart.'
-
 L['murderbeak_note'] = 'Toss the chum into the sea, then kill {npc:134780s} until {npc:134782} spawns.'
 L['vukuba_note'] = 'Investigate the {npc:134049}, then kill waves of {npc:134047s} until {npc:134048} spawns.'
-
 L['cache_of_secrets_note'] = 'Held by an {npc:137234} in a cave behind a waterfall.'
 L['da_white_shark_note'] = 'Stand near {npc:133208} until she becomes hostile.'
 L['dazars_forgotten_chest_note'] = 'Path begins near {npc:134738}.'
@@ -577,22 +507,18 @@ L['riches_of_tornowa_note'] = 'On the side of a cliff.'
 L['spoils_of_pandaria_note'] = 'On the lowest deck of the ship.'
 L['tiny_voodoo_mask_note'] = 'Sitting on the hut above {npc:141617}.'
 L['warlords_cache_note'] = 'On top at the helm of the ship.'
-
 L['karaga_note'] = 'I have not battled in a long while, I hope I am still a good challenge to you.'
 L['talia_spark_note'] = 'The critters in this land are vicious, I hope you\'re ready for this.'
 L['zujai_note'] = 'You come to face me in my own home? Good luck.'
-
 L['kuafon_note'] = [[
 Loot a {item:157782} from any {npc:Pterrordax} in {location:Zandalar} to begin the quest line. Some quests will take multiple days to complete.
 
 The best mobs to farm are {npc:126618} in {location:Zanchul} or {npc:122113s} at {location:Skyrender Eyrie} south of {location:Tal'gurub}.
 ]]
 L['torcali_note'] = 'Complete quests at {location:Warbeast Kraal} until {quest:47261} becomes available. Some quests will take multiple days to complete.'
-
 L['totem_of_paku_note'] = 'Speak to {npc:137510} north of the {location:Great Seal} to select Pa\'ku as your loa in {location:Zuldazar}.'
 L['options_icons_paku_totems'] = 'Totems of Pa\'ku'
 L['options_icons_paku_totems_desc'] = 'Display {npc:131154} locations and their travel paths in {location:Dazar\'alor}.'
-
 L['tales_gonk_note'] = 'Lies on the blanket.'
 L['tales_gral_note'] = 'At the roots of the tree.'
 L['tales_jani_note'] = 'At the destroyed pillar.'
@@ -601,28 +527,26 @@ L['tales_rezan_note'] = 'Above the cave of {npc:136428}.'
 L['tales_shadra_note'] = 'Next to the entrance, behind a torch.'
 L['tales_torcali_note'] = 'Between a couple of barrels and the stairs.'
 L['tales_zandalar_note'] = 'Behind {npc:132989}.'
-
 local shared_dinos = 'The {daily:50860} daily must be active (one of four possible dailies) from the {npc:133680} quest line for them to appear. Anyone can see them on those days.'
 L['azuresail_note'] = 'Shares a short respawn timer with {npc:135512} and {npc:135508}.\n\n' .. shared_dinos
 L['thunderfoot_note'] = 'Shares a short respawn timer with {npc:135510} and {npc:135508}.\n\n' .. shared_dinos
 L['options_icons_life_finds_a_way'] = '{achievement:13048}'
 L['options_icons_life_finds_a_way_desc'] = 'Display fearsome dinosaur locations for the {achievement:13048} achievement.'
-
 L['goramor_note'] = 'Purchase a {item:163563} from {npc:126833} and feed it to {npc:143644}. {npc:126833} is located in a small cave near the {location:Terrace of Sorrows}.'
 L['makafon_note'] = 'Purchase an {item:163564} from {npc:124034} in {location:Scaletrader Post} and feed it to {npc:130922}.'
 L['stompy_note'] = 'Purchase a {item:163567} from {npc:133833} north of the {location:Whistlebloom Oasis} and feed it to {npc:143332}.'
 L['options_icons_brutosaurs'] = '{achievement:13029}'
 L['options_icons_brutosaurs_desc'] = 'Display brutosaur locations for the {achievement:13029} achievement.'
-
 local hekd_note = '\n\nTo gain access to {npc:126334}, you need to complete %s.'
+
 if UnitFactionGroup('player') == 'Horde' then
     hekd_note = hekd_note:format('{quest:47441} from {npc:127665} in {location:Dazar\'alor} followed by {quest:47442} from {npc:126334}')
 else
     hekd_note = hekd_note:format('{quest:51142} from {npc:136562} in {location:Voldun} followed by {quest:51145} from {npc:136559}')
 end
+
 local hekd_quest = 'Complete the quest %s from {npc:126334}.' .. ns.color.Orange(hekd_note)
 local hekd_item = 'Loot a %s from %s near the trashpile and bring it to {npc:126334}.' .. ns.color.Orange(hekd_note)
-
 L['charged_junk_note'] = format(hekd_item, '{item:158910}', '{npc:135727s}')
 L['feathered_junk_note'] = format(hekd_item, '{item:157794}', '{npc:132410s}')
 L['golden_junk_note'] = format(hekd_item, '{item:156963}', '{npc:122504s}')
@@ -637,26 +561,21 @@ L['snapjaw_junk_note'] = format(hekd_item, '{item:157801}', '{npc:126723s}')
 L['vilescale_junk_note'] = format(hekd_item, '{item:157797}', '{npc:125393s}')
 L['options_icons_get_hekd'] = '{achievement:12482}'
 L['options_icons_get_hekd_desc'] = 'Display tasks for {npc:126334} locations for the {achievement:12482} achievement.'
-
 L['options_icons_mushroom_harvest'] = '{achievement:13027}'
 L['options_icons_mushroom_harvest_desc'] = 'Display fungarian villain locations for the {achievement:13027} achievement.'
-
 L['options_icons_tales_of_de_loa'] = '{achievement:13036}'
 L['options_icons_tales_of_de_loa_desc'] = 'Display tablet locations for the {achievement:13036} achievement.'
-
 L['jani_note'] = 'Click on the {object:Mysterious Trashpile} to reveal {npc:126334}.'
 L['rezan_note'] = '{note:Inside the {location:Atal\'Dazar} dungeon.}'
 L['bow_to_your_masters_note'] = 'Bow to the loa of {location:Zandalar} ({emote:/bow}).'
 L['options_icons_bow_to_your_masters'] = '{achievement:13020}'
 L['options_icons_bow_to_your_masters_desc'] = 'Display loa locations for the {achievement:13020} achievement.'
-
 L['alisha_note'] = 'This vendor requires quest progress in {location:Drustvar}.'
 L['elijah_note'] = 'This vendor requires quest progress in {location:Drustvar}. He begins selling sausage after {quest:47945}.'
 L['raal_note'] = '{note:Inside the {location:Waycrest Manor} dungeon.}'
 L['sausage_sampler_note'] = 'Eat one of every sausage to earn the achievement.'
 L['options_icons_sausage_sampler'] = '{achievement:13087}'
 L['options_icons_sausage_sampler_desc'] = 'Display vendor locations for the {achievement:13087} achievement.'
-
 local horde_sheets = (UnitFactionGroup('player') == 'Horde') and [[ The following drinks are unavailable to Horde and must be purchased on the auction house:
 
 • {item:163639}
@@ -669,25 +588,20 @@ local horde_sheets = (UnitFactionGroup('player') == 'Horde') and [[ The followin
 L['three_sheets_note'] = 'Acquire one of every drink to earn the achievement.' .. horde_sheets
 L['options_icons_three_sheets'] = '{achievement:13061}'
 L['options_icons_three_sheets_desc'] = 'Display vendor locations for the {achievement:13061} achievement.'
-
 L['options_icons_daily_chests_desc'] = 'Display locations of chests (lootable daily).'
 L['options_icons_daily_chests'] = 'Chests'
-
 L['supply_chest'] = 'War Supply Chest'
 L['supply_chest_note'] = 'A {npc:135181} or {npc:138694} will fly overhead once every 45 minutes and drop a {npc:135238} at one of three potential drop locations.'
 L['supply_single_drop'] = '{note:This flight path always drops the supply crate at this location.}'
 L['options_icons_supplies_desc'] = 'Display {npc:135238} drop locations.'
 L['options_icons_supplies'] = '{npc:135238s}'
-
 L['secret_supply_chest'] = 'Secret Supply Chest'
 L['secret_supply_chest_note'] = 'When a faction assault is active, a {object:Secret Supply Chest} can appear at one of these locations for a short time.'
 L['options_icons_secret_supplies'] = 'Secret Supply Chests'
 L['options_icons_secret_supplies_desc'] = 'Display {object:Secret Supply Chest} locations for the {achievement:13317} achievement.'
-
 L['squirrels_note'] = 'You must use the emote {emote:/love} on critters not battle pets.'
 L['options_icons_squirrels'] = '{achievement:14730}'
 L['options_icons_squirrels_desc'] = 'Display the locations of critters for {achievement:14730} achievement.'
-
 L['options_icons_battle_safari'] = '{achievement:12930}'
 L['options_icons_battle_safari_desc'] = 'Display battle pet locations for the {achievement:12930} achievement.'
 L['options_icons_mecha_safari'] = '{achievement:13693}'

@@ -11,8 +11,10 @@ select( 2, ... ).L = setmetatable({
 	["RAIDER_IO"] = "Raider.IO",
 }, {
 	__index = function(self, Key)
+
 		if (Key ~= nil) then
 			rawset(self, Key, Key)
+
 			return Key
 		end
 	end

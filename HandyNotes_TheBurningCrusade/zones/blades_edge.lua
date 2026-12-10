@@ -1,19 +1,13 @@
-
 local ADDON_NAME, ns = ...
 local Map = ns.Map
 local L = ns.locale
-
 local Rare = ns.node.Rare
 local Safari = ns.node.Safari
-
 local Achievement = ns.reward.Achievement
 local Transmog = ns.reward.Transmog
-
 local POI = ns.poi.POI
 local Path = ns.poi.Path
-
 local map = Map({id = 105, settings = true})
-
 map.nodes[32605340] = Rare({
     id = 18692,
     rewards = {
@@ -36,7 +30,6 @@ map.nodes[32605340] = Rare({
         })
     }
 })
-
 map.nodes[72002980] = Rare({
     id = 18690,
     rewards = {
@@ -53,7 +46,6 @@ map.nodes[72002980] = Rare({
         })
     }
 })
-
 map.nodes[66802680] = Rare({
     id = 18693,
     rewards = {
@@ -89,7 +81,6 @@ map.nodes[66802680] = Rare({
         })
     }
 })
-
 map.nodes[35006480] = Safari.RockViper({
     pois = {
         POI({
@@ -102,7 +93,6 @@ map.nodes[35006480] = Safari.RockViper({
         })
     }
 })
-
 map.nodes[72001800] = Safari.ScaldedBasiliskHatchling({
     pois = {
         POI({
@@ -115,7 +105,6 @@ map.nodes[72001800] = Safari.ScaldedBasiliskHatchling({
         })
     }
 })
-
 map.nodes[58202840] = Safari.Scorpid({
     pois = {
         POI({
@@ -125,7 +114,6 @@ map.nodes[58202840] = Safari.Scorpid({
         })
     }
 })
-
 map.nodes[51008220] = Safari.SkitteringCavernCrawler({
     label = L['in_cave'],
     pois = {

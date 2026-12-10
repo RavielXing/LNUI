@@ -1,26 +1,21 @@
-
 local _, addon = ...
 local API = addon.API;
 local L = addon.L;
 local GetPlayerMapCoord = API.GetPlayerMapCoord;
 local QuickSlot = addon.QuickSlot;
 local CreateFrame = CreateFrame;
-
 local EL = CreateFrame("Frame");
 local UIParent = UIParent;
 local VoteCounter;
-
 local WIDGET_ID_MOUNT_MANIAC_MOUNT = 6023;
 local WIDGET_ID_MOUNT_MANIAC_ACTIVE = 6339;
 local SPELL_ID_RIBBON = 452010;
-
 local GetSpellDisplayVisualizationInfo = C_UIWidgetManager.GetSpellDisplayVisualizationInfo;
 local GetTextWithStateWidgetVisualizationInfo = C_UIWidgetManager.GetTextWithStateWidgetVisualizationInfo;
 local GetMountFromSpell = C_MountJournal.GetMountFromSpell;
 local GetMountInfoByID = C_MountJournal.GetMountInfoByID;
 local GetMountInfoExtraByID = C_MountJournal.GetMountInfoExtraByID;
 local time = time;
-
 local QUICKSLOT_NAME = "mount_maniac";
 
 local function IsOnMount(mountSpellID)
@@ -32,10 +27,12 @@ local function IsOnMount(mountSpellID)
 	while spellID do
 		aura = GetAuraDataByIndex("player", i, "HELPFUL");
 		spellID = aura and aura.spellId;
+
 		if spellID then
 			if spellID == mountSpellID then
 				return true
 			end
+
 			i = i + 1;
 		else
 			break
@@ -47,19 +44,22 @@ end
 
 function EL:UpdateMountButton()
 	local widgetInfo = GetSpellDisplayVisualizationInfo(WIDGET_ID_MOUNT_MANIAC_MOUNT);
+
 	if (widgetInfo and widgetInfo.spellInfo and widgetInfo.spellInfo.spellID and widgetInfo.spellInfo.shownState ~= 0) then
 		local mountID = GetMountFromSpell(widgetInfo.spellInfo.spellID);
+
 		if mountID then
 			local name, spellID, icon, isActive, isUsable, sourceType, isFavorite, isFactionSpecific, faction, shouldHideOnChar, isCollected = GetMountInfoByID(mountID);
 			local _, description, source = GetMountInfoExtraByID(mountID);
-
 			local title, colorizedName;
 			local onClickFunc;
 
 			if isCollected then
 				title = "|TInterface/AddOns/Plumber/Art/Button/Checkmark-Green-Shadow:16:16:-4:-2|t"..name;
 				colorizedName = "|cffffd100"..name.."|r";
+
 				function onClickFunc()
+
 					if not IsOnMount(spellID) then
 						C_MountJournal.SummonByID(mountID);
 					end
@@ -67,13 +67,14 @@ function EL:UpdateMountButton()
 			else
 				title = "|TInterface/AddOns/Plumber/Art/Button/RedCross-Shadow:16:16:-4:-2|t"..name;
 				colorizedName = "|cff999999"..name.."|r";
-				function onClickFunc()
 
+				function onClickFunc()
 				end
 			end
 
 			if description then
 				description = "|cffffd100"..description.."|r";
+
 				if not isCollected then
 					description = description.."\n\n|cffff4800"..L["Mount Not Collected"].."|r";
 				end
@@ -84,7 +85,6 @@ function EL:UpdateMountButton()
 				source,
 				description,
 			};
-
 			local data = {
 				buttons = {
 					{actionType = "spell", spellID = spellID, icon = icon, name = colorizedName, onClickFunc = onClickFunc, enabled = isCollected, tooltipLines = tooltipLines},
@@ -92,7 +92,6 @@ function EL:UpdateMountButton()
 				systemName = QUICKSLOT_NAME,
 				spellcastType = 1,
 			};
-
 			QuickSlot:SetButtonData(data);
 			QuickSlot:ShowUI();
 			QuickSlot:SetHeaderText(title, true);
@@ -109,31 +108,36 @@ end
 
 function EL:IsEventActive(widgetID)
 	local info = GetTextWithStateWidgetVisualizationInfo(widgetID);
+
 	if info and info.shownState ~= 0 and info.enabledState ~= 0 then
 		return true
 	end
+
 	return false
 end
 
 function EL:GetPlayerEventArea()
 	self.playerX, self.playerY = GetPlayerMapCoord(71);
+
 	if self.playerX and self.playerY then
 		if self.playerX > 0.6266 and self.playerY > 0.5122 and self.playerX < 0.6352 and self.playerY < 0.5197 then
 			return 1
-
 		elseif self.playerX > 0.6317 and self.playerY > 0.4808 and self.playerX < 0.6378 and self.playerY < 0.4977 then
 			return 3
 		end
 	end
+
 	return nil
 end
 
 function EL:ShowQuickSlot(state)
+
 	if state then
 		if not self.slotShown then
 			if self:UpdateMountButton() then
 				self.slotShown = true;
 			end
+
 			self:RegisterEvent("UPDATE_UI_WIDGET");
 		end
 	else
@@ -147,9 +151,11 @@ end
 
 function EL:OnUpdate(elapsed)
 	self.t = self.t + elapsed;
+
 	if self.t > 0.5 then
 		self.t = 0;
 		self.eventIndex = self:GetPlayerEventArea();
+
 		if self.eventIndex == 1 then
 			if self:IsEventActive(WIDGET_ID_MOUNT_MANIAC_ACTIVE) then
 				self:ShowQuickSlot(true);
@@ -163,6 +169,7 @@ function EL:OnUpdate(elapsed)
 end
 
 function EL:WatchPlayerLocation(state)
+
 	if state then
 		self.t = 0;
 		self:SetScript("OnUpdate", self.OnUpdate);
@@ -173,8 +180,10 @@ function EL:WatchPlayerLocation(state)
 end
 
 function EL:OnEvent(event, ...)
+
 	if event == "UPDATE_UI_WIDGET" then
 		local widgetInfo = ...
+
 		if widgetInfo.widgetID == WIDGET_ID_MOUNT_MANIAC_MOUNT then
 			self:UpdateMountButton();
 		end
@@ -182,8 +191,8 @@ function EL:OnEvent(event, ...)
 end
 
 function EL:ListenEvents(state)
-	if state then
 
+	if state then
 		self:SetScript("OnEvent", self.OnEvent);
 		self:WatchPlayerLocation(true);
 	else
@@ -192,7 +201,6 @@ function EL:ListenEvents(state)
 		self:WatchPlayerLocation(false);
 	end
 end
-
 do
 	local MAX_ENTRY_PER_PAGE = 10;
 	local BUTTON_WIDTH = 192;
@@ -200,18 +208,16 @@ do
 	local PADDING_V = 6;
 	local OFFSET_H = 10;
 	local ACTION_BUTTON_KEY = "Anniversary";
-
 	local ipairs = ipairs;
 	local pairs = pairs;
-
 	local VoteCounterMixin = {};
 	local EntryButtonMixin = {};
 	local FocusSolver;
 	local DragWatcher;
-
 	local GetScaledCursorPosition = API.GetScaledCursorPosition;
 
 	function EL:ShowVoteCounter(state)
+
 		if state then
 			if not self.counterShown then
 				self.counterShown = true;
@@ -229,20 +235,17 @@ do
 					VoteCounter:SetClampRectInsets(-4, 4, 4, -4);
 					VoteCounter:EnableMouseMotion(true);
 					VoteCounter:EnableMouse(true);
-
 					local Highlight = VoteCounter:CreateTexture(nil, "ARTWORK", nil, 2);
 					VoteCounter.Highlight = Highlight;
 					Highlight:Hide();
 					Highlight:SetColorTexture(1, 1, 1, 0.1);
 					Highlight:SetSize(BUTTON_WIDTH - 4, BUTTON_HEIGHT);
-
 					local Title = VoteCounter:CreateFontString(nil, "OVERLAY", "GameFontNormal");
 					VoteCounter.Title = Title;
 					Title:SetJustifyH("LEFT");
 					Title:SetPoint("LEFT", VoteCounter, "TOPLEFT", OFFSET_H, -0.5*PADDING_V -0.5*BUTTON_HEIGHT);
 					Title:SetText(L["Voting Result Header"]);
 					Title:SetTextColor(0.5, 0.5, 0.5);
-
 					local Divider = VoteCounter:CreateTexture(nil, "OVERLAY");
 					VoteCounter.Divider = Divider;
 					Divider:SetTexture("Interface/AddOns/Plumber/Art/Frame/Divider_NineSlice");
@@ -252,7 +255,6 @@ do
 					API.DisableSharpening(Divider);
 					Divider:SetWidth(BUTTON_WIDTH);
 					Divider:SetPoint("CENTER", VoteCounter, "TOP", 0, -PADDING_V -BUTTON_HEIGHT);
-
 					local ExpandCollapseButton = addon.CreateExpandCollapseButton(VoteCounter);
 					VoteCounter.ExpandCollapseButton = ExpandCollapseButton;
 					ExpandCollapseButton:SetPoint("RIGHT", VoteCounter, "TOPRIGHT", -0.5*PADDING_V, -0.5*PADDING_V -0.5*BUTTON_HEIGHT);
@@ -269,18 +271,20 @@ do
 						f.Count:SetTextColor(1, 1, 1);
 						API.Mixin(f, EntryButtonMixin);
 						f:OnLoad();
+
 						return f
 					end
 
 					VoteCounter.entryButtonPool = API.CreateObjectPool(CreateEntryButton);
-
 					FocusSolver = CreateFrame("Frame", nil, VoteCounter);
 
 					function FocusSolver:OnUpdate(elapsed)
 						self.t = self.t + elapsed;
+
 						if self.t > 0.05 then
 							self.t = nil;
 							self:SetScript("OnUpdate", nil);
+
 							if self.object and self.object:IsShown() and self.object:IsMouseOver() then
 								self.object:OnFocused();
 							end
@@ -289,10 +293,12 @@ do
 
 					function FocusSolver:SetFocus(object)
 						self.object = object;
+
 						if object then
 							if not self.t then
 								self:SetScript("OnUpdate", self.OnUpdate);
 							end
+
 							self.t = 0;
 						else
 							self:SetScript("OnUpdate", nil);
@@ -309,11 +315,13 @@ do
 					function DragWatcher:OnHide()
 						self:SetScript("OnUpdate", nil);
 						self.t = nil;
+
 						if self.isDragging then
 							self.isDragging = nil;
 							VoteCounter:SavePosition();
 						end
 					end
+
 					DragWatcher:SetScript("OnHide", DragWatcher.OnHide);
 
 					function DragWatcher:StartWatching()
@@ -329,6 +337,7 @@ do
 							self.t = 0;
 							self._x , self._y = GetScaledCursorPosition();
 							self.delta = (self._x - self.x0)^2 + (self._y - self.y0)^2;
+
 							if self.delta >= 25 then
 								self:StartDragging();
 							end
@@ -347,6 +356,7 @@ do
 
 					function DragWatcher:OnUpdate_OnDrag(elapsed)
 						self.t = self.t + elapsed;
+
 						if self.t > 0.008 then
 							self.t = 0;
 							self._x , self._y = GetScaledCursorPosition();
@@ -357,7 +367,6 @@ do
 					VoteCounter:Reset();
 					VoteCounter:ToggleExpanded(addon.GetDBValue("VotingResultsExpanded"));
 					VoteCounter:LoadPosition();
-
 					VoteCounter:SetScript("OnShow", VoteCounter.OnShow);
 					VoteCounter:SetScript("OnHide", VoteCounter.OnHide);
 					VoteCounter:SetScript("OnEvent", VoteCounter.OnEvent);
@@ -375,6 +384,7 @@ do
 	end
 
 	function EntryButtonMixin:SetData(data)
+
 		if data.isPlayer then
 			if self.isPlayer ~= true then
 				self.isPlayer = true;
@@ -387,6 +397,7 @@ do
 				self.Name:SetTextColor(1, 1, 1);
 			end
 		end
+
 		self.characterName = data.name;
 	end
 
@@ -400,6 +411,7 @@ do
 	end
 
 	function EntryButtonMixin:OnLeave()
+
 		if not self:IsMouseOver() then
 			VoteCounter:HighlightButton(nil);
 		end
@@ -408,6 +420,7 @@ do
 	function EntryButtonMixin:OnFocused()
 		if not self.characterName then return end;
 		local sab = addon.AcquireSecureActionButton(ACTION_BUTTON_KEY);
+
 		if sab then
 			sab:SetSize(BUTTON_WIDTH, BUTTON_HEIGHT);
 			sab:SetPoint("CENTER", self, "CENTER", 0, 0);
@@ -419,7 +432,6 @@ do
 			sab:SetFixedFrameStrata(true);
 			sab:SetParent(self);
 			sab:Show();
-
 			sab:SetScript("OnLeave", function()
 				sab:Release();
 				VoteCounter:HighlightButton(nil);
@@ -430,21 +442,26 @@ do
 	function VoteCounterMixin:HighlightButton(button)
 		self.Highlight:Hide();
 		self.Highlight:ClearAllPoints();
+
 		if button then
 			self.Highlight:SetPoint("CENTER", button, "CENTER", 0, 0);
 			self.Highlight:Show();
 		end
+
 		FocusSolver:SetFocus(button);
 	end
 
 	function VoteCounterMixin:GetTimeStamp()
+
 		if not self.baseTime then
 			self.baseTime = time();
 		end
+
 		return time() - self.baseTime
 	end
 
 	function VoteCounterMixin:AddEntry(guid, name)
+
 		if self.guidData[guid] then
 			self.guidData[guid].count = self.guidData[guid].count + 1;
 			self.guidData[guid].timestamp = self:GetTimeStamp();
@@ -458,12 +475,14 @@ do
 				data.isPlayer = true;
 			end
 		end
+
 		self:RequestUpdate();
 	end
 
 	function VoteCounterMixin:LoadPosition()
 		self:ClearAllPoints();
 		local DB = PlumberDB;
+
 		if DB and DB.VoteCounter_PositionX and DB.VoteCounter_PositionY then
 			self:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", DB.VoteCounter_PositionX, DB.VoteCounter_PositionY);
 		else
@@ -483,6 +502,7 @@ do
 	end
 
 	local function SortFunc_Player(a, b)
+
 		if a.count ~= b.count then
 			return a.count > b.count
 		end
@@ -496,6 +516,7 @@ do
 
 	function VoteCounterMixin:OnUpdate_UpdateEntries(elapsed)
 		self.t = self.t + elapsed;
+
 		if self.t >= 1 then
 			self.t = nil;
 			self:SetScript("OnUpdate", nil);
@@ -505,6 +526,7 @@ do
 
 	function VoteCounterMixin:RequestUpdate()
 		if not self.expanded then return end;
+
 		if not self.t then
 			self.t = 0;
 			self:SetScript("OnUpdate", self.OnUpdate_UpdateEntries);
@@ -512,9 +534,11 @@ do
 	end
 
 	function VoteCounterMixin:UpdateEntries()
+
 		if self.n > 0 then
 			self.tsort(self.entries, SortFunc_Player);
 		end
+
 		self:Layout();
 	end
 
@@ -542,17 +566,21 @@ do
 			end
 
 			local button = self.guidButton[data.guid];
+
 			if not button then
 				button = self.entryButtonPool:Acquire();
+
 				if data.isPlayer then
 					button.Name:SetText(UNIT_YOU or "You");
 				else
 					button.Name:SetText(self.gsub(data.name, "(%-.+)", ""));
 				end
+
 				button.fullName = data.name;
 				self.guidButton[data.guid] = button;
 				button:SetData(data);
 			end
+
 			button.Count:SetText(data.count);
 			button.used = true;
 			button:SetPoint("TOP", self, "TOP", 0, (1 - i) * BUTTON_HEIGHT -fromOffset);
@@ -580,15 +608,19 @@ do
 		self.n = 0;
 		self:SetScript("OnUpdate", nil);
 		self.t = nil;
+
 		if self.expanded then
 			self:SetHeight(PADDING_V + BUTTON_HEIGHT + PADDING_V);
 		end
+
 		FocusSolver:SetFocus(nil);
 	end
 
 	function VoteCounterMixin:OnEvent(event)
+
 		if not self:IsShown() then
 			self:UnregisterEvent(event);
+
 			return
 		end
 
@@ -612,6 +644,7 @@ do
 	end
 
 	function VoteCounterMixin:ToggleExpanded(newState)
+
 		if newState == nil then
 			newState = not self.expanded;
 		end
@@ -633,11 +666,11 @@ do
 		addon.SetDBValue("VotingResultsExpanded", newState);
 	end
 end
-
 do
 	local ZoneTriggerModule;
 
 	local function EnableModule(state)
+
 		if state then
 			if not ZoneTriggerModule then
 				local module = API.CreateZoneTriggeredModule("anniversary");
@@ -656,18 +689,21 @@ do
 				module:SetEnterZoneCallback(OnEnterZoneCallback);
 				module:SetLeaveZoneCallback(OnLeaveZoneCallback);
 			end
+
 			ZoneTriggerModule:SetEnabled(true);
 			ZoneTriggerModule:Update();
 		else
 			if ZoneTriggerModule then
 				ZoneTriggerModule:SetEnabled(false);
 			end
+
 			EL:ListenEvents(false);
 			EL:ShowQuickSlot(false);
 		end
 	end
 
 	local function OptionToggle_OnClick(self, button)
+
 		if EL:IsEventActive(WIDGET_ID_MOUNT_MANIAC_ACTIVE) then
 			return
 		end
@@ -677,6 +713,7 @@ do
 		else
 			local function Nop()
 			end
+
 			local name = L["ModuleName WoWAnniversary"];
 			local icon = 132261;
 			local data = {
@@ -686,7 +723,6 @@ do
 				systemName = QUICKSLOT_NAME,
 				spellcastType = 1,
 			};
-
 			QuickSlot:SetButtonData(data);
 			QuickSlot:ShowUI();
 			QuickSlot:SetHeaderText(name, true);
@@ -710,6 +746,5 @@ do
 			"Collection",
 		},
 	};
-
 	addon.ControlCenter:AddModule(moduleData);
 end

@@ -1,16 +1,7 @@
---------------------------------------------------------------------------------
--- Short Names - Unique abbreviated bar names that fit in a caption
---------------------------------------------------------------------------------
-
 local _, Addon = ...
 local L = Addon:GetLocale()
-
 local ShortNames = {}
-
--- one utf-8 character, so localized names don't split mid character
 local CHARACTER = '[%z\1-\127\194-\244][\128-\191]*'
-
--- words short forms leave out, since nearly every bar has them
 local SKIPPED_WORDS = {}
 
 for word in L.ShortNameSkippedWords:gmatch('%S+') do
@@ -26,7 +17,6 @@ local function getWords(name)
         end
     end
 
-    -- a name made only of skipped words keeps them
     if #words == 0 then
         for word in name:gmatch('%S+') do
             tinsert(words, word)
@@ -52,8 +42,8 @@ local function firstCharacters(word, count)
     return result
 end
 
--- a number stays whole, so numbered bars stay apart
 local function getInitial(word)
+
     if tonumber(word) then
         return word
     end
@@ -61,17 +51,13 @@ local function getInitial(word)
     return firstCharacters(word, 1)
 end
 
--- the short forms a name can take, tried in order until one doesn't clash
--- with another bar's:
--- 1. the first two letters ("Pet Bar" -> "Pe")
--- 2. the initials of the first two words ("Action Bar 1" -> "A1")
--- 3. more of the first word ("Act", "Acti", ...)
 local function getShortNames(name)
     local words = getWords(name)
     local first = words[1]
     local shortNames = {}
 
     local function add(shortName)
+
         if shortName ~= shortNames[#shortNames] then
             tinsert(shortNames, shortName)
         end
@@ -90,8 +76,6 @@ local function getShortNames(name)
     return shortNames
 end
 
--- short forms for a set of names, as name -> short. names that clash move on
--- to their next short form, until none do or they run out
 function ShortNames:Get(names)
     local candidates = {}
     local picks = {}
@@ -106,7 +90,6 @@ function ShortNames:Get(names)
 
         for name, pick in pairs(picks) do
             local shortName = candidates[name][pick]
-
             counts[shortName] = (counts[shortName] or 0) + 1
         end
 
@@ -134,9 +117,5 @@ function ShortNames:Get(names)
 
     return shortNames
 end
-
---------------------------------------------------------------------------------
--- Exports
---------------------------------------------------------------------------------
 
 Addon.ShortNames = ShortNames

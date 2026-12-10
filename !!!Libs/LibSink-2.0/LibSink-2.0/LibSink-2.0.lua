@@ -1,33 +1,28 @@
 local IsAddOnLoaded = IsAddOnLoaded or C_AddOns.IsAddOnLoaded
 local LoadAddOn = LoadAddOn or C_AddOns.LoadAddOn
-
 local SINK20 = "LibSink-2.0"
 local SINK20_MINOR = 120001
-
 local sink = LibStub:NewLibrary(SINK20, SINK20_MINOR)
 if not sink then return end
-
 sink.storageForAddon = sink.storageForAddon or {}
 sink.override = sink.override or {}
 sink.msbt_registered_fonts = sink.msbt_registered_fonts or {}
 sink.registeredScrollAreaFunctions = sink.registeredScrollAreaFunctions or {}
 sink.handlers = sink.handlers or {}
-
 sink.stickyAddons = sink.stickyAddons or {
 	Blizzard = true,
 	MikSBT = true,
 	SCT = true,
 }
-
 local _G = _G
 local format, gsub, wipe, next, select = string.format, string.gsub, table.wipe, next, select
 local IsInRaid, IsInGroup, SendChatMessage = IsInRaid, IsInGroup, C_ChatInfo.SendChatMessage
-
 local EnableAddOn = C_AddOns.EnableAddOn
 local IsAddOnLoaded = C_AddOns.IsAddOnLoaded
 local LoadAddOn = C_AddOns.LoadAddOn
 EnableAddOn("Blizzard_CombatText")
 local loadFCT = nil
+
 if not IsAddOnLoaded("Blizzard_CombatText") then
 	loadFCT = function()
 		loadFCT = nil
@@ -42,7 +37,6 @@ L.NONE = "None"
 L.RW = "Raid Warning"
 L.BLIZZARD = "Floating Combat Text"
 L.CHANNEL = "Channel"
-
 L.SAY = "Say"
 L.PARTY = "Party"
 L.INSTANCE_CHAT = "Instance"
@@ -52,7 +46,6 @@ L.YELL = "Yell"
 L.RAID = "Raid"
 L.RAID_WARNING = "Raid Warning"
 L.GROUP = "Group"
-
 L.DEFAULT_DESC = "Route output from this addon through the first available handler, preferring scrolling combat text addons if available."
 L.ROUTE = "Route output from this addon through %s."
 L.UIERROR = "Blizzard Error Frame"
@@ -64,9 +57,9 @@ L.STICKY = "Sticky"
 L.STICKY_DESC = "Set messages from this addon to appear as sticky.\n\nOnly available for some outputs."
 L.NONE_DESC = "Hide all messages from this addon."
 L.NOTINCHANNEL = "LibSink: %s (Sending to channel '%s' failed, you're not in it)"
-
 do
 	local l = GetLocale()
+
 	if l == "koKR" then
 		L.DEFAULT = "기본"
 		L.CHAT = "대화"
@@ -331,8 +324,8 @@ do
 end
 
 local SML = LibStub("LibSharedMedia-3.0", true)
-
 local sct_color = {}
+
 local function sct(addon, text, r, g, b, font, size, outline, sticky, _, icon)
 	sct_color.r, sct_color.g, sct_color.b = r, g, b
 	local loc = sink.storageForAddon[addon] and sink.storageForAddon[addon].sink20ScrollArea or "Messages"
@@ -342,11 +335,14 @@ local function sct(addon, text, r, g, b, font, size, outline, sticky, _, icon)
 end
 
 local msbt_outlines = {["NORMAL"] = 1, ["OUTLINE"] = 2, ["THICKOUTLINE"] = 3}
+
 local function msbt(addon, text, r, g, b, font, size, outline, sticky, _, icon)
+
 	if font and SML and not sink.msbt_registered_fonts[font] then
 		MikSBT.RegisterFont(font, SML:Fetch("font", font))
 		sink.msbt_registered_fonts[font] = true
 	end
+
 	local location = sink.storageForAddon[addon] and sink.storageForAddon[addon].sink20ScrollArea or MikSBT.DISPLAYTYPE_NOTIFICATION
 	local s = sink.storageForAddon[addon] and sink.storageForAddon[addon].sink20Sticky or sticky
 	MikSBT.DisplayMessage(text, location, s, r * 255, g * 255, b * 255, size, font, msbt_outlines[outline], icon)
@@ -356,6 +352,7 @@ local function blizzard(addon, text, r, g, b, font, size, outline, sticky, _, ic
 	if icon then text = "\124T"..icon..":15:15:0:0:64:64:4:60:4:60\124t "..text end
 	local s = sink.storageForAddon[addon] and sink.storageForAddon[addon].sink20Sticky or sticky
 	if loadFCT then loadFCT() end
+
 	if CombatText_AddMessage then
 		CombatText_AddMessage(text, CombatText_StandardScroll, r, g, b, s and "crit" or nil, false)
 	else
@@ -382,23 +379,28 @@ sink.frame:RegisterEvent("PLAYER_ENTERING_WORLD")
 do
 	local function loop(...)
 		wipe(sink.channelMappingIds)
+
 		for i = 1, select("#", ...), 3 do
 			local id, name = select(i, ...)
 			sink.channelMappingIds[name] = id
 		end
+
 		for k, v in next, sink.channelMapping do
 			if v == "CHANNEL" and not sink.channelMappingIds[k] then
 				sink.channelMapping[k] = nil
 			end
 		end
+
 		for k in next, sink.channelMappingIds do sink.channelMapping[k] = "CHANNEL" end
 	end
+
 	local function rescanChannels() loop(GetChannelList()) end
 	sink.frame:SetScript("OnEvent", rescanChannels)
 	rescanChannels()
 end
 
 local function color_strip(a, b, c)
+
 	if b:sub(1,2) == "|H" then
 		return a..b..c
 	else
@@ -411,17 +413,21 @@ local function channel(addon, text)
 	text = gsub(text, "|T.-|t", "")
 	local loc = sink.storageForAddon[addon] and sink.storageForAddon[addon].sink20ScrollArea
 	local chan = sink.channelMapping[loc]
+
 	if chan == "GROUP" then
 		chan = (IsInGroup(2) and "INSTANCE_CHAT") or (IsInRaid() and "RAID") or (IsInGroup() and "PARTY") or "SAY"
 	elseif chan == "CHANNEL" then
 		local id, name = GetChannelName(sink.channelMappingIds[loc])
+
 		if name then
 			SendChatMessage(text, "CHANNEL", nil, id)
 		else
 			print(format(L.NOTINCHANNEL, text, loc))
 		end
+
 		return
 	end
+
 	SendChatMessage(text, chan or "SAY")
 end
 
@@ -438,11 +444,15 @@ end
 local rw
 do
 	local white = {r = 1, g = 1, b = 1}
+
 	function rw(_, text, r, g, b, _, _, _, _, _, icon)
+
 		if r or g or b then
 			text = format("\124cff%02x%02x%02x%s\124r", (r or 0) * 255, (g or 0) * 255, (b or 0) * 255, text)
 		end
+
 		if icon then text = "\124T"..icon..":15:15:0:0:64:64:4:60:4:60\124t "..text end
+
 		if RaidWarningUtil and RaidWarningUtil.AddMessage then
 			RaidWarningUtil.AddMessage(text, white)
 		else
@@ -452,54 +462,65 @@ do
 end
 
 local function noop()  end
-
 local handlerPriority = { "SCT", "MikSBT" }
 local customHandlersEnabled = {
 	SCT = function()
 		return _G.SCT and _G.SCT:IsEnabled()
 	end,
+
 	MikSBT = function()
 		return _G.MikSBT and not _G.MikSBT.IsModDisabled()
 	end,
 }
-
 local currentHandler = nil
+
 local function getPrioritizedSink()
+
 	if currentHandler then
 		local check = customHandlersEnabled[currentHandler]
+
 		if check and check() then
 			return sink.handlers[currentHandler]
 		end
 	end
+
 	for i = 1, #handlerPriority do
 		local handler = handlerPriority[i]
 		local check = customHandlersEnabled[handler]
+
 		if check and check() then
 			currentHandler = handler
+
 			return sink.handlers[handler]
 		end
 	end
+
 	return blizzard
 end
 
 local function pour(addon, text, r, g, b, ...)
 	local func = sink.override and sink.handlers[sink.override] or nil
+
 	if not func and sink.storageForAddon[addon] and sink.storageForAddon[addon].sink20OutputSink then
 		local h = sink.storageForAddon[addon].sink20OutputSink
 		func = sink.handlers[h]
+
 		if customHandlersEnabled[h] and not customHandlersEnabled[h]() then
 			func = nil
 		end
 	end
+
 	if not func then
 		func = getPrioritizedSink()
 	end
+
 	if not func then func = chat end
 	func(addon, text, r or 1, g or 1, b or 1, ...)
 end
 
 function sink:Pour(textOrAddon, ...)
 	local t = type(textOrAddon)
+
 	if t == "string" then
 		pour(self, textOrAddon, ...)
 	elseif t == "number" then
@@ -516,33 +537,41 @@ do
 	local function shouldDisableSCT()
 		return not _G.SCT
 	end
+
 	local function shouldDisableMSBT()
 		return not _G.MikSBT
 	end
 
 	local sctFrames = {"Incoming", "Outgoing", "Messages"}
 	local msbtFrames = nil
+
 	local function getScrollAreasForAddon(addon)
 		if type(addon) ~= "string" then return nil end
+
 		if addon == "MikSBT" then
 			if not msbtFrames then
 				msbtFrames = {}
+
 				for _, name in MikSBT.IterateScrollAreas() do
 					msbtFrames[#msbtFrames+1] = name
 				end
 			end
+
 			return msbtFrames
 		elseif addon == "SCT" then
 			return sctFrames
 		elseif addon == "Channel" then
 			local tmp = {}
+
 			for k in next, sink.channelMapping do
 				tmp[#tmp + 1] = k
 			end
+
 			return tmp
 		elseif sink.registeredScrollAreaFunctions[addon] then
 			return sink.registeredScrollAreaFunctions[addon]()
 		end
+
 		return nil
 	end
 
@@ -578,12 +607,15 @@ do
 				desc = L.OUTPUT_DESC,
 				pass = true,
 				get = function(key)
+
 					if not sink.storageForAddon[addon] then
 						return "Default"
 					end
+
 					if tostring(key) == "nil" then
 						return sink.storageForAddon[addon].sink20OutputSink or L.DEFAULT
 					end
+
 					if key == "ScrollArea" then
 						return sink.storageForAddon[addon].sink20ScrollArea
 					elseif key == "Sticky" then
@@ -595,11 +627,14 @@ do
 							options["Ace2"][addon].output.args.ScrollArea.disabled = not sa
 							options["Ace2"][addon].output.args.Sticky.disabled = not sink.stickyAddons[key]
 						end
+
 						return sink.storageForAddon[addon].sink20OutputSink and sink.storageForAddon[addon].sink20OutputSink == key or nil
 					end
 				end,
+
 				set = function(key, value)
 					if not sink.storageForAddon[addon] then return end
+
 					if key == "ScrollArea" then
 						sink.storageForAddon[addon].sink20ScrollArea = value
 					elseif key == "Sticky" then
@@ -612,12 +647,14 @@ do
 						sink.storageForAddon[addon].sink20OutputSink = key
 					end
 				end,
+
 				args = args["Ace2"],
 				disabled = function()
 					return (type(addon.IsActive) == "function" and not addon:IsActive()) or nil
 				end
 			}
 		}
+
 		return options["Ace2"][addon]
 	end
 
@@ -632,6 +669,7 @@ do
 	end
 
 	function sink.GetSinkAce3OptionsDataTable(addon)
+
 		if not options["Ace3"][addon] then
 			options["Ace3"][addon] = {
 				type = "group",
@@ -640,12 +678,15 @@ do
 				args = args["Ace3"],
 				get = function(info)
 					local key = info[#info]
+
 					if not sink.storageForAddon[addon] then
 						return "Default"
 					end
+
 					if tostring(key) == "nil" then
 						return sink.storageForAddon[addon].sink20OutputSink or L.DEFAULT
 					end
+
 					if key == "ScrollArea" then
 						return sink.storageForAddon[addon].sink20ScrollArea
 					elseif key == "Sticky" then
@@ -653,53 +694,66 @@ do
 					else
 						if sink.storageForAddon[addon].sink20OutputSink == key then
 							local sa = getScrollAreasForAddon(key)
+
 							if sa then
 								local tbl = {}
+
 								for i = 1, #sa do
 									local n = sa[i]
 									tbl[n] = n
 								end
+
 								options["Ace3"][addon].args.ScrollArea.values = tbl
 								options["Ace3"][addon].args.ScrollArea.disabled = nil
 							else
 								options["Ace3"][addon].args.ScrollArea.disabled = true
 								options["Ace3"][addon].args.ScrollArea.values = emptyTable
 							end
+
 							options["Ace3"][addon].args.Sticky.disabled = not sink.stickyAddons[key]
 						end
+
 						return sink.storageForAddon[addon].sink20OutputSink and sink.storageForAddon[addon].sink20OutputSink == key or nil
 					end
 				end,
+
 				set = function(info, v)
 					local key = info[#info]
 					if not sink.storageForAddon[addon] then return end
+
 					if key == "ScrollArea" then
 						sink.storageForAddon[addon].sink20ScrollArea = v
 					elseif key == "Sticky" then
 						sink.storageForAddon[addon].sink20Sticky = v
 					elseif v then
 						local sa = getScrollAreasForAddon(key)
+
 						if sa then
 							local tbl = {}
+
 							for i = 1, #sa do
 								local n = sa[i]
 								tbl[n] = n
 							end
+
 							options["Ace3"][addon].args.ScrollArea.values = tbl
 							options["Ace3"][addon].args.ScrollArea.disabled = nil
 						else
 							options["Ace3"][addon].args.ScrollArea.disabled = true
 							options["Ace3"][addon].args.ScrollArea.values = emptyTable
 						end
+
 						options["Ace3"][addon].args.Sticky.disabled = not sink.stickyAddons[key]
 						sink.storageForAddon[addon].sink20OutputSink = key
 					end
 				end,
+
 				disabled = function()
 					return (type(addon.IsEnabled) == "function" and not addon:IsEnabled()) or nil
 				end,
 			}
 		end
+
 		return options["Ace3"][addon]
 	end
 
@@ -707,9 +761,11 @@ do
 		["Ace2"] = getAce2SinkOptions,
 		["Ace3"] = getAce3SinkOptions
 	}
+
 	for generatorName, generator in next, sinkOptionGenerators do
 		options[generatorName] = options[generatorName] or {}
 		args[generatorName] = args[generatorName] or {}
+
 		for name, opts in next, sinks do
 			generator(name, opts)
 		end
@@ -731,7 +787,6 @@ do
 		order = -2,
 		disabled = true
 	}
-
 	args["Ace3"].ScrollArea = {
 		type = "select",
 		name = L.SCROLL,
@@ -759,6 +814,7 @@ do
 		if sinks[shortName] or sink.handlers[shortName] then
 			error(format("There's already a sink by the short name %q.", shortName))
 		end
+
 		sinks[shortName] = {name, desc}
 		if not sink.registeredSinks then sink.registeredSinks = {} end
 		sink.registeredSinks[shortName] = sinks[shortName]
@@ -770,6 +826,7 @@ do
 				self[func](self, ...)
 			end
 		end
+
 		if type(scrollAreaFunc) == "function" then
 			sink.registeredScrollAreaFunctions[shortName] = scrollAreaFunc
 		elseif type(scrollAreaFunc) == "string" then
@@ -777,6 +834,7 @@ do
 				return self[scrollAreaFunc](self, ...)
 			end
 		end
+
 		sink.stickyAddons[shortName] = hasSticky and true or nil
 
 		for _, v in next, sinkOptionGenerators do
@@ -793,9 +851,11 @@ end
 
 function sink:SetSinkOverride(override)
 	assert(type(override) == "string" or override == nil)
+
 	if override and not sink.handlers[override] then
 		error("There's no %q sink.", override)
 	end
+
 	sink.override = override
 end
 
@@ -809,12 +869,12 @@ local handlers = {
 	RaidWarning = rw,
 	None = noop,
 }
+
 for k, v in next, handlers do
 	sink.handlers[k] = v
 end
 
 sink.embeds = sink.embeds or {}
-
 local mixins = {
 	"Pour", "RegisterSink", "SetSinkStorage",
 	"GetSinkAce2OptionsDataTable", "GetSinkAce3OptionsDataTable"
@@ -822,9 +882,11 @@ local mixins = {
 
 function sink:Embed(target)
 	sink.embeds[target] = true
+
 	for _,v in next, mixins do
 		target[v] = sink[v]
 	end
+
 	return target
 end
 

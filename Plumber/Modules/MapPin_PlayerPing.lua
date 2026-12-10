@@ -1,22 +1,19 @@
-
 local _, addon = ...
 local PinController = addon.MapPinController;
 local WorldMapFrame = WorldMapFrame;
-
 local Processor = {};
 Processor.dbKey = "WorldMapPin_PlayerPing";
 Processor.shouldChangeTexture = true;
 
 function Processor:OnMapChanged(uiMapID, mapScale)
 	if not self.enabled then return end;
-
 	local changeTexture = self.shouldChangeTexture;
+
 	if changeTexture then
 		self.shouldChangeTexture = nil;
 	end
 
 	for pin in (WorldMapFrame:EnumeratePinsByTemplate("GroupMembersPinTemplate")) do
-
 		pin:StartPlayerPing(2.75, 0.5);
 
 		if changeTexture then
@@ -32,7 +29,6 @@ function Processor:OnModifiderStateChanged()
 end
 
 PinController:AddMapProcessor(Processor);
-
 do
 	local function EnableModule(state)
 		PinController:RequestLoadSettings();
@@ -48,6 +44,5 @@ do
 		moduleAddedTime = 1761240000,
 		categoryKeys = {"Map"},
 	};
-
 	addon.ControlCenter:AddModule(moduleData);
 end

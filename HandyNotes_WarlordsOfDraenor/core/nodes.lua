@@ -1,11 +1,9 @@
-
 local ADDON_NAME, ns = ...
 local L = ns.locale
 local Class = ns.Class
 local Group = ns.Group
 local IsInstance = ns.IsInstance
 local Requirement = ns.requirement.Requirement
-
 local Node = Class('Node', nil, {
     label = UNKNOWN,
     minimap = true,
@@ -16,9 +14,7 @@ local Node = Class('Node', nil, {
 })
 
 function Node:Initialize(attrs)
-
     if attrs then for k, v in pairs(attrs) do self[k] = v end end
-
     self.quest = ns.AsTable(self.quest)
     self.questDeps = ns.AsTable(self.questDeps)
     self.parent = ns.AsIDTable(self.parent)
@@ -51,8 +47,8 @@ function Node:GetDisplayInfo(mapID, minimap)
             scale = self.scale * 1.8 * self.group[1]:GetScale(mapID)
         end
     end
-    local alpha = self.alpha * self.group[1]:GetAlpha(mapID)
 
+    local alpha = self.alpha * self.group[1]:GetAlpha(mapID)
     if not minimap and WorldMapFrame.isMaximized and
         ns:GetOpt('maximized_enlarged') then
         scale = scale * 1.3
@@ -62,10 +58,12 @@ function Node:GetDisplayInfo(mapID, minimap)
 end
 
 function Node:GetGlow(mapID, minimap, focused)
+
     if self.glow then
         local _, scale, alpha = self:GetDisplayInfo(mapID, minimap)
         self.glow.alpha = alpha
         self.glow.scale = scale
+
         if focused then
             self.glow.r, self.glow.g, self.glow.b = 0, 1, 0
         elseif self.OnClick then
@@ -73,11 +71,13 @@ function Node:GetGlow(mapID, minimap, focused)
         else
             self.glow.r, self.glow.g, self.glow.b = 1, 1, 0
         end
+
         return self.glow
     end
 end
 
 function Node:IsCollected(type)
+
     for reward in self:IterateRewards() do
         if (not type or ns.IsInstance(reward, type)) and reward:IsEnabled() then
             if reward:IsObtainable() and not reward:IsObtained() then
@@ -85,31 +85,32 @@ function Node:IsCollected(type)
             end
         end
     end
+
     return true
 end
 
 function Node:IsCompleted()
-    if self.quest and self.questAny then
 
+    if self.quest and self.questAny then
         for i, quest in ipairs(self.quest) do
             if C_QuestLog.IsQuestFlaggedCompleted(quest) then
                 return true
             end
         end
     elseif self.quest then
-
         for i, quest in ipairs(self.quest) do
             if not C_QuestLog.IsQuestFlaggedCompleted(quest) then
                 return false
             end
         end
+
         return true
     end
+
     return false
 end
 
 function Node:IsEnabled()
-
     if not self:PrerequisiteCompleted() then return false end
 
     if self.group == ns.groups.QUEST or not ns:GetOpt('show_completed_nodes') then
@@ -131,25 +132,29 @@ end
 
 function Node:IterateRewards()
     local index, reward = 0, nil
+
     return function()
         if not (self.rewards and #self.rewards) then return end
+
         repeat
             index = index + 1
             if index > #self.rewards then return end
             reward = self.rewards[index]
         until reward and reward:IsEnabled()
+
         return reward
     end
 end
 
 function Node:PrerequisiteCompleted()
-
     if not self.questDeps then return true end
+
     for i, quest in ipairs(self.questDeps) do
         if not C_QuestLog.IsQuestFlaggedCompleted(quest) then
             return false
         end
     end
+
     return true
 end
 
@@ -186,9 +191,7 @@ function Node:Prepare()
 end
 
 function Node:Render(tooltip, focusable)
-
     tooltip:SetText(ns.RenderLinks(self.label, true))
-
     local color, text
     local rlabel = self.rlabel or ''
 
@@ -198,13 +201,14 @@ function Node:Render(tooltip, focusable)
     end
 
     if self.questCount and self.quest and #self.quest then
-
         local count = 0
+
         for i, quest in ipairs(self.quest) do
             if C_QuestLog.IsQuestFlaggedCompleted(quest) then
                 count = count + 1
             end
         end
+
         color = (count == #self.quest) and ns.status.Green or ns.status.Gray
         rlabel = rlabel .. ' ' .. color(tostring(count) .. '/' .. #self.quest)
     end
@@ -215,7 +219,6 @@ function Node:Render(tooltip, focusable)
     end
 
     if focusable then
-
         local focus = ns.GetIconLink('left_mouse', 12) ..
                           ns.status.Gray(L['focus'])
         rlabel = (#rlabel > 0) and focus .. ' ' .. rlabel or focus
@@ -257,6 +260,7 @@ function Node:Render(tooltip, focusable)
             else
                 text = ns.color.Red(L['requires'] .. ' ' .. req)
             end
+
             tooltip:AddLine(ns.RenderLinks(text, true))
         end
     end
@@ -265,6 +269,7 @@ function Node:Render(tooltip, focusable)
         if self.requires or self.sublabel then
             GameTooltip_AddBlankLineToTooltip(tooltip)
         end
+
         tooltip:AddLine(ns.RenderLinks(self.location), 1, 1, 1, true)
     end
 
@@ -272,20 +277,25 @@ function Node:Render(tooltip, focusable)
         if self.requires or self.sublabel or self.location then
             GameTooltip_AddBlankLineToTooltip(tooltip)
         end
+
         tooltip:AddLine(ns.RenderLinks(self.note), 1, 1, 1, true)
     end
 
     if self.interval then
         local intervalText = self.interval:GetText()
+
         if intervalText then
             GameTooltip_AddBlankLineToTooltip(tooltip)
             local lines = {}
+
             for line in (intervalText .. '\n'):gmatch('(.-)\n') do
                 lines[#lines + 1] = line
             end
+
             if #lines > 0 and lines[#lines] == '' then
                 lines[#lines] = nil
             end
+
             for i, line in ipairs(lines) do
                 if line == '' then
                     GameTooltip_AddBlankLineToTooltip(tooltip)
@@ -314,10 +324,11 @@ end
 
 function Node:RenderRewards(tooltip)
     local firstAchieve, firstOther = true, true
-    for reward in self:IterateRewards() do
 
+    for reward in self:IterateRewards() do
         local isAchieve = ns.IsInstance(reward, ns.reward.Achievement)
         local isSpacer = ns.IsInstance(reward, ns.reward.Spacer)
+
         if isAchieve and firstAchieve then
             tooltip:AddLine(' ')
             firstAchieve = false
@@ -331,6 +342,7 @@ function Node:RenderRewards(tooltip)
 end
 
 function Node:Unrender(tooltip)
+
     if self.cancelSpellDataCallback then
         self.cancelSpellDataCallback()
         self.cancelSpellDataCallback = nil
@@ -342,17 +354,20 @@ local Collectible = Class('Collectible', Node)
 function Collectible.getters:label()
     if self.id then return ('{npc:%d}'):format(self.id) end
     if self.item then return ('{item:%d}'):format(self.item) end
+
     for reward in self:IterateRewards() do
         if IsInstance(reward, ns.reward.Achievement) then
             return GetAchievementCriteriaInfoByID(reward.id,
                 reward.criteria[1].id) or UNKNOWN
         end
     end
+
     return UNKNOWN
 end
 
 function Collectible:IsCompleted()
     if self:IsCollected() then return true end
+
     return Node.IsCompleted(self)
 end
 
@@ -365,15 +380,18 @@ local Intro = Class('Intro', Node, {
 
 function Intro:Initialize(attrs)
     Node.Initialize(self, attrs)
+
     if self.quest then
         C_QuestLog.GetTitleForQuestID(self.quest[1])
     end
 end
 
 function Intro.getters:label()
+
     if self.quest then
         return C_QuestLog.GetTitleForQuestID(self.quest[1]) or UNKNOWN
     end
+
     return UNKNOWN
 end
 
@@ -386,6 +404,7 @@ function Item:Initialize(attrs)
     if not self.icon then
         self.icon = 454046
         local item = _G.Item:CreateFromItemID(self.id)
+
         if not item:IsItemEmpty() then
             item:ContinueOnItemLoad(function()
                 self.icon = item:GetItemIcon()
@@ -396,18 +415,17 @@ end
 
 function Item:IsCompleted()
     if not self.ignore_bags and ns.PlayerHasItem(self.id) then return true end
+
     return Node.IsCompleted(self)
 end
 
 function Item:Render(tooltip, focusable)
     Node.Render(self, tooltip, focusable)
     GameTooltip_AddBlankLineToTooltip(tooltip)
-
     tooltip:SetItemByID(self.id)
 end
 
 function Item.getters:label() return ('{item:%d}'):format(self.id) end
-
 local NPC = Class('NPC', Node)
 
 function NPC:Initialize(attrs)
@@ -416,13 +434,11 @@ function NPC:Initialize(attrs)
 end
 
 function NPC.getters:label() return ('{npc:%d}'):format(self.id) end
-
 local PetBattle = Class('PetBattle', NPC, {
     icon = 'paw_y',
     scale = 1.2,
     group = ns.groups.PETBATTLE
 })
-
 local ProfessionMaster = Class('ProfessionMaster', NPC, {
     scale = 0.9,
     group = ns.groups.PROFESSION_TREASURES
@@ -430,6 +446,7 @@ local ProfessionMaster = Class('ProfessionMaster', NPC, {
 
 function ProfessionMaster:IsEnabled()
     if not ns.PlayerHasProfession(self.skillID) then return false end
+
     return NPC.IsEnabled(self)
 end
 
@@ -440,6 +457,7 @@ local ProfessionTreasure = Class('ProfessionTreasure', Item, {
 
 function ProfessionTreasure:IsEnabled()
     if not ns.PlayerHasProfession(self.skillID) then return false end
+
     return Item.IsEnabled(self)
 end
 
@@ -451,7 +469,6 @@ for _, profession in pairs(ns.professions) do
         local name = profession.name
         local icon = profession.icon
         local skillID = profession.skillID
-
         PM[name] = Class(name .. 'Master', ProfessionMaster, {
             icon = icon,
             skillID = skillID,
@@ -461,11 +478,11 @@ for _, profession in pairs(ns.professions) do
                     local profession = ns.getProfessionBySkillID(self.skillID)
                     local variantID = profession.variantID[ns.expansion]
                     local level = self.level
+
                     return ns.requirement.Profession(skillID, variantID, level)
                 end
             }
         })
-
         PT[name] = Class(name .. 'Treasure', ProfessionTreasure, {
             icon = icon,
             skillID = skillID,
@@ -475,6 +492,7 @@ for _, profession in pairs(ns.professions) do
                     local profession = ns.getProfessionBySkillID(self.skillID)
                     local variantID = profession.variantID[ns.expansion]
                     local level = self.level
+
                     return ns.requirement.Profession(skillID, variantID, level)
                 end
             }
@@ -499,6 +517,7 @@ end
 local Rare = Class('Rare', NPC, {scale = 1.2, group = ns.groups.RARE})
 
 function Rare.getters:icon()
+
     if self:IsCollected() then
         return 'skull_w'
     elseif not self:IsCollected(ns.reward.Reputation) then
@@ -510,14 +529,17 @@ end
 
 function Rare.getters:label()
     local label = NPC.getters.label(self)
+
     if ns:GetOpt('show_npc_id') then
         label = label .. ' (' .. ns.color.White(self.id) .. ')'
     end
+
     return label
 end
 
 function Rare:IsEnabled()
     if ns:GetOpt('hide_done_rares') and self:IsCollected() then return false end
+
     return NPC.IsEnabled(self)
 end
 
@@ -528,6 +550,7 @@ local RareElite = Class('RareElite', Rare, {
 })
 
 function RareElite.getters:icon()
+
     if self:IsCollected() then
         return 'star_skull_w'
     elseif not self:IsCollected(ns.reward.Reputation) then
@@ -544,6 +567,7 @@ local Boss = Class('Boss', Rare, {
 })
 
 function Boss.getters:icon()
+
     if self:IsCollected() then
         return 'star_skull_w'
     elseif not self:IsCollected(ns.reward.Reputation) then
@@ -555,7 +579,6 @@ end
 
 local SkyridingRace = Class('SkyridingRace', Collectible,
     {icon = 1100022, group = ns.groups.SKYRIDING_RACE})
-
 local SKYRIDING_RACE_TYPES = {
     [1] = {type = 'normal', label = L['sr_normal']},
     [2] = {type = 'advanced', label = L['sr_advanced']},
@@ -566,10 +589,13 @@ local SKYRIDING_RACE_TYPES = {
 }
 
 function SkyridingRace.CanAddRace(raceType)
+
     if raceType == 'stormRace' then
         local unlocked = select(4, GetAchievementInfo(19027))
+
         return unlocked and true or false
     end
+
     return true
 end
 
@@ -577,6 +603,7 @@ function SkyridingRace.getters:sublabel()
     local hasRaceType = false
     local note = L['sr_best_time']
     local txt = L['sr_your_best_time']
+
     for _, race in ipairs(SKYRIDING_RACE_TYPES) do
         if self[race.type] then
             local currencyID = self[race.type][1]
@@ -584,11 +611,11 @@ function SkyridingRace.getters:sublabel()
             local time = currencyID and
                              C_CurrencyInfo.GetCurrencyInfo(currencyID).quantity or
                              0
-
             txt = txt .. '\n' .. format(note, label, time / 1000)
             hasRaceType = true
         end
     end
+
     return hasRaceType and txt or nil
 end
 
@@ -598,12 +625,13 @@ function SkyridingRace.getters:note()
     local Gold = ns.color.Gold
     local note = L['sr_target_time']
     local txt = L['sr_your_target_time']
+
     for _, race in ipairs(SKYRIDING_RACE_TYPES) do
         if self[race.type] then
             local label = race.label
-
             local hasSilverTime = false
             local sTime = self[race.type][2]
+
             if sTime ~= nil and sTime ~= 0 then
                 sTime = Silver(sTime)
                 hasSilverTime = true
@@ -611,10 +639,12 @@ function SkyridingRace.getters:note()
 
             local hasGoldTime = false
             local gTime = self[race.type][3]
+
             if gTime ~= nil and gTime ~= 0 then
                 gTime = Gold(gTime)
                 hasGoldTime = true
             end
+
             if hasSilverTime and hasGoldTime then
                 if self.CanAddRace(race.type) then
                     txt = txt .. '\n' .. format(note, label, sTime, gTime)
@@ -623,7 +653,9 @@ function SkyridingRace.getters:note()
             end
         end
     end
+
     txt = txt .. '\n\n' .. L['sr_bronze']
+
     return hasRaceType and txt or nil
 end
 
@@ -634,29 +666,31 @@ local Treasure = Class('Treasure', Node, {
 })
 
 function Treasure.getters:label()
+
     for reward in self:IterateRewards() do
         if IsInstance(reward, ns.reward.Achievement) then
             return GetAchievementCriteriaInfoByID(reward.id,
                 reward.criteria[1].id) or UNKNOWN
         end
     end
+
     return UNKNOWN
 end
 
 function Treasure:IsEnabled()
+
     if ns:GetOpt('hide_done_treasures') and self:IsCollected() then
         return false
     end
+
     return Node.IsEnabled(self)
 end
 
 local Vendor = Class('Vendor', Collectible,
     {icon = 'bag', scale = 1.35, group = ns.groups.VENDOR})
-
 local EVENT_TIME_LEFT = L['time_remaining'] or 'Time Remaining:'
 local EVENT_STARTS_IN = L['starts_in'] or 'Starts In:'
 local EVENT_NEXT = L['next_time'] or 'Next:'
-
 local Interval = Class('Interval', nil, {
     format_12hrs = L['time_format_12hrs'],
     format_24hrs = L['time_format_24hrs']
@@ -664,6 +698,7 @@ local Interval = Class('Interval', nil, {
 
 local function TimezoneSuffix()
     if GetCVarBool('timeMgrUseLocalTime') then return L['local_time'] end
+
     return L['server_time']
 end
 
@@ -671,12 +706,16 @@ local function AbbrForms(globalName, fallback)
     local abbr = _G[globalName]
     if type(abbr) ~= 'string' or abbr == '' then return {fallback} end
     local singular, plural = abbr:match('|4([^:]+):([^;]*);')
+
     if singular then
         local forms = {singular}
         if plural ~= '' and plural ~= singular then forms[2] = plural end
+
         return forms
     end
+
     local cleaned = abbr:gsub('%%.', ''):gsub('^%s+', ''):gsub('%s+$', '')
+
     return {cleaned}
 end
 
@@ -686,10 +725,13 @@ local MIN_FORMS = AbbrForms('MINUTES_ABBR', 'Min')
 local SEC_FORMS = AbbrForms('SECONDS_ABBR', 'Sec')
 
 local function FormatCountdown(secs)
+
     if secs < 60 then
         if secs <= 0 then return '0' .. SEC_FORMS[1] end
+
         return SecondsToTime(secs, false, true)
     end
+
     return SecondsToTime(secs, true, true)
 end
 
@@ -701,6 +743,7 @@ local function MachineTimezoneOffset()
                        (time() % 86400)
     if offset > 43200 then offset = offset - 86400 end
     if offset < -43200 then offset = offset + 86400 end
+
     return offset
 end
 
@@ -713,10 +756,12 @@ ns.ServerClockEpoch = ServerClockEpoch
 
 local function DisplayEpoch(serverEpoch)
     if GetCVarBool('timeMgrUseLocalTime') then return serverEpoch end
+
     return ServerClockEpoch(serverEpoch)
 end
 
 ns.addon:RegisterEvent('CVAR_UPDATE', function(_, varname)
+
     if varname == 'TIMEMGRUSELOCALTIME' or varname == 'TIMEMGRUSEMILITARYTIME' then
         ns.addon:Refresh()
     end
@@ -724,7 +769,6 @@ end)
 
 function Interval:Initialize(attrs)
     if attrs then for k, v in pairs(attrs) do self[k] = v end end
-
     local region_initial = {
         [1] = self.initial.us,
         [2] = self.initial.kr,
@@ -744,7 +788,6 @@ function Interval:Next()
     if not (self.id and self.initial and self.interval) then return false end
     local CurrentTime = GetServerTime()
     local SpawnTime = self.SpawnTime
-
     local NextSpawn = SpawnTime +
                           math.ceil((CurrentTime - SpawnTime) / self.interval) *
                           self.interval
@@ -754,15 +797,18 @@ function Interval:Next()
 end
 
 function Interval:Threshold(field, cycle)
+
     if field == 'yellow' then
         return math.min(1800, (cycle or self.interval) * 0.3)
     end
+
     return math.min(600, (cycle or self.interval) * 0.1)
 end
 
 function Interval:IsSoon()
     local _, TimeLeft = self:Next()
     local threshold = self:Threshold('yellow', self.interval)
+
     return TimeLeft and threshold and TimeLeft < threshold
 end
 
@@ -786,38 +832,36 @@ function Interval:NextBoundaryChange()
     if enterYellow > now then return enterYellow end
     local enterGreen = NextSpawn - self:Threshold('green', self.interval)
     if enterGreen > now then return enterGreen end
-
     local holdEnd = NextSpawn - self.interval + 180
     if holdEnd > now then return holdEnd end
+
     return NextSpawn
 end
 
 function Interval:GetText()
-
     local TimeFormat = GetCVarBool('timeMgrUseMilitaryTime') and
                            self.format_24hrs or self.format_12hrs
-
     local NextSpawn, TimeLeft = self:Next()
-
     local SpawnsIn = FormatCountdown(TimeLeft)
-
     local color = ns.color.Orange
+
     if TimeLeft < self:Threshold('yellow', self.interval) then
         color = ns.color.Yellow
     end
+
     if TimeLeft < self:Threshold('green', self.interval) then
         color = ns.color.Green
     end
-    SpawnsIn = color(SpawnsIn)
 
+    SpawnsIn = color(SpawnsIn)
     local clockText = date(TimeFormat, DisplayEpoch(NextSpawn)) .. ' ' ..
                           TimezoneSuffix()
     local timeLine = EVENT_NEXT .. ' ' .. ns.color.Orange(clockText)
-
     local text
-    if self.text then
 
+    if self.text then
         local _, placeholders = self.text:gsub('%%s', '')
+
         if placeholders > 1 then
             text = format(self.text, EVENT_NEXT .. ' ' .. SpawnsIn, timeLine)
         else
@@ -827,12 +871,13 @@ function Interval:GetText()
     else
         text = format('%s %s\n%s', EVENT_NEXT, SpawnsIn, timeLine)
     end
+
     ns.PrepareLinks(text)
+
     return text
 end
 
 ns.Intervals = ns.Intervals or {}
-
 local scheduled = {}
 local hasScheduler = C_EventScheduler ~= nil
 local hasAreaPOI = C_AreaPoiInfo ~= nil
@@ -843,11 +888,13 @@ local function RefreshEvents()
         C_EventScheduler.HasData() and C_EventScheduler.GetScheduledEvents) then
         return
     end
+
     local now = GetServerTime()
+
     for _, ev in ipairs(C_EventScheduler.GetScheduledEvents() or {}) do
         if ev.areaPoiID and ev.endTime and ev.endTime > now then
-
             local cur = scheduled[ev.areaPoiID]
+
             if not cur or ev.endTime < cur.endTime then
                 scheduled[ev.areaPoiID] = {
                     startTime = ev.startTime,
@@ -860,6 +907,7 @@ local function RefreshEvents()
             if ev.startTime and ev.startTime > now then
                 local s = scheduled[ev.areaPoiID]
                 local windowStart = s.startTime or ev.startTime
+
                 if ev.startTime > windowStart then
                     if not s.nextStart or ev.startTime < s.nextStart then
                         s.nextStart = ev.startTime
@@ -876,9 +924,11 @@ if hasScheduler then
     frame:RegisterEvent('EVENT_SCHEDULER_UPDATE')
     frame:RegisterEvent('AREA_POIS_UPDATED')
     frame:SetScript('OnEvent', function(_, event)
+
         if event == 'PLAYER_ENTERING_WORLD' and C_EventScheduler.RequestEvents then
             C_EventScheduler.RequestEvents()
         end
+
         RefreshEvents()
     end)
 end
@@ -889,6 +939,7 @@ local function StripEscapes(text)
     text = text:gsub('|r', '')
     text = text:gsub('|n', ' ')
     text = text:gsub('|4([^:]+):[^;]*;', '%1')
+
     return text
 end
 
@@ -897,23 +948,24 @@ local function EscapePattern(s)
 end
 
 local function NumBeforeUnit(text, forms)
+
     for _, form in ipairs(forms) do
         local num = text:match('(%d+)%s*' .. EscapePattern(form))
         if num then return tonumber(num) end
     end
+
     return nil
 end
 
 local function ParseTimeLeft(text)
     if type(text) ~= 'string' then return nil end
     text = StripEscapes(text)
-
     local d = NumBeforeUnit(text, DAY_FORMS)
     local h = NumBeforeUnit(text, HOUR_FORMS)
     local m = NumBeforeUnit(text, MIN_FORMS)
     local s = NumBeforeUnit(text, SEC_FORMS)
-
     if not (d or h or m or s) then return nil end
+
     return (d or 0) * 86400 + (h or 0) * 3600 + (m or 0) * 60 + (s or 0)
 end
 
@@ -924,23 +976,25 @@ local function WidgetSecondsLeft(areaPoiID)
         C_UIWidgetManager.GetTextWithStateWidgetVisualizationInfo) then
         return nil
     end
+
     local mapID = C_EventScheduler.GetEventUiMapID(areaPoiID)
     if not mapID then return nil end
     local info = C_AreaPoiInfo.GetAreaPOIInfo(mapID, areaPoiID)
     if not (info and info.tooltipWidgetSet) then return nil end
     local widgets =
         C_UIWidgetManager.GetAllWidgetsBySetID(info.tooltipWidgetSet) or {}
+
     for _, w in ipairs(widgets) do
         local vis = C_UIWidgetManager.GetTextWithStateWidgetVisualizationInfo(
             w.widgetID)
         local secs = vis and vis.text and ParseTimeLeft(vis.text)
         if secs then return secs end
     end
+
     return nil
 end
 
 local function EventSecondsLeft(areaPoiID)
-
     if hasAreaPOI and C_AreaPoiInfo.IsAreaPOITimed and
         C_AreaPoiInfo.IsAreaPOITimed(areaPoiID) and
         C_AreaPoiInfo.GetAreaPOISecondsLeft then
@@ -950,17 +1004,19 @@ local function EventSecondsLeft(areaPoiID)
 
     local left = WidgetSecondsLeft(areaPoiID)
     if left then return left end
-
     local sched = scheduled[areaPoiID]
+
     if sched and sched.endTime then
         local left = sched.endTime - GetServerTime()
         if left > 0 then return left end
     end
+
     return nil
 end
 
 local function LiveEvent_GetDuration(areaPoiID)
     local sched = scheduled[areaPoiID]
+
     return sched and sched.duration
 end
 
@@ -974,6 +1030,7 @@ function LiveEvent:GetCycle()
     local sched = scheduled[self.areaPoiID]
     if not (sched and sched.startTime) then return nil end
     local period = ((sched.nextStart or sched.endTime) or 0) - sched.startTime
+
     return period > 0 and period or nil
 end
 
@@ -982,46 +1039,54 @@ function LiveEvent:GetDuration() return LiveEvent_GetDuration(self.areaPoiID) en
 function LiveEvent:Next()
     if not self.areaPoiID then return false end
     local now = GetServerTime()
-
     local sched = scheduled[self.areaPoiID]
+
     if sched and sched.startTime and sched.startTime > now then
         return sched.startTime, sched.startTime - now
     end
+
     local left = EventSecondsLeft(self.areaPoiID)
     if not left then return false end
+
     return now + left, left
 end
 
 function LiveEvent:IsSoon()
     local now = GetServerTime()
     local sched = scheduled[self.areaPoiID]
+
     if sched and sched.startTime and sched.startTime > now then
         local period = self:GetCycle() or sched.duration or 0
+
         return period > 0 and sched.startTime - now <
                    self:Threshold('green', period)
     end
+
     local left = EventSecondsLeft(self.areaPoiID)
     local duration = LiveEvent_GetDuration(self.areaPoiID) or 0
     if not left or duration <= 0 then return false end
-
     if left < self:Threshold('green', duration) then return true end
-
     local windowDur = sched and sched.startTime and sched.endTime and
                           (sched.endTime - sched.startTime) or 0
+
     return windowDur > 0 and left > windowDur - 300 and left <= windowDur
 end
 
 function LiveEvent:IsYellow()
     local now = GetServerTime()
     local sched = scheduled[self.areaPoiID]
+
     if sched and sched.startTime and sched.startTime > now then
         local period = self:GetCycle() or sched.duration or 0
         local nextIn = sched.startTime - now
+
         return period > 0 and nextIn < self:Threshold('yellow', period) and
                    nextIn >= self:Threshold('green', period)
     end
+
     local left = EventSecondsLeft(self.areaPoiID)
     local duration = LiveEvent_GetDuration(self.areaPoiID) or 0
+
     return
         left and duration > 0 and left < self:Threshold('yellow', duration) and
             left >= self:Threshold('green', duration)
@@ -1030,71 +1095,75 @@ end
 function LiveEvent:NextBoundaryChange()
     local now = GetServerTime()
     local sched = scheduled[self.areaPoiID]
+
     if sched and sched.startTime and sched.startTime > now then
         local period = self:GetCycle() or sched.duration or 0
+
         if period > 0 then
             local nextIn = sched.startTime - now
-
             local yellow = self:Threshold('yellow', period)
             if nextIn > yellow then return sched.startTime - yellow end
             local green = self:Threshold('green', period)
             if nextIn > green then return sched.startTime - green end
+
             return sched.startTime
         end
     end
+
     local left = EventSecondsLeft(self.areaPoiID)
     local duration = LiveEvent_GetDuration(self.areaPoiID) or 0
+
     if left and duration > 0 then
         local endTime = now + left
         local windowDur = sched and sched.startTime and sched.endTime and
                               (sched.endTime - sched.startTime) or 0
+
         if windowDur > 0 and left > windowDur - 300 and left <= windowDur then
             return endTime - (windowDur - 300)
         end
+
         local yellow = self:Threshold('yellow', duration)
         if left > yellow then return endTime - yellow end
         local green = self:Threshold('green', duration)
         if left > green then return endTime - green end
+
         return endTime
     end
+
     return nil
 end
 
 function LiveEvent:GetText()
-
     local TimeFormat = GetCVarBool('timeMgrUseMilitaryTime') and
                            self.format_24hrs or self.format_12hrs
-
     local NextSpawn, TimeLeft = self:Next()
-
     local text
+
     if NextSpawn then
         local sched = scheduled[self.areaPoiID]
         local notStarted = sched and sched.startTime and sched.startTime >
                                GetServerTime()
-
         local duration = LiveEvent_GetDuration(self.areaPoiID) or 0
-
         local yellow = self:Threshold('yellow', duration)
         local red = self:Threshold('green', duration)
-
         local period = self:GetCycle() or duration
-
         local nextTime
+
         if notStarted then
             nextTime = NextSpawn
         else
             nextTime = sched and sched.nextStart
         end
+
         local nextIn = nextTime and (nextTime - GetServerTime()) or 0
-
         local nextClock = nextTime and DisplayEpoch(nextTime)
-
         local nextColor = ns.color.Orange
+
         if period > 0 then
             if nextIn < self:Threshold('yellow', period) then
                 nextColor = ns.color.Yellow
             end
+
             if nextIn < self:Threshold('green', period) then
                 nextColor = ns.color.Green
             end
@@ -1108,7 +1177,6 @@ function LiveEvent:GetText()
                 ns.color.Orange(clockText))
         else
             local SpawnsIn = FormatCountdown(TimeLeft)
-
             local color = ns.color.Orange
             if TimeLeft < yellow then color = ns.color.Yellow end
             if TimeLeft < red then color = ns.color.Red end
@@ -1124,17 +1192,16 @@ function LiveEvent:GetText()
             end
         end
     else
-
         return nil
     end
 
     if self.text then text = format(self.text, text) end
     ns.PrepareLinks(text)
+
     return text
 end
 
 ns.Intervals.LiveEvent = LiveEvent
-
 ns.node = {
     Collectible = Collectible,
     SkyridingRace = SkyridingRace,
@@ -1152,5 +1219,4 @@ ns.node = {
     Treasure = Treasure,
     Vendor = Vendor
 }
-
 ns.Interval = Interval

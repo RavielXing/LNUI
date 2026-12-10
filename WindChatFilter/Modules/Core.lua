@@ -1,6 +1,5 @@
 local W, F, L = unpack(select(2, ...))
 local CORE = W:NewModule("Core", "AceEvent-3.0", "AceTimer-3.0")
-
 local format = format
 local ipairs = ipairs
 local pairs = pairs
@@ -8,24 +7,18 @@ local sort = sort
 local time = time
 local tinsert = tinsert
 local wipe = wipe
-
 local ChatFrameUtil_AddMessageEventFilter = ChatFrameUtil.AddMessageEventFilter
 local IsGuildMember = IsGuildMember
 local IsInInstance = IsInInstance
-
 local C_BattleNet_GetAccountInfoByGUID = C_BattleNet.GetAccountInfoByGUID
 local C_FriendList_IsFriend = C_FriendList.IsFriend
 local C_Timer_After = C_Timer.After
-
 local blackList = {}
 local priorityOfBlackList = {}
-
 local whiteList = {}
 local priorityOfWhiteList = {}
-
 local ruleParsers = {}
 local ruleParserOrder = {}
-
 local eventToChannel = {
 	["CHAT_MSG_SYSTEM"] = "System",
 	["CHAT_MSG_AFK"] = "DND",
@@ -53,7 +46,6 @@ local eventToChannel = {
 	["CHAT_MSG_RAID_BOSS_EMOTE"] = "Boss",
 	["CHAT_MSG_RAID_BOSS_WHISPER"] = "Boss",
 }
-
 local handleCache = {}
 local friendCache = {}
 
@@ -62,10 +54,12 @@ local function result(blocked, guid, channel)
 		blocked = blocked,
 		time = time(),
 	}
+
 	return blocked
 end
 
 local function isExcluded(guid)
+
 	if not W.global.advanced.includeMyself then
 		if guid == W.myGUID then
 			return true
@@ -92,6 +86,7 @@ local function isExcluded(guid)
 end
 
 local function messageHandler(_, event, msg, sender, _, _, _, _, _, _, channelName, _, _, guid)
+
 	if not event then
 		return false
 	end
@@ -110,13 +105,14 @@ local function messageHandler(_, event, msg, sender, _, _, _, _, _, _, channelNa
 	end
 
 	local channel = eventToChannel[event]
+
 	if not channel then
 		return false
 	end
 
 	channel = channel == "Channel" and channelName or channel
-
 	local cache = handleCache[guid .. "_" .. channel]
+
 	if cache and cache.time + 1 > time() then
 		return cache.blocked
 	else
@@ -136,6 +132,7 @@ local function messageHandler(_, event, msg, sender, _, _, _, _, _, _, channelNa
 
 	for _, name in ipairs(priorityOfWhiteList) do
 		local filter = whiteList[name]
+
 		if filter and filter.func and filter.func(data) then
 			return result(false, guid, channel)
 		end
@@ -143,8 +140,10 @@ local function messageHandler(_, event, msg, sender, _, _, _, _, _, _, channelNa
 
 	for _, name in ipairs(priorityOfBlackList) do
 		local filter = blackList[name]
+
 		if filter and filter.func and filter.func(data) then
 			CORE:Log("debug", format("filter:%s:block sender=[%s] msg=[%s]", name, sender, msg))
+
 			return result(true, guid, channel)
 		end
 	end
@@ -162,6 +161,7 @@ function CORE:GetChatFilterResult(sender, guid)
 
 	for _, name in ipairs(priorityOfWhiteList) do
 		local filter = whiteList[name]
+
 		if filter and filter.func and filter.func(data) then
 			return false
 		end
@@ -169,6 +169,7 @@ function CORE:GetChatFilterResult(sender, guid)
 
 	for _, name in ipairs(priorityOfBlackList) do
 		local filter = blackList[name]
+
 		if filter and filter.func and filter.func(data) then
 			return true, name
 		end
@@ -179,6 +180,7 @@ end
 
 local function getPriorityForList(list)
 	local cache = {}
+
 	for name, filter in pairs(list) do
 		tinsert(cache, {
 			priority = filter.priority or -99999,
@@ -191,6 +193,7 @@ local function getPriorityForList(list)
 	end)
 
 	local r = {}
+
 	for i, v in ipairs(cache) do
 		r[i] = v.name
 	end
@@ -230,7 +233,6 @@ end
 
 function CORE:RebuildRules()
 	local rules = W.db.rules
-
 	wipe(blackList)
 	wipe(priorityOfBlackList)
 	wipe(whiteList)
@@ -242,6 +244,7 @@ function CORE:RebuildRules()
 
 			for _, index in ipairs(ruleParserOrder) do
 				local func = ruleParsers[index](rule)
+
 				if func then
 					tinsert(functionList, func)
 				end
@@ -251,11 +254,13 @@ function CORE:RebuildRules()
 				self:RegisterBlackList(rule.name, {
 					priority = rule.priority,
 					func = function(data)
+
 						for _, func in ipairs(functionList) do
 							if not func(data) then
 								return false
 							end
 						end
+
 						return true
 					end,
 				})
@@ -270,11 +275,13 @@ function CORE:RebuildRules()
 				priority = rule.priority,
 				functionList = functionList,
 				func = function(data)
+
 					for _, func in ipairs(functionList) do
 						if not func(data) then
 							return false
 						end
 					end
+
 					return true
 				end,
 			}
@@ -292,8 +299,8 @@ function CORE:MapChanging()
 	local now = time()
 	self.mapChanging = true
 	self.mapChangingTime = time()
-
 	C_Timer_After(3, function()
+
 		if self.mapChangingTime == now then
 			self.mapChanging = false
 		end
@@ -302,6 +309,7 @@ end
 
 function CORE:CleanupCache()
 	local now = time()
+
 	for k, v in pairs(handleCache) do
 		if v.time + 10 < now then
 			handleCache[k] = nil
@@ -319,7 +327,6 @@ function CORE:OnInitialize()
 	self:RebuildRules()
 	self:RegisterEvent("CHAT_MSG_CHANNEL_NOTICE", "MapChanging")
 	self:RegisterEvent("PLAYER_ENTERING_WORLD", "MapChanging")
-
 	self.cleanupCacheTimer = self:ScheduleRepeatingTimer("CleanupCache", 10)
 
 	for channel, _ in pairs(eventToChannel) do
@@ -331,7 +338,6 @@ end
 
 function CORE:ProfileUpdate()
 	self.db = W.db.core
-
 	self:RebuildRules()
 
 	if self.db.enable then
@@ -341,22 +347,28 @@ end
 
 function CORE:GetRunningFilterStatus()
 	F.Print("--- BlackList ---------")
+
 	for _, name in ipairs(priorityOfBlackList) do
 		local filter = blackList[name]
 		F.Print(format("Priority: %s Name: %s", filter.priority, name))
 	end
+
 	F.Print("--- WhiteList ---------")
+
 	for _, name in ipairs(priorityOfWhiteList) do
 		local filter = whiteList[name]
 		F.Print(format("Priority: %s Name: %s", filter.priority, name))
 	end
+
 	F.Print("-------------------------")
 end
 
 function CORE:TestWithAllFilters(data)
 	F.Print("--------------------------")
+
 	for _, name in ipairs(priorityOfWhiteList) do
 		local filter = whiteList[name]
+
 		if filter and filter.func and filter.func(data) then
 			F.Print("WhiteList(" .. name .. "): OK")
 		else
@@ -366,12 +378,15 @@ function CORE:TestWithAllFilters(data)
 
 	for _, name in ipairs(priorityOfBlackList) do
 		local filter = blackList[name]
+
 		if filter and filter.func and filter.func(data) then
 			F.Print("BlackList(" .. name .. "): OK")
 		else
 			F.Print("BlackList(" .. name .. "): FAILED")
 		end
 	end
+
 	F.Print("-------------------------")
+
 	return false
 end

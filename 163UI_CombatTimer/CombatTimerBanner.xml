@@ -1,4 +1,5 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
+    <!-- lnui：动画全部改到 163UI_CombatTimer.lua 中用 Lua 构建（参考 NDui 进出战斗动画节奏），XML 只负责静态布局与外观 -->
     <Frame name="CombatTimerEnterBanner" parent="UIParent" hidden="true" alpha="0.8">
    		<Size x="128" y="128"/>
    		<Anchors>
@@ -27,7 +28,7 @@
    				</Texture>
    			</Layer>
    			<Layer level="BORDER">
-   				<Texture parentKey="BG1" hidden="false" alpha="0" alphaMode="BLEND" atlas="bonusobjectives-title-bg" useAtlasSize="true">
+   				<Texture parentKey="BG1" hidden="false" alpha="1" alphaMode="BLEND" atlas="bonusobjectives-title-bg" useAtlasSize="true">
    					<Anchors>
    						<Anchor point="CENTER"/>
    					</Anchors>
@@ -41,7 +42,7 @@
    				</Texture>
    			</Layer>
    			<Layer level="ARTWORK">
-   				<FontString parentKey="Title" inherits="QuestFont_Super_Huge" alpha="0">
+   				<FontString parentKey="Title" inherits="QuestFont_Super_Huge" alpha="1">
    					<Anchors>
    						<Anchor point="CENTER" relativeKey="$parent.BG1" x="0" y="16"/>
    					</Anchors>
@@ -52,19 +53,19 @@
    					</Anchors>
    					<Color r="1" g="1" b="1"/>
    				</FontString>
-   				<FontString parentKey="BonusLabel" inherits="GameFontHighlightLarge" alpha="0">
+   				<FontString parentKey="BonusLabel" inherits="GameFontHighlightLarge" alpha="1">
    					<Anchors>
    						<Anchor point="TOP" relativeKey="$parent.Title" relativePoint="BOTTOM" x="0" y="-7"/>
    					</Anchors>
    				</FontString>
-				<Texture parentKey="LeftFaction" hidden="false" alpha="0" alphaMode="BLEND">
+   				<Texture parentKey="LeftFaction" hidden="false" alpha="1" alphaMode="BLEND">
    					<Anchors>
    						<Anchor point="RIGHT" relativeKey="$parent.Title" relativePoint="LEFT" x="-20"/>
    						<Anchor point="TOP" y="-30"/>
    						<Anchor point="BOTTOM" y="40"/>
    					</Anchors>
    				</Texture>
-				<Texture parentKey="RightFaction" hidden="false" alpha="0" alphaMode="BLEND">
+   				<Texture parentKey="RightFaction" hidden="false" alpha="1" alphaMode="BLEND">
    					<Anchors>
    						<Anchor point="LEFT" relativeKey="$parent.Title" relativePoint="RIGHT" x="20"/>
    						<Anchor point="TOP" y="-30"/>
@@ -73,49 +74,6 @@
    				</Texture>
    			</Layer>
    		</Layers>
-   		<Animations>
-   			<AnimationGroup parentKey="Anim" setToFinalAlpha="true">
-   				<Scale childKey="BG1" duration="0.116" order="1" fromScaleX="0.001" fromScaleY="1" toScaleX="1" toScaleY="1"/>
-   				<Alpha childKey="BG1" duration="0" order="1" fromAlpha="0" toAlpha="1"/>
-   				<Scale childKey="BG2" duration="0.116" order="1" fromScaleX="0.001" fromScaleY="1" toScaleX="1" toScaleY="1"/>
-   				<Alpha childKey="BG2" duration="0.116" order="1" fromAlpha="0" toAlpha="1"/>
-   				<Alpha childKey="BG2" startDelay="0.116" smoothing="IN" duration="0.116" order="1" fromAlpha="1" toAlpha="0"/>
-   				<Alpha childKey="Title" duration="0.116" order="1" fromAlpha="0" toAlpha="1"/>
-   				<Alpha childKey="BonusLabel" duration="0.116" order="1" fromAlpha="0" toAlpha="1"/>
-   				<Alpha childKey="TitleFlash" duration="0.116" order="1" fromAlpha="0" toAlpha="1"/>
-   				<Alpha childKey="TitleFlash" startDelay="0.116" smoothing="IN" duration="0.116" order="1" fromAlpha="1" toAlpha="0"/>
-   				<Alpha childKey="Icon" duration="0.116" order="1" fromAlpha="0" toAlpha="1"/>
-   				<Scale childKey="Icon" smoothing="IN" duration="0.116" order="1" fromScaleX="1.4" fromScaleY="1.4" toScaleX="1" toScaleY="1"/>
-   				<Alpha childKey="Icon2" duration="0.116" order="1" fromAlpha="0" toAlpha="1"/>
-   				<Alpha childKey="Icon2" startDelay="0.116" smoothing="IN" duration="0.116" order="1" fromAlpha="1" toAlpha="0"/>
-   				<Scale childKey="Icon2" smoothing="IN" duration="0.116" order="1" fromScaleX="1.4" fromScaleY="1.4" toScaleX="1" toScaleY="1"/>
-   				<Alpha childKey="Icon3" duration="0.116" order="1" fromAlpha="0" toAlpha="0.35"/>
-   				<Alpha childKey="Icon3" startDelay="0.116" smoothing="IN" duration="0.116" order="1" fromAlpha="0.35" toAlpha="0"/>
-   				<Scale childKey="Icon3" smoothing="IN" duration="0.116" order="1" fromScaleX="1.8" fromScaleY="1.8" toScaleX="1" toScaleY="1"/>
-   				<Alpha parentKey="BG1Alpha" childKey="BG1" startDelay="0.701" smoothing="IN" duration="0.230" order="1" fromAlpha="1" toAlpha="0"/>
-   				<Alpha parentKey="TitleAlpha" childKey="Title" startDelay="0.701" smoothing="IN" duration="0.230" order="1" fromAlpha="1" toAlpha="0"/>
-   				<Alpha parentKey="BLAlpha" childKey="BonusLabel" startDelay="0.701" smoothing="IN" duration="0.230" order="1" fromAlpha="1" toAlpha="0"/>
-   				<Alpha parentKey="IconAlpha" childKey="Icon" startDelay="0.701" smoothing="IN" duration="0.230" order="1" fromAlpha="1" toAlpha="0"/>
-   				<Scale parentKey="BG1Scale" childKey="BG1" startDelay="0.701" smoothing="IN" duration="0.230" order="1" fromScaleX="1" fromScaleY="1" toScaleX="0.55" toScaleY="0.55"/>
-   				<Scale parentKey="TitleScale" childKey="Title" startDelay="0.701" smoothing="IN" duration="0.230" order="1" fromScaleX="1" fromScaleY="1" toScaleX="0.55" toScaleY="0.55"/>
-   				<Scale parentKey="BLScale" childKey="BonusLabel" startDelay="0.701" smoothing="IN" duration="0.230" order="1" fromScaleX="1" fromScaleY="1" toScaleX="0.55" toScaleY="0.55"/>
-   				<Scale parentKey="IconScale" childKey="Icon" startDelay="0.701" smoothing="IN" duration="0.230" order="1" fromScaleX="1" fromScaleY="1" toScaleX="0.55" toScaleY="0.55"/>
-   				<Translation parentKey="BG1Translation" childKey="BG1" startDelay="0.701" smoothing="IN" duration="0.230" order="1" offsetX="269.1" offsetY="-84.7"/>
-   				<Translation parentKey="TitleTranslation" childKey="Title" startDelay="0.701" smoothing="IN" duration="0.230" order="1" offsetX="269.1" offsetY="-84.7"/>
-   				<Translation parentKey="BonusLabelTranslation" childKey="BonusLabel" startDelay="0.701" smoothing="IN" duration="0.230" order="1" offsetX="269.1" offsetY="-84.7"/>
-   				<Translation parentKey="IconTranslation" childKey="Icon" startDelay="0.701" smoothing="IN" duration="0.230" order="1" offsetX="269.1" offsetY="-84.7"/>
-   				<Alpha childKey="LeftFaction" duration="0.116" order="1" fromAlpha="0" toAlpha="1"/>
-   				<Scale childKey="LeftFaction" smoothing="IN" duration="0.116" order="1" fromScaleX="1.4" fromScaleY="1.4" toScaleX="1" toScaleY="1"/>
-   				<Alpha parentKey="LeftFactionAlpha" childKey="LeftFaction" startDelay="0.701" smoothing="IN" duration="0.230" order="1" fromAlpha="1" toAlpha="0"/>
-   				<Scale parentKey="LeftFactionScale" childKey="LeftFaction" startDelay="0.701" smoothing="IN" duration="0.230" order="1" fromScaleX="1" fromScaleY="1" toScaleX="0.55" toScaleY="0.55"/>
-   				<Translation parentKey="LeftFactionTranslation" childKey="LeftFaction" startDelay="0.701" smoothing="IN" duration="0.230" order="1" offsetX="269.1" offsetY="-84.7"/>
-   				<Alpha childKey="RightFaction" duration="0.116" order="1" fromAlpha="0" toAlpha="1"/>
-   				<Scale childKey="RightFaction" smoothing="IN" duration="0.116" order="1" fromScaleX="1.4" fromScaleY="1.4" toScaleX="1" toScaleY="1"/>
-   				<Alpha parentKey="RightFactionAlpha" childKey="RightFaction" startDelay="0.701" smoothing="IN" duration="0.230" order="1" fromAlpha="1" toAlpha="0"/>
-   				<Scale parentKey="RightFactionScale" childKey="RightFaction" startDelay="0.701" smoothing="IN" duration="0.230" order="1" fromScaleX="1" fromScaleY="1" toScaleX="0.55" toScaleY="0.55"/>
-   				<Translation parentKey="RightFactionTranslation" childKey="RightFaction" startDelay="0.701" smoothing="IN" duration="0.230" order="1" offsetX="269.1" offsetY="-84.7"/>
-   			</AnimationGroup>
-   		</Animations>
    	</Frame>
 
     <Frame name="CombatTimerLeaveBanner" parent="UIParent" hidden="true" alpha="0.75">
@@ -125,7 +83,7 @@
    		</Anchors>
    		<Layers>
    			<Layer level="BORDER">
-   				<Texture parentKey="BG1" hidden="false" alpha="0" alphaMode="BLEND" atlas="bonusobjectives-title-bg" useAtlasSize="true">
+   				<Texture parentKey="BG1" hidden="false" alpha="1" alphaMode="BLEND" atlas="bonusobjectives-title-bg" useAtlasSize="true">
    					<Anchors><Anchor point="CENTER"/></Anchors>
    				</Texture>
    			</Layer>
@@ -135,7 +93,7 @@
    				</Texture>
    			</Layer>
    			<Layer level="ARTWORK">
-   				<FontString parentKey="Title" inherits="QuestFont_Super_Huge" alpha="0">
+   				<FontString parentKey="Title" inherits="QuestFont_Super_Huge" alpha="1">
    					<Anchors>
    						<Anchor point="CENTER" relativeKey="$parent.BG1" x="0" y="4"/>
    					</Anchors>
@@ -146,14 +104,14 @@
    					</Anchors>
    					<Color r="1" g="1" b="1"/>
    				</FontString>
-				<Texture parentKey="LeftFaction" hidden="false" alpha="0" alphaMode="BLEND">
+   				<Texture parentKey="LeftFaction" hidden="false" alpha="1" alphaMode="BLEND">
    					<Anchors>
    						<Anchor point="RIGHT" relativeKey="$parent.Title" relativePoint="LEFT" x="-20"/>
    						<Anchor point="TOP" y="-30"/>
    						<Anchor point="BOTTOM" y="40"/>
    					</Anchors>
    				</Texture>
-				<Texture parentKey="RightFaction" hidden="false" alpha="0" alphaMode="BLEND">
+   				<Texture parentKey="RightFaction" hidden="false" alpha="1" alphaMode="BLEND">
    					<Anchors>
    						<Anchor point="LEFT" relativeKey="$parent.Title" relativePoint="RIGHT" x="20"/>
    						<Anchor point="TOP" y="-30"/>
@@ -162,33 +120,5 @@
    				</Texture>
    			</Layer>
    		</Layers>
-   		<Animations>
-   			<AnimationGroup parentKey="Anim" setToFinalAlpha="true">
-   				<Scale childKey="BG1" duration="0.116" order="1" fromScaleX="0.001" fromScaleY="1" toScaleX="1" toScaleY="1"/>
-   				<Alpha childKey="BG1" duration="0" order="1" fromAlpha="0" toAlpha="1"/>
-   				<Scale childKey="BG2" duration="0.116" order="1" fromScaleX="0.001" fromScaleY="1" toScaleX="1" toScaleY="1"/>
-   				<Alpha childKey="BG2" duration="0.116" order="1" fromAlpha="0" toAlpha="1"/>
-   				<Alpha childKey="BG2" startDelay="0.116" smoothing="IN" duration="0.116" order="1" fromAlpha="1" toAlpha="0"/>
-   				<Alpha childKey="Title" duration="0.116" order="1" fromAlpha="0" toAlpha="1"/>
-   				<Alpha childKey="TitleFlash" duration="0.116" order="1" fromAlpha="0" toAlpha="1"/>
-   				<Alpha childKey="TitleFlash" startDelay="0.116" smoothing="IN" duration="0.116" order="1" fromAlpha="1" toAlpha="0"/>
-   				<Alpha parentKey="BG1Alpha" childKey="BG1" startDelay="0.701" smoothing="IN" duration="0.230" order="1" fromAlpha="1" toAlpha="0"/>
-   				<Alpha parentKey="TitleAlpha" childKey="Title" startDelay="0.701" smoothing="IN" duration="0.230" order="1" fromAlpha="1" toAlpha="0"/>
-                <Scale parentKey="BG1Scale" childKey="BG1" startDelay="0.701" smoothing="IN" duration="0.230" order="1" fromScaleX="1" fromScaleY="1" toScaleX="0.55" toScaleY="0.55"/>
-                <Scale parentKey="TitleScale" childKey="Title" startDelay="0.701" smoothing="IN" duration="0.230" order="1" fromScaleX="1" fromScaleY="1" toScaleX="0.55" toScaleY="0.55"/>
-                <Translation parentKey="BG1Translation" childKey="BG1" startDelay="0.701" smoothing="IN" duration="0.230" order="1" offsetX="269.1" offsetY="-84.7"/>
-                <Translation parentKey="TitleTranslation" childKey="Title" startDelay="0.701" smoothing="IN" duration="0.230" order="1" offsetX="269.1" offsetY="-84.7"/>
-   				<Alpha childKey="LeftFaction" duration="0.116" order="1" fromAlpha="0" toAlpha="1"/>
-   				<Scale childKey="LeftFaction" smoothing="IN" duration="0.116" order="1" fromScaleX="1.4" fromScaleY="1.4" toScaleX="1" toScaleY="1"/>
-   				<Alpha parentKey="LeftFactionAlpha" childKey="LeftFaction" startDelay="0.701" smoothing="IN" duration="0.230" order="1" fromAlpha="1" toAlpha="0"/>
-   				<Scale parentKey="LeftFactionScale" childKey="LeftFaction" startDelay="0.701" smoothing="IN" duration="0.230" order="1" fromScaleX="1" fromScaleY="1" toScaleX="0.55" toScaleY="0.55"/>
-   				<Translation parentKey="LeftFactionTranslation" childKey="LeftFaction" startDelay="0.701" smoothing="IN" duration="0.230" order="1" offsetX="269.1" offsetY="-84.7"/>
-   				<Alpha childKey="RightFaction" duration="0.116" order="1" fromAlpha="0" toAlpha="1"/>
-   				<Scale childKey="RightFaction" smoothing="IN" duration="0.116" order="1" fromScaleX="1.4" fromScaleY="1.4" toScaleX="1" toScaleY="1"/>
-   				<Alpha parentKey="RightFactionAlpha" childKey="RightFaction" startDelay="0.701" smoothing="IN" duration="0.230" order="1" fromAlpha="1" toAlpha="0"/>
-   				<Scale parentKey="RightFactionScale" childKey="RightFaction" startDelay="0.701" smoothing="IN" duration="0.230" order="1" fromScaleX="1" fromScaleY="1" toScaleX="0.55" toScaleY="0.55"/>
-   				<Translation parentKey="RightFactionTranslation" childKey="RightFaction" startDelay="0.701" smoothing="IN" duration="0.230" order="1" offsetX="269.1" offsetY="-84.7"/>
-   			</AnimationGroup>
-   		</Animations>
    	</Frame>
 </Ui>

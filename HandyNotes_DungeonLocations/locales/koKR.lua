@@ -1,6 +1,5 @@
 local L = LibStub("AceLocale-3.0"):NewLocale("HandyNotes_DungeonLocations", "koKR")
 if not L then return end
-
 L["Show on Zone"] = "존에 표시"
 L["Show icons on zone map"] = "영역 카드의 기호를 보여줍니다"
 L["Allow left click to open journal to dungeon or raid"] = "던전이나 공격대 도감을 열도록 왼쪽 클릭 허용"

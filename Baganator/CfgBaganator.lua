@@ -5,7 +5,6 @@ U1RegisterAddon("Baganator", {
     icon = [[Interface\AddOns\Baganator\Assets\logo]],
     desc = LOCALE_zhCN and "一款新的背包增强插件。" or "一款新的背包增強插件。",
     pics = 1,
-
     {
         text = LOCALE_zhCN and "配置选项" or "配置選項",
         callback = function(cfg, v, loading)
@@ -13,7 +12,6 @@ U1RegisterAddon("Baganator", {
         end
     }
 });
-
 U1RegisterAddon("Syndicator", {
     parent = "Baganator",
     title = LOCALE_zhCN and "背包物品同步" or "背包物品同步",

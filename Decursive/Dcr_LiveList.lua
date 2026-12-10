@@ -1,14 +1,13 @@
-
 local addonName, T = ...;
 
 if not T._FatalError then
-
 StaticPopupDialogs["DECURSIVE_ERROR_FRAME"] = {
     text = "|cFFFF0000Decursive Error:|r\n%s",
     button1 = "OK",
     OnAccept = function()
         return false;
     end,
+
     timeout = 0,
     whileDead = 1,
     hideOnEscape = 1,
@@ -21,37 +20,33 @@ end
 if not T._LoadedFiles or not T._LoadedFiles["Dcr_DebuffsFrame.xml"] or not T._LoadedFiles["Dcr_DebuffsFrame.lua"] then
     if not DecursiveInstallCorrupted then T._FatalError("Decursive installation is corrupted! (Dcr_DebuffsFrame.xml or Dcr_DebuffsFrame.lua not loaded)"); end;
     DecursiveInstallCorrupted = true;
+
     return;
 end
+
 T._LoadedFiles["Dcr_LiveList.lua"] = false;
-
 local D   = T.Dcr;
-
 local L     = D.L;
 local LC    = D.LC;
 local DC    = T._C;
-
 D.LiveList = {};
 local LiveList = D.LiveList;
-
 LiveList.prototype = {};
 LiveList.metatable ={ __index = LiveList.prototype };
 
 function LiveList:new(...)
     local instance = setmetatable({}, self.metatable);
     instance:init(...);
+
     return instance;
 end
 
 local MicroUnitF = D.MicroUnitF;
-
 LiveList.ExistingPerID      = {};
 LiveList.Number             = 0;
 LiveList.NumberShown        = 0;
 D.ForLLDebuffedUnitsNum     = 0;
-
 local Debuff, Debuffs, IsCharmed, MF, i, Index, RangeStatus;
-
 local pairs             = _G.pairs;
 local ipairs            = _G.ipairs;
 local next              = _G.next;
@@ -68,6 +63,7 @@ local str_upper         = _G.string.upper;
 local GetRaidTargetIndex= _G.GetRaidTargetIndex;
 local t_wipe            = _G.table.wipe;
 local canaccessvalue    = _G.canaccessvalue or function(_) return true; end
+
 local function cancompare(a,b)
     return canaccessvalue(a) and canaccessvalue(b);
  end
@@ -83,31 +79,25 @@ function LiveList:Create()
     end
 
     self.ExistingPerID[self.Number + 1] = self:new(DcrLiveList, self.Number + 1);
-
     self.Number = self.Number + 1;
 
     return self.ExistingPerID[self.Number];
-
 end
 
 function LiveList:PreCreate()
+
     if D.Status.Combat or self.Number >= D.profile.Amount_Of_Afflicted then
         return;
     end
 
     D:Debug("(LiveList) Precreating LL item");
-
     self.ExistingPerID[self.Number + 1] = self:new(DcrLiveList, self.Number + 1);
-
     self.Number = self.Number + 1;
     D:Debug("done");
-
     LiveList:PreCreate();
-
 end
 
 function LiveList:DisplayItem (ID, UnitID, Debuff)
-
     local LVItem = false;
 
     if ID > self.Number + 1 then
@@ -131,16 +121,14 @@ function LiveList:DisplayItem (ID, UnitID, Debuff)
     LVItem:SetDebuff(UnitID, Debuff, nil);
 
     if not LVItem.IsShown then
-
         LVItem.Frame:Show();
-
         self.NumberShown = self.NumberShown + 1;
         LVItem.IsShown = true;
     end
-
 end
 
 function LiveList:RestAllPosition ()
+
     for _, LVitem in ipairs(self.ExistingPerID) do
         LVitem.Frame:ClearAllPoints();
         LVitem.Frame:SetPoint(LVitem:GiveAnchor());
@@ -148,7 +136,6 @@ function LiveList:RestAllPosition ()
 end
 
 function LiveList.prototype:GiveAnchor()
-
     local ItemHeight = self.Frame:GetHeight();
 
     if self.ID == 1 then
@@ -164,17 +151,13 @@ function LiveList.prototype:GiveAnchor()
             return "TOPLEFT", LiveList.ExistingPerID[self.ID - 1].Frame, "BOTTOMLEFT", 0, -1;
         end
     end
-
 end
 
 function LiveList.prototype:init(Container,ID)
-
     D:Debug("(LiveList) Initializing LiveList object '%s'", ID);
-
     self.ID                 = ID;
     self.IsShown            = false;
     self.Parent             = Container;
-
     self.UnitID             = false;
     self.UnitName           = false;
     self.RaidTargetIndex    = false;
@@ -182,45 +165,28 @@ function LiveList.prototype:init(Container,ID)
     self.PrevUnitID         = false;
     self.PrevRaidTargetIndex= false;
     self.UnitClass          = false;
-
     self.Debuff             = {};
-
     self.PrevDebuffIndex    = false;
     self.PrevDebuffName     = false;
     self.PrevDebuffTypeName    = false;
     self.PrevDebuffApplicaton  = false;
     self.PrevDebuffTexture  = false;
-
     self.IsCharmed          = false;
     self.PrevIsCharmed      = false;
-
     self.Alpha              = false;
-
     self.Frame = CreateFrame ("Button", "DcrLiveListItem"..ID, self.Parent, "DcrLVItemTemplate");
-
     self.Frame:SetFrameStrata("LOW");
     self.Frame:RegisterForClicks("AnyDown");
-
     self.Frame:SetPoint(self:GiveAnchor());
-
     self.BackGroundTexture = self.Frame:CreateTexture("DcrLiveListItem"..ID.."BackTexture", "BACKGROUND", "DcrLVBackgroundTemplate");
-
     self.IconTexture = self.Frame:CreateTexture("DcrLiveListItem"..ID.."Icon", "ARTWORK", "DcrLVIconTemplate");
-
     self.DebuffAppsFontString = self.Frame:CreateFontString("DcrLiveListItem"..ID.."Count", "OVERLAY", "DcrLLAfflictionCountFont");
-
     self.UnitNameFontString = self.Frame:CreateFontString("DcrLiveListItem"..ID.."UnitName", "OVERLAY", "DcrLLUnitNameFont");
-
     self.UnitIDFontString = self.Frame:CreateFontString("DcrLiveListItem"..ID.."UnitID", "OVERLAY", "DcrLLUnitIDFont");
-
     self.DebuffTypeFontString = self.Frame:CreateFontString("DcrLiveListItem"..ID.."Type", "OVERLAY", "DcrLLDebuffTypeFont");
-
     self.RaidIconTexture = self.Frame:CreateTexture("DcrLiveListItem"..ID.."RaidIcon", "ARTWORK", "DcrLVRaidIconTemplate");
-
     self.DebuffNameFontString = self.Frame:CreateFontString("DcrLiveListItem"..ID.."Name", "OVERLAY", "DcrLLDebuffNameFont");
-
     self.Frame.Object = self;
-
 end
 
 function LiveList.prototype:SetDebuff(UnitID, Debuff, IsCharmed)
@@ -248,22 +214,25 @@ function LiveList.prototype:SetDebuff(UnitID, Debuff, IsCharmed)
     if not cancompare(self.PrevDebuffApplicaton, Debuff.Applications) or self.PrevDebuffApplicaton ~= Debuff.Applications then
         self.PrevDebuffApplicaton = Debuff.Applications
         local appDisplayString
+
         if Debuff.secretMode then
             appDisplayString = Debuff.auraInstanceID and (not D:AurasRestricted()) and C_UnitAuras.GetAuraApplicationDisplayCount(UnitID, Debuff.auraInstanceID, 1) or ""
         else
             appDisplayString = Debuff.Applications > 1 and Debuff.Applications or ""
         end
+
         self.DebuffAppsFontString:SetText(appDisplayString)
     end
 
     if not cancompare(self.PrevUnitName, self.UnitName) or self.PrevUnitName ~= self.UnitName then
         self.UnitClass = D:SafeUnitClass2(UnitID)
         self.UnitNameFontString:SetText(self.UnitName);
+
         if self.UnitClass then
             self.UnitNameFontString:SetTextColor(unpack(DC.ClassesColors[self.UnitClass]));
         end
-        self.PrevUnitName =  self.UnitName;
 
+        self.PrevUnitName =  self.UnitName;
     end
 
     if self.PrevUnitID ~= UnitID then
@@ -273,10 +242,10 @@ function LiveList.prototype:SetDebuff(UnitID, Debuff, IsCharmed)
 
         if not Debuff.secretMode and Debuff.Type then
             self.DebuffTypeFontString:SetText(D:ColorText(L[str_upper(Debuff.TypeName)], D.profile.TypeColors[Debuff.Type] ));
-
         else
             self.DebuffTypeFontString:SetText(Debuff.TypeName);
         end
+
         self.PrevDebuffTypeName = Debuff.TypeName;
 
     if not cancompare(self.PrevDebuffName, Debuff.Name) or self.PrevDebuffName ~= Debuff.Name then
@@ -285,18 +254,18 @@ function LiveList.prototype:SetDebuff(UnitID, Debuff, IsCharmed)
         if Debuff.s_color then
             self.DebuffNameFontString:SetTextColor(Debuff.s_color.r or 1, Debuff.s_color.g or 1, Debuff.s_color.b or 1, Debuff.s_color.a or 1);
         end
+
         self.PrevDebuffName = Debuff.Name;
     end
-
 end
 
 function LiveList:GetDebuff(UnitID)
-
     if D:AurasRestricted() then return false end
 
     if (UnitID == "target" or UnitID == "mouseover") and (not UnitIsFriend(UnitID, "player") or not UnitExists(UnitID)) then
         if D.ManagedDebuffUnitCache[UnitID] and D.ManagedDebuffUnitCache[UnitID][1] then
             t_wipe(D.ManagedDebuffUnitCache[UnitID]);
+
             if D.UnitDebuffed[UnitID] then
                 D.ForLLDebuffedUnitsNum = D.ForLLDebuffedUnitsNum - 1;
                 D.UnitDebuffed[UnitID] = false;
@@ -307,11 +276,10 @@ function LiveList:GetDebuff(UnitID)
     end
 
     if not D.profile.ShowDebuffsFrame or not MicroUnitF.UnitToMUF[UnitID] or UnitID == "mouseover" or UnitID == "target" then
-
         Debuffs, IsCharmed = D:UnitCurableDebuffs(UnitID);
-
     else
         MF = MicroUnitF.UnitToMUF[UnitID];
+
         if MF then
             Debuffs = MF.Debuffs;
         end
@@ -321,7 +289,6 @@ function LiveList:GetDebuff(UnitID)
 end
 
 function LiveList:DelayedGetDebuff(UnitID, o_auraUpdateInfo)
-
     if D:AurasRestricted() then return end
 
     if not D:DelayedCallExixts("Dcr_GetDebuff"..UnitID) then
@@ -334,6 +301,7 @@ end
 local IndexOffset = 0;
 local DebuffedUnitsNumber = 0;
 local _;
+
 function LiveList:Update_Display()
 
     if not D.DcrFullyInitialized  then
@@ -341,7 +309,6 @@ function LiveList:Update_Display()
     end
 
     self:PreCreate();
-
     Index = 0;
 
     if D.profile.ShowDebuffsFrame and D.profile.LV_OnlyInRange then
@@ -366,6 +333,7 @@ function LiveList:Update_Display()
     end
 
     local mouseoverGUID = UnitGUID("mouseover")
+
     if not D.Status.MouseOveringMUF and D.UnitDebuffed["mouseover"] and canaccessvalue(mouseoverGUID) and mouseoverGUID and not D.Status.Unit_Array_GUIDToUnit[mouseoverGUID] and self:GetDebuff("mouseover") then
         Index = Index + 1;
         self:DisplayItem(Index, "mouseover");
@@ -388,9 +356,7 @@ function LiveList:Update_Display()
 
     if DebuffedUnitsNumber > 0 and Index < D.profile.Amount_Of_Afflicted then
         for _, UnitID in ipairs(D.Status.Unit_Array) do
-
             if D.UnitDebuffed[UnitID] and UnitExists(UnitID) then
-
                 if not D.profile.LV_OnlyInRange then
                     Index = Index + 1;
                     self:DisplayItem(Index, UnitID);
@@ -398,20 +364,17 @@ function LiveList:Update_Display()
                     if not D.Status.SoundPlayed then
                         D:PlaySound (UnitID, "LV scan NR" );
                     end
-
                 else
-
                     if D.profile.ShowDebuffsFrame and MicroUnitF.UnitToMUF[UnitID] then
                         RangeStatus = MicroUnitF.UnitToMUF[UnitID].UnitStatus;
                         RangeStatus = (RangeStatus == DC.AFFLICTED or RangeStatus == DC.AFFLICTED_AND_CHARMED) and true or false;
                     else
-
                         if D.Status.CuringSpells[D.ManagedDebuffUnitCache[UnitID][1].Type] then
                             RangeStatus = IsSpellInRange(D.Status.CuringSpells[D.ManagedDebuffUnitCache[UnitID][1].Type], UnitID);
                         else
-
                             RangeStatus = 0;
                         end
+
                         RangeStatus = (RangeStatus and RangeStatus ~= 0) and true or false;
                     end
 
@@ -440,7 +403,6 @@ function LiveList:Update_Display()
     if self.NumberShown > Index then
         for i = Index + 1, self.NumberShown do
             if self.ExistingPerID[i] and self.ExistingPerID[i].IsShown then
-
                 self.ExistingPerID[i].Frame:Hide();
                 self.ExistingPerID[i].IsShown = false;
                 self.NumberShown = self.NumberShown - 1;
@@ -449,12 +411,13 @@ function LiveList:Update_Display()
             end
         end
     end
-
 end
 
 function LiveList:DisplayTestItem()
+
     if not self.TestItemDisplayed and D.Status.Unit_Array[1] then
         self.TestItemDisplayed = GetTime();
+
         for i,unit in ipairs(D.Status.Unit_Array) do
             D:DummyDebuff(unit, "Test item");
         end
@@ -471,10 +434,10 @@ function LiveList:HideTestItem()
              i = i + 1;
          end
      end
-
 end
 
 function LiveList:DebuffTemplate_OnEnter(frame)
+
     if D.profile.AfflictionTooltips and frame.Object.UnitID then
         DcrDisplay_Tooltip:SetOwner(frame, "ANCHOR_CURSOR");
         DcrDisplay_Tooltip:SetUnitDebuff(frame.Object.UnitID,frame.Object.Debuff.index);

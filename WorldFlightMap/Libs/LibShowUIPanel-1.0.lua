@@ -1,6 +1,6 @@
 local MAJOR, MINOR = 'LibShowUIPanel-1.0', 5
-
 local Lib, oldminor = LibStub:NewLibrary(MAJOR, MINOR)
+
 if not Lib then
     return
 end
@@ -12,20 +12,21 @@ if WOW_PROJECT_ID == WOW_PROJECT_CLASSIC then
     Lib.Show = ShowUIPanel
     Lib.Hide = HideUIPanel
     Lib.Toggle = ToggleFrame
+
     return
 end
 
 local ShowUIPanel = ShowUIPanel
 local HideUIPanel = HideUIPanel
-
 local InCombatLockdown = InCombatLockdown
-
 Lib.Delegate = Lib.Delegate or (function()
     local frame = EnumerateFrames()
+
     while frame do
         if frame.SetUIPanel and issecurevariable(frame, 'SetUIPanel') then
             return frame
         end
+
         frame = EnumerateFrames(frame)
     end
 end)()
@@ -33,20 +34,26 @@ end)()
 local Delegate = Lib.Delegate
 
 local function GetUIPanelWindowInfo(frame, name)
+
     if not frame:GetAttribute('UIPanelLayout-defined') then
         local info = UIPanelWindows[frame:GetName()]
+
         if not info then
             return
         end
+
         frame:SetAttribute('UIPanelLayout-defined', true)
+
         for k, v in pairs(info) do
             frame:SetAttribute('UIPanelLayout-' .. k, v)
         end
     end
+
     return frame:GetAttribute('UIPanelLayout-' .. name)
 end
 
 local function ShowPanel(frame, force)
+
     if not frame or frame:IsShown() then
         return
     end
@@ -55,6 +62,7 @@ local function ShowPanel(frame, force)
         if force then
             frame:Show()
         end
+
         return
     end
 
@@ -64,12 +72,14 @@ local function ShowPanel(frame, force)
 end
 
 local function HidePanel(frame, skipSetPoint)
+
     if not frame or not frame:IsShown() then
         return
     end
 
     if not Delegate or not GetUIPanelWindowInfo(frame, 'area') then
         frame:Hide()
+
         return
     end
 
@@ -79,6 +89,7 @@ local function HidePanel(frame, skipSetPoint)
 end
 
 function Lib.Show(frame, force)
+
     if not InCombatLockdown() then
         return ShowUIPanel(frame, force)
     else
@@ -87,6 +98,7 @@ function Lib.Show(frame, force)
 end
 
 function Lib.Hide(frame, skipSetPoint)
+
     if not InCombatLockdown() then
         return HideUIPanel(frame, skipSetPoint)
     else
@@ -95,6 +107,7 @@ function Lib.Hide(frame, skipSetPoint)
 end
 
 function Lib.Toggle(frame)
+
     if frame:IsShown() then
         Lib.Hide(frame)
     else
@@ -129,15 +142,19 @@ if not Lib.OnCallHideUIPanel then
 end
 
 function Lib.OnCallShowUIPanel(frame, force)
+
     if not frame or frame:IsShown() or not InCombatLockdown() then
         return
     end
+
     return ShowPanel(frame, force)
 end
 
 function Lib.OnCallHideUIPanel(frame, skipSetPoint)
+
     if not frame or not frame:IsShown() or not InCombatLockdown() then
         return
     end
+
     return HidePanel(frame, skipSetPoint)
 end

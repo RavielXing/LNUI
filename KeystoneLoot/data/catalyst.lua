@@ -1,11 +1,4 @@
 local AddonName, KeystoneLoot = ...;
-
-
-
-
-
-
-
 KeystoneLoot.CatalystDatabase = {
     [271456] = { classId = 1, slotId = 0 },
     [271454] = { classId = 1, slotId = 2 },

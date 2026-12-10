@@ -1,14 +1,10 @@
-
 local ADDON_NAME, ns = ...
 local L = ns.locale
-
 local Class = ns.Class
 local Group = ns.Group
-
 local Collectible = ns.node.Collectible
 local Node = ns.node.Node
 local Vendor = ns.node.Vendor
-
 local Achievement = ns.reward.Achievement
 local Currency = ns.reward.Currency
 local Item = ns.reward.Item
@@ -20,140 +16,114 @@ local Section = ns.reward.Section
 local Spacer = ns.reward.Spacer
 local Toy = ns.reward.Toy
 local Transmog = ns.reward.Transmog
-
 ns.expansion = 10
-
 ns.groups.CLAN_CHEST = Group('clan_chest', 'chest_bk', {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.EXPANSION
 })
-
 ns.groups.COMMUNITY_FEAST = Group('community_feast', 629056, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.EXPANSION
 })
-
 ns.groups.DECAY_COVERED_CHEST = Group('decay_covered_chest', 'chest_pk', {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.EXPANSION
 })
-
 ns.groups.DISTURBED_DIRT = Group('disturbed_dirt', 1060570, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.EXPANSION
 })
-
 ns.groups.DJARADIN_CACHE = Group('djaradin_cache', 'chest_pp', {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.EXPANSION
 })
-
 ns.groups.DRACTHYR_SUPPLY_CHEST = Group('dracthyr_supply_chest', 'chest_bl', {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.EXPANSION
 })
-
 ns.groups.DRAGON_GLYPH = Group('dragon_glyph', 4728198, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.EXPANSION
 })
-
 ns.groups.DRAGONBANE_SIEGE = Group('dragonbane_siege', 3753264, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.EXPANSION
 })
-
 ns.groups.DRUID_GLYPH = Group('druid_glyph', 625999, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.EXPANSION,
     class = 'DRUID'
 })
-
 ns.groups.ELEMENTAL_STORM = Group('elemental_storm', 538566, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.EXPANSION
 })
-
 ns.groups.ELUSIVE_CREATURE = Group('elusive_creature', 644271, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.EXPANSION,
     IsEnabled = function(self)
-
         if not ns.professions.SKINNING:HasProfession() then return false end
+
         return ns.Group.IsEnabled(self)
     end
 })
-
 ns.groups.FORBIDDEN_HOARD = Group('forbidden_hoard', 'chest_pp', {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.EXPANSION
 })
-
 ns.groups.FROSTBOUND_CHEST = Group('frostbound_chest', 'chest_rd', {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.EXPANSION
 })
-
 ns.groups.FROSTSTONE_VAULT_STORM = Group('froststone_vault_storm', 463562, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.EXPANSION
 })
-
 ns.groups.GRAND_HUNTS = Group('grand_hunts', 237377, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.EXPANSION
 })
-
 ns.groups.ICEMAW_STORAGE_CACHE = Group('icemaw_storage_cache', 'chest_nv', {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.EXPANSION
 })
-
 ns.groups.LIGHTNING_BOUND_CHEST = Group('lightning_bound_chest', 'chest_pp', {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.EXPANSION
 })
-
 ns.groups.MAGICBOUND_CHEST = Group('magicbound_chest', 'chest_tl', {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.EXPANSION
 })
-
 ns.groups.PROFESSION_RARES = Group('profession_rares', 'peg_rd', {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.EXPANSION
 })
-
 ns.groups.REED_CHEST = Group('reed_chest', 'chest_yw', {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.EXPANSION
 })
-
 ns.groups.RICH_SOIL = Group('rich_soil', 4554355, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.EXPANSION,
     IsEnabled = function(self)
-
         if not ns.professions.HERBALISM:HasProfession() then return false end
+
         return Group.IsEnabled(self)
     end
 })
-
 ns.groups.RITUAL_OFFERING = Group('ritual_offering', 'chest_bn', {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.EXPANSION
 })
-
 ns.groups.SCOUT_PACK = Group('scout_pack', 4562583, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.EXPANSION
 })
-
 ns.groups.SECRETS_OF_AZEROTH = Group('secrets_of_azeroth', 'peg_gn', {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.EXPANSION
 })
-
 ns.groups.SIGNAL_TRANSMITTER = Group('signal_transmitter', 4548860, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.EXPANSION,
@@ -162,301 +132,250 @@ ns.groups.SIGNAL_TRANSMITTER = Group('signal_transmitter', 4548860, {
         if not ns.professions.ENGINEERING:HasProfession() then
             return false
         end
+
         return Group.IsEnabled(self)
     end
 })
-
 ns.groups.SIMMERING_CHEST = Group('simmering_chest', 'chest_gn', {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.EXPANSION
 })
-
 ns.groups.SOMNUT = Group('somnut', 656681, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.EXPANSION
 })
-
 ns.groups.SMALL_TREASURES = Group('small_treasures', 'chest_rd', {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.EXPANSION
 })
-
 ns.groups.SMELLY_TRASH_PILE = Group('smelly_trash_pile', 'chest_gn', {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.EXPANSION
 })
-
 ns.groups.SMELLY_TREASURE_CHEST = Group('smelly_treasure_chest', 'chest_rd', {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.EXPANSION
 })
-
 ns.groups.TITAN_CHEST = Group('titan_chest', 'chest_rd', {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.EXPANSION
 })
-
 ns.groups.TUSKARR_CHEST = Group('tuskarr_chest', 'chest_bn', {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.EXPANSION
 })
-
 ns.groups.TUSKARR_TACKLEBOX = Group('tuskarr_tacklebox', 'chest_yw', {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.EXPANSION
 })
-
 ns.groups.WARCRAFT_RUMBLE = Group('warcraft_rumble', 5149946, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.EXPANSION
 })
-
 ns.groups.ZONE_EVENT = Group('zone_event', 'peg_rd', {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.EXPANSION
 })
-
 ns.groups.ZSKERA_VAULTS = Group('zskera_vaults', 4909720, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.EXPANSION
 })
-
 ns.groups.WAR_SUPPLY = Group('war_supplies', 'star_chest_g', {
     defaults = ns.GROUP_HIDDEN75,
     type = ns.group_types.EXPANSION
 })
-
 ns.groups.ANCESTOR = Group('ancestor', 135946, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.ACHIEVEMENT,
     achievement = 16423
 })
-
 ns.groups.ANCIENT_STONES = Group('ancient_stones', 134461, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.ACHIEVEMENT,
     achievement = 17561
 })
-
 ns.groups.BAKAR = Group('bakar', 930453, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.ACHIEVEMENT,
     achievement = 16424
 })
-
 ns.groups.CHISELED_RECORD = Group('chiseled_record', 134455, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.ACHIEVEMENT,
     achievement = 16412
 })
-
 ns.groups.DREAM_OF_SEEDS = Group('dream_of_seeds', 464030, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.ACHIEVEMENT,
     achievement = 19013
 })
-
 ns.groups.DREAMGUARD = Group('dreamguard', 341763, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.ACHIEVEMENT,
     achievement = 16574
 })
-
 ns.groups.DREAMFRUIT = Group('dreamfruit', 5390643, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.ACHIEVEMENT,
     achievement = 19310
 })
-
 ns.groups.DUCKLINGS = Group('ducklings', 4048818, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.ACHIEVEMENT,
     achievement = 16409
 })
-
 ns.groups.FLAG = Group('flag', 1723999, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.ACHIEVEMENT,
     achievement = 15890
 })
-
 ns.groups.FRAGMENT = Group('fragment', 134908, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.ACHIEVEMENT,
     achievement = 16323
 })
-
 ns.groups.FRINGE_BENEFITS = Group('fringe_benefits', 4630470, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.ACHIEVEMENT,
     achievement = 19507
 })
-
 ns.groups.GRAND_THEFT_MAMMOTH = Group('grand_theft_mammoth', 4034836, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.ACHIEVEMENT,
     achievement = 16493
 })
-
 ns.groups.RUBY_FEAST_GOURMAND = Group('ruby_feast_gourmand', 629060, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.ACHIEVEMENT,
     achievement = 16556
 })
-
 ns.groups.HEMET_NESINGWARY_JR = Group('hemet_nesingwary_jr', 236444, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.ACHIEVEMENT,
     achievement = 16542
 })
-
 ns.groups.KITE = Group('kite', 133837, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.ACHIEVEMENT,
     achievement = 16584
 })
-
 ns.groups.LEGENDARY_ALBUM = Group('legendary_album', 1109168, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.ACHIEVEMENT,
     achievement = 16570
 })
-
 ns.groups.LEYLINE = Group('leyline', 1033908, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.ACHIEVEMENT,
     achievement = 16638
 })
-
 ns.groups.LIBRARY = Group('librarian_of_the_reach', 4549135, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.ACHIEVEMENT,
     achievement = 17530
 })
-
 ns.groups.MANY_BOXES = Group('many_boxes', 132762, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.ACHIEVEMENT,
     achievement = 18559
 })
-
 ns.groups.MOONKIN_HATCHLING = Group('moonkin_hatchling', 467894, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.ACHIEVEMENT,
     achievement = 19293
 })
-
 ns.groups.NEW_PERSPECTIVE = Group('new_perspective', 1109100, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.ACHIEVEMENT,
     achievement = 16634
 })
-
 ns.groups.NOKHUD_DO_IT = Group('nokhud_do_it', 1103068, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.ACHIEVEMENT,
     achievement = 16583
 })
-
 ns.groups.PRETTY_NEAT = Group('pretty_neat', 133707, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.ACHIEVEMENT,
     achievement = 16446
 })
-
 ns.groups.SAFARI = Group('safari', 4048818, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.ACHIEVEMENT,
     achievement = 16519
 })
-
 ns.groups.EMERALD_DREAM_SAFARI = Group('emerald_dream_safari', 4899641, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.ACHIEVEMENT,
     achievement = 19401
 })
-
 ns.groups.SCALECOMMANDER_ITEM = Group('scalecommander_item', 134422, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.ACHIEVEMENT,
     achievement = 17315
 })
-
 ns.groups.SCROLL_HUNTER = Group('scroll_hunter', 4549192, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.ACHIEVEMENT,
     achievement = 17532
 })
-
 ns.groups.SNACK_ATTACK = Group('snack_attack', 134062, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.ACHIEVEMENT,
     achievement = 16410
 })
-
 ns.groups.SPECIALTIES = Group('specialties', 651585, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.ACHIEVEMENT,
     achievement = 16621
 })
-
 ns.groups.SQUIRRELS = Group('squirrels', 237182, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.ACHIEVEMENT,
     achievement = 16729
 })
-
 ns.groups.VEGETARIAN_DIET = Group('vegetarian_diet', 4635249, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.ACHIEVEMENT,
     achievement = 16762
 })
-
 ns.groups.WHELP = Group('whelp', 4719556, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.ACHIEVEMENT,
     achievement = 18384
 })
-
 ns.groups.ZARALEK_SQUIRRELS = Group('zaralek_squirrels', 237182, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.ACHIEVEMENT,
     achievement = 18361
 })
-
 ns.groups.STORIES = Group('stories', 4549126, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.ACHIEVEMENT,
     achievement = 16406
 })
-
 ns.groups.CLUED_IN = Group('clued_in', 618973, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.ACHIEVEMENT,
     achievement = 19787
 })
-
 ns.groups.GOGGLE_WOBBLE = Group('goggle_wobble', 133023, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.ACHIEVEMENT,
     achievement = 19791
 })
-
 ns.groups.JUST_ONE_MORE_THING = Group('just_one_more_thing', 1411833, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.ACHIEVEMENT,
     achievement = 19792
 })
-
 local Dragonglyph = Class('Dragonglyph', Collectible, {
     icon = 4728198,
     label = L['dragon_glyph'],
     group = ns.groups.DRAGON_GLYPH,
     requires = ns.requirement.Quest(68795)
 })
-
 ns.node.Dragonglyph = Dragonglyph
-
 ns.DRAGON_CUSTOMIZATIONS = {
     RenewedProtoDrake = {
         Antlers = Manuscript({item = 202278, quest = 73058}),
@@ -870,8 +789,8 @@ ns.DRAGON_CUSTOMIZATIONS = {
         })
     }
 }
-
 ns.DRAGON_CUSTOMIZATIONS.SetCount = function(dc, count)
+
     if not dc.quest then
         return Toy({item = dc.item, count = count, type = false})
     else
@@ -898,9 +817,7 @@ local Flag = Class('Flag', Collectible, {
         return C_QuestLog.IsQuestFlaggedCompleted(self.quest[1])
     end
 })
-
 ns.node.Flag = Flag
-
 local SignalTransmitter = Class('SignalTransmitter', Collectible, {
     label = L['signal_transmitter_label'],
     icon = 4548860,
@@ -912,32 +829,31 @@ local SignalTransmitter = Class('SignalTransmitter', Collectible, {
     },
     IsEnabled = function(self)
         if not ns.PlayerHasProfession(202) then return false end
+
         return ns.node.Item.IsEnabled(self)
     end,
+
     IsCompleted = function(self)
         return C_QuestLog.IsQuestFlaggedCompleted(self.quest[1])
     end
 })
-
 ns.node.SignalTransmitter = SignalTransmitter
-
 local Fragment = Class('Fragment', Collectible, {
     icon = 134908,
     group = ns.groups.FRAGMENT,
     IsCollected = function(self)
         if ns.PlayerHasItem(self.rewards[2].item) then return true end
+
         return Collectible.IsCollected(self)
     end
 })
 
 function Fragment.getters:note()
-
     return not C_QuestLog.IsQuestFlaggedCompleted(70231) and
                L['fragment_requirement_note']
 end
 
 ns.node.Fragment = Fragment
-
 local Disturbeddirt = Class('Disturbed_dirt', Node, {
     icon = 1060570,
     label = L['disturbed_dirt'],
@@ -964,9 +880,7 @@ local Disturbeddirt = Class('Disturbed_dirt', Node, {
         Currency({id = 2003})
     }
 })
-
 ns.node.Disturbeddirt = Disturbeddirt
-
 local Scoutpack = Class('Scoutpack', Node, {
     icon = 4562583,
     label = L['scout_pack'],
@@ -991,12 +905,9 @@ local Scoutpack = Class('Scoutpack', Node, {
         Item({item = 198843, quest = 70392}),
         Item({item = 192055}),
         Currency({id = 2003})
-
     }
 })
-
 ns.node.Scoutpack = Scoutpack
-
 local MagicBoundChest = Class('MagicBoundChest', Node, {
     icon = 'chest_tl',
     label = L['magicbound_chest'] .. ' / ' .. L['ice_bound_chest'],
@@ -1012,9 +923,7 @@ local MagicBoundChest = Class('MagicBoundChest', Node, {
         Currency({id = 2003})
     }
 })
-
 ns.node.MagicBoundChest = MagicBoundChest
-
 local TuskarrTacklebox = Class('TuskarrTacklebox', Node, {
     label = L['tuskarr_tacklebox'],
     icon = 'chest_yw',
@@ -1037,9 +946,7 @@ local TuskarrTacklebox = Class('TuskarrTacklebox', Node, {
         Currency({id = 2003})
     }
 })
-
 ns.node.TuskarrTacklebox = TuskarrTacklebox
-
 ns.node.ReedChest = Class('ReedChest', Node, {
     label = L['reed_chest'],
     icon = 'chest_yw',
@@ -1054,7 +961,6 @@ ns.node.ReedChest = Class('ReedChest', Node, {
         Currency({id = 2003})
     }
 })
-
 ns.node.DracthyrSupplyChest = Class('DracthyrSupplyChest', Node, {
     label = L['dracthyr_supply_chest'],
     icon = 'chest_bl',
@@ -1070,7 +976,6 @@ ns.node.DracthyrSupplyChest = Class('DracthyrSupplyChest', Node, {
         Currency({id = 2003})
     }
 })
-
 ns.node.SimmeringChest = Class('SimmeringChest', Node, {
     label = L['simmering_chest'],
     icon = 'chest_gn',
@@ -1088,7 +993,6 @@ ns.node.SimmeringChest = Class('SimmeringChest', Node, {
         Currency({id = 2003})
     }
 })
-
 ns.node.FrostboundChest = Class('FrostboundChest', Node, {
     label = L['frostbound_chest'],
     icon = 'chest_gn',
@@ -1105,32 +1009,30 @@ ns.node.FrostboundChest = Class('FrostboundChest', Node, {
         Currency({id = 2003})
     }
 })
-
 local Squirrel = Class('Squirrel', Collectible, {
     group = ns.groups.SQUIRRELS,
     icon = 237182,
     note = L['squirrels_note']
 })
-
 ns.node.Squirrel = Squirrel
-
 local PrettyNeat = Class('PrettyNeat', Collectible, {
     icon = 133707,
     sublabel = L['pretty_neat_note'],
     group = ns.groups.PRETTY_NEAT,
     IsEnabled = function(self)
+
         if self.isRare and ns.groups.RARE:GetDisplay(self.mapID) then
             return false
         end
+
         if not ns:GetOpt('show_completed_nodes') and self:IsCompleted() then
             return false
         end
+
         return true
     end
 })
-
 ns.node.PrettyNeat = PrettyNeat
-
 local LegendaryCharacter = Class('LegendaryCharacter', Collectible, {
     icon = 1109168,
     group = ns.groups.LEGENDARY_ALBUM,
@@ -1139,38 +1041,32 @@ local LegendaryCharacter = Class('LegendaryCharacter', Collectible, {
         ns.requirement.GarrisonTalent(2169)
     }
 })
-
 ns.node.LegendaryCharacter = LegendaryCharacter
-
 local AncientStone = Class('AncientStone', Collectible, {
     label = L['ancient_stone_label'],
     icon = 134461,
     group = ns.groups.ANCIENT_STONES
 })
-
 ns.node.AncientStone = AncientStone
-
 local Safari = Class('Safari', Collectible,
     {icon = 'paw_g', group = ns.groups.SAFARI})
-
 ns.node.Safari = Safari
-
 local ElementalChest = Class('ElementalChest', ns.node.Treasure, {
     icon = 'chest_rd',
     getters = {
         rlabel = function(self)
+
             if self.quest then
                 local completed = C_QuestLog.IsQuestFlaggedCompleted(
                     self.quest[1])
                 local color = completed and ns.status.Green or ns.status.Gray
+
                 return color(L['weekly'])
             end
         end
     }
 })
-
 ns.node.ElementalChest = ElementalChest
-
 local WarSupply = Class('WarSupply', Node, {
     icon = 'star_chest_g',
     scale = 1.5,
@@ -1180,7 +1076,6 @@ local WarSupply = Class('WarSupply', Node, {
     note = L['war_supply_chest_note'],
     requires = ns.requirement.WarMode,
     rewards = {
-
         Achievement({id = 16613, criteria = {id = 1, qty = true}}),
         Recipe({item = 201257, profession = 165}),
         Recipe({item = 201259, profession = 165}),
@@ -1193,11 +1088,8 @@ local WarSupply = Class('WarSupply', Node, {
     },
     group = ns.groups.WAR_SUPPLY
 })
-
 ns.node.WarSupply = WarSupply
-
 ns.Intervals = ns.Intervals or {}
-
 ns.Intervals.Interval14h = Class('Interval14h', ns.Interval, {
     initial = {
         eu = 1676237400,
@@ -1209,7 +1101,6 @@ ns.Intervals.Interval14h = Class('Interval14h', ns.Interval, {
     interval = 50400,
     text = L['rare_14h']
 })
-
 ns.Intervals.Interval14hRares = {
     [0] = {npc = 193210, map = 2025},
     [1] = {npc = 186827, map = 2022},
@@ -1244,40 +1135,45 @@ ns.Intervals.Interval14hRares = {
 function ns.Intervals.Interval14h:NextRare()
     if not self.id then return nil end
     local id = (self.id + 1) % 28
+
     for _ = 1, 28 do
         local rare = ns.Intervals.Interval14hRares[id]
         if rare and not rare.placeholder then return rare end
         id = (id + 1) % 28
     end
+
     return nil
 end
 
 local function FormatIntervalText(self)
     local text = ns.Interval.GetText(self)
     if not text then return nil end
-
     local lines = {}
+
     for line in (text .. '\n'):gmatch('(.-)\n') do
         if line ~= '' then lines[#lines + 1] = line end
     end
 
     local result = {}
     if lines[1] then result[#result + 1] = lines[1] end
-
     local label = L['next_time'] or 'Next:'
+
     if lines[2] then
         result[#result + 1] = ''
         local countdown = lines[2]
+
         if countdown:sub(1, #label) == label then
             countdown = countdown:sub(#label + 1):gsub('^%s+', '')
         end
-        result[#result + 1] = label .. ' ' .. countdown
 
+        result[#result + 1] = label .. ' ' .. countdown
         local NextSpawn = self:Next()
+
         if NextSpawn then
             local timeFormat = GetCVarBool('timeMgrUseMilitaryTime') and
                                    self.format_24hrs or self.format_12hrs
             local clockText
+
             if GetCVarBool('timeMgrUseLocalTime') then
                 clockText = date(timeFormat, NextSpawn) .. ' ' ..
                                 (L['local_time'] or 'Local Time')
@@ -1285,33 +1181,37 @@ local function FormatIntervalText(self)
                 clockText = date(timeFormat, ns.ServerClockEpoch(NextSpawn)) ..
                                 ' ' .. (L['server_time'] or 'Server Time')
             end
+
             result[#result + 1] = ns.color.Orange(clockText)
         end
     end
 
     text = table.concat(result, '\n')
     ns.PrepareLinks(text)
+
     return text
 end
 
 function ns.Intervals.Interval14h:GetText()
     local NextSpawn, TimeLeft = self:Next()
     if not NextSpawn then return nil end
-
     local label = L['next_time'] or 'Next:'
     local countdown = ns.FormatCountdown(TimeLeft)
     local color = ns.color.Orange
+
     if TimeLeft < self:Threshold('yellow', self.interval) then
         color = ns.color.Yellow
     end
+
     if TimeLeft < self:Threshold('green', self.interval) then
         color = ns.color.Green
     end
-    countdown = color(countdown)
 
+    countdown = color(countdown)
     local timeFormat = GetCVarBool('timeMgrUseMilitaryTime') and
                            self.format_24hrs or self.format_12hrs
     local clockText
+
     if GetCVarBool('timeMgrUseLocalTime') then
         clockText = date(timeFormat, NextSpawn) .. ' ' ..
                         (L['local_time'] or 'Local Time')
@@ -1322,16 +1222,15 @@ function ns.Intervals.Interval14h:GetText()
 
     local timeBlock = label .. ' ' .. countdown .. '\n' ..
                           ns.color.Orange(clockText)
-
     local nextRare = self:NextRare()
     local template = L['rare_14h']
     if not template or not nextRare then return timeBlock end
-
     local mapInfo = C_Map.GetMapInfo(nextRare.map)
     local zone = mapInfo and mapInfo.name or ''
     local text = format(template, '{npc:' .. nextRare.npc .. '}', zone,
         timeBlock)
     ns.PrepareLinks(text)
+
     return text
 end
 
@@ -1365,7 +1264,6 @@ ns.Intervals.FeastInterval = Class('FeastInterval', ns.Interval, {
 })
 
 function ns.Intervals.FeastInterval:GetText() return FormatIntervalText(self) end
-
 ns.Intervals.AylaagCampInterval = Class('AylaagCampInterval', ns.Interval, {
     initial = {
         us = 1677456000,
@@ -1429,7 +1327,6 @@ local ELEMENTAL_STORM_AREA_POIS = {
     [7300] = 'firestorm',
     [7301] = 'snowstorm'
 }
-
 local ELEMENTAL_STORM_MOB_ACHIVEMENTS = {
     ['all'] = Achievement({
         id = 16500,
@@ -1470,7 +1367,6 @@ local ELEMENTAL_STORM_MOB_ACHIVEMENTS = {
         ['snowstorm'] = 16488
     }
 }
-
 local ELEMENTAL_STORM_BOSS_ACHIEVEMENTS = {
     ['thunderstorm'] = Achievement({
         id = 16461,
@@ -1489,7 +1385,6 @@ local ELEMENTAL_STORM_BOSS_ACHIEVEMENTS = {
         criteria = {55462, 55466, 55472, 55473, 55474, 55478}
     })
 }
-
 local ELEMENTAL_STORM_PET_REWARDS = {
     ['thunderstorm'] = Pet({
         item = 200263,
@@ -1512,7 +1407,6 @@ local ELEMENTAL_STORM_PET_REWARDS = {
         note = L['elemental_storm_snowstorm']
     })
 }
-
 local ELEMENTAL_STORM_FORMULA_REWARDS = {
     ['all'] = Recipe({item = 194641, profession = 755}),
     ['thunderstorm'] = Recipe({
@@ -1539,6 +1433,7 @@ local ELEMENTAL_STORM_FORMULA_REWARDS = {
 
 local function prepTransmog(item, slot, note)
     ns.PrepareLinks(note)
+
     return Transmog({item = item, slot = slot, note = note})
 end
 
@@ -1564,7 +1459,6 @@ local ELEMENTAL_STORM_TRANSMOG_REWARDS = {
         prepTransmog(200250, L['warglaive'], '{npc:193677}')
     }
 }
-
 local DC = ns.DRAGON_CUSTOMIZATIONS
 local ELEMENTAL_STORM_MANUSCRIPT_REWARDS = {
     ['all'] = {
@@ -1583,13 +1477,13 @@ local ELEMENTAL_STORM_MANUSCRIPT_REWARDS = {
         DC.HighlandDrake.FinnedBack, DC.CliffsideWylderdrake.FinnedCheek
     }
 }
-
 local ElementalStorm = Class('ElementalStorm', Collectible, {
     icon = 538566,
     group = ns.groups.ELEMENTAL_STORM,
     IsEnabled = function(self)
         local activePOIs = C_AreaPoiInfo.GetAreaPOIForMap(self.mapID)
         local possiblePOIs = self.areaPOIs
+
         for a = 1, #activePOIs do
             for p = 1, #possiblePOIs do
                 if activePOIs[a] == possiblePOIs[p] then
@@ -1597,11 +1491,13 @@ local ElementalStorm = Class('ElementalStorm', Collectible, {
                 end
             end
         end
+
         return true
     end
 })
 
 function ElementalStorm.getters:rewards()
+
     local function getStormAchievement(mapID, stormType)
         return Achievement({
             id = ELEMENTAL_STORM_MOB_ACHIVEMENTS[mapID][stormType],
@@ -1627,7 +1523,6 @@ function ElementalStorm.getters:rewards()
         ELEMENTAL_STORM_TRANSMOG_REWARDS['thunderstorm'][3],
         ELEMENTAL_STORM_MANUSCRIPT_REWARDS['thunderstorm'][1],
         ELEMENTAL_STORM_MANUSCRIPT_REWARDS['thunderstorm'][2],
-
         Spacer(), Section(L['elemental_storm_sandstorm']),
         getStormAchievement(self.mapID, 'sandstorm'),
         ELEMENTAL_STORM_BOSS_ACHIEVEMENTS['sandstorm'],
@@ -1637,7 +1532,6 @@ function ElementalStorm.getters:rewards()
         ELEMENTAL_STORM_TRANSMOG_REWARDS['sandstorm'][2],
         ELEMENTAL_STORM_MANUSCRIPT_REWARDS['sandstorm'][1],
         ELEMENTAL_STORM_MANUSCRIPT_REWARDS['sandstorm'][2],
-
         Spacer(), Section(L['elemental_storm_firestorm']),
         getStormAchievement(self.mapID, 'firestorm'),
         ELEMENTAL_STORM_BOSS_ACHIEVEMENTS['firestorm'],
@@ -1649,7 +1543,6 @@ function ElementalStorm.getters:rewards()
         ELEMENTAL_STORM_TRANSMOG_REWARDS['firestorm'][4],
         ELEMENTAL_STORM_MANUSCRIPT_REWARDS['firestorm'][1],
         ELEMENTAL_STORM_MANUSCRIPT_REWARDS['firestorm'][2],
-
         Spacer(), Section(L['elemental_storm_snowstorm']),
         getStormAchievement(self.mapID, 'snowstorm'),
         ELEMENTAL_STORM_BOSS_ACHIEVEMENTS['snowstorm'],
@@ -1660,14 +1553,13 @@ function ElementalStorm.getters:rewards()
         ELEMENTAL_STORM_TRANSMOG_REWARDS['snowstorm'][3],
         ELEMENTAL_STORM_MANUSCRIPT_REWARDS['snowstorm'][1],
         ELEMENTAL_STORM_MANUSCRIPT_REWARDS['snowstorm'][2],
-
         Spacer(), ELEMENTAL_STORM_FORMULA_REWARDS['all']
     }
 end
 
 ns.node.ElementalStorm = ElementalStorm
-
 hooksecurefunc(AreaPOIPinMixin, 'TryShowTooltip', function(self)
+
     if self and self.areaPoiID then
         local mapID = self:GetMap().mapID
         local group = ns.groups.ELEMENTAL_STORM
@@ -1698,11 +1590,13 @@ hooksecurefunc(AreaPOIPinMixin, 'TryShowTooltip', function(self)
                     ELEMENTAL_STORM_TRANSMOG_REWARDS[stormType][4]
                 }
                 GameTooltip:AddLine(' ')
+
                 for _, reward in ipairs(rewards) do
                     if reward and reward:IsEnabled() then
                         reward:Render(GameTooltip)
                     end
                 end
+
                 GameTooltip:Show()
             end
         end
@@ -1715,21 +1609,17 @@ local ElusiveCreature = ns.Class('ElusiveCreature', ns.node.Node, {
     group = ns.groups.ELUSIVE_CREATURE,
     note = L['elusive_creature_note']
 })
-
 ns.node.ElusiveCreature = ElusiveCreature
-
 ns.node.MoteOfNaszuro = Class('MoteOfNaszuro', Collectible, {
     icon = 5098442,
     label = '{npc:205649}',
     rewards = {Pet({item = 206040, id = 3581})}
 })
-
 local GRAND_HUNT_BAG_REWARDS = {
     Mount({item = 192791, id = 1635}),
     Pet({item = 200276, id = 3311}),
     Pet({item = 200290, id = 3325})
 }
-
 local GRAND_HUNT_AREA_POIS = {
     [7089] = GRAND_HUNT_BAG_REWARDS,
     [7090] = GRAND_HUNT_BAG_REWARDS,
@@ -1747,16 +1637,17 @@ local GRAND_HUNT_AREA_POIS = {
     [7344] = GRAND_HUNT_BAG_REWARDS,
     [7345] = GRAND_HUNT_BAG_REWARDS
 }
-
 local GrandHunt = Class('GrandHunt', Collectible, {
     label = L['grand_hunts_label'],
     icon = 237377,
     group = ns.groups.GRAND_HUNTS,
     IsEnabled = function(self)
         local activePOIs = C_AreaPoiInfo.GetEventsForMap(self.mapID)
+
         for a = 1, #activePOIs do
             if activePOIs[a] == self.areaPOI then return false end
         end
+
         return true
     end
 })
@@ -1793,19 +1684,20 @@ function GrandHunt.getters:rewards()
         })
     }
     for k, v in pairs(GRAND_HUNT_BAG_REWARDS) do table.insert(rewards, v) end
+
     return rewards
 end
 
 ns.node.GrandHunt = GrandHunt
-
 ns.hooks.areapoievent.Add(ns.groups.GRAND_HUNTS, GRAND_HUNT_AREA_POIS)
-
 hooksecurefunc(VignettePinMixin, 'OnMouseEnter', function(self)
+
     if select(2, C_AddOns.IsAddOnLoaded('RareScanner')) then
         local status, result = pcall(function()
             return _G['RareScannerDB'].profiles.Default.map
                        .tooltipsOnIngameIcons
         end)
+
         if status == true then
             if result == true then return end
         else
@@ -1814,13 +1706,14 @@ hooksecurefunc(VignettePinMixin, 'OnMouseEnter', function(self)
     end
 
     local map = ns.maps[WorldMapFrame:GetMapID()] or nil
-
     if not map then return end
 
     local function IsValidVignette(vignettes, vignetteID)
+
         for _, vignette in ipairs(vignettes) do
             if vignette == vignetteID then return true end
         end
+
         return false
     end
 
@@ -1832,6 +1725,7 @@ hooksecurefunc(VignettePinMixin, 'OnMouseEnter', function(self)
             break
         end
     end
+
     GameTooltip:Show()
 end)
 
@@ -1847,9 +1741,7 @@ local Celestine = Class('Celestine', Vendor, {
         Pet({item = 205010, id = 3516, count = '250'})
     }
 })
-
 ns.node.Celestine = Celestine
-
 local RenewedMagmammoth = Class('RenewedMagmammoth', Collectible, {
     label = '{item:192807}',
     icon = 4034837,
@@ -1866,16 +1758,13 @@ function RenewedMagmammoth.getters:note()
 end
 
 ns.node.RenewedMagmammoth = RenewedMagmammoth
-
 local RichSoil = Class('RichSoil', Node, {
     label = L['rich_soil_label'],
     icon = 4554355,
     group = ns.groups.RICH_SOIL,
     note = L['rich_soil_note']
 })
-
 ns.node.RichSoil = RichSoil
-
 local CluedIn = Class('CluedIn', Collectible, {
     icon = 618973,
     note = L['clued_in_note'],
@@ -1891,9 +1780,7 @@ local CluedIn = Class('CluedIn', Collectible, {
     },
     group = ns.groups.CLUED_IN
 })
-
 ns.node.CluedIn = CluedIn
-
 local GoggleWobble = Class('GoggleWobble', Collectible, {
     id = 207763,
     icon = 133023,
@@ -1901,18 +1788,14 @@ local GoggleWobble = Class('GoggleWobble', Collectible, {
     requires = ns.requirement.Spell(414539),
     group = ns.groups.GOGGLE_WOBBLE
 })
-
 ns.node.GoggleWobble = GoggleWobble
-
 local JustOneMoreThing = Class('JustOneMoreThing', Collectible, {
     questCount = true,
     icon = 1411833,
     note = L['just_one_more_thing_note'],
     group = ns.groups.JUST_ONE_MORE_THING
 })
-
 ns.node.JustOneMoreThing = JustOneMoreThing
-
 ns.hooks.worldquest.Add(ns.groups.RARE, {
     [69930] = {
         Transmog({item = 200736, slot = L['cloth']}),

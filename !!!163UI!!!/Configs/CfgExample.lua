@@ -6,8 +6,6 @@ U1RegisterAddon("$NAME$", {
     weakConflicts = {"",""},
     parent = "",
     bundleSim = true,
-
     tags = { TAG_ },
     icon = [[Interface\Icons\ACHIEVEMENT_GUILDPERK_HASTYHEARTH]],
-
 });

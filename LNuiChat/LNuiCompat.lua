@@ -1,7 +1,5 @@
 -- LNuiCompat.lua —— 客户端检测与功能门控（集中管理，唯一入口）
-
 --   LNuiChat 面向正式服 12.1.5 开发。无限服（WoW Forever）共享正式服主分支
-
 local L = _G.LNuiL or function(key) return key end
 local print = print
 local type, ipairs, pairs, tostring = type, ipairs, pairs, tostring
@@ -12,28 +10,22 @@ local string_sub = string.sub
 local table_sort = table.sort
 local GetRealmName = GetRealmName
 local GetBuildInfo = GetBuildInfo
-
 local ICON = "|TInterface/AddOns/LNuiChat/Media/Emotion/laonong:20|t|cff19CCF9[老农聊天条]:|r "
-
 local Compat = _G.LNuiChatCompat or {}
 _G.LNuiChatCompat = Compat
-
 local FOREVER_GLOBAL_FINGERPRINTS = {
     "WoWForever",
     "WoWForeverVersion",
     "FOREVER_CLIENT",
     "C_Forever",
 }
-
 local FOREVER_REALM_KEYWORDS = {
     "无限",
     "forever",
 }
-
 local FOREVER_BUILD_PREFIXES = {
     "1.60",
 }
-
 local detectValue = false
 local detectFinal = false
 
@@ -43,12 +35,14 @@ local function GetManualOverride()
     if not compatDB then return nil end
     local override = compatDB.forceForeverClient
     if override == true or override == false then return override end
+
     return nil
 end
 
 local function SafeLower(v)
     if type(v) ~= "string" then return nil end
     local ok, s = pcall(string_lower, v)
+
     return ok and s or nil
 end
 
@@ -62,8 +56,10 @@ local function DetectForever()
 
     local okRealm, realm = pcall(GetRealmName)
     local realmReady = okRealm and type(realm) == "string" and realm ~= ""
+
     if realmReady then
         local lower = SafeLower(realm)
+
         if lower then
             for _, kw in ipairs(FOREVER_REALM_KEYWORDS) do
                 local okFind, found = pcall(string_find, lower, SafeLower(kw) or string_lower(kw), 1, true)
@@ -73,6 +69,7 @@ local function DetectForever()
     end
 
     local okBuild, buildText = pcall(GetBuildInfo)
+
     if okBuild and type(buildText) == "string" and buildText ~= "" then
         for _, prefix in ipairs(FOREVER_BUILD_PREFIXES) do
             if string_sub(buildText, 1, #prefix) == prefix then return true, true end
@@ -87,9 +84,11 @@ end
 function Compat:IsForeverClient()
     if detectFinal then return detectValue end
     local value, final = DetectForever()
+
     if final then
         detectValue, detectFinal = value, true
     end
+
     return value
 end
 
@@ -105,19 +104,25 @@ local externalOwner = false
 function Compat:IsChatFrameOwnedExternally()
     if externalOwner then return true end
     local isLoaded = (C_AddOns and C_AddOns.IsAddOnLoaded) or _G.IsAddOnLoaded
+
     for _, name in ipairs(EXTERNAL_CHAT_FRAME_ADDONS) do
         if _G[name] ~= nil then
             externalOwner = true
+
             return true
         end
+
         if isLoaded then
             local ok, loaded = pcall(isLoaded, name)
+
             if ok and loaded then
                 externalOwner = true
+
                 return true
             end
         end
     end
+
     return false
 end
 
@@ -144,32 +149,40 @@ function Compat:IsFeatureAvailable(featureId)
     if not self:IsForeverClient() then return true end
     local f = FEATURES[featureId]
     if not f then return true end
+
     return f.available == true
 end
 
 function Compat:GetFeatureReason(featureId)
     local f = featureId and FEATURES[featureId]
     if f and not f.available then return f.reason end
+
     return nil
 end
 
 function Compat:GetFeatureDesc(featureId)
     local f = featureId and FEATURES[featureId]
+
     return f and L(f.desc) or featureId
 end
 
 function Compat:CanReadValue(v)
     if v == nil then return true end
     local canAccess = _G.canaccessvalue
+
     if type(canAccess) == "function" then
         local ok, res = pcall(canAccess, v)
         if ok then return res and true or false end
     end
+
     if type(v) == "string" then
         local ok = pcall(string_sub, v, 1, 1)
+
         return ok and true or false
     end
+
     local ok = pcall(tostring, v)
+
     return ok and true or false
 end
 
@@ -194,6 +207,7 @@ SlashCmdList.LNUICHATCOMPAT = function(msg)
         elseif msg == "retail" then value = false end
         _G.LNuiChatDB.compat.forceForeverClient = value
         PrintMsg(string.format(L("客户端检测覆盖已设为 |cffffd700%s|r，输入 /reload 后生效。"), msg))
+
         return
     end
 
@@ -203,6 +217,7 @@ SlashCmdList.LNUICHATCOMPAT = function(msg)
     local ids = {}
     for id in pairs(FEATURES) do ids[#ids + 1] = id end
     table_sort(ids)
+
     for _, id in ipairs(ids) do
         local ok = Compat:IsFeatureAvailable(id)
         PrintMsg(string.format(L("%s %s：%s"),
@@ -210,5 +225,6 @@ SlashCmdList.LNUICHATCOMPAT = function(msg)
             L(FEATURES[id].desc or id),
             ok and L("可用") or string.format(L("已关闭（%s）"), L(FEATURES[id].reason or ""))))
     end
+
     PrintMsg(L("用法：/lncompat forever|retail|auto 设置强制覆盖，/lncompat 查看状态。"))
 end

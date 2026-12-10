@@ -1,15 +1,9 @@
 local _, Core = ...
-
 local error, type = error, type
-
 local SkinRoot = Core.SKIN_BASE
-
 local GetColor, GetTexCoords, SetSkinPoint = Core.GetColor, Core.GetTexCoords, Core.SetSkinPoint
-
 local Skin_Mask = Core.Skin_Mask
-
 local SkinBase = SkinRoot.Backdrop
-
 local BASE_BLEND = SkinRoot.BlendMode
 local BASE_COLOR = SkinBase.Color
 local BASE_LAYER = SkinBase.DrawLayer
@@ -28,7 +22,6 @@ local function Add_Backdrop(Button, Skin, Color)
 	end
 
 	Color = Color or Skin.Color
-
 	local Skin_Atlas = Skin.Atlas
 	local UseSize = Skin.UseAtlasSize
 
@@ -36,7 +29,6 @@ local function Add_Backdrop(Button, Skin, Color)
 		Region:SetTexture()
 		Region:SetVertexColor(1, 1, 1, 1)
 		Region:SetColorTexture(GetColor(Color or BASE_COLOR))
-
 	else
 		local Coords
 
@@ -47,7 +39,6 @@ local function Add_Backdrop(Button, Skin, Color)
 
 			if not Texture then
 				local subType = _mcfg.SubType
-
 				Texture = BASE_TEXTURES[subType] or BASE_TEXTURE
 			end
 
@@ -61,28 +52,23 @@ local function Add_Backdrop(Button, Skin, Color)
 
 	Region:SetBlendMode(Skin.BlendMode or BASE_BLEND)
 	Region:SetDrawLayer(Skin.DrawLayer or BASE_LAYER, Skin.DrawLevel or BASE_LEVEL)
-
 	local SetAllPoints = Skin.SetAllPoints
 
 	if (not SetAllPoints) and (not UseSize) then
 		local Width = Skin.Width or BASE_SIZE
 		local Height = Skin.Height or BASE_SIZE
-
 		Region:SetSize(_mcfg:GetScaleSize(Width, Height))
 	end
 
 	SetSkinPoint(Region, Button, Skin, SetAllPoints)
 	Region:Show()
-
 	Skin_Mask(Button, Skin, Region)
 end
 
 local function Remove_Backdrop(Button)
 	local _mcfg = Button._MSQ_CFG
 	local Region = _mcfg.Backdrop
-
 	if not Region then return end
-
 	Region:SetTexture()
 	Region:Hide()
 end
@@ -105,7 +91,6 @@ end
 
 function Core.Skin_Backdrop(Enabled, Button, Skin, Color)
 	local _mcfg = Button._MSQ_CFG
-
 	Skin = _mcfg:GetTypeSkin(Skin)
 
 	if Enabled and (not Skin.Hide) then
@@ -116,13 +101,16 @@ function Core.Skin_Backdrop(Enabled, Button, Skin, Color)
 end
 
 function Core.API:GetBackdrop(Button)
+
 	if type(Button) ~= "table" then
 		if Core.Debug then
 			error("Bad argument to API method 'GetBackdrop'. 'Button' must be a button object.", 2)
 		end
+
 		return
 	end
 
 	local _mcfg = Button._MSQ_CFG
+
 	return _mcfg and _mcfg.Backdrop
 end

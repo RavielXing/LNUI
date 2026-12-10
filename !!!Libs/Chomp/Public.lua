@@ -10,6 +10,7 @@ local PRIORITIES_HASH = { HIGH = true, MEDIUM = true, LOW = true }
 local PRIORITY_TO_CTL = { LOW = "BULK", MEDIUM = "NORMAL", HIGH = "ALERT" }
 
 function Chomp.SendAddonMessage(prefix, text, kind, target, priority, queue, callback, callbackArg)
+
 	if type(prefix) ~= "string" then
 		error("Chomp.SendAddonMessage: prefix: expected string, got " .. type(prefix), 2)
 	elseif type(text) ~= "string" then
@@ -27,6 +28,7 @@ function Chomp.SendAddonMessage(prefix, text, kind, target, priority, queue, cal
 	end
 
 	local length = #text
+
 	if length > 255 then
 		error("Chomp.SendAddonMessage: text length cannot exceed 255 bytes", 2)
 	elseif #prefix > 16 then
@@ -47,6 +49,7 @@ function Chomp.SendAddonMessage(prefix, text, kind, target, priority, queue, cal
 end
 
 function Chomp.SendAddonMessageLogged(prefix, text, kind, target, priority, queue, callback, callbackArg)
+
 	if type(prefix) ~= "string" then
 		error("Chomp.SendAddonMessageLogged: prefix: expected string, got " .. type(prefix), 2)
 	elseif type(text) ~= "string" then
@@ -64,6 +67,7 @@ function Chomp.SendAddonMessageLogged(prefix, text, kind, target, priority, queu
 	end
 
 	local length = #text
+
 	if length > 255 then
 		error("Chomp.SendAddonMessageLogged: text length cannot exceed 255 bytes", 2)
 	elseif #prefix > 16 then
@@ -84,6 +88,7 @@ function Chomp.SendAddonMessageLogged(prefix, text, kind, target, priority, queu
 end
 
 function Chomp.SendChatMessage(text, kind, language, target, priority, queue, callback, callbackArg)
+
 	if type(text) ~= "string" then
 		error("Chomp.SendChatMessage: text: expected string, got " .. type(text), 2)
 	elseif language and type(language) ~= "string" and type(language) ~= "number" then
@@ -101,6 +106,7 @@ function Chomp.SendChatMessage(text, kind, language, target, priority, queue, ca
 	end
 
 	local length = #text
+
 	if length > 255 then
 		error("Chomp.SendChatMessage: text length cannot exceed 255 bytes", 2)
 	end
@@ -119,6 +125,7 @@ function Chomp.SendChatMessage(text, kind, language, target, priority, queue, ca
 end
 
 function Chomp.BNSendGameData(bnetIDGameAccount, prefix, text, priority, queue, callback, callbackArg)
+
 	if type(prefix) ~= "string" then
 		error("Chomp.BNSendGameData: prefix: expected string, got " .. type(text), 2)
 	elseif type(text) ~= "string" then
@@ -134,6 +141,7 @@ function Chomp.BNSendGameData(bnetIDGameAccount, prefix, text, priority, queue, 
 	end
 
 	local length = #text
+
 	if length > 255 then
 		error("Chomp.BNSendGameData: text: length cannot exceed 255 bytes", 2)
 	elseif #prefix > 16 then
@@ -154,8 +162,10 @@ local DEFAULT_SETTINGS = {
 		["string"] = true,
 	},
 }
+
 function Chomp.RegisterAddonPrefix(prefix, callback, prefixSettings)
 	local prefixType = type(prefix)
+
 	if prefixType ~= "string" then
 		error("Chomp.RegisterAddonPrefix: prefix: expected string, got " .. prefixType, 2)
 	elseif prefixType == "string" and #prefix > 16 then
@@ -165,15 +175,19 @@ function Chomp.RegisterAddonPrefix(prefix, callback, prefixSettings)
 	elseif prefixSettings and type(prefixSettings) ~= "table" then
 		error("Chomp.RegisterAddonPrefix: prefixSettings: expected table or nil, got " .. type(prefixSettings), 2)
 	end
+
 	if not prefixSettings then
 		prefixSettings = DEFAULT_SETTINGS
 	end
+
 	if prefixSettings.validTypes and type(prefixSettings.validTypes) ~= "table" then
 		error("Chomp.RegisterAddonPrefix: prefixSettings.validTypes: expected table or nil, got " .. type(prefixSettings.validTypes), 2)
 	elseif prefixSettings.rawCallback and type(prefixSettings.rawCallback) ~= "function" then
 		error("Chomp.RegisterAddonPrefix: prefixSettings.rawCallback: expected function or nil, got " .. type(prefixSettings.rawCallback), 2)
 	end
+
 	local prefixData = Internal.Prefixes[prefix]
+
 	if not prefixData then
 		prefixData = {
 			callback = callback,
@@ -183,12 +197,15 @@ function Chomp.RegisterAddonPrefix(prefix, callback, prefixSettings)
 		}
 		local validTypes = prefixSettings.validTypes or DEFAULT_SETTINGS.validTypes
 		prefixData.validTypes = {}
+
 		for dataType, func in pairs(Internal.Serialize) do
 			if validTypes[dataType] then
 				prefixData.validTypes[dataType] = true
 			end
 		end
+
 		Internal.Prefixes[prefix] = prefixData
+
 		if not C_ChatInfo.IsAddonMessagePrefixRegistered(prefix) then
 			C_ChatInfo.RegisterAddonMessagePrefix(prefix)
 		end
@@ -202,6 +219,7 @@ function Chomp.IsAddonPrefixRegistered(prefix)
 end
 
 local nextSessionID = math.random(0, 4095)
+
 local function SplitAndSend(sendFunc, maxSize, bitField, prefix, text, ...)
 	local textLen = #text
 	maxSize = maxSize - 12
@@ -211,12 +229,15 @@ local function SplitAndSend(sendFunc, maxSize, bitField, prefix, text, ...)
 	local sessionID = nextSessionID
 	nextSessionID = (nextSessionID + 1) % 4096
 	local position = 1
+
 	while position <= textLen do
 		local msgText, offset = Chomp.SafeSubString(text, position, position + maxSize - 1, textLen)
+
 		if offset > 0 then
 			totalOffset = totalOffset + offset
 			totalMsg = math.ceil((textLen + totalOffset) / maxSize)
 		end
+
 		msgID = msgID + 1
 		msgText = ("%03X%03X%03X%03X%s"):format(bitField, sessionID, msgID, totalMsg, msgText)
 		sendFunc(prefix, msgText, ...)
@@ -241,8 +262,10 @@ local function ToBattleNet(bitField, prefix, text, kind, bnetIDGameAccount, prio
 end
 
 local DEFAULT_OPTIONS = {}
+
 function Chomp.SmartAddonMessage(prefix, data, kind, target, messageOptions)
 	local prefixData = Internal.Prefixes[prefix]
+
 	if not prefixData then
 		error("Chomp.SmartAddonMessage: prefix: prefix has not been registered with Chomp", 2)
 	elseif type(kind) ~= "string" then
@@ -260,6 +283,7 @@ function Chomp.SmartAddonMessage(prefix, data, kind, target, messageOptions)
 	end
 
 	local dataType = type(data)
+
 	if not prefixData.validTypes[dataType] then
 		error("Chomp.SmartAddonMessage: data: type not registered as valid: " .. dataType, 2)
 	elseif dataType ~= "string" and not messageOptions.serialize then
@@ -271,15 +295,16 @@ function Chomp.SmartAddonMessage(prefix, data, kind, target, messageOptions)
 	end
 
 	local bitField = 0x000
-
 	bitField = bit.bor(bitField, Internal.BITS.VERSION16, Internal.BITS.CODECV2)
 
 	if messageOptions.serialize then
 		bitField = bit.bor(bitField, Internal.BITS.SERIALIZE)
 		data = Chomp.Serialize(data)
 	end
+
 	if not messageOptions.binaryBlob then
 		local permitted, reason = Chomp.CheckLoggedContents(data)
+
 		if not permitted then
 			error(("Chomp.SmartAddonMessage: data: messageOptions.binaryBlob not specified, but disallowed sequences found, code: %s"):format(reason), 2)
 		end
@@ -291,17 +316,22 @@ function Chomp.SmartAddonMessage(prefix, data, kind, target, messageOptions)
 
 	if kind == "WHISPER" then
 		local bnetIDGameAccount = Internal:GetBattleNetAccountID(target)
+
 		if bnetIDGameAccount then
 			ToBattleNet(bitField, prefix, Internal.EncodeQuotedPrintable(data, false), kind, bnetIDGameAccount, messageOptions.priority, messageOptions.queue)
+
 			return "BATTLENET"
 		end
 	end
 
 	if not messageOptions.binaryBlob then
 		ToInGameLogged(bitField, prefix, Internal.EncodeQuotedPrintable(data, true), kind, target, messageOptions.priority, messageOptions.queue)
+
 		return "LOGGED"
 	end
+
 	ToInGame(bitField, prefix, data, kind, target, messageOptions.priority, messageOptions.queue)
+
 	return "UNLOGGED"
 end
 
@@ -319,6 +349,7 @@ Chomp.Event = {
 }
 
 function Chomp.RegisterCallback(event, func, owner)
+
 	if type(event) ~= "string" then
 		error("Chomp.RegisterCallback: 'event' must be a string")
 	elseif not Chomp.Event[event] then
@@ -333,6 +364,7 @@ function Chomp.RegisterCallback(event, func, owner)
 end
 
 function Chomp.UnregisterCallback(event, owner)
+
 	if type(event) ~= "string" then
 		error("Chomp.UnregisterCallback: 'event' must be a string")
 	elseif not Chomp.Event[event] then
@@ -345,6 +377,7 @@ function Chomp.UnregisterCallback(event, owner)
 end
 
 function Chomp.UnregisterAllCallbacks(owner)
+
 	if type(owner) ~= "string" and type(owner) ~= "table" and type(owner) ~= "thread" then
 		error("Chomp.UnregisterAllCallbacks: 'owner' must be string, table, or coroutine")
 	end
@@ -353,21 +386,17 @@ function Chomp.UnregisterAllCallbacks(owner)
 end
 
 function Chomp.RegisterErrorCallback(callback)
-
 	local event = "OnError"
 	local func  = function(_, ...) return callback(...) end
 	local owner = tostring(callback)
-
 	Chomp.RegisterCallback(event, func, owner)
 
 	return true
 end
 
 function Chomp.UnregisterErrorCallback(callback)
-
 	local event = "OnError"
 	local owner = tostring(callback)
-
 	Chomp.UnregisterCallback(event, owner)
 
 	return true

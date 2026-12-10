@@ -1,7 +1,5 @@
 local W, F, L, P, G, O = unpack(select(2, ...))
-
 local pairs = pairs
-
 O.blackList = {
 	order = 11,
 	name = L["Black List"],
@@ -26,8 +24,8 @@ O.blackList = {
 		},
 	},
 }
-
 W:AddPostInitFunction(function()
+
 	for ruleID, rule in pairs(W.db.rules.blackList) do
 		F.RefreshRuleOptions(W.db.rules.blackList, O.blackList.args, ruleID, rule)
 	end

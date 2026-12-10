@@ -2,10 +2,8 @@ local env = select(2, ...)
 local UIKit_Primitives_Frame = env.modules:Import("packages\\ui-kit\\primitives\\frame")
 local UIKit_Utils = env.modules:Import("packages\\ui-kit\\utils")
 local UIKit_Primitives_SecureButton = env.modules:New("packages\\ui-kit\\primitives\\secure-button")
-
 local Mixin = Mixin
 local tonumber = tonumber
-
 local ACTION_VALUE_ATTRIBUTES = {
     item = "item",
     spell = "spell",
@@ -14,8 +12,8 @@ local ACTION_VALUE_ATTRIBUTES = {
 
 local function NormalizeItemValue(item)
     if item == nil then return nil end
-
     local itemID = tonumber(item)
+
     if itemID then
         return "item:" .. itemID
     end
@@ -40,6 +38,7 @@ local function ApplyAction(frame)
 
         frame:SetAttribute("type", nil)
         frame.__secureActionAppliedValueAttribute = nil
+
         return
     end
 
@@ -54,7 +53,6 @@ function SecureButtonMixin:SetAction(actionType, actionValue, actionValueAttribu
     self.__secureActionType = actionType
     self.__secureActionValue = actionValue
     self.__secureActionValueAttribute = actionValueAttribute or ACTION_VALUE_ATTRIBUTES[actionType] or actionType
-
     UIKit_Utils:AwaitProtectedEvent(ApplyAction, self)
 end
 
@@ -76,7 +74,6 @@ end
 
 function UIKit_Primitives_SecureButton.New(name, parent)
     name = name or "undefined"
-
     local frame = UIKit_Primitives_Frame.New("Button", name, parent, "SecureActionButtonTemplate")
     Mixin(frame, SecureButtonMixin)
 

@@ -9,6 +9,7 @@ do
     end
 
     function e:ON_EVENT(event, ...)
+
         if event == "COMMODITY_SEARCH_RESULTS_UPDATED" then
             local itemID = ...
             self.itemID = itemID
@@ -25,6 +26,7 @@ do
             local updatedUnitPrice, updatedTotalPrice = ...
             if not self:IsSelling() then return nil end
             self.can_buy_lowest = false
+
             if self.lowest_item and updatedUnitPrice == self.lowest_item.unitPrice and updatedTotalPrice == self.lowest_item.unitPrice then
                 self.can_buy_lowest = true
             end
@@ -50,13 +52,16 @@ do
         if not itemID then return end
         local total = 0
         local results = {}
+
         for i = 1, C_AuctionHouse.GetNumCommoditySearchResults(itemID) do
             local result = C_AuctionHouse.GetCommoditySearchResultInfo(itemID, i)
             results[i] = result
             total = total + result.quantity
         end
+
         local limit = self.limit_rate * total
         local count = 0
+
         for i, result in ipairs(results) do
             count = count + result.quantity
             if count >= limit then return i end
@@ -65,6 +70,7 @@ do
 
     function e:ConfirmBuy(itemID, quantity)
         quantity = quantity or 1
+
         if self.can_buy_lowest then
             C_AuctionHouse.ConfirmCommoditiesPurchase(itemID, quantity)
             self:PrintBuyResult(true, quantity)
@@ -78,12 +84,15 @@ do
         local itemName = C_Item.GetItemInfo(self.lowest_item.itemID)
         if type(itemName) == "table" then itemName = itemName.itemName end
         local price_string
+
         if C_CurrencyInfo and C_CurrencyInfo.GetCoinTextureString then
             price_string = C_CurrencyInfo.GetCoinTextureString(self.lowest_item.unitPrice)
         elseif GetCoinTextureString then
             price_string = GetCoinTextureString(self.lowest_item.unitPrice)
         end
+
         if not (itemName and price_string) then return nil end
+
         if succeed then
             print(itemName .. "购买成功" .. quantity .. "件：" .. price_string)
         else
@@ -95,11 +104,11 @@ do
         if not itemID then return nil end
         C_AuctionHouse.StartCommoditiesPurchase(itemID, 1)
         self.buy_itemID = itemID
-
     end
 
     function e:BuyFiveItems(itemID)
         if not itemID then return nil end
+
         for i = 1, 5 do
             C_AuctionHouse.StartCommoditiesPurchase(itemID, 1)
             self.buy_itemID = itemID
@@ -112,6 +121,7 @@ do
         buy_button:SetText("最低价秒一个")
         buy_button:SetScript("OnClick", function() if e.lowest_item then e:BuyOneItem(e.lowest_item.itemID) end end)
         buy_button:SetFrameStrata("TOOLTIP")
+
         return buy_button
     end
 
@@ -120,13 +130,16 @@ do
         buy_5_button:SetSize(120, 32)
         buy_5_button:SetText("最低价秒五个")
         buy_5_button:SetScript("OnClick", function()
+
             if e.lowest_item and e.lowest_item.quantity >= 5 then
                 e:BuyFiveItems(e.lowest_item.itemID)
             else
                 print("数量不足，无法购买五个")
             end
         end)
+
         buy_5_button:SetFrameStrata("TOOLTIP")
+
         return buy_5_button
     end
 

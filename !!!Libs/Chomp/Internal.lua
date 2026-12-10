@@ -2,6 +2,7 @@ local VERSION = 31
 
 if IsLoggedIn() then
 	error(("Chomp Message Library (embedded: %s) cannot be loaded after login."):format((...)))
+
 	return
 end
 
@@ -13,9 +14,7 @@ end
 
 Chomp.Internal = Chomp.Internal or __chomp_internal or CreateFrame("Frame")
 Chomp.Internal.LOADING = true
-
 local Internal = Chomp.Internal
-
 Internal.callbacks = LibStub:GetLibrary("CallbackHandler-1.0"):New(Internal)
 
 if not Internal.Filter then
@@ -27,12 +26,10 @@ if not Internal.Prefixes then
 end
 
 if Internal.ErrorCallbacks then
-
 	for _, callback in ipairs(Internal.ErrorCallbacks) do
 		local event = "OnError"
 		local func  = function(_, ...) return callback(...) end
 		local owner = tostring(callback)
-
 		Internal.RegisterCallback(owner, event, func)
 	end
 
@@ -53,7 +50,6 @@ Internal.BITS = {
 	UNUSED1   = 0x400,
 	DEPRECATE = 0x800,
 }
-
 Internal.KNOWN_BITS = 0
 
 for purpose, bits in pairs(Internal.BITS) do
@@ -63,17 +59,22 @@ for purpose, bits in pairs(Internal.BITS) do
 end
 
 local oneTimeError
+
 local function HandleMessageIn(prefix, text, channel, sender, target, zoneChannelID, localID, name, instanceID)
+
 	if not Internal.isReady then
 		if not Internal.IncomingQueue then
 			Internal.IncomingQueue = {}
 		end
+
 		local q = Internal.IncomingQueue
 		q[#q + 1] = { prefix, text, channel, sender, target, zoneChannelID, localID, name, instanceID }
+
 		return
 	end
 
 	local prefixData = Internal.Prefixes[prefix]
+
 	if not prefixData then
 		return
 	end
@@ -89,6 +90,7 @@ local function HandleMessageIn(prefix, text, channel, sender, target, zoneChanne
 	end
 
 	local method = channel:match("%:(%u+)$")
+
 	if method == "BATTLENET" or method == "LOGGED" then
 		text = Internal.DecodeQuotedPrintable(text, method == "LOGGED")
 	end
@@ -98,11 +100,13 @@ local function HandleMessageIn(prefix, text, channel, sender, target, zoneChanne
 			oneTimeError = true
 			error("Chomp: Received an addon message that cannot be parsed, check your addons for updates. (This message will only display once per session, but there may be more unusable addon messages.)")
 		end
+
 		return
 	end
 
 	local hasVersion16 = bit.band(bitField, Internal.BITS.VERSION16) ~= 0
 	local hasCodecV2 = bit.band(bitField, Internal.BITS.CODECV2) ~= 0
+
 	if not hasVersion16 or not hasCodecV2 then
 		return
 	end
@@ -112,13 +116,16 @@ local function HandleMessageIn(prefix, text, channel, sender, target, zoneChanne
 	end
 
 	local isBroadcast = bit.band(bitField, Internal.BITS.BROADCAST) == Internal.BITS.BROADCAST
+
 	if isBroadcast then
 		if not prefixData.broadcastPrefix then
 			return
 		end
+
 		if msgID == 1 then
 			local broadcastTarget, broadcastText = text:match("^([^\058\127]*)[\058\127](.*)$")
 			local ourName = Chomp.NameMergedRealm(UnitFullName("player"))
+
 			if sender == ourName or broadcastTarget ~= "" and broadcastTarget ~= ourName then
 				return
 			else
@@ -130,6 +137,7 @@ local function HandleMessageIn(prefix, text, channel, sender, target, zoneChanne
 		else
 			target = prefixData[sender][sessionID].broadcastTarget
 		end
+
 		channel = channel:gsub("^[^%:]+", "WHISPER")
 	end
 
@@ -142,14 +150,16 @@ local function HandleMessageIn(prefix, text, channel, sender, target, zoneChanne
 
 	if not prefixData[sender][sessionID] then
 		prefixData[sender][sessionID] = {}
+
 		if isBroadcast then
 			prefixData[sender][sessionID].broadcastTarget = target
 		end
 	end
+
 	local buffer = prefixData[sender][sessionID]
 	buffer[msgID] = text
-
 	local runHandler = true
+
 	for i = 1, msgTotal do
 		if buffer[i] == nil then
 			buffer[i] = true
@@ -158,10 +168,13 @@ local function HandleMessageIn(prefix, text, channel, sender, target, zoneChanne
 			runHandler = false
 		elseif runHandler and buffer[i] and (not fullMsgOnly or i == msgTotal) then
 			local handlerData = buffer[i]
+
 			if fullMsgOnly then
 				handlerData = table.concat(buffer)
+
 				if deserialize then
 					local success, original = pcall(Chomp.Deserialize, handlerData)
+
 					if success then
 						handlerData = original
 					else
@@ -169,11 +182,14 @@ local function HandleMessageIn(prefix, text, channel, sender, target, zoneChanne
 					end
 				end
 			end
+
 			if prefixData.validTypes[type(handlerData)] then
 				securecallfunction(prefixData.callback, prefix, handlerData, channel, sender, target, zoneChannelID, localID, name, instanceID, nil, nil, nil, sessionID, msgID, msgTotal, bitField)
 				Internal:TriggerEvent("OnMessageReceived", prefix, handlerData, channel, sender, target, zoneChannelID, localID, name, instanceID, nil, nil, nil, sessionID, msgID, msgTotal, bitField)
 			end
+
 			buffer[i] = false
+
 			if i == msgTotal then
 				prefixData[sender][sessionID] = nil
 			end
@@ -182,16 +198,20 @@ local function HandleMessageIn(prefix, text, channel, sender, target, zoneChanne
 end
 
 local function ParseInGameMessage(prefix, text, kind, sender, target, zoneChannelID, localID, name, instanceID)
+
 	if kind == "WHISPER" then
 		target = Chomp.NameMergedRealm(target)
 	end
+
 	return prefix, text, kind, Chomp.NameMergedRealm(sender), target, zoneChannelID, localID, name, instanceID
 end
 
 local function ParseInGameMessageLogged(prefix, text, kind, sender, target, zoneChannelID, localID, name, instanceID)
+
 	if kind == "WHISPER" then
 		target = Chomp.NameMergedRealm(target)
 	end
+
 	return prefix, text, ("%s:LOGGED"):format(kind), Chomp.NameMergedRealm(sender), target, zoneChannelID, localID, name, instanceID
 end
 
@@ -217,7 +237,6 @@ if not Internal.MessageFilterKeyCache then
 end
 
 local function GenerateMessageFilterKey(target)
-
 	local filterKey = string.split("-", target, 2)
 
 	if string.utf8lower then
@@ -233,12 +252,14 @@ setmetatable(Internal.MessageFilterKeyCache, {
 	__index = function(self, target)
 		local filterKey = GenerateMessageFilterKey(target)
 		self[target] = filterKey
+
 		return filterKey
 	end,
 })
 
 local function MessageEventFilter_SYSTEM (self, event, text, ...)
 	local name = text:match(FILTER_PATTERN)
+
 	if not name then
 		return false
 	end
@@ -247,6 +268,7 @@ local function MessageEventFilter_SYSTEM (self, event, text, ...)
 
 	if not Internal.Filter[filterKey] or Internal.Filter[filterKey] < GetTime() then
 		Internal.Filter[filterKey] = nil
+
 		return false
 	end
 
@@ -261,6 +283,7 @@ local function MessageEventFilter_SYSTEM (self, event, text, ...)
 end
 
 local function HookSendAddonMessage(prefix, text, kind, target)
+
 	if kind == "WHISPER" and target then
 		local filterKey = Internal.MessageFilterKeyCache[target]
 		Internal.Filter[filterKey] = GetTime() + (select(3, GetNetStats()) * 0.001) + 5.000
@@ -268,6 +291,7 @@ local function HookSendAddonMessage(prefix, text, kind, target)
 end
 
 local function HookSendAddonMessageLogged(prefix, text, kind, target)
+
 	if kind == "WHISPER" and target then
 		local filterKey = Internal.MessageFilterKeyCache[target]
 		Internal.Filter[filterKey] = GetTime() + (select(3, GetNetStats()) * 0.001) + 5.000
@@ -281,6 +305,7 @@ local function EnumerateFriendGameAccounts()
 	local accountCount = 0
 
 	local function NextGameAccount()
+
 		repeat
 			accountIndex = accountIndex + 1
 
@@ -289,6 +314,7 @@ local function EnumerateFriendGameAccounts()
 				accountIndex = 1
 				accountCount = C_BattleNet.GetFriendNumGameAccounts(friendIndex)
 			end
+
 		until accountIndex <= accountCount or friendIndex > friendCount
 
 		if friendIndex <= friendCount and accountIndex <= accountCount then
@@ -304,6 +330,7 @@ local function NormalizeRealmName(realmName)
 end
 
 local function CanExchangeWithGameAccount(account)
+
 	if not account.isOnline then
 		return false
 	elseif account.clientProgram ~= BNET_CLIENT_WOW then
@@ -341,13 +368,13 @@ function Internal:UpdateBattleNetAccountData()
 			local characterName = account.characterName
 			local realmName = string.gsub(account.realmName, "[%s*%-*]", "")
 			local mergedName = Chomp.NameMergedRealm(characterName, realmName)
-
 			self.bnetGameAccounts[mergedName] = account.gameAccountID
 		end
 	end
 end
 
 function Internal:GetBattleNetAccountName(senderAccountID)
+
 	if not BNFeaturesEnabledAndConnected() then
 		return nil
 	elseif not self.bnetGameAccounts then
@@ -364,6 +391,7 @@ function Internal:GetBattleNetAccountName(senderAccountID)
 end
 
 function Internal:GetBattleNetAccountID(targetName)
+
 	if not BNFeaturesEnabledAndConnected() then
 		return nil
 	elseif not self.bnetGameAccounts then
@@ -395,8 +423,8 @@ Internal:RegisterEvent("BN_FRIEND_ACCOUNT_OFFLINE")
 Internal:RegisterEvent("BN_FRIEND_ACCOUNT_ONLINE")
 Internal:RegisterEvent("BN_FRIEND_INFO_CHANGED")
 Internal:RegisterEvent("FRIENDLIST_UPDATE")
-
 Internal:SetScript("OnEvent", function(self, event, ...)
+
 	if event == "CHAT_MSG_ADDON" then
 		HandleMessageIn(ParseInGameMessage(...))
 	elseif event == "CHAT_MSG_ADDON_LOGGED" then
@@ -417,21 +445,27 @@ Internal:SetScript("OnEvent", function(self, event, ...)
 		ChatFrame_AddMessageEventFilter("CHAT_MSG_SYSTEM", MessageEventFilter_SYSTEM)
 		self.SameRealm = {}
 		self.SameRealm[(GetRealmName():gsub("[%s%-]", ""))] = true
+
 		for i, realm in ipairs(GetAutoCompleteRealms()) do
 			self.SameRealm[(realm:gsub("[%s%-]", ""))] = true
 		end
+
 		Internal.isReady = true
+
 		if self.IncomingQueue then
 			for i, q in ipairs(self.IncomingQueue) do
 				HandleMessageIn(unpack(q, 1, 4))
 			end
+
 			self.IncomingQueue = nil
 		end
+
 		Internal:UpdateBattleNetAccountData()
 	elseif event == "PLAYER_LEAVING_WORLD" then
 		self.unloadTime = GetTime()
 	elseif event == "PLAYER_ENTERING_WORLD" and self.unloadTime then
 		local loadTime = GetTime() - self.unloadTime
+
 		for filterKey, filterTime in pairs(self.Filter) do
 			if filterTime >= self.unloadTime then
 				self.Filter[filterKey] = filterTime + loadTime
@@ -439,6 +473,7 @@ Internal:SetScript("OnEvent", function(self, event, ...)
 				self.Filter[filterKey] = nil
 			end
 		end
+
 		self.unloadTime = nil
 		Internal:UpdateBattleNetAccountData()
 	elseif event == "ADDON_LOADED" then
@@ -451,6 +486,5 @@ Internal:SetScript("OnEvent", function(self, event, ...)
 end)
 
 Internal.VERSION = VERSION
-
 _G.__chomp_internal = Internal
 _G.AddOn_Chomp = Chomp

@@ -1,13 +1,8 @@
-
 local ADDON_NAME, ns = ...
-
 local Safari = ns.node.Safari
-
 local POI = ns.poi.POI
-
 local map = ns.Map({id = 81, settings = true})
 local fallenkingdom = ns.Map({id = 327, settings = true})
-
 map.nodes[51804700] = Safari.Beetle({
     pois = {
         POI({
@@ -23,11 +18,9 @@ map.nodes[51804700] = Safari.Beetle({
         })
     }
 })
-
 map.nodes[42006160] = Safari.DesertSpider({
     pois = {POI({33006840, 42006160, 43607800, 45805440, 46408060, 46608020})}
 })
-
 map.nodes[35207700] = Safari.QirajiGuardling({
     pois = {
         POI({
@@ -41,7 +34,6 @@ map.nodes[35207700] = Safari.QirajiGuardling({
         })
     }
 })
-
 map.nodes[29601680] = Safari.RockViper({
     pois = {
         POI({
@@ -52,7 +44,6 @@ map.nodes[29601680] = Safari.RockViper({
         })
     }
 })
-
 map.nodes[36808160] = Safari.ScarabHatchling({
     pois = {
         POI({
@@ -60,7 +51,6 @@ map.nodes[36808160] = Safari.ScarabHatchling({
         })
     }
 })
-
 fallenkingdom.nodes[58001680] = Safari.ScarabHatchling({
     parent = map.id,
     pois = {
@@ -77,7 +67,6 @@ fallenkingdom.nodes[58001680] = Safari.ScarabHatchling({
         })
     }
 })
-
 map.nodes[43005420] = Safari.Scorpid({
     pois = {
         POI({
@@ -90,7 +79,6 @@ map.nodes[43005420] = Safari.Scorpid({
         })
     }
 })
-
 map.nodes[42206840] = Safari.Sidewinder({
     pois = {
         POI({
@@ -102,7 +90,6 @@ map.nodes[42206840] = Safari.Sidewinder({
         })
     }
 })
-
 fallenkingdom.nodes[49001240] = Safari.Sidewinder({
     parent = map.id,
     pois = {
@@ -114,7 +101,6 @@ fallenkingdom.nodes[49001240] = Safari.Sidewinder({
         })
     }
 })
-
 map.nodes[45403680] = Safari.SpikyLizard({
     worldmap = 12,
     pois = {

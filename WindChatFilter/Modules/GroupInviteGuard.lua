@@ -2,24 +2,19 @@ local W, F, L = unpack(select(2, ...))
 local GIG = W:NewModule("GroupInviteGuard", "AceEvent-3.0")
 local CORE = W:GetModule("Core")
 local C = W.Utilities.Color
-
 local format = format
 local gsub = gsub
 local issecretvalue = issecretvalue
 local pairs = pairs
 local strfind = strfind
-
 local Ambiguate = Ambiguate
 local IsGuildMember = IsGuildMember
 local StaticPopup_Hide = StaticPopup_Hide
-
 local C_BattleNet_GetAccountInfoByGUID = C_BattleNet.GetAccountInfoByGUID
 local C_FriendList_IsFriend = C_FriendList.IsFriend
-
 local ERR_INFORM_SUGGEST_INVITE_SS = ERR_INFORM_SUGGEST_INVITE_SS
 local ERR_INVITED_ALREADY_IN_GROUP_SS = ERR_INVITED_ALREADY_IN_GROUP_SS
 local ERR_REQUESTED_INVITE_TO_GROUP_SS = ERR_REQUESTED_INVITE_TO_GROUP_SS
-
 local smartModeNames = {
 	["打團"] = true,
 	["打团"] = true,
@@ -62,17 +57,14 @@ local smartModeNames = {
 	["静思"] = true,
 	["靜思"] = true,
 }
-
 local suggestInvitePattern = string.gsub(_G.ERR_INFORM_SUGGEST_INVITE_SS, "%%%d$s", "(.+)")
 local linkedPlayers = {}
 local whisperedTarget = {}
 local declinedPlayers = {}
-
 local pattern_normal_invite = ERR_INVITED_TO_GROUP_SS:gsub("|Hplayer:%%s|h%[%%s%]|h", "([^[]+)%]|h")
 local pattern_suggest = ERR_INFORM_SUGGEST_INVITE_SS:gsub("%%%d%$s", "(%%S+)")
 local pattern_already_in_group = ERR_INVITED_ALREADY_IN_GROUP_SS:gsub("|Hplayer:%%s|h%[%%s%]|h", "([^[]+)%]|h")
 local pattern_requested_invite = ERR_REQUESTED_INVITE_TO_GROUP_SS:gsub("|Hplayer:%%s|h%[%%s%]|h", "([^[]+)%]|h")
-
 local already_in_group_sound_ids = {
 	540778,
 	540579,
@@ -133,6 +125,7 @@ local already_in_group_sound_ids = {
 }
 
 local function MuteSounds(isAlreadyInGroup)
+
 	if isAlreadyInGroup then
 		for _, v in ipairs(already_in_group_sound_ids) do
 			MuteSoundFile(v)
@@ -144,6 +137,7 @@ local function MuteSounds(isAlreadyInGroup)
 end
 
 local function UnmuteSounds(isAlreadyInGroup)
+
 	if isAlreadyInGroup then
 		for _, v in ipairs(already_in_group_sound_ids) do
 			UnmuteSoundFile(v)
@@ -160,11 +154,13 @@ function GIG:Reject(name, type)
 
 	if self.db.displayMessageAfterRejecting and declinedPlayers[name] ~= true then
 		local message = format(L["Rejected group invitation from %s."], C.StringByTemplate(name, "info"))
+
 		if self.db.allowWhisperedTarget then
 			message = message
 				.. " "
 				.. L["You can whisper the player once to add him/her to the whitelist temporarily."]
 		end
+
 		F.Print(message)
 		declinedPlayers[name] = true
 	end
@@ -185,6 +181,7 @@ function GIG:Reject(name, type)
 end
 
 function GIG:RequestHandler(_, name, tank, healer, damage, _, isConfirmation, guid)
+
 	if not self.db.enabled then
 		return
 	end
@@ -194,6 +191,7 @@ function GIG:RequestHandler(_, name, tank, healer, damage, _, isConfirmation, gu
 	end
 
 	local inviteType = "party"
+
 	if isConfirmation then
 		inviteType = "confirmation"
 	elseif tank or healer or damage then
@@ -203,7 +201,6 @@ function GIG:RequestHandler(_, name, tank, healer, damage, _, isConfirmation, gu
 	local isGuildMember = IsGuildMember(guid)
 	local isFriend = C_FriendList_IsFriend(guid)
 	local isBNFriend = C_BattleNet_GetAccountInfoByGUID(guid) ~= nil
-
 	local ambiguatedName = Ambiguate(name, "none")
 	local playerInfo = F.FetchPlayerInfo(guid)
 
@@ -247,6 +244,7 @@ function GIG:RequestHandler(_, name, tank, healer, damage, _, isConfirmation, gu
 
 	if self.db.chatFilterMode then
 		local nameForChatFilter = name
+
 		if linkedPlayers[name] then
 			for linkedName, _ in pairs(linkedPlayers[name]) do
 				nameForChatFilter = nameForChatFilter .. " " .. linkedName
@@ -254,6 +252,7 @@ function GIG:RequestHandler(_, name, tank, healer, damage, _, isConfirmation, gu
 		end
 
 		local result, filterName = W:GetModule("Core"):GetChatFilterResult(nameForChatFilter, guid)
+
 		if result then
 			self:Reject(name, inviteType)
 		end
@@ -261,12 +260,12 @@ function GIG:RequestHandler(_, name, tank, healer, damage, _, isConfirmation, gu
 end
 
 function GIG:LinkPlayers(_, message)
+
 	if issecretvalue(message) or not message then
 		return
 	end
 
 	local inviter, leader
-
 	local _ = gsub(message, suggestInvitePattern, function(...)
 		inviter, leader = ...
 	end)
@@ -287,6 +286,7 @@ function GIG:LinkPlayers(_, message)
 end
 
 function GIG:RecordWhisperedTarget(_, _, playerName)
+
 	if not issecretvalue(playerName) and playerName then
 		whisperedTarget[Ambiguate(playerName, "none")] = true
 	end
@@ -297,30 +297,36 @@ function GIG:OnInitialize()
 
 	if not self.db.enabled then
 		UnmuteSounds()
+
 		return
 	end
 
 	CORE:RegisterBlackList("GroupInviteGuard", {
 		priority = -1000,
 		func = function(data)
+
 			if data.channel and data.channel == "System" then
 				if data.message:match(pattern_normal_invite) then
 					local inviter = data.message:match(pattern_normal_invite)
+
 					if declinedPlayers[inviter] then
 						return true
 					end
 				elseif data.message:match(pattern_suggest) then
 					local suggester, inviter = data.message:match(pattern_suggest)
+
 					if declinedPlayers[inviter] or declinedPlayers[suggester] then
 						return true
 					end
 				elseif data.message:match(pattern_already_in_group) then
 					local inviter = data.message:match(pattern_already_in_group)
+
 					if declinedPlayers[inviter] then
 						return true
 					end
 				elseif data.message:match(pattern_requested_invite) then
 					local inviter = data.message:match(pattern_requested_invite)
+
 					if declinedPlayers[inviter] then
 						return true
 					end
@@ -330,7 +336,6 @@ function GIG:OnInitialize()
 			end
 		end,
 	})
-
 	MuteSounds()
 
 	if self.db.muteAlreadyInGroupSound then
@@ -344,9 +349,9 @@ function GIG:OnInitialize()
 		local _, name, guid = GetInviteConfirmationInfo(GetNextPendingInviteConfirmation())
 		self:RequestHandler(nil, name, nil, nil, nil, true, guid)
 	end)
+
 	self:RegisterEvent("CHAT_MSG_SYSTEM", "LinkPlayers")
 	self:RegisterEvent("CHAT_MSG_WHISPER_INFORM", "RecordWhisperedTarget")
-
 	self.initialized = true
 end
 

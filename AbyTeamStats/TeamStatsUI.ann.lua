@@ -1,6 +1,5 @@
 local _, TS = ...
 local L = TS.L
-
 local annLine = {}
 
 local function TSFrame()
@@ -9,6 +8,7 @@ end
 
 local function GetLocalizedClass(class)
     if not class then return "未知职业" end
+
     return (LOCALIZED_CLASS_NAMES_MALE and LOCALIZED_CLASS_NAMES_MALE[class]) or class
 end
 
@@ -17,6 +17,7 @@ local function GetPlayerAnnText(name)
     if not tab then return end
     table.wipe(annLine)
     local player = TS.db.players[name]
+
     if(player) then
         tinsert(annLine, "★")
         tinsert(annLine, player.name or name)
@@ -38,31 +39,36 @@ local function GetPlayerAnnText(name)
 
             tinsert(annLine, " 副本评分:")
             local firstDungeon = true
+
             for i, id in ipairs(tab.specialIDs) do
                 if id ~= 0 then
                     local data = TS.temp_data[name]
                     data = data and data["mythic"]
+
                     if data and data[id] then
                         if not firstDungeon then
                             tinsert(annLine, ",")
                         else
                             firstDungeon = false
                         end
+
                         local score = data[id]:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
                         tinsert(annLine, tab.names[i]..":"..score)
                     end
                 end
             end
-
         elseif tab.any_done then
             tinsert(annLine, " 千钧一发:")
             local firstBoss = true
+
             for i, idData in ipairs(tab.ids) do
                 local completed = false
+
                 if player.stats then
                     if type(idData) == "table" then
                         for _, id in ipairs(idData) do
                             local statId = TS.mirror[id]
+
                             if statId and (tonumber(player.stats[statId]) or 0) > 0 then
                                 completed = true
                                 break
@@ -70,6 +76,7 @@ local function GetPlayerAnnText(name)
                         end
                     else
                         local statId = TS.mirror[idData]
+
                         if statId and (tonumber(player.stats[statId]) or 0) > 0 then
                             completed = true
                         end
@@ -82,33 +89,37 @@ local function GetPlayerAnnText(name)
                     else
                         firstBoss = false
                     end
+
                     tinsert(annLine, tab.names[i])
                 end
             end
+
             if firstBoss then
                 tinsert(annLine, "无")
             end
-
         elseif tab.special == "resilient" then
             tinsert(annLine, " 坚韧钥石:")
             local first = true
+
             for i, idData in ipairs(tab.ids) do
                 if idData ~= 0 then
                     local text = TeamStatsUI_GetAchievementOrStaticText(player, idData)
+
                     if text and text ~= "?" and text ~= "-" and text:find("天") then
                         if not first then
                             tinsert(annLine, ",")
                         else
                             first = false
                         end
+
                         tinsert(annLine, tab.names[i].."("..text..")")
                     end
                 end
             end
+
             if first then
                 tinsert(annLine, "无")
             end
-
         else
             if player.mscore and tab.special ~= "season_mythic" then
                 tinsert(annLine, " ")
@@ -120,6 +131,7 @@ local function GetPlayerAnnText(name)
                 if tab.reports == nil or tab.reports[i] then
                     if type(ids) == "table" then
                         local progress, max = TeamStatsUI_GetAchievementOrStaticText(player, ids)
+
                         if progress and progress ~= 0 then
                             tinsert(annLine, " ")
                             tinsert(annLine, tab.names[i])
@@ -127,6 +139,7 @@ local function GetPlayerAnnText(name)
                         end
                     else
                         local text = TeamStatsUI_GetAchievementOrStaticText(player, ids)
+
                         if text ~= "?" and text ~= "-" then
                             tinsert(annLine, " ")
                             tinsert(annLine, tab.names[i])
@@ -151,15 +164,17 @@ StaticPopupDialogs["TEAMSTATS_ANN"] = {
        local channel = self.data[1]
        local target = self.data[2]
        local selectedNames = self.data[3]
-
        SendChatMessage("【团员信息统计】 - "..tab.tab.."：", channel, nil, target)
+
        for i=1, #selectedNames do
            local line = GetPlayerAnnText(selectedNames[i])
+
            if line then
                SendChatMessage(line, channel, nil, target)
            end
        end
     end,
+
     timeout = 0,
     hideOnEscape = 1,
     whileDead = 1,
@@ -172,6 +187,7 @@ function TeamStatsUI_BtnAnnOnClick(self)
 
     for i=1,#TS.ui_names do
         local player = TS.db.players[TS.ui_names[i]]
+
         if player and player.selected then
             count = count + 1
             tinsert(selectedNames, TS.ui_names[i])
@@ -179,8 +195,8 @@ function TeamStatsUI_BtnAnnOnClick(self)
     end
 
     if(count==0) then print(L["BtnAnnNoSelect"]); return; end
-
     local channel, target = 'SAY', nil
+
     if(IsInGroup()) then
         if(IsInRaid()) then
             channel = 'RAID'
@@ -191,14 +207,17 @@ function TeamStatsUI_BtnAnnOnClick(self)
 
     if count == 1 then
         local line = GetPlayerAnnText(selectedNames[1])
+
         if line then
             CoreUIChatEdit_Insert(line)
         end
     else
         local chatFrame = GetCVar("chatStyle")=="im" and SELECTED_CHAT_FRAME or DEFAULT_CHAT_FRAME
         local eb = chatFrame and chatFrame.editBox
+
         if eb then
             local chatType = eb:GetAttribute("chatType")
+
             if (chatType == "RAID" or chatType == "PARTY" or chatType == "SAY" or chatType == "INSTANCE") then
                 channel = chatType
             elseif chatType == "WHISPER" then

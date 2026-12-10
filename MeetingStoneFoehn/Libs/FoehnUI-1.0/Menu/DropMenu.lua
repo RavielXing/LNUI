@@ -1,6 +1,5 @@
 -- 弹出菜单（下拉框的菜单、右键菜单）。一级菜单带着自己的各级子菜单（chain[1]是自己，chain[n]是第n级），
 -- 子菜单第一次用到时才建。样式两种：'MENU'是提示框那种细边（右键菜单），不写是对话框那种粗边（下拉框）。
---
 -- 菜单表每一项的字段（都可选）：
 --   text、value、checkable、isNotRadio、checked、disabled、isTitle、isSeparator、hidden、fontObject
 --   hasArrow + menuTable：二级菜单（悬停展开）
@@ -11,11 +10,8 @@
 -- checked、disabled、hidden、fontObject可以是函数，调用时传(这一项, 主人)；text是函数时传(主人)。
 -- 主人有SetItem方法（下拉框）的话，点了把这一项交给它。
 local UI = LibStub('FoehnUI-1.0')
-
 local type, select, max, tremove = type, select, math.max, table.remove
-
 local DropMenu = UI:NewClass('DropMenu', UI:GetClass('MenuList'))
-
 -- 菜单项高：比暴雪默认的16高两成（252口径），只管菜单。
 local ITEM_HEIGHT = 19.2
 local MENU_PADDING = 15
@@ -25,7 +21,6 @@ local SUBMENU_LEVEL_GAP = 5
 -- 跟着鼠标打开时，菜单左上角相对鼠标的偏移。
 local CURSOR_X, CURSOR_Y = 20, -2
 local DEFAULT_SCALE = 1
-
 local MENU_BACKDROP = {
     bgFile = [[Interface\Tooltips\UI-Tooltip-Background]],
     edgeFile = [[Interface\Tooltips\UI-Tooltip-Border]],
@@ -38,10 +33,8 @@ local LIST_BACKDROP = {
     edgeSize = 32, tileSize = 32, tile = true,
     insets = { left = 11, right = 12, top = 12, bottom = 9 },
 }
-
 -- 所有一级菜单。开一个就把别的收掉。
 local topMenus = {}
-
 -- 菜单缩放跟主面板一致，由插件告诉本库怎么取（本库不读插件的设置）。没告诉就是1。
 local scaleSource
 
@@ -50,38 +43,47 @@ function UI:SetMenuScaleSource(source)
 end
 
 local function Resolve(value, item, owner)
+
     if type(value) == 'function' then
         return value(item, owner)
     end
+
     return value
 end
 
 -- 菜单表可以直接给，也可以给一个现生成的函数。
 local function MenuTableOf(source)
+
     if type(source) == 'function' then
         source = source()
     end
+
     return type(source) == 'table' and source or nil
 end
 
 local function DropHidden(menuTable, owner)
     local i = #menuTable
+
     while i > 0 do
         local item = menuTable[i]
+
         if Resolve(item.hidden, item, owner) then
             tremove(menuTable, i)
         end
+
         i = i - 1
     end
 end
 
 -- 一级菜单的“鼠标在不在菜单上”要看整条链：指着子菜单时一级菜单不能收。
 local function ChainMouseOver(controller)
+
     for _, menu in ipairs(controller:GetParent().chain) do
         if menu:IsMouseOver() then
             return true
         end
     end
+
     return false
 end
 
@@ -96,8 +98,8 @@ function DropMenu:Constructor(_, style, withOtherMenu, chain, level)
     self.style = style
     self.withOtherMenu = withOtherMenu
     self.chain = chain or { self }
-
     local native = not UI:IsArtMissing('boxNative')
+
     if native then
         local art = CreateFrame('Frame', nil, self, 'TooltipBackdropTemplate')
         art:SetAllPoints()
@@ -110,6 +112,7 @@ function DropMenu:Constructor(_, style, withOtherMenu, chain, level)
 
     if style == 'MENU' then
         self:SetPadding(MENU_PADDING)
+
         if not native then
             self:SetBackdrop(MENU_BACKDROP)
             self:SetBackdropBorderColor(TOOLTIP_DEFAULT_COLOR.r, TOOLTIP_DEFAULT_COLOR.g, TOOLTIP_DEFAULT_COLOR.b)
@@ -117,6 +120,7 @@ function DropMenu:Constructor(_, style, withOtherMenu, chain, level)
         end
     else
         self:SetPadding(LIST_PADDING_X, LIST_PADDING_X, LIST_PADDING_Y, LIST_PADDING_Y)
+
         if not native then
             self:SetBackdrop(LIST_BACKDROP)
         end
@@ -141,9 +145,11 @@ function DropMenu:Constructor(_, style, withOtherMenu, chain, level)
         topMenus[#topMenus + 1] = self
         local controller = UI:GetClass('AutoHideController'):New(self)
         controller.IsMenuOver = ChainMouseOver
+
         if not withOtherMenu then
             controller:SetCallback('OnUpdateCheck', BlizzardMenuShown)
         end
+
         self.AutoHide = controller
     else
         self:SetCallback('OnRefresh', self.PlaceSubMenu)
@@ -158,15 +164,18 @@ end
 function DropMenu:GetLevelMenu(level)
     local chain = self.chain
     local menu = chain[level]
+
     if not menu then
         menu = DropMenu:New(UIParent, self.style, self.withOtherMenu, chain, level)
         chain[level] = menu
     end
+
     return menu
 end
 
 function DropMenu:OnShow()
     self:Refresh()
+
     if self.level == 1 and not self.withOtherMenu then
         self:CloseOtherMenu()
     end
@@ -182,23 +191,28 @@ end
 -- 菜单表里hidden为真的项会被直接从表里删掉。
 function DropMenu:Open(level, menuTable, owner, ...)
     menuTable = MenuTableOf(menuTable)
+
     if not menuTable then
         return self:Close()
     end
-    DropHidden(menuTable, owner)
 
+    DropHidden(menuTable, owner)
     level = level or 1
     local chain = self.chain
+
     for i = level + 1, #chain do
         chain[i]:Hide()
     end
+
     if not self.withOtherMenu then
         CloseDropDownMenus(1)
     end
 
     local hasMaxItem, maxItem = false, nil
+
     if select('#', ...) > 0 then
         local first = ...
+
         if first == nil or type(first) == 'number' then
             hasMaxItem, maxItem = true, first
         end
@@ -211,16 +225,19 @@ function DropMenu:Open(level, menuTable, owner, ...)
         menu:SetItemList(menuTable)
         menu:SetOffset(1)
     end
+
     -- 二级菜单沿用这个上限（OnItemEnter里传下去）。
     menu.maxItem = maxItem
     menu:SetRowCount(maxItem)
     menu:SetScrollStep(max((maxItem or 0) - 1, 1))
     menu:ClearAllPoints()
+
     if hasMaxItem then
         menu:SetPoint(self:GetOpenPosition(owner, select(2, ...)))
     else
         menu:SetPoint(self:GetOpenPosition(owner, ...))
     end
+
     menu:Show()
     menu:Refresh()
     -- 菜单的父级都是UIParent，再乘一个跟主面板一样的缩放，大小就跟面板一致。
@@ -232,6 +249,7 @@ function DropMenu:Toggle(level, menuTable, owner, ...)
     local menu = self:GetLevelMenu(level or 1)
     local sameOwnerShown = menu:IsShown() and menu:GetOwner() == owner
     menu:Hide()
+
     if not sameOwnerShown then
         self:Open(level, menuTable, owner, ...)
     end
@@ -239,6 +257,7 @@ end
 
 function DropMenu:RefreshMenu(level)
     local menu = self.chain[level or 1]
+
     if menu then
         menu:Refresh()
     end
@@ -246,12 +265,14 @@ end
 
 function DropMenu:Close(level)
     local menu = self.chain[level or 1]
+
     if menu then
         menu:Hide()
     end
 end
 
 function DropMenu:CloseOtherMenu()
+
     for _, menu in ipairs(topMenus) do
         if menu ~= self then
             menu:Close(1)
@@ -260,30 +281,39 @@ function DropMenu:CloseOtherMenu()
 end
 
 function DropMenu:GetOpenPosition(owner, point, ...)
+
     if point and point ~= 'cursor' then
         return point, ...
     end
+
     if point == 'cursor' then
         local x, y = GetCursorPosition()
         local scale = owner:GetEffectiveScale()
+
         return 'TOPLEFT', owner, 'TOPLEFT', x / scale - owner:GetLeft() + CURSOR_X, y / scale - owner:GetTop() + CURSOR_Y
     end
+
     -- 主人下面的空不比上面少就往下开，否则往上开。
     local roomBelow, roomAbove = owner:GetBottom(), GetScreenHeight() - owner:GetTop()
+
     if roomBelow < roomAbove then
         return 'BOTTOMLEFT', owner, 'TOPLEFT'
     end
+
     return 'TOPLEFT', owner, 'BOTTOMLEFT'
 end
 
 -- 子菜单定好宽以后再定位：右边放不下就开在上一级的左边。
 function DropMenu:PlaceSubMenu()
     local _, anchor = self:GetPoint(1)
+
     if not anchor then
         return
     end
+
     local above = self.chain[self.level - 1]
     self:ClearAllPoints()
+
     if self:GetWidth() > GetScreenWidth() - above:GetRight() then
         self:SetPoint('TOPRIGHT', anchor, 'TOPLEFT', 0, SUBMENU_Y)
     else
@@ -304,6 +334,7 @@ end
 local DISABLED_FONT, TITLE_FONT = 'GameFontDisableSmallLeft', 'GameFontNormalSmallLeft'
 
 function DropMenu:OnItemFormatted(button, item)
+
     if item.isSeparator then
         FormatSeparator(button)
     else
@@ -314,6 +345,7 @@ function DropMenu:OnItemFormatted(button, item)
         button:SetHasArrow(item.hasArrow)
         button:SetCheckState(item.checkable, item.isNotRadio, Resolve(item.checked, item, owner))
         local disabled = Resolve(item.disabled, item, owner)
+
         if disabled or item.isTitle then
             button:SetDisabledFontObject(disabled and DISABLED_FONT or TITLE_FONT)
             button:Disable()
@@ -321,11 +353,13 @@ function DropMenu:OnItemFormatted(button, item)
             button:Enable()
         end
     end
+
     button:SetWidth(button:GetAutoWidth())
 end
 
 function DropMenu:OnItemClick(button, item)
     local owner, keepShown = self:GetOwner(), item.keepShownOnClick
+
     if item.notClickable then
         return
     elseif not keepShown then
@@ -333,6 +367,7 @@ function DropMenu:OnItemClick(button, item)
     end
 
     local func = item.func
+
     if type(func) == 'function' then
         if not item.confirm then
             func(owner, item, self, button:GetChecked())
@@ -342,6 +377,7 @@ function DropMenu:OnItemClick(button, item)
             UI:CallMessageDialog(item.confirm, func, item.confirmKey, owner, item)
         end
     end
+
     if owner and type(owner.SetItem) == 'function' then
         owner:SetItem(item)
     end
@@ -349,6 +385,7 @@ function DropMenu:OnItemClick(button, item)
     if keepShown then
         self:Refresh()
     end
+
     if item.refreshParentOnClick and self.level > 1 then
         self:RefreshMenu(self.level - 1)
     end
@@ -359,29 +396,37 @@ end
 local function ShowItemTooltip(button, item)
     local title, body, more = item.tooltipTitle, item.tooltipText, item.tooltipMore
     local wanted = title or body or more
+
     if not wanted or not (item.tooltipWhileDisabled or button:IsEnabled()) then
         return
     end
+
     local tip = UI:GetClass('Tooltip'):GetGlobalTooltip()
+
     if not item.tooltipOnButton then
         GameTooltip_SetDefaultAnchor(tip, button)
     else
         local onLeftHalf = button:GetLeft() < GetScreenWidth() / 2
         tip:SetOwner(button, onLeftHalf and 'ANCHOR_RIGHT' or 'ANCHOR_LEFT')
     end
+
     if title then
         tip:SetText(title, 1, 1, 1)
     end
+
     if body then
         tip:AddLine(body, nil, nil, nil, true)
     end
+
     if type(more) == 'function' then
         more(tip, item)
     end
+
     tip:Show()
 end
 
 function DropMenu:OnItemEnter(button, item)
+
     if item.hasArrow then
         self:Open(self.level + 1, item.menuTable, self:GetOwner(), self.maxItem, 'TOPLEFT', button, 'TOPRIGHT', 0, SUBMENU_Y)
     else

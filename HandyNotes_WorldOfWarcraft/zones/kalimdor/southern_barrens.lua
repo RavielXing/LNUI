@@ -1,16 +1,10 @@
-
 local ADDON_NAME, ns = ...
 local L = ns.locale
-
 local Rare = ns.node.Rare
 local Safari = ns.node.Safari
-
 local Transmog = ns.reward.Transmog
-
 local POI = ns.poi.POI
-
 local map = ns.Map({id = 199, settings = true})
-
 map.nodes[42004260] = Rare({
     id = 5863,
     rewards = {
@@ -18,7 +12,6 @@ map.nodes[42004260] = Rare({
     },
     pois = {POI({42003780, 44204200})}
 })
-
 map.nodes[47808860] = Rare({
     id = 5849,
     faction = 'Horde',
@@ -26,7 +19,6 @@ map.nodes[47808860] = Rare({
         Transmog({item = 4785, type = L['cloth']})
     }
 })
-
 map.nodes[46408740] = Rare({
     id = 5847,
     faction = 'Horde',
@@ -35,7 +27,6 @@ map.nodes[46408740] = Rare({
     },
     pois = {POI({46408760, 47008860, 47208840})}
 })
-
 map.nodes[47805160] = Safari.Adder({
     pois = {
         POI({
@@ -46,11 +37,9 @@ map.nodes[47805160] = Safari.Adder({
         })
     }
 })
-
 map.nodes[47805160] = Safari.CheetahCub({
     pois = {POI({41001740, 41002040, 41002060, 41201800})}
 })
-
 map.nodes[46203280] = Safari.EmeraldBoa({
     pois = {
         POI({
@@ -69,7 +58,6 @@ map.nodes[46203280] = Safari.EmeraldBoa({
         })
     }
 })
-
 map.nodes[45604220] = Safari.GiraffeCalf({
     pois = {
         POI({
@@ -95,7 +83,6 @@ map.nodes[45604220] = Safari.GiraffeCalf({
         })
     }
 })
-
 map.nodes[44807260] = Safari.PrairieDog({
     pois = {
         POI({
@@ -114,7 +101,6 @@ map.nodes[44807260] = Safari.PrairieDog({
         })
     }
 })
-
 map.nodes[45403540] = Safari.SmallFrog({
     pois = {
         POI({

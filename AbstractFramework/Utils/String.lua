@@ -1,5 +1,4 @@
 local AF = select(2, ...)
-
 local tonumber = tonumber
 local format, gsub, strlower, strupper, strsplit, strtrim = string.format, string.gsub, string.lower, string.upper, string.split, string.trim
 local utf8len, len, utf8sub = string.utf8len, string.len, string.utf8sub
@@ -12,15 +11,18 @@ function AF.UpperFirst(str, lowerOthers)
     if lowerOthers then
         str = strlower(str)
     end
+
     return (str:gsub("^%l", strupper))
 end
 
 function AF.LowerFirst(str)
     if AF.IsBlank(str) then return str end
+
     return (str:gsub("^%u", strlower))
 end
 
 function AF.RemoveWhitespaces(str)
+
     if type(str) == "string" then
         return (str:gsub("%s+", ""))
     end
@@ -42,11 +44,12 @@ end
 
 function AF.SplitString(sep, str)
     if not str then return end
-
     local ret = {strsplit(sep, str)}
+
     for i, v in ipairs(ret) do
         ret[i] = tonumber(v) or ret[i]
     end
+
     return unpack(ret)
 end
 
@@ -65,12 +68,15 @@ function AF.StringToTable(str, sep, convertToNum)
             tinsert(t, strtrim(v))
         end
     end
+
     return t
 end
 
 function AF.TableToString(t, sep, useKey, useValue)
+
     if useKey or useValue then
         local str = ""
+
         for k, v in pairs(t) do
             if useKey and useValue then
                 str = str .. k .. "=" .. v .. sep
@@ -80,6 +86,7 @@ function AF.TableToString(t, sep, useKey, useValue)
                 str = str .. v .. sep
             end
         end
+
         return str:sub(1, -(#sep + 1))
     else
         return tconcat(t, sep)
@@ -87,27 +94,31 @@ function AF.TableToString(t, sep, useKey, useValue)
 end
 
 function AF.IsBlank(str)
+
     if type(str) ~= "string" then
         return true
     end
+
     return str == "" or strtrim(str) == ""
 end
 
 function AF.GetNumStringLines(str)
     if str == "" then return 0 end
-
     local count = 0
     local i = 1
+
     while true do
         local start = strfind(str, "\n", i, true)
         if not start then break end
         count = count + 1
         i = start + 1
     end
+
     return count + 1
 end
 
 local abbr_1K, abbr_10K, abbr_100000K = "千", "万", "亿"
+
 if LOCALE_zhTW then
     abbr_1K, abbr_10K, abbr_100000K = "千", "萬", "億"
 elseif LOCALE_koKR then
@@ -115,6 +126,7 @@ elseif LOCALE_koKR then
 end
 
 function AF.FormatNumber_Asian(n)
+
     if abs(n) >= 100000000 then
         return AF.RoundToDecimal(n / 100000000, 2) .. abbr_100000K
     elseif abs(n) >= 10000 then
@@ -125,6 +137,7 @@ function AF.FormatNumber_Asian(n)
 end
 
 function AF.FormatNumber(n)
+
     if abs(n) >= 1000000000 then
         return AF.RoundToDecimal(n / 1000000000, 2) .. "B"
     elseif abs(n) >= 1000000 then
@@ -139,14 +152,12 @@ end
 if AF.isRetail then
     local AbbreviateNumbers = AbbreviateNumbers
     local CreateAbbreviateConfig = CreateAbbreviateConfig
-
     local asianNumberAbbrevOptions = {
         config = CreateAbbreviateConfig({
             {breakpoint = 100000000, abbreviation = abbr_100000K, significandDivisor = 1000000, fractionDivisor = 100, abbreviationIsGlobal = false},
             {breakpoint = 10000, abbreviation = abbr_10K, significandDivisor = 1000, fractionDivisor = 10, abbreviationIsGlobal = false},
         })
     }
-
     local westernNumberAbbrevOptions = {
         config = CreateAbbreviateConfig({
             {breakpoint = 1000000000, abbreviation = "B", significandDivisor = 10000000, fractionDivisor = 100, abbreviationIsGlobal = false},
@@ -172,7 +183,6 @@ if AF.isRetail then
     function AF.FormatSecretPercentage(n)
         return AbbreviateNumbers(n, percentageAbbrevOptions)
     end
-
 end
 
 local BreakUpLargeNumbers = BreakUpLargeNumbers
@@ -200,14 +210,12 @@ function AF.FormatMoney(copper, style, useCommas, goldOnly)
         else
             return format("%s%s %d%s %d%s", gold, GOLD_SYMBOL, silver, SILVER_SYMBOL, copper, COPPER_SYMBOL)
         end
-
     elseif style == "nosuffix" then
         if goldOnly then
             return AF.WrapTextInColor(gold, "coin_gold")
         else
             return format("%s %s %s", AF.WrapTextInColor(gold, "coin_gold"), AF.WrapTextInColor(silver, "coin_silver"), AF.WrapTextInColor(copper, "coin_copper"))
         end
-
     else
         if not GOLD_ICON then
             GOLD_ICON = "|TInterface\\MoneyFrame\\UI-GoldIcon:0|t"
@@ -225,7 +233,6 @@ end
 
 function AF.TruncateStringByLength(s, enChars, nonEnChars)
     if AF.IsBlank(s) then return s end
-
     local len1 = len(s)
     local len2 = utf8len(s)
     local ret = s

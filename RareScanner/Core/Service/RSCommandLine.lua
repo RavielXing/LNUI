@@ -1,23 +1,11 @@
------------------------------------------------------------------------
--- AddOn namespace.
------------------------------------------------------------------------
 local LibStub = _G.LibStub
 local ADDON_NAME, private = ...
-
 local RSCommandLine = private.NewLib("RareScannerCommandLine")
-
--- Locales
 local AL = LibStub("AceLocale-3.0"):GetLocale("RareScanner");
-
--- RareScanner database libraries
 local RSConfigDB = private.ImportLib("RareScannerConfigDB")
-
--- RareScanner internal libraries
 local RSConstants = private.ImportLib("RareScannerConstants")
 local RSUtils = private.ImportLib("RareScannerUtils")
 local RSLogger = private.ImportLib("RareScannerLogger")
-
--- RareScanner services
 local RSWaypoints = private.ImportLib("RareScannerWaypoints")
 local RSRecentlySeenTracker = private.ImportLib("RareScannerRecentlySeenTracker")
 local RSCustomNpcs = private.ImportLib("RareScannerCustomNpcs")
@@ -25,11 +13,6 @@ local RSProvider = private.ImportLib("RareScannerProvider")
 local RSMinimap = private.ImportLib("RareScannerMinimap")
 local RSRoute = private.ImportLib("RareScannerRoute")
 local RSTelemetry = private.ImportLib("RareScannerTelemetry")
-
----============================================================================
--- Command line options
----============================================================================
-
 local RARESCANNER_CMD = "rarescanner"
 local RARESCANNERS_CMD = "rs"
 
@@ -44,11 +27,9 @@ end
 
 function RSCommandLine.PrintHelp()
 	print("|cFFFBFF00"..AL["CMD_HELP1"])
-
 	PrintHelpSection("CMD_HELP_SECTION_GENERAL")
 	PrintHelpCommand(RSConstants.CMD_OPEN_EXPLORER, "CMD_HELP12")
 	PrintHelpCommand(RSConstants.CMD_IMPORT, "CMD_HELP13", "string")
-
 	PrintHelpSection("CMD_HELP_SECTION_MAP")
 	PrintHelpCommand(RSConstants.CMD_TOGGLE_MAP_ICONS, "CMD_HELP2")
 	PrintHelpCommand(RSConstants.CMD_TOGGLE_EVENTS, "CMD_HELP3")
@@ -56,32 +37,31 @@ function RSCommandLine.PrintHelp()
 	PrintHelpCommand(RSConstants.CMD_TOGGLE_RARES, "CMD_HELP5")
 	PrintHelpCommand(RSConstants.CMD_TOGGLE_DRAGON_GLYPHS, "CMD_HELP11")
 	PrintHelpCommand(RSConstants.CMD_TOGGLE_FILTER_REPEATABLE_TREASURES, "CMD_HELP14")
-
 	PrintHelpSection("CMD_HELP_SECTION_ALERTS")
 	PrintHelpCommand(RSConstants.CMD_TOGGLE_ALERTS, "CMD_HELP6")
 	PrintHelpCommand(RSConstants.CMD_TOGGLE_EVENTS_ALERTS, "CMD_HELP7")
 	PrintHelpCommand(RSConstants.CMD_TOGGLE_TREASURES_ALERTS, "CMD_HELP8")
 	PrintHelpCommand(RSConstants.CMD_TOGGLE_RARES_ALERTS, "CMD_HELP9")
 	PrintHelpCommand(RSConstants.CMD_TOGGLE_SCANNING_WORLD_MAP_VIGNETTES, "CMD_HELP10")
-
 	PrintHelpSection("CMD_HELP_SECTION_ROUTES")
 	PrintHelpCommand(RSConstants.CMD_ROUTE, "CMD_HELP15")
 	PrintHelpCommand(RSConstants.CMD_ROUTE_CANCEL, "CMD_HELP16")
 
 	if (RSConfigDB.IsTelemetryEnabled()) then
 		PrintHelpSection("CMD_HELP_SECTION_TELEMETRY")
-
-		-- The options for development are only shown in debug mode
 		local arguments = "[npcID|"..RSConstants.CMD_TELEMETRY_EXPORT.."]"
+
 		if (RSConstants.DEBUG_MODE) then
 			arguments = "[npcID|"..RSConstants.CMD_TELEMETRY_EXPORT.."|"..RSConstants.CMD_TELEMETRY_STATS.."|"..RSConstants.CMD_TELEMETRY_STATS_RESET.."|"..RSConstants.CMD_TELEMETRY_PROPOSALS.."|"..RSConstants.CMD_TELEMETRY_SIMSYNC.."|"..RSConstants.CMD_TELEMETRY_SIMSYNC_CLEAR.."|"..RSConstants.CMD_TELEMETRY_SYNC.."]"
 		end
+
 		PrintHelpCommand(RSConstants.CMD_TELEMETRY, "CMD_HELP_TELEMETRY", arguments)
 	end
 end
 
 function RSCommandLine.SlashCommand(command, ...)
 	local refreshMap = false
+
 	if (command == RSConstants.CMD_TOGGLE_MAP_ICONS) then
 		if (not private.db.map.cmdToggle) then
 			RSCommandLine.CmdHide()
@@ -90,6 +70,7 @@ function RSCommandLine.SlashCommand(command, ...)
 			RSCommandLine.CmdShow()
 			private.db.map.cmdToggle = false
 		end
+
 		refreshMap = true
 	elseif (command == RSConstants.CMD_TOGGLE_ALERTS) then
 		if (not private.db.general.cmdToggleAlerts) then
@@ -132,16 +113,17 @@ function RSCommandLine.SlashCommand(command, ...)
 		RSExplorerFrame:Show()
 	elseif (RSUtils.Contains(command, RSConstants.CMD_IMPORT)) then
 		local _, text = strsplit(" ", command, 2)
+
 		if (text) then
 			RSCustomNpcs.ImportNpcs(text, nil, function(output)
+
 				if (output) then
 					for i, value in ipairs(output) do
 						if ((i == 1 and RSUtils.GetTableLength(output) == 1) or i > 1) then
 							RSLogger:PrintMessage(value)
 						end
 					end
-					
-					-- Refresh the options panel
+
 					private.refreshCustomNpcs = true
 					LibStub("AceConfigRegistry-3.0"):NotifyChange("RareScanner Custom NPCs")
 				end
@@ -157,7 +139,7 @@ function RSCommandLine.SlashCommand(command, ...)
 	else
 		RSCommandLine.PrintHelp()
 	end
-	
+
 	if (refreshMap) then
 		RSProvider.RefreshAllDataProviders()
 		RSMinimap.RefreshAllData(true)
@@ -193,6 +175,7 @@ function RSCommandLine.CmdEnableAlerts()
 end
 
 function RSCommandLine.CmdToggleRares()
+
 	if (private.db.map.displayNpcIcons) then
 		private.db.map.displayNpcIcons = false
 		RSLogger:PrintMessage(AL["CMD_HIDE_RARES"])
@@ -203,6 +186,7 @@ function RSCommandLine.CmdToggleRares()
 end
 
 function RSCommandLine.CmdToggleRaresAlerts()
+
 	if (private.db.general.scanRares) then
 		private.db.general.scanRares = false
 		RSLogger:PrintMessage(AL["CMD_DISABLE_RARES_ALERTS"])
@@ -213,6 +197,7 @@ function RSCommandLine.CmdToggleRaresAlerts()
 end
 
 function RSCommandLine.CmdToggleEvents()
+
 	if (private.db.map.displayEventIcons) then
 		private.db.map.displayEventIcons = false
 		RSLogger:PrintMessage(AL["CMD_HIDE_EVENTS"])
@@ -223,6 +208,7 @@ function RSCommandLine.CmdToggleEvents()
 end
 
 function RSCommandLine.CmdToggleEventsAlerts()
+
 	if (private.db.general.scanEvents) then
 		private.db.general.scanEvents = false
 		RSLogger:PrintMessage(AL["CMD_DISABLE_EVENTS_ALERTS"])
@@ -233,6 +219,7 @@ function RSCommandLine.CmdToggleEventsAlerts()
 end
 
 function RSCommandLine.CmdToggleTreasures()
+
 	if (private.db.map.displayContainerIcons) then
 		private.db.map.displayContainerIcons = false
 		RSLogger:PrintMessage(AL["CMD_HIDE_TREASURES"])
@@ -243,6 +230,7 @@ function RSCommandLine.CmdToggleTreasures()
 end
 
 function RSCommandLine.CmdToggleTreasuresAlerts()
+
 	if (private.db.general.scanContainers) then
 		private.db.general.scanContainers = false
 		RSLogger:PrintMessage(AL["CMD_DISABLE_CONTAINERS_ALERTS"])
@@ -253,6 +241,7 @@ function RSCommandLine.CmdToggleTreasuresAlerts()
 end
 
 function RSCommandLine.CmdToggleFilteringRepeatableTreasures()
+
 	if (RSConfigDB.IsRepeatableContainerFilterEnabled()) then
 		RSConfigDB.SetRepeatableContainerFilterEnabled(false)
 		RSLogger:PrintMessage(AL["CMD_ENABLE_FILTERING_REPEATBLE_TREASURES"])
@@ -263,6 +252,7 @@ function RSCommandLine.CmdToggleFilteringRepeatableTreasures()
 end
 
 function RSCommandLine.CmdToggleScanningWorldmapVignettes()
+
 	if (private.db.general.scanWorldmapVignette) then
 		private.db.general.scanWorldmapVignette = false
 		RSLogger:PrintMessage(AL["CMD_DISABLE_SCANNING_WORLDMAP_VIGNETTES"])
@@ -273,6 +263,7 @@ function RSCommandLine.CmdToggleScanningWorldmapVignettes()
 end
 
 function RSCommandLine.CmdToggleDragonGlyphs()
+
 	if (private.db.map.displayDragonGlyphsIcons) then
 		private.db.map.displayDragonGlyphsIcons = false
 		RSLogger:PrintMessage(AL["CMD_HIDE_DRAGON_GLYPHS"])
@@ -282,7 +273,7 @@ function RSCommandLine.CmdToggleDragonGlyphs()
 	end
 end
 
-function RSCommandLine.Initialize(addon) 
+function RSCommandLine.Initialize(addon)
 	addon:RegisterChatCommand(RARESCANNER_CMD, RSCommandLine.SlashCommand)
 	addon:RegisterChatCommand(RARESCANNERS_CMD, RSCommandLine.SlashCommand)
 end

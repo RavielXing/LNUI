@@ -1,26 +1,12 @@
---[[
-    Housing Codex - zhCN.lua
-    Simplified Chinese localization
-]]
-
 if GetLocale() ~= "zhCN" then return end
-
 local _, addon = ...
 local L = addon.L
-
---------------------------------------------------------------------------------
--- General
---------------------------------------------------------------------------------
 L["ADDON_NAME"] = "Housing Codex"
 L["KEYBIND_HEADER"] = "|cffffd100Housing|r |cffff8000Codex|r"
 L["KEYBIND_TOGGLE"] = "|cffff8000Housing Codex|r 切换窗口"
 L["LOADING_DATA"] = "正在加载装饰数据..."
 L["LOADED_MESSAGE"] = "已收集 |cFF88EE88%.1f%%|r 装饰物品。输入 |cFF88BBFF/hc|r 打开。"
 L["COMBAT_LOCKDOWN_MESSAGE"] = "战斗中无法打开界面"
-
---------------------------------------------------------------------------------
--- Tabs
---------------------------------------------------------------------------------
 L["TAB_DECOR"] = "装饰"
 L["TAB_QUESTS"] = "任务"
 L["TAB_ACHIEVEMENTS"] = "成就"
@@ -33,10 +19,6 @@ L["TAB_ACHIEVEMENTS_DESC"] = "住宅装饰物品的成就来源"
 L["TAB_VENDORS_DESC"] = "出售住宅装饰物品的商人位置"
 L["TAB_DROPS_DESC"] = "住宅装饰物品的掉落来源"
 L["TAB_PROFESSIONS_DESC"] = "专业制作的住宅装饰物品"
-
---------------------------------------------------------------------------------
--- Search & Filters
---------------------------------------------------------------------------------
 L["SEARCH_PLACEHOLDER"] = "搜索..."
 L["FILTER_COLLECTED"] = "已收集"
 L["FILTER_NOT_COLLECTED"] = "未收集"
@@ -59,16 +41,8 @@ L["FILTER_NO_PATCHES"] = "未找到补丁版本"
 L["FILTERS"] = "筛选"
 L["CHECK_ALL"] = "勾选所有"
 L["UNCHECK_ALL"] = "取消全选"
-
---------------------------------------------------------------------------------
--- Toolbar
---------------------------------------------------------------------------------
 L["SIZE_LABEL"] = "尺寸："
 L["SORT_BY_LABEL"] = "排序方式"
-
---------------------------------------------------------------------------------
--- Sort
---------------------------------------------------------------------------------
 L["SORT_NEWEST"] = "添加日期"
 L["SORT_ALPHABETICAL"] = "字母顺序"
 L["SORT_SIZE"] = "尺寸大小"
@@ -79,10 +53,6 @@ L["SORT_ALPHABETICAL_TIP"] = "按字母顺序排序（A 到 Z）"
 L["SORT_SIZE_TIP"] = "首先显示最大装饰（超大到微小）"
 L["SORT_QUANTITY_TIP"] = "首先显示拥有数量最多的物品"
 L["SORT_PLACED_TIP"] = "首先显示在住宅中放置数量最多的物品"
-
---------------------------------------------------------------------------------
--- Result Count & Empty State
---------------------------------------------------------------------------------
 L["RESULT_COUNT_ALL"] = "显示 %d 件物品"
 L["RESULT_COUNT_FILTERED"] = "显示 %d / %d 件物品"
 L["RESULT_COUNT_TOOLTIP_UNIQUE"] = "独特装饰收集：%d / %d（%.1f%%）"
@@ -91,17 +61,9 @@ L["RESULT_COUNT_TOOLTIP_OWNED"] = "装饰拥有总数：%d"
 L["RESULT_COUNT_TOOLTIP_TOTAL"] = "物品总数：%d（%d 件装饰，%d 个房间）"
 L["EMPTY_STATE_MESSAGE"] = "没有物品符合您的筛选条件"
 L["RESET_FILTERS"] = "重置筛选"
-
---------------------------------------------------------------------------------
--- Category Navigation
---------------------------------------------------------------------------------
 L["CATEGORY_ALL"] = "全部"
 L["CATEGORY_BACK"] = "返回"
 L["CATEGORY_ALL_IN"] = "所有 %s"
-
---------------------------------------------------------------------------------
--- Details Panel
---------------------------------------------------------------------------------
 L["DETAILS_NO_SELECTION"] = "请选择一件物品"
 L["DETAILS_OWNED"] = "已拥有：%d"
 L["DETAILS_PLACED"] = "已放置：%d"
@@ -123,21 +85,13 @@ L["SOURCE_PROMOTIONAL"] = "推广活动"
 L["TOOLTIP_PROMO_DECOR"] = "推广活动装饰物品"
 L["TILE_BADGE_PROMO"] = "推广"
 L["UNKNOWN"] = "未知"
-
--- Size names
 L["SIZE_TINY"] = "微小"
 L["SIZE_SMALL"] = "小号"
 L["SIZE_MEDIUM"] = "中号"
 L["SIZE_LARGE"] = "大号"
 L["SIZE_HUGE"] = "超大"
-
--- Placement types
 L["PLACEMENT_IN"] = "室内"
 L["PLACEMENT_OUT"] = "室外"
-
---------------------------------------------------------------------------------
--- Wishlist
---------------------------------------------------------------------------------
 L["WISHLIST_ADD"] = "添加到愿望清单"
 L["WISHLIST_REMOVE"] = "从愿望清单中移除"
 L["WISHLIST_ADDED"] = "已添加到愿望清单：%s"
@@ -150,10 +104,6 @@ L["WISHLIST_TITLE"] = "愿望清单"
 L["WISHLIST_EMPTY"] = "您的愿望清单是空的"
 L["WISHLIST_EMPTY_DESC"] = "通过点击装饰或任务标签页中的星形图标添加物品"
 L["WISHLIST_SHIFT_CLICK"] = "Shift+点击 以添加/移除愿望清单"
-
---------------------------------------------------------------------------------
--- Actions
---------------------------------------------------------------------------------
 L["ACTION_TRACK"] = "追踪"
 L["ACTION_UNTRACK"] = "取消追踪"
 L["ACTION_LINK"] = "链接"
@@ -171,18 +121,10 @@ L["TOOLTIP_SHIFT_CLICK_UNTRACK"] = "Shift+点击 以取消追踪"
 L["TRACKING_ERROR_GENERIC"] = "追踪失败"
 L["LINK_ERROR"] = "无法创建物品链接"
 L["LINK_INSERTED"] = "链接已插入聊天"
-
---------------------------------------------------------------------------------
--- Preview
---------------------------------------------------------------------------------
 L["PREVIEW_NO_MODEL"] = "无可用3D模型"
 L["PREVIEW_NO_SELECTION"] = "选择一件物品进行预览"
 L["PREVIEW_ERROR"] = "加载模型错误"
 L["PREVIEW_NOT_IN_CATALOG"] = "尚未加入住宅目录"
-
---------------------------------------------------------------------------------
--- Settings (WoW Native Settings UI)
---------------------------------------------------------------------------------
 L["OPTIONS_SECTION_DISPLAY"] = "显示"
 L["OPTIONS_SECTION_MAP_NAV"] = "地图与导航"
 L["OPTIONS_SECTION_VENDOR"] = "商人"
@@ -220,7 +162,6 @@ L["OPTIONS_COMMAND_HELP"] = "/hc help"
 L["OPTIONS_COMMAND_HELP_TOOLTIP_TITLE"] = "斜杠命令帮助"
 L["OPTIONS_COMMAND_HELP_TOOLTIP_DESC"] = "在聊天窗口中输出 Housing Codex 斜杠命令帮助。可直接从设置中查看窗口和故障排除命令。"
 L["SIZE_RESET"] = "窗口大小已重置为默认值。"
-
 L["OPTIONS_SECTION_KEYBIND"] = "按键绑定"
 L["OPTIONS_SECTION_TROUBLESHOOTING"] = "故障排除与调试"
 L["OPTIONS_DISABLE_CUSTOM_FONT"] = "禁用自定义字体"
@@ -233,10 +174,6 @@ L["OPTIONS_PRESS_KEY"] = "请按一个键..."
 L["OPTIONS_UNBIND_TOOLTIP"] = "右键点击取消绑定"
 L["OPTIONS_KEYBIND_HINT"] = "点击设置按键绑定。右键点击清除。ESC取消。"
 L["OPTIONS_KEYBIND_CONFLICT"] = "\"%s\" 已被绑定到 \"%s\"。\n\n是否要将其重新分配给 Housing Codex？"
-
---------------------------------------------------------------------------------
--- Slash Command Help
---------------------------------------------------------------------------------
 L["HELP_TITLE"] = "Housing Codex 命令："
 L["HELP_ALIASES"] = "别名：/hcodex、/housingcodex"
 L["HELP_TOGGLE"] = "/hc - 切换主窗口"
@@ -247,10 +184,6 @@ L["HELP_HELP"] = "/hc help/? - 显示此帮助"
 L["HELP_FONT"] = "/hc font - 切换 Housing Codex 自定义字体"
 L["HELP_VERSION"] = "/hc version - 显示插件版本"
 L["VERSION_FORMAT"] = "版本 %s"
-
---------------------------------------------------------------------------------
--- Slash Commands
---------------------------------------------------------------------------------
 L["SETTINGS_NOT_AVAILABLE"] = "设置暂不可用"
 L["RETRYING_DATA_LOAD"] = "重试加载数据..."
 L["EVENT_TRACE_LOG_CLEARED"] = "事件追踪日志已清除"
@@ -263,10 +196,6 @@ L["INSPECT_FOUND"] = "找到：%s（ID：%d）"
 L["INSPECT_NOT_FOUND"] = "未找到与 %s 匹配的物品"
 L["MAIN_WINDOW_NOT_AVAILABLE"] = "主窗口暂不可用"
 L["POSITION_RESET"] = "窗口位置已重置到中央"
-
---------------------------------------------------------------------------------
--- Errors
---------------------------------------------------------------------------------
 L["ERROR_API_UNAVAILABLE"] = "住宅API不可用"
 L["ERROR_LOAD_FAILED"] = "多次尝试后仍未能加载住宅数据。使用 /hc retry 重试。"
 L["ERROR_LOAD_FAILED_SHORT"] = "加载数据失败。使用 /hc retry 重试"
@@ -278,10 +207,6 @@ L["LOAD_REASON_SEARCHER_UNAVAILABLE"] = "无法启动目录搜索"
 L["LOAD_REASON_SEARCH_TIMEOUT"] = "住宅目录未及时响应"
 L["LOAD_REASON_NO_ENTRIES"] = "住宅目录未返回任何物品"
 L["LOAD_REASON_BUILD_ERROR"] = "Lua错误中断了加载"
-
---------------------------------------------------------------------------------
--- LDB (LibDataBroker)
---------------------------------------------------------------------------------
 L["LDB_TOOLTIP_LEFT"] = "|cffffffff左键点击|r 切换主窗口"
 L["LDB_TOOLTIP_RIGHT"] = "|cffffffff右键点击|r 打开选项"
 L["LDB_TOOLTIP_ALT"] = "|cffffffffAlt+点击|r 配置信息显示"
@@ -295,10 +220,6 @@ L["LDB_POPUP_PERCENT"] = "收藏进度 %"
 L["LDB_TOOLTIP_WISHLIST"] = "愿望清单"
 L["LDB_TOOLTIP_WISHLIST_COUNT"] = "%d 件物品"
 L["LDB_TOOLTIP_SHIFT_RIGHT"] = "|cffffffff按住Shift右键|r查看收藏进度"
-
---------------------------------------------------------------------------------
--- Quests Tab
---------------------------------------------------------------------------------
 L["QUESTS_SEARCH_PLACEHOLDER"] = "搜索任务、区域或奖励..."
 L["QUESTS_FILTER_ALL"] = "全部"
 L["QUESTS_FILTER_INCOMPLETE"] = "未完成"
@@ -310,11 +231,7 @@ L["QUESTS_EMPTY_NO_RESULTS"] = "未找到匹配的任务。"
 L["QUESTS_UNKNOWN_QUEST"] = "任务 #%d"
 L["QUESTS_UNKNOWN_ZONE"] = "未知区域"
 L["QUESTS_UNKNOWN_EXPANSION"] = "其他"
-
--- Quest tracking messages
 L["QUESTS_TRACKING_FAILED"] = "无法追踪此物品"
-
--- Expansion names
 L["EXPANSION_CLASSIC"] = "经典旧世"
 L["EXPANSION_TBC"] = "燃烧的远征"
 L["EXPANSION_WRATH"] = "巫妖王之怒"
@@ -327,10 +244,6 @@ L["EXPANSION_SL"] = "暗影国度"
 L["EXPANSION_DF"] = "巨龙时代"
 L["EXPANSION_TWW"] = "地心之战"
 L["EXPANSION_MIDNIGHT"] = "至暗之夜"
-
---------------------------------------------------------------------------------
--- Achievements Tab
---------------------------------------------------------------------------------
 L["ACHIEVEMENTS_SEARCH_PLACEHOLDER"] = "搜索成就、奖励或类别..."
 L["ACHIEVEMENTS_FILTER_ALL"] = "全部"
 L["ACHIEVEMENTS_FILTER_INCOMPLETE"] = "未完成"
@@ -340,17 +253,11 @@ L["ACHIEVEMENTS_EMPTY_NO_SOURCES_DESC"] = "成就数据可能不可用"
 L["ACHIEVEMENTS_SELECT_CATEGORY"] = "选择一个类别"
 L["ACHIEVEMENTS_EMPTY_NO_RESULTS"] = "没有成就符合您的搜索"
 L["ACHIEVEMENTS_UNKNOWN"] = "成就 #%d"
-
--- Achievement tracking messages
 L["ACHIEVEMENTS_TRACKING_STARTED_ACHIEVEMENT"] = "正在追踪成就"
 L["ACHIEVEMENTS_TRACKING_STOPPED"] = "已停止追踪成就"
 L["ACHIEVEMENTS_TRACKING_MAX_REACHED"] = "无法追踪 - 已达到最大成就数量（10）"
 L["ACHIEVEMENTS_TRACKING_ALREADY"] = "已在追踪此物品"
 L["ACHIEVEMENTS_TRACKING_FAILED"] = "无法追踪此成就"
-
---------------------------------------------------------------------------------
--- Context Menu
---------------------------------------------------------------------------------
 L["CONTEXT_MENU_LINK_TO_CHAT"] = "链接到聊天"
 L["CONTEXT_MENU_COPY_WOWHEAD"] = "复制Wowhead链接"
 L["CONTEXT_MENU_HIDE_ITEM"] = "隐藏此物品"
@@ -364,10 +271,6 @@ L["HIDDEN_ITEMS_CLEAR_ALL_TOOLTIP"] = "恢复所有通过隐藏此物品隐藏�
 L["HIDDEN_ITEMS_CLEAR_ALL_CONFIRM"] = "要取消隐藏全部 %d 个物品吗？"
 L["HIDDEN_ITEMS_HIDE_CONFIRM"] = "要隐藏“%s”吗？"
 L["HIDDEN_ITEMS_COUNT"] = "已隐藏 %d 个"
-
---------------------------------------------------------------------------------
--- Vendors Tab
---------------------------------------------------------------------------------
 L["VENDORS_SEARCH_PLACEHOLDER"] = "搜索商人、区域、货币或物品..."
 L["VENDORS_FILTER_ALL"] = "全部"
 L["VENDORS_FILTER_INCOMPLETE"] = "未完成"
@@ -382,18 +285,12 @@ L["VENDORS_SELECT_EXPANSION"] = "选择一个资料片"
 L["VENDORS_EMPTY_NO_RESULTS"] = "没有商人符合您的筛选条件"
 L["VENDORS_UNKNOWN_EXPANSION"] = "其他"
 L["VENDORS_UNKNOWN_ZONE"] = "未知区域"
-
--- Vendor waypoint messages
 L["VENDOR_SET_WAYPOINT"] = "设置路径点"
 L["VENDOR_NO_LOCATION"] = "位置未知"
 L["VENDOR_WAYPOINT_SET"] = "已为 %s 设置路径点"
 L["VENDOR_MAP_RESTRICTED"] = "无法在此地图上设置路径点"
-
--- Vendor fallback names
 L["VENDOR_UNKNOWN"] = "未知商人"
 L["VENDOR_FALLBACK_NAME"] = "商人"
-
--- Vendor world map pins
 L["VENDOR_PIN_COLLECTED"] = "已收集：%d/%d"
 L["VENDOR_PIN_PROMO"] = "推广活动：%d/%d"
 L["VENDOR_PIN_UNCOLLECTED_HEADER"] = "未收集的装饰："
@@ -409,8 +306,6 @@ L["VENDOR_PIN_VENDOR_LIST_HEADER"] = "商人列表："
 L["VENDOR_PIN_VENDOR_ENTRY"] = "%s（%d/%d）"
 L["VENDOR_PIN_VENDOR_ENTRY_PROMO_ONLY"] = "%s（推广活动：%d/%d）"
 L["VENDOR_PIN_VENDORS_MORE"] = "另外 %d 个商人"
-
--- Vendor tracking messages
 L["VENDORS_TRACKING_STARTED"] = "已为 %s 在 %s 添加地图标记"
 L["VENDORS_TRACKING_STOPPED"] = "已移除 %s 在 %s 的地图标记"
 L["VENDORS_ACTION_TRACK"] = "路径点"
@@ -418,12 +313,9 @@ L["VENDORS_ACTION_UNTRACK"] = "移除路径点"
 L["VENDORS_ACTION_TRACK_TOOLTIP"] = "通过设置前往商人的路径点来追踪此商人物品"
 L["VENDORS_ACTION_UNTRACK_TOOLTIP"] = "停止此物品的商人路径点追踪"
 L["VENDORS_ACTION_TRACK_DISABLED_TOOLTIP"] = "此商人没有有效的路径点位置"
-
--- Vendor cost display
 L["CURRENCY_GOLD"] = "金币"
 L["CURRENCY_GOLD_FORMAT"] = "%s 金币"
 L["CURRENCY_ITEM_PENDING_FORMAT"] = "物品 %d (加载中...)"
--- Vendor decor fallback
 L["VENDOR_CAT_ACCENTS"] = "装饰品"
 L["VENDOR_CAT_FUNCTIONAL"] = "功能性"
 L["VENDOR_CAT_FURNISHINGS"] = "家具"
@@ -432,19 +324,11 @@ L["VENDOR_CAT_MISCELLANEOUS"] = "杂项"
 L["VENDOR_CAT_NATURE"] = "自然"
 L["VENDOR_CAT_STRUCTURAL"] = "建筑"
 L["VENDOR_CAT_UNCATEGORIZED"] = "未分类"
-
--- Vendor zone annotations
 L["VENDOR_CLASS_HALL_SUFFIX"] = "%s 职业大厅"
 L["VENDOR_HOUSING_ZONE_SUFFIX"] = "住宅区域：%s"
 L["VENDOR_CLASS_ONLY_SUFFIX"] = "仅 %s"
-
--- Vendor tooltip overlay
 L["OPTIONS_VENDOR_TOOLTIPS"] = "在提示信息中显示住宅装饰物品"
 L["OPTIONS_VENDOR_TOOLTIPS_TOOLTIP"] = "鼠标悬停于装饰商人 NPC 时，显示 Housing Codex 收集进度"
-
---------------------------------------------------------------------------------
--- Drops Tab
---------------------------------------------------------------------------------
 L["DROPS_SEARCH_PLACEHOLDER"] = "搜索掉落来源或物品..."
 L["DROPS_FILTER_ALL"] = "全部"
 L["DROPS_FILTER_INCOMPLETE"] = "未完成"
@@ -453,20 +337,12 @@ L["DROPS_EMPTY_NO_SOURCES"] = "未找到掉落来源"
 L["DROPS_EMPTY_NO_SOURCES_DESC"] = "掉落数据可能不可用"
 L["DROPS_SELECT_CATEGORY"] = "选择一个类别"
 L["DROPS_EMPTY_NO_RESULTS"] = "没有符合当前筛选条件的掉落来源"
-
--- Drop source category labels
 L["DROPS_CATEGORY_DROP"] = "掉落"
 L["DROPS_CATEGORY_ENCOUNTER"] = "首领"
 L["DROPS_CATEGORY_TREASURE"] = "宝箱"
 L["DROPS_CATEGORY_ENDEAVOR"] = "睦邻活动"
 L["DROPS_CATEGORY_SHOP"] = "商店"
-
--- Drop source display
 L["DROPS_DECOR_ID"] = "装饰 #%d"
-
---------------------------------------------------------------------------------
--- Professions Tab
---------------------------------------------------------------------------------
 L["PROFESSIONS_SEARCH_PLACEHOLDER"] = "搜索专业或物品..."
 L["PROFESSIONS_FILTER_ALL"] = "全部"
 L["PROFESSIONS_FILTER_INCOMPLETE"] = "未完成"
@@ -476,16 +352,8 @@ L["PROFESSIONS_EMPTY_NO_SOURCES_DESC"] = "制作来源数据尚不可用。"
 L["PROFESSIONS_SELECT_PROFESSION"] = "选择一个专业"
 L["PROFESSIONS_EMPTY_NO_RESULTS"] = "无结果"
 L["PROFESSIONS_RECIPE_SOURCE"] = "配方来源：%s"
-
---------------------------------------------------------------------------------
--- Treasure Hunt Waypoints
---------------------------------------------------------------------------------
 L["TREASURE_HUNT_WAYPOINT_TITLE"] = "装饰宝藏"
 L["TREASURE_HUNT_WAYPOINT_SET"] = "已标记宝藏位置"
-
---------------------------------------------------------------------------------
--- Progress Tab
---------------------------------------------------------------------------------
 L["TAB_PROGRESS"] = "进度"
 L["TAB_PROGRESS_DESC"] = "收集进度概览"
 L["PROGRESS_COLLECTED"] = "已收集"
@@ -510,7 +378,6 @@ L["PROGRESS_SOURCE_DROPS"] = "掉落"
 L["PROGRESS_SOURCE_RENOWN"] = "声望"
 L["PROGRESS_SOURCE_PROMOTIONAL"] = "推广活动"
 L["PROGRESS_LOADING"] = "加载进度数据中..."
-
 L["WISHLIST_SEARCH_PLACEHOLDER"] = "搜索愿望清单..."
 L["WISHLIST_NO_SEARCH_RESULTS"] = "没有符合搜索的愿望清单物品"
 L["WISHLIST_NO_SEARCH_RESULTS_DESC"] = "尝试其他物品名称，或清空搜索框。"
@@ -550,9 +417,6 @@ L["PROGRESS_HISTORY_TOOLTIP_NO_SNAPSHOT"] = "这一天没有保存快照"
 L["PROGRESS_HISTORY_TOOLTIP_HINT"] = "当已收集装饰数量变化时更新。"
 L["PROGRESS_ACHIEVEMENT_CATEGORIES"] = "成就类别"
 L["PROGRESS_DROP_CATEGORIES"] = "掉落类别"
---------------------------------------------------------------------------------
--- Zone Overlay (World Map)
---------------------------------------------------------------------------------
 L["ZONE_OVERLAY_VENDORS"] = "商人"
 L["ZONE_OVERLAY_QUESTS"] = "任务"
 L["ZONE_OVERLAY_TREASURE"] = "寻宝"
@@ -581,30 +445,17 @@ L["VENDOR_PINS_SHOW_OTHER_FACTION"] = "显示另一阵营的商人"
 L["VENDOR_PIN_OTHER_FACTION_ALLIANCE"] = "仅限联盟：请使用联盟角色"
 L["VENDOR_PIN_OTHER_FACTION_HORDE"] = "仅限部落：请使用部落角色"
 L["VENDOR_TIMEWALKING_WEEK_ONLY"] = "仅限时空漫游周"
--- VENDOR_PINS_LAYER removed: custom frame levels tainted WorldMapFrame (WoWUIBugs #811)
 L["OPTIONS_ZONE_OVERLAY"] = "在世界地图上显示区域覆盖"
 L["OPTIONS_ZONE_OVERLAY_TOOLTIP"] = "在世界地图上显示一个面板，展示当前区域可用的装饰物品"
-
---------------------------------------------------------------------------------
--- What's New Popup
---------------------------------------------------------------------------------
 L["WHATSNEW_TITLE"] = "Housing Codex 新功能"
 L["WHATSNEW_DONT_SHOW"] = "不再为此版本（v%s）显示"
 L["WHATSNEW_EXPLORE"] = "探索 Housing Codex"
-
---------------------------------------------------------------------------------
--- Welcome Popup
---------------------------------------------------------------------------------
 L["WELCOME_TITLE"] = "欢迎使用 Housing Codex"
 L["WELCOME_SUBTITLE"] = "您发现装饰物品和管理住宅的好帮手"
 L["WELCOME_START"] = "开始探索"
 L["WELCOME_QUICK_SETUP"] = "温馨提示"
 L["WELCOME_OPEN_INSTRUCTION"] = "您可以随时输入 %s，或按下您在 %s 中设置的按键来打开插件。"
 L["WELCOME_KEYBIND_LABEL"] = "选项"
-
---------------------------------------------------------------------------------
--- What's New: v1.5.0 feature highlights
---------------------------------------------------------------------------------
 L["WHATSNEW_V150_F1_TITLE"] = "收集仪表盘"
 L["WHATSNEW_V150_F1_DESC"] = "一目了然地查看您的装饰收集进度——总体统计、按来源类型，以及进度最高的类别。"
 L["WHATSNEW_V150_F2_TITLE"] = "专业追踪"
@@ -613,10 +464,6 @@ L["WHATSNEW_V150_F3_TITLE"] = "智能导航"
 L["WHATSNEW_V150_F3_DESC"] = "点击任意进度行直接跳转到对应来源标签页。"
 L["WHATSNEW_V150_F4_TITLE"] = "可点击的愿望清单链接"
 L["WHATSNEW_V150_F4_DESC"] = "在聊天中分享愿望清单物品作为可点击链接，他人可以预览。"
-
---------------------------------------------------------------------------------
--- Welcome feature highlights
---------------------------------------------------------------------------------
 L["WELCOME_F1_TITLE"] = "互动3D预览"
 L["WELCOME_F1_DESC"] = "以3D预览任何装饰：旋转、缩放和调整查看器大小。"
 L["WELCOME_F2_TITLE"] = "装饰目录与网格"
@@ -629,10 +476,6 @@ L["WELCOME_F5_TITLE"] = "地图整合"
 L["WELCOME_F5_DESC"] = "地图标记显示装饰商人的位置，区域覆盖指引您找到缺失的装饰。"
 L["WELCOME_F6_TITLE"] = "收集进度"
 L["WELCOME_F6_DESC"] = "进度标签页按来源和资料片汇总收藏状态，并显示最接近完成的类别。"
-
---------------------------------------------------------------------------------
--- Endeavors Panel
---------------------------------------------------------------------------------
 L["ENDEAVORS_TITLE"] = "睦邻活动"
 L["ENDEAVORS_BAR_ABBREV"] = "睦"
 L["ENDEAVORS_OPTIONS"] = "睦邻活动选项"
@@ -680,10 +523,6 @@ L["ENDEAVORS_OPT_SCALE_NORMAL"] = "中"
 L["ENDEAVORS_OPT_SCALE_BIG"] = "大"
 L["ENDEAVORS_MILESTONE_COMPLETED"] = "已完成"
 L["ENDEAVORS_MILESTONE_INCOMPLETE"] = "[-]"
-
---------------------------------------------------------------------------------
--- PvP Tab
---------------------------------------------------------------------------------
 L["TAB_PVP"] = "PvP"
 L["TAB_PVP_DESC"] = "住宅装饰物品的PvP来源"
 L["PVP_SEARCH_PLACEHOLDER"] = "搜索PvP来源或物品..."
@@ -698,10 +537,6 @@ L["PVP_EMPTY_NO_SOURCES_DESC"] = "PvP数据可能暂不可用"
 L["PVP_SELECT_CATEGORY"] = "选择类别"
 L["PVP_EMPTY_NO_RESULTS"] = "没有符合当前筛选条件的PvP来源"
 L["SETTINGS_CATEGORY_NAME"] = "Housing |cffFB7104Codex|r"
-
---------------------------------------------------------------------------------
--- Renown Tab
---------------------------------------------------------------------------------
 L["TAB_RENOWN"] = "声望"
 L["TAB_RENOWN_DESC"] = "住宅装饰的声望来源"
 L["RENOWN_SEARCH_PLACEHOLDER"] = "搜索阵营..."
@@ -722,13 +557,7 @@ L["RENOWN_PROGRESS_FORMAT"] = "%d/%d"
 L["RENOWN_RANK_FORMAT"] = "等级 %d"
 L["RENOWN_STANDING_GOOD_FRIEND"] = "好朋友"
 L["RENOWN_FACTION_UNKNOWN_FORMAT"] = "阵营 #%d"
-
---------------------------------------------------------------------------------
--- Game Entity Names (drop sources, encounter names, treasure locations)
---------------------------------------------------------------------------------
 local SN = addon.sourceNameLocale
-
--- Drops
 SN["Home: Grift the Griftah"] = "住宅：骗过格里伏塔"
 SN["Knock-off Amani"] = "仿冒阿曼尼"
 SN["Arcanostorage Sphere"] = "奥术秘藏光球"
@@ -770,8 +599,6 @@ SN["Undermine Jobs"] = "安德麦任务"
 SN["Victorious Stormarion Cache"] = "胜利的风暴者宝箱"
 SN["Zillow & Warcraft collab"] = "Zillow与魔兽世界联动"
 SN["Zillow for Warcraft Promotion"] = "魔兽版Zillow推广活动"
-
--- Encounters (bosses)
 SN["Advisor Melandrus (Court of Stars)"] = "顾问麦兰杜斯（群星庭院）"
 SN["Avatar of Sethraliss (Temple of Sethraliss)"] = "塞塔里斯的化身（塞塔里斯神庙）"
 SN["Belo'ren, Child of Al'ar"] = "贝洛朗，奥的子嗣"
@@ -833,8 +660,6 @@ SN["Vorasius (The Voidspire)"] = "弗拉希乌斯（虚影尖塔）"
 SN["Warlord Sargha (Neltharus)"] = "督军莎尔佳（奈萨鲁斯）"
 SN["Warlord Zaela"] = "督军扎伊拉"
 SN["Ziekket (The Blinding Vale)"] = "兹欧凯特（夺目谷）"
-
--- Treasures
 SN["Crumbling Urn (The Coiled Isle)"] = "破碎的骨灰瓮（盘卷蛇岛）"
 SN["Forgotten Treasure (The Coiled Isle)"] = "被遗忘的宝藏（盘卷蛇岛）"
 SN["Glimmering Treasure Chest"] = "闪闪发光的宝箱"
@@ -846,23 +671,15 @@ SN["Stone Vat (Eversong Woods)"] = "石缸（永歌森林）"
 SN["Undermine"] = "安德麦"
 SN["Venomjade Necklace (The Coiled Isle)"] = "毒翡翠项链（盘卷蛇岛）"
 SN["Zul'jan's Strongbox (Altar of Fangs)"] = "祖尔加的保险箱（毒牙祭坛）"
-
--- Recipe sources (Professions tab)
 SN["Construct V'anore"] = "构造体瓦诺雷"
 SN["Jan'sari the Watchful"] = "警惕的詹萨莉"
 SN["Lillistrasza"] = "莉莉斯塔萨"
 SN["Navigator Otoola"] = "领航员奥图拉"
 SN["Second Mate Sluggs"] = "二副斯拉格斯"
 SN["Thalassian Recipe in a Bottle"] = "萨拉斯瓶中配方"
-
--- Manual quest title translations (quests without quest IDs)
 local QT = addon.questTitleLocale
-
--- Keybinding globals (deferred from Init.lua -- WoW resolves these lazily when Keybindings UI opens)
 BINDING_HEADER_HCODEX = L["KEYBIND_HEADER"]
 BINDING_NAME_HOUSINGCODEX_TOGGLE = L["KEYBIND_TOGGLE"]
-
--- World of Warcraft: Forever purchase sources
 SN["BlizzCon 2026 login reward"] = "BlizzCon 2026登录奖励"
 SN["World of Warcraft: Forever - Skyborne packs"] = "World of Warcraft: Forever - Skyborne礼包"
 SN["Warcraft Forever Collection / Collector's Edition"] = "Warcraft Forever Collection / 典藏版"

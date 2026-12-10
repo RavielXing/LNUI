@@ -1,13 +1,8 @@
-
 local ADDON_NAME, ns = ...
 local Map = ns.Map
-
 local Safari = ns.node.Safari
-
 local POI = ns.poi.POI
-
 local map = Map({id = 36, settings = true})
-
 map.nodes[36002840] = Safari.Cockroach({
     pois = {
         POI({
@@ -18,7 +13,6 @@ map.nodes[36002840] = Safari.Cockroach({
         })
     }
 })
-
 map.nodes[49805820] = Safari.AshViper({
     pois = {
         POI({
@@ -43,7 +37,6 @@ map.nodes[49805820] = Safari.AshViper({
         })
     }
 })
-
 map.nodes[39405240] = Safari.FireBeetle({
     pois = {
         POI({
@@ -56,7 +49,6 @@ map.nodes[39405240] = Safari.FireBeetle({
         })
     }
 })
-
 map.nodes[54803160] = Safari.LavaBeetle({
     pois = {
         POI({
@@ -82,7 +74,6 @@ map.nodes[54803160] = Safari.LavaBeetle({
         })
     }
 })
-
 map.nodes[42006260] = Safari.Scorpid({
     pois = {
         POI({

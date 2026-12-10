@@ -1,21 +1,17 @@
 local _, addon = ...
-
 local L = addon.L;
 local API = addon.API;
 local UIFrameFade = API.UIFrameFade;
 local IsInDelves = API.IsInDelves;
-
 local C_UIWidgetManager = C_UIWidgetManager;
 local GetMajorFactionRenownInfo = C_MajorFactions.GetMajorFactionRenownInfo;
 local GetStepInfo = C_Scenario.GetStepInfo;
-
 local UIParent = UIParent;
-
 local DELVES_SEASON_FACTION;
-
 local EL = CreateFrame("Frame");
 EL.handlers = {};
 EL:SetScript("OnEvent", function(self, event, ...)
+
 	if self.handlers[event] then
 		self.handlers[event](...)
 	end
@@ -27,17 +23,21 @@ end
 
 function EL:OnUpdate(elapsed)
 	self.t = self.t + elapsed;
+
 	if self.t > 0 then
 		self.t = nil;
 		self:SetScript("OnUpdate", nil);
+
 		for _, queuedFunc in ipairs(self.queuedFuncs) do
 			queuedFunc();
 		end
+
 		self.queuedFuncs = nil;
 	end
 end
 
 function EL:ProcessOnNextCycle(func, delay)
+
 	if not self.queuedFuncs then
 		self.queuedFuncs = {};
 	end
@@ -58,7 +58,6 @@ end
 local BonusObjectiveTrackerMixin = {};
 do
 	local GetCurrencyInfo = C_CurrencyInfo.GetCurrencyInfo;
-
 	local NEMESIS_SPELL_ID = 1270179;
 	local CURRENCY_AFFIX_ACTIVE = 3103;
 	local CURRENCY_AFFIX_MAXIMUM = 3104;
@@ -71,6 +70,7 @@ do
 
 		if event == "CURRENCY_DISPLAY_UPDATE" then
 			local currencyID = ...
+
 			if currencyID and (currencyID == CURRENCY_AFFIX_ACTIVE or currencyID == CURRENCY_AFFIX_MAXIMUM) then
 				self:RequestUpdate(true);
 			end
@@ -78,6 +78,7 @@ do
 	end
 
 	function BonusObjectiveTrackerMixin:Remove()
+
 		if self.isActive then
 			self.isActive = false;
 			self:Hide();
@@ -91,6 +92,7 @@ do
 
 	function BonusObjectiveTrackerMixin:OnUpdate(elapsed)
 		self.t = self.t + elapsed;
+
 		if self.t >= 1.0 then
 			self.t = nil;
 			self:SetScript("OnUpdate", nil);
@@ -111,10 +113,8 @@ do
 	function BonusObjectiveTrackerMixin:Reposition()
 		local widgetSetID = select(12, GetStepInfo());
 		if (not widgetSetID) or widgetSetID == 0 then return end;
-
 		local widgets = C_UIWidgetManager.GetAllWidgetsBySetID(widgetSetID);
 		if not widgets then return end;
-
 		local TYPE_ID = 29;
 		local widgetID;
 
@@ -125,9 +125,7 @@ do
 		end
 
 		if not widgetID then return end;
-
 		local spellIndex;
-
 		local widgetInfo = C_UIWidgetManager.GetScenarioHeaderDelvesWidgetVisualizationInfo(widgetID);
 
 		if widgetInfo and widgetInfo.shownState == 1 and widgetInfo.spells then
@@ -136,6 +134,7 @@ do
 					if spellInfo.shownState == 1 then
 						spellIndex = i;
 					end
+
 					break
 				end
 			end
@@ -144,7 +143,6 @@ do
 		self:ClearAllPoints();
 		self:SetParent(UIParent);
 		self:SetPoint("TOP", UIParent, "BOTTOM", 0, -8);
-
 		local parentObject;
 
 		if spellIndex then
@@ -152,11 +150,13 @@ do
 				if widgetContainer.widgetSetID == widgetSetID then
 					if widgetContainer and widgetContainer.widgetFrames and widgetContainer.widgetFrames[widgetID] then
 						local p = widgetContainer.widgetFrames[widgetID];
+
 						if p.SpellContainer and p.SpellContainer.GetLayoutChildren then
 							local frames = p.SpellContainer:GetLayoutChildren();
 							parentObject = frames[spellIndex];
 						end
 					end
+
 					break
 				end
 			end
@@ -171,13 +171,14 @@ do
 	function BonusObjectiveTrackerMixin:Update()
 		local info;
 		local current, max;
-
 		info = GetCurrencyInfo(CURRENCY_AFFIX_ACTIVE);
+
 		if info then
 			current = info.quantity;
 		end
 
 		info = GetCurrencyInfo(CURRENCY_AFFIX_MAXIMUM);
+
 		if info then
 			max = info.quantity;
 		end
@@ -188,6 +189,7 @@ do
 			else
 				self.Text:SetText(current);
 			end
+
 			self.isActive = true;
 			self:RegisterEvent("CURRENCY_DISPLAY_UPDATE");
 
@@ -203,17 +205,14 @@ end
 
 local SeasonTracker = {};
 do
-
 	local FADEOUT_DELAY = 4;
 	local MAJOR_CITY_MAP_ID = 2393;
-
 	local ProgressBar;
 	local BonusObjectiveTracker;
 	local ZoneTriggerModule;
 
 	local function ProgressBar_Init()
 		if ProgressBar then return end;
-
 		ProgressBar = addon.CreateLevelProgressBar(UIParent);
 		ProgressBar:SetPoint("CENTER", UIParent, "TOP", 0, -128);
 		ProgressBar:SetLabel(L["Delves Reputation Name"]);
@@ -224,12 +223,11 @@ do
 		ProgressBar:SetAlpha(0);
 		ProgressBar:SetUseAnimation(true);
 		ProgressBar:SetAutoFadeOut(true);
-
 		ProgressBar.FadeUpdateFrame = CreateFrame("Frame");
 		ProgressBar.FadeUpdateFrame:Hide();
-
 		ProgressBar.FadeUpdateFrame:SetScript("OnUpdate", function(f, elapsed)
 			f.t = f.t + elapsed;
+
 			if f.t >= FADEOUT_DELAY then
 				f.t = 0;
 				f:Hide();
@@ -251,9 +249,11 @@ do
 		end
 
 		function ProgressBar:StartFadeOutCountdown(delay)
+
 			if self:IsAnimating() then
 				return
 			end
+
 			ProgressBar.FadeUpdateFrame:Show();
 			ProgressBar.FadeUpdateFrame.t = delay or 0;
 		end
@@ -274,7 +274,6 @@ do
 		function ProgressBar:Test()
 			local _level, _earned, _threshold = 2, 3300, 4200;
 			local deltaEarned, levelUp, reachMaxLevel =  290, true, false;
-
 			self:FadeIn();
 			self:SetMaxValue(_threshold);
 			self:SetValue(_earned, levelUp);
@@ -285,39 +284,36 @@ do
 
 	local function BonusObjectiveTracker_Init()
 		if BonusObjectiveTracker then return end;
-
 		local f = CreateFrame("Frame");
 		BonusObjectiveTracker = f;
 		f:SetSize(30, 24);
-
 		local Text = f:CreateFontString(nil, "OVERLAY", "GameFontHighlight");
 		f.Text = Text;
 		Text:SetJustifyH("CENTER");
 		Text:SetPoint("CENTER", f, "CENTER", 0, 0);
-
 		local Bg = f:CreateTexture(nil, "BORDER");
 		Bg:SetAllPoints(true);
 		Bg:SetTexture("Interface/AddOns/Plumber/Art/Delves/Delves-Scenario");
 		Bg:SetTexCoord(0, 60/256, 0, 48/256);
-
 		API.Mixin(f, BonusObjectiveTrackerMixin);
 		f:SetScript("OnEvent", f.OnEvent);
 	end
 
 	local function BonusObjectiveTracker_Hide()
+
 		if BonusObjectiveTracker then
 			BonusObjectiveTracker:Remove();
 		end
 	end
 
 	function SeasonTracker:GetProgress()
+
 		if not DELVES_SEASON_FACTION then
 			DELVES_SEASON_FACTION = C_DelvesUI and C_DelvesUI.GetDelvesFactionForSeason and C_DelvesUI.GetDelvesFactionForSeason() or 0;
 		end
 
 		local renownInfo = GetMajorFactionRenownInfo(DELVES_SEASON_FACTION);
 		if not renownInfo then return 0, 0, 1 end;
-
 		local level = renownInfo.renownLevel or 1;
 		local earned = renownInfo.renownReputationEarned or 0;
 		local threshold = renownInfo.renownLevelThreshold or 1;
@@ -326,9 +322,7 @@ do
 	end
 
 	function SeasonTracker:SnapShotSeasonalProgress()
-
 		local level, earned, threshold = self:GetProgress();
-
 		local deltaLevel, deltaEarned;
 
 		if self.renownLevel then
@@ -350,7 +344,6 @@ do
 		self.renownLevel = level;
 		self.renownReputationEarned = earned;
 		self.renownLevelThreshold = threshold;
-
 		local reachMaxLevel = (not threshold) or threshold <= 0;
 
 		if deltaEarned and deltaEarned > 0 then
@@ -376,15 +369,18 @@ do
 			return false
 		end
 	end
+
 	EL:AddHandler("PLAYER_MAP_CHANGED", function()
 		EL:ProcessOnNextCycle(UpdateInDelveStatus);
 	end);
 
 	local function OnDelveEntered()
+
 		if UpdateInDelveStatus() then
 			ProgressBar_Init();
 		end
 	end
+
 	EL:AddHandler("WALK_IN_DATA_UPDATE", function()
 		EL:ProcessOnNextCycle(OnDelveEntered, 3);
 	end);
@@ -392,13 +388,14 @@ do
 	local function OnScenarioCompleted()
 		EL:RegisterEvent("FACTION_STANDING_CHANGED");
 	end
+
 	EL:AddHandler("SCENARIO_COMPLETED", OnScenarioCompleted);
 
 	local function OnFactionUpdated()
 		local anyChange, level, earned, threshold, deltaEarned, levelUp, reachMaxLevel = SeasonTracker:SnapShotSeasonalProgress();
+
 		if anyChange then
 			if addon.GetDBBool("LootUI") and addon.GetDBBool("LootUI_ShowReputation") then
-
 				return
 			end
 
@@ -410,13 +407,16 @@ do
 			ProgressBar:StartFadeOutCountdown(0);
 		end
 	end
+
 	EL:AddHandler("FACTION_STANDING_CHANGED", function(factionID, updatedStanding)
+
 		if factionID == DELVES_SEASON_FACTION then
 			EL:ProcessOnNextCycle(OnFactionUpdated);
 		end
 	end);
 
 	local function ZoneTriggerModule_Enable(state)
+
 		if state then
 			if not ZoneTriggerModule then
 				local module = API.CreateZoneTriggeredModule("silvermoon");
@@ -436,6 +436,7 @@ do
 				module:SetEnterZoneCallback(OnEnterZoneCallback);
 				module:SetLeaveZoneCallback(OnLeaveZoneCallback);
 			end
+
 			ZoneTriggerModule:SetEnabled(true);
 			ZoneTriggerModule:Update();
 		else
@@ -446,6 +447,7 @@ do
 	end
 
 	function SeasonTracker:SetEnabled(state)
+
 		if state then
 			EL:RegisterEvent("WALK_IN_DATA_UPDATE");
 			self:SnapShotSeasonalProgress();
@@ -456,10 +458,10 @@ do
 			EL:UnregisterEvent("SCENARIO_COMPLETED");
 			EL:UnregisterEvent("FACTION_STANDING_CHANGED");
 		end
+
 		ZoneTriggerModule_Enable(state);
 	end
 end
-
 do
 	local function EnableModule(state)
 		SeasonTracker:SetEnabled(state);
@@ -477,6 +479,5 @@ do
 			"Instance",
 		},
 	};
-
 	addon.ControlCenter:AddModule(moduleData);
 end

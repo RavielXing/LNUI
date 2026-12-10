@@ -1,8 +1,6 @@
 local MAJOR_VERSION = "LibUIDropDownMenu-4.0"
 local MINOR_VERSION = 90146
-
 local envTable = GetCurrentEnvironment();
-
 local tonumber, type, table, string = _G.tonumber, _G.type, _G.table, _G.string
 local strsub, strlen, strmatch, gsub = string.sub, string.len, string.match, string.gsub
 local math = _G.math
@@ -15,21 +13,17 @@ local CloseMenus, ShowUIPanel = _G.CloseMenus, _G.ShowUIPanel
 local GameTooltip_SetTitle, GameTooltip_AddInstructionLine, GameTooltip_AddNormalLine, GameTooltip_AddColoredLine = _G.GameTooltip_SetTitle, _G.GameTooltip_AddInstructionLine, _G.GameTooltip_AddNormalLine, _G.GameTooltip_AddColoredLine
 local securecallfunction = securecallfunction
 local GetValueOrCallFunction = _G.GetValueOrCallFunction
-
 local LibStub = _G.LibStub
 if not LibStub then error(MAJOR_VERSION .. " requires LibStub.") end
 local lib = LibStub:NewLibrary(MAJOR_VERSION, MINOR_VERSION)
 if not lib then return end
-
 local projectID = WOW_PROJECT_ID
-
 local PROJECT_MAINLINE = WOW_PROJECT_MAINLINE
 local PROJECT_CLASSIC = WOW_PROJECT_CLASSIC
 local PROJECT_TBC = WOW_PROJECT_BURNING_CRUSADE_CLASSIC
 local PROJECT_CATA = WOW_PROJECT_CATACLYSM_CLASSIC
 local PROJECT_MISTS = WOW_PROJECT_MISTS_CLASSIC
 local PROJECT_FOREVER = WOW_PROJECT_CAMELOT
-
 local isRetail = projectID == PROJECT_MAINLINE
 local isClassicEra = projectID == PROJECT_CLASSIC
 local isAnniversaryTBC = PROJECT_TBC ~= nil and projectID == PROJECT_TBC
@@ -38,9 +32,7 @@ local isMistsClassic = PROJECT_MISTS ~= nil and projectID == PROJECT_MISTS
 local isProgressionClassic = isCataclysmClassic or isMistsClassic
 local isClassicForever = projectID == PROJECT_FOREVER
 local isAnyClassic = isClassicEra or isAnniversaryTBC or isProgressionClassic
-
 local L_USE_MAINLINE_API = isRetail or isClassicForever
-
 L_UIDROPDOWNMENU_MINBUTTONS = 8;
 L_UIDROPDOWNMENU_MAXBUTTONS = isAnyClassic and 8 or 1;
 L_UIDROPDOWNMENU_MAXLEVELS = isAnyClassic and 2 or 3;
@@ -55,11 +47,10 @@ L_UIDROPDOWNMENU_DEFAULT_TEXT_HEIGHT = nil;
 L_UIDROPDOWNMENU_CLASSIC_CHECK_PADDING = 4;
 L_UIDROPDOWNMENU_DEFAULT_WIDTH_PADDING = 25;
 L_OPEN_DROPDOWNMENUS = {};
-
 local L_DropDownList1, L_DropDownList2, L_DropDownList3
-
 local delegateFrame = CreateFrame("FRAME");
 delegateFrame:SetScript("OnAttributeChanged", function(self, attribute, value)
+
 	if ( attribute == "createframes" and value == true ) then
 		lib:UIDropDownMenu_CreateFrames(self:GetAttribute("createframes-level"), self:GetAttribute("createframes-index"));
 	elseif ( attribute == "initmenu" ) then
@@ -70,66 +61,84 @@ delegateFrame:SetScript("OnAttributeChanged", function(self, attribute, value)
 end);
 
 function lib:UIDropDownMenu_InitializeHelper(frame)
+
 	if ( frame ~= L_UIDROPDOWNMENU_OPEN_MENU ) then
 		L_UIDROPDOWNMENU_MENU_LEVEL = 1;
 	end
 
 	delegateFrame:SetAttribute("initmenu", frame);
-
 	local button, dropDownList;
+
 	for i = 1, L_UIDROPDOWNMENU_MAXLEVELS, 1 do
 		dropDownList = envTable["L_DropDownList"..i];
+
 		if ( i >= L_UIDROPDOWNMENU_MENU_LEVEL or frame ~= L_UIDROPDOWNMENU_OPEN_MENU ) then
 			dropDownList.numButtons = 0;
 			dropDownList.maxWidth = 0;
+
 			for j=1, L_UIDROPDOWNMENU_MAXBUTTONS, 1 do
 				button = envTable["L_DropDownList"..i.."Button"..j];
 				button:Hide();
 			end
+
 			dropDownList:Hide();
 		end
 	end
+
 	frame:SetHeight(L_UIDROPDOWNMENU_BUTTON_HEIGHT * 2);
 end
 
 function lib:UIDropDownMenuButton_ShouldShowIconTooltip(self)
+
 	if self.Icon and (self.iconTooltipTitle or self.iconTooltipText) and (self.icon or self.mouseOverIcon) then
 		return self.Icon:IsMouseMotionFocus();
 	end
+
 	return false;
 end
 
 local function create_MenuButton(name, parent)
+
 	local function button_OnEnter(self)
+
 		if ( self.hasArrow ) then
 			local level =  self:GetParent():GetID() + 1;
 			local listFrame = envTable["L_DropDownList"..level];
+
 			if ( not listFrame or not listFrame:IsShown() or select(2, listFrame:GetPoint(1)) ~= self ) then
 				lib:ToggleDropDownMenu(self:GetParent():GetID() + 1, self.value, nil, nil, nil, nil, self.menuList, self, nil, self.menuListDisplayMode);
 			end
 		else
 			lib:CloseDropDownMenus(self:GetParent():GetID() + 1);
 		end
+
 		self.Highlight:Show();
+
 		if (isAnyClassic) then
 	    		lib:UIDropDownMenu_StopCounting(self:GetParent());
 		end
+
 		if ( self.tooltipTitle and not self.noTooltipWhileEnabled and not lib:UIDropDownMenuButton_ShouldShowIconTooltip(self)) then
 			if ( self.tooltipOnButton ) then
 				tooltip:SetOwner(self, self.tooltipAnchor or "ANCHOR_RIGHT");
 				GameTooltip_SetTitle(tooltip, self.tooltipTitle);
+
 				if self.tooltipInstruction then
 					GameTooltip_AddInstructionLine(tooltip, self.tooltipInstruction);
 				end
+
 				if self.tooltipText then
 					GameTooltip_AddNormalLine(tooltip, self.tooltipText, true);
 				end
+
 				if self.tooltipWarning then
 					GameTooltip_AddColoredLine(tooltip, self.tooltipWarning, RED_FONT_COLOR, true);
 				end
+
 				if self.tooltipBackdropStyle then
 					SharedTooltip_SetBackdropStyle(tooltip, self.tooltipBackdropStyle);
 				end
+
 				tooltip:Show();
 			end
 		end
@@ -138,8 +147,10 @@ local function create_MenuButton(name, parent)
 			self.Icon:SetTexture(self.mouseOverIcon);
 			self.Icon:Show();
 		end
+
 		if (L_USE_MAINLINE_API) then
 			GetValueOrCallFunction(self, "funcOnEnter", self);
+
 			if self.NewFeature then
 				self.NewFeature:Hide();
 			end
@@ -148,6 +159,7 @@ local function create_MenuButton(name, parent)
 
 	local function button_OnLeave(self)
 		self.Highlight:Hide();
+
 		if (isAnyClassic) then
 			lib:UIDropDownMenu_StartCounting(self:GetParent());
 		end
@@ -169,6 +181,7 @@ local function create_MenuButton(name, parent)
 
 	local function button_OnClick(self, button)
 		local checked = self.checked;
+
 		if ( type (checked) == "function" ) then
 			checked = checked(self);
 		end
@@ -194,11 +207,13 @@ local function create_MenuButton(name, parent)
 		end
 
 		local playSound = true;
+
 		if ( self.noClickSound ) then
 			playSound = false;
 		end
 
 		local func = self.func;
+
 		if ( func ) then
 			func(self, self.arg1, self.arg2, checked, button);
 		else
@@ -212,14 +227,17 @@ local function create_MenuButton(name, parent)
 
 	local function icon_OnClick(self, button)
 		local buttonParent = self:GetParent()
+
 		if not buttonParent then
 			return
 		end
+
 		button_OnClick(buttonParent, button)
 	end
 
 	local function icon_OnEnter(self)
 		local button = self:GetParent();
+
 		if not button then
 			return;
 		end
@@ -228,22 +246,28 @@ local function create_MenuButton(name, parent)
 
 		if shouldShowIconTooltip then
 			tooltip:SetOwner(button, "ANCHOR_RIGHT");
+
 			if button.iconTooltipTitle then
 				GameTooltip_SetTitle(tooltip, button.iconTooltipTitle);
 			end
+
 			if button.iconTooltipText then
 				GameTooltip_AddNormalLine(tooltip, button.iconTooltipText, true);
 			end
+
 			if button.iconTooltipBackdropStyle then
 				SharedTooltip_SetBackdropStyle(tooltip, button.iconTooltipBackdropStyle);
 			end
+
 			tooltip:Show();
 		end
+
 		button_OnEnter(button);
 	end
 
 	local function icon_OnLeave(self)
 		local button = self:GetParent();
+
 		if not button then
 			return;
 		end
@@ -252,6 +276,7 @@ local function create_MenuButton(name, parent)
 	end
 
 	local function icon_OnMouseUp(self, button)
+
 		if ( button == "LeftButton" ) then
 			icon_OnClick(self, button)
 		end
@@ -261,47 +286,47 @@ local function create_MenuButton(name, parent)
     f:SetWidth(100)
     f:SetHeight(16)
     f:SetFrameLevel(f:GetParent():GetFrameLevel()+2)
-
 	f.Highlight = f:CreateTexture( name and (name.."Highlight") or nil, "BACKGROUND")
 	f.Highlight:SetTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight")
 	f.Highlight:SetBlendMode("ADD")
 	f.Highlight:SetAllPoints()
 	f.Highlight:Hide()
-
 	f.Check = f:CreateTexture( name and (name.."Check") or nil, "ARTWORK")
 	f.Check:SetTexture("Interface\\Common\\UI-DropDownRadioChecks")
 	f.Check:SetSize(16, 16)
 	f.Check:SetPoint("LEFT", f, 0, 0)
 	f.Check:SetTexCoord(0, 0.5, 0.5, 1)
-
 	f.UnCheck = f:CreateTexture( name and (name.."UnCheck") or nil, "ARTWORK")
 	f.UnCheck:SetTexture("Interface\\Common\\UI-DropDownRadioChecks")
 	f.UnCheck:SetSize(16, 16)
 	f.UnCheck:SetPoint("LEFT", f, 0, 0)
 	f.UnCheck:SetTexCoord(0.5, 1, 0.5, 1)
-
 	local fIcon
 	fIcon = f:CreateTexture( name and (name.."Icon") or nil, "ARTWORK")
 	fIcon:SetSize(16, 16)
 	fIcon:SetPoint("RIGHT", f, 0, 0)
 	fIcon:Hide()
+
 	if (L_USE_MAINLINE_API) then
 		fIcon:SetScript("OnEnter", function(self)
 			icon_OnEnter(self)
 		end)
+
 		fIcon:SetScript("OnLeave", function(self)
 			icon_OnLeave(self)
 		end)
+
 		fIcon:SetScript("OnMouseUp", function(self, button)
 			icon_OnMouseUp(self, button)
 		end)
 	end
-	f.Icon = fIcon
 
+	f.Icon = fIcon
 	local fcw
 	fcw = CreateFrame("Button", name and (name.."ColorSwatch") or nil, f, BackdropTemplateMixin and DropDownMenuButtonMixin and "BackdropTemplate,ColorSwatchTemplate" or BackdropTemplateMixin and "BackdropTemplate" or nil)
 	fcw:SetPoint("RIGHT", f, -6, 0)
 	fcw:Hide()
+
 	if not DropDownMenuButtonMixin then
 		fcw:SetSize(16, 16)
 		fcw.SwatchBg = fcw:CreateTexture( name and (name.."ColorSwatchSwatchBg") or nil, "BACKGROUND")
@@ -314,21 +339,24 @@ local function create_MenuButton(name, parent)
 		button1NormalTexture:SetAllPoints()
 		fcw:SetNormalTexture(button1NormalTexture)
 	end
+
 	fcw:SetScript("OnClick", function(self, button, down)
 		CloseMenus()
 		lib:UIDropDownMenuButton_OpenColorPicker(self:GetParent())
 	end)
+
 	fcw:SetScript("OnEnter", function(self, motion)
 		lib:CloseDropDownMenus(self:GetParent():GetParent():GetID() + 1)
 		envTable[self:GetName().."SwatchBg"]:SetVertexColor(NORMAL_FONT_COLOR.r, NORMAL_FONT_COLOR.g, NORMAL_FONT_COLOR.b)
 		lib:UIDropDownMenu_StopCounting(self:GetParent():GetParent())
 	end)
+
 	fcw:SetScript("OnLeave", function(self, motion)
 		envTable[self:GetName().."SwatchBg"]:SetVertexColor(HIGHLIGHT_FONT_COLOR.r, HIGHLIGHT_FONT_COLOR.g, HIGHLIGHT_FONT_COLOR.b);
 		lib:UIDropDownMenu_StartCounting(self:GetParent():GetParent())
 	end)
-	f.ColorSwatch = fcw
 
+	f.ColorSwatch = fcw
 	local fea = CreateFrame("Button", name and (name.."ExpandArrow") or nil, f)
 	fea:SetSize(16, 16)
 	fea:SetPoint("RIGHT", f, 0, 0)
@@ -338,64 +366,82 @@ local function create_MenuButton(name, parent)
 	button2NormalTexture:SetAllPoints()
 	fea:SetNormalTexture(button2NormalTexture)
 	fea:SetScript("OnMouseDown", function(self, button)
+
 		if self:IsEnabled() then
 			lib:ToggleDropDownMenu(self:GetParent():GetParent():GetID() + 1, self:GetParent().value, nil, nil, nil, nil, self:GetParent().menuList, self);
 			PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON);
 		end
 	end)
+
 	fea:SetScript("OnEnter", function(self, motion)
 		local level =  self:GetParent():GetParent():GetID() + 1
 		lib:CloseDropDownMenus(level)
+
 		if self:IsEnabled() then
 			local listFrame = envTable["L_DropDownList"..level];
+
 			if ( not listFrame or not listFrame:IsShown() or select(2, listFrame:GetPoint()) ~= self ) then
 				lib:ToggleDropDownMenu(level, self:GetParent().value, nil, nil, nil, nil, self:GetParent().menuList, self)
 			end
 		end
+
 		lib:UIDropDownMenu_StopCounting(self:GetParent():GetParent())
 	end)
+
 	fea:SetScript("OnLeave", function(self, motion)
 		lib:UIDropDownMenu_StartCounting(self:GetParent():GetParent())
 	end)
-	f.ExpandArrow = fea
 
+	f.ExpandArrow = fea
 	local fib = CreateFrame("Button", name and (name.."InvisibleButton") or nil, f)
 	fib:Hide()
 	fib:SetPoint("TOPLEFT", f, 0, 0)
 	fib:SetPoint("BOTTOMLEFT", f, 0, 0)
 	fib:SetPoint("RIGHT", fcw, "LEFT", 0, 0)
 	fib:SetScript("OnEnter", function(self, motion)
+
 		if (isAnyClassic) then
 			lib:UIDropDownMenu_StopCounting(self:GetParent():GetParent());
 		end
+
 		lib:CloseDropDownMenus(self:GetParent():GetParent():GetID() + 1);
 		local parent = self:GetParent();
+
 		if ( parent.tooltipTitle and parent.tooltipWhileDisabled) then
 			if ( parent.tooltipOnButton ) then
 				tooltip:SetOwner(parent, "ANCHOR_RIGHT");
 				GameTooltip_SetTitle(tooltip, parent.tooltipTitle);
+
 				if parent.tooltipInstruction then
 					GameTooltip_AddInstructionLine(tooltip, parent.tooltipInstruction);
 				end
+
 				if parent.tooltipText then
 					GameTooltip_AddNormalLine(tooltip, parent.tooltipText, true);
 				end
+
 				if parent.tooltipWarning then
 					GameTooltip_AddColoredLine(tooltip, parent.tooltipWarning, RED_FONT_COLOR, true);
 				end
+
 				if parent.tooltipBackdropStyle then
 					SharedTooltip_SetBackdropStyle(tooltip, parent.tooltipBackdropStyle);
 				end
+
 				tooltip:Show();
 			end
 		end
 	end)
+
 	fib:SetScript("OnLeave", function(self, motion)
+
 		if (isAnyClassic) then
 			lib:UIDropDownMenu_StartCounting(self:GetParent():GetParent());
 		end
+
 		tooltip:Hide();
 	end)
+
 	f.invisibleButton = fib
 
 	if (L_USE_MAINLINE_API) then
@@ -405,22 +451,25 @@ local function create_MenuButton(name, parent)
 		fnf:SetFrameLevel(100);
 		fnf:SetSize(1, 1);
 		fnf:Hide();
-
 		f.NewFeature = fnf;
 	end
 
 	f:SetScript("OnClick", function(self, button)
 		button_OnClick(self, button)
 	end)
+
 	f:SetScript("OnEnter", function(self, motion)
 		button_OnEnter(self)
 	end)
+
 	f:SetScript("OnLeave", function(self, motion)
 		button_OnLeave(self)
 	end)
+
 	f:SetScript("OnEnable", function(self)
 		self.invisibleButton:Hide()
 	end)
+
 	f:SetScript("OnDisable", function(self)
 		self.invisibleButton:Show()
 	end)
@@ -454,27 +503,24 @@ local function creatre_DropDownList(name, parent)
 		edgeSize = 16,
 		insets = { left = 5, right = 5, top = 5, bottom = 5 },
 	}
-
 	local f = name and envTable[name] or CreateFrame("Button", name)
 	f:SetParent(parent or nil)
 	f:Hide()
 	f:SetFrameStrata("DIALOG")
 	f:EnableMouse(true)
-
 	local fbd = name and envTable[name.."Backdrop"] or CreateFrame("Frame", name and (name.."Backdrop") or nil, f, BackdropTemplateMixin and "DialogBorderDarkTemplate" or nil)
 	fbd:SetAllPoints()
 	fbd.backdropInfo = BACKDROP_DIALOG_DARK
 	f.Backdrop = fbd
-
 	local fmb = name and envTable[name.."MenuBackdrop"] or CreateFrame("Frame", name and (name.."MenuBackdrop") or nil, f, TooltipBackdropTemplateMixin and "TooltipBackdropTemplate" or nil)
 	fmb:SetAllPoints()
 	fmb.backdropInfo = BACKDROP_TOOLTIP_16_16_5555
 	fmb:SetBackdropBorderColor(TOOLTIP_DEFAULT_COLOR.r, TOOLTIP_DEFAULT_COLOR.g, TOOLTIP_DEFAULT_COLOR.b)
 	fmb:SetBackdropColor(TOOLTIP_DEFAULT_BACKGROUND_COLOR.r, TOOLTIP_DEFAULT_BACKGROUND_COLOR.g, TOOLTIP_DEFAULT_BACKGROUND_COLOR.b)
 	f.MenuBackdrop = fmb
-
 	f.Button1 = name and envTable[name.."Button1"] or create_MenuButton(name and (name.."Button1") or nil, f)
 	f.Button1:SetID(1)
+
 	for index = 2, L_UIDROPDOWNMENU_MAXBUTTONS do
 		local button = name and envTable[name.."Button"..index] or create_MenuButton(name and (name.."Button"..index) or nil, f)
 		button:SetID(index)
@@ -488,7 +534,6 @@ local function creatre_DropDownList(name, parent)
 			fnf:SetFrameLevel(100);
 			fnf:SetSize(1, 1);
 			fnf:Hide();
-
 			f.Button1.NewFeature = fnf;
 		end
 	end
@@ -496,22 +541,28 @@ local function creatre_DropDownList(name, parent)
 	f:SetScript("OnClick", function(self)
 		self:Hide()
 	end)
+
 	f:SetScript("OnEnter", function(self)
+
 		if (isAnyClassic) then
 			lib:UIDropDownMenu_StopCounting(self)
 		end
 	end)
+
 	f:SetScript("OnLeave", function(self)
+
 		if (isAnyClassic) then
 			lib:UIDropDownMenu_StartCounting(self)
 		end
 	end)
 
 	f:SetScript("OnUpdate", function(self, elapsed)
+
 		if ( self.shouldRefresh ) then
 			lib:UIDropDownMenu_RefreshDropDownSize(self);
 			self.shouldRefresh = false;
 		end
+
 		if (isAnyClassic) then
 			if ( not self.showTimer or not self.isCounting ) then
 				return;
@@ -524,7 +575,9 @@ local function creatre_DropDownList(name, parent)
 			end
 		end
 	end)
+
 	f:SetScript("OnShow", function(self)
+
 		if ( self.onShow ) then
 			self.onShow();
 			self.onShow = nil;
@@ -539,26 +592,34 @@ local function creatre_DropDownList(name, parent)
 		if (not self.noResize) then
 			self:SetWidth(self.maxWidth+25);
 		end
+
 		if (isAnyClassic) then
 			self.showTimer = nil;
 		end
+
 		if ( self:GetID() > 1 ) then
 			self.parent = envTable["L_DropDownList"..(self:GetID() - 1)];
 		end
+
 		EventRegistry:TriggerEvent("UIDropDownMenu.Show", self);
 	end)
+
 	f:SetScript("OnHide", function(self)
 		local id = self:GetID()
+
 		if ( self.onHide ) then
 			self.onHide(id+1);
 			self.onHide = nil;
 		end
+
 		if ( self.baseFrameStrata ) then
 			self:SetFrameStrata(self.baseFrameStrata);
 			self.baseFrameStrata = nil;
 		end
+
 		lib:CloseDropDownMenus(id+1);
 		L_OPEN_DROPDOWNMENUS[id] = nil;
+
 		if (id == 1) then
 			L_UIDROPDOWNMENU_OPEN_MENU = nil;
 		end
@@ -572,6 +633,7 @@ end
 
 local function create_DropDownMenu(name, parent)
 	local f
+
 	if type(name) == "table" then
 		f = name
 		name = f:GetName()
@@ -580,81 +642,75 @@ local function create_DropDownMenu(name, parent)
 	end
 
 	f:SetSize(40, 32)
-
 	f.Left = f:CreateTexture( name and (name.."Left") or nil, "ARTWORK")
 	f.Left:SetTexture("Interface\\Glues\\CharacterCreate\\CharacterCreate-LabelFrame")
 	f.Left:SetSize(25, 64)
 	f.Left:SetPoint("TOPLEFT", f, 0, 17)
 	f.Left:SetTexCoord(0, 0.1953125, 0, 1)
-
 	f.Middle = f:CreateTexture( name and (name.."Middle") or nil, "ARTWORK")
 	f.Middle:SetTexture("Interface\\Glues\\CharacterCreate\\CharacterCreate-LabelFrame")
 	f.Middle:SetSize(115, 64)
 	f.Middle:SetPoint("LEFT", f.Left, "RIGHT")
 	f.Middle:SetTexCoord(0.1953125, 0.8046875, 0, 1)
-
 	f.Right = f:CreateTexture( name and (name.."Right") or nil, "ARTWORK")
 	f.Right:SetTexture("Interface\\Glues\\CharacterCreate\\CharacterCreate-LabelFrame")
 	f.Right:SetSize(25, 64)
 	f.Right:SetPoint("LEFT", f.Middle, "RIGHT")
 	f.Right:SetTexCoord(0.8046875, 1, 0, 1)
-
 	f.Text = f:CreateFontString( name and (name.."Text") or nil, "ARTWORK", "GameFontHighlightSmall")
 	f.Text:SetWordWrap(false)
 	f.Text:SetJustifyH("RIGHT")
 	f.Text:SetSize(0, 10)
 	f.Text:SetPoint("RIGHT", f.Right, -43, 2)
-
 	f.Icon = f:CreateTexture( name and (name.."Icon") or nil, "OVERLAY")
 	f.Icon:Hide()
 	f.Icon:SetSize(16, 16)
 	f.Icon:SetPoint("LEFT", 30, 2)
-
 	f.Button = CreateFrame("Button", name and (name.."Button") or nil, f)
 	f.Button:SetMotionScriptsWhileDisabled(true)
 	f.Button:SetSize(24, 24)
 	f.Button:SetPoint("TOPRIGHT", f.Right, -16, -18)
-
 	f.Button.NormalTexture = f.Button:CreateTexture( name and (name.."NormalTexture") or nil)
 	f.Button.NormalTexture:SetTexture("Interface\\ChatFrame\\UI-ChatIcon-ScrollDown-Up")
 	f.Button.NormalTexture:SetSize(24, 24)
 	f.Button.NormalTexture:SetPoint("RIGHT", f.Button, 0, 0)
 	f.Button:SetNormalTexture(f.Button.NormalTexture)
-
 	f.Button.PushedTexture = f.Button:CreateTexture( name and (name.."PushedTexture") or nil)
 	f.Button.PushedTexture:SetTexture("Interface\\ChatFrame\\UI-ChatIcon-ScrollDown-Down")
 	f.Button.PushedTexture:SetSize(24, 24)
 	f.Button.PushedTexture:SetPoint("RIGHT", f.Button, 0, 0)
 	f.Button:SetPushedTexture(f.Button.PushedTexture)
-
 	f.Button.DisabledTexture = f.Button:CreateTexture( name and (name.."DisabledTexture") or nil)
 	f.Button.DisabledTexture:SetTexture("Interface\\ChatFrame\\UI-ChatIcon-ScrollDown-Disabled")
 	f.Button.DisabledTexture:SetSize(24, 24)
 	f.Button.DisabledTexture:SetPoint("RIGHT", f.Button, 0, 0)
 	f.Button:SetDisabledTexture(f.Button.DisabledTexture)
-
 	f.Button.HighlightTexture = f.Button:CreateTexture( name and (name.."HighlightTexture") or nil)
 	f.Button.HighlightTexture:SetTexture("Interface\\Buttons\\UI-Common-MouseHilight")
 	f.Button.HighlightTexture:SetSize(24, 24)
 	f.Button.HighlightTexture:SetPoint("RIGHT", f.Button, 0, 0)
 	f.Button.HighlightTexture:SetBlendMode("ADD")
 	f.Button:SetHighlightTexture(f.Button.HighlightTexture)
-
 	f.Button:SetScript("OnEnter", function(self, motion)
 		local parent = self:GetParent()
 		local myscript = parent:GetScript("OnEnter")
+
 		if(myscript ~= nil) then
 			myscript(parent)
 		end
 	end)
+
 	f.Button:SetScript("OnLeave", function(self, motion)
 		local parent = self:GetParent()
 		local myscript = parent:GetScript("OnLeave")
+
 		if(myscript ~= nil) then
 			myscript(parent)
 		end
 	end)
+
 	f.Button:SetScript("OnMouseDown", function(self, button)
+
 		if self:IsEnabled() then
 			local parent = self:GetParent()
 			lib:ToggleDropDownMenu(nil, nil, parent)
@@ -678,28 +734,24 @@ local function create_DropDownButtons()
 	L_DropDownList1:SetSize(180, 10)
 	local _, fontHeight, _ = envTable["L_DropDownList1Button1NormalText"]:GetFont()
 	L_UIDROPDOWNMENU_DEFAULT_TEXT_HEIGHT = fontHeight
-
 	L_DropDownList2 = creatre_DropDownList("L_DropDownList2")
 	L_DropDownList2:SetToplevel(true)
 	L_DropDownList2:SetFrameStrata("FULLSCREEN_DIALOG")
 	L_DropDownList2:Hide()
 	L_DropDownList2:SetID(2)
 	L_DropDownList2:SetSize(180, 10)
-
 	L_DropDownList3 = creatre_DropDownList("L_DropDownList3")
 	L_DropDownList3:SetToplevel(true)
 	L_DropDownList3:SetFrameStrata("FULLSCREEN_DIALOG")
 	L_DropDownList3:Hide()
 	L_DropDownList3:SetID(3)
 	L_DropDownList3:SetSize(180, 10)
-
 	hooksecurefunc("CloseMenus", function()
 		L_DropDownList1:Hide()
 		L_DropDownList2:Hide()
 		L_DropDownList3:Hide()
 	end)
 end
-
 do
 	if lib then
 		create_DropDownButtons()
@@ -711,6 +763,7 @@ function lib:Create_UIDropDownMenu(name, parent)
 end
 
 local function GetChild(frame, name, key)
+
 	if (frame[key]) then
 		return frame[key];
 	elseif name then
@@ -722,7 +775,6 @@ end
 
 function lib:UIDropDownMenu_Initialize(frame, initFunction, displayMode, level, menuList)
 	frame.menuList = menuList;
-
 	lib:UIDropDownMenu_InitializeHelper(frame)
 
 	if ( initFunction ) then
@@ -737,6 +789,7 @@ function lib:UIDropDownMenu_Initialize(frame, initFunction, displayMode, level, 
 	local dropDownList = envTable["L_DropDownList"..level];
 	dropDownList.dropdown = frame;
 	dropDownList.shouldRefresh = true;
+
 	if (L_USE_MAINLINE_API) then
 		dropDownList:SetWindow(frame:GetWindow());
 	end
@@ -749,6 +802,7 @@ function lib:UIDropDownMenu_SetInitializeFunction(frame, initFunction)
 end
 
 function lib:UIDropDownMenu_SetDisplayMode(frame, displayMode)
+
 	if ( displayMode == "MENU" ) then
 		local name = frame:GetName();
 		GetChild(frame, name, "Left"):Hide();
@@ -761,7 +815,6 @@ function lib:UIDropDownMenu_SetDisplayMode(frame, displayMode)
 		GetChild(button, buttonName, "PushedTexture"):SetTexture(nil);
 		GetChild(button, buttonName, "HighlightTexture"):SetTexture(nil);
 		local text = GetChild(frame, name, "Text");
-
 		button:ClearAllPoints();
 		button:SetPoint("LEFT", text, "LEFT", -9, 0);
 		button:SetPoint("RIGHT", text, "RIGHT", 6, 0);
@@ -787,6 +840,7 @@ function lib:UIDropDownMenu_RefreshDropDownSize(self)
 end
 
 function lib:UIDropDownMenu_StartCounting(frame)
+
 	if ( frame.parent ) then
 		lib:UIDropDownMenu_StartCounting(frame.parent);
 	else
@@ -796,6 +850,7 @@ function lib:UIDropDownMenu_StartCounting(frame)
 end
 
 function lib:UIDropDownMenu_StopCounting(frame)
+
 	if ( frame.parent ) then
 		lib:UIDropDownMenu_StopCounting(frame.parent);
 	else
@@ -808,6 +863,7 @@ function lib:UIDropDownMenu_CreateInfo()
 end
 
 function lib:UIDropDownMenu_CreateFrames(level, index)
+
 	while ( level > L_UIDROPDOWNMENU_MAXLEVELS ) do
 		L_UIDROPDOWNMENU_MAXLEVELS = L_UIDROPDOWNMENU_MAXLEVELS + 1;
 		local newList = creatre_DropDownList("L_DropDownList"..L_UIDROPDOWNMENU_MAXLEVELS)
@@ -817,6 +873,7 @@ function lib:UIDropDownMenu_CreateFrames(level, index)
 		newList:SetID(L_UIDROPDOWNMENU_MAXLEVELS);
 		newList:SetWidth(180)
 		newList:SetHeight(10)
+
 		for i=1, L_UIDROPDOWNMENU_MAXBUTTONS do
 			local newButton = create_MenuButton("L_DropDownList"..L_UIDROPDOWNMENU_MAXLEVELS.."Button"..i, newList)
 			newButton:SetID(i);
@@ -825,6 +882,7 @@ function lib:UIDropDownMenu_CreateFrames(level, index)
 
 	while ( index > L_UIDROPDOWNMENU_MAXBUTTONS ) do
 		L_UIDROPDOWNMENU_MAXBUTTONS = L_UIDROPDOWNMENU_MAXBUTTONS + 1;
+
 		for i=1, L_UIDROPDOWNMENU_MAXLEVELS do
 			local newButton = create_MenuButton("L_DropDownList"..i.."Button"..L_UIDROPDOWNMENU_MAXBUTTONS, envTable["L_DropDownList"..i])
 			newButton:SetID(L_UIDROPDOWNMENU_MAXBUTTONS);
@@ -858,7 +916,6 @@ function lib:UIDropDownMenu_AddSeparator(level)
 			tFitDropDownSizeX = true
 		},
 	};
-
 	lib:UIDropDownMenu_AddButton(separatorInfo, level);
 end
 
@@ -870,42 +927,41 @@ function lib:UIDropDownMenu_AddSpace(level)
 		isUninteractable = true,
 		notCheckable = true,
 	};
-
 	lib:UIDropDownMenu_AddButton(spaceInfo, level);
 end
 
 local function L_UIDropDownMenu_IsDisplayModeMenu()
 	local frame = L_UIDROPDOWNMENU_OPEN_MENU;
+
 	return frame and frame.displayMode == "MENU";
 end
+
 function lib:UIDropDownMenu_AddButton(info, level)
+
 	if ( not level ) then
 		level = 1;
 	end
 
 	local listFrame = envTable["L_DropDownList"..level];
 	local index;
+
 	if (listFrame) then
 		index = listFrame.numButtons and (listFrame.numButtons + 1) or 1
 	else
 		index = 0
 	end
-	local width;
 
+	local width;
 	delegateFrame:SetAttribute("createframes-level", level);
 	delegateFrame:SetAttribute("createframes-index", index);
 	delegateFrame:SetAttribute("createframes", true);
-
 	listFrame = listFrame or envTable["L_DropDownList"..level];
 	local listFrameName = listFrame:GetName();
-
 	listFrame.numButtons = index;
-
 	local button = envTable[listFrameName.."Button"..index];
 	local normalText = envTable[button:GetName().."NormalText"];
 	local icon = envTable[button:GetName().."Icon"];
 	local invisibleButton = envTable[button:GetName().."InvisibleButton"];
-
 	button:SetDisabledFontObject(GameFontDisableSmallLeft);
 	invisibleButton:Hide();
 	button:Enable();
@@ -947,12 +1003,14 @@ function lib:UIDropDownMenu_AddButton(info, level)
 
 		if ( info.icon or info.mouseOverIcon ) then
 			icon:SetSize(16,16);
+
 			if (L_USE_MAINLINE_API) then
 				if(info.icon and C_Texture.GetAtlasInfo(info.icon)) then
 					icon:SetAtlas(info.icon);
 				else
 					icon:SetTexture(info.icon);
 				end
+
 				icon:ClearAllPoints();
 				icon:SetPoint("RIGHT", info.iconXOffset or 0, 0);
 			else
@@ -966,6 +1024,7 @@ function lib:UIDropDownMenu_AddButton(info, level)
 			else
 				icon:SetTexCoord(0, 1, 0, 1);
 			end
+
 			icon:Show();
 		else
 			icon:Hide();
@@ -992,11 +1051,11 @@ function lib:UIDropDownMenu_AddButton(info, level)
 	else
 		icon.tFitDropDownSizeX = nil;
 	end
+
 	if (info.iconOnly and info.icon) then
 		button.iconOnly = true;
 		button.icon = info.icon;
 		button.iconInfo = info.iconInfo;
-
 		lib:UIDropDownMenu_SetIconImage(icon, info.icon, info.iconInfo);
 		icon:ClearAllPoints();
 		icon:SetPoint("LEFT");
@@ -1005,6 +1064,7 @@ function lib:UIDropDownMenu_AddButton(info, level)
 	button.func = info.func;
 	button.funcOnEnter = info.funcOnEnter;
 	button.funcOnLeave = info.funcOnLeave;
+
 	if (L_USE_MAINLINE_API) then
 		button.iconXOffset = info.iconXOffset;
 		button.ignoreAsMenuSelection = info.ignoreAsMenuSelection;
@@ -1012,6 +1072,7 @@ function lib:UIDropDownMenu_AddButton(info, level)
 	else
 		button.classicChecks = info.classicChecks;
 	end
+
 	button.owner = info.owner;
 	button.hasOpacity = info.hasOpacity;
 	button.opacity = info.opacity;
@@ -1039,6 +1100,7 @@ function lib:UIDropDownMenu_AddButton(info, level)
 	button.padding = info.padding;
 	button.icon = info.icon;
 	button.mouseOverIcon = info.mouseOverIcon;
+
 	if (L_USE_MAINLINE_API) then
 		button.tooltipBackdropStyle = info.tooltipBackdropStyle;
 		button.iconTooltipTitle = info.iconTooltipTitle;
@@ -1062,24 +1124,25 @@ function lib:UIDropDownMenu_AddButton(info, level)
 	expandArrow:SetPoint("RIGHT", info.arrowXOffset or 0, 0);
 	expandArrow:SetShown(info.hasArrow);
 	expandArrow:SetEnabled(not info.disabled);
-
 	local xPos = 5;
 	local buttonHeight = (info.topPadding or 0) + L_UIDROPDOWNMENU_BUTTON_HEIGHT;
 	local yPos = -((button:GetID() - 1) * buttonHeight) - L_UIDROPDOWNMENU_BORDER_HEIGHT;
 	local displayInfo = normalText;
+
 	if (info.iconOnly) then
 		displayInfo = icon;
 	end
 
 	displayInfo:ClearAllPoints();
+
 	if ( info.notCheckable ) then
 		if ( info.justifyH and info.justifyH == "CENTER" ) then
 			displayInfo:SetPoint("CENTER", button, "CENTER", -7, 0);
 		else
 			displayInfo:SetPoint("LEFT", button, "LEFT", 0, 0);
 		end
-		xPos = xPos + 10;
 
+		xPos = xPos + 10;
 	else
 		xPos = xPos + 12;
 		displayInfo:SetPoint("LEFT", button, "LEFT", 20, 0);
@@ -1094,6 +1157,7 @@ function lib:UIDropDownMenu_AddButton(info, level)
 	if ( info.leftPadding ) then
 		xPos = xPos + info.leftPadding;
 	end
+
 	button:SetPoint("TOPLEFT", button:GetParent(), "TOPLEFT", xPos, yPos);
 
 	if ( frame ) then
@@ -1115,6 +1179,7 @@ function lib:UIDropDownMenu_AddButton(info, level)
 	if not info.notCheckable then
 		local check = envTable[listFrameName.."Button"..index.."Check"];
 		local uncheck = envTable[listFrameName.."Button"..index.."UnCheck"];
+
 		if ( info.disabled ) then
 			check:SetDesaturated(true);
 			check:SetAlpha(0.5);
@@ -1126,6 +1191,7 @@ function lib:UIDropDownMenu_AddButton(info, level)
 			uncheck:SetDesaturated(false);
 			uncheck:SetAlpha(1);
 		end
+
 		if (isAnyClassic) then
 			check:SetSize(16,16);
 			uncheck:SetSize(16,16);
@@ -1146,13 +1212,10 @@ function lib:UIDropDownMenu_AddButton(info, level)
 		elseif info.classicChecks then
 			check:SetTexCoord(0, 1, 0, 1);
 			uncheck:SetTexCoord(0, 1, 0, 1);
-
 			check:SetSize(24,24);
 			uncheck:SetSize(24,24);
-
 			check:SetTexture("Interface\\Buttons\\UI-CheckBox-Check");
 			uncheck:SetTexture("");
-
 			normalText:SetPoint("LEFT", check, "RIGHT", L_UIDROPDOWNMENU_CLASSIC_CHECK_PADDING, 0);
 		elseif info.isNotRadio then
 			check:SetTexCoord(0.0, 0.5, 0.0, 0.5);
@@ -1167,6 +1230,7 @@ function lib:UIDropDownMenu_AddButton(info, level)
 		end
 
 		local checked = info.checked;
+
 		if ( type(checked) == "function" ) then
 			checked = checked(button);
 		end
@@ -1184,18 +1248,22 @@ function lib:UIDropDownMenu_AddButton(info, level)
 		envTable[listFrameName.."Button"..index.."Check"]:Hide();
 		envTable[listFrameName.."Button"..index.."UnCheck"]:Hide();
 	end
+
 	button.checked = info.checked;
+
 	if ((L_USE_MAINLINE_API) and button.NewFeature) then
 		button.NewFeature:SetShown(button.showNewLabel);
 	end
 
 	local colorSwatch = envTable[listFrameName.."Button"..index.."ColorSwatch"];
+
 	if ( info.hasColorSwatch ) then
 		if (isAnyClassic) then
 			envTable["L_DropDownList"..level.."Button"..index.."ColorSwatch".."NormalTexture"]:SetVertexColor(info.r, info.g, info.b);
 		else
 			envTable["L_DropDownList"..level.."Button"..index.."ColorSwatch"].Color:SetVertexColor(info.r, info.g, info.b);
 		end
+
 		button.r = info.r;
 		button.g = info.g;
 		button.b = info.b;
@@ -1205,12 +1273,10 @@ function lib:UIDropDownMenu_AddButton(info, level)
 	end
 
 	lib:UIDropDownMenu_CheckAddCustomFrame(listFrame, button, info);
-
 	button:SetShown(button.customFrame == nil);
-
 	button.minWidth = info.minWidth;
-
 	width = max(lib:UIDropDownMenu_GetButtonWidth(button), info.minWidth or 0);
+
 	if ( width > (listFrame and listFrame.maxWidth or 0) ) then
 		listFrame.maxWidth = width;
 	end
@@ -1218,10 +1284,12 @@ function lib:UIDropDownMenu_AddButton(info, level)
 	if (L_USE_MAINLINE_API) then
 		local customFrameCount = listFrame.customFrames and #listFrame.customFrames or 0;
 		local height = ((index - customFrameCount) * buttonHeight) + (L_UIDROPDOWNMENU_BORDER_HEIGHT * 2);
+
 		for frameIndex = 1, customFrameCount do
 			frame = listFrame.customFrames[frameIndex];
 			height = height + frame:GetPreferredEntryHeight();
 		end
+
 		listFrame:SetHeight(height);
 	else
 		listFrame:SetHeight((index * L_UIDROPDOWNMENU_BUTTON_HEIGHT) + (L_UIDROPDOWNMENU_BORDER_HEIGHT * 2));
@@ -1233,12 +1301,12 @@ end
 function lib:UIDropDownMenu_CheckAddCustomFrame(self, button, info)
 	local customFrame = info.customFrame;
 	button.customFrame = customFrame;
+
 	if customFrame then
 		customFrame:SetOwningButton(button);
 		customFrame:ClearAllPoints();
 		customFrame:SetPoint("TOPLEFT", button, "TOPLEFT", 0, 0);
 		customFrame:Show();
-
 		lib:UIDropDownMenu_RegisterCustomFrame(self, customFrame);
 	end
 end
@@ -1250,18 +1318,22 @@ end
 
 function lib:UIDropDownMenu_GetMaxButtonWidth(self)
 	local maxWidth = 0;
+
 	for i=1, self.numButtons do
 		local button = envTable[self:GetName().."Button"..i];
 		local width = lib:UIDropDownMenu_GetButtonWidth(button);
+
 		if ( width > maxWidth ) then
 			maxWidth = width;
 		end
 	end
+
 	return maxWidth;
 end
 
 function lib:UIDropDownMenu_GetButtonWidth(button)
 	local minWidth = button.minWidth or 0;
+
 	if button.customFrame and button.customFrame:IsShown() then
 		return math.max(minWidth, button.customFrame:GetPreferredEntryWidth());
 	end
@@ -1283,6 +1355,7 @@ function lib:UIDropDownMenu_GetButtonWidth(button)
 		if ( button.icon ) then
 			width = width + 10;
 		end
+
 		if ( button.classicChecks ) then
 			width = width + L_UIDROPDOWNMENU_CLASSIC_CHECK_PADDING;
 		end
@@ -1293,12 +1366,15 @@ function lib:UIDropDownMenu_GetButtonWidth(button)
 	if ( button.hasArrow or button.hasColorSwatch ) then
 		width = width + 10;
 	end
+
 	if ((L_USE_MAINLINE_API) and button.showNewLabel and button.NewFeature) then
 		width = width + button.NewFeature.Label:GetUnboundedStringWidth();
 	end
+
 	if ( button.notCheckable ) then
 		width = width - 30;
 	end
+
 	if ( button.padding ) then
 		width = width + button.padding;
 	end
@@ -1309,12 +1385,14 @@ end
 function lib:UIDropDownMenu_Refresh(frame, useValue, dropdownLevel)
 	local maxWidth = 0;
 	local somethingChecked = nil;
+
 	if ( not dropdownLevel ) then
 		dropdownLevel = L_UIDROPDOWNMENU_MENU_LEVEL;
 	end
 
 	local listFrame = envTable["L_DropDownList"..dropdownLevel];
 	listFrame.numButtons = listFrame.numButtons or 0;
+
 	for i=1, L_UIDROPDOWNMENU_MAXBUTTONS do
 		local button = envTable["L_DropDownList"..dropdownLevel.."Button"..i];
 		local checked = nil;
@@ -1334,6 +1412,7 @@ function lib:UIDropDownMenu_Refresh(frame, useValue, dropdownLevel)
 				end
 			end
 		end
+
 		if (button.checked and type(button.checked) == "function") then
 			checked = button.checked(button);
 		end
@@ -1341,10 +1420,12 @@ function lib:UIDropDownMenu_Refresh(frame, useValue, dropdownLevel)
 		if not button.notCheckable and button:IsShown() then
 			local checkImage = envTable["L_DropDownList"..dropdownLevel.."Button"..i.."Check"];
 			local uncheckImage = envTable["L_DropDownList"..dropdownLevel.."Button"..i.."UnCheck"];
+
 			if ( checked ) then
 				if not button.ignoreAsMenuSelection then
 					somethingChecked = true;
 					local icon = GetChild(frame, frame:GetName(), "Icon");
+
 					if (button.iconOnly and icon and button.icon) then
 						lib:UIDropDownMenu_SetIconImage(icon, button.icon, button.iconInfo);
 					elseif ( useValue ) then
@@ -1355,6 +1436,7 @@ function lib:UIDropDownMenu_Refresh(frame, useValue, dropdownLevel)
 						icon:Hide();
 					end
 				end
+
 				button:LockHighlight();
 				checkImage:Show();
 				uncheckImage:Hide();
@@ -1373,52 +1455,63 @@ function lib:UIDropDownMenu_Refresh(frame, useValue, dropdownLevel)
 
 		if ( button:IsShown() ) then
 			local width = lib:UIDropDownMenu_GetButtonWidth(button);
+
 			if ( width > maxWidth ) then
 				maxWidth = width;
 			end
 		end
 	end
+
 	if(somethingChecked == nil) then
 		lib:UIDropDownMenu_SetText(frame, VIDEO_QUALITY_LABEL6);
 		local icon = GetChild(frame, frame:GetName(), "Icon");
 		icon:Hide();
 	end
+
 	if (not frame.noResize) then
 		for i=1, L_UIDROPDOWNMENU_MAXBUTTONS do
 			local button = envTable["L_DropDownList"..dropdownLevel.."Button"..i];
 			button:SetWidth(maxWidth);
 		end
+
 		lib:UIDropDownMenu_RefreshDropDownSize(envTable["L_DropDownList"..dropdownLevel]);
 	end
 end
 
 function lib:UIDropDownMenu_RefreshAll(frame, useValue)
+
 	for dropdownLevel = L_UIDROPDOWNMENU_MENU_LEVEL, 2, -1 do
 		local listFrame = envTable["L_DropDownList"..dropdownLevel];
+
 		if ( listFrame:IsShown() ) then
 			lib:UIDropDownMenu_Refresh(frame, nil, dropdownLevel);
 		end
 	end
+
 	lib:UIDropDownMenu_Refresh(frame, useValue, 1);
 end
 
 function lib:UIDropDownMenu_SetIconImage(icon, texture, info)
 	icon:SetTexture(texture);
+
 	if ( info.tCoordLeft ) then
 		icon:SetTexCoord(info.tCoordLeft, info.tCoordRight, info.tCoordTop, info.tCoordBottom);
 	else
 		icon:SetTexCoord(0, 1, 0, 1);
 	end
+
 	if ( info.tSizeX ) then
 		icon:SetWidth(info.tSizeX);
 	else
 		icon:SetWidth(16);
 	end
+
 	if ( info.tSizeY ) then
 		icon:SetHeight(info.tSizeY);
 	else
 		icon:SetHeight(16);
 	end
+
 	icon:Show();
 end
 
@@ -1448,18 +1541,22 @@ function lib:UIDropDownMenu_GetSelectedName(frame)
 end
 
 function lib:UIDropDownMenu_GetSelectedID(frame)
+
 	if ( frame.selectedID ) then
 		return frame.selectedID;
 	else
 		local selectedName = lib:UIDropDownMenu_GetSelectedName(frame);
 		local selectedValue = lib:UIDropDownMenu_GetSelectedValue(frame);
+
 		if ( not selectedName and not selectedValue ) then
 			return nil;
 		end
 
 		local listFrame = envTable["L_DropDownList"..L_UIDROPDOWNMENU_MENU_LEVEL];
+
 		for i=1, listFrame.numButtons do
 			local button = envTable["L_DropDownList"..L_UIDROPDOWNMENU_MENU_LEVEL.."Button"..i];
+
 			if ( selectedName ) then
 				if ( button:GetText() == selectedName ) then
 					return i;
@@ -1483,9 +1580,11 @@ function lib:HideDropDownMenu(level)
 end
 
 function lib:ToggleDropDownMenu(level, value, dropDownFrame, anchorName, xOffset, yOffset, menuList, button, autoHideDelay, overrideDisplayMode)
+
 	if ( not level ) then
 		level = 1;
 	end
+
 	delegateFrame:SetAttribute("createframes-level", level);
 	delegateFrame:SetAttribute("createframes-index", 0);
 	delegateFrame:SetAttribute("createframes", true);
@@ -1493,55 +1592,65 @@ function lib:ToggleDropDownMenu(level, value, dropDownFrame, anchorName, xOffset
 	L_UIDROPDOWNMENU_MENU_VALUE = value;
 	local listFrameName = "L_DropDownList"..level;
 	local listFrame = envTable[listFrameName];
+
 	if (L_USE_MAINLINE_API) then
 		lib:UIDropDownMenu_ClearCustomFrames(listFrame);
 	end
 
 	local tempFrame;
 	local point, relativePoint, relativeTo;
+
 	if ( not dropDownFrame ) then
 		tempFrame = button:GetParent();
 	else
 		tempFrame = dropDownFrame;
 	end
+
 	if ( listFrame:IsShown() and (L_UIDROPDOWNMENU_OPEN_MENU == tempFrame) ) then
 		listFrame:Hide();
+
 		return false;
 	else
 		local uiScale;
 		local uiParentScale = UIParent:GetScale();
+
 		if ( GetCVar("useUIScale") == "1" ) then
 			uiScale = tonumber(GetCVar("uiscale"));
+
 			if ( uiParentScale < uiScale ) then
 				uiScale = uiParentScale;
 			end
 		else
 			uiScale = uiParentScale;
 		end
+
 		listFrame:SetScale(uiScale);
-
 		listFrame:Hide();
-
 		local anchorFrame;
 
 		if ( level == 1 ) then
 			delegateFrame:SetAttribute("openmenu", dropDownFrame);
 			listFrame:ClearAllPoints();
+
 			if ( not anchorName ) then
 				if ( dropDownFrame.xOffset ) then
 					xOffset = dropDownFrame.xOffset;
 				end
+
 				if ( dropDownFrame.yOffset ) then
 					yOffset = dropDownFrame.yOffset;
 				end
+
 				if ( dropDownFrame.point ) then
 					point = dropDownFrame.point;
 				end
+
 				if ( dropDownFrame.relativeTo ) then
 					relativeTo = dropDownFrame.relativeTo;
 				else
 					relativeTo = GetChild(L_UIDROPDOWNMENU_OPEN_MENU, L_UIDROPDOWNMENU_OPEN_MENU:GetName(), "Left");
 				end
+
 				if ( dropDownFrame.relativePoint ) then
 					relativePoint = dropDownFrame.relativePoint;
 				end
@@ -1554,51 +1663,64 @@ function lib:ToggleDropDownMenu(level, value, dropDownFrame, anchorName, xOffset
 				if ( not xOffset ) then
 					xOffset = 0;
 				end
+
 				if ( not yOffset ) then
 					yOffset = 0;
 				end
+
 				xOffset = cursorX + xOffset;
 				yOffset = cursorY + yOffset;
 			else
 				if ( dropDownFrame.xOffset ) then
 					xOffset = dropDownFrame.xOffset;
 				end
+
 				if ( dropDownFrame.yOffset ) then
 					yOffset = dropDownFrame.yOffset;
 				end
+
 				if ( dropDownFrame.point ) then
 					point = dropDownFrame.point;
 				end
+
 				if ( dropDownFrame.relativeTo ) then
 					relativeTo = dropDownFrame.relativeTo;
 				else
 					relativeTo = anchorName;
 				end
+
 				if ( dropDownFrame.relativePoint ) then
 					relativePoint = dropDownFrame.relativePoint;
 				end
 			end
+
 			if ( not xOffset or not yOffset ) then
 				xOffset = 8;
 				yOffset = 22;
 			end
+
 			if ( not point ) then
 				point = "TOPLEFT";
 			end
+
 			if ( not relativePoint ) then
 				relativePoint = "BOTTOMLEFT";
 			end
+
 			listFrame:SetPoint(point, relativeTo, relativePoint, xOffset, yOffset);
 		else
 			if ( not dropDownFrame ) then
 				dropDownFrame = L_UIDROPDOWNMENU_OPEN_MENU;
 			end
+
 			listFrame:ClearAllPoints();
+
 			if ( strsub(button:GetParent():GetName(), 0,14) == "L_DropDownList" and strlen(button:GetParent():GetName()) == 15 ) then
 				anchorFrame = button;
 			else
 				anchorFrame = button:GetParent();
 			end
+
 			point = "TOPLEFT";
 			relativePoint = "TOPRIGHT";
 			listFrame:SetPoint(point, anchorFrame, relativePoint, 0, 0);
@@ -1609,6 +1731,7 @@ function lib:ToggleDropDownMenu(level, value, dropDownFrame, anchorName, xOffset
 			envTable[listFrameName.."MenuBackdrop"]:Hide();
 		else
 			local displayMode = overrideDisplayMode or (dropDownFrame and dropDownFrame.displayMode) or nil;
+
 			if ( displayMode == "MENU" ) then
 				envTable[listFrameName.."Backdrop"]:Hide();
 				envTable[listFrameName.."MenuBackdrop"]:Show();
@@ -1617,11 +1740,13 @@ function lib:ToggleDropDownMenu(level, value, dropDownFrame, anchorName, xOffset
 				envTable[listFrameName.."MenuBackdrop"]:Hide();
 			end
 		end
+
 		if (not L_USE_MAINLINE_API) then
 			dropDownFrame.menuList = menuList;
 		end
 
 		lib:UIDropDownMenu_Initialize(dropDownFrame, dropDownFrame.initialize, nil, level, menuList);
+
 		if ( listFrame.numButtons == 0 ) then
 			return false;
 		end
@@ -1632,8 +1757,10 @@ function lib:ToggleDropDownMenu(level, value, dropDownFrame, anchorName, xOffset
 
 		listFrame:Show();
 		local x, y = listFrame:GetCenter();
+
 		if ( not x or not y ) then
 			listFrame:Hide();
+
 			return false;
 		end
 
@@ -1649,8 +1776,8 @@ function lib:ToggleDropDownMenu(level, value, dropDownFrame, anchorName, xOffset
 			local offRight = (GetScreenWidth() - listFrame:GetRight())/uiScale;
 			local offTop = (GetScreenHeight() - listFrame:GetTop())/uiScale;
 			local offBottom = listFrame:GetBottom()/uiScale;
-
 			local xAddOffset, yAddOffset = 0, 0;
+
 			if ( offLeft < 0 ) then
 				xAddOffset = -offLeft;
 			elseif ( offRight < 0 ) then
@@ -1664,6 +1791,7 @@ function lib:ToggleDropDownMenu(level, value, dropDownFrame, anchorName, xOffset
 			end
 
 			listFrame:ClearAllPoints();
+
 			if ( anchorName == "cursor" ) then
 				listFrame:SetPoint(point, relativeTo, relativePoint, xOffset + xAddOffset, yOffset + yAddOffset);
 			else
@@ -1671,12 +1799,15 @@ function lib:ToggleDropDownMenu(level, value, dropDownFrame, anchorName, xOffset
 			end
 		else
 			local offscreenY, offscreenX;
+
 			if ( (y - listFrame:GetHeight()/2) < 0 ) then
 				offscreenY = 1;
 			end
+
 			if ( listFrame:GetRight() > GetScreenWidth() ) then
 				offscreenX = 1;
 			end
+
 			if ( offscreenY and offscreenX ) then
 				point = gsub(point, "TOP(.*)", "BOTTOM%1");
 				point = gsub(point, "(.*)LEFT", "%1RIGHT");
@@ -1711,17 +1842,21 @@ function lib:ToggleDropDownMenu(level, value, dropDownFrame, anchorName, xOffset
 				listFrame.isCounting = 1;
 			end
 		end
+
 		return true;
 	end
 end
 
 function lib:CloseDropDownMenus(level)
+
 	if ( not level ) then
 		level = 1;
 	end
+
 	for i=level, L_UIDROPDOWNMENU_MAXLEVELS do
 		envTable["L_DropDownList"..i]:Hide();
 	end
+
 	for i=level, UIDROPDOWNMENU_MAXLEVELS do
 		envTable["DropDownList"..i]:Hide();
 	end
@@ -1732,16 +1867,20 @@ local function containsMouse()
 
 	for i = 1, L_UIDROPDOWNMENU_MAXLEVELS do
 		local dropdown = envTable["L_DropDownList"..i];
+
 		if dropdown:IsShown() and dropdown:IsMouseOver() then
 			result = true;
 		end
 	end
+
 	for i = 1, UIDROPDOWNMENU_MAXLEVELS do
 		local dropdown = envTable["DropDownList"..i];
+
 		if dropdown:IsShown() and dropdown:IsMouseOver() then
 			result = true;
 		end
 	end
+
 	if L_UIDROPDOWNMENU_OPEN_MENU and L_UIDROPDOWNMENU_OPEN_MENU.Button:IsMouseOver() then
 		result = true;
 	end
@@ -1754,23 +1893,23 @@ function lib:containsMouse()
 end
 
 function lib:UIDropDownMenu_HandleGlobalMouseEvent(button, event)
+
 	if event == "GLOBAL_MOUSE_DOWN" and (button == "LeftButton" or button == "RightButton") then
 		if not containsMouse() then
 			lib:CloseDropDownMenus();
 		end
 	end
 end
-
 do
 	if lib and (L_USE_MAINLINE_API) then
 		hooksecurefunc("UIDropDownMenu_HandleGlobalMouseEvent", function(button, event)
 			lib:UIDropDownMenu_HandleGlobalMouseEvent(button, event)
 		end)
-
 	end
 end
 
 function lib:UIDropDownMenu_ClearCustomFrames(self)
+
 	if self.customFrames then
 		for index, frame in ipairs(self.customFrames) do
 			frame:Hide();
@@ -1794,21 +1933,25 @@ end
 function lib:UIDropDownMenu_SetWidth(frame, width, padding)
 	local frameName = frame:GetName();
 	GetChild(frame, frameName, "Middle"):SetWidth(width);
+
 	if ( padding ) then
 		frame:SetWidth(width + padding);
 	else
 		frame:SetWidth(width + L_UIDROPDOWNMENU_DEFAULT_WIDTH_PADDING + L_UIDROPDOWNMENU_DEFAULT_WIDTH_PADDING);
 	end
+
 	if ( padding ) then
 		GetChild(frame, frameName, "Text"):SetWidth(width);
 	else
 		GetChild(frame, frameName, "Text"):SetWidth(width - L_UIDROPDOWNMENU_DEFAULT_WIDTH_PADDING);
 	end
+
 	frame.noResize = 1;
 end
 
 function lib:UIDropDownMenu_SetButtonWidth(frame, width)
 	local frameName = frame:GetName();
+
 	if ( width == "TEXT" ) then
 		width = GetChild(frame, frameName, "Text"):GetWidth();
 	end
@@ -1824,6 +1967,7 @@ end
 
 function lib:UIDropDownMenu_GetText(frame)
 	local frameName = frame:GetName();
+
 	return GetChild(frame, frameName, "Text"):GetText();
 end
 
@@ -1832,12 +1976,11 @@ function lib:UIDropDownMenu_ClearAll(frame)
 	frame.selectedName = nil;
 	frame.selectedValue = nil;
 	lib:UIDropDownMenu_SetText(frame, "");
-
 	local button, checkImage, uncheckImage;
+
 	for i=1, L_UIDROPDOWNMENU_MAXBUTTONS do
 		button = envTable["L_DropDownList"..L_UIDROPDOWNMENU_MENU_LEVEL.."Button"..i];
 		button:UnlockHighlight();
-
 		checkImage = envTable["L_DropDownList"..L_UIDROPDOWNMENU_MENU_LEVEL.."Button"..i.."Check"];
 		checkImage:Hide();
 		uncheckImage = envTable["L_DropDownList"..L_UIDROPDOWNMENU_MENU_LEVEL.."Button"..i.."UnCheck"];
@@ -1849,6 +1992,7 @@ function lib:UIDropDownMenu_JustifyText(frame, justification, customXOffset, cus
 	local frameName = frame:GetName();
 	local text = GetChild(frame, frameName, "Text");
 	text:ClearAllPoints();
+
 	if ( justification == "LEFT" ) then
 		text:SetPoint("LEFT", GetChild(frame, frameName, "Left"), "LEFT", customXOffset or 27, customYOffset or 2);
 		text:SetJustifyH("LEFT");
@@ -1870,6 +2014,7 @@ function lib:UIDropDownMenu_SetAnchor(dropdown, xOffset, yOffset, point, relativ
 end
 
 function lib:UIDropDownMenu_GetCurrentDropDown()
+
 	if ( L_UIDROPDOWNMENU_OPEN_MENU ) then
 		return L_UIDROPDOWNMENU_OPEN_MENU;
 	elseif ( L_UIDROPDOWNMENU_INIT_MENU ) then
@@ -1887,10 +2032,13 @@ end
 
 function lib:UIDropDownMenuButton_OpenColorPicker(self, button)
 	securecall("CloseMenus");
+
 	if ( not button ) then
 		button = self;
 	end
+
 	L_UIDROPDOWNMENU_MENU_VALUE = button.value;
+
 	if (L_USE_MAINLINE_API or isProgressionClassic) then
 		ColorPickerFrame:SetupColorPickerAndShow(button);
 	else
@@ -1907,6 +2055,7 @@ function lib:UIDropDownMenu_EnableButton(level, id)
 end
 
 function lib:UIDropDownMenu_SetDropdownButtonEnabled(button, enabled)
+
 	if enabled then
 		button:Enable();
 	else
@@ -1916,6 +2065,7 @@ end
 
 function lib:UIDropDownMenu_SetButtonText(level, id, text, colorCode)
 	local button = envTable["L_DropDownList"..level.."Button"..id];
+
 	if ( colorCode) then
 		button:SetText(colorCode..text.."|r");
 	else
@@ -1942,21 +2092,25 @@ end
 function lib:UIDropDownMenu_SetDropDownEnabled(dropDown, enabled, disabledtooltip)
 	local dropDownName = dropDown:GetName();
 	local label = GetChild(dropDown, dropDownName, "Label");
+
 	if label then
 		label:SetVertexColor((enabled and NORMAL_FONT_COLOR or GRAY_FONT_COLOR):GetRGB());
 	end
 
 	local icon = GetChild(dropDown, dropDownName, "Icon");
+
 	if icon then
 		icon:SetVertexColor((enabled and HIGHLIGHT_FONT_COLOR or GRAY_FONT_COLOR):GetRGB());
 	end
 
 	local text = GetChild(dropDown, dropDownName, "Text");
+
 	if text then
 		text:SetVertexColor((enabled and HIGHLIGHT_FONT_COLOR or GRAY_FONT_COLOR):GetRGB());
 	end
 
 	local button = GetChild(dropDown, dropDownName, "Button");
+
 	if button then
 		button:SetEnabled(enabled);
 
@@ -1993,6 +2147,7 @@ end
 
 function lib:UIDropDownMenu_GetValue(id)
 	local button = envTable["L_DropDownList1Button"..id];
+
 	if ( button ) then
 		return envTable["L_DropDownList1Button"..id].value;
 	else
@@ -2001,6 +2156,7 @@ function lib:UIDropDownMenu_GetValue(id)
 end
 
 function lib:OpenColorPicker(info)
+
 	if (L_USE_MAINLINE_API or isProgressionClassic) then
 		ColorPickerFrame:SetupColorPickerAndShow(info);
 	else
@@ -2017,8 +2173,10 @@ function lib:OpenColorPicker(info)
 end
 
 function lib:ColorPicker_GetPreviousValues()
+
 	if (L_USE_MAINLINE_API or isProgressionClassic) then
 		local r, g, b = ColorPickerFrame:GetPreviousValues();
+
 		return r, g, b;
 	else
 		return ColorPickerFrame.previousValues.r, ColorPickerFrame.previousValues.g, ColorPickerFrame.previousValues.b;
@@ -2036,6 +2194,7 @@ function lib.DropDownMenuButtonMixin:OnLeave(...)
 end
 
 function lib.DropDownMenuButtonMixin:OnMouseDown(button)
+
 	if self:IsEnabled() then
 		lib:ToggleDropDownMenu(nil, nil, self:GetParent());
 		PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON);
@@ -2045,6 +2204,7 @@ end
 lib.LargeDropDownMenuButtonMixin = CreateFromMixins(lib.DropDownMenuButtonMixin);
 
 function lib.LargeDropDownMenuButtonMixin:OnMouseDown(button)
+
 	if self:IsEnabled() then
 		local parent = self:GetParent();
 		lib:ToggleDropDownMenu(nil, nil, parent, parent, -8, 8);
@@ -2056,11 +2216,11 @@ lib.DropDownExpandArrowMixin = {};
 
 function lib.DropDownExpandArrowMixin:OnEnter()
 	local level =  self:GetParent():GetParent():GetID() + 1;
-
 	lib:CloseDropDownMenus(level);
 
 	if self:IsEnabled() then
 		local listFrame = envTable["L_DropDownList"..level];
+
 		if ( not listFrame or not listFrame:IsShown() or select(2, listFrame:GetPoint()) ~= self ) then
 			lib:ToggleDropDownMenu(level, self:GetParent().value, nil, nil, nil, nil, self:GetParent().menuList, self, nil, self:GetParent().menuListDisplayMode);
 		end
@@ -2068,6 +2228,7 @@ function lib.DropDownExpandArrowMixin:OnEnter()
 end
 
 function lib.DropDownExpandArrowMixin:OnMouseDown(button)
+
 	if self:IsEnabled() then
 		lib:ToggleDropDownMenu(self:GetParent():GetParent():GetID() + 1, self:GetParent().value, nil, nil, nil, nil, self:GetParent().menuList, self, nil, self:GetParent().menuListDisplayMode);
 		PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON);
@@ -2115,21 +2276,24 @@ function lib:Create_UIDropDownCustomMenuEntry(name, parent)
 	local f = envTable[name] or CreateFrame("Frame", name, parent or nil)
 	f:EnableMouse(true)
 	f:Hide()
-
 	f:SetScript("GetPreferredEntryWidth", function(self)
 		return self:GetWidth()
 	end)
+
 	f:SetScript("SetOwningButton", function(self, button)
 		self:SetParent(button:GetParent())
 		self.owningButton = button
 		self:OnSetOwningButton()
 	end)
+
 	f:SetScript("GetOwningDropdown", function(self)
 		return self.owningButton:GetParent()
 	end)
+
 	f:SetScript("SetContextData", function(self, contextData)
 		self.contextData = contextData
 	end)
+
 	f:SetScript("GetContextData", function(self)
 		return self.contextData
 	end)
@@ -2138,8 +2302,10 @@ function lib:Create_UIDropDownCustomMenuEntry(name, parent)
 end
 
 local function easyMenu_Initialize( frame, level, menuList )
+
 	for index = 1, #menuList do
 		local value = menuList[index]
+
 		if (value.text) then
 			value.index = index;
 			lib:UIDropDownMenu_AddButton( value, level );
@@ -2148,9 +2314,11 @@ local function easyMenu_Initialize( frame, level, menuList )
 end
 
 function lib:EasyMenu(menuList, menuFrame, anchor, x, y, displayMode, autoHideDelay )
+
 	if ( displayMode == "MENU" ) then
 		menuFrame.displayMode = displayMode;
 	end
+
 	lib:UIDropDownMenu_Initialize(menuFrame, easyMenu_Initialize, displayMode, nil, menuList);
 	lib:ToggleDropDownMenu(1, nil, menuFrame, anchor, x, y, menuList, nil, autoHideDelay);
 end

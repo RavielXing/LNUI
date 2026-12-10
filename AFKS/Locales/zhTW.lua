@@ -1,13 +1,10 @@
 if GetLocale() ~= "zhTW" then return end
-
 AFKS_CAMPON = "\124cFFFFEA00營地開啟\124r"
 AFKS_CAMPOFF = "\124cFFFFEA00營地關閉\124r"
-
 AFKS_CHATBAR_TEXT = "|cffff7fff世|r(%s) |cff00fffe公|r(%s) |cffffc0c0會|r(%s)"
 AFKS_CHATBAR_GUILD = "|cff40ff40公|r(%s)"
 AFKS_NOGUILD = "無公會"
 AFKS_DATEFORMAT = "%s %d %d\n%s"
-
 AFKS_ENABLED_TEXT = "啟用"
 AFKS_ENABLED_TOOLTIP = "啟用AFKS"
 AFKS_HIDECHAT_TEXT = "隱藏聊天"
@@ -16,7 +13,6 @@ AFKS_GROUP_TEXT = "組隊時顯示"
 AFKS_GROUP_TOOLTIP = "即使在隊伍中也會顯示AFK界面"
 AFKS_SPIN_TEXT = "旋轉鏡頭視角"
 AFKS_SPIN_TOOLTIP = "在AFK界面中旋轉鏡頭"
-
 AFKS_ANIMATION_TEXT = "選擇動畫"
 AFKS_ANIMATION_TOOLTIP = "選擇模型播放的動畫"
 AFKS_ANIMATION_RANDOM = "隨機"

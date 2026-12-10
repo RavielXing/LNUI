@@ -1,18 +1,9 @@
---[[
-    Housing Codex - TabBase.lua
-    Shared mixin for all browse tabs (toolbar, hierarchy panels, selection helpers,
-    and the Category > Source > Decor framework used by DropsTab/PvPTab)
-]]
-
 local _, addon = ...
-
 addon.TabBaseMixin = {}
 local TabBaseMixin = addon.TabBaseMixin
-
 local CONSTS = addon.CONSTANTS
 local COLORS = CONSTS.COLORS
 
--- Create once per recycled item row; callers update visibility on every bind.
 function TabBaseMixin:CreateItemSearchMatchIndicator(row)
     local style = CONSTS.ITEM_SEARCH_MATCH
     local indicator = row:CreateTexture(nil, "OVERLAY")
@@ -24,91 +15,57 @@ function TabBaseMixin:CreateItemSearchMatchIndicator(row)
     row.searchMatchIndicator = indicator
 end
 
---------------------------------------------------------------------------------
--- Wishlist Star Helper
---------------------------------------------------------------------------------
-
--- Update wishlist star visibility and position (shared across hierarchy tabs)
--- @param frame: Row frame with .wishlistStar and .label elements
--- @param isWishlisted: boolean
 function TabBaseMixin:UpdateWishlistStar(frame, isWishlisted)
     if not frame or not frame.wishlistStar or not frame.label then return end
-    -- Rows are recycled without an element resetter: kill any in-flight
-    -- twinkle burst before the star is re-bound to different content
     addon:StopStarTwinkle(frame)
     frame.wishlistStar:SetShown(isWishlisted)
+
     if isWishlisted then
         frame.wishlistStar:ClearAllPoints()
         frame.wishlistStar:SetPoint("LEFT", frame.label, "LEFT", frame.label:GetStringWidth() + 4, 0)
     end
 end
 
---------------------------------------------------------------------------------
--- Progress Color Helper
---------------------------------------------------------------------------------
-
--- Get progress text color based on percentage
--- @param percent: 0-100 percentage value
--- @param useAltDim: If true, use dimmer gray for low values (zones vs expansions)
--- @return color table {r, g, b, a}
 function TabBaseMixin:GetProgressColor(percent, useAltDim)
+
     if percent == 100 then
-        return COLORS.PROGRESS_COMPLETE        -- Green
+        return COLORS.PROGRESS_COMPLETE
     elseif percent >= 91 then
-        return COLORS.PROGRESS_NEAR_COMPLETE   -- Yellow-green
+        return COLORS.PROGRESS_NEAR_COMPLETE
     elseif percent >= 66 then
-        return COLORS.GOLD                     -- Gold/yellow
+        return COLORS.GOLD
     elseif percent >= 34 then
-        return COLORS.PROGRESS_MID             -- Muted tan
+        return COLORS.PROGRESS_MID
     else
-        return useAltDim and COLORS.PROGRESS_LOW_DIM or COLORS.TEXT_TERTIARY  -- Gray
+        return useAltDim and COLORS.PROGRESS_LOW_DIM or COLORS.TEXT_TERTIARY
     end
 end
 
---------------------------------------------------------------------------------
--- Hierarchy Panel Factory
---------------------------------------------------------------------------------
-
--- Create a left-panel hierarchy selector (expansion, category, profession panels).
--- Handles frame, background, right border, scroll container, ScrollBox, view, and DataProvider.
--- @param parent: Parent frame to attach the panel to
--- @param config: Table with fields:
---   panelKey       (string)   self key to store the panel (e.g. "expansionPanel")
---   scrollBoxKey   (string)   self key to store the ScrollBox (e.g. "expansionScrollBox")
---   dataProviderKey(string)   self key to store the DataProvider (e.g. "expansionDataProvider")
---   elementExtent  (number)   row height in pixels (default: CONSTS.HIERARCHY_HEADER_HEIGHT)
---   setupFn        (function) element initializer: function(frame, elementData)
 function TabBaseMixin:CreateHierarchyPanel(parent, config)
     local panel = CreateFrame("Frame", nil, parent)
     panel:SetPoint("TOPLEFT", self.toolbar, "BOTTOMLEFT", -CONSTS.SIDEBAR_WIDTH, 0)
     panel:SetPoint("BOTTOMLEFT", parent, "BOTTOMLEFT", -CONSTS.SIDEBAR_WIDTH, 0)
     panel:SetWidth(config.width or CONSTS.HIERARCHY_PANEL_WIDTH)
     self[config.panelKey] = panel
-
     local bg = panel:CreateTexture(nil, "BACKGROUND")
     bg:SetAllPoints()
     bg:SetColorTexture(0.04, 0.04, 0.06, 0.98)
-
     local border = panel:CreateTexture(nil, "ARTWORK")
     border:SetWidth(1)
     border:SetPoint("TOPRIGHT", 0, 0)
     border:SetPoint("BOTTOMRIGHT", 0, 0)
     border:SetColorTexture(0.2, 0.2, 0.25, 1)
-
     local pad = CONSTS.HIERARCHY_PADDING
     local scrollContainer = CreateFrame("Frame", nil, panel)
     scrollContainer:SetPoint("TOPLEFT", pad, -pad)
     scrollContainer:SetPoint("BOTTOMRIGHT", -pad, pad)
-
     local scrollBox = CreateFrame("Frame", nil, scrollContainer, "WowScrollBoxList")
     scrollBox:SetAllPoints()
     self[config.scrollBoxKey] = scrollBox
-
     local view = CreateScrollBoxListLinearView()
     view:SetElementExtent(config.elementExtent or CONSTS.HIERARCHY_HEADER_HEIGHT)
     view:SetPadding(0, 0, 0, 0, 4)
     view:SetElementInitializer("Button", config.setupFn)
-
     scrollBox:Init(view)
     self[config.dataProviderKey] = CreateDataProvider()
     scrollBox:SetDataProvider(self[config.dataProviderKey])
@@ -116,14 +73,8 @@ function TabBaseMixin:CreateHierarchyPanel(parent, config)
     return panel
 end
 
---------------------------------------------------------------------------------
--- Selection Button State Helper
---------------------------------------------------------------------------------
-
--- Apply visual state to hierarchy panel selection buttons (expansions, categories, professions)
--- @param frame: Button frame with .bg, .selectionBorder, .label elements
--- @param isSelected: boolean
 function TabBaseMixin:ApplySelectionButtonState(frame, isSelected)
+
     if isSelected then
         frame.bg:SetColorTexture(unpack(COLORS.PANEL_HOVER))
         frame.selectionBorder:Show()
@@ -135,21 +86,12 @@ function TabBaseMixin:ApplySelectionButtonState(frame, isSelected)
     end
 end
 
--- Apply selection visuals across a left-column panel and play the gold-bar
--- "stretch & settle" between the previous and new row. Animates only when both
--- rows are currently visible (off-screen rows snap — also avoids drawing the
--- transient bar outside the panel, since ScrollBox does not clip children).
--- @param scrollBox: the panel's WowScrollBoxList
--- @param keyField: key field present on row frames (e.g. "category", "expansionKey")
--- @param prevKey, newKey: previous and new selection keys
--- @param getSelectedKey: function() -> current key; re-read when the bar lands
---   so a selection change mid-animation reveals the right row's border
 function TabBaseMixin:UpdateHierarchySelection(scrollBox, keyField, prevKey, newKey, getSelectedKey)
     if not scrollBox then return end
-
     local prevFrame, newFrame
     scrollBox:ForEachFrame(function(frame)
         local key = frame[keyField]
+
         if key ~= nil then
             self:ApplySelectionButtonState(frame, key == newKey)
             if key == newKey then newFrame = frame end
@@ -158,9 +100,6 @@ function TabBaseMixin:UpdateHierarchySelection(scrollBox, keyField, prevKey, new
     end)
 
     if prevKey == nil or prevKey == newKey or not prevFrame or not newFrame then return end
-
-    -- Coordinates relative to the rows' shared parent (the scroll target),
-    -- so the bar moves with scrolled content
     local target = newFrame:GetParent()
     if not target then return end
     local targetTop = target:GetTop()
@@ -172,7 +111,6 @@ function TabBaseMixin:UpdateHierarchySelection(scrollBox, keyField, prevKey, new
         return
     end
 
-    -- The static gold border stays hidden while the transient bar travels
     if newFrame.selectionBorder then
         newFrame.selectionBorder:Hide()
     end
@@ -183,6 +121,7 @@ function TabBaseMixin:UpdateHierarchySelection(scrollBox, keyField, prevKey, new
         function()
             local current = getSelectedKey()
             scrollBox:ForEachFrame(function(frame)
+
                 if frame[keyField] ~= nil then
                     self:ApplySelectionButtonState(frame, frame[keyField] == current)
                 end
@@ -190,29 +129,17 @@ function TabBaseMixin:UpdateHierarchySelection(scrollBox, keyField, prevKey, new
         end)
 end
 
---------------------------------------------------------------------------------
--- Standard Toolbar Factory
---------------------------------------------------------------------------------
-
--- Create a standard toolbar with search box and completion filter buttons.
--- Browse tabs share an identical toolbar layout; only L-key prefixes differ.
--- @param parent: Parent frame
--- @param config: { searchPlaceholderKey, filterPrefix }
---   filterPrefix: e.g. "VENDORS" → uses L["VENDORS_FILTER_ALL"], L["VENDORS_FILTER_INCOMPLETE"], L["VENDORS_FILTER_COMPLETE"]
 function TabBaseMixin:CreateStandardToolbar(parent, config)
     local L = addon.L
-
     local toolbar = CreateFrame("Frame", nil, parent)
     toolbar:SetPoint("TOPLEFT", parent, "TOPLEFT", 0, 0)
     toolbar:SetPoint("TOPRIGHT", parent, "TOPRIGHT", 0, 0)
     toolbar:SetHeight(CONSTS.HEADER_HEIGHT)
     toolbar:SetClipsChildren(true)
     self.toolbar = toolbar
-
     local bg = toolbar:CreateTexture(nil, "BACKGROUND")
     bg:SetAllPoints()
     bg:SetColorTexture(0.05, 0.05, 0.07, 0.9)
-
     local searchBox = CreateFrame("EditBox", nil, toolbar, "SearchBoxTemplate")
     searchBox:SetPoint("LEFT", toolbar, "LEFT", CONSTS.GRID_OUTER_PAD + 40, 0)
     searchBox:SetSize(250, 20)
@@ -220,26 +147,24 @@ function TabBaseMixin:CreateStandardToolbar(parent, config)
     searchBox.Instructions:SetText(L[config.searchPlaceholderKey])
     searchBox.Instructions:SetWordWrap(false)
     self.searchBox = searchBox
-
     self:WireSearchBox(searchBox)
-
     local filterContainer = CreateFrame("Frame", nil, toolbar)
     filterContainer:SetPoint("LEFT", searchBox, "RIGHT", 16, 0)
     filterContainer:SetHeight(22)
     self.filterContainer = filterContainer
-
     local prefix = config.filterPrefix
     local filters = {
         { key = "all", label = L[prefix .. "_FILTER_ALL"] },
         { key = "incomplete", label = L[prefix .. "_FILTER_INCOMPLETE"] },
         { key = "complete", label = L[prefix .. "_FILTER_COMPLETE"] },
     }
-
     local xOffset = 0
+
     for _, filterInfo in ipairs(filters) do
         local btn = addon:CreateActionButton(filterContainer, filterInfo.label, function()
             self:SetCompletionFilter(filterInfo.key)
         end)
+
         btn:SetPoint("LEFT", filterContainer, "LEFT", xOffset, 0)
         btn.filterKey = filterInfo.key
         self.filterButtons[filterInfo.key] = btn
@@ -248,43 +173,32 @@ function TabBaseMixin:CreateStandardToolbar(parent, config)
 
     filterContainer:SetWidth(xOffset - 4)
     self:SetCompletionFilter("all")
-
     toolbar:SetScript("OnSizeChanged", function(_, width)
         self:UpdateToolbarLayout(width)
     end)
 end
 
---------------------------------------------------------------------------------
--- Responsive Toolbar Layout
---------------------------------------------------------------------------------
-
--- Update toolbar element visibility based on available width
--- Delegates to shared addon helper, stores layout state on tab
 function TabBaseMixin:UpdateToolbarLayout(toolbarWidth)
     local newLayout = addon:UpdateSimpleToolbarLayout(
         self.toolbarLayout, toolbarWidth, self.searchBox, self.filterContainer
     )
+
     if newLayout then
         self.toolbarLayout = newLayout
         addon:Debug((self.tabName or "Tab") .. " toolbar layout: " .. newLayout .. " (width: " .. math.floor(toolbarWidth) .. ")")
     end
 end
 
---------------------------------------------------------------------------------
--- Search Box Debounce Wiring
---------------------------------------------------------------------------------
-
--- Wire up debounced search behavior for a SearchBoxTemplate EditBox.
--- Calls self:OnSearchTextChanged(text) after INPUT_DEBOUNCE delay.
--- Clear button bypasses debounce for immediate feedback.
 function TabBaseMixin:WireSearchBox(searchBox)
     local searchDebounceTimer
     searchBox:HookScript("OnTextChanged", function(box, userInput)
+
         if userInput then
             if searchDebounceTimer then searchDebounceTimer:Cancel() end
             local text = box:GetText()
             searchDebounceTimer = C_Timer.NewTimer(CONSTS.TIMER.INPUT_DEBOUNCE, function()
                 searchDebounceTimer = nil
+
                 if self:IsShown() then
                     self:OnSearchTextChanged(text)
                 end
@@ -303,16 +217,9 @@ function TabBaseMixin:WireSearchBox(searchBox)
     searchBox:SetScript("OnEscapePressed", function(box) box:ClearFocus() end)
 end
 
---------------------------------------------------------------------------------
--- Ownership Refresh Helper
---------------------------------------------------------------------------------
-
--- Register debounced RECORD_OWNERSHIP_UPDATED handler for a tab
--- @param refreshFn: function to call when ownership changes affect this tab
 function TabBaseMixin:RegisterOwnershipRefresh(refreshFn)
     local ownershipRefreshTimer = nil
     self.ownershipRefreshFn = refreshFn
-
     addon:RegisterInternalEvent("RECORD_OWNERSHIP_UPDATED", function(recordID, collectionStateChanged, updateKind)
         if collectionStateChanged == false then return end
         if not self:IsShown() then self.ownershipDirty = true; return end
@@ -321,6 +228,7 @@ function TabBaseMixin:RegisterOwnershipRefresh(refreshFn)
             if ownershipRefreshTimer then ownershipRefreshTimer:Cancel() end
             ownershipRefreshTimer = C_Timer.NewTimer(CONSTS.TIMER.OWNERSHIP_REFRESH_DEBOUNCE, function()
                 ownershipRefreshTimer = nil
+
                 if self:IsShown() then
                     refreshFn()
                 end
@@ -330,26 +238,25 @@ function TabBaseMixin:RegisterOwnershipRefresh(refreshFn)
                 ownershipRefreshTimer:Cancel()
                 ownershipRefreshTimer = nil
             end
+
             refreshFn()
         end
     end)
 end
 
---------------------------------------------------------------------------------
--- Tab Visibility Helper
---------------------------------------------------------------------------------
-
--- Register TAB_CHANGED handler to show/hide this tab frame
--- @param tabKey: string matching the tab's key (e.g., "QUESTS", "VENDORS")
 function TabBaseMixin:RegisterTabVisibility(tabKey)
     addon:RegisterInternalEvent("TAB_CHANGED", function(activeKey)
+
         if activeKey == tabKey then
             local refreshAfterShow = self.ownershipDirty and self.ownershipRefreshFn
+
             if refreshAfterShow then
                 self.ownershipDirty = nil
                 self.ownershipRefreshedThisShow = true
             end
+
             self:Show()
+
             if refreshAfterShow then
                 refreshAfterShow()
             end
@@ -359,39 +266,15 @@ function TabBaseMixin:RegisterTabVisibility(tabKey)
     end)
 end
 
---------------------------------------------------------------------------------
--- Selection Preview Suppression
---------------------------------------------------------------------------------
-
--- A committed selection is user state and survives view changes (search, filter,
--- collapsed groups), but the preview is blanked while the list has nothing to show.
--- These two halves own that handoff and must stay paired: the empty-state pass arms
--- the suppression, the following display rebuild consumes it. See the selection
--- ownership rule in .claude/rules/tabs.md.
-
--- Blank the preview for an empty result set, remembering to restore it if the tab
--- still holds a selection. Always fires RECORD_SELECTED(nil), even when already
--- suppressed: the preview is global, so a sibling tab may have populated it while this
--- one was hidden, and re-entering an empty list must blank it again. hasRestorable only
--- decides whether the preview is remembered for later restoration.
--- @param hasRestorable: true when the tab holds a selected record to restore. Pass the
---        record, not the parent source ID — arming without a record would let the next
---        rebuild consume the suppression while firing nothing, stranding the selection.
 function TabBaseMixin:SuppressPreviewWhileEmpty(hasRestorable)
+
     if hasRestorable then
         self.selectionPreviewSuppressed = true
     end
+
     addon:FireEvent("RECORD_SELECTED", nil)
 end
 
--- Re-fire the preview for a preserved selection once the list has rows again.
--- No-op unless a previous empty result set suppressed it.
--- Pass the tab's currently selected record, read at call time — tabs name that field
--- differently (selectedRecordID, selectedDecorId, ...), and reading it live rather
--- than snapshotting it at suppression time is what keeps a long-armed flag from
--- restoring a selection the user has since replaced.
--- @param hasElements: true when the rebuilt list is non-empty
--- @param recordID: the tab's selected decor/record ID, or nil for no selection
 function TabBaseMixin:RestoreSuppressedPreview(hasElements, recordID)
     if not self.selectionPreviewSuppressed or not hasElements then return end
     self.selectionPreviewSuppressed = nil
@@ -401,15 +284,6 @@ function TabBaseMixin:RestoreSuppressedPreview(hasElements, recordID)
     end
 end
 
---------------------------------------------------------------------------------
--- Source-Category Tab Framework
--- Shared lifecycle, panels, selection, and display-building for tabs that use
--- a Category > Source > Decor hierarchy (DropsTab, PvPTab).
--- Tabs opt-in by setting self.cfg before relying on these methods.
--- Tabs MUST override SetupSourceRow. May override SourceMatchesSearch,
--- SourcePassesCompletionFilter.
---------------------------------------------------------------------------------
-
 local SOURCE_ROW_BASE_HEIGHT = CONSTS.SOURCE_ROW_BASE_HEIGHT
 local DECOR_ROW_HEIGHT = CONSTS.DECOR_ROW_HEIGHT
 local DECOR_ICON_SIZE = 22
@@ -417,41 +291,29 @@ local CATEGORY_ICON_SIZE = 20
 local ICON_CROP_COORDS = CONSTS.ICON_CROP_COORDS
 local VALID_FILTERS = { all = true, incomplete = true, complete = true }
 
---------------------------------------------------------------------------------
--- DB Accessor
---------------------------------------------------------------------------------
-
 function TabBaseMixin:GetDB()
     return addon.db and addon.db.browser and addon.db.browser[self.cfg.dbKey]
 end
 
---------------------------------------------------------------------------------
--- Lifecycle
---------------------------------------------------------------------------------
-
 function TabBaseMixin:Create(parent)
     if self.frame then return end
-
     local frame = CreateFrame("Frame", nil, parent)
     frame:SetAllPoints()
     frame:Hide()
     self.frame = frame
-
     self:CreateToolbar(frame)
     self:CreateCategoryPanel(frame)
     self:CreateSourcePanel(frame)
     self:CreateEmptyStates()
-
     addon:Debug(self.cfg.tabDebugLabel)
 end
 
 function TabBaseMixin:Show()
     if not self.frame then return end
-
     local skipRefresh = self.ownershipRefreshedThisShow
     self.ownershipRefreshedThisShow = nil
-
     local flag = self.cfg.indexBuiltFlag
+
     if not addon[flag] then
         addon[self.cfg.buildIndexFn](addon)
     end
@@ -460,10 +322,12 @@ function TabBaseMixin:Show()
 
     if self.pendingNavigation then
         self.pendingNavigation = nil
+
         return
     end
 
     local saved = self:GetDB()
+
     if saved then
         self.selectedCategory = saved.selectedCategory
         self:SetCompletionFilter(saved.completionFilter or "all", skipRefresh)
@@ -473,6 +337,7 @@ function TabBaseMixin:Show()
 end
 
 function TabBaseMixin:Hide()
+
     if self.frame then
         self.frame:Hide()
     end
@@ -481,10 +346,6 @@ end
 function TabBaseMixin:IsShown()
     return self.frame and self.frame:IsShown()
 end
-
---------------------------------------------------------------------------------
--- Toolbar (delegates to existing CreateStandardToolbar)
---------------------------------------------------------------------------------
 
 function TabBaseMixin:CreateToolbar(parent)
     self:CreateStandardToolbar(parent, {
@@ -495,11 +356,14 @@ end
 
 function TabBaseMixin:SetCompletionFilter(filterKey, skipRefresh)
     if not VALID_FILTERS[filterKey] then filterKey = "all" end
+
     for key, btn in pairs(self.filterButtons) do
         btn:SetActive(key == filterKey)
     end
+
     local db = self:GetDB()
     if db then db.completionFilter = filterKey end
+
     if not skipRefresh then
         self:RefreshDisplay()
     end
@@ -507,17 +371,22 @@ end
 
 function TabBaseMixin:GetCompletionFilter()
     local db = self:GetDB()
+
     return db and db.completionFilter or "all"
 end
 
 function TabBaseMixin:NavigateFromProgress(category, filter)
+
     if self.searchBox then
         self.searchBox:SetText("")
     end
+
     self:SetCompletionFilter(filter or "all", true)
+
     if not self:BuildCategoryDisplay() then
         self:BuildSourceDisplay()
     end
+
     if category then
         self:SelectCategory(category)
     end
@@ -526,10 +395,6 @@ end
 function TabBaseMixin:OnSearchTextChanged(_)
     self:RefreshDisplay()
 end
-
---------------------------------------------------------------------------------
--- Category Panel (Left Column)
---------------------------------------------------------------------------------
 
 function TabBaseMixin:CreateCategoryPanel(parent)
     self:CreateHierarchyPanel(parent, {
@@ -550,7 +415,6 @@ function TabBaseMixin:SetupCategoryButton(frame, elementData)
         local bg = frame:CreateTexture(nil, "BACKGROUND")
         bg:SetAllPoints()
         frame.bg = bg
-
         local border = frame:CreateTexture(nil, "ARTWORK")
         border:SetWidth(CONSTS.SELECTION_BORDER_WIDTH)
         border:SetPoint("TOPLEFT", 0, 0)
@@ -558,42 +422,39 @@ function TabBaseMixin:SetupCategoryButton(frame, elementData)
         border:SetColorTexture(unpack(COLORS.GOLD))
         border:Hide()
         frame.selectionBorder = border
-
         local catIcon = frame:CreateTexture(nil, "ARTWORK")
         catIcon:SetSize(CATEGORY_ICON_SIZE, CATEGORY_ICON_SIZE)
         catIcon:SetPoint("LEFT", 8, 0)
         frame.catIcon = catIcon
-
         local pct = addon:CreateFontString(frame, "OVERLAY", "GameFontNormal")
         pct:SetPoint("RIGHT", -8, 0)
         pct:SetJustifyH("RIGHT")
         frame.percentLabel = pct
-
         local label = addon:CreateFontString(frame, "OVERLAY", "GameFontNormal")
         label:SetPoint("LEFT", catIcon, "RIGHT", 6, 0)
         label:SetPoint("RIGHT", pct, "LEFT", -4, 0)
         label:SetJustifyH("LEFT")
         label:SetWordWrap(false)
         frame.label = label
-
         frame:EnableMouse(true)
         frame:SetScript("OnClick", function(f) self:SelectCategory(f.category) end)
         frame:SetScript("OnEnter", function(f)
+
             if self.selectedCategory ~= f.category then
                 f.bg:SetColorTexture(unpack(COLORS.PANEL_HOVER))
             end
         end)
+
         frame:SetScript("OnLeave", function(f)
             self:ApplySelectionButtonState(f, self.selectedCategory == f.category)
         end)
     end
 
     frame.category = elementData.category
-
     local isSelected = self.selectedCategory == elementData.category
     self:ApplySelectionButtonState(frame, isSelected)
-
     local catInfo = self.cfg.getCategoryInfo(elementData.category)
+
     if catInfo then
         if catInfo.atlas then
             frame.catIcon:SetAtlas(catInfo.atlas)
@@ -601,13 +462,14 @@ function TabBaseMixin:SetupCategoryButton(frame, elementData)
             frame.catIcon:SetTexture(catInfo.icon)
             frame.catIcon:SetTexCoord(unpack(ICON_CROP_COORDS))
         end
+
         frame.label:SetText(L[catInfo.labelKey] or elementData.category)
     else
         frame.catIcon:SetTexture("Interface\\Icons\\INV_Misc_QuestionMark")
         frame.label:SetText(elementData.category)
     end
-    addon:SetFontSize(frame.label, 13, "")
 
+    addon:SetFontSize(frame.label, 13, "")
     local owned, total = self.cfg.getCategoryProgress(elementData.category)
     local pctValue = total > 0 and (owned / total * 100) or 0
     frame.percentLabel:SetText(string.format("%.0f%%", pctValue))
@@ -626,71 +488,61 @@ function TabBaseMixin:SetCommittedCategory(category)
     end
 
     self.selectedCategory = category
-
     local db = self:GetDB()
     if db then db.selectedCategory = category end
-
     self:UpdateHierarchySelection(self.categoryScrollBox, "category", prevSelected, category,
         function() return self.selectedCategory end)
 end
 
 function TabBaseMixin:SelectCategory(category)
     self:SetCommittedCategory(category)
-
     self:BuildSourceDisplay()
-
     self:UpdateEmptyStates()
 end
-
---------------------------------------------------------------------------------
--- Source Panel (Right Side)
---------------------------------------------------------------------------------
 
 function TabBaseMixin:CreateSourcePanel(parent)
     local panel = CreateFrame("Frame", nil, parent)
     panel:SetPoint("TOPLEFT", self.categoryPanel, "TOPRIGHT", 0, 0)
     panel:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", 0, 0)
     self.sourcePanel = panel
-
     local bg = panel:CreateTexture(nil, "BACKGROUND")
     bg:SetAllPoints()
     bg:SetColorTexture(0.04, 0.04, 0.06, 0.98)
-
     local pad = CONSTS.HIERARCHY_PADDING
     local scrollContainer = CreateFrame("Frame", nil, panel)
     scrollContainer:SetPoint("TOPLEFT", pad, -pad)
     scrollContainer:SetPoint("BOTTOMRIGHT", -pad - 16, pad)
-
     local scrollBox = CreateFrame("Frame", nil, scrollContainer, "WowScrollBoxList")
     scrollBox:SetAllPoints()
     self.sourceScrollBox = scrollBox
-
     local scrollBar = CreateFrame("EventFrame", nil, panel, "MinimalScrollBar")
     scrollBar:SetPoint("TOPLEFT", scrollContainer, "TOPRIGHT", 4, 0)
     scrollBar:SetPoint("BOTTOMLEFT", scrollContainer, "BOTTOMRIGHT", 4, 0)
     self.sourceScrollBar = scrollBar
-
     local view = CreateScrollBoxListLinearView()
     view:SetElementExtentCalculator(function(_, elementData)
         local decorCount = elementData.decorIds and #elementData.decorIds or 0
+
         return SOURCE_ROW_BASE_HEIGHT + (decorCount * DECOR_ROW_HEIGHT)
     end)
+
     view:SetElementInitializer("Button", function(frame, elementData)
         self:SetupSourceButton(frame, elementData)
     end)
 
     ScrollUtil.InitScrollBoxListWithScrollBar(scrollBox, scrollBar, view)
     self.sourceView = view
-
     self.sourceDataProvider = CreateDataProvider()
     scrollBox:SetDataProvider(self.sourceDataProvider)
 end
 
 function TabBaseMixin:SetupSourceButton(frame, elementData)
+
     if not frame.initialized then
         self:InitializeSourceFrame(frame)
         frame.initialized = true
     end
+
     self:ResetSourceFrame(frame)
     self:SetupSourceRow(frame, elementData)
 end
@@ -700,7 +552,6 @@ function TabBaseMixin:InitializeSourceFrame(frame)
     bg:SetAllPoints()
     bg:SetTexture("Interface\\Buttons\\WHITE8x8")
     frame.bg = bg
-
     local border = frame:CreateTexture(nil, "ARTWORK")
     border:SetWidth(CONSTS.SELECTION_BORDER_WIDTH)
     border:SetPoint("TOPLEFT", 0, 0)
@@ -708,33 +559,27 @@ function TabBaseMixin:InitializeSourceFrame(frame)
     border:SetColorTexture(unpack(COLORS.GOLD))
     border:Hide()
     frame.selectionBorder = border
-
     local sourceContainer = CreateFrame("Frame", nil, frame)
     sourceContainer:SetPoint("TOPLEFT", 8, 0)
     sourceContainer:SetPoint("TOPRIGHT", -8, 0)
     sourceContainer:SetHeight(SOURCE_ROW_BASE_HEIGHT)
     frame.sourceContainer = sourceContainer
-
     local sourceName = addon:CreateFontString(sourceContainer, "OVERLAY", "GameFontNormal")
     sourceName:SetPoint("TOPLEFT", 4, -8)
     sourceName:SetJustifyH("LEFT")
     sourceName:SetPoint("RIGHT", -60, 0)
     sourceName:SetWordWrap(false)
     frame.sourceName = sourceName
-
     local sourceProgress = addon:CreateFontString(sourceContainer, "OVERLAY", "GameFontNormal")
     sourceProgress:SetPoint("TOPRIGHT", -4, -8)
     sourceProgress:SetJustifyH("RIGHT")
     frame.sourceProgress = sourceProgress
-
     local decorContainer = CreateFrame("Frame", nil, frame)
     decorContainer:SetPoint("TOPLEFT", sourceContainer, "BOTTOMLEFT", 0, 0)
     decorContainer:SetPoint("TOPRIGHT", sourceContainer, "BOTTOMRIGHT", 0, 0)
     frame.decorContainer = decorContainer
-
     frame.decorRows = {}
     frame:EnableMouse(true)
-
     frame:SetScript("OnClick", function(f, button)
         if button == "RightButton" then return end
         local decorIds = f.decorIds
@@ -747,19 +592,26 @@ function TabBaseMixin:InitializeSourceFrame(frame)
             sourceFrame = f,
         })
     end)
+
     frame:SetScript("OnEnter", function(f)
+
         if self.selectedCategory ~= f.sourceCategoryKey or self.selectedSourceName ~= f.sourceNameKey then
             f.bg:SetColorTexture(0.12, 0.12, 0.14, 1)
         end
+
         local decorIds = f.decorIds
+
         if decorIds and #decorIds > 0 then
             addon:FireEvent("RECORD_SELECTED", decorIds[1])
         end
     end)
+
     frame:SetScript("OnLeave", function(f)
+
         if self.selectedCategory ~= f.sourceCategoryKey or self.selectedSourceName ~= f.sourceNameKey then
             f.bg:SetColorTexture(unpack(COLORS.ROW_BG))
         end
+
         self:RestoreSelectionOnLeave()
     end)
 end
@@ -775,18 +627,16 @@ function TabBaseMixin:ResetSourceFrame(frame)
 
     for _, row in ipairs(frame.decorRows) do
         row:Hide()
+
         if row.selectionHighlight then
             row.selectionHighlight:Hide()
         end
     end
 end
 
---------------------------------------------------------------------------------
--- Selection Helpers
---------------------------------------------------------------------------------
-
 function TabBaseMixin:UpdateSourceSelectionVisual(frame, isSelected)
     if not frame then return end
+
     if isSelected then
         frame.selectionBorder:Show()
         frame.bg:SetColorTexture(0.12, 0.12, 0.14, 1)
@@ -798,9 +648,11 @@ end
 
 function TabBaseMixin:UpdateDecorSelectionVisual(row, isSelected, textBrightness)
     if not row then return end
+
     if row.selectionHighlight then
         row.selectionHighlight:SetShown(isSelected)
     end
+
     if isSelected then
         row.name:SetTextColor(unpack(COLORS.GOLD))
     else
@@ -809,6 +661,7 @@ function TabBaseMixin:UpdateDecorSelectionVisual(row, isSelected, textBrightness
 end
 
 function TabBaseMixin:HandleItemSelection(params)
+
     if self.selectedCategory ~= params.sourceCategoryKey then
         self:SetCommittedCategory(params.sourceCategoryKey)
         self.usingSearchFallbackCategory = false
@@ -824,19 +677,23 @@ function TabBaseMixin:HandleItemSelection(params)
         else
             self:UpdateDecorSelectionVisual(params.decorRow, false, params.decorRow.textBrightness)
         end
+
         self.selectedSourceName = nil
         self.selectedDecorId = nil
         addon:FireEvent("RECORD_SELECTED", nil)
     else
         if self.selectedSourceName then
             self.sourceScrollBox:ForEachFrame(function(f)
+
                 if f.sourceCategoryKey == self.selectedCategory and f.sourceNameKey == self.selectedSourceName then
                     self:UpdateSourceSelectionVisual(f, false)
                 end
             end)
         end
+
         if self.selectedDecorId then
             self.sourceScrollBox:ForEachFrame(function(f)
+
                 if f.decorRows then
                     for _, row in pairs(f.decorRows) do
                         if row.decorId == self.selectedDecorId
@@ -851,39 +708,40 @@ function TabBaseMixin:HandleItemSelection(params)
 
         self.selectedSourceName = params.sourceNameKey
         self.selectedDecorId = params.decorId
+
         if params.isSourceRow then
             self:UpdateSourceSelectionVisual(params.sourceFrame, true)
         else
             self:UpdateDecorSelectionVisual(params.decorRow, true, params.decorRow.textBrightness)
         end
+
         addon:FireEvent("RECORD_SELECTED", params.decorId)
     end
 end
 
 function TabBaseMixin:RestoreSelectionOnLeave()
+
     if self.usingSearchFallbackCategory then
         addon:FireEvent("RECORD_SELECTED", nil)
+
         return
     end
+
     addon:FireEvent("RECORD_SELECTED", self.selectedDecorId)
 end
 
---------------------------------------------------------------------------------
--- Decor Rows (inside source frames)
---------------------------------------------------------------------------------
-
 function TabBaseMixin:SetupDecorRows(frame, decorIds)
+
     for i, decorId in ipairs(decorIds) do
         local row = frame.decorRows[i]
+
         if not row then
             row = CreateFrame("Button", nil, frame.decorContainer)
             row:SetHeight(DECOR_ROW_HEIGHT)
-
             local icon = row:CreateTexture(nil, "ARTWORK")
             icon:SetSize(DECOR_ICON_SIZE, DECOR_ICON_SIZE)
             icon:SetPoint("LEFT", 20, 0)
             row.icon = icon
-
             local checkIcon = row:CreateTexture(nil, "OVERLAY")
             checkIcon:SetSize(14, 14)
             checkIcon:SetPoint("LEFT", 4, 0)
@@ -891,14 +749,12 @@ function TabBaseMixin:SetupDecorRows(frame, decorIds)
             checkIcon:SetVertexColor(0.4, 0.9, 0.4, 1)
             checkIcon:Hide()
             row.checkIcon = checkIcon
-
             local name = addon:CreateFontString(row, "OVERLAY", "GameFontNormal")
             name:SetPoint("LEFT", icon, "RIGHT", 6, 0)
             name:SetPoint("RIGHT", -60, 0)
             name:SetJustifyH("LEFT")
             name:SetWordWrap(false)
             row.name = name
-
             local selHighlight = row:CreateTexture(nil, "BACKGROUND")
             selHighlight:SetWidth(2)
             selHighlight:SetPoint("TOPLEFT", 0, 0)
@@ -906,19 +762,23 @@ function TabBaseMixin:SetupDecorRows(frame, decorIds)
             selHighlight:SetColorTexture(unpack(COLORS.GOLD))
             selHighlight:Hide()
             row.selectionHighlight = selHighlight
-
             row:EnableMouse(true)
             row:RegisterForClicks("LeftButtonUp", "RightButtonUp")
             row:SetScript("OnClick", function(r, button)
                 local did = r.decorId
+
                 if button == "RightButton" then
                     addon.ContextMenu:ShowForDecor(r, did)
+
                     return
                 end
+
                 if IsShiftKeyDown() then
                     addon:ToggleTracking(did)
+
                     return
                 end
+
                 self:HandleItemSelection({
                     decorId = did,
                     sourceNameKey = r.sourceNameKey,
@@ -927,6 +787,7 @@ function TabBaseMixin:SetupDecorRows(frame, decorIds)
                     decorRow = r,
                 })
             end)
+
             row:SetScript("OnEnter", function(r)
                 local did = r.decorId
                 if not (self.selectedCategory == r.sourceCategoryKey
@@ -934,18 +795,22 @@ function TabBaseMixin:SetupDecorRows(frame, decorIds)
                     and self.selectedDecorId == did) then
                     r.name:SetTextColor(1, 1, 1, 1)
                 end
-                addon:FireEvent("RECORD_SELECTED", did)
 
+                addon:FireEvent("RECORD_SELECTED", did)
                 addon:AnchorTooltipToCursor(r)
                 GameTooltip:SetText(addon:ResolveDecorName(did, r.record), 1, 1, 1)
+
                 if r.isCollected then
                     GameTooltip:AddLine(addon.L["FILTER_COLLECTED"], 0.4, 0.9, 0.4)
                 end
+
                 if not r.record and r.sourceTooltipHint and r.sourceTooltipHint ~= "" then
                     GameTooltip:AddLine(r.sourceTooltipHint, 0.7, 0.7, 0.7, true)
                 end
+
                 GameTooltip:Show()
             end)
+
             row:SetScript("OnLeave", function(r)
                 local did = r.decorId
                 if not (self.selectedCategory == r.sourceCategoryKey
@@ -953,9 +818,11 @@ function TabBaseMixin:SetupDecorRows(frame, decorIds)
                     and self.selectedDecorId == did) then
                     r.name:SetTextColor(r.textBrightness, r.textBrightness, r.textBrightness, 1)
                 end
+
                 GameTooltip:Hide()
                 self:RestoreSelectionOnLeave()
             end)
+
             frame.decorRows[i] = row
         end
 
@@ -963,9 +830,7 @@ function TabBaseMixin:SetupDecorRows(frame, decorIds)
         row:SetPoint("TOPLEFT", frame.decorContainer, "TOPLEFT", 0, -((i - 1) * DECOR_ROW_HEIGHT))
         row:SetPoint("RIGHT", frame.decorContainer, "RIGHT", 0, 0)
         row:Show()
-
         local record = addon:ResolveRecord(decorId)
-
         row.decorId = decorId
         row.record = record
         row.isCollected = record and record.isCollected
@@ -985,23 +850,17 @@ function TabBaseMixin:SetupDecorRows(frame, decorIds)
         end
 
         row.checkIcon:SetShown(row.isCollected)
-
         local textBrightness = row.isCollected and 0.4 or 0.7
         row.textBrightness = textBrightness
         local displayName = addon:ResolveDecorName(decorId, record)
         row.name:SetText(displayName)
         addon:SetFontSize(row.name, 13, "")
-
         local isItemSelected = self.selectedCategory == frame.sourceCategoryKey
             and self.selectedSourceName == frame.sourceNameKey
             and self.selectedDecorId == decorId
         self:UpdateDecorSelectionVisual(row, isItemSelected, textBrightness)
     end
 end
-
---------------------------------------------------------------------------------
--- Search/Filter (default implementations — override per tab if needed)
---------------------------------------------------------------------------------
 
 function TabBaseMixin:SourceMatchesSearch(sourceData, searchText, category)
     if searchText == "" then return true end
@@ -1017,6 +876,7 @@ function TabBaseMixin:SourceMatchesSearch(sourceData, searchText, category)
     end
 
     local catInfo = self.cfg.getCategoryInfo(category)
+
     if catInfo then
         local catLabel = addon:NormalizeSearchText(addon.L[catInfo.labelKey] or "")
         if catLabel:find(searchText, 1, true) then return true end
@@ -1024,6 +884,7 @@ function TabBaseMixin:SourceMatchesSearch(sourceData, searchText, category)
 
     for _, decorId in ipairs(sourceData.decorIds or {}) do
         local name = addon:ResolveDecorName(decorId, addon:GetRecord(decorId))
+
         if name and addon:NormalizeSearchText(name):find(searchText, 1, true) then
             return true
         end
@@ -1035,23 +896,27 @@ end
 function TabBaseMixin:GetVisibleSourceData(sourceData)
     local visibleDecorIds = addon:FilterVisibleDecorIds(sourceData.decorIds)
     if #visibleDecorIds == 0 then return nil end
+
     if #visibleDecorIds == #(sourceData.decorIds or {}) then
         return sourceData
     end
 
     local copy = {}
+
     for key, value in pairs(sourceData) do
         copy[key] = value
     end
+
     copy.decorIds = visibleDecorIds
+
     return copy
 end
 
 function TabBaseMixin:SourcePassesCompletionFilter(sourceData, filter)
     if filter == "all" then return true end
-
     local getProgress = self.cfg.getSourceProgress
     local owned, total
+
     if getProgress then
         owned, total = getProgress(sourceData)
     else
@@ -1066,81 +931,84 @@ end
 function TabBaseMixin:GetVisibleSourceCollectionProgress(sourceData)
     local decorIds = sourceData and sourceData.decorIds or {}
     local owned = 0
+
     for _, decorId in ipairs(decorIds) do
         if addon:IsDecorCollected(decorId) then owned = owned + 1 end
     end
+
     return owned, #decorIds
 end
 
 function TabBaseMixin:BuildSourceVisibilityCache(filter, searchText)
     local cache = {}
+
     for _, category in ipairs(self.cfg.getSortedCategories()) do
         for _, sourceData in ipairs(self.cfg.getSourcesForCategory(category)) do
             local visibleSourceData = self:GetVisibleSourceElement(sourceData, category, filter, searchText)
+
             if visibleSourceData then
                 cache[category .. "\0" .. sourceData.sourceName] = visibleSourceData
             end
         end
     end
+
     return cache
 end
 
 function TabBaseMixin:GetVisibleSourceElement(sourceData, category, filter, searchText, visCache)
+
     if visCache then
         return visCache[category .. "\0" .. sourceData.sourceName]
     end
+
     local visibleSourceData = self:GetVisibleSourceData(sourceData)
     if visibleSourceData
         and self:SourcePassesCompletionFilter(visibleSourceData, filter)
         and self:SourceMatchesSearch(visibleSourceData, searchText, category) then
         return visibleSourceData
     end
+
     return nil
 end
 
---------------------------------------------------------------------------------
--- Display Building
---
--- Searches, completion filters, and visibility changes only hide rows. They do
--- not rewrite the committed category/source/decor selection. Explicit category
--- clicks continue to clear the source selection in SelectCategory.
---------------------------------------------------------------------------------
-
 function TabBaseMixin:BuildCategoryDisplay(visCache)
     if not self.categoryScrollBox or not self.categoryDataProvider then return false end
-
     local elements = {}
     local filter = self:GetCompletionFilter()
     local searchText = self:GetActiveSearchText()
 
     for _, category in ipairs(self.cfg.getSortedCategories()) do
         local hasVisibleContent = false
+
         for _, sourceData in ipairs(self.cfg.getSourcesForCategory(category)) do
             if self:GetVisibleSourceElement(sourceData, category, filter, searchText, visCache) then
                 hasVisibleContent = true
                 break
             end
         end
+
         if hasVisibleContent then
             table.insert(elements, { category = category })
         end
     end
 
     self.categoryDataProvider:Flush()
+
     if #elements > 0 then
         self.categoryDataProvider:InsertTable(elements)
     end
 
     if #elements > 0 and self.selectedCategory == nil then
         self:SelectCategory(elements[1].category)
+
         return true
     end
+
     return false
 end
 
 function TabBaseMixin:BuildSourceDisplay(visCache)
     if not self.sourceScrollBox or not self.sourceDataProvider then return end
-
     local elements = {}
     local filter = self:GetCompletionFilter()
     local searchText = self:GetActiveSearchText()
@@ -1149,17 +1017,16 @@ function TabBaseMixin:BuildSourceDisplay(visCache)
 
     local function HasVisibleSource(candidateCategory)
         if not candidateCategory then return false end
+
         for _, sourceData in ipairs(self.cfg.getSourcesForCategory(candidateCategory)) do
             if self:GetVisibleSourceElement(sourceData, candidateCategory, filter, searchText, visCache) then
                 return true
             end
         end
+
         return false
     end
 
-    -- Drops searches span all source categories. When the committed category has
-    -- no match, render the first matching category without changing saved/user
-    -- selection; clearing the search restores the committed category.
     if searchText ~= "" and self.cfg.searchFallbackToVisibleCategory and not HasVisibleSource(category) then
         for _, candidateCategory in ipairs(self.cfg.getSortedCategories()) do
             if HasVisibleSource(candidateCategory) then
@@ -1173,6 +1040,7 @@ function TabBaseMixin:BuildSourceDisplay(visCache)
     if category then
         for _, sourceData in ipairs(self.cfg.getSourcesForCategory(category)) do
             local visibleSourceData = self:GetVisibleSourceElement(sourceData, category, filter, searchText, visCache)
+
             if visibleSourceData then
                 table.insert(elements, visibleSourceData)
             end
@@ -1180,39 +1048,37 @@ function TabBaseMixin:BuildSourceDisplay(visCache)
     end
 
     self.sourceDataProvider:Flush()
+
     if #elements > 0 then
         self.sourceDataProvider:InsertTable(elements)
     end
 
     self.usingSearchFallbackCategory = usingSearchFallback
+
     if not usingSearchFallback then
         self:RestoreSuppressedPreview(#elements > 0, self.selectedDecorId)
     end
+
     self:UpdateEmptyStates()
 end
 
 function TabBaseMixin:RefreshDisplay()
     addon:CountDebug("rebuild", self.cfg.countDebugLabel)
-
     local filter = self:GetCompletionFilter()
     local searchText = self:GetActiveSearchText()
     local visCache = self:BuildSourceVisibilityCache(filter, searchText)
-
     local rebuilt = self:BuildCategoryDisplay(visCache)
     if not rebuilt then self:BuildSourceDisplay(visCache) end
 end
 
 addon:RegisterInternalEvent(addon.Events.DECOR_VISIBILITY_CHANGED, function()
+
     for _, tab in ipairs({ addon.DropsTab, addon.PvPTab }) do
         if tab and tab.IsShown and tab:IsShown() then
             tab:RefreshDisplay()
         end
     end
 end)
-
---------------------------------------------------------------------------------
--- Empty States
---------------------------------------------------------------------------------
 
 function TabBaseMixin:GetActiveSearchText()
     return addon:NormalizeSearchText(self.searchBox and self.searchBox:GetText() or "")
@@ -1226,6 +1092,7 @@ function TabBaseMixin:CreateEmptyStates()
         cfg.emptyNoSourcesDescKey,
         CONSTS.HIERARCHY_PANEL_WIDTH - 16
     )
+
     self.noCategoryState = addon:CreateEmptyStateFrame(self.sourcePanel, cfg.emptySelectCategoryKey)
     self.noResultsState = addon:CreateEmptyStateFrame(self.sourcePanel, cfg.emptyNoResultsKey)
 end

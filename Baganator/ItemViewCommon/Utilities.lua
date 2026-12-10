@@ -1,11 +1,12 @@
----@class addonTableBaganator
 local addonTable = select(2, ...)
 
 function addonTable.Utilities.GetAllCharacters(searchText)
   searchText = searchText and searchText:lower() or ""
   local characters = {}
+
   for _, char in ipairs(Syndicator.API.GetAllCharacters()) do
     local info = Syndicator.API.GetCharacter(char)
+
     if searchText == "" or char:lower():find(searchText, nil, true) then
       table.insert(characters, {
         fullName = char,
@@ -19,7 +20,9 @@ function addonTable.Utilities.GetAllCharacters(searchText)
       })
     end
   end
+
   table.sort(characters, function(a, b)
+
     if a.realm == b.realm then
       return a.name < b.name
     else
@@ -33,8 +36,8 @@ end
 function addonTable.Utilities.GetAllGuilds(searchText)
   searchText = searchText and searchText:lower() or ""
   local guilds = {}
-
   local realmNormalizedToRealmMap = {}
+
   for _, character in ipairs(Syndicator.API.GetAllCharacters()) do
     local data = Syndicator.API.GetCharacter(character)
     realmNormalizedToRealmMap[data.details.realmNormalized] = data.details.realm
@@ -42,6 +45,7 @@ function addonTable.Utilities.GetAllGuilds(searchText)
 
   for _, guild in ipairs(Syndicator.API.GetAllGuilds()) do
     local info = Syndicator.API.GetGuild(guild)
+
     if searchText == "" or guild:lower():find(searchText, nil, true) then
       table.insert(guilds, {
         fullName = guild,
@@ -53,6 +57,7 @@ function addonTable.Utilities.GetAllGuilds(searchText)
   end
 
   table.sort(guilds, function(a, b)
+
     if a.realm == b.realm then
       return a.name < b.name
     else
@@ -65,6 +70,7 @@ end
 
 function addonTable.Utilities.CountEmptySlots(cachedBag)
   local empty = 0
+
   for _, slotContents in ipairs(cachedBag) do
     if next(slotContents) == nil then
       empty = empty + 1
@@ -82,16 +88,20 @@ end
 
 function addonTable.Utilities.AddBagSortManager(parent)
   parent.sortManager = CreateFrame("Frame", nil, parent)
+
   function parent.sortManager:Cancel()
     self:SetScript("OnUpdate", nil)
     Syndicator.CallbackRegistry:UnregisterCallback("BagCacheUpdate", self)
+
     if self.timer then
       self.timer:Cancel()
       self.timer = nil
     end
   end
+
   function parent.sortManager:Apply(status, retryFunc, completeFunc)
     self:Cancel()
+
     if status == addonTable.Constants.SortStatus.Complete then
       completeFunc()
     elseif status == addonTable.Constants.SortStatus.WaitingMove then
@@ -103,60 +113,64 @@ function addonTable.Utilities.AddBagSortManager(parent)
         self:Cancel()
         retryFunc()
       end)
-    else -- waiting item data or item unlock
+    else
       self:SetScript("OnUpdate", retryFunc)
     end
   end
+
   parent.sortManager:SetScript("OnHide", parent.sortManager.Cancel)
 end
 
 function addonTable.Utilities.AddBagTransferManager(parent)
   parent.transferManager = CreateFrame("Frame", nil, parent)
-  -- Tidy up all the recovery methods so they don't trigger after everything is
-  -- complete
   addonTable.CallbackRegistry:RegisterCallback("TransferCancel", function(self)
     self:SetScript("OnUpdate", nil)
+
     if self.modes ~= nil then
       for _, m in ipairs(self.modes) do
         Syndicator.CallbackRegistry:UnregisterCallback(m, self)
       end
+
       self.modes = nil
     end
+
     if self.timer then
       self.timer:Cancel()
       self.timer = nil
     end
   end, parent.transferManager)
+
   function parent.transferManager:Apply(status, modes, retryFunc, completeFunc)
     addonTable.CallbackRegistry:TriggerEvent("TransferCancel")
     self.modes = modes
+
     if status == addonTable.Constants.SortStatus.Complete then
       completeFunc()
     elseif status == addonTable.Constants.SortStatus.WaitingMove then
       local pending = #modes
-      -- Recovery method if the Blizzard APIs stop responding when moving items
       self.timer = C_Timer.NewTimer(1, function()
         self.timer = nil
         addonTable.CallbackRegistry:TriggerEvent("TransferCancel")
         retryFunc()
       end)
-      -- Wait for all affected caches to update before moving onto the next
-      -- action
+
       for _, m in ipairs(self.modes) do
         Syndicator.CallbackRegistry:RegisterCallback(m, function(_, _, affected)
           local anyChanges = false
+
           for _, changed in pairs(affected) do
             anyChanges = anyChanges or changed
           end
+
           if not anyChanges then
             return
           end
+
           addonTable.CallbackRegistry:UnregisterCallback(m, self)
           pending = pending - 1
+
           if pending == 0 then
             addonTable.CallbackRegistry:TriggerEvent("TransferCancel")
-            -- We save the timer so a TransferCancel event will be effective if
-            -- done while this timer is pending.
             self.timer = C_Timer.NewTimer(0.1, function()
               self.timer = nil
               retryFunc()
@@ -164,47 +178,56 @@ function addonTable.Utilities.AddBagTransferManager(parent)
           end
         end, self)
       end
-    else -- waiting item data or item unlock
+    else
       self:SetScript("OnUpdate", retryFunc)
     end
   end
+
   parent.transferManager:SetScript("OnHide", function()
     addonTable.CallbackRegistry:TriggerEvent("TransferCancel")
   end)
 end
 
--- Prevent coin icons getting offset on varying screen resolutions by removing
--- the coin icon offset
 function addonTable.Utilities.GetMoneyString(amount, splitThousands)
   local result = GetMoneyString(amount, splitThousands)
   result = result:gsub("0:0:2:0", "12"):gsub("|T", " |T")
+
   return result
 end
 
 local hidden = CreateFrame("Frame")
 hidden:Hide()
+
 function addonTable.Utilities.AddGeneralDropSlot(parent, getData, bagIndexes)
   local cursorChanged = false
+
   local function UpdateSlot(self)
+
     if not cursorChanged then
       return
     end
+
     cursorChanged = false
     local cursorType, itemID = GetCursorInfo()
+
     if cursorType == "item" then
       local usageChecks = addonTable.Sorting.GetBagUsageChecks(bagIndexes)
       local sortedBagIDs = CopyTable(bagIndexes)
       table.sort(sortedBagIDs, function(a, b)
+
         if usageChecks.sortOrder[a] == usageChecks.sortOrder[b] then
           return a < b
         else
           return usageChecks.sortOrder[a] < usageChecks.sortOrder[b]
         end
       end)
+
       local currentCharacterBags = getData()
       local backupBagID = nil
+
       for _, bagID in ipairs(sortedBagIDs) do
         local bag = currentCharacterBags[tIndexOf(bagIndexes, bagID)]
+
         if bag and #bag > 0 then
           if not usageChecks.checks[bagID] or usageChecks.checks[bagID]({itemID = itemID}) then
             for index, slot in ipairs(bag) do
@@ -212,22 +235,27 @@ function addonTable.Utilities.AddGeneralDropSlot(parent, getData, bagIndexes)
                 self:Enable()
                 self:SetID(index)
                 self:GetParent():SetID(bagID)
+
                 return
               end
             end
           end
+
           if not usageChecks.checks[bagID] then
             backupBagID = bagID
           end
         end
       end
+
       self:Disable()
       self:SetID(1)
       self:GetParent():SetID(backupBagID or sortedBagIDs[1])
     end
   end
+
   local function UpdateVisibility()
     cursorChanged = true
+
     if parent.isLive then
       local cursorType = GetCursorInfo()
       parent.backgroundButton:SetShown(cursorType == "item")
@@ -236,13 +264,14 @@ function addonTable.Utilities.AddGeneralDropSlot(parent, getData, bagIndexes)
       parent.backgroundButton:Hide()
     end
   end
+
   if parent.backgroundButton then
     UpdateVisibility()
+
     return
   end
 
   local pool = parent.liveItemButtonPool or addonTable.ItemViewCommon.GetLiveItemButtonPool(parent)
-
   local indexFrame = CreateFrame("Frame", nil, parent.Container)
   parent.backgroundButton = pool:Acquire()
   parent.backgroundButton:SetParent(indexFrame)
@@ -254,10 +283,12 @@ function addonTable.Utilities.AddGeneralDropSlot(parent, getData, bagIndexes)
   parent.backgroundButton:ClearDisabledTexture()
   parent.backgroundButton:ClearPushedTexture()
   parent.backgroundButton.SlotBackground:Hide()
+
   for _, child in ipairs({parent.backgroundButton:GetRegions()}) do
     child:Hide()
     child:SetParent(hidden)
   end
+
   for _, child in ipairs({parent.backgroundButton:GetChildren()}) do
     child:Hide()
     child:SetParent(hidden)
@@ -266,7 +297,6 @@ function addonTable.Utilities.AddGeneralDropSlot(parent, getData, bagIndexes)
   UpdateVisibility()
   parent.backgroundButton:RegisterEvent("CURSOR_CHANGED")
   parent.backgroundButton:SetScript("OnEvent", UpdateVisibility)
-
   parent.backgroundButton:SetScript("OnEnter", UpdateSlot)
   parent.backgroundButton:SetScript("OnLeave", nil)
 end
@@ -279,8 +309,6 @@ function addonTable.Utilities.AddScrollBar(self)
   self.ScrollChild.scrollable = true
   self.Container:SetParent(self.ScrollChild)
   self.Container:ClearAllPoints()
-  -- Offset is to prevent default item buttons getting edges cropped on edges of
-  -- container
   self.Container:SetPoint("TOPLEFT", 2, -2)
   ScrollUtil.InitScrollBoxWithScrollBar(self.ScrollBox, self.ScrollBar, CreateScrollBoxLinearView())
   ScrollUtil.AddManagedScrollBarVisibilityBehavior(self.ScrollBox, self.ScrollBar)
@@ -300,12 +328,16 @@ function addonTable.Utilities.AddScrollBar(self)
         UIParent:GetHeight() / scale - ySaved
       )
     )
+
     self.ScrollBox:FullUpdate(ScrollBoxConstants.UpdateImmediately)
+
     if self.ScrollBar:IsShown() then
       local xOffset = 7 + sideSpacing / 2 - 2
+
       if addonTable.Config.Get(addonTable.Config.Options.REDUCE_SPACING) then
         xOffset = 4
       end
+
       self.ScrollBar:SetPoint("TOPLEFT", self.ScrollBox, "TOPRIGHT", xOffset, -2)
       self.ScrollBar:SetPoint("BOTTOMLEFT", self.ScrollBox, "BOTTOMRIGHT", xOffset, 2)
       self:SetWidth(self:GetWidth() + 10 + sideSpacing / 2)
@@ -315,15 +347,19 @@ end
 
 function addonTable.Utilities.GetExternalSortMethodName()
   local sortsDetails = addonTable.API.ExternalContainerSorts[addonTable.Config.Get(addonTable.Config.Options.SORT_METHOD)]
+
   return sortsDetails and addonTable.Locales.USING_X:format(sortsDetails.label)
 end
 
 function addonTable.Utilities.GetBagType(bagID, itemID)
   local _, classID, subClassID
+
   if itemID then
     _, _, _, _, _, classID, subClassID = C_Item.GetItemInfoInstant(itemID)
   end
+
   local iconDetails = addonTable.Constants.ContainerKeyToInfo[subClassID]
+
   if classID ~= nil and classID == Enum.ItemClass.Quiver then
     return "quiver"
   elseif iconDetails then
@@ -333,13 +369,13 @@ function addonTable.Utilities.GetBagType(bagID, itemID)
   elseif bagID == Enum.BagIndex.Keyring then
     return "keyring"
   else
-    return 0 -- regular bag
+    return 0
   end
 end
 
--- Anchor is relative to UIParent
 function addonTable.Utilities.ConvertAnchorToCorner(targetCorner, frame)
-  local _ = frame:GetRect() -- Force evaluation of the position of the frame
+  local _ = frame:GetRect()
+
   if targetCorner == "TOPLEFT" then
     return "TOPLEFT", frame:GetLeft(), frame:GetTop() - UIParent:GetTop()/frame:GetScale()
   elseif targetCorner == "TOPRIGHT" then
@@ -363,11 +399,14 @@ end
 
 function addonTable.Utilities.GetSpacing()
   local sideSpacing, topSpacing = 13, 14
+
   if addonTable.Config.Get(addonTable.Config.Options.REDUCE_SPACING) then
     sideSpacing = 8
     topSpacing = 7
   end
+
   local searchSpacing = 25
+
   if not addonTable.Config.Get(addonTable.Config.Options.SHOW_SEARCH_BOX) then
     searchSpacing = 0
   end
@@ -377,9 +416,11 @@ end
 
 function addonTable.Utilities.AddButtons(lastButton, parent, spacing, regionDetails)
   local buttonsWidth = 0
+
   for _, details in ipairs(regionDetails) do
     local button = details.frame
     button:ClearAllPoints()
+
     if button:IsShown() then
       button:SetParent(parent)
       buttonsWidth = buttonsWidth + spacing + button:GetWidth()
@@ -390,20 +431,18 @@ function addonTable.Utilities.AddButtons(lastButton, parent, spacing, regionDeta
 
   return buttonsWidth
 end
-
 do
   local possibleChargePatterns
+
   if addonTable.Constants.IsRetail then
     possibleChargePatterns = {
       "^" .. ITEM_SPELL_CHARGES_NONE .. "$",
       "^" .. ITEM_SPELL_CHARGES:gsub("%%d", "%%d+") .. "$",
     }
-
   else
     possibleChargePatterns = {
       "^" .. ITEM_SPELL_CHARGES_NONE .. "$",
     }
-
     local escapeSequence = ITEM_SPELL_CHARGES:match("|4([^;]*);")
 
     if escapeSequence then
@@ -416,6 +455,7 @@ do
   end
 
   function addonTable.Utilities.GetChargesLine(tooltipInfo)
+
     for _, line in ipairs(tooltipInfo.lines) do
       for _, p in ipairs(possibleChargePatterns) do
         if line.leftText:match(p) then
@@ -423,30 +463,36 @@ do
         end
       end
     end
+
     return nil
   end
 end
 
 if addonTable.Constants.IsRetail or addonTable.Constants.IsForever or IsUsingLegacyAuctionClient and not IsUsingLegacyAuctionClient() then
   function addonTable.Utilities.IsAuctionable(details)
+
     if not C_Item.IsItemDataCachedByID(details.itemID) then
       C_Item.RequestLoadItemDataByID(details.itemID)
+
       return nil
     end
+
     return C_Item.DoesItemExist(details.itemLocation) and C_AuctionHouse.IsSellItemValid(details.itemLocation, false)
   end
 else
   local cachedCharges = {}
 
   function addonTable.Utilities.IsAuctionable(details)
+
     if not C_Item.IsItemDataCachedByID(details.itemID) then
       C_Item.RequestLoadItemDataByID(details.itemID)
+
       return nil
     end
 
     local result = false
-
     local currentDurability, maxDurability
+
     if details.itemLocation.bagID then
       currentDurability, maxDurability = C_Container.GetContainerItemDurability(details.itemLocation.bagID, details.itemLocation.slotIndex)
     else
@@ -455,11 +501,12 @@ else
 
     result = not C_Item.IsBound(details.itemLocation) and currentDurability == maxDurability
 
-    -- Determine if the item is at max charges (if it has charges)
     if result and select(6, C_Item.GetItemInfoInstant(details.itemID)) == Enum.ItemClass.Consumable and C_Item.GetItemSpell(details.itemID) and details.itemLocation.bagID ~= nil then
       local _, spellID = C_Item.GetItemSpell(details.itemID)
+
       if not C_Spell.IsSpellDataCached(spellID) then
         C_Spell.RequestLoadSpellData(spellID)
+
         return nil
       end
 
@@ -472,8 +519,10 @@ else
       end
 
       local cached = cachedCharges[details.itemID]
+
       if cached ~= "" then
         result = false
+
         for _, line in ipairs(details.tooltipInfoSpell.lines) do
           if line.leftText == cached then
             result = true
@@ -486,13 +535,15 @@ else
     return result
   end
 end
-
 do
   local timer
+
   function addonTable.ItemViewCommon.NotifySearchMonitorComplete(text)
+
     if timer then
       return
     end
+
     timer = C_Timer.NewTimer(0, function()
       addonTable.CallbackRegistry:TriggerEvent("SearchMonitorComplete", text)
       timer = nil
@@ -503,7 +554,6 @@ end
 function addonTable.Utilities.SwapLayout()
   local currentBags = addonTable.Config.Get(addonTable.Config.Options.BAG_VIEW_TYPE)
   local currentBank = addonTable.Config.Get(addonTable.Config.Options.BANK_VIEW_TYPE)
-
   addonTable.Config.Set(addonTable.Config.Options.BAG_VIEW_TYPE, currentBags == "category" and "single" or "category")
   addonTable.Config.Set(addonTable.Config.Options.BANK_VIEW_TYPE, currentBank == "category" and "single" or "category")
 end

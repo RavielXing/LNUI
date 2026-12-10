@@ -1,29 +1,22 @@
----@class addonTableCoolinator
 local addonTable = select(2, ...)
-
 local LSM = LibStub("LibSharedMedia-3.0")
-
 addonTable.Designer.IconMixin = {}
 
 function addonTable.Designer.IconMixin:OnLoad()
   self:SetSize(addonTable.Constants.nativeSize - 4, addonTable.Constants.nativeSize - 4)
   self:SetFlattensRenderLayers(true)
-
   self.Icon = self:CreateTexture(nil, "ARTWORK")
   self.Icon:SetSize(addonTable.Constants.nativeSize, addonTable.Constants.nativeSize)
   self.Icon:SetPoint("CENTER")
-
   self.BaseCooldown = CreateFrame("Cooldown", nil, self, "CooldownFrameTemplate")
   self.BaseCooldown:SetAllPoints()
   self.BaseCooldown:SetDrawEdge(false)
 	self.BaseCooldown:SetSwipeColor(0, 0, 0, 0.8);
   self.BaseCooldown:SetSwipeTexture("Interface/HUD/UI-HUD-CoolDownManager-Icon-Swipe")
-
   self.CountFrame = CreateFrame("Frame", nil, self)
   self.CountFrame:SetAllPoints()
   self.CountFrame.text = self.CountFrame:CreateFontString(nil, nil, "NumberFontNormal")
   self.CountFrame.text:SetPoint("BOTTOMRIGHT", -2, -2)
-
   self.KeyBindingFrame = CreateFrame("Frame", nil, self)
   self.KeyBindingFrame:SetAllPoints(self.Icon)
   self.KeyBindingFrame.text = self.KeyBindingFrame:CreateFontString(nil, nil, "NumberFontNormal")
@@ -31,34 +24,37 @@ function addonTable.Designer.IconMixin:OnLoad()
   self.KeyBindingFrame.text:SetTextColor(0.7, 0.7, 0.7)
   self.KeyBindingFrame.text:SetWidth(addonTable.Constants.nativeSize - 6)
   self.KeyBindingFrame.text:SetWordWrap(false)
-
   self.DebuffBorder = addonTable.Utilities.InitFrameWithMixin(self, addonTable.Display.AuraDebuffBorderMixin)
   self.DebuffBorder:SetAllPoints(self.Icon)
-
   self:SetScript("OnEnter", self.OnEnter)
   self:SetScript("OnLeave", self.OnLeave)
-
   addonTable.CallbackRegistry:RegisterCallback("Update.KeyBindings", function(_, spellID)
     self:UpdateBindingText()
   end, self)
 end
 
 function addonTable.Designer.IconMixin:UpdateBindingText()
+
   if not addonTable.Config.Get(addonTable.Config.Options.SHOW_KEYBINDINGS) then
     self.KeyBindingFrame.text:SetText("")
+
     return
   end
+
   local binding
+
   if self.details.resource.spellID and self.details.resource.kind == "ability" then
     binding = addonTable.State.Bindings.spells[C_Spell.GetBaseSpell(self.details.resource.spellID)]
   elseif self.details.resource.itemID then
     binding = addonTable.State.Bindings.items[self.details.resource.itemID]
   elseif self.details.resource.equipmentSlot then
     local location = ItemLocation:CreateFromEquipmentSlot(self.details.resource.equipmentSlot)
+
     if C_Item.DoesItemExist(location) then
       binding = addonTable.State.Bindings.items[C_Item.GetItemID(location)]
     end
   end
+
   self.KeyBindingFrame.text:SetText(binding and binding.binding or "")
 end
 
@@ -66,8 +62,10 @@ function addonTable.Designer.IconMixin:Setup(details)
   self.details = details
   local texture
   self.DebuffBorder:Hide()
+
   if details.resource.spellID then
     texture = C_Spell.GetSpellTexture(details.resource.spellID)
+
     if details.resource.kind == "aura" or details.resource.kind == "auraMissing" then
       self.Icon:SetDesaturated(not addonTable.Designer.IsAuraSpellKnown(details.resource.spellID))
       self.DebuffBorder:Show()
@@ -84,15 +82,16 @@ function addonTable.Designer.IconMixin:Setup(details)
     texture = location:IsValid() and C_Item.GetItemIcon(location) or C_Item.GetItemIconByID(0)
     self.Icon:SetDesaturated(not C_Item.DoesItemExist(location))
   end
+
   self.Icon:SetTexture(texture)
   self.CountFrame.text:SetText("2")
   self:UpdateBindingText()
-
   addonTable.Display.StyleIcon({id = self.details.style}, self, self.Icon, self.CountFrame.text, self.details.texts and self.details.texts.keybinding and self.KeyBindingFrame.text, {self.Icon}, {{swipe = true, text = true, widget = self.BaseCooldown}})
 end
 
 function addonTable.Designer.IconMixin:OnEnter()
   GameTooltip_SetDefaultAnchor(GameTooltip, self)
+
   if self.details.resource.spellID then
     GameTooltip:SetSpellByID(self.details.resource.spellID)
   elseif self.details.resource.itemID then
@@ -100,6 +99,7 @@ function addonTable.Designer.IconMixin:OnEnter()
   elseif self.details.resource.equipmentSlot then
     GameTooltip:SetInventoryItem("player", self.details.resource.equipmentSlot)
   end
+
   if self.Icon:IsDesaturated() then
     GameTooltip:AddLine(RED_FONT_COLOR:WrapTextInColorCode(addonTable.Locales.UNLEARNED))
     GameTooltip:Show()
@@ -118,7 +118,6 @@ function addonTable.Designer.BarMixin:OnLoad()
   self.statusBar:SetMinMaxValues(0, 5)
   self.statusBar:SetValue(3)
   self.statusBar:SetAllPoints()
-
   self.background = self.statusBar:CreateTexture(nil, "BACKGROUND")
   self.background:SetAllPoints()
   self.borderWrapper = CreateFrame("Frame", nil, self)
@@ -154,6 +153,7 @@ end
 
 function addonTable.Designer.BarMixin:OnEnter()
   GameTooltip_SetDefaultAnchor(GameTooltip, self)
+
   if self.details.resource.spellID then
     GameTooltip:SetSpellByID(self.details.resource.spellID)
   elseif self.details.resource.itemID then
@@ -173,7 +173,6 @@ addonTable.Designer.BarWithIconMixin = CreateFromMixins(addonTable.Designer.BarM
 
 function addonTable.Designer.BarWithIconMixin:OnLoad()
   addonTable.Designer.BarMixin.OnLoad(self)
-
   self.icon = CreateFrame("Frame", nil, self)
   self.icon.Icon = self.icon:CreateTexture()
   self.icon.Icon:SetAllPoints()
@@ -181,14 +180,13 @@ function addonTable.Designer.BarWithIconMixin:OnLoad()
   self.icon.Mask:SetAtlas("UI-HUD-CoolDownManager-Mask")
   self.icon.Mask:SetAllPoints()
   self.icon.Icon:AddMaskTexture(self.icon.Mask)
-
   self.statusBar:ClearAllPoints()
 end
 
 function addonTable.Designer.BarWithIconMixin:Setup(details)
   addonTable.Designer.BarMixin.Setup(self, details)
-
   self.icon.Icon:SetShown(self.details.icon.show)
+
   if details.resource and self.details.icon.show then
     if details.resource.spellID then
       self.icon.Icon:SetTexture(C_Spell.GetSpellTexture(details.resource.spellID))
@@ -208,6 +206,7 @@ function addonTable.Designer.BarWithIconMixin:ApplySize(width, height)
   self:SetSize(sizing.rawWidth, sizing.rawHeight)
   self.statusBar:SetSize(sizing.statusWidth * self.lowerScale, sizing.statusHeight * self.lowerScale)
   self.border:SetSize(sizing.borderWidth * self.lowerScale, sizing.borderHeight * self.lowerScale)
+
   if sizing.iconSize > 0 then
     self.icon:Show()
     self.icon:SetSize(sizing.iconSize, sizing.iconSize)
@@ -217,6 +216,7 @@ function addonTable.Designer.BarWithIconMixin:ApplySize(width, height)
 
   self.icon:ClearAllPoints()
   self.statusBar:ClearAllPoints()
+
   if self.details.layout == "horizontal" then
     self.icon:SetPoint(self.details.icon.position == "left" and "LEFT" or "RIGHT")
     self.statusBar:SetPoint(self.details.icon.position == "left" and "RIGHT" or "LEFT")
@@ -261,9 +261,11 @@ function addonTable.Designer.GetButton(frame, asset)
   button:SetScript("OnMouseDown", function()
     button.Icon:SetPoint("CENTER", -1, -1)
   end)
+
   button:SetScript("OnMouseUp", function()
     button.Icon:SetPoint("CENTER", 0, 0)
   end)
+
   button:SetSize(30, 30)
   button:SetFrameLevel(9999)
 

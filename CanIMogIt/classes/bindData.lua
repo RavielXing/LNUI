@@ -1,7 +1,5 @@
-
 CanIMogIt.BindData = {}
 CanIMogIt.BindData.__index = CanIMogIt.BindData
-
 CanIMogIt.BindTypes = {
     Soulbound = "Soulbound",
     Warbound = "Warbound",
@@ -18,26 +16,31 @@ function CanIMogIt.BindData:new(itemLink, bag, slot, tooltipData)
     this.slot = slot
     this.tooltipData = tooltipData
     this.type = this:CalculateType()
-
     if this.type == nil then return nil end
+
     return this
 end
 
 function CanIMogIt.BindData.CalculateKey(itemLink, bag, slot, tooltipData)
     if not itemLink then return nil end
+
     if bag and slot then
         return "bag-slot:" .. bag .. "-" .. slot .. "-" .. itemLink
     elseif tooltipData then
         local tooltipString = ""
+
         for i, line in pairs(tooltipData.lines) do
             if i > 10 then break end
+
             if line.leftText then
                 tooltipString = tooltipString .. line.leftText
             end
+
             if line.rightText then
                 tooltipString = tooltipString .. line.rightText
             end
         end
+
         return "tooltip:" .. tooltipString
     else
         return CanIMogIt:CalculateKey(itemLink)
@@ -52,12 +55,14 @@ function CanIMogIt.BindData:CalculateType()
 
     local warbound = CIMIScanTooltip:IsItemWarbound(self.itemLink, self.bag, self.slot, self.tooltipData)
     if warbound == nil then return nil end
+
     if warbound then
         return CanIMogIt.BindTypes.Warbound
     end
 
     local soulbound = CIMIScanTooltip:IsItemSoulbound(self.itemLink, self.bag, self.slot, self.tooltipData)
     if soulbound == nil then return nil end
+
     if soulbound then
         return CanIMogIt.BindTypes.Soulbound
     end

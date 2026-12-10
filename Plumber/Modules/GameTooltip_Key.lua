@@ -2,18 +2,14 @@ local _, addon = ...
 local L = addon.L;
 local API = addon.API;
 local GameTooltipWorldObjectManager = addon.GameTooltipManager:GetWorldObjectManager();
-
 local GetMapID = API.GetMapID;
 local StripHyperlinks = API.StripHyperlinks;
 local GetCurrencyInfo = C_CurrencyInfo.GetCurrencyInfo;
 local GetItemName = C_Item.GetItemNameByID;
 local GetItemCount = C_Item.GetItemCount;
 local GetItemIcon = C_Item.GetItemIconByID;
-
 local KEY_QUANTITY_FORMAT = "%d / %d |T%s:16:16|t";
-
 local NAME_KEYS = {
-
 	["Delve Chest 1 Rare"] = {0, 3028, 1, 228942},
 };
 
@@ -26,6 +22,7 @@ end
 local SubModule = GameTooltipWorldObjectManager:CreateSubModule("TooltipChestKeys");
 do
 	function SubModule:ProcessData(tooltip, name)
+
 		if self.enabled and self.inValidZone then
 			if NAME_KEYS[name] then
 				local data = NAME_KEYS[name];
@@ -36,6 +33,7 @@ do
 
 				if type == 0 then
 					local currencyInfo = GetCurrencyInfo(id);
+
 					if currencyInfo then
 						keyName = currencyInfo.name;
 						numOwned = currencyInfo.quantity;
@@ -53,6 +51,7 @@ do
 					else
 						tooltip:AddDoubleLine(keyName, string.format(KEY_QUANTITY_FORMAT, numOwned, numRequired, icon));
 					end
+
 					return true
 				end
 			end
@@ -65,8 +64,8 @@ do
 end
 
 local EL = CreateFrame("Frame");
-
 EL:SetScript("OnEvent", function(self, event, ...)
+
 	if event == "PLAYER_MAP_CHANGED" then
 		local oldMapID, newMapID = ...
 		self:RequestUpdateZone();
@@ -84,6 +83,7 @@ end
 
 function EL:OnUpdate(elapsed)
 	self.t = self.t + elapsed;
+
 	if self.t > 2 then
 		self.t = 0;
 		self:SetScript("OnUpdate", nil);
@@ -97,17 +97,18 @@ local function EnableModule(state)
 	if state then
 		for localeKey, data in pairs(NAME_KEYS) do
 			local name = GetItemName(228942) or L[localeKey];
+
 			if name then
 				NAME_KEYS[name] = data;
 			end
 		end
+
 		EL:RegisterEvent("PLAYER_MAP_CHANGED");
 		EL:RequestUpdateZone();
 	else
 		EL:UnregisterEvent("PLAYER_MAP_CHANGED");
 	end
 end
-
 do
 	local moduleData = {
 		name = addon.L["ModuleName TooltipChestKeys"],
@@ -124,6 +125,5 @@ do
 			"Tooltip",
 		},
 	};
-
 	addon.ControlCenter:AddModule(moduleData);
 end

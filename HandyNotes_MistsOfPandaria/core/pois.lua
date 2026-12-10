@@ -1,9 +1,7 @@
-
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local HBD = LibStub('HereBeDragons-2.0')
 local L = ns.locale
-
 local ARROW = 'Interface\\AddOns\\' .. ADDON_NAME .. '\\core\\artwork\\arrow'
 local CIRCLE = 'Interface\\AddOns\\' .. ADDON_NAME .. '\\core\\artwork\\circle'
 local LINE = 'Interface\\AddOns\\' .. ADDON_NAME .. '\\core\\artwork\\line'
@@ -15,9 +13,11 @@ local function ResetPin(pin)
     pin.frameOffset = 0
     pin.rotation = nil
     pin:SetAlpha(1)
+
     if pin.SetScalingLimits then
         pin:SetScalingLimits(nil, nil, nil)
     end
+
     return pin.texture
 end
 
@@ -25,7 +25,6 @@ local POI = Class('POI')
 
 function POI:Initialize(attrs)
     for k, v in pairs(attrs) do self[k] = v end
-
     self.quest = ns.AsTable(self.quest)
     self.questDeps = ns.AsTable(self.questDeps)
 
@@ -38,22 +37,23 @@ function POI:Initialize(attrs)
 end
 
 function POI:IsCompleted()
-    if self.quest and self.questAny then
 
+    if self.quest and self.questAny then
         for i, quest in ipairs(self.quest) do
             if C_QuestLog.IsQuestFlaggedCompleted(quest) then
                 return true
             end
         end
     elseif self.quest then
-
         for i, quest in ipairs(self.quest) do
             if not C_QuestLog.IsQuestFlaggedCompleted(quest) then
                 return false
             end
         end
+
         return true
     end
+
     return false
 end
 
@@ -71,17 +71,15 @@ function POI:IsEnabled()
 end
 
 function POI:Render(map, template)
-
     for i = 1, #self, 1 do map:AcquirePin(template, self, self[i]) end
 end
 
 function POI:Draw(pin, xy)
     local t = ResetPin(pin)
-
     local size = (pin.minimap and 10 or (pin.parentHeight * 0.012))
     size = size * ns:GetOpt('poi_scale') * (self.size or self.scale or 1)
-
     local r, g, b, a = ns:GetColorOpt('poi_color')
+
     if self.icon then
         r, g, b, a = 1, 1, 1, 1
     elseif self.color then
@@ -99,8 +97,8 @@ local Glow = Class('Glow', POI)
 
 function Glow:Draw(pin, xy)
     local t = ResetPin(pin)
-
     local hn_alpha, hn_scale
+
     if pin.minimap then
         hn_alpha = HandyNotes.db.profile.icon_alpha_minimap
         hn_scale = HandyNotes.db.profile.icon_scale_minimap
@@ -110,17 +108,17 @@ function Glow:Draw(pin, xy)
     end
 
     local size = 15 * hn_scale * self.scale
-
     t:SetTexture(self.icon)
-
     if self.r then t:SetVertexColor(self.r, self.g, self.b, self.a or 0.5) end
-
     pin.frameOffset = 1
+
     if pin.SetScalingLimits then
         pin:SetScalingLimits(1, 1.0, 1.2)
     end
+
     pin:SetAlpha(hn_alpha * self.alpha)
     pin:SetSize(size, size)
+
     return HandyNotes:getXY(xy)
 end
 
@@ -130,6 +128,7 @@ function Path:Render(map, template)
 
     for i = 1, #self, 1 do
         map:AcquirePin(template, self, CIRCLE, self[i])
+
         if i < #self then
             map:AcquirePin(template, self, LINE, self[i], self[i + 1])
         end
@@ -142,15 +141,14 @@ function Path:Draw(pin, type, xy1, xy2)
     if self.color then color = {self.r, self.g, self.b} end
     t:SetVertexColor(unpack(color))
     t:SetTexture(type)
-
     local size = pin.minimap and 4 or (pin.parentHeight * 0.003)
     local line_width = pin.minimap and 60 or (pin.parentHeight * 0.05)
-
     size = size * ns:GetOpt('poi_scale')
     line_width = line_width * ns:GetOpt('poi_scale')
 
     if type == CIRCLE then
         pin:SetSize(size, size)
+
         return HandyNotes:getXY(xy1)
     elseif type == LINE then
         local x1, y1 = HandyNotes:getXY(xy1)
@@ -173,6 +171,7 @@ function Path:Draw(pin, type, xy1, xy2)
             line_length = sqrt((x2p - x1p) ^ 2 + (y2p - y1p) ^ 2)
             pin.rotation = -math.atan2(y2p - y1p, x2p - x1p)
         end
+
         pin:SetSize(line_length, line_width)
         pin.texture:SetRotation(pin.rotation)
 
@@ -186,6 +185,7 @@ local function Circle(attrs)
     local oX, oY = HandyNotes:getXY(origin)
     local radius = attrs.radius
     local segments = attrs.segments or 32
+
     for d = 0, segments, 1 do
         local angle = math.rad(d * (360 / segments))
         local x = oX + ((radius / 100) * math.sin(angle)) * 1.0
@@ -202,6 +202,7 @@ local function Square(attrs)
     local oX, oY = HandyNotes:getXY(origin)
     local width = attrs.width
     local calculate = {{-1, -1}, {1, -1}, {1, 1}, {-1, 1}, {-1, -1}}
+
     for i = 1, #calculate, 1 do
         local x = oX + ((width / 100) * calculate[i][1] * 1.0)
         local y = oY + ((width / 100) * calculate[i][2] * 1.5)
@@ -215,14 +216,12 @@ local Line = Class('Line', Path)
 
 function Line:Initialize(attrs)
     Path.Initialize(self, attrs)
-
     local x1, y1 = HandyNotes:getXY(self[1])
     local x2, y2 = HandyNotes:getXY(self[2])
-
     self.distance = sqrt(((x2 - x1) * 1.85) ^ 2 + (y2 - y1) ^ 2)
     self.segments = max(floor(self.distance / 0.015), 1)
-
     self.path = {}
+
     for i = 0, self.segments, 1 do
         local segX = x1 + ((x2 - x1) / self.segments) * i
         local segY = y1 + ((y2 - y1) / self.segments) * i
@@ -231,9 +230,11 @@ function Line:Initialize(attrs)
 end
 
 function Line:Render(map, template)
+
     if map.minimap then
         for i = 1, #self.path, 1 do
             map:AcquirePin(template, self, CIRCLE, self.path[i])
+
             if i < #self.path then
                 map:AcquirePin(template, self, LINE, self.path[i],
                     self.path[i + 1])
@@ -249,7 +250,6 @@ end
 local Arrow = Class('Arrow', Line)
 
 function Arrow:Render(map, template)
-
     Line.Render(self, map, template)
     map:AcquirePin(template, self, ARROW, self[1], self[2])
 end
@@ -257,15 +257,14 @@ end
 function Arrow:Draw(pin, type, xy1, xy2)
     local x, y = Line.Draw(self, pin, type, xy1, xy2)
     if x and y then return x, y end
-
     local head_length = pin.minimap and 40 or (pin.parentHeight * 0.04)
     local head_width = pin.minimap and 15 or (pin.parentHeight * 0.015)
     head_length = head_length * ns:GetOpt('poi_scale')
     head_width = head_width * ns:GetOpt('poi_scale')
     pin:SetSize(head_width, head_length)
-
     local x1, y1 = HandyNotes:getXY(xy1)
     local x2, y2 = HandyNotes:getXY(xy2)
+
     if pin.minimap then
         local mapID = HBD:GetPlayerZone()
         local wx1, wy1 = HBD:GetWorldCoordinatesFromZone(x1, y1, mapID)
@@ -278,6 +277,7 @@ function Arrow:Draw(pin, type, xy1, xy2)
         local y2p = y2 * pin.parentHeight
         pin.rotation = -math.atan2(y2p - y1p, x2p - x1p) - (math.pi / 2)
     end
+
     pin.texture:SetRotation(pin.rotation)
 
     return x2, y2
@@ -287,7 +287,6 @@ local Entrance = Class('Entrance', POI)
 
 function Entrance:Initialize(attrs)
     POI.Initialize(self, attrs)
-
     self.label = L['poi_entrance_label']
 end
 

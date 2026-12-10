@@ -2,29 +2,34 @@ local _, _NS = ...
 local L = _NS.L
 U1Profiles = {}
 local P = U1Profiles
-
 local format = format
 local wipe = wipe
 local pairs = pairs
 
 local function copyTable(src, dest)
 	if (type(dest) ~= "table") or (src == dest) then dest = {} end
+
 	if type(src) == "table" then
         wipe(dest);
+
 		for k,v in pairs(src) do
 			if type(v) == "table" then
 				v = copyTable(v, dest[k])
 			end
+
 			dest[k] = v
 		end
 	end
+
 	return dest
 end
 
 local function checkNCreate(tbl, key)
+
     if(not tbl[key]) then
         tbl[key] = {}
     end
+
     return tbl[key]
 end
 
@@ -38,9 +43,7 @@ end
 function P:Initialize()
     U1DBG.profiles = U1DBG.profiles or {}
     checkNCreate(U1DBG, 'profiles')
-
     self.db = U1DBG.profiles
-
     checkNCreate(self.db, 'auto')
     checkNCreate(self.db, 'manual')
 
@@ -51,7 +54,6 @@ function P:Initialize()
     end
 
     P.Initialize = nil
-
     -- lnui: 修复空转 bug — 初始化完成后立即下发共享配置
     if U1DB and U1DB.shareAddonEnable then
         U1.sharedSyncReady = false
@@ -60,6 +62,7 @@ function P:Initialize()
 end
 
 function P:Show()
+
     if(not self.Frame) then
         self.Frame = self:CreateFrame()
     else
@@ -72,6 +75,7 @@ function P:GetProfileByIndex(index ,ptype)
 end
 
 function P:GetProfileByName(name, ptype)
+
     for index, prof in self:IterateProfiles(ptype) do
         if(prof.name == name) then
             return prof, index
@@ -80,6 +84,7 @@ function P:GetProfileByName(name, ptype)
 end
 
 function P:GetProfile(name, ptype)
+
     if(type(name) == 'number') then
         return self:GetProfileByIndex(name, ptype)
     else
@@ -98,13 +103,11 @@ end
 function P:CreateProfile(name, ptype)
     assert(ptype, 'must give a type')
     assert(name, 'must give a name')
-
     local prof = self:NewProfile()
     prof.name = name
     prof.ptype = ptype
     prof.config = {
     }
-
     table.insert(self.db[ptype], prof)
 
     return prof, #self.db[ptype]
@@ -116,6 +119,7 @@ function P:NewProfile()
 end
 
 function P:EditProfileOption(prof, opts)
+
     for k, v in next, opts do
         prof.config[k] = v
     end
@@ -127,6 +131,7 @@ function P:RemoveProfile(index, ptype)
 end
 
 function P:SaveProfile(prof)
+
     if(prof.config.u1dbconfigs) then
         prof.u1dbconfigs = copyTable(U1DB.configs, prof.u1dbconfigs)
         prof.u1dbframes = copyTable(U1DB.frames, prof.u1dbframes)
@@ -149,18 +154,18 @@ function P:SaveProfile(prof)
     prof.class = select(2, UnitClass'player')
     prof.user = UnitName'player'
     prof.realm = GetRealmName()
-
     table.sort(self.db.auto, sortByDate)
     table.sort(self.db.manual, sortByDate)
 end
 
 function P:LoadProfile(prof, opts, revert)
     assert(prof and opts, "[U1Profiles:LoadProfile] usage: prof, opts")
-
     local backupName = L["Before Load Profile"]
+
     if prof.name == backupName then
         backupName = backupName .. "-2"
     end
+
     self:BackupSession(backupName)
 
     if(opts.u1dbconfigs and prof.u1dbconfigs) then
@@ -173,6 +178,7 @@ function P:LoadProfile(prof, opts, revert)
     if(opts.u1dbaddons and prof.u1dbaddons) then
         if revert then
             local revertProf = {}
+
             for addon, state in pairs(prof.u1dbaddons) do
                 if state == 1 then
                     if U1DB.addons[addon] == 0 then
@@ -186,21 +192,25 @@ function P:LoadProfile(prof, opts, revert)
                     revertProf[addon] = 0
                 end
             end
+
             U1DB.addons = copyTable(revertProf, U1DB.addons)
             self:EnableOrDisableAddOn(U1DB.addons)
         else
             U1DB.addons = copyTable(prof.u1dbaddons, U1DB.addons)
         end
+
         self:EnableOrDisableAddOn(U1DB.addons)
     end
 end
 
 function P:EnableOrDisableAddOn(addons)
+
     if(addons) then
         for k, v in pairs(addons) do
             -- lnui: 受保护插件不允许被方案关闭
             if not U1KeepProtectedEnabled(k) then
                 local origin = C_AddOns.GetAddOnEnableState(k, U1PlayerGuid)>=2
+
                 if v==1 then
                     if not origin then U1EnableAddOn(k) end
                 else
@@ -217,6 +227,7 @@ end
 
 function P:IsSharedProfile(prof)
     if not prof then return false end
+
     return prof.name == self:GetSharedProfileName()
 end
 
@@ -231,17 +242,21 @@ function P:EnsureSharedProfile()
                 local prof = table.remove(self.db.manual, i)
                 table.insert(self.db.manual, 1, prof)
             end
+
             local prof1 = self.db.manual[1]
             -- lnui: 方案B升级 —— 旧方案只共享插件启停(u1dbconfigs=false)，
             if not (prof1.config and prof1.config.u1dbconfigs) then
                 prof1.config = prof1.config or {}
                 prof1.config.u1dbconfigs = true
                 prof1.u1dbconfigs = prof1.u1dbconfigs or {}
+
                 if U1DB and U1DB.configs then
                     prof1.u1dbconfigs = copyTable(U1DB.configs, prof1.u1dbconfigs)
                 end
+
                 prof1.savedate = time()
             end
+
             return prof1
         end
     end
@@ -251,52 +266,60 @@ function P:EnsureSharedProfile()
     prof.ptype = 'manual'
     prof.config = { u1dbaddons = true, u1dbconfigs = true }
     prof.savedate = time()
+
     if U1DB and U1DB.addons then
         prof.u1dbaddons = copyTable(U1DB.addons, prof.u1dbaddons)
     end
+
     if U1DB and U1DB.configs then
         prof.u1dbconfigs = copyTable(U1DB.configs, prof.u1dbconfigs)
     end
+
     table.insert(self.db.manual, 1, prof)
+
     return prof
 end
 
 function P:GetSharedProfile()
     if not self.db or not self.db.manual then return nil end
     local name = self:GetSharedProfileName()
+
     for i = 1, #self.db.manual do
         if self.db.manual[i] and self.db.manual[i].name == name then
             return self.db.manual[i]
         end
     end
+
     return nil
 end
 
 function P:ApplySharedToCurrent()
     if not (U1DB and U1DB.shareAddonEnable) then return end
     if not U1DB or not U1DB.addons then return end
-
     local prof = self:EnsureSharedProfile()
     if not prof or not prof.u1dbaddons then return end
-
     local applied = 0
+
     for k, v in pairs(prof.u1dbaddons) do
         if type(k) == "string" and (v == 0 or v == 1) then
             U1DB.addons[k] = v
             -- lnui: 修复"开启共享后 LATER 插件位置无法保存/恢复"——
             local info = U1GetAddonInfo and U1GetAddonInfo(k)
+
             if U1KeepProtectedEnabled(k) then
                 -- lnui: 受保护插件不允许被共享启停关掉
             elseif info and info.load and info.load ~= "NORMAL" then
             else
                 local curEnabled = C_AddOns.GetAddOnEnableState(k, U1PlayerGuid) >= 2
                 local wantEnabled = v == 1
+
                 if curEnabled ~= wantEnabled then
                     if wantEnabled then
                         U1EnableAddOn(k)
                     else
                         U1DisableAddOn(k)
                     end
+
                     applied = applied + 1
                 end
             end
@@ -311,12 +334,14 @@ function P:ApplySharedToCurrent()
     if prof.u1dbconfigs then
         U1DB.configs = U1DB.configs or {}
         local synced = 0
+
         for k, v in pairs(prof.u1dbconfigs) do
             if U1DB.configs[k] ~= v then
                 U1DB.configs[k] = v
                 synced = synced + 1
             end
         end
+
         if synced > 0 then
             U1Message(format(LOCALE_zhCN and "[共享启停]已同步 %d 项插件设置" or "[共用啟停]已同步 %d 項插件設定", synced))
         end
@@ -329,10 +354,12 @@ function P:SyncToSharedProfile(name, value)
     if U1.sharedSyncReady == false then return end
     if not name or type(name) ~= "string" then return end
     local prof = self:EnsureSharedProfile()
+
     if prof then
         prof.u1dbaddons = prof.u1dbaddons or {}
         local key = name:lower()
         local newVal = (value == 1 or value == true) and 1 or 0
+
         if prof.u1dbaddons[key] ~= newVal then
             prof.u1dbaddons[key] = newVal
             -- lnui: 修复 savedate 不更新 — 方案列表永远显示创建时间,玩家以为改不了
@@ -348,14 +375,17 @@ function P:SyncConfigToSharedProfile(cfg, value)
     if U1.sharedSyncReady == false then return end
     if not cfg or not cfg._path then return end
     local prof = self:EnsureSharedProfile()
+
     if prof and prof.config and prof.config.u1dbconfigs then
         prof.u1dbconfigs = prof.u1dbconfigs or {}
+
         if prof.u1dbconfigs[cfg._path] ~= value then
             if value == nil then
                 prof.u1dbconfigs[cfg._path] = nil
             else
                 prof.u1dbconfigs[cfg._path] = value
             end
+
             prof.savedate = time()
             table.sort(self.db.manual, sortByDate)
         end
@@ -363,11 +393,15 @@ function P:SyncConfigToSharedProfile(cfg, value)
 end
 
 local _origRemoveProfile = P.RemoveProfile
+
 function P:RemoveProfile(index, ptype)
+
     if ptype == 'manual' and self.db.manual[index] and self:IsSharedProfile(self.db.manual[index]) then
         U1Message(LOCALE_zhCN and "[共享启停]全局通用配置受保护,不能删除。" or "[共用啟停]全帳號通用配置受保護,不能刪除。")
+
         return
     end
+
     return _origRemoveProfile(self, index, ptype)
 end
 
@@ -380,6 +414,7 @@ function P:BackupPreSharedAddons()
     U1DBG = U1DBG or {}
     U1DBG.preSharedBackup = U1DBG.preSharedBackup or {}
     local key = _u1GetCharKey()
+
     if not U1DBG.preSharedBackup[key] then
         U1DBG.preSharedBackup[key] = copyTable(U1DB.addons, U1DBG.preSharedBackup[key])
         -- lnui: 方案B —— 同时备份插件设置,关闭共享时能完整回到开启前状态
@@ -394,6 +429,7 @@ function P:RestorePreSharedAddons()
     U1DBG = U1DBG or {}
     U1DBG.preSharedBackup = U1DBG.preSharedBackup or {}
     local key = _u1GetCharKey()
+
     if U1DBG.preSharedBackup[key] then
         U1DB.addons = copyTable(U1DBG.preSharedBackup[key], U1DB.addons)
         -- lnui: 方案B —— 同时恢复插件设置(与 addons 一致,回到开启前状态)
@@ -401,6 +437,7 @@ function P:RestorePreSharedAddons()
             U1DB.configs = U1DB.configs or {}
             U1DB.configs = copyTable(U1DBG.preSharedBackup[key].configs, U1DB.configs)
         end
+
         self:EnableOrDisableAddOn(U1DB.addons)
         local n = 0
         for k in pairs(U1DBG.preSharedBackup[key]) do if k ~= "configs" then n = n + 1 end end
@@ -418,6 +455,7 @@ local _has_backed_up = false
 local _player, _realm = (UnitName'player'), GetRealmName()
 
 function P:BackupSession(key)
+
     if(not _has_backed_up) then
         _has_backed_up = true
     else
@@ -425,6 +463,7 @@ function P:BackupSession(key)
     end
 
     local prof
+
     for index, profile in self:IterateProfiles(backup_type) do
         if(profile.name == key and profile.user == _player and profile.realm == _realm) then
             prof = profile
@@ -443,9 +482,9 @@ end
 
 local eventFrame = CreateFrame'Frame'
 P.eventFrame = eventFrame
-
 local reloading
 eventFrame:SetScript('OnEvent', function(self, event)
+
     if(event == 'VARIABLES_LOADED') then
         if P.Initialize then P:Initialize() end
     elseif event == 'PLAYER_LOGIN' then
@@ -453,10 +492,11 @@ eventFrame:SetScript('OnEvent', function(self, event)
             self:UnregisterEvent("VARIABLES_LOADED")
             P:Initialize()
         end
+
         -- lnui: 启动完全结束,解除 sharedSyncReady 抑制标志
         U1.sharedSyncReady = true
-
         local last_time = U1DB.last_logout_time
+
         if last_time ~= "reload" and (last_time == nil or time() - last_time > 60 * 60) then
             if(UnitLevel("player") >= 10) then
                 P:BackupSession(L["After Login"])
@@ -465,6 +505,7 @@ eventFrame:SetScript('OnEvent', function(self, event)
     elseif event == 'PLAYER_LOGOUT' then
         U1DB.last_logout_time = reloading and "reload" or time()
         if not reloading then U1DBG.lastReloadTime = nil end
+
         if(not reloading and UnitLevel("player") >= 10) then
             P:BackupSession(L["Before Logout"])
         end
@@ -475,7 +516,11 @@ eventFrame:RegisterEvent'VARIABLES_LOADED'
 eventFrame:RegisterEvent'PLAYER_LOGOUT'
 eventFrame:RegisterEvent'PLAYER_LOGIN'
 
-hooksecurefunc("ReloadUI", function()
+local function U1MarkReloading()
     U1DBG.lastReloadTime = GetTime()
     reloading = true
-end)
+end
+
+hooksecurefunc("ReloadUI", U1MarkReloading)
+-- lnui: 12.1.7 起重载走 UIReload()，这里一并挂上，否则区分不出“重载”和“登出”
+if type(UIReload) == "function" then pcall(hooksecurefunc, "UIReload", U1MarkReloading) end

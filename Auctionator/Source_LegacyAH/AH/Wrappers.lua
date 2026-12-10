@@ -1,10 +1,3 @@
--- query = {
---   searchString -> string
---   minLevel -> int?
---   maxLevel -> int?
---   itemClassFilters -> itemClassFilter[]
---   isExact -> boolean?
--- }
 function Auctionator.AH.QueryAuctionItems(query)
   Auctionator.AH.Internals.scan:StartQuery(query, 0, -1)
 end
@@ -21,7 +14,6 @@ function Auctionator.AH.AbortQuery()
   Auctionator.AH.Internals.scan:AbortQuery()
 end
 
--- Event ThrottleUpdate will fire whenever the state changes
 function Auctionator.AH.IsNotThrottled()
   return Auctionator.AH.Internals.throttling:IsReady()
 end
@@ -40,9 +32,9 @@ function Auctionator.AH.PostAuction(...)
   PostAuction(...)
 end
 
--- view is a string and must be "list", "owner" or "bidder"
 function Auctionator.AH.DumpAuctions(view)
   local auctions = {}
+
   for index = 1, GetNumAuctionItems(view) do
     local auctionInfo = { GetAuctionItemInfo(view, index) }
     local itemLink = GetAuctionItemLink(view, index)
@@ -50,18 +42,19 @@ function Auctionator.AH.DumpAuctions(view)
     local entry = {
       info = auctionInfo,
       itemLink = itemLink,
-      timeLeft = timeLeft - 1, --Offset to match Retail time parameters
+      timeLeft = timeLeft - 1,
       index = index,
     }
     table.insert(auctions, entry)
   end
+
   return auctions
 end
 
 function Auctionator.AH.CancelAuction(auction)
+
   for index = 1, GetNumAuctionItems("owner") do
     local info = { GetAuctionItemInfo("owner", index) }
-
     local stackPrice = info[Auctionator.Constants.AuctionItemInfo.Buyout]
     local stackSize = info[Auctionator.Constants.AuctionItemInfo.Quantity]
     local bidAmount = info[Auctionator.Constants.AuctionItemInfo.BidAmount]

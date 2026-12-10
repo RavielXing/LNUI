@@ -1,11 +1,6 @@
-
-
-
 local _, MCLcore = ...;
-
 MCLcore.sectionNames = {}
 MCLcore.mountList = {}
-
 MCLcore.mountList[1] = {
 	name = "SL",
 	categories = {
@@ -791,7 +786,7 @@ MCLcore.mountList[14] = {
 		},
 		TimeWalking = {
 			name = "Timewalking",
-			mounts = {129923, 129922, 87775, 167894, 167895, 133543, 188674, 187595, 231374, 224398, 224399, 234730, 232624, 205208, 234721, 234716, 234740, 238739, 245694, 245695, 257513, 257514, 257516, 257511, 258515, 259463, 258884, 192778, 210140, 182083, 258488, 287513},
+			mounts = {129923, 129922, 87775, 167894, 167895, 133543, 188674, 187595, 231374, 224398, 224399, 234730, 232624, 205208, 234721, 234716, 234740, 238739, 245694, 245695, 257513, 257514, 257516, 257511, 258515, 259463, 258884, 192778, 210140, 287513},
 			mountID = {}
 		},
 		WinterVeil = {
@@ -1741,12 +1736,6 @@ MCLcore.sectionNames[24] = {
 	icon = "Interface\\AddOns\\MCL\\icons\\mcl.blp",
 	isExpansion = false,
 }
-
-
-
-
-
-
 local _, _, _, tocVersion = GetBuildInfo()
 local whatsNew = {
 	{ toc = 120005, name = "12.0.5 - What's New?", list = 22 },
@@ -1755,8 +1744,8 @@ local whatsNew = {
 	{ toc = 120105, name = "12.1.5 - What's New?", list = 25 },
 	{ toc = 120107, name = "12.1.7 - What's New?", list = 26 },
 }
-
 local current
+
 for _, patch in ipairs(whatsNew) do
 	if tocVersion and tocVersion >= patch.toc then
 		current = patch
@@ -1777,19 +1766,12 @@ MCLcore.regionalFilter = {
 	['CN'] = {210077},
 	['KR'] = {210077},
 }
-
-
-
-
-
-
 MCLcore.factionLockedMounts = {
-	[1230] = 0, 
-	[1231] = 1, 
-	[638] = 0, 
-	[639] = 1, 
+	[1230] = 0,
+	[1231] = 1,
+	[638] = 0,
+	[639] = 1,
 }
-
 MCLcore.mountNotes = {
 	[13335] = "Drops from Lord Aurius Rivendare (final boss) in Stratholme (undead side). Very low drop rate (~0.8%). Fast farm: kill boss, reset, repeat. Subject to 10 instances/hour lockout. {{m:23,26.8,11.6}}",
 	[19872] = "No longer drops in-game. Only available from the Black Market Auction House via Unclaimed Black Market Container. Originally dropped by Bloodlord Mandokir in Zul'Gurub (removed in Cataclysm).",
@@ -2600,8 +2582,6 @@ MCLcore.mountNotes = {
 	[223284] = "Purchased from Nib in Quillgrave for 3,000 Bound Silver, Talebound's warband-wide currency. Also sold through the Talebound store in the game menu. Added in Patch 12.1.7.",
 	[275255] = "Purchased from Nib in Quillgrave for 4,000 Bound Silver, Talebound's warband-wide currency. Also sold through the Talebound store in the game menu. Added in Patch 12.1.7.",
 	[287513] = "Reward from the achievement \"Master of the Turbulent Timeways VI.\" Gain Mastery of Timeways in any 4 weeks of Turbulent Timeways VI, which runs from December 1, 2026 to January 26, 2027.",
-	[182083] = "Sold by Collector Ta'steld in Oribos for 5,000 Timewarped Badges during Shadowlands Timewalking.",
-	[258488] = "Sold by Collector Ta'steld in Oribos for 5,000 Timewarped Badges during Shadowlands Timewalking.",
 	["m1046"] = "Paladin only. Automatically learned by Dark Iron Dwarf Paladins. Alliance.",
 	["m1047"] = "Paladin only. Automatically learned by Dwarf Paladins. Alliance.",
 	["m1445"] = "You must solo the entire dungeon Plaguefall on Heroic or Mythic difficulty. {{m:1536,22.2,41.4}}\nAfter defeating the last boss, backtrack to the Domina Venomblade boss arena.\nThe Slime Serpent appears in the pool on the side.",

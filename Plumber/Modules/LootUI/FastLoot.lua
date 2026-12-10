@@ -2,23 +2,17 @@ local _, addon = ...
 local L = addon.L;
 local LootUI = addon.LootUI;
 local MainFrame = LootUI.MainFrame;
-
 local GetNumLootItems = GetNumLootItems;
 local LootSlot = LootSlot;
 local LootSlotHasItem = LootSlotHasItem;
-
 local FastLoot = CreateFrame("Frame");
 LootUI.FastLoot = FastLoot;
-
 FastLoot.LootSpeedDBKey = "FastLoot_Speed";
-
 FastLoot.LootSpeed = {
 	Moderate = 1,
 	Maximum = 2,
 };
-
 FastLoot.lootSpeed = FastLoot.LootSpeed.Maximum;
-
 FastLoot.LootSpeedOptions = {
 	{value = FastLoot.LootSpeed.Moderate, label = L["LootUI Option Loot Speed Moderate"], tooltip = L["LootUI Option Loot Speed Moderate Tooltip"]},
 	{value = FastLoot.LootSpeed.Maximum, label = L["LootUI Option Loot Speed Maximum"], tooltip = L["LootUI Option Loot Speed Maximum Tooltip"]},
@@ -32,11 +26,13 @@ end
 
 function FastLoot:Start()
 	local numItems = GetNumLootItems();
+
 	for slotIndex = 1, numItems do
 		if LootSlotHasItem(slotIndex) then
 			if not self.slotProcessed then
 				self.slotProcessed = {};
 			end
+
 			if not self.slotProcessed[slotIndex] then
 				self.slotProcessed[slotIndex] = true;
 				LootSlot(slotIndex);
@@ -46,8 +42,10 @@ function FastLoot:Start()
 end
 
 function FastLoot:SetSlotFlag(slotIndex, flag)
+
 	if self.slotProcessed then
 		self.slotProcessed[slotIndex] = flag;
+
 		if not flag then
 			self.t = 0;
 			self:SetScript("OnUpdate", self.OnUpdate_RetryFastLoot);
@@ -57,6 +55,7 @@ end
 
 function FastLoot:OnUpdate_RetryFastLoot(elapsed)
 	self.t = self.t + elapsed;
+
 	if self.t > 0.4 then
 		if not MainFrame:IsInMaualModeOrEditMode() then
 			self.t = 0;
@@ -67,7 +66,6 @@ function FastLoot:OnUpdate_RetryFastLoot(elapsed)
 end
 
 function FastLoot:OnEvent(event, ...)
-
 	self[event](self, ...);
 end
 
@@ -93,12 +91,14 @@ function FastLoot:ResolveSystemStatus()
 		if self.eventRegistered ~= false and isFastLootEnabled and isPlayerMasterLooter then
 			addon.API.PrintMessage(L["Loot Feature Disabled For Master Loot Format"]:format(L["ModuleName FastLoot"]));
 		end
+
 		if self.eventRegistered then
 			addon.API.UnregisterFrameForEvents(self, LootEvents);
 			self:SetScript("OnEvent", nil);
 			self.t = 0;
 			self:SetScript("OnUpdate", nil);
 		end
+
 		self.eventRegistered = false;
 	end
 
@@ -106,6 +106,7 @@ function FastLoot:ResolveSystemStatus()
 end
 
 function FastLoot:LOOT_READY(isAutoLoot)
+
 	if isAutoLoot then
 		if self.lootSpeed == self.LootSpeed.Maximum then
 			self:Start();
@@ -114,6 +115,7 @@ function FastLoot:LOOT_READY(isAutoLoot)
 end
 
 function FastLoot:LOOT_OPENED(isAutoLoot)
+
 	if isAutoLoot then
 		if self.lootSpeed == self.LootSpeed.Moderate then
 			self:Start();
@@ -135,11 +137,13 @@ end
 
 function FastLoot:GetSelectedLootSpeed()
 	local value = addon.GetDBValue(FastLoot.LootSpeedDBKey);
+
 	for _, v in pairs(FastLoot.LootSpeed) do
 		if v == value then
 			return value;
 		end
 	end
+
 	return FastLoot.LootSpeed.Maximum;
 end
 
@@ -149,6 +153,7 @@ end
 
 function FastLoot:GetSelectedLootSpeedTooltip()
 	local value = FastLoot:GetSelectedLootSpeed();
+
 	for _, v in ipairs(FastLoot.LootSpeedOptions) do
 		if v.value == value then
 			return v.tooltip;

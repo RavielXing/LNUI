@@ -11,7 +11,6 @@ function AuctionatorFilterKeySelectorMixin:OnLoad()
   self.DropDown = CreateFrame("DropdownButton", nil, self, "WowStyle1DropdownTemplate")
   self.DropDown:SetPoint("TOPLEFT", 20, 0)
   self.DropDown:SetWidth(280)
-
   self.DropDown:SetupMenu(function(dropdown, rootDescription)
     self:InitializeLevels(rootDescription, 1, AuctionCategories)
   end)
@@ -22,6 +21,7 @@ function AuctionatorFilterKeySelectorMixin:GetValue()
 end
 
 function AuctionatorFilterKeySelectorMixin:SetValue(value)
+
   if value == nil then
     value = ""
   end
@@ -48,22 +48,25 @@ function AuctionatorFilterKeySelectorMixin:EntrySelected(displayText)
 end
 
 function AuctionatorFilterKeySelectorMixin:InitializeLevels(rootDescription, level, allCategories, prefix)
+
   if allCategories == nil then
     return
   end
 
   prefix = prefix or ""
 
-  for _, category in ipairs(allCategories) do 
+  for _, category in ipairs(allCategories) do
     if not category:HasFlag("WOW_TOKEN_FLAG") and not category.implicitFilter then
       local key = prefix .. category.name
       local desc = rootDescription:CreateRadio(category.name, function()
         local terms = {strsplit("/", key)}
+
         for i = 1, level do
           if terms[i] ~= self.selectedCategory[i] then
             return false
           end
         end
+
         return true
       end, function()
         self:EntrySelected(key)

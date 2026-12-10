@@ -1,6 +1,5 @@
 local W, F, L, P, G, O = unpack(select(2, ...))
 local C = W.Utilities.Color
-
 local date = date
 local format = format
 local max = max
@@ -12,17 +11,14 @@ local strsub = strsub
 local time = time
 local tonumber = tonumber
 local tostring = tostring
-
 local CopyTable = CopyTable
 local GetClassColor = GetClassColor
 local GetNumClasses = GetNumClasses
 local StaticPopup_Show = StaticPopup_Show
-
 local C_CreatureInfo_GetClassInfo = C_CreatureInfo.GetClassInfo
 local C_CreatureInfo_GetRaceInfo = C_CreatureInfo.GetRaceInfo
 local C_Map_GetBestMapForUnit = C_Map.GetBestMapForUnit
 local C_Map_GetMapInfo = C_Map.GetMapInfo
-
 _G.StaticPopupDialogs["WIND_CHAT_FILTER_NEW_RULE"] = {
 	text = L["New Rule Name"],
 	button1 = L["Create"],
@@ -37,23 +33,29 @@ _G.StaticPopupDialogs["WIND_CHAT_FILTER_NEW_RULE"] = {
 		self.EditBox:HighlightText()
 		self.EditBox:SetJustifyH("CENTER")
 	end,
+
 	OnHide = function(self)
 		self.EditBox:SetWidth(self.EditBox.originalWidth or 50)
 		self.EditBox.originalWidth = nil
 	end,
+
 	EditBoxOnEnterPressed = function(self, data)
 		F.CreateNewRuleWithName(self:GetText(), data.table, data.optionTable)
 		self:GetParent():Hide()
 	end,
+
 	EditBoxOnEscapePressed = function(self)
 		self:GetParent():Hide()
 	end,
+
 	EditBoxOnTextChanged = function(self)
 		return
 	end,
+
 	OnAccept = function(self, data)
 		F.CreateNewRuleWithName(self.EditBox:GetText(), data.table, data.optionTable)
 	end,
+
 	whileDead = true,
 	preferredIndex = 3,
 	hideOnEscape = true,
@@ -65,6 +67,7 @@ end
 
 local function coloredToggleName(tbl, key, default)
 	local k = key or "enabled"
+
 	if tbl[k] then
 		return default and L["Enabled"] or C.StringByTemplate(L["Enabled"], "success")
 	else
@@ -85,14 +88,18 @@ local function customArea(context, tbl, data)
 			inputPreview = {
 				type = "description",
 				name = function()
+
 					if addTemp ~= "" and data.previewWithString then
 						return L["Preview: "] .. data.previewWithString(addTemp)
 					end
+
 					return ""
 				end,
+
 				hidden = function()
 					return addTemp == "" or not data.previewWithString
 				end,
+
 				order = 9,
 			},
 			inputArea = {
@@ -103,6 +110,7 @@ local function customArea(context, tbl, data)
 				get = function(info)
 					return addTemp
 				end,
+
 				set = function(info, value)
 					addTemp = value
 				end,
@@ -112,16 +120,20 @@ local function customArea(context, tbl, data)
 				name = data.addButtonText,
 				order = 11,
 				func = function()
+
 					if tbl[addTemp] then
 						F.Print(data.addDuplicateMessage)
 					else
 						if data.customVerifier then
 							local result, message = data.customVerifier(addTemp)
+
 							if not result then
 								F.Print(message)
+
 								return
 							end
 						end
+
 						tbl[addTemp] = true
 						addTemp = ""
 						F.RefreshRuleOptions(context.dbTable, context.optionTable, context.ruleID, context.rule)
@@ -131,7 +143,6 @@ local function customArea(context, tbl, data)
 			},
 		},
 	}
-
 	local customOptions = {
 		type = "group",
 		name = data.customTitle,
@@ -151,11 +162,11 @@ local function customArea(context, tbl, data)
 			func = function()
 				tbl[object] = nil
 				F.Print(format(L["%s has been removed."], C.StringByTemplate(name, "info")))
-
 				F.RefreshRuleOptions(context.dbTable, context.optionTable, context.ruleID, context.rule)
 				W:SendMessage("WCF_RULE_UPDATED")
 				W:RefreshOptions()
 			end,
+
 			confirm = true,
 			confirmText = format(L["Did you really want to remove %s?"], C.StringByTemplate(name, "info")),
 		}
@@ -172,16 +183,19 @@ local function mapOptions(context, order)
 		get = function(info)
 			return context.rule.map[info[#info]]
 		end,
+
 		set = function(info, value)
 			context.rule.map[info[#info]] = value
 			W:SendMessage("WCF_RULE_UPDATED")
 		end,
+
 		args = {
 			enabled = {
 				type = "toggle",
 				name = function(info)
 					return coloredToggleName(context.rule.map, nil, context.isDefault)
 				end,
+
 				desc = L["Filter by the map where player is in."],
 				disabled = context.isDefault,
 				order = 10,
@@ -205,6 +219,7 @@ local function mapOptions(context, order)
 				hidden = function()
 					return context.isDefault or not context.rule.map.enabled
 				end,
+
 				args = {
 					currentMap = {
 						order = 1,
@@ -212,6 +227,7 @@ local function mapOptions(context, order)
 						name = function()
 							local mapID = C_Map_GetBestMapForUnit("player")
 							local ok, info = pcall(C_Map_GetMapInfo, mapID)
+
 							if ok and info and info.name then
 								return format(
 									L["Current Map:"] .. " %s (%s)",
@@ -222,46 +238,51 @@ local function mapOptions(context, order)
 								return C.StringByTemplate(L["Failed to get current map id."], "danger")
 							end
 						end,
+
 						width = "full",
 					},
 				},
 			},
 		},
 	}
-
 	local addOptions, customOptions = customArea(context, context.rule.map.mapIDs, {
 		previewWithString = function(value)
 			local ok, info = pcall(C_Map_GetMapInfo, value)
+
 			if ok and info and info.name then
 				return C.StringByTemplate(info.name, "info")
 			else
 				return C.StringByTemplate(L["Invalid map ID."], "danger")
 			end
 		end,
+
 		addTitle = L["Add Map"],
 		addInputTitle = L["Map ID"],
 		addButtonText = L["Add"],
 		addDuplicateMessage = L["This map has already been added."],
 		customVerifier = function(value)
 			local ok, info = pcall(C_Map_GetMapInfo, value)
+
 			if ok and info and info.name then
 				return true, info.name
 			else
 				return false, L["Invalid map ID."]
 			end
 		end,
+
 		customTitle = L["Custom Maps"],
 		objectToName = function(object)
 			local ok, info = pcall(C_Map_GetMapInfo, object)
+
 			return info.name
 		end,
+
 		order = 13,
 		disabled = context.isDefault,
 		hidden = function()
 			return not context.rule.map.enabled
 		end,
 	})
-
 	options.args.addMap = addOptions
 	options.args.customMaps = customOptions
 
@@ -276,16 +297,19 @@ local function messageOptions(context, order)
 		get = function(info)
 			return context.rule.message[info[#info]]
 		end,
+
 		set = function(info, value)
 			context.rule.message[info[#info]] = value
 			W:SendMessage("WCF_RULE_UPDATED")
 		end,
+
 		args = {
 			enabled = {
 				type = "toggle",
 				name = function(info)
 					return coloredToggleName(context.rule.message, nil, context.isDefault)
 				end,
+
 				desc = L["Filter by the specific keywords in the message."],
 				disabled = context.isDefault,
 				order = 10,
@@ -299,6 +323,7 @@ local function messageOptions(context, order)
 				hidden = function()
 					return not context.rule.message.enabled
 				end,
+
 				args = {
 					regex = {
 						order = 1,
@@ -310,7 +335,6 @@ local function messageOptions(context, order)
 			},
 		},
 	}
-
 	local addOptions, customOptions = customArea(context, context.rule.message.keywords, {
 		previewWithString = nil,
 		addTitle = L["Add Keyword"],
@@ -324,13 +348,13 @@ local function messageOptions(context, order)
 		objectToName = function(object)
 			return object
 		end,
+
 		order = 12,
 		disabled = context.isDefault,
 		hidden = function()
 			return not context.rule.message.enabled
 		end,
 	})
-
 	options.args.addMap = addOptions
 	options.args.customMaps = customOptions
 
@@ -345,16 +369,19 @@ local function channelOptions(context, order)
 		get = function(info)
 			return context.rule.channel[info[#info]]
 		end,
+
 		set = function(info, value)
 			context.rule.channel[info[#info]] = value
 			W:SendMessage("WCF_RULE_UPDATED")
 		end,
+
 		args = {
 			enabled = {
 				type = "toggle",
 				name = function(info)
 					return coloredToggleName(context.rule.channel, nil, context.isDefault)
 				end,
+
 				desc = L["Filter by the channel category or names."],
 				disabled = context.isDefault,
 				order = 10,
@@ -368,6 +395,7 @@ local function channelOptions(context, order)
 				hidden = function()
 					return not context.rule.channel.enabled
 				end,
+
 				args = {
 					regex = {
 						order = 1,
@@ -386,13 +414,16 @@ local function channelOptions(context, order)
 				hidden = function()
 					return not context.rule.channel.enabled
 				end,
+
 				get = function(info)
 					return context.rule.channel[info[#info]]
 				end,
+
 				set = function(info, value)
 					context.rule.channel[info[#info]] = value
 					W:SendMessage("WCF_RULE_UPDATED")
 				end,
+
 				args = {
 					say = {
 						type = "toggle",
@@ -478,7 +509,6 @@ local function channelOptions(context, order)
 			},
 		},
 	}
-
 	local addOptions, customOptions = customArea(context, context.rule.channel.channelNames, {
 		previewWithString = nil,
 		addTitle = L["Add Channel"],
@@ -490,13 +520,13 @@ local function channelOptions(context, order)
 		objectToName = function(object)
 			return object
 		end,
+
 		order = 13,
 		disabled = context.isDefault,
 		hidden = function()
 			return not context.rule.channel.enabled
 		end,
 	})
-
 	options.args.addMap = addOptions
 	options.args.customMaps = customOptions
 
@@ -545,16 +575,19 @@ local function playerInfoOptions(context, order)
 		get = function(info)
 			return context.rule.playerInfo[info[#info]]
 		end,
+
 		set = function(info, value)
 			context.rule.playerInfo[info[#info]] = value
 			W:SendMessage("WCF_RULE_UPDATED")
 		end,
+
 		args = {
 			enabled = {
 				type = "toggle",
 				name = function(info)
 					return coloredToggleName(context.rule.playerInfo, nil, context.isDefault)
 				end,
+
 				desc = L["Filter by the channel category or names."],
 				disabled = context.isDefault,
 				order = 10,
@@ -568,6 +601,7 @@ local function playerInfoOptions(context, order)
 				hidden = function()
 					return not context.rule.playerInfo.enabled
 				end,
+
 				args = {
 					enabled = {
 						order = 1,
@@ -575,13 +609,16 @@ local function playerInfoOptions(context, order)
 						name = function(info)
 							return coloredToggleName(context.rule.playerInfo.config, "class", context.isDefault)
 						end,
+
 						get = function(info)
 							return context.rule.playerInfo.config.class
 						end,
+
 						set = function(info, value)
 							context.rule.playerInfo.config.class = value
 							W:SendMessage("WCF_RULE_UPDATED")
 						end,
+
 						desc = L["Filter by the message sender's class."],
 						width = "full",
 					},
@@ -595,14 +632,17 @@ local function playerInfoOptions(context, order)
 				get = function(info)
 					return context.rule.playerInfo.race[info[#info]]
 				end,
+
 				set = function(info, value)
 					context.rule.playerInfo.race[info[#info]] = value
 					W:SendMessage("WCF_RULE_UPDATED")
 				end,
+
 				disabled = context.isDefault,
 				hidden = function()
 					return not context.rule.playerInfo.enabled
 				end,
+
 				args = {
 					enabled = {
 						order = 1,
@@ -610,13 +650,16 @@ local function playerInfoOptions(context, order)
 						name = function(info)
 							return coloredToggleName(context.rule.playerInfo.config, "race", context.isDefault)
 						end,
+
 						get = function(info)
 							return context.rule.playerInfo.config.race
 						end,
+
 						set = function(info, value)
 							context.rule.playerInfo.config.race = value
 							W:SendMessage("WCF_RULE_UPDATED")
 						end,
+
 						desc = L["Filter by the message sender's race."],
 						width = "full",
 					},
@@ -656,6 +699,7 @@ local function playerInfoOptions(context, order)
 				hidden = function()
 					return not context.rule.playerInfo.enabled
 				end,
+
 				disabled = context.isDefault,
 				args = {
 					enabled = {
@@ -664,13 +708,16 @@ local function playerInfoOptions(context, order)
 						name = function(info)
 							return coloredToggleName(context.rule.playerInfo.config, "name", context.isDefault)
 						end,
+
 						get = function(info)
 							return context.rule.playerInfo.config.name
 						end,
+
 						set = function(info, value)
 							context.rule.playerInfo.config.name = value
 							W:SendMessage("WCF_RULE_UPDATED")
 						end,
+
 						desc = L["Filter by the message sender's name."],
 						width = "full",
 					},
@@ -684,6 +731,7 @@ local function playerInfoOptions(context, order)
 				hidden = function()
 					return not context.rule.playerInfo.enabled
 				end,
+
 				disabled = context.isDefault,
 				args = {
 					enabled = {
@@ -692,13 +740,16 @@ local function playerInfoOptions(context, order)
 						name = function(info)
 							return coloredToggleName(context.rule.playerInfo.config, "realm", context.isDefault)
 						end,
+
 						get = function(info)
 							return context.rule.playerInfo.config.realm
 						end,
+
 						set = function(info, value)
 							context.rule.playerInfo.config.realm = value
 							W:SendMessage("WCF_RULE_UPDATED")
 						end,
+
 						desc = L["Filter by the message sender's realm."],
 						width = "full",
 					},
@@ -709,6 +760,7 @@ local function playerInfoOptions(context, order)
 
 	for i = 1, GetNumClasses() do
 		local classInfo = C_CreatureInfo_GetClassInfo(i)
+
 		if classInfo.classFile then
 			local hex = select(4, GetClassColor(classInfo.classFile))
 			options.args.class.args[classInfo.classFile] = {
@@ -716,16 +768,20 @@ local function playerInfoOptions(context, order)
 				name = function()
 					local icon = F.GetClassIconStringWithStyle(classInfo.classFile, "flat", 16, 16)
 					icon = icon and icon .. " " or ""
+
 					return icon .. format("|c%s%s|r", hex, classInfo.className)
 				end,
+
 				order = i + 10,
 				get = function(info)
 					return context.rule.playerInfo.class[info[#info]]
 				end,
+
 				set = function(info, value)
 					context.rule.playerInfo.class[info[#info]] = value
 					W:SendMessage("WCF_RULE_UPDATED")
 				end,
+
 				hidden = function()
 					return not context.rule.playerInfo.config.class
 				end,
@@ -735,8 +791,10 @@ local function playerInfoOptions(context, order)
 
 	local tempOrder = 10
 	local addRaceOption = function(tbl, color, icon)
+
 		for raceKey, raceID in pairs(tbl) do
 			local raceInfo = C_CreatureInfo_GetRaceInfo(raceID)
+
 			if raceInfo then
 				options.args.race.args[raceKey] = {
 					type = "toggle",
@@ -746,15 +804,18 @@ local function playerInfoOptions(context, order)
 					get = function(info)
 						return context.rule.playerInfo.race[info[#info]]
 					end,
+
 					set = function(info, value)
 						context.rule.playerInfo.race[info[#info]] = value
 						W:SendMessage("WCF_RULE_UPDATED")
 					end,
+
 					hidden = function()
 						return not context.rule.playerInfo.config.race
 					end,
 				}
 			end
+
 			tempOrder = tempOrder + 1
 		end
 	end
@@ -762,7 +823,6 @@ local function playerInfoOptions(context, order)
 	addRaceOption(englishRaceToID.neutral, "ffc500", "4238929")
 	addRaceOption(englishRaceToID.alliance, "1390df", "132486")
 	addRaceOption(englishRaceToID.horde, "c21816", "132485")
-
 	local playerNameAddOptions, playerNameCustomOptions = customArea(context, context.rule.playerInfo.name, {
 		previewWithString = nil,
 		addTitle = L["Add Player Name"],
@@ -774,16 +834,15 @@ local function playerInfoOptions(context, order)
 		objectToName = function(object)
 			return object
 		end,
+
 		order = 10,
 		disabled = context.isDefault,
 		hidden = function()
 			return not context.rule.playerInfo.config.name
 		end,
 	})
-
 	options.args.name.args.add = playerNameAddOptions
 	options.args.name.args.custom = playerNameCustomOptions
-
 	local playerRealmAddOptions, playerRealmCustomOptions = customArea(context, context.rule.playerInfo.realm, {
 		previewWithString = nil,
 		addTitle = L["Add Player Realm"],
@@ -795,13 +854,13 @@ local function playerInfoOptions(context, order)
 		objectToName = function(object)
 			return object
 		end,
+
 		order = 10,
 		disabled = context.isDefault,
 		hidden = function()
 			return not context.rule.playerInfo.config.realm
 		end,
 	})
-
 	options.args.realm.args.add = playerRealmAddOptions
 	options.args.realm.args.custom = playerRealmCustomOptions
 
@@ -816,16 +875,18 @@ function F.RefreshRuleOptions(dbTable, optionTable, ruleID, rule)
 		optionTable = optionTable,
 		dbTable = dbTable,
 	}
-
 	local options = {
 		type = "group",
 		name = function()
 			local prefix = ""
+
 			if context.isDefault then
 				prefix = F.GetIconString(W.Media.Textures.smallLogo, 14) .. " "
 			end
+
 			return prefix .. C.StringByTemplate(rule.name, rule.enabled and "success" or "danger")
 		end,
+
 		desc = function()
 			local desc = rule.description
 			desc = desc and desc ~= "" and desc .. "\n\n" or ""
@@ -840,8 +901,8 @@ function F.RefreshRuleOptions(dbTable, optionTable, ruleID, rule)
 					)
 			else
 				desc = desc .. L["This is a custom rule."]
-
 				local timestamp = tonumber(strsub(ruleID, 1, -3))
+
 				if timestamp then
 					desc = desc
 						.. "\n"
@@ -851,8 +912,10 @@ function F.RefreshRuleOptions(dbTable, optionTable, ruleID, rule)
 						)
 				end
 			end
+
 			return desc
 		end,
+
 		order = 1000 - rule.priority,
 		args = {
 			description = {
@@ -870,8 +933,10 @@ function F.RefreshRuleOptions(dbTable, optionTable, ruleID, rule)
 								L["When %s starts filtering, it will pass the contextual information to all enabled sub-modules, and the rule will only be matched if the data passes all sub-modules."],
 								W.AddonName
 							),
+
 							L["In other words, they are AND relationships."]
 						),
+
 						order = 1,
 						width = "full",
 					},
@@ -888,10 +953,12 @@ function F.RefreshRuleOptions(dbTable, optionTable, ruleID, rule)
 						name = function(info)
 							return coloredToggleName(rule)
 						end,
+
 						order = 10,
 						get = function(info)
 							return rule.enabled
 						end,
+
 						set = function(info, value)
 							rule.enabled = value
 							W:SendMessage("WCF_RULE_UPDATED")
@@ -907,13 +974,16 @@ function F.RefreshRuleOptions(dbTable, optionTable, ruleID, rule)
 						get = function(info)
 							return rule.priority
 						end,
+
 						set = function(info, value)
 							rule.priority = value
 							F.RefreshRuleOptions(dbTable, optionTable, ruleID, rule)
 							W:SendMessage("WCF_RULE_UPDATED")
 						end,
+
 						desc = function()
 							local tooltipText = L["The rule which has higher priority will be applied first."]
+
 							if context.isDefault then
 								tooltipText = "\n\n"
 									.. C.StringByTemplate(L["Default rules cannot be changed."], "warning")
@@ -929,9 +999,11 @@ function F.RefreshRuleOptions(dbTable, optionTable, ruleID, rule)
 						get = function(info)
 							return rule.name
 						end,
+
 						set = function(info, value)
 							rule.name = value
 						end,
+
 						width = "full",
 					},
 					ruleDescription = {
@@ -941,9 +1013,11 @@ function F.RefreshRuleOptions(dbTable, optionTable, ruleID, rule)
 						get = function(info)
 							return rule.description
 						end,
+
 						set = function(info, value)
 							rule.description = value
 						end,
+
 						multiline = 3,
 						width = "full",
 					},
@@ -957,6 +1031,7 @@ function F.RefreshRuleOptions(dbTable, optionTable, ruleID, rule)
 					F.RemoveRule(dbTable, optionTable, ruleID)
 					W:SendMessage("WCF_RULE_UPDATED")
 				end,
+
 				confirm = true,
 				confirmText = L["Are you sure to remove this rule?"],
 				hidden = context.isDefault,
@@ -981,7 +1056,6 @@ function F.RefreshRuleOptions(dbTable, optionTable, ruleID, rule)
 		options.args.general.args.rulePriority.hidden = true
 		options.args.general.args.ruleName.disabled = true
 		options.args.general.args.ruleDescription.disabled = true
-
 		options.args.description.name = L["Notice"]
 		options.args.description.args.title.name =
 			C.StringByTemplate(L["Some settings of default rules cannot be changed."], "warning")

@@ -1,5 +1,5 @@
----@class addonTableBaganator
 local addonTable = select(2, ...)
+
 function addonTable.SingleViews.GetCollapsingBagSectionsPool(self)
   return CreateObjectPool(function(pool)
     local details = {
@@ -15,28 +15,32 @@ function addonTable.SingleViews.GetCollapsingBagSectionsPool(self)
     button.Icon:SetPoint("CENTER")
     button:HookScript("OnEnter", function(self)
       addonTable.CallbackRegistry:TriggerEvent("HighlightBagItems", button.bagIDsToUse)
-
       GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
       GameTooltip:SetText(self.tooltipHeader)
+
       if self.tooltipText then
         GameTooltip:AddLine(self.tooltipText, 1, 1, 1, true)
       end
+
       GameTooltip:Show()
     end)
+
     button:HookScript("OnLeave", function(self)
       addonTable.CallbackRegistry:TriggerEvent("ClearHighlightBag")
-
       GameTooltip:Hide()
     end)
+
     button:SetScript("OnShow", function(self)
       addonTable.CallbackRegistry:RegisterCallback("SearchMonitorComplete", self.CheckResults, self)
       addonTable.CallbackRegistry:RegisterCallback("SpecialBagToggled", self.CheckResults, self)
     end)
+
     button:SetScript("OnHide", function(self)
       addonTable.CallbackRegistry:UnregisterCallback("SearchMonitorComplete", self)
       addonTable.CallbackRegistry:UnregisterCallback("SpecialBagToggled", self)
       self.fadeAnimation:Stop()
     end)
+
     button.fadeAnimation = button:CreateAnimationGroup()
     button.fadeAnimation:SetLooping("REPEAT")
     do
@@ -55,24 +59,30 @@ function addonTable.SingleViews.GetCollapsingBagSectionsPool(self)
       fade2:SetTarget(button.Icon)
       fade2:SetOrder(2)
     end
+
     function button:CheckResults(text)
       self.fadeAnimation:Stop()
       text = text or button.lastSearch
       button.lastSearch = text
+
       if text == "" or not addonTable.Config.Get(addonTable.Config.Options.HIDE_SPECIAL_CONTAINER)[details.key] then
         return
       end
+
       local layout = details.live:IsShown() and details.live or details.cached
+
       for _, button in ipairs(layout.buttons) do
         if button.BGR and button.BGR.matchesSearch and (button.BGR.contextMatch == nil or button.BGR.contextMatch) then
           self.fadeAnimation:Play()
-          return -- done
+
+          return
         end
       end
     end
 
     return details
   end,
+
   function(pool, details)
     details.live:Deallocate()
     details.live:Hide()

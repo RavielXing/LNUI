@@ -32,29 +32,24 @@ API
   function System.Invoke:Error(msg) print(msg) end
   System:Error('稍后显示')   -- 下一帧执行 print('稍后显示')
 ]]
-
 local MAJOR, MINOR = 'FoehnInvoke-1.0', 1
-
 -- 对外错误串，逐字保持。
 local ERR_INVOKE = 'You can only Invoke function'
 local ERR_INVOKE_ONCE = 'You can only InvokeOnce function'
-
 -- Invoke：排到下一帧
 local INVOKE_DELAY = 0
 -- InvokeOnce：合并窗口（秒）
 local INVOKE_ONCE_DELAY = 0.01
-
 local lib = LibStub:NewLibrary(MAJOR, MINOR)
+
 if not lib then
     return
 end
 
 lib.embeds = lib.embeds or {}
-
 -- 一次调用要带到下一帧的东西打成一张表：{参数个数, self, 参数...}。
 -- 个数放在表里而不是另开变量，回调闭包就只捕获这一张表，少一个上值对象。
 -- select 写在表构造的非末位，只取它的第一个返回值（个数）。
-
 -- 返回 fn 的“每次都排”版本。
 local function deferEachCall(fn)
     return function(self, ...)
@@ -68,10 +63,13 @@ end
 -- 返回 fn 的“排队期间只算一次”版本；pending 是当前定时器，非空即在排队。
 local function deferOnce(fn)
     local pending
+
     return function(self, ...)
+
         if pending then
             return
         end
+
         local packed = { select('#', ...), self, ... }
         pending = C_Timer.NewTimer(INVOKE_ONCE_DELAY, function()
             pending = nil
@@ -83,17 +81,21 @@ end
 function lib:Embed(target)
     target.Invoke = setmetatable({}, {
         __newindex = function(_, key, fn)
+
             if type(fn) ~= 'function' then
                 error(ERR_INVOKE, 2)
             end
+
             target[key] = deferEachCall(fn)
         end,
     })
     target.InvokeOnce = setmetatable({}, {
         __newindex = function(_, key, fn)
+
             if type(fn) ~= 'function' then
                 error(ERR_INVOKE_ONCE, 2)
             end
+
             target[key] = deferOnce(fn)
         end,
     })

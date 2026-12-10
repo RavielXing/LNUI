@@ -1,13 +1,12 @@
 local BFC = select(2, ...)
 local AF = _G.AbstractFramework
 local L = BFC.L
-
 local BFCMainFrame = AF.CreateHeaderedFrame(AF.UIParent, "BFCMainFrame", L["BFCraftsman"], 350, 575, nil, 100)
 BFCMainFrame:SetPoint("LEFT", AF.UIParent, "CENTER", 200, 0)
-
 BFCMainFrame:RegisterEvent("BN_CONNECTED")
 BFCMainFrame:RegisterEvent("BN_DISCONNECTED")
 BFCMainFrame:SetScript("OnEvent", function()
+
     if BNConnected() then
         AF.HideMask(BFCMainFrame)
     else
@@ -30,7 +29,6 @@ local function InitFrameWidgets()
     AF.SetPoint(aboutButton, "BOTTOMRIGHT", BFCMainFrame.header.closeBtn, "BOTTOMLEFT", 1, 0)
     aboutButton:SetTexture(AF.GetIcon("Question"), {14, 14})
     aboutButton:SetOnClick(BFC.ToggleAboutFrame)
-
     local switch = AF.CreateSwitch(BFCMainFrame, 330, 20)
     AF.SetPoint(switch, "TOPLEFT", BFCMainFrame, "TOPLEFT", 10, -10)
     switch:SetLabels({
@@ -54,11 +52,14 @@ local function InitFrameWidgets()
 end
 
 local init
+
 function BFC.ToggleMainFrame()
+
     if not init then
         BFCMainFrame:UpdatePixels()
         InitFrameWidgets()
         init = true
     end
+
     BFCMainFrame:Toggle()
 end

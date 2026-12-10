@@ -1079,8 +1079,6 @@ L["Your Auras"] = "你的光環"
 L["Your code must be wrapped in a function, for example, if you were to make a tag to return the units name you would do:|n|nfunction(unit, unitOwner)|nreturn UnitName(unitOwner)|nend"] = "你的代碼必須包含在函數中，例如，你要在單位名稱中顯示標記你必須這樣寫::|n|nfunction(unit, unitOwner)|nreturn UnitName(unitOwner)|nend"
 L["Zone Configuration"] = "區域設置"
 L["Zone configuration units"] = "單位地區設定"
-
--- 12.0 Aura filters
 L["Big defensive cooldowns"] = "大型防禦冷卻"
 L["Center Left"] = "中左"
 L["Center Right"] = "中右"
@@ -1107,8 +1105,6 @@ L["Only shows major defensive cooldowns that you activated yourself."] = "僅顯
 L["Only shows your class buff types that you cast yourself."] = "僅顯示你自己施放的職業增益類型。"
 L["Shows all buffs on the unit without any filtering."] = "顯示目標的所有增益，不進行篩選。"
 L["Shows all debuffs on the unit without any filtering."] = "顯示目標的所有減益，不進行篩選。"
-
--- Performance
 L["Performance"] = "效能"
 L["Performance settings"] = "效能設定"
 L["Adjust polling and refresh rates for various addon subsystems. Lower values = more responsive but higher CPU usage. Higher values = less CPU but slower updates."] = "調整插件模組的更新間隔。較低的值 = 反應更快但CPU佔用更高。較高的值 = CPU佔用更低但更新較慢。"
@@ -1129,6 +1125,5 @@ L["How often to scan for temporary weapon enchants (seconds)."] = "臨時武器�
 L["Reset to defaults"] = "恢復預設"
 L["Reset all performance settings to their default values."] = "將所有效能設定恢復為預設值。"
 L["Add spell"] = "新增法術"
-
 local ShadowUF = select(2, ...)
 ShadowUF.L = setmetatable(L, {__index = ShadowUF.L})

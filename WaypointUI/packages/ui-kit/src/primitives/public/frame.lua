@@ -4,7 +4,6 @@ local UIKit_Define = env.modules:Import("packages\\ui-kit\\define")
 local UIKit_FrameCache = env.modules:Import("packages\\ui-kit\\frame-cache")
 local UIKit_Utils = env.modules:Import("packages\\ui-kit\\utils")
 local UIKit_Primitives_Frame = env.modules:New("packages\\ui-kit\\primitives\\frame")
-
 local Mixin = Mixin
 local CreateFrame = CreateFrame
 local pairs = pairs
@@ -13,16 +12,17 @@ local type = type
 local tinsert = table.insert
 local tremove = table.remove
 local huge = math.huge
-
 local FrameProps = {}
 UIKit_Primitives_Frame.FrameProps = FrameProps
 local FrameMixin = {}
 
 local function GetParentSize(frame, axis)
     local parent = UIKit_Utils:GetLayoutParent(frame)
+
     if not parent or not parent.GetWidth then
         parent = UIParent
     end
+
     return (axis == "width" and parent:GetWidth() or parent:GetHeight()) or 0
 end
 
@@ -36,6 +36,7 @@ local function ResolveBoundValue(frame, boundConfig, axis)
     if boundConfig == UIKit_Define.Percentage then
         local parentSize = GetParentSize(frame, axis)
         if parentSize == 0 then return 0 end
+
         return UIKit_Utils:CalculateRelativePercentage(parentSize, boundConfig.value or 0, boundConfig.operator, boundConfig.delta)
     end
 
@@ -45,9 +46,7 @@ end
 local function ClampWithBoundsAndDelta(size, minBound, maxBound, delta)
     if minBound and size < minBound then size = minBound end
     if maxBound and size > maxBound then size = maxBound end
-
     size = size + delta
-
     if minBound and size < minBound then size = minBound end
     if maxBound and size > maxBound + delta then size = maxBound + delta end
 
@@ -62,7 +61,6 @@ local function GetChildBoundsRelativeToParent(parentLeft, parentTop, child)
         local relativeRight = relativeLeft + childWidth
         local relativeTop = parentTop - (childBottom + childHeight)
         local relativeBottom = relativeTop + childHeight
-
         if relativeLeft > relativeRight then relativeLeft, relativeRight = relativeRight, relativeLeft end
         if relativeTop > relativeBottom then relativeTop, relativeBottom = relativeBottom, relativeTop end
 
@@ -75,8 +73,8 @@ local function GetChildBoundsRelativeToParent(parentLeft, parentTop, child)
     local rawRight = child:GetRight()
     local rawTop = child:GetTop()
     local rawBottom = child:GetBottom()
-
     local relativeLeft, relativeRight
+
     if rawLeft and rawRight then
         relativeLeft = rawLeft - parentLeft
         relativeRight = rawRight - parentLeft
@@ -92,6 +90,7 @@ local function GetChildBoundsRelativeToParent(parentLeft, parentTop, child)
     end
 
     local relativeTop, relativeBottom
+
     if rawTop and rawBottom then
         relativeTop = parentTop - rawTop
         relativeBottom = parentTop - rawBottom
@@ -136,6 +135,7 @@ function FrameMixin:RemoveFrameChild(frame)
     for i = 1, #children do
         if children[i] == frame then
             Utils_LazyTable.Remove(self, "uk_children", i)
+
             return
         end
     end
@@ -175,12 +175,15 @@ end
 
 function FrameMixin:ResolveFitSize(axis, measuredSize, sizeProp)
     local minBound, maxBound
+
     if axis == "width" then
         minBound, maxBound = self:GetMinWidth(), self:GetMaxWidth()
     else
         minBound, maxBound = self:GetMinHeight(), self:GetMaxHeight()
     end
+
     local delta = (sizeProp == UIKit_Define.Fit and sizeProp.delta) or 0
+
     return ClampWithBoundsAndDelta(measuredSize or 0, minBound, maxBound, delta)
 end
 
@@ -197,9 +200,9 @@ function FrameMixin:ResetLayoutStretch()
     local width, height = self.__layoutNaturalWidth, self.__layoutNaturalHeight
     if width == nil and height == nil then return false end
     self.__layoutNaturalWidth, self.__layoutNaturalHeight = nil, nil
-
     if width ~= nil then self:SetWidth(width) end
     if height ~= nil then self:SetHeight(height) end
+
     return true
 end
 
@@ -208,10 +211,8 @@ function FrameMixin:FitContent(shouldFitWidth, shouldFitHeight, childFrames)
     shouldFitWidth = shouldFitWidth == nil and defaultFitWidth or shouldFitWidth
     shouldFitHeight = shouldFitHeight == nil and defaultFitHeight or shouldFitHeight
     if not shouldFitWidth and not shouldFitHeight then return end
-
     childFrames = childFrames or self:GetFrameChildren()
     if not childFrames then return end
-
     local boundsMinLeft, boundsMinTop = huge, huge
     local boundsMaxRight, boundsMaxBottom = -huge, -huge
     local foundVisibleChild = false
@@ -219,6 +220,7 @@ function FrameMixin:FitContent(shouldFitWidth, shouldFitHeight, childFrames)
 
     for i = 1, #childFrames do
         local child = childFrames[i]
+
         if child and child:IsShown() and not child.uk_flag_excludeFromCalculations then
             local left, top, right, bottom = GetChildBoundsRelativeToParent(parentLeft, parentTop, child)
             if left < boundsMinLeft then boundsMinLeft = left end
@@ -246,31 +248,34 @@ end
 
 function FrameMixin:AddAlias(aliasName, frame)
     if not aliasName or not frame then return end
-
     local registry = self.uk_aliasRegistry
+
     if not registry then
         registry = {}
         self.uk_aliasRegistry = registry
     end
+
     registry[aliasName] = frame
 end
 
 function FrameMixin:GetAlias(aliasName)
     if not aliasName then return nil end
     local registry = self.uk_aliasRegistry
+
     return registry and registry[aliasName]
 end
 
 function FrameMixin:HookEvent(event, func)
     if not event or type(func) ~= "function" then return end
-
     local eventRegistry = self.uk_eventRegistry
+
     if not eventRegistry then
         eventRegistry = {}
         self.uk_eventRegistry = eventRegistry
     end
 
     local registry = eventRegistry[event]
+
     if not registry then
         registry = {}
         eventRegistry[event] = registry
@@ -285,10 +290,8 @@ end
 
 function FrameMixin:UnhookEvent(event, func)
     if not event or not func then return end
-
     local eventRegistry = self.uk_eventRegistry
     if not eventRegistry then return end
-
     local registry = eventRegistry[event]
     if not registry then return end
 
@@ -301,10 +304,8 @@ end
 
 function FrameMixin:TriggerEvent(event, ...)
     if not event then return end
-
     local eventRegistry = self.uk_eventRegistry
     if not eventRegistry then return end
-
     local registry = eventRegistry[event]
     if not registry then return end
 
@@ -351,7 +352,6 @@ end
 
 function UIKit_Primitives_Frame.New(frameType, name, parent, template)
     name = name or "undefined"
-
     local frame = CreateFrame(frameType, name, parent, template)
     Mixin(frame, FrameMixin)
 
@@ -362,5 +362,6 @@ function UIKit_Primitives_Frame.New(frameType, name, parent, template)
     end
 
     if name then _G[name] = nil end
+
     return frame
 end

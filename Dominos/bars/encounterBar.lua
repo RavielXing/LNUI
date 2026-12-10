@@ -1,13 +1,10 @@
 if not (PlayerPowerBarAlt or UIWidgetPowerBarContainerFrame) then return end
-
 local AddonName, Addon = ...
 local L = LibStub('AceLocale-3.0'):GetLocale(AddonName)
-
 local PowerBar = Addon:CreateClass('Frame', Addon.Frame)
 
 function PowerBar:New()
 	local frame = PowerBar.proto.New(self, 'encounter')
-
 	frame:SetShowInOverrideUI(true)
 	frame:SetShowInPetBattleUI(true)
 	frame:Layout()
@@ -23,11 +20,10 @@ function PowerBar:GetDefaults()
 	return { point = 'CENTER', displayLayer = 'HIGH' }
 end
 
--- always reparent + position the bar due to UIParent.lua moving it whenever its shown
 PowerBar:Extend('OnCreate', function(self)
 	self.frames = {}
-
 	local ppb = PlayerPowerBarAlt
+
 	if ppb then
 		self:AttachChild(ppb)
 
@@ -39,6 +35,7 @@ PowerBar:Extend('OnCreate', function(self)
 
 		if type(UnitPowerBarAlt_SetUp) == "function" then
 			hooksecurefunc("UnitPowerBarAlt_SetUp", function(bar)
+
 				if bar.isPlayerBar then
 					self:AttachChild(bar)
 				end
@@ -46,16 +43,14 @@ PowerBar:Extend('OnCreate', function(self)
 		end
 
 		ppb:HookScript("OnSizeChanged", function() self:Layout() end)
-
 		self.frames[#self.frames + 1] = ppb
 	end
 
 	local uiPowerBar = UIWidgetPowerBarContainerFrame
+
 	if uiPowerBar then
 		self:AttachChild(uiPowerBar)
-
 		uiPowerBar:HookScript("OnSizeChanged", function() self:Layout() end)
-
 		self.frames[#self.frames + 1] = uiPowerBar
 	end
 end)
@@ -65,7 +60,6 @@ function PowerBar:Layout()
 
 	for _, frame in pairs(self.frames) do
 		local w, h = frame:GetSize()
-
 		width = math.max(w, width)
 		height = math.max(h, height)
 	end
@@ -78,16 +72,17 @@ function PowerBar:Layout()
 	end
 end
 
--- module
 local PowerBarModule = Addon:NewModule('EncounterBar', 'AceEvent-3.0')
 
 function PowerBarModule:Load()
+
 	if self.frame == nil then
 		self.frame = PowerBar:New()
 	end
 end
 
 function PowerBarModule:Unload()
+
 	if self.frame then
 		self.frame:Free()
 		self.frame = nil
@@ -96,14 +91,11 @@ end
 
 function PowerBarModule:OnFirstLoad()
 	local ppb = PlayerPowerBarAlt
+
 	if ppb then
-		-- the standard UI will check to see if the power bar is user placed before
-		-- doing anything to its position, so mark as user placed to prevent that
-		-- from happening
 		ppb:SetMovable(true)
 		ppb:SetUserPlaced(true)
 
-		-- tell blizzard that we don't it to manage this frame's position
 		if not Addon:IsGameType("standard") then
 			ppb.ignoreFramePositionManager = true
 		end
@@ -112,13 +104,12 @@ function PowerBarModule:OnFirstLoad()
 	end
 end
 
--- SetUserPlaced is persistent, so revert upon logout
 function PowerBarModule:PLAYER_LOGOUT()
 	local ppb = PlayerPowerBarAlt
+
 	if ppb then
 		ppb:SetUserPlaced(false)
 	end
 end
 
--- exports
 Addon.EncounterBar = PowerBar

@@ -1,10 +1,10 @@
 local _, addon = ...
 local RaidCheck = addon.RaidCheck;
-
 do
 	local MODULE_ENABLED = false;
 
 	local function EnableModule(state)
+
 		if state and not MODULE_ENABLED then
 			MODULE_ENABLED = true;
 		elseif (not state) and MODULE_ENABLED then
@@ -35,15 +35,12 @@ do
 		uiOrder = 1200,
 		moduleAddedTime = 1763100000,
 		categoryKeys = {"Signature", "Instance"},
-
 		optionToggleFunc = OptionToggle_OnClick,
 		hasMovableWidget = true,
 		visibleInEditMode = true,
 		enterEditMode = RaidCheck.EnterEditMode,
 		exitEditMode = RaidCheck.ExitEditMode,
-
 		consultant = 2,
 	};
-
 	addon.ControlCenter:AddModule(moduleData);
 end

@@ -9,13 +9,16 @@ function InputHandler_Handler.BindFrame(frame, onDown, onUp)
         if key:sub(1, 3) == "PAD" then return end
         onDown(key, InputHandler_Devices.Enum.InputDevices.KBM)
     end)
+
     frame:SetScript("OnKeyUp", function(_, key)
         if key:sub(1, 3) == "PAD" then return end
         onUp(key, InputHandler_Devices.Enum.InputDevices.KBM)
     end)
+
     frame:SetScript("OnGamePadButtonDown", function(_, key)
         onDown(key, InputHandler_Devices.Enum.InputDevices.GamePad)
     end)
+
     frame:SetScript("OnGamePadButtonUp", function(_, key)
         onUp(key, InputHandler_Devices.Enum.InputDevices.GamePad)
     end)
@@ -29,12 +32,15 @@ InputHandler_Handler.BindFrame(keybindFrame, function(key, device)
 end, function(key, device)
     CallbackRegistry.Trigger("InputHandler.OnKeyUp", key, device)
 end)
+
 keybindFrame:EnableKeyboard(true)
 keybindFrame:EnableGamePadButton(true)
 
 local function EnableKeyPropagation()
+
     if InCombatLockdown() then
         keybindFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
+
         return
     end
 
@@ -44,13 +50,11 @@ end
 
 keybindFrame:SetScript("OnEvent", EnableKeyPropagation)
 EnableKeyPropagation()
-
 local keyPropagationTimer = LazyTimer.New()
 keyPropagationTimer:SetAction(EnableKeyPropagation)
 
 function InputHandler_Handler.BlockKeyEvent()
     if InCombatLockdown() then return end
-
     keybindFrame:SetPropagateKeyboardInput(false)
     keyPropagationTimer:Start(0)
 end
@@ -58,12 +62,14 @@ end
 function InputHandler_Handler.GetKeyChord(input)
     local key = GetConvertedKeyOrButton(input)
     if not key then return end
+
     return CreateKeyChordStringUsingMetaKeyState(key)
 end
 
 function InputHandler_Handler.GetBindingChord(input)
     local key = GetConvertedKeyOrButton(input)
     if not key or IsKeyPressIgnoredForBinding(key) then return end
+
     return CreateKeyChordStringUsingMetaKeyState(key)
 end
 
@@ -71,13 +77,14 @@ function InputHandler_Handler.IsKeyBinding(key, binding)
     if not binding then return false end
     local chord = InputHandler_Handler.GetKeyChord(key)
     if not chord then return false end
-
     local bindingKey1, bindingKey2 = GetBindingKey(binding)
+
     return chord == bindingKey1 or chord == bindingKey2
 end
 
 function InputHandler_Handler.IsKeyBindingSet(binding)
     local bindingKey1, bindingKey2 = GetBindingKey(binding)
+
     return bindingKey1 ~= nil or bindingKey2 ~= nil
 end
 
@@ -98,6 +105,7 @@ mouseEventFrame:RegisterEvent("PLAYER_STOPPED_LOOKING")
 mouseEventFrame:RegisterEvent("PLAYER_STARTED_TURNING")
 mouseEventFrame:RegisterEvent("PLAYER_STOPPED_TURNING")
 mouseEventFrame:SetScript("OnEvent", function(_, event)
+
     if event == "PLAYER_STARTED_TURNING" or event == "PLAYER_STOPPED_TURNING" then
         isPlayerTurning = event == "PLAYER_STARTED_TURNING"
     elseif event == "PLAYER_STARTED_LOOKING" or event == "PLAYER_STOPPED_LOOKING" then

@@ -1,10 +1,7 @@
 local MASQUE, Core = ...
-
 local AOC_FRAME = AddonCompartmentFrame
 local InCombatLockdown = InCombatLockdown
-
 local LIB_DBI = Core.LIB_DBI
-
 local Setup = Core.Setup
 
 function Setup.LDB(self)
@@ -12,21 +9,24 @@ function Setup.LDB(self)
 
 	if LDB then
 		local L = self.Locale
-
 		self.LDBO = LDB:NewDataObject(MASQUE, {
 			type  = "launcher",
 			label = MASQUE,
 			icon  = "Interface\\Addons\\Masque\\Textures\\LDB",
 			tocname = MASQUE,
 			OnClick = function(Tip, Button)
+
 				if Button == "LeftButton" or Button == "RightButton" then
 					Core:ToggleOptions()
 				end
 			end,
+
 			OnTooltipShow = function(Tip)
+
 				if not Tip or not Tip.AddLine then
 					return
 				end
+
 				Tip:AddLine(MASQUE)
 				Tip:AddLine(L["Click to open Masque's settings."], 1, 1, 1)
 
@@ -45,6 +45,7 @@ function Setup.LDB(self)
 end
 
 function Core:UpdateIconPosition(Position)
+
 	if LIB_DBI then
 		local db = Core.db.profile.LDB
 		local pos = Position or db.position

@@ -1,9 +1,7 @@
 local ADDON_NAME, ItemInfoOverlay = ...
-
 local Module = ItemInfoOverlay:NewModule("characterFrame")
 local Utils = ItemInfoOverlay:GetModule("utils")
 local L = ItemInfoOverlay.Locale
-
 local CONFIG_ITEM_LEVEL = "itemLevel.enable"
 local CONFIG_ITEM_LEVEL_FONT = "itemLevel.font"
 local CONFIG_ITEM_LEVEL_FONT_SIZE = "itemLevel.fontSize"
@@ -25,14 +23,11 @@ local CONFIG_DURABILITY = "durability.enable"
 local CONFIG_DURABILITY_POINT = "durability.point"
 local CONFIG_DURABILITY_FONT = "durability.font"
 local CONFIG_DURABILITY_FONT_SIZE = "durability.fontSize"
-
 local CHARACTER_PREFIX = "Character"
 local INSPECT_PREFIX = "Inspect"
 local SLOT_SUFFIX = "Slot"
-
 local ENCHANT_PATTERN = ENCHANTED_TOOLTIP_LINE:gsub("%%s", "(.*)")
-local ENCHANT_QUALITY_PATTERN = "(.*)|A:(.*):20:20|a"
-
+local ENCHANT_QUALITY_PATTERN = "(.*)|A:([^:|]+):[%d:]+|a"
 local EQUIPMENT_SLOTS = {
     [1] = {id = 1, side = "LEFT", name = "Head"},
     [2] = {id = 2, side = "LEFT", name = "Neck"},
@@ -51,10 +46,8 @@ local EQUIPMENT_SLOTS = {
     [15] = {id = 15, side = "LEFT", name = "Back"},
     [16] = {id = 16, side = "RIGHT", name = "MainHand", offsetY = -8},
     [17] = {id = 17, side = "LEFT", name = "SecondaryHand", offsetY = -8},
-
     [19] = {id = 19, side = "LEFT", name = "Tabard"}
 }
-
 local POINTS = {
     "TOPLEFT",
     "TOP",
@@ -66,7 +59,6 @@ local POINTS = {
     "BOTTOM",
     "BOTTOMRIGHT"
 }
-
 local POINTS_PVP_ITEM_LEVEL_ANCHOR_TO_ITEMLEVEL = {
     {"TOPLEFT", "BOTTOMLEFT", -1},
     {"TOP", "BOTTOM", -1},
@@ -78,14 +70,13 @@ local POINTS_PVP_ITEM_LEVEL_ANCHOR_TO_ITEMLEVEL = {
     {"BOTTOM", "TOP", -1},
     {"BOTTOMRIGHT", "TOPRIGHT", -1},
 }
-
 local itemInfoOverlayPool = {}
-
+-- lnui 渲染版本号: 外观变化时递增, 使各浮层的"同链接跳过"失效
+local renderVersion = 0
 IIOCharacterFrameItemInfoOverlayMixin = {}
 
 function IIOCharacterFrameItemInfoOverlayMixin:SetSide(isLeft)
     self.side = isLeft and "LEFT" or "RIGHT"
-
     -- 附魔星级
     self.EnchantQuality:ClearAllPoints()
     self.EnchantQuality:SetPoint(
@@ -105,6 +96,7 @@ function IIOCharacterFrameItemInfoOverlayMixin:SetSide(isLeft)
         0,
         0
     )
+
     -- 宝石插槽3
     self.GemSocket3:ClearAllPoints()
     self.GemSocket3:SetPoint(
@@ -119,6 +111,7 @@ end
 function IIOCharacterFrameItemInfoOverlayMixin:UpdateAppearance()
     -- 物品等级字体
     self.ItemLevel:SetFont(Module:GetConfig(CONFIG_ITEM_LEVEL_FONT), Module:GetConfig(CONFIG_ITEM_LEVEL_FONT_SIZE), "OUTLINE")
+
     if Module:GetConfig(CONFIG_ITEM_LEVEL) and not Module:GetConfig(CONFIG_ITEM_LEVEL_ANCHOR_TO_ICON) then
         -- 默认位置
         self.ItemLevel:SetJustifyH(self.side == "LEFT" and "LEFT" or "RIGHT")
@@ -146,6 +139,7 @@ function IIOCharacterFrameItemInfoOverlayMixin:UpdateAppearance()
 
     -- PvP物品等级
     self.PvPItemLevel:SetFont(Module:GetConfig(CONFIG_PVP_ITEM_LEVEL_FONT), Module:GetConfig(CONFIG_PVP_ITEM_LEVEL_FONT_SIZE), "OUTLINE")
+
     if Module:GetConfig(CONFIG_PVP_ITEM_LEVEL_ANCHOR_TO_ICON) then
         -- 自定义锚点
         self.PvPItemLevel:ClearAllPoints()
@@ -188,8 +182,8 @@ function IIOCharacterFrameItemInfoOverlayMixin:UpdateAppearance()
         (self.side == "LEFT" and 1 or -1) * (8 + Module:GetConfig("enchant.offsetX")),
         0
     )
-    self.EnchantQuality:SetFont(Module:GetConfig(CONFIG_ENCHANT_FONT), Module:GetConfig(CONFIG_ENCHANT_FONT_SIZE), "OUTLINE")
 
+    self.EnchantQuality:SetFont(Module:GetConfig(CONFIG_ENCHANT_FONT), Module:GetConfig(CONFIG_ENCHANT_FONT_SIZE), "OUTLINE")
     -- 宝石
     self.GemSocket1:SetSize(Module:GetConfig(CONFIG_SOCKET_ICON_SIZE), Module:GetConfig(CONFIG_SOCKET_ICON_SIZE))
     self.GemSocket1.Quality:SetFont(Module:GetConfig(CONFIG_ENCHANT_FONT), Module:GetConfig(CONFIG_SOCKET_ICON_SIZE) - 2, "OUTLINE")
@@ -197,6 +191,7 @@ function IIOCharacterFrameItemInfoOverlayMixin:UpdateAppearance()
     self.GemSocket2.Quality:SetFont(Module:GetConfig(CONFIG_ENCHANT_FONT), Module:GetConfig(CONFIG_SOCKET_ICON_SIZE) - 2, "OUTLINE")
     self.GemSocket3:SetSize(Module:GetConfig(CONFIG_SOCKET_ICON_SIZE), Module:GetConfig(CONFIG_SOCKET_ICON_SIZE))
     self.GemSocket3.Quality:SetFont(Module:GetConfig(CONFIG_ENCHANT_FONT), Module:GetConfig(CONFIG_SOCKET_ICON_SIZE) - 2, "OUTLINE")
+
     if Module:GetConfig(CONFIG_ITEM_LEVEL) and not Module:GetConfig(CONFIG_ITEM_LEVEL_ANCHOR_TO_ICON) then
         -- 显示物品等级且不在图标上 (插槽移动给装等让位置)
         self.GemSocket1:ClearAllPoints()
@@ -229,13 +224,14 @@ function IIOCharacterFrameItemInfoOverlayMixin:UpdateAppearance()
         (self.side == "LEFT" and 1 or -1) * Module:GetConfig("durability.offsetX"),
         Module:GetConfig("durability.offsetY")
     )
-    self.Durability:SetShown(Module:GetConfig(CONFIG_DURABILITY))
 
+    self.Durability:SetShown(Module:GetConfig(CONFIG_DURABILITY))
     self:Refresh()
 end
 
 function IIOCharacterFrameItemInfoOverlayMixin:UpdateLines()
     local line1, line2
+
     if (not Module:GetConfig(CONFIG_ITEM_LEVEL_ANCHOR_TO_ICON) and self.ItemLevel:IsShown()) or self.GemSocket1:IsShown() then
         line1 = true
     end
@@ -247,7 +243,6 @@ function IIOCharacterFrameItemInfoOverlayMixin:UpdateLines()
     local point, relativeTo, relativePoint, offsetX, offsetY
 
     if line1 and line2 then
-
         if (not Module:GetConfig(CONFIG_ITEM_LEVEL_ANCHOR_TO_ICON) and self.ItemLevel:IsShown()) then
             -- 物品等级
             point, relativeTo, relativePoint, offsetX, offsetY = self.ItemLevel:GetPointByName(self.side)
@@ -279,14 +274,15 @@ function IIOCharacterFrameItemInfoOverlayMixin:UpdateLines()
 end
 
 function IIOCharacterFrameItemInfoOverlayMixin:SetItemData(itemLevel, itemLink, tooltipInfo, pvpItemLevel)
+    self.currentItemLink = itemLink
     local itemName, _, itemQuality, _, itemMinLevel, itemType, itemSubType,
     itemStackCount, itemEquipLoc, itemTexture, sellPrice, classID, subclassID, bindType,
     expacID, setID, isCraftingReagent = C_Item.GetItemInfo(itemLink)
-
     local itemEnchant, itemEnchantQuality
     local itemGemSocketCount = 0
     local itemGemSockets = {}
     local itemGemSocketsText = {}
+
     if tooltipInfo then
         for i, line in pairs(tooltipInfo.lines) do
             local text = line.leftText
@@ -294,9 +290,17 @@ function IIOCharacterFrameItemInfoOverlayMixin:SetItemData(itemLevel, itemLink, 
             if line.type == Enum.TooltipDataLineType.ItemEnchantmentPermanent then
                 -- 附魔
                 local enchant = string.match(text, ENCHANT_PATTERN)
+
                 if enchant then
                     if string.find(enchant, "|A:") then
-                        itemEnchant, itemEnchantQuality = string.match(enchant, ENCHANT_QUALITY_PATTERN)
+                        local enchantName, enchantQuality = string.match(enchant, ENCHANT_QUALITY_PATTERN)
+
+                        if enchantName then
+                            itemEnchant, itemEnchantQuality = enchantName, enchantQuality
+                        else
+                            -- 图标格式无法识别时去掉图标转义, 至少显示附魔名称
+                            itemEnchant = enchant:gsub("|A:[^|]*|a", "")
+                        end
                     else
                         itemEnchant = enchant
                     end
@@ -306,6 +310,7 @@ function IIOCharacterFrameItemInfoOverlayMixin:SetItemData(itemLevel, itemLink, 
             elseif line.type == Enum.TooltipDataLineType.GemSocket then
                 -- 宝石
                 itemGemSocketCount = itemGemSocketCount + 1
+
                 if line.socketType then
                     itemGemSockets[itemGemSocketCount] = string.format("Interface\\ItemSocketingFrame\\UI-EmptySocket-%s", line.socketType)
                     itemGemSocketsText[itemGemSocketCount] = line.leftText
@@ -328,6 +333,7 @@ function IIOCharacterFrameItemInfoOverlayMixin:SetItemData(itemLevel, itemLink, 
             else
                 self.PvPItemLevel:SetText(Utils.GetColoredItemLevelText(itemLevel, itemLink))
             end
+
             self.PvPItemLevel:Show()
         elseif pvpItemLevel and pvpItemLevel > itemLevel then
             self.PvPItemLevel:SetText(Utils.GetColoredItemLevelText("("..pvpItemLevel..")", itemLink, true))
@@ -378,23 +384,26 @@ function IIOCharacterFrameItemInfoOverlayMixin:SetItemData(itemLevel, itemLink, 
                 if gemID then
                     -- 等待缓存宝石图标的处理方式来自 [Interface\\AddOns\\Blizzard_UIPanels_Game\\Mainline\\PaperDollFrame.lua]:2799
                     local gemItem = Item:CreateFromItemID(gemID)
-
                     -- 未载入: 贴个棱彩插槽上去
                     if not gemItem:IsItemDataCached() then
                         socketIcon:SetNormalTexture("Interface\\ItemSocketingFrame\\UI-EmptySocket-Prismatic")
                         socketIcon:GetNormalTexture():SetVertexColor(1, 1, 1)
                         socketIcon:SetAlpha(1)
                     end
+
                     -- 等待到宝石物品载入
                     gemItem:ContinueOnItemLoad(function()
+                        -- 浮层已切换到其他物品时, 丢弃过期的加载回调
+                        if self.currentItemLink ~= itemLink then
+                            return
+                        end
+
                         local _, gemLink = C_Item.GetItemGem(itemLink, i)
                         local _, _, _, _, _, _, _, _, _, gemIcon = C_Item.GetItemInfo(gemLink)
                         local professionQuality = C_TradeSkillUI.GetItemReagentQualityInfo(gemID)
-
                         socketIcon:SetNormalTexture(gemIcon)
                         socketIcon:GetNormalTexture():SetVertexColor(1, 1, 1)
                         socketIcon:SetAlpha(1)
-
                         socketIcon:SetScript("OnEnter", function(self)
                             GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
                             GameTooltip:SetHyperlink(gemLink)
@@ -421,7 +430,6 @@ function IIOCharacterFrameItemInfoOverlayMixin:SetItemData(itemLevel, itemLink, 
                             socketIcon:SetNormalTexture(itemGemSockets[i])
                             socketIcon:GetNormalTexture():SetVertexColor(1, 1, 1)
                             socketIcon:SetAlpha(1)
-
                             socketIcon:SetScript("OnEnter", function(self)
                                 GameTooltip:SetOwner(socketIcon, "ANCHOR_RIGHT")
                                 GameTooltip:SetText(itemGemSocketsText[i])
@@ -453,7 +461,6 @@ function IIOCharacterFrameItemInfoOverlayMixin:SetItemData(itemLevel, itemLink, 
                         socketIcon:SetNormalTexture("Interface\\ItemSocketingFrame\\UI-EmptySocket-Prismatic")
                         socketIcon:GetNormalTexture():SetVertexColor(1,0, 0)
                         socketIcon:SetAlpha(0.75)
-
                         socketIcon:SetScript("OnEnter", function(self)
                             GameTooltip:SetOwner(self, "ANCHOR_BOTTOMRIGHT")
                             GameTooltip:SetText(L["characterFrame.socket.displayMaxSockets.message"])
@@ -469,8 +476,8 @@ function IIOCharacterFrameItemInfoOverlayMixin:SetItemData(itemLevel, itemLink, 
                                 end
 
                                 IIOTooltip:Show()
-
                             end
+
                             GameTooltip:Show()
                         end)
 
@@ -497,22 +504,43 @@ function IIOCharacterFrameItemInfoOverlayMixin:SetItemData(itemLevel, itemLink, 
 
     self:Show()
     self:UpdateLines()
+    -- lnui 记录渲染状态: 同一链接的栏位在事件风暴中被反复刷新时直接跳过
+    -- 物品数据未载入时不记录, 避免留下不完整内容导致后续刷新被跳过
+    if C_Item.GetItemInfo(itemLink) then
+        self.renderedLink = itemLink
+        self.renderedVersion = renderVersion
+    else
+        self.renderedLink = nil
+        self.renderedVersion = nil
+    end
 end
 
 function IIOCharacterFrameItemInfoOverlayMixin:SetItemFromLocation(itemLocation)
     self.itemLocation = itemLocation
     self.itemLink = nil
+    self.unit = nil
 
     if itemLocation and itemLocation:IsValid() then
         local itemLink = C_Item.GetItemLink(itemLocation)
+        -- lnui 性能优化: 同一栏位同一链接且外观未变时跳过全量重算
+        if itemLink and self:IsShown() and self.renderedLink == itemLink and self.renderedVersion == renderVersion then
+            return
+        end
 
+        local bagAndSlot = itemLocation:IsBagAndSlot()
+        local equipmentSlot = itemLocation:IsEquipmentSlot()
         local tooltipInfo
-        if itemLocation:IsBagAndSlot() then
-            tooltipInfo = C_TooltipInfo.GetBagItem(itemLocation:GetBagAndSlot())
-        elseif itemLocation:IsEquipmentSlot() then
-            tooltipInfo = C_TooltipInfo.GetInventoryItem("player", itemLocation:GetEquipmentSlot())
+
+        if bagAndSlot then
+            tooltipInfo = Utils.GetTooltipInfo(itemLink, function()
+                return C_TooltipInfo.GetBagItem(itemLocation:GetBagAndSlot())
+            end)
+        elseif equipmentSlot then
+            tooltipInfo = Utils.GetTooltipInfo(itemLink, function()
+                return C_TooltipInfo.GetInventoryItem("player", itemLocation:GetEquipmentSlot())
+            end)
         else
-            tooltipInfo = C_TooltipInfo.GetHyperlink(itemLink)
+            tooltipInfo = Utils.GetTooltipInfo(itemLink)
         end
 
         local itemLevel, _, pvpItemLevel = Utils.GetItemLevelFromTooltipInfo(tooltipInfo)
@@ -522,6 +550,7 @@ function IIOCharacterFrameItemInfoOverlayMixin:SetItemFromLocation(itemLocation)
         end
 
         self:SetItemData(itemLevel, itemLink, tooltipInfo, pvpItemLevel)
+        Module:RefreshOnItemLoad(self, itemLink)
 
         return itemLevel, itemLink, tooltipInfo
     else
@@ -530,12 +559,17 @@ function IIOCharacterFrameItemInfoOverlayMixin:SetItemFromLocation(itemLocation)
 end
 
 function IIOCharacterFrameItemInfoOverlayMixin:SetItemFromLink(itemLink)
+
     if itemLink then
         self.itemLocation = nil
         self.itemLink = itemLink
+        self.unit = nil
+        -- lnui 性能优化: 同链接且外观未变时跳过
+        if self:IsShown() and self.renderedLink == itemLink and self.renderedVersion == renderVersion then
+            return
+        end
 
-        local tooltipInfo = C_TooltipInfo.GetHyperlink(itemLink)
-
+        local tooltipInfo = Utils.GetTooltipInfo(itemLink)
         local itemLevel, _, pvpItemLevel = Utils.GetItemLevelFromTooltipInfo(tooltipInfo)
 
         if not itemLevel then
@@ -543,6 +577,7 @@ function IIOCharacterFrameItemInfoOverlayMixin:SetItemFromLink(itemLink)
         end
 
         self:SetItemData(itemLevel, itemLink, tooltipInfo, pvpItemLevel)
+        Module:RefreshOnItemLoad(self, itemLink)
 
         return itemLevel, itemLink, tooltipInfo
     else
@@ -551,10 +586,21 @@ function IIOCharacterFrameItemInfoOverlayMixin:SetItemFromLink(itemLink)
 end
 
 function IIOCharacterFrameItemInfoOverlayMixin:SetItemFromUnitInventory(unit, slotID)
+    self.itemLocation = nil
+    self.itemLink = nil
+    self.unit = unit
+    self.slot = slotID
     local itemLink = GetInventoryItemLink(unit, slotID)
 
     if itemLink then
-        local tooltipInfo = C_TooltipInfo.GetInventoryItem(unit, slotID)
+        -- lnui 性能优化: 同链接且外观未变时跳过
+        if self:IsShown() and self.renderedLink == itemLink and self.renderedVersion == renderVersion then
+            return
+        end
+
+        local tooltipInfo = Utils.GetTooltipInfo(itemLink, function()
+            return C_TooltipInfo.GetInventoryItem(unit, slotID)
+        end)
 
         local itemLevel, _, pvpItemLevel = Utils.GetItemLevelFromTooltipInfo(tooltipInfo)
 
@@ -563,6 +609,7 @@ function IIOCharacterFrameItemInfoOverlayMixin:SetItemFromUnitInventory(unit, sl
         end
 
         self:SetItemData(itemLevel, itemLink, tooltipInfo, pvpItemLevel)
+        Module:RefreshOnItemLoad(self, itemLink)
 
         return itemLevel, itemLink, tooltipInfo
     else
@@ -571,10 +618,13 @@ function IIOCharacterFrameItemInfoOverlayMixin:SetItemFromUnitInventory(unit, sl
 end
 
 function IIOCharacterFrameItemInfoOverlayMixin:UpdateDurability()
+
     if self.itemLocation and self.itemLocation:IsEquipmentSlot() then
         local current, maximum = GetInventoryItemDurability(self.itemLocation:GetEquipmentSlot())
+
         if current and maximum then
             local percent = current / maximum * 100
+
             if percent > 50 then
                 self.Durability:SetText(format("|cff00ff00%d%%|r", current / maximum * 100))
             elseif percent > 20 then
@@ -591,14 +641,23 @@ end
 function IIOCharacterFrameItemInfoOverlayMixin:Clear()
     self.itemLocation = nil
     self.itemLink = nil
+    self.unit = nil
+    self.loadingLink = nil
+    self.currentItemLink = nil
+    -- lnui 清空后浮层内容已丢弃, 渲染记录同步失效
+    self.renderedLink = nil
+    self.renderedVersion = nil
     self:Hide()
 end
 
 function IIOCharacterFrameItemInfoOverlayMixin:Refresh()
+
     if self.itemLocation then
         self:SetItemFromLocation(self.itemLocation)
     elseif self.itemLink then
         self:SetItemFromLink(self.itemLink)
+    elseif self.unit and self.slot then
+        self:SetItemFromUnitInventory(self.unit, self.slot)
     else
         self:Hide()
     end
@@ -628,17 +687,16 @@ end
 
 function Module:CreateItemInfoOverlay(frame, slot)
     frame.ItemInfoOverlay = CreateFrame("Frame", nil, frame, "IIOCharacterFrameItemInfoOverlayTemplate")
-
     local overlay = frame.ItemInfoOverlay
-
     tinsert(itemInfoOverlayPool, overlay)
 
     if slot then
         overlay.slot = slot
         overlay.side = EQUIPMENT_SLOTS[slot].side
         overlay.offsetY = EQUIPMENT_SLOTS[slot].offsetY
+        overlay.renderedLink = nil
+        overlay.renderedVersion = nil
         overlay:SetAllPoints(frame)
-
         overlay:SetSide(EQUIPMENT_SLOTS[slot].side == "LEFT")
         overlay:UpdateAppearance()
     end
@@ -646,7 +704,38 @@ function Module:CreateItemInfoOverlay(frame, slot)
     return overlay
 end
 
+-- 物品数据未缓存时(如刚观察到的玩家), 请求加载并在加载完成后刷新一次
+function Module:RefreshOnItemLoad(overlay, itemLink)
+
+    if not itemLink or C_Item.GetItemInfo(itemLink) then
+        return
+    end
+
+    local itemID = C_Item.GetItemIDForItemInfo(itemLink)
+
+    if not itemID or itemID <= 0 or overlay.loadingLink == itemLink then
+        return
+    end
+
+    overlay.loadingLink = itemLink
+    C_Item.RequestLoadItemDataByID(itemID)
+    local item = Item:CreateFromItemLink(itemLink)
+    item:ContinueOnItemLoad(function()
+
+        if overlay.loadingLink ~= itemLink then
+            return
+        end
+
+        overlay.loadingLink = nil
+
+        if C_Item.GetItemInfo(itemLink) then
+            overlay:Refresh()
+        end
+    end)
+end
+
 local function GetItemInfoOverlayFromSlotID(slotID, isInspect)
+
     if slotID and EQUIPMENT_SLOTS[slotID] then
         if isInspect then
             if InspectFrame then
@@ -659,14 +748,20 @@ local function GetItemInfoOverlayFromSlotID(slotID, isInspect)
 end
 
 function Module:UpdateAllAppearance()
+    renderVersion = renderVersion + 1
     Utils.InvalidateItemCaches()    -- 颜色设置变化后, 使装等文本缓存失效
+
     for _, overlay in ipairs(itemInfoOverlayPool) do
         overlay:UpdateAppearance()
     end
 end
 
 function Module:UpdateAllInspectSlot ()
+
     if InspectFrame and InspectFrame.unit then
+        -- lnui 全量刷新前递增渲染版本, 保证同链接也会重新计算 (PvP装等/宝石等会随场景变化)
+        renderVersion = renderVersion + 1
+
         for slotID, _ in pairs(EQUIPMENT_SLOTS) do
             GetItemInfoOverlayFromSlotID(slotID, true):SetItemFromUnitInventory(InspectFrame.unit, slotID)
         end
@@ -674,21 +769,25 @@ function Module:UpdateAllInspectSlot ()
 end
 
 function Module:UpdateAllCharacterSlot()
+
     for slotID, _ in pairs(EQUIPMENT_SLOTS) do
         GetItemInfoOverlayFromSlotID(slotID):SetItemFromLocation(ItemLocation:CreateFromEquipmentSlot(slotID))
     end
 end
 
 function Module:UpdateAllCharacterSlotDurability()
+
     for slotID, _ in pairs(EQUIPMENT_SLOTS) do
         GetItemInfoOverlayFromSlotID(slotID):UpdateDurability()
     end
 end
 
 function Module:UpdateItemLocation(itemLocation)
+
     if itemLocation and itemLocation:IsValid() and itemLocation:IsEquipmentSlot() then
         local slotID = itemLocation:GetEquipmentSlot()
         local overlay = GetItemInfoOverlayFromSlotID(slotID)
+
         if overlay then
             overlay:SetItemFromLocation(itemLocation)
         end
@@ -696,96 +795,76 @@ function Module:UpdateItemLocation(itemLocation)
 end
 
 -- 暴雪函数安全钩子
-
 hooksecurefunc(CharacterFrame, "Show", function(self)
     Module:UpdateAllCharacterSlot()
     Module:UpdateAllCharacterSlotDurability()
 end)
 
 -- 事件处理
-
 local isLoaded = false
 
 function Module:AfterLogin()
+
     for slotID, _ in pairs(EQUIPMENT_SLOTS) do
         Module:CreateItemInfoOverlay(_G[CHARACTER_PREFIX..EQUIPMENT_SLOTS[slotID].name..SLOT_SUFFIX], slotID)
     end
+
     isLoaded = true
 end
 
 function Module:ADDON_LOADED(AddOnName)
+
     if AddOnName == "Blizzard_InspectUI" then
         -- 观察界面载入
         for slotID, _ in pairs(EQUIPMENT_SLOTS) do
             local overlay = Module:CreateItemInfoOverlay(_G[INSPECT_PREFIX..EQUIPMENT_SLOTS[slotID].name..SLOT_SUFFIX], slotID)
+
             function overlay:GetUnit()
                 return InspectFrame.unit
             end
         end
 
         InspectModelFrame.ItemLevelOverlay = InspectModelFrame:CreateFontString(nil, "OVERLAY", "GameTooltipText")
-
         InspectModelFrame.ItemLevelOverlay:SetFont(Module:GetConfig(CONFIG_ITEM_LEVEL_FONT), Module:GetConfig(CONFIG_ITEM_LEVEL_FONT_SIZE), "OUTLINE")
         InspectModelFrame.ItemLevelOverlay:SetShadowOffset(1, -1)
-
         InspectModelFrame.ItemLevelOverlay:SetPoint("BOTTOM", InspectModelFrame, "BOTTOM", 0, 20)
+        Utils.HookInspectPaperDollUpdate(function ()
 
-        -- InspectPaperDollFrame_UpdateButtons 在 12.x 已被移除, 改为挂钩装备栏按钮的刷新
-        local function RefreshInspectOverlay()
-            if not (InspectFrame and InspectFrame.unit) then
+            if not InspectFrame.unit then
                 return
             end
-            local itemLevel = C_PaperDollInfo.GetInspectItemLevel(InspectFrame.unit)
-            if itemLevel and itemLevel > 0 then
-                InspectModelFrame.ItemLevelOverlay:SetText(STAT_AVERAGE_ITEM_LEVEL..": "..itemLevel)
-            else
-                InspectModelFrame.ItemLevelOverlay:SetText("")
-            end
+
+            InspectModelFrame.ItemLevelOverlay:SetText(STAT_AVERAGE_ITEM_LEVEL..": "..C_PaperDollInfo.GetInspectItemLevel(InspectFrame.unit))
             Module:UpdateAllInspectSlot()
-        end
-
-        -- 18个栏位会逐个触发刷新, 合并为一次延迟刷新
-        local inspectRefreshTimer
-        local function ScheduleInspectRefresh()
-            if inspectRefreshTimer then
-                return
-            end
-            inspectRefreshTimer = C_Timer.NewTimer(0.05, function()
-                inspectRefreshTimer = nil
-                if InspectFrame and InspectFrame:IsShown() then
-                    RefreshInspectOverlay()
-                end
-            end)
-        end
-
-        if type(_G.InspectPaperDollItemSlotButton_Update) == "function" then
-            hooksecurefunc("InspectPaperDollItemSlotButton_Update", ScheduleInspectRefresh)
-        elseif type(_G.InspectPaperDollFrame_UpdateButtons) == "function" then
-            hooksecurefunc("InspectPaperDollFrame_UpdateButtons", ScheduleInspectRefresh)
-        end
-
-        -- 打开观察界面时立即刷新, 并延后补刷一次(观察数据可能延迟到达)
-        InspectFrame:HookScript("OnShow", function()
-            RefreshInspectOverlay()
-            C_Timer.After(0.2, function()
-                if InspectFrame:IsShown() then
-                    RefreshInspectOverlay()
-                end
-            end)
         end)
     end
 end
-Module:RegisterEvent("ADDON_LOADED")
 
+Module:RegisterEvent("ADDON_LOADED")
 -- 短时间内连续触发的事件(换装/物品栏/插槽)合并为一次延迟刷新,
 -- 避免每次事件都同步全量计算18个栏位造成卡顿
 local characterUpdateTimer
+-- lnui 最小刷新间隔: 物品数据陆续载入会连续触发事件, 每次事件都同步重算18个栏位会造成连续卡顿
+local lastCharacterSlotUpdate = 0
+local CHARACTER_SLOT_MIN_INTERVAL = 0.2
+
 local function ScheduleCharacterSlotUpdate()
+
     if characterUpdateTimer then
         return
     end
-    characterUpdateTimer = C_Timer.NewTimer(0.05, function()
+
+    local delay = 0.05
+    local elapsed = GetTime() - lastCharacterSlotUpdate
+
+    if elapsed < CHARACTER_SLOT_MIN_INTERVAL then
+        delay = CHARACTER_SLOT_MIN_INTERVAL - elapsed
+    end
+
+    characterUpdateTimer = C_Timer.NewTimer(delay, function()
         characterUpdateTimer = nil
+        lastCharacterSlotUpdate = GetTime()
+
         if isLoaded and CharacterFrame:IsShown() then
             Module:UpdateAllCharacterSlot()
         end
@@ -794,28 +873,44 @@ end
 
 -- 插槽更新: 更新所有栏位
 function Module:SOCKET_INFO_UPDATE()
+    -- lnui 插槽/附魔变化会让栏位内容真正改变, 递增渲染版本使"同链接跳过"失效
+    renderVersion = renderVersion + 1
     ScheduleCharacterSlotUpdate()
 end
-Module:RegisterEvent("SOCKET_INFO_UPDATE")
 
+Module:RegisterEvent("SOCKET_INFO_UPDATE")
 -- 耐久度更新
 function Module:UPDATE_INVENTORY_DURABILITY()
+
     if isLoaded and CharacterFrame:IsShown() then
         self:UpdateAllCharacterSlotDurability()
     end
 end
-Module:RegisterEvent("UPDATE_INVENTORY_DURABILITY")
 
+Module:RegisterEvent("UPDATE_INVENTORY_DURABILITY")
 -- 装备变更: 更新所有栏位
 function Module:PLAYER_EQUIPMENT_CHANGED()
+    renderVersion = renderVersion + 1
     ScheduleCharacterSlotUpdate()
 end
-Module:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
 
+Module:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
 -- 玩家物品栏更新: 更新所有栏位
+-- lnui 该事件在物品数据陆续载入时会连续触发, 这里不递增渲染版本,
+-- 靠"同链接跳过" + 最小刷新间隔把重复计算挡掉 (PvP装等等场景性变化由 PLAYER_ENTERING_WORLD 处理)
 function Module:UNIT_INVENTORY_CHANGED(unit)
+
     if unit == "player" then
         ScheduleCharacterSlotUpdate()
     end
 end
+
 Module:RegisterEvent("UNIT_INVENTORY_CHANGED")
+
+function Module:PLAYER_ENTERING_WORLD()
+    renderVersion = renderVersion + 1
+    Utils.InvalidateItemCaches()
+    ScheduleCharacterSlotUpdate()
+end
+
+Module:RegisterEvent("PLAYER_ENTERING_WORLD")

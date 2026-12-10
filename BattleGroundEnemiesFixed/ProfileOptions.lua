@@ -1,50 +1,8 @@
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 local _, Data = ...
-
 local BattleGroundEnemies = BattleGroundEnemies
 local addonLocale = Data.L
 local UnitClass = UnitClass
 local strlenutf8 = _G.strlenutf8
-
-
 local L = {
 	choose = "Existing Profiles",
 	choose_desc = "You can either create a new profile by entering a name in the editbox, or choose one of the already existing profiles.",
@@ -68,8 +26,8 @@ local L = {
 	reset_sub = "Reset the current profile to the default",
 	transfer_desc = "Import a profile or export your current one.",
 }
-
 local LOCALE = GetLocale()
+
 if LOCALE == "deDE" then
 	L["choose"] = "Vorhandene Profile"
 	L["choose_desc"] = "Du kannst ein neues Profil erstellen, indem du einen neuen Namen in der Eingabebox 'Neu' eingibst, oder wähle eines der vorhandenen Profile aus."
@@ -270,11 +228,10 @@ elseif LOCALE == "ptBR" then
 	L["transfer_desc"] = "Importe um perfil ou exporte o atual."
 end
 
-
-
 local function getProfileList(db, commonProfiles, excludeCurrent)
   local profiles = {}
   local currentProfile = db:GetCurrentProfile()
+
   for _, name in ipairs(db:GetProfiles()) do
     if not excludeCurrent or name ~= currentProfile then
       profiles[name] = name
@@ -348,6 +305,7 @@ local options = {
     name = function(info)
       return L["current"] .. " " .. NORMAL_FONT_COLOR_CODE .. info.handler:GetCurrentProfile() .. FONT_COLOR_CODE_CLOSE
     end,
+
     width = "default",
   },
   choosedesc = {
@@ -365,11 +323,14 @@ local options = {
     usage = L["name_too_long"],
     validate = function(_, text)
       local length = strlenutf8(text)
+
       if length > 50 or length == 0 or text:find("^ +$") then
         return false
       end
+
       return true
     end,
+
     width = 2,
   },
   choose = {
@@ -437,6 +398,7 @@ local options = {
         func = function()
           BattleGroundEnemies:ImportExportFrameSetupForMode("Import")
         end,
+
         order = 1,
       },
       ExportButton = {
@@ -446,6 +408,7 @@ local options = {
         func = function()
           return BattleGroundEnemies:ExportButtonPressed()
         end,
+
         order = 2,
       },
     },
@@ -459,6 +422,7 @@ function Data.CreateProfileOptions(db)
     [db.keys.realm] = db.keys.realm,
     [db.keys.class] = UnitClass("player"),
   }
+
   return {
     type = "group",
     name = L["profiles"],

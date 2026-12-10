@@ -1,11 +1,9 @@
 local LSM = LibStub and LibStub('LibSharedMedia-3.0', true)
 if(not LSM) then return end
-
 LSM:Register("font", "(EN) 2002", [[Fonts\2002B.TTF]], 255)
 LSM:Register("font", "(EN) Skurri", [[Fonts\SKURRI_CYR.TTF]], 255)
 LSM:Register("font", "(EN) MoK", [[Fonts\K_Pagetext.TTF]], 255)
 LSM:Register("font", "(EN) Morpheus", [[Fonts\MORPHEUS_CYR.TTF]], 255)
-
 LSM:Register("statusbar", "Aluminium",			[[Interface\Addons\!!!163UI!!!\Textures\statusbar\Aluminium]])
 LSM:Register("statusbar", "Armory",				[[Interface\Addons\!!!163UI!!!\Textures\statusbar\Armory]])
 LSM:Register("statusbar", "BantoBar",			[[Interface\Addons\!!!163UI!!!\Textures\statusbar\BantoBar]])

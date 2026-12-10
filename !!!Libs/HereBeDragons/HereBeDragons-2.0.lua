@@ -1,42 +1,31 @@
 local MAJOR, MINOR = "HereBeDragons-2.0", 33
 assert(LibStub, MAJOR .. " requires LibStub")
-
 local HereBeDragons, oldversion = LibStub:NewLibrary(MAJOR, MINOR)
 if not HereBeDragons then return end
-
 local CBH = LibStub("CallbackHandler-1.0")
-
 HereBeDragons.eventFrame       = HereBeDragons.eventFrame or CreateFrame("Frame")
-
 HereBeDragons.mapData          = HereBeDragons.mapData or {}
 HereBeDragons.worldMapData     = HereBeDragons.worldMapData or {}
 HereBeDragons.transforms       = HereBeDragons.transforms or {}
 HereBeDragons.instanceZones    = HereBeDragons.instanceZones or {}
 HereBeDragons.callbacks        = HereBeDragons.callbacks or CBH:New(HereBeDragons, nil, nil, false)
-
 local WoWClassic = (WOW_PROJECT_ID == WOW_PROJECT_CLASSIC)
 local WoWBC = (WOW_PROJECT_ID == WOW_PROJECT_BURNING_CRUSADE_CLASSIC)
 local WoWWrath = (WOW_PROJECT_ID == WOW_PROJECT_WRATH_CLASSIC)
 local WoWCata = (WOW_PROJECT_ID == WOW_PROJECT_CATACLYSM_CLASSIC)
 local WoWMists = (WOW_PROJECT_ID == WOW_PROJECT_MISTS_CLASSIC)
-
 local COSMIC_MAP_ID = 946
 local WORLD_MAP_ID = 947
-
 local PI2 = math.pi * 2
 local atan2 = math.atan2
 local pairs, ipairs = pairs, ipairs
-
 local UnitPosition = UnitPosition
 local C_Map = C_Map
-
 local mapData          = HereBeDragons.mapData
 local worldMapData     = HereBeDragons.worldMapData
 local transforms       = HereBeDragons.transforms
 local instanceZones    = HereBeDragons.instanceZones
-
 local currentPlayerUIMapID, currentPlayerUIMapType
-
 local instanceIDOverrides = {
     [1152] = 1116,
     [1330] = 1116,
@@ -66,12 +55,10 @@ local instanceIDOverrides = {
     [2274] = 1,
     [2275] = 870,
 }
-
 local dynamicInstanceIDOverrides = {}
 instanceIDOverrides = setmetatable(instanceIDOverrides, { __index = dynamicInstanceIDOverrides })
 
 local function overrideInstance(instance) return instanceIDOverrides[instance] or instance end
-
 HereBeDragons.___DIIDO = dynamicInstanceIDOverrides
 
 if not oldversion or oldversion < 32 then
@@ -83,6 +70,7 @@ if not oldversion or oldversion < 32 then
     end
 
     local transformData
+
     if WoWClassic then
         transformData = {}
     elseif WoWBC or WoWWrath or WoWCata then
@@ -110,16 +98,20 @@ if not oldversion or oldversion < 32 then
     end
 
     local function processTransforms()
+
         for _, transform in pairs(transformData) do
             local instanceID, newInstanceID, minY, maxY, minX, maxX, offsetY, offsetX = unpack(transform)
+
             if not transforms[instanceID] then
                 transforms[instanceID] = {}
             end
+
             table.insert(transforms[instanceID], { newInstanceID = newInstanceID, minY = minY, maxY = maxY, minX = minX, maxX = maxX, offsetY = offsetY, offsetX = offsetX })
         end
     end
 
     local function applyMapTransforms(instanceID, left, right, top, bottom)
+
         if transforms[instanceID] then
             for _, data in ipairs(transforms[instanceID]) do
                 if left <= data.maxX and right >= data.minX and top <= data.maxY and bottom >= data.minY then
@@ -132,10 +124,12 @@ if not oldversion or oldversion < 32 then
                 end
             end
         end
+
         return instanceID, left, right, top, bottom
     end
 
     local vector00, vector05 = CreateVector2D(0, 0), CreateVector2D(0.5, 0.5)
+
     local function processMap(id, data, parent)
         if not id or mapData[id] then return end
 
@@ -152,10 +146,12 @@ if not oldversion or oldversion < 32 then
 
         local instance, center = C_Map.GetWorldPosFromMapPos(id, vector05)
         local width, height
+
         if C_Map.GetMapWorldSize then
             width, height = C_Map.GetMapWorldSize(id)
         else
             local _, topleft = C_Map.GetWorldPosFromMapPos(id, vector00)
+
             if center and topleft then
                 local top, left = topleft:GetXY()
                 local bottom, right = center:GetXY()
@@ -163,13 +159,13 @@ if not oldversion or oldversion < 32 then
                 height = (top - bottom) * 2
             end
         end
+
         if center and width and height then
            local top, left = center:GetXY()
            top = top + (height / 2)
            local bottom = top - height
            left = left + (width / 2)
            local right = left - width
-
             instance, left, right, top, bottom = applyMapTransforms(instance, left, right, top, bottom)
             mapData[id] = {left - right, top - bottom, left, top, instance = instance, name = data.name, mapType = data.mapType, parent = parent }
         else
@@ -178,14 +174,18 @@ if not oldversion or oldversion < 32 then
 
         if data.mapType == Enum.UIMapType.Zone and mapData[parent] and mapData[parent].mapType == Enum.UIMapType.Continent and instance >= 0 and mapData[parent].instance >= 0 and instance ~= mapData[parent].instance then
             local minX, maxX, minY, maxY = C_Map.GetMapRectOnMap(id, parent)
+
             if minX and maxX and minY and maxY and maxX > 0 and maxY > 0 then
                 mapData[id].rectOnParent = { minX = minX, maxX = maxX, minY = minY, maxY = maxY, parentInstance = mapData[parent].instance }
+
                 if not instanceZones[instance] then
                     instanceZones[instance] = {}
                 end
+
                 if not instanceZones[instance][mapData[parent].instance] then
                     instanceZones[instance][mapData[parent].instance] = {}
                 end
+
                 table.insert(instanceZones[instance][mapData[parent].instance], id)
             end
         end
@@ -193,19 +193,23 @@ if not oldversion or oldversion < 32 then
 
     local function processMapChildrenRecursive(parent)
         local children = C_Map.GetMapChildrenInfo(parent)
+
         if children and #children > 0 then
             for i = 1, #children do
                 local id = children[i].mapID
+
                 if id and not mapData[id] then
                     processMap(id, children[i], parent)
                     processMapChildrenRecursive(id)
-
                     local groupID = C_Map.GetMapGroupID(id)
+
                     if groupID then
                         local groupMembers = C_Map.GetMapGroupMembersInfo(groupID)
+
                         if groupMembers then
                             for k = 1, #groupMembers do
                                 local memberId = groupMembers[k].mapID
+
                                 if memberId and not mapData[memberId] then
                                     processMap(memberId, nil, parent)
                                     processMapChildrenRecursive(memberId)
@@ -220,6 +224,7 @@ if not oldversion or oldversion < 32 then
 
     local function fixupZones()
         local cosmic = C_Map.GetMapInfo(COSMIC_MAP_ID)
+
         if cosmic then
             mapData[COSMIC_MAP_ID] = {0, 0, 0, 0}
             mapData[COSMIC_MAP_ID].instance = -1
@@ -275,6 +280,7 @@ if not oldversion or oldversion < 32 then
         for i = 1, 3000 do
             if not mapData[i] then
                 local mapInfo = C_Map.GetMapInfo(i)
+
                 if mapInfo and mapInfo.name then
                     processMap(i, mapInfo, nil)
                 end
@@ -286,6 +292,7 @@ if not oldversion or oldversion < 32 then
 end
 
 local function applyCoordinateTransforms(x, y, instanceID)
+
     if transforms[instanceID] then
         for _, transformData in ipairs(transforms[instanceID]) do
             if transformData.minX <= x and transformData.maxX >= x and transformData.minY <= y and transformData.maxY >= y then
@@ -296,15 +303,18 @@ local function applyCoordinateTransforms(x, y, instanceID)
             end
         end
     end
+
     return x, y, overrideInstance(instanceID)
 end
 
 local StartUpdateTimer
+
 local function UpdateCurrentPosition(instanceCheck)
     local uiMapID = C_Map.GetBestMapForUnit("player")
 
     if instanceCheck then
         local _x, _y, instance = HereBeDragons:GetPlayerWorldPosition()
+
         if instance and instance ~= -1 and mapData[uiMapID] and mapData[uiMapID].instance ~= instance and uiMapID ~= -1 and not instanceIDOverrides[instance] and not instanceIDOverrides[mapData[uiMapID].instance] then
             dynamicInstanceIDOverrides[instance] = mapData[uiMapID].instance
         end
@@ -312,7 +322,6 @@ local function UpdateCurrentPosition(instanceCheck)
 
     if uiMapID ~= currentPlayerUIMapID then
         currentPlayerUIMapID, currentPlayerUIMapType = uiMapID, mapData[uiMapID] and mapData[uiMapID].mapType or 0
-
         HereBeDragons.callbacks:Fire("PlayerZoneChanged", currentPlayerUIMapID, currentPlayerUIMapType)
     end
 
@@ -322,30 +331,31 @@ local function UpdateCurrentPosition(instanceCheck)
 end
 
 HereBeDragons.UpdateCurrentPosition = UpdateCurrentPosition
+
 local function UpdateTimerCallback()
     HereBeDragons.updateTimerActive = nil
-
     HereBeDragons.UpdateCurrentPosition()
 end
 
 function StartUpdateTimer()
+
     if not HereBeDragons.updateTimerActive then
         HereBeDragons.updateTimerActive = true
-
         C_Timer.After(1, UpdateTimerCallback)
     end
 end
 
 local function OnEvent(frame, event, ...)
     local instanceCheck = false
+
     if event == "ZONE_CHANGED_NEW_AREA" then
         instanceCheck = true
     elseif event == "PLAYER_ENTERING_WORLD" then
         local initial, reload = ...
         instanceCheck = (initial or reload)
     end
-    UpdateCurrentPosition(instanceCheck)
 
+    UpdateCurrentPosition(instanceCheck)
     StartUpdateTimer()
 end
 
@@ -370,9 +380,11 @@ end
 
 function HereBeDragons:GetAllMapIDs()
     local t = {}
+
     for id in pairs(mapData) do
         table.insert(t, id)
     end
+
     return t
 end
 
@@ -380,7 +392,6 @@ function HereBeDragons:GetWorldCoordinatesFromZone(x, y, zone)
     local data = mapData[zone]
     if not data or data[1] == 0 or data[2] == 0 then return nil, nil, nil end
     if not x or not y then return nil, nil, nil end
-
     local width, height, left, top = data[1], data[2], data[3], data[4]
     x, y = left - width * x, top - height * y
 
@@ -391,7 +402,6 @@ function HereBeDragons:GetWorldCoordinatesFromAzerothWorldMap(x, y, instance)
     local data = worldMapData[instance]
     if not data or data[1] == 0 or data[2] == 0 then return nil, nil, nil end
     if not x or not y then return nil, nil, nil end
-
     local width, height, left, top = data[1], data[2], data[3], data[4]
     x, y = left - width * x, top - height * y
 
@@ -407,16 +417,20 @@ function HereBeDragons:GetZoneCoordinatesFromWorld(x, y, zone, allowOutOfBounds)
 end
 
 local function TranslateInstanceZone(self, zoneList, x, y)
+
     for _, id in pairs(zoneList) do
         local x1, y1 = self:GetZoneCoordinatesFromWorldInstance(x, y, mapData[id].instance, id)
+
         if x1 and y1 then
             x1, y1 = Lerp(mapData[id].rectOnParent.minX, mapData[id].rectOnParent.maxX, x1), Lerp(mapData[id].rectOnParent.minY, mapData[id].rectOnParent.maxY, y1)
+
             return self:GetWorldCoordinatesFromZone(x1, y1, mapData[id].parent)
         end
     end
 end
 
 function HereBeDragons:GetZoneCoordinatesFromWorldInstance(x, y, instance, zone, allowOutOfBounds)
+
     if zone == WORLD_MAP_ID then
         return self:GetAzerothWorldMapCoordinatesFromWorld(x, y, instance, allowOutOfBounds)
     end
@@ -424,12 +438,13 @@ function HereBeDragons:GetZoneCoordinatesFromWorldInstance(x, y, instance, zone,
     local data = mapData[zone]
     if not data or data[1] == 0 or data[2] == 0 then return nil, nil end
     if not x or not y then return nil, nil end
-
     local targetInstance = data.instance
+
     if targetInstance ~= instance then
         if instanceZones[instance] and instanceZones[instance][targetInstance] then
             x, y, instance = TranslateInstanceZone(self, instanceZones[instance][targetInstance], x, y)
         end
+
         if targetInstance ~= instance then
             return nil, nil
         end
@@ -437,13 +452,13 @@ function HereBeDragons:GetZoneCoordinatesFromWorldInstance(x, y, instance, zone,
 
     local width, height, left, top = data[1], data[2], data[3], data[4]
     x, y = (left - x) / width, (top - y) / height
-
     if not allowOutOfBounds and (x < 0 or x > 1 or y < 0 or y > 1) then return nil, nil end
 
     return x, y
 end
 
 function HereBeDragons:GetAzerothWorldMapCoordinatesFromWorld(x, y, instance, allowOutOfBounds)
+
     if not worldMapData[instance] and instanceZones[instance] then
         for k, zoneList in pairs(instanceZones[instance]) do
             if worldMapData[k] then
@@ -456,10 +471,8 @@ function HereBeDragons:GetAzerothWorldMapCoordinatesFromWorld(x, y, instance, al
     local data = worldMapData[instance]
     if not data or data[1] == 0 or data[2] == 0 then return nil, nil end
     if not x or not y then return nil, nil end
-
     local width, height, left, top = data[1], data[2], data[3], data[4]
     x, y = (left - x) / width, (top - y) / height
-
     if not allowOutOfBounds and (x < 0 or x > 1 or y < 0 or y > 1) then return nil, nil end
 
     return x, y
@@ -472,9 +485,11 @@ local function TranslateAzerothWorldMapCoordinates(self, x, y, oZone, dZone, all
 
     if oZone == WORLD_MAP_ID then
         x, y = self:GetWorldCoordinatesFromAzerothWorldMap(x, y, instance)
+
         return self:GetZoneCoordinatesFromWorldInstance(x, y, instance, dZone, allowOutOfBounds)
     else
         x, y = self:GetWorldCoordinatesFromZone(x, y, oZone)
+
         return self:GetAzerothWorldMapCoordinatesFromWorld(x, y, instance, allowOutOfBounds)
     end
 end
@@ -489,7 +504,6 @@ function HereBeDragons:TranslateZoneCoordinates(x, y, oZone, dZone, allowOutOfBo
     local data = mapData[dZone]
     local data_origin = mapData[oZone]
     if not data or not data_origin then return nil, nil end
-
     local xCoord, yCoord, instance = self:GetWorldCoordinatesFromZone(x, y, oZone)
     if not xCoord then return nil, nil end
 
@@ -499,6 +513,7 @@ end
 function HereBeDragons:GetWorldDistance(instanceID, oX, oY, dX, dY)
     if not oX or not oY or not dX or not dY then return nil, nil, nil end
     local deltaX, deltaY = dX - oX, dY - oY
+
     return (deltaX * deltaX + deltaY * deltaY)^0.5, deltaX, deltaY
 end
 
@@ -506,10 +521,8 @@ function HereBeDragons:GetZoneDistance(oZone, oX, oY, dZone, dX, dY)
     local oInstance, dInstance
     oX, oY, oInstance = self:GetWorldCoordinatesFromZone(oX, oY, oZone)
     if not oX then return nil, nil, nil end
-
     dX, dY, dInstance = self:GetWorldCoordinatesFromZone(dX, dY, dZone)
     if not dX then return nil, nil, nil end
-
     if oInstance ~= dInstance then return nil, nil, nil end
 
     return self:GetWorldDistance(oInstance, oX, oY, dX, dY)
@@ -518,7 +531,6 @@ end
 function HereBeDragons:GetWorldVector(instanceID, oX, oY, dX, dY)
     local distance, deltaX, deltaY = self:GetWorldDistance(instanceID, oX, oY, dX, dY)
     if not distance then return nil, nil end
-
     local angle = atan2(-deltaX, deltaY)
 
     if angle > 0 then
@@ -552,11 +564,12 @@ function HereBeDragons:GetPlayerZonePosition(allowOutOfBounds)
     if not currentPlayerUIMapID then return nil, nil, nil, nil end
     local x, y, instanceID = self:GetPlayerWorldPosition()
     if not x or not y then return nil, nil, nil, nil end
-
     x, y = self:GetZoneCoordinatesFromWorldInstance(x, y, instanceID, currentPlayerUIMapID, allowOutOfBounds)
+
     if x and y then
         return x, y, currentPlayerUIMapID, currentPlayerUIMapType
     end
+
     return nil, nil, nil, nil
 end
 

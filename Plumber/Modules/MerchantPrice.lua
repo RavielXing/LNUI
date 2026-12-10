@@ -1,55 +1,53 @@
 local _, addon = ...
 local API = addon.API;
-
 local _G = _G;
-
 local MERCHANT_ITEMS_PER_PAGE = 10;
 local BUYBACK_ITEMS_PER_PAGE = 12;
 local MAX_MERCHANT_CURRENCIES = 6;
 local MerchantFrame = MerchantFrame;
 local MERCHANT_FRAME = "MerchantFrame";
-
 local PRICE_FRAME_OFFSET_X = 45;
-
 local GetMerchantNumItems = GetMerchantNumItems;
 local GetMerchantItemCostInfo = GetMerchantItemCostInfo;
 local GetMerchantItemCostItem = GetMerchantItemCostItem;
 local GetNumBuybackItems = GetNumBuybackItems;
 local GetBuybackItemInfo = GetBuybackItemInfo;
 local GetMoney = GetMoney;
-
 local ceil = math.ceil;
 local match = string.match;
 local tonumber = tonumber;
 local tsort = table.sort;
 local type = type;
-
 local IsItemContextToken = API.IsItemContextToken;
-
 local ShopUI;
 local Controller = CreateFrame("Frame");
 local TokenDisplay;
 local VendorItemPriceFrame = {};
-
 local GetMerchantItemPrice;
+
 if C_MerchantFrame.GetItemInfo then
 	local GetMerchantItemInfo = C_MerchantFrame.GetItemInfo;
+
 	function GetMerchantItemPrice(index)
 		local info = GetMerchantItemInfo(index);
+
 		if info then
 			return info.price, info.hasExtendedCost
 		end
 	end
 else
 	local GetMerchantItemInfo = GetMerchantItemInfo;
+
 	function GetMerchantItemPrice(index)
 		local _, price, hasExtendedCost;
 		_, _, price, _, _, _, _, hasExtendedCost = GetMerchantItemInfo(index);
+
 		return price, hasExtendedCost
 	end
 end
 
 local function HidePlumberWidgets()
+
 	for _, priceFrame in pairs(VendorItemPriceFrame) do
 		priceFrame:Hide();
 	end
@@ -65,7 +63,6 @@ local function HideBlizzardUITexture()
 	MerchantMoneyBgMiddle:SetTexture(nil);
 	MerchantMoneyBgRight:SetTexture(nil);
 	MerchantMoneyInset:Hide();
-
 	MerchantExtraCurrencyInset.Bg:SetTexture(nil);
 	MerchantExtraCurrencyInset.NineSlice:Hide();
 	MerchantExtraCurrencyBgLeft:SetTexture(nil);
@@ -76,7 +73,6 @@ end
 local InvisibleContainer = {};
 do
 	InvisibleContainer.objects = {
-
 		["MerchantMoneyInset"] = MERCHANT_FRAME,
 		["MerchantMoneyBg"] = MERCHANT_FRAME,
 		["MerchantExtraCurrencyInset"] = MERCHANT_FRAME,
@@ -105,11 +101,14 @@ do
 				if not _G["MerchantItem"..i] then
 					break
 				end
+
 				merchantMoney = _G["MerchantItem"..i.."MoneyFrame"];
 				merchantAltCurrency = _G["MerchantItem"..i.."AltCurrencyFrame"];
+
 				if merchantMoney then
 					merchantMoney:SetParent(self.f);
 				end
+
 				if merchantAltCurrency then
 					merchantAltCurrency:SetParent(self.f);
 				end
@@ -134,10 +133,12 @@ do
 			merchantButton = _G["MerchantItem"..i];
 			merchantMoney = _G["MerchantItem"..i.."MoneyFrame"];
 			merchantAltCurrency = _G["MerchantItem"..i.."AltCurrencyFrame"];
+
 			if merchantButton then
 				if merchantMoney then
 					merchantMoney:SetParent(merchantButton);
 				end
+
 				if merchantAltCurrency then
 					merchantAltCurrency:SetParent(merchantButton);
 				end
@@ -146,8 +147,10 @@ do
 	end
 
 	function InvisibleContainer:HideBlizzardMerchantTokens()
+
 		for i = 1, MAX_MERCHANT_CURRENCIES do
 			local tokenButton = _G["MerchantToken"..i];
+
 			if tokenButton then
 				tokenButton:Hide();
 			end
@@ -156,6 +159,7 @@ do
 end
 
 local function SortFunc_CurrencyType(a, b)
+
 	if a[1] ~= b[1] then
 		return a[1] < b[1]
 	end
@@ -169,6 +173,7 @@ end
 
 function Controller:OnUpdate(elapsed)
 	self.t = self.t + elapsed;
+
 	if self.t >= 0 then
 		self:SetScript("OnUpdate", nil);
 		self.t = nil;
@@ -177,9 +182,9 @@ function Controller:OnUpdate(elapsed)
 end
 
 function Controller:UpdateMoneyChange()
+
 	if self.playerCopper and self.moneyDirty then
 		self.moneyDirty = nil;
-
 		local newCopper = GetMoney();
 		local diff = newCopper - self.playerCopper;
 		self.playerCopper = newCopper;
@@ -188,10 +193,8 @@ end
 
 function Controller:UpdateShopUI()
 	if not ShopUI:IsVisible() then return end;
-
 	local merchantMode = ShopUI.selectedTab == 1;
 	local buybackMode = ShopUI.selectedTab == 2;
-
 	self.buybackMode = buybackMode;
 
 	if buybackMode then
@@ -203,10 +206,10 @@ function Controller:UpdateShopUI()
 			TokenDisplay:Hide();
 		end
 	end
-
 end
 
 function Controller:SetupTokenDisplay()
+
 	if not TokenDisplay then
 		TokenDisplay = addon.CreateTokenDisplay(ShopUI, "CoinBox");
 		TokenDisplay.numberFont = "NumberFontNormal";
@@ -218,24 +221,23 @@ end
 
 function Controller:UpdateMerchantInfo()
 	local itemsPerPage = self:GetMaxItemsPerPage();
+
 	if itemsPerPage ~= self.lastItemsPerPage then
 		self.lastItemsPerPage = itemsPerPage;
 		InvisibleContainer:HideObjects();
 	end
-	InvisibleContainer:HideBlizzardMerchantTokens();
 
+	InvisibleContainer:HideBlizzardMerchantTokens();
 	local name, texture, price, stackCount, numAvailable, isPurchasable, isUsable, extendedCost, currencyID, spellID;
 	local numCost;
 	local itemTexture, itemValue, itemLink;
 	local id, currencyType;
 	local priceFrame;
-
 	local itemFrame;
 	local anyGold;
 	local altCurreny;
 	local hasAnyContextToken = false;
 	local slotIndexList = {};
-
 	local playerMoney = GetMoney();
 	local itemIndex;
 
@@ -246,8 +248,10 @@ function Controller:UpdateMerchantInfo()
 	for buttonIndex = 1, itemsPerPage do
 		itemFrame = _G["MerchantItem"..buttonIndex];
 		priceFrame = VendorItemPriceFrame[buttonIndex];
+
 		if itemFrame and itemFrame.ItemButton then
 			itemIndex = itemFrame.ItemButton:GetID();
+
 			if itemFrame:IsShown() and itemFrame.ItemButton:IsShown() then
 				price, extendedCost = GetMerchantItemPrice(itemIndex);
 
@@ -272,10 +276,12 @@ function Controller:UpdateMerchantInfo()
 
 						if itemLink then
 							id = match(itemLink, "currency:(%d+)");
+
 							if id then
 								currencyType = 0;
 							else
 								id = match(itemLink, "item:(%d+)");
+
 								if id then
 									currencyType = 1;
 								end
@@ -289,7 +295,6 @@ function Controller:UpdateMerchantInfo()
 								end
 
 								if id and not altCurreny[id] then
-
 									altCurreny[id] = currencyType;
 
 									if (not hasAnyContextToken) and IsItemContextToken(id) then
@@ -308,7 +313,6 @@ function Controller:UpdateMerchantInfo()
 				end
 
 				slotIndexList[buttonIndex] = {itemIndex, numCost};
-
 				priceFrame:SetFrameOwner(itemFrame, "BOTTOMLEFT", PRICE_FRAME_OFFSET_X, 0, "MEDIUM");
 				priceFrame:SetMoneyAndAltCurrency(price, requiredCurrency, playerMoney);
 				priceFrame:Show();
@@ -325,9 +329,9 @@ function Controller:UpdateMerchantInfo()
 	end
 
 	local tokens = {};
+
 	if altCurreny then
 		TokenDisplay.MoneyFrame:SetSimplified(true);
-
 		local n = 0;
 
 		for _id, _currencyType in pairs(altCurreny) do
@@ -351,7 +355,6 @@ function Controller:UpdateBuybackInfo()
 	local _, buybackPrice;
 	local merchantButton;
 	local priceFrame;
-
 	local numItems = GetNumBuybackItems();
 
 	for i = 1, BUYBACK_ITEMS_PER_PAGE do
@@ -359,7 +362,6 @@ function Controller:UpdateBuybackInfo()
 
 		if i <= numItems then
 			_, _, buybackPrice = GetBuybackItemInfo(i);
-
 			merchantButton = _G["MerchantItem"..i];
 
 			if not priceFrame then
@@ -380,17 +382,20 @@ function Controller:UpdateBuybackInfo()
 	self:SetupTokenDisplay();
 	TokenDisplay:ShowMoneyFrame(true);
 	TokenDisplay.MoneyFrame:SetSimplified(false);
+
 	if not self.otherTabShown then
 		TokenDisplay:DisplayCurrencyOnFrame(nil, ShopUI, "BOTTOMRIGHT", -5, 6);
 	end
 end
 
 function Controller:RequestUpdate(delay)
+
 	if not self.t then
 		self.t = 0;
 	end
 
 	self.t = self.t -(delay or 0);
+
 	if self.t < -0.25 then
 		self.t = -0.25;
 	end
@@ -399,6 +404,7 @@ function Controller:RequestUpdate(delay)
 end
 
 function Controller:ListenEvents(state)
+
 	if state then
 		self:RegisterEvent("BAG_UPDATE");
 		self:RegisterEvent("CURRENCY_DISPLAY_UPDATE");
@@ -422,6 +428,7 @@ function Controller:OnHide()
 end
 
 function Controller:OnEvent(event, ...)
+
 	if event == "PLAYER_MONEY" then
 		self.moneyDirty = true;
 	end
@@ -434,13 +441,16 @@ function Controller:OnEvent(event, ...)
 end
 
 local function MerchantFrame_Update_Callback()
+
 	if Controller.isEnabled then
 		Controller:RequestUpdate();
 	end
 end
 
 local MerchantFrameOpenedOnce = false;
+
 local function PanelTemplates_SelectTab_Callback(tab)
+
 	if tab:GetParent() == MerchantFrame then
 		if tab:GetID() == 0 then
 			HidePlumberWidgets();
@@ -448,15 +458,18 @@ local function PanelTemplates_SelectTab_Callback(tab)
 
 		if not MerchantFrameOpenedOnce then
 			MerchantFrameOpenedOnce = true;
+
 			if MerchantFrameCoverTab then
 				local f = CreateFrame("Frame", nil, MerchantFrameCoverTab);
 				f:SetScript("OnShow", function()
 					Controller.otherTabShown = true;
 				end);
+
 				f:SetScript("OnHide", function()
 					Controller.otherTabShown = nil;
 					MerchantFrame_Update_Callback();
 				end);
+
 				if f:IsVisible() then
 					Controller.otherTabShown = true;
 				end
@@ -467,6 +480,7 @@ end
 
 local function GetConflictingAddOnName()
 	local addOnNames = {"Krowi_ExtendedVendorUI"};
+
 	for _, name in ipairs(addOnNames) do
 		if C_AddOns.IsAddOnLoaded(name) then
 			return name;
@@ -492,15 +506,12 @@ function Controller:EnableModule(state)
 				hooksecurefunc("MerchantFrame_Update", MerchantFrame_Update_Callback);
 
 				if C_AddOns.IsAddOnLoaded("Scrap") then
-
 					hooksecurefunc("PanelTemplates_SelectTab", PanelTemplates_SelectTab_Callback);
 				end
 			end
 
 			local noChangeItemPrice;
-
 			local conflictAddons = {
-
 			};
 
 			for _, name in ipairs(conflictAddons) do
@@ -511,11 +522,9 @@ function Controller:EnableModule(state)
 			end
 
 			InvisibleContainer:HideObjects(noChangeItemPrice);
-
 			self:SetScript("OnShow", self.OnShow);
 			self:SetScript("OnHide", self.OnHide);
 			self:SetScript("OnEvent", self.OnEvent);
-
 			self:Show();
 
 			if self:IsVisible() then
@@ -531,28 +540,26 @@ function Controller:EnableModule(state)
 		end
 	end
 end
-
 do
 	function Controller:GetShopPage()
 		return ShopUI.page or 1
 	end
 
 	function Controller:GetMaxItemsPerPage()
-
 		return _G.MERCHANT_ITEMS_PER_PAGE or MERCHANT_ITEMS_PER_PAGE;
 	end
 end
 
 function addon.GetMerchantPriceWarningForChangelog()
-	if DoesConflictingAddOnExist() then
 
+	if DoesConflictingAddOnExist() then
 		return "Merchant Price: This module is disabled if you have \"Krowi\'s Extended Vendor UI\" because it has similar functionality.";
 	end
 end
-
 do
 	local function GetModuleConflictWarning()
 		local name = GetConflictingAddOnName();
+
 		if name then
 			return string.format("|cffd4641c%s|r", addon.L["Module Disabled Due To Addon Conflict"]:format(name));
 		end
@@ -579,6 +586,5 @@ do
 			"Vendor",
 		},
 	};
-
 	addon.ControlCenter:AddModule(moduleData);
 end

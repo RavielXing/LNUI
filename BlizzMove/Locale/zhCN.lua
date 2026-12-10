@@ -1,8 +1,6 @@
 local name, _ = ...
-
 local L = LibStub("AceLocale-3.0"):NewLocale(name, "zhCN")
 if not L then return end
-
 L["Addon authors can enable support for their own custom frames by utilizing the BlizzMoveAPI functions"] = "插件作者可以通过调用 BlizzMoveAPI 函数来支持其自定义框架"
 L["All frames"] = "所有框架"
 L["ALT + %s to re-attach a child window."] = "ALT + %s 重新吸附子窗口。"
@@ -60,4 +58,3 @@ L["SHIFT + %s to reset the position."] = "SHIFT + %s 重置位置。"
 L["This addon makes the Blizzard windows movable."] = "此插件使 Blizzard 默认窗口可移动。"
 L["To temporarily move a window just %s the window and drag it to where you want it for the current game session."] = "要临时移动窗口，只需 %s 窗口并将其拖动到所需位置（仅本次游戏有效）。"
 L["Version:"] = "版本："
-

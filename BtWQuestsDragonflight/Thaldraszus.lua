@@ -21,7 +21,6 @@ local LEVEL_PREREQUISITES = {
         },
     },
 }
-
 Database:AddChain(Chain.ValdrakkenCityOfDragons, {
     name = BtWQuests_GetAchievementCriteriaNameDelayed(ACHIEVEMENT_ID_1, 1),
     questline = 1310,
@@ -85,7 +84,7 @@ Database:AddChain(Chain.ValdrakkenCityOfDragons, {
             },
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -120,7 +119,7 @@ Database:AddChain(Chain.ValdrakkenCityOfDragons, {
             },
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -128,7 +127,7 @@ Database:AddChain(Chain.ValdrakkenCityOfDragons, {
             id = 66159,
             x = 0,
             connections = {
-                1, 2, 
+                1, 2,
             },
         },
         {
@@ -136,14 +135,14 @@ Database:AddChain(Chain.ValdrakkenCityOfDragons, {
             id = 66163,
             x = -1,
             connections = {
-                2, 
+                2,
             },
         },
         {
             type = "quest",
             id = 66166,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -151,7 +150,7 @@ Database:AddChain(Chain.ValdrakkenCityOfDragons, {
             id = 66167,
             x = 0,
             connections = {
-                1, 2, 
+                1, 2,
             },
         },
         {
@@ -159,14 +158,14 @@ Database:AddChain(Chain.ValdrakkenCityOfDragons, {
             id = 66169,
             x = -1,
             connections = {
-                2, 3, 4, 
+                2, 3, 4,
             },
         },
         {
             type = "quest",
             id = 66246,
             connections = {
-                1, 2, 3, 
+                1, 2, 3,
             },
         },
         {
@@ -174,21 +173,21 @@ Database:AddChain(Chain.ValdrakkenCityOfDragons, {
             id = 66245,
             x = -2,
             connections = {
-                3, 
+                3,
             },
         },
         {
             type = "quest",
             id = 66247,
             connections = {
-                2, 
+                2,
             },
         },
         {
             type = "quest",
             id = 66248,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -196,7 +195,7 @@ Database:AddChain(Chain.ValdrakkenCityOfDragons, {
             id = 66249,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -204,7 +203,7 @@ Database:AddChain(Chain.ValdrakkenCityOfDragons, {
             id = 66250,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -212,7 +211,7 @@ Database:AddChain(Chain.ValdrakkenCityOfDragons, {
             id = 66251,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -263,7 +262,7 @@ Database:AddChain(Chain.TimeManagement, {
             id = 187669,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -271,7 +270,7 @@ Database:AddChain(Chain.TimeManagement, {
             id = 66320,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -279,7 +278,7 @@ Database:AddChain(Chain.TimeManagement, {
             id = 66080,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -287,7 +286,7 @@ Database:AddChain(Chain.TimeManagement, {
             id = 70136,
             x = 0,
             connections = {
-                1, 2, 
+                1, 2,
             },
         },
         {
@@ -295,14 +294,14 @@ Database:AddChain(Chain.TimeManagement, {
             id = 66081,
             x = -1,
             connections = {
-                2, 
+                2,
             },
         },
         {
             type = "quest",
             id = 66082,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -310,7 +309,7 @@ Database:AddChain(Chain.TimeManagement, {
             id = 66083,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -318,7 +317,7 @@ Database:AddChain(Chain.TimeManagement, {
             id = 66084,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -326,7 +325,7 @@ Database:AddChain(Chain.TimeManagement, {
             id = 66085,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -334,7 +333,7 @@ Database:AddChain(Chain.TimeManagement, {
             id = 66087,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -342,7 +341,7 @@ Database:AddChain(Chain.TimeManagement, {
             id = 65935,
             x = 0,
             connections = {
-                1, 2, 3, 
+                1, 2, 3,
             },
         },
         {
@@ -350,21 +349,21 @@ Database:AddChain(Chain.TimeManagement, {
             id = 65947,
             x = -2,
             connections = {
-                3, 
+                3,
             },
         },
         {
             type = "quest",
             id = 65948,
             connections = {
-                2, 
+                2,
             },
         },
         {
             type = "quest",
             id = 66646,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -372,7 +371,7 @@ Database:AddChain(Chain.TimeManagement, {
             id = 65938,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -428,7 +427,7 @@ Database:AddChain(Chain.BigTimeAdventurer, {
             id = 186931,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -436,7 +435,7 @@ Database:AddChain(Chain.BigTimeAdventurer, {
             id = 70040,
             x = 0,
             connections = {
-                1, 2, 
+                1, 2,
             },
         },
         {
@@ -444,7 +443,7 @@ Database:AddChain(Chain.BigTimeAdventurer, {
             id = 66028,
             x = -1,
             connections = {
-                2, 3, 
+                2, 3,
             },
         },
         {
@@ -456,7 +455,7 @@ Database:AddChain(Chain.BigTimeAdventurer, {
                 status = { "active", "completed", },
             },
             connections = {
-                9, 
+                9,
             },
         },
         {
@@ -464,14 +463,14 @@ Database:AddChain(Chain.BigTimeAdventurer, {
             id = 66030,
             x = -2,
             connections = {
-                2, 
+                2,
             },
         },
         {
             type = "quest",
             id = 66031,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -479,7 +478,7 @@ Database:AddChain(Chain.BigTimeAdventurer, {
             id = 66032,
             x = -1,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -487,7 +486,7 @@ Database:AddChain(Chain.BigTimeAdventurer, {
             id = 66033,
             x = -1,
             connections = {
-                1, 2, 
+                1, 2,
             },
         },
         {
@@ -495,7 +494,7 @@ Database:AddChain(Chain.BigTimeAdventurer, {
             id = 66035,
             x = -2,
             connections = {
-                2, 
+                2,
             },
         },
         {
@@ -512,7 +511,7 @@ Database:AddChain(Chain.BigTimeAdventurer, {
             },
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -529,7 +528,7 @@ Database:AddChain(Chain.BigTimeAdventurer, {
             },
             x = -1,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -537,7 +536,7 @@ Database:AddChain(Chain.BigTimeAdventurer, {
             id = 66037,
             x = -1,
             connections = {
-                2, 
+                2,
             },
         },
         {
@@ -545,7 +544,7 @@ Database:AddChain(Chain.BigTimeAdventurer, {
             id = 66029,
             x = 1,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -553,7 +552,7 @@ Database:AddChain(Chain.BigTimeAdventurer, {
             id = 66660,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -561,7 +560,7 @@ Database:AddChain(Chain.BigTimeAdventurer, {
             id = 66038,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -569,7 +568,7 @@ Database:AddChain(Chain.BigTimeAdventurer, {
             id = 66039,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -577,7 +576,7 @@ Database:AddChain(Chain.BigTimeAdventurer, {
             id = 66040,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -585,7 +584,7 @@ Database:AddChain(Chain.BigTimeAdventurer, {
             id = 66221,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -634,7 +633,7 @@ Database:AddChain(Chain.TempChain01, {
             },
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -642,7 +641,7 @@ Database:AddChain(Chain.TempChain01, {
             id = 66468,
             x = 0,
             connections = {
-                1, 2, 
+                1, 2,
             },
         },
         {
@@ -650,14 +649,14 @@ Database:AddChain(Chain.TempChain01, {
             id = 66470,
             x = -1,
             connections = {
-                2, 
+                2,
             },
         },
         {
             type = "quest",
             id = 66471,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -665,7 +664,7 @@ Database:AddChain(Chain.TempChain01, {
             id = 66473,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -709,7 +708,7 @@ Database:AddChain(Chain.TempChain02, {
             },
             x = 0,
             connections = {
-                1, 2, 
+                1, 2,
             },
         },
         {
@@ -717,14 +716,14 @@ Database:AddChain(Chain.TempChain02, {
             id = 66100,
             x = -1,
             connections = {
-                2, 3, 
+                2, 3,
             },
         },
         {
             type = "quest",
             id = 66230,
             connections = {
-                1, 2, 
+                1, 2,
             },
         },
         {
@@ -732,14 +731,14 @@ Database:AddChain(Chain.TempChain02, {
             id = 66456,
             x = -1,
             connections = {
-                2, 3, 
+                2, 3,
             },
         },
         {
             type = "quest",
             id = 66457,
             connections = {
-                1, 2, 
+                1, 2,
             },
         },
         {
@@ -775,14 +774,14 @@ Database:AddChain(Chain.TempChain03, {
             id = 183912,
             x = -1,
             connections = {
-                3, 
+                3,
             },
         },
         {
             type = "npc",
             id = 184591,
             connections = {
-                3, 
+                3,
             },
         },
         {
@@ -791,21 +790,21 @@ Database:AddChain(Chain.TempChain03, {
             aside = true,
             x = -3,
             connections = {
-                3, 
+                3,
             },
         },
         {
             type = "quest",
             id = 66071,
             connections = {
-                2, 3, 4, 5, 
+                2, 3, 4, 5,
             },
         },
         {
             type = "quest",
             id = 65267,
             connections = {
-                1, 2, 3, 4, 
+                1, 2, 3, 4,
             },
         },
         {
@@ -819,21 +818,21 @@ Database:AddChain(Chain.TempChain03, {
             type = "quest",
             id = 65313,
             connections = {
-                3, 5, 6, 
+                3, 5, 6,
             },
         },
         {
             type = "quest",
             id = 65490,
             connections = {
-                2, 3, 4, 
+                2, 3, 4,
             },
         },
         {
             type = "quest",
             id = 65373,
             connections = {
-                1, 2, 3, 
+                1, 2, 3,
             },
         },
         {
@@ -841,21 +840,21 @@ Database:AddChain(Chain.TempChain03, {
             id = 65287,
             x = -2,
             connections = {
-                3, 
+                3,
             },
         },
         {
             type = "quest",
             id = 65371,
             connections = {
-                2, 
+                2,
             },
         },
         {
             type = "quest",
             id = 65374,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -863,7 +862,7 @@ Database:AddChain(Chain.TempChain03, {
             id = 65778,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -907,7 +906,7 @@ Database:AddChain(Chain.TempChain04, {
             },
             x = -1,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -915,14 +914,14 @@ Database:AddChain(Chain.TempChain04, {
             id = 66134,
             x = -1,
             connections = {
-                2, 3, 
+                2, 3,
             },
         },
         {
             type = "object",
             id = 376451,
             connections = {
-                2, 
+                2,
             },
         },
         {
@@ -930,14 +929,14 @@ Database:AddChain(Chain.TempChain04, {
             id = 66135,
             x = -1,
             connections = {
-                2, 3, 
+                2, 3,
             },
         },
         {
             type = "quest",
             id = 66278,
             connections = {
-                3, 
+                3,
             },
         },
         {
@@ -945,21 +944,21 @@ Database:AddChain(Chain.TempChain04, {
             id = 66136,
             x = -2,
             connections = {
-                4, 
+                4,
             },
         },
         {
             type = "quest",
             id = 66137,
             connections = {
-                3, 
+                3,
             },
         },
         {
             type = "quest",
             id = 66279,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -967,7 +966,7 @@ Database:AddChain(Chain.TempChain04, {
             id = 66138,
             x = 2,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -975,7 +974,7 @@ Database:AddChain(Chain.TempChain04, {
             id = 66139,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1019,7 +1018,7 @@ Database:AddChain(Chain.TempChain05, {
             },
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1027,7 +1026,7 @@ Database:AddChain(Chain.TempChain05, {
             id = 65913,
             x = 0,
             connections = {
-                1, 2, 
+                1, 2,
             },
         },
         {
@@ -1035,14 +1034,14 @@ Database:AddChain(Chain.TempChain05, {
             id = 70139,
             x = -1,
             connections = {
-                2, 3, 
+                2, 3,
             },
         },
         {
             type = "quest",
             id = 65918,
             connections = {
-                1, 2, 
+                1, 2,
             },
         },
         {
@@ -1050,14 +1049,14 @@ Database:AddChain(Chain.TempChain05, {
             id = 65916,
             x = -1,
             connections = {
-                2, 
+                2,
             },
         },
         {
             type = "quest",
             id = 65921,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1088,7 +1087,7 @@ Database:AddChain(Chain.TempChain06, {
             id = 193538,
             x = 0,
             connections = {
-                1, 2, 
+                1, 2,
             },
         },
         {
@@ -1096,14 +1095,14 @@ Database:AddChain(Chain.TempChain06, {
             id = 69932,
             x = -1,
             connections = {
-                2, 
+                2,
             },
         },
         {
             type = "quest",
             id = 69933,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1147,7 +1146,7 @@ Database:AddChain(Chain.TempChain07, {
             },
             x = 0,
             connections = {
-                2, 
+                2,
             },
         },
         {
@@ -1156,7 +1155,7 @@ Database:AddChain(Chain.TempChain07, {
             aside = true,
             x = -3,
             connections = {
-                3, 
+                3,
             },
         },
         {
@@ -1164,7 +1163,7 @@ Database:AddChain(Chain.TempChain07, {
             id = 72246,
             x = 0,
             connections = {
-                3, 4, 
+                3, 4,
             },
         },
         {
@@ -1173,7 +1172,7 @@ Database:AddChain(Chain.TempChain07, {
             aside = true,
             x = 3,
             connections = {
-                4, 
+                4,
             },
         },
         {
@@ -1186,14 +1185,14 @@ Database:AddChain(Chain.TempChain07, {
             type = "quest",
             id = 70740,
             connections = {
-                3, 4, 
+                3, 4,
             },
         },
         {
             type = "quest",
             id = 70738,
             connections = {
-                2, 3, 
+                2, 3,
             },
         },
         {
@@ -1206,14 +1205,14 @@ Database:AddChain(Chain.TempChain07, {
             id = 70743,
             x = -1,
             connections = {
-                2, 
+                2,
             },
         },
         {
             type = "quest",
             id = 70744,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1244,7 +1243,7 @@ Database:AddChain(Chain.TempChain08, {
             id = 189842,
             x = 0,
             connections = {
-                1, 
+                1,
             },
             comment = "unknown requirement, Misty Veil!?",
         },
@@ -1253,7 +1252,7 @@ Database:AddChain(Chain.TempChain08, {
             id = 71024,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1261,7 +1260,7 @@ Database:AddChain(Chain.TempChain08, {
             id = 70837,
             x = 0,
             connections = {
-                1, 2, 3, 
+                1, 2, 3,
             },
         },
         {
@@ -1269,21 +1268,21 @@ Database:AddChain(Chain.TempChain08, {
             id = 70838,
             x = -2,
             connections = {
-                3, 
+                3,
             },
         },
         {
             type = "quest",
             id = 70842,
             connections = {
-                2, 
+                2,
             },
         },
         {
             type = "quest",
             id = 70843,
             connections = {
-                1, 
+                1,
             },
             comment = "check if available earlier in quest chain",
         },
@@ -1292,7 +1291,7 @@ Database:AddChain(Chain.TempChain08, {
             id = 70850,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1300,7 +1299,7 @@ Database:AddChain(Chain.TempChain08, {
             id = 70874,
             x = 0,
             connections = {
-                1, 2, 3, 
+                1, 2, 3,
             },
         },
         {
@@ -1308,21 +1307,21 @@ Database:AddChain(Chain.TempChain08, {
             id = 70878,
             x = -2,
             connections = {
-                3, 
+                3,
             },
         },
         {
             type = "quest",
             id = 70875,
             connections = {
-                2, 
+                2,
             },
         },
         {
             type = "quest",
             id = 70876,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1346,7 +1345,7 @@ Database:AddChain(Chain.TempChain09, {
             id = 193015,
             x = 0,
             connections = {
-                1, 
+                1,
             },
             comment = "Unknown requirement",
         },
@@ -1355,7 +1354,7 @@ Database:AddChain(Chain.TempChain09, {
             id = 72406,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
     },
@@ -1407,7 +1406,7 @@ Database:AddChain(Chain.TempChain10, {
             id = 192543,
             x = 0,
             connections = {
-                1, 2, 
+                1, 2,
             },
             comment = "Requires part of the campaign around to helping chromie, 2 quests arent entirely related",
         },
@@ -1445,7 +1444,7 @@ Database:AddChain(Chain.TempChain11, {
             id = 192522,
             x = 0,
             connections = {
-                1, 
+                1,
             },
             comment = "Requirements unknown",
         },
@@ -1454,7 +1453,7 @@ Database:AddChain(Chain.TempChain11, {
             id = 67094,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1478,7 +1477,7 @@ Database:AddChain(Chain.TempChain12, {
             id = 381687,
             x = 0,
             connections = {
-                1, 
+                1,
             },
             comments = "Unknown requirements, seems max level, sends you to the 2 weekly(?) dungeon quests",
         },
@@ -1520,7 +1519,6 @@ Database:AddChain(Chain.TempChain13, {
             visible = false,
             x = -2,
         },
-
         {
             variations = {
                 {
@@ -1539,7 +1537,7 @@ Database:AddChain(Chain.TempChain13, {
             },
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1547,7 +1545,7 @@ Database:AddChain(Chain.TempChain13, {
             id = 70930,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1555,7 +1553,7 @@ Database:AddChain(Chain.TempChain13, {
             id = 67047,
             x = 0,
             connections = {
-                2, 
+                2,
             },
         },
         {
@@ -1577,7 +1575,7 @@ Database:AddChain(Chain.TempChain13, {
                 status = { "pending", },
             },
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1585,7 +1583,7 @@ Database:AddChain(Chain.TempChain13, {
             id = 70932,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1593,7 +1591,7 @@ Database:AddChain(Chain.TempChain13, {
             id = 67063,
             x = 0,
             connections = {
-                2, 
+                2,
             },
         },
         {
@@ -1615,7 +1613,7 @@ Database:AddChain(Chain.TempChain13, {
                 status = { "pending", },
             },
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1623,7 +1621,7 @@ Database:AddChain(Chain.TempChain13, {
             id = 70957,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1631,7 +1629,7 @@ Database:AddChain(Chain.TempChain13, {
             id = 67064,
             x = 0,
             connections = {
-                2, 
+                2,
             },
         },
         {
@@ -1653,7 +1651,7 @@ Database:AddChain(Chain.TempChain13, {
                 status = { "pending", },
             },
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1661,7 +1659,7 @@ Database:AddChain(Chain.TempChain13, {
             id = 70958,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1669,7 +1667,7 @@ Database:AddChain(Chain.TempChain13, {
             id = 67065,
             x = 0,
             connections = {
-                2, 
+                2,
             },
         },
         {
@@ -1691,7 +1689,7 @@ Database:AddChain(Chain.TempChain13, {
                 status = { "pending", },
             },
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1699,7 +1697,7 @@ Database:AddChain(Chain.TempChain13, {
             id = 70981,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1707,7 +1705,7 @@ Database:AddChain(Chain.TempChain13, {
             id = 67066,
             x = 0,
             connections = {
-                2, 
+                2,
             },
         },
         {
@@ -1729,7 +1727,7 @@ Database:AddChain(Chain.TempChain13, {
                 status = { "pending", },
             },
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1737,7 +1735,7 @@ Database:AddChain(Chain.TempChain13, {
             id = 70987,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1745,7 +1743,7 @@ Database:AddChain(Chain.TempChain13, {
             id = 67067,
             x = 0,
             connections = {
-                2, 
+                2,
             },
         },
         {
@@ -1767,7 +1765,7 @@ Database:AddChain(Chain.TempChain13, {
                 status = { "pending", },
             },
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1775,7 +1773,7 @@ Database:AddChain(Chain.TempChain13, {
             id = 70988,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1783,7 +1781,7 @@ Database:AddChain(Chain.TempChain13, {
             id = 67068,
             x = 0,
             connections = {
-                2, 
+                2,
             },
         },
         {
@@ -1805,7 +1803,7 @@ Database:AddChain(Chain.TempChain13, {
                 status = { "pending", },
             },
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1884,7 +1882,7 @@ Database:AddChain(Chain.TempChain14, {
             },
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1892,7 +1890,7 @@ Database:AddChain(Chain.TempChain14, {
             id = 70180,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1900,7 +1898,7 @@ Database:AddChain(Chain.TempChain14, {
             id = 70845,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1908,7 +1906,7 @@ Database:AddChain(Chain.TempChain14, {
             id = 70181,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1916,7 +1914,7 @@ Database:AddChain(Chain.TempChain14, {
             id = 70182,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -1940,7 +1938,7 @@ Database:AddChain(Chain.TempChain15, {
             id = 187676,
             x = 0,
             connections = {
-                1, 
+                1,
             },
             comment = "unknown requirement",
         },
@@ -1949,7 +1947,7 @@ Database:AddChain(Chain.TempChain15, {
             id = 72193,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
     },
@@ -2004,7 +2002,7 @@ Database:AddChain(Chain.TempChain16, {
             id = 185563,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -2012,7 +2010,7 @@ Database:AddChain(Chain.TempChain16, {
             id = 70647,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -2020,7 +2018,7 @@ Database:AddChain(Chain.TempChain16, {
             id = 70697,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -2028,7 +2026,7 @@ Database:AddChain(Chain.TempChain16, {
             id = 70722,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -2036,7 +2034,7 @@ Database:AddChain(Chain.TempChain16, {
             id = 70732,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -2044,7 +2042,7 @@ Database:AddChain(Chain.TempChain16, {
             id = 70849,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -2052,7 +2050,7 @@ Database:AddChain(Chain.TempChain16, {
             id = 70851,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -2060,7 +2058,7 @@ Database:AddChain(Chain.TempChain16, {
             id = 70853,
             x = 0,
             connections = {
-                1, 
+                1,
             },
         },
         {
@@ -2126,7 +2124,6 @@ Database:AddChain(Chain.OtherBoth, {
         },
     },
 })
-
 Database:AddCategory(CATEGORY_ID, {
     name = BtWQuests.GetMapName(MAP_ID),
     expansion = EXPANSION_ID,
@@ -2192,45 +2189,16 @@ Database:AddCategory(CATEGORY_ID, {
             type = "chain",
             id = Chain.TempChain10,
         },
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     },
 })
-
 Database:AddExpansionItem(EXPANSION_ID, {
     type = "category",
     id = CATEGORY_ID,
 })
-
 Database:AddMapRecursive(MAP_ID, {
     type = "category",
     id = CATEGORY_ID,
 })
-
 Database:AddContinentItems(CONTINENT_ID, {
     {
         type = "chain",
@@ -2260,18 +2228,4 @@ Database:AddContinentItems(CONTINENT_ID, {
         type = "chain",
         id = Chain.TempChain10,
     },
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 })

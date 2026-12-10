@@ -2,7 +2,6 @@ local _,rematch = ...
 local L = rematch.localization
 local C = rematch.constants
 local settings = rematch.settings
-
 RematchPanelTabMixin = {}
 
 function RematchPanelTabMixin:OnLoad()
@@ -17,6 +16,7 @@ end
 
 function RematchPanelTabMixin:OnLeave()
     self.Highlight:Hide()
+
     if self.isSelected then
         self.Text:SetTextColor(1,1,1)
     else
@@ -31,9 +31,11 @@ function RematchPanelTabMixin:OnMouseDown()
 end
 
 function RematchPanelTabMixin:OnMouseUp()
+
     if self:IsMouseMotionFocus() then
         self.Highlight:Show()
     end
+
     self.isDown = false
     self:Update()
 end
@@ -55,6 +57,7 @@ function RematchPanelTabMixin:Update()
     local yoff
     local layout = tabLayouts[self.isTopTab and "Top" or "Bottom"][self.isSelected and "Selected" or "Unselected"][self.isDown and "Down" or "Up"]
     local anchor,left,right,top,bottom,yoff = layout[1],layout[2],layout[3],layout[4],layout[5],layout[6]
+
     if self.anchor~=anchor then
         self.anchor = anchor
         self.Back:ClearAllPoints()
@@ -62,11 +65,13 @@ function RematchPanelTabMixin:Update()
         self.Back:SetPoint(anchor)
         self.Highlight:SetPoint(anchor)
     end
+
     if self.isSelected or self.isDown or self:IsMouseMotionFocus() then
         self.Text:SetTextColor(1,1,1)
     else
         self.Text:SetTextColor(1,0.82,0)
     end
+
     self.Back:SetTexCoord(left,right,top,bottom)
     self.Highlight:SetTexCoord(left,right,top,bottom)
     self.Text:SetPoint("CENTER",0,yoff)
@@ -77,10 +82,12 @@ RematchTeamTabMixin = {}
 function RematchTeamTabMixin:OnEnter()
     rematch.textureHighlight:Show(self.Icon,self.Background)
     local group = self.groupID and rematch.savedGroups[self.groupID]
+
     if group then
         local numTeams = group.teams and #group.teams or 0
         rematch.tooltip:ShowSimpleTooltip(self,rematch.utils:GetFormattedGroupName(self.groupID),format(L["%s%d %s"],C.HEX_WHITE,numTeams,numTeams==1 and L["Team"] or L["Teams"]))
     end
+
     if self.groupID and rematch.dragFrame:GetCursorInfo()==C.CURSOR_TYPE_TEAM then
         rematch.teamTabs.GlowTab:SetPoint("TOPLEFT",self,"TOPLEFT")
         rematch.teamTabs.GlowTab:Show()
@@ -98,18 +105,21 @@ function RematchTeamTabMixin:OnMouseDown()
 end
 
 function RematchTeamTabMixin:OnMouseUp(button)
+
     if self:IsMouseMotionFocus() then
         rematch.textureHighlight:Show(self.Icon,self.Background)
     end
 end
 
 function RematchTeamTabMixin:OnClick(button)
+
     if rematch.dragFrame:GetCursorInfo() then
         if self.groupID and rematch.dragFrame:GetCursorInfo()==C.CURSOR_TYPE_TEAM then
             rematch.dragFrame:HandleReceiveDrag(self)
         else
             rematch.dragFrame:ClearCursor()
         end
+
         return
     elseif button=="RightButton" and self.groupID then
         rematch.dialog:Hide()
@@ -118,16 +128,20 @@ function RematchTeamTabMixin:OnClick(button)
         if rematch.layout:GetView()~="teams" then
             rematch.layout:ChangeView("teams")
         end
+
         local wasSearching = rematch.teamsPanel.List:IsSearching()
+
         if rematch.teamsPanel.List:IsHeaderExpanded(self.groupID) and rematch.teamsPanel.List:IsDataInView(self.groupID) then
             rematch.teamsPanel.List:ToggleHeader(self.groupID)
         else
             rematch.teamsPanel.List:ExpandHeader(self.groupID,true)
             rematch.teamsPanel.List:BlingData(self.groupID)
         end
+
         if wasSearching then
             rematch.teamsPanel.Top.SearchBox.Clear:Click()
         end
+
         PlaySound(C.SOUND_HEADER_CLICK)
     elseif not self.groupID then
         rematch.dialog:ShowDialog("EditGroup",{})

@@ -2,33 +2,29 @@ local _, Cell = ...
 local L = Cell.L
 local F = Cell.funcs
 local P = Cell.pixelPerfectFuncs
-
 local Serializer = LibStub:GetLibrary("LibSerialize")
 local LibDeflate = LibStub:GetLibrary("LibDeflate")
 local deflateConfig = {level = 9}
-
 local isImport, imported, exported = false, {}, ""
-
 local importExportFrame, importBtn, title, textArea
 
 local function DoImport(overwriteExisting)
     local name, layout = imported["name"], imported["data"]
-
-    -- indicators
     local builtInFound = {}
+
     for i =  #layout["indicators"], 1, -1 do
-        if layout["indicators"][i]["type"] == "built-in" then -- remove unsupported built-in
+        if layout["indicators"][i]["type"] == "built-in" then 
             local indicatorName = layout["indicators"][i]["indicatorName"]
             builtInFound[indicatorName] = true
+
             if not Cell.defaults.indicatorIndices[indicatorName] then
                 tremove(layout["indicators"], i)
             end
-        else -- remove invalid spells from custom indicators
+        else
             F.FilterInvalidSpells(layout["indicators"][i]["auras"])
         end
     end
 
-    -- powerFilters
     for class, t in pairs(Cell.defaults.layout.powerFilters) do
         if type(layout["powerFilters"][class]) ~= type(t) then
             if type(t) == "table" then
@@ -39,7 +35,6 @@ local function DoImport(overwriteExisting)
         end
     end
 
-    -- add missing indicators
     if F.Getn(builtInFound) ~= Cell.defaults.builtIns then
         for indicatorName, index in pairs(Cell.defaults.indicatorIndices) do
             if not builtInFound[indicatorName] then
@@ -48,18 +43,16 @@ local function DoImport(overwriteExisting)
         end
     end
 
-    -- texplore(imported.data)
-
     if overwriteExisting then
-        --! overwrite if exists
         CellDB["layouts"][name] = layout
         Cell.Fire("LayoutImported", name)
+
         if importExportFrame then
             importExportFrame:Hide()
         end
     else
-        --! create new
         local i = 2
+
         repeat
             name = imported["name"].." "..i
             i = i + 1
@@ -67,10 +60,12 @@ local function DoImport(overwriteExisting)
 
         CellDB["layouts"][name] = layout
         Cell.Fire("LayoutImported", name)
+
         if importExportFrame then
             importExportFrame:Hide()
         end
     end
+
     F.Print(L["Layout imported: %s."]:format(name))
 end
 
@@ -88,17 +83,13 @@ local function CreateLayoutImportExportFrame()
         Cell.frames.layoutsTab.mask:Hide()
     end
 
-    -- close
     local closeBtn = Cell.CreateButton(importExportFrame, "×", "red", {18, 18}, false, false, "CELL_FONT_SPECIAL", "CELL_FONT_SPECIAL")
     closeBtn:SetPoint("TOPRIGHT", P.Scale(-5), P.Scale(-1))
     closeBtn:SetScript("OnClick", function() importExportFrame:Hide() end)
-
-    -- import
     importBtn = Cell.CreateButton(importExportFrame, L["Import"], "green", {57, 18})
     importBtn:Hide()
     importBtn:SetPoint("TOPRIGHT", closeBtn, "TOPLEFT", P.Scale(1), 0)
     importBtn:SetScript("OnClick", function()
-        -- lower frame level
         importExportFrame:SetFrameLevel(Cell.frames.layoutsTab:GetFrameLevel() + 20)
 
         if CellDB["layouts"][imported["name"]] then
@@ -116,26 +107,23 @@ local function CreateLayoutImportExportFrame()
         end
     end)
 
-    -- title
     title = importExportFrame:CreateFontString(nil, "OVERLAY", "CELL_FONT_CLASS")
     title:SetPoint("TOPLEFT", 5, -5)
-
-    -- textArea
     textArea = Cell.CreateScrollEditBox(importExportFrame, function(eb, userChanged)
+
         if userChanged then
             if isImport then
                 imported = {}
                 local text = eb:GetText()
-                -- check
                 local version, name, data = string.match(text, "^!CELL:(%d+):LAYOUT:(.+)!(.+)$")
                 version = tonumber(version)
 
                 if name and version and data then
                     if version >= Cell.MIN_LAYOUTS_VERSION then
                         local success
-                        data = LibDeflate:DecodeForPrint(data) -- decode
-                        success, data = pcall(LibDeflate.DecompressDeflate, LibDeflate, data) -- decompress
-                        success, data = Serializer:Deserialize(data) -- deserialize
+                        data = LibDeflate:DecodeForPrint(data)
+                        success, data = pcall(LibDeflate.DecompressDeflate, LibDeflate, data)
+                        success, data = Serializer:Deserialize(data)
 
                         if success and data then
                             title:SetText(L["Import"]..": "..(name == "default" and _G.DEFAULT or name))
@@ -146,7 +134,7 @@ local function CreateLayoutImportExportFrame()
                             title:SetText(L["Import"]..": |cffff2222"..L["Error"])
                             importBtn:SetEnabled(false)
                         end
-                    else -- incompatible version
+                    else
                         title:SetText(L["Import"]..": |cffff2222"..L["Incompatible Version"])
                         importBtn:SetEnabled(false)
                     end
@@ -161,13 +149,13 @@ local function CreateLayoutImportExportFrame()
             end
         end
     end)
+
     Cell.StylizeFrame(textArea.scrollFrame, {0, 0, 0, 0}, Cell.GetAccentColorTable())
     textArea:SetPoint("TOPLEFT", P.Scale(5), P.Scale(-20))
     textArea:SetPoint("BOTTOMRIGHT", P.Scale(-5), P.Scale(5))
-
-    -- highlight text
     textArea.eb:SetScript("OnEditFocusGained", function() textArea.eb:HighlightText() end)
     textArea.eb:SetScript("OnMouseUp", function()
+
         if not isImport then
             textArea.eb:HighlightText()
         end
@@ -178,19 +166,19 @@ local function CreateLayoutImportExportFrame()
         isImport = false
         exported = ""
         imported = {}
-        -- hide mask
         Cell.frames.layoutsTab.mask:Hide()
     end)
 
     importExportFrame:SetScript("OnShow", function()
-        -- raise frame level
         importExportFrame:SetFrameLevel(Cell.frames.layoutsTab:GetFrameLevel() + 50)
         Cell.frames.layoutsTab.mask:Show()
     end)
 end
 
 local init
+
 function F.ShowLayoutImportFrame()
+
     if not init then
         init = true
         CreateLayoutImportExportFrame()
@@ -200,7 +188,6 @@ function F.ShowLayoutImportFrame()
     isImport = true
     importBtn:Show()
     importBtn:SetEnabled(false)
-
     exported = ""
     title:SetText(L["Import"])
     textArea:SetText("")
@@ -208,6 +195,7 @@ function F.ShowLayoutImportFrame()
 end
 
 function F.ShowLayoutExportFrame(layoutName, layoutTable)
+
     if not init then
         init = true
         CreateLayoutImportExportFrame()
@@ -216,27 +204,16 @@ function F.ShowLayoutExportFrame(layoutName, layoutTable)
     importExportFrame:Show()
     isImport = false
     importBtn:Hide()
-
     title:SetText(L["Export"]..": "..(layoutName == "default" and _G.DEFAULT or layoutName))
-
     local prefix = "!CELL:"..Cell.versionNum..":LAYOUT:"..layoutName.."!"
-
-    exported = Serializer:Serialize(layoutTable) -- serialize
-    exported = LibDeflate:CompressDeflate(exported, deflateConfig) -- compress
-    exported = LibDeflate:EncodeForPrint(exported) -- encode
+    exported = Serializer:Serialize(layoutTable)
+    exported = LibDeflate:CompressDeflate(exported, deflateConfig)
+    exported = LibDeflate:EncodeForPrint(exported)
     exported = prefix..exported
-
     textArea:SetText(exported)
     textArea.eb:SetFocus(true)
 end
 
----------------------------------------------------------------------
--- for "installer" addons
----------------------------------------------------------------------
-
----@param layoutString string
----@param overwriteExisting boolean whether to overwrite existing layout with the same name
----@return boolean success
 function Cell.ImportLayout(layoutString, overwriteExisting)
     local version, name, data = string.match(layoutString, "^!CELL:(%d+):LAYOUT:(.+)!(.+)$")
     version = tonumber(version)
@@ -244,15 +221,16 @@ function Cell.ImportLayout(layoutString, overwriteExisting)
     if name and version and data then
         if version >= Cell.MIN_LAYOUTS_VERSION then
             local success
-            data = LibDeflate:DecodeForPrint(data) -- decode
-            success, data = pcall(LibDeflate.DecompressDeflate, LibDeflate, data) -- decompress
-            success, data = Serializer:Deserialize(data) -- deserialize
+            data = LibDeflate:DecodeForPrint(data)
+            success, data = pcall(LibDeflate.DecompressDeflate, LibDeflate, data)
+            success, data = Serializer:Deserialize(data)
 
             if success and data then
                 imported = {}
                 imported["name"] = name
                 imported["data"] = data
                 DoImport(overwriteExisting)
+
                 return true
             end
         end

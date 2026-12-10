@@ -1,14 +1,7 @@
------------------------------------------------------------------------
--- AddOn namespace.
------------------------------------------------------------------------
 local ADDON_NAME, private = ...
-
 local LibStub = _G.LibStub
-
 local RareScanner = LibStub("AceAddon-3.0"):GetAddon("RareScanner")
 local AL = LibStub("AceLocale-3.0"):GetLocale("RareScanner", false)
-
--- RareScanner options
 local RSEventHandler = private.ImportLib("RareScannerEventHandler")
 local RSGeneralOptions = private.ImportLib("RareScannerGeneralOptions")
 local RSSoundOptions = private.ImportLib("RareScannerSoundOptions")
@@ -21,11 +14,6 @@ local RSZoneFiltersOptions = private.ImportLib("RareScannerZoneFiltersOptions")
 local RSLootOptions = private.ImportLib("RareScannerLootOptions")
 local RSMapOptions = private.ImportLib("RareScannerMapOptions")
 local RSChatOptions = private.ImportLib("RareScannerChatOptions")
-
------------------------------------------------------------------------
--- Tooltip positions
------------------------------------------------------------------------
-
 private.TOOLTIP_POSITIONS = {
 	["ANCHOR_LEFT"] = AL["TOOLTIP_LEFT"],
 	["ANCHOR_TOPLEFT"] = AL["TOOLTIP_TOPLEFT"],
@@ -40,8 +28,6 @@ private.TOOLTIP_POSITIONS = {
 
 function RareScanner:RefreshOptions(event, database, newProfileKey)
 	private.db = database.profile
-
-	-- Each profile has its own option of the telemetry
 	RSEventHandler.RefreshTelemetry()
 end
 
@@ -59,12 +45,9 @@ function RareScanner:SetupOptions()
 	RSAC:RegisterOptionsTable("RareScanner Map", RSMapOptions.GetMapOptions())
 	RSAC:RegisterOptionsTable("RareScanner Chat", RSChatOptions.GetChatOptions())
 	RSAC:RegisterOptionsTable("RareScanner Profiles", RareScanner:GetOptionsTable())
-
 	local RSACD = LibStub("AceConfigDialog-3.0")
-	
 	local ref, categoryID = RSACD:AddToBlizOptions("RareScanner General", _G.GENERAL_LABEL, "RareScanner")
 	RareScanner.categoryID = categoryID
-	
 	RSACD:AddToBlizOptions("RareScanner Sound", AL["SOUND"], "RareScanner")
 	RSACD:AddToBlizOptions("RareScanner Display", AL["DISPLAY"], "RareScanner")
 	RSACD:AddToBlizOptions("RareScanner Custom NPCs", AL["CUSTOM_NPCS"], "RareScanner")

@@ -2,6 +2,7 @@ local _, ADDON = ...
 
 local function FetchCurrentSelectedIndex()
     local target = MountJournal.selectedMountID
+
     if target then
         return MountJournal.ScrollBox:FindByPredicate(function(element)
             return element.mountID == target
@@ -12,6 +13,7 @@ end
 local function JumpTo(index)
     MountJournal.ScrollBox:ScrollToElementDataIndex(index)
     local frame = MountJournal.ScrollBox:FindFrame(MountJournal.ScrollBox:FindElementData(index))
+
     if frame then
         frame:Click()
     end
@@ -19,11 +21,13 @@ end
 
 local function Select(step, totalDisplayed)
     local currentIndex = FetchCurrentSelectedIndex()
+
     if currentIndex == nil then
         return JumpTo(1)
     end
 
     local index = currentIndex + step
+
     if index < 1 then
         JumpTo(1)
     elseif index > totalDisplayed then
@@ -37,13 +41,16 @@ ADDON:RegisterUISetting('enableCursorKeys', true, ADDON.L.SETTING_CURSOR_KEYS)
 
 local function registerHandler()
    MountJournal.ScrollBox:HookScript("OnKeyDown", function(self, key)
+
        if InCombatLockdown() then
            return
        end
 
        local totalDisplayed
+
        if (key == "DOWN" or key == "UP" or key == "HOME" or key == "END") and ADDON.settings.ui.enableCursorKeys and not IsModifierKeyDown() then
            totalDisplayed = ADDON.Api:GetDataProvider():GetSize()
+
            if totalDisplayed > 0 then
                if key == "END" then
                    JumpTo(totalDisplayed)
@@ -56,18 +63,22 @@ local function registerHandler()
                end
 
                self:SetPropagateKeyboardInput(false)
+
                return
            end
        end
+
        self:SetPropagateKeyboardInput(true)
    end)
 end
 
 local function injectKeybindingTooltips()
+
     if MountJournal.SummonRandomFavoriteSpellFrame then
         hooksecurefunc(MountJournal.SummonRandomFavoriteSpellFrame, "OnSetTooltip", function()
             GameTooltip_AddInstructionLine(GameTooltip, ADDON.Api:GetKeyBindingString("MJE_RANDOM_MOUNT"))
         end)
+
         MountJournal.SummonRandomFavoriteSpellFrame.Button:HookScript("OnEnter", function()
             GameTooltip_AddInstructionLine(GameTooltip, ADDON.Api:GetKeyBindingString("MJE_RANDOM_MOUNT"))
         end)
@@ -80,6 +91,7 @@ local function injectKeybindingTooltips()
 end
 
 ADDON.Events:RegisterCallback("loadUI", function()
+
     if InCombatLockdown() then
         ADDON.Events:RegisterFrameEventAndCallback("PLAYER_REGEN_ENABLED", function()
             registerHandler()
@@ -88,5 +100,6 @@ ADDON.Events:RegisterCallback("loadUI", function()
     else
         registerHandler()
     end
+
     injectKeybindingTooltips()
 end, "hotkeys")

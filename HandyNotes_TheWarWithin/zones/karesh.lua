@@ -1,16 +1,13 @@
-
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local L = ns.locale
 local Map = ns.Map
-
 local Collectible = ns.node.Collectible
 local Rare = ns.node.Rare
 local RareElite = ns.node.RareElite
 local Treasure = ns.node.Treasure
 local SkyridingGlyph = ns.node.SkyridingGlyph
 local Node = ns.node.Node
-
 local Achievement = ns.reward.Achievement
 local Item = ns.reward.Item
 local Mount = ns.reward.Mount
@@ -20,20 +17,15 @@ local Transmog = ns.reward.Transmog
 local Reputation = ns.reward.Reputation
 local Section = ns.reward.Section
 local Spacer = ns.reward.Spacer
-
 local Entrance = ns.poi.Entrance
 local Path = ns.poi.Path
 local POI = ns.poi.POI
-
 local QuestStatus = ns.tooltip.QuestStatus
-
 local taz = Map({id = 2472, settings = true})
 local map = Map({id = 2371, settings = true})
-
 local tfc = Map({id = 2460, settings = false, secret = true})
 local wok = Map({id = 2465, settings = false, secret = true})
 local tmt = Map({id = 2463, settings = false, secret = true})
-
 local ReshiiWraps = Class('ReshiiWraps', ns.requirement.Requirement)
 
 function ReshiiWraps:Initialize(definitionID, nodeID)
@@ -47,6 +39,7 @@ function ReshiiWraps:IsMet()
     local configID = C_Traits.GetConfigIDByTreeID(1115)
     if not configID then return false end
     local nInfo = C_Traits.GetNodeInfo(configID, self.nodeID)
+
     return nInfo and nInfo.ranksPurchased and nInfo.ranksPurchased > 0
 end
 
@@ -70,7 +63,6 @@ taz.nodes[72948327] = Rare({
         Transmog({item = 239455, slot = L['cloth']})
     }
 })
-
 map.nodes[75233098] = Rare({
     id = 245998,
     note = L['heka_tamos_note'],
@@ -79,11 +71,8 @@ map.nodes[75233098] = Rare({
         Achievement({id = 42761, criteria = 106334}),
         Reputation({id = 2658, gain = 15, quest = 91422}),
         Pet({item = 245272, id = 4846})
-
     }
-
 })
-
 map.nodes[63824363] = RareElite({
     id = 232128,
     quest = 90596,
@@ -94,7 +83,6 @@ map.nodes[63824363] = RareElite({
         Reputation({id = 2658, gain = 15, quest = 90685})
     }
 })
-
 map.nodes[66314258] = Rare({
     id = 232077,
     requires = ns.requirement.Spell(1214374),
@@ -109,7 +97,6 @@ map.nodes[66314258] = Rare({
         Transmog({item = 239448, slot = L['cloth']})
     }
 })
-
 map.nodes[54055884] = Rare({
     id = 245997,
     quest = 91275,
@@ -119,7 +106,6 @@ map.nodes[54055884] = Rare({
         Pet({item = 245214, id = 4838})
     }
 })
-
 map.nodes[54455445] = RareElite({
     id = 231981,
     quest = 90594,
@@ -129,7 +115,6 @@ map.nodes[54455445] = RareElite({
         Reputation({id = 2658, gain = 15, quest = 90594})
     }
 })
-
 map.nodes[56205058] = Rare({
     id = 232108,
     quest = 90588,
@@ -144,7 +129,6 @@ map.nodes[56205058] = Rare({
         Transmog({item = 239457, slot = L['leather']})
     }
 })
-
 map.nodes[52782081] = RareElite({
     id = 232127,
     quest = 90595,
@@ -154,7 +138,6 @@ map.nodes[52782081] = RareElite({
         Reputation({id = 2658, gain = 15, quest = 90684})
     }
 })
-
 map.nodes[45782425] = Rare({
     id = 232182,
     requires = ns.requirement.Spell(1214374),
@@ -168,7 +151,6 @@ map.nodes[45782425] = Rare({
         Transmog({item = 239478, slot = L['plate']})
     }
 })
-
 map.nodes[50536469] = Rare({
     id = 232189,
     requires = ns.requirement.Spell(1214374),
@@ -182,7 +164,6 @@ map.nodes[50536469] = Rare({
         Transmog({item = 239459, slot = L['leather']})
     }
 })
-
 map.nodes[72205557] = Rare({
     id = 232006,
     requires = ns.requirement.Spell(1214374),
@@ -196,7 +177,6 @@ map.nodes[72205557] = Rare({
         Transmog({item = 239465, slot = L['mail']})
     }
 })
-
 map.nodes[54174911] = Rare({
     id = 232129,
     quest = 90583,
@@ -210,7 +190,6 @@ map.nodes[54174911] = Rare({
         Transmog({item = 239469, slot = L['mail']})
     }
 })
-
 map.nodes[76754219] = Rare({
     id = 232193,
     quest = 90592,
@@ -223,7 +202,6 @@ map.nodes[76754219] = Rare({
         Transmog({item = 239461, slot = L['leather']})
     }
 })
-
 map.nodes[74043254] = RareElite({
     id = 234845,
     note = L['sthaarbs_note'],
@@ -236,7 +214,6 @@ map.nodes[74043254] = RareElite({
         Mount({item = 246160, id = 2603})
     }
 })
-
 map.nodes[52705660] = Rare({
     id = 232111,
     requires = ns.requirement.Spell(1214374),
@@ -251,7 +228,6 @@ map.nodes[52705660] = Rare({
         Transmog({item = 239454, slot = L['cloth']})
     }
 })
-
 map.nodes[70144983] = Rare({
     id = 232195,
     requires = ns.requirement.Spell(1214374),
@@ -266,7 +242,6 @@ map.nodes[70144983] = Rare({
         Transmog({item = 239470, slot = L['mail']})
     }
 })
-
 map.nodes[65144998] = Rare({
     id = 232199,
     requires = ns.requirement.Spell(1214374),
@@ -280,7 +255,6 @@ map.nodes[65144998] = Rare({
         Transmog({item = 239463, slot = L['leather']})
     }
 })
-
 map.nodes[71402760] = RareElite({
     id = 231229,
     note = L['translocated_gorger_note'],
@@ -302,7 +276,6 @@ map.nodes[71402760] = RareElite({
         Mount({item = 246159, id = 2602})
     }
 })
-
 map.nodes[50605410] = RareElite({
     id = 234970,
     note = L['translocated_gorger_note'],
@@ -324,7 +297,6 @@ map.nodes[50605410] = RareElite({
         Mount({item = 246159, id = 2602})
     }
 })
-
 map.nodes[49506420] = RareElite({
     id = 235087,
     note = L['translocated_gorger_note'],
@@ -346,7 +318,6 @@ map.nodes[49506420] = RareElite({
         Mount({item = 246159, id = 2602})
     }
 })
-
 taz.nodes[27507230] = RareElite({
     id = 235104,
     note = L['translocated_gorger_note'],
@@ -369,7 +340,6 @@ taz.nodes[27507230] = RareElite({
         Mount({item = 246159, id = 2602})
     }
 })
-
 taz.nodes[71135712] = RareElite({
     id = 238540,
     parent = map.id,
@@ -387,18 +357,15 @@ taz.nodes[71135712] = RareElite({
         Transmog({item = 239454, slot = L['cloth']})
     }
 })
-
 map.nodes[49152824] = RareElite({
     id = 238144,
     quest = 90687,
     requires = ns.requirement.Item(236353),
     rewards = {
-
         Achievement({id = 41980, criteria = 104427}),
         Reputation({id = 2658, gain = 15, quest = 90688})
     }
 })
-
 taz.nodes[35053647] = RareElite({
     id = 241956,
     parent = map.id,
@@ -410,24 +377,20 @@ taz.nodes[35053647] = RareElite({
         Reputation({id = 2658, gain = 15, quest = 90697})
     }
 })
-
 map.nodes[48441696] = RareElite({
     id = 238536,
     quest = 90689,
     requires = ns.requirement.Item(236957),
     rewards = {
-
         Achievement({id = 41980, criteria = 104428}),
         Reputation({id = 2658, gain = 15, quest = 90691})
     }
 })
-
 map.nodes[42505755] = RareElite({
     id = 241920,
     quest = 90692,
     requires = ns.requirement.Item(239276),
     rewards = {
-
         Achievement({id = 41980, criteria = 104426}),
         Reputation({id = 2658, gain = 15, quest = 90693}),
         Spacer(), Section(L['shared_drops']),
@@ -438,14 +401,12 @@ map.nodes[42505755] = RareElite({
         Transmog({item = 239448, slot = L['cloth']})
     }
 })
-
 taz.nodes[31155818] = RareElite({
     id = 238384,
     parent = map.id,
     quest = 90694,
     requires = ns.requirement.Item(236753),
     rewards = {
-
         Achievement({id = 41980, criteria = 104429}),
         Reputation({id = 2658, gain = 15, quest = 90695}),
         Spacer(), Section(L['shared_drops']),
@@ -456,7 +417,6 @@ taz.nodes[31155818] = RareElite({
         Transmog({item = 239455, slot = L['cloth']})
     }
 })
-
 map.nodes[76114526] = Treasure({
     note = L['gift_of_the_brothers_note'],
     pois = {
@@ -482,21 +442,17 @@ map.nodes[76114526] = Treasure({
         Achievement({id = 42741, criteria = 106270}),
         Transmog({item = 248199, type = L['offhand']})
     }
-
 })
-
 map.nodes[60903835] = Treasure({
     note = L['ancient_coffer_note'],
     pois = {
         POI({
             color = 'Red',
             label = '{item:233794}',
-
             points = {66564480}
         }), POI({
             color = 'Yellow',
             label = '{item:233799}',
-
             points = {76233122}
         })
     },
@@ -507,12 +463,10 @@ map.nodes[60903835] = Treasure({
         Pet({item = 245269, id = 4845, count = 1})
     }
 })
-
 map.nodes[69745231] = Treasure({
     quest = 85837,
     rewards = {Achievement({id = 42741, criteria = 106272})}
 })
-
 taz.nodes[47766265] = Treasure({
     note = L['mailroom_distribution_note'],
     parent = map.id,
@@ -522,7 +476,6 @@ taz.nodes[47766265] = Treasure({
         Achievement({id = 42741, criteria = 106273}), Toy({item = 245970})
     }
 })
-
 map.nodes[64104398] = Treasure({
     quest = 86492,
     rewards = {
@@ -530,30 +483,25 @@ map.nodes[64104398] = Treasure({
         Achievement({id = 42736, criteria = 106244})
     }
 })
-
 map.nodes[60544213] = Treasure({
     quest = 86301,
     note = L['in_small_cave'],
     rewards = {Achievement({id = 42741, criteria = 106274})}
 })
-
 map.nodes[65346362] = Treasure({
     quest = 86304,
     rewards = {Achievement({id = 42741, criteria = 106275})}
 })
-
 map.nodes[70204773] = Treasure({
     quest = 86306,
     note = L['in_cave'],
     rewards = {Achievement({id = 42741, criteria = 106276})},
     pois = {Entrance({68794783})}
 })
-
 map.nodes[75065534] = Treasure({
     quest = 86308,
     rewards = {Achievement({id = 42741, criteria = 108722})}
 })
-
 map.nodes[77782787] = Treasure({
     quest = 86322,
     rewards = {
@@ -561,7 +509,6 @@ map.nodes[77782787] = Treasure({
         Pet({item = 243158, id = 4813, count = 1})
     }
 })
-
 map.nodes[58653434] = Treasure({
     quest = 86323,
     rewards = {
@@ -569,7 +516,6 @@ map.nodes[58653434] = Treasure({
         Transmog({item = 246295, type = L['1h_mace']})
     }
 })
-
 local AbandonedLockbox = Class('AbandonedLockbox', Treasure, {
     note = L['multiple_spawns'],
     quest = 92348,
@@ -579,24 +525,20 @@ local AbandonedLockbox = Class('AbandonedLockbox', Treasure, {
         Transmog({item = 246299, type = L['1h_sword']})
     }
 })
-
 map.nodes[53985926] = AbandonedLockbox()
 map.nodes[60106090] = AbandonedLockbox()
 map.nodes[53955496] = AbandonedLockbox()
 map.nodes[59755372] = AbandonedLockbox()
 map.nodes[58643431] = AbandonedLockbox()
-
 local LightlyDentedLuggage = Class('LightlyDentedLuggage', Treasure, {
     note = L['multiple_spawns'],
     quest = 91352,
     fgroup = 'lightly_dented_luggage',
     rewards = {Achievement({id = 42741, criteria = 106279})}
 })
-
 map.nodes[53706405] = LightlyDentedLuggage()
 map.nodes[54956245] = LightlyDentedLuggage()
 map.nodes[55696415] = LightlyDentedLuggage()
-
 map.nodes[54462444] = Treasure({
     quest = 85840,
     rewards = {
@@ -604,7 +546,6 @@ map.nodes[54462444] = Treasure({
         Transmog({item = 246297, type = L['staff']})
     }
 })
-
 map.nodes[52096833] = Treasure({
     quest = 89378,
     requires = {
@@ -615,10 +556,8 @@ map.nodes[52096833] = Treasure({
         Achievement({id = 42741, criteria = 106224}),
         Achievement({id = 42730, criteria = 106224, oneline = true}),
         Transmog({item = 246293, type = L['shield']})
-
     }
 })
-
 map.nodes[52504677] = Treasure({
     quest = 90511,
     requires = {
@@ -629,9 +568,7 @@ map.nodes[52504677] = Treasure({
         Achievement({id = 42741, criteria = 106281}),
         Transmog({item = 243002, type = L['1h_axe']})
     }
-
 })
-
 taz.nodes[23694682] = Treasure({
     parent = map.id,
     quest = 90512,
@@ -644,7 +581,6 @@ taz.nodes[23694682] = Treasure({
         Transmog({item = 243003, type = L['polearm']})
     }
 })
-
 map.nodes[77994894] = Treasure({
     quest = 90514,
     requires = {
@@ -656,7 +592,6 @@ map.nodes[77994894] = Treasure({
         Transmog({item = 243004, type = L['shield']})
     }
 })
-
 map.nodes[51056509] = Treasure({
     quest = 90522,
     requires = {
@@ -669,7 +604,6 @@ map.nodes[51056509] = Treasure({
         Transmog({item = 243005, type = L['2h_sword']})
     }
 })
-
 map.nodes[78346154] = Treasure({
     quest = 90515,
     requires = {
@@ -681,7 +615,6 @@ map.nodes[78346154] = Treasure({
         Transmog({item = 243006, type = L['staff']})
     }
 })
-
 map.nodes[49201805] = Treasure({
     quest = 90527,
     requires = {
@@ -693,7 +626,6 @@ map.nodes[49201805] = Treasure({
         Transmog({item = 243008, type = L['1h_mace']})
     }
 })
-
 map.nodes[80725267] = Treasure({
     quest = 90521,
     requires = {
@@ -705,7 +637,6 @@ map.nodes[80725267] = Treasure({
         Transmog({item = 243009, type = L['offhand']})
     }
 })
-
 map.nodes[64434269] = Treasure({
     quest = 90532,
     requires = {
@@ -714,7 +645,6 @@ map.nodes[64434269] = Treasure({
     },
     rewards = {Achievement({id = 42741, criteria = 106288})}
 })
-
 map.nodes[58432259] = Treasure({
     pois = {Entrance({56892408})},
     quest = 91055,
@@ -727,7 +657,6 @@ map.nodes[58432259] = Treasure({
         Transmog({item = 245667, type = L['warglaive']})
     }
 })
-
 taz.nodes[47476998] = Treasure({
     parent = map.id,
     quest = 91056,
@@ -740,7 +669,6 @@ taz.nodes[47476998] = Treasure({
         Transmog({item = 245669, type = L['wand']})
     }
 })
-
 map.nodes[50823534] = Treasure({
     quest = 91057,
     requires = {
@@ -753,7 +681,6 @@ map.nodes[50823534] = Treasure({
         Transmog({item = 245671, type = L['1h_sword']})
     }
 })
-
 taz.nodes[65161472] = Treasure({
     parent = map.id,
     quest = 91058,
@@ -766,43 +693,33 @@ taz.nodes[65161472] = Treasure({
         Transmog({item = 245673, type = L['gun']})
     }
 })
-
 map.nodes[61003870] = SkyridingGlyph({
     rewards = {Achievement({id = 42727, criteria = 106183})}
 })
-
 map.nodes[46505840] = SkyridingGlyph({
     rewards = {Achievement({id = 42727, criteria = 106184})}
 })
-
 map.nodes[54702340] = SkyridingGlyph({
     rewards = {Achievement({id = 42727, criteria = 106185})}
 })
-
 map.nodes[76504630] = SkyridingGlyph({
     rewards = {Achievement({id = 42727, criteria = 106186})}
 })
-
 map.nodes[54705320] = SkyridingGlyph({
     rewards = {Achievement({id = 42727, criteria = 106187})}
 })
-
 map.nodes[44001700] = SkyridingGlyph({
     rewards = {Achievement({id = 42727, criteria = 106188})}
 })
-
 taz.nodes[55106750] = SkyridingGlyph({
     parent = map.id,
     rewards = {Achievement({id = 42727, criteria = 106189})}
 })
-
 map.nodes[74003250] = SkyridingGlyph({
     rewards = {Achievement({id = 42727, criteria = 106190})}
 })
-
 local KareshLore = Class('karesh_lore_hunter', Collectible,
     {group = ns.groups.KARESH_LORE_HUNTER, icon = 1723993})
-
 taz.nodes[36795807] = KareshLore({
     parent = map.id,
     quest = 91649,
@@ -812,7 +729,6 @@ taz.nodes[36795807] = KareshLore({
         Reputation({id = 2658, gain = 250, quest = 91649})
     }
 })
-
 map.nodes[49632676] = KareshLore({
     quest = 91643,
     requires = ns.requirement.Spell(1214374),
@@ -821,7 +737,6 @@ map.nodes[49632676] = KareshLore({
         Reputation({id = 2658, gain = 250, quest = 91643})
     }
 })
-
 map.nodes[42292093] = KareshLore({
     quest = 91646,
     requires = ns.requirement.Spell(1214374),
@@ -830,7 +745,6 @@ map.nodes[42292093] = KareshLore({
         Reputation({id = 2658, gain = 250, quest = 91646})
     }
 })
-
 map.nodes[72122941] = KareshLore({
     quest = 91647,
     requires = ns.requirement.Spell(1214374),
@@ -839,7 +753,6 @@ map.nodes[72122941] = KareshLore({
         Reputation({id = 2658, gain = 250, quest = 91647})
     }
 })
-
 taz.nodes[38234562] = KareshLore({
     parent = map.id,
     quest = 91687,
@@ -849,7 +762,6 @@ taz.nodes[38234562] = KareshLore({
         Reputation({id = 2658, gain = 250, quest = 91687})
     }
 })
-
 taz.nodes[46321858] = KareshLore({
     parent = map.id,
     quest = 91645,
@@ -858,7 +770,6 @@ taz.nodes[46321858] = KareshLore({
         Reputation({id = 2658, gain = 250, quest = 91645})
     }
 })
-
 taz.nodes[37282570] = KareshLore({
     parent = map.id,
     quest = 91640,
@@ -867,7 +778,6 @@ taz.nodes[37282570] = KareshLore({
         Reputation({id = 2658, gain = 250, quest = 91640})
     }
 })
-
 taz.nodes[58459150] = KareshLore({
     parent = map.id,
     quest = 91642,
@@ -876,7 +786,6 @@ taz.nodes[58459150] = KareshLore({
         Reputation({id = 2658, gain = 250, quest = 91642})
     }
 })
-
 taz.nodes[41683982] = KareshLore({
     parent = map.id,
     quest = 91648,
@@ -885,7 +794,6 @@ taz.nodes[41683982] = KareshLore({
         Reputation({id = 2658, gain = 250, quest = 91648})
     }
 })
-
 map.nodes[48925715] = KareshLore({
     quest = 91686,
     rewards = {
@@ -893,13 +801,11 @@ map.nodes[48925715] = KareshLore({
         Reputation({id = 2658, gain = 250, quest = 91686})
     }
 })
-
 local Purrkins = Class('purrkins', Collectible, {
     group = ns.groups.PURRKINS,
     icon = 3742947,
     note = L['purrkins_note']
 })
-
 map.nodes[48776248] = Purrkins({
     pois = {
         Path({
@@ -910,32 +816,26 @@ map.nodes[48776248] = Purrkins({
     },
     rewards = {Achievement({id = 42729, criteria = 106220})}
 })
-
 map.nodes[73172374] = Purrkins({
     rewards = {Achievement({id = 42729, criteria = 106225})}
 })
-
 map.nodes[70245426] = Purrkins({
     location = L['in_a_tree'],
     rewards = {Achievement({id = 42729, criteria = 106226})},
     sublabel = L['kareshire_sublabel']
 })
-
 map.nodes[50355920] = Purrkins({
     rewards = {Achievement({id = 42729, criteria = 106221})},
     sublabel = L['little_ms_phaser_sublabel']
 })
-
 taz.nodes[61015552] = Purrkins({
     parent = map.id,
     rewards = {Achievement({id = 42729, criteria = 106222})}
 })
-
 map.nodes[47613738] = Purrkins({
     requires = ns.requirement.Spell(1214374),
     rewards = {Achievement({id = 42729, criteria = 106223})}
 })
-
 local PhaseOrb = Class('phaseorb', Collectible, {
     group = ns.groups.PHASE_LOST_AND_FOUND,
     icon = 'peg_bl',
@@ -958,7 +858,6 @@ local PhaseOrb = Class('phaseorb', Collectible, {
         })
     }
 })
-
 map.nodes[43142148] = PhaseOrb()
 map.nodes[43072156] = PhaseOrb()
 map.nodes[44231681] = PhaseOrb()
@@ -1032,7 +931,6 @@ taz.nodes[56468678] = PhaseOrb({parent = map.id})
 taz.nodes[60415720] = PhaseOrb({parent = map.id})
 taz.nodes[61128910] = PhaseOrb({parent = map.id})
 taz.nodes[62132931] = PhaseOrb({parent = map.id})
-
 local Zoturu = Class('zotutu', Collectible, {
     id = 245344,
     icon = 3802394,
@@ -1048,11 +946,11 @@ function Zoturu.getters:note()
     note = note .. QuestStatus(92080, 'x', format(' {object:%s}', L['cartel_ba_dead_drop_label']))
     note = note .. QuestStatus(92081, 'x', format(' {object:%s}', L['cartel_om_dead_drop_label']))
     note = note .. QuestStatus(92079, 'x', format(' {object:%s}', L['cartel_zo_dead_drop_label']))
+
     return note .. L['zo_turu_note_end']
 end
 
 map.nodes[41962212] = Zoturu()
-
 tfc.nodes[63104510] = Node({
     label = L['cartel_ba_dead_drop_label'],
     location = L['cartel_ba_dead_drop_location'],
@@ -1065,7 +963,6 @@ tfc.nodes[63104510] = Node({
     },
     rewards = {Item({item = 249711})}
 })
-
 wok.nodes[58801080] = Node({
     label = L['cartel_om_dead_drop_label'],
     location = L['cartel_om_dead_drop_location'],
@@ -1077,7 +974,6 @@ wok.nodes[58801080] = Node({
     },
     rewards = {Item({item = 249712})}
 })
-
 tmt.nodes[35601920] = Node({
     label = L['cartel_zo_dead_drop_label'],
     location = L['cartel_zo_dead_drop_location'],

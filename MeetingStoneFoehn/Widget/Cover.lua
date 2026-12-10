@@ -1,17 +1,16 @@
-
 BuildEnv(...)
-
 -- 列表刷新时盖在面板上的遮罩：转圈或动画，加一段富文本说明。
 local Cover = Addon:NewClass('Cover', 'Frame')
 
 function Cover:Constructor(parent)
+
     if parent then
         self:SetFrameLevel(parent:GetFrameLevel() + 20)
     end
+
     self:EnableMouse(true)
     self:EnableMouseWheel(true)
     self:SetScript('OnMouseWheel', nop)
-
     local bg = self:CreateTexture(nil, 'BACKGROUND') do
         bg:SetAllPoints(true)
         bg:SetColorTexture(0.035, 0.071, 0.118, 0.5)
@@ -48,6 +47,7 @@ function Cover:Constructor(parent)
 end
 
 function Cover:SetStyle(style)
+
     if style == 'CIRCLE' then
         self.Icon = self.Spinner
     elseif style == 'LINE' then
@@ -56,6 +56,7 @@ function Cover:SetStyle(style)
 end
 
 function Cover:SetText(text, hideIcon)
+
     if not text then
         return
     elseif not text:match('<%w+>') then
@@ -64,10 +65,8 @@ function Cover:SetText(text, hideIcon)
 
     self.Text:SetText(text:gsub('<[^>]+>', ''))
     local height = self.Text:GetHeight()
-
     self.Html:SetHeight(height)
     self.Html:SetText(text)
-
 
     if height < 40 then
         self.Html:SetPoint('CENTER', 0, 20)

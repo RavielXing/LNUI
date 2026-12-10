@@ -9,9 +9,7 @@ local library,previous = _G.LibStub:NewLibrary(MAJOR, MINOR)
 local lib=library
 if not lib then return end
 local pp=print
-
 local print=function() end
-
 local i_Name=1
 local i_Link=2
 local i_Rarity=3
@@ -47,29 +45,36 @@ lib.itemcache=lib.itemcache or
 			local itemID=lib:GetItemID(itemLink)
 			local quality=cached[3]
 			local cacheIt=true
+
 			if quality==LE_ITEM_QUALITY_ARTIFACT then
 				local relic1, relic2, relic3 = select(4,strsplit(':', itemLink))
 				if relic1 and relic1 ~= '' and not oGetItemInfo(relic1) then cacheIt = false end
 				if relic2 and relic2 ~= '' and not oGetItemInfo(relic2) then cacheIt = false end
 				if relic3 and relic3 ~= '' and not oGetItemInfo(relic3) then cacheIt = false end
 			end
+
 			cached.englishClass=GetItemClassInfo(cached[12])
 			cached.englishSubClass=GetItemSubClassInfo(cached[12],cached[13])
+
 			if cacheIt then
 				rawset(table,key,cached)
 			end
+
 			table.miss=table.miss+1
+
 			return cached
 		end
-
 	})
 end
+
 local cache=lib.itemcache
+
 local	function CachedGetItemInfo(key,index)
 	if not key then return nil end
 	index=index or 1
 	cache.tot=cache.tot+1
 	local cached=cache[key]
+
 	if cached and type(cached)=='table' then
 		return select(index,unpack(cached))
 	else
@@ -130,7 +135,6 @@ local upgradeTable = {
 	[536] = { upgrade = 2, max = 3, ilevel = 30 },
 	[537] = { upgrade = 3, max = 3, ilevel = 45 },
 	[538] = { upgrade = 0, max = 3, ilevel = 0 },
-
 }
 do
 	local stub = { ilevel = 0 }
@@ -152,7 +156,6 @@ local patterns={
   [boaPattern1]="boa",
   [boaPattern2]="boa",
 }
-
 local scanningTooltip
 local anchor
 lib.tipCache = lib.tipCache or setmetatable({},{__index=function(table,key) return {} end})
@@ -160,12 +163,15 @@ local tipCache = lib.tipCache
 local emptytable={}
 
 local function ScanTip(itemLink,itemLevel,show)
+
 	if type(itemLink)=="number" then
 		itemLink=CachedGetItemInfo(itemLink,2)
 		if not itemLink then return emptytable end
 	end
+
 	if type(tipCache[itemLink].ilevel)=="nil"then
 		local cacheIt=true
+
 		if not scanningTooltip then
 			anchor=CreateFrame("Frame")
 			anchor:Hide()
@@ -175,13 +181,15 @@ local function ScanTip(itemLink,itemLevel,show)
 		GameTooltip_SetDefaultAnchor(scanningTooltip,anchor)
 		local itemString=itemLink:match("|H(.-)|h")
 		local rc,message=pcall(scanningTooltip.SetHyperlink,scanningTooltip,itemString)
+
 		if (not rc) then
 			return emptytable
 		end
+
 		scanningTooltip:Show()
 		local quality,_,_,class,subclass,_,_,_,_,classIndex,subclassIndex=CachedGetItemInfo(itemLink,3)
-
 		local ilevel,soulbound,bop,boe,boa,heirloom
+
 		if quality==LE_ITEM_QUALITY_ARTIFACT and itemLevel then
 			local relic1, relic2, relic3 = select(4,strsplit(':', itemLink))
 			if relic1 and relic1 ~= '' and not CachedGetItemInfo(relic1) then cacheIt = false end
@@ -189,10 +197,12 @@ local function ScanTip(itemLink,itemLevel,show)
 			if relic3 and relic3 ~= '' and not CachedGetItemInfo(relic3) then cacheIt = false end
 			ilevel=itemLevel
 		end
+
 		if show then
 			for i=1,12 do
 				local l, ltext = _G["LibItemUpgradeInfoTooltipTextLeft"..i], nil
 				local r, rtext  = _G["LibItemUpgradeInfoTooltipTextRight"..i], nil
+
 				if l then
   				ltext=l:GetText()
   				rtext=r:GetText()
@@ -200,6 +210,7 @@ local function ScanTip(itemLink,itemLevel,show)
 				end
 			end
 		end
+
     tipCache[itemLink]={
       ilevel=nil,
       soulbound=nil,
@@ -209,12 +220,15 @@ local function ScanTip(itemLink,itemLevel,show)
       cached=cacheIt
     }
     local c=tipCache[itemLink]
+
 		for i = 2, 6 do
 			local label, text = _G["LibItemUpgradeInfoTooltipTextLeft"..i], nil
 			if label then text=label:GetText() end
+
 			if text then
         if show then _G.print("|cFFFFFF00".. text .. "|r") end
 				if c.ilevel==nil then c.ilevel = tonumber(text:match(itemLevelPattern)) end
+
 				for pattern,key in pairs(patterns) do
           if type(c[key])=="nil" then
             if text:find(pattern) then
@@ -225,16 +239,18 @@ local function ScanTip(itemLink,itemLevel,show)
         end
 			end
 		end
+
 		c.ilevel=c.ilevel or itemLevel
 		itemLevel=GetDetailedItemLevelInfo(itemLink)
+
 		if type(c.ilevel)=="number" then
 		  c.ilevel=math.max(c.ilevel,itemLevel)
 		else
 		  c.ilevel=itemLevel
 	  end
-
 		scanningTooltip:Hide()
 	end
+
 	return tipCache[itemLink]
 end
 
@@ -244,6 +260,7 @@ function lib:GetUpgradeID(itemString)
 	local instaid, _, numBonuses, affixes = select(12, strsplit(":", itemString, 15))
 	instaid=tonumber(instaid) or 7
 	numBonuses=tonumber(numBonuses) or 0
+
 	if instaid >0 and (instaid-4)%8==0 then
 		return tonumber((select(numBonuses + 1, strsplit(":", affixes))))
 	end
@@ -263,54 +280,66 @@ end
 
 function lib:GetItemUpgradeInfo(itemString)
 	local id = self:GetUpgradeID(itemString)
+
 	if id then
 		local cur = self:GetCurrentUpgrade(id)
 		local max = self:GetMaximumUpgrade(id)
 		local delta = self:GetItemLevelUpgrade(id)
+
 		return cur, max, delta
 	end
+
 	return nil
 end
 
 function lib:GetHeirloomTrueLevel(itemString)
 	if type(itemString) ~= "string" then return nil,false end
 	local _, itemLink, rarity, itemLevel = CachedGetItemInfo(itemString)
+
 	if (not itemLink) then
 		return nil,false
 	end
+
 	local rc=ScanTip(itemLink,itemLevel)
+
 	if rc.ilevel then
 		return rc.ilevel,true
 	end
+
 	return itemLevel, false
 end
 
 function lib:GetUpgradedItemLevel(itemString)
-
 	local ilvl, isTrue = self:GetHeirloomTrueLevel(itemString)
+
 	if isTrue then
 		return ilvl
 	end
 
 	local id = self:GetUpgradeID(itemString)
+
 	if ilvl and id then
 		ilvl = ilvl + self:GetItemLevelUpgrade(id)
 	end
+
 	return ilvl
 end
 
 function lib:IsBop(itemString)
 	local rc=ScanTip(itemString)
+
 	return rc.bop
 end
 
 function lib:IsBoe(itemString)
 	local rc=ScanTip(itemString)
+
 	return rc.boe
 end
 
 function lib:IsBoa(itemString)
 	local rc=ScanTip(itemString)
+
 	return rc.boa
 end
 
@@ -320,6 +349,7 @@ end
 
 function lib:GetClassInfo(itemString)
 	local rc=ScantTip(itemString)
+
 	return rc.class,rc.subclass
 end
 
@@ -328,8 +358,10 @@ function lib:IsHeirloom(itemString)
 end
 
 function lib:GetItemID(itemlink)
+
 	if (type(itemlink)=="string") then
 			local itemid,context=GetItemInfoFromHyperlink(itemlink)
+
 			return tonumber(itemid) or 0
 	else
 			return 0
@@ -361,127 +393,159 @@ INVSLOT_TABARD    = INVSLOT_TABARD,
 local INVSLOT_FIRST_EQUIPPED = INVSLOT_FIRST_EQUIPPED;
 local INVSLOT_LAST_EQUIPPED = INVSLOT_LAST_EQUIPPED
 _G.SLASH_CHECKSLOT1="/checkslot"
+
 SlashCmdList['CHECKSLOT'] = function(args,chatframe)
   _G.print(args)
   local slot=strsplit(' ',args)
+
   if not slot or slot=="" then
     DevTools_Dump(slots)
+
     return
   end
+
   slot=tonumber(slot)
   local itemlink=GetInventoryItemLink("player",slot)
+
   if itemlink then
     for k,v in pairs(slots) do
       if slot==v then _G.print("Item in " , k) break end
     end
+
     _G.print(itemlink)
     DevTools_Dump({GetDetailedItemLevelInfo(itemlink)})
     print(itemlink)
     _G.print(lib:ScanTip(itemlink))
   end
 end
-function lib:ScanTip(itemLink)
 
+function lib:ScanTip(itemLink)
   self.tipCache[itemLink]=nil
 	local GameTooltip=_G.LibItemUpgradeInfoTooltip
+
 	if GameTooltip then
 		GameTooltip_SetDefaultAnchor(GameTooltip, UIParent)
 		GameTooltip:SetHyperlink(itemLink)
 		GameTooltip:Show()
 	end
+
 	return ScanTip(itemLink,100,true)
 end
+
 function lib:GetCachingGetItemInfo()
 	return CachedGetItemInfo
 end
+
 function lib:GetCacheStats()
 	local c=lib.itemcache
 	local h=c.tot-c.miss
 	local perc=( h>0) and h/c.tot*100 or 0
+
 	return c.miss,h,perc
 end
+
 function lib:GetCache()
 	return lib.itemcache
 end
+
 function lib:CleanCache()
 	return wipe(lib.itemcache)
 end
 
 local function compareTables(t1, t2)
 	local seen = {}
+
 	for k, v1 in pairs(t1) do
 		seen[k] = true
 		local v2 = rawget(t2, k)
 		if not v2 then return false end
 		if type(v1) ~= type(v2) then return false end
+
 		if type(v1) == "table" then
 			if not compareTables(v1, v2) then return false end
 		elseif v1 ~= v2 then return false end
 	end
+
 	for k in pairs(t2) do
 		if not seen[k] then return false end
 	end
+
 	return true
 end
 
 local function printDiffTable(t1, t2)
 	local keys, seen = {}, {}
+
 	for k in pairs(t1) do
 		keys[#keys+1] = k
 		seen[k] = true
 	end
+
 	for k in pairs(t2) do
 		if not seen[k] then
 			keys[#keys+1] = k
 		end
 	end
+
 	table.sort(keys)
+
 	local function formatTable(t)
 		local comps = {}
+
 		for k, v in pairs(t) do
 			comps[#comps+1] = ("%s = %d"):format(k, v)
 		end
+
 		return "{ " .. table.concat(comps, ", ") .. " }"
 	end
+
 	for _, k in ipairs(keys) do
 		local v1, v2 = rawget(t1, k), rawget(t2, k)
 		local equal
 		if type(v1) == "table" and type(v2) == "table" then equal = compareTables(v1, v2)
 		else equal = v1 == v2 end
+
 		if not equal then
 			if v1 then
 				pp(("|cffff0000    [%d] = %s,|r"):format(k, formatTable(v1)))
 			end
+
 			if v2 then
 				pp(("|cff00ff00    [%d] = %s,|r"):format(k, formatTable(v2)))
 			end
 		end
 	end
 end
-
 do
 	local debugFrame
 	local worker
 	local newTable
 	local debugTooltip
+
 	function lib:_CheckUpgradeTable(itemLink)
+
 		if worker then
 			pp("|cffff0000LibItemUpgradeInfo-1.0: upgrade check already in progress")
+
 			return
 		end
+
 		if not debugFrame then
 			debugFrame = _G.CreateFrame("frame")
 			debugFrame:Hide()
 			debugFrame:SetScript("OnUpdate", function()
 				local ok, result, count, max = pcall(worker)
+
 				if not ok or result then
 					debugFrame:Hide()
 					worker = nil
 				end
+
 				if not ok then
 					pp("|cffff0000LibItemUpgradeInfo-1.0 error: " .. result .. "|r")
 				elseif result then
 					pp("LibItemUpgradeInfo-1.0: scan complete")
+
 					if compareTables(upgradeTable, newTable) then
 						pp("LibItemUpgradeInfo-1.0: |cff00ff00No changes|r")
 					else
@@ -494,16 +558,19 @@ do
 				end
 			end)
 		end
+
 		if not debugTooltip then
 			debugTooltip = _G.CreateFrame("GameTooltip", "LibItemUpgradeInfoDebugTooltip", nil, "GameTooltipTemplate")
 			debugTooltip:SetOwner(_G.WorldFrame, "ANCHOR_NONE")
 		end
+
 		newTable = {}
 		local itemLink = itemLink or "|cff0070dd|Hitem:89551:0:0:0:0:0:0:0:100:253:4:0:0:0|h[Aspirant's Staff of Harmony]|h|r"
 		local itemLevel = select(4, GetItemInfo(itemLink))
 		assert(itemLevel, "Can't find item level for itemLink")
 		local count, max, batchsize = 0, 10000, 200
 		worker = function()
+
 			for i = count, math.min(max, count+batchsize) do
 				local link = itemLink:gsub("%d+|h", i.."|h")
 				debugTooltip:ClearLines()
@@ -511,17 +578,23 @@ do
 				local upgrade, max
 				local curLevel, maxLevel = _G.LibItemUpgradeInfoDebugTooltipTextLeft3:GetText():match("^Upgrade Level: (%d+)/(%d+)")
 				local ilvl = tonumber(_G.LibItemUpgradeInfoDebugTooltipTextLeft2:GetText():match("Item Level (%d+)"))
+
 				if not ilvl then
 					ilvl = tonumber(_G.LibItemUpgradeInfoDebugTooltipTextLeft3:GetText():match("Item Level (%d+)"))
 				end
+
 				assert(ilvl ~= nil, "Can't find ItemLevel in tooltip: " .. _G.LibItemUpgradeInfoDebugTooltipTextLeft2:GetText())
+
 				if curLevel or maxLevel or ilvl ~= itemLevel then
 					newTable[i] = { upgrade = tonumber(curLevel), max = tonumber(maxLevel), ilevel = ilvl - itemLevel }
 				end
 			end
+
 			count = count + batchsize
+
 			return (count > max), count, max
 		end
+
 		debugFrame:Show()
 	end
 end

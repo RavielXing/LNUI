@@ -1,21 +1,15 @@
-
 local ADDON_NAME, ns = ...
 local L = ns.locale
 local Map = ns.Map
-
 local Rare = ns.node.Rare
 local Safari = ns.node.Safari
-
 local Mount = ns.reward.Mount
 local Spacer = ns.reward.Spacer
 local Toy = ns.reward.Toy
 local Transmog = ns.reward.Transmog
-
 local Path = ns.poi.Path
 local POI = ns.poi.POI
-
 local map = Map({id = 71, settings = true})
-
 map.nodes[38605300] = Rare({
     id = 8201,
     rewards = {
@@ -28,7 +22,6 @@ map.nodes[38605300] = Rare({
         })
     }
 })
-
 map.nodes[62105840] = ns.node.AnniversaryBoss({
     id = 167749,
     quest = 60214,
@@ -53,7 +46,6 @@ map.nodes[62105840] = ns.node.AnniversaryBoss({
         Toy({item = 186501})
     }
 })
-
 map.nodes[33705560] = ns.node.AnniversaryBoss({
     id = 226646,
     quest = 84282,
@@ -61,7 +53,6 @@ map.nodes[33705560] = ns.node.AnniversaryBoss({
         Mount({item = 87771, id = 473})
     }
 })
-
 map.nodes[46002890] = ns.node.AnniversaryBoss({
     id = 227257,
     quest = 84256,
@@ -70,7 +61,6 @@ map.nodes[46002890] = ns.node.AnniversaryBoss({
         Mount({item = 44083, id = 287, faction = 'Horde'})
     }
 })
-
 map.nodes[64602340] = Safari.DesertSpider({
     pois = {
         POI({
@@ -94,7 +84,6 @@ map.nodes[64602340] = Safari.DesertSpider({
         })
     }
 })
-
 map.nodes[49402840] = Safari.GoldBeetle({
     pois = {
         POI({
@@ -110,7 +99,6 @@ map.nodes[49402840] = Safari.GoldBeetle({
         })
     }
 })
-
 map.nodes[48602580] = Safari.Rattlesnake({
     pois = {
         POI({
@@ -144,7 +132,6 @@ map.nodes[48602580] = Safari.Rattlesnake({
         })
     }
 })
-
 map.nodes[50002640] = Safari.SandKitten({
     pois = {
         POI({
@@ -153,7 +140,6 @@ map.nodes[50002640] = Safari.SandKitten({
         })
     }
 })
-
 map.nodes[54803980] = Safari.SeaGull({
     pois = {
         POI({
@@ -164,7 +150,6 @@ map.nodes[54803980] = Safari.SeaGull({
         })
     }
 })
-
 map.nodes[35004440] = Safari.SilithidHatchling({
     pois = {
         POI({
@@ -190,7 +175,6 @@ map.nodes[35004440] = Safari.SilithidHatchling({
         })
     }
 })
-
 map.nodes[48405160] = Safari.Stinkbug({
     pois = {
         POI({
@@ -227,7 +211,6 @@ map.nodes[48405160] = Safari.Stinkbug({
         })
     }
 })
-
 map.nodes[49803080] = Safari.StripeTailedScorpid({
     pois = {
         POI({
@@ -251,7 +234,6 @@ map.nodes[49803080] = Safari.StripeTailedScorpid({
         })
     }
 })
-
 map.nodes[48408580] = ns.node.ScavengerPool(3876)
 map.nodes[50609140] = ns.node.ScavengerPool(3876)
 map.nodes[53303330] = ns.node.ScavengerPool(3876)

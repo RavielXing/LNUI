@@ -1,8 +1,7 @@
 --by 简繁
-
 U1PLUG["ArcaneMage"] = function()
-
 local _, cls = UnitClass("player")
+
 if cls == "MAGE" then
 	EventRegistry:RegisterFrameEventAndCallback("UNIT_SPELLCAST_SUCCEEDED",function(_,unit,_,spellID)
 		if unit ~= "player" then return end
@@ -15,5 +14,4 @@ if cls == "MAGE" then
 		end)
 	end)
 end
-
 end

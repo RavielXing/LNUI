@@ -1,17 +1,16 @@
 local AF = select(2, ...)
-
 local INITIAL_WIDTH = 720
 local INITIAL_HEIGHT = 480
 local SEPARATOR = AF.WrapTextInColor(" | ", "darkgray")
 local TITLE_PATTERN = "%s" .. SEPARATOR .. "%d×%d" .. SEPARATOR .. "%.2f%%"
 local MIN_SCALE = 0.1
 local MAX_SCALE = 5.0
-
 local preloaderPool = AF.CreateObjectPool(function(pool)
     local tex = AF.UIParent:CreateTexture(nil, "ARTWORK")
     C_Timer.After(0.5, function()
         pool:Release(tex)
     end)
+
     return tex
 end)
 
@@ -20,7 +19,6 @@ function AF.PreloadTexture(path)
 end
 
 local pool
-
 local AF_ImageViewerMixin = {}
 
 local function ImageViewer_UpdateTitle(self)
@@ -50,33 +48,29 @@ local function ImageViewer_OnClose(closeBtn)
     f.panel.image:SetPoint("CENTER")
     f.panel.image:SetAlpha(0)
     f.panel.image:SetSize(0, 0)
-
     f.mode = nil
-
     f.path = nil
     f.scale = 1.0
     f.fileName = nil
     f.imageWidth = nil
     f.imageHeight = nil
-
     f.interval = nil
     f.startIndex = nil
     f.endIndex = nil
     f.currentIndex = nil
-
     f.rows = nil
     f.columns = nil
     f.frames = nil
     f.duration = nil
     f.animation:Stop()
     f.panel.image:SetTexCoord(0, 1, 0, 1)
-
     pool:Release(f)
 end
 
 local function ImageViewer_SequenceOnTick(ticker)
     local f = ticker.owner
     f.currentIndex = f.currentIndex + 1
+
     if f.currentIndex > f.endIndex then
         f.currentIndex = f.startIndex
     end
@@ -106,11 +100,9 @@ end
 
 local function ImageViewer_Load(loader)
     local f = loader.owner
-
     if not f.panel.image:IsObjectLoaded() then return end
     loader:Cancel()
     f.loader = nil
-
     local w, h = f.panel.image:GetSize()
     w, h = AF.Round(w), AF.Round(h)
 
@@ -121,6 +113,7 @@ local function ImageViewer_Load(loader)
         f.panel.image:SetAlpha(0.5)
         f.imageWidth = nil
         f.imageHeight = nil
+
         return
     end
 
@@ -133,21 +126,19 @@ local function ImageViewer_Load(loader)
 
     f.imageWidth = w
     f.imageHeight = h
-
     local panelW, panelH = f.panel:GetSize()
     local scale = 1.0
+
     if w > panelW or h > panelH then
         scale = min(panelW / w, panelH / h)
     end
 
     local displayW = AF.Round(w * scale)
     local displayH = AF.Round(h * scale)
-
     f.panel.image:SetSize(displayW, displayH)
     f.panel.image:SetPoint("CENTER")
     f.panel.image:SetAlpha(1)
     f.scale = scale
-
     ImageViewer_UpdateTitle(f)
 
     if f.mode == "sequence" then
@@ -163,7 +154,6 @@ local function ImageViewerPanel_OnMouseWheel(panel, delta)
     local f = panel:GetParent()
     if not f.imageWidth or not f.imageHeight then return end
     if panel.isDragging then return end
-
     local oldScale = f.scale
     local newScale = AF.Clamp(f.scale * (delta > 0 and 1.1 or 0.9), MIN_SCALE, MAX_SCALE)
     if oldScale == newScale then return end
@@ -171,14 +161,12 @@ local function ImageViewerPanel_OnMouseWheel(panel, delta)
     if (oldScale < 1.0 and newScale > 1.0) or (oldScale > 1.0 and newScale < 1.0) then
         newScale = 1.0
     end
-    f.scale = newScale
 
+    f.scale = newScale
     local displayW = AF.Round(f.imageWidth * newScale)
     local displayH = AF.Round(f.imageHeight * newScale)
     panel.image:SetSize(displayW, displayH)
-
     ImageViewer_UpdateTitle(f)
-
     local curX, curY = select(4, panel.image:GetPoint())
     local offsetX, offsetY = 0, 0
     local scaleRatio = newScale / oldScale
@@ -234,22 +222,17 @@ end
 local function ImageViewerPanel_OnDragging(panel)
     panel.newMouseX, panel.newMouseY = GetCursorPosition()
     if panel.newMouseX == panel.lastMouseX and panel.newMouseY == panel.lastMouseY then return end
-
     panel.lastMouseX = panel.newMouseX
     panel.lastMouseY = panel.newMouseY
-
     local newX = panel.startX + AF.Clamp((panel.newMouseX - panel.mouseX) / panel.effectiveScale, panel.minOffsetX, panel.maxOffsetX)
     local newY = panel.startY + AF.Clamp((panel.newMouseY - panel.mouseY) / panel.effectiveScale, panel.minOffsetY, panel.maxOffsetY)
-
     panel.image:SetPoint("CENTER", newX, newY)
 end
 
 local function GetMinMaxOffsets(panel)
     local pL, pR, pT, pB = panel:GetLeft(), panel:GetRight(), panel:GetTop(), panel:GetBottom()
     local iL, iR, iT, iB = panel.image:GetLeft(), panel.image:GetRight(), panel.image:GetTop(), panel.image:GetBottom()
-
     local minOffsetX, maxOffsetX, minOffsetY, maxOffsetY = 0, 0, 0, 0
-
     if iR > pR then minOffsetX = pR - iR end
     if iL < pL then maxOffsetX = pL - iL end
     if iT > pT then minOffsetY = pT - iT end
@@ -260,14 +243,12 @@ end
 
 local function ImageViewerPanel_OnMouseDown(panel, button)
     if button ~= "LeftButton" then return end
-
     panel.isDragging = true
     panel.effectiveScale = panel:GetEffectiveScale()
     panel.mouseX, panel.mouseY = GetCursorPosition()
     panel.lastMouseX, panel.lastMouseY = panel.mouseX, panel.mouseY
     panel.startX, panel.startY = select(4, panel.image:GetPoint())
     panel.minOffsetX, panel.maxOffsetX, panel.minOffsetY, panel.maxOffsetY = GetMinMaxOffsets(panel)
-
     panel:SetScript("OnUpdate", ImageViewerPanel_OnDragging)
 end
 
@@ -279,24 +260,19 @@ end
 
 function AF_ImageViewerMixin:LoadImage(path, windowWidth, windowHeight)
     assert(type(path) == "string", "path must be a string")
-
     self.mode = "image"
     self.path = path
     self.scale = 1.0
     self.fileName = path:match("([^\\/:]+)$")
-
     self:SetSize(windowWidth or INITIAL_WIDTH, windowHeight or INITIAL_HEIGHT)
     self:ClearAllPoints()
     self:SetPoint("CENTER")
     self:Show()
-
     self.panel.image:SetAlpha(0)
     self.panel.image:SetSize(0, 0)
     self.panel.image:SetTextureOrAtlas(path)
-
     self.loader = C_Timer.NewTicker(0.1, ImageViewer_Load)
     self.loader.owner = self
-
     ImageViewer_UpdateTitle(self)
 end
 
@@ -310,6 +286,7 @@ function AF_ImageViewerMixin:LoadImageSequence(path, nameFormat, startIndex, end
         if path:sub(-1) ~= "/" and path:sub(-1) ~= "\\" then
             path = path .. "\\"
         end
+
         path = path .. nameFormat
     end
 
@@ -321,24 +298,19 @@ function AF_ImageViewerMixin:LoadImageSequence(path, nameFormat, startIndex, end
     self.path = path
     self.scale = 1.0
     self.fileName = path:format(startIndex):match("([^\\/:]+)$")
-
     self.startIndex = startIndex
     self.endIndex = endIndex
     self.interval = interval
     self.currentIndex = startIndex
-
     self:SetSize(windowWidth or INITIAL_WIDTH, windowHeight or INITIAL_HEIGHT)
     self:ClearAllPoints()
     self:SetPoint("CENTER")
     self:Show()
-
     self.panel.image:SetAlpha(0)
     self.panel.image:SetSize(0, 0)
     self.panel.image:SetTexture(path:format(startIndex))
-
     self.loader = C_Timer.NewTicker(0.1, ImageViewer_Load)
     self.loader.owner = self
-
     ImageViewer_UpdateTitle(self)
 end
 
@@ -348,36 +320,29 @@ function AF_ImageViewerMixin:LoadFlipBook(path, rows, columns, frames, duration,
     assert(type(columns) == "number", "columns must be a number")
     assert(type(frames) == "number", "frames must be a number")
     assert(type(duration) == "number", "duration must be a number")
-
     self.mode = "flipbook"
     self.path = path
     self.scale = 1.0
     self.fileName = path:match("([^\\/:]+)$")
-
     self.rows = rows
     self.columns = columns
     self.frames = frames
     self.duration = duration
-
     self.animation.flipbook:SetDuration(duration)
     self.animation.flipbook:SetFlipBookRows(rows)
     self.animation.flipbook:SetFlipBookColumns(columns)
     self.animation.flipbook:SetFlipBookFrames(frames)
     self.animation:Stop()
-
     self:SetSize(windowWidth or INITIAL_WIDTH, windowHeight or INITIAL_HEIGHT)
     self:ClearAllPoints()
     self:SetPoint("CENTER")
     self:Show()
-
     self.panel.image:SetAlpha(0)
     self.panel.image:SetSize(0, 0)
     self.panel.image:SetTexCoord(0, 1 / columns, 0, 1 / rows)
     self.panel.image:SetTexture(path)
-
     self.loader = C_Timer.NewTicker(0.1, ImageViewer_Load)
     self.loader.owner = self
-
     ImageViewer_UpdateTitle(self)
 end
 
@@ -385,10 +350,8 @@ pool = AF.CreateObjectPool(function(pool)
     local f = AF.CreateHeaderedFrame(AF.UIParent, "AFImageViewer" .. (pool:GetNumActive() + 1), nil, nil, nil, "HIGH", 777, true)
     f:Hide()
     f:SetTitleJustify("LEFT")
-
     f.header.closeBtn:SetOnClick(ImageViewer_OnClose)
     f.header.text:SetFontObject("AF_FONT_NORMAL")
-
     local panel = CreateFrame("Frame", nil, f)
     f.panel = panel
     panel:SetPoint("TOPLEFT", f.header, "BOTTOMLEFT")
@@ -397,26 +360,20 @@ pool = AF.CreateObjectPool(function(pool)
     panel:SetScript("OnMouseDown", ImageViewerPanel_OnMouseDown)
     panel:SetScript("OnMouseUp", ImageViewerPanel_OnMouseUp)
     panel:SetClipsChildren(true)
-
     local image = AF.CreateTexture(panel)
     panel.image = image
     image:SetPoint("CENTER")
     image:SetAlpha(0)
     image:SetSize(0, 0)
-
     local animation = f:CreateAnimationGroup()
     f.animation = animation
     animation:SetLooping("REPEAT")
-
     local flipbook = animation:CreateAnimation("FlipBook")
     animation.flipbook = flipbook
     flipbook:SetTarget(image)
-
     animation:Stop()
-
     f.resizeBtn = AF.CreateResizeButton(f, 100, 100)
     AF.SetFrameLevel(f.resizeBtn, 10)
-
     Mixin(f, AF_ImageViewerMixin)
 
     return f

@@ -1,14 +1,11 @@
 local _, Core = ...
 local WOW_RETAIL = Core.WOW_RETAIL
 local WOW_CLASSIC = not WOW_RETAIL
-
 local baseConfig = {
-
 	Backdrop = {
 		CanHide = true,
 		Ignore = true,
 	},
-
 	Icon = {
 		Key = "icon",
 		Name = "Icon",
@@ -32,19 +29,16 @@ local baseConfig = {
 			NoTexture = true,
 		},
 	},
-
 	Duration = {
 		Key = "Duration",
 		Type = "FontString",
 		Iterate = true,
 		NoColor = true,
 	},
-
 	Shadow = {
 		CanHide = true,
 		Ignore = true,
 	},
-
 	Normal = {
 		Func = "GetNormalTexture",
 		Name = "NormalTexture",
@@ -87,7 +81,6 @@ local baseConfig = {
 		Type = "Texture",
 		Iterate = true,
 	},
-
 	Flash = {
 		Key = "Flash",
 		Name = "Flash",
@@ -103,7 +96,6 @@ local baseConfig = {
 			UseColor = true,
 		},
 	},
-
 	Border = {
 		Key = "Border",
 		Name = "Border",
@@ -135,7 +127,6 @@ local baseConfig = {
 		Type = "Texture",
 		NoColor = true,
 	},
-
 	NewAction = {
 		Key = "NewActionTexture",
 		Type = "Texture",
@@ -179,7 +170,6 @@ local baseConfig = {
 		Name = "IconQuestTexture",
 		Type = "Texture",
 	},
-
 	SearchOverlay = {
 		Key = "searchOverlay",
 		Name = "SearchOverlay",
@@ -188,7 +178,6 @@ local baseConfig = {
 		Iterate = true,
 		UseColor = true,
 	},
-
 	ContextOverlay = {
 		Key = "ItemContextOverlay",
 		Type = "Texture",
@@ -201,13 +190,11 @@ local baseConfig = {
 		Type = "Texture",
 		Iterate = true,
 	},
-
 	SlotHighlight = {
 		Key = "SlotHighlightTexture",
 		Type = "Texture",
 		Iterate = true,
 	},
-
 	Name = {
 		Key = "Name",
 		Name = "Name",
@@ -215,7 +202,6 @@ local baseConfig = {
 		Iterate = true,
 		NoColor = true,
 	},
-
 	Highlight = {
 		Func = "GetHighlightTexture",
 		Key = "HighlightTexture",
@@ -232,7 +218,6 @@ local baseConfig = {
 			UseColor = true,
 		},
 	},
-
 	Count = {
 		Key = "Count",
 		Name = "Count",
@@ -253,7 +238,6 @@ local baseConfig = {
 		Iterate = true,
 		NoColor = true,
 	},
-
 	AutoCast_Frame = {
 		Key = "AutoCastOverlay",
 		Type = "Frame",
@@ -273,7 +257,6 @@ local baseConfig = {
 		Parent = "AutoCastOverlay",
 		Type = "Texture",
 	},
-
 	Cooldown = {
 		Key = "cooldown",
 		Name = "Cooldown",
@@ -293,7 +276,6 @@ local baseConfig = {
 		Type = "Cooldown",
 	},
 }
-
 local actionConfig = {
 	Backdrop = baseConfig.Backdrop,
 	Icon = baseConfig.Icon,
@@ -317,7 +299,6 @@ local actionConfig = {
 	CooldownLoC = baseConfig.CooldownLoC,
 	ChargeCooldown = baseConfig.ChargeCooldown,
 }
-
 local auraConfig = {
 	Icon = baseConfig.Icon.Aura,
 	Duration = baseConfig.Duration,
@@ -332,7 +313,6 @@ local auraConfig = {
 	Cooldown = baseConfig.Cooldown,
 	ChargeCooldown = baseConfig.ChargeCooldown,
 }
-
 local itemConfig = {
 	Icon = baseConfig.Icon,
 	Normal = baseConfig.Normal.Item,
@@ -355,7 +335,6 @@ local itemConfig = {
 	Cooldown = baseConfig.Cooldown.Item,
 	ChargeCooldown = baseConfig.ChargeCooldown,
 }
-
 local typeConfig = {
 	Default = baseConfig,
 	Action = actionConfig,
@@ -372,13 +351,11 @@ local typeConfig = {
 	KeyRing = itemConfig,
 	ReagentBag = itemConfig,
 }
-
 local isBaseType = {
 	Action = true,
 	Aura = true,
 	Item = true,
 }
-
 local isEmptyType = {
 	Action = true,
 	BagSlot = true,
@@ -386,9 +363,7 @@ local isEmptyType = {
 	Pet = true,
 	ReagentBag = true,
 }
-
 local isCustomType = {}
-
 local isType = {
 	Action = {
 		Action = true,
@@ -410,9 +385,7 @@ local isType = {
 		ReagentBag = true,
 	},
 }
-
 Core.TypeConfig = typeConfig
-
 Core.isBaseType = isBaseType
 Core.isActionType = isType.Action
 Core.isAuraType = isType.Aura
@@ -421,29 +394,31 @@ Core.isEmptyType = isEmptyType
 Core.isCustomType = isCustomType
 
 function Core.API:AddType(Name, List, BaseType)
+
 	if type(Name) ~= "string" or typeConfig[Name] then
 		if Core.Debug then
 			error("Bad argument to API method 'AddType'. 'Name' must be a unique string.", 2)
 		end
-		return
 
+		return
 	elseif type(List) ~= "table" or #List < 1 then
 		if Core.Debug then
 			error("Bad argument to API method 'AddType'. 'List' must be an indexed table.", 2)
 		end
-		return
 
+		return
 	elseif BaseType then
 		if type(BaseType) ~= "string" then
 			if Core.Debug then
 				error("Bad argument to API method 'AddType'. 'BaseType' must be a string.", 2)
 			end
-			return
 
+			return
 		elseif not isBaseType[BaseType] then
 			if Core.Debug then
 				error("Bad argument to API method 'AddType'. 'BaseType' must be a valid type.", 2)
 			end
+
 			return
 		end
 	end
@@ -464,7 +439,6 @@ function Core.API:AddType(Name, List, BaseType)
 
 	if BaseType then
 		local typeList = isType[BaseType]
-
 		typeList[Name] = true
 		isEmptyType[Name] = isEmptyType[BaseType]
 	end

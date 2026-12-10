@@ -8,12 +8,10 @@ U1RegisterAddon("Masque", {
     tags = { TAG_INTERFACE },
     icon = [[Interface\AddOns\Masque\Textures\Icon]],
     desc = "为动作条按钮提供样式切换，拥有众多的皮肤类扩展，是此类美化插件的第一选择。`在原版的基础上整合了玩家增益美化，并精选了几种有代表性的皮肤样式，可以用控制台轻松选择。当然，您也可以下载任意皮肤包放到插件目录里，对此提供良好的兼容。",
-
     {
         type = "text",
         text = "|cffFF2D2D勾选启用插件后，请“重载界面”。|r",
     },
-
     {
         text = "配置选项",
         callback = function() SlashCmdList["MASQUE"]() end,
@@ -27,9 +25,7 @@ U1RegisterAddon("Masque", {
         text = "设置动作条布局",
         tip = "说明`打开多米诺动作条的设置面板。",
         callback = function() UUI.OpenToAddon("Dominos") end,
-
     },
-
     {
         text = "隐藏经验声望条",
         var = "hiderepexp",
@@ -48,7 +44,6 @@ U1RegisterAddon("Masque", {
         end
     }
  });
-
 U1RegisterAddon("Masque_Cainyx", { load = "NORMAL", protected = 1, hide = 1, });
 U1RegisterAddon("Masque_CleanUI", { load = "NORMAL", protected = 1, hide = 1, });
 U1RegisterAddon("Masque_Goldpaw", { load = "NORMAL", protected = 1, hide = 1, });
@@ -56,20 +51,22 @@ U1RegisterAddon("Masque_Kenzo", { load = "NORMAL", protected = 1, hide = 1, });
 U1RegisterAddon("Masque_Parabole", { load = "NORMAL", protected = 1, hide = 1, });
 U1RegisterAddon("Masque_Shadow", { load = "NORMAL", protected = 1, hide = 1, });
 U1RegisterAddon("Masque_Dominos", { load = "NORMAL", protected = 1, hide = 1, });
-
 CoreDependCall("Masque", function()
     CoreLeaveCombatCall("cfgmasque_blizz", nil, function()
         local Masque, GroupName = LibStub('Masque'), '暴雪动作条按钮'
         local AddButtonToGroup = function(btnname, index, subgroup, func)
             local Group = Masque:Group(GroupName, subgroup)
+
             for i = 1, index do
                 local btn = _G[format(btnname, i)]
+
                 if(btn) then
                     Group:AddButton(btn)
                     if(func) then pcall(func, btn) end
                 end
             end
         end
+
         local AddButtonToGroupForPool = function(group, pool)
             CoreUIHookPool(pool, function(obj)
                 group:AddButton(obj)
@@ -86,11 +83,12 @@ CoreDependCall("Masque", function()
         AddButtonToGroup('MultiBarRightButton%d', MultiBarRight.numButtons, '右侧动作条2')
         AddButtonToGroup('MultiBarBottomLeftButton%d', MultiBarBottomLeft.numButtons, '左下动作条')
         AddButtonToGroup('MultiBarBottomRightButton%d', MultiBarBottomRight.numButtons, '右下动作条')
+
         for i = 5, 7 do
             AddButtonToGroup('MultiBar' .. i .. 'Button%d', _G['MultiBar'..i].numButtons, '动作条' .. (i+1))
         end
+
         AddButtonToGroup('PossessButton%d', PossessActionBar.numButtons, '控制动作条')
         AddButtonToGroup('StanceButton%d', StanceBar.numButtons, '姿态动作条')
-
     end)
 end)

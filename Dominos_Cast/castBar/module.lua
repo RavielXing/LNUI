@@ -1,7 +1,6 @@
 local _, Addon = ...
 local Dominos = LibStub('AceAddon-3.0'):GetAddon('Dominos')
 local CastBarModule = Dominos:NewModule('CastBar')
-
 local bar
 
 function CastBarModule:Load()
@@ -9,6 +8,7 @@ function CastBarModule:Load()
 end
 
 function CastBarModule:Unload()
+
     if bar then
         bar:Free()
         bar = nil
@@ -30,6 +30,7 @@ function CastBarModule:OnFirstLoad()
 end
 
 function CastBarModule:LibSharedMedia_Registered(event, mediaType, key)
+
     if bar then
         bar:OnMediaRegistered(mediaType, key)
     end

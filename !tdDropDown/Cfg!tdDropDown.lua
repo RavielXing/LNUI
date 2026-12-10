@@ -1,7 +1,5 @@
 local IsAddOnLoaded = IsAddOnLoaded or C_AddOns.IsAddOnLoaded
-
 if not U1RegisterAddon then return end
-
 U1RegisterAddon("!tdDropDown", {
     title = "下拉菜单增强",
     defaultEnable = 1,
@@ -9,14 +7,16 @@ U1RegisterAddon("!tdDropDown", {
     desc = "在邮箱收件人、拍卖行、商业技能和发布制造订单的搜索框上，添加下拉菜单，用来保存之前输入过的文字。`特别方便的是可以自动记录拍卖行的搜索历史，而且选中之后会直接搜索。（此功能可通过选项关闭）``如需添加选项，请先输入文字然后点下拉按钮，选择'添加选项'；如需修改选项，请先从下拉菜单中点击要删除的项，然后再次点击下拉按钮，选择'删除选项'",
     icon = [[Interface\Icons\misc_arrowdown]],
     nopic = 1,
-
     toggle = function(name, info, enable, justload)
+
         if enable and U1SimulateEvent then
             if IsAddOnLoaded("Blizzard_AuctionHouseUI") then U1SimulateEvent("ADDON_LOADED", "Blizzard_AuctionHouseUI"); end
             if IsAddOnLoaded("Blizzard_EncounterJournal") then U1SimulateEvent("ADDON_LOADED", "Blizzard_EncounterJournal"); end
         end
+
         return true;
     end,
+
     {
         var = "autoauction",
         default = 1,

@@ -1,21 +1,15 @@
-
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local Map = ns.Map
 local L = ns.locale
-
 local Rare = ns.node.Rare
 local Safari = ns.node.Safari
-
 local Achievement = ns.reward.Achievement
 local Transmog = ns.reward.Transmog
 local Pet = ns.reward.Pet
-
 local Path = ns.poi.Path
 local POI = ns.poi.POI
-
 local map = Map({id = 109, settings = true})
-
 local Lorthander = Class('lorthander', Rare, {
     id = 18697,
     fgroup = 'lorthander',
@@ -24,20 +18,16 @@ local Lorthander = Class('lorthander', Rare, {
         Transmog({item = 31201, slot = L['cloak']})
     }
 })
-
 map.nodes[59306600] = Lorthander({
     note = L['lorhtander_note_manaforge'],
     pois = {
         Path({ns.poi.Circle({origin = 59306600, radius = 2})})
-
     }
 })
-
 map.nodes[26903845] = Lorthander({
     note = L['lorhtander_note_cave'],
     pois = {POI({26384420})}
 })
-
 map.nodes[48408175] = Lorthander({
     pois = {
         Path({
@@ -47,7 +37,6 @@ map.nodes[48408175] = Lorthander({
         })
     }
 })
-
 local EverCore = Class('evercore', Rare, {
     id = 18698,
     fgroup = 'evercore',
@@ -55,7 +44,6 @@ local EverCore = Class('evercore', Rare, {
         Achievement({id = 1312, criteria = 4511})
     }
 })
-
 map.nodes[64104821] = EverCore({
     pois = {
         Path({
@@ -68,7 +56,6 @@ map.nodes[64104821] = EverCore({
         })
     }
 })
-
 map.nodes[26004202] = EverCore({
     pois = {
         POI({
@@ -77,7 +64,6 @@ map.nodes[26004202] = EverCore({
         })
     }
 })
-
 map.nodes[26806500] = EverCore({
     pois = {
         POI({
@@ -85,7 +71,6 @@ map.nodes[26806500] = EverCore({
         })
     }
 })
-
 local Nuramoc = Class('nuramoc', Rare, {
     id = 20932,
     fgroup = 'nuramoc',
@@ -97,7 +82,6 @@ local Nuramoc = Class('nuramoc', Rare, {
         Transmog({item = 31209, slot = L['plate']})
     }
 })
-
 map.nodes[36572305] = Nuramoc({
     pois = {
         Path({
@@ -108,7 +92,6 @@ map.nodes[36572305] = Nuramoc({
         })
     }
 })
-
 map.nodes[26808140] = Nuramoc({
     pois = {
         Path({
@@ -132,11 +115,9 @@ map.nodes[26808140] = Nuramoc({
         })
     }
 })
-
 map.nodes[57206020] = Nuramoc({
     pois = {POI({54205980, 56405880, 57206020, 63605880, 65605820})}
 })
-
 map.nodes[48407820] = Safari.FledglingNetherRay({
     pois = {
         POI({
@@ -163,7 +144,6 @@ map.nodes[48407820] = Safari.FledglingNetherRay({
         })
     }
 })
-
 map.nodes[35006480] = Safari.NetherRoach({
     pois = {
         POI({
@@ -197,7 +177,6 @@ map.nodes[35006480] = Safari.NetherRoach({
         })
     }
 })
-
 map.nodes[43523526] = ns.node.Collectible({
     id = 20980,
     icon = 656579,

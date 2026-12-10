@@ -4,7 +4,6 @@ local L = select(2, ...).L
 if QueueStatusMinimapButton then
     QueueStatusMinimapButton:SetPoint("TOPLEFT", 17, -94)
 else
-
 end
 
 function U1MMB_HasConflictAddons()
@@ -20,20 +19,15 @@ local protectList = {
     "LibDBIcon10_GLPMMB",
 }
 for i=1, #protectList do protectList[protectList[i]] = true end
-
 local forceCollect = {
     'HealiumMiniMap',
 }
-
 local defaultCollectSet = {}
-
 local collectList = {}
 local collectSet = {} for i=1, #collectList do collectSet[collectList[i]] = true end
 local ignoreList = {}
 local ignoreSet = {} for i=1, #ignoreList do ignoreSet[ignoreList[i]] = true end
-
 local hookedList = {}
-
 local newlyCollected = {}
 
 function U1MMB_ShouldCollect(name)
@@ -49,20 +43,27 @@ end
 local function tipAddLine(self, tip)
     if U1MMB_HasConflictAddons() then return end
     local text;
+
     if(self._base:GetParent()==Minimap)then
         text = L["按住CTRL点击可以收集"];
     else
         text = L["按住CTRL点击可以还原"];
     end
+
     tip:AddLine(text, 0, 0.82, 0, 1);
 end
 
 local function mmbOnMouseDown(self) if self._hookOnMouseDown then self._hookOnMouseDown(self) end end
+
 local function mmbOnDragStart(self) if self._hookOnDragStart then self._hookOnDragStart(self) end end
+
 local function mmbHookOnMouseDown(self) self:GetScript("OnMouseUp")(self) end
+
 local function mmbHookOnDragStart(self) self:GetScript("OnDragStop")(self) end
+
 local function mmbHookOnShow(self)
     if(self._hidden) then self._hidden = nil end
+
     if not self._specialCall and U1MMB_ShouldCollect(self:GetName()) then
         if not U1MMB_GetContainer():GetParent():IsVisible() then
             self:Hide()
@@ -73,6 +74,7 @@ local function mmbHookOnShow(self)
 end
 
 local function mmbHookOnHide(self)
+
     if(not self._specialCall) then
         if self:GetParent()==U1MMB_GetContainer() and U1MMB_GetContainer():GetParent():IsVisible() then
             self._hidden = true
@@ -92,6 +94,7 @@ local function mmbHookOnEnterNoOrigin(self)
 end
 
 local function mmbHookOnEnter(self)
+
     if(GameTooltip:IsVisible()) then
         GameTooltip:AddLine(" ");
         tipAddLine(self, GameTooltip);
@@ -99,23 +102,28 @@ local function mmbHookOnEnter(self)
     else
         mmbHookOnEnterNoOrigin(self);
     end
+
     if self:GetName() and newlyCollected[self:GetName()] then newlyCollected[self:GetName()] = nil end
     if self.__flash then UICoreFrameFlashStop(self.__flash); end
 end
 
 local function mmbHookOnClick(self, ...)
+
     if(IsControlKeyDown() and not IsShiftKeyDown() and not IsAltKeyDown()) then
         if(self._base:GetParent()==Minimap)then
             U1_MMBCollect(self, true);
         else
             U1_MMBRestore(self);
         end
+
         U1_MMBUpdateUI();
     else
         if(GameMenuFrame:IsVisible())then
             HideUIPanel(GameMenuFrame);
         end
+
         UUI.Raise(false);
+
         if(self._originOnClick) then
             self._originOnClick(self, ...);
         end
@@ -123,9 +131,11 @@ local function mmbHookOnClick(self, ...)
 end
 
 local function hookButton(btn, name)
+
     if btn:GetObjectType()~="Button" then
         for j=1, select("#", btn:GetChildren()) do
             local sub = select(j, btn:GetChildren());
+
             if sub:GetObjectType()=="Button" and sub:GetWidth()>17 then
                 sub._base = btn
                 btn = sub
@@ -133,6 +143,7 @@ local function hookButton(btn, name)
                 break
             end
         end
+
         if not btn._base then return end
     else
         btn._base = btn;
@@ -144,39 +155,47 @@ local function hookButton(btn, name)
     hooksecurefunc(btn._base, "Show", mmbHookOnShow);
     hooksecurefunc(btn._base, "Hide", mmbHookOnHide);
     hooksecurefunc(btn._base, "SetPoint", mmbHookOnShow);
-
     if(btn:GetScript("OnMouseDown")) then btn:HookScript("OnMouseDown", mmbOnMouseDown) end
     if(btn:GetScript("OnDragStart")) then btn:HookScript("OnDragStart", mmbOnDragStart) end
+
     if btn:GetScript("OnEnter") then
         CoreHookScript(btn, "OnEnter", mmbHookOnEnter)
     else
         btn:SetScript("OnEnter", mmbHookOnEnterNoOrigin);
         CoreHookScript(btn, "OnLeave", mmbHookOnLeave);
     end
+
     btn._originOnClick = btn:GetScript("OnClick");
     btn:SetScript("OnClick", mmbHookOnClick);
 
     if(U1MMB_ShouldCollect(name))then
         U1_MMBInitialCollect(btn);
     end
+
     return btn
 end
 
 local initReallyComplete
+
 function U1MMB_CheckMinimapChildren()
     if U1MMB_HasConflictAddons() then return end
     local hasnew;
+
     for i=1, select("#", Minimap:GetChildren()) do
         local btn = select(i, Minimap:GetChildren());
+
         if not btn or btn=="MinimapBackdrop" or btn:IsProtected() or btn.__u1mmbchecked then
         else
             local name = btn:GetName();
+
             if(name and name:sub(1,10)=="HandyNotes") and name:find("Pin", 11, true) then
             elseif(not hookedList[btn]) then
                 btn.__u1mmbchecked = 1
                 local name = btn:GetName();
+
                 if name and not protectList[name] then
                     local width = btn:GetWidth();
+
                     if(width>17 and width<39) then
                         if hookButton(btn, name) then
                             hasnew = true
@@ -186,32 +205,34 @@ function U1MMB_CheckMinimapChildren()
             end
         end
     end
+
     if hasnew then
         local mmbct = U1MMB_GetContainer()
+
         if mmbct and mmbct:GetParent():IsVisible() then
             U1_MMBUpdateUI();
         end
     end
+
     if U1IsInitComplete() then initReallyComplete = true end
 end
 
 function U1_MMBCollect(btn, manually)
     if U1MMB_HasConflictAddons() then return end
-
     local container = U1MMB_GetContainer()
-
     btn._base = btn._base or btn;
+
     if manually then
         collectSet[btn:GetName()] = true;
         collectSet[btn._base:GetName()] = true;
         tinsertdata(collectList, btn:GetName());
         tinsertdata(collectList, btn._base:GetName());
     end
+
     ignoreSet[btn:GetName()] = nil;
     ignoreSet[btn._base:GetName()] = nil;
     tremovedata(ignoreList, btn:GetName());
     tremovedata(ignoreList, btn._base:GetName());
-
     U1MMB_SpecialCall(btn._base, "Hide")
 
     if initReallyComplete then
@@ -229,6 +250,7 @@ local function restorePos(btn)
     U1MMB_SpecialCall(btn, "SetParent", Minimap);
     btn:SetFrameStrata("LOW");
     local s = btn._savepos;
+
     if s then
         btn:SetScale(s[6]);
         btn:ClearAllPoints();
@@ -236,8 +258,10 @@ local function restorePos(btn)
         btn:SetFrameLevel(s[7]);
     end
 end
+
 function U1_MMBRestore(btn, noset)
     if U1MMB_HasConflictAddons() then return end
+
     if not noset then
         collectSet[btn:GetName()] = nil;
         collectSet[btn._base:GetName()] = nil;
@@ -256,29 +280,34 @@ function U1_MMBRestore(btn, noset)
 end
 
 function U1_MMBCollectAll()
+
     for _, btn in ipairs(hookedList) do
         if btn._base:GetParent()~=U1MMB_GetContainer() then U1_MMBCollect(btn, true); end
     end
 end
+
 function U1_MMBRestoreAll()
+
     for _, btn in ipairs(hookedList) do
         if btn._base:GetParent()==U1MMB_GetContainer() then U1_MMBRestore(btn); end
     end
 end
 
 local hasGameMenuFrameHeight = false
+
 local function updateGameMenuHeight(self)
     local height = GameMenuFrame:GetHeight()
+
     if height and height > 0 and self:GetHeight() ~= height then
         self:SetHeight(height)
     end
 end
+
 function U1MMB_CreateContainer()
     local ct = WW:Frame(nil, UUI(), "BackdropTemplate"):Key("mmbct"):TL("$parent", "TR", 13,8):Size(43,200):Backdrop("Interface\\DialogFrame\\UI-DialogBox-Background", nil, 5, 3):un();
     CoreUIDrawBorder(ct, 1, "U1T_InnerBorder", 16, UUI.Tex'UI2-border-inner-corner', 16, true)
     CoreUIDrawBG(ct, "U1T_OuterBG", 2, true)
     UUI.MakeMove(ct)
-
     CoreHookScript(ct, "OnHide", U1_MMBOnFrameHide);
     CoreHookScript(ct, "OnShow", U1_MMBOnFrameShow);
 
@@ -287,21 +316,20 @@ function U1MMB_CreateContainer()
 		GameMenuFrame:Layout()
 		hasGameMenuFrameHeight = true
 	end
+
     local ct = WW:Frame(nil, GameMenuFrame, "BackdropTemplate"):Key("mmbct"):TL("$parent", "TR", -14, 0):Size(100,GameMenuFrame:GetHeight()):AddFrameLevel(-1, GameMenuFrame)
     :Backdrop("Interface\\DialogFrame\\UI-DialogBox-Background","Interface\\DialogFrame\\UI-DialogBox-Border", 32, 8, 32)
     :Frame():Key("btn"):TL(-22, 24):Size(60, 60):AddFrameLevel(2, GameMenuFrame):Hide()
     :Frame():Key("first"):up()
     :up():un()
-
     CoreUIMakeMovable(ct, GameMenuFrame)
     GameMenuFrame:SetMovable(true);
-
     CoreHookScript(ct, "OnHide", U1_MMBOnFrameHide);
     CoreHookScript(ct, "OnShow", U1_MMBOnFrameShow);
-
     CoreHookScript(GameMenuFrame, "OnShow", function(self)
         if self.mmbct then updateGameMenuHeight(self.mmbct) end
     end)
+
     hooksecurefunc(GameMenuFrame, "Layout", function(self)
         if self.mmbct then updateGameMenuHeight(self.mmbct) end
     end)
@@ -309,6 +337,7 @@ end
 
 function U1MMB_GetContainer()
     if not GameMenuFrame.mmbct then return end
+
     return GameMenuFrame:IsVisible() and GameMenuFrame.mmbct or UUI().mmbct;
 end
 
@@ -320,13 +349,14 @@ function U1_MMBUpdateUI()
     end
 
     local compact = GameMenuFrame:IsVisible()
-
     local _, minH
+
     if UIParent.GetResizeBounds then
         _, minH = UUI():GetResizeBounds()
     else
         _, minH = UUI():GetMinResize()
     end
+
     local MAX_HEIGHT = compact and GameMenuFrame:GetHeight() or minH
     local OFFSET_X  = compact and 13 or 6;
     local OFFSET_Y  = compact and 12 or 5;
@@ -334,7 +364,6 @@ function U1_MMBUpdateUI()
     local PADDING_Y = compact and -1 or -1;
     local SCALE     = compact and 1 or 1;
     local SIZE = 32*SCALE;
-
     local COUNT = 0;
 
     for i, btn in ipairs(hookedList) do
@@ -344,6 +373,7 @@ function U1_MMBUpdateUI()
     if compact then
         ct:SetBackdropColor(1,1,1,COUNT==0 and 0 or 0.6)
         ct:SetBackdropBorderColor(1,1,1,COUNT==0 and 0 or 0.6)
+
         if COUNT > 1 then
             ct.btn.first._base =  ct.btn.first
             ct.btn.first._holder = 1
@@ -358,13 +388,14 @@ function U1_MMBUpdateUI()
 
     if not compact and cols == 0 then
         ct:Hide()
+
         return
     end
 
     ct:Show();
-
     local actualLines = math.ceil(COUNT / max(1,cols) )
     local height =  actualLines*(SIZE+PADDING_Y)+OFFSET_Y*2;
+
     if compact then
         local modi = (MAX_HEIGHT - height) / (actualLines + 1)
         PADDING_Y = PADDING_Y + modi
@@ -374,13 +405,15 @@ function U1_MMBUpdateUI()
     else
         ct:SetHeight(height)
     end
-    ct:SetWidth((SIZE+PADDING_X)*cols-PADDING_X+OFFSET_X*2)
 
+    ct:SetWidth((SIZE+PADDING_X)*cols-PADDING_X+OFFSET_X*2)
     local last;
     local width = 0;
     local lines = 0;
+
     for i, btnReal in ipairs(hookedList) do
         local btn = btnReal._base;
+
         if btnReal._holder or ( U1MMB_ShouldCollect(btnReal:GetName()) and not btn._hidden ) then
             if(btn:GetParent()==Minimap)then
                 local save = btn._savepos or {};
@@ -389,12 +422,14 @@ function U1_MMBUpdateUI()
                 save[6] = btn:GetScale();
                 save[7] = btn:GetFrameLevel();
             end
+
             U1MMB_SpecialCall(btn, "SetParent", ct);
             btn:ClearAllPoints();
             btnReal._hookOnMouseDown = (not btnReal:GetName() or not btnReal:GetName():find("LibDBIcon10_")) and mmbHookOnMouseDown or nil;
             btnReal._hookOnDragStart = mmbHookOnDragStart;
             btn:SetScale(SCALE);
             width = width + (SIZE+PADDING_X)
+
             if(last==nil or width > ct:GetWidth()) then
                 U1MMB_SpecialCall(btn, "SetPoint", "TOPLEFT", ct, "TOPLEFT", OFFSET_X/SCALE, -(SIZE+PADDING_Y)/SCALE*(lines)-(OFFSET_Y)/SCALE);
                 width = (SIZE+PADDING_X) + OFFSET_X;
@@ -402,7 +437,9 @@ function U1_MMBUpdateUI()
             else
                 U1MMB_SpecialCall(btn, "SetPoint", "LEFT", last, "RIGHT", PADDING_X, 0);
             end
+
             U1MMB_SpecialCall(btn, "Show");
+
             if(newlyCollected[btnReal:GetName()]) then
                 local flash = CoreUICreateFlash(btnReal, "Interface\\Vehicles\\VehicleSeats", 0.21,0.3828125,0.06,0.78125);
                 UICoreFrameFlashStop(flash);
@@ -410,6 +447,7 @@ function U1_MMBUpdateUI()
             else
                 if btnReal.__flash then UICoreFrameFlashStop(btnReal.__flash); end
             end
+
             last = btn;
         end
     end
@@ -417,7 +455,6 @@ function U1_MMBUpdateUI()
     if compact and hookedList[1] and hookedList[1]._holder then
         table.remove(hookedList, 1);
     end
-
 end
 
 function U1_MMBInitialCollect(btn)
@@ -442,6 +479,7 @@ end
 
 function U1MMB_ADDON_LOADED(event, ...)
     local db = U1DB;
+
     if db.collectList == nil then
         db.collectList = collectList
     else
@@ -469,6 +507,7 @@ end
 
 function U1MMB_PLAYER_LOGOUT(event)
     if U1MMB_HasConflictAddons() then return end
+
     for _, btn in ipairs(hookedList) do
         if(btn._base:GetParent()==U1MMB_GetContainer()) then
             restorePos(btn);
@@ -495,6 +534,7 @@ function U1_MMBCreateCoordsButton()
         if not guid then return end
 		if issecretvalue(guid) then return end
         local unit_type, zero, server_id, instance_id, zone_uid, npc_id, spawn_uid = strsplit("-", guid)
+
         if unit_type and unit_type ~= "Player" and unit_type ~= "Pet" then
             return zone_uid
         end
@@ -511,24 +551,29 @@ function U1_MMBCreateCoordsButton()
     btn:RegisterEvent("PLAYER_TARGET_CHANGED")
     btn:RegisterEvent("NAME_PLATE_UNIT_ADDED")
     btn:SetScript("OnEvent", function(self, event, arg1)
+
         if event == "PLAYER_ENTERING_WORLD" then
             if not U1DBG.MMBPhaseDefHide then U1DBG.MMBPhaseDefHide = true U1DBG.MMBPhaseHide = true end
             CoreUIShowOrHide(btn.pht, not U1DBG.MMBPhaseHide)
             if U1DB.MinimapPhaseId then btn.pht:SetText(U1DB.MinimapPhaseId) end
         end
+
         if resetEvents[event] then
             btn.TBD = true btn.pht:SetTextColor(.5, .5, .5)
         end
+
         if btn.TBD then
             local phId
             local unit = event == "UPDATE_MOUSEOVER_UNIT" and "mouseover" or event == "PLAYER_TARGET_CHANGED" and "target" or event == "NAME_PLATE_UNIT_ADDED" and arg1 or nil
             phId = unit and getPhaseIdFromGUID(UnitGUID(unit))
+
             if not phId then
                 for k, v in pairs(C_NamePlate.GetNamePlates()) do
                     phId = getPhaseIdFromGUID(v.namePlateUnitGUID)
                     if phId then break end
                 end
             end
+
             if phId then
                 btn.TBD = false btn.pht:SetText(phId) btn.pht:SetTextColor(1, 1, 1)
                 U1DB.MinimapPhaseId = phId
@@ -537,25 +582,32 @@ function U1_MMBCreateCoordsButton()
     end)
 
     local HBD = LibStub("HereBeDragons-2.0")
+
     local function MinimapCoordsButton_OnUpdate()
         local px, py, mapId = HBD:GetPlayerZonePosition(false)
+
         if not px or not py then
             if btn:IsShown() then btn.originShown = true; btn:Hide() end
+
             return
         end
+
         if btn.originShown then btn:Show() btn.originShown = nil end
+
         if(px == 0 and py == 0) then
             fot:SetText(LOCALE_zhCN and "无坐标" or "无坐标");
         else
             fot:SetFormattedText("%.1f-%.1f", px * 100, py * 100);
         end
     end
+
     CoreUIEnableTooltip(btn, LOCALE_zhCN and "当前坐标" or "當前坐標", LOCALE_zhCN and "双击左键发送到聊天框\n\n坐标框下数字为位面ID, 点击右键可显示/隐藏。变灰时表示不确定，鼠标随便划过一个NPC或怪可确定位面ID" or "雙擊左鍵發送到聊天框\n\n坐標框下數字為位面ID, 點擊右鍵可顯示/隱藏。變灰時表示不確定，鼠標隨便劃過一個NPC或怪可確定位面ID")
     btn:SetScript("OnClick", function(self, button)
         if button ~= "RightButton" then return end
         U1DBG.MMBPhaseHide = btn.pht:IsShown()
         CoreUIShowOrHide(btn.pht, not U1DBG.MMBPhaseHide)
     end)
+
     btn:SetScript("OnDoubleClick", function(self, button)
         if button ~= "LeftButton" then return end
         local px, py, mapID = HBD:GetPlayerZonePosition(false)
@@ -565,19 +617,23 @@ function U1_MMBCreateCoordsButton()
         local text = format("%.1f, %.1f ", px * 100, py * 100)
         local oldPoint = C_Map.GetUserWaypoint()
         local oldTracking = C_SuperTrack.IsSuperTrackingUserWaypoint()
+
         if C_Map.CanSetUserWaypointOnMap(mapID) then
             local uiMapPoint = UiMapPoint.CreateFromCoordinates(mapID, px, py);
             C_Map.SetUserWaypoint(uiMapPoint);
             text = text .. C_Map.GetUserWaypointHyperlink() .. " "
         end
+
         text = text .. name
         if btn.TBD == false then text = text.. "（位面"..U1DB.MinimapPhaseId.."）" end
         CoreUIChatEdit_Insert(text)
+
         if oldPoint then
             C_Map.SetUserWaypoint(oldPoint)
             C_SuperTrack.SetSuperTrackedUserWaypoint(oldTracking)
         end
     end)
+
     CoreScheduleTimer(true, 0.1, MinimapCoordsButton_OnUpdate)
     btn:Show()
     CoreHideOnPetBattle(btn)
@@ -585,20 +641,26 @@ function U1_MMBCreateCoordsButton()
 end
 
 U1_MMBCreateCoordsButton();
-
 local checkTimer, stopCheckTimer
+
 local function startCheckTimer()
     U1MMB_CheckMinimapChildren();
     checkTimer = CoreScheduleTimer(true, 3, U1MMB_CheckMinimapChildren)
     CoreOnEvent("PLAYER_REGEN_DISABLED", stopCheckTimer)
+
     return true
 end
+
 function stopCheckTimer()
+
     if checkTimer then
         CoreCancelTimer(checkTimer);
         checkTimer = nil;
     end
+
     CoreOnEvent("PLAYER_REGEN_ENABLED", startCheckTimer)
+
     return true
 end
+
 CoreOnEvent("PLAYER_LOGIN", startCheckTimer)

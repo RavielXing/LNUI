@@ -1,16 +1,10 @@
-
 local ADDON_NAME, ns = ...
 local L = ns.locale
-
 local Rare = ns.node.Rare
 local Safari = ns.node.Safari
-
 local Transmog = ns.reward.Transmog
-
 local POI = ns.poi.POI
-
 local map = ns.Map({id = 25, settings = true})
-
 map.nodes[43603880] = Rare({
     id = 2452,
     location = L['in_small_cave'],
@@ -19,14 +13,12 @@ map.nodes[43603880] = Rare({
         Transmog({item = 6331, type = L['dagger']})
     }
 })
-
 map.nodes[63168567] = Rare({
     id = 14275,
     faction = 'Horde',
     note = L['lower_floor'],
     rewards = {Transmog({item = 3053, type = L['mail']})}
 })
-
 map.nodes[49401840] = Rare({
     id = 2453,
     location = L['in_small_cave'],
@@ -36,7 +28,6 @@ map.nodes[49401840] = Rare({
         Transmog({item = 1678, type = L['mail']})
     }
 })
-
 map.nodes[60604480] = Safari.HugeToad({
     pois = {
         POI({
@@ -50,7 +41,6 @@ map.nodes[60604480] = Safari.HugeToad({
         })
     }
 })
-
 map.nodes[34406740] = Safari.InfestedBearCub({
     pois = {
         POI({
@@ -63,7 +53,6 @@ map.nodes[34406740] = Safari.InfestedBearCub({
         })
     }
 })
-
 map.nodes[49206960] = Safari.Maggot({
     pois = {
         POI({
@@ -74,7 +63,6 @@ map.nodes[49206960] = Safari.Maggot({
         })
     }
 })
-
 map.nodes[34003460] = Safari.Rat({
     pois = {
         POI({
@@ -85,7 +73,6 @@ map.nodes[34003460] = Safari.Rat({
         })
     }
 })
-
 map.nodes[43607060] = Safari.RedTailedChipmunk({
     pois = {
         POI({
@@ -109,7 +96,6 @@ map.nodes[43607060] = Safari.RedTailedChipmunk({
         })
     }
 })
-
 map.nodes[51202240] = Safari.SnowshoeHare({
     pois = {
         POI({
@@ -119,7 +105,6 @@ map.nodes[51202240] = Safari.SnowshoeHare({
         })
     }
 })
-
 map.nodes[31606780] = Safari.Spider({
     pois = {
         POI({
@@ -128,7 +113,6 @@ map.nodes[31606780] = Safari.Spider({
         })
     }
 })
-
 map.nodes[60604640] = Safari.Toad({
     pois = {
         POI({
@@ -137,7 +121,6 @@ map.nodes[60604640] = Safari.Toad({
         })
     }
 })
-
 map.nodes[40404740] = ns.node.CrazyForCats({
     id = 49116,
     faction = 'Horde',
@@ -157,7 +140,6 @@ map.nodes[40404740] = ns.node.CrazyForCats({
         })
     }
 })
-
 map.nodes[39405920] = ns.node.CrazyForCats({
     id = 48017,
     note = L['cfc_blacktabby'],
@@ -176,7 +158,6 @@ map.nodes[39405920] = ns.node.CrazyForCats({
         })
     }
 })
-
 map.nodes[45605280] = ns.node.CrazyForCats({
     id = 2248,
     note = L['cfc_blacktabby'],
@@ -197,7 +178,6 @@ map.nodes[45605280] = ns.node.CrazyForCats({
         })
     }
 })
-
 map.nodes[28803040] = ns.node.ScavengerPool(3874)
 map.nodes[29608360] = ns.node.ScavengerPool(3874)
 map.nodes[31902970] = ns.node.ScavengerPool(3874)

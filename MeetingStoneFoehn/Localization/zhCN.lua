@@ -1,19 +1,7 @@
-
 BuildEnv(...)
-
 ADDON_TITLE = '集合石 - Foehn'
-
 local L = NewLocaleTable('zhCN', true)
 if not L then return end
-
-
-
-
-
-
-
-
-
 L.FoundRaidBuilder = [[
 发现你正在使用老版本集合石插件，
 
@@ -21,9 +9,3 @@ L.FoundRaidBuilder = [[
 
 点击“确定”|cffff0000重载插件|r以禁用老版本集合石。
 ]]
-
-
-
-
-
-

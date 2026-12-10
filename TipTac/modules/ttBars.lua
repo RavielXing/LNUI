@@ -1,22 +1,16 @@
 local MOD_NAME = ...;
-
 local LibFroznFunctions = LibStub:GetLibrary("LibFroznFunctions-1.0");
-
 local tt = _G[MOD_NAME];
 local ttBars = {};
-
 LibFroznFunctions:RegisterForGroupEvents(MOD_NAME, ttBars, MOD_NAME .. " - Bars Module");
-
 local configDb, cfg;
 local TT_ExtendedConfig;
 local TT_CacheForFrames;
-
 local TT_GTT_BARS_MARGIN_X = 11 + LibFroznFunctions.hasWoWFlavor.barMarginAdjustment;
 local TT_GTT_BARS_MARGIN_Y = 11 + LibFroznFunctions.hasWoWFlavor.barMarginAdjustment;
 local TT_GTT_BARS_SPACING = 7;
 local TT_GTT_BARS_TEXT_OFFSET_X = 8;
 local TT_GTT_BARS_FADING_TIME = 0.5;
-
 local TT_COLOR = {
 	text = {
 		default = HIGHLIGHT_FONT_COLOR
@@ -24,7 +18,6 @@ local TT_COLOR = {
 };
 
 function ttBars:OnConfigLoaded(_TT_CacheForFrames, _configDb, _cfg, _TT_ExtendedConfig)
-
 	TT_CacheForFrames = _TT_CacheForFrames;
 	configDb = _configDb;
 	cfg = _cfg;
@@ -36,14 +29,12 @@ function ttBars:OnApplyConfig(TT_CacheForFrames, configDb, cfg, TT_ExtendedConfi
 	if (not LibFroznFunctions:FontExists(cfg.barFontFace)) then
 		cfg.barFontFace = nil;
 		configDb:RegisterDefaults(configDb.defaults);
-
 		tt:AddMessageToChatFrame("{caption:" .. MOD_NAME .. "}: {error:在选项菜单 {highlight:信息条}中未设置有效的字体，已切换为默认字体。}");
 	end
 
 	if (not LibFroznFunctions:TextureExists(cfg.barTexture)) then
 		cfg.barTexture = nil;
 		configDb:RegisterDefaults(configDb.defaults);
-
 		tt:AddMessageToChatFrame("{caption:" .. MOD_NAME .. "}: {error:在选项菜单 {highlight:信息条}中未设置有效的进度条材质，已切换为默认材质。}");
 	end
 
@@ -73,7 +64,6 @@ function ttBars:OnApplyConfig(TT_CacheForFrames, configDb, cfg, TT_ExtendedConfi
 			local tip = bar:GetParent();
 
 			if (not tipsProcessed[tip]) then
-
 				if (cfg.enableBars) and (cfg.castBar) then
 					self:RegisterUnitEvents(tip);
 				else
@@ -81,7 +71,6 @@ function ttBars:OnApplyConfig(TT_CacheForFrames, configDb, cfg, TT_ExtendedConfi
 				end
 
 				self:UpdateUnitTipsBars(tip);
-
 				tipsProcessed[tip] = true;
 			end
 		end
@@ -98,7 +87,6 @@ function ttBars:OnTipSetCurrentDisplayParams(TT_CacheForFrames, tip, currentDisp
 end
 
 function ttBars:OnUnitTipPreStyle(TT_CacheForFrames, tip, currentDisplayParams, first)
-
 	local frameParams = TT_CacheForFrames[tip];
 
 	if (not frameParams) then
@@ -106,7 +94,6 @@ function ttBars:OnUnitTipPreStyle(TT_CacheForFrames, tip, currentDisplayParams, 
 	end
 
 	local currentDisplayParams = frameParams.currentDisplayParams;
-
 	local unitRecord = currentDisplayParams.unitRecord;
 
 	if (cfg.hideDefaultBar) and (first) and (not ((unitRecord == LFF_UNIT_RECORD.SecretValue) and (cfg.healthBar))) then
@@ -117,8 +104,10 @@ function ttBars:OnUnitTipPreStyle(TT_CacheForFrames, tip, currentDisplayParams, 
 end
 
 local function setExtraPaddingRightForMinimumWidth(self, TT_CacheForFrames, tip, currentDisplayParams, first)
+
 	if (not cfg.barEnableTipMinimumWidth) then
 		currentDisplayParams.extraPaddingRightForMinimumWidth = nil;
+
 		return;
 	end
 
@@ -155,12 +144,10 @@ local function setExtraPaddingRightForMinimumWidth(self, TT_CacheForFrames, tip,
 end
 
 function ttBars:OnUnitTipResize(TT_CacheForFrames, tip, currentDisplayParams, first)
-
 	setExtraPaddingRightForMinimumWidth(self, TT_CacheForFrames, tip, currentDisplayParams, first);
 end
 
 function ttBars:OnTipResized(TT_CacheForFrames, tip, currentDisplayParams, first)
-
 	setExtraPaddingRightForMinimumWidth(self, TT_CacheForFrames, tip, currentDisplayParams, first);
 end
 
@@ -174,7 +161,6 @@ function ttBars:OnTipResetCurrentDisplayParams(TT_CacheForFrames, tip, currentDi
 end
 
 function ttBars:SetupUnitTipsBars(tip)
-
 	self:HideUnitTipsBars(tip);
 
 	if (not cfg.enableBars) then
@@ -188,7 +174,6 @@ function ttBars:SetupUnitTipsBars(tip)
 	end
 
 	local currentDisplayParams = frameParams.currentDisplayParams;
-
 	local unitRecord = currentDisplayParams.unitRecord;
 
 	if (not unitRecord) then
@@ -196,7 +181,6 @@ function ttBars:SetupUnitTipsBars(tip)
 	end
 
 	currentDisplayParams.extraPaddingBottomForBars = 0;
-
 	local offsetY = TT_GTT_BARS_MARGIN_Y;
 
 	if (cfg.castBar) then
@@ -213,27 +197,18 @@ function ttBars:SetupUnitTipsBars(tip)
 end
 
 function ttBars:DisplayUnitTipsBar(barsPool, frameParams, tip, unitRecord, offsetY)
-
 	local bar = barsPool:Acquire();
-
 	bar:SetParent(tip);
 	bar:OnApplyConfig(TT_CacheForFrames, configDb, cfg, TT_ExtendedConfig);
-
 	local newOffsetY = offsetY;
 
 	if (bar:GetVisibility(tip, unitRecord)) then
-
 		bar:ClearAllPoints();
-
 		bar:SetPoint("BOTTOMLEFT", tip, TT_ExtendedConfig.tipPaddingForGameTooltip.left + TT_GTT_BARS_MARGIN_X, TT_ExtendedConfig.tipPaddingForGameTooltip.bottom + offsetY);
 		bar:SetPoint("BOTTOMRIGHT", tip, -TT_ExtendedConfig.tipPaddingForGameTooltip.right + -TT_GTT_BARS_MARGIN_X, TT_ExtendedConfig.tipPaddingForGameTooltip.bottom + offsetY);
-
 		newOffsetY = newOffsetY + cfg.barHeight + TT_GTT_BARS_SPACING;
-
 		frameParams.currentDisplayParams.extraPaddingBottomForBars = frameParams.currentDisplayParams.extraPaddingBottomForBars + cfg.barHeight + TT_GTT_BARS_SPACING;
-
 		bar:UpdateValue(tip, unitRecord);
-
 		bar:Show();
 	end
 
@@ -241,11 +216,9 @@ function ttBars:DisplayUnitTipsBar(barsPool, frameParams, tip, unitRecord, offse
 end
 
 local function barInitFunc(bar, tblMixin)
-
 	bar.bg = bar:CreateTexture(nil, "BACKGROUND");
 	bar.bg:SetColorTexture(0.3, 0.3, 0.3, 0.6);
 	bar.bg:SetAllPoints();
-
 	bar.text = bar:CreateFontString(nil, "ARTWORK");
 	bar.text:SetTextColor(TT_COLOR.text.default:GetRGBA());
 	bar.text:SetPoint("TOPLEFT", TT_GTT_BARS_TEXT_OFFSET_X, 0);
@@ -253,7 +226,6 @@ local function barInitFunc(bar, tblMixin)
 	bar.text:SetWordWrap(false);
 
 	function bar:OnApplyConfig(TT_CacheForFrames, configDb, cfg, TT_ExtendedConfig)
-
 		local statusBarTexture = self:GetStatusBarTexture();
 
 		if (not statusBarTexture) then
@@ -266,18 +238,15 @@ local function barInitFunc(bar, tblMixin)
 		statusBarTexture:SetHorizTile(false);
 		statusBarTexture:SetVertTile(false);
 		self:SetHeight(cfg.barHeight);
-
 		self.text:SetFont(STANDARD_TEXT_FONT, cfg.barFontSize, cfg.barFontFlags);  -- lnui
 	end
 
 	bar:OnApplyConfig(TT_CacheForFrames, configDb, cfg, TT_ExtendedConfig);
-
 	Mixin(bar, tblMixin);
 end
 
 local function barUpdateValueFunc(bar)
 	local tip = bar:GetParent();
-
 	local frameParams = TT_CacheForFrames[tip];
 
 	if (not frameParams) then
@@ -285,7 +254,6 @@ local function barUpdateValueFunc(bar)
 	end
 
 	local currentDisplayParams = frameParams.currentDisplayParams;
-
 	local unitRecord = currentDisplayParams.unitRecord;
 
 	if (not unitRecord) then
@@ -316,28 +284,25 @@ ttBars.barPools = {
 
 	castBarsPool = CreateFramePool("StatusBar", nil, nil, nil, false, function(bar)
 		barInitFunc(bar, ttBars.CastBarMixin);
-
 		bar.spark = bar:CreateTexture(nil, "ARTWORK");
 		bar.spark:SetTexture("Interface\\CastingBar\\UI-CastingBar-Spark");
 		bar.spark:SetBlendMode("ADD");
 		bar.spark:SetWidth(16);
-
 		local oldBarOnApplyConfig = bar.OnApplyConfig;
 
 		function bar:OnApplyConfig(TT_CacheForFrames, configDb, cfg, TT_ExtendedConfig)
 			oldBarOnApplyConfig(self, TT_CacheForFrames, configDb, cfg, TT_ExtendedConfig);
-
 			self.spark:SetVertexColor(unpack(cfg.castBarSparkColor));
 			self.spark:SetHeight(cfg.barHeight * 2);
 		end
 
 		bar:OnApplyConfig(TT_CacheForFrames, configDb, cfg, TT_ExtendedConfig);
-
 		bar:HookScript("OnUpdate", barUpdateValueFunc);
 	end)
 };
 
 function ttBars:GetFrameForUnitEvents(tip)
+
 	for frameForUnitEvents, _ in self.unitEventsPool:EnumerateActive() do
 		local _tip = frameForUnitEvents:GetParent();
 
@@ -354,13 +319,12 @@ function ttBars:IsActiveSpellCast(unitCastingSpell)
 end
 
 function ttBars:UpdateUnitTipsBars(tip)
-
 	self:SetupUnitTipsBars(tip);
-
 	tt:SetPaddingToTip(tip);
 end
 
 function ttBars:HideUnitTipsBars(tip)
+
 	for _, barsPool in pairs(self.barPools) do
 		for bar, _ in barsPool:EnumerateActive() do
 			if (bar:GetParent() == tip) then
@@ -463,7 +427,6 @@ local TT_ConfigUnitEvents = {
 		fadeOutCastSuccess = true
 	}
 };
-
 ttBars.unitEventsPool = CreateFramePool("Frame", nil, nil, nil, false, function(frameForUnitEvents)
 
 	function frameForUnitEvents:SetActiveSpellCast(unitCastingSpell)
@@ -488,7 +451,6 @@ ttBars.unitEventsPool = CreateFramePool("Frame", nil, nil, nil, false, function(
 				((not self:IsActiveSpellCast()) or
 				((not self.unitCastingSpell.spellIDIsSecretValue) and (not LibFroznFunctions:IsSecretValue(spellID)) and (self.unitCastingSpell.spellID ~= spellID)) or
 				(unitEventConfig.interruptedOrFailed and self.unitCastingSpell.isChanneling)) then
-
 			return;
 		end
 
@@ -499,13 +461,11 @@ ttBars.unitEventsPool = CreateFramePool("Frame", nil, nil, nil, false, function(
 	end
 
 	function frameForUnitEvents:DisableFadingOut()
-
 		self:ResetCastBarData();
 	end
 
 	function frameForUnitEvents:ResetCastBarData()
 		self.unitCastingSpell = nil;
-
 		self.castBarFadeOutEnabled = nil;
 		self.castBarFadeOutTimestamp = nil;
 		self.castBarFadeOutGenericStopCast = nil;
@@ -513,7 +473,6 @@ ttBars.unitEventsPool = CreateFramePool("Frame", nil, nil, nil, false, function(
 	end
 
 	frameForUnitEvents:SetScript("OnEvent", function(self, event, ...)
-
 		local unitEventConfig = TT_ConfigUnitEvents[event];
 
 		if (not unitEventConfig) then
@@ -528,7 +487,6 @@ ttBars.unitEventsPool = CreateFramePool("Frame", nil, nil, nil, false, function(
 		end
 
 		local currentDisplayParams = frameParams.currentDisplayParams;
-
 		local unitRecord = currentDisplayParams.unitRecord;
 
 		if (not unitRecord) then
@@ -547,7 +505,6 @@ ttBars.unitEventsPool = CreateFramePool("Frame", nil, nil, nil, false, function(
 		end
 
 		self:TryEnablingFadingOut(unitEventConfig, spellID);
-
 		ttBars:UpdateUnitTipsBars(tip);
 	end);
 end);
@@ -565,7 +522,6 @@ function ttBars:RegisterUnitEvents(tip)
 	end
 
 	local currentDisplayParams = frameParams.currentDisplayParams;
-
 	local unitRecord = currentDisplayParams.unitRecord;
 
 	if (not unitRecord) then
@@ -576,7 +532,6 @@ function ttBars:RegisterUnitEvents(tip)
 
 	if (not frameForUnitEvents) then
 		frameForUnitEvents = self.unitEventsPool:Acquire();
-
 		frameForUnitEvents:SetParent(tip);
 	end
 
@@ -590,7 +545,6 @@ function ttBars:RegisterUnitEvents(tip)
 end
 
 function ttBars:UnregisterUnitEvents(tip)
-
 	local frameForUnitEvents = self:GetFrameForUnitEvents(tip);
 
 	if (not frameForUnitEvents) then
@@ -604,9 +558,7 @@ function ttBars:UnregisterUnitEvents(tip)
 	end
 
 	frameForUnitEvents.unitEventsHooked = nil;
-
 	frameForUnitEvents:ResetCastBarData();
-
 	self.unitEventsPool:Release(frameForUnitEvents);
 end
 
@@ -650,6 +602,7 @@ function ttBars.HealthBarMixin:GetVisibility(tip, unitRecord)
 end
 
 function ttBars.HealthBarMixin:GetColor(tip, unitRecord)
+
 	if (unitRecord ~= LFF_UNIT_RECORD.SecretValue) and (unitRecord.isPlayer) and (cfg.healthBarClassColor) then
 		local classColor = LibFroznFunctions:GetClassColor(unitRecord.classID, 5, cfg.enableCustomClassColors and TT_ExtendedConfig.customClassColors or nil);
 
@@ -666,13 +619,13 @@ function ttBars.HealthBarMixin:UpdateValue(tip, unitRecord)
 
 	local function setStatusBarColorFn(r, g, b, a)
 		self:SetStatusBarColor(r, g, b, a);
-
 		GameTooltipStatusBar:SetStatusBarColor(r, g, b, a);
 		GameTooltipStatusBar.lockColor = true;
 	end
 
 	if (unitRecord == LFF_UNIT_RECORD.SecretValue) then
 		setStatusBarColorFn(r, g, b, a);
+
 		return;
 	end
 
@@ -688,14 +641,12 @@ function ttBars.HealthBarMixin:UpdateValue(tip, unitRecord)
 	if (cfg.enableHealthBarColorLowHP) then
 		if (not healthBarColorCurve) then
 			healthBarColorCurve = C_CurveUtil.CreateColorCurve();
-
 			healthBarColorCurve:SetType(Enum.LuaCurveType.Linear);
 		end
 
 		healthBarColorCurve:ClearPoints();
 		healthBarColorCurve:AddPoint(0, CreateColor(unpack(cfg.healthBarColorLowHP)));
 		healthBarColorCurve:AddPoint(1, CreateColor(r, g, b, a));
-
 		setStatusBarColorFn(UnitHealthPercent(unitRecord.id, true, healthBarColorCurve):GetRGBA());
 	else
 		setStatusBarColorFn(r, g, b, a);
@@ -709,7 +660,6 @@ function ttBars.HealthBarMixin:UpdateValue(tip, unitRecord)
 end
 
 ttBars.HealthBarMixin.SetFormattedBarValues = barSetFormattedBarValues;
-
 ttBars.PowerBarMixin = {};
 
 function ttBars.PowerBarMixin:GetVisibility(tip, unitRecord)
@@ -751,18 +701,15 @@ function ttBars.PowerBarMixin:UpdateValue(tip, unitRecord)
 end
 
 ttBars.PowerBarMixin.SetFormattedBarValues = barSetFormattedBarValues;
-
 ttBars.CastBarMixin = {};
 
 function ttBars.CastBarMixin:GetVisibility(tip, unitRecord)
-
 	local frameForUnitEvents = ttBars:GetFrameForUnitEvents(tip);
 
 	if (frameForUnitEvents) and (frameForUnitEvents.castBarFadeOutEnabled) then
 		local fadingOut = ((frameForUnitEvents.castBarFadeOutTimestamp - GetTime() + TT_GTT_BARS_FADING_TIME) > 0);
 
 		if (not fadingOut) then
-
 			frameForUnitEvents:DisableFadingOut();
 		end
 
@@ -772,14 +719,10 @@ function ttBars.CastBarMixin:GetVisibility(tip, unitRecord)
 	local newUnitCastingSpell;
 
 	if (frameForUnitEvents) and (frameForUnitEvents:IsActiveSpellCast()) then
-
 		local unitCastingSpell = frameForUnitEvents.unitCastingSpell;
-
 		newUnitCastingSpell = (unitCastingSpell.spellIDIsSecretValue) and (unitRecord ~= LFF_UNIT_RECORD.SecretValue) and LibFroznFunctions:GetUnitCastingSpell(unitRecord.id);
-
 		if (unitCastingSpell.spellIDIsSecretValue) and (not ttBars:IsActiveSpellCast(newUnitCastingSpell)) or
 				(not unitCastingSpell.spellIDIsSecretValue) and (unitCastingSpell.endTime) and (unitCastingSpell.endTime <= GetTime()) then
-
 			frameForUnitEvents:TryEnablingFadingOut({
 				fadeOutEnabled = true,
 				fadeOutGenericStopEvent = true,
@@ -804,7 +747,6 @@ function ttBars.CastBarMixin:GetVisibility(tip, unitRecord)
 end
 
 function ttBars.CastBarMixin:GetColor(tip, unitRecord)
-
 	local frameForUnitEvents = ttBars:GetFrameForUnitEvents(tip);
 
 	if (frameForUnitEvents) and (frameForUnitEvents.castBarFadeOutEnabled) then
@@ -822,9 +764,7 @@ local curveScaleToCastBarWidth;
 
 function ttBars.CastBarMixin:UpdateValue(tip, unitRecord)
 	self:SetStatusBarColor(self:GetColor(tip, unitRecord));
-
 	local frameForUnitEvents = ttBars:GetFrameForUnitEvents(tip);
-
 	local unitCastingSpell;
 
 	if (frameForUnitEvents) then
@@ -832,7 +772,6 @@ function ttBars.CastBarMixin:UpdateValue(tip, unitRecord)
 
 		if (frameForUnitEvents.castBarFadeOutEnabled) then
 			local minValue, maxValue = self:GetMinMaxValues();
-
 			self:SetValue(unitCastingSpell.isChanneling and minValue or maxValue);
 			self.spark:Hide();
 
@@ -855,7 +794,6 @@ function ttBars.CastBarMixin:UpdateValue(tip, unitRecord)
 
 	if (unitCastingSpell.spellIDIsSecretValue) and (unitCastingSpell.durationIfSpellIDIsSecretValue) then
 		duration = unitCastingSpell.durationIfSpellIDIsSecretValue;
-
 		value, maxValue =
 			unitCastingSpell.isChanneling and (duration:GetRemainingDuration()) or (duration:GetElapsedDuration()),
 			duration:GetTotalDuration();
@@ -878,12 +816,10 @@ function ttBars.CastBarMixin:UpdateValue(tip, unitRecord)
 
 	if (unitCastingSpell.displayName) then
 		spacer = (text:GetCount() > 0) and " " or "";
-
 		text:Push(spacer .. unitCastingSpell.displayName);
 	end
 
 	local selfWidth = self:GetWidth();
-
 	self:SetMinMaxValues(0, maxValue or 1);
 	self:SetValue(value or 1);
 	self.text:SetText(text:Concat());
@@ -894,15 +830,14 @@ function ttBars.CastBarMixin:UpdateValue(tip, unitRecord)
 		if (unitCastingSpell.spellIDIsSecretValue) then
 			if (not curveScaleToCastBarWidth) then
 				curveScaleToCastBarWidth = C_CurveUtil.CreateCurve();
-
 				curveScaleToCastBarWidth:SetType(Enum.LuaCurveType.Linear);
 			end
 
 			curveScaleToCastBarWidth:ClearPoints();
 			curveScaleToCastBarWidth:AddPoint(0, 0);
 			curveScaleToCastBarWidth:AddPoint(1, selfWidth);
-
 			self.spark:Hide();
+
 			return;
 		else
 			self.spark:SetPoint("CENTER", self, "LEFT", value / maxValue * selfWidth, 0);

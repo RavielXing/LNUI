@@ -1,20 +1,14 @@
 local _, Core = ...
-
 local L = Core.Locale
-
 local Hidden = Core._Hidden
-
 local SkinID = "Blizzard Classic"
-
 local Skin = {
 	API_VERSION = Core.API_VERSION,
 	Shape = "Blizzard",
 	SkinID = SkinID,
-
 	Author = "|cff0099ffBlizzard Entertainment|r",
 	Description = L["The default classic button style."],
 	Version = Core.Version,
-
 	Backdrop = {
 		Texture = [[Interface\Buttons\UI-Quickslot]],
 		Color = {1, 1, 1, 0.4},
@@ -229,8 +223,6 @@ local Skin = {
 		Anchor = "Icon",
 	},
 }
-
 Core.AddSkin(SkinID, Skin, true, true)
-
 Core.DEFAULT_SKIN = Skin
 Core.DEFAULT_SKIN_ID = SkinID

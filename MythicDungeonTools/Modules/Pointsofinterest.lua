@@ -2,7 +2,6 @@ local _, MDT = ...
 local L = MDT.L
 local db
 local tinsert, slen, pairs, tremove, twipe = table.insert, string.len, pairs, table.remove, table.wipe
-
 local points = {}
 
 function MDT:POI_CreateFramePools()
@@ -14,6 +13,7 @@ end
 
 local function formatPoiString(formattedText)
   local localizedString = L[formattedText[1]]
+
   return string.format(localizedString, unpack(formattedText, 2))
 end
 
@@ -22,10 +22,12 @@ local mechagonBotTypeIndexCounter = {
   [2] = 0,
   [3] = 0,
 }
+
 local function POI_SetDevOptions(frame, poi)
   frame:SetMovable(true)
   frame:EnableMouse(true)
   frame:SetScript("OnMouseDown", function(self, button)
+
     if IsControlKeyDown() and poi.type == "mechagonBot" then
       if poi.botTypeIndex then return end
       local pois = MDT.mapPOIs[db.currentDungeonIdx][MDT:GetCurrentSubLevel()]
@@ -33,6 +35,7 @@ local function POI_SetDevOptions(frame, poi)
       mechagonBotTypeIndexCounter[poi.botType] = mechagonBotTypeIndexCounter[poi.botType] + 1
       poiData.botTypeIndex = mechagonBotTypeIndexCounter[poi.botType]
       MDT:UpdateMap()
+
       return
     end
 
@@ -40,13 +43,16 @@ local function POI_SetDevOptions(frame, poi)
       self:StartMoving()
       self.isMoving = true
     end
+
     if button == "RightButton" then
       local pois = MDT.mapPOIs[db.currentDungeonIdx][MDT:GetCurrentSubLevel()]
       tremove(pois, self.poiIdx)
       MDT:UpdateMap()
     end
   end)
+
   frame:SetScript("OnMouseUp", function(self, button)
+
     if button == "LeftButton" and self.isMoving then
       self.isMoving = false
       self:StopMovingOrSizing()
@@ -61,27 +67,35 @@ local function POI_SetDevOptions(frame, poi)
       MDT:UpdateMap()
     end
   end)
+
   frame:SetScript("OnClick", nil)
 end
 
 local createPlayerAssignmentContextMenu = function(frame)
+
   local function assign(p)
     frame.playerAssignmentString:SetText(p)
     MDT:POI_SetPOIAssignment(MDT:GetCurrentSubLevel(), frame.poiIdx, p)
+
     if frame.setAssigned then
       frame.setAssigned()
     end
   end
+
   local items = { { kind = "title", text = L["dropdownAssignPlayer"] } }
+
   for _, player in pairs(MDT.U.GetGroupMembers()) do
     items[#items + 1] = { kind = "choice", text = player, checked = frame.playerAssignmentString:GetText() == player, onSelect = function() assign(player) end }
   end
+
   for _, classString in pairs(MDT.U.GetClassColoredClassNames()) do
     items[#items + 1] = { kind = "choice", text = classString, checked = frame.playerAssignmentString:GetText() == classString, onSelect = function() assign(classString) end }
   end
+
   items[#items + 1] = { text = L["dropdownClear"], onSelect = function()
     frame.playerAssignmentString:SetText()
     MDT:POI_SetPOIAssignment(MDT:GetCurrentSubLevel(), frame.poiIdx, nil)
+
     if frame.setUnassigned then
       frame.setUnassigned()
     end
@@ -102,6 +116,7 @@ local function POI_SetOptions(frame, type, poi)
   frame.npcId = nil
   frame.setAssigned = nil
   frame.setUnassigned = nil
+
   if frame.HighlightTexture then
     frame.HighlightTexture:SetDrawLayer("HIGHLIGHT")
     frame.HighlightTexture:Show()
@@ -110,7 +125,9 @@ local function POI_SetOptions(frame, type, poi)
     frame.Texture:SetDesaturated(false)
     frame.HighlightTexture:SetDesaturated(false)
   end
+
   if frame.textString then frame.textString:Hide() end
+
   if type == "mapLink" then
     local poiScale = poi.scale or 1
     frame:SetSize(22 * poiScale, 22 * poiScale)
@@ -132,6 +149,7 @@ local function POI_SetOptions(frame, type, poi)
       MDT:SetCurrentSubLevel(poi.target)
       MDT:UpdateMap()
     end)
+
     frame:SetScript("OnEnter", function()
       MDTTooltip:SetOwner(UIParent, "ANCHOR_CURSOR")
       MDTTooltip:AddLine(MDT:GetDungeonSublevels()[db.currentDungeonIdx][poi.target], 1, 1, 1, 1)
@@ -139,11 +157,13 @@ local function POI_SetOptions(frame, type, poi)
       MDTTooltip:Show()
       frame.HighlightTexture:Show()
     end)
+
     frame:SetScript("OnLeave", function()
       MDTTooltip:Hide()
       frame.HighlightTexture:Hide()
     end)
   end
+
   if type == "door" then
     frame:SetSize(22, 22)
     frame.Texture:SetSize(22, 22)
@@ -155,18 +175,22 @@ local function POI_SetOptions(frame, type, poi)
       MDTTooltip:SetOwner(UIParent, "ANCHOR_CURSOR")
       local doorName = poi.doorName and L[poi.doorName] or ""
       local doorDescription = poi.doorDescription and L[poi.doorDescription] or ""
+
       if poi.formattedDoorDescription then
         doorDescription = formatPoiString(poi.formattedDoorDescription)
       end
+
       MDTTooltip:AddLine(doorName..
         (slen(doorDescription) > 0 and "\n"..doorDescription or "")..
         (poi.lockpick and "\n|cFF32CD32"..L["Locked"] or ""), 1, 1, 1, 1)
       MDTTooltip:Show()
     end)
+
     frame:SetScript("OnLeave", function()
       MDTTooltip:Hide()
     end)
   end
+
   if type == "graveyard" then
     local scale = poi.scale or 1
     frame:SetSize(12 * scale, 12 * scale)
@@ -179,10 +203,12 @@ local function POI_SetOptions(frame, type, poi)
           ""), 1, 1, 1, 1)
       MDTTooltip:Show()
     end)
+
     frame:SetScript("OnLeave", function()
       MDTTooltip:Hide()
     end)
   end
+
   if type == "tdprisonkey" then
     frame:SetSize(10, 10)
     frame.Texture:SetSize(10, 10)
@@ -190,17 +216,19 @@ local function POI_SetOptions(frame, type, poi)
     frame.HighlightTexture:SetAtlas("QuestNormal")
     frame.Texture:SetAtlas("QuestNormal")
     frame:SetScript("OnClick", function()
-
     end)
+
     frame:SetScript("OnEnter", function()
       MDTTooltip:SetOwner(UIParent, "ANCHOR_CURSOR")
       MDTTooltip:AddLine(string.format(L["TDPrisonKeyText"], "\n", "\n", "\n"), 1, 1, 1, 1)
       MDTTooltip:Show()
     end)
+
     frame:SetScript("OnLeave", function()
       MDTTooltip:Hide()
     end)
   end
+
   if type == "wmMaggotNote" then
     frame:SetSize(10, 10)
     frame.Texture:SetSize(10, 10)
@@ -208,17 +236,19 @@ local function POI_SetOptions(frame, type, poi)
     frame.HighlightTexture:SetAtlas("QuestNormal")
     frame.Texture:SetAtlas("QuestNormal")
     frame:SetScript("OnClick", function()
-
     end)
+
     frame:SetScript("OnEnter", function()
       MDTTooltip:SetOwner(UIParent, "ANCHOR_CURSOR")
       MDTTooltip:AddLine(string.format(L["MaggotNote"], "\n", "\n", "\n", "\n", "\n", "\n", "\n"), 1, 1, 1, 1)
       MDTTooltip:Show()
     end)
+
     frame:SetScript("OnLeave", function()
       MDTTooltip:Hide()
     end)
   end
+
   if type == "heavyCannon" then
     frame:SetSize(20, 20)
     frame.Texture:SetSize(20, 20)
@@ -226,17 +256,19 @@ local function POI_SetOptions(frame, type, poi)
     frame.HighlightTexture:SetAtlas("TaxiNode_Continent_Horde")
     frame.Texture:SetAtlas("TaxiNode_Continent_Horde")
     frame:SetScript("OnClick", function()
-
     end)
+
     frame:SetScript("OnEnter", function()
       MDTTooltip:SetOwner(UIParent, "ANCHOR_CURSOR")
       MDTTooltip:AddLine(string.format(L["CannonNote"], "\n", "\n"), 1, 1, 1, 1)
       MDTTooltip:Show()
     end)
+
     frame:SetScript("OnLeave", function()
       MDTTooltip:Hide()
     end)
   end
+
   if type == "mlFrackingTotem" then
     frame:SetSize(12, 12)
     frame.Texture:SetSize(12, 12)
@@ -244,17 +276,19 @@ local function POI_SetOptions(frame, type, poi)
     frame.HighlightTexture:SetAtlas("TaxiNode_Continent_Horde")
     frame.Texture:SetAtlas("TaxiNode_Continent_Horde")
     frame:SetScript("OnClick", function()
-
     end)
+
     frame:SetScript("OnEnter", function()
       MDTTooltip:SetOwner(UIParent, "ANCHOR_CURSOR")
       MDTTooltip:AddLine(string.format(L["frackingNote"], "\n", "\n"), 1, 1, 1, 1)
       MDTTooltip:Show()
     end)
+
     frame:SetScript("OnLeave", function()
       MDTTooltip:Hide()
     end)
   end
+
   if type == "mlMineCart" then
     frame:SetSize(12, 12)
     frame.Texture:SetSize(12, 12)
@@ -262,17 +296,19 @@ local function POI_SetOptions(frame, type, poi)
     frame.HighlightTexture:SetAtlas("TaxiNode_Continent_Horde")
     frame.Texture:SetAtlas("TaxiNode_Continent_Horde")
     frame:SetScript("OnClick", function()
-
     end)
+
     frame:SetScript("OnEnter", function()
       MDTTooltip:SetOwner(UIParent, "ANCHOR_CURSOR")
       MDTTooltip:AddLine(string.format(L["minecartNote"], "\n"), 1, 1, 1, 1)
       MDTTooltip:Show()
     end)
+
     frame:SetScript("OnLeave", function()
       MDTTooltip:Hide()
     end)
   end
+
   if type == "tuSkip" then
     frame:SetSize(12, 12)
     frame.Texture:SetSize(12, 12)
@@ -280,17 +316,19 @@ local function POI_SetOptions(frame, type, poi)
     frame.HighlightTexture:SetAtlas("TaxiNode_Continent_Horde")
     frame.Texture:SetAtlas("TaxiNode_Continent_Horde")
     frame:SetScript("OnClick", function()
-
     end)
+
     frame:SetScript("OnEnter", function()
       MDTTooltip:SetOwner(UIParent, "ANCHOR_CURSOR")
       MDTTooltip:AddLine(string.format(L["underrotSkipNote"], "\n"), 1, 1, 1, 1)
       MDTTooltip:Show()
     end)
+
     frame:SetScript("OnLeave", function()
       MDTTooltip:Hide()
     end)
   end
+
   if type == "shrineSkip" then
     frame:SetSize(12, 12)
     frame.Texture:SetSize(12, 12)
@@ -298,17 +336,19 @@ local function POI_SetOptions(frame, type, poi)
     frame.HighlightTexture:SetAtlas("TaxiNode_Continent_Horde")
     frame.Texture:SetAtlas("TaxiNode_Continent_Horde")
     frame:SetScript("OnClick", function()
-
     end)
+
     frame:SetScript("OnEnter", function()
       MDTTooltip:SetOwner(UIParent, "ANCHOR_CURSOR")
       MDTTooltip:AddLine(L["Shortcut"], 1, 1, 1, 1)
       MDTTooltip:Show()
     end)
+
     frame:SetScript("OnLeave", function()
       MDTTooltip:Hide()
     end)
   end
+
   if type == "templeEye" then
     frame:SetSize(20, 20)
     frame.Texture:SetSize(20, 20)
@@ -316,17 +356,19 @@ local function POI_SetOptions(frame, type, poi)
     frame.HighlightTexture:SetAtlas("TaxiNode_Continent_Horde")
     frame.Texture:SetAtlas("TaxiNode_Continent_Horde")
     frame:SetScript("OnClick", function()
-
     end)
+
     frame:SetScript("OnEnter", function()
       MDTTooltip:SetOwner(UIParent, "ANCHOR_CURSOR")
       MDTTooltip:AddLine(string.format(L["templeEyeNote"], "\n", "\n"), 1, 1, 1, 1)
       MDTTooltip:Show()
     end)
+
     frame:SetScript("OnLeave", function()
       MDTTooltip:Hide()
     end)
   end
+
   if type == "krSpiritGuide" then
     frame:SetSize(20, 20)
     frame.Texture:SetSize(20, 20)
@@ -334,17 +376,19 @@ local function POI_SetOptions(frame, type, poi)
     frame.HighlightTexture:SetAtlas("TaxiNode_Continent_Horde")
     frame.Texture:SetAtlas("TaxiNode_Continent_Horde")
     frame:SetScript("OnClick", function()
-
     end)
+
     frame:SetScript("OnEnter", function()
       MDTTooltip:SetOwner(UIParent, "ANCHOR_CURSOR")
       MDTTooltip:AddLine(string.format(L["krSkipNote"], "\n"), 1, 1, 1, 1)
       MDTTooltip:Show()
     end)
+
     frame:SetScript("OnLeave", function()
       MDTTooltip:Hide()
     end)
   end
+
   if type == "sobGutters" then
     frame:SetSize(10, 10)
     frame.Texture:SetSize(10, 10)
@@ -352,17 +396,19 @@ local function POI_SetOptions(frame, type, poi)
     frame.HighlightTexture:SetAtlas("QuestNormal")
     frame.Texture:SetAtlas("QuestNormal")
     frame:SetScript("OnClick", function()
-
     end)
+
     frame:SetScript("OnEnter", function()
       MDTTooltip:SetOwner(UIParent, "ANCHOR_CURSOR")
       MDTTooltip:AddLine(string.format(L["siegeGuttersNote"], "\n"), 1, 1, 1, 1)
       MDTTooltip:Show()
     end)
+
     frame:SetScript("OnLeave", function()
       MDTTooltip:Hide()
     end)
   end
+
   if type == "generalNote" then
     frame:SetSize(10 * (poi.scale or 1), 10 * (poi.scale or 1))
     frame.Texture:SetSize(10 * (poi.scale or 1), 10 * (poi.scale or 1))
@@ -370,18 +416,20 @@ local function POI_SetOptions(frame, type, poi)
     frame.HighlightTexture:SetAtlas("QuestNormal")
     frame.Texture:SetAtlas("QuestNormal")
     frame:SetScript("OnClick", function()
-
     end)
+
     frame:SetScript("OnEnter", function()
       MDTTooltip:SetOwner(UIParent, "ANCHOR_CURSOR")
       local text = (poi.text and L[poi.text]) or (poi.formattedText and formatPoiString(poi.formattedText)) or ""
       MDTTooltip:AddLine(text, 1, 1, 1, 1)
       MDTTooltip:Show()
     end)
+
     frame:SetScript("OnLeave", function()
       MDTTooltip:Hide()
     end)
   end
+
   if type == "mechagonBot" then
     frame:SetSize(3, 3)
     frame.Texture:SetSize(6, 6)
@@ -395,10 +443,8 @@ local function POI_SetOptions(frame, type, poi)
     }
     frame.Texture:SetVertexColor(botOptions[poi.botType].color.r, botOptions[poi.botType].color.g,
       botOptions[poi.botType].color.b, botOptions[poi.botType].color.a)
-
     frame.HighlightTexture:SetVertexColor(botOptions[poi.botType].color.r, botOptions[poi.botType].color.g,
       botOptions[poi.botType].color.b, botOptions[poi.botType].color.a)
-
     frame.playerAssignmentString = frame.playerAssignmentString or frame:CreateFontString()
     frame.playerAssignmentString:ClearAllPoints()
     frame.playerAssignmentString:SetFontObject(MDT.UI.Fonts.Get("small"))
@@ -409,7 +455,6 @@ local function POI_SetOptions(frame, type, poi)
     frame.playerAssignmentString:SetText(MDT:POI_GetPOIAssignment(MDT:GetCurrentSubLevel(), frame.poiIdx))
     frame.playerAssignmentString:SetScale(0.25)
     frame.playerAssignmentString:Show()
-
     frame:SetScript("OnClick", function()
       createPlayerAssignmentContextMenu(frame)
     end)
@@ -422,11 +467,13 @@ local function POI_SetOptions(frame, type, poi)
       MDTTooltip:Show()
       frame.HighlightTexture:Show()
     end)
+
     frame:SetScript("OnLeave", function()
       MDTTooltip:Hide()
       frame.HighlightTexture:Hide()
     end)
   end
+
   if type == "ironDocksIronStar" then
     frame:SetSize(18, 18)
     frame.Texture:SetSize(18, 18)
@@ -435,7 +482,6 @@ local function POI_SetOptions(frame, type, poi)
     frame.Texture:SetAtlas("mechagon-projects")
     frame.Texture:SetVertexColor(1, 1, 1, 1)
     frame.HighlightTexture:SetVertexColor(1, 1, 1, 1)
-
     frame.playerAssignmentString = frame.playerAssignmentString or frame:CreateFontString()
     frame.playerAssignmentString:ClearAllPoints()
     frame.playerAssignmentString:SetFontObject(MDT.UI.Fonts.Get("small"))
@@ -446,10 +492,10 @@ local function POI_SetOptions(frame, type, poi)
     frame.playerAssignmentString:SetText(MDT:POI_GetPOIAssignment(MDT:GetCurrentSubLevel(), frame.poiIdx))
     frame.playerAssignmentString:SetScale(0.4)
     frame.playerAssignmentString:Show()
-
     frame:SetScript("OnClick", function()
       createPlayerAssignmentContextMenu(frame)
     end)
+
     frame:SetScript("OnEnter", function()
       MDTTooltip:SetOwner(UIParent, "ANCHOR_CURSOR")
       GameTooltip_SetTitle(MDTTooltip, L["ironDocksIronStar"].." "..poi.starIndex)
@@ -458,11 +504,13 @@ local function POI_SetOptions(frame, type, poi)
       MDTTooltip:Show()
       frame.HighlightTexture:Show()
     end)
+
     frame:SetScript("OnLeave", function()
       MDTTooltip:Hide()
       frame.HighlightTexture:Hide()
     end)
   end
+
   if type == "brackenhideCage" then
     local assignment = MDT:POI_GetPOIAssignment(MDT:GetCurrentSubLevel(), frame.poiIdx)
     frame.HighlightTexture:SetAtlas("vignettelootelite-locked")
@@ -487,7 +535,6 @@ local function POI_SetOptions(frame, type, poi)
     frame:SetSize(4, 4)
     frame.Texture:SetSize(8, 8)
     frame.HighlightTexture:SetSize(8, 8)
-
     frame.playerAssignmentString = frame.playerAssignmentString or frame:CreateFontString()
     frame.playerAssignmentString:ClearAllPoints()
     frame.playerAssignmentString:SetFontObject(MDT.UI.Fonts.Get("small"))
@@ -499,10 +546,10 @@ local function POI_SetOptions(frame, type, poi)
     frame.playerAssignmentString:SetText(assignment)
     frame.playerAssignmentString:SetScale(1)
     frame.playerAssignmentString:Show()
-
     frame:SetScript("OnClick", function()
       createPlayerAssignmentContextMenu(frame)
     end)
+
     frame:SetScript("OnEnter", function()
       MDTTooltip:SetOwner(UIParent, "ANCHOR_CURSOR")
       GameTooltip_SetTitle(MDTTooltip, L["brackenhideCage"].." "..poi.cageIndex)
@@ -511,11 +558,13 @@ local function POI_SetOptions(frame, type, poi)
       MDTTooltip:Show()
       frame.HighlightTexture:Show()
     end)
+
     frame:SetScript("OnLeave", function()
       MDTTooltip:Hide()
       frame.HighlightTexture:Hide()
     end)
   end
+
   if type == "neltharusChain" then
     local assignment = MDT:POI_GetPOIAssignment(MDT:GetCurrentSubLevel(), frame.poiIdx)
     frame.HighlightTexture:SetAtlas("QuestObjective")
@@ -540,7 +589,6 @@ local function POI_SetOptions(frame, type, poi)
     frame:SetSize(6, 6)
     frame.Texture:SetSize(12, 12)
     frame.HighlightTexture:SetSize(12, 12)
-
     frame.playerAssignmentString = frame.playerAssignmentString or frame:CreateFontString()
     frame.playerAssignmentString:ClearAllPoints()
     frame.playerAssignmentString:SetFontObject(MDT.UI.Fonts.Get("small"))
@@ -552,10 +600,10 @@ local function POI_SetOptions(frame, type, poi)
     frame.playerAssignmentString:SetText(assignment)
     frame.playerAssignmentString:SetScale(1)
     frame.playerAssignmentString:Show()
-
     frame:SetScript("OnClick", function()
       createPlayerAssignmentContextMenu(frame)
     end)
+
     frame:SetScript("OnEnter", function()
       MDTTooltip:SetOwner(UIParent, "ANCHOR_CURSOR")
       GameTooltip_SetTitle(MDTTooltip, L["neltharusChain"].." "..poi.chainIndex)
@@ -564,68 +612,70 @@ local function POI_SetOptions(frame, type, poi)
       MDTTooltip:Show()
       frame.HighlightTexture:Show()
     end)
+
     frame:SetScript("OnLeave", function()
       MDTTooltip:Hide()
       frame.HighlightTexture:Hide()
     end)
   end
+
   if type == "neltharusFood" then
     frame.HighlightTexture:SetAtlas("MajorFactions_MapIcons_Niffen64")
     frame.Texture:SetAtlas("MajorFactions_MapIcons_Niffen64")
-
     frame:SetSize(6, 6)
     frame.Texture:SetSize(12, 12)
     frame.HighlightTexture:SetSize(12, 12)
-
     frame:SetScript("OnEnter", function()
       MDTTooltip:SetOwner(UIParent, "ANCHOR_CURSOR")
       MDTTooltip:SetSpellByID(383376)
       MDTTooltip:Show()
       frame.HighlightTexture:Show()
     end)
+
     frame:SetScript("OnLeave", function()
       MDTTooltip:Hide()
       frame.HighlightTexture:Hide()
     end)
   end
+
   if type == "neltharusShield" then
     frame.HighlightTexture:SetAtlas("Repair")
     frame.Texture:SetAtlas("Repair")
-
     frame:SetSize(6, 6)
     frame.Texture:SetSize(12, 12)
     frame.HighlightTexture:SetSize(12, 12)
-
     frame:SetScript("OnEnter", function()
       MDTTooltip:SetOwner(UIParent, "ANCHOR_CURSOR")
       MDTTooltip:SetSpellByID(377172)
       MDTTooltip:Show()
       frame.HighlightTexture:Show()
     end)
+
     frame:SetScript("OnLeave", function()
       MDTTooltip:Hide()
       frame.HighlightTexture:Hide()
     end)
   end
+
   if type == "brackenhideCauldron" then
     frame.HighlightTexture:SetAtlas("MajorFactions_MapIcons_Niffen64")
     frame.Texture:SetAtlas("MajorFactions_MapIcons_Niffen64")
-
     frame:SetSize(4, 4)
     frame.Texture:SetSize(8, 8)
     frame.HighlightTexture:SetSize(8, 8)
-
     frame:SetScript("OnEnter", function()
       MDTTooltip:SetOwner(UIParent, "ANCHOR_CURSOR")
       MDTTooltip:SetSpellByID(374288)
       MDTTooltip:Show()
       frame.HighlightTexture:Show()
     end)
+
     frame:SetScript("OnLeave", function()
       MDTTooltip:Hide()
       frame.HighlightTexture:Hide()
     end)
   end
+
   if type == "nwItem" then
     local assignment = MDT:POI_GetPOIAssignment(MDT:GetCurrentSubLevel(), frame.poiIdx)
     local itemInfo = {
@@ -647,7 +697,6 @@ local function POI_SetOptions(frame, type, poi)
     }
     MDT.UI.Icon.SetZoomed(frame.Texture, itemInfo[poi.itemType].texture)
     frame.HighlightTexture:SetAtlas("bags-innerglow")
-
     frame.setAssigned = function()
       frame.Texture:SetDesaturated(false)
       frame.HighlightTexture:SetDesaturated(false)
@@ -667,7 +716,6 @@ local function POI_SetOptions(frame, type, poi)
     frame:SetSize(16, 16)
     frame.Texture:SetSize(16, 16)
     frame.HighlightTexture:SetSize(16, 16)
-
     frame.playerAssignmentString = frame.playerAssignmentString or frame:CreateFontString()
     frame.playerAssignmentString:ClearAllPoints()
     frame.playerAssignmentString:SetFontObject(MDT.UI.Fonts.Get("small"))
@@ -679,10 +727,10 @@ local function POI_SetOptions(frame, type, poi)
     frame.playerAssignmentString:SetText(assignment)
     frame.playerAssignmentString:SetScale(1)
     frame.playerAssignmentString:Show()
-
     frame:SetScript("OnClick", function()
       createPlayerAssignmentContextMenu(frame)
     end)
+
     frame:SetScript("OnEnter", function()
       MDTTooltip:SetOwner(UIParent, "ANCHOR_CURSOR")
       MDTTooltip:SetSpellByID(itemInfo[poi.itemType].spellId)
@@ -692,22 +740,21 @@ local function POI_SetOptions(frame, type, poi)
       MDTTooltip:Show()
       frame.HighlightTexture:Show()
     end)
+
     frame:SetScript("OnLeave", function()
       MDTTooltip:Hide()
       frame.HighlightTexture:Hide()
     end)
   end
+
   if type == "stonevaultItem" then
     local itemTexture = 3528441
     local itemDescription = L["imbuedIronBarDescription"]
-
     MDT.UI.Icon.SetZoomed(frame.Texture, itemTexture)
     frame.HighlightTexture:SetAtlas("bags-innerglow")
-
     frame:SetSize(12, 12)
     frame.Texture:SetSize(12, 12)
     frame.HighlightTexture:SetSize(12, 12)
-
     frame:SetScript("OnEnter", function()
       MDTTooltip:SetOwner(UIParent, "ANCHOR_CURSOR")
       MDTTooltip:SetSpellByID(462500)
@@ -716,23 +763,22 @@ local function POI_SetOptions(frame, type, poi)
       MDTTooltip:Show()
       frame.HighlightTexture:Show()
     end)
+
     frame:SetScript("OnLeave", function()
       MDTTooltip:Hide()
       frame.HighlightTexture:Hide()
     end)
   end
+
   if type == "cityOfThreadsItem" then
     local itemTexture = 135888
     local itemSpellId = 448305
     local itemDescription = L["stolenPowerDescription"]
-
     MDT.UI.Icon.SetZoomed(frame.Texture, itemTexture)
     frame.HighlightTexture:SetAtlas("bags-innerglow")
-
     frame:SetSize(12, 12)
     frame.Texture:SetSize(12, 12)
     frame.HighlightTexture:SetSize(12, 12)
-
     frame:SetScript("OnEnter", function()
       MDTTooltip:SetOwner(UIParent, "ANCHOR_CURSOR")
       MDTTooltip:SetSpellByID(itemSpellId)
@@ -741,6 +787,7 @@ local function POI_SetOptions(frame, type, poi)
       MDTTooltip:Show()
       frame.HighlightTexture:Show()
     end)
+
     frame:SetScript("OnLeave", function()
       MDTTooltip:Hide()
       frame.HighlightTexture:Hide()
@@ -751,14 +798,11 @@ local function POI_SetOptions(frame, type, poi)
     local itemTexture = 6891020
     local itemSpellId = 1239141
     local itemDescription = L["EDAItem1Description"]
-
     MDT.UI.Icon.SetZoomed(frame.Texture, itemTexture)
     frame.HighlightTexture:SetAtlas("bags-innerglow")
-
     frame:SetSize(8, 8)
     frame.Texture:SetSize(10, 10)
     frame.HighlightTexture:SetSize(10, 10)
-
     frame:SetScript("OnEnter", function()
       MDTTooltip:SetOwner(UIParent, "ANCHOR_CURSOR")
       MDTTooltip:SetSpellByID(itemSpellId)
@@ -767,28 +811,28 @@ local function POI_SetOptions(frame, type, poi)
       MDTTooltip:Show()
       frame.HighlightTexture:Show()
     end)
+
     frame:SetScript("OnLeave", function()
       MDTTooltip:Hide()
       frame.HighlightTexture:Hide()
     end)
   end
+
   if type == "EDAItem2" then
     local itemTexture = 4037124
     local itemSpellId = 1236971
-
     MDT.UI.Icon.SetZoomed(frame.Texture, itemTexture)
     frame.HighlightTexture:SetAtlas("bags-innerglow")
-
     frame:SetSize(8, 8)
     frame.Texture:SetSize(10, 10)
     frame.HighlightTexture:SetSize(10, 10)
-
     frame:SetScript("OnEnter", function()
       MDTTooltip:SetOwner(UIParent, "ANCHOR_CURSOR")
       MDTTooltip:SetSpellByID(itemSpellId)
       MDTTooltip:Show()
       frame.HighlightTexture:Show()
     end)
+
     frame:SetScript("OnLeave", function()
       MDTTooltip:Hide()
       frame.HighlightTexture:Hide()
@@ -798,20 +842,18 @@ local function POI_SetOptions(frame, type, poi)
   if type == "EDAItem3" then
     local itemTexture = 6891021
     local itemSpellId = 1239229
-
     MDT.UI.Icon.SetZoomed(frame.Texture, itemTexture)
     frame.HighlightTexture:SetAtlas("bags-innerglow")
-
     frame:SetSize(8, 8)
     frame.Texture:SetSize(10, 10)
     frame.HighlightTexture:SetSize(10, 10)
-
     frame:SetScript("OnEnter", function()
       MDTTooltip:SetOwner(UIParent, "ANCHOR_CURSOR")
       MDTTooltip:SetSpellByID(itemSpellId)
       MDTTooltip:Show()
       frame.HighlightTexture:Show()
     end)
+
     frame:SetScript("OnLeave", function()
       MDTTooltip:Hide()
       frame.HighlightTexture:Hide()
@@ -822,14 +864,11 @@ local function POI_SetOptions(frame, type, poi)
     local itemTexture = 237431
     local itemSpellId = 439208
     local itemDescription = L["araKaraItemDescription"]
-
     MDT.UI.Icon.SetZoomed(frame.Texture, itemTexture)
     frame.HighlightTexture:SetAtlas("bags-innerglow")
-
     frame:SetSize(12, 12)
     frame.Texture:SetSize(12, 12)
     frame.HighlightTexture:SetSize(12, 12)
-
     frame:SetScript("OnEnter", function()
       MDTTooltip:SetOwner(UIParent, "ANCHOR_CURSOR")
       MDTTooltip:SetSpellByID(itemSpellId)
@@ -838,23 +877,22 @@ local function POI_SetOptions(frame, type, poi)
       MDTTooltip:Show()
       frame.HighlightTexture:Show()
     end)
+
     frame:SetScript("OnLeave", function()
       MDTTooltip:Hide()
       frame.HighlightTexture:Hide()
     end)
   end
+
   if type == "prioryItem" then
     local itemTexture = 523893
     local itemSpellId = 435088
     local itemDescription = L["prioryItemDescription"]
-
     MDT.UI.Icon.SetZoomed(frame.Texture, itemTexture)
     frame.HighlightTexture:SetAtlas("bags-innerglow")
-
     frame:SetSize(12, 12)
     frame.Texture:SetSize(12, 12)
     frame.HighlightTexture:SetSize(12, 12)
-
     frame:SetScript("OnEnter", function()
       MDTTooltip:SetOwner(UIParent, "ANCHOR_CURSOR")
       MDTTooltip:SetSpellByID(itemSpellId)
@@ -863,22 +901,21 @@ local function POI_SetOptions(frame, type, poi)
       MDTTooltip:Show()
       frame.HighlightTexture:Show()
     end)
+
     frame:SetScript("OnLeave", function()
       MDTTooltip:Hide()
       frame.HighlightTexture:Hide()
     end)
   end
+
   if type == "dfcItem" then
     local itemTexture = 2061718
     local itemSpellId = 420307
-
     MDT.UI.Icon.SetZoomed(frame.Texture, itemTexture)
     frame.HighlightTexture:SetAtlas("bags-innerglow")
-
     frame:SetSize(8, 8)
     frame.Texture:SetSize(8, 8)
     frame.HighlightTexture:SetSize(8, 8)
-
     frame:SetScript("OnEnter", function()
       MDTTooltip:SetOwner(UIParent, "ANCHOR_CURSOR")
       MDTTooltip:SetSpellByID(itemSpellId)
@@ -886,23 +923,22 @@ local function POI_SetOptions(frame, type, poi)
       MDTTooltip:Show()
       frame.HighlightTexture:Show()
     end)
+
     frame:SetScript("OnLeave", function()
       MDTTooltip:Hide()
       frame.HighlightTexture:Hide()
     end)
   end
+
   if type == "rookItem" then
     local itemTexture = 237587
     local itemSpellId = 434696
     local itemDescription = L["rookItemDescription"]
-
     MDT.UI.Icon.SetZoomed(frame.Texture, itemTexture)
     frame.HighlightTexture:SetAtlas("bags-innerglow")
-
     frame:SetSize(16, 16)
     frame.Texture:SetSize(16, 16)
     frame.HighlightTexture:SetSize(16, 16)
-
     frame:SetScript("OnEnter", function()
       MDTTooltip:SetOwner(UIParent, "ANCHOR_CURSOR")
       MDTTooltip:SetSpellByID(itemSpellId)
@@ -911,23 +947,22 @@ local function POI_SetOptions(frame, type, poi)
       MDTTooltip:Show()
       frame.HighlightTexture:Show()
     end)
+
     frame:SetScript("OnLeave", function()
       MDTTooltip:Hide()
       frame.HighlightTexture:Hide()
     end)
   end
+
   if type == "brewItemA" then
     local itemTexture = 4548850
     local itemSpellId = 439698
     local itemDescription = L["brewItemADescription"]
-
     MDT.UI.Icon.SetZoomed(frame.Texture, itemTexture)
     frame.HighlightTexture:SetAtlas("bags-innerglow")
-
     frame:SetSize(16, 16)
     frame.Texture:SetSize(16, 16)
     frame.HighlightTexture:SetSize(16, 16)
-
     frame:SetScript("OnEnter", function()
       MDTTooltip:SetOwner(UIParent, "ANCHOR_CURSOR")
       MDTTooltip:SetSpellByID(itemSpellId)
@@ -936,23 +971,22 @@ local function POI_SetOptions(frame, type, poi)
       MDTTooltip:Show()
       frame.HighlightTexture:Show()
     end)
+
     frame:SetScript("OnLeave", function()
       MDTTooltip:Hide()
       frame.HighlightTexture:Hide()
     end)
   end
+
   if type == "brewItemB" then
     local itemTexture = 451169
     local itemSpellId = 439005
     local itemDescription = L["brewItemBDescription"]
-
     MDT.UI.Icon.SetZoomed(frame.Texture, itemTexture)
     frame.HighlightTexture:SetAtlas("bags-innerglow")
-
     frame:SetSize(16, 16)
     frame.Texture:SetSize(16, 16)
     frame.HighlightTexture:SetSize(16, 16)
-
     frame:SetScript("OnEnter", function()
       MDTTooltip:SetOwner(UIParent, "ANCHOR_CURSOR")
       MDTTooltip:SetSpellByID(itemSpellId)
@@ -961,77 +995,76 @@ local function POI_SetOptions(frame, type, poi)
       MDTTooltip:Show()
       frame.HighlightTexture:Show()
     end)
+
     frame:SetScript("OnLeave", function()
       MDTTooltip:Hide()
       frame.HighlightTexture:Hide()
     end)
   end
+
   if type == "motherlodeItem" then
     local itemTexture = 310733
     local itemSpellId = 257481
-
     MDT.UI.Icon.SetZoomed(frame.Texture, itemTexture)
     frame.HighlightTexture:SetAtlas("bags-innerglow")
-
     frame:SetSize(12, 12)
     frame.Texture:SetSize(12, 12)
     frame.HighlightTexture:SetSize(12, 12)
-
     frame:SetScript("OnEnter", function()
       MDTTooltip:SetOwner(UIParent, "ANCHOR_CURSOR")
       MDTTooltip:SetSpellByID(itemSpellId)
       MDTTooltip:Show()
       frame.HighlightTexture:Show()
     end)
+
     frame:SetScript("OnLeave", function()
       MDTTooltip:Hide()
       frame.HighlightTexture:Hide()
     end)
   end
+
   if type == "workshopItem" then
     local itemTexture = 1405803
     local itemSpellId = 282943
-
     MDT.UI.Icon.SetZoomed(frame.Texture, itemTexture)
     frame.HighlightTexture:SetAtlas("bags-innerglow")
-
     frame:SetSize(12, 12)
     frame.Texture:SetSize(12, 12)
     frame.HighlightTexture:SetSize(12, 12)
-
     frame:SetScript("OnEnter", function()
       MDTTooltip:SetOwner(UIParent, "ANCHOR_CURSOR")
       MDTTooltip:SetSpellByID(itemSpellId)
       MDTTooltip:Show()
       frame.HighlightTexture:Show()
     end)
+
     frame:SetScript("OnLeave", function()
       MDTTooltip:Hide()
       frame.HighlightTexture:Hide()
     end)
   end
+
   if type == "floodgateItem" then
     local itemTexture = 986484
     local itemSpellId = 464294
-
     MDT.UI.Icon.SetZoomed(frame.Texture, itemTexture)
     frame.HighlightTexture:SetAtlas("bags-innerglow")
-
     frame:SetSize(20, 20)
     frame.Texture:SetSize(20, 20)
     frame.HighlightTexture:SetSize(20, 20)
-
     frame:SetScript("OnEnter", function()
       MDTTooltip:SetOwner(UIParent, "ANCHOR_CURSOR")
       MDTTooltip:SetSpellByID(itemSpellId)
       MDTTooltip:Show()
       frame.HighlightTexture:Show()
     end)
+
     frame:SetScript("OnLeave", function()
       MDTTooltip:Hide()
       frame.HighlightTexture:Hide()
     end)
   end
+
   if type == "mistsItem" then
     local itemInfo = {
       [1] = {
@@ -1064,16 +1097,14 @@ local function POI_SetOptions(frame, type, poi)
       },
     }
     local info = itemInfo[poi.itemType]
-
     MDT.UI.Icon.SetZoomed(frame.Texture, info.texture)
     frame.HighlightTexture:SetAtlas("bags-innerglow")
-
     frame:SetSize(info.size, info.size)
     frame.Texture:SetSize(info.size, info.size)
     frame.HighlightTexture:SetSize(info.size, info.size)
-
     frame:SetScript("OnEnter", function()
       MDTTooltip:SetOwner(UIParent, "ANCHOR_CURSOR")
+
       if info.spellId then
         MDTTooltip:SetSpellByID(info.spellId)
       else
@@ -1081,16 +1112,20 @@ local function POI_SetOptions(frame, type, poi)
         MDTTooltip:AddLine(info.description, 1, 1, 1, true)
         MDTTooltip:AddTexture(info.texture)
       end
+
       MDTTooltip:Show()
       frame.HighlightTexture:Show()
     end)
+
     frame:SetScript("OnLeave", function()
       MDTTooltip:Hide()
       frame.HighlightTexture:Hide()
     end)
   end
+
   if type == "genericItem" then
     local info = poi.info
+
     if info.atlas then
       frame.Texture:SetAtlas(info.atlas)
       frame.HighlightTexture:SetAtlas(info.atlas)
@@ -1102,45 +1137,51 @@ local function POI_SetOptions(frame, type, poi)
     frame:SetSize(info.size, info.size)
     frame.Texture:SetSize(info.size, info.size)
     frame.HighlightTexture:SetSize(info.size, info.size)
-
     local formattedDescription
+
     if info.description then
       local localizedDescription = L[info.description]
-
       local _, count = localizedDescription:gsub("%%s", "")
-
       local args = {}
+
       for i = 1, count do
         args[i] = "\n"
       end
+
       formattedDescription = string.format(localizedDescription, unpack(args))
     end
 
     frame:SetScript("OnEnter", function()
       MDTTooltip:SetOwner(UIParent, "ANCHOR_CURSOR")
+
       if info.spellId then
         MDTTooltip:SetSpellByID(info.spellId)
       else
         GameTooltip_SetTitle(MDTTooltip, L[info.name])
+
         if info.texture then
           MDTTooltip:AddTexture(info.texture)
         end
       end
-      if formattedDescription then
 
+      if formattedDescription then
         if info.spellId then
           MDTTooltip:AddLine(" ", 1, 1, 1, true)
         end
+
         MDTTooltip:AddLine(formattedDescription, 1, 1, 1, true)
       end
+
       MDTTooltip:Show()
       frame.HighlightTexture:Show()
     end)
+
     frame:SetScript("OnLeave", function()
       MDTTooltip:Hide()
       frame.HighlightTexture:Hide()
     end)
   end
+
   if type == "genericAssignablePOI" then
     local info = poi.info
     local assignment = MDT:POI_GetPOIAssignment(MDT:GetCurrentSubLevel(), frame.poiIdx)
@@ -1181,9 +1222,11 @@ local function POI_SetOptions(frame, type, poi)
     frame.playerAssignmentString:SetFontObject(MDT.UI.Fonts.Get("small"))
     local textAnchor = poi.textAnchor or "LEFT"
     local justifyH = textAnchor
+
     if justifyH ~= "LEFT" and justifyH ~= "CENTER" and justifyH ~= "RIGHT" then
       justifyH = "CENTER"
     end
+
     frame.playerAssignmentString:SetJustifyH(justifyH)
     frame.playerAssignmentString:SetJustifyV("MIDDLE")
     MDT.UI.Fonts.Apply(frame.playerAssignmentString, info.fontSize or 10, "OUTLINE")
@@ -1192,56 +1235,64 @@ local function POI_SetOptions(frame, type, poi)
     frame.playerAssignmentString:SetText(assignment)
     frame.playerAssignmentString:SetScale(1)
     frame.playerAssignmentString:Show()
-
     local formattedDescription
+
     if info.description then
       local localizedDescription = L[info.description]
       local _, count = localizedDescription:gsub("%%s", "")
       local args = {}
+
       for i = 1, count do
         args[i] = "\n"
       end
+
       formattedDescription = string.format(localizedDescription, unpack(args))
     end
 
     frame:SetScript("OnClick", function()
       createPlayerAssignmentContextMenu(frame)
     end)
+
     frame:SetScript("OnEnter", function()
       MDTTooltip:SetOwner(UIParent, "ANCHOR_CURSOR")
       local title = info.name and (L[info.name] or info.name) or ""
-      if poi.index then
 
+      if poi.index then
         if title:find("%d", 1, true) then
           title = title:format(poi.index)
         else
           title = title.." "..poi.index
         end
       end
+
       if info.spellId then
         MDTTooltip:SetSpellByID(info.spellId)
-
         local titleLine = _G[MDTTooltip:GetName().."TextLeft1"]
+
         if poi.index and titleLine and titleLine:GetText() then
           titleLine:SetText(titleLine:GetText().." "..poi.index)
         end
       else
         GameTooltip_SetTitle(MDTTooltip, title)
       end
+
       if formattedDescription then
         MDTTooltip:AddLine(" ", 1, 1, 1, true)
         MDTTooltip:AddLine(formattedDescription, 1, 1, 1, true)
       end
+
       MDTTooltip:AddLine(" ")
       MDTTooltip:AddLine(L["Click to assign player"], 1, 1, 1)
       MDTTooltip:Show()
       frame.HighlightTexture:Show()
     end)
+
     frame:SetScript("OnLeave", function()
       MDTTooltip:Hide()
       frame.HighlightTexture:Hide()
     end)
   end
+
   if type == "dungeonEntrance" then
     frame.HighlightTexture:SetAtlas("Dungeon")
     frame.Texture:SetAtlas("Dungeon")
@@ -1256,6 +1307,7 @@ local function POI_SetOptions(frame, type, poi)
       MDTTooltip:Show()
       frame.HighlightTexture:Show()
     end)
+
     frame:SetScript("OnLeave", function()
       MDTTooltip:Hide()
       frame.HighlightTexture:Hide()
@@ -1297,22 +1349,26 @@ local function POI_SetOptions(frame, type, poi)
 
     local function shouldZoomIn()
       local currentScale = MDTMapPanelFrame:GetScale()
+
       return currentScale < poi.index
     end
 
     frame:SetScript("OnClick", function()
+
       if shouldZoomIn() then
         MDT:SetViewPortPosition(poi.value1, poi.value2, poi.value3)
       else
         MDT:ZoomMapToDefault()
       end
     end)
+
     frame:SetScript("OnEnter", function()
       MDTTooltip:SetOwner(UIParent, "ANCHOR_CURSOR")
       MDTTooltip:AddLine(L["Zoom"].." "..(shouldZoomIn() and L["zoomIn"] or L["zoomOut"]), 1, 1, 1, 1)
       MDTTooltip:Show()
       frame.HighlightTexture:Show()
     end)
+
     frame:SetScript("OnLeave", function()
       MDTTooltip:Hide()
       frame.HighlightTexture:Hide()
@@ -1322,6 +1378,7 @@ local function POI_SetOptions(frame, type, poi)
   local scale = MDT:GetScale()
   frame:SetSize(frame:GetWidth() * scale, frame:GetHeight() * scale)
   if frame.Texture then frame.Texture:SetSize(frame.Texture:GetWidth() * scale, frame.Texture:GetHeight() * scale) end
+
   if frame.HighlightTexture then
     frame.HighlightTexture:SetSize(frame.HighlightTexture:GetWidth() * scale,
       frame.HighlightTexture:GetHeight() * scale)
@@ -1331,6 +1388,7 @@ local function POI_SetOptions(frame, type, poi)
 end
 
 function MDT:POI_HideAllPoints()
+
   for _, poiFrame in pairs(points) do
     poiFrame:Hide()
   end
@@ -1347,6 +1405,7 @@ function MDT:POI_UpdateAll()
   local pois = MDT.mapPOIs[db.currentDungeonIdx][currentSublevel]
   if not pois then return end
   local scale = MDT:GetScale()
+
   for poiIdx, poi in pairs(pois) do
     local poiFrame = MDT.GetFramePool(poi.template or "MapLinkPinTemplate"):Acquire()
     if poiFrame.playerAssignmentString then poiFrame.playerAssignmentString:Hide() end
@@ -1362,6 +1421,7 @@ function MDT:POI_UpdateAll()
 end
 
 function MDT:POI_GetFrameForPOI(poiIdx)
+
   for _, poiFrame in pairs(points) do
     if poiFrame.poiIdx == poiIdx then
       return poiFrame
@@ -1374,6 +1434,7 @@ local texturePool
 local function getPointAlongALine(parent, p1x, p1y, p2x, p2y, d)
   local tX = (((1 - d) * p1x) + (d * p2x)) - ((parent:GetWidth() / 2))
   local tY = (((1 - d) * p1y) + (d * p2y)) - ((parent:GetHeight() / 2))
+
   return tX, tY
 end
 
@@ -1384,6 +1445,7 @@ local function createLineSegment(parent)
   tex:SetTexCoord(0, 1, 0, 1)
   tex:SetDrawLayer("OVERLAY", 7)
   tex:Show()
+
   return tex
 end
 
@@ -1394,16 +1456,21 @@ local function animateLine(self, elapsed)
   local numLines = math.max(1, math.floor(totalDistance / (self.sizeX + self.gap)))
   local lineLength = (totalDistance / (numLines * 2))
   local tX, tY, t, tex
+
   for i = 1, numLines + 1 do
     tex = self.frames[i]
+
     if (not tex) then
       tex = createLineSegment(self:GetParent())
       table.insert(self.frames, tex)
     end
+
     t = self.phase + (((lineLength * 2) * (i - 1)) / totalDistance)
+
     if (t > 1) then
       t = t - 1
     end
+
     tX, tY = getPointAlongALine(self:GetParent(), self.frameOneX, self.frameOneY, self.frameTwoX, self.frameTwoY, t)
     tex:SetPoint("TOPLEFT", MDT.main_frame.mapPanelTile1, "TOPLEFT", tX - (self.sizeX / 2), tY - (self.sizeY / 2))
     tex:SetPoint("BOTTOMRIGHT", MDT.main_frame.mapPanelTile1, "TOPLEFT", tX + (self.sizeX / 2), tY + (self.sizeY / 2))
@@ -1420,6 +1487,7 @@ local function animateLine(self, elapsed)
   end
 
   self.phase = self.phase + (self.speed * elapsed)
+
   if (self.phase > 1) then
     self.phase = self.phase - 1
   end
@@ -1430,13 +1498,16 @@ local function createAnimatedLine(parent)
   animatedLine:Show()
   animatedLine.phase = 0
   animatedLine.frames = {}
+
   return animatedLine
 end
 
 function MDT:ShowAnimatedLine(parent, frame1, frame2, sizeX, sizeY, gap, color, speed, selected, animatedLine)
+
   if not (frame1 and frame2 and (not frame1:IsForbidden()) and (not frame1:IsForbidden())) then
     return nil
   end
+
   texturePool = texturePool or CreateTexturePool(MDT.main_frame.mapPanelFrame, "OVERLAY", 7, nil)
   animatedLine = animatedLine or createAnimatedLine(parent)
   animatedLine.frame1 = frame1
@@ -1447,48 +1518,55 @@ function MDT:ShowAnimatedLine(parent, frame1, frame2, sizeX, sizeY, gap, color, 
   animatedLine.gap = gap and gap or 5
   animatedLine.color = color and color or { 1, 1, 1, 1, 0.2 }
   if selected then animatedLine.color = { 0.5, 1, 0.1, 1 } end
-
   local scale = MDT:GetScale()
   local mapSizex, mapSizey = MDT:GetDefaultMapPanelSize()
   animatedLine.frameOneX = ((mapSizex / 2) + frame1.x) * scale
   animatedLine.frameOneY = ((mapSizey / 2) + frame1.y) * scale
   animatedLine.frameTwoX = ((mapSizex / 2) + (frame2.adjustedX or frame2.x)) * scale
   animatedLine.frameTwoY = ((mapSizey / 2) + (frame2.adjustedY or frame2.y)) * scale
-
   local totalDistance = math.sqrt(math.pow(animatedLine.frameTwoX - animatedLine.frameOneX, 2) +
     math.pow(animatedLine.frameTwoY - animatedLine.frameOneY, 2))
   animatedLine.speed = animatedLine.speed / totalDistance
   animatedLine:SetScript("onUpdate", animateLine)
   animatedLine:Show()
+
   return animatedLine
 end
 
 function MDT:KillAllAnimatedLines()
   local linePool = MDT.GetFramePool("MDTAnimatedLineTemplate")
   local activeLines = linePool.active
+
   for _, animatedLine in pairs(activeLines) do
     animatedLine:SetScript("onUpdate", nil)
+
     for i = 1, #animatedLine.frames do
       animatedLine.frames[i]:ClearAllPoints()
       animatedLine.frames[i]:Hide()
     end
+
     table.wipe(animatedLine.frames)
     if animatedLine.frame1 then animatedLine.frame1.animatedLine = nil end
+
     if animatedLine.frame2 then
       animatedLine.frame1.animatedLine = nil
     end
+
     animatedLine:Hide()
   end
+
   if texturePool then texturePool:ReleaseAll() end
   linePool:ReleaseAll()
 end
 
 function MDT:HideAnimatedLine(animatedLine)
   if not animatedLine then return end
+
   for i = 1, #animatedLine.frames do
     animatedLine.frames[i]:ClearAllPoints()
     animatedLine.frames[i]:Hide()
   end
+
   animatedLine:Hide()
 end
 
@@ -1500,6 +1578,7 @@ function MDT:POI_SetPOIAssignment(sublevel, poiIdx, value)
   MDT:GetCurrentPreset().value.poiAssignments = MDT:GetCurrentPreset().value.poiAssignments or {}
   MDT:GetCurrentPreset().value.poiAssignments[sublevel] = MDT:GetCurrentPreset().value.poiAssignments[sublevel] or {}
   MDT:GetCurrentPreset().value.poiAssignments[sublevel][poiIdx] = value
+
   if MDT.liveSessionActive and MDT:GetCurrentPreset().uid == MDT.livePresetUID then
     MDT:LiveSession_SendPOIAssignment(sublevel, poiIdx, value)
   end
@@ -1510,5 +1589,6 @@ function MDT:POI_GetPOIAssignment(sublevelIdx, poiIdx)
   if not sublevels then return end
   local assignments = sublevels[sublevelIdx]
   if not assignments then return end
+
   return assignments[poiIdx]
 end

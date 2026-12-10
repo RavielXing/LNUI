@@ -1,17 +1,20 @@
----@class addonTableBaganator
 local addonTable = select(2, ...)
 local sounds = {
-  567422, -- SOUNDKIT.IG_CHARACTER_INFO_TAB
-  567507, -- SOUNDKIT.IG_CHARACTER_INFO_OPEN
-  567433, -- SOUNDKIT.IG_CHARACTER_INFO_CLOSE
+  567422,
+  567507,
+  567433,
 }
+
 local function Mute()
+
   for _, s in ipairs(sounds) do
     MuteSoundFile(s)
   end
 end
+
 local function Unmute()
   C_Timer.After(0, function()
+
     for _, s in ipairs(sounds) do
       UnmuteSoundFile(s)
     end
@@ -32,29 +35,27 @@ function BaganatorCurrencyPanelMixin:OnLoad()
   self:SetMovable(true)
   self:SetClampedToScreen(true)
   self:SetUserPlaced(false)
-
   self:SetSize(350, 500)
-
   self:SetTitle(addonTable.Locales.CURRENCIES)
-
   self:RegisterEvent("CURSOR_CHANGED")
-
   self.isWarbandOnly = false
   self.categories = {}
-
   self.dropRegion = CreateFrame("Button", nil, self)
   self.dropRegion:SetAllPoints()
   self.dropRegion:Hide()
   self.dropRegion:EnableMouse(true)
   self.dropRegion:SetScript("OnReceiveDrag", function()
     local cursorType, itemID = GetCursorInfo()
+
     if cursorType == "item" then
       self:TrackUntrackItem(itemID)
       ClearCursor()
     end
   end)
+
   self.dropRegion:SetScript("OnClick", function()
     local cursorType, itemID = GetCursorInfo()
+
     if cursorType == "item" then
       self:TrackUntrackItem(itemID)
       ClearCursor()
@@ -68,7 +69,6 @@ function BaganatorCurrencyPanelMixin:OnLoad()
   self.searchBox:SetAutoFocus(false)
   self.searchBox:HookScript("OnTextChanged", function() self:UpdateCurrencies() end)
   addonTable.Skins.AddFrame("SearchBox", self.searchBox)
-
   self.warbandOnlyButton = CreateFrame("Button", nil, self)
   self.warbandOnlyButton:SetSize(23, 31)
   self.warbandOnlyButton:SetPoint("TOPLEFT", 5 + addonTable.Constants.ButtonFrameOffset, -28)
@@ -81,11 +81,13 @@ function BaganatorCurrencyPanelMixin:OnLoad()
     GameTooltip:SetText(addonTable.Locales.SHOW_TRANSFERABLE_ONLY)
     GameTooltip:Show()
   end)
+
   self.warbandOnlyButton:SetScript("OnLeave", function()
     self.warbandOnlyButton:GetNormalTexture():SetDesaturation(1)
     self.warbandOnlyButton:GetNormalTexture():SetDesaturated(not self.isWarbandOnly)
     GameTooltip:Hide()
   end)
+
   self.warbandOnlyButton:SetScript("OnClick", function()
     self.isWarbandOnly = not self.isWarbandOnly
     self.warbandOnlyButton:GetNormalTexture():SetDesaturated(not self.isWarbandOnly)
@@ -100,15 +102,18 @@ function BaganatorCurrencyPanelMixin:OnLoad()
   self.scrollBox:SetPoint("TOPLEFT", addonTable.Constants.ButtonFrameOffset + 5, -57)
   self.scrollBox:SetPoint("BOTTOMRIGHT", -20, 8)
   view:SetElementExtentCalculator(function(index, details)
+
     if details.type == "currency" or details.type == "item" then
       return 25
     elseif details.type == "header" or details.type == "text" then
       return 30
     end
   end)
+
   view:SetElementInitializer("Button", function(row, details)
     self:SetupRow(row, details)
   end)
+
   ScrollUtil.InitScrollBoxListWithScrollBar(self.scrollBox, scrollBar, view)
   addonTable.Skins.AddFrame("TrimScrollBar", scrollBar)
 
@@ -119,28 +124,33 @@ function BaganatorCurrencyPanelMixin:OnLoad()
 
   addonTable.CallbackRegistry:RegisterCallback("CharacterSelect", function(_, character)
     self.selectedCharacter = character
+
     if self:IsVisible() then
       self:UpdateCurrencies()
     end
   end)
 
   addonTable.CallbackRegistry:RegisterCallback("SettingChanged", function(_, settingName)
+
     if settingName == addonTable.Config.Options.CURRENCIES_TRACKED and self.selectedCharacter and self:IsVisible() then
       self:UpdateCurrencies()
     end
   end)
 
   local function Update(_, character)
+
     if self.selectedCharacter and self:IsVisible() then
       self:UpdateCurrencies()
     end
   end
+
   Syndicator.CallbackRegistry:RegisterCallback("CurrencyCacheUpdate", Update)
   Syndicator.CallbackRegistry:RegisterCallback("BagCacheUpdate", Update)
   Syndicator.CallbackRegistry:RegisterCallback("VoidCacheUpdate", Update)
 end
 
 function BaganatorCurrencyPanelMixin:OnDragStart()
+
   if not addonTable.Config.Get(addonTable.Config.Options.LOCK_FRAMES) then
     self:StartMoving()
     self:SetUserPlaced(false)
@@ -157,6 +167,7 @@ function BaganatorCurrencyPanelMixin:OnDragStop()
 end
 
 function BaganatorCurrencyPanelMixin:OnEvent(eventName)
+
   if self:IsVisible() and eventName == "CURSOR_CHANGED" then
     self:UpdateForCursor()
   end
@@ -166,9 +177,11 @@ function BaganatorCurrencyPanelMixin:OnShow()
   addonTable.ItemViewCommon.SyncCurrenciesTrackedWithBlizzard()
   self:UpdateCurrencies()
   self:UpdateForCursor()
+
   if C_CurrencyInfo.RequestCurrencyDataForAccountCharacters then
     C_CurrencyInfo.RequestCurrencyDataForAccountCharacters()
   end
+
   addonTable.Gamepad.AnnounceShow(self)
 end
 
@@ -192,6 +205,7 @@ function BaganatorCurrencyPanelMixin:UpdateCurrencies()
   local currencies = Syndicator.API.GetCharacter(self.selectedCharacter).currencies
   local currencyByHeader = Syndicator.API.GetCharacter(self.selectedCharacter).currencyByHeader
   local isLive = self.selectedCharacter == Syndicator.API.GetCurrentCharacter()
+
   if currencyByHeader then
     local currencyByHeaderDisplay = {}
 
@@ -205,10 +219,12 @@ function BaganatorCurrencyPanelMixin:UpdateCurrencies()
       local info = C_CurrencyInfo.GetCurrencyInfo(currencyID)
       local name = info.name
       local amount = FormatLargeNumber(currencies[currencyID])
+
       if amount == "0" then
         name = GRAY_FONT_COLOR:WrapTextInColorCode(name)
         amount = GRAY_FONT_COLOR:WrapTextInColorCode(amount)
       end
+
       if info.name:lower():match(search) and (not self.isWarbandOnly or info.isAccountTransferable) then
         table.insert(items, {type = "currency", name = name, currencyID = currencyID, amount = amount, icon = info.iconFileID, isWarband = info.isAccountWide, isWarbandTransfer = info.isAccountTransferable, isLive = isLive})
       end
@@ -216,18 +232,21 @@ function BaganatorCurrencyPanelMixin:UpdateCurrencies()
 
     local tracked = {}
     local items = {}
+
     for _, details in ipairs(addonTable.Config.Get(addonTable.Config.Options.CURRENCIES_TRACKED, self.selectedCharacter)) do
       if details.currencyID then
         tracked[details.currencyID] = true
         AddCurrencyToItems(items, details.currencyID)
       elseif details.itemID then
         local itemName = C_Item.GetItemNameByID(details.itemID) or " "
+
         if itemName:lower():match(search) and not self.isWarbandOnly then
           local _, _, _, _, icon = C_Item.GetItemInfoInstant(details.itemID)
           table.insert(items, {type = "item", name = itemName, itemID = details.itemID, amount = addonTable.ItemViewCommon.GetTrackedItemCount(details.itemID, self.selectedCharacter), icon = icon, isLive = isLive})
         end
       end
     end
+
     table.insert(currencyByHeaderDisplay, {header = addonTable.Locales.TRACKED, items = items})
 
     if isLive then
@@ -240,21 +259,25 @@ function BaganatorCurrencyPanelMixin:UpdateCurrencies()
 
     for _, headerDetails in pairs(currencyByHeader) do
       local items = {}
+
       for _, currencyID in ipairs(headerDetails.currencies) do
         if not tracked[currencyID] then
           AddCurrencyToItems(items, currencyID)
         end
       end
+
       if #items > 0 then
         table.insert(currencyByHeaderDisplay, {header = headerDetails.header, items = items})
       end
     end
 
     local collapsedState = addonTable.Config.Get(addonTable.Config.Options.CURRENCY_HEADERS_COLLAPSED)
+
     for _, headerDetails in ipairs(currencyByHeaderDisplay) do
       if #headerDetails.items > 0 then
         table.insert(entries, {type = "header", name = headerDetails.header, collapsed = collapsedState[headerDetails.header], isLive = false})
       end
+
       if not collapsedState[headerDetails.header] then
         tAppendAll(entries, headerDetails.items)
       end
@@ -263,11 +286,14 @@ function BaganatorCurrencyPanelMixin:UpdateCurrencies()
     for currencyID, amount in pairs(currencies) do
       local info = C_CurrencyInfo.GetCurrencyInfo(currencyID)
       local amount = FormatLargeNumber(amount)
+
       if info.name:match(search) then
         table.insert(entries, {type = "currency", name = info.name, currencyID = currencyID, amount = amount, icon = info.iconFileID, isWarband = info.isAccountWide, isWarbandTransfer = info.isAccountTransferable})
       end
     end
+
     table.sort(entries, function(a, b) return a.name < b.name end)
+
     if #entries > 0 then
       table.insert(entries, 1, {type = "header", name = UNKNOWN})
     end
@@ -279,6 +305,7 @@ end
 function BaganatorCurrencyPanelMixin:TrackUntrackCurrency(currencyID)
   local tracked = addonTable.Config.Get(addonTable.Config.Options.CURRENCIES_TRACKED)
   local index = FindInTableIf(tracked, function(a) return a.currencyID == currencyID end)
+
   if index == nil then
     table.insert(tracked, {currencyID = currencyID})
     addonTable.ItemViewCommon.SetCurrencyTrackedBlizzard(currencyID, true)
@@ -286,21 +313,25 @@ function BaganatorCurrencyPanelMixin:TrackUntrackCurrency(currencyID)
     table.remove(tracked, index)
     addonTable.ItemViewCommon.SetCurrencyTrackedBlizzard(currencyID, false)
   end
+
   addonTable.Config.Set(addonTable.Config.Options.CURRENCIES_TRACKED, CopyTable(tracked))
 end
 
 function BaganatorCurrencyPanelMixin:TrackUntrackItem(itemID)
   local tracked = addonTable.Config.Get(addonTable.Config.Options.CURRENCIES_TRACKED)
   local index = FindInTableIf(tracked, function(a) return a.itemID == itemID end)
+
   if index == nil then
     table.insert(tracked, {itemID = itemID})
   else
     table.remove(tracked, index)
   end
+
   addonTable.Config.Set(addonTable.Config.Options.CURRENCIES_TRACKED, CopyTable(tracked))
 end
 
 function BaganatorCurrencyPanelMixin:SetupRow(row, details)
+
   if not row.setup then
     row.setup = true
     row:SetPushedTextOffset(0, 0)
@@ -323,25 +354,29 @@ function BaganatorCurrencyPanelMixin:SetupRow(row, details)
       row.warbandIcon:Show()
       GameTooltip:Show()
     end)
+
     row.warbandIcon:SetScript("OnLeave", function()
       row.warbandIcon:Hide()
       GameTooltip:Hide()
     end)
   end
+
   row.rightText:Hide()
   row.rightIcon:Hide()
   row.arrowIcon:Hide()
   row.warbandIcon:Hide()
   row:SetEnabled(not details.disabled)
+
   if self.transferButton then
     self.transferButton:Hide()
     self.transferButton.currencyID = nil
   end
-  row.UpdateTooltip = nil
 
+  row.UpdateTooltip = nil
   row:SetText(details.name)
   row:GetFontString():SetPoint("LEFT", 25, 0)
   row:GetFontString():SetPoint("RIGHT")
+
   if details.type == "header" then
     row:GetFontString():SetJustifyH("LEFT")
     row.arrowIcon:Show()
@@ -353,6 +388,7 @@ function BaganatorCurrencyPanelMixin:SetupRow(row, details)
       collapsedState[details.name] = not collapsedState[details.name]
       self:UpdateCurrencies()
     end)
+
     if details.collapsed then
       row.arrowIcon:SetRotation(-math.pi)
     else
@@ -363,6 +399,7 @@ function BaganatorCurrencyPanelMixin:SetupRow(row, details)
     row.currencyID = details.currencyID
     row.rightText:Show()
     row.rightIcon:Show()
+
     if details.isWarband then
       row.warbandIcon:SetAtlas("warbands-icon")
       row.warbandIcon.text = ACCOUNT_LEVEL_CURRENCY
@@ -370,50 +407,59 @@ function BaganatorCurrencyPanelMixin:SetupRow(row, details)
       row.warbandIcon:SetAtlas("warbands-transferable-icon")
       row.warbandIcon.text = ACCOUNT_TRANSFERRABLE_CURRENCY
     end
+
     row:SetNormalFontObject(GameFontHighlight)
     row.rightText:SetText(details.amount)
     row.rightIcon:SetTexture(details.icon)
     row.rightIcon:SetTexCoord(0.08, 0.96, 0.08, 0.96)
+
     if GameTooltip.SetCurrencyByID then
-      -- Show retail currency tooltip
       row:SetScript("OnEnter", function()
         row.warbandIcon:SetShown(details.isWarband or details.isWarbandTransfer)
         row.UpdateTooltip = function()
           GameTooltip:SetOwner(row, "ANCHOR_LEFT")
           GameTooltip:SetCurrencyByID(details.currencyID)
+
           if self.categories[details.currencyID] or details.isLive then
             GameTooltip_AddBlankLineToTooltip(GameTooltip)
           end
+
           if self.categories[details.currencyID] then
             GameTooltip:AddLine(LINK_FONT_COLOR:WrapTextInColorCode(self.categories[details.currencyID]))
           end
+
           if details.isLive then
             GameTooltip:AddLine(GREEN_FONT_COLOR:WrapTextInColorCode(addonTable.Locales.SHIFT_CLICK_TO_TRACK_UNTRACK))
+
             if details.isWarbandTransfer and not InCombatLockdown() then
               GameTooltip:AddLine(GREEN_FONT_COLOR:WrapTextInColorCode(addonTable.Locales.CTRL_CLICK_TO_TRANSFER))
             end
           end
+
           GameTooltip:Show()
         end
+
         row.UpdateTooltip()
+
         if self.transferButton and details.isWarbandTransfer then
           self.transferButton.currencyID = details.currencyID
           self.transferButton:SetAllPoints(row)
           self.transferButton:SetShown(IsControlKeyDown() and not self.transferButton.clicked)
         end
       end)
+
       row:SetScript("OnClick", function()
         local GetCurrencyLink = C_CurrencyInfo.GetCurrencyLink or GetCurrencyLink
+
         if IsModifiedClick("CHATLINK") and addonTable.Utilities.ChatInsertLink(GetCurrencyLink(details.currencyID, 1)) then
           return
         end
+
         if details.isLive and IsShiftKeyDown() then
           self:TrackUntrackCurrency(details.currencyID)
         end
       end)
     else
-      -- SetCurrencyByID doesn't exist on classic, but we want to show the
-      -- other characters info via the tooltip anyway
       row:SetScript("OnEnter", function()
         GameTooltip:SetOwner(row, "ANCHOR_LEFT")
         GameTooltip:SetText(details.name, 1, 1, 1)
@@ -423,12 +469,15 @@ function BaganatorCurrencyPanelMixin:SetupRow(row, details)
         GameTooltip:AddLine(GREEN_FONT_COLOR:WrapTextInColorCode(addonTable.Locales.SHIFT_CLICK_TO_TRACK_UNTRACK))
         GameTooltip:Show()
       end)
+
       row:SetScript("OnClick", function()
+
         if details.isLive and IsShiftKeyDown() then
           self:TrackUntrackCurrency(details.currencyID)
         end
       end)
     end
+
     row:SetScript("OnLeave", function()
       row.warbandIcon:Hide()
       GameTooltip:Hide()
@@ -446,10 +495,13 @@ function BaganatorCurrencyPanelMixin:SetupRow(row, details)
       GameTooltip:SetItemByID(details.itemID)
       GameTooltip:Show()
     end)
+
     row:SetScript("OnLeave", function()
       GameTooltip:Hide()
     end)
+
     row:SetScript("OnClick", function()
+
       if details.isLive and IsShiftKeyDown() then
         self:TrackUntrackItem(details.itemID)
       end
@@ -470,21 +522,24 @@ function BaganatorCurrencyPanelMixin:GetTransferButton(parent)
   button:SetAttribute("type", "click")
   button:SetAttribute("pressAndHoldAction", true)
   button:SetAttribute("clickbutton", TokenFramePopup.CurrencyTransferToggleButton)
-
   button:HookScript("OnClick", function()
     button.clicked = true
     GameTooltip:Hide()
     TokenFramePopup:SetPoint("TOPLEFT", CharacterFrame, "TOPRIGHT", 3, -28)
+
     if not TokenFramePopup.CurrencyTransferToggleButton:IsEnabled() then
       addonTable.Dialogs.ShowAcknowledge(CURRENCY_TRANSFER_DISABLED_NO_VALID_SOURCES)
     end
   end)
 
   local unusedState = {}
+
   if button.SetPropagateMouseMotion then
     button:SetPropagateMouseMotion(true)
   end
+
   button:SetScript("OnEnter", function()
+
     if InCombatLockdown() or button.clicked or not button.currencyID then
       return
     end
@@ -496,7 +551,6 @@ function BaganatorCurrencyPanelMixin:GetTransferButton(parent)
     local tokenVisible = TokenFrame:IsVisible()
     HideUIPanel(CharacterFrame)
     HideUIPanel(TokenFrame)
-    -- Weird SetParent to work around UI overhauls no-op-ing it out.
     self.SetParent(CharacterFrame, UIParent)
     self.SetParent(TokenFrame, CharacterFrame)
     Unmute()
@@ -504,30 +558,32 @@ function BaganatorCurrencyPanelMixin:GetTransferButton(parent)
     local function Handler()
       local index = 0
       local missing = false
+
       while index < C_CurrencyInfo.GetCurrencyListSize() do
         index = index + 1
         local info = C_CurrencyInfo.GetCurrencyListInfo(index)
+
         if info.isHeader then
           if not info.isHeaderExpanded then
             C_CurrencyInfo.ExpandCurrencyList(index, true)
           end
         else
           local link = C_CurrencyInfo.GetCurrencyListLink(index)
+
           if link ~= nil then
             local currencyID = C_CurrencyInfo.GetCurrencyIDFromLink(link)
+
             if currencyID == button.currencyID then
               break
             end
           end
         end
       end
+
       TokenFrame.ScrollBox:ClearAllPoints()
-      -- 30 is slightly larger than the tallest possible row in the currency
-      -- panel
       TokenFrame.ScrollBox:SetHeight(30 * C_CurrencyInfo.GetCurrencyListSize())
       TokenFrame.ScrollBox:SetWidth(200)
       TokenFrame.ScrollBox:SetPoint("TOPLEFT", UIParent)
-
       TokenFrame.ScrollBox:RegisterCallback(BaseScrollBoxEvents.OnLayout, function()
         TokenFrame.ScrollBox:UnregisterCallback(BaseScrollBoxEvents.OnLayout, button)
         button:SetAttribute("ctrl-clickbutton-startup", TokenFrame.ScrollBox:GetFrames()[index])
@@ -536,25 +592,27 @@ function BaganatorCurrencyPanelMixin:GetTransferButton(parent)
         HideUIPanel(CharacterFrame)
         self.SetParent(CharacterFrame, characterParent)
         self.SetParent(TokenFrame, tokenParent)
+
         if tokenVisible then
           ShowUIPanel(TokenFrame)
         end
+
         if characterVisible then
           ShowUIPanel(CharacterFrame)
         end
+
         Unmute()
         TokenFrame.ScrollBox:ClearAllPoints()
         TokenFrame.ScrollBox:SetPoint("TOPLEFT", CharacterFrame.Inset, 4, -4)
         TokenFrame.ScrollBox:SetPoint("BOTTOMRIGHT", CharacterFrame.Inset, -22, 2)
       end, button)
-
       Mute()
       ShowUIPanel(CharacterFrame)
       ShowUIPanel(TokenFrame)
       Unmute()
-
       button:SetScript("OnUpdate", nil)
     end
+
     button:SetScript("OnUpdate", Handler)
     Handler()
   end)
@@ -562,6 +620,7 @@ function BaganatorCurrencyPanelMixin:GetTransferButton(parent)
   local function TidyUp()
     button:SetScript("OnUpdate", nil)
   end
+
   button:SetScript("OnLeave", TidyUp)
   button:SetScript("OnHide", TidyUp)
   button:SetScript("OnShow", function()
@@ -574,6 +633,7 @@ function BaganatorCurrencyPanelMixin:GetTransferButton(parent)
     button.clicked = false
     button:SetShown(IsControlKeyDown() and button.currencyID ~= nil)
   end)
+
   button:Hide()
 
   return button
@@ -589,5 +649,6 @@ function addonTable.ItemViewCommon.GetCurrencyPanel(frameName)
   frame:SetScript("OnDragStart", frame.OnDragStart)
   frame:SetScript("OnDragStop", frame.OnDragStop)
   frame:SetScript("OnEvent", frame.OnEvent)
+
   return frame
 end

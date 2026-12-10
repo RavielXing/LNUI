@@ -1,18 +1,12 @@
-
 local ADDON_NAME, ns = ...
 local L = ns.locale
-
 local Rare = ns.node.Rare
 local RareElite = ns.node.RareElite
 local Safari = ns.node.Safari
-
 local Transmog = ns.reward.Transmog
 local Toy = ns.reward.Toy
-
 local POI = ns.poi.POI
-
 local map = ns.Map({id = 210, settings = true})
-
 map.nodes[67802560] = Rare({
     id = 1552,
     rewards = {
@@ -20,22 +14,20 @@ map.nodes[67802560] = Rare({
         Transmog({item = 1604, type = L['2h_sword']})
     }
 })
-
 map.nodes[36406720] = RareElite({
     id = 108715,
     location = L['in_water'],
     rewards = {Toy({item = 138415})},
     IsEnabled = function(self)
         if not ns.IsCalendarEventActive(398) then return false end
+
         return RareElite.IsEnabled(self)
     end
 })
-
 map.nodes[43604920] = Rare({
     id = 2541,
     rewards = {Transmog({item = 5028, type = L['offhand']})}
 })
-
 map.nodes[52804360] = Safari.Beetle({
     parent = 224,
     pois = {
@@ -58,7 +50,6 @@ map.nodes[52804360] = Safari.Beetle({
         })
     }
 })
-
 map.nodes[63208080] = Safari.BabyApe({
     parent = 224,
     pois = {
@@ -72,7 +63,6 @@ map.nodes[63208080] = Safari.BabyApe({
         })
     }
 })
-
 map.nodes[51405360] = Safari.CrimsonMoth({
     parent = 224,
     pois = {
@@ -84,7 +74,6 @@ map.nodes[51405360] = Safari.CrimsonMoth({
         })
     }
 })
-
 map.nodes[46205540] = Safari.ForestSpiderling({
     parent = 224,
     pois = {
@@ -96,7 +85,6 @@ map.nodes[46205540] = Safari.ForestSpiderling({
         })
     }
 })
-
 map.nodes[50804120] = Safari.LizardHatchling({
     parent = 224,
     pois = {
@@ -119,7 +107,6 @@ map.nodes[50804120] = Safari.LizardHatchling({
         })
     }
 })
-
 map.nodes[42006840] = Safari.LongTailedMole({
     parent = 224,
     pois = {
@@ -129,7 +116,6 @@ map.nodes[42006840] = Safari.LongTailedMole({
         })
     }
 })
-
 map.nodes[42007440] = Safari.Roach({
     parent = 224,
     pois = {
@@ -138,7 +124,6 @@ map.nodes[42007440] = Safari.Roach({
         })
     }
 })
-
 map.nodes[45608320] = Safari.StrandCrab({
     parent = 224,
     pois = {
@@ -171,7 +156,6 @@ map.nodes[45608320] = Safari.StrandCrab({
         })
     }
 })
-
 map.nodes[49803540] = Safari.TreePython({
     parent = 224,
     pois = {
@@ -197,7 +181,6 @@ map.nodes[49803540] = Safari.TreePython({
         })
     }
 })
-
 map.nodes[42607260] = Safari.WharfRat({
     parent = 224,
     pois = {
@@ -208,7 +191,6 @@ map.nodes[42607260] = Safari.WharfRat({
         })
     }
 })
-
 map.nodes[33103780] = ns.node.ScavengerPool(3873)
 map.nodes[33203060] = ns.node.ScavengerPool(3873)
 map.nodes[34804030] = ns.node.ScavengerPool(3873)

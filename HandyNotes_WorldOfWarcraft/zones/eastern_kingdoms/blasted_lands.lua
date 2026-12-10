@@ -1,18 +1,12 @@
-
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local L = ns.locale
 local Map = ns.Map
-
 local Safari = ns.node.Safari
-
 local Item = ns.reward.Item
 local Transmog = ns.reward.Transmog
-
 local POI = ns.poi.POI
-
 local map = Map({id = 17, settings = true})
-
 map.nodes[48753194] = ns.node.Collectible({
     id = 7363,
     note = L['bl_rare_note'],
@@ -66,7 +60,6 @@ map.nodes[48753194] = ns.node.Collectible({
         Transmog({item = 1720, type = L['staff']})
     }
 })
-
 local BLRare = Class('BLRare', ns.node.Rare, {
     rewards = {
         Item({item = 8244}),
@@ -75,7 +68,6 @@ local BLRare = Class('BLRare', ns.node.Rare, {
     IsCompleted = function() return map.nodes[48753194]:IsCompleted() end,
     IsEnabled = function() return map.nodes[48753194]:IsEnabled() end
 })
-
 map.nodes[73625527] = BLRare({id = 8298})
 map.nodes[31087015] = BLRare({id = 45260})
 map.nodes[60697510] = BLRare({id = 45258})
@@ -112,7 +104,6 @@ map.nodes[51364878] = BLRare({
         })
     }
 })
-
 map.nodes[33604960] = ns.node.AnniversaryBoss({
     id = 121818,
     quest = 47461,
@@ -127,7 +118,6 @@ map.nodes[33604960] = ns.node.AnniversaryBoss({
         Transmog({item = 150383, slot = L['staff']})
     }
 })
-
 map.nodes[51403860] = Safari.FireBeetle({
     pois = {
         POI({
@@ -150,7 +140,6 @@ map.nodes[51403860] = Safari.FireBeetle({
         })
     }
 })
-
 map.nodes[53602980] = Safari.Scorpid({
     pois = {
         POI({
@@ -164,7 +153,6 @@ map.nodes[53602980] = Safari.Scorpid({
         })
     }
 })
-
 map.nodes[59806040] = Safari.Scorpling({
     pois = {
         POI({
@@ -178,11 +166,9 @@ map.nodes[59806040] = Safari.Scorpling({
         })
     }
 })
-
 map.nodes[45407960] = Safari.Spider({
     pois = {POI({39407460, 45407960, 61606540})}
 })
-
 map.nodes[43209080] = ns.node.ScavengerPool(3876)
 map.nodes[46708850] = ns.node.ScavengerPool(3876)
 map.nodes[52708480] = ns.node.ScavengerPool(3876)

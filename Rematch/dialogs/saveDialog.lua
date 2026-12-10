@@ -3,9 +3,7 @@ local L = rematch.localization
 local C = rematch.constants
 local settings = rematch.settings
 rematch.saveDialog = {}
-
 rematch.events:Register(rematch.saveDialog,"PLAYER_LOGIN",function(self)
-
     rematch.dialog:Register("SaveTeam",{
         title = L["Save Team"],
         accept = SAVE,
@@ -26,7 +24,6 @@ rematch.events:Register(rematch.saveDialog,"PLAYER_LOGIN",function(self)
         otherFunc = rematch.saveDialog.Reset,
         acceptFunc = rematch.saveDialog.Accept,
     })
-
     rematch.dialog:Register("NameConflict",{
         title = L["Overwrite Team"],
         accept = L["New Copy"],
@@ -40,11 +37,11 @@ rematch.events:Register(rematch.saveDialog,"PLAYER_LOGIN",function(self)
             self.SmallText2:SetText(format(L["New %s"],rematch.utils:GetFormattedTeamName("sideline")))
             self.OtherTeamWithAbilities:FillFromTeamID("sideline")
         end,
+
         cancelFunc = rematch.saveDialog.NameConflictCancel,
         acceptFunc = rematch.saveDialog.NameConflictNewTeam,
         otherFunc = rematch.saveDialog.NameConflictOverwrite,
     })
-
     rematch.dialog:Register("SaveOverwrite",{
         title = L["Saving Loaded Team"],
         prompt = L["Save team?"],
@@ -59,12 +56,12 @@ rematch.events:Register(rematch.saveDialog,"PLAYER_LOGIN",function(self)
             self.SmallText2:SetText(L["To this:"])
             self.OtherTeamWithAbilities:FillFromTeamID("sideline")
         end,
+
         acceptFunc = function(self,info,subject)
             rematch.savedTeams[subject] = rematch.savedTeams.sideline
             rematch.saveDialog:BlingLoadedTeam()
         end
     })
-
     rematch.dialog:Register("SendDialog",{
         title = L["Sending Team"],
         accept = OKAY,
@@ -75,10 +72,10 @@ rematch.events:Register(rematch.saveDialog,"PLAYER_LOGIN",function(self)
             self.Text:SetText(L["Not yet implemented\n\nSending teams directly to other Rematch users will be added later in the beta."])
         end,
     })
-
 end)
 
 function rematch.saveDialog:BlingTeamIDOrGroupID(data)
+
     if rematch.layout:GetMode()~=0 then
         rematch.savedTeams:TeamsChanged(true)
         rematch.layout:SummonView("teams")
@@ -89,6 +86,7 @@ end
 
 function rematch.saveDialog:LoadAndBlingTeamID(subject)
     rematch.saveDialog:BlingTeamIDOrGroupID(subject.teamID)
+
     if subject.teamID~=settings.currentTeamID and subject.saveMode~=C.SAVE_MODE_EDIT then
         rematch.loadTeam:LoadTeamID(subject.teamID)
     elseif subject.teamID==settings.currentTeamID then
@@ -98,6 +96,7 @@ end
 
 function rematch.saveDialog:BlingLoadedTeam()
     rematch.loadedTeamPanel:BlingTeam()
+
     if rematch.loadoutPanel:IsVisible() then
         rematch.loadoutPanel:BlingLoadouts()
     elseif rematch.miniLoadoutPanel:IsVisible() then
@@ -118,6 +117,7 @@ end
 
 function rematch.saveDialog:NameConflictOverwrite(info,subject)
     rematch.events:Fire("REMATCH_TEAM_OVERWRITTEN",subject.overwriteID,subject.teamID,subject.saveMode)
+
     if subject.saveMode==C.SAVE_MODE_EDIT then
         rematch.savedTeams[subject.overwriteID] = nil
         rematch.savedTeams[subject.teamID] = rematch.savedTeams.sideline
@@ -125,15 +125,18 @@ function rematch.saveDialog:NameConflictOverwrite(info,subject)
         rematch.savedTeams[subject.overwriteID] = rematch.savedTeams.sideline
         subject.teamID = subject.overwriteID
     end
+
     rematch.saveDialog:LoadAndBlingTeamID(subject)
 end
 
 function rematch.saveDialog:Accept(info,subject)
+
     if rematch.saveDialog:IsTeamNameUsed() then
         local overwriteID = rematch.savedTeams:GetTeamIDByName(rematch.savedTeams.sideline.name)
         C_Timer.After(0,function()
             rematch.dialog:ShowDialog("NameConflict",{saveMode=subject.saveMode, teamID=subject.teamID, overwriteID=overwriteID})
         end)
+
         return
     elseif subject.saveMode==C.SAVE_MODE_EDIT then
         assert(rematch.savedTeams:IsUserTeam(subject.teamID),"Editing an invalid teamID: "..(subject.teamID or "nil"))
@@ -146,11 +149,13 @@ function rematch.saveDialog:Accept(info,subject)
         local team = rematch.savedTeams:Create()
         subject.teamID = team.teamID
     end
+
     rematch.saveDialog:LoadAndBlingTeamID(subject)
     rematch.queue:Process()
 end
 
 function rematch.saveDialog:IsTeamNameUsed()
+
     if rematch.savedTeams.sideline.name:lower()~=rematch.savedTeams.original.name:lower() and rematch.savedTeams:GetTeamIDByName(rematch.savedTeams.sideline.name) then
         return true
     else
@@ -159,6 +164,7 @@ function rematch.saveDialog:IsTeamNameUsed()
 end
 
 function rematch.saveDialog:Refresh(info,subject,firstRun)
+
     if firstRun then
         rematch.dialog.OtherButton:Disable()
         self.LayoutTabs:SetTabs({
@@ -170,6 +176,7 @@ function rematch.saveDialog:Refresh(info,subject,firstRun)
         self.CheckButton:SetText(L["Create a new copy of this team"])
         self.Feedback:Set("warning",L["Another team has this name."])
         self.Feedback:SetAlpha(0)
+
         if subject.saveMode==C.SAVE_MODE_EDIT then
             rematch.dialog:SetTitle(L["Edit Team"])
         elseif subject.saveMode==C.SAVE_MODE_SAVEAS then
@@ -177,37 +184,48 @@ function rematch.saveDialog:Refresh(info,subject,firstRun)
         elseif subject.saveMode==C.SAVE_MODE_RECEIVE then
             rematch.dialog:SetTitle(L["Receiving Team"])
         end
+
         local team = rematch.savedTeams.sideline
         local groupID = team.groupID
+
         if not groupID or not rematch.savedGroups[groupID] then
             team.groupID = "group:none"
             groupID = "group:none"
         end
+
         self.ComboBox:SetLabel(L["Name:"])
         local names = {team.name}
+
         if team.targets then
             for _,npcID in ipairs(team.targets) do
                 rematch.utils:TableInsertDistinct(names,rematch.targetInfo:GetNpcName(npcID),true)
                 local questName = rematch.targetInfo:GetQuestName(npcID)
+
                 if questName then
                     rematch.utils:TableInsertDistinct(names,questName,true)
                 end
             end
         end
+
         for _,npcID in ipairs(rematch.targetInfo:GetTargetHistory()) do
             rematch.utils:TableInsertDistinct(names,rematch.targetInfo:GetNpcName(npcID),true)
         end
+
         rematch.utils:TableInsertDistinct(names,L["New Team"])
         self.ComboBox:SetList(names)
+
         if not subject.fromOverwrite then
             rematch.savedTeams.original = rematch.savedTeams.sideline
         end
+
         rematch.saveDialog:UpdateControls("sideline")
         self.Feedback:SetAlpha(rematch.saveDialog:IsTeamNameUsed() and 1 or 0)
         rematch.dialog.OtherButton:SetEnabled(not rematch.utils:AreSame(rematch.savedTeams.sideline,rematch.savedTeams.original,true))
         self.GroupPicker:SetReturn("Default")
     end
+
     local layout = rematch.dialog:GetOpenLayout()
+
     if layout=="Default" then
         self.Text:SetText(subject.saveMode==C.SAVE_MODE_RECEIVE and L["Someone sent you a group!"] or " ")
         self.GroupSelect:Fill(rematch.savedTeams.sideline.groupID)
@@ -218,6 +236,7 @@ function rematch.saveDialog:Refresh(info,subject,firstRun)
     elseif layout=="WinRecord" then
         self.Text:SetText(L["Battles Won By This Team"])
     end
+
     self.LayoutTabs:Update()
 end
 
@@ -225,7 +244,6 @@ function rematch.saveDialog:UpdateControls(metaTeam)
     local team = rematch.savedTeams[metaTeam]
     local group = rematch.savedGroups[team.groupID]
     local canvas = rematch.dialog.Canvas
-
     canvas.TeamWithAbilities:FillFromTeamID(metaTeam)
     canvas.ComboBox:SetText(team.name)
     canvas.ComboBox:SetTextColor(rematch.utils:HexToRGB(settings.ColorTeamNames and group.color or "E8E8E8"))
@@ -233,11 +251,13 @@ function rematch.saveDialog:UpdateControls(metaTeam)
     canvas.Preferences:Set(team.preferences or {})
     canvas.WinRecord:Set(team.winrecord or {})
     local targetList = {}
+
     if team.targets then
         for _,npcID in ipairs(team.targets) do
             tinsert(targetList,"target:"..npcID)
         end
     end
+
     canvas.TeamPicker:SetList(C.LIST_TYPE_TARGET,targetList)
 end
 
@@ -252,13 +272,17 @@ function rematch.saveDialog:OnChange(info,subject)
     sideline.name = self.ComboBox:GetText():trim()
     self.Feedback:SetAlpha(rematch.saveDialog:IsTeamNameUsed() and 1 or 0)
     local targetList = self.TeamPicker:GetList()
+
     if #targetList>0 then
         if not sideline.targets then
             sideline.targets = {}
         end
+
         wipe(sideline.targets)
+
         for _,targetID in ipairs(targetList) do
             local npcID = rematch.targetInfo:GetNpcID(targetID)
+
             if type(npcID)=="number" then
                 tinsert(sideline.targets,npcID)
             end
@@ -266,31 +290,40 @@ function rematch.saveDialog:OnChange(info,subject)
     else
         sideline.targets = nil
     end
+
     local preferences = self.Preferences:Get()
+
     if next(preferences) then
         if not sideline.preferences then
             sideline.preferences = {}
         end
+
         wipe(sideline.preferences)
+
         for k,v in pairs(preferences) do
             sideline.preferences[k] = v
         end
     else
         sideline.preferences = nil
     end
+
     self.WinRecord:Update()
     local winrecord = self.WinRecord:Get()
+
     if winrecord.battles>0 then
         if not sideline.winrecord then
             sideline.winrecord = {}
         end
+
         wipe(sideline.winrecord)
+
         for k,v in pairs(winrecord) do
             sideline.winrecord[k] = v
         end
     else
         sideline.winrecord = nil
     end
+
     self.LayoutTabs:Update()
     rematch.dialog.AcceptButton:SetEnabled((sideline.name or ""):trim():len()>0)
     rematch.dialog.OtherButton:SetEnabled(not rematch.utils:AreSame(rematch.savedTeams.sideline,rematch.savedTeams.original,true))
@@ -298,15 +331,18 @@ end
 
 function rematch.saveDialog:SidelineLoadouts(newTeam)
     rematch.savedTeams:Reset("sideline")
+
     if settings.currentTeamID=="counter" then
         local npcID = rematch.savedTeams.counter.targets and rematch.savedTeams.counter.targets[1]
         local name = npcID and rematch.targetInfo:GetNpcName(npcID)
+
         if npcID then
             rematch.savedTeams.sideline.targets = {npcID}
             rematch.savedTeams.sideline.name = rematch.savedTeams:GetUniqueName(name)
         else
             rematch.savedTeams.sideline.name = rematch.savedTeams:GetUniqueName(L["New Team"])
         end
+
         rematch.savedTeams.sideline.groupID = "group:none"
     elseif not newTeam and rematch.savedTeams:IsUserTeam(settings.currentTeamID) then
         rematch.savedTeams.sideline = rematch.savedTeams[settings.currentTeamID]
@@ -314,6 +350,7 @@ function rematch.saveDialog:SidelineLoadouts(newTeam)
         rematch.savedTeams.sideline.name = rematch.savedTeams:GetUniqueName(L["New Team"])
         rematch.savedTeams.sideline.groupID = "group:none"
     end
+
     for slot=1,3 do
         local petID,ability1,ability2,ability3 = rematch.loadouts:GetSlotInfo(slot)
         rematch.savedTeams.sideline.pets[slot] = petID

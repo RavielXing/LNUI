@@ -3,38 +3,37 @@ local L = rematch.localization
 local C = rematch.constants
 local settings = rematch.settings
 rematch.abilityTooltip = RematchAbilityTooltip
-
 rematch.events:Register(rematch.abilityTooltip,"PLAYER_LOGIN",function(self)
 	local font,size,flag = self.Top.Name:GetFont()
 	self.Top.Name:SetFont(font,size+2,flag)
-
     self.Hints.StrongVs:SetText(L["Vs"])
     self.Hints.WeakVs:SetText(L["Vs"])
-
     rematch.tooltipManager:AddBehavior(self)
 end)
 
 function rematch.abilityTooltip:Update(petID,abilityID)
     local petInfo = rematch.petInfo:Fetch(petID)
+
     if petInfo.isSpecialType or not petInfo.abilityList or #petInfo.abilityList==0 or not abilityID then
         return
     end
+
     local _,name,icon,maxCooldown,unparsedDescription,numTurns,petType,noHints = C_PetBattles.GetAbilityInfoByID(abilityID)
     local suffix = PET_TYPE_SUFFIX[petType]
+
     if not suffix then
         return
     end
+
     local tooltip = FloatingPetBattleAbilityTooltip
     local maxHealth,power,speed = petInfo.maxHealth or 100, petInfo.power or 0, petInfo.speed or 0
     FloatingPetBattleAbility_Show(abilityID,maxHealth,power,speed)
-
     self.Top.Name:SetText(name)
     self.Top.AbilityIcon:SetTexture(icon)
     self.Top.TypeIcon:SetTexture("Interface\\Icons\\Icon_PetFamily_"..suffix)
-
     local yoff = -C.ABILITY_TOOLTIP_OUTER_PADDING
-
     local hasDuration = tooltip.Duration:IsVisible()
+
     if hasDuration then
         self.Details.Duration:SetText(tooltip.Duration:GetText())
         self.Details.Duration:SetPoint("TOP",0,yoff)
@@ -45,6 +44,7 @@ function rematch.abilityTooltip:Update(petID,abilityID)
     end
 
     local hasCooldown = tooltip.MaxCooldown:IsVisible()
+
     if hasCooldown then
         self.Details.Cooldown:SetText(tooltip.MaxCooldown:GetText())
         self.Details.Cooldown:SetPoint("TOP",0,yoff)
@@ -55,6 +55,7 @@ function rematch.abilityTooltip:Update(petID,abilityID)
     end
 
     local hasDescription = tooltip.Description:GetText()
+
     if hasDescription then
         self.Details.Description:SetText(tooltip.Description:GetText())
         self.Details.Description:SetPoint("TOP",0,yoff)
@@ -104,7 +105,6 @@ function rematch.abilityTooltip:Update(petID,abilityID)
     end
 
     tooltip:Hide()
-
     height = self.Top:GetHeight() + -yoff + C.ABILITY_TOOLTIP_OUTER_PADDING + (noHints and 0 or self.Hints:GetHeight()) + 2
     self:SetHeight(height)
 
@@ -112,9 +112,11 @@ function rematch.abilityTooltip:Update(petID,abilityID)
 end
 
 function rematch.abilityTooltip:ShowTooltip(anchorTo,petID,abilityID,reference)
+
     if not reference then
         reference = UIParent
     end
+
     if rematch.abilityTooltip:Update(petID,abilityID) then
         local corner,opposite = rematch.utils:GetCorner(rematch.utils:GetFrameForReference(reference),UIParent)
         rematch.abilityTooltip:ClearAllPoints()

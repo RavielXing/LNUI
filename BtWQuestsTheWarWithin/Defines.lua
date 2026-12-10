@@ -6,7 +6,6 @@ BtWQuests.Constant.Category.TheWarWithin = BtWQuests.Constant.Category.TheWarWit
 BtWQuests.Constant.Chain.TheWarWithin = BtWQuests.Constant.Chain.TheWarWithin or {}
 local Category = BtWQuests.Constant.Category.TheWarWithin
 local Chain = BtWQuests.Constant.Chain.TheWarWithin
-
 BtWQuests.Constant.Category.TheWarWithin = {
     IsleOfDorn = 1101,
     TheRingingDeeps = 1102,
@@ -28,12 +27,10 @@ BtWQuests.Constant.Chain.TheWarWithin = {
     Karesh = {},
     TheWarning = {},
 }
-
 BtWQuests.Constant.Restrictions.TheWarWithinToF = -110001;
 BtWQuests.Constant.Restrictions.NOTTheWarWithinToF = -110002;
 Database:AddCondition(BtWQuests.Constant.Restrictions.TheWarWithinToF, { type = "quest", id = 79573 })
 Database:AddCondition(BtWQuests.Constant.Restrictions.NOTTheWarWithinToF, { type = "quest", id = 79573, status = { "pending" } })
-
 Database:AddExpansion(BtWQuests.Constant.Expansions.TheWarWithin, {
     image = {
         texture = "Interface\\AddOns\\BtWQuestsTheWarWithin\\UI-Expansion",

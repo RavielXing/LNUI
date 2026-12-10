@@ -1,15 +1,12 @@
 AuctionatorUndercutScanMixin = {}
-
 local UNDERCUT_START_STOP_EVENTS = {
   "OWNED_AUCTIONS_UPDATED",
   "AUCTION_HOUSE_CLOSED"
 }
-
 local AH_SCAN_EVENTS = {
   Auctionator.AH.Events.CommoditySearchResultsReady,
   Auctionator.AH.Events.ItemSearchResultsReady,
 }
-
 local CANCELLING_EVENTS = {
   "AUCTION_CANCELED"
 }
@@ -20,11 +17,9 @@ function AuctionatorUndercutScanMixin:OnLoad()
     Auctionator.Cancelling.Events.RequestCancel,
     Auctionator.Cancelling.Events.RequestCancelUndercut,
   })
-
   self.undercutAuctions = {}
   self.seenAuctionResults = {}
   self.seenItemMinPrice = {}
-
   self:SetCancel()
 end
 
@@ -35,6 +30,7 @@ end
 function AuctionatorUndercutScanMixin:OnHide()
   ClearOverrideBindings(self)
   FrameUtil.UnregisterFrameForEvents(self, CANCELLING_EVENTS)
+
   if self.scanRunning then
     self:EndScan()
   end
@@ -42,21 +38,16 @@ end
 
 function AuctionatorUndercutScanMixin:StartScan()
   Auctionator.Debug.Message("AuctionatorUndercutScanMixin:OnUndercutScanButtonClick()")
-
   self.currentAuction = nil
   self.undercutAuctions = {}
   self.seenAuctionResults = {}
   self.seenItemMinPrice = {}
   self.scanRunning = true
-
   Auctionator.EventBus:Fire(self, Auctionator.Cancelling.Events.UndercutScanStart)
-
   FrameUtil.RegisterFrameForEvents(self, UNDERCUT_START_STOP_EVENTS)
   Auctionator.EventBus:Register(self, AH_SCAN_EVENTS)
-
   self.StartScanButton:SetEnabled(false)
   self:SetCancel()
-
   self:GetParent().DataProvider:QueryAuctions()
 end
 
@@ -67,16 +58,14 @@ end
 function AuctionatorUndercutScanMixin:EndScan()
   Auctionator.Debug.Message("undercut scan ended")
   self.scanRunning = false
-
   FrameUtil.UnregisterFrameForEvents(self, UNDERCUT_START_STOP_EVENTS)
   Auctionator.EventBus:Unregister(self, AH_SCAN_EVENTS)
-
   self.StartScanButton:SetEnabled(true)
-
   self:SetCancel()
 end
 
 local function ShouldInclude(itemKey)
+
   if Auctionator.Config.Get(Auctionator.Config.Options.UNDERCUT_SCAN_NOT_LIFO) then
     return true
   else
@@ -86,21 +75,21 @@ local function ShouldInclude(itemKey)
           itemKey.battlePetSpeciesID == 0
   end
 end
+
 function AuctionatorUndercutScanMixin:NextStep()
   Auctionator.Debug.Message("next step")
   self.scanIndex = self.scanIndex + 1
 
   if self.scanIndex > C_AuctionHouse.GetNumOwnedAuctions() then
     self:EndScan()
+
     return
   end
 
   self.currentAuction = C_AuctionHouse.GetOwnedAuctionInfo(self.scanIndex)
   Auctionator.AH.GetItemKeyInfo(self.currentAuction.itemKey, function(itemKeyInfo)
     self.currentAuction.searchName = itemKeyInfo.itemName
-
     local itemKeyString = Auctionator.Utilities.ItemKeyString(self.currentAuction.itemKey)
-
     if (self.currentAuction.status == 1 or
         self.currentAuction.buyoutAmount == nil or
         self.currentAuction.bidder ~= nil or
@@ -109,11 +98,9 @@ function AuctionatorUndercutScanMixin:NextStep()
         not self:GetParent():IsAuctionShown(self.currentAuction)
       ) then
       Auctionator.Debug.Message("undercut scan skip")
-
       self:NextStep()
     elseif self.seenAuctionResults[itemKeyString] ~= nil then
       Auctionator.Debug.Message("undercut scan already seen")
-
       self:ProcessUndercutResult(
         self.currentAuction,
         self.seenAuctionResults[itemKeyString],
@@ -123,27 +110,23 @@ function AuctionatorUndercutScanMixin:NextStep()
       self:NextStep()
     else
       Auctionator.Debug.Message("undercut scan searching for undercuts", self.currentAuction.auctionID)
-
       self:SearchForUndercuts(self.currentAuction)
     end
   end)
 end
 
 function AuctionatorUndercutScanMixin:OnEvent(eventName, ...)
+
   if eventName == "OWNED_AUCTIONS_UPDATED" then
     if not self.currentAuction then
       Auctionator.Debug.Message("next step auto")
-
       self.scanIndex = 0
-
       self:NextStep()
     else
       Auctionator.Debug.Message("list no step auto")
     end
-
   elseif eventName == "AUCTION_HOUSE_CLOSED" then
     self:EndScan()
-
   elseif eventName == "AUCTION_CANCELED" then
     FrameUtil.UnregisterFrameForEvents(self, CANCELLING_EVENTS)
     self:SetCancel()
@@ -151,15 +134,17 @@ function AuctionatorUndercutScanMixin:OnEvent(eventName, ...)
 end
 
 function AuctionatorUndercutScanMixin:ReceiveEvent(eventName, ...)
+
   if eventName == Auctionator.Cancelling.Events.RequestCancel then
     local auctionID = ...
-    -- Used to disable button if all the undercut auctions have been cancelled
+
     for index, info in ipairs(self.undercutAuctions) do
       if info.auctionID == auctionID then
         table.remove(self.undercutAuctions, index)
         break
       end
     end
+
     self:SetScript("OnUpdate", function()
       self:SetScript("OnUpdate", nil)
       self:SetCancel()
@@ -168,8 +153,7 @@ function AuctionatorUndercutScanMixin:ReceiveEvent(eventName, ...)
     if self.CancelNextButton:IsEnabled() then
       self:CancelNextAuction()
     end
-
-  else -- AH_SCAN_EVENTS
+  else
     Auctionator.Debug.Message("search results")
     self:ProcessSearchResults(self.currentAuction, ...)
   end
@@ -213,16 +197,18 @@ function AuctionatorUndercutScanMixin:ProcessSearchResults(auctionInfo, ...)
     local itemsAhead = 0
     local onlyOwned = true
 
-    -- Identify all auctions which aren't undercut
     for index = 1, resultCount do
       local resultInfo
+
       if itemKeyInfo.isCommodity then
         resultInfo = C_AuctionHouse.GetCommoditySearchResultInfo(self.expectedItemKey.itemID, index)
+
         if minPrice == nil then
           minPrice = resultInfo.unitPrice
         end
       else
         resultInfo = C_AuctionHouse.GetItemSearchResultInfo(self.expectedItemKey, index)
+
         if Auctionator.Selling.DoesItemMatchFromKey(auctionInfo.itemKey, auctionInfo.itemLink, resultInfo.itemKey, resultInfo.itemLink) then
           if minPrice == nil then
             minPrice = resultInfo.buyoutAmount
@@ -250,14 +236,12 @@ function AuctionatorUndercutScanMixin:ProcessSearchResults(auctionInfo, ...)
     end
 
     self:ProcessUndercutResult(auctionInfo, ownedAuctionIDs, minPrice)
-
     self:NextStep()
   end)
 end
 
 function AuctionatorUndercutScanMixin:ProcessUndercutResult(auctionInfo, ownedAuctionIDs, minPrice)
   local itemsAhead = ownedAuctionIDs[auctionInfo.auctionID]
-
   local isUndercut = itemsAhead and itemsAhead > Auctionator.Config.Get(Auctionator.Config.Options.UNDERCUT_ITEMS_AHEAD)
 
   if isUndercut then
@@ -267,7 +251,6 @@ function AuctionatorUndercutScanMixin:ProcessUndercutResult(auctionInfo, ownedAu
   local itemKeyString = Auctionator.Utilities.ItemKeyString(self.currentAuction.itemKey)
   self.seenAuctionResults[itemKeyString] = ownedAuctionIDs
   self.seenItemMinPrice[itemKeyString] = minPrice
-
   Auctionator.EventBus:Fire(
     self,
     Auctionator.Cancelling.Events.UndercutStatus,
@@ -281,7 +264,6 @@ end
 function AuctionatorUndercutScanMixin:CancelNextAuction()
   Auctionator.Debug.Message("AuctionatorUndercutScanMixin:CancelNextAuction()")
   FrameUtil.RegisterFrameForEvents(self, CANCELLING_EVENTS)
-
   Auctionator.EventBus:Fire(
     self,
     Auctionator.Cancelling.Events.RequestCancel,

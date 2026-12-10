@@ -1,5 +1,4 @@
 BuildEnv(...)
-
 -- 任务追踪栏的“找组”（绿眼睛）接到集合石浏览页。
 -- 暴雪那条路（LFGList.lua）：LFGListUtil_FindQuestGroup → 没挂牌时LFGListFrame_BeginFindQuestGroup：
 --   PVEFrame_ShowFrame开暴雪的预创建队伍页 → 选任务所在分类 → C_LFGList.SetSearchToQuestID把搜索框写成这个任务 → 发一次搜索
@@ -16,23 +15,31 @@ BuildEnv(...)
 -- 接过来时把任务交给浏览页（只在内存里），浏览页底部出“按任务建队”，点了进集合石创建页的任务模式（CreatePanel:OpenQuestCreate），
 -- 不用回暴雪窗口建队。
 local function OnBeginFindQuestGroup(_, questID)
+
     if InCombatLockdown() or not PVEFrame or not PVEFrame:IsShown() or C_LFGList.HasActiveEntryInfo() then
         return
     end
+
     if issecretvalue(questID) then
         return
     end
+
     local activityID, categoryID, _, questName = LFGListUtil_GetQuestCategoryData(questID)
+
     if issecretvalue(activityID) or issecretvalue(categoryID) or not activityID or not categoryID then
         return
     end
+
     if issecretvalue(questName) then
         questName = nil
     end
+
     local quest = { questID = questID, activityID = activityID, categoryID = categoryID, questName = questName }
+
     if not BrowsePanel:AdoptExternalSearch(GetActivityCode(nil, nil, categoryID), quest) then
         return
     end
+
     HideUIPanel(PVEFrame)
     Addon:ShowModule('MainPanel')
     MainPanel:SelectPanel(BrowsePanel)

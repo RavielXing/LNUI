@@ -1,17 +1,16 @@
-
 local ADDON_NAME, ns = ...
-
 local L = ns.locale
 local Class = ns.Class
-
 local Requirement = Class('Requirement', nil, {text = UNKNOWN})
+
 function Requirement:GetText()
     local text = self.text
     if self.type then text = text .. ' (' .. self.type .. ')' end
+
     return text
 end
-function Requirement:IsMet() return false end
 
+function Requirement:IsMet() return false end
 local Achievement = Class('Achievement', Requirement, {type = L['achievement']})
 
 function Achievement:Initialize(id)
@@ -34,6 +33,7 @@ end
 
 function Currency:IsMet()
     local info = C_CurrencyInfo.GetCurrencyInfo(self.id)
+
     return info and info.quantity >= self.count
 end
 
@@ -43,11 +43,13 @@ function GarrisonTalent:Initialize(id, text) self.id, self.text = id, text end
 
 function GarrisonTalent:GetText()
     local info = C_Garrison.GetTalentInfo(self.id)
+
     return self.text == UNKNOWN and info.name or self.text:format(info.name)
 end
 
 function GarrisonTalent:IsMet()
     local info = C_Garrison.GetTalentInfo(self.id)
+
     return info and info.researched
 end
 
@@ -57,11 +59,13 @@ function GarrisonTalentRank:Initialize(id, rank) self.id, self.rank = id, rank e
 
 function GarrisonTalentRank:GetText()
     local info = C_Garrison.GetTalentInfo(self.id)
+
     return L['ranked_research']:format(info.name, self.rank, info.talentMaxRank)
 end
 
 function GarrisonTalentRank:IsMet()
     local info = C_Garrison.GetTalentInfo(self.id)
+
     return info and info.talentRank and info.talentRank >= self.rank
 end
 
@@ -70,18 +74,19 @@ local Item = Class('Item', Requirement, {type = L['item']})
 function Item:Initialize(id, count, quality)
     self.id, self.count, self.quality = id, count, quality
     self.text = string.format('{item:%d}', self.id)
+
     if self.quality ~= nil then
         local icon = '|A:Professions-Icon-Quality-Tier' .. self.quality ..
                          ':16:16|a'
         self.text = self.text .. icon
     end
+
     if self.count and self.count > 1 then
         self.text = self.text .. ' x' .. self.count
     end
 end
 
 function Item:IsMet() return ns.PlayerHasItem(self.id, self.count) end
-
 local Pet = Class('Pet', Requirement, {type = L['pet']})
 
 function Pet:Initialize(id)
@@ -90,7 +95,6 @@ function Pet:Initialize(id)
 end
 
 function Pet:IsMet() return C_PetJournal.GetNumCollectedInfo(self.id) > 0 end
-
 local Profession = Class('Profession', Requirement)
 
 function Profession:Initialize(skillID, variantID, level)
@@ -98,12 +102,10 @@ function Profession:Initialize(skillID, variantID, level)
     self.variantID = variantID
     self.level = level
     self.text = C_TradeSkillUI.GetTradeSkillDisplayName(variantID or skillID)
-
     if level then self.text = self.text .. ' (' .. level .. ')' end
 end
 
 function Profession:IsMet() return ns.PlayerHasProfession(self.skillID) end
-
 local Quest = Class('Quest', Requirement, {type = L['quest']})
 
 function Quest:Initialize(id, text, repeatable)
@@ -114,11 +116,11 @@ end
 
 function Quest:GetText()
     local text = C_QuestLog.GetTitleForQuestID(self.id) or self.text or UNKNOWN
+
     return ('%s (%s)'):format(text, self.type)
 end
 
 function Quest:IsMet() return C_QuestLog.IsQuestFlaggedCompleted(self.id) end
-
 local Reputation = Class('Reputation', Requirement)
 
 function Reputation:Initialize(id, level, isRenown, isAmount)
@@ -130,6 +132,7 @@ end
 
 function Reputation:GetText()
     local level = self.level
+
     if self.isAmount then
         level = ns.FormatReputation(self.level)
     elseif self.isRenown then
@@ -137,15 +140,19 @@ function Reputation:GetText()
     else
         level = GetText('FACTION_STANDING_LABEL' .. level)
     end
+
     local name = ns.api.GetFactionInfoByID(self.id)
+
     if not name and C_MajorFactions then
         local data = C_MajorFactions.GetMajorFactionData(self.id)
         name = data and data.name
     end
+
     return ('%s (%s)'):format(name or UNKNOWN, level)
 end
 
 function Reputation:IsMet()
+
     if self.isAmount then
         return select(6, ns.api.GetFactionInfoByID(self.id)) >= self.level
     elseif self.isRenown then
@@ -164,7 +171,6 @@ function Spell:Initialize(id)
 end
 
 function Spell:IsMet() return C_UnitAuras.GetPlayerAuraBySpellID(self.id) ~= nil end
-
 local Specialization = Class('Specialization', Requirement,
     {type = _G['SPECIALIZATION']})
 
@@ -176,20 +182,19 @@ end
 function Specialization:IsMet()
     local specID = C_SpecializationInfo.GetSpecializationInfo(
         C_SpecializationInfo.GetSpecialization())
+
     return specID == self.id
 end
 
 local Toy = Class('Toy', Item, {type = L['toy']})
 
 function Toy:IsMet() return PlayerHasToy(self.id) end
-
 local WarMode = Class('WarMode', Requirement, {
     text = PVP_LABEL_WAR_MODE,
     IsMet = function()
         return C_PvP.IsWarModeActive() or C_PvP.IsWarModeDesired()
     end
 })()
-
 ns.requirement = {
     Achievement = Achievement,
     Currency = Currency,

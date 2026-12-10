@@ -1,6 +1,5 @@
 local TABLE_NAME = "LFF_MAWPOWERID_TO_MAWPOWER_LOOKUP";
 local TABLE_MINOR = 5;
-
 local LibFroznFunctions = LibStub:GetLibrary("LibFroznFunctions-1.0");
 
 if ((LibFroznFunctions:GetTableVersion(TABLE_NAME) or 0) >= TABLE_MINOR) then
@@ -8,9 +7,7 @@ if ((LibFroznFunctions:GetTableVersion(TABLE_NAME) or 0) >= TABLE_MINOR) then
 end
 
 LibFroznFunctions:RegisterTableVersion(TABLE_NAME, TABLE_MINOR);
-
 LFF_MAWPOWERID_TO_MAWPOWER_LOOKUP = {};
-
 LibFroznFunctions:ChainTables(LFF_MAWPOWERID_TO_MAWPOWER_LOOKUP, {
 	[1]={spellID=294578,mawPowerRarityID=1},
 	[2]={spellID=294587,mawPowerRarityID=2},

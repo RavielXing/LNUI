@@ -18,9 +18,7 @@ local poiDisabled = true;
 
 local function OnHighlightShow(source, row)
 	if (poiDisabled) then return; end
-
 	ZGV.WorldQuests.Highlight:Hide();
-
 	local questID = row and row.questID;
 	if (not questID or questID == highlightedQuestID) then return; end
 
@@ -42,6 +40,7 @@ local function OnHighlightHide(source)
 end
 
 local function OnSettinChanged(source, category, tag, value)
+
 	if (tag == "PIN_DISABLE_CHANGES") then
 		OnHighlightHide();
 		poiDisabled = value;
@@ -51,17 +50,13 @@ end
 local _defaultSettings = {
 		enabled = true;
 	};
-
 local ZygorExternal = CreateAndInitFromMixin(WQT_ExternalMixin, name, _defaultSettings);
 
 function ZygorExternal:OnLoad()
 	self:GenerateBasicSettings("Zygore Guides");
-
 	poiDisabled = WQT_Utils:GetSetting("pin", "disablePoI");
-
 	WQT_CallbackRegistry:RegisterCallback("WQT.QuestWatchChanged", self:CreateEnabledCheckCall(OnQuestWatchChanged), self);
 	WQT_CallbackRegistry:RegisterCallback("WQT.SettingChanged", self:CreateEnabledCheckCall(OnSettinChanged),self);
-
 	hooksecurefunc(ZGV.WorldQuests, "HighlightShow", self:CreateEnabledCheckCall(OnHighlightShow));
 	hooksecurefunc(ZGV.WorldQuests, "HighlightHide", self:CreateEnabledCheckCall(OnHighlightHide));
 end

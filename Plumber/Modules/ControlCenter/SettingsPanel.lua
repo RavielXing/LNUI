@@ -1,15 +1,12 @@
 local _, addon = ...
 if addon.IS_MODERN then return end;
-
 local API = addon.API;
 local L = addon.L;
 local GetDBBool = addon.GetDBBool;
 local ControlCenter = addon.ControlCenter;
 local tinsert = table.insert;
 local CreateFrame = CreateFrame;
-
 local DEV_MODE = false;
-
 local RATIO = 0.85;
 local FRAME_WIDTH = 680;
 local HEADER_HEIGHT = 18;
@@ -20,11 +17,9 @@ local BUTTON_HEIGHT = 30;
 local OPTION_GAP_Y = 2;
 local DIFFERENT_CATEGORY_OFFSET = 8;
 local LEFT_SECTOR_WIDTH = math.floor(0.618*FRAME_WIDTH + 0.5);
-
 local CollapsedCateogry = {
 	[1002] = true;
 };
-
 local MainFrame = CreateFrame("Frame", nil, UIParent);
 addon.SettingsPanel = MainFrame;
 ControlCenter.SettingsPanel = MainFrame;
@@ -39,15 +34,18 @@ local function CreateNewFeatureMark(button)
 	newTag:SetPoint("RIGHT", button, "LEFT", -2, 0);
 	newTag:Show();
 	newTag:SetTexCoord(0, 0.5, 0, 1);
+
 	return newTag
 end
 
 local function GenericFadeIn_OnUpdate(self, elapsed)
 	self.alpha = self.alpha + 8 * elapsed;
+
 	if self.alpha >= 1 then
 		self.alpha = 1;
 		self:SetScript("OnUpdate", nil);
 	end
+
 	self:SetAlpha(self.alpha);
 end
 
@@ -67,6 +65,7 @@ do
 	end
 
 	function CategoryButtonMixin:UpdateArrow()
+
 		if self.collapsed then
 			self.Arrow:SetTexCoord(0, 0.5, 0, 1);
 		else
@@ -75,6 +74,7 @@ do
 	end
 
 	function CategoryButtonMixin:Expand()
+
 		if self.collapsed then
 			self.collapsed = false;
 			CollapsedCateogry[self.categoryID] = false;
@@ -84,6 +84,7 @@ do
 	end
 
 	function CategoryButtonMixin:Collapse()
+
 		if not self.collapsed then
 			self.collapsed = true;
 			CollapsedCateogry[self.categoryID] = true;
@@ -94,6 +95,7 @@ do
 
 	function CategoryButtonMixin:ToggleCollapse()
 		self.collapsed = CollapsedCateogry[self.categoryID];
+
 		if self.collapsed then
 			self:Expand();
 		else
@@ -118,14 +120,17 @@ do
 	end
 
 	function CategoryButtonMixin:UpdateCategoryButton()
+
 		if self.subModules then
 			local total = #self.subModules;
 			local numEnabled = 0;
+
 			for i, data in ipairs(self.subModules) do
 				if GetDBBool(data.dbKey) or data.virtual then
 					numEnabled = numEnabled + 1;
 				end
 			end
+
 			self.Count:SetText(string.format("%d/%d", numEnabled, total));
 		else
 			self.Count:SetText(nil);
@@ -139,33 +144,27 @@ end
 local function CreateCategoryButton(parent)
 	local b = CreateFrame("Button", nil, parent);
 	b:SetSize(LEFT_SECTOR_WIDTH - 2*PADDING, BUTTON_HEIGHT);
-
 	local textureFile = "Interface/AddOns/Plumber/Art/ControlCenter/SettingsPanelWidget.png";
-
 	local disableSharpenging = true;
 	local useTrilinearFilter = true;
 	b.BackgroundTextures = API.CreateThreeSliceTextures(b, "BACKGROUND", 16, 40, 8, textureFile, disableSharpenging, useTrilinearFilter);
 	b.BackgroundTextures[1]:SetTexCoord(36/512, 68/512, 0, 80/512);
 	b.BackgroundTextures[2]:SetTexCoord(68/512, 132/512, 0, 80/512);
 	b.BackgroundTextures[3]:SetTexCoord(132/512, 164/512, 0, 80/512);
-
 	b.Arrow = b:CreateTexture(nil, "OVERLAY");
 	b.Arrow:SetSize(14, 14);
 	b.Arrow:SetPoint("LEFT", b, "LEFT", 8, 0);
 	b.Arrow:SetTexture("Interface/AddOns/Plumber/Art/ControlCenter/CollapseExpand");
-
 	b.Label = b:CreateFontString(nil, "OVERLAY", "GameFontNormal");
 	b.Label:SetJustifyH("LEFT");
 	b.Label:SetJustifyV("TOP");
 	b.Label:SetTextColor(0.92, 0.92, 0.92);
 	b.Label:SetPoint("LEFT", b, "LEFT", 28, 0);
-
 	b.Count = b:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall");
 	b.Count:SetJustifyH("RIGHT");
 	b.Count:SetJustifyV("TOP");
 	b.Count:SetTextColor(0.5, 0.5, 0.5);
 	b.Count:SetPoint("RIGHT", b, "RIGHT", -8, 0);
-
 	local HighlightFrame = CreateFrame("Frame", nil, b);
 	b.HighlightFrame = HighlightFrame;
 	HighlightFrame:SetUsingParentLevel(true);
@@ -178,11 +177,8 @@ local function CreateCategoryButton(parent)
 	HighlightFrame.Texture:SetTexCoord(168/512, 296/512, 0, 80/512);
 	HighlightFrame:Hide();
 	HighlightFrame:SetAlpha(0);
-
 	API.Mixin(b, CategoryButtonMixin);
-
 	b:OnLoad();
-
 	b.Label:SetText("Dreamseed");
 	b.Count:SetText("4/4");
 
@@ -190,6 +186,7 @@ local function CreateCategoryButton(parent)
 end
 
 local function OptionToggle_SetFocused(optionToggle, focused)
+
 	if focused then
 		optionToggle.Texture:SetTexCoord(0.5, 1, 0, 1);
 	else
@@ -214,6 +211,7 @@ local function CreateOptionToggle(checkbox)
 	b:SetScript("OnHide", OptionToggle_OnHide);
 	b.isPlumberSettingsPanelToggle = true;
 	OptionToggle_SetFocused(b, false);
+
 	return b
 end
 
@@ -223,31 +221,25 @@ local function CreateUI()
 	local f = addon.CreateHeaderFrame(parent, showCloseButton);
 	parent.BackgroundFrame = f;
 	f:SetUsingParentLevel(true);
-
 	f.CloseUI = function()
 		MainFrame:Hide();
 	end
 
 	local container = parent;
-
 	f:SetPoint("TOPLEFT", parent, "TOPLEFT", 0, 0);
 	f:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", 0, 0);
 	f:SetTitle(L["Module Control"]);
-
 	local headerHeight = HEADER_HEIGHT;
 	local previewSize = FRAME_WIDTH - LEFT_SECTOR_WIDTH - 2*PADDING;
-
 	local preview = container:CreateTexture(nil, "OVERLAY");
 	parent.Preview = preview;
 	preview:SetSize(previewSize, previewSize);
 	preview:SetPoint("TOPRIGHT", container, "TOPRIGHT", -PADDING, -headerHeight -PADDING);
-
 	local mask = container:CreateMaskTexture(nil, "OVERLAY");
 	mask:SetPoint("TOPLEFT", preview, "TOPLEFT", 0, 0);
 	mask:SetPoint("BOTTOMRIGHT", preview, "BOTTOMRIGHT", 0, 0);
 	mask:SetTexture("Interface/AddOns/Plumber/Art/ControlCenter/PreviewMask", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE");
 	preview:AddMaskTexture(mask);
-
 	local description = container:CreateFontString(nil, "OVERLAY", "GameTooltipText");
 	parent.Description = description;
 	description:SetTextColor(0.659, 0.659, 0.659);
@@ -259,46 +251,37 @@ local function CreateUI()
 	description:SetPoint("BOTTOMRIGHT", container, "BOTTOMRIGHT", -PADDING - visualOffset, PADDING);
 	description:SetShadowColor(0, 0, 0);
 	description:SetShadowOffset(1, -1);
-
 	local DividerFrame = CreateFrame("Frame", nil, container);
 	parent.DividerFrame = DividerFrame;
 	local dividerHeight = container:GetHeight() - headerHeight;
 	DividerFrame:SetSize(4, dividerHeight);
 	DividerFrame:SetPoint("TOP", container, "TOPLEFT", LEFT_SECTOR_WIDTH, -headerHeight);
-
 	local dividerTop = DividerFrame:CreateTexture(nil, "OVERLAY");
 	dividerTop:SetSize(16, 16);
 	dividerTop:SetPoint("TOPRIGHT", DividerFrame, "TOP", 2, 0);
 	dividerTop:SetTexCoord(0, 1, 0, 0.25);
-
 	local dividerBottom = DividerFrame:CreateTexture(nil, "OVERLAY");
 	dividerBottom:SetSize(16, 16);
 	dividerBottom:SetPoint("BOTTOMRIGHT", DividerFrame, "BOTTOM", 2, 0);
 	dividerBottom:SetTexCoord(0, 1, 0.75, 1);
-
 	local dividerMiddle = DividerFrame:CreateTexture(nil, "OVERLAY");
 	dividerMiddle:SetPoint("TOPLEFT", dividerTop, "BOTTOMLEFT", 0, 0);
 	dividerMiddle:SetPoint("BOTTOMRIGHT", dividerBottom, "TOPRIGHT", 0, 0);
 	dividerMiddle:SetTexCoord(0, 1, 0.25, 0.75);
-
 	dividerTop:SetTexture("Interface/AddOns/Plumber/Art/Frame/Divider_DropShadow_Vertical");
 	dividerBottom:SetTexture("Interface/AddOns/Plumber/Art/Frame/Divider_DropShadow_Vertical");
 	dividerMiddle:SetTexture("Interface/AddOns/Plumber/Art/Frame/Divider_DropShadow_Vertical");
-
 	MainFrame.dividers = {
 		dividerTop, dividerMiddle, dividerBottom,
 	};
-
 	API.DisableSharpening(dividerTop);
 	API.DisableSharpening(dividerBottom);
 	API.DisableSharpening(dividerMiddle);
-
 	local Slider = ControlCenter.CreateScrollBarWithDynamicSize(container);
 	Slider:SetPoint("TOP", DividerFrame, "TOP", 0, -4)
 	Slider:SetPoint("BOTTOM", DividerFrame, "BOTTOM", 0, 4);
 	Slider:SetFrameLevel(20);
 	MainFrame.ScrollBar = Slider;
-
 	local ScrollView = API.CreateScrollView(MainFrame, Slider);
 	MainFrame.ScrollView = ScrollView;
 	ScrollView:SetPoint("TOPLEFT", MainFrame, "TOPLEFT", SCROLL_FRAME_SHRINK, -HEADER_HEIGHT - SCROLL_FRAME_SHRINK);
@@ -309,7 +292,6 @@ local function CreateUI()
 	ScrollView:EnableMouseBlocker(true);
 	ScrollView:SetBottomOvershoot(DIFFERENT_CATEGORY_OFFSET);
 	Slider.ScrollView = ScrollView;
-
 	local SelectionTexture = CreateFrame("Frame", nil, ScrollView);
 	SelectionTexture:SetSize(LEFT_SECTOR_WIDTH, 64);
 	SelectionTexture.Texture = SelectionTexture:CreateTexture(nil, "ARTWORK");
@@ -317,7 +299,6 @@ local function CreateUI()
 	SelectionTexture.Texture:SetTexture("Interface/AddOns/Plumber/Art/ControlCenter/OptionEntryHighlight.png", nil, nil, "TRILINEAR");
 	API.DisableSharpening(SelectionTexture.Texture);
 	SelectionTexture:Hide();
-
 	ScrollView:SetOnScrollStartCallback(function()
 		SelectionTexture:Hide();
 	end);
@@ -327,6 +308,7 @@ local function CreateUI()
 	local function Checkbox_OnEnter(self)
 		local desc = self.data.description;
 		local additonalDesc = self.data.descriptionFunc and self.data.descriptionFunc() or nil;
+
 		if additonalDesc then
 			if desc then
 				desc = desc.."\n\n"..additonalDesc;
@@ -334,6 +316,7 @@ local function CreateUI()
 				desc = additonalDesc;
 			end
 		end
+
 		description:SetText(desc);
 
 		if self.parentDBKey then
@@ -362,8 +345,10 @@ local function CreateUI()
 	end
 
 	local function Checkbox_OnLeave(self)
+
 		if not self:IsMouseOver() then
 			SelectionTexture:Hide();
+
 			if self.OptionToggle then
 				OptionToggle_SetFocused(self.OptionToggle, false);
 			end
@@ -371,12 +356,14 @@ local function CreateUI()
 	end
 
 	local function Checkbox_OnClick(self)
+
 		if self.dbKey and self.data.toggleFunc then
 			self.data.toggleFunc( self:GetChecked() );
 		end
 
 		if self.subOptionWidgets then
 			local enabled = GetDBBool(self.dbKey);
+
 			for _, widget in ipairs(self.subOptionWidgets) do
 				widget:SetChecked(GetDBBool(widget.dbKey));
 				widget:SetEnabled(enabled);
@@ -406,23 +393,29 @@ local function CreateUI()
 	end
 
 	local function Checkbox_UpdateChecked(self)
+
 		if self.data.virtual then
 			self:SetChecked(true);
+
 			if self.OptionToggle then
 				self.OptionToggle:Hide();
 			end
+
 			self:Disable();
+
 			return
 		end
 
 		local isChecked = GetDBBool(self.dbKey);
 		self:SetChecked(isChecked);
+
 		if self.dbKey and self.data.toggleFunc then
 			self.data.toggleFunc(isChecked);
 		end
 
 		if self.subOptionWidgets then
 			local enabled = GetDBBool(self.dbKey);
+
 			for _, widget in ipairs(self.subOptionWidgets) do
 				widget:SetChecked(GetDBBool(widget.dbKey));
 				widget:SetEnabled(enabled);
@@ -435,6 +428,7 @@ local function CreateUI()
 				self.OptionToggle:SetScript("OnEnter", OptionToggle_OnEnter);
 				self.OptionToggle:SetScript("OnLeave", OptionToggle_OnLeave);
 			end
+
 			self.OptionToggle:SetScript("OnClick", self.data.optionToggleFunc);
 			self.OptionToggle:Show();
 			OptionToggle_SetFocused(self.OptionToggle, self:IsMouseMotionFocus());
@@ -461,6 +455,7 @@ local function CreateUI()
 			if not checkbox.NewTag then
 				checkbox.NewTag = CreateNewFeatureMark(checkbox);
 			end
+
 			checkbox.NewTag:Show();
 		elseif checkbox.NewTag then
 			checkbox.NewTag:Hide();
@@ -476,6 +471,7 @@ local function CreateUI()
 		obj.SetupCheckboxFromData = SetupCheckboxFromData;
 		obj.UpdateChecked = Checkbox_UpdateChecked;
 		obj:SetHeight(BUTTON_HEIGHT)
+
 		return obj
 	end
 
@@ -483,6 +479,7 @@ local function CreateUI()
 
 	local function CategoryButton_Create()
 		local obj = CreateCategoryButton(ScrollView);
+
 		return obj
 	end
 
@@ -491,7 +488,6 @@ local function CreateUI()
 	end
 
 	ScrollView:AddTemplate("CategoryButton", CategoryButton_Create, CategoryButton_Remove);
-
 	local VersionText = container:CreateFontString(nil, "OVERLAY", "GameFontNormal");
 	VersionText:SetPoint("BOTTOMRIGHT", container, "BOTTOMRIGHT", -PADDING, PADDING);
 	VersionText:SetTextColor(0.24, 0.24, 0.24);
@@ -501,25 +497,24 @@ local function CreateUI()
 
 	function MainFrame:UpdateLayout()
 		local frameWidth = math.floor(self:GetWidth() + 0.5);
+
 		if frameWidth == self.frameWidth then
 			return
 		end
+
 		self.frameWidth = frameWidth;
-
 		local leftSectorWidth = math.floor(0.618*frameWidth + 0.5);
-
 		self.DividerFrame:SetPoint("TOP", self, "TOPLEFT", leftSectorWidth, -headerHeight);
 		self.DividerFrame:SetHeight(self:GetHeight() - HEADER_HEIGHT);
-
 		previewSize = frameWidth - leftSectorWidth - 2*PADDING;
 		preview:SetSize(previewSize, previewSize);
-
 		ScrollView:SetWidth(leftSectorWidth);
 		ScrollView:OnSizeChanged();
 		self.ScrollBar:OnSizeChanged();
 	end
 
 	function MainFrame:ShowScrollBar(state)
+
 		if state then
 			self.ScrollBar:Show();
 			dividerTop:SetShown(false);
@@ -536,6 +531,7 @@ local function CreateUI()
 end
 
 function MainFrame:ShowUI(mode)
+
 	if CreateUI then
 		CreateUI();
 		CreateUI = nil;
@@ -543,7 +539,6 @@ function MainFrame:ShowUI(mode)
 
 	mode = mode or "standalone";
 	self.mode = mode;
-
 	self:Show();
 	self.BackgroundFrame:SetShown(mode == "standalone");
 	self:UpdateLayout();
@@ -563,7 +558,6 @@ function MainFrame:UpdateContent()
 	local n = 0;
 	local offsetY = 12;
 	local content = {};
-
 	local buttonHeight = BUTTON_HEIGHT;
 	local categoryButtonWidth = LEFT_SECTOR_WIDTH - 2*PADDING;
 	local checkboxWidth = LEFT_SECTOR_WIDTH - 2*PADDING - BUTTON_OFFSET_H;
@@ -584,6 +578,7 @@ function MainFrame:UpdateContent()
 				obj:UpdateCategoryButton();
 				obj:SetWidth(categoryButtonWidth);
 			end,
+
 			top = top,
 			bottom = bottom,
 			offsetX = offsetX,
@@ -603,6 +598,7 @@ function MainFrame:UpdateContent()
 						obj:SetupCheckboxFromData(data);
 						obj:SetWidth(checkboxWidth);
 					end,
+
 					top = top,
 					bottom = bottom,
 					offsetX = offsetX,
@@ -622,6 +618,7 @@ function MainFrame:UpdateContent()
 								obj:SetupCheckboxFromData(v);
 								obj:SetWidth(checkboxWidth - subOptionOffset);
 							end,
+
 							top = top,
 							bottom = bottom,
 							offsetX = offsetX + 0.5*subOptionOffset,
@@ -641,11 +638,13 @@ function MainFrame:UpdateContent()
 end
 
 function MainFrame:RefreshPreview()
+
 	if self.lastFocusedCheckbox then
 		local onEnterFunc = self.lastFocusedCheckbox:GetScript("OnEnter");
 		onEnterFunc(self.lastFocusedCheckbox);
 	end
 end
+
 addon.CallbackRegistry:Register("SettingsPanel.RefreshPreview", MainFrame.RefreshPreview, MainFrame);
 
 function MainFrame:HandleEscape()
@@ -655,9 +654,11 @@ end
 function MainFrame:OnShow()
 	addon.CallbackRegistry:Trigger("SettingsPanel.Show");
 end
+
 MainFrame:SetScript("OnShow", MainFrame.OnShow);
 
 function MainFrame:OnHide()
 	addon.CallbackRegistry:Trigger("SettingsPanel.Hide");
 end
+
 MainFrame:SetScript("OnHide", MainFrame.OnHide);

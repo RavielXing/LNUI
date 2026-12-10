@@ -1,13 +1,10 @@
 local AF = select(2, ...)
 _G.AbstractFramework = AF
 AF.name = "AbstractFramework"
-
 AF.noop = function() end
 AF.noop_true = function() return true end
 AF.noop_false = function() return false end
-
 AF.Libs = {}
-
 AF.Libs.LSM = LibStub("LibSharedMedia-3.0")
 AF.Libs.LCG = LibStub("LibCustomGlow-1.0")
 AF.Libs.LibDeflate = LibStub("LibDeflate")
@@ -15,28 +12,21 @@ AF.Libs.LibSerialize = LibStub("LibSerialize")
 AF.Libs.Comm = LibStub("AceComm-3.0")
 AF.Libs.LibDataBroker = LibStub("LibDataBroker-1.1")
 AF.Libs.LibDBIcon = LibStub("LibDBIcon-1.0")
-
 AF.Libs.FAIAP = LibStub("AF_FAIAP")
-
 AF.Libs.MD5 = LibStub("AF_MD5")
 AF.MD5 = AF.Libs.MD5.sumhexa
-
 AF.Libs.SHA256 = LibStub("AF_SHA256")
 AF.SHA256 = AF.Libs.SHA256.hash
-
 AF.Libs.BASE64 = LibStub("AF_BASE64")
 AF.EncodeBase64 = AF.Libs.BASE64.encode
 AF.DecodeBase64 = AF.Libs.BASE64.decode
-
 AF.Libs.JSON = LibStub("AF_JSON")
 AF.EncodeJson = AF.Libs.JSON.encode_json
 AF.EncodeHJson = AF.Libs.JSON.encode_hjson
 AF.DecodeJson = AF.Libs.JSON.decode
-
 AF.Libs.QRCODE = LibStub("AF_QRCODE")
 AF.GetQRCodeFrame = AF.Libs.QRCODE.GetQRCodeFrame
 AF.GetQRCodeString = AF.Libs.QRCODE.GetQRCodeString
-
 AF.isAsian = LOCALE_zhCN or LOCALE_zhTW or LOCALE_koKR
 
 if WOW_PROJECT_ID == WOW_PROJECT_MAINLINE then
@@ -60,12 +50,11 @@ elseif WOW_PROJECT_ID == WOW_PROJECT_CLASSIC then
 end
 
 AF.portal = GetCVar("portal")
-
 AF.UIParent = CreateFrame("Frame", "AFParent", UIParent)
 AF.UIParent:SetAllPoints(UIParent)
 AF.UIParent:SetFrameLevel(0)
-
 AF.UIParent:SetScript("OnEvent", function(self, event, ...)
+
     if self[event] then
         self[event](self, ...)
     end
@@ -77,13 +66,14 @@ local function UpdatePixels()
 end
 
 local timer
+
 local function DelayedUpdatePixels(_, _, skipPixelsUpdate)
     if skipPixelsUpdate then return end
     if timer then timer:Cancel() end
     timer = C_Timer.NewTimer(1, UpdatePixels)
 end
-hooksecurefunc(UIParent, "SetScale", DelayedUpdatePixels)
 
+hooksecurefunc(UIParent, "SetScale", DelayedUpdatePixels)
 AF.UIParent:RegisterEvent("FIRST_FRAME_RENDERED")
 
 function AF.UIParent:FIRST_FRAME_RENDERED()
@@ -99,12 +89,12 @@ function AF.UIParent:UI_SCALE_CHANGED()
 end
 
 AF.UIParent:RegisterEvent("ADDON_LOADED")
+
 function AF.UIParent:ADDON_LOADED(addon)
+
     if addon == AF.name then
         AF.UIParent:UnregisterEvent("ADDON_LOADED")
-
         AF.version, AF.versionNum = AF.GetAddOnVersion(AF.name)
-
         if type(AFConfig) ~= "table" then AFConfig = {} end
 
         if type(AFConfig.accentColor) ~= "table" then
@@ -126,10 +116,8 @@ function AF.UIParent:ADDON_LOADED(addon)
 
         if type(AFConfig.scale) ~= "number" then AFConfig.scale = 1 end
         AF.SetScale(AFConfig.scale, true)
-
         AF.Fire("AF_LOADED", AF.version, AF.versionNum)
         AF.InitMoverParent()
-
         if type(AFConfig.popups) ~= "table" then AFConfig.popups = {} end
     end
 end
@@ -139,6 +127,7 @@ function AF.SetScale(scale, skipPixelsUpdate)
     AF.scale = scale
     AF.UIParent:SetScale(scale)
     AF.Fire("AF_SCALE_CHANGED", scale)
+
     if not skipPixelsUpdate then
         if timer then timer:Cancel() end
         UpdatePixels()
@@ -157,7 +146,6 @@ AF.hiddenParent = CreateFrame("Frame", nil, UIParent)
 AF.hiddenParent:SetPoint("BOTTOMLEFT")
 AF.hiddenParent:SetSize(1, 1)
 AF.hiddenParent:Hide()
-
 _G["SLASH_ABSTRACTFRAMEWORK1"] = "/abstract"
 _G["SLASH_ABSTRACTFRAMEWORK2"] = "/afw"
 _G["SLASH_ABSTRACTFRAMEWORK3"] = "/af"

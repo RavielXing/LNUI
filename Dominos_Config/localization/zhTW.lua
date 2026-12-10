@@ -3,16 +3,13 @@
 	zhTW (convert from zhCN)
 		xuxianhe@gmail.com
         yaroot##gmail#com
-		
-	
+
 	2020/5/7 New translations by 彩虹ui https://www.facebook.com/rainbowui/
 	2019/10/5 New translations by Kal.L
 	Triditional Chinese 繁體中文
 ]]
-
 local L = LibStub('AceLocale-3.0'):NewLocale('Dominos-Config', 'zhTW')
 if not L then return end
-
 L.ActionBarBehavior = "快捷列行為"
 L.ActionButtonLookAndFeel = "快捷列按鈕外觀"
 L.BagBarShowBags = "顯示更換背包欄位"
@@ -30,8 +27,6 @@ L.FrameLevel = "框架層數"
 L.Layout = "外觀"
 L.LinkedOpacity = "吸附的快捷列繼承相同的透明度"
 L.Modifiers = "輔助鍵"
--- L.None = NONE
--- L.Opacity = OPACITY
 L.Padding = "內距"
 L.Paging = "切換"
 L.PossessBar = "載具/操控列使用"
@@ -41,7 +36,6 @@ L.QuickPaging = "快速切換"
 L.RCUPlayer = "自己"
 L.ResetProfile = "重置設定檔..."
 L.RightClickUnit = "右鍵點擊的目標是"
--- L.Save = SAVE
 L.Scale = "縮放大小"
 L.Set = "設定"
 L.ShowBindingText = "顯示快捷鍵文字"
@@ -64,16 +58,12 @@ L.State_SHIELD = "已裝備盾牌"
 L.ThemeActionButtons = "套用達美樂的按鈕外觀主題 (需要重新載入)"
 L.ThemeActionButtonsDesc = "啟用時，會對快捷列按鈕套用一些自訂的樣式調整。停用時則保持原樣。"
 L.Visibility = "顯示/隱藏"
-
 L.State_META = IsMacClient() and 'CMD鍵' or 'Meta鍵'
-
 L.ParentAddonName = "達美樂快捷列 "
 L.Width = '寬度'
 L.Height = '高度'
 L.Font = '字體'
 L.Texture = '材質'
-
--- config mode
 L.ConfigMode = '快捷列配置模式'
 L.ConfigModeHelp = '<拖曳> 任何條列移動位置  <右鍵> 進行設定。  <中鍵> 或 <Shift+右鍵> 切換顯示/隱藏'
 L.HideBar = '<中鍵 或 Shift+右鍵> 隱藏'

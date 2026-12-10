@@ -5,7 +5,6 @@ if FriendsFrame_UpdateFriendButton then
     local classTokens = {}
     for token, loc in pairs(LOCALIZED_CLASS_NAMES_MALE) do classTokens[loc] = token end
     for token, loc in pairs(LOCALIZED_CLASS_NAMES_FEMALE) do classTokens[loc] = token end
-
     hooksecurefunc("FriendsFrame_UpdateFriendButton", function(friendbutton)
         if not friendbutton.id then return end
         if friendbutton.buttonType == 3 then return end
@@ -21,6 +20,7 @@ if FriendsFrame_UpdateFriendButton then
         local gamename = gameInfo.wowProjectID
         local rich = gameInfo.richPresence
         local class = characterName and className and classTokens[className]
+
         if class then
             friendbutton.name:SetText(bnname.."|c"..RAID_CLASS_COLORS[class].colorStr.." ("..characterName..")".."|r    ")
         end
@@ -29,6 +29,7 @@ if FriendsFrame_UpdateFriendButton then
             friendbutton.info:SetText(areaName.."-"..realmDisplayName.."-"..level)
         elseif areaName and gamename == 14 then
             local _,fwq = strsplit("-",rich)
+
             if realmDisplayName then
                 friendbutton.info:SetText("CTM".."-"..areaName.."-"..realmDisplayName.."-"..level)
             elseif fwq then
@@ -36,6 +37,7 @@ if FriendsFrame_UpdateFriendButton then
             end
         elseif areaName and gamename == 11 then
             local _,fwq = strsplit("-",rich)
+
             if realmDisplayName then
                 friendbutton.info:SetText("WLK".."-"..areaName.."-"..realmDisplayName.."-"..level)
             elseif fwq then
@@ -43,6 +45,7 @@ if FriendsFrame_UpdateFriendButton then
             end
         elseif areaName and gamename == 2 then
             local _,fwq = strsplit("-",rich)
+
             if realmDisplayName then
                 friendbutton.info:SetText("(怀旧60)".."-"..areaName.."-"..realmDisplayName.."-"..level)
             elseif fwq then

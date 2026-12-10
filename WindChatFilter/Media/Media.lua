@@ -1,20 +1,17 @@
 local W, F, L = unpack(select(2, ...))
-
 local _G = _G
 local format = format
 local strlower = strlower
 local strupper = strupper
-
 W.Media = {
 	Icons = {},
 	Textures = {},
 }
-
 local MediaPath = "Interface/Addons/" .. W.AddonNamePlain .. "/Media/"
-
 do
 	local template = "|T%s:%d:%d:0:0:64:64:5:59:5:59|t"
 	local s = 14
+
 	function F.GetIconString(icon, size)
 		return format(template, icon, size or s, size or s)
 	end
@@ -23,10 +20,8 @@ end
 local function AddMedia(name, file, type)
 	W.Media[type][name] = MediaPath .. type .. "/" .. file
 end
-
 do
 	AddMedia("title", "Title.tga", "Textures")
-
 	local texTable = {
 		texHeight = 512,
 		texWidth = 1024,
@@ -39,6 +34,7 @@ do
 
 	function F.GetTitleSize(scale)
 		local data = texTable.languages[W.Locale] or texTable.languages["enUS"]
+
 		if not data then
 			return
 		end
@@ -47,6 +43,7 @@ do
 			width = function()
 				return scale * data[2]
 			end,
+
 			height = function()
 				return scale * data[3]
 			end,
@@ -55,6 +52,7 @@ do
 
 	function F.GetTitleTexCoord()
 		local data = texTable.languages[W.Locale] or texTable.languages["enUS"]
+
 		if not data then
 			return
 		end
@@ -68,6 +66,7 @@ function F.GetClassIconStyleList()
 end
 
 function F.GetClassIconWithStyle(class, style)
+
 	if not class or not F.In(strupper(class), _G.CLASS_SORT_ORDER) then
 		return
 	end
@@ -81,6 +80,7 @@ end
 
 function F.GetClassIconStringWithStyle(class, style, width, height)
 	local path = F.GetClassIconWithStyle(class, style)
+
 	if not path then
 		return
 	end
@@ -97,13 +97,10 @@ function F.GetClassIconStringWithStyle(class, style, width, height)
 end
 
 AddMedia("icon", "Icon.tga", "Icons")
-
 AddMedia("discord", "Discord.tga", "Icons")
 AddMedia("github", "GitHub.tga", "Icons")
 AddMedia("nga", "NGA.tga", "Icons")
 AddMedia("qq", "QQ.tga", "Icons")
-
 AddMedia("donateKofi", "Ko-fi.tga", "Icons")
 AddMedia("donateAiFaDian", "AiFaDian.tga", "Icons")
-
 AddMedia("smallLogo", "WindLogoSmall.tga", "Textures")

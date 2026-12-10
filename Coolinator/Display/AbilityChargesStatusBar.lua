@@ -1,18 +1,13 @@
----@class addonTableCoolinator
 local addonTable = select(2, ...)
-
 local LSM = LibStub("LibSharedMedia-3.0")
-
 addonTable.Display.AbilityChargesPipMixin = {}
 
 function addonTable.Display.AbilityChargesPipMixin:OnLoad()
   self:SetCollapsesLayout(true)
   self:SetIgnoringChildrenForBounds(true)
-
   addonTable.Display.GenerateStatusBar(self)
   self.offsetStatusBar = CreateFrame("StatusBar", nil, self)
   self.offsetStatusBar:SetStatusBarTexture("Interface/AddOns/Coolinator/Assets/Special/transparent.png")
-
   self.chargingStatusBar = CreateFrame("StatusBar", nil, self)
 end
 
@@ -22,12 +17,10 @@ end
 
 function addonTable.Display.AbilityChargesPipMixin:Setup(details)
   self:RegisterEvent("SPELL_UPDATE_CHARGES")
-
   self.rawWidth, self.rawHeight, self.borderWidth, self.borderHeight, self.lowerScale = addonTable.Display.ApplyStatusBar(details, self.statusBar, self.border, self.borderMask, self.background)
   self.details = details
   self.index = details.index
   self.statusBar:SetMinMaxValues(self.index - 1, self.index)
-
   self.chargingStatusBar:SetScale(1/self.lowerScale * details.scale)
   local foregroundAsset = LSM:Fetch("statusbar", details.foreground.asset, true) or LSM:Fetch("statusbar", "MM: Solid White")
   self.chargingStatusBar:SetStatusBarTexture(foregroundAsset)
@@ -47,9 +40,7 @@ function addonTable.Display.AbilityChargesPipMixin:Setup(details)
   self.statusBar:SetFrameLevel(self.statusBar:GetFrameLevel() + 1)
   self.chargingStatusBar:SetFrameLevel(self.statusBar:GetFrameLevel() + 3)
   self.borderWrapper:SetFrameLevel(self.statusBar:GetFrameLevel() + 5)
-
   self.spellID = addonTable.Utilities.IsAbilitySpellKnown(self.details.resource.spellID, self.details.resource.rank) or self.details.resource.spellID
-
   self:Import()
 end
 
@@ -63,14 +54,15 @@ function addonTable.Display.AbilityChargesPipMixin:Import()
 
   if self.maxCharges < self.index then
     self:Hide()
+
     return
   end
+
   self:Show()
-
   self.statusBar:SetValue(chargesInfo.currentCharges)
-
   self.chargingStatusBar:SetShown(chargesInfo.isActive)
   self.offsetStatusBar:SetShown(chargesInfo.isActive)
+
   if chargesInfo.isActive then
     self.offsetStatusBar:SetMinMaxValues(0, self.maxCharges)
     self.offsetStatusBar:SetValue(chargesInfo.currentCharges)
@@ -79,9 +71,11 @@ function addonTable.Display.AbilityChargesPipMixin:Import()
 end
 
 function addonTable.Display.AbilityChargesPipMixin:ApplyPadding(horizontal, vertical)
+
   if not self:IsShown() then
     return
   end
+
   self:SetSize(self.sizingWidth + horizontal, self.sizingHeight + vertical)
 end
 
@@ -94,9 +88,11 @@ function addonTable.Display.AbilityChargesPipMixin:ApplySize(width, height)
   self.sizingWidth, self.sizingHeight = sizing.rawWidth, sizing.rawHeight
   self:SetSize(sizing.rawWidth, sizing.rawHeight)
   self.statusBar:SetSize(sizing.statusWidth * self.lowerScale, sizing.statusHeight * self.lowerScale)
+
   if self.maxCharges then
     self.offsetStatusBar:ClearAllPoints()
     self.chargingStatusBar:ClearAllPoints()
+
     if self.details.layout == "horizontal" then
       self.offsetStatusBar:SetSize(sizing.rawWidth * self.maxCharges, sizing.rawHeight)
       self.offsetStatusBar:SetPoint("LEFT", self, "LEFT", (1 - self.index) * sizing.rawWidth, 0)
@@ -106,8 +102,10 @@ function addonTable.Display.AbilityChargesPipMixin:ApplySize(width, height)
       self.offsetStatusBar:SetPoint("BOTTOM", self, "BOTTOM", 0, (1 - self.index) * sizing.rawHeight)
       self.chargingStatusBar:SetPoint("BOTTOM", self.offsetStatusBar:GetStatusBarTexture(), "TOP")
     end
+
     self.chargingStatusBar:SetSize(sizing.statusWidth * self.lowerScale, sizing.statusHeight * self.lowerScale)
   end
+
   self.border:SetSize(sizing.borderWidth * self.lowerScale, sizing.borderHeight * self.lowerScale)
 end
 

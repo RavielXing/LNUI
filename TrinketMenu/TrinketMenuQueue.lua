@@ -1,11 +1,7 @@
-
 local _G, type, string, tonumber, table, pairs, select = _G, type, string, tonumber, table, pairs, select
-
 local IsClassic = WOW_PROJECT_ID >= WOW_PROJECT_CLASSIC
 local IsVanillaClassic = WOW_PROJECT_ID == WOW_PROJECT_CLASSIC
-
 TrinketMenu.PausedQueue = { }
-
 local TRINKET_KEEP_BUFF_AFTER_SWAP = {
 	["19341"] = true,
 }
@@ -50,31 +46,39 @@ end
 
 function TrinketMenu.GetID(bag, slot)
 	local _, id
+
 	if slot then
 		_, _, id = string.find(TrinketMenu.GetContainerItemLink(bag, slot) or "", "item:(%d+)")
 	else
 		_, _, id = string.find(GetInventoryItemLink("player", bag) or "", "item:(%d+)")
 	end
+
 	return id or 0
 end
 
 function TrinketMenu.GetNameByID(id)
+
 	if id == 0 then
 		return "-- 在此停止队列 --", "Interface\\Buttons\\UI-GroupLoot-Pass-Up", 1
 	else
 		local name, _, quality, _, _, _, _, _, _, texture = C_Item.GetItemInfo(id or "")
+
 		return name, texture, quality
 	end
 end
 
 function TrinketMenu.AddToSort(which, id)
+
 	if not id then
 		return
 	end
+
 	local found
+
 	for i = 1, #TrinketMenuQueue.Sort[which] do
 		found = found or TrinketMenuQueue.Sort[which][i] == id
 	end
+
 	if not found then
 		table.insert(TrinketMenuQueue.Sort[which], id)
 	end
@@ -83,23 +87,30 @@ end
 function TrinketMenu.PopulateSort(which)
 	TrinketMenuQueue.Sort[which] = TrinketMenuQueue.Sort[which] or { }
 	local id = TrinketMenu.GetID(which + 13)
+
 	if id ~= 0 then
 		TrinketMenu.AddToSort(which, id)
 	end
+
 	id = TrinketMenu.GetID((1 - which) + 13)
+
 	if id ~= 0 then
 		TrinketMenu.AddToSort(which, id)
 	end
+
 	local _, equipLoc, id
+
 	for i = 0, 4 do
 		for j = 1, TrinketMenu.GetContainerNumSlots(i) do
 			id = TrinketMenu.GetID(i, j)
 			_, _, _, _, _, _, _, _, equipLoc = C_Item.GetItemInfo(id or "")
+
 			if equipLoc == "INVTYPE_TRINKET" then
 				TrinketMenu.AddToSort(which, id)
 			end
 		end
 	end
+
 	TrinketMenu.AddToSort(which, 0)
 end
 
@@ -107,25 +118,31 @@ function TrinketMenu.SortScrollFrameUpdate()
 	local offset = FauxScrollFrame_GetOffset(TrinketMenu_SortScroll)
 	local list = TrinketMenuQueue.Sort[TrinketMenu.CurrentlySorting]
 	FauxScrollFrame_Update(TrinketMenu_SortScroll, list and #list or 0, 9, 24)
+
 	if list and list[1] then
 		local r, g, b, found
 		local texture, name, quality, idx
 		local item, itemName, itemIcon
+
 		for i = 1, 9 do
 			item = _G["TrinketMenu_Sort"..i]
 			itemName = _G["TrinketMenu_Sort"..i.."Name"]
 			itemIcon = _G["TrinketMenu_Sort"..i.."Icon"]
 			idx = offset + i
+
 			if idx <= #list then
 				name, texture, quality = TrinketMenu.GetNameByID(list[idx])
 				itemIcon:SetTexture(texture)
 				itemName:SetText(name)
+
 				if quality then
 					r, g, b = C_Item.GetItemQualityColor(quality)
 					itemName:SetTextColor(r, g, b)
 					itemIcon:SetVertexColor(1, 1, 1)
 				end
+
 				item:Show()
+
 				if idx == TrinketMenu.SortSelected then
 					TrinketMenu.LockHighlight(item)
 				else
@@ -139,23 +156,29 @@ function TrinketMenu.SortScrollFrameUpdate()
 end
 
 function TrinketMenu.LockHighlight(frame)
+
 	if type(frame) == "string" then
 		frame = _G[frame]
 	end
+
 	if not frame then
 		return
 	end
+
 	frame.lockedHighlight = 1
 	_G[frame:GetName().."Highlight"]:Show()
 end
 
 function TrinketMenu.UnlockHighlight(frame)
+
 	if type(frame) == "string" then
 		frame = _G[frame]
 	end
+
 	if not frame then
 		return
 	end
+
 	frame.lockedHighlight = nil
 	_G[frame:GetName().."Highlight"]:Hide()
 end
@@ -164,6 +187,7 @@ function TrinketMenu.SortTooltip(self)
 	local idx = FauxScrollFrame_GetOffset(TrinketMenu_SortScroll) + self:GetID()
 	local _, itemLink = C_Item.GetItemInfo(TrinketMenuQueue.Sort[TrinketMenu.CurrentlySorting][idx] or "")
 	itemLink = string.match(itemLink or "", "item:[%d:]+")
+
 	if itemLink and TrinketMenuOptions.ShowTooltips == "ON" then
 		TrinketMenu.AnchorTooltip(self)
 		GameTooltip:SetHyperlink(itemLink)
@@ -176,11 +200,13 @@ end
 function TrinketMenu.SortOnClick(self)
 	TrinketMenu_SortDelay:ClearFocus()
 	local idx = FauxScrollFrame_GetOffset(TrinketMenu_SortScroll) + self:GetID()
+
 	if TrinketMenu.SortSelected == idx then
 		TrinketMenu.SortSelected = 0
 	else
 		TrinketMenu.SortSelected = idx
 	end
+
 	TrinketMenu.SortScrollFrameUpdate()
 	TrinketMenu.SortValidate()
 end
@@ -192,6 +218,7 @@ function TrinketMenu.SortValidate()
 	TrinketMenu_MoveUp:Enable()
 	TrinketMenu_MoveDown:Enable()
 	TrinketMenu_MoveBottom:Enable()
+
 	if selected == 0 or #list < 2 then
 		TrinketMenu_MoveTop:Disable()
 		TrinketMenu_MoveUp:Disable()
@@ -205,7 +232,9 @@ function TrinketMenu.SortValidate()
 		TrinketMenu_MoveDown:Disable()
 		TrinketMenu_MoveBottom:Disable()
 	end
+
 	local idx = FauxScrollFrame_GetOffset(TrinketMenu_SortScroll)
+
 	if selected > 0 and list[selected] and list[selected] ~= 0 then
 		TrinketMenu_SortDelay:Show()
 		TrinketMenu_SortPriority:Show()
@@ -217,13 +246,16 @@ function TrinketMenu.SortValidate()
 		TrinketMenu_SortKeepEquipped:Hide()
 		TrinketMenu_Delete:Disable()
 	end
+
 	local stats = TrinketMenuQueue.Stats[list[TrinketMenu.SortSelected]]
 	TrinketMenu_SortDelay:SetText(stats and (stats.delay or "0") or "0")
 	TrinketMenu_SortPriority:SetChecked(stats and stats.priority)
 	TrinketMenu_SortKeepEquipped:SetChecked(stats and stats.keep)
+
 	if not IsShiftKeyDown() and selected > 0 then
 		local parent = TrinketMenu_SortScrollScrollBar
 		local offset
+
 		if selected <= idx then
 			offset = (selected == 1) and 0 or (parent:GetValue() - (parent:GetHeight() / 2))
 			parent:SetValue(offset)
@@ -241,9 +273,11 @@ function TrinketMenu.SortMove(self)
 	local dir = ((self == TrinketMenu_MoveUp) and - 1) or ((self == TrinketMenu_MoveTop) and "top") or ((self == TrinketMenu_MoveDown) and 1) or ((self == TrinketMenu_MoveBottom) and "bottom")
 	local list = TrinketMenuQueue.Sort[TrinketMenu.CurrentlySorting]
 	local idx1 = TrinketMenu.SortSelected
+
 	if dir then
 		local idx2 = ((dir == "top") and 1) or ((dir == "bottom") and #list) or idx1 + dir
 		local temp = list[idx1]
+
 		if tonumber(dir) then
 			list[idx1] = list[idx2]
 			list[idx2] = temp
@@ -254,6 +288,7 @@ function TrinketMenu.SortMove(self)
 			table.remove(list, idx1)
 			table.insert(list, temp)
 		end
+
 		TrinketMenu.SortSelected = idx2
 	elseif self == TrinketMenu_Profiles then
 		TrinketMenu.SortSelected = 0
@@ -262,15 +297,18 @@ function TrinketMenu.SortMove(self)
 		table.remove(list, idx1)
 		TrinketMenu.SortSelected = 0
 	end
+
 	TrinketMenu.SortValidate()
 	TrinketMenu.SortScrollFrameUpdate()
 end
 
 function TrinketMenu.SortDelay_OnTextChanged()
 	local id = TrinketMenuQueue.Sort[TrinketMenu.CurrentlySorting][TrinketMenu.SortSelected]
+
 	if not id or id == 0 then
 		return
 	end
+
 	local delay = tonumber(TrinketMenu_SortDelay:GetText()) or 0
 	TrinketMenuQueue.Stats[id] = TrinketMenuQueue.Stats[id] or { }
 	TrinketMenuQueue.Stats[id].delay = delay ~= 0 and delay or nil
@@ -298,6 +336,7 @@ end
 
 function TrinketMenu.TrinketNearReady(id)
 	local start, duration = TrinketMenu.GetItemCooldown(id)
+
 	if start == 0 or duration - (GetTime() - start) <= 30 then
 		return 1
 	end
@@ -305,15 +344,20 @@ end
 
 function TrinketMenu.CanCooldown(inv)
 	local _, _, enable = GetInventoryItemCooldown("player", inv)
+
 	return enable == 1
 end
 
 function TrinketMenu.PeriodicQueueCheck()
+
 	if not TrinketMenuQueue.Enabled[0] and not TrinketMenuQueue.Enabled[1] then
 		TrinketMenu.StopTimer("QueueUpdate")
+
 		return
 	end
+
 	TrinketMenu.StartTimer("QueueUpdate")
+
 	for i = 0, 1 do
 		if TrinketMenuQueue.Enabled[i] then
 			TrinketMenu.ProcessAutoQueue(i)
@@ -323,75 +367,95 @@ end
 
 function TrinketMenu.ProcessAutoQueue(which)
 	local _, _, id = string.find(GetInventoryItemLink("player", 13 + which) or "", "item:(%d+)")
+
 	if not id then
 		return
 	end
+
 	local start, duration, enable = GetInventoryItemCooldown("player", 13 + which)
 	local timeLeft = GetTime() - start
 	local icon = _G["TrinketMenu_Trinket"..which.."Queue"]
+
 	if IsInventoryItemLocked(13 + which) then
 		return
 	end
+
 	if (IsVanillaClassic and CastingInfo and (CastingInfo() or ChannelInfo())) or (not IsVanillaClassic and (UnitCastingInfo("player") or UnitChannelInfo("player"))) then
 		return
 	end
+
 	if TrinketMenu.PausedQueue[which] then
 		icon:SetVertexColor(1, .5, .5)
+
 		return
 	end
+
 	if TrinketMenuQueue.Stats[id] then
 		if TrinketMenuQueue.Stats[id].keep then
 			icon:SetVertexColor(1, .5, .5)
+
 			return
 		end
-		if TrinketMenuQueue.Stats[id].delay then
 
+		if TrinketMenuQueue.Stats[id].delay then
 			if start > 0 and (duration - timeLeft) > 30 and timeLeft < TrinketMenuQueue.Stats[id].delay then
 				icon:SetDesaturated(true)
+
 				return
 			end
 		else
 			local buffName = C_Item.GetItemSpell(id)
+
 			if buffName then
 				if AuraUtil.FindAuraByName(buffName, "player", "HELPFUL") or (start > 0 and (duration - timeLeft) > 30 and timeLeft < 1) then
 					if not TRINKET_KEEP_BUFF_AFTER_SWAP[id] then
 						icon:SetDesaturated(true)
+
 						return
 					end
 				end
 			end
 		end
 	end
+
 	icon:SetDesaturated(false)
 	icon:SetVertexColor(1, 1, 1)
 	local name
 	local ready = TrinketMenu.TrinketNearReady(id)
+
 	if ready and TrinketMenu.CombatQueue[which] then
 		TrinketMenu.CombatQueue[which] = nil
 		TrinketMenu.UpdateCombatQueue()
 	end
+
 	local list, rank = TrinketMenuQueue.Sort[which], nil
+
 	for i = 1, #list do
 		if list[i] == 0 then
 			rank = i
 			break
 		end
+
 		if ready and list[i] == id then
 			rank = i
 			break
 		end
 	end
+
 	if rank then
 		for i = 1, rank do
 			if not ready or enable == 0 or (TrinketMenuQueue.Stats[list[i]] and TrinketMenuQueue.Stats[list[i]].priority) then
 				if TrinketMenu.TrinketNearReady(list[i]) then
 					if C_Item.GetItemCount(list[i]) > 0 and not C_Item.IsEquippedItem(list[i]) then
 						local _, bag, slot = TrinketMenu.FindItem(list[i])
+
 						if bag and slot then
 							name = C_Item.GetItemInfo(list[i])
+
 							if TrinketMenu.CombatQueue[which] ~= name then
 								TrinketMenu.EquipTrinketByName(name, 13 + which)
 							end
+
 							break
 						end
 					end
@@ -403,18 +467,25 @@ end
 
 function TrinketMenu.SetQueue(which, ...)
 	local errorstub = "|cFFBBBBBBTrinketMenu:|cFFFFFFFF "
+
 	if not which or not tonumber(which) or which < 0 or which > 1 then
 		DEFAULT_CHAT_FRAME:AddMessage(errorstub.."第一个参数 0 表示上栏位饰品，1 表示下栏位饰品。")
+
 		return
 	end
+
 	if (select("#", ...)) < 1 then
 		DEFAULT_CHAT_FRAME:AddMessage(errorstub.."第二个参数是开、关、暂停、恢复或按顺序排列的饰品列表的开头。")
+
 		return
 	end
+
 	if TrinketMenu_OptFrame:IsVisible() then
 		TrinketMenu_OptFrame:Hide()
 	end
+
 	local cmd = (select(1, ...))
+
 	if cmd == "ON" then
 		TrinketMenuQueue.Enabled[which] = true
 		TrinketMenu.PausedQueue[which] = nil
@@ -428,8 +499,8 @@ function TrinketMenu.SetQueue(which, ...)
 	elseif cmd == "SORT" and (select("#", ...)) > 1 then
 		local inv, bag, slot
 		wipe(TrinketMenuQueue.Sort[which])
-
 		local profile = TrinketMenu.GetProfileID((select(2,...)))
+
 		if profile then
 			for i = 2, #TrinketMenuQueue.Profiles[profile] do
 				table.insert(TrinketMenuQueue.Sort[which], TrinketMenuQueue.Profiles[profile][i])
@@ -437,6 +508,7 @@ function TrinketMenu.SetQueue(which, ...)
 		else
 			for i = 2, (select("#", ...)) do
 				inv, bag, slot = TrinketMenu.FindItem((select(i, ...)), true)
+
 				if inv then
 					table.insert(TrinketMenuQueue.Sort[which], TrinketMenu.GetID(inv))
 				elseif bag then
@@ -445,34 +517,43 @@ function TrinketMenu.SetQueue(which, ...)
 					DEFAULT_CHAT_FRAME:AddMessage(errorstub.."饰品或配置 \""..(select(i, ...)).."\" 未找到。")
 				end
 			end
+
 			table.insert(TrinketMenuQueue.Sort[which], 0)
 		end
 	else
 		DEFAULT_CHAT_FRAME:AddMessage(errorstub.." 期望开、关、暂停、恢复或增加列表中的饰品。")
 	end
+
 	TrinketMenu.ReflectQueueEnabled()
 	TrinketMenu.UpdateCombatQueue()
 	TrinketMenu.PeriodicQueueCheck()
 end
 
 function TrinketMenu.GetQueue(which)
+
 	if not which or not tonumber(which) or which < 0 or which > 1 then
 		DEFAULT_CHAT_FRAME:AddMessage("|cFFBBBBBBTrinketMenu.GetQueue:|cFFFFFFFF 参数必须为 0 表示上栏位饰品，必须为 1 表示下栏位饰品。")
+
 		return
 	end
+
 	local trinketList, name = { }, nil
+
 	for i = 1, #TrinketMenuQueue.Sort[which] do
 		name = TrinketMenu.GetNameByID(TrinketMenuQueue.Sort[which][i])
 		table.insert(trinketList, name)
 	end
+
 	return TrinketMenuQueue.Enabled[which], trinketList
 end
 
 function TrinketMenu.Escable(frame, add)
 	local found
+
 	for i in pairs(UISpecialFrames) do
 		found = found or (UISpecialFrames[i] == frame and i)
 	end
+
 	if not found and add == "add" then
 		table.insert(UISpecialFrames, frame)
 	elseif found and add == "remove" then
@@ -483,6 +564,7 @@ end
 function TrinketMenu.ShowProfiles(show)
 	local normalTexture = TrinketMenu_Profiles:GetNormalTexture()
 	local pushedTexture = TrinketMenu_Profiles:GetPushedTexture()
+
 	if show then
 		TrinketMenu_SortListFrame:Hide()
 		TrinketMenu_ProfilesFrame:Show()
@@ -518,12 +600,15 @@ function TrinketMenu.ProfileScrollFrameUpdate()
 	local list = TrinketMenuQueue.Profiles
 	FauxScrollFrame_Update(TrinketMenu_ProfileScroll, #(list) or 0, 7, 20)
 	local item, idx
+
 	for i = 1, 7 do
 		idx = offset + i
 		item = _G["TrinketMenu_Profile"..i]
+
 		if idx <= #list then
 			_G["TrinketMenu_Profile"..i.."Name"]:SetText(list[idx][1])
 			item:Show()
+
 			if TrinketMenu.ProfileSelected == idx then
 				item:LockHighlight()
 			else
@@ -533,17 +618,19 @@ function TrinketMenu.ProfileScrollFrameUpdate()
 			item:Hide()
 		end
 	end
+
 	if #list == 0 then
 		TrinketMenu_Profile1Name:SetText("尚未保存任何配置文件")
 		TrinketMenu_Profile1:Show()
 		TrinketMenu_Profile1:UnlockHighlight()
 	end
-
 end
 
 function TrinketMenu.ProfileList_OnClick(self)
+
 	if #TrinketMenuQueue.Profiles > 0 then
 		local idx = self:GetID() + FauxScrollFrame_GetOffset(TrinketMenu_ProfileScroll)
+
 		if TrinketMenu.ProfileSelected == idx then
 			TrinketMenu.ProfileSelected = nil
 			TrinketMenu_ProfileName:SetText("")
@@ -551,12 +638,14 @@ function TrinketMenu.ProfileList_OnClick(self)
 			TrinketMenu.ProfileSelected = idx
 			TrinketMenu_ProfileName:SetText(TrinketMenuQueue.Profiles[idx][1])
 		end
+
 		TrinketMenu.ProfileScrollFrameUpdate()
 		TrinketMenu.ValidateProfile()
 	end
 end
 
 function TrinketMenu.GetProfileID(name)
+
 	for i = 1, #TrinketMenuQueue.Profiles do
 		if TrinketMenuQueue.Profiles[i][1] == name then
 			return i
@@ -569,10 +658,12 @@ function TrinketMenu.ValidateProfile()
 	TrinketMenu_ProfilesDelete:Disable()
 	TrinketMenu_ProfilesLoad:Disable()
 	TrinketMenu_ProfilesSave:Disable()
+
 	if TrinketMenu.GetProfileID(name) then
 		TrinketMenu_ProfilesDelete:Enable()
 		TrinketMenu_ProfilesLoad:Enable()
 	end
+
 	if strlen(name) > 0 then
 		TrinketMenu_ProfilesSave:Enable()
 	end
@@ -587,24 +678,30 @@ end
 function TrinketMenu.ProfilesButton_OnClick(self)
 	local idx = TrinketMenu.ProfileSelected
 	local name = TrinketMenu_ProfileName:GetText() or ""
+
 	if self == TrinketMenu_ProfilesDelete then
 		if idx and TrinketMenuQueue.Profiles[idx] then
 			table.remove(TrinketMenuQueue.Profiles, idx)
 		end
+
 		TrinketMenu.ResetProfileSelected()
 	elseif self == TrinketMenu_ProfilesSave then
 		if idx and TrinketMenuQueue.Profiles[idx] then
 			table.remove(TrinketMenuQueue.Profiles, idx)
 		end
+
 		table.insert(TrinketMenuQueue.Profiles, 1, {name})
 		local list = TrinketMenuQueue.Sort[TrinketMenu.CurrentlySorting]
 		local save = TrinketMenuQueue.Profiles[1]
+
 		for i = 1, #list do
 			table.insert(save, list[i])
+
 			if list[i] == 0 then
 				break
 			end
 		end
+
 		TrinketMenu_ProfilesFrame:Hide()
 	elseif self == TrinketMenu_ProfilesLoad then
 		TrinketMenu.LoadProfile(TrinketMenu.CurrentlySorting, idx)
@@ -614,8 +711,10 @@ function TrinketMenu.ProfilesButton_OnClick(self)
 end
 
 function TrinketMenu.ProfileList_OnDoubleClick(self)
+
 	if #TrinketMenuQueue.Profiles > 0 then
 		local idx = self:GetID() + FauxScrollFrame_GetOffset(TrinketMenu_ProfileScroll)
+
 		if TrinketMenuQueue.Profiles[idx] then
 			TrinketMenu.LoadProfile(TrinketMenu.CurrentlySorting, idx)
 		end
@@ -630,8 +729,10 @@ function TrinketMenu.LoadProfile(which, idx)
 	for i = 2, #load do
 		table.insert(list, load[i])
 	end
+
 	TrinketMenu_ProfilesFrame:Hide()
 	TrinketMenu.OpenSort(which)
+
 	if TrinketMenuOptions.HideOnLoad == "ON" then
 		TrinketMenu_OptFrame:Hide()
 	end

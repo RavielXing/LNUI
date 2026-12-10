@@ -4,22 +4,18 @@ local Tooltip = SI:GetModule("Tooltip")
 local Currency = SI:GetModule("Currency")
 local Progress = SI:GetModule("Progress")
 local Warfront = SI:GetModule("Warfront")
-
 local pairs, ipairs, tonumber, tostring, wipe = pairs, ipairs, tonumber, tostring, wipe
 local unpack, date, tinsert, sort = unpack, date, tinsert, sort
 local _G = _G
-
 local C_CurrencyInfo_GetCurrencyInfo = C_CurrencyInfo.GetCurrencyInfo
 local GetBindingKey = GetBindingKey
 local GetCurrentBindingSet = GetCurrentBindingSet
 local GetRealmName = GetRealmName
 local SaveBindings = SaveBindings
 local SetBinding = SetBinding
-
 local HideUIPanel = HideUIPanel
 local Settings_OpenToCategory = Settings.OpenToCategory
 local StaticPopup_Show = StaticPopup_Show
-
 local ALL = ALL
 local CALLINGS_QUESTS = CALLINGS_QUESTS
 local COLOR = COLOR
@@ -29,7 +25,6 @@ local EMBLEM_SYMBOL = EMBLEM_SYMBOL
 local GREEN_FONT_COLOR_CODE = GREEN_FONT_COLOR_CODE
 local LEVEL = LEVEL
 local RED_FONT_COLOR_CODE = RED_FONT_COLOR_CODE
-
 SI.diff_strings = {
   D1 = DUNGEON_DIFFICULTY1,
   D2 = DUNGEON_DIFFICULTY2,
@@ -44,7 +39,6 @@ SI.diff_strings = {
   R7 = GetDifficultyInfo(15),
   R8 = GetDifficultyInfo(16),
 }
-
 local FONTEND = FONT_COLOR_CODE_CLOSE
 local GOLDFONT = NORMAL_FONT_COLOR_CODE
 
@@ -56,6 +50,7 @@ BINDING_NAME_SAVEDINSTANCES = L["Show/Hide the SavedInstances tooltip"]
 BINDING_HEADER_SAVEDINSTANCES = "SavedInstances"
 
 function SI:idtext(instance, diff, info)
+
   if instance.WorldBoss then
     return L["World Boss"]
   elseif info.ID < 0 then
@@ -81,9 +76,11 @@ end
 
 local function TableLen(table)
   local i = 0
+
   for _, _ in pairs(table) do
     i = i + 1
   end
+
   return i
 end
 
@@ -97,11 +94,14 @@ local function IndicatorOptions()
         .. L["Similarly, the words KILLED and TOTAL will be substituted with the number of bosses killed and total in the lockout."],
     },
   }
+
   for diffname, diffstr in pairs(SI.diff_strings) do
     local dorder = (tonumber(diffname:match("%d+")) or 0) + 10
+
     if diffname:find("^R") then
       dorder = dorder + 10
     end
+
     args[diffname] = {
       type = "group",
       name = diffstr,
@@ -129,13 +129,16 @@ local function IndicatorOptions()
           disabled = function()
             return SI.db.Indicators[diffname .. "ClassColor"]
           end,
+
           get = function(info)
             SI.db.Indicators[info[#info]] = SI.db.Indicators[info[#info]] or SI.defaultDB.Indicators[info[#info]]
             local r = SI.db.Indicators[info[#info]][1]
             local g = SI.db.Indicators[info[#info]][2]
             local b = SI.db.Indicators[info[#info]][3]
+
             return r, g, b, nil
           end,
+
           set = function(info, r, g, b, ...)
             SI.db.Indicators[info[#info]][1] = r
             SI.db.Indicators[info[#info]][2] = g
@@ -150,6 +153,7 @@ local function IndicatorOptions()
       },
     }
   end
+
   return args
 end
 
@@ -163,6 +167,7 @@ function Config:BuildOptions()
     get = function(info)
       return SI.db.Tooltip[info[#info]]
     end,
+
     set = function(info, value)
       SI:Debug(info[#info] .. " set to: " .. tostring(value))
       SI.db.Tooltip[info[#info]] = value
@@ -170,6 +175,7 @@ function Config:BuildOptions()
       wipe(SI.oi_cache)
       SI.oc_cache = nil
     end,
+
     args = {
       config = {
         name = L["Open config"],
@@ -228,9 +234,11 @@ function Config:BuildOptions()
             hidden = function()
               return not SI.Libs.LDBI
             end,
+
             get = function(info)
               return not SI.db.MinimapIcon.hide
             end,
+
             set = function(info, value)
               SI.db.MinimapIcon.hide = not value
               SI.Libs.LDBI:Refresh("SavedInstances")
@@ -283,7 +291,6 @@ function Config:BuildOptions()
             name = L["Debug Mode"],
             order = 4.9,
           },
-
           CategoriesHeader = {
             order = 11,
             type = "header",
@@ -519,15 +526,19 @@ function Config:BuildOptions()
             order = -0.5,
             set = function(info, val)
               local b1, b2 = GetBindingKey("SAVEDINSTANCES")
+
               if b1 then
                 SetBinding(b1)
               end
+
               if b2 then
                 SetBinding(b2)
               end
+
               SetBinding(val, "SAVEDINSTANCES")
               SaveBindings(GetCurrentBindingSet())
             end,
+
             get = function(info)
               return GetBindingKey("SAVEDINSTANCES")
             end,
@@ -541,6 +552,7 @@ function Config:BuildOptions()
         get = function(info)
           return SI.db.Tooltip[info[#info]]
         end,
+
         set = function(info, value)
           SI:Debug(info[#info] .. " set to: " .. tostring(value))
           SI.db.Tooltip[info[#info]] = value
@@ -548,6 +560,7 @@ function Config:BuildOptions()
           wipe(SI.oi_cache)
           SI.oc_cache = nil
         end,
+
         args = {
           CurrencyValueColor = {
             type = "toggle",
@@ -586,16 +599,19 @@ function Config:BuildOptions()
         type = "group",
         name = L["Indicators"],
         get = function(info)
+
           if SI.db.Indicators[info[#info]] ~= nil then
             return SI.db.Indicators[info[#info]]
           else
             return SI.defaultDB.Indicators[info[#info]]
           end
         end,
+
         set = function(info, value)
           SI:Debug("Config set: " .. info[#info] .. " = " .. (value and "true" or "false"))
           SI.db.Indicators[info[#info]] = value
         end,
+
         args = IndicatorOptions(),
       },
       Instances = {
@@ -606,6 +622,7 @@ function Config:BuildOptions()
         width = "double",
         args = (function()
           local ret = {}
+
           for i, cat in ipairs(SI.OrderedCategories()) do
             ret[cat] = {
               order = i,
@@ -615,6 +632,7 @@ function Config:BuildOptions()
               args = (function()
                 local iret = {}
                 local insts = SI:OrderedInstances(cat)
+
                 for j, inst in ipairs(insts) do
                   iret[inst] = {
                     order = j,
@@ -623,13 +641,16 @@ function Config:BuildOptions()
                     values = valueslist,
                     get = function(info)
                       local val = SI.db.Instances[inst].Show
+
                       return (val and valueslist[val] and val) or "saved"
                     end,
+
                     set = function(info, value)
                       SI.db.Instances[inst].Show = value
                     end,
                   }
                 end
+
                 iret[ALL] = {
                   order = 0,
                   name = L["Set All"],
@@ -638,7 +659,9 @@ function Config:BuildOptions()
                   get = function(info)
                     return ""
                   end,
+
                   set = function(info, value)
+
                     for j, inst in ipairs(insts) do
                       SI.db.Instances[inst].Show = value
                     end
@@ -651,10 +674,12 @@ function Config:BuildOptions()
                   width = "full",
                   cmdHidden = true,
                 }
+
                 return iret
               end)(),
             }
           end
+
           return ret
         end)(),
       },
@@ -701,6 +726,7 @@ function Config:BuildOptions()
                 disabled = function()
                   return not (SI.db.Tooltip.ServerSort or SI.db.Tooltip.ServerOnly)
                 end,
+
                 values = {
                   ["ignore"] = L["Ignore"],
                   ["group"] = L["Group"],
@@ -718,11 +744,13 @@ function Config:BuildOptions()
             width = "double",
             args = (function()
               local toons = {}
+
               for toon, _ in pairs(SI.db.Toons) do
                 local tn, ts = toon:match("^(.*) [-] (.*)$")
                 toons[ts] = toons[ts] or {}
                 tinsert(toons[ts], tn)
               end
+
               local ret = {}
               ret.reset = {
                 order = 0.1,
@@ -743,41 +771,55 @@ function Config:BuildOptions()
               }
               local deltoon = function(info)
                 local toon, tinfo = unpack(info.arg)
+
                 if not toon then
                   return
                 end
+
                 local dialog = StaticPopup_Show("SAVEDINSTANCES_DELETE_CHARACTER", toon, tinfo, toon)
               end
+
               local toonfncache = {}
               local toonget = function(field, default)
                 local key = field .. "_get"
                 local fn = toonfncache[key] or function(info)
                   return tostring(info.arg[field] or default)
                 end
+
                 toonfncache[key] = fn
+
                 return fn
               end
+
               local toonset = function(field, isnum)
                 local key = field .. "_set"
                 local fn = toonfncache[key]
                   or function(info, value)
+
                     if isnum then
                       value = tonumber(value)
                     end
+
                     info.arg[field] = value
                   end
+
                 toonfncache[key] = fn
+
                 return fn
               end
+
               local orderval = function(info, value)
+
                 if value:find("^%s*[0-9]?[0-9]?[0-9]%s*$") then
                   return true
                 else
                   local err = L["Order must be a number in [0 - 999]"]
                   SI:ChatMsg(err)
+
                   return err
                 end
               end
+
               ret.newline1 = {
                 order = 0.40,
                 cmdHidden = true,
@@ -818,20 +860,25 @@ function Config:BuildOptions()
                   args = (function()
                     local tret = {}
                     sort(stoons)
+
                     for ord, tn in pairs(stoons) do
                       local toon = tn .. " - " .. server
                       local t = SI.db.Toons[toon]
                       local tinfo = ""
+
                       if t and t.Level and t.LClass then
                         tinfo = tinfo .. "\n" .. LEVEL .. " " .. t.Level .. " " .. t.LClass
                       end
+
                       if t and t.LastSeen then
                         tinfo = tinfo .. "\n" .. L["Last updated"] .. ": " .. date("%c", t.LastSeen)
                       end
+
                       tret[tn .. "_desc"] = {
                         order = function(info)
                           return t.Order * 1000 + ord * 10 + 0
                         end,
+
                         name = SI:ClassColorToon(toon),
                         desc = tn,
                         descStyle = "tooltip",
@@ -843,6 +890,7 @@ function Config:BuildOptions()
                         order = function(info)
                           return t.Order * 1000 + ord * 10 + 1
                         end,
+
                         name = "",
                         type = "select",
                         width = "normal",
@@ -855,6 +903,7 @@ function Config:BuildOptions()
                         order = function(info)
                           return t.Order * 1000 + ord * 10 + 4
                         end,
+
                         name = "",
                         type = "input",
                         width = "half",
@@ -868,6 +917,7 @@ function Config:BuildOptions()
                         order = function(info)
                           return t.Order * 1000 + ord * 10 + 6
                         end,
+
                         name = " ",
                         type = "description",
                         width = "half",
@@ -877,6 +927,7 @@ function Config:BuildOptions()
                         order = function(info)
                           return t.Order * 1000 + ord * 10 + 7
                         end,
+
                         name = DELETE,
                         desc = DELETE .. " " .. toon .. tinfo,
                         type = "execute",
@@ -888,16 +939,19 @@ function Config:BuildOptions()
                         order = function(info)
                           return t.Order * 1000 + ord * 10 + 9
                         end,
+
                         name = "",
                         type = "description",
                         width = "full",
                         cmdHidden = true,
                       }
                     end
+
                     return tret
                   end)(),
                 }
               end
+
               return ret
             end)(),
           },
@@ -906,14 +960,18 @@ function Config:BuildOptions()
     },
   }
   SI.Options = SI.Options or {}
+
   for k, v in pairs(opts) do
     SI.Options[k] = v
   end
+
   SI.Options.args.Progress = Progress:BuildOptions(2)
   local warfront = Warfront:BuildOptions(34)
+
   for k, v in pairs(warfront) do
     SI.Options.args.General.args[k] = v
   end
+
   for expansion, _ in pairs(SI.Emissaries) do
     SI.Options.args.General.args["Emissary" .. expansion] = {
       type = "toggle",
@@ -921,7 +979,9 @@ function Config:BuildOptions()
       name = _G["EXPANSION_NAME" .. expansion],
     }
   end
+
   local hdroffset = SI.Options.args.Currency.args.CurrencyHeader.order
+
   for i, curr in ipairs(SI.currency) do
     local data = C_CurrencyInfo_GetCurrencyInfo(curr)
     local name = Currency.OverrideName[curr] or data.name
@@ -936,7 +996,9 @@ function Config:BuildOptions()
 end
 
 local configFrameName, configCharactersFrameName
+
 function Config:ReopenConfigDisplay(frame)
+
   if SettingsPanel:IsShown() then
     HideUIPanel(SettingsPanel)
     Settings_OpenToCategory(configFrameName)
@@ -944,6 +1006,7 @@ function Config:ReopenConfigDisplay(frame)
 end
 
 function Config:ShowConfig()
+
   if SettingsPanel:IsShown() then
     HideUIPanel(SettingsPanel)
   else
@@ -953,10 +1016,8 @@ end
 
 function Config:SetupOptions()
   Config:BuildOptions()
-
   local namespace = "SavedInstances"
   LibStub("AceConfig-3.0"):RegisterOptionsTable(namespace, SI.Options, { "si", "savedinstances" })
-
   local AceConfigDialog = LibStub("AceConfigDialog-3.0")
   local _, generalFrameName = AceConfigDialog:AddToBlizOptions(namespace, nil, nil, "General")
   AceConfigDialog:AddToBlizOptions(namespace, L["Quest progresses"], namespace, "Progress")
@@ -964,7 +1025,6 @@ function Config:SetupOptions()
   AceConfigDialog:AddToBlizOptions(namespace, L["Indicators"], namespace, "Indicators")
   AceConfigDialog:AddToBlizOptions(namespace, L["Instances"], namespace, "Instances")
   local _, charactersFrameName = AceConfigDialog:AddToBlizOptions(namespace, L["Characters"], namespace, "Characters")
-
   configFrameName = generalFrameName
   configCharactersFrameName = charactersFrameName
 end
@@ -972,11 +1032,13 @@ end
 local function ResetConfirmed()
   SI:Debug("Resetting characters")
   Tooltip:HideDetached()
+
   for instance, i in pairs(SI.db.Instances) do
     for toon, t in pairs(SI.db.Toons) do
       i[toon] = nil
     end
   end
+
   wipe(SI.db.Toons)
   SI.PlayedTime = nil
   SI:toonInit()
@@ -986,15 +1048,20 @@ local function ResetConfirmed()
 end
 
 local function DeleteCharacter(toon)
+
   if toon == SI.thisToon or not SI.db.Toons[toon] then
     SI:ChatMsg("ERROR: Failed to delete " .. toon .. ". Character is active or does not exist.")
+
     return
   end
+
   SI:Debug("Deleting character: " .. toon)
   Tooltip:HideDetached()
+
   for instance, i in pairs(SI.db.Instances) do
     i[toon] = nil
   end
+
   SI.db.Toons[toon] = nil
   Config:BuildOptions()
   Config:ReopenConfigDisplay(configCharactersFrameName)
@@ -1012,7 +1079,6 @@ StaticPopupDialogs["SAVEDINSTANCES_RESET"] = {
   enterClicksFirstButton = false,
   showAlert = true,
 }
-
 StaticPopupDialogs["SAVEDINSTANCES_DELETE_CHARACTER"] = {
   preferredIndex = 1,
   text = string.format(L["Are you sure you want to remove %s from the SavedInstances character database?"], "\n\n%s%s\n\n")
@@ -1023,6 +1089,7 @@ StaticPopupDialogs["SAVEDINSTANCES_DELETE_CHARACTER"] = {
   OnAccept = function(self, data)
     DeleteCharacter(data)
   end,
+
   timeout = 0,
   whileDead = true,
   hideOnEscape = true,

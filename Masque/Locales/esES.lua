@@ -1,9 +1,7 @@
 local Locale = GetLocale()
 if Locale ~= "esMX" and Locale ~= "esES" then return end
-
 local _, Core = ...
 local L = Core.Locale
-
 L["About Masque"] = "Acerca de Masque"
 L["API"] = "API"
 L["Author"] = "Autor"
@@ -18,7 +16,6 @@ L["Select to view."] = "Selecciona para ver."
 L["Version"] = "Versión"
 L["Website"] = "Sitio web"
 L["Websites"] = "Sitios web"
-
 L["About"] = "Acerca de"
 L["Alternate Sorting"] = "Ordenación alternativa"
 L["Backdrop"] = "Opciones de Fondo"
@@ -73,7 +70,6 @@ L["Shadow"] = "Sombras"
 L["Skin"] = "Textura"
 L["Skin Information"] = "Información de apariencia"
 L["This section will allow you to skin the buttons of the add-ons and add-on groups registered with Masque."] = "Estas opciones te permiten cambiar la aparencia de los botones de los add-ons que se han registrados en Masque."
-
 L["A square skin with trimmed icons and a semi-transparent background."] = "Una apariencia cuadrada con iconos recortados y un fondo semitransparente."
 L["A square skin with zoomed icons and a semi-transparent background."] = "Una apariencia cuadrada con iconos ampliados y un fondo semitransparente."
 L["An enhanced version of the classic button style."] = "Una versión mejorada del diseño de los botones por defecto del juego."

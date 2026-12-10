@@ -1,14 +1,13 @@
-
 local addonName, T = ...;
 
 if not T._FatalError then
-
 StaticPopupDialogs["DECURSIVE_ERROR_FRAME"] = {
     text = "|cFFFF0000Decursive Error:|r\n%s",
     button1 = "OK",
     OnAccept = function()
         return false;
     end,
+
     timeout = 0,
     whileDead = 1,
     hideOnEscape = 1,
@@ -21,20 +20,17 @@ end
 if not T._LoadedFiles or not T._LoadedFiles["Dcr_LDB.lua"] then
     if not DecursiveInstallCorrupted then T._FatalError("Decursive installation is corrupted! (Dcr_LDB.lua not loaded)"); end;
     DecursiveInstallCorrupted = true;
+
     return;
 end
+
 T._LoadedFiles["Dcr_utils.lua"] = false;
-
 local D = T.Dcr;
-
 local L = D.L;
-
 local DC = T._C;
-
 T._CatchAllErrors = 'LibQTip';
 local LibQTip = LibStub('LibQTip-1.0');
 T._CatchAllErrors = false;
-
 local _G                = _G;
 local pairs             = _G.pairs;
 local ipairs            = _G.ipairs;
@@ -74,7 +70,6 @@ function D:SafeUnitClass2(unit)
 
     if not canaccessvalue(internationalClass) then
         D:Debug("WARNING: unit class was secret for unit:", unit ,"defaulting to WARRIOR")
-
         internationalClass = DC.CLASS_WARRIOR
     end
 
@@ -87,15 +82,14 @@ D.IsSpellInRange = function (spellName, unit)
     if range ~= nil then
         return range;
     else
-
         if unit == 'player' or unit == 'pet' then
             return 1;
         else
             local uir = UnitInRange(unit)
+
             return canaccessvalue(uir) and uir and 1 or 0;
         end
     end
-
 end
 
 function D:ColorText (text, color)
@@ -112,6 +106,7 @@ end
 
 function D:MakePlayerName (name)
     if not name then name = "NONAME" end
+
     return "|cFFFFAA22|Hplayer:" .. name .. "|h" .. str_upper(name) .. "|h|r";
 end
 
@@ -132,11 +127,11 @@ function D:PetUnitName (Unit, Check)
     end
 
     return Name;
-
 end
 
 function D:UnitName(Unit)
     local name, server = UnitName(Unit);
+
         if ( server and canaccessvalue(server) and server ~= "" ) then
             return name.."-"..server;
         else
@@ -149,6 +144,7 @@ local function isFormattedString(string)
 end
 
 local function UseFormatIfPresent(...)
+
     if not isFormattedString((select(1,...))) then
         return ...;
     else
@@ -157,20 +153,18 @@ local function UseFormatIfPresent(...)
 end
 
 function D:NumToHexStr(number)
+
     if type(number) == 'number' then
         return ("%X"):format(number);
     else
         return tostring(number);
     end
 end
-
 do
-
     local PPrintAntiLoopActive = false
     local printFailCount = 0
 
     function D:PPrint( ... )
-
         local ok, errorM = pcall(self.Print, self, ...)
 
         if (not ok) and (not PPrintAntiLoopActive) and (printFailCount < 5) then
@@ -180,6 +174,7 @@ do
                 errorM,
                 debugstack(2)
             )
+
             PPrintAntiLoopActive = false
             printFailCount = printFailCount + 1
         end
@@ -191,17 +186,15 @@ function D:Println( ... )
     if D.profile.Print_ChatFrame then
         self:PPrint(D.Status.OutputWindow, UseFormatIfPresent(...));
     end
+
     if D.profile.Print_CustomFrame then
         self:PPrint(DecursiveTextFrame, UseFormatIfPresent(...));
     end
 end
 
 function D:ColorPrint (r,g,b, ... )
-
     local datas = {UseFormatIfPresent(...)};
-
     local ColorHeader = ("|cff%02x%02x%02x"):format(r * 255, g * 255, b * 255);
-
     t_insert(datas, 1, ColorHeader);
     t_insert(datas, #datas + 1, "|r");
 
@@ -216,16 +209,14 @@ function D:ColorPrint (r,g,b, ... )
     if not self.db then
         self:PPrint(ColorHeader, unpack(datas));
     end
-
 end
 
 function D:errln( ... )
+
     if not D.db or D.profile.Print_Error then
         self:ColorPrint(1,0,0,...);
-
     end
 end
-
 do
     local timerStart = debugprofilestop();
 
@@ -234,6 +225,7 @@ do
     end
 
     function D:Debug(...)
+
         if self.debug then
             self:PPrint(debugStyle(UseFormatIfPresent(...)));
         end
@@ -243,14 +235,17 @@ do
     local debug_thunks = {}
 
     function D:lazy_debug(...)
+
         if not self.debug then
             return
         end
 
         local n = 0
+
         for i = 1, select('#', ...) do
             local arg = select(i, ...)
             n = n + 1
+
             if type(arg) == 'function' then
                 debug_args[n] = arg()
             else
@@ -259,37 +254,40 @@ do
         end
 
         local fmt = debug_args[1]
-        if fmt and isFormattedString(fmt) then
 
+        if fmt and isFormattedString(fmt) then
             self:PPrint(debugStyle(fmt:format(unpack(debug_args, 2, n))))
         else
-
             self:PPrint(debugStyle(unpack(debug_args, 1, n)))
         end
     end
 end
 
 function D:tremovebyval(tab, val)
+
     for k,v in pairs(tab) do
         if(v==val) then
             t_remove(tab, k);
+
             return true;
         end
     end
+
     return false;
 end
 
 function D:tMap(t, f)
     local mapped_t = {};
+
     for k,v in pairs(t) do
         mapped_t[k] = f(v);
     end
+
     return mapped_t;
 end
-
 do
-
     local function asStringWith(v, f, whenSecret)
+
         if not canaccessvalue or canaccessvalue(v) then
             return f(v)
         else
@@ -298,6 +296,7 @@ do
     end
 
     function D:tAsString(t, indent)
+
         if type(t) ~= 'table' then
             return tostring(t)
         end
@@ -314,12 +313,14 @@ do
             asStringWith(v, function(x) return self:tAsString(x, indent .. "  ")  end, "secret V")
             )
         end
+
         return s .. indent .. "}"
     end
 end
 
 function D:tcheckforval(tab, val)
     local k, v;
+
     if tab then
         for k,v in pairs(tab) do
             if v==val then
@@ -327,10 +328,12 @@ function D:tcheckforval(tab, val)
             end
         end
     end
+
     return false;
 end
 
 function D:tcopy(to, from)
+
     if (type(from) ~= "table") then
         return error(("D:tcopy: bad argument #2 'from' must be a table, got '%s' instead"):format(type(from)),2);
     end
@@ -338,6 +341,7 @@ function D:tcopy(to, from)
     if (type(to) ~= "table") then
         return error(("D:tcopy: bad argument #1 'to' must be a table, got '%s' instead"):format(type(to)),2);
     end
+
     for k,v in pairs(from) do
         if(type(v)=="table") then
             to[k] = {};
@@ -350,6 +354,7 @@ end
 
 function D:tCount(t)
     local c = 0
+
     for _ in pairs(t) do
         c = c + 1
     end
@@ -358,6 +363,7 @@ function D:tCount(t)
 end
 
 function D:tcopycallback(to, from, CallBack)
+
     if (type(from) ~= "table") then
         return error(("D:tcopycallback: bad argument #2 'from' must be a table, got '%s' instead"):format(type(from)),2);
     end
@@ -365,9 +371,11 @@ function D:tcopycallback(to, from, CallBack)
     if (type(to) ~= "table") then
         return error(("D:tcopycallback: bad argument #1 'to' must be a table, got '%s' instead"):format(type(to)),2);
     end
+
     if (type(CallBack) ~= "function") then
         return error(("D:tcopycallback: bad argument #3 'CallBack' must be a function ref, got '%s' instead"):format(type(CallBack)),2);
     end
+
     for k,v in pairs(from) do
         if(type(v)=="table") then
             to[k] = {};
@@ -379,11 +387,13 @@ function D:tcopycallback(to, from, CallBack)
 end
 
 function D:tGiveValueIndex(tab, val)
+
     for k,v in pairs(tab) do
         if v==val then
             return k;
         end
     end
+
     return nil;
 end
 
@@ -398,7 +408,6 @@ function D:tSortUsingKeys(tab)
     table.sort(Keys);
 
     for pos, k in pairs(Keys) do
-
         t_insert(SortedTable, pos, tab[k]);
     end
 
@@ -440,6 +449,7 @@ function D:tSwap(t, i1, i2)
 end
 
 function D:tCall(t, f)
+
     for k,v in pairs(t) do
         f(k,v)
     end
@@ -447,11 +457,13 @@ end
 
 function D:filterSeq(tbl, predicate)
     local result = {}
+
     for _, v in ipairs(tbl) do
         if predicate(v) then
             result[#result + 1] = v
         end
     end
+
     return result
 end
 
@@ -468,9 +480,9 @@ function D:DisplayTooltip(Message, RelativeTo, AnchorType, x, y)
         DcrDisplay_Tooltip:SetText(Message);
         DcrDisplay_Tooltip:Show();
 end
-
 do
     local HeadFont
+
     function D:CreateLQTHFonts()
 
         if HeadFont then
@@ -478,7 +490,6 @@ do
         end
 
         D:Debug("CreateLQTHFonts called");
-
         HeadFont = CreateFont("DCR_QT_HeadFont")
         HeadFont:SetFont(GameTooltipText:GetFont(), 16, "")
         HeadFont:SetTextColor(0.8,0.8,0.3)
@@ -486,16 +497,16 @@ do
         return HeadFont;
     end
 end
-
 do
     local LastMessageTable = nil
+
     function D:DisplayLQTGameTooltip(messageTable, ownerFrame)
+
         if not messageTable then
             return
         end
 
         local LQTtoolTip = LibQTip:Acquire("DecursiveDebuffFrameHelp", 2, "LEFT", "RIGHT");
-
         LQTtoolTip:SetAutoHideDelay(.3, ownerFrame, function() LastMessageTable = nil end)
 
         if LastMessageTable ~= messageTable and LQTtoolTip:GetLineCount() > 0 then
@@ -505,15 +516,14 @@ do
         end
 
         LastMessageTable = messageTable;
-
         self:tCall(messageTable, function (_,v) self:tCall(v, function (k,v)
+
             if v ~= -1 then
                 LQTtoolTip:AddLine(k,v)
             else
                 LQTtoolTip:AddSeparator()
             end
         end ) end);
-
         LQTtoolTip:SetPoint("BOTTOMRIGHT", "UIParent", "BOTTOMRIGHT", -CONTAINER_OFFSET_X - 13, CONTAINER_OFFSET_Y);
         LQTtoolTip:Show();
 
@@ -524,12 +534,12 @@ end
 function D:NumToHexColor(ColorTable)
         return str_format("%02x%02x%02x%02x", ColorTable[4] * 255, ColorTable[1] * 255, ColorTable[2] * 255, ColorTable[3] * 255)
 end
-
 do
     local cache = setmetatable({}, {
         __mode = "kv",
         __index = function(self, key)
             self[key] = CreateColor(unpack(key))
+
             return self[key]
         end
     })
@@ -541,6 +551,7 @@ end
 
 function D:HexColorToNum(hexColor)
     local t_color = {};
+
     for hex in (hexColor):gmatch("[0-9a-fA-F][0-9a-fA-F]") do
         t_color[#t_color + 1] = tonumber(hex, 16) / 255;
     end
@@ -557,44 +568,41 @@ end
 function D:SetCoords(t, A, B, C, D, E, F)
         local det = A*E - B*D;
         local ULx, ULy, LLx, LLy, URx, URy, LRx, LRy;
-
         ULx, ULy = ( B*F - C*E ) / det, ( -(A*F) + C*D ) / det;
         LLx, LLy = ( -B + B*F - C*E ) / det, ( A - A*F + C*D ) / det;
         URx, URy = ( E + B*F - C*E ) / det, ( -D - A*F + C*D ) / det;
         LRx, LRy = ( E - B + B*F - C*E ) / det, ( -D + A -(A*F) + C*D ) / det;
-
         t:SetTexCoord(ULx, ULy, LLx, LLy, URx, URy, LRx, LRy);
 end
-
 do
-
     DC.ClassesColors = { };
-
     local RAID_CLASS_COLORS = CUSTOM_CLASS_COLORS or RAID_CLASS_COLORS;
-
     local NON_CLASSIC_CLASSES = {
         ["DEMONHUNTER"]    = true,
         ["DEATHKNIGHT"]    = true,
         ["MONK"]           = true,
         ["EVOKER"]         = true,
-
     };
 
     function D:GetClassColor (EnglishClass, noCache)
+
         if not DC.ClassesColors[EnglishClass] or noCache then
             if RAID_CLASS_COLORS and RAID_CLASS_COLORS[EnglishClass] then
                 DC.ClassesColors[EnglishClass] = { RAID_CLASS_COLORS[EnglishClass].r, RAID_CLASS_COLORS[EnglishClass].g, RAID_CLASS_COLORS[EnglishClass].b };
             else
                 DC.ClassesColors[EnglishClass] = { 0.63, 0.63, 0.63 };
             end
+
             DC.ClassesColors[D.LC[EnglishClass]] = DC.ClassesColors[EnglishClass];
         end
+
         return unpack(DC.ClassesColors[EnglishClass]);
     end
 
     DC.HexClassColor = { };
 
     function D:GetClassHexColor(EnglishClass, noCache)
+
         if not DC.HexClassColor[EnglishClass] or noCache then
             local r, g, b = self:GetClassColor(EnglishClass)
             DC.HexClassColor[EnglishClass] = str_format("%02x%02x%02x", r * 255, g * 255, b * 255);
@@ -605,8 +613,10 @@ do
     end
 
     function D:CreateClassColorTables ()
+
         if RAID_CLASS_COLORS then
             local class, colors;
+
             for class in pairs(RAID_CLASS_COLORS) do
                 if D.LC[class] then
                     D:GetClassColor(class, true);
@@ -627,7 +637,6 @@ do
     if CUSTOM_CLASS_COLORS and CUSTOM_CLASS_COLORS.RegisterCallback then
         CUSTOM_CLASS_COLORS:RegisterCallback(function() D:ScheduleDelayedCall('update_Class_Colors', D.CreateClassColorTables, .3, D) end);
     end
-
 end
 
 function D:GetSpellFromLink(link)
@@ -635,7 +644,6 @@ function D:GetSpellFromLink(link)
     if link:find('|Hspell:%d+') then
         local spellID;
         spellID = tonumber(link:match('|Hspell:(%d+)'));
-
         local spellName, spellRank = GetSpellInfo(spellID);
 
         if not spellName then
@@ -647,6 +655,7 @@ function D:GetSpellFromLink(link)
         if spellRank and spellRank ~= "" then
             spellName = ("%s(%s)"):format(spellName, spellRank);
         end
+
         D:Debug('Spell link detected:', spellID, spellName, spellRank);
 
         return spellID, isPetAbility;
@@ -658,7 +667,9 @@ end
 local IsUsableItem      = _G.C_Item and _G.C_Item.IsUsableItem or _G.IsUsableItem;
 local IsEquippableItem  = _G.C_Item and _G.C_Item.IsEquippableItem or _G.IsEquippableItem;
 local IsEquippedItem    = _G.C_Item and _G.C_Item.IsEquippedItem or _G.IsEquippedItem;
+
 function D:isItemUsable(itemIDorName)
+
     if IsEquippableItem(itemIDorName) and not IsEquippedItem(itemIDorName) then
         return false;
     end
@@ -667,6 +678,7 @@ function D:isItemUsable(itemIDorName)
 end
 
 function D:GetSpellUsefulInfoIfKnown(spellIdentifier)
+
     if C_SpellBook.GetSpellBookItemInfo then
         local spellBookItemSlotIndex, spellBookItemSpellBank = C_SpellBook.FindSpellBookSlotForSpell(spellIdentifier);
 
@@ -691,6 +703,7 @@ end
 local function IsSpellKnownOrOverridesKnown(spellID, isPet)
     local spellBank = isPet and Enum.SpellBookSpellBank.Pet or Enum.SpellBookSpellBank.Player;
     local includeOverrides = true;
+
     return C_SpellBook.IsSpellInSpellBook(spellID, spellBank, includeOverrides);
 end
 
@@ -701,7 +714,6 @@ function D:isSpellReady(spellID, isPetAbility)
     end
 
     if DC.WOWC and not DC.CATACLYSM and (isPetAbility or not IsSpellKnownOrOverridesKnown(spellID, isPetAbility)) then
-
         local spellName = GetSpellName(spellID);
 
         if not DC.CATACLYSM then
@@ -709,6 +721,7 @@ function D:isSpellReady(spellID, isPetAbility)
 
             if spellName then
                 id, isPet = D:GetSpellUsefulInfoIfKnown(spellName);
+
                 if id then
                     spellID = id;
                 end
@@ -736,7 +749,6 @@ function D:GetItemFromLink(link)
     if link:find('|Hitem:%d+') then
         local itemID;
         itemID = tonumber(link:match('|Hitem:(%d+)'));
-
         local name = GetItemInfo(itemID);
 
         if not name then
@@ -752,6 +764,7 @@ function D:GetItemFromLink(link)
 end
 
 function D.GetSpellOrItemInfo(spellID)
+
     if spellID > 0 then
         return GetSpellName(spellID);
     else
@@ -764,35 +777,35 @@ local function BadLocalTest (localtest)
 end
 
 function D:MakeError(something)
-
     local testlocal = "test local";
     local testbiglocal = D;
 
     if something == 1 then
-
         TargetUnit('player');
+
         return;
     elseif something == 2 then
         BadLocalTest("Bad local");
+
         return;
     end
 
     local errorf = function () testErrorCapturing(testlocal); end;
-
     errorf();
 end
 
 function D:NiceTime()
     return tonumber(("%.4f"):format(GetTime() - DC.StartTime));
 end
-
 do
-
     local combatCrash;
+
     function D:RuncombatCrash()
         D:Debug("RCC: Last run:", combatCrash);
+
         if not InCombatLockdown() then
             D:Debug("RCC: Not in combat");
+
             return;
         end
 
@@ -800,6 +813,7 @@ do
 
         if not crashStart then
             D:Debug("RCC: debugprofilestop() returned garbage...");
+
             return;
         end
 
@@ -809,31 +823,23 @@ do
             for i=1,1000,1 do end
             combatCrash = debugprofilestop() - crashStart;
         until debugprofilestop() - crashStart > 1000;
-
     end
-
 end
-
 do
     local DcrTimers = {};
     local argCount = 0;
-
     local Yields = 0;
     local CurrentRefreshID = 0;
     local CurrentRefreshElapsed = 0;
     local CurrentRefreshStart = 0;
     local CurrentNumInARow = 0;
-
     local LongestExecBesidesYields = 0;
     local LargestBatch = 0;
-
     local TimersTotalExecs = 0;
-
     local Time = 0;
 
     local function Yielding ()
         Time = GetTime();
-
         TimersTotalExecs = TimersTotalExecs + 1;
 
         if Time == CurrentRefreshID then
@@ -847,13 +853,13 @@ do
 
             if CurrentRefreshElapsed > 50 then
                 Yields = Yields + 1;
+
                 return true;
             end
 
             if CurrentRefreshElapsed > LongestExecBesidesYields then
                 LongestExecBesidesYields = CurrentRefreshElapsed;
             end
-
         else
             CurrentRefreshID = Time;
             CurrentRefreshElapsed = 0;
@@ -873,16 +879,13 @@ do
     end
 
     function D:ScheduleDelayedCall(RefName, FunctionRef, Delay, arg1, ...)
-
         argCount = select('#', ...);
 
         if DcrTimers[RefName] and DcrTimers[RefName][1] then
-
             if (argCount == 0 or argCount == 1 and  select(1, ...) == DcrTimers[RefName][2][2]) and arg1 == DcrTimers[RefName][2][1] then
-
                 return;
-
             end
+
             if not self:CancelTimer(DcrTimers[RefName][1]) then
                 self:AddDebugText("Timer cancellation failed in ScheduleDelayedCall() for", RefName);
             end
@@ -899,8 +902,8 @@ do
         DcrTimers[RefName][2] = {arg1};
 
         if argCount > 0 then
-
             local i;
+
             for i = 1, argCount do
                 DcrTimers[RefName][2][i + 1] = (select(i, ...));
             end
@@ -942,6 +945,7 @@ do
     end
 
     function D:ScheduleRepeatedCall(RefName, FunctionRef, Delay, arg)
+
         if DcrTimers[RefName] and DcrTimers[RefName][1] then
             if not self:CancelTimer(DcrTimers[RefName][1]) then
                 self:AddDebugText("Timer cancellation failed in ScheduleRepeatedCall() for", RefName);
@@ -959,6 +963,7 @@ do
 
     function D:CancelDelayedCall(RefName)
         local success = false;
+
         if DcrTimers[RefName] and DcrTimers[RefName][1] then
             local cancelHandle = DcrTimers[RefName][1];
             success = self:CancelTimer(cancelHandle);
@@ -971,10 +976,12 @@ do
 
             return success;
         end
+
         return 0;
     end
 
     function D:CancelAllTimedCalls()
+
         for RefName in pairs(DcrTimers) do
             self:CancelDelayedCall(RefName);
         end
@@ -982,34 +989,32 @@ do
 
     function D:GetTimersInfo()
         local AceTimer = LibStub("AceTimer-3.0");
-
         local dcrCount = 0;
+
         for RefName, timer in pairs(DcrTimers) do
             if timer[1] then
                 dcrCount = dcrCount + 1;
-
             end
         end
+
         local libTimerCount = 0;
+
         for id,timer in pairs(AceTimer.activeTimers) do
             if timer.object == D then
                 libTimerCount = libTimerCount + 1;
-
             end
         end
+
         return dcrCount, libTimerCount, Yields, LongestExecBesidesYields, LargestBatch, TimersTotalExecs;
     end
-
 end
 
 function D:GetOPtionPath(info)
     return table.concat(info, "->");
 end
-
 do
     local PlaySoundFile = _G.PlaySoundFile;
     T._PlayingASound = false;
-
     local testTime;
 
     local function SafePlaySoundFile(path)
@@ -1031,7 +1036,6 @@ do
         self:ScheduleDelayedCall('PlaySoundFile', SafePlaySoundFile, 0.1, path);
     end
 end
-
 do
     local placeholderMark = "_______";
 
@@ -1046,19 +1050,17 @@ do
         local nocase = "";
 
         for pattern in s:gmatch("[^\n\r]+") do
-
             local placeholderTable = {}
             local placeholderCounter = 0
-
             local protectedInput = pattern:gsub("%b[]", function(match)
                 local placeholder = placeholderMark .. placeholderCounter .. placeholderMark
                 placeholderCounter = placeholderCounter + 1
                 placeholderTable[placeholder] = match
+
                 return placeholder
             end)
 
             local partialOutput = replaceWithLowerUpper(protectedInput, true);
-
             local output = partialOutput:gsub(placeholderMark .."%d+" .. placeholderMark, function(placeholder)
                 return replaceWithLowerUpper(placeholderTable[placeholder] or placeholder, false)
             end)
@@ -1067,18 +1069,16 @@ do
         end
 
         D:Debug("No case keywords pattern: ", nocase:trim())
+
         return nocase:trim();
     end
 end
-
 do
     local GetSpellDescription = _G.C_Spell and _G.C_Spell.GetSpellDescription or _G.GetSpellDescription;
     local GetSpellName        = _G.C_Spell and _G.C_Spell.GetSpellName or function (spellId) return (GetSpellInfo(spellId)) end;
-
     D.spell_desc_cache = setmetatable({}, {
         __index = function(table, spellID)
             local spellExists = C_Spell.DoesSpellExist(spellID)
-
             local desc = ""
 
             if spellExists then
@@ -1097,7 +1097,6 @@ do
                     D:Debug("Delayed Bleed Effect option panel refresh scheduled because of spellID: ", spellID);
                     D:ScheduleDelayedCall("refreshBleedEffectList", function () LibStub("AceConfigRegistry-3.0"):NotifyChange(D.name) end, 2);
                 end
-
             else
                 desc = L["OPT_SPELL_DESCRIPTION_UNAVAILABLE"];
                 table[spellID] = desc;
@@ -1106,15 +1105,14 @@ do
             return desc;
         end;
     });
-
     D.spell_name_cache = setmetatable({}, {
         __index = function(table, spellID)
             local spellName = C_Spell.DoesSpellExist(spellID) and D.GetSpellOrItemInfo(spellID) or false;
             table[spellID] = spellName;
+
             return spellName;
         end
     });
-
 end
 
 T._LoadedFiles["Dcr_utils.lua"] = "2.9.0-RC5";

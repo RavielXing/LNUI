@@ -36,6 +36,7 @@ function AuctionatorStackOfInputMixin:MaxNumStacksClicked()
 end
 
 function AuctionatorStackOfInputMixin:MaxStackSizeClicked()
+
   if IsShiftKeyDown() then
     self.StackSize:SetNumber(1)
   else

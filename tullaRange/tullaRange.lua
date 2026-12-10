@@ -1,11 +1,8 @@
 local AddonName, Addon = ...
-
 Addon.Name = AddonName
-
 EventUtil.ContinueOnAddOnLoaded(AddonName, GenerateClosure(function(self, addonName)
     self.frame = CreateFrame("Frame", nil, SettingsPanel)
     self.frame.owner = self
-
     self.frame:SetScript("OnShow", function(frame)
         C_AddOns.LoadAddOn(addonName .. "_Config")
         frame:SetScript("OnShow", nil)
@@ -16,12 +13,12 @@ EventUtil.ContinueOnAddOnLoaded(AddonName, GenerateClosure(function(self, addonN
     end)
 
     self.sets = self:GetOrCreateSettings()
-
     EventUtil.RegisterOnceFrameEventAndCallback("PLAYER_LOGOUT", function()
         self:TrimSettings()
     end)
 
     local function showOptions()
+
         if C_AddOns.LoadAddOn(addonName .. '_Config') then
             self:OpenOptionsMenu()
         end
@@ -45,10 +42,10 @@ EventUtil.ContinueOnAddOnLoaded(AddonName, GenerateClosure(function(self, addonN
         print(addonName, " - Unable to enable for World of Warcraft version", (GetBuildInfo()))
     end
 end, Addon))
-
 local DB_KEY = "TULLARANGE_COLORS"
 
 local function copyDefaults(tbl, defaults)
+
     for k, v in pairs(defaults) do
         if type(v) == "table" then
             tbl[k] = copyDefaults(tbl[k] or {}, v)
@@ -61,9 +58,11 @@ local function copyDefaults(tbl, defaults)
 end
 
 local function removeDefaults(tbl, defaults)
+
     for k, v in pairs(defaults) do
         if type(tbl[k]) == "table" and type(v) == "table" then
             removeDefaults(tbl[k], v)
+
             if next(tbl[k]) == nil then
                 tbl[k] = nil
             end
@@ -80,7 +79,6 @@ function Addon:GetOrCreateSettings()
 
     if not sets then
         sets = {}
-
         _G[DB_KEY] = sets
     end
 
@@ -89,6 +87,7 @@ end
 
 function Addon:TrimSettings()
     local db = _G[DB_KEY]
+
     if db then
         removeDefaults(db, self:GetDefaultSettings())
     end
@@ -97,12 +96,9 @@ end
 function Addon:GetDefaultSettings()
     return {
         updateDelay = TOOLTIP_UPDATE_TIME,
-
         petActions = true,
-
         flashAnimations = true,
         flashDuration = ATTACK_BUTTON_FLASH_TIME * 2,
-
         normal = { 1, 1, 1, 1, desaturate = false },
         oor = { 1, 0.3, 0.1, 1, desaturate = true },
         oom = { 0.1, 0.3, 1, 1, desaturate = true },
@@ -128,6 +124,7 @@ end
 
 function Addon:GetColor(state)
     local color = self.sets[state]
+
     if color then
         return color[1], color[2], color[3], color[4], color.desaturate
     end

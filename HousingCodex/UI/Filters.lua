@@ -1,17 +1,9 @@
---[[
-    Housing Codex - Filters.lua
-    Collection state filtering using HousingCatalogSearcher
-]]
-
 local _, addon = ...
-
 addon.Filters = {}
 local Filters = addon.Filters
-
--- Filter states (can be combined: both, one, or none)
 Filters.showCollected = true
 Filters.showUncollected = true
-Filters.trackableState = "all"   -- "all", "trackable", "not_trackable"
+Filters.trackableState = "all"   
 Filters.showWishlistOnly = false
 Filters.showPlacedOnly = false
 Filters.showPromoOnly = false
@@ -23,24 +15,22 @@ Filters.decorCurrencyKeys = nil
 Filters.currencyFilterKeys = nil
 Filters.currencyFilterKeySet = nil
 Filters.currencyLookupBuilt = false
-
 local FILTER_CURRENCY_GOLD_KEY = addon.CONSTANTS.VENDOR_CURRENCY_GOLD_KEY
-
--- Valid states for trackable filter
 local TRACKABLE_STATES = { all = true, trackable = true, not_trackable = true }
 
 function Filters:Initialize()
     if self.initialized then return end
-
     local filters = addon.db and addon.db.browser and addon.db.browser.filters
+
     if filters then
-        -- Load saved state (both can be true/false independently)
         if filters.showCollected ~= nil then
             self.showCollected = filters.showCollected
         end
+
         if filters.showUncollected ~= nil then
             self.showUncollected = filters.showUncollected
         end
+
         self.trackableState = filters.trackableState or "all"
         self.showWishlistOnly = filters.showWishlistOnly or false
         self.showPlacedOnly = filters.showPlacedOnly or false
@@ -53,24 +43,17 @@ function Filters:Initialize()
     addon:Debug("Filters initialized, collected: " .. tostring(self.showCollected) .. ", uncollected: " .. tostring(self.showUncollected) .. ", trackable: " .. self.trackableState .. ", wishlist: " .. tostring(self.showWishlistOnly))
 end
 
---------------------------------------------------------------------------------
--- Collection Filter
---------------------------------------------------------------------------------
-
--- Persist one filter key to SavedVariables (creates the filters table if needed)
 local function PersistFilter(key, value)
+
     if addon.db and addon.db.browser then
         addon.db.browser.filters = addon.db.browser.filters or {}
         addon.db.browser.filters[key] = value
     end
 end
 
--- Helper to set a collection filter flag and persist it (does NOT apply)
 local function SetCollectionFlag(filterKey, value)
     Filters[filterKey] = value
-
     PersistFilter(filterKey, value)
-
     addon:Debug(filterKey .. " set to: " .. tostring(value))
 end
 
@@ -84,12 +67,10 @@ function Filters:SetShowUncollected(show)
     self:ApplyCollectionFilter()
 end
 
--- Set collection filters without triggering a search (for batched operations)
 function Filters:SetCollectionDirect(showCollected, showUncollected)
     SetCollectionFlag("showCollected", showCollected)
     SetCollectionFlag("showUncollected", showUncollected)
 
-    -- Update searcher state without running search
     if addon.catalogSearcher then
         addon.catalogSearcher:SetCollected(showCollected)
         addon.catalogSearcher:SetUncollected(showUncollected)
@@ -97,8 +78,10 @@ function Filters:SetCollectionDirect(showCollected, showUncollected)
 end
 
 function Filters:ApplyCollectionFilter()
+
     if not addon.catalogSearcher then
         addon:Debug("Filters: Searcher not available")
+
         return
     end
 
@@ -107,24 +90,17 @@ function Filters:ApplyCollectionFilter()
     addon:RequestSearch()
 end
 
---------------------------------------------------------------------------------
--- Trackable Filter
---------------------------------------------------------------------------------
-
 function Filters:SetTrackableState(state)
+
     if not TRACKABLE_STATES[state] then
         addon:Debug("Invalid trackable state: " .. tostring(state))
+
         return
     end
 
     self.trackableState = state
-
-    -- Save to SavedVariables
     PersistFilter("trackableState", state)
-
-    -- Fire event to trigger grid re-filter (post-search filter)
     addon:FireEvent("FILTER_CHANGED")
-
     addon:Debug("Trackable state set to: " .. state)
 end
 
@@ -132,104 +108,76 @@ function Filters:PassesTrackableFilter(record)
     local state = self.trackableState
     if state == "all" then return true end
     if state == "trackable" then return record.isTrackable == true end
-    return not record.isTrackable  -- "not_trackable": matches false or nil
-end
 
---------------------------------------------------------------------------------
--- Wishlist Filter
---------------------------------------------------------------------------------
+    return not record.isTrackable
+end
 
 function Filters:SetWishlistOnly(enabled)
     self.showWishlistOnly = enabled
-
-    -- Save to SavedVariables
     PersistFilter("showWishlistOnly", enabled)
-
-    -- Fire event to trigger grid re-filter (post-search filter)
     addon:FireEvent("FILTER_CHANGED")
-
     addon:Debug("Wishlist-only filter set to: " .. tostring(enabled))
 end
 
 function Filters:PassesWishlistFilter(record)
     if not self.showWishlistOnly then return true end
+
     return addon:IsWishlisted(record.recordID)
 end
 
---------------------------------------------------------------------------------
--- Placed Filter
---------------------------------------------------------------------------------
-
 function Filters:SetPlacedOnly(enabled)
     self.showPlacedOnly = enabled
-
-    -- Save to SavedVariables
     PersistFilter("showPlacedOnly", enabled)
-
-    -- Fire event to trigger grid re-filter (post-search filter)
     addon:FireEvent("FILTER_CHANGED")
-
     addon:Debug("Placed-only filter set to: " .. tostring(enabled))
 end
 
 function Filters:PassesPlacedFilter(record)
     if not self.showPlacedOnly then return true end
+
     return record.numPlaced and record.numPlaced > 0
 end
 
---------------------------------------------------------------------------------
--- Promo Filter
---------------------------------------------------------------------------------
-
 function Filters:SetPromoOnly(enabled)
     self.showPromoOnly = enabled
-
     PersistFilter("showPromoOnly", enabled)
-
     addon:FireEvent("FILTER_CHANGED")
-
     addon:Debug("Promo-only filter set to: " .. tostring(enabled))
 end
 
 function Filters:PassesPromoFilter(record)
     if not self.showPromoOnly then return true end
+
     return record ~= nil and addon:IsPromoDecor(record.recordID)
 end
-
---------------------------------------------------------------------------------
--- Global Visibility Filters
---------------------------------------------------------------------------------
 
 function Filters:SetHideShopItems(enabled)
     local value = enabled == true
     if self.hideShopItems == value then return end
-
     self.hideShopItems = value
-
     PersistFilter("hideShopItems", value)
-
     addon:NotifyDecorVisibilityChanged(nil, "hide-shop-items")
     addon:Debug("Hide shop items filter set to: " .. tostring(value))
 end
 
---------------------------------------------------------------------------------
--- Vendor Currency Filter
---------------------------------------------------------------------------------
-
 function Filters:GetCurrencyLabel(currencyKey)
+
     if currencyKey == FILTER_CURRENCY_GOLD_KEY then
         return addon.L["CURRENCY_GOLD"]
     end
+
     return addon:GetLocalizedCurrencyName(currencyKey)
 end
 
 function Filters:GetCurrencyFilter()
+
     if type(self.currencyFilter) ~= "table" then
         self.currencyFilter = {}
     end
 
     if addon.db and addon.db.browser then
         addon.db.browser.filters = addon.db.browser.filters or {}
+
         if type(addon.db.browser.filters.currencyFilter) ~= "table" then
             addon.db.browser.filters.currencyFilter = self.currencyFilter
         end
@@ -239,17 +187,20 @@ function Filters:GetCurrencyFilter()
 end
 
 function Filters:GetActiveCurrencyFilterCount(skipEnsure)
+
     if not skipEnsure then
         self:EnsureCurrencyLookup()
     end
 
     local filters = self:GetCurrencyFilter()
     local count = 0
+
     for _, selected in pairs(filters) do
         if selected then
             count = count + 1
         end
     end
+
     return count
 end
 
@@ -259,13 +210,14 @@ end
 
 function Filters:IsCurrencyFilterSelected(currencyKey)
     local filters = self:GetCurrencyFilter()
+
     return currencyKey ~= nil and filters[currencyKey] == true
 end
 
 function Filters:SetCurrencyFilterEnabled(currencyKey, enabled, skipApply)
     if not currencyKey then return end
-
     local filters = self:GetCurrencyFilter()
+
     if enabled then
         filters[currencyKey] = true
     else
@@ -283,6 +235,7 @@ end
 
 function Filters:ClearCurrencyFilter(skipApply)
     wipe(self:GetCurrencyFilter())
+
     if not skipApply then
         addon:FireEvent("FILTER_CHANGED")
     end
@@ -291,9 +244,9 @@ end
 function Filters:PruneUnknownCurrencyFilters()
     local validKeys = self.currencyFilterKeySet
     if not self.currencyLookupBuilt or not validKeys then return false end
-
     local filters = self:GetCurrencyFilter()
     local changed = false
+
     for currencyKey in pairs(filters) do
         if not validKeys[currencyKey] then
             filters[currencyKey] = nil
@@ -304,6 +257,7 @@ function Filters:PruneUnknownCurrencyFilters()
     if changed and addon.db and addon.db.browser and addon.db.browser.filters then
         addon.db.browser.filters.currencyFilter = filters
     end
+
     return changed
 end
 
@@ -313,6 +267,7 @@ function Filters:EnsureCurrencyLookup()
     if not addon.vendorIndexBuilt and addon.BuildVendorIndex then
         addon:BuildVendorIndex()
     end
+
     if not addon.vendorIndexBuilt then
         return false
     end
@@ -328,6 +283,7 @@ function Filters:EnsureCurrencyLookup()
                     byDecorID[decorId] = byDecorID[decorId] or {}
                     local decorKeys = byDecorID[decorId]
                     addon:AddVendorDecorCurrencyKeys(vendorData, decorId, decorKeys)
+
                     for currencyKey in pairs(decorKeys) do
                         if not seenCurrencies[currencyKey] then
                             seenCurrencies[currencyKey] = true
@@ -344,26 +300,29 @@ function Filters:EnsureCurrencyLookup()
     end)
 
     local currencyKeySet = {}
+
     for _, currencyKey in ipairs(currencyKeys) do
         currencyKeySet[currencyKey] = true
     end
-    -- Ask for item-token names now so labels are cached before the menu first opens
-    addon:RequestItemCostKeyNames(currencyKeySet)
 
+    addon:RequestItemCostKeyNames(currencyKeySet)
     self.currencyFilterKeys = currencyKeys
     self.currencyFilterKeySet = currencyKeySet
     self.decorCurrencyKeys = byDecorID
     self.currencyLookupBuilt = true
     self:PruneUnknownCurrencyFilters()
+
     return true
 end
 
 function Filters:GetCurrencyFilterOptions()
+
     if not self:EnsureCurrencyLookup() then
         return {}
     end
 
     local options = {}
+
     for _, currencyKey in ipairs(self.currencyFilterKeys or {}) do
         table.insert(options, {
             key = currencyKey,
@@ -374,6 +333,7 @@ function Filters:GetCurrencyFilterOptions()
     table.sort(options, function(a, b)
         return strlower(a.label) < strlower(b.label)
     end)
+
     return options
 end
 
@@ -381,71 +341,74 @@ function Filters:PassesCurrencyFilter(record)
     if not self:EnsureCurrencyLookup() then return true end
     if not self:HasActiveCurrencyFilter(true) then return true end
     if not record or not record.recordID then return false end
-
     local currencies = self.decorCurrencyKeys and self.decorCurrencyKeys[record.recordID]
     if not currencies then return false end
-
     local selected = self:GetCurrencyFilter()
+
     for currencyKey in pairs(currencies) do
         if selected[currencyKey] == true then
             return true
         end
     end
+
     return false
 end
 
-
---------------------------------------------------------------------------------
--- Added Patch Filter
---------------------------------------------------------------------------------
-
 function Filters:GetAddedPatchFilter()
+
     if type(self.addedPatchFilter) ~= "table" then
         self.addedPatchFilter = {}
     end
+
     return self.addedPatchFilter
 end
 
 function Filters:GetAddedPatchFilterOptions()
     local options = {}
+
     for _, patch in ipairs(addon.DecorAddedPatchVersions or {}) do
         table.insert(options, patch)
     end
+
     return options
 end
 
 function Filters:HasActiveAddedPatchFilter()
+
     for _, selected in pairs(self:GetAddedPatchFilter()) do
         if selected == false then
             return true
         end
     end
+
     return false
 end
 
 function Filters:IsAddedPatchSelected(patch)
     if not patch then return false end
+
     return self:GetAddedPatchFilter()[patch] ~= false
 end
 
 function Filters:HasSelectedAddedPatch()
+
     for _, patch in ipairs(addon.DecorAddedPatchVersions or {}) do
         if self:IsAddedPatchSelected(patch) then
             return true
         end
     end
+
     return false
 end
 
--- Patchless decor is shown only after Uncheck All; ticking any patch hides it
 function Filters:IsNoAddedPatchSelected()
     return not self:HasSelectedAddedPatch()
 end
 
 function Filters:SetAddedPatchEnabled(patch, enabled, skipApply)
     if not patch then return end
-
     local filters = self:GetAddedPatchFilter()
+
     if enabled then
         filters[patch] = nil
     else
@@ -460,6 +423,7 @@ end
 function Filters:SetAllAddedPatchesEnabled(enabled, skipApply)
     local filters = self:GetAddedPatchFilter()
     wipe(filters)
+
     if not enabled then
         for _, patch in ipairs(addon.DecorAddedPatchVersions or {}) do
             filters[patch] = false
@@ -474,58 +438,57 @@ end
 function Filters:PassesAddedPatchFilter(record)
     if not self:HasActiveAddedPatchFilter() then return true end
     if not record then return false end
+
     if not record.addedPatch or record.addedPatch == "" then
         return self:IsNoAddedPatchSelected()
     end
+
     return self:IsAddedPatchSelected(record.addedPatch) == true
 end
 
--- Returns true if id exists in a numerically-indexed list
 local function ContainsID(list, id)
+
     for _, v in ipairs(list) do
         if v == id then return true end
     end
+
     return false
 end
 
--- Filter a list of record IDs to only include those passing searcher-level filters
--- Used to filter client-side text search results that bypass the native searcher
 function Filters:FilterBySearcherRules(recordIDs)
     local filtered = {}
+
     for _, id in ipairs(recordIDs) do
         local record = addon:GetRecord(id)
+
         if record and self:PassesSearcherFilters(record) then
             table.insert(filtered, id)
         end
     end
+
     return filtered
 end
 
--- Check if a record passes the current searcher-level filters
 function Filters:PassesSearcherFilters(record)
     if not record then return false end
-
-    -- Collection filter: record must match at least one enabled state
-    -- (both enabled = show all, neither enabled = show nothing)
     local matchesCollection = (self.showCollected and record.isCollected)
                            or (self.showUncollected and not record.isCollected)
     if not matchesCollection then return false end
-
     local searcher = addon.catalogSearcher
+
     if searcher then
-        -- Category/subcategory filter: read from the searcher (authoritative state).
-        -- UI state (focusedCategoryID/selectedCategoryID) can diverge — the direct-
-        -- selection path writes the searcher directly without populating focusedCategoryID.
         local filteredCat = searcher.GetFilteredCategoryID and searcher:GetFilteredCategoryID()
+
         if filteredCat and record.categoryIDs and not ContainsID(record.categoryIDs, filteredCat) then
             return false
         end
+
         local filteredSub = searcher.GetFilteredSubcategoryID and searcher:GetFilteredSubcategoryID()
+
         if filteredSub and record.subcategoryIDs and not ContainsID(record.subcategoryIDs, filteredSub) then
             return false
         end
 
-        -- Indoor/outdoor and dyeable filters (from searcher state)
         local isIndoorOnly = record.isIndoors and not record.isOutdoors
         local isOutdoorOnly = record.isOutdoors and not record.isIndoors
         if not searcher:IsAllowedIndoorsActive() and isIndoorOnly then return false end
@@ -536,16 +499,12 @@ function Filters:PassesSearcherFilters(record)
     return true
 end
 
--- Check if advanced filters are at default (for client-side search safety)
 function Filters:AreAdvancedFiltersAtDefault(ignoreAddedPatchFilter)
     local searcher = addon.catalogSearcher
     if not searcher then return true end
-
-    -- First Acquisition must be disabled (default is false)
     if searcher:IsFirstAcquisitionBonusOnlyActive() then return false end
     if not ignoreAddedPatchFilter and self:HasActiveAddedPatchFilter() then return false end
 
-    -- All tag filters must be enabled (default is true)
     if addon.FilterBar and addon.FilterBar.tagGroups then
         for _, group in ipairs(addon.FilterBar.tagGroups) do
             for _, tag in pairs(group.tags) do
@@ -559,14 +518,8 @@ function Filters:AreAdvancedFiltersAtDefault(ignoreAddedPatchFilter)
     return true
 end
 
---------------------------------------------------------------------------------
--- Filter State Persistence
---------------------------------------------------------------------------------
-
--- Save complete filter state to SavedVariables
 function Filters:SaveState()
     if not addon.db or not addon.db.browser or not addon.db.browser.filters then return end
-
     local db = addon.db.browser.filters
     db.showCollected = self.showCollected
     db.showUncollected = self.showUncollected
@@ -576,21 +529,21 @@ function Filters:SaveState()
     db.showPromoOnly = self.showPromoOnly
     db.hideShopItems = self.hideShopItems
     db.currencyFilter = self:GetCurrencyFilter()
-
-    -- Save searcher-based filters
     local searcher = addon.catalogSearcher
+
     if searcher then
         db.indoors = searcher:IsAllowedIndoorsActive()
         db.outdoors = searcher:IsAllowedOutdoorsActive()
         db.dyeable = searcher:IsCustomizableOnlyActive()
         db.firstAcquisition = searcher:IsFirstAcquisitionBonusOnlyActive()
 
-        -- Save tag filter states (sparse: only disabled tags, default is enabled)
         if addon.FilterBar and addon.FilterBar.tagGroups then
             db.tagFilters = {}
+
             for _, group in ipairs(addon.FilterBar.tagGroups) do
                 for _, tag in pairs(group.tags) do
                     local state = searcher:GetFilterTagStatus(group.groupID, tag.tagID)
+
                     if state == false then
                         db.tagFilters[group.groupID] = db.tagFilters[group.groupID] or {}
                         db.tagFilters[group.groupID][tag.tagID] = false
@@ -603,58 +556,43 @@ function Filters:SaveState()
     addon:Debug("Filter state saved")
 end
 
--- Restore filter state from SavedVariables (called after searcher ready)
 function Filters:RestoreState()
     if not addon.db or not addon.db.browser or not addon.db.browser.filters then return end
-
     local db = addon.db.browser.filters
     local searcher = addon.catalogSearcher
     local restoredHideShopItems = db.hideShopItems == true
 
-    -- Ensure FilterBar is initialized before tag restore (Filters loads before FilterBar in TOC)
     if addon.FilterBar then
         addon.FilterBar:Initialize()
     end
 
     addon:WithSearcherBatchUpdate("RestoreState", function()
-        -- Restore collection filters (can be combined)
+
         if db.showCollected ~= nil then
             self.showCollected = db.showCollected
         end
+
         if db.showUncollected ~= nil then
             self.showUncollected = db.showUncollected
         end
 
-        -- Apply collection filter to searcher
         if searcher then
             searcher:SetCollected(self.showCollected)
             searcher:SetUncollected(self.showUncollected)
         end
 
-        -- Restore trackable state
         self:SetTrackableState(db.trackableState or "all")
-
-        -- Restore wishlist-only filter
         self.showWishlistOnly = db.showWishlistOnly or false
-
-        -- Restore placed-only filter
         self.showPlacedOnly = db.showPlacedOnly or false
-
-        -- Restore promo-only filter
         self.showPromoOnly = db.showPromoOnly or false
-
-        -- Restore global shop visibility filter
         self.hideShopItems = restoredHideShopItems
-
-        -- Restore vendor currency filter
         self.currencyFilter = type(db.currencyFilter) == "table" and db.currencyFilter or {}
         db.addedPatchFilter = nil
         self.addedPatchFilter = {}
 
-        -- Restore searcher-based filters
         if searcher then
-            -- Restore sort type (only native sorts go to catalogSearcher)
             local sortType = addon.db.browser.sortType or 0
+
             if sortType < addon.CONSTANTS.CUSTOM_SORT_THRESHOLD then
                 searcher:SetSortType(sortType)
             end
@@ -664,14 +602,14 @@ function Filters:RestoreState()
             searcher:SetCustomizableOnly(db.dyeable or false)
             searcher:SetFirstAcquisitionBonusOnly(db.firstAcquisition or false)
 
-            -- Restore tag filters
             if db.tagFilters and addon.FilterBar and addon.FilterBar.tagGroups then
                 for _, group in ipairs(addon.FilterBar.tagGroups) do
                     local savedGroup = db.tagFilters[group.groupID]
+
                     if savedGroup then
                         for _, tag in pairs(group.tags) do
                             local savedState = savedGroup[tag.tagID]
-                            -- Only set if we have a saved state; default is true (enabled)
+
                             if savedState ~= nil then
                                 searcher:SetFilterTagStatus(group.groupID, tag.tagID, savedState)
                             end
@@ -682,9 +620,6 @@ function Filters:RestoreState()
         end
     end)
 
-    -- Earlier DATA_LOADED listeners (for example LDB) can compute visible-count
-    -- caches before Filters restores this global filter. Refresh once after
-    -- restore so persisted Hide Shop Items is reflected immediately on login.
     if restoredHideShopItems then
         addon:NotifyDecorVisibilityChanged(nil, "restore-hide-shop-items")
     end
@@ -692,36 +627,29 @@ function Filters:RestoreState()
     addon:Debug("Filter state restored")
 end
 
---------------------------------------------------------------------------------
--- Common Operations
---------------------------------------------------------------------------------
-
--- Reset all filters to defaults
 function Filters:ResetAllFilters(options)
     options = options or {}
     addon:WithSearcherBatchUpdate("ResetAllFilters", function()
-        -- Clear search box
+
         if addon.SearchBox then
             addon.SearchBox:Clear()
+
             if addon.catalogSearcher then
                 addon.catalogSearcher:SetSearchText(nil)
             end
         end
 
-        -- Placed-only exists outside FilterBar, so ResetAllFilters owns it.
         self:SetPlacedOnly(false)
 
-        -- Reset category/subcategory filters
         if addon.Categories then
             addon.Categories:ClearFocusOnly()
         end
+
         if addon.catalogSearcher then
             addon.catalogSearcher:SetFilteredCategoryID(nil)
             addon.catalogSearcher:SetFilteredSubcategoryID(nil)
         end
 
-        -- Reset FilterBar-owned filters and tags when available. Keep the full
-        -- fallback so early/manual callers do not lose the shared filter reset.
         if addon.FilterBar and addon.catalogSearcher then
             addon.FilterBar:ResetToDefault(options)
         else
@@ -729,9 +657,11 @@ function Filters:ResetAllFilters(options)
             self:SetTrackableState("all")
             self:SetWishlistOnly(false)
             self:SetPromoOnly(false)
+
             if not options.preserveGlobalVisibility then
                 self:SetHideShopItems(false)
             end
+
             self:ClearCurrencyFilter(true)
             self:SetAllAddedPatchesEnabled(true, true)
 
@@ -744,12 +674,8 @@ function Filters:ResetAllFilters(options)
         end
     end)
 
-    -- Save the reset state
     self:SaveState()
 
-    -- SaveState reads the searcher-based filters from the searcher, which is nil until
-    -- the catalog load finishes. Reset their saved values directly then, or
-    -- RestoreState would re-apply the old ones on DATA_LOADED.
     if not addon.catalogSearcher and addon.db and addon.db.browser and addon.db.browser.filters then
         local db = addon.db.browser.filters
         db.indoors = true
@@ -762,9 +688,7 @@ function Filters:ResetAllFilters(options)
     addon:Debug("All filters reset to defaults")
 end
 
--- Apply saved filters after data loads
 addon:RegisterInternalEvent("DATA_LOADED", function()
     Filters:Initialize()
-    -- Restore full filter state (includes collection filter)
     Filters:RestoreState()
 end)

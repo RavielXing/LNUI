@@ -1,5 +1,4 @@
 local W, F, L, P = unpack(select(2, ...))
-
 local RMTMessageKeywords = {
 	["10M"] = true,
 	["10层"] = true,
@@ -131,7 +130,6 @@ local RMTMessageKeywords = {
 	["收.+坐骑"] = true,
 	["卖.+虎"] = true,
 }
-
 P.rules.blackList["__rmt_padaren_dk"] = {
 	enabled = true,
 	name = L["RMT Character"],
@@ -224,7 +222,6 @@ P.rules.blackList["__rmt_padaren_dk"] = {
 		keywords = {},
 	},
 }
-
 P.rules.blackList["__rmt_dnd"] = {
 	enabled = true,
 	name = L["DND Character"],
@@ -315,7 +312,6 @@ P.rules.blackList["__rmt_dnd"] = {
 		keywords = {},
 	},
 }
-
 P.rules.blackList["__rmt_cn_1"] = {
 	enabled = W.isChineseClient,
 	name = L["RMT Name"],
@@ -436,7 +432,6 @@ P.rules.blackList["__rmt_cn_1"] = {
 		keywords = {},
 	},
 }
-
 P.rules.blackList["__rmt_cn_2"] = {
 	enabled = W.isChineseClient,
 	name = L["RMT Message"] .. " 1",
@@ -529,7 +524,6 @@ P.rules.blackList["__rmt_cn_2"] = {
 		keywords = RMTMessageKeywords,
 	},
 }
-
 P.rules.blackList["__rmt_cn_3"] = {
 	enabled = W.isChineseClient,
 	name = L["RMT Message"] .. " 2",
@@ -624,7 +618,6 @@ P.rules.blackList["__rmt_cn_3"] = {
 		keywords = RMTMessageKeywords,
 	},
 }
-
 P.rules.blackList["__main_city_1"] = {
 	enabled = W.isChineseClient,
 	name = L["Delayed Message"],
@@ -726,7 +719,6 @@ P.rules.blackList["__main_city_1"] = {
 		},
 	},
 }
-
 P.rules.blackList["__main_city_2"] = {
 	enabled = W.isChineseClient,
 	name = L["Unknown Message"],
@@ -817,7 +809,6 @@ P.rules.blackList["__main_city_2"] = {
 		keywords = {},
 	},
 }
-
 P.rules.blackList["__netease"] = {
 	enabled = true,
 	name = L["NetEase Message"],
@@ -916,7 +907,6 @@ P.rules.blackList["__netease"] = {
 		},
 	},
 }
-
 P.rules.blackList["__addon_1"] = {
 	enabled = true,
 	name = L["Addon Message"],
@@ -1017,7 +1007,6 @@ P.rules.blackList["__addon_1"] = {
 		},
 	},
 }
-
 P.rules.blackList["__addon_2"] = {
 	enabled = false,
 	name = L["Addon Announcement"],
@@ -1114,7 +1103,6 @@ P.rules.blackList["__addon_2"] = {
 		},
 	},
 }
-
 P.rules.blackList["__craft"] = {
 	enabled = false,
 	name = L["Craft Advertisement"],

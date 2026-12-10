@@ -1,8 +1,6 @@
-
 local MINOR = 202611291104
 local MountsRarity = LibStub:NewLibrary("MountsRarity-2.0", MINOR)
 if not MountsRarity then return end
-
 local data = {}
 local lastUpdated
 
@@ -1597,6 +1595,7 @@ if WOW_PROJECT_MAINLINE and WOW_PROJECT_ID == WOW_PROJECT_MAINLINE then
     [3144] = 12.18,
   }
 end
+
 if WOW_PROJECT_CAMELOT and WOW_PROJECT_ID == WOW_PROJECT_CAMELOT then
   lastUpdated = 1795950265
   data = {

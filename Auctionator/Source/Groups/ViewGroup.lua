@@ -6,7 +6,6 @@ function AuctionatorGroupsViewGroupMixin:Reset()
   self.collapsed = false
   self.buttons = {}
   self.iconSize = Auctionator.Config.Get(Auctionator.Config.Options.SELLING_ICON_SIZE)
-  -- Use first fixed parent's size to determine how many icons per row
   self.rowWidth = math.floor(self:GetParent():GetParent():GetWidth() / self.iconSize)
   self.GroupTitle:SetPoint("TOPLEFT", self.insetLeft, 0)
 end
@@ -30,6 +29,7 @@ function AuctionatorGroupsViewGroupMixin:AnyButtons()
 end
 
 function AuctionatorGroupsViewGroupMixin:ToggleOpen(doNotNotify)
+
   if not self.collapsable then
     return
   end
@@ -41,13 +41,13 @@ function AuctionatorGroupsViewGroupMixin:ToggleOpen(doNotNotify)
   end
 
   if not doNotNotify then
-    -- Need to update heights
     Auctionator.Groups.CallbackRegistry:TriggerEvent("ViewGroupToggled")
   end
 end
 
 function AuctionatorGroupsViewGroupMixin:UpdateHeight()
   local newHeight
+
   if self.collapsed then
     newHeight = self.groupTitleHeight
   else
@@ -57,13 +57,16 @@ function AuctionatorGroupsViewGroupMixin:UpdateHeight()
       newHeight = (self.row + 1) * self.iconSize + self.groupTitleHeight
     end
   end
+
   self:SetHeight(newHeight + self.paddingBottom)
 end
 
 function AuctionatorGroupsViewGroupMixin:SetName(name, isCustom)
+
   if self.GroupTitle then
     self.GroupTitle:SetText(_G["AUCTIONATOR_L_" .. name] or name)
   end
+
   self.name = name
   self.isCustom = isCustom
 end

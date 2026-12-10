@@ -1,8 +1,8 @@
----@class addonTableCoolinator
 local addonTable = select(2, ...)
 
 local function GetColor(rgb, a)
   local color = CreateColorFromRGBHexString(rgb)
+
   return {r = color.r, g = color.g, b = color.b, a = a}
 end
 
@@ -42,6 +42,9 @@ local function GetPrimaryClassResource(resource, fgColor, bgColor, t1, t2, t3)
       {limit = 0.7, color = t1 or fgColor},
       {limit = 0.9, color = t2 or fgColor},
       {limit = 1, color = t3 or fgColor},
+      {limit = 1, color = GetColor("FFFFFF")},
+      {limit = 1, color = GetColor("FFFFFF")},
+      {limit = 1, color = GetColor("FFFFFF")},
     },
     costOverlay = {
       color = {r = 0.2, g = 0.2, b = 0.2, a = 0.6},
@@ -67,6 +70,7 @@ local function GetPrimaryClassResource(resource, fgColor, bgColor, t1, t2, t3)
     texts = valueBarTexts,
   }
 end
+
 local iconTexts = {
   keybinding = {
     anchor = {"TOPRIGHT", 18, 18},
@@ -84,7 +88,7 @@ local iconTexts = {
   },
   cooldown = {
     anchor = {},
-    scale = 1.40,
+    scale = 1.4,
     color = GetColor("FFFFFF"),
     visible = true,
     showFractions = false,
@@ -123,14 +127,12 @@ local castBarTexts = {
     visible = true,
     showFractions = false,
     widthLimit = 0.4,
-    display = {"elapsed", "total"}, -- elapsed/remaining and total, with total being optional
+    display = {"elapsed", "total"}, 
   }
 }
-
 local actionBarTexts = CopyTable(iconTexts)
 actionBarTexts.cooldown.visible = false
 actionBarTexts.keybinding.visible = false
-
 local spellBarTexts = {
   name = {
     anchor = {"LEFT", 8, 0},
@@ -146,13 +148,11 @@ local spellBarTexts = {
     visible = true,
     showFractions = false,
     widthLimit = 0.4,
-    display = {"remaining"}, -- elapsed/remaining and total, with total being optional
+    display = {"remaining"}, 
   }
 }
-
 local spellBarTextsFractions = CopyTable(spellBarTexts)
 spellBarTextsFractions.duration.showFractions = true
-
 local auraStacksTexts = {
   applications = {
     anchor = {"CENTER", 0, 0},
@@ -161,15 +161,15 @@ local auraStacksTexts = {
     visible = true,
     showFractions = false,
     widthLimit = 0.4,
-    display = {"remaining"}, -- elapsed/remaining and total, with total being optional
+    display = {"remaining"}, 
   }
 }
-
 local Group = {
   kind = "group",
   layout = "horizontal",
   padding = 0.2,
   alpha = 1,
+  fadeAlpha = 0.5,
   scale = 1,
   alignment = "CENTER",
   entries = {},
@@ -200,11 +200,14 @@ local function GetClassPipGroup(resource, limit, ready, fill, empty)
     },
   }
   local group = CopyTable(Group)
+
   if limit > 9 then
     pip.width = 0.19
     group.padding = 0
   end
+
   group.locked = true
+
   for i = 1, limit do
     table.insert(group.entries, CopyTable(pip))
     group.entries[#group.entries].index = #group.entries
@@ -216,6 +219,7 @@ end
 
 local function GetRunePipGroup(resource, limit, ready, fill, readyFill, empty)
   local group = GetClassPipGroup(resource, limit, ready, fill, empty)
+
   for _, entry in ipairs(group.entries) do
     entry.foreground.readyColor = readyFill
   end
@@ -225,6 +229,7 @@ end
 
 local function GetComboPipGroup(resource, limit, ready, fill, chargedFill, chargedBorder, empty)
   local group = GetClassPipGroup(resource, limit, ready, fill, empty)
+
   for _, entry in ipairs(group.entries) do
     entry.foreground.chargedColor = chargedFill
     entry.border.chargedColor = chargedBorder
@@ -258,6 +263,7 @@ local function GetChargeGroup(fill, empty)
   }
   local group = CopyTable(Group)
   group.locked = true
+
   for i = 1, 6 do
     table.insert(group.entries, CopyTable(pip))
     group.entries[#group.entries].index = #group.entries
@@ -292,6 +298,7 @@ local function GetAuraStackGroup(fill, empty)
   }
   local group = CopyTable(Group)
   group.locked = true
+
   for i = 1, 6 do
     table.insert(group.entries, CopyTable(pip))
     group.entries[#group.entries].index = #group.entries
@@ -535,7 +542,7 @@ addonTable.Designer.Defaults = {
     ["stagger"] = {
       kind = "bar",
       resource = {kind = "class", resource = "stagger", options = {multiplier = 1.5}},
-      width = 2, --0, -- widest of the entries just above or just below in the layout
+      width = 2,
       height = 0.65,
       scale = 1.5,
       alpha = 1,
@@ -594,13 +601,14 @@ addonTable.Designer.Defaults = {
       color = {r = 1, g = 1, b = 1},
     },
     texts = castBarTexts,
+    showDelayedFlash = true,
     colors = {
       casting = GetColor("fcf400"),
       channeling = GetColor("3EC637"),
       interrupted = GetColor("FC36E0"),
+      delayed = GetColor("a80f12"),
       uninterruptable = GetColor("83C0C3"),
       complete = GetColor("a3ff7b"),
-
       empoweredStage1 = GetColor("313131"),
       empoweredStage2 = GetColor("9a3536"),
       empoweredStage3 = GetColor("9a5628"),

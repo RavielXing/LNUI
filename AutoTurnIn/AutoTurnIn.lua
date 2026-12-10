@@ -2,16 +2,18 @@ local addonName, ptable = ...
 local L, C = ptable.L, ptable.CONST
 local Q_DAILY, Q_EXCEPTDAILY = 2, 3
 local questNPCName = nil
-
 AutoTurnIn = LibStub("AceAddon-3.0"):NewAddon("AutoTurnIn", "AceEvent-3.0", "AceConsole-3.0")
 
 function AutoTurnIn:SecureCall(func, ...)
+
 	if type(func) ~= "function" then
 		return
 	end
+
 	if securecall then
 		return securecall(func, ...)
 	end
+
 	return func(...)
 end
 
@@ -20,12 +22,15 @@ local function IsSecretFlag(value)
 end
 
 function AutoTurnIn:IsAuraSecretPhase()
+
 	if C_Secrets and C_Secrets.ShouldAurasBeSecret then
 		local ok, shouldBeSecret = pcall(C_Secrets.ShouldAurasBeSecret)
+
 		if ok and not IsSecretFlag(shouldBeSecret) then
 			return shouldBeSecret and true or false
 		end
 	end
+
 	return false
 end
 
@@ -36,7 +41,6 @@ end
 -- 暴雪 #882（WoWUIBugs）：Blizzard_MawBuffs 的 ShouldShowMawBuffs() 在 secret 光环期间
 -- 无保护地调用 GetAuraDataByIndex("player", 1, "MAW")，只要 ScenarioObjectiveTracker:LayoutContents()
 -- 的执行带任何插件污染就直接抛错，并让整条追踪器排版中断（任务进度卡住）。
-
 -- 本插件天生无法避免成为污染源：securecall 只保证“被调函数不把污染回传给调用方”，
 -- 从插件（tainted）里 securecall(AcceptQuest / GetQuestReward / ...) 时，暴雪任务 UI
 -- 仍然在污染上下文里执行，它顺手写到的追踪器几何/脏标记就会被标成 AutoTurnIn。
@@ -45,7 +49,6 @@ end
 -- 被污染的容器之后被地图 AreaPOI 工具提示复用时，就会在
 -- Blizzard_UIWidgetTemplateTextWithState.lua:35 对 secret 的 textHeight 做算术炸掉。
 -- 所以这里不再替换暴雪全局，只保留“自己在 secret 光环期间不碰追踪器”的约束。
-
 AutoTurnIn.ldb, AutoTurnIn.allowed = nil, nil
 AutoTurnIn.funcList = {[1] = function() return false end, [2]=IsAltKeyDown, [3]=IsControlKeyDown, [4]=IsShiftKeyDown}
 AutoTurnIn.autoEquipList={}
@@ -63,9 +66,9 @@ AutoTurnIn.defer = {
 	completeQuest = false,
 	getQuestRewardIndex = nil,
 }
-
 local db
 local defaults = CopyTable(ptable.defaults)
+
 local function makeWeaponToggle(index, _order)
 	return {
 		type = "toggle",
@@ -74,6 +77,7 @@ local function makeWeaponToggle(index, _order)
 		order = _order,
 	}
 end
+
 local function createToggle(_name, _arg, _order)
 	return {
 		type = "toggle",
@@ -82,6 +86,7 @@ local function createToggle(_name, _arg, _order)
 		order = _order,
 	}
 end
+
 local options = {
 	type = "group",
 	name = "AutoTurnIn",
@@ -98,6 +103,7 @@ local options = {
 				db.enabled = v
 				AutoTurnIn:SetEnabled(v)
 			end,
+
 			disabled = false,
 		},
 		debug = {
@@ -368,12 +374,10 @@ local options = {
 						wp2 = makeWeaponToggle(1, 31),
 						wp3 = makeWeaponToggle(4, 32),
 						wp4 = makeWeaponToggle(5, 33),
-
 						wp7 = makeWeaponToggle(7, 34),
 						wp6 = makeWeaponToggle(8, 35),
 						wp5 = makeWeaponToggle(6, 36),
 						wp8 = makeWeaponToggle(9, 37),
-
 						wp10 = makeWeaponToggle(10, 39),
 						wp11 = makeWeaponToggle(15, 40),
 						wp13 = createToggle(string.format("%s, %s, %s", C.weapon[2], C.weapon[3], C.weapon[18]), "weapon;Ranged", 42),
@@ -429,13 +433,11 @@ function AutoTurnIn:OnInitialize()
 	self.db.RegisterCallback(self, "OnProfileCopied", "OnProfileChanged")
 	self.db.RegisterCallback(self, "OnProfileReset", "OnProfileChanged")
 	db = self.db.profile
-
 	LibStub("AceConfigRegistry-3.0"):RegisterOptionsTable("AutoTurnIn", options)
 	_, self.optionCategory =  LibStub("AceConfigDialog-3.0"):AddToBlizOptions("AutoTurnIn", "AutoTurnIn")
 	options.args.profiles = LibStub("AceDBOptions-3.0"):GetOptionsTable(self.db)
 	self:RegisterChatCommand("au", "ShowOptions")
 	self:LibDataStructure()
-
 	self:CinematickHooks()
 	self:QuestLevelHooks()
 end
@@ -477,6 +479,7 @@ function AutoTurnIn:RegisterForEvents()
 	self:RegisterEvent("QUEST_COMPLETE")
 	self:RegisterEvent("QUEST_LOG_UPDATE")
 	self:RegisterEvent("QUEST_ACCEPTED")
+
 	if db.reviveBattlePet then
 		self:RegisterEvent("GOSSIP_CONFIRM")
 	end
@@ -485,47 +488,62 @@ function AutoTurnIn:RegisterForEvents()
 end
 
 function AutoTurnIn:RegisterGossipOptionClicker()
+
 	local function __getGossipId(index)
 		local option = C_GossipInfo.GetOptions()[index]
+
 		return option and option.gossipOptionID or -1
 	end
+
 	local gossipFunc1 = function()
 		AutoTurnIn:SecureCall(C_GossipInfo.SelectOption, __getGossipId(1))
 	end
+
 	local gossipFunc2 = function()
+
 		if (C_GossipInfo.GetNumOptions and C_GossipInfo.GetNumOptions() == 2) then
 			AutoTurnIn:SecureCall(C_GossipInfo.SelectOption, __getGossipId(1))
 		end
 	end
+
 	local gossipFunc3 = function()
 		local optionID = __getGossipId(1)
+
 		if (db.todarkmoon and optionID ~= -1 and GetRealZoneText() ~= L["Darkmoon Island"] and C_GossipInfo.GetNumAvailableQuests() == 0) then
 			AutoTurnIn:Print(L["Teleporting to "] .. L["Darkmoon Island"])
 			AutoTurnIn:SecureCall(C_GossipInfo.SelectOption, optionID, "", true)
 		end
 	end
+
 	local gossipFunc4 = function()
 		local optionID = __getGossipId(1)
+
 		if db.darkmoonteleport and optionID ~= -1 then
 			AutoTurnIn:Print(L["Teleporting to cannon"])
 			AutoTurnIn:SecureCall(C_GossipInfo.SelectOption, optionID, "", true)
 		end
 	end
+
 	local gossipFunc5 = function()
+
 		if db.dismisskyriansteward then
 			AutoTurnIn:Print(L["ivechosenfive"])
 			AutoTurnIn:SecureCall(C_GossipInfo.SelectOption, __getGossipId(5))
 		end
 	end
+
 	local gossipFunc6 = function()
+
 		if db.covenantswapgossipcompletion then
 			AutoTurnIn:SecureCall(C_GossipInfo.SelectOption, __getGossipId(1))
 			AutoTurnIn:SecureCall(C_GossipInfo.SelectOption, __getGossipId(1))
+
 			if StaticPopup1Button1 then
 				AutoTurnIn:SecureCall(StaticPopup1Button1.Click, StaticPopup1Button1)
 			end
 		end
 	end
+
 	AutoTurnIn.knownGossips = {
 		["171787"]=gossipFunc6,
 		["171795"]=gossipFunc6,
@@ -549,13 +567,16 @@ function AutoTurnIn:RegisterGossipOptionClicker()
 end
 
 function AutoTurnIn:QUEST_LOG_UPDATE()
+
 	if ( C_QuestLog.GetNumQuestLogEntries() > 0 ) then
 		for index=1, C_QuestLog.GetNumQuestLogEntries() do
 			local questInfo = C_QuestLog.GetInfo(index)
+
 			if (questInfo and not questInfo.isHeader and self:_isDaily(questInfo)) then
 				self.questCache[questInfo.title] = true
 			end
 		end
+
 		self:UnregisterEvent("QUEST_LOG_UPDATE")
 	end
 end
@@ -569,6 +590,7 @@ end
 
 function AutoTurnIn:isAppropriateQuest(questname, byCache)
     local daily
+
     if byCache then
         daily = (not not self.questCache[questname])
     else
@@ -581,6 +603,7 @@ function AutoTurnIn:isAppropriateQuest(questname, byCache)
 end
 
 function AutoTurnIn:_isAppropriate(daily)
+
     if daily then
         return (db.all ~= Q_EXCEPTDAILY)
     else
@@ -593,6 +616,7 @@ function AutoTurnIn:CacheAsDaily(questname)
 end
 
 function AutoTurnIn:IsIgnoredQuest(quest, questId)
+
 	local function startsWith(str,template)
 		return (string.len(str) >= string.len(template)) and (string.sub(str,1,string.len(template))==template)
 	end
@@ -610,10 +634,12 @@ end
 
 function AutoTurnIn:GetItemAmount(isCurrency, item)
 	local amount = isCurrency and C_CurrencyInfo.GetCurrencyInfo(item).quantity or GetItemCount(item, nil, true)
+
 	return amount and amount or 0
 end
 
 function AutoTurnIn:AllowedToHandle(forcecheck)
+
 	if ( InCombatLockdown() ) then
 		return false
 	end
@@ -622,16 +648,19 @@ function AutoTurnIn:AllowedToHandle(forcecheck)
 		local IsModifiedClick = not not self.funcList[db.togglekey]()
 		self.allowed = (not not db.enabled) ~= (IsModifiedClick)
 	end
+
 	return self.allowed and (not AutoTurnIn:IsIgnoredNPC())
 end
 
 function AutoTurnIn:QUEST_GREETING()
+
 	if (not self:AllowedToHandle(true)) then
 		return
 	end
 
 	for index=1, GetNumActiveQuests() do
 		local quest, isComplete = GetActiveTitle(index)
+
 		if isComplete and (self:isAppropriateQuest(quest, true)) then
 			self:SecureCall(SelectActiveQuest, index)
 		end
@@ -641,12 +670,10 @@ function AutoTurnIn:QUEST_GREETING()
         for index=1, GetNumAvailableQuests() do
             local isTrivial, isDaily, isRepeatable, isIgnored = GetAvailableQuestInfo(index)
 			if (isIgnored) then return end
-
             local triviaAndAllowedOrNotTrivia = (not isTrivial) or db.trivial
             local title = GetAvailableTitle(index)
             local quest = L.quests[title]
             local notBlackListed = not (quest and (quest.donotaccept or AutoTurnIn:IsIgnoredQuest(title, nil)))
-
 			if (type(isDaily) == "number" and isDaily ~= 0) then isDaily = true else isDaily = false end
 
             if isDaily then
@@ -667,11 +694,14 @@ function AutoTurnIn:QUEST_GREETING()
 end
 
 function AutoTurnIn:VarArgForActiveQuests(gossipInfos)
+
 	for _, questInfo in ipairs(gossipInfos) do
 		if (questInfo.isComplete) then
 			local questname = questInfo.title
+
 			if self:isAppropriateQuest(questname, true) then
 				local quest = L.quests[questname]
+
 				if quest and quest.amount then
 					if self:GetItemAmount(quest.currency, quest.item) >= quest.amount then
 						self:SecureCall(C_GossipInfo.SelectActiveQuest, questInfo.questID)
@@ -687,14 +717,17 @@ function AutoTurnIn:VarArgForActiveQuests(gossipInfos)
 end
 
 function AutoTurnIn:VarArgForAvailableQuests(gossipInfos)
+
 	for i,questInfo in ipairs(gossipInfos) do
 		local triviaAndAllowedOrNotTrivial = (not questInfo.isTrivial) or db.trivial
 		local quest = L.quests[questInfo.title]
 		local notBlackListed = not (quest and (quest.donotaccept or AutoTurnIn:IsIgnoredQuest(questInfo.title, questInfo.questID)))
 		local isDaily = self:_isDaily(questInfo)
+
 		if isDaily then
 			self:CacheAsDaily(questInfo.title)
 		end
+
 		if (triviaAndAllowedOrNotTrivial and notBlackListed and self:_isAppropriate(isDaily)) then
 			if quest and quest.amount then
 				if self:GetItemAmount(quest.currency, quest.item) >= quest.amount then
@@ -711,11 +744,12 @@ function AutoTurnIn:GetNPCGUID()
 	local a = UnitGUID("npc")
 	if issecretvalue and issecretvalue(a) then return nil end
 	if not a then return nil end
-
 	local success, guid = pcall(string.match, a, "^Creature%-%d+%-%d+%-%d+%-%d+%-(%d+)%-")
+
 	if success and guid then
 		return guid
 	end
+
 	return nil
 end
 
@@ -726,8 +760,10 @@ function AutoTurnIn:isDarkmoonAndAllowed(questCount)
 end
 
 function AutoTurnIn:GOSSIP_CONFIRM(event, _, message, cost)
+
 	if message == L["ReviveBattlePetA"] and cost == 1000 then
 		local dialog = StaticPopup_FindVisible("GOSSIP_CONFIRM")
+
 		if dialog then
 			self:SecureCall(StaticPopup_OnClick, dialog, 1)
 		end
@@ -736,20 +772,22 @@ end
 
 function AutoTurnIn:GOSSIP_SHOW()
 	self:DebugPrint("GOSSIP_SHOW")
+
 	if (not self:AllowedToHandle(true)) then
 		return
 	end
 
 	self.DarkmoonAllowToProceed = true
 	local questCount = C_GossipInfo.GetNumActiveQuests() > 0
-
 	self:VarArgForActiveQuests(C_GossipInfo.GetActiveQuests())
+
     if not db.completeonly then
 	    self:VarArgForAvailableQuests(C_GossipInfo.GetAvailableQuests())
 	end
 
 	if self:isDarkmoonAndAllowed(questCount) then
 		local options = C_GossipInfo.GetOptions()
+
 		for _, gossipInfo in ipairs(options) do
 			if gossipInfo.gossipOptionID and gossipInfo.name and gossipInfo.name:lower():find("|cff0008e8(", 1, true) then
 				return self:SecureCall(C_GossipInfo.SelectOption, gossipInfo.gossipOptionID)
@@ -761,10 +799,13 @@ function AutoTurnIn:GOSSIP_SHOW()
 end
 
 local trivialNoText = {}
+
 function AutoTurnIn:QUEST_DETAIL()
+
 	if (QuestIsDaily() or QuestIsWeekly()) then
 		self:CacheAsDaily(GetTitleText())
 	end
+
 	if QuestGetAutoAccept() then
 		self:SecureCall(CloseQuest)
 	else
@@ -773,23 +814,30 @@ function AutoTurnIn:QUEST_DETAIL()
 				self:SecureCall(QuestInfoDescriptionText.SetAlphaGradient, QuestInfoDescriptionText, 0, 5000)
 				self:SecureCall(QuestInfoDescriptionText.SetAlpha, QuestInfoDescriptionText, 1)
 				self:SecureCall(AcceptQuest)
+
 				return
 			end
 		end
+
 		if db.questlevel then
 			local qid = GetQuestID()
 			local level
+
 			if not IsSecretFlag(qid) then
 				level = C_QuestLog.GetQuestDifficultyLevel(qid)
 			end
+
 			if not IsSecretFlag(level) and type(level) == "number" and level > 0 then
 				local text = QuestInfoTitleHeader:GetText()
+
 				if text and not IsSecretFlag(text) then
 					local levelFormat = "[%d] %s"
 					local isTrivial = C_QuestLog.IsQuestTrivial(qid)
+
 					if not IsSecretFlag(isTrivial) and isTrivial then
 						text = TRIVIAL_QUEST_DISPLAY:format(text)
 					end
+
 					self:SecureCall(QuestInfoTitleHeader.SetText, QuestInfoTitleHeader, levelFormat:format(level, text))
 				else
 					if not trivialNoText[qid] then
@@ -803,6 +851,7 @@ function AutoTurnIn:QUEST_DETAIL()
 end
 
 function AutoTurnIn:QUEST_ACCEPTED(event, index)
+
 	if db.questshare and C_QuestLog.IsPushableQuest(index) and GetNumGroupMembers() >= 1 then
 		self:SecureCall(C_QuestLog.SetSelectedQuest, index)
 		self:SecureCall(QuestLogPushQuest)
@@ -810,6 +859,7 @@ function AutoTurnIn:QUEST_ACCEPTED(event, index)
 end
 
 function AutoTurnIn:QUEST_PROGRESS()
+
     if  (self:AllowedToHandle() and IsQuestCompletable() and (self:isAppropriateQuest() or self:IsWantedQuest(GetQuestID()))) then
 		self:SecureCall(CompleteQuest)
     end
@@ -818,11 +868,13 @@ end
 function AutoTurnIn:HandleGossip()
 	local guid = AutoTurnIn:GetNPCGUID()
 	local func = AutoTurnIn.knownGossips[guid]
+
 	if func then
 		func()
 	else
 		if db.reviveBattlePet then
 			local options = C_GossipInfo.GetOptions()
+
 			for _, gossipInfo in ipairs(options) do
 				if gossipInfo.name == L["ReviveBattlePetQ"] then
 					return AutoTurnIn:SecureCall(C_GossipInfo.SelectOption, gossipInfo.gossipOptionID)
@@ -839,9 +891,11 @@ end
 AutoTurnIn.delayFrame = CreateFrame('Frame')
 AutoTurnIn.delayFrame:Hide()
 AutoTurnIn.delayFrame:SetScript('OnUpdate', function()
+
 	if not next(AutoTurnIn.autoEquipList) then
 		AutoTurnIn:DebugPrint("AutoEquip has no registered items to equip")
 		AutoTurnIn.delayFrame:Hide()
+
 		return
 	end
 
@@ -856,8 +910,10 @@ AutoTurnIn.delayFrame:SetScript('OnUpdate', function()
 	for bag=0, NUM_BAG_SLOTS do
 		for slot=1, ContainerFrame_GetContainerNumSlots(bag), 1 do
 			local link = C_Container.GetContainerItemLink (bag, slot)
+
 			if ( link ) then
 				local name = C_Item.GetItemInfo(link)
+
 				if ( name and AutoTurnIn.autoEquipList[name] ) then
 					AutoTurnIn:Print(L["equipping reward"], link)
 					AutoTurnIn:SecureCall(C_Item.EquipItemByName, name, AutoTurnIn.autoEquipList[name])
@@ -869,15 +925,19 @@ AutoTurnIn.delayFrame:SetScript('OnUpdate', function()
 end)
 
 function AutoTurnIn:ItemLevel(itemLink)
+
 	if (not itemLink) then
 		return 0
 	end
+
 	local invQuality, invLevel = select(3, C_Item.GetItemInfo(itemLink))
+
 	return (invQuality == 7) and math.huge or invLevel
 end
 
 function AutoTurnIn:swapEquip(itemLink)
 	local name = C_Item.GetItemInfo(itemLink)
+
 	if (self.autoEquipList[name]) then
 		self.delayFrame.delay = time() + 2
 		self.delayFrame:Show()
@@ -885,6 +945,7 @@ function AutoTurnIn:swapEquip(itemLink)
 end
 
 function AutoTurnIn:TurnInQuest(rewardIndex)
+
 	if (db.showrewardtext) then
 		self:Print((UnitName("target") and UnitName("target") or '')..'\n', GetRewardText())
 	end
@@ -896,12 +957,12 @@ function AutoTurnIn:TurnInQuest(rewardIndex)
 	else
 		if db.autoequip then
 			local itemLink1 = GetQuestItemLink("choice", (GetNumQuestChoices() == 1) and 1 or rewardIndex)
-
 			local itemLink2 = GetNumQuestRewards() > 0 and GetQuestItemLink("reward", 1) or nil
 
 			if (not not itemLink1 and (not not itemLink2)) then
 				local lootLevel1, _, _, _, _, equipSlot1 = select(4, C_Item.GetItemInfo(itemLink1))
 				local lootLevel2, _, _, _, _, equipSlot2 = select(4, C_Item.GetItemInfo(itemLink2))
+
 				if (equipSlot1 == equipSlot2) then
 					if lootLevel1 > lootLevel2 then
 						itemLink2 = nil
@@ -910,8 +971,10 @@ function AutoTurnIn:TurnInQuest(rewardIndex)
 					end
 				end
 			end
+
 			if (not not itemLink1) then
 				local name = C_Item.GetItemInfo(itemLink1)
+
 				if (self.autoEquipList[name] or (not not self:isSuitableItem(itemLink1))) then
 					self:DebugPrint("register item for Auto-Equip", itemLink1)
 					self:swapEquip(itemLink1)
@@ -926,6 +989,7 @@ function AutoTurnIn:TurnInQuest(rewardIndex)
 
 	if (db.debug) then
 		local link = GetQuestItemLink("choice", rewardIndex)
+
 		if (link) then
 			self:DebugPrint("Looting item: ", link)
 		elseif (GetNumQuestChoices() == 0) then
@@ -938,14 +1002,17 @@ end
 
 function AutoTurnIn:LootMostExpensive()
 	local index, money = 0, 0;
-
 	self:DebugPrint("looting most expensive")
+
 	for i=1, GetNumQuestChoices() do
 		local link = GetQuestItemLink("choice", i)
+
 		if ( link == nil ) then
 			return
 		end
+
 		local m = select(11, C_Item.GetItemInfo(link))
+
 		if m > money then
 			money = m
 			index = i
@@ -959,10 +1026,13 @@ function AutoTurnIn:LootMostExpensive()
 end
 
 AutoTurnIn.found, AutoTurnIn.stattable = {}, {}
+
 function AutoTurnIn:CompleteQuestLootingNeeded()
 	wipe(self.found)
+
 	for i=1, GetNumQuestChoices() do
 		local checkResult = AutoTurnIn:isSuitableItem(GetQuestItemLink("choice", i))
+
 		if checkResult == nil then
 		elseif checkResult == false then
 			return true
@@ -972,11 +1042,13 @@ function AutoTurnIn:CompleteQuestLootingNeeded()
 	end
 
 	local foundCount = #self.found
+
 	if foundCount > 1 then
 		table.sort(self.found, function(a,b) return a.points > b.points end)
 
 		if (self.found[1].points == self.found[2].points) then
 			self:Print(L["multiplefound"])
+
 			for _, reward in pairs(self.found) do
 				if reward.points ~= self.found[1].points then break end
 				self:Print(GetQuestItemLink("choice", reward.index))
@@ -994,65 +1066,84 @@ function AutoTurnIn:CompleteQuestLootingNeeded()
 end
 
 function AutoTurnIn:isSuitableItem(link)
+
 	if ( link == nil ) then
 		self:Print(L["rewardlag"])
+
 		return false
 	end
 
 	local name, _, _, _, _, class, subclass, _, invType = C_Item.GetItemInfo(link)
 	local lootLevel = C_Item.GetDetailedItemLevelInfo(link)
+
 	if (invType == "") then
 		return nil
 	end
 
 	if  ( 'INVTYPE_TRINKET' == invType )then
 		self:Print(L["stopitemfound"]:format(_G[invType]))
+
 		return false
 	end
 
 	local SettingsExists = (class == C.WEAPONLABEL and next(db.weapon) or next(db.armor)) or next(db.stat)
+
 	if (not SettingsExists) then
 		self:Print(L["norewardsettings"])
+
 		return nil
 	end
 
 	local points, lvl = self:itemPoints(link)
+
 	if (points > 0) then
 		local slot = C.SLOTS[invType]
+
 		if (slot) then
 			local firstSlot = GetInventorySlotInfo(slot[1])
 			local invLink = GetInventoryItemLink("player", firstSlot)
+
 			if invLink == nil then
 				if slot[1] == "SecondaryHandSlot" then
 					local mainHandLink = GetInventoryItemLink("player", GetInventorySlotInfo("MainHandSlot"))
 					local mainHandType = select(9, C_Item.GetItemInfo(mainHandLink))
+
 					if mainHandType == "INVTYPE_2HWEAPON" then
 						self:DebugPrint(link, "can not be equipped over", mainHandLink)
+
 						return nil
 					end
 				end
+
 				self:DebugPrint(link, "can be equipped to empty slot")
+
 				if db.autoequip then
 					self.autoEquipList[name] = firstSlot
 				end
+
 				return points
 			end
 
 			local eqLevel = self:ItemLevel(invLink)
 			local invPoints = self:itemPoints(invLink)
 			local equipInvType = select(9, C_Item.GetItemInfo(invLink))
+
 			if (invType == equipInvType and #slot > 1) then
 				local secondSlot = GetInventorySlotInfo(slot[2])
 				invLink = GetInventoryItemLink("player", secondSlot)
+
 				if invLink == nil then
 					self:DebugPrint(link, "can be equipped to empty slot")
+
 					if db.autoequip then
 						self.autoEquipList[name] = secondSlot
 					end
+
 					return points
 				else
 					local eq2Level = self:ItemLevel(invLink)
 					local inv2Points = self:itemPoints(invLink)
+
 					if inv2Points < invPoints then
 						firstSlot = secondSlot
 						eqLevel = eq2Level
@@ -1062,30 +1153,37 @@ function AutoTurnIn:isSuitableItem(link)
 			end
 
 			self:DebugPrint( link, "level points:", lootLevel, invLink, "level points:", eqLevel)
+
 			if (points >= invPoints and lootLevel >= eqLevel) then
 				self:DebugPrint("New", link, "is better then ", invLink, ". Equipping!")
+
 				if db.autoequip then
 					self.autoEquipList[name] = firstSlot
 				end
+
 				return points
 			else
 				self:DebugPrint("New", link, "is worse than ", invLink, ". Skipping!")
+
 				return nil
 			end
 		end
 
 		return points
 	end
+
 	return nil
 end
 
 function AutoTurnIn:itemPoints(link)
 	local points = 0
+
 	if (link == nil) then
 		return points
 	end
 
 	local subclass, _, invType, _, _, classId, subclassId = select(7, C_Item.GetItemInfo(link))
+
 	if (invType == "") then
 		return points
 	end
@@ -1093,6 +1191,7 @@ function AutoTurnIn:itemPoints(link)
 	local info = {}
 	tinsert(info, "Item: " .. link)
 	local OkByType = false
+
 	if classId == Enum.ItemClass.Weapon then
 		OkByType = (not next(db.weapon)) or (db.weapon[subclass] or (invType == INVTYPE_RANGED or invType == INVTYPE_RANGEDRIGHT))
 	else
@@ -1101,21 +1200,27 @@ function AutoTurnIn:itemPoints(link)
 			or ( classId == Enum.ItemClass.Armor and db.armorType == subclassId)
 			or db.armor[invType] or self:IsJewelryAndRequired(invType) )
 	end
+
 	tinsert(info, "Type: " .. subclass .. ((not not OkByType) and " => YES" or " => NO"))
+
 	if OkByType then
 		points = 1000
 		local OkByStat = not next(db.stat)
 		local OkBySecondary = not next(db.secondary)
+
 		if (not (OkByStat and OkBySecondary)) then
 			wipe(self.stattable)
+
 			for k, v in pairs(C_Item.GetItemStats(link)) do
 				self.stattable[k] = v
 			end
+
 			for stat, value in pairs(self.stattable) do
 				if (db.stat[stat]) then
 					points = points + (5 * value)
 					tinsert(info, "Stat: " .. _G[stat] .. " => YES")
 				end
+
 				if (db.secondary[stat]) then
 					points = points + value
 					tinsert(info, _G[stat])
@@ -1126,10 +1231,12 @@ function AutoTurnIn:itemPoints(link)
 
 	tinsert(info, "Points: " .. points)
 	self:DebugPrint(table.concat(info, ", "))
+
 	return points
 end
 
 function AutoTurnIn:QUEST_COMPLETE()
+
 	if not self:AllowedToHandle() then
 		return
 	end
@@ -1143,12 +1250,14 @@ function AutoTurnIn:QUEST_COMPLETE()
 			end
 
 			local itemID = getItemId(GetQuestItemLink("choice", 1))
-			if (not itemID) then
 
+			if (not itemID) then
 				return
 			end
+
 			if (itemID == "46114" or itemID == "45724") then
 				self:TurnInQuest(db.tournament)
+
 				return
 			end
 
@@ -1156,17 +1265,20 @@ function AutoTurnIn:QUEST_COMPLETE()
 				for i=1, numOptions do
 					local link = GetQuestItemLink("choice", i)
 					local itemID = getItemId(link)
-					if not itemID then
 
+					if not itemID then
 						return
 					end
 
 					if (db.artifactpowertoggle and C_Item.IsArtifactPowerItem(itemID)) then
 						self:Print(L["You chose not to complete quests with Artifact Powers among rewards"], link)
+
 						return
 					end
+
 					if (db.relictoggle and C_ItemSocketInfo.IsArtifactRelicItem(itemID)) then
 						self:Print(L["You chose not to complete quests with Artifact relics among rewards"], link)
+
 						return
 					end
 				end
@@ -1174,9 +1286,11 @@ function AutoTurnIn:QUEST_COMPLETE()
 
 			if (db.lootreward > 1) then
 				self.forceGreed = false
+
 				if (db.lootreward == 3) then
 					self.forceGreed = ( not self:CompleteQuestLootingNeeded() ) and db.greedifnothingfound
 				end
+
 				if (db.lootreward == 2 or self.forceGreed) then
 					self:LootMostExpensive()
 				end
@@ -1189,9 +1303,11 @@ end
 
 function AutoTurnIn:IsIgnoredNPC()
 	local guid = AutoTurnIn:GetNPCGUID()
+
 	return (db.IGNORED_NPC and db.IGNORED_NPC[guid])
 		or ptable.defaults.profile.IGNORED_NPC[guid]
 end
+
 function AutoTurnIn:IsDefaultIgnoredNPC()
 	return ptable.defaults.profile.IGNORED_NPC[AutoTurnIn:GetNPCGUID()]
 end
@@ -1210,25 +1326,31 @@ local function CreateHintTooltip()
 		if left then left:SetFontObject(GameFontHighlightSmall) end
 		if right then right:SetFontObject(GameFontHighlightSmall) end
 	end
+
 	tip:Hide()
+
 	return tip
 end
 
 hintTooltip = CreateHintTooltip()
 
 function AutoTurnIn:ShowHintTooltip(owner, text, anchor)
+
 	if not owner or not text then
 		return
 	end
+
 	if not hintTooltip then
 		hintTooltip = CreateHintTooltip()
 	end
+
 	hintTooltip:SetOwner(owner, (anchor == "BELOW") and "ANCHOR_BOTTOMRIGHT" or "ANCHOR_RIGHT")
 	hintTooltip:SetText(text)
 	hintTooltip:Show()
 end
 
 function AutoTurnIn:HideHintTooltip()
+
 	if hintTooltip then
 		hintTooltip:Hide()
 	end
@@ -1236,17 +1358,20 @@ end
 
 function AutoTurnIn:ShowIgnoreButton(frame)
 	local npcName = UnitName("target")
+
 	if npcName and issecretvalue and issecretvalue(npcName) then
 		npcName = nil
 	end
-	questNPCName = npcName--lnui
 
+	questNPCName = npcName--lnui
 	local GlobalFrame = nil
+
 	if (frame == "quest") then
 		GlobalFrame = QuestFrame
 	elseif (frame == "gossip") then
 		GlobalFrame = GossipFrame
 	end
+
 	if GlobalFrame == nil then
 		return
 	end
@@ -1271,28 +1396,35 @@ function AutoTurnIn:ShowIgnoreButton(frame)
 	IgnoreButton:SetPoint("TOPLEFT", GlobalFrame, "TOPLEFT", 55, -18)
 	-- 父框体已经不是 QuestFrame 了，层序要按 QUEST 框体自己的层级算，否则会被框体贴图压住
 	local frameStrata = GlobalFrame:GetFrameStrata()
+
 	if type(frameStrata) == "string" and not (issecretvalue and issecretvalue(frameStrata)) then
 		IgnoreButton:SetFrameStrata(frameStrata)
 	end
+
 	local frameLevel = GlobalFrame:GetFrameLevel()
+
 	if type(frameLevel) == "number" and not (issecretvalue and issecretvalue(frameLevel)) then
 		IgnoreButton:SetFrameLevel(frameLevel + 20)
 	end
+
 	IgnoreButton:SetChecked(not not AutoTurnIn:IsIgnoredNPC())
 	IgnoreButton:Show()
 	IgnoreButton:SetScript("OnClick", function(self)
 		local guid = AutoTurnIn:GetNPCGUID()
 		db.IGNORED_NPC[guid] = self:GetChecked() and questNPCName or nil
 	end)
+
 	if (AutoTurnIn:IsDefaultIgnoredNPC()) then
 		IgnoreButton:Disable()
 		IgnoreButton:EnableMouse(true)
 		IgnoreButton:SetScript("OnEnter", function(btn)
 			AutoTurnIn:ShowHintTooltip(btn, L["cantstopignore"])
 		end)
+
 		IgnoreButton:SetScript("OnLeave", function()
 			AutoTurnIn:HideHintTooltip()
 		end)
+
 		AutoTurnIn:ShowHintTooltip(IgnoreButton, L["cantstopignore"])
 	else
 		IgnoreButton:Enable()
@@ -1312,6 +1444,7 @@ end
 
 local function RefreshQuestFrameState()
 	local shown = QuestFrame:IsShown()
+
 	if IsSecretValue(shown) then
 		return
 	end
@@ -1322,6 +1455,7 @@ local function RefreshQuestFrameState()
 		AutoTurnIn.allowed = nil
 		AutoTurnIn:HideHintTooltip()
 		local button = AutoTurnIn.IgnoreButton["quest"]
+
 		if button then
 			button:Hide()
 		end
@@ -1330,6 +1464,7 @@ end
 
 local function RefreshGossipFrameState()
 	local shown = GossipFrame:IsShown()
+
 	if IsSecretValue(shown) then
 		return
 	end
@@ -1340,6 +1475,7 @@ local function RefreshGossipFrameState()
 		AutoTurnIn.allowed = nil
 		AutoTurnIn:HideHintTooltip()
 		local button = AutoTurnIn.IgnoreButton["gossip"]
+
 		if button then
 			button:Hide()
 		end
@@ -1355,20 +1491,24 @@ local questFrameShown, gossipFrameShown
 
 local function IsFrameShown(frame)
 	local shown = frame:IsShown()
+
 	if IsSecretValue(shown) then
 		return nil
 	end
+
 	return shown
 end
 
 local function WatchFrames()
 	local shown = IsFrameShown(QuestFrame)
+
 	if shown ~= nil and shown ~= questFrameShown then
 		questFrameShown = shown
 		RefreshQuestFrameState()
 	end
 
 	shown = IsFrameShown(GossipFrame)
+
 	if shown ~= nil and shown ~= gossipFrameShown then
 		gossipFrameShown = shown
 		RefreshGossipFrameState()
@@ -1385,12 +1525,15 @@ function AutoTurnIn:dump(o)
 end
 
 function AutoTurnIn:_dump(o)
+
    if type(o) == 'table' then
       local s = '{ '
+
       for k,v in pairs(o) do
          if type(k) ~= 'number' then k = '"'..k..'"' end
          s = s .. '['..k..'] = ' .. self:_dump(v) .. ','
       end
+
       return s .. '} '
    else
       return tostring(o)
@@ -1398,19 +1541,24 @@ function AutoTurnIn:_dump(o)
 end
 
 function AutoTurnIn:DebugPrint(...)
+
 	if (db.debug) then
 		local msg = ""
+
 		for i = 1, select("#", ...) do
 			local mbvalue = select(i, ...)
 			msg = (i > 1 and (msg .. " ") or msg) .. (mbvalue and mbvalue or "nil")
 		end
+
 		self:Print("|cfff23ff4", "DEBUG: ", msg, "|r")
 	end
 end
 
 function AutoTurnIn:LibDataStructure()
+
 	if not AutoTurnIn.ldb then
 		local LDB = LibStub:GetLibrary("LibDataBroker-1.1", true)
+
 		if LDB then
 			AutoTurnIn.ldb = LDB:NewDataObject("AutoTurnIn", {
 				type = "data source",
@@ -1418,12 +1566,14 @@ function AutoTurnIn:LibDataStructure()
 				text =  (AutoTurnIn.db.profile.enabled) and '|cff00ff00on|r' or '|cffff0000off|r',
 				label = addonName,
 				OnClick = function(clickedframe, button)
+
 					if (button == "LeftButton") then
 						AutoTurnIn:ShowOptions("")
 					else
 						AutoTurnIn:SetEnabled(not db.enabled)
 					end
 				end,
+
 				OnTooltipShow = function(tooltip)
 					-- 部分 LDB 显示条（泰坦面板一类）会把 GameTooltip 本体传进来，
 					-- 直接用污染态 AddLine 会把 GameTooltip 标成 AutoTurnIn，之后游戏
@@ -1439,9 +1589,9 @@ end
 
 function AutoTurnIn:ShowOptions(args)
 	if InCombatLockdown() then return end
-
 	local arg1 = AutoTurnIn:GetArgs(args, 1)
 	local arg2 = AutoTurnIn:GetArgs(args, 2)
+
 	if arg1 == nil or arg1 == "" then
 		LibStub("AceConfigDialog-3.0"):Open(self.optionCategory)
 	end
@@ -1463,5 +1613,4 @@ function AutoTurnIn:ShowOptions(args)
 			self:Print(L["Nothing to replay"])
 		end
 	end
-
 end

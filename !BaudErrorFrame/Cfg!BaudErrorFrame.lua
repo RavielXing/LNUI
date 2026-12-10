@@ -9,7 +9,6 @@ U1RegisterAddon("!BaudErrorFrame", {
     icon = [[Interface\Icons\INV_Inscription_Pigment_Bug04]],
     minimap = "LibDBIcon10_BaudErrorFrame",
     pics = 1,
-
     {
         var = "chatmessage",
         text = LOCALE_zhCN and "在聊天窗中显示错误" or "在聊天窗中顯示錯誤",
@@ -27,5 +26,4 @@ U1RegisterAddon("!BaudErrorFrame", {
             BaudErrorFrameConfig["PlaySound"] = v;
         end,
     },
-
 });

@@ -1,12 +1,9 @@
 local _, addon = ...
-
 local L = addon.L;
 local Round = addon.API.Round;
 local GetItemQualityColor = addon.API.GetItemQualityColor;
-
 local SharedTooltip = CreateFrame("Frame");
 addon.SharedTooltip = SharedTooltip;
-
 SharedTooltip:Hide();
 SharedTooltip:SetSize(16, 16);
 SharedTooltip:SetIgnoreParentScale(true);
@@ -15,19 +12,15 @@ SharedTooltip:SetFrameStrata("TOOLTIP");
 SharedTooltip:SetFixedFrameStrata(true);
 SharedTooltip:SetClampedToScreen(true);
 SharedTooltip:SetClampRectInsets(-4, 4, 4, -4);
-
 SharedTooltip.ShowFrame = SharedTooltip.Show;
 SharedTooltip.HideFrame = SharedTooltip.Hide;
-
 local LINE_TYPE_PRICE = Enum.TooltipDataLineType.SellPrice or 11;
-
 local FONT_LARGE = "GameTooltipHeaderText";
 local FONT_MEDIUM = "GameTooltipText";
 local FONT_SMALL = "GameTooltipTextSmall";
 local FONT_HEIGHT_MEDIUM = 12;
 local FONTSTRING_MIN_GAP = 24;
 local SELL_PRICE_TEXT = (SELL_PRICE or "Sell Price").."  ";
-
 do
 	local _;
 	_, FONT_HEIGHT_MEDIUM = _G[FONT_MEDIUM]:GetFont();
@@ -39,7 +32,6 @@ local SPACING_INTERNAL = 2;
 local TOOLTIP_PADDING = 8;
 local TOOLTIP_MAX_WIDTH = 320;
 local FONTSTRING_MAX_WIDTH = TOOLTIP_MAX_WIDTH - 2*TOOLTIP_PADDING;
-
 local C_TooltipInfo = C_TooltipInfo;
 local unpack = unpack;
 local pairs = pairs;
@@ -47,14 +39,17 @@ local floor = math.floor;
 
 local function EvaluateWidth(fontString, lastMax)
 	local width = fontString:GetWrappedWidth();
+
 	return ((width > lastMax) and width) or lastMax
 end
 
 function SharedTooltip:Init()
+
 	if not self.Background then
 		self.Background = addon.CreateNineSliceFrame(self, "Tooltip_Brown");
 		self.Background:CoverParent(0);
 	end
+
 	if not self.Content then
 		self.Content = CreateFrame("Frame", nil, self);
 		self.Content:SetPoint("TOPLEFT", self, "TOPLEFT", TOOLTIP_PADDING, -TOOLTIP_PADDING);
@@ -72,12 +67,12 @@ function SharedTooltip:Init()
 		self.HotkeyIcon:SetPoint("BOTTOMLEFT", self, "TOPLEFT", 0, 2);
 		self.HotkeyIcon:Hide();
 	end
+
 	self.Init = nil;
 end
 
 function SharedTooltip:ClearLines()
 	if self.numLines == 0 then return end;
-
 	self.numLines = 0;
 	self.numCols = 1;
 	self.numFontStrings = 0;
@@ -97,6 +92,7 @@ function SharedTooltip:ClearLines()
 end
 
 function SharedTooltip:SetOwner(owner, anchor, offsetX, offsetY)
+
 	if self.Init then
 		self:Init();
 	end
@@ -105,14 +101,15 @@ function SharedTooltip:SetOwner(owner, anchor, offsetX, offsetY)
 	anchor = anchor or "ANCHOR_BOTTOM";
 	offsetX = offsetX or 0;
 	offsetY = offsetY or 0;
-
 	self:ClearAllPoints();
 	self:SetPoint("BOTTOMLEFT", owner, "TOPRIGHT", offsetX, offsetY);
 end
 
 function SharedTooltip:SetLineFont(fontString, sizeIndex)
+
 	if fontString.sizeIndex ~= sizeIndex then
 		fontString.sizeIndex = sizeIndex;
+
 		if sizeIndex == 1 then
 			fontString:SetFontObject(FONT_LARGE);
 		elseif sizeIndex == 2 then
@@ -120,13 +117,16 @@ function SharedTooltip:SetLineFont(fontString, sizeIndex)
 		elseif sizeIndex == 3 then
 			fontString:SetFontObject(FONT_SMALL);
 		end
+
 		return true
 	end
 end
 
 function SharedTooltip:SetLineAlignment(fontString, alignIndex)
+
 	if fontString.alignIndex ~= alignIndex then
 		fontString.alignIndex = alignIndex;
+
 		if alignIndex == 1 then
 			fontString:SetJustifyH("LEFT");
 		elseif alignIndex == 2 then
@@ -134,6 +134,7 @@ function SharedTooltip:SetLineAlignment(fontString, alignIndex)
 		elseif alignIndex == 3 then
 			fontString:SetJustifyH("RIGHT");
 		end
+
 		return true
 	end
 end
@@ -161,18 +162,16 @@ function SharedTooltip:AddText(text, r, g, b, wrapText, offsetY, sizeIndex, alig
 	offsetY = offsetY or -SPACING_NEW_LINE;
 	sizeIndex = sizeIndex or 2;
 	alignIndex = alignIndex or 1;
-
 	local fs = self:AcquireFontString();
-
 	local fontChanged = self:SetLineFont(fs, sizeIndex);
+
 	if fontChanged then
 		self.fontChanged = true;
 	end
-	self:SetLineAlignment(fs, alignIndex);
 
+	self:SetLineAlignment(fs, alignIndex);
 	fs:ClearAllPoints();
 	fs:SetPoint("TOPLEFT", self.Content, "TOPLEFT", 0, 0);
-
 	fs:SetWidth(FONTSTRING_MAX_WIDTH);
 	fs:SetText(text);
 	fs:SetTextColor(r, g, b, 1);
@@ -187,6 +186,7 @@ function SharedTooltip:SetGridLine(row, col, text, r, g, b, sizeIndex, alignInde
 
 	if self.grid[row] and self.grid[row][col] then
 		self.grid[row][col]:SetText("(Occupied)")
+
 		return
 	end
 
@@ -196,6 +196,7 @@ function SharedTooltip:SetGridLine(row, col, text, r, g, b, sizeIndex, alignInde
 	if not self.grid[row] then
 		self.grid[row] = {};
 	end
+
 	self.grid[row][col] = fs;
 
 	if row > self.numLines then
@@ -210,37 +211,34 @@ function SharedTooltip:SetGridLine(row, col, text, r, g, b, sizeIndex, alignInde
 end
 
 function SharedTooltip:AddLeftLine(text, r, g, b, wrapText, offsetY, sizeIndex)
-
 	if not text then return end
 	local n = self.numLines + 1;
 	self.numLines = n;
-
 	local alignIndex = 1;
 	local fs = self:AddText(text, r, g, b, wrapText, offsetY, sizeIndex, alignIndex);
 
 	if not self.grid[n] then
 		self.grid[n] = {};
 	end
+
 	self.grid[n][1] = fs;
 end
 
 function SharedTooltip:AddCenterLine(text, r, g, b, wrapText, offsetY, sizeIndex)
-
 	if not text then return end
 	local n = self.numLines + 1;
 	self.numLines = n;
-
 	local alignIndex = 2;
 	local fs = self:AddText(text, r, g, b, wrapText, offsetY, sizeIndex, alignIndex);
 
 	if not self.grid[n] then
 		self.grid[n] = {};
 	end
+
 	self.grid[n][1] = fs;
 end
 
 function SharedTooltip:AddRightLine(text, r, g, b, wrapText, offsetY, sizeIndex)
-
 	if not text then return end
 	local alignIndex = 3;
 	local fs = self:AddText(text, r, g, b, wrapText, offsetY, sizeIndex, alignIndex);
@@ -249,8 +247,8 @@ function SharedTooltip:AddRightLine(text, r, g, b, wrapText, offsetY, sizeIndex)
 	if not self.grid[n] then
 		self.grid[n] = {};
 	end
-	self.grid[n][2] = fs;
 
+	self.grid[n][2] = fs;
 	self.numCols = 2;
 end
 
@@ -270,6 +268,7 @@ function SharedTooltip:ProcessInfo(info)
 	end
 
 	local tooltipData;
+
 	if info.getterArgs then
 		tooltipData = C_TooltipInfo[info.getterName](unpack(info.getterArgs));
 	else
@@ -278,7 +277,6 @@ function SharedTooltip:ProcessInfo(info)
 
 	self:ClearLines();
 	self:SetScript("OnUpdate", nil);
-
 	local success = self:ProcessTooltipData(tooltipData);
 
 	if success then
@@ -294,13 +292,11 @@ local OVERRIDE_COLORS = {
 };
 
 local function GenerateMoneyText(rawCopper)
-
 	local text;
 	local gold = floor(rawCopper / 10000);
 	local silver = floor((rawCopper - gold * 10000) / 100);
 	local copper = floor(rawCopper - gold * 10000 - silver * 100);
 	local iconOffsetX = 2;
-
 	local goldText, silverText, copperText;
 
 	if copper > 0 then
@@ -310,8 +306,10 @@ local function GenerateMoneyText(rawCopper)
 
 	if gold ~= 0 or silver ~= 0 then
 		silverText = string.format("%s|TInterface/AddOns/Plumber/Art/BackpackItemTracker/CoinSymbol:0:0:%s:-%s:128:32:32:64:0:32|t", silver, iconOffsetX, SPACING_INTERNAL);
+
 		if gold > 0 then
 			goldText = string.format("%s|TInterface/AddOns/Plumber/Art/BackpackItemTracker/CoinSymbol:0:0:%s:-%s:128:32:0:32:0:32|t", gold, iconOffsetX, SPACING_INTERNAL);
+
 			if text then
 				text = goldText.." "..silverText.." "..text;
 			elseif silver == 0 then
@@ -332,13 +330,13 @@ local function GenerateMoneyText(rawCopper)
 end
 
 function SharedTooltip:ProcessTooltipData(tooltipData)
+
 	if not (tooltipData and tooltipData.lines) then
 		return false
 	end
 
 	self.dataInstanceID = tooltipData.dataInstanceID;
 	self:RegisterEvent("TOOLTIP_DATA_UPDATE");
-
 	local leftText, leftColor, wrapText, rightText, leftOffset;
 	local r, g, b;
 
@@ -351,11 +349,11 @@ function SharedTooltip:ProcessTooltipData(tooltipData)
 
 		if leftText then
 			if leftText == " "then
-
 				self:AddBlankLine();
 			else
 				if i == 1 then
 					local hex = leftColor:GenerateHexColor();
+
 					if OVERRIDE_COLORS[hex] then
 						leftColor = GetItemQualityColor( OVERRIDE_COLORS[hex] );
 					end
@@ -366,9 +364,9 @@ function SharedTooltip:ProcessTooltipData(tooltipData)
 					self:AddLeftLine(leftText, r, g, b, wrapText, nil, (i == 1 and 1) or 2);
 				elseif lineData.price and lineData.price > 0 then
 					local cointText = GenerateMoneyText(lineData.price);
+
 					if cointText then
 						leftText = SELL_PRICE_TEXT .. cointText;
-
 						self:AddLeftLine(leftText, 1, 1, 1, false, nil, 2);
 					end
 				end
@@ -387,13 +385,14 @@ function SharedTooltip:Layout()
 	local grid = self.grid;
 	local fs;
 	local ref = self.Content;
-
 	local colMaxWidths, rowOffsetYs;
 	local numCols = self.numCols;
 	local useGridLayout = self.useGridLayout;
+
 	if useGridLayout then
 		colMaxWidths = {};
 		rowOffsetYs = {};
+
 		for i = 1, numCols do
 			colMaxWidths[i] = 0;
 		end
@@ -403,12 +402,14 @@ function SharedTooltip:Layout()
 		if grid[row] then
 			lineWidth = 0;
 			maxLineHeight = 0;
-			if grid[row].gap then
 
+			if grid[row].gap then
 				totalHeight = totalHeight + grid[row].gap;
 			end
+
 			for col = 1, numCols do
 				fs = grid[row][col];
+
 				if fs then
 					textWidth = fs:GetWrappedWidth();
 					textHeight = fs:GetHeight();
@@ -436,6 +437,7 @@ function SharedTooltip:Layout()
 			if row ~= 1 then
 				totalHeight = totalHeight + SPACING_NEW_LINE;
 			end
+
 			totalHeight = Round(totalHeight);
 
 			if useGridLayout then
@@ -443,8 +445,10 @@ function SharedTooltip:Layout()
 			else
 				for col = 1, numCols do
 					fs = grid[row][col];
+
 					if fs then
 						fs:ClearAllPoints();
+
 						if fs.alignIndex == 2 then
 							fs:SetPoint("TOP", ref, "TOP", 0, -totalHeight);
 						elseif fs.alignIndex == 3 then
@@ -463,14 +467,18 @@ function SharedTooltip:Layout()
 
 	if useGridLayout then
 		local offsetX, offsetY;
+
 		for row = 1, self.numLines do
 			offsetX = 0;
 			offsetY = rowOffsetYs[row];
+
 			for col = 1, numCols do
 				fs = grid[row][col];
 				textWidth = colMaxWidths[col] + 1;
+
 				if fs then
 					fs:ClearAllPoints();
+
 					if fs.alignIndex == 2 then
 						if fs.inGrid then
 							fs:SetPoint("TOPLEFT", ref, "TOPLEFT", offsetX, offsetY);
@@ -495,8 +503,10 @@ function SharedTooltip:Layout()
 		end
 
 		maxLineWidth = 0;
+
 		for col = 1, numCols do
 			maxLineWidth = maxLineWidth + colMaxWidths[col];
+
 			if col > 1 then
 				maxLineWidth = maxLineWidth + FONTSTRING_MIN_GAP;
 			end
@@ -518,15 +528,14 @@ function SharedTooltip:LayoutNextUpdate()
 end
 
 function SharedTooltip:Show()
-	if self.fontChanged or self.useGridLayout then
 
+	if self.fontChanged or self.useGridLayout then
 		self:LayoutNextUpdate();
 	else
 		self:Layout();
 	end
 
 	self:ShowFrame();
-
 	local scale = UIParent:GetEffectiveScale();
 	self:SetScale(scale);
 end
@@ -544,6 +553,7 @@ local function SharedTooltip_OnModifierStateChanged(key, down)
 		if down == 1 then
 			local newMode = not SharedTooltip.alternateMode;
 			SharedTooltip.alternateMode = newMode;
+
 			if SharedTooltip.alternateTooltipFunc then
 				SharedTooltip.alternateTooltipFunc(SharedTooltip, newMode);
 			end
@@ -552,8 +562,10 @@ local function SharedTooltip_OnModifierStateChanged(key, down)
 end
 
 function SharedTooltip:OnEvent(event, ...)
+
 	if event == "TOOLTIP_DATA_UPDATE" then
 		local dataInstanceID = ...
+
 		if dataInstanceID and dataInstanceID == self.dataInstanceID then
 			self:ProcessInfo(self.lastInfo);
 		end
@@ -563,7 +575,6 @@ function SharedTooltip:OnEvent(event, ...)
 end
 
 SharedTooltip:SetScript("OnEvent", SharedTooltip.OnEvent);
-
 SharedTooltip:SetScript("OnHide", function(self)
 	self:UnregisterEvent("TOOLTIP_DATA_UPDATE");
 	self:UnregisterEvent("MODIFIER_STATE_CHANGED");
@@ -572,27 +583,29 @@ end);
 
 function SharedTooltip:SetAlternateTooltipFunc(setupFunc)
 	SharedTooltip.alternateTooltipFunc = setupFunc;
+
 	if setupFunc then
 		self:RegisterEvent("MODIFIER_STATE_CHANGED");
+
 		if self.HotkeyIcon then
 			self.HotkeyIcon:Show();
 		end
 	else
 		self:UnregisterEvent("MODIFIER_STATE_CHANGED");
+
 		if self.HotkeyIcon then
 			self.HotkeyIcon:Hide();
 		end
 	end
 end
-
 do
-
 	local function AddTooltipDataAccessor(handler, accessor, getterName)
 		handler[accessor] = function(self, ...)
 			local tooltipInfo = {
 				getterName = getterName,
 				getterArgs = { ... };
 			};
+
 			return self:ProcessInfo(tooltipInfo);
 		end
 	end
@@ -601,53 +614,54 @@ do
 		SetItemByID = "GetItemByID",
 		SetCurrencyByID = "GetCurrencyByID",
 	};
-
 	local handler = SharedTooltip;
+
 	for accessor, getterName in pairs(accessors) do
 		AddTooltipDataAccessor(handler, accessor, getterName);
 	end
 end
-
 do
-
 	local IUC = addon.ItemUpgradeConstant;
 	local GetCurrencyInfo = C_CurrencyInfo.GetCurrencyInfo;
-
 	local CURRENCY_QUANTITY_ICON_FORMAT = "%s |T%s:10:10:0:-2:64:64:4:60:4:60|t";
 	local DBKEY_MORE_INFO_CREST = "TooltipShowExtraInfoCrest";
 
 	function SharedTooltip:AppendCurrency(currencyID, addBlankLine, customName, hideWhenNotOwned)
 		local info = GetCurrencyInfo(currencyID);
+
 		if info then
 			if hideWhenNotOwned and info.quantity <= 0 then
 				return
 			end
+
 			local name = "|cffffd100"..(customName or info.name or "").."|r";
 			local quantity = string.format(CURRENCY_QUANTITY_ICON_FORMAT, info.quantity, info.iconFileID);
+
 			if addBlankLine then
 				self:AddBlankLine();
 			end
+
 			self:AddCenterLine(name.."  "..quantity, 1, 1, 1, nil, nil, 2);
 		end
 	end
 
 	function SharedTooltip:DisplayUpgradeCurrencies(showExtraInfo)
+
 		if showExtraInfo == nil then
 			showExtraInfo = addon.GetDBBool(DBKEY_MORE_INFO_CREST) or false;
 		end
+
 		addon.SetDBValue(DBKEY_MORE_INFO_CREST, showExtraInfo);
-
 		self:ClearLines();
-
 		local info, name, quantity, toEarn, totalEarned, maxQuantity;
 		local seasonCap;
 		local anyDiscovered = showExtraInfo;
 		local row = 1;
-
 		local showIcon = true;
 
 		for i, currencyID in ipairs(IUC.Crests) do
 			info = GetCurrencyInfo(currencyID);
+
 			if info and (info.discovered or anyDiscovered) then
 				if info.discovered then
 					anyDiscovered = true;
@@ -664,14 +678,13 @@ do
 				maxQuantity = info.maxQuantity or 0;
 
 				if showExtraInfo then
-
 					toEarn = totalEarned.."/"..maxQuantity;
 				else
-
 					if maxQuantity == 0 then
 						toEarn = "-";
 					else
 						toEarn = maxQuantity - totalEarned;
+
 						if toEarn <= 0 then
 							toEarn = "|TInterface/AddOns/Plumber/Art/Button/Checkmark-Green:0:0|t";
 						end

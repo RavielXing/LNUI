@@ -4,7 +4,6 @@ local UIKit_UI_Parser = env.modules:Import("packages\\ui-kit\\ui\\parser")
 local UIKit_UI = env.modules:New("packages\\ui-kit\\ui")
 
 local function NewConstructorFor(type) return function(name, children, ...) return UIKit_UI_Parser:CreateFrameFromType(type, name, children, ...) end end
-
 UIKit_UI.Frames = {
     NewConstructorFor("Frame"),
     NewConstructorFor("LayoutGrid"),
@@ -22,7 +21,6 @@ UIKit_UI.Frames = {
     NewConstructorFor("SecureButton"),
     NewConstructorFor("ModelScene")
 }
-
 UIKit_UI.FIT = UIKit_Define.Fit{}
 UIKit_UI.FILL = UIKit_Define.Fill{}
 UIKit_UI.P_FILL = UIKit_Define.Percentage{ value = 100 }

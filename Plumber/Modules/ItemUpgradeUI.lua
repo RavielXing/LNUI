@@ -1,11 +1,8 @@
-
 local _, addon = ...
 local API = addon.API;
 local L = addon.L;
-
 local PATTERN_ILVL = L["Match Pattern Item Level"];
 local PATTERN_UPGRADE = L["Match Pattern Item Upgrade Tooltip"];
-
 local match = string.match;
 local ipairs = ipairs;
 local tonumber = tonumber;
@@ -16,7 +13,6 @@ local CanUpgradeItem = C_ItemUpgrade.CanUpgradeItem;
 local GetItemLink = C_Item.GetItemLink;
 local TooltipInfp_GetBagItem = C_TooltipInfo.GetBagItem;
 local TooltipInfp_GetInventoryItem = C_TooltipInfo.GetInventoryItem;
-
 local TierOrder = {
 	[L["Upgrade Track 1"] or "Adventurer"] = 1,
 	[L["Upgrade Track 2"] or "Explorer"] = 2,
@@ -25,38 +21,43 @@ local TierOrder = {
 	[L["Upgrade Track 5"] or "Hero"] = 5,
 	[L["Upgrade Track 6"] or "Myth"] = 6,
 };
-
 local MainFrame = CreateFrame("Frame");
 MainFrame:Hide();
-
 local ItemUtil = CreateFrame("Frame");
 
 function ItemUtil.GetContainerNumSlots(bag)
 	local currentNumSlots = GetContainerNumSlots(bag);
 	local maxNumSlots = currentNumSlots;
+
 	if bag == 0 and not IsAccountSecured() then
 		maxNumSlots = currentNumSlots + 4;
 	end
+
 	return maxNumSlots, currentNumSlots
 end
 
 function ItemUtil.IterateBagSlots(bag, callback)
 	local itemLocation = ItemLocation:CreateEmpty();
+
 	for slot = 1, ItemUtil.GetContainerNumSlots(bag) do
 		itemLocation:SetBagAndSlot(bag, slot);
+
 		if DoesItemExist(itemLocation) then
 			if callback(itemLocation) then
 				return true
 			end
 		end
 	end
+
 	return false
 end
 
 function ItemUtil.IterateInventorySlots(firstSlot, lastSlot, callback)
 	local itemLocation = ItemLocation:CreateEmpty();
+
 	for slot = firstSlot, lastSlot do
 		itemLocation = ItemLocation:SetEquipmentSlot(slot);
+
 		if DoesItemExist(itemLocation) then
 			if callback(itemLocation) then
 				return
@@ -66,10 +67,8 @@ function ItemUtil.IterateInventorySlots(firstSlot, lastSlot, callback)
 end
 
 function ItemUtil.GetItemLocationsByRule(rule)
-
 	local ruleFunc = rule.ruleFunc;
 	local tbl = {};
-
 	local itemLocation;
 	local n = 0;
 
@@ -79,7 +78,9 @@ function ItemUtil.GetItemLocationsByRule(rule)
 				if not itemLocation then
 					itemLocation = ItemLocation:CreateEmpty();
 				end
+
 				itemLocation:SetBagAndSlot(bag, slot);
+
 				if DoesItemExist(itemLocation) then
 					if ruleFunc(itemLocation) then
 						n = n + 1;
@@ -98,7 +99,9 @@ function ItemUtil.GetItemLocationsByRule(rule)
 			if not itemLocation then
 				itemLocation = ItemLocation:CreateEmpty();
 			end
+
 			itemLocation:SetEquipmentSlot(slot);
+
 			if DoesItemExist(itemLocation) then
 				if ruleFunc(itemLocation) then
 					n = n + 1;
@@ -115,7 +118,6 @@ function ItemUtil.GetItemLocationsByRule(rule)
 end
 
 function ItemUtil.GetLevelInfo(itemLocation)
-
 	local tooltipInfo;
 
 	if itemLocation.fromBag then
@@ -125,17 +127,19 @@ function ItemUtil.GetLevelInfo(itemLocation)
 	end
 
 	if tooltipInfo and tooltipInfo.lines then
-
 		itemLocation.dataInstanceID = tooltipInfo.dataInstanceID;
 		local itemLevel, tierName, tierCurrent, tierMax;
+
 		for i = 2, 4 do
 			if not itemLevel then
 				itemLevel = match(tooltipInfo.lines[i].leftText, PATTERN_ILVL);
 			end
+
 			if not tierName then
 				tierName, tierCurrent, tierMax = match(tooltipInfo.lines[i].leftText, PATTERN_UPGRADE);
 			end
 		end
+
 		if itemLevel and tierName then
 			local levelInfo = {
 				itemLevel = tonumber(itemLevel),
@@ -144,9 +148,7 @@ function ItemUtil.GetLevelInfo(itemLocation)
 				tierMax = tonumber(tierMax),
 				tierIndex = TierOrder[tierName],
 			};
-
 			itemLocation.levelInfo = levelInfo;
-
 			print(tooltipInfo.lines[1].leftText, levelInfo.itemLevel, levelInfo.tierName, levelInfo.tierCurrent, levelInfo.tierMax);
 
 			return levelInfo
@@ -155,10 +157,10 @@ function ItemUtil.GetLevelInfo(itemLocation)
 
 	ItemUtil:RequestItemLevelInfo(itemLocation);
 end
-
 do
 	function ItemUtil:OnUpdate(elapsed)
 		self.t = self.t + elapsed;
+
 		if self.t >= 0.2 then
 			self.t = 0;
 
@@ -187,6 +189,7 @@ do
 	end
 
 	function ItemUtil:ClearRequestItem(itemLocation)
+
 		if self.queuedDataInstanceIDs then
 			for dataInstanceID, il in pairs(self.queuedDataInstanceIDs) do
 				if il == itemLocation then
@@ -209,12 +212,14 @@ do
 	end
 
 	function ItemUtil:RequestItemLevelInfo(itemLocation)
+
 		if not itemLocation.queryTimes then
 			itemLocation.queryTimes = 0;
 		end
 
 		if itemLocation.queryTimes > 5 then
 			self:ClearRequestItem(itemLocation);
+
 			return
 		else
 			itemLocation.queryTimes = itemLocation.queryTimes + 1;
@@ -223,12 +228,14 @@ do
 		if not self.queuedItems then
 			self.queuedItems = {};
 		end
+
 		if not self.queuedDataInstanceIDs then
 			self.queuedDataInstanceIDs = {};
 		end
 
 		if itemLocation.dataInstanceID then
 			self.queuedDataInstanceIDs[itemLocation.dataInstanceID] = itemLocation;
+
 			if self.queuedItems[itemLocation] then
 				self.queuedItems[itemLocation] = nil;
 			end
@@ -272,16 +279,20 @@ do
 		self:UnregisterEvent("TOOLTIP_DATA_UPDATE");
 		self.queuedDataInstanceIDs = nil;
 		self.queuedItems = nil;
+
 		if ItemUtil.filteredItems and MainFrame:IsShown() then
 			MainFrame:DisplayItems(ItemUtil.filteredItems);
 		end
 	end
 
 	function ItemUtil:OnEvent(event, ...)
+
 		if event == "TOOLTIP_DATA_UPDATE" then
 			local dataInstanceID = ...
+
 			if self.queuedDataInstanceIDs and self.queuedDataInstanceIDs[dataInstanceID] then
 				local itemLocation = self.queuedDataInstanceIDs[dataInstanceID];
+
 				if ItemUtil.GetLevelInfo(itemLocation) then
 					self.queuedDataInstanceIDs[dataInstanceID] = nil;
 				end
@@ -295,18 +306,23 @@ end
 local SortFuncs = {};
 do
 	function SortFuncs.TierItemLevel(a, b)
+
 		if a.levelInfo and b.levelInfo then
 			local p, q;
 			p, q = a.tierIndex, b.tierIndex;
+
 			if p and q and (p ~= q) then
 				return p > q
 			end
+
 			p, q = a.levelInfo.itemLevel, b.levelInfo.itemLevel;
+
 			if p ~= q then
 				return p > q
 			end
 
 			p, q = a.levelInfo.tierCurrent, b.levelInfo.tierCurrent;
+
 			if p ~= q then
 				return p > q
 			end
@@ -317,6 +333,7 @@ do
 				if a.bagID ~= b.bagID then
 					return a.bagID < b.bagID
 				end
+
 				return a.slotIndex < b.slotIndex
 			else
 				return a.rawOrder < b.rawOrder
@@ -332,16 +349,17 @@ function ItemUtil.GetItemsForUpgrade()
 		ruleFunc = function(itemLocation)
 			return CanUpgradeItem(itemLocation)
 		end,
+
 		bag = true,
 		inventory = true,
 	};
-
 	local items, numItems = ItemUtil.GetItemLocationsByRule(rule);
 	local itemLevel, upgradeText;
 	local allDataReceived = true;
 
 	for i, itemLocation in ipairs(items) do
 		ItemUtil.GetLevelInfo(itemLocation);
+
 		if not itemLocation.levelInfo then
 			allDataReceived = false;
 		end
@@ -361,42 +379,47 @@ function ItemUtil.GetItemsForUpgrade()
 end
 
 local ItemUpgradeModule = {};
-
 do
 	local INTERACTION_TYPE = Enum.PlayerInteractionType.ItemUpgrade;
 
 	function MainFrame:OnShow()
+
 		if (ItemUpgradeModule.enabled) and (not InCombatLockdown()) then
 			C_Timer.After(0, function()
 				ToggleCharacter("PaperDollFrame", true);
 			end)
-
 		end
 	end
+
 	MainFrame:SetScript("OnShow", MainFrame.OnShow);
 
 	function MainFrame:OnHide()
 		ItemUtil.filteredItems = nil;
 		self:ReleaseItemButtons();
+
 		if not InCombatLockdown() then
 			HideUIPanel(CharacterFrame);
 		end
 	end
+
 	MainFrame:SetScript("OnHide", MainFrame.OnHide);
 
 	function MainFrame:OnEvent(event, ...)
+
 		if event == "PLAYER_INTERACTION_MANAGER_FRAME_SHOW" then
 			local interactionType = ...;
+
 			if interactionType == INTERACTION_TYPE then
 				if not self.hooked then
 					C_Timer.After(0, function()
+
 						if (not self.hooked) and ItemUpgradeFrame then
 							self.hooked = true;
 							self:UnregisterEvent("PLAYER_INTERACTION_MANAGER_FRAME_SHOW");
-
 							ItemUpgradeFrame:HookScript("OnShow", function()
 								MainFrame:Show();
 							end);
+
 							ItemUpgradeFrame:HookScript("OnHide", function()
 								MainFrame:Hide();
 							end);
@@ -414,23 +437,23 @@ do
 	end
 
 	function MainFrame:DisplayItems(items)
+
 		if self.itemButtonPool then
 			self:ReleaseItemButtons();
 		else
 			local function createObjectFunc()
 				return CreateFrame("Button", nil, self, "PlumberEquipmentFlyoutItemButton");
 			end
+
 			self.itemButtonPool = API.CreateObjectPool(createObjectFunc);
 		end
 
 		local perRow = 5;
 		local x, y = 0, 0;
 		local button;
-
 		self:ClearAllPoints();
 		self:SetSize(8, 8);
 		self:SetPoint("TOPLEFT", UIParent, "CENTER", -96, 96);
-
 		local scale = API.GetPixelForScale(1);
 		local buttonSize = 68 * scale;
 		local buttonGap = 4 * scale;
@@ -441,6 +464,7 @@ do
 			button:SetPoint("TOPLEFT", self, "TOPLEFT", x * (buttonSize + buttonGap), -y * (buttonSize + buttonGap));
 			button:SetEffectiveScale(scale);
 			x = x + 1;
+
 			if x >= perRow then
 				x = 0;
 				y = y + 1;
@@ -450,21 +474,24 @@ do
 		local numCol = math.min(perRow, #items);
 		local numRow = y + 1;
 		self:SetSize((buttonSize + buttonGap) * numCol - buttonGap, (buttonSize + buttonGap) * numRow - buttonGap);
-
 	end
 
 	function MainFrame:ReleaseItemButtons()
+
 		if self.itemButtonPool then
 			self.itemButtonPool:ReleaseAll();
 		end
 	end
 
 	function ItemUpgradeModule.Enable(state)
+
 		if state and not ItemUpgradeModule.enabled then
 			ItemUpgradeModule.enabled = true;
+
 			if not MainFrame.hooked then
 				MainFrame:RegisterEvent("PLAYER_INTERACTION_MANAGER_FRAME_SHOW");
 			end
+
 			MainFrame:SetScript("OnEvent", MainFrame.OnEvent);
 		elseif (not state) and ItemUpgradeModule.enabled then
 			ItemUpgradeModule.enabled = false;
@@ -473,12 +500,10 @@ do
 		end
 	end
 end
-
 do
 	local GetItemIcon = C_Item.GetItemIcon;
 	local GetItemQuality = C_Item.GetItemQuality;
 	local GetItemQualityColor = C_Item.GetItemQualityColor;
-
 	PlumberEquipmentFlyoutItemButtonMixin = {};
 
 	function PlumberEquipmentFlyoutItemButtonMixin:OnLoad()
@@ -494,11 +519,9 @@ do
 	function PlumberEquipmentFlyoutItemButtonMixin:SetItem(itemLocation)
 		self.Icon:SetTexture(GetItemIcon(itemLocation));
 		self.itemLocation = itemLocation;
-
 		local quality = GetItemQuality(itemLocation) or 1;
 		local r, g, b = GetItemQualityColor(quality);
 		self.Overlay:SetVertexColor(r, g, b);
-
 		local info = itemLocation.levelInfo;
 		self.Text:SetText(string.format("%s/%s", info.tierCurrent, info.tierMax));
 		local ti = info.tierIndex;
@@ -524,7 +547,6 @@ do
 		self.TierIcon:SetPoint("CENTER", self, "CENTER", -4*scale, 4*scale);
 	end
 end
-
 do
 	local function EnableModule(state)
 		ItemUpgradeModule.Enable(state);
@@ -542,6 +564,5 @@ do
 			"Inventory",
 		},
 	};
-
 	addon.ControlCenter:AddModule(moduleData);
 end

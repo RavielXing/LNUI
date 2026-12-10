@@ -4,13 +4,14 @@ local C = rematch.constants
 local settings = rematch.settings
 rematch.teamTabs = rematch.frame.TeamTabs
 rematch.frame:Register("teamTabs")
-
 rematch.events:Register(rematch.teamTabs,"PLAYER_LOGIN",function(self)
     self.Tabs = {}
+
     for i=1,C.MAX_TEAM_TABS+1 do
         self.Tabs[i] = CreateFrame("Button",nil,self,"RematchTeamTabTemplate")
         self.Tabs[i]:SetPoint("TOPLEFT",0,-(i-1)*44)
     end
+
     self.GlowTab.Animation:Play()
 end)
 
@@ -21,8 +22,10 @@ end
 function rematch.teamTabs:Update()
     local numTabs = rematch.savedGroups:GetNumTeamTabs()
     local tabIndex = 1
+
     for _,groupID in ipairs(settings.GroupOrder) do
         local group = rematch.savedGroups[groupID]
+
         if group and group.showTab then
             if tabIndex <= C.MAX_TEAM_TABS then
                 self.Tabs[tabIndex].Icon:SetTexture(group.icon)
@@ -34,17 +37,21 @@ function rematch.teamTabs:Update()
             end
         end
     end
+
     if tabIndex < C.MAX_TEAM_TABS+1 and settings.ShowNewGroupTab then
         self.Tabs[tabIndex].Icon:SetTexture(C.NEW_TAB_ICON)
         self.Tabs[tabIndex].groupID = nil
         self.Tabs[tabIndex]:Show()
         tabIndex = tabIndex + 1
     end
+
     for i=tabIndex,#self.Tabs do
         self.Tabs[i]:Hide()
     end
+
     local numTabs = rematch.savedGroups:GetNumTeamTabs()
     local scale, yoff
+
     if numTabs<=11 then
         scale,yoff = 1,-64
     elseif numTabs==12 then
@@ -56,6 +63,7 @@ function rematch.teamTabs:Update()
     else
         scale,yoff = 0.8,-32
     end
+
     self:SetScale(scale)
     self:SetPoint("TOPLEFT",rematch.frame,"TOPRIGHT",-1,yoff)
     self:SetHeight((numTabs+1)*44)

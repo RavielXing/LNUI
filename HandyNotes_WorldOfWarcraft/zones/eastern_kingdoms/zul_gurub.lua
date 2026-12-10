@@ -1,11 +1,8 @@
-
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local L = ns.locale
 local Map = ns.Map
-
 local Collectible = ns.node.Collectible
-
 local Achievement = ns.reward.Achievement
 local Item = ns.reward.Item
 local Quest = ns.reward.Quest
@@ -15,27 +12,21 @@ local Spacer = ns.reward.Spacer
 local Spell = ns.reward.Spell
 local Toy = ns.reward.Toy
 local Transmog = ns.reward.Transmog
-
 local Circle = ns.poi.Circle
 local Path = ns.poi.Path
 local POI = ns.poi.POI
-
 local map = Map({id = 337, settings = false, secret = true})
-
 local dazaralor = Map({id = 1165, settings = false})
 local zandalar = Map({id = 875, settings = false})
 local zulduzar = Map({id = 862, settings = false})
-
 map.nodes[29324855] = Collectible({
     label = '{item:203737}',
     icon = 132528,
-
     note = L['zg_unlock_note_01'] .. '\n\n' ..
            L['zg_unlock_note_02'] .. '\n\n' ..
            L['zg_unlock_note_03'] .. '\n\n' ..
            L['zg_unlock_note_04'] .. '\n\n' ..
            L['zg_unlock_note_05'],
-
     quest = 74576,
     group = ns.groups.SECRETS_OF_ZULGURUB,
     pois = {
@@ -61,14 +52,11 @@ map.nodes[29324855] = Collectible({
         Quest({id = 74576})
     }
 })
-
 local Rinwosho = Class('Rinwosho', Collectible, {
     id = 143138,
     icon = 132528,
-
     note = L['zg_unlock_note_05'] .. '\n\n' ..
            L['zg_unlock_note_06'],
-
     quest = 74576,
     group = ns.groups.SECRETS_OF_ZULGURUB,
     requires = ns.requirement.Item(203737),
@@ -77,11 +65,9 @@ local Rinwosho = Class('Rinwosho', Collectible, {
         Item({item = 203767})
     }
 })
-
 dazaralor.nodes[55008700] = Rinwosho()
 zulduzar.nodes[59645805] = Rinwosho()
 zandalar.nodes[59027053] = Rinwosho()
-
 local BigBagOBijous = Class('BigBagOBijous', Collectible, {
     label = '{item:203774}',
     icon = 132528,
@@ -98,7 +84,9 @@ local BigBagOBijous = Class('BigBagOBijous', Collectible, {
 })
 
 function BigBagOBijous.getters:note()
+
     local function count(id)
+
         if ns.PlayerHasItem(id) then
             return ns.status.Green(C_Item.GetItemCount(id, true))
         else
@@ -118,19 +106,17 @@ function BigBagOBijous.getters:note()
     note = note .. count(203771) .. ' {item:203771}\n'
     note = note .. count(203772) .. ' {item:203772}\n'
     note = note .. count(203773) .. ' {item:203773}'
+
     return note
 end
 
 map.nodes[31364619] = BigBagOBijous()
-
 map.nodes[54773273] = Collectible({
     label = '{achievement:17367}',
     icon = 132595,
-
     note = L['zg_fishing_note_01'] .. '\n\n' ..
            L['zg_fishing_note_02'] .. '\n\n' ..
            L['zg_fishing_note_03'],
-
     requires = ns.requirement.Spell(401577),
     questDeps = 74576,
     group = ns.groups.SECRETS_OF_ZULGURUB,
@@ -140,7 +126,6 @@ map.nodes[54773273] = Collectible({
         Item({item = 203743, quest = 74579})
     }
 })
-
 map.nodes[56625126] = Collectible({
     label = '{item:203757}',
     icon = 651093,
@@ -155,7 +140,6 @@ map.nodes[56625126] = Collectible({
         POI({61374631})
     }
 })
-
 map.nodes[56624826] = Collectible({
     label = '{spell:24266}',
     icon = 134711,
@@ -171,7 +155,6 @@ map.nodes[56624826] = Collectible({
         POI({61374631})
     }
 })
-
 local BonePile = Class('BonePile', Collectible, {
     icon = 133731,
     requires = ns.requirement.Spell(401721),
@@ -180,7 +163,6 @@ local BonePile = Class('BonePile', Collectible, {
     IsEnabled = function() return true end,
     rewards = {
         Item({item = 203959}),
-
         Recipe({item = 203833, profession = 164}),
         Recipe({item = 203834, profession = 164}),
         Recipe({item = 203835, profession = 164}),
@@ -196,15 +178,11 @@ local BonePile = Class('BonePile', Collectible, {
         Recipe({item = 203826, profession = 164}),
         Recipe({item = 203861, profession = 164}),
         Recipe({item = 203836, profession = 164}),
-
         Recipe({item = 203838, profession = 333}),
-
         Recipe({item = 203841, profession = 773}),
         Recipe({item = 203839, profession = 773}),
         Recipe({item = 203840, profession = 773}),
-
         Recipe({item = 204406, profession = 755}),
-
         Recipe({item = 203842, profession = 165}),
         Recipe({item = 203843, profession = 165}),
         Recipe({item = 203968, profession = 165}),
@@ -212,7 +190,6 @@ local BonePile = Class('BonePile', Collectible, {
         Recipe({item = 203847, profession = 165}),
         Recipe({item = 203845, profession = 165}),
         Recipe({item = 203846, profession = 165}),
-
         Recipe({item = 203848, profession = 197}),
         Recipe({item = 203849, profession = 197}),
         Recipe({item = 203850, profession = 197}),
@@ -221,8 +198,10 @@ local BonePile = Class('BonePile', Collectible, {
 })
 
 function BonePile.getters:note()
+
     local function status(id, itemsNeed)
         local itemsHave = C_Item.GetItemCount(id, true);
+
         return ns.PlayerHasItem(id, itemsNeed) and
                    ns.status.Green(itemsHave .. '/' .. itemsNeed) or
                    ns.status.Red(itemsHave .. '/' .. itemsNeed)
@@ -231,11 +210,11 @@ function BonePile.getters:note()
     local x = self.bijous[1]
     local y = self.bijous[2]
     local z = self.bijous[3]
-
     local note = L['zg_offering_note'] .. '\n\n'
     note = note .. status(x[1], x[2]) .. ' {item:' .. x[1] .. '}\n'
     note = note .. status(y[1], y[2]) .. ' {item:' .. y[1] .. '}\n'
     note = note .. status(z[1], z[2]) .. ' {item:' .. z[1] .. '}\n'
+
     return note
 end
 
@@ -245,67 +224,55 @@ map.nodes[51675708] = BonePile({
     bijous = {{203772, 2}, {203768, 3}, {203767, 3}},
     fgroup = 'offering_bone_pile'
 })
-
 map.nodes[61398279] = BonePile({
     label = L['offering_of_blood_label'],
     location = L['offering_of_blood_location'],
     bijous = {{203766, 2}, {203771, 3}, {203767, 3}},
     fgroup = 'offering_bone_pile'
 })
-
 map.nodes[47722377] = BonePile({
     label = L['offering_of_claws_label'],
     location = L['offering_of_claws_location'],
     bijous = {{203769, 2}, {203773, 3}, {203767, 3}},
     fgroup = 'offering_bone_pile'
 })
-
 map.nodes[30031935] = BonePile({
     label = L['offering_of_mojo_label'],
     location = L['offering_of_mojo_location'],
     bijous = {{203770, 2}, {203765, 3}, {203767, 3}},
     fgroup = 'offering_bone_pile'
 })
-
 map.nodes[30324949] = Collectible({
     id = 143138,
     icon = 133791,
-
     note = L['zg_vendor_note_01'] .. '\n\n' ..
            L['zg_vendor_note_02'] .. '\n\n' ..
            L['zg_vendor_note_03'] .. '\n\n' ..
            '{item:19698} + {item:19699} + {item:19700}\n' ..
            '{item:19704} + {item:19705} + {item:19706}\n' ..
            '{item:19701} + {item:19702} + {item:19703}',
-
     questDeps = 74576,
     group = ns.groups.SECRETS_OF_ZULGURUB,
     rewards = {
-
         Recipe({item = 20012, profession = 171}),
         Recipe({item = 20014, profession = 171}),
         Recipe({item = 20011, profession = 171}),
         Recipe({item = 20013, profession = 171}),
-
         Recipe({item = 19777, profession = 164}),
         Recipe({item = 19776, profession = 164}),
         Recipe({item = 19778, profession = 164}),
         Recipe({item = 19781, profession = 164}),
         Recipe({item = 19779, profession = 164}),
         Recipe({item = 19780, profession = 164}),
-
         Recipe({item = 20757, profession = 333}),
         Recipe({item = 20756, profession = 333}),
-
         Recipe({item = 20000, profession = 202}),
         Recipe({item = 20001, profession = 202}),
-
         Recipe({item = 19769, profession = 165}),
         Recipe({item = 19771, profession = 165}),
         Recipe({item = 19770, profession = 165}),
         Recipe({item = 19773, profession = 165}),
         Recipe({item = 19772, profession = 165}),
-
         Recipe({item = 19764, profession = 197}),
         Recipe({item = 19765, profession = 197}),
         Recipe({item = 19766, profession = 197}),

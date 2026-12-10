@@ -1,7 +1,5 @@
 MCL_GUIDE_DATA = MCL_GUIDE_DATA or {}
-
 MCL_GUIDE_DATA.mounts = {
-	
 	[1284973] = {
 		name = "Luminous Sporeglider",
 		method = "BOSS",
@@ -1014,7 +1012,7 @@ MCL_GUIDE_DATA.mounts = {
 		chance = 3000,
 		lockBossName = "Rukhmar",
 		coords = {
-			{ m = 542, x = 37.4, y = 38.6 },   
+			{ m = 542, x = 37.4, y = 38.6 },
 		},
 	},
 	[171829] = {
@@ -2310,7 +2308,6 @@ MCL_GUIDE_DATA.mounts = {
 		itemId = 174641,
 		chance = 33,
 		coords = {
-			
 			{ m = 1527, x = 73.8, y = 83.4 },
 		},
 	},
@@ -2329,8 +2326,6 @@ MCL_GUIDE_DATA.mounts = {
 		itemId = 174753,
 		chance = 33,
 		coords = {
-			
-			
 			{ m = 1527, x = 68.2, y = 32.0 },
 		},
 	},
@@ -2345,7 +2340,6 @@ MCL_GUIDE_DATA.mounts = {
 		itemId = 174769,
 		chance = 100,
 		coords = {
-			
 			{ m = 1527, x = 30.4, y = 49.4 },
 		},
 	},
@@ -3749,11 +3743,6 @@ MCL_GUIDE_DATA.mounts = {
 		method = "",
 		itemId = 246734,
 	},
-	
-	
-	
-	
-	
 	[1243597] = {
 		name = "Rootstalker Grimlynx",
 		method = "NPC",
@@ -4077,11 +4066,6 @@ MCL_GUIDE_DATA.mounts = {
 		method = "",
 		itemId = 260696,
 	},
-	
-	
-	
-	
-	
 	[1270673] = {
 		name = "Vivacious Chloroceros",
 		method = "Treasure",
@@ -4171,10 +4155,6 @@ MCL_GUIDE_DATA.mounts = {
 			{ m = 2393, x = 42.3, y = 58.8, n = "Lindormi" },
 		},
 	},
-
-	
-	
-	
 	[1266211] = {
 		name = "Venomous Gladiator's Goredrake",
 		method = "SPECIAL",
@@ -4185,10 +4165,6 @@ MCL_GUIDE_DATA.mounts = {
 		method = "QUEST",
 		itemId = 273838,
 		coords = {
-			
-			
-			
-			
 			{ m = 2509, x = 50.5, y = 63.9, n = "Du'gal",
 				steps = {
 					{ t = "Reach Renown 10 with Zul'jarra's Forces." },
@@ -4235,21 +4211,6 @@ MCL_GUIDE_DATA.mounts = {
 			{ m = 2509, x = 47.2, y = 21.7, n = "The Venomous Abyss", v = 8032, i = true },
 		},
 	},
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
 	[1297224] = {
 		name = "Auriferous Venomfang",
 		method = "Treasure",
@@ -4379,11 +4340,6 @@ MCL_GUIDE_DATA.mounts = {
 			{ m = 2393, x = 52.5, y = 78.8, n = "Telemancer Astrandis" },
 		},
 	},
-	
-	
-	
-	
-	
 	[1299961] = {
 		name = "Topaz Skyfang",
 		method = "NPC",
@@ -4429,8 +4385,6 @@ MCL_GUIDE_DATA.mounts = {
 			{ m = 2509, x = 47.2, y = 67.6, n = "Altar of Fangs", i = true },
 		},
 	},
-	
-	
 	[1300777] = {
 		name = "Venomous Coiler",
 		method = "SPECIAL",
@@ -4492,7 +4446,6 @@ MCL_GUIDE_DATA.mounts = {
 		itemId = 277192,
 	},
 }
-
 MCL_GUIDE_DATA.zones = {
 	[14] = { 279456, 279457, 279569, 279608, 279611, 279868 },
 	[18] = { 48025, 1245198 },
@@ -4519,7 +4472,7 @@ MCL_GUIDE_DATA.zones = {
 	[198] = { 97493, 101542 },
 	[205] = { 98718 },
 	[207] = { 88718, 88746 },
-	[249] = { 88742, 88744 },   
+	[249] = { 88742, 88744 },
 	[310] = { 1218013 },
 	[348] = { 1265784 },
 	[376] = { 130965 },
@@ -4552,7 +4505,7 @@ MCL_GUIDE_DATA.zones = {
 	[1355] = { 275623, 294038, 300149, 300150 },
 	[1462] = { 290718, 291492, 297157 },
 	[1525] = { 332882, 332905 },
-	[1527] = { 315847, 316275, 316337 },   
+	[1527] = { 315847, 316275, 316337 },
 	[1530] = { 312751, 315014, 315427, 316722, 316723 },
 	[1533] = { 312765 },
 	[1536] = { 327405, 332457, 332466, 332478, 332480, 336042, 336045, 344228, 344574, 344575, 344576 },
@@ -4582,7 +4535,6 @@ MCL_GUIDE_DATA.zones = {
 	[2480] = { 1260356 },
 	[2492] = { 1263635 },
 }
-
 MCL_GUIDE_DATA.instanceToZone = {
 	[141] = 114,
 	[150] = 120,
@@ -4625,19 +4577,6 @@ MCL_GUIDE_DATA.instanceToZone = {
 	[2291] = 2255,
 	[2303] = 2214,
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
 MCL_GUIDE_DATA.mapEquivalents = {
-	{ 249, 1527 },   
+	{ 249, 1527 },
 }

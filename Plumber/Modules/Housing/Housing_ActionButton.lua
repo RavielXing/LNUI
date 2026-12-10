@@ -1,16 +1,14 @@
-
 local _, addon = ...
 local Housing = addon.Housing;
-
 local TeleportHomeButtons = {};
 Housing.TeleportHomeButtons = TeleportHomeButtons;
-
 local TeleportButtonMixin = {};
 do
 	function TeleportButtonMixin:SetAction_TeleportHome(neighborhoodGUID, houseGUID, plotID)
 		self.neighborhoodGUID = neighborhoodGUID;
 		self.houseGUID = houseGUID;
 		self.plotID = plotID;
+
 		if InCombatLockdown() then
 			self:RegisterEvent("PLAYER_REGEN_ENABLED");
 			self.setupFunc = self.SetAction_TeleportHome;
@@ -19,6 +17,7 @@ do
 			self:SetAttribute("useOnKeyDown", false);
 			self:RegisterForClicks("AnyDown", "AnyUp");
 			self:SetScript("PostClick", self.PostClick);
+
 			if neighborhoodGUID and houseGUID and plotID then
 				self:SetAttribute("type", "teleporthome");
 				self:SetAttribute("house-neighborhood-guid", self.neighborhoodGUID);
@@ -31,10 +30,10 @@ do
 	end
 
 	function TeleportButtonMixin:SetAction_ReturnHome()
-
 		self.neighborhoodGUID = nil;
 		self.houseGUID = nil;
 		self.plotID = nil;
+
 		if InCombatLockdown() then
 			self:RegisterEvent("PLAYER_REGEN_ENABLED");
 			self.setupFunc = self.SetAction_ReturnHome;
@@ -48,6 +47,7 @@ do
 	end
 
 	function TeleportButtonMixin:OnEvent(event)
+
 		if event == "PLAYER_REGEN_ENABLED" and self.setupFunc then
 			self.setupFunc(self, self.neighborhoodGUID, self.houseGUID, self.plotID);
 		end
@@ -64,17 +64,19 @@ local function CreateTeleportHomeButton(index)
 	f:SetSize(1, 1);
 	f:SetPoint("BOTTOMRIGHT", UIParent, "TOPLEFT", -1, -1);
 	f:SetScript("OnEvent", f.OnEvent);
+
 	return f
 end
 
 local ActionButtonKeys = {
 	"CurrentFaction", "Alliance", "Horde", "Leave",
 };
+
 for index, key in ipairs(ActionButtonKeys) do
 	TeleportHomeButtons[key] = CreateTeleportHomeButton(index);
 end
-ActionButtonKeys = nil;
 
+ActionButtonKeys = nil;
 TeleportHomeButtons.Leave:SetAction_ReturnHome();
 
 function Housing.GetTeleportHomeMacro()

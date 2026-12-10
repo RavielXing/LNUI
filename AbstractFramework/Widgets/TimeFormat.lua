@@ -1,6 +1,5 @@
 local AF = select(2, ...)
 local L = AF.L
-
 local TAGS = {
     "%Y:Year:2027",
     "%y:Year:27",
@@ -17,15 +16,17 @@ local TAGS = {
     "%M:Minute:07",
     "%S:Second:07",
 }
-
 local cached = {}
+
 local function GetTagsText()
     local color = AF.GetAddonAccentColorName()
+
     if cached[color] then
         return cached[color]
     end
 
     cached[color] = {}
+
     for _, info in next, TAGS do
         local tag, name, example = strsplit(":", info)
         tinsert(cached[color],
@@ -33,7 +34,9 @@ local function GetTagsText()
             (example and (" " .. AF.WrapTextInColor(example, "tip")) or "")
         )
     end
+
     cached[color] = table.concat(cached[color], "\n")
+
     return cached[color]
 end
 
@@ -43,7 +46,6 @@ local function CreateTimeFormatTips()
     timeFormatTips = AF.CreateBorderedFrame(AF.UIParent, nil, 200, 100, nil, "accent")
     timeFormatTips:SetClampedToScreen(true)
     timeFormatTips:Hide()
-
     timeFormatTips:SetOnHide(function()
         timeFormatTips:Hide()
     end)
@@ -57,13 +59,11 @@ end
 
 local function ShowTimeFormatTips(owner)
     if not timeFormatTips then CreateTimeFormatTips() end
-
     timeFormatTips.owner = owner
     timeFormatTips.callback = callback
-
     timeFormatTips:SetBackdropBorderColor(AF.GetColorRGB(owner.accentColor))
-
     AF.ClearPoints(timeFormatTips)
+
     if owner.tipsPosition == "BOTTOMLEFT" then
         AF.SetPoint(timeFormatTips, "TOPLEFT", owner, "BOTTOMLEFT", 0, -2)
     elseif owner.tipsPosition == "BOTTOMRIGHT" then
@@ -81,22 +81,27 @@ local function ShowTimeFormatTips(owner)
 end
 
 local function UpdateTimeFormatTips(owner)
+
     if timeFormatTips and timeFormatTips.owner == owner then
         local str = GetTagsText()
         local fmt = owner:GetText()
         local success
+
         if not AF.IsBlank(fmt) then
             success,fmt = pcall(date, fmt)
+
             if success then
                 str = str .. "\n\n" .. AF.WrapTextInColor(fmt, "softlime")
             end
         end
+
         timeFormatTips.text:SetText(str)
         AF.ResizeToFitText(timeFormatTips, timeFormatTips.text, 7, 7)
     end
 end
 
 local function HideTimeFormatTips(owner)
+
     if timeFormatTips and timeFormatTips.owner == owner then
         timeFormatTips:Hide()
     end
@@ -122,16 +127,17 @@ local function OnEditFocusLost(self)
 end
 
 local function OnTextChanged(value, _, self)
+
     if self.onFormatChanged then
         self.onFormatChanged(value)
     end
+
     AF.DelayedInvoke(0.5, UpdateTimeFormatTips, self)
 end
 
 function AF.CreateTimeFormatBox(parent, width, tipsPosition)
     local box = AF.CreateEditBox(parent, nil, width or 150, 20)
     Mixin(box, AF_TimeFormatBoxMixin)
-
     box:SetOnEditFocusGained(OnEditFocusGained)
     box:SetOnEditFocusLost(OnEditFocusLost)
     box:SetOnTextChanged(OnTextChanged)

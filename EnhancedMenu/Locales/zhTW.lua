@@ -1,7 +1,5 @@
 if not LOCALE_zhTW then return end
-
 local L = select( 2, ...).L
-
 L["ENHANCED_MENU"] = "增強菜單"
 L["PRESS_TO_COPY"] = "按 |cff00ff00Ctrl+C|r 複製"
 L["COPIED_TO_CLIP"] = "已複製到剪貼簿"

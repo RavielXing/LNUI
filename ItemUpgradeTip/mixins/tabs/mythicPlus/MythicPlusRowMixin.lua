@@ -1,5 +1,4 @@
 ItemUpgradeTipMythicPlusRowMixin = CreateFromMixins(ItemUpgradeTipResultsRowTemplateMixin)
-
 ItemUpgradeTipMythicPlusRowMixin.Populate = ItemUpgradeTipTableResultsRowMixin.Populate
 ItemUpgradeTipMythicPlusRowMixin.OnClick = ItemUpgradeTipTableResultsRowMixin.OnClick
 

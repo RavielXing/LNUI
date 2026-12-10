@@ -1,28 +1,22 @@
--------------------------------------------------------------------
--- AddOn namespace.
--------------------------------------------------------------------
 local ADDON_NAME, private = ...
-
 local RSTextTags = private.NewLib("RareScannerTextTags")
-
--- RareScanner general libraries
 local RSUtils = private.ImportLib("RareScannerUtils")
 local RSTooltipScanners = private.ImportLib("RareScannerTooltipScanners")
 
----============================================================================
--- Helpers
----============================================================================
-
 local function TextColor(text, color)
+
 	if (RSUtils and RSUtils.TextColor) then
 		return RSUtils.TextColor(text, color)
 	end
+
 	return string.format("|cff%s%s|r", color, text)
 end
 
 local function ColorizeItem(text, quality)
+
 	if (quality and _G.ITEM_QUALITY_COLORS and _G.ITEM_QUALITY_COLORS[quality]) then
 		local entry = _G.ITEM_QUALITY_COLORS[quality]
+
 		if (entry.color and type(entry.color.WrapTextInColorCode) == "function") then
 			return entry.color:WrapTextInColorCode(text)
 		elseif (entry.hex) then
@@ -33,12 +27,9 @@ local function ColorizeItem(text, quality)
 			end
 		end
 	end
+
 	return TextColor(text, "FFFFFF")
 end
-
----============================================================================
--- Tag Translation API
----============================================================================
 
 function RSTextTags.GetItemName(itemID, callback)
 	return RSTooltipScanners.GetItemName(itemID, callback)
@@ -72,16 +63,12 @@ function RSTextTags.GetAreaName(areaID)
 	return RSTooltipScanners.GetAreaName(areaID)
 end
 
----============================================================================
--- Parse text with tags: {item:XX}, {achievement:XX}, {npc:XX}, {quest:XX}, {spell:XX}, {map:XX}, {area:XX}
----============================================================================
-
 function RSTextTags.ParseText(text, callback)
+
 	if (not text or type(text) ~= "string" or text == "") then
 		return text
 	end
 
-	-- Fast path: if no tags present, return original text immediately
 	if (not string.find(text, "{.-}")) then
 		return text
 	end
@@ -90,6 +77,7 @@ function RSTextTags.ParseText(text, callback)
 
 	local function OnSubLoaded()
 		pendingCallbacks = pendingCallbacks - 1
+
 		if (pendingCallbacks <= 0 and callback) then
 			callback(RSTextTags.ParseText(text))
 		end
@@ -104,15 +92,19 @@ function RSTextTags.ParseText(text, callback)
 			replacement = RSTextTags.GetItemName(id, callback and function(name)
 				OnSubLoaded()
 			end)
+
 			if (not replacement and callback) then
 				pendingCallbacks = pendingCallbacks + 1
 			end
+
 			if (replacement and replacement ~= "") then
 				local quality = RSTextTags.GetItemQuality(id)
+
 				return ColorizeItem(string.format("[%s]", replacement), quality)
 			end
 		elseif (tag == "achievement") then
 			replacement = RSTextTags.GetAchievementName(id)
+
 			if (replacement and replacement ~= "") then
 				return TextColor(string.format("[%s]", replacement), "FFFF00")
 			end
@@ -120,14 +112,17 @@ function RSTextTags.ParseText(text, callback)
 			replacement = RSTextTags.GetQuestName(id, callback and function(name)
 				OnSubLoaded()
 			end)
+
 			if (not replacement and callback) then
 				pendingCallbacks = pendingCallbacks + 1
 			end
+
 			if (replacement and replacement ~= "") then
 				return TextColor(string.format("[%s]", replacement), "FFFF00")
 			end
 		elseif (tag == "spell") then
 			replacement = RSTextTags.GetSpellName(id)
+
 			if (replacement and replacement ~= "") then
 				return TextColor(string.format("[%s]", replacement), "71D5FF")
 			end
@@ -135,19 +130,23 @@ function RSTextTags.ParseText(text, callback)
 			replacement = RSTextTags.GetNpcName(id, callback and function(name)
 				OnSubLoaded()
 			end)
+
 			if (not replacement and callback) then
 				pendingCallbacks = pendingCallbacks + 1
 			end
+
 			if (replacement and replacement ~= "") then
 				return string.format("[%s]", replacement)
 			end
 		elseif (tag == "map") then
 			replacement = RSTextTags.GetMapName(id)
+
 			if (replacement and replacement ~= "") then
 				return string.format("[%s]", replacement)
 			end
 		elseif (tag == "area") then
 			replacement = RSTextTags.GetAreaName(id)
+
 			if (replacement and replacement ~= "") then
 				return string.format("[%s]", replacement)
 			end
@@ -156,7 +155,6 @@ function RSTextTags.ParseText(text, callback)
 		if (replacement and replacement ~= "") then
 			return string.format("[%s]", replacement)
 		else
-			-- If not resolved yet, keep original tag intact
 			return string.format("{%s:%s}", tagType, idStr)
 		end
 	end)

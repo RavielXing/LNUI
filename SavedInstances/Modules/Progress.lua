@@ -1,7 +1,6 @@
 local SI, L = unpack((select(2, ...)))
 local Module = SI:NewModule("Progress", "AceEvent-3.0")
 local Tooltip = SI:GetModule("Tooltip")
-
 local presets = {
   ["great-vault-raid"] = {
     type = "custom",
@@ -15,7 +14,6 @@ local presets = {
         store.unlocked = false
       else
         store.unlocked = true
-
         local activities = C_WeeklyRewards.GetActivities(Enum.WeeklyRewardChestThresholdType.Raid)
         sort(activities, entry.activityCompare)
 
@@ -29,16 +27,21 @@ local presets = {
         store.rewardWaiting = rewardWaiting
       end
     end,
+
     showFunc = function(store, entry)
+
       if not store.unlocked then
         return
       end
+
       local text
+
       for index = 1, #store do
         if store[index] then
           text = (index > 1 and (text .. "||") or "") .. (entry.difficultyNames[store[index]] or GetDifficultyInfo(store[index]))
         end
       end
+
       if store.rewardWaiting then
         if not text then
           text = SI.questTurnin
@@ -46,19 +49,22 @@ local presets = {
           text = text .. "(" .. SI.questTurnin .. ")"
         end
       end
+
       return text
     end,
+
     resetFunc = function(store)
       local unlocked = store.unlocked
       local rewardWaiting = not not store[1]
       wipe(store)
-
       store.unlocked = unlocked
       store.rewardWaiting = rewardWaiting
     end,
+
     activityCompare = function(left, right)
       return left.index < right.index
     end,
+
     difficultyNames = {
       [17] = "L",
       [14] = "N",
@@ -78,7 +84,6 @@ local presets = {
         store.unlocked = false
       else
         store.unlocked = true
-
         local activities = C_WeeklyRewards.GetActivities(Enum.WeeklyRewardChestThresholdType.World)
         sort(activities, entry.activityCompare)
 
@@ -92,16 +97,21 @@ local presets = {
         store.rewardWaiting = rewardWaiting
       end
     end,
+
     showFunc = function(store)
+
       if not store.unlocked then
         return
       end
+
       local text
+
       for index = 1, #store do
         if store[index] then
           text = (index > 1 and (text .. "||") or "") .. store[index]
         end
       end
+
       if store.rewardWaiting then
         if not text then
           text = SI.questTurnin
@@ -109,16 +119,18 @@ local presets = {
           text = text .. "(" .. SI.questTurnin .. ")"
         end
       end
+
       return text
     end,
+
     resetFunc = function(store)
       local unlocked = store.unlocked
       local rewardWaiting = not not store[1]
       wipe(store)
-
       store.unlocked = unlocked
       store.rewardWaiting = rewardWaiting
     end,
+
     activityCompare = function(left, right)
       return left.index < right.index
     end,
@@ -1740,16 +1752,17 @@ local presets = {
     fullObjective = false,
   },
 }
-
 local legacyPresets = {
   ["delvers-bounty"] = true,
   ["brawl-weekly"] = true,
 }
 
 local function DefaultPresetEnable(key, entry)
+
   if entry.expansion then
     return entry.expansion >= SI.DefaultShowExpansion
   end
+
   return not legacyPresets[key]
 end
 
@@ -1769,17 +1782,18 @@ local function UpdateQuestStore(store, questID)
     local findingPendingObjective = true
     local showText
     local leaderboardCount = C_QuestLog.GetNumQuestObjectives(questID)
+
     for i = 1, leaderboardCount do
       local text, objectiveType, _, numFulfilled, numRequired = GetQuestObjectiveInfo(questID, i, false)
 
       if not text and not C_QuestLog.IsOnQuest(questID) then
-
         store.show = false
 
         return false
       end
 
       local objectiveText
+
       if objectiveType == "progressbar" then
         numFulfilled = GetQuestProgressBarPercent(questID)
         numRequired = 100
@@ -1787,16 +1801,16 @@ local function UpdateQuestStore(store, questID)
       else
         objectiveText = numFulfilled .. "/" .. numRequired
       end
-      local isObjectiveCompleted = numFulfilled >= numRequired
 
+      local isObjectiveCompleted = numFulfilled >= numRequired
       store[i] = text
+
       if not isObjectiveCompleted then
         if findingPendingObjective then
           store.objectiveType = objectiveType
           store.numFulfilled = numFulfilled
           store.numRequired = numRequired
           showText = objectiveText
-
           findingPendingObjective = false
         else
           showText = showText .. " " .. objectiveText
@@ -1815,15 +1829,15 @@ local function UpdateQuestStore(store, questID)
 end
 
 local function ResetQuestStore(store, persists)
+
   if not store.show or store.isComplete or not persists then
-
     wipe(store)
-
     store.show = false
   end
 end
 
 local function ShowQuestStore(store, entry)
+
   if not store.show then
     return
   elseif store.isComplete then
@@ -1840,6 +1854,7 @@ local function ShowQuestStore(store, entry)
 end
 
 local function ShowQuestListStore(store, entry)
+
   if not store.show then
     return
   end
@@ -1866,7 +1881,6 @@ end
 
 local function TooltipQuestStore(_, arg)
   local store, entry, toon = unpack(arg)
-
   local tip = Tooltip:AcquireIndicatorTip(2, "LEFT", "RIGHT")
   tip:AddHeader(SI:ClassColorToon(toon), entry.name)
 
@@ -1886,10 +1900,8 @@ end
 
 local function TooltipQuestListStore(_, arg)
   local store, entry, toon = unpack(arg)
-
   local tip = Tooltip:AcquireIndicatorTip(2, "LEFT", "RIGHT")
   tip:AddHeader(SI:ClassColorToon(toon), entry.name)
-
   local completed = 0
   local total = entry.threshold or #entry.questID
 
@@ -1909,6 +1921,7 @@ local function TooltipQuestListStore(_, arg)
     if not entry.onlyOnOrCompleted or (store[questID] and store[questID].show) then
       local questName = entry.questName and entry.questName[questID] or SI:QuestInfo(questID)
       local questText
+
       if entry.progress then
         if not store.show or not store[questID] then
         elseif store[questID].isComplete then
@@ -1944,6 +1957,7 @@ local function TooltipCustomEntry(_, arg)
 end
 
 function Module:OnInitialize()
+
   if not SI.db.Progress then
     SI.db.Progress = {
       Enable = {},
@@ -2000,6 +2014,7 @@ function Module:OnInitialize()
     if SI.db.Tooltip["Progress" .. i] ~= nil and map[i] then
       SI.db.Progress.Enable[map[i]] = SI.db.Tooltip["Progress" .. i]
     end
+
     SI.db.Tooltip["Progress" .. i] = nil
   end
 
@@ -2007,6 +2022,7 @@ function Module:OnInitialize()
     for key, entry in pairs(presets) do
       SI.db.Progress.Enable[key] = DefaultPresetEnable(key, entry)
     end
+
     SI.db.ProgressExpansionApplied = true
   end
 
@@ -2060,13 +2076,13 @@ end
 function Module:OnEnable()
   self:RegisterEvent("PLAYER_ENTERING_WORLD", "UpdateAll")
   self:RegisterEvent("QUEST_LOG_UPDATE", "UpdateAll")
-
   self:UpdateAll()
 end
 
 local function sortDisplay(left, right)
   local leftOrder = SI.db.Progress.Order[left] or 50
   local rightOrder = SI.db.Progress.Order[right] or 50
+
   if leftOrder ~= rightOrder then
     return leftOrder < rightOrder
   end
@@ -2100,6 +2116,7 @@ function Module:BuildDisplayOrder()
     if SI.db.Progress.Enable[key] then
       tinsert(self.display, key)
     end
+
     tinsert(self.displayAll, key)
   end
 
@@ -2107,6 +2124,7 @@ function Module:BuildDisplayOrder()
     if SI.db.Progress.Enable[key] then
       tinsert(self.display, key)
     end
+
     tinsert(self.displayAll, key)
   end
 
@@ -2116,17 +2134,19 @@ end
 
 function Module:UpdateEntry(key, entry)
   local db = SI.db.Toons[SI.thisToon].Progress
+
   if not db[key] then
     db[key] = {}
   end
+
   local store = db[key]
 
   if entry.type == "single" then
-
     UpdateQuestStore(store, entry.questID)
   elseif entry.type == "any" then
     for _, questID in ipairs(entry.questID) do
       local show = UpdateQuestStore(store, questID)
+
       if show then
         break
       end
@@ -2150,6 +2170,7 @@ function Module:UpdateEntry(key, entry)
 end
 
 function Module:UpdateAll()
+
   for key, entry in pairs(presets) do
     self:UpdateEntry(key, entry)
   end
@@ -2161,18 +2182,16 @@ end
 
 function Module:ResetEntry(key, entry, toon)
   local store = SI.db.Toons[toon].Progress and SI.db.Toons[toon].Progress[key]
+
   if not store then
     return
   end
 
   if entry.type == "single" then
-
     ResetQuestStore(store, entry.persists)
   elseif entry.type == "any" then
-
     ResetQuestStore(store, entry.persists)
   elseif entry.type == "list" then
-
     for _, questID in ipairs(entry.questID) do
       if store[questID] then
         ResetQuestStore(store[questID], entry.persists)
@@ -2186,6 +2205,7 @@ function Module:ResetEntry(key, entry, toon)
 end
 
 function Module:OnDailyReset(toon)
+
   for key, entry in pairs(presets) do
     if entry.reset == "daily" then
       self:ResetEntry(key, entry, toon)
@@ -2200,6 +2220,7 @@ function Module:OnDailyReset(toon)
 end
 
 function Module:OnWeeklyReset(toon)
+
   for key, entry in pairs(presets) do
     if entry.reset == "weekly" then
       self:ResetEntry(key, entry, toon)
@@ -2212,7 +2233,6 @@ function Module:OnWeeklyReset(toon)
     end
   end
 end
-
 do
   local randomSource = {
     "A",
@@ -2280,18 +2300,22 @@ do
   }
   local randomUID = function()
     local result = ""
+
     for _ = 1, 11 do
       result = result .. randomSource[random(1, #randomSource)]
     end
+
     return result
   end
 
   local orderValidate = function(_, value)
+
     if strfind(value, "^%s*[0-9]?[0-9]?[0-9]%s*$") then
       return true
     else
       local err = L["Order must be a number in [0 - 999]"]
       SI:ChatMsg(err)
+
       return err
     end
   end
@@ -2308,6 +2332,7 @@ do
       order = function()
         return tIndexOf(Module.displayAll, key)
       end,
+
       type = "input",
       name = entry.name,
       desc = L["Sort Order"],
@@ -2320,9 +2345,11 @@ do
       get = function(info)
         return SI.db.Progress.User[key][info[#info]]
       end,
+
       set = function(info, value)
         SI.db.Progress.User[key][info[#info]] = value
       end,
+
       args = {
         name = {
           order = 1,
@@ -2335,14 +2362,16 @@ do
           name = L["Quest ID"],
           validate = function(info, value)
             local number = tonumber(value)
+
             return number and number == floor(number)
           end,
+
           get = function(info)
             return tostring(SI.db.Progress.User[key][info[#info]])
           end,
+
           set = function(info, value)
             SI.db.Progress.User[key][info[#info]] = tonumber(value) or 0
-
             Module:CleanUserEntryStore(key)
             Module:UpdateEntry(key, SI.db.Progress.User[key])
           end,
@@ -2385,6 +2414,7 @@ do
   end
 
   function Module:CleanUserEntryStore(key)
+
     for _, db in pairs(SI.db.Toons) do
       if db.Progress and db.Progress[key] then
         db.Progress[key] = nil
@@ -2394,6 +2424,7 @@ do
 
   function Module:AddUserEntry(entry)
     local maxIndex = 0
+
     for _, oldEntry in pairs(SI.db.Progress.User) do
       if oldEntry.index > maxIndex then
         maxIndex = oldEntry.index
@@ -2402,8 +2433,8 @@ do
 
     local data = CopyTable(entry)
     data.index = maxIndex + 1
-
     local key = "user-" .. randomUID()
+
     while SI.db.Progress.User[key] do
       key = "user-" .. randomUID()
     end
@@ -2411,9 +2442,7 @@ do
     SI.db.Progress.User[key] = data
     SI.db.Progress.Order[key] = 50
     SI.db.Progress.Enable[key] = true
-
     AddUserEntryToOption(key, data)
-
     Module:BuildDisplayOrder()
     Module:UpdateEntry(key, data)
 
@@ -2424,13 +2453,10 @@ do
     SI.db.Progress.User[key] = nil
     SI.db.Progress.Order[key] = nil
     SI.db.Progress.Enable[key] = nil
-
     Module:CleanUserEntryStore(key)
-
     options.args.Enable.args.User.args[key] = nil
     options.args.Sorting.args[key] = nil
     options.args.User.args[key] = nil
-
     Module:BuildDisplayOrder()
   end
 
@@ -2443,8 +2469,8 @@ do
       persists = false,
       fullObjective = false,
     }
-
     local userSingleEntryValidate = function()
+
       if #userSingleEntry.name > 0 and userSingleEntry.questID and userSingleEntry.questID > 0 then
         return true
       end
@@ -2463,10 +2489,12 @@ do
           get = function(info)
             return SI.db.Progress.Enable[info[#info]]
           end,
+
           set = function(info, value)
             SI.db.Progress.Enable[info[#info]] = value
             Module:BuildDisplayOrder()
           end,
+
           args = {
             Presets = {
               order = 1,
@@ -2488,6 +2516,7 @@ do
               hidden = function()
                 return not next(SI.db.Progress.User)
               end,
+
               guiInline = true,
               args = {},
             },
@@ -2500,10 +2529,12 @@ do
           get = function(info)
             return tostring(SI.db.Progress.Order[info[#info]])
           end,
+
           set = function(info, value)
             SI.db.Progress.Order[info[#info]] = tonumber(value) or 50
             Module:BuildDisplayOrder()
           end,
+
           args = {},
         },
         User = {
@@ -2518,9 +2549,11 @@ do
               get = function(info)
                 return userSingleEntry[info[#info]]
               end,
+
               set = function(info, value)
                 userSingleEntry[info[#info]] = value
               end,
+
               args = {
                 name = {
                   order = 1,
@@ -2533,11 +2566,14 @@ do
                   name = L["Quest ID"],
                   validate = function(info, value)
                     local number = tonumber(value)
+
                     return number and number == floor(number)
                   end,
+
                   get = function(info)
                     return tostring(userSingleEntry[info[#info]])
                   end,
+
                   set = function(info, value)
                     userSingleEntry[info[#info]] = tonumber(value) or 0
                   end,
@@ -2574,6 +2610,7 @@ do
                   disabled = function()
                     return not userSingleEntryValidate()
                   end,
+
                   func = function()
                     Module:AddUserEntry(userSingleEntry)
                   end,
@@ -2607,6 +2644,7 @@ do
           }
         end
       end
+
       options.args.Enable.args.Presets.args[key] = {
         order = ((entry.expansion or -1) + 1) * 100 + entry.index,
         type = "toggle",
@@ -2616,6 +2654,7 @@ do
         order = function()
           return tIndexOf(Module.displayAll, key)
         end,
+
         type = "input",
         name = entry.name,
         desc = L["Sort Order"],
@@ -2632,6 +2671,7 @@ do
 end
 
 function Module:IsEntryContainsQuest(entry, questID)
+
   if entry.type == "single" then
     return entry.questID == questID
   elseif entry.type == "any" or entry.type == "list" then
@@ -2642,6 +2682,7 @@ function Module:IsEntryContainsQuest(entry, questID)
 end
 
 function Module:QuestEnabled(questID)
+
   for key, entry in pairs(presets) do
     if SI.db.Progress.Enable[key] and self:IsEntryContainsQuest(entry, questID) then
       return true
@@ -2658,11 +2699,14 @@ end
 function Module:ShowTooltip(tooltip, columns, showall, preshow)
   local cpairs = SI.cpairs
   local first = true
+
   for _, key in ipairs(showall and self.displayAll or self.display) do
     local entry = presets[key] or SI.db.Progress.User[key]
     local show = false
+
     for _, t in cpairs(SI.db.Toons, true) do
       local store = t.Progress and t.Progress[key]
+
       if showall or (entry.type ~= "custom" and store and store.show) or (entry.type == "custom" and store and entry.showFunc(store, entry)) then
         show = true
         break
@@ -2674,19 +2718,25 @@ function Module:ShowTooltip(tooltip, columns, showall, preshow)
         preshow()
         first = false
       end
+
       local line = tooltip:AddLine(NORMAL_FONT_COLOR_CODE .. entry.name .. FONT_COLOR_CODE_CLOSE)
+
       for toon, t in cpairs(SI.db.Toons, true) do
         local store = t.Progress and t.Progress[key]
+
         if store and columns[toon .. 1] then
           local text, hoverFunc, hoverArg
+
           if entry.type == "custom" then
             text = entry.showFunc(store, entry)
+
             if entry.tooltipFunc then
               hoverFunc = TooltipCustomEntry
               hoverArg = { store, entry, toon }
             end
           elseif entry.type == "single" or entry.type == "any" then
             text = ShowQuestStore(store, entry)
+
             if entry.fullObjective then
               hoverFunc = TooltipQuestStore
               hoverArg = { store, entry, toon }
@@ -2696,9 +2746,11 @@ function Module:ShowTooltip(tooltip, columns, showall, preshow)
             hoverFunc = TooltipQuestListStore
             hoverArg = { store, entry, toon }
           end
+
           if text then
             local col = columns[toon .. 1]
             tooltip:SetCell(line, col, text, "CENTER", 4)
+
             if hoverFunc then
               tooltip:SetCellScript(line, col, "OnEnter", hoverFunc, hoverArg)
               tooltip:SetCellScript(line, col, "OnLeave", Tooltip.CloseIndicatorTip)

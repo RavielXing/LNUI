@@ -3,12 +3,12 @@ local L = rematch.localization
 local C = rematch.constants
 local settings = rematch.settings
 rematch.petHerder = {}
-
 local actionID
 
 local function updateDialogText()
     local canvas = rematch.dialog.Canvas
     local actionID = rematch.petHerder:GetActionID()
+
     if actionID then
         canvas.Text:SetText(rematch.utils:GetFormattedActionName(actionID))
         canvas.Text2:SetText(L["Now click on pets in the pet list to use this action on the pets"])
@@ -23,7 +23,6 @@ local function updateDialogText()
 end
 
 rematch.events:Register(rematch.petHerder,"PLAYER_LOGIN",function(self)
-
 	rematch.dialog:Register("PetHerder",{
 		title = L["Pet Herder"],
 		accept = L["Done"],
@@ -32,6 +31,7 @@ rematch.events:Register(rematch.petHerder,"PLAYER_LOGIN",function(self)
 			Cage = {"Text","PetHerderPicker","Text2","CheckButton","Help"}
 		},
 		refreshFunc = function(self,info,subject,firstRun)
+
 			if firstRun then
                 ClearCursor()
                 updateDialogText()
@@ -41,10 +41,12 @@ rematch.events:Register(rematch.petHerder,"PLAYER_LOGIN",function(self)
 				self.Help:SetText(L["When the cursor changes to a \124TInterface\\Cursor\\Crosshairs:16\124t over a pet, click the pet to use the chosen action"])
 			end
 		end,
+
 		changeFunc = function(self,info,subject)
             updateDialogText()
 			local actionID = rematch.petHerder:GetActionID()
 			local dialogLayout = rematch.dialog:GetOpenLayout()
+
 			if actionID=="cage" and dialogLayout~="Cage" then
 				rematch.dialog:ChangeLayout("Cage")
 			elseif actionID~="cage" and dialogLayout~="Default" then
@@ -55,7 +57,6 @@ rematch.events:Register(rematch.petHerder,"PLAYER_LOGIN",function(self)
 			end
 		end,
 	})
-
 end)
 
 function rematch.petHerder:SetActionID(newActionID)
@@ -73,6 +74,7 @@ end
 function rematch.petHerder:SetCursorForPetID(petID)
     local actionID = rematch.petHerder:GetActionID()
     local petInfo = rematch.petInfo:Fetch(petID)
+
     if not petID then
         SetCursor(nil)
     elseif (actionID=="leveling" and petInfo.isOwned and petInfo.canBattle and petInfo.level and petInfo.level<25) or (actionID=="cage" and petInfo.isOwned and petInfo.isTradable and not petInfo.isInjured and not petInfo.isSlotted and (not petInfo.inTeams or rematch.dialog.Canvas.CheckButton:GetChecked())) or (actionID=="favorite" and petInfo.idType=="pet") or (actionID=="marker:0" and petInfo.marker) or (actionID~="leveling" and actionID~="cage" and actionID~="favorite" and actionID~="marker:0") then
@@ -92,7 +94,6 @@ function rematch.petHerder:HerdPetID(petID)
     end
 
     local markerID = tonumber(actionID:match("marker:(%d+)"))
-
     local needsUpdate
     local warning
 
@@ -142,15 +143,16 @@ function rematch.petHerder:HerdPetID(petID)
         else
             settings.PetMarkers[speciesID] = markerID
         end
+
         needsUpdate = true
     end
 
     if warning then
         rematch.tooltip:ShowSimpleTooltip(self,nil,warning,"cursor")
     end
+
     if needsUpdate then
         rematch.filters:ForceUpdate()
         rematch.frame:Update()
     end
-
 end

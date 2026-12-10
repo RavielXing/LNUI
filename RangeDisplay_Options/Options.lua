@@ -6,15 +6,12 @@ local LibDualSpec = LibStub("LibDualSpec-1.0", true)
 local ACD = LibStub("AceConfigDialog-3.0")
 local L = LibStub("AceLocale-3.0"):GetLocale(OptionsAppName)
 local Settings = Settings
-
 local MinFontSize = 5
 local MaxFontSize = 30
 local MinRangeLimit = 0
 local MaxRangeLimit = 200
-
 local lastConfiguredUd
 local fakeUdForProfiles = {}
-
 local _
 
 local function printf(fmt, ...)
@@ -26,13 +23,11 @@ local FontOutlines = {
   ["OUTLINE"] = L["Normal"],
   ["THICKOUTLINE"] = L["Thick"],
 }
-
 local FrameStratas = {
   ["HIGH"] = L["High"],
   ["MEDIUM"] = L["Medium"],
   ["LOW"] = L["Low"],
 }
-
 local SectionNames = {
   ["crSection"] = L["Close range section"],
   ["srSection"] = L["Short range section"],
@@ -44,14 +39,19 @@ local SectionNames = {
 
 function RangeDisplay:openConfigDialog(ud)
   ud = ud or lastConfiguredUd
+
   if C_SettingsUtil and C_SettingsUtil.OpenSettingsPanel then
     C_SettingsUtil.OpenSettingsPanel(ud and ud.optsId or self.optsId)
+
     return
   end
+
   if Settings then
     Settings.OpenToCategory(self.AppName)
+
     return
   end
+
   if ud then
     InterfaceOptionsFrame_OpenToCategory(ud.opts)
   else
@@ -78,14 +78,17 @@ end
 
 local function copyTable(src, dst)
   if type(dst) ~= "table" then dst = {} end
+
   if type(src) == "table" then
     for k, v in pairs(src) do
       if type(v) == "table" then
         v = copyTable(v, dst[k])
       end
+
       dst[k] = v
     end
   end
+
   return dst
 end
 
@@ -109,6 +112,7 @@ end
 
 local function setColor(ud, dbcolor, r, g, b, a)
   dbcolor.r, dbcolor.g, dbcolor.b, dbcolor.a = r, g, b, a
+
   if ud.rangeFrameText then
     ud:setDisplayColor(dbcolor)
   end
@@ -120,6 +124,7 @@ end
 
 local function getSectionColor(ud, info)
   local dbcolor =  ud.db[info[#info - 1]][info[#info]]
+
   return getColor(ud, dbcolor)
 end
 
@@ -131,19 +136,23 @@ end
 local function setBGColor(ud, info, r, g, b, a)
   local dbcolor = ud.db[info[#info]]
   dbcolor.r, dbcolor.g, dbcolor.b, dbcolor.a = r, g, b, a
+
   if not ud.bgFrame then
      return
   end
+
   if ud.db.bgUseSectionColors then
     ud.rangeFrameText:SetTextColor(ud.db.bgColor.r, ud.db.bgColor.g, ud.db.bgColor.b, ud.db.bgColor.a)
   else
     ud.bgFrame:SetBackdropColor(ud.db.bgColor.r, ud.db.bgColor.g, ud.db.bgColor.b, ud.db.bgColor.a)
   end
+
   ud.bgFrame:SetBackdropBorderColor(ud.db.bgBorderColor.r, ud.db.bgBorderColor.g, ud.db.bgBorderColor.b, ud.db.bgBorderColor.a)
 end
 
 local function getBGColor(ud, info)
   local dbcolor = ud.db[info[#info]]
+
   return getColor(ud, dbcolor)
 end
 
@@ -158,10 +167,8 @@ end
 function RangeDisplay:updateMainOptions()
   ACR:NotifyChange(self.AppName)
 end
-
 do
   local self = RangeDisplay
-
   local mainOptions = {
     type = 'group',
     childGroups = 'tab',
@@ -179,6 +186,7 @@ do
         order = 110,
         disabled = function()
           lastConfiguredUd = nil
+
           return false
         end,
       },
@@ -193,6 +201,7 @@ do
 
   local function makeSectionOptions(ud, order, section)
     local isDefault = (section == "defaultSection")
+
     return  {
       type = 'group',
       disabled = "isSectionDisabled",
@@ -271,6 +280,7 @@ do
           order = 113,
           disabled = function()
             lastConfiguredUd = ud
+
             return false
           end,
         },
@@ -446,7 +456,6 @@ do
           max = MaxRangeLimit,
           step = 1,
           order = 191,
-
         },
         overLimitDisplay = {
           type = 'toggle',
@@ -471,6 +480,7 @@ do
           name = L["Copy section settings to other units"],
           width = 'full',
           func = function()
+
             for _, oud in ipairs(RangeDisplay.units) do
               if oud ~= ud and oud.db.enabled then
                 copyTable(ud.db.crSection, oud.db.crSection)
@@ -482,6 +492,7 @@ do
               end
             end
           end,
+
           order = 200,
         },
       },
@@ -490,6 +501,7 @@ do
     for i, section in pairs(RangeDisplay.Sections) do
       opts.args[section] = makeSectionOptions(ud, 170 + i, section)
     end
+
     if ud.mouseAnchor then
       opts.args.mouseAnchor = {
         type = 'toggle',
@@ -497,10 +509,12 @@ do
         order = 118,
       }
     end
+
     return opts
   end
 
   local function addConfigFunctions(units)
+
     for _, ud in ipairs(units) do
       ud.getUnitOption = getUnitOption
       ud.setUnitOption = setUnitOption
@@ -518,26 +532,32 @@ do
   local function registerSubOptions(name, opts)
     local appName = self.AppName .. "." .. name
     ACR:RegisterOptionsTable(appName, opts)
+
     return ACD:AddToBlizOptions(appName, opts.name or name, self.AppName)
   end
 
   self.optionsLoaded = true
-
   addConfigFunctions(self.units)
   ACR:RegisterOptionsTable(self.AppName, mainOptions)
   self.opts, self.optsId = ACD:AddToBlizOptions(self.AppName, self.AppName)
+
   for i, ud in ipairs(self.units) do
     local unitOpts = makeUnitOptions(ud)
     ud.opts, ud.optsId = registerSubOptions(ud.unit, unitOpts)
   end
+
   local profiles =  AceDBOptions:GetOptionsTable(self.db)
+
   if LibDualSpec then
     LibDualSpec:EnhanceOptions(profiles, self.db)
   end
+
   profiles.disabled = function()
     lastConfiguredUd = fakeUdForProfiles
+
     return false
   end
+
   self.profiles, self.profilesId = registerSubOptions('profiles', profiles)
   fakeUdForProfiles.opts = self.profiles
 end

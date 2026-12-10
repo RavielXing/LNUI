@@ -1,9 +1,7 @@
-
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local L = ns.locale
 local Map = ns.Map
-
 local LoreObject = ns.node.LoreObject
 local PT = ns.node.ProfessionTreasures
 local Rare = ns.node.Rare
@@ -14,7 +12,6 @@ local Telescope = ns.node.Telescope
 local Treasure = ns.node.Treasure
 local Moth = ns.node.Moth
 local RenownedBeast = ns.node.RenownedBeast
-
 local Achievement = ns.reward.Achievement
 local Mount = ns.reward.Mount
 local Pet = ns.reward.Pet
@@ -22,15 +19,12 @@ local Section = ns.reward.Section
 local Toy = ns.reward.Toy
 local Transmog = ns.reward.Transmog
 local Reputation = ns.reward.Reputation
-
 local Entrance = ns.poi.Entrance
 local Path = ns.poi.Path
 local POI = ns.poi.POI
 local Spacer = ns.reward.Spacer
-
 local map = Map({id = 2413, settings = true})
 local den = Map({id = 2576, settings = true})
-
 map.nodes[51164535] = Rare({
     id = 248741,
     quest = 91832,
@@ -43,7 +37,6 @@ map.nodes[51164535] = Rare({
         Mount({item = 252012, id = 2708})
     }
 })
-
 map.nodes[68714070] = Rare({
     id = 249844,
     quest = 92137,
@@ -56,7 +49,6 @@ map.nodes[68714070] = Rare({
         Mount({item = 252012, id = 2708})
     }
 })
-
 map.nodes[69175986] = Rare({
     id = 249849,
     quest = 92142,
@@ -76,7 +68,6 @@ map.nodes[69175986] = Rare({
         })
     }
 })
-
 map.nodes[72636928] = Rare({
     id = 249902,
     quest = 92148,
@@ -89,7 +80,6 @@ map.nodes[72636928] = Rare({
         Mount({item = 252012, id = 2708})
     }
 })
-
 map.nodes[59934684] = Rare({
     id = 249962,
     quest = 92154,
@@ -102,7 +92,6 @@ map.nodes[59934684] = Rare({
         Mount({item = 252012, id = 2708})
     }
 })
-
 map.nodes[64574794] = Rare({
     id = 249997,
     quest = 92161,
@@ -114,7 +103,6 @@ map.nodes[64574794] = Rare({
         Mount({item = 252012, id = 2708})
     }
 })
-
 map.nodes[56383299] = Rare({
     id = 250180,
     quest = 92170,
@@ -127,7 +115,6 @@ map.nodes[56383299] = Rare({
         Mount({item = 252012, id = 2708})
     }
 })
-
 map.nodes[45933134] = Rare({
     id = 250226,
     quest = 92172,
@@ -141,7 +128,6 @@ map.nodes[45933134] = Rare({
     },
     pois = {Path({45422935, 45762998, 46033063, 45933134, 45803201, 46143260})}
 })
-
 map.nodes[40654299] = Rare({
     id = 250231,
     quest = 92176,
@@ -154,7 +140,6 @@ map.nodes[40654299] = Rare({
         Mount({item = 252012, id = 2708})
     }
 })
-
 map.nodes[36597516] = Rare({
     id = 250246,
     quest = 92183,
@@ -167,7 +152,6 @@ map.nodes[36597516] = Rare({
         Mount({item = 252012, id = 2708})
     }
 })
-
 map.nodes[27277032] = Rare({
     id = 250321,
     location = L['in_cave'],
@@ -181,7 +165,6 @@ map.nodes[27277032] = Rare({
         Mount({item = 252012, id = 2708})
     }
 })
-
 map.nodes[39696070] = Rare({
     id = 250347,
     quest = 92193,
@@ -194,7 +177,6 @@ map.nodes[39696070] = Rare({
         Mount({item = 252012, id = 2708})
     }
 })
-
 map.nodes[65553269] = RareElite({
     id = 250086,
     quest = 92168,
@@ -207,7 +189,6 @@ map.nodes[65553269] = RareElite({
         Mount({item = 252012, id = 2708})
     }
 })
-
 map.nodes[28118181] = RareElite({
     id = 250317,
     quest = 92190,
@@ -220,7 +201,6 @@ map.nodes[28118181] = RareElite({
         Mount({item = 252012, id = 2708})
     }
 })
-
 map.nodes[44201658] = RareElite({
     id = 250358,
     quest = 92194,
@@ -232,19 +212,16 @@ map.nodes[44201658] = RareElite({
         Mount({item = 252012, id = 2708})
     }
 })
-
 map.nodes[71683100] = Treasure({
     quest = 92424,
     rewards = {
         Achievement({id = 61263, criteria = 109033}), Toy({item = 258963})
     }
 })
-
 map.nodes[47065025] = Treasure({
     quest = 92426,
     rewards = {Achievement({id = 61263, criteria = 109034})}
 })
-
 map.nodes[73656535] = Treasure({
     quest = 92427,
     rewards = {
@@ -252,7 +229,6 @@ map.nodes[73656535] = Treasure({
         Transmog({item = 263289})
     }
 })
-
 map.nodes[62905124] = Treasure({
     quest = 92431,
     rewards = {
@@ -260,16 +236,13 @@ map.nodes[62905124] = Treasure({
         Transmog({item = 263287})
     }
 })
-
 map.nodes[55693943] = Treasure({
     quest = 92436,
     rewards = {
         Achievement({id = 61263, criteria = 109037}),
         Pet({item = 258903, id = 4927})
-
     }
 })
-
 map.nodes[51154755] = Treasure({
     label = L['altar_of_innocence'],
     icon = 519378,
@@ -279,7 +252,6 @@ map.nodes[51154755] = Treasure({
         POI({points = {51105049}, label = '{item:256882}'})
     }
 })
-
 map.nodes[47185314] = Treasure({
     label = L['altar_of_vigor'],
     icon = 519389,
@@ -289,7 +261,6 @@ map.nodes[47185314] = Treasure({
         POI({points = {45145412}, label = '{item:257024}'})
     }
 })
-
 map.nodes[51155856] = Treasure({
     label = L['altar_of_wisdom'],
     icon = 519379,
@@ -299,7 +270,6 @@ map.nodes[51155856] = Treasure({
         POI({points = {51395600}, label = '{item:257054}'})
     }
 })
-
 den.nodes[47235078] = Treasure({
     quest = 93144,
     questDeps = {93130, 93145, 93146},
@@ -308,7 +278,6 @@ den.nodes[47235078] = Treasure({
         Achievement({id = 61263, criteria = 110254}), Toy({item = 259084})
     }
 })
-
 map.nodes[26736759] = Treasure({
     quest = 93508,
     location = L['in_small_cave'],
@@ -319,7 +288,6 @@ map.nodes[26736759] = Treasure({
     },
     pois = {Entrance({27536797})}
 })
-
 map.nodes[46656778] = Treasure({
     quest = 93650,
     note = L['sporespawned_cache_note'],
@@ -331,7 +299,6 @@ map.nodes[46656778] = Treasure({
         POI({color = 'Red', points = {41306790}, label = L['fungal_mallet']})
     }
 })
-
 map.nodes[40642802] = Treasure({
     requires = ns.requirement.Item(260531, 150),
     quest = 93587,
@@ -340,7 +307,6 @@ map.nodes[40642802] = Treasure({
         Mount({item = 252017, id = 2713})
     }
 })
-
 map.nodes[34772469] = PT.Alchemy({quest = 89113, id = 238534})
 map.nodes[66345085] = PT.Blacksmithing({quest = 89182, id = 238545})
 map.nodes[37756522] = PT.Enchanting({quest = 89104, id = 238552})
@@ -359,43 +325,33 @@ map.nodes[69524917] = PT.Skinning({quest = 89168, id = 238630})
 map.nodes[76095108] = PT.Skinning({quest = 89166, id = 238628})
 map.nodes[70565090] = PT.Tailoring({quest = 89078, id = 238612})
 map.nodes[69765105] = PT.Tailoring({quest = 89081, id = 238615})
-
 map.nodes[60244436] = SkyridingGlyph({
     rewards = {Achievement({id = 61582, criteria = 110364})}
 })
-
 map.nodes[47075321] = SkyridingGlyph({
     rewards = {Achievement({id = 61582, criteria = 110365})}
 })
-
 map.nodes[34502360] = SkyridingGlyph({
     rewards = {Achievement({id = 61582, criteria = 112628})}
 })
-
 map.nodes[69304593] = SkyridingGlyph({
     rewards = {Achievement({id = 61582, criteria = 110367})}
 })
-
 map.nodes[54123558] = SkyridingGlyph({
     rewards = {Achievement({id = 61582, criteria = 110368})}
 })
-
 map.nodes[73012599] = SkyridingGlyph({
     rewards = {Achievement({id = 61582, criteria = 110369})}
 })
-
 map.nodes[44546280] = SkyridingGlyph({
     rewards = {Achievement({id = 61582, criteria = 110370})}
 })
-
 map.nodes[26536139] = SkyridingGlyph({
     rewards = {Achievement({id = 61582, criteria = 110366})}
 })
-
 map.nodes[61866750] = SkyridingGlyph({
     rewards = {Achievement({id = 61582, criteria = 110371})}
 })
-
 map.nodes[49407592] = Telescope({
     quest = 94548,
     achievement = 62290,
@@ -426,7 +382,6 @@ map.nodes[68162597] = Telescope({
     criteria = 111584,
     repfaction = 2704
 })
-
 map.nodes[33336084] = LoreObject({
     quest = 93556,
     rewards = {
@@ -434,7 +389,6 @@ map.nodes[33336084] = LoreObject({
         Reputation({id = 2704, gain = 250, quest = 93556})
     }
 })
-
 map.nodes[55665402] = LoreObject({
     quest = 93554,
     rewards = {
@@ -442,7 +396,6 @@ map.nodes[55665402] = LoreObject({
         Reputation({id = 2704, gain = 250, quest = 93554})
     }
 })
-
 map.nodes[72443809] = LoreObject({
     quest = 93557,
     rewards = {
@@ -450,7 +403,6 @@ map.nodes[72443809] = LoreObject({
         Reputation({id = 2704, gain = 250, quest = 93557})
     }
 })
-
 map.nodes[68212379] = LoreObject({
     quest = 93558,
     rewards = {
@@ -458,7 +410,6 @@ map.nodes[68212379] = LoreObject({
         Reputation({id = 2704, gain = 250, quest = 93558})
     }
 })
-
 map.nodes[36354839] = Moth({quest = 92196, renown = 1})
 map.nodes[36112639] = Moth({quest = 92197, renown = 1})
 map.nodes[49882551] = Moth({quest = 92198, renown = 1})
@@ -587,7 +538,6 @@ map.nodes[40885152] = Moth({quest = 92313, renown = 9})
 map.nodes[41066735] = Moth({quest = 92314, renown = 9})
 map.nodes[69444898] = Moth({quest = 92315, renown = 9, location = L['in_cave']})
 map.nodes[75835015] = Moth({quest = 92316, renown = 9})
-
 map.nodes[66166169] = ns.node.NPC({
     icon = 1670851,
     id = 247220,
@@ -601,9 +551,7 @@ map.nodes[66166169] = ns.node.NPC({
         Achievement({id = 62331, criteria = 112548, oneline = true})
     }
 })
-
 local MoreThanJustThierRoots = ns.node.MoreThanJustThierRoots
-
 map.nodes[20002500] = Class('more_than_just_thier_roots', ns.node.Collectible, {
     label = '{achievement:62188}',
     group = ns.groups.MORE_THAN_JUST_THIER_ROOTS,
@@ -617,6 +565,7 @@ map.nodes[20002500] = Class('more_than_just_thier_roots', ns.node.Collectible, {
     },
     getters = {
         note = function()
+
             local function Rootstatus(achievementID, criteriaID)
                 if select(3, GetAchievementCriteriaInfoByID(achievementID,
                     criteriaID)) then
@@ -625,6 +574,7 @@ map.nodes[20002500] = Class('more_than_just_thier_roots', ns.node.Collectible, {
                     return ns.status.Red(L['incomplete'])
                 end
             end
+
             local note = L['more_than_just_thier_roots_note']
             note = note .. '\n\n' .. '{npc:245103} - {map:198} ' ..
                        Rootstatus(62188, 111946)
@@ -636,17 +586,16 @@ map.nodes[20002500] = Class('more_than_just_thier_roots', ns.node.Collectible, {
                        Rootstatus(62188, 111949)
             note = note .. '\n' .. '{npc:245106} - {map:641} ' ..
                        Rootstatus(62188, 111950)
+
             return note
         end
     }
 })()
-
 local mnt = Map({id = 198, settings = true})
 local ami = Map({id = 2239, settings = true})
 local hil = Map({id = 116, settings = true})
 local drk = Map({id = 62, settings = true})
 local val = Map({id = 641, settings = true})
-
 mnt.nodes[58422998] = MoreThanJustThierRoots({
     id = 245103,
     note = L['chonon_note'],
@@ -670,7 +619,6 @@ val.nodes[46713541] = MoreThanJustThierRoots({
     id = 245106,
     rewards = {Achievement({id = 62188, criteria = 111950})}
 })
-
 map.nodes[72806790] = Safari.AzureSporebat({
     pois = {
         POI({
@@ -687,7 +635,6 @@ map.nodes[41506980] = Safari.Silkcrawler({
     pois = {POI({41506980, 57804410, 39403380, 61902720, 48455859, 50462682})}
 })
 map.nodes[61101950] = Safari.Waddles({})
-
 map.nodes[66694772] = RenownedBeast({
     label = '{npc:245690}',
     quest = 88531,

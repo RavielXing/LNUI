@@ -1,10 +1,8 @@
 ﻿local HandyNotes = LibStub("AceAddon-3.0"):GetAddon("HandyNotes")
 local HN = HandyNotes:NewModule("HandyNotes", "AceEvent-3.0", "AceConsole-3.0")
 local L = LibStub("AceLocale-3.0"):GetLocale("HandyNotes", false)
-
 local HBD = LibStub("HereBeDragons-2.0")
 local PIN_DRAG_SCALE = 1.2
-
 local WoWMainline = (WOW_PROJECT_ID == WOW_PROJECT_MAINLINE or WOW_PROJECT_ID == WOW_PROJECT_CAMELOT)
 local db
 local dbdata
@@ -17,11 +15,9 @@ local defaults = {
 		icon_alpha         = 1.0,
 	},
 }
-
 local next = next
 local wipe = wipe
 local GameTooltip = GameTooltip
-
 HN.icons = {
 	[1] = {text = RAID_TARGET_1, icon = "Interface\\TargetingFrame\\UI-RaidTargetingIcons", tCoordLeft = 0, tCoordRight = 0.25, tCoordTop  = 0, tCoordBottom = 0.25},
 	[2] = {text = RAID_TARGET_2, icon = "Interface\\TargetingFrame\\UI-RaidTargetingIcons", tCoordLeft = 0.25, tCoordRight = 0.5, tCoordTop  = 0, tCoordBottom = 0.25},
@@ -55,15 +51,16 @@ HN.icons = {
 	[27] = {text = ARENA, icon = "Interface\\PVPFrame\\PVP-ArenaPoints-Icon"},
 	[28] = {text = L["Portal"], icon = "Interface\\Icons\\Spell_Arcane_PortalDalaran"},
 }
-
 local HNHandler = {}
 
 function HNHandler:OnEnter(mapID, coord)
+
 	if ( self:GetCenter() > UIParent:GetCenter() ) then
 		GameTooltip:SetOwner(self, "ANCHOR_LEFT")
 	else
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
 	end
+
 	local title = dbdata[mapID][coord].title
 	local desc = dbdata[mapID][coord].desc
 	if title == "" and desc == "" then title = L["(No Title)"] end
@@ -79,9 +76,11 @@ end
 
 local function deletePin(button, mapID, coord)
 	local HNEditFrame = HN.HNEditFrame
+
 	if HNEditFrame.coord == coord and HNEditFrame.mapID == mapID then
 		HNEditFrame:Hide()
 	end
+
 	dbdata[mapID][coord] = nil
 	HN:SendMessage("HandyNotes_NotifyUpdate", "HandyNotes")
 end
@@ -96,6 +95,7 @@ local function editPin(button, mapID, coord)
 end
 
 local function addTomTomWaypoint(button, mapID, coord)
+
 	if TomTom then
 		local x, y = HandyNotes:getXY(coord)
 		TomTom:AddWaypoint(mapID, x, y, {
@@ -106,16 +106,17 @@ local function addTomTomWaypoint(button, mapID, coord)
 		})
 	end
 end
-
 do
 	local isMoving = false
 	local movingPinScale = nil
 	local info = {}
 	local clickedMapID = nil
 	local clickedCoord = nil
+
 	local function generateMenu(button, level)
 		if (not level) then return end
 		for k in pairs(info) do info[k] = nil end
+
 		if (level == 1) then
 			info.isTitle      = 1
 			info.text         = L["HandyNotes"]
@@ -127,7 +128,6 @@ do
 			info.tCoordTop    = t.tCoordTop
 			info.tCoordBottom = t.tCoordBottom
 			UIDropDownMenu_AddButton(info, level)
-
 			info.disabled     = nil
 			info.isTitle      = nil
 			info.notCheckable = nil
@@ -141,7 +141,6 @@ do
 			info.arg1 = clickedMapID
 			info.arg2 = clickedCoord
 			UIDropDownMenu_AddButton(info, level)
-
 			info.text = L["Delete Handy Note"]
 			info.func = deletePin
 			info.arg1 = clickedMapID
@@ -162,18 +161,19 @@ do
 			info.arg2         = nil
 			info.notCheckable = 1
 			UIDropDownMenu_AddButton(info, level)
-
 			info.isTitle      = 1
 			info.func         = nil
 			info.text         = L["|cFF00FF00Hint: |cffeda55fCtrl+Shift+LeftDrag|cFF00FF00 to move a note"]
 			UIDropDownMenu_AddButton(info, level)
 		end
 	end
+
 	local HandyNotes_HandyNotesDropdownMenu = CreateFrame("Frame", "HandyNotes_HandyNotesDropdownMenu")
 	HandyNotes_HandyNotesDropdownMenu.displayMode = "MENU"
 	HandyNotes_HandyNotesDropdownMenu.initialize = generateMenu
 
 	function HNHandler:OnClick(button, down, mapID, coord)
+
 		if button == "RightButton" and not down then
 			clickedMapID = mapID
 			clickedCoord = coord
@@ -195,12 +195,14 @@ do
 			isMoving = false
 			self:StopMovingOrSizing()
 			local x, y = self:GetCenter()
+
 			if movingPinScale then
 				x = x * PIN_DRAG_SCALE / movingPinScale
 				y = y * PIN_DRAG_SCALE / movingPinScale
 				self:SetScale(movingPinScale)
 				movingPinScale = nil
 			end
+
 			local s = self:GetEffectiveScale() / WorldMapFrame.ScrollContainer.Child:GetEffectiveScale()
 			x = x * s - WorldMapFrame.ScrollContainer.Child:GetLeft()
 			y = y * s - WorldMapFrame.ScrollContainer.Child:GetTop()
@@ -209,7 +211,6 @@ do
 			self:SetPoint("CENTER", WorldMapFrame.ScrollContainer.Child, "TOPLEFT", x / self:GetScale(), y / self:GetScale())
 			self:SetFrameStrata("TOOLTIP")
 			self:SetUserPlaced(false)
-
 			x = x / WorldMapFrame.ScrollContainer.Child:GetWidth()
 			y = -y / WorldMapFrame.ScrollContainer.Child:GetHeight()
 			if x < 0.001 then x = 0.001 end
@@ -219,6 +220,7 @@ do
 			local newCoord = HandyNotes:getCoord(x, y)
 			local count = 0
 			local zoneData = dbdata[mapID]
+
 			while true do
 				if not zoneData[newCoord + count] then
 					zoneData[newCoord + count] = zoneData[coord]
@@ -233,14 +235,15 @@ do
 					zoneData[newCoord - count*10000] = zoneData[coord]
 					break
 				end
+
 				count = count + 1
 			end
+
 			dbdata[mapID][coord] = nil
 			HN:SendMessage("HandyNotes_NotifyUpdate", "HandyNotes")
 		end
 	end
 end
-
 do
 	local tablepool = setmetatable({}, {__mode = 'k'})
 
@@ -248,9 +251,11 @@ do
 		if not t then return end
 		local data = t.data
 		local state, value = next(data, prestate)
+
 		if value then
 			return state, nil, HN.icons[value.icon], db.icon_scale, db.icon_alpha
 		end
+
 		wipe(t)
 		tablepool[t] = true
 	end
@@ -260,38 +265,46 @@ do
 		local zone = t.C[t.Z]
 		local data = dbdata[zone]
 		local state, value
+
 		while zone do
 			if data then
 				state, value = next(data, prestate)
+
 				while state do
 					if value.cont or zone == t.contId then
 						return state, zone, HN.icons[value.icon], db.icon_scale, db.icon_alpha
 					end
+
 					state, value = next(data, state)
 				end
 			end
+
 			t.Z = next(t.C, t.Z)
 			zone = t.C[t.Z]
 			data = dbdata[zone]
 			prestate = nil
 		end
+
 		wipe(t)
 		tablepool[t] = true
 	end
 
 	function HNHandler:GetNodes2(uiMapId, minimap)
 		local C = HandyNotes:GetContinentZoneList(uiMapId)
+
 		if C then
 			local tbl = next(tablepool) or {}
 			tablepool[tbl] = nil
 			tbl.C = C
 			tbl.Z = next(C)
 			tbl.contId = uiMapId
+
 			return iterCont, tbl, nil
 		else
 			local tbl = next(tablepool) or {}
 			tablepool[tbl] = nil
 			tbl.data = dbdata[uiMapId]
+
 			return iter, tbl, nil
 		end
 	end
@@ -299,11 +312,10 @@ end
 
 function HN.OnCanvasClicked(mapCanvas, button, cursorX, cursorY)
 	local self = HN
-	if button == "RightButton" and IsAltKeyDown() and not IsControlKeyDown() and not IsShiftKeyDown() then
 
+	if button == "RightButton" and IsAltKeyDown() and not IsControlKeyDown() and not IsShiftKeyDown() then
 		local coord = HandyNotes:getCoord(cursorX, cursorY)
 		local x, y = HandyNotes:getXY(coord)
-
 		local HNEditFrame = self.HNEditFrame
 		HNEditFrame.x = x
 		HNEditFrame.y = y
@@ -314,6 +326,7 @@ function HN.OnCanvasClicked(mapCanvas, button, cursorX, cursorY)
 
 		return true
 	end
+
 	return false
 end
 
@@ -323,13 +336,17 @@ function HN:CreateNoteHere(arg1)
 	if arg1 ~= "" then
 		x, y = string.match(strtrim(arg1), "([%d.]+)[, ]+([%d.]+)")
 		x, y = tonumber(x), tonumber(y)
+
 		if x and y and x > 1 and x < 100 and y > 1 and y < 100 then
 			x, y = x/100, y/100
 		end
+
 		if not x or not y or x <= 0 or x >= 1 or y <= 0 or y >= 1 then
 			self:Print(L["Syntax:"].." /hnnew [x, y]")
+
 			return
 		end
+
 		mapID = HBD:GetPlayerZone()
 	else
 		x, y, mapID = HBD:GetPlayerZonePosition()
@@ -338,7 +355,6 @@ function HN:CreateNoteHere(arg1)
 	if mapID and x and y then
 		local coord = HandyNotes:getCoord(x, y)
 		x, y = HandyNotes:getXY(coord)
-
 		local HNEditFrame = self.HNEditFrame
 		HNEditFrame.x = x
 		HNEditFrame.y = y
@@ -360,6 +376,7 @@ local options = {
 		db[info.arg] = v
 		HN:SendMessage("HandyNotes_NotifyUpdate", "HandyNotes")
 	end,
+
 	args = {
 		desc = {
 			name = L["These settings control the look and feel of the HandyNotes icons."],
@@ -389,10 +406,9 @@ function HN:OnInitialize()
 	self.db = LibStub("AceDB-3.0"):New("HandyNotes_HandyNotesDB", defaults)
 	db = self.db.profile
 	dbdata = self.db.global
-
 	local HBDMigrate = LibStub("HereBeDragons-Migrate")
-
 	local migration = {}
+
 	for zone in pairs(dbdata) do
 		if type(zone) == "string" then
 			migration[zone] = true
@@ -402,29 +418,31 @@ function HN:OnInitialize()
 	for zone in pairs(migration) do
 		local data = dbdata[zone]
 		dbdata[zone] = nil
-
 		local stripped_zone = zone:gsub("_terrain%d+$", "")
+
 		for coord, info in pairs(data) do
 			local newzone = HBDMigrate:GetUIMapIDFromMapFile(stripped_zone, info.level)
+
 			if newzone then
 				info.level = nil
+
 				if not dbdata[newzone] then
 					dbdata[newzone] = {}
 				end
+
 				dbdata[newzone][coord] = info
 			end
 		end
-
 	end
-	HNData = dbdata
 
+	HNData = dbdata
 	HandyNotes:RegisterPluginDB("HandyNotes", HNHandler, options)
 
 	if WoWMainline then
 		self.ClickHandlerFrame = CreateFrame("Frame", nil, WorldMapFrame.ScrollContainer)
 		self.ClickHandlerFrame:SetAllPoints()
-
 		self.ClickHandlerFrame.UpdateCapture = function(f)
+
 			if IsAltKeyDown() and not IsControlKeyDown() and not IsShiftKeyDown() then
 				f:Show()
 			else
@@ -434,12 +452,9 @@ function HN:OnInitialize()
 
 		self.ClickHandlerFrame:RegisterEvent("MODIFIER_STATE_CHANGED")
 		self.ClickHandlerFrame:SetScript("OnEvent", self.ClickHandlerFrame.UpdateCapture)
-
 		self.ClickHandlerFrame:SetScript("OnUpdate", self.ClickHandlerFrame.UpdateCapture)
-
 		self.ClickHandlerFrame:SetPassThroughButtons("LeftButton", "MiddleButton", "Button4", "Button5")
 		self.ClickHandlerFrame:UpdateCapture()
-
 		self.ClickHandlerFrame:SetScript("OnMouseUp", function(f, button)
 			HN.OnCanvasClicked(WorldMapFrame, button, WorldMapFrame.ScrollContainer:NormalizeUIPosition(WorldMapFrame.ScrollContainer:GetCursorPosition()))
 		end)

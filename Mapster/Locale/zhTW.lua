@@ -1,6 +1,5 @@
 local L = LibStub("AceLocale-3.0"):NewLocale("Mapster", "zhTW")
 if not L then return end
-
 L["Accuracy"] = "精確度"
 L["Adjust the size of the Player Arrow on the Map for better visibility."] = "調校在地圖上玩家箭頭的大小以便更容易被看見"
 L["Alpha"] = "透明度"

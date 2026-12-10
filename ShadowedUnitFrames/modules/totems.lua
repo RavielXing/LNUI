@@ -1,8 +1,8 @@
 local Totems = {}
 local totemColors = {}
 local MAX_TOTEMS = MAX_TOTEMS
-
 local playerClass = select(2, UnitClass("player"))
+
 if( playerClass == "MONK" ) then
 	MAX_TOTEMS = 1
 	ShadowUF:RegisterModule(Totems, "totemBar", ShadowUF.L["Statue bar"], true, "MONK", {1, 2})
@@ -18,11 +18,11 @@ function Totems:SecureLockable()
 end
 
 function Totems:OnEnable(frame)
+
 	if( not frame.totemBar ) then
 		frame.totemBar = CreateFrame("Frame", nil, frame)
 		frame.totemBar.totems = {}
 		frame.totemBar.blocks = frame.totemBar.totems
-
 		local priorities = (playerClass == "SHAMAN") and SHAMAN_TOTEM_PRIORITIES or STANDARD_TOTEM_PRIORITIES
 
 		for id=1, MAX_TOTEMS do
@@ -67,7 +67,6 @@ end
 
 function Totems:OnLayoutApplied(frame)
 	if( not frame.visibility.totemBar ) then return end
-
 	local barWidth = (frame.totemBar:GetWidth() - (MAX_TOTEMS - 1)) / MAX_TOTEMS
 	local config = ShadowUF.db.profile.units[frame.unitType].totemBar
 
@@ -106,7 +105,6 @@ function Totems:OnLayoutApplied(frame)
 			totem.secure:SetAttribute("type2", "destroytotem")
 			totem.secure:SetAttribute("*totem-slot*", totem.id)
 			totem.secure:Show()
-
 		elseif( totem.secure ) then
 			totem.secure:Hide()
 		end
@@ -115,13 +113,12 @@ function Totems:OnLayoutApplied(frame)
 	self:Update(frame)
 end
 
--- The bar fill is timer-driven, this tick only keeps the timer text fresh.
--- Expiry cleanup happens in Update via PLAYER_TOTEM_UPDATE, which fires with a plain slot index.
 local function totemMonitor(self, elapsed)
 	self.fontString:UpdateTags()
 end
 
 function Totems:UpdateVisibility(frame)
+
 	if( frame.totemBar.inVehicle ~= frame.inVehicle ) then
 		frame.totemBar.inVehicle = frame.inVehicle
 
@@ -133,27 +130,27 @@ function Totems:UpdateVisibility(frame)
 	end
 end
 
--- An empty slot yields nil despite the doc's Nilable = false.
 local function slotDuration(id)
 	local duration = GetTotemDuration(id)
 	if not duration then return nil end
 	if duration:HasSecretValues() then return duration, true end
 	if duration:IsZero() then return nil end
+
 	return duration, false
 end
 
--- GetTotemInfo returns are secret under combat restrictions, so activity is read from GetTotemDuration instead.
--- On secret slots the occupancy boolean routes into SetAlphaFromBoolean, empty slots turn invisible without ever being branched on.
 function Totems:Update(frame)
 	local numSlots = GetNumTotemSlots and GetNumTotemSlots() or MAX_TOTEMS
 	local totalActive = 0
 	local anySecret = false
+
 	for _, indicator in pairs(frame.totemBar.totems) do
 		local durationObj, foundSlot, secretSlot
 
 		if MAX_TOTEMS == 1 and indicator.id == 1 then
 			for id = 1, numSlots do
 				durationObj, secretSlot = slotDuration(id)
+
 				if durationObj then
 					foundSlot = id
 					break
@@ -168,21 +165,19 @@ function Totems:Update(frame)
 			local have, _, _, _, icon = GetTotemInfo(foundSlot)
 
 			if( ShadowUF.db.profile.units[frame.unitType].totemBar.icon ) then
-				-- the icon may be secret, SetTexture accepts it
 				indicator.background:SetTexture(icon)
 				indicator.background:Show()
 			end
 
 			indicator.have = true
 			indicator.totemSlot = foundSlot
-
 			indicator:SetMinMaxValues(0, 1)
 			indicator:SetTimerDuration(durationObj, Enum.StatusBarInterpolation.Immediate, Enum.StatusBarTimerDirection.RemainingTime)
 			indicator:SetScript("OnUpdate", indicator.fontString and totemMonitor or nil)
 
 			if secretSlot then
 				anySecret = true
-				-- GetTotemInfo may return nothing, and type() reads through secrets
+
 				if type(have) == "boolean" then
 					indicator:SetAlphaFromBoolean(have)
 				else
@@ -192,7 +187,6 @@ function Totems:Update(frame)
 				indicator:SetAlpha(1.0)
 				totalActive = totalActive + 1
 			end
-
 		elseif( indicator.have ) then
 			indicator.have = nil
 			indicator.totemSlot = nil
@@ -204,6 +198,7 @@ function Totems:Update(frame)
 			if( ShadowUF.db.profile.units[frame.unitType].totemBar.icon ) then
 				indicator.background:SetTexture(ShadowUF.Layout.mediaPath.statusbar)
 				local config = ShadowUF.db.profile.units[frame.unitType].totemBar
+
 				if not config.background and not config.invert then
 					indicator.background:Hide()
 				end

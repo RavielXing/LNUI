@@ -2,31 +2,28 @@
 local WQT = addon.WQT;
 local _V = addon.variables;
 local _M = addon.mixins;
-
 local MAX_CALLINGS = 3;
-
 local MAP_ANCHORS = {
-	[1543] = { ["Point"] = "BOTTOMLEFT", ["y"] = 24},
-	[1536] = { ["Point"] = "BOTTOMLEFT", ["y"] = 24},
-	[1698] = { ["Point"] = "BOTTOMLEFT", ["y"] = 24},
-	[1525] = { ["Point"] = "BOTTOMLEFT", ["y"] = 24},
-	[1699] = { ["Point"] = "BOTTOMLEFT", ["y"] = 24},
-	[1700] = { ["Point"] = "BOTTOMLEFT", ["y"] = 24},
-	[1670] = { ["Point"] = "BOTTOMRIGHT"},
-	[1671] = { ["Point"] = "BOTTOMRIGHT"},
-	[1672] = { ["Point"] = "BOTTOMRIGHT"},
-	[1673] = { ["Point"] = "BOTTOMRIGHT"},
-	[1533] = { ["Point"] = "BOTTOMLEFT", ["y"] = 24},
-	[1707] = { ["Point"] = "BOTTOMLEFT", ["y"] = 24},
-	[1708] = { ["Point"] = "BOTTOMLEFT", ["y"] = 24},
-	[1565] = { ["Point"] = "BOTTOMLEFT", ["y"] = 24},
-	[1701] = { ["Point"] = "BOTTOMLEFT", ["y"] = 24},
-	[1702] = { ["Point"] = "BOTTOMLEFT", ["y"] = 24},
-	[1703] = { ["Point"] = "BOTTOMLEFT", ["y"] = 24},
-	[1550] = { ["Point"] = "BOTTOMLEFT", ["y"] = 80},
-	[1970] = { ["Point"] = "BOTTOMLEFT", ["y"] = 24},
+	[1543] = { ["Point"] = "BOTTOMLEFT", ["y"] = 24}, 
+	[1536] = { ["Point"] = "BOTTOMLEFT", ["y"] = 24}, 
+	[1698] = { ["Point"] = "BOTTOMLEFT", ["y"] = 24}, 
+	[1525] = { ["Point"] = "BOTTOMLEFT", ["y"] = 24}, 
+	[1699] = { ["Point"] = "BOTTOMLEFT", ["y"] = 24}, 
+	[1700] = { ["Point"] = "BOTTOMLEFT", ["y"] = 24}, 
+	[1670] = { ["Point"] = "BOTTOMRIGHT"}, 
+	[1671] = { ["Point"] = "BOTTOMRIGHT"}, 
+	[1672] = { ["Point"] = "BOTTOMRIGHT"}, 
+	[1673] = { ["Point"] = "BOTTOMRIGHT"}, 
+	[1533] = { ["Point"] = "BOTTOMLEFT", ["y"] = 24}, 
+	[1707] = { ["Point"] = "BOTTOMLEFT", ["y"] = 24}, 
+	[1708] = { ["Point"] = "BOTTOMLEFT", ["y"] = 24}, 
+	[1565] = { ["Point"] = "BOTTOMLEFT", ["y"] = 24}, 
+	[1701] = { ["Point"] = "BOTTOMLEFT", ["y"] = 24}, 
+	[1702] = { ["Point"] = "BOTTOMLEFT", ["y"] = 24}, 
+	[1703] = { ["Point"] = "BOTTOMLEFT", ["y"] = 24}, 
+	[1550] = { ["Point"] = "BOTTOMLEFT", ["y"] = 80}, 
+	[1970] = { ["Point"] = "BOTTOMLEFT", ["y"] = 24}, 
 }
-
 local CovenantCallingsEvents = {
 	"COVENANT_CALLINGS_UPDATED";
 	"QUEST_TURNED_IN";
@@ -36,12 +33,15 @@ local CovenantCallingsEvents = {
 }
 
 local function CompareCallings(a, b)
+
 	if (a.calling.isLockedToday or b.calling.isLockedToday) then
 		if (a.calling.isLockedToday == b.calling.isLockedToday) then
 			return a:GetID() < b:GetID();
 		end
+
 		return not a.calling.isLockedToday;
 	end
+
 	return a.timeRemaining < b.timeRemaining;
 end
 
@@ -51,7 +51,6 @@ function _M.WQT_CallingsBoardMixin:OnLoad()
 	self:SetParent(WorldMapFrame.ScrollContainer);
 	self:SetPoint("BOTTOMLEFT", 15, 15);
 	self:SetFrameStrata("HIGH")
-
 	local numDisplays = #self.Displays;
 
 	for i=1, numDisplays do
@@ -60,22 +59,21 @@ function _M.WQT_CallingsBoardMixin:OnLoad()
 	end
 
 	FrameUtil.RegisterFrameForEvents(self, CovenantCallingsEvents);
-
 	self.lastUpdate = 0;
 	self:UpdateCovenant();
-
 	hooksecurefunc(WorldMapFrame, "OnMapChanged", function()
 			self:OnMapChanged(WorldMapFrame:GetMapID());
 		end)
 
 	WQT_CallbackRegistry:RegisterCallback("WQT.SettingChanged",
 		function(_, categoryID, tag)
+
 			if (tag == "CALLINGS_BOARD") then
 				self:UpdateVisibility();
 			end
 		end,
-		self);
 
+		self);
 	self:RequestUpdate();
 end
 
@@ -84,17 +82,19 @@ function _M.WQT_CallingsBoardMixin:RequestUpdate()
 end
 
 function _M.WQT_CallingsBoardMixin:OnEvent(event, ...)
+
 	if (event == "COVENANT_CALLINGS_UPDATED") then
 		local now = GetTime();
+
 		if (now - self.lastUpdate > 0.5) then
 			local callings = ...;
 			self:UpdateCovenant();
 			self:ProcessCallings(callings);
-
 			self.lastUpdate = now;
 		end
 	elseif (event == "QUEST_TURNED_IN" or event == "QUEST_ACCEPTED") then
 		local questID = ...;
+
 		if (C_QuestLog.IsQuestCalling(questID)) then
 			self:Update();
 			self:RequestUpdate();
@@ -117,9 +117,11 @@ end
 
 function _M.WQT_CallingsBoardMixin:Update()
 	self:UpdateCovenant();
+
 	for k, display in ipairs(self.Displays) do
 		display:Update();
 	end
+
 	self:PlaceDisplays();
 end
 
@@ -130,23 +132,26 @@ function _M.WQT_CallingsBoardMixin:OnMapChanged(mapID)
 	if (not anchorPoint or self.covenantID == 0) then
 		self.showOnCurrentMap = false;
 		self:UpdateVisibility();
+
 		return;
 	end
 
 	self:ClearAllPoints();
 	local x = anchorPoint.x or -30;
 	local y = anchorPoint.y or 15;
+
 	if(anchorPoint.Point == "BOTTOMLEFT") then
 		x = 15;
 	end
+
 	self:SetPoint(anchorPoint.Point, x, y);
 	self.showOnCurrentMap = true;
-
 	self:UpdateVisibility();
 end
 
 function _M.WQT_CallingsBoardMixin:UpdateCovenant()
 	local covenantID = C_Covenants.GetActiveCovenantID();
+
 	if (self.covenantID == covenantID) then
 		return;
 	end
@@ -154,24 +159,29 @@ function _M.WQT_CallingsBoardMixin:UpdateCovenant()
 	self.covenantID = covenantID;
 	local data = C_Covenants.GetCovenantData(covenantID);
 	self.covenantData = data;
+
 	if (data) then
 		for k, display in ipairs(self.Displays) do
 			display:SetCovenant(data);
 		end
+
 		local bgAtlas = string.format("covenantsanctum-level-border-%s", data.textureKit:lower());
 		self.BG:SetAtlas(bgAtlas);
 	end
 end
 
 function _M.WQT_CallingsBoardMixin:ProcessCallings(callings)
+
 	if (self.isUpdating) then
 		return;
 	end
-	self.isUpdating = true;
 
+	self.isUpdating = true;
 	self.callings = callings;
+
 	if (not callings or not self.covenantData) then
 		self.isUpdating = false;
+
 		return;
 	end
 
@@ -185,15 +195,14 @@ function _M.WQT_CallingsBoardMixin:ProcessCallings(callings)
 	end
 
 	table.sort(self.Displays, CompareCallings);
-
 	self:PlaceDisplays();
-
 	self.isUpdating = false;
 end
 
 function _M.WQT_CallingsBoardMixin:PlaceDisplays()
 	local numDisplays = #self.Displays;
 	local numInactive = 0;
+
 	for i=1, numDisplays do
 		local display = self.Displays[i];
 		local width = display:GetWidth();
@@ -210,8 +219,10 @@ function _M.WQT_CallingsBoardMixin:PlaceDisplays()
 end
 
 function _M.WQT_CallingsBoardMixin:UpdateVisibility()
+
 	if (not WQT.settings.general.sl_callingsBoard) then
 		self:Hide();
+
 		return;
 	end
 
@@ -234,6 +245,7 @@ function _M.WQT_CallingsBoardMixin:CalculateUncappedObjectives(calling)
 				if objectiveSubIndex <= numFulfilled then
 					numCompleted = numCompleted + 1;
 				end
+
 				numTotal = numTotal + 1;
 			end
 		end
@@ -243,6 +255,7 @@ function _M.WQT_CallingsBoardMixin:CalculateUncappedObjectives(calling)
 end
 
 function _M.WQT_CallingsBoardMixin:GetQuestData(questID)
+
 	for k, display in ipairs(self.Displays) do
 		if (display.calling and display.calling.questID == questID) then
 			return display.questInfo, display.calling;
@@ -263,8 +276,8 @@ function _M.WQT_CallingsBoardDisplayMixin:SetCovenant(covenantData)
 	if(covenantData) then
 		local bgAtlas = string.format("covenantsanctum-level-border-%s", covenantData.textureKit:lower());
 		self.ProgressBar.BG:SetAtlas(bgAtlas);
-
 		local r, g, b = 1, 1, 1;
+
 		if(covenantData.ID == Enum.CovenantType.Kyrian) then
 			r = 0.6;
 			g = 0.74;
@@ -290,7 +303,6 @@ end
 function _M.WQT_CallingsBoardDisplayMixin:Setup(calling, covenantData)
 	self.calling = calling;
 	self:SetCovenant(covenantData);
-
 	self.timeRemaining = 0;
 	self.questInfo = nil;
 
@@ -306,17 +318,18 @@ end
 
 function _M.WQT_CallingsBoardDisplayMixin:Update()
 	if (not self.covenantData) then return; end
-
 	self.Bang:Hide();
 	self.Glow:Hide();
 
 	if (not self.calling) then
 		local tempIcon = ("Interface/Pictures/Callings-%s-Head-Disable"):format(self.covenantData.textureKit);
 		self.Icon:SetTexture(tempIcon);
+
 		return;
 	end
 
 	local icon;
+
 	if (self.calling.isLockedToday) then
 		icon = ("Interface/Pictures/Callings-%s-Head-Disable"):format(self.covenantData.textureKit);
 	else
@@ -331,7 +344,6 @@ function _M.WQT_CallingsBoardDisplayMixin:Update()
 		local onQuest = C_QuestLog.IsOnQuest(questID);
 		local questComplete =  C_QuestLog.IsComplete(questID);
 		self.Glow:SetShown(not onQuest);
-
 		local bangAtlas = self.calling:GetBang();
 		self.Bang:SetAtlas(bangAtlas);
 		self.BangHighlight:SetAtlas(bangAtlas);
@@ -354,6 +366,7 @@ function _M.WQT_CallingsBoardDisplayMixin:UpdateProgress()
 
 	if (progress >= goal) then
 		self.BangHighlight:Show();
+
 		return;
 	end
 
@@ -361,7 +374,6 @@ function _M.WQT_CallingsBoardDisplayMixin:UpdateProgress()
 		self.ProgressBar:Show();
 		local perc = progress / goal;
 		local width = self.ProgressBar:GetWidth();
-
 		self.ProgressBar.Glow:SetPoint("RIGHT", self.ProgressBar, "LEFT", perc * width, 0);
 
 		return
@@ -377,6 +389,7 @@ function _M.WQT_CallingsBoardDisplayMixin:UpdateProgress()
 			vertCol = 0.65;
 			desaturate = true;
 		end
+
 		icon:SetupIcon(atlas);
 		icon:SetIconSize(12, 12);
 		icon:SetDesaturated(desaturate);
@@ -390,7 +403,6 @@ function _M.WQT_CallingsBoardDisplayMixin:OnEnter()
 	if (self.calling.isLockedToday) then
 		local days = MAX_CALLINGS - self.calling.index + 1;
 		local daysUntilString = _G["BOUNTY_BOARD_NO_CALLINGS_DAYS_" .. days] or BOUNTY_BOARD_NO_CALLINGS_DAYS_1;
-
 		WQT_ActiveGameTooltip:SetOwner(self, "ANCHOR_RIGHT");
 		WQT_ActiveGameTooltip:SetText(daysUntilString, HIGHLIGHT_FONT_COLOR:GetRGB());
 		WQT_ActiveGameTooltip:Show();
@@ -408,7 +420,6 @@ end
 
 function _M.WQT_CallingsBoardDisplayMixin:OnClick()
 	if (self.calling.isLockedToday) then return; end
-
 	local openDetails = false;
 
 	if (self.calling:GetState() == Enum.CallingStates.QuestActive and not WorldMapFrame:IsMaximized()) then
@@ -416,10 +427,10 @@ function _M.WQT_CallingsBoardDisplayMixin:OnClick()
 	end
 
 	if (openDetails) then
-		-- lnui: 走 securecall，避免插件的 taint 顺着“打开任务详情”这条暴雪 Lua 调用进入追踪器更新链
-		WQT_Utils:SecureCall(QuestMapFrame_OpenToQuestDetails, self.calling.questID);
+		QuestMapFrame_OpenToQuestDetails(self.calling.questID);
 	else
 		local mapID = GetQuestUiMapID(self.calling.questID, true);
+
 		if ( mapID ~= 0 ) then
 			WQT_Utils:OpenMap(mapID);
 		else

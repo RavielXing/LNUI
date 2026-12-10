@@ -1,10 +1,9 @@
----@class addonTablePlatynator
 local addonTable = select(2, ...)
-
 addonTable.Display.CreatureTextMixin = {}
 
 function addonTable.Display.CreatureTextMixin:SetUnit(unit)
   self.unit = unit
+
   if self.unit then
     self:RegisterUnitEvent("UNIT_NAME_UPDATE", self.unit)
     self:SaveName()
@@ -31,20 +30,22 @@ function addonTable.Display.CreatureTextMixin:Strip()
   self.text:SetTextColor(c.r, c.g, c.b)
   self.ApplyTextOverride = nil
   self.defaultText = nil
-
   addonTable.Display.UnregisterForColorEvents(self)
   self:UnregisterAllEvents()
 end
 
 function addonTable.Display.CreatureTextMixin:SetColor(r, g, b)
+
   if not r then
     local c =  self.details.color
     r, g, b = c.r, c.g, c.b
   end
+
   self.text:SetTextColor(r, g, b)
 end
 
 function addonTable.Display.CreatureTextMixin:OnEvent(eventName, ...)
+
   if eventName == "UNIT_HEALTH" then
     if self.details.showWhenWowDoes then
       self:SetShown(UnitShouldDisplayName(self.unit))
@@ -58,8 +59,10 @@ function addonTable.Display.CreatureTextMixin:OnEvent(eventName, ...)
 end
 
 function addonTable.Display.CreatureTextMixin:SaveName()
+
   if UnitIsPlayer(self.unit) and RegionalUniqueNamesEnabled and RegionalUniqueNamesEnabled() then
     local part1, part2 = UnitName(self.unit)
+
     if self.details.showFirstNameOnly then
       self.defaultText = part1
     else

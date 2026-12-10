@@ -1,7 +1,6 @@
 local addonName, MDT = ...
 local L = MDT.L
 local API = MDT.API
-
 local UI_ADDON_NAME = "MythicDungeonTools_UI"
 local UI_DISABLED_POPUP = "MDT_UI_DISABLED"
 local coreDefaults = {
@@ -36,6 +35,7 @@ local coreDefaults = {
 }
 
 local function applyDefaults(target, defaults)
+
   for key, value in pairs(defaults) do
     if target[key] == nil then
       target[key] = type(value) == "table" and CopyTable(value) or value
@@ -48,7 +48,6 @@ end
 if type(MythicDungeonToolsDB) ~= "table" then MythicDungeonToolsDB = {} end
 if type(MythicDungeonToolsDB.global) ~= "table" then MythicDungeonToolsDB.global = {} end
 applyDefaults(MythicDungeonToolsDB.global, coreDefaults)
-
 local db = MythicDungeonToolsDB.global
 MDT.BackdropColor = { 0.058823399245739, 0.058823399245739, 0.058823399245739, 0.9 }
 
@@ -95,6 +94,7 @@ end
 
 function API:RegisterUIInitializer(initializer)
   assert(type(initializer) == "function", "MythicDungeonTools UI initializer must be a function")
+
   if uiPluginAPI then
     runUIInitializer(initializer)
   else
@@ -110,6 +110,7 @@ function API:RegisterRouteChangedCallback(callback)
 end
 
 function MDT:FireRouteChanged(dungeonIdx, presetIdx)
+
   for _, callback in ipairs(routeChangedCallbacks) do
     xpcall(callback, geterrorhandler(), dungeonIdx, presetIdx)
   end
@@ -120,13 +121,17 @@ MDT:ExportAPI("FireRouteChanged")
 function API:AttachUI(handlers, pluginAPI)
   assert(not uiHandlers, "MythicDungeonTools UI already attached")
   assert(type(handlers) == "table", "MythicDungeonTools UI handlers must be a table")
+
   for _, methodName in ipairs({ "ShowInterface", "HandleSlashCommand", "HandleChatLink", "OnCommReceived", "GetEnemyForces", "GetDungeonName", "GetDungeonSublevels" }) do
     assert(type(handlers[methodName]) == "function", "Missing MythicDungeonTools UI handler: "..methodName)
   end
+
   assert(type(pluginAPI) == "table", "MythicDungeonTools UI plugin API must be a table")
+
   for _, methodName in ipairs({ "GetCurrentSection", "SetCurrentSection", "HideAllDialogs", "RegisterDungeonData" }) do
     assert(type(pluginAPI[methodName]) == "function", "Missing MythicDungeonTools UI plugin method: "..methodName)
   end
+
   uiHandlers = handlers
   uiPluginAPI = pluginAPI
   for _, initializer in ipairs(pendingUIInitializers) do runUIInitializer(initializer) end
@@ -135,10 +140,12 @@ end
 
 local function isUILoaded()
   local loadedOrLoading, loaded = C_AddOns.IsAddOnLoaded(UI_ADDON_NAME)
+
   return loaded == nil and loadedOrLoading or loaded
 end
 
 local function showUILoading()
+
   if not uiLoadingSpinner then
     local spinner = CreateFrame("Button", "MDTUILoadingSpinner", UIParent, "LoadingSpinnerTemplate")
     spinner:SetPoint("CENTER", UIParent, "CENTER")
@@ -167,6 +174,7 @@ StaticPopupDialogs[UI_DISABLED_POPUP] = {
     C_AddOns.EnableAddOn(UI_ADDON_NAME)
     ReloadUI()
   end,
+
   timeout = 0,
   whileDead = true,
   hideOnEscape = true,
@@ -175,7 +183,6 @@ StaticPopupDialogs[UI_DISABLED_POPUP] = {
 function MDT:LoadUI(reason)
   if isUILoaded() then return true end
   if uiLoading then return false end
-
   uiLoading = true
   local loaded, loadError = C_AddOns.LoadAddOn(UI_ADDON_NAME)
   uiLoading = nil
@@ -184,35 +191,46 @@ function MDT:LoadUI(reason)
     if loadError == "DISABLED" then
       StaticPopup_Show(UI_DISABLED_POPUP)
     end
+
     print(("|cffffd100MDT:|r Failed to load UI%s: %s"):format(reason and " ("..reason..")" or "", loadError or "unknown error"))
+
     return false
   end
+
   return true
 end
 
 local function callUI(methodName, ...)
+
   if not MDT:LoadUI(methodName) then
     hideUILoading()
+
     return
   end
+
   hideUILoading()
+
   if uiHandlers then
     for _, comm in ipairs(pendingPresetComms) do
       uiHandlers.OnCommReceived(unpack(comm))
     end
+
     wipe(pendingPresetComms)
   end
+
   local implementation = uiHandlers and uiHandlers[methodName]
+
   if type(implementation) ~= "function" then
     print("|cffffd100MDT:|r UI method unavailable: "..methodName)
+
     return
   end
+
   return implementation(...)
 end
 
 local function callUIWithLoading(methodName, ...)
   if isUILoaded() then return callUI(methodName, ...) end
-
   local args = { ... }
   showUILoading()
   C_Timer.After(0, function() callUI(methodName, unpack(args)) end)
@@ -238,7 +256,6 @@ MDT:ExportAPI("ShowInterface")
 MDT:ExportAPI("GetEnemyForces")
 MDT:ExportAPI("GetDungeonName")
 MDT:ExportAPI("GetDungeonSublevels")
-
 local UI_LOAD_FAILED = "MDT could not load its interface."
 
 function API:GetShareableRoutes()
@@ -252,6 +269,7 @@ end
 function API:DecodeRoutes(text)
   local routes, problem = callUI("DecodeRoutes", text)
   if routes == nil and problem == nil then return nil, UI_LOAD_FAILED end
+
   return routes, problem
 end
 
@@ -262,13 +280,13 @@ end
 function API:ImportRoutes(texts, callback)
   local opened, problem = callUI("ImportRoutes", texts, callback)
   if opened == nil then return false, UI_LOAD_FAILED end
+
   return opened, problem
 end
 
 BINDING_HEADER_MDT = "Mythic Dungeon Tools (MDT)"
 BINDING_NAME_MDTTOGGLE = L["Toggle MDT"]
 _G["BINDING_NAME_CLICK MDTFocusMarkerButton:LeftButton"] = L["MDT Set Focus Macro"]
-
 SLASH_MYTHICDUNGEONTOOLS1 = "/mplus"
 SLASH_MYTHICDUNGEONTOOLS2 = "/mdt"
 SLASH_MYTHICDUNGEONTOOLS3 = "/mythicdungeontools"
@@ -276,11 +294,14 @@ SLASH_MYTHICDUNGEONTOOLS3 = "/mythicdungeontools"
 function SlashCmdList.MYTHICDUNGEONTOOLS(cmd, editbox)
   cmd = cmd:lower()
   local request, argument = strsplit(" ", cmd)
+
   if request == "minimap" then
     if db.minimap.hide then MDT:ShowMinimapButton() else MDT:HideMinimapButton() end
+
     return
   elseif request == "hardreset" and argument == "force" then
     MDT:HardReset()
+
     return
   end
 
@@ -293,6 +314,7 @@ local dataBroker = LibStub("LibDataBroker-1.1"):NewDataObject("MythicDungeonTool
   text = "Mythic Dungeon Tools",
   icon = "Interface\\AddOns\\MythicDungeonTools\\Textures\\MDTMinimap",
   OnClick = function(_, button)
+
     if button == "RightButton" then
       if db.minimap.lock then
         minimapIcon:Unlock("MythicDungeonTools")
@@ -305,6 +327,7 @@ local dataBroker = LibStub("LibDataBroker-1.1"):NewDataObject("MythicDungeonTool
       MDT:ShowInterface()
     end
   end,
+
   OnTooltipShow = function(tooltip)
     if not tooltip or not tooltip.AddLine then return end
     tooltip:AddLine("|cFFFFFFFFMythic Dungeon Tools|r")
@@ -333,6 +356,7 @@ end
 
 function MDT:SetCompartmentButtonShown(shown)
   db.minimap.compartmentHide = not shown
+
   if shown then
     minimapIcon:AddButtonToCompartment("MythicDungeonTools")
   else
@@ -343,7 +367,6 @@ end
 MDT:ExportAPI("HideMinimapButton")
 MDT:ExportAPI("ShowMinimapButton")
 MDT:ExportAPI("SetCompartmentButtonShown")
-
 minimapIcon:Register("MythicDungeonTools", dataBroker, db.minimap)
 if not db.minimap.hide then MDT:ShowMinimapButton() end
 if not db.minimap.compartmentHide then minimapIcon:AddButtonToCompartment("MythicDungeonTools") end
@@ -351,19 +374,24 @@ if not db.minimap.compartmentHide then minimapIcon:AddButtonToCompartment("Mythi
 local function buildFocusMarkerMacro(settings)
   local markerIndex = tonumber(settings.lastMarker) or 0
   local body
+
   if settings.onlyFocusEnemies then
     body = settings.disableMouseoverFocus and "/focus [harm]" or "/focus [@mouseover,harm,nodead][harm]"
   else
     body = settings.disableMouseoverFocus and "/focus" or "/focus [@mouseover,exists,nodead][]"
   end
+
   if markerIndex == 0 and settings.preserveExistingTargetMarkers then return body end
   local conditionals = settings.onlyFocusEnemies and "[@focus,harm,exists]" or "[@focus]"
   local targetMarkerIndex = markerIndex
+
   if settings.disableTargetMarkerInRaid then
     body = body.."\n/stopmacro [group:raid]"
     conditionals = "[@focus,harm,exists]"
   end
+
   if markerIndex > 0 and settings.preserveExistingTargetMarkers then targetMarkerIndex = "~"..markerIndex end
+
   return body.."\n/tm "..conditionals.." "..targetMarkerIndex
 end
 
@@ -375,7 +403,6 @@ focusMarkerButton:EnableMouse(false)
 focusMarkerButton:RegisterForClicks("AnyUp", "AnyDown")
 focusMarkerButton:SetAttribute("type1", "macro")
 focusMarkerButton:SetAttribute("macrotext1", buildFocusMarkerMacro(db.focusMarker))
-
 local xalatathSoundFileIds = {
   1391165, 1391166, 2530794, 2530796, 2530797, 2530798, 2530811, 2530835, 5770084, 5770087, 5834632, 5835211,
   5835212, 5835214, 5835215, 5835725, 5835726, 5854705, 5859141, 6178475, 6178476, 6178477, 6178478, 6178479,
@@ -392,12 +419,14 @@ function MDT:ApplyXalatathVoiceLinesMute()
 end
 
 local dungeonResetAnnounceHooked
+
 function MDT:EnableDungeonResetAnnounceHook()
   if dungeonResetAnnounceHooked then return end
   dungeonResetAnnounceHooked = true
   hooksecurefunc("ResetInstances", function()
     if not MDT:GetDB().announceDungeonReset then return end
     local message = MDT.L["dungeonResetAnnouncement"]
+
     if IsInRaid() then
       C_ChatInfo.SendChatMessage(message, "RAID")
     elseif IsInGroup() then
@@ -409,6 +438,7 @@ function MDT:EnableDungeonResetAnnounceHook()
 end
 
 local enemyForcesTooltipEnabled
+
 function MDT:EnableEnemyForcesTooltip()
   if enemyForcesTooltipEnabled then return end
   enemyForcesTooltipEnabled = true
@@ -417,7 +447,6 @@ function MDT:EnableEnemyForcesTooltip()
     if option == 1 or not IsInInstance() then return end
     local count, percent = C_ScenarioInfo.GetUnitCriteriaProgressValues("mouseover")
     if not count or not percent then return end
-
     local label = MDT.L["Enemy Info NPC Enemy Forces"]
     local formats = {
       [2] = "%s: %.1f%% (%d)",
@@ -443,11 +472,9 @@ end
 
 if db.announceDungeonReset then MDT:EnableDungeonResetAnnounceHook() end
 if db.enemyForcesTooltip ~= 1 then MDT:EnableEnemyForcesTooltip() end
-
 MDT:ExportAPI("SetXalatathVoiceLinesMuted")
 MDT:ExportAPI("EnableDungeonResetAnnounceHook")
 MDT:ExportAPI("EnableEnemyForcesTooltip")
-
 MDT.presetCommPrefix = "MDTPreset"
 MDT.versionCheckPrefix = "MDTVersion"
 MDT.liveSessionPrefixes = {
@@ -468,7 +495,6 @@ MDT.liveSessionPrefixes = {
   poiAssignment = "MDTPOIAssignment",
   focusMarkerAssignment = "MDTFocusMark",
 }
-
 MDT.commsObject = MDT.commsObject or {}
 local commsObject = MDT.commsObject
 LibStub("AceComm-3.0"):Embed(commsObject)
@@ -490,10 +516,12 @@ function API:SendCommMessage(...)
 end
 
 local function onCommReceived(self, prefix, message, distribution, sender)
+
   if prefix == MDT.versionCheckPrefix then
     if message == "R" and distribution == "PARTY" then
       local version = C_AddOns.GetAddOnMetadata(addonName, "Version")
       self:SendCommMessage(prefix, "V"..version, "PARTY", nil, "ALERT")
+
       return
     end
   end
@@ -511,9 +539,10 @@ commsObject.OnCommReceived = onCommReceived
 commsObject:RegisterComm(MDT.presetCommPrefix)
 commsObject:RegisterComm(MDT.versionCheckPrefix)
 for _, prefix in pairs(MDT.liveSessionPrefixes) do commsObject:RegisterComm(prefix) end
-
 local lastChatWarningAt = 0
+
 local function checkChatframeInteractive(chatFrame)
+
   if chatFrame and chatFrame.isUninteractable and GetTime() - lastChatWarningAt >= 5 * 60 then
     lastChatWarningAt = GetTime()
     C_Timer.After(0.2, function()
@@ -523,15 +552,18 @@ local function checkChatframeInteractive(chatFrame)
 end
 
 local function filterRouteLinks(chatFrame, event, msg, player, l, cs, t, flag, channelId, ...)
+
   if flag == "GM" or flag == "DEV" or (event == "CHAT_MSG_CHANNEL" and type(channelId) == "number" and channelId > 0) then
     return
   end
 
   local newMsg = ""
   local remaining = msg
+
   repeat
     local start, finish, characterName, displayName = remaining:find("%[MDT_v2: ([^%s]+) %- ([^%]]+)%]")
     local startLive, finishLive, characterNameLive, displayNameLive = remaining:find("%[MDTLive: ([^%s]+) %- ([^%]]+)%]")
+
     if characterName and displayName then
       characterName = characterName:gsub("|c[Ff][Ff]......", ""):gsub("|r", "")
       displayName = displayName:gsub("|c[Ff][Ff]......", ""):gsub("|r", "")
@@ -549,8 +581,10 @@ local function filterRouteLinks(chatFrame, event, msg, player, l, cs, t, flag, c
       if newMsg ~= "" then
         return false, newMsg..remaining, player, l, cs, t, flag, channelId, ...
       end
+
       return
     end
+
   until false
 end
 
@@ -559,8 +593,8 @@ addMessageEventFilter("CHAT_MSG_PARTY", filterRouteLinks)
 addMessageEventFilter("CHAT_MSG_PARTY_LEADER", filterRouteLinks)
 addMessageEventFilter("CHAT_MSG_RAID", filterRouteLinks)
 addMessageEventFilter("CHAT_MSG_RAID_LEADER", filterRouteLinks)
-
 hooksecurefunc("SetItemRef", function(link, text)
+
   if link and (link:sub(1, 19) == "garrmission:mdtlive" or link:sub(1, 15) == "garrmission:mdt") then
     callUIWithLoading("HandleChatLink", link, text)
   end
@@ -570,18 +604,22 @@ local eventFrame = CreateFrame("Frame")
 eventFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
 eventFrame:RegisterEvent("READY_CHECK")
 eventFrame:SetScript("OnEvent", function(self, event)
+
   if event == "READY_CHECK" then
     if isUILoaded() then return end
     local settings = MDT:GetDB().focusMarker
     local markerIndex = tonumber(settings.lastMarker)
+
     if settings.announceReadyCheck and markerIndex and markerIndex >= 1 and markerIndex <= 8 and not IsInRaid() then
       C_ChatInfo.SendChatMessage(MDT.L["focusMarkerChatAnnouncement"]:format(markerIndex), "PARTY")
     end
+
     return
   end
 
   MDT:RefreshMinimapButton()
   MDT:ApplyXalatathVoiceLinesMute()
+
   if C_AddOns.IsAddOnLoaded("DungeonTools") then
     SLASH_DUNGEONTOOLS1 = "/mplus"
     SLASH_DUNGEONTOOLS2 = "/mdt"

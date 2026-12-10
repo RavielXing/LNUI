@@ -1,8 +1,8 @@
----@class addonTableBaganator
 local addonTable = select(2, ...)
 BaganatorCurrencyWidgetMixin = {}
 
 function addonTable.ItemViewCommon.GetTrackedItemCount(itemID, character)
+
   for _, info in ipairs(Syndicator.API.GetInventoryInfoByItemID(itemID, false, false).characters) do
     if info.character .. "-" .. info.realmNormalized == character then
       return info.bags + info.bank + info.void
@@ -15,31 +15,33 @@ end
 function BaganatorCurrencyWidgetMixin:OnLoad()
   self.currencyPool = CreateFontStringPool(self, "BACKGROUND", 0, "GameFontHighlight")
   self.currencyButtons = CreateFramePool("Button", self, nil, nil, false, function(b)
+
     if b.setup then
       return
     end
-    b.setup = true
 
+    b.setup = true
     b:SetScript("OnClick", function()
       addonTable.CallbackRegistry:TriggerEvent("CurrencyPanelToggle")
     end)
   end)
 
   self.activeCurrencyTexts = {}
-
   self.cacheBackpackCurrenciesNeeded = true
 
   local function Update(_, _)
+
     if self.lastCharacter then
       self:UpdateCurrencies(self.lastCharacter)
       self:UpdateCurrencyTextPositions(self.allowedWidth, self.nextRowWidth)
     end
   end
+
   Syndicator.CallbackRegistry:RegisterCallback("CurrencyCacheUpdate", Update)
   Syndicator.CallbackRegistry:RegisterCallback("BagCacheUpdate", Update)
   Syndicator.CallbackRegistry:RegisterCallback("VoidCacheUpdate", Update)
-
   addonTable.CallbackRegistry:RegisterCallback("SettingChanged", function(_, settingName)
+
     if settingName == addonTable.Config.Options.CURRENCIES_TRACKED then
       if self.lastCharacter then
         self:UpdateCurrencies(self.lastCharacter)
@@ -49,13 +51,16 @@ function BaganatorCurrencyWidgetMixin:OnLoad()
   end)
 
   local frame = CreateFrame("Frame", nil, self)
+
   local function UpdateMoneyDisplay()
+
     if IsShiftKeyDown() then
       addonTable.ShowGoldSummaryAccount(self.Money, "ANCHOR_TOP")
     else
       addonTable.ShowGoldSummaryRealm(self.Money, "ANCHOR_TOP")
     end
   end
+
   self.MoneyButton:SetScript("OnEnter", function()
     UpdateMoneyDisplay()
     frame:RegisterEvent("MODIFIER_STATE_CHANGED")
@@ -66,11 +71,13 @@ function BaganatorCurrencyWidgetMixin:OnLoad()
     frame:UnregisterEvent("MODIFIER_STATE_CHANGED")
     GameTooltip:Hide()
   end)
+
   self.MoneyButton:SetAllPoints(self.Money)
 end
 
 function BaganatorCurrencyWidgetMixin:OnShow()
   addonTable.ItemViewCommon.SyncCurrenciesTrackedWithBlizzard()
+
   if self.currencyUpdateNeeded and self.lastCharacter then
     self:UpdateCurrencies(self.lastCharacter)
     self:UpdateCurrencyTextPositions(self.allowedWidth, self.nextRowWidth)
@@ -79,7 +86,6 @@ end
 
 local function ShowCurrencies(self, character)
   self.Money:SetText(addonTable.Utilities.GetMoneyString(Syndicator.API.GetCharacter(character).money, true))
-
   local characterCurrencies = Syndicator.API.GetCharacter(character).currencies
 
   if not C_CurrencyInfo then
@@ -98,39 +104,44 @@ local function ShowCurrencies(self, character)
     local fontString = self.currencyPool:Acquire()
     fontString.button = self.currencyButtons:Acquire()
     fontString.button:SetAllPoints(fontString)
+
     if details.currencyID then
       local count = 0
+
       if characterCurrencies[details.currencyID] ~= nil then
         count = characterCurrencies[details.currencyID]
       end
 
       local currencyText = BreakUpLargeNumbers(count)
+
       if strlenutf8(currencyText) > 5 then
         currencyText = AbbreviateNumbers(count)
       end
+
       local currencyInfo = C_CurrencyInfo.GetCurrencyInfo(details.currencyID)
+
       if currencyInfo then
         currencyText = currencyText .. " " .. CreateTextureMarkup(currencyInfo.iconFileID, 14, 14, 12, 12, 0.08, 0.96, 0.08, 0.96)
       else
         currencyText = currencyText .. " ??"
       end
+
       fontString:SetText(currencyText)
 
       if GameTooltip.SetCurrencyByID then
-        -- Show retail currency tooltip
         fontString.button:SetScript("OnEnter", function()
           GameTooltip:SetOwner(fontString, "ANCHOR_RIGHT")
           GameTooltip:SetCurrencyByID(details.currencyID)
         end)
+
         fontString.button:SetScript("OnMouseDown", function()
           local GetCurrencyLink = C_CurrencyInfo.GetCurrencyLink or GetCurrencyLink
+
           if IsModifiedClick("CHATLINK") then
             addonTable.Utilities.ChatInsertLink(GetCurrencyLink(details.currencyID, count))
           end
         end)
       else
-        -- SetCurrencyByID doesn't exist on classic, but we want to show the
-        -- other characters info via the tooltip anyway
         fontString.button:SetScript("OnEnter", function()
           GameTooltip:SetOwner(fontString, "ANCHOR_RIGHT")
           Syndicator.Tooltips.AddCurrencyLines(GameTooltip, details.currencyID)
@@ -143,31 +154,33 @@ local function ShowCurrencies(self, character)
       if strlenutf8(currencyText) > 5 then
         currencyText = AbbreviateNumbers(count)
       end
+
       local _, _, _, _, icon = C_Item.GetItemInfoInstant(details.itemID)
       currencyText = currencyText .. " " .. CreateTextureMarkup(icon, 14, 14, 12, 12, 0.08, 0.96, 0.08, 0.96)
       fontString:SetText(currencyText)
-
       fontString.button:SetScript("OnEnter", function()
         GameTooltip:SetOwner(fontString, "ANCHOR_RIGHT")
         GameTooltip:SetItemByID(details.itemID)
       end)
     end
+
     fontString.button:SetScript("OnLeave", function()
       GameTooltip:Hide()
     end)
+
     table.insert(self.activeCurrencyTexts, fontString)
   end
 end
 
 function BaganatorCurrencyWidgetMixin:UpdateCurrencyTextPositions(allowedWidth, nextRowWidth)
+
   if not allowedWidth then
     return
   end
-  nextRowWidth = nextRowWidth or allowedWidth
 
+  nextRowWidth = nextRowWidth or allowedWidth
   self.allowedWidth = allowedWidth
   self.nextRowWidth = nextRowWidth
-
   local baseX, baseY = -10, 10
   local xDiff, yDiff = -15, 20
   local root = self:GetParent()
@@ -187,6 +200,7 @@ function BaganatorCurrencyWidgetMixin:UpdateCurrencyTextPositions(allowedWidth, 
       offsetX = 0
       allowedWidth = nextRowWidth
     end
+
     fs:SetPoint("BOTTOMRIGHT", root, offsetX + baseX, offsetY + baseY)
     offsetX = offsetX + xDiff - fs:GetWidth()
     fs:Show()
@@ -195,6 +209,7 @@ function BaganatorCurrencyWidgetMixin:UpdateCurrencyTextPositions(allowedWidth, 
 
   local old = self.lastOffsetY
   self.lastOffsetY = offsetY
+
   if old ~= offsetY then
     self:GetParent():OnFinished()
   end
@@ -207,12 +222,14 @@ end
 function BaganatorCurrencyWidgetMixin:UpdateCurrencies(character)
   self.lastCharacter = character
   local start = debugprofilestop()
+
   if self:IsVisible() then
     self.currencyUpdateNeeded = false
     ShowCurrencies(self, character)
   else
     self.currencyUpdateNeeded = true
   end
+
   if addonTable.Config.Get(addonTable.Config.Options.DEBUG_TIMERS) then
     addonTable.Utilities.DebugOutput("currency update", debugprofilestop() - start)
   end
@@ -220,10 +237,12 @@ end
 
 function BaganatorCurrencyWidgetMixin:AddGamepadLeft(button)
   local lastButton
+
   for _, text in ipairs(self.activeCurrencyTexts) do
     addonTable.Gamepad.LinkButtons(text.button, "Left", lastButton or button)
     lastButton = text.button
   end
+
   addonTable.Gamepad.LinkButtons(self.MoneyButton, "Left", lastButton or button)
 end
 

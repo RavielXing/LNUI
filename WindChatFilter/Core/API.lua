@@ -1,12 +1,11 @@
 local W, F, L = unpack(select(2, ...))
-
 local error = error
 local type = type
-
 _G[W.AddonNamePlain].API = {}
 local API = _G[W.AddonNamePlain].API
 
 function API.RegisterBlackList(name, func)
+
 	if type(name) ~= "string" then
 		error("Bad argument #1 to 'RegisterBlackList' (string expected, got " .. type(name) .. ")")
 	end
@@ -19,6 +18,7 @@ function API.RegisterBlackList(name, func)
 end
 
 function API.UnregisterBlackList(name)
+
 	if type(name) ~= "string" then
 		error("Bad argument #1 to 'UnregisterBlackList' (string expected, got " .. type(name) .. ")")
 	end
@@ -27,6 +27,7 @@ function API.UnregisterBlackList(name)
 end
 
 function API.RegisterWhiteList(name, func)
+
 	if type(name) ~= "string" then
 		error("Bad argument #1 to 'RegisterWhiteList' (string expected, got " .. type(name) .. ")")
 	end
@@ -39,6 +40,7 @@ function API.RegisterWhiteList(name, func)
 end
 
 function API.UnregisterWhiteList(name)
+
 	if type(name) ~= "string" then
 		error("Bad argument #1 to 'UnregisterWhiteList' (string expected, got " .. type(name) .. ")")
 	end

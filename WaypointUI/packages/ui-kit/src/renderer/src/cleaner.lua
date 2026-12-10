@@ -2,7 +2,6 @@ local env = select(2, ...)
 local LazyTimer = env.modules:Import("packages\\lazy-timer")
 local UIKit_Renderer_Processor = env.modules:Import("packages\\ui-kit\\renderer\\processor")
 local UIKit_Renderer_Cleaner = env.modules:New("packages\\ui-kit\\renderer\\cleaner")
-
 local band = bit.band
 local bor = bit.bor
 local InCombatLockdown = InCombatLockdown
@@ -14,16 +13,13 @@ local Processor_Anchor = UIKit_Renderer_Processor.Anchor
 local Processor_Point = UIKit_Renderer_Processor.Point
 local Processor_Layout = UIKit_Renderer_Processor.Layout
 local Processor_ScrollBar = UIKit_Renderer_Processor.ScrollBar
-
 UIKit_Renderer_Cleaner.onCooldown = false
 UIKit_Renderer_Cleaner.requiresDependencyPass = false
-
 local dirty = {}
 local dirtyCount = 0
 local waitingForWash = false
 local hasBackwardActions = false
 local batchDepth = 0
-
 local FIELD_ACTIONS = "__cleaner_actions"
 local ACTION_SIZE_STATIC = 1
 local ACTION_SIZE_FIT = 2
@@ -42,12 +38,10 @@ UIKit_Renderer_Cleaner.ACTION_ANCHOR = ACTION_ANCHOR
 UIKit_Renderer_Cleaner.ACTION_POINT = ACTION_POINT
 UIKit_Renderer_Cleaner.ACTION_LAYOUT = ACTION_LAYOUT
 UIKit_Renderer_Cleaner.ACTION_SCROLLBAR = ACTION_SCROLLBAR
-
 local washTimer = LazyTimer.New()
 local cooldownTimer = LazyTimer.New()
 washTimer:SetAction(function() UIKit_Renderer_Cleaner.Wash() end)
 cooldownTimer:SetAction(function() UIKit_Renderer_Cleaner.onCooldown = false end)
-
 local combatEL = CreateFrame("Frame")
 combatEL:SetScript("OnEvent", function(self)
     self:UnregisterEvent("PLAYER_REGEN_ENABLED")
@@ -56,6 +50,7 @@ end)
 
 function UIKit_Renderer_Cleaner.AddDirty(actionId, frame)
     local actions = frame[FIELD_ACTIONS] or 0
+
     if actions == 0 then
         dirtyCount = dirtyCount + 1
         dirty[dirtyCount] = frame
@@ -111,21 +106,23 @@ end
 function UIKit_Renderer_Cleaner.Wash()
     waitingForWash = false
     if dirtyCount == 0 then return end
+
     if UIKit_Renderer_Cleaner.onCooldown then
         waitingForWash = true
         washTimer:Start(0)
+
         return
     end
 
     UIKit_Renderer_Cleaner.onCooldown = true
     cooldownTimer:Start(0)
-
     local deferProtected = InCombatLockdown()
     local requiresDependencyPass = UIKit_Renderer_Cleaner.requiresDependencyPass
     local needsBackward = hasBackwardActions
 
     for i = 1, dirtyCount do
         local frame = dirty[i]
+
         if not (deferProtected and frame.IsProtected and frame:IsProtected()) then
             ProcessForwardPass(frame, frame[FIELD_ACTIONS])
         end
@@ -134,6 +131,7 @@ function UIKit_Renderer_Cleaner.Wash()
     if needsBackward then
         for i = dirtyCount, 1, -1 do
             local frame = dirty[i]
+
             if not (deferProtected and frame.IsProtected and frame:IsProtected()) then
                 ProcessBackwardPass(frame, frame[FIELD_ACTIONS])
             end
@@ -143,6 +141,7 @@ function UIKit_Renderer_Cleaner.Wash()
     if requiresDependencyPass then
         for i = 1, dirtyCount do
             local frame = dirty[i]
+
             if not (deferProtected and frame.IsProtected and frame:IsProtected()) then
                 ProcessForwardPass(frame, frame[FIELD_ACTIONS])
             end
@@ -150,6 +149,7 @@ function UIKit_Renderer_Cleaner.Wash()
 
         for i = dirtyCount, 1, -1 do
             local frame = dirty[i]
+
             if not (deferProtected and frame.IsProtected and frame:IsProtected()) then
                 ProcessBackwardPass(frame, frame[FIELD_ACTIONS])
             end
@@ -158,6 +158,7 @@ function UIKit_Renderer_Cleaner.Wash()
 
     local deferredCount = 0
     local deferredHasBackwardActions = false
+
     for i = 1, dirtyCount do
         local frame = dirty[i]
         local actions = frame[FIELD_ACTIONS]
@@ -168,7 +169,6 @@ function UIKit_Renderer_Cleaner.Wash()
             if band(actions, BACKWARD_MASK) ~= 0 then deferredHasBackwardActions = true end
         elseif band(actions, ACTION_SCROLLBAR) ~= 0 then
             Processor_ScrollBar(frame)
-
             frame[FIELD_ACTIONS] = nil
         else
             frame[FIELD_ACTIONS] = nil

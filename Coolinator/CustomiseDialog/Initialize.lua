@@ -1,30 +1,24 @@
----@class addonTableCoolinator
 local addonTable = select(2, ...)
 
-
 function addonTable.CustomiseDialog.Initialize()
-  -- Create shortcut to open Coolinator options from the Bliizzard addon options
-  -- panel
   local optionsFrame = CreateFrame("Frame")
-
   local instructions = optionsFrame:CreateFontString(nil, "ARTWORK", "GameFontNormalHuge3")
   instructions:SetPoint("CENTER", optionsFrame)
   instructions:SetText(WHITE_FONT_COLOR:WrapTextInColorCode(addonTable.Locales.TO_OPEN_OPTIONS_X))
-
   local version = C_AddOns.GetAddOnMetadata("Coolinator", "Version")
   local versionText = optionsFrame:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
   versionText:SetPoint("CENTER", optionsFrame, 0, 28)
   versionText:SetText(WHITE_FONT_COLOR:WrapTextInColorCode(addonTable.Locales.VERSION_COLON_X:format(version)))
-
   local header = optionsFrame:CreateFontString(nil, "ARTWORK", "GameFontNormalHuge3")
   header:SetScale(3)
   header:SetPoint("CENTER", optionsFrame, 0, 30)
   header:SetText(LINK_FONT_COLOR:WrapTextInColorCode(addonTable.Locales.COOLINATOR))
-
   local template = "SharedButtonLargeTemplate"
+
   if not C_XMLUtil.GetTemplateInfo(template) then
     template = "UIPanelDynamicResizeButtonTemplate"
   end
+
   local button = CreateFrame("Button", nil, optionsFrame, template)
   button.padding = 40
   button:SetText(addonTable.Locales.OPEN_OPTIONS)
@@ -38,7 +32,6 @@ function addonTable.CustomiseDialog.Initialize()
   optionsFrame.OnCommit = function() end
   optionsFrame.OnDefault = function() end
   optionsFrame.OnRefresh = function() end
-
   local category = Settings.RegisterCanvasLayoutCategory(optionsFrame, addonTable.Locales.COOLINATOR)
   category.ID = addonTable.Locales.COOLINATOR
   Settings.RegisterAddOnCategory(category)

@@ -1,21 +1,14 @@
-
 local ADDON_NAME, ns = ...
 local L = ns.locale
-
 local Safari = ns.node.Safari
-
 local POI = ns.poi.POI
-
 local map = ns.Map({id = 66, settings = true})
 local wickedgrotto = ns.Map({id = 67, settings = true, secret = true})
 local foulspore = ns.Map({id = 68, settings = true, secret = true})
-
 map.nodes[29206256] = Safari.AmethystShaleHatchling({note = L['in_cave']})
-
 wickedgrotto.nodes[28302985] = Safari.AmethystShaleHatchling({
     note = L['in_cave']
 })
-
 foulspore.nodes[45264885] = Safari.AmethystShaleHatchling({
     pois = {
         POI({
@@ -25,7 +18,6 @@ foulspore.nodes[45264885] = Safari.AmethystShaleHatchling({
         })
     }
 })
-
 map.nodes[64602340] = Safari.DesertSpider({
     pois = {
         POI({
@@ -49,11 +41,9 @@ map.nodes[64602340] = Safari.DesertSpider({
         })
     }
 })
-
 map.nodes[53004340] = Safari.ElfinRabbit({
     pois = {POI({49005160, 53004340, 54404640, 55005080, 56003780, 57604040})}
 })
-
 map.nodes[57004940] = Safari.ForestMoth({
     pois = {
         POI({
@@ -67,7 +57,6 @@ map.nodes[57004940] = Safari.ForestMoth({
         })
     }
 })
-
 map.nodes[50806360] = Safari.HornyToad({
     pois = {
         POI({
@@ -106,7 +95,6 @@ map.nodes[50806360] = Safari.HornyToad({
         })
     }
 })
-
 map.nodes[52405880] = Safari.Rat({
     pois = {
         POI({
@@ -115,7 +103,6 @@ map.nodes[52405880] = Safari.Rat({
         })
     }
 })
-
 map.nodes[55605280] = Safari.RedTailedChipmunk({
     pois = {
         POI({
@@ -128,7 +115,6 @@ map.nodes[55605280] = Safari.RedTailedChipmunk({
         })
     }
 })
-
 map.nodes[51405780] = Safari.Roach({
     pois = {
         POI({
@@ -137,7 +123,6 @@ map.nodes[51405780] = Safari.Roach({
         })
     }
 })
-
 map.nodes[63809220] = Safari.RockViper({
     pois = {
         POI({
@@ -179,7 +164,6 @@ map.nodes[63809220] = Safari.RockViper({
         })
     }
 })
-
 map.nodes[64004400] = Safari.SmallFrog({
     pois = {
         POI({
@@ -190,7 +174,6 @@ map.nodes[64004400] = Safari.SmallFrog({
         })
     }
 })
-
 map.nodes[67807340] = Safari.StoneArmadillo({
     pois = {
         POI({
@@ -217,7 +200,6 @@ map.nodes[67807340] = Safari.StoneArmadillo({
         })
     }
 })
-
 map.nodes[28916256] = Safari.TopazShaleHatchling({note = L['in_cave']})
 wickedgrotto.nodes[28005140] = Safari.TopazShaleHatchling({
     pois = {
@@ -232,7 +214,6 @@ wickedgrotto.nodes[28005140] = Safari.TopazShaleHatchling({
         })
     }
 })
-
 map.nodes[21807080] = ns.node.ScavengerPool(3875)
 map.nodes[25007410] = ns.node.ScavengerPool(3875)
 map.nodes[25208000] = ns.node.ScavengerPool(3875)

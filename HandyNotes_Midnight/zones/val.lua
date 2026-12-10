@@ -1,19 +1,14 @@
-
 local ADDON_NAME, ns = ...
 local L = ns.locale
 local Map = ns.Map
-
 local Rare = ns.node.Rare
 local RareElite = ns.node.RareElite
 local Collectible = ns.node.Collectible
 local Achievement = ns.reward.Achievement
 local Transmog = ns.reward.Transmog
-
 local Arrow = ns.poi.Arrow
 local Entrance = ns.poi.Entrance
-
 local map = Map({id = 2599, settings = true})
-
 map.nodes[42605830] = Rare({
     id = 264866,
     quest = 96372,
@@ -26,7 +21,6 @@ map.nodes[42605830] = Rare({
         Transmog({item = 274835, type = L['cloth']})
     }
 })
-
 map.nodes[49707920] = Rare({
     id = 264865,
     quest = 96371,
@@ -40,7 +34,6 @@ map.nodes[49707920] = Rare({
         Transmog({item = 274867, type = L['1h_sword']})
     }
 })
-
 map.nodes[66808640] = Rare({
     id = 261965,
     quest = 95939,
@@ -56,7 +49,6 @@ map.nodes[66808640] = Rare({
     },
     pois = {Entrance({61707880})}
 })
-
 map.nodes[28507450] = Rare({
     id = 264864,
     quest = 96370,
@@ -67,7 +59,6 @@ map.nodes[28507450] = Rare({
         Transmog({item = 274875, type = L['offhand']})
     }
 })
-
 map.nodes[67204180] = RareElite({
     id = 261716,
     quest = 95559,
@@ -83,7 +74,6 @@ map.nodes[67204180] = RareElite({
     },
     pois = {Entrance({57204845})}
 })
-
 map.nodes[33304300] = Rare({
     id = 264868,
     quest = 96373,
@@ -97,7 +87,6 @@ map.nodes[33304300] = Rare({
         Transmog({item = 274863, type = L['1h_mace']})
     }
 })
-
 map.nodes[33505820] = Rare({
     id = 264870,
     quest = 96375,
@@ -110,7 +99,6 @@ map.nodes[33505820] = Rare({
     },
     pois = {Arrow({33505820, 43107140})}
 })
-
 map.nodes[37907725] = Rare({
     id = 262421,
     quest = 95940,
@@ -124,7 +112,6 @@ map.nodes[37907725] = Rare({
         Transmog({item = 274868, type = L['1h_sword']})
     }
 })
-
 map.nodes[23204140] = Rare({
     id = 264869,
     quest = 96374,
@@ -139,7 +126,6 @@ map.nodes[23204140] = Rare({
     },
     pois = {Entrance({29303880})}
 })
-
 map.nodes[35905980] = RareElite({
     id = 265269,
     quest = 96465,
@@ -154,7 +140,6 @@ map.nodes[35905980] = RareElite({
         Transmog({item = 274865, type = L['1h_mace']})
     }
 })
-
 map.nodes[70508430] = Collectible({
     label = L['enchanted_hilt'],
     note = L['enchanted_hilt_note'],

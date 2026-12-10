@@ -6,13 +6,13 @@ function AuctionatorPanelConfigMixin:SetupPanel()
   end
 
   self.okay = function()
+
     if self.shownSettings then
       self:Save()
     end
   end
 
   self.shownSettings =  false
-
   self.OnCommit = self.okay
   self.OnDefault = function() end
   self.OnRefresh = function() end
@@ -32,12 +32,10 @@ function AuctionatorPanelConfigMixin:OnShow()
   self.shownSettings = true
 end
 
--- Derive
 function AuctionatorPanelConfigMixin:Cancel()
   Auctionator.Debug.Message("AuctionatorPanelConfigMixin:Cancel() Unimplemented")
 end
 
--- Derive
 function AuctionatorPanelConfigMixin:Save()
   Auctionator.Debug.Message("AuctionatorPanelConfigMixin:Save() Unimplemented")
 end

@@ -1,25 +1,19 @@
-
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local L = ns.locale
 local Map = ns.Map
-
 local Node = ns.node.Node
-
 local Achievement = ns.reward.Achievement
 local Item = ns.reward.Item
 local Toy = ns.reward.Toy
-
 local ohn = ns.maps[2023] or Map({id = 2023, settings = true})
 local tas = ns.maps[2024] or Map({id = 2024, settings = true})
 local tha = ns.maps[2025] or Map({id = 2025, settings = true})
 local tws = ns.maps[2022] or Map({id = 2022, settings = true})
 local val = ns.maps[2112] or Map({id = 2112, settings = true})
-
 local sto = ns.maps[84] or Map({id = 84, settings = true})
 local org = ns.maps[85] or Map({id = 85, settings = true})
 local dur = ns.maps[1] or Map({id = 1, settings = true})
-
 local Coin = Class('Coin', Node, {
     label = L['rumble_coin_bag'],
     icon = 5149946,
@@ -28,7 +22,6 @@ local Coin = Class('Coin', Node, {
         Item({item = 202162})
     }
 })
-
 local Foil = Class('Foil', Node, {
     label = L['rumble_foil_bag'],
     icon = 5149946,
@@ -37,7 +30,6 @@ local Foil = Class('Foil', Node, {
         Item({item = 202395})
     }
 })
-
 local Both = Class('Both', Node, {
     label = L['rumble_both_bags'],
     icon = 5149946,
@@ -47,7 +39,6 @@ local Both = Class('Both', Node, {
         Item({item = 202395})
     }
 })
-
 local Machine = Class('Machine', ns.node.Collectible, {
     label = L['warcraft_rumble_machine'],
     icon = 5149946,
@@ -74,7 +65,6 @@ local Machine = Class('Machine', ns.node.Collectible, {
         Toy({item = 202865})
     }
 })
-
 sto.nodes[31203740] = Coin({
     location = L['wr_sto_coin_01'],
     quest = 74844,
@@ -91,7 +81,6 @@ sto.nodes[75108600] = Foil({
     parent = {37, 13}
 })
 sto.nodes[28424122] = Machine({parent = {37, 13}})
-
 dur.nodes[56001200] = Foil({
     location = L['wr_dur_foil_01'],
     quest = 74287,
@@ -108,7 +97,6 @@ org.nodes[54507738] = Coin({
     parent = {1, 12}
 })
 org.nodes[50548249] = Machine({parent = {1, 12}})
-
 tws.nodes[56461925] = Both({
     location = L['wr_tws_both_01'],
     quest = {73182, 75039},
@@ -124,7 +112,6 @@ tws.nodes[63107860] = Foil({
     quest = 74850,
     parent = {1978}
 })
-
 ohn.nodes[19128201] = Both({
     location = L['wr_ohn_both_01'],
     quest = {73928, 75040},
@@ -135,7 +122,6 @@ ohn.nodes[81807790] = Foil({
     quest = 75036,
     parent = {1978}
 })
-
 tas.nodes[07504755] = Both({
     location = L['wr_tas_both_01'],
     quest = {73936, 75041},
@@ -146,7 +132,6 @@ tas.nodes[57303770] = Foil({
     quest = 75037,
     parent = {1978}
 })
-
 tha.nodes[49205840] = Both({
     location = L['wr_tha_both_01'],
     quest = {74843, 75038},
@@ -157,7 +142,6 @@ tha.nodes[57006680] = Foil({
     quest = 74852,
     parent = {1978}
 })
-
 val.nodes[45504710] = Coin({
     location = L['wr_val_coin_01'],
     quest = 73180,

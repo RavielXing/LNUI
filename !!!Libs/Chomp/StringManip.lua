@@ -17,6 +17,7 @@ local SAFE_BYTES = {
 
 local function DecodeSafeByte(b)
 	local byteNum = tonumber(b, 16)
+
 	if SAFE_BYTES[byteNum] then
 		return string.char(byteNum)
 	else
@@ -40,12 +41,14 @@ local FULL_PLAYER_SPLIT = FULL_PLAYER_NAME:gsub("-", "%%%%-"):format("^(.-)", "(
 local FULL_PLAYER_FIND = FULL_PLAYER_NAME:gsub("-", "%%%%-"):format("^.-", ".+$")
 
 function Chomp.NameMergedRealm(name, realm)
+
 	if type(name) ~= "string" then
 		error("Chomp.NameMergedRealm: name: expected string, got " .. type(name), 2)
 	elseif name == "" then
 		error("Chomp.NameMergedRealm: name: expected non-empty string", 2)
 	elseif not realm or realm == "" then
 		local splitName, splitRealm = name:match(FULL_PLAYER_SPLIT)
+
 		if splitName and splitRealm then
 			name = splitName
 			realm = splitRealm
@@ -55,6 +58,7 @@ function Chomp.NameMergedRealm(name, realm)
 	elseif name:find(FULL_PLAYER_FIND) then
 		error("Chomp.NameMergedRealm: name already has a realm name, but realm name also provided")
 	end
+
 	return FULL_PLAYER_NAME:format(name, (realm:gsub("[%s%-]", "")))
 end
 
@@ -97,10 +101,9 @@ function Serialize.table(input)
 	local strformat = string.format
 	local strfind   = string.find
 	local type      = type
-
 	local output = {}
-
 	local numArray = 0
+
 	for i, v in ipairs(input) do
 		output[i] = Serialize[type(v)](v)
 		numArray = i
@@ -110,6 +113,7 @@ function Serialize.table(input)
 
 	for k, v in pairs(input) do
 		local typeK, typeV = type(k), type(v)
+
 		if typeK ~= "number" or k > numArray or k < 1 or k ~= floor(k) then
 			n = n + 1
 
@@ -128,20 +132,27 @@ Internal.Serialize = Serialize
 
 function Chomp.Serialize(object)
 	local objectType = type(object)
+
 	if not rawget(Serialize, type(object)) then
 		error("Chomp.Serialize: object: expected serializable type, got " .. objectType, 2)
 	end
+
 	local success, serialized = pcall(Serialize[objectType], object)
+
 	if not success then
 		error("Chomp.Serialize: object: could not be serialized due to finding unserializable type", 2)
 	end
+
 	return serialized
 end
 
 local IsTableSafe
+
 function IsTableSafe(t)
+
 	for k,v in pairs(t) do
 		local typeK, typeV = type(k), type(v)
+
 		if not Serialize[typeK] or not Serialize[typeV] then
 			return false
 		elseif typeK == "table" and not IsTableSafe(k) then
@@ -150,16 +161,15 @@ function IsTableSafe(t)
 			return false
 		end
 	end
+
 	return true
 end
 
 local function IsStringLoadSafe(str)
 	local strbyte = string.byte
 	local strfind = string.find
-
 	local offset = 1
 	local length = #str
-
 	local inQuotedString = false
 
 	repeat
@@ -175,6 +185,7 @@ local function IsStringLoadSafe(str)
 			inQuotedString = not inQuotedString
 		elseif inQuotedString and byte == 0x5c then
 			local next = strbyte(str, offset + 1, offset + 1)
+
 			if next == 0x22 or next == 0x5c then
 				offset = offset + 1
 			end
@@ -194,22 +205,24 @@ local EMPTY_ENV = setmetatable({}, {
 })
 
 function Chomp.Deserialize(text)
+
 	if type(text) ~= "string" then
 		error("Chomp.Deserialize: text: expected string, got " .. type(text), 2)
 	end
 
 	local isSafe, reason = IsStringLoadSafe(text)
+
 	if not isSafe then
 		error("Chomp.Deserialize: text: " .. reason, 2)
 	end
 
 	local func, loadError = loadstring(("return %s"):format(text))
+
 	if not func then
 		error("Chomp.Deserialize: text: could not be deserialized: " .. tostring(loadError), 2)
 	end
 
 	setfenv(func, EMPTY_ENV)
-
 	local retSuccess, ret = pcall(func)
 	local retType = type(ret)
 
@@ -225,9 +238,11 @@ function Chomp.Deserialize(text)
 end
 
 function Chomp.CheckLoggedContents(text)
+
 	if type(text) ~= "string" then
 		error("Chomp.CheckLoggedContents: text: expected string, got " .. type(text), 2)
 	end
+
 	if text:find("[%z\001-\009\011-\031\127]") then
 		return false, "ASCII_CONTROL"
 	elseif text:find("\229\141[\141\144]") then
@@ -249,6 +264,7 @@ function Chomp.CheckLoggedContents(text)
 	elseif text:find("\239\191[\190\191]") then
 		return false, "UNICODE_INVALID"
 	end
+
 	return true, nil
 end
 
@@ -257,9 +273,7 @@ function Internal.EncodeQuotedPrintable(text, restrictBinary)
 
 	if not restrictBinary then
 		text = text:gsub("%z", EncodeCharToQuotedPrintable)
-
 		text = text:gsub("[\192\193\245-\255]", EncodeCharToQuotedPrintable)
-
 		text = text:gsub("[\194-\244]+[\194-\244]", function(s)
 			return (s:gsub(".", EncodeCharToQuotedPrintable, #s - 1))
 		end)
@@ -267,18 +281,13 @@ function Internal.EncodeQuotedPrintable(text, restrictBinary)
 		text = text:gsub("\224[\128-\159][\128-\191]", EncodeStringToQuotedPrintable)
 		text = text:gsub("\240[\128-\143][\128-\191][\128-\191]", EncodeStringToQuotedPrintable)
 		text = text:gsub("\244[\143-\191][\128-\191][\128-\191]", EncodeStringToQuotedPrintable)
-
 		text = text:gsub("\237\158[\154-\191]", EncodeStringToQuotedPrintable)
 		text = text:gsub("\237[\159-\191][\128-\191]", EncodeStringToQuotedPrintable)
-
 		text = text:gsub("\239\191[\190\191]", EncodeStringToQuotedPrintable)
-
 		text = text:gsub("[\194-\244]%f[^\128-\191\194-\244]", EncodeCharToQuotedPrintable)
 		text = text:gsub("[\224-\244][\128-\191]%f[^\128-\191]", EncodeStringToQuotedPrintable)
 		text = text:gsub("[\240-\244][\128-\191][\128-\191]%f[^\128-\191]", EncodeStringToQuotedPrintable)
-
 		text = text:gsub("%f[\128-\191\194-\244][\128-\191]+", EncodeStringToQuotedPrintable)
-
 		text = text:gsub("([\194-\223][\128-\191])([\128-\191]+)", EncodeTooManyContinuations)
 		text = text:gsub("([\224-\239][\128-\191][\128-\191])([\128-\191]+)", EncodeTooManyContinuations)
 		text = text:gsub("([\240-\244][\128-\191][\128-\191][\128-\191])([\128-\191]+)", EncodeTooManyContinuations)
@@ -292,19 +301,17 @@ function Internal.EncodeQuotedPrintable(text, restrictBinary)
 end
 
 function Chomp.EncodeQuotedPrintable(text)
+
 	if type(text) ~= "string" then
 		error("Chomp.EncodeQuotedPrintable: text: expected string, got " .. type(text), 2)
 	end
 
 	text = text:gsub(ESCAPE_CHAR, EncodeCharToQuotedPrintable)
-
 	text = text:gsub("|", EncodeCharToQuotedPrintable)
 	text = text:gsub("\\", EncodeCharToQuotedPrintable)
 	text = text:gsub("\229\141[\141\144]", EncodeStringToQuotedPrintable)
 	text = text:gsub("[%z\001-\008\010-\031]", EncodeCharToQuotedPrintable)
-
 	text = text:gsub("[\192\193\245-\255]", EncodeCharToQuotedPrintable)
-
 	text = text:gsub("[\194-\244]+[\194-\244]", function(s)
 		return (s:gsub(".", EncodeCharToQuotedPrintable, #s - 1))
 	end)
@@ -312,18 +319,13 @@ function Chomp.EncodeQuotedPrintable(text)
 	text = text:gsub("\224[\128-\159][\128-\191]", EncodeStringToQuotedPrintable)
 	text = text:gsub("\240[\128-\143][\128-\191][\128-\191]", EncodeStringToQuotedPrintable)
 	text = text:gsub("\244[\143-\191][\128-\191][\128-\191]", EncodeStringToQuotedPrintable)
-
 	text = text:gsub("\237\158[\154-\191]", EncodeStringToQuotedPrintable)
 	text = text:gsub("\237[\159-\191][\128-\191]", EncodeStringToQuotedPrintable)
-
 	text = text:gsub("\239\191[\190\191]", EncodeStringToQuotedPrintable)
-
 	text = text:gsub("[\194-\244]%f[^\128-\191\194-\244]", EncodeCharToQuotedPrintable)
 	text = text:gsub("[\224-\244][\128-\191]%f[^\128-\191]", EncodeStringToQuotedPrintable)
 	text = text:gsub("[\240-\244][\128-\191][\128-\191]%f[^\128-\191]", EncodeStringToQuotedPrintable)
-
 	text = text:gsub("%f[\128-\191\194-\244][\128-\191]+", EncodeStringToQuotedPrintable)
-
 	text = text:gsub("([\194-\223][\128-\191])([\128-\191]+)", EncodeTooManyContinuations)
 	text = text:gsub("([\224-\239][\128-\191][\128-\191])([\128-\191]+)", EncodeTooManyContinuations)
 	text = text:gsub("([\240-\244][\128-\191][\128-\191][\128-\191])([\128-\191]+)", EncodeTooManyContinuations)
@@ -337,19 +339,23 @@ end
 
 function Internal.DecodeQuotedPrintable(text, restrictBinary)
 	local decodedText = text:gsub(DECODE_PATTERN, not restrictBinary and DecodeAnyByte or DecodeSafeByte)
+
 	return decodedText
 end
 
 function Chomp.DecodeQuotedPrintable(text)
+
 	if type(text) ~= "string" then
 		error("Chomp.DecodeQuotedPrintable: text: expected string, got " .. type(text), 2)
 	end
 
 	local decodedText = text:gsub(DECODE_PATTERN, DecodeAnyByte)
+
 	return decodedText
 end
 
 function Chomp.SafeSubString(text, first, last, textLen)
+
 	if type(text) ~= "string" then
 		error("Chomp.SafeSubString: text: expected string, got " .. type(text), 2)
 	elseif type(first) ~= "number" then
@@ -361,14 +367,18 @@ function Chomp.SafeSubString(text, first, last, textLen)
 	end
 
 	local offset = 0
+
 	if not textLen then
 		textLen = #text
 	end
+
 	if first > textLen then
 		error("Chomp.SafeSubString: first: starting index exceeds text length", 2)
 	end
+
 	if textLen > last then
 		local b3, b2, b1 = text:byte(last - 2, last)
+
 		if b1 == ESCAPE_BYTE or (b1 >= 194 and b1 <= 244) then
 			offset = 1
 		elseif b2 == ESCAPE_BYTE or (b2 >= 224 and b2 <= 244) then
@@ -377,10 +387,12 @@ function Chomp.SafeSubString(text, first, last, textLen)
 			offset = 3
 		end
 	end
+
 	return (text:sub(first, last - offset)), offset
 end
 
 function Chomp.InsensitiveStringEquals(a, b)
+
 	if a == b then
 		return true
 	end

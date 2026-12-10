@@ -1,28 +1,26 @@
 local ADDON_NAME, ADDON = ...
-
 ADDON.AddonVersion = C_AddOns.GetAddOnMetadata(ADDON_NAME, "Version")
 ADDON.ClientVersion = GetBuildInfo()
 ADDON.ClientLocale = GetLocale()
 ADDON.ClientRegion = GetCurrentRegionName()
-
 ADDON.isRetail = WOW_PROJECT_ID == WOW_PROJECT_MAINLINE
 ADDON.isClassic = not ADDON.isRetail
-
 ADDON.Events = CreateFromMixins(EventRegistry)
 ADDON.Events:OnLoad()
 ADDON.Events:SetUndefinedEventsAllowed(true)
 
 local function InitUI()
     local updateUI = function ()
+
         if MountJournal:IsShown() then
             ADDON:FilterMounts()
         end
     end
+
     EventRegistry:RegisterCallback("MountJournal.OnShow", updateUI, ADDON_NAME.."-show.update")
     ADDON.Events:RegisterFrameEventAndCallback("ZONE_CHANGED", updateUI, 'init')
     ADDON.Events:RegisterFrameEventAndCallback("ZONE_CHANGED_INDOORS", updateUI, 'init')
     ADDON.Events:RegisterFrameEventAndCallback("MOUNT_JOURNAL_USABILITY_CHANGED", updateUI, 'init')
-
     MountJournal:UnregisterEvent("MOUNT_JOURNAL_SEARCH_UPDATED")
     MountJournal.searchBox:SetScript("OnTextChanged", function()
         SearchBoxTemplate_OnTextChanged(MountJournal.searchBox)
@@ -38,6 +36,7 @@ function ADDON:ResetIngameFilter()
     C_MountJournal.SetSearch("")
     C_MountJournal.SetAllTypeFilters(true)
 end
+
 ADDON:ResetIngameFilter()
 
 local function intersectTableKeys(tbl, keysToKeep)
@@ -46,6 +45,7 @@ local function intersectTableKeys(tbl, keysToKeep)
     for key, val in pairs(tbl) do
         if type(key) == "string" and type(val) == "table" then
             local subResult = intersectTableKeys(val, keysToKeep)
+
             if not TableIsEmpty(subResult) then
                 result[key] = subResult
             end
@@ -56,6 +56,7 @@ local function intersectTableKeys(tbl, keysToKeep)
 
     return result
 end
+
 local function CleanupDatabase()
     local mountIds = C_MountJournal.GetMountIDs()
     mountIds = CopyValuesAsKeys(mountIds)
@@ -67,7 +68,9 @@ local function CleanupDatabase()
 end
 
 local loggedIn = false
+
 local function initialize()
+
     if MountJournal then
         ADDON.Events:UnregisterFrameEvent("ADDON_LOADED")
         ADDON.Events:TriggerEvent("OnJournalLoaded")
@@ -87,15 +90,17 @@ local function initialize()
 end
 
 ADDON.Events:RegisterFrameEventAndCallback("PLAYER_ENTERING_WORLD", function(_, isLogin, isReload)
+
     if isLogin or isReload then
         initialize()
+
         if not MountJournal then
             ADDON.Events:RegisterFrameEventAndCallback("ADDON_LOADED", initialize, 'init')
         end
     end
 end, "init")
-
 EventRegistry:RegisterCallback("MountJournal.OnShow", function()
+
     if CollectionsJournal_GetTab(CollectionsJournal) == COLLECTIONS_JOURNAL_TAB_INDEX_MOUNTS and not ADDON.initialized then
         InitUI()
         ADDON.initialized = true
@@ -107,22 +112,24 @@ EventRegistry:RegisterCallback("MountJournal.OnShow", function()
         ADDON.Events:TriggerEvent("loadUI")
         ADDON.Events:TriggerEvent("postloadUI")
         ADDON.Events:UnregisterEventsByEventTable({"preloadUI", "loadUI", "postloadUI"})
-
         local selected = ADDON.Api:GetSelected()
+
         if selected == nil or selected == select(12, C_MountJournal.GetDisplayedMountInfo(1)) then
             local dataprovider = ADDON.Api:GetDataProvider()
+
             if dataprovider:GetSize() > 0 then
                 ADDON.Api:SetSelected(dataprovider:Find(1).mountID)
             end
         end
     end
 end, ADDON_NAME)
-
 -- LNui，兼容"游戏内中途启用插件（不重载界面）"的场景
 if not loggedIn and IsLoggedIn() then
     C_Timer.After(0, function()
+
         if not loggedIn and IsLoggedIn() then
             initialize()
+
             if not MountJournal then
                 ADDON.Events:RegisterFrameEventAndCallback("ADDON_LOADED", initialize, 'late-load')
             end

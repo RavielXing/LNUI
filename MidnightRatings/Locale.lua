@@ -1,12 +1,10 @@
 local ADDON_NAME = "MidnightRatings"
 local locale = GetLocale()
-
 local L = setmetatable({}, {
     __index = function(t, k)
         return k
     end
 })
-
 L["PANEL_TITLE"] = "Percentage Ratings Settings"
 L["DISPLAY_OPTIONS"] = "1. Display Options"
 L["APPEND_MODE"] = "Append: +100 Haste (3.00%)"

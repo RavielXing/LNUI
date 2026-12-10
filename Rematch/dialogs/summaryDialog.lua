@@ -3,7 +3,6 @@ local L = rematch.localization
 local C = rematch.constants
 local settings = rematch.settings
 rematch.summaryDialog = {}
-
 local chartData = {
     [C.BARCHART_TYPES] = {
         { maxValue=100, value=0, total=0, r=0.03125, g=0.56640625, b=0.88671875, icon="Interface\\Icons\\Pet_Type_Humanoid" },
@@ -32,7 +31,6 @@ local chartData = {
         { maxValue=100, value=0, total=0, r=0.9375, g=0.828125, b=0.4375, icon="Interface\\ICONS\\TradingPostCurrency" }
     }
 }
-
 local categories = {
     { name=L["Unique Pets In the Journal"], category=C.BARCHART_IN_JOURNAL },
     { name=L["Total Collected Pets"], category=C.BARCHART_TOTAL_COLLECTED },
@@ -44,9 +42,7 @@ local categories = {
     { name=L["Rare Quality Pets"], category=C.BARCHART_RARE_QUALITY },
     { name=L["Pets In Teams"], category=C.BARCHART_IN_TEAMS },
 }
-
 rematch.events:Register(rematch.summaryDialog,"PLAYER_LOGIN",function(self)
-
     rematch.dialog:Register("PetSummaryMinimized",{
         title = L["Pet Collection"],
         accept = OKAY,
@@ -59,6 +55,7 @@ rematch.events:Register(rematch.summaryDialog,"PLAYER_LOGIN",function(self)
             Battles={"LayoutTabs","BattleSummary","TopTeams","CheckButton"}
         },
         refreshFunc = function(self,info,subject,firstRun)
+
             if firstRun then
                 rematch.summaryDialog:FirstUseSetup()
                 settings.MinimizePetSummary = true
@@ -66,7 +63,9 @@ rematch.events:Register(rematch.summaryDialog,"PLAYER_LOGIN",function(self)
                 self.CheckButton:SetText(L["Rank teams by percentage won"])
                 self.CheckButton:SetChecked(settings.RankWinsByPercent)
             end
+
             local layout = rematch.dialog:GetOpenLayout()
+
             if layout=="Default" then
                 rematch.summaryDialog:FillSummary()
             elseif layout=="Types" then
@@ -80,12 +79,12 @@ rematch.events:Register(rematch.summaryDialog,"PLAYER_LOGIN",function(self)
                 self.TopTeams:SetShown(stats.teams and stats.teams>0)
             end
         end,
+
         changeFunc = function(self,info,subject)
             settings.RankWinsByPercent = self.CheckButton:GetChecked()
             rematch.dialog:Refresh()
         end
     })
-
     rematch.dialog:Register("PetSummary",{
         title = L["Pet Collection"],
         accept = OKAY,
@@ -97,6 +96,7 @@ rematch.events:Register(rematch.summaryDialog,"PLAYER_LOGIN",function(self)
             Battles={"LayoutTabs","Spacer","BattleSummary","TopTeams","CheckButton"}
         },
         refreshFunc = function(self,info,subject,firstRun)
+
             if firstRun then
                 rematch.summaryDialog:FirstUseSetup()
                 settings.MinimizePetSummary = false
@@ -104,7 +104,9 @@ rematch.events:Register(rematch.summaryDialog,"PLAYER_LOGIN",function(self)
                 self.CheckButton:SetText(L["Rank teams by percentage won"])
                 self.CheckButton:SetChecked(settings.RankWinsByPercent)
             end
+
             local layout = rematch.dialog:GetOpenLayout()
+
             if layout=="Default" then
                 rematch.summaryDialog:FillSummary()
                 self.BarChart:Set(rematch.summaryDialog:GetChartData(C.BARCHART_TYPES,settings.BarChartCategory or C.BARCHART_IN_JOURNAL))
@@ -118,12 +120,12 @@ rematch.events:Register(rematch.summaryDialog,"PLAYER_LOGIN",function(self)
                 self.TopTeams:SetShown(stats.teams and stats.teams>0)
             end
         end,
+
         changeFunc = function(self,info,subject)
             settings.RankWinsByPercent = self.CheckButton:GetChecked()
             rematch.dialog:Refresh()
         end
     })
-
     for k,v in pairs({UniqueHeader = L["Unique"],
                       TotalHeader = L["Total"],
                       CollectedLabel = L["Pets Collected"],
@@ -134,26 +136,27 @@ rematch.events:Register(rematch.summaryDialog,"PLAYER_LOGIN",function(self)
                       UncollectedLabel = L["Pets Not Collected"]}) do
         rematch.dialog.Canvas.PetSummary[k]:SetText(v)
     end
-
 end)
 
 function rematch.summaryDialog:FirstUseSetup()
+
     if not self.isSetup then
         self.isSetup = true
         local menu = {}
+
         for i,info in ipairs(categories) do
             tinsert(menu,{text=info.name, value=i})
         end
+
         rematch.dialog.Canvas.BarChartDropDown.DropDown:BasicSetup(menu,
             function(value)
                 settings.BarChartCategory = value
                 rematch.dialog.Canvas.BarChart:Set(rematch.summaryDialog:GetChartData(rematch.dialog:GetOpenLayout()=="Types" and C.BARCHART_TYPES or C.BARCHART_SOURCES,settings.BarChartCategory or C.BARCHART_IN_JOURNAL))
             end
         )
+
         rematch.dialog.Canvas.BarChartDropDown.DropDown:SetSelection(settings.BarChartCategory)
-
         rematch.dialog.Canvas.TopTeams.WinsLabel:SetText(L["Wins"])
-
         rematch.dialog.Canvas.BattleSummary.WinLabel:SetText(L["Won"])
         rematch.dialog.Canvas.BattleSummary.LossLabel:SetText(L["Lost"])
         rematch.dialog.Canvas.BattleSummary.DrawLabel:SetText(L["Draw"])
@@ -162,9 +165,7 @@ end
 
 function rematch.summaryDialog:FillSummary()
     local stats = rematch.collectionInfo:GetCollectionStats()
-
     local summary = rematch.dialog.Canvas.PetSummary
-
     summary.TotalInJournal:SetText(format(L["There are %s%d\124r unique pets in the journal"],C.HEX_WHITE,stats.numInJournal))
     summary.TotalCollected:SetText(format(L["You've collected %s%.1f%%\124r of them"],C.HEX_WHITE,stats.numCollectedUnique*100/max(1,stats.numInJournal)))
 
@@ -177,14 +178,12 @@ function rematch.summaryDialog:FillSummary()
     summary.UncommonBar:SetWidth(max(stats.numUncommon*barWidth/stats.numCollectedTotal,0.1))
     summary.CommonBar:SetWidth(max(stats.numCommon*barWidth/stats.numCollectedTotal,0.1))
     summary.PoorBar:SetWidth(max(stats.numPoor*barWidth/stats.numCollectedTotal,0.1))
-
     summary.CollectedUniqueCount:SetText(stats.numCollectedUnique)
     summary.CollectedTotalCount:SetText(stats.numCollectedTotal)
     summary.MaxLevelUniqueCount:SetText(stats.numUniqueMax)
     summary.MaxLevelTotalCount:SetText(stats.numTotalMax)
     summary.RarePetsUniqueCount:SetText(stats.numUniqueRare)
     summary.RarePetsTotalCount:SetText(stats.numTotalRare)
-
     summary.DuplicatePetsCount:SetText(stats.numCollectedTotal-stats.numCollectedUnique)
     summary.AverageLevel:SetText(floor(stats.averageLevel)==stats.averageLevel and stats.averageLevel or format("%.1f",stats.averageLevel))
     summary.UncollectedCount:SetText(stats.numInJournal-stats.numCollectedUnique)
@@ -194,13 +193,16 @@ function rematch.summaryDialog:GetChartData(chart,category)
     local data = chartData[chart]
     assert(type(data)=="table" and #data>0,"Invalid chart data set: "..(chart or "nil"))
     assert(type(category)=="number","Invalid chart category: "..(category or "nil"))
+
     for _,info in ipairs(data) do
         info.total = 0
         info.value = 0
     end
+
     for _,info in pairs(rematch.collectionInfo:GetSpeciesStats()) do
         local addValue = 0
         local column = info[chart]
+
         if column and data[column] then
             if category==C.BARCHART_IN_JOURNAL then
                 addValue = 1
@@ -223,9 +225,11 @@ function rematch.summaryDialog:GetChartData(chart,category)
             elseif category==C.BARCHART_IN_TEAMS then
                 addValue = info[6]
             end
+
             data[column].value = data[column].value + addValue
         end
     end
+
     if category==C.BARCHART_PERCENT_COLLECTED then
         for _,info in ipairs(data) do
             info.value = floor(info.value*100/max(info.total,0.1)+0.5)
@@ -235,10 +239,13 @@ function rematch.summaryDialog:GetChartData(chart,category)
             info.value = floor(info.total*10/max(info.value,0.1)+0.5)/10
         end
     end
+
     local maxValue = 1
+
     for _,info in ipairs(data) do
         maxValue = max(maxValue,info.value)
     end
+
     for _,info in ipairs(data) do
         if category==C.BARCHART_PERCENT_COLLECTED then
             info.maxValue = 100
@@ -251,5 +258,6 @@ function rematch.summaryDialog:GetChartData(chart,category)
             info.formattedValue = nil
         end
     end
+
     return data
 end

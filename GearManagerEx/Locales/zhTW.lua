@@ -1,8 +1,6 @@
-
 if GetLocale() ~= "zhTW" then return end
 local _, addon = ...
 local L = addon.L
-
 L["wear set"] = "穿上套裝"
 L["save set"] = "保存套裝"
 L["rename set"] = "重命名套裝"

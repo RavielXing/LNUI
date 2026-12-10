@@ -1,60 +1,21 @@
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 local ACEGUI_MAJOR, ACEGUI_MINOR = "AceGUI-3.0", 41
 local AceGUI, oldminor = LibStub:NewLibrary(ACEGUI_MAJOR, ACEGUI_MINOR)
-
-if not AceGUI then return end 
-
-
+if not AceGUI then return end
 local tinsert, wipe = table.insert, table.wipe
 local select, pairs, next, type = select, pairs, next, type
 local error, assert = error, assert
 local setmetatable, rawget = setmetatable, rawget
 local math_max, math_min, math_ceil = math.max, math.min, math.ceil
-
-
 local UIParent = UIParent
-
 AceGUI.WidgetRegistry = AceGUI.WidgetRegistry or {}
 AceGUI.LayoutRegistry = AceGUI.LayoutRegistry or {}
 AceGUI.WidgetBase = AceGUI.WidgetBase or {}
 AceGUI.WidgetContainerBase = AceGUI.WidgetContainerBase or {}
 AceGUI.WidgetVersions = AceGUI.WidgetVersions or {}
 AceGUI.tooltip = AceGUI.tooltip or CreateFrame("GameTooltip", "AceGUITooltip", UIParent, "GameTooltipTemplate")
-
-
 local WidgetRegistry = AceGUI.WidgetRegistry
 local LayoutRegistry = AceGUI.LayoutRegistry
 local WidgetVersions = AceGUI.WidgetVersions
-
-
-
-
 local xpcall = xpcall
 
 local function errorhandler(err)
@@ -62,33 +23,23 @@ local function errorhandler(err)
 end
 
 local function safecall(func, ...)
+
 	if func then
 		return xpcall(func, errorhandler, ...)
 	end
 end
 
-
 local newWidget, delWidget
 do
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
 	if oldminor and oldminor < 29 and AceGUI.objPools then
 		AceGUI.objPools = nil
 	end
 
 	AceGUI.objPools = AceGUI.objPools or {}
 	local objPools = AceGUI.objPools
-	
+
 	function newWidget(widgetType)
+
 		if not WidgetRegistry[widgetType] then
 			error("Attempt to instantiate unknown widget type", 2)
 		end
@@ -98,44 +49,37 @@ do
 		end
 
 		local newObj = next(objPools[widgetType])
+
 		if not newObj then
 			newObj = WidgetRegistry[widgetType]()
 			newObj.AceGUIWidgetVersion = WidgetVersions[widgetType]
 		else
 			objPools[widgetType][newObj] = nil
-			
-			
+
 			if not newObj.AceGUIWidgetVersion or newObj.AceGUIWidgetVersion < WidgetVersions[widgetType] then
 				return newWidget(widgetType)
 			end
 		end
+
 		return newObj
 	end
-	
+
 	function delWidget(obj,widgetType)
+
 		if not objPools[widgetType] then
 			objPools[widgetType] = {}
 		end
+
 		if objPools[widgetType][obj] then
 			error("Attempt to Release Widget that is already released", 2)
 		end
+
 		objPools[widgetType][obj] = true
 	end
 end
 
-
-
-
-
-
-
-
-
-
-
-
-
 function AceGUI:Create(widgetType)
+
 	if WidgetRegistry[widgetType] then
 		local widget = newWidget(widgetType)
 
@@ -157,17 +101,13 @@ function AceGUI:Create(widgetType)
 		else
 			error(("Widget type %s doesn't supply an OnAcquire Function"):format(widgetType))
 		end
-		
+
 		safecall(widget.SetLayout, widget, "List")
 		safecall(widget.ResumeLayout, widget)
+
 		return widget
 	end
 end
-
-
-
-
-
 
 function AceGUI:Release(widget)
 	if widget.isQueuedForRelease then return end
@@ -179,15 +119,16 @@ function AceGUI:Release(widget)
 
 	if widget.OnRelease then
 		widget:OnRelease()
-
-
 	end
+
 	for k in pairs(widget.userdata) do
 		widget.userdata[k] = nil
 	end
+
 	for k in pairs(widget.events) do
 		widget.events[k] = nil
 	end
+
 	widget.width = nil
 	widget.relWidth = nil
 	widget.height = nil
@@ -198,19 +139,18 @@ function AceGUI:Release(widget)
 	widget.frame:SetParent(UIParent)
 	widget.frame.width = nil
 	widget.frame.height = nil
+
 	if widget.content then
 		widget.content.width = nil
 		widget.content.height = nil
 	end
+
 	widget.isQueuedForRelease = nil
 	delWidget(widget, widget.type)
 end
 
-
-
-
-
 function AceGUI:IsReleasing(widget)
+
 	if widget.isQueuedForRelease then
 		return true
 	end
@@ -222,66 +162,24 @@ function AceGUI:IsReleasing(widget)
 	return false
 end
 
-
-
-
-
-
-
-
-
 function AceGUI:SetFocus(widget)
+
 	if self.FocusedWidget and self.FocusedWidget ~= widget then
 		safecall(self.FocusedWidget.ClearFocus, self.FocusedWidget)
 	end
+
 	self.FocusedWidget = widget
 end
 
-
-
-
 function AceGUI:ClearFocus()
+
 	if self.FocusedWidget then
 		safecall(self.FocusedWidget.ClearFocus, self.FocusedWidget)
 		self.FocusedWidget = nil
 	end
 end
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 do
 	local WidgetBase = AceGUI.WidgetBase
-
 	WidgetBase.SetParent = function(self, parent)
 		local frame = self.frame
 		frame:SetParent(nil)
@@ -290,14 +188,17 @@ do
 	end
 
 	WidgetBase.SetCallback = function(self, name, func)
+
 		if type(func) == "function" then
 			self.events[name] = func
 		end
 	end
 
 	WidgetBase.Fire = function(self, name, ...)
+
 		if self.events[name] then
 			local success, ret = safecall(self.events[name], self, name, ...)
+
 			if success then
 				return ret
 			end
@@ -307,15 +208,18 @@ do
 	WidgetBase.SetWidth = function(self, width)
 		self.frame:SetWidth(width)
 		self.frame.width = width
+
 		if self.OnWidthSet then
 			self:OnWidthSet(width)
 		end
 	end
 
 	WidgetBase.SetRelativeWidth = function(self, width)
+
 		if width <= 0 or width > 1 then
 			error(":SetRelativeWidth(width): Invalid relative width.", 2)
 		end
+
 		self.relWidth = width
 		self.width = "relative"
 	end
@@ -323,18 +227,11 @@ do
 	WidgetBase.SetHeight = function(self, height)
 		self.frame:SetHeight(height)
 		self.frame.height = height
+
 		if self.OnHeightSet then
 			self:OnHeightSet(height)
 		end
 	end
-
-	
-
-
-
-
-
-
 
 	WidgetBase.IsVisible = function(self)
 		return self.frame:IsVisible()
@@ -385,6 +282,7 @@ do
 	end
 
 	WidgetBase.SetFullHeight = function(self, isFull)
+
 		if isFull then
 			self.height = "fill"
 		else
@@ -397,6 +295,7 @@ do
 	end
 
 	WidgetBase.SetFullWidth = function(self, isFull)
+
 		if isFull then
 			self.width = "fill"
 		else
@@ -404,13 +303,7 @@ do
 		end
 	end
 
-
-
-
-
-
 	local WidgetContainerBase = AceGUI.WidgetContainerBase
-
 	WidgetContainerBase.PauseLayout = function(self)
 		self.LayoutPaused = true
 	end
@@ -420,50 +313,56 @@ do
 	end
 
 	WidgetContainerBase.PerformLayout = function(self)
+
 		if self.LayoutPaused then
 			return
 		end
+
 		safecall(self.LayoutFunc, self.content, self.children)
 	end
 
-	
 	WidgetContainerBase.DoLayout = function(self)
 		self:PerformLayout()
-
-
-
 	end
 
 	WidgetContainerBase.AddChild = function(self, child, beforeWidget)
+
 		if beforeWidget then
 			local siblingIndex = 1
+
 			for _, widget in pairs(self.children) do
 				if widget == beforeWidget then
 					break
 				end
+
 				siblingIndex = siblingIndex + 1
 			end
+
 			tinsert(self.children, siblingIndex, child)
 		else
 			tinsert(self.children, child)
 		end
+
 		child:SetParent(self)
 		child.frame:Show()
 		self:DoLayout()
 	end
 
 	WidgetContainerBase.AddChildren = function(self, ...)
+
 		for i = 1, select("#", ...) do
 			local child = select(i, ...)
 			tinsert(self.children, child)
 			child:SetParent(self)
 			child.frame:Show()
 		end
+
 		self:DoLayout()
 	end
 
 	WidgetContainerBase.ReleaseChildren = function(self)
 		local children = self.children
+
 		for i = 1,#children do
 			AceGUI:Release(children[i])
 			children[i] = nil
@@ -475,6 +374,7 @@ do
 	end
 
 	WidgetContainerBase.SetAutoAdjustHeight = function(self, adjust)
+
 		if adjust then
 			self.noAutoHeight = nil
 		else
@@ -484,10 +384,12 @@ do
 
 	local function FrameResize(this)
 		local self = this.obj
+
 		if this:GetWidth() and this:GetHeight() then
 			if self.OnWidthSet then
 				self:OnWidthSet(this:GetWidth())
 			end
+
 			if self.OnHeightSet then
 				self:OnHeightSet(this:GetHeight())
 			end
@@ -495,6 +397,7 @@ do
 	end
 
 	local function ContentResize(this)
+
 		if this:GetWidth() and this:GetHeight() then
 			this.width = this:GetWidth()
 			this.height = this:GetHeight()
@@ -504,10 +407,6 @@ do
 
 	setmetatable(WidgetContainerBase, {__index=WidgetBase})
 
-	
-
-	
-	
 	function AceGUI:RegisterAsContainer(widget)
 		widget.children = {}
 		widget.userdata = {}
@@ -519,11 +418,10 @@ do
 		widget.frame:SetScript("OnSizeChanged", FrameResize)
 		setmetatable(widget, {__index = WidgetContainerBase})
 		widget:SetLayout("List")
+
 		return widget
 	end
 
-	
-	
 	function AceGUI:RegisterAsWidget(widget)
 		widget.userdata = {}
 		widget.events = {}
@@ -531,100 +429,71 @@ do
 		widget.frame.obj = widget
 		widget.frame:SetScript("OnSizeChanged", FrameResize)
 		setmetatable(widget, {__index = WidgetBase})
+
 		return widget
 	end
 end
 
-
-
-
-
-
-
-
-
-
-
-
 function AceGUI:RegisterWidgetType(Name, Constructor, Version)
 	assert(type(Constructor) == "function")
 	assert(type(Version) == "number")
-
 	local oldVersion = WidgetVersions[Name]
 	if oldVersion and oldVersion >= Version then return end
-
 	WidgetVersions[Name] = Version
 	WidgetRegistry[Name] = Constructor
 end
 
-
-
-
 function AceGUI:RegisterLayout(Name, LayoutFunc)
 	assert(type(LayoutFunc) == "function")
+
 	if type(Name) == "string" then
 		Name = Name:upper()
 	end
+
 	LayoutRegistry[Name] = LayoutFunc
 end
 
-
-
 function AceGUI:GetLayout(Name)
+
 	if type(Name) == "string" then
 		Name = Name:upper()
 	end
+
 	return LayoutRegistry[Name]
 end
 
 AceGUI.counts = AceGUI.counts or {}
 
-
-
-
-
 function AceGUI:GetNextWidgetNum(widgetType)
+
 	if not self.counts[widgetType] then
 		self.counts[widgetType] = 0
 	end
+
 	self.counts[widgetType] = self.counts[widgetType] + 1
+
 	return self.counts[widgetType]
 end
-
-
-
 
 function AceGUI:GetWidgetCount(widgetType)
 	return self.counts[widgetType] or 0
 end
 
-
-
 function AceGUI:GetWidgetVersion(widgetType)
 	return WidgetVersions[widgetType]
 end
-
-
-
-
-
-
-
-
-
-
-
 
 AceGUI:RegisterLayout("List",
 	function(content, children)
 		local height = 0
 		local width = content.width or content:GetWidth() or 0
+
 		for i = 1, #children do
 			local child = children[i]
-
 			local frame = child.frame
 			frame:ClearAllPoints()
 			frame:Show()
+
 			if i == 1 then
 				frame:SetPoint("TOPLEFT", content)
 			else
@@ -648,12 +517,13 @@ AceGUI:RegisterLayout("List",
 
 			height = height + (frame.height or frame:GetHeight() or 0)
 		end
+
 		safecall(content.obj.LayoutFinished, content.obj, nil, height)
 	end)
 
-
 AceGUI:RegisterLayout("Fill",
 	function(content, children)
+
 		if children[1] then
 			children[1]:SetWidth(content:GetWidth() or 0)
 			children[1]:SetHeight(content:GetHeight() or 0)
@@ -665,6 +535,7 @@ AceGUI:RegisterLayout("Fill",
 	end)
 
 local layoutrecursionblock = nil
+
 local function safelayoutcall(object, func, ...)
 	layoutrecursionblock = true
 	object[func](object, ...)
@@ -674,24 +545,18 @@ end
 AceGUI:RegisterLayout("Flow",
 	function(content, children)
 		if layoutrecursionblock then return end
-		
 		local height = 0
-		
 		local usedwidth = 0
-		
 		local rowheight = 0
 		local rowoffset = 0
-
 		local width = content.width or content:GetWidth() or 0
-
-		
 		local rowstart
 		local rowstartoffset
 		local isfullheight
-
 		local frameoffset
 		local lastframeoffset
 		local oversize
+
 		for i = 1, #children do
 			local child = children[i]
 			oversize = nil
@@ -699,11 +564,6 @@ AceGUI:RegisterLayout("Flow",
 			local frameheight = frame.height or frame:GetHeight() or 0
 			local framewidth = frame.width or frame:GetWidth() or 0
 			lastframeoffset = frameoffset
-			
-			
-			
-			
-			
 			frameoffset = child.alignoffset or (frameheight / 2)
 
 			if child.width == "relative" then
@@ -712,47 +572,38 @@ AceGUI:RegisterLayout("Flow",
 
 			frame:Show()
 			frame:ClearAllPoints()
+
 			if i == 1 then
-				
 				frame:SetPoint("TOPLEFT", content)
 				rowheight = frameheight
 				rowoffset = frameoffset
 				rowstart = frame
 				rowstartoffset = frameoffset
 				usedwidth = framewidth
+
 				if usedwidth > width then
 					oversize = true
 				end
 			else
-				
-				
 				if usedwidth == 0 or ((framewidth) + usedwidth > width) or child.width == "fill" then
 					if isfullheight then
-						
-						
 						break
 					end
-					
+
 					rowstart:SetPoint("TOPLEFT", content, "TOPLEFT", 0, -(height + (rowoffset - rowstartoffset) + 3))
 					height = height + rowheight + 3
-					
 					rowstart = frame
 					rowstartoffset = frameoffset
 					rowheight = frameheight
 					rowoffset = frameoffset
 					usedwidth = framewidth
+
 					if usedwidth > width then
 						oversize = true
 					end
-				
 				else
-					
-					
-
-					
 					rowoffset = math_max(rowoffset, frameoffset)
 					rowheight = math_max(rowheight, rowoffset + (frameheight / 2))
-
 					frame:SetPoint("TOPLEFT", children[i-1].frame, "TOPRIGHT", 0, frameoffset - lastframeoffset)
 					usedwidth = framewidth + usedwidth
 				end
@@ -761,13 +612,13 @@ AceGUI:RegisterLayout("Flow",
 			if child.width == "fill" then
 				safelayoutcall(child, "SetWidth", width)
 				frame:SetPoint("RIGHT", content)
-
 				usedwidth = 0
 				rowstart = frame
 
 				if child.DoLayout then
 					child:DoLayout()
 				end
+
 				rowheight = frame.height or frame:GetHeight() or 0
 				rowoffset = child.alignoffset or (rowheight / 2)
 				rowstartoffset = rowoffset
@@ -789,7 +640,6 @@ AceGUI:RegisterLayout("Flow",
 			end
 		end
 
-		
 		if isfullheight then
 			rowstart:SetPoint("TOPLEFT", content, "TOPLEFT", 0, -height)
 		elseif rowstart then
@@ -799,7 +649,6 @@ AceGUI:RegisterLayout("Flow",
 		height = height + rowheight + 3
 		safecall(content.obj.LayoutFinished, content.obj, nil, height)
 	end)
-
 
 local GetCellAlign = function (dir, tableObj, colObj, cellObj, cell, child)
 	local fn = cellObj and (cellObj["align" .. dir] or cellObj.align)
@@ -824,53 +673,35 @@ local GetCellAlign = function (dir, tableObj, colObj, cellObj, cell, child)
 	return fn, math_max(0, math_min(val, cell))
 end
 
-
 local GetCellDimension = function (dir, laneDim, from, to, space)
 	local dim = 0
+
 	for cell=from,to do
 		dim = dim + (laneDim[cell] or 0)
 	end
+
 	return dim + math_max(0, to - from) * (space or 0)
 end
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 AceGUI:RegisterLayout("Table",
 	function (content, children)
 		local obj = content.obj
 		obj:PauseLayout()
-
 		local tableObj = obj:GetUserData("table")
 		local cols = tableObj.columns
 		local spaceH = tableObj.spaceH or tableObj.space or 0
 		local spaceV = tableObj.spaceV or tableObj.space or 0
 		local totalH = (content:GetWidth() or content.width or 0) - spaceH * (#cols - 1)
-
-		
 		local layoutCache = obj:GetUserData("layoutCache")
+
 		if not layoutCache then
 			layoutCache = {{}, {}, {}, {}, {}, {}}
 			obj:SetUserData("layoutCache", layoutCache)
 		end
-		local t, laneH, laneV, rowspans, rowStart, colStart = unpack(layoutCache)
 
-		
+		local t, laneH, laneV, rowspans, rowStart, colStart = unpack(layoutCache)
 		local n, slotFound = 0
+
 		for i,child in ipairs(children) do
 			if child:IsShown() then
 				repeat
@@ -882,20 +713,18 @@ AceGUI:RegisterLayout("Table",
 					local cellObj = cell:GetUserData("cell")
 					slotFound = not rowspan
 
-					
 					if not rowspan and cellObj and cellObj.rowspan then
 						rowspan = {child = child, from = row, to = row + cellObj.rowspan - 1}
 						rowspans[col] = rowspan
 					end
+
 					if rowspan and i == #children then
 						rowspan.to = row
 					end
 
-					
 					local colspan = math_max(0, math_min((cellObj and cellObj.colspan or 1) - 1, #cols - col))
 					n = n + colspan
 
-					
 					if not rowspan or rowspan.to == row then
 						t[n] = cell
 						rowStart[cell] = rowspan and rowspan.from or row
@@ -905,14 +734,14 @@ AceGUI:RegisterLayout("Table",
 							rowspans[col] = nil
 						end
 					end
+
 				until slotFound
 			end
 		end
 
 		local rows = math_ceil(n / #cols)
-
-		
 		local extantH, totalWeight = totalH, 0
+
 		for col,colObj in ipairs(cols) do
 			laneH[col] = 0
 
@@ -922,58 +751,54 @@ AceGUI:RegisterLayout("Table",
 			end
 
 			if colObj.weight then
-				
 				totalWeight = totalWeight + (colObj.weight or 1)
 			else
 				if not colObj.width or colObj.width <= 0 then
-					
 					for row=1,rows do
 						local child = t[(row - 1) * #cols + col]
+
 						if child then
 							local f = child.frame
 							f:ClearAllPoints()
 							local childH = f:GetWidth() or 0
-
 							laneH[col] = math_max(laneH[col], childH - GetCellDimension("H", laneH, colStart[child], col - 1, spaceH))
 						end
 					end
 
 					laneH[col] = math_max(colObj.min or colObj[1] or 0, math_min(laneH[col], colObj.max or colObj[2] or laneH[col]))
 				else
-					
 					laneH[col] = colObj.width < 1 and colObj.width * totalH or colObj.width
 				end
+
 				extantH = math_max(0, extantH - laneH[col])
 			end
 		end
 
-		
 		local scale = totalWeight > 0 and extantH / totalWeight or 0
+
 		for col,colObj in pairs(cols) do
 			if colObj.weight then
 				laneH[col] = scale * colObj.weight
 			end
 		end
 
-		
 		for row=1,rows do
 			local rowV = 0
 
-			
 			for col=1,#cols do
 				local child = t[(row - 1) * #cols + col]
+
 				if child then
 					local colObj = cols[colStart[child]]
 					local cellObj = child:GetUserData("cell")
 					local offsetH = GetCellDimension("H", laneH, 1, colStart[child] - 1, spaceH) + (colStart[child] == 1 and 0 or spaceH)
 					local cellH = GetCellDimension("H", laneH, colStart[child], col, spaceH)
-
 					local f = child.frame
 					f:ClearAllPoints()
 					local childH = f:GetWidth() or 0
-
 					local alignFn, align = GetCellAlign("H", tableObj, colObj, cellObj, cellH, childH)
 					f:SetPoint("LEFT", content, offsetH + align, 0)
+
 					if child:IsFullWidth() or alignFn == "fill" or childH > cellH then
 						f:SetPoint("RIGHT", content, "LEFT", offsetH + align + cellH, 0)
 					end
@@ -988,33 +813,29 @@ AceGUI:RegisterLayout("Table",
 
 			laneV[row] = rowV
 
-			
 			for col=1,#cols do
 				local child = t[(row - 1) * #cols + col]
+
 				if child then
 					local colObj = cols[colStart[child]]
 					local cellObj = child:GetUserData("cell")
 					local offsetV = GetCellDimension("V", laneV, 1, rowStart[child] - 1, spaceV) + (rowStart[child] == 1 and 0 or spaceV)
 					local cellV = GetCellDimension("V", laneV, rowStart[child], row, spaceV)
-
 					local f = child.frame
 					local childV = f:GetHeight() or 0
-
 					local alignFn, align = GetCellAlign("V", tableObj, colObj, cellObj, cellV, childV)
+
 					if child:IsFullHeight() or alignFn == "fill" then
 						f:SetHeight(cellV)
 					end
+
 					f:SetPoint("TOP", content, 0, -(offsetV + align))
 				end
 			end
 		end
 
-		
 		local totalV = GetCellDimension("V", laneV, 1, #laneV, spaceV)
-
-		
 		for _,v in pairs(layoutCache) do wipe(v) end
-
 		safecall(obj.LayoutFinished, obj, nil, totalV)
 		obj:ResumeLayout()
 	end)

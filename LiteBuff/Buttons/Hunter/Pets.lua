@@ -1,19 +1,14 @@
-
 if select(2, UnitClass("player")) ~= "HUNTER" then return end
-
 local GetSpellTexture = (C_Spell and C_Spell.GetSpellTexture) or GetSpellTexture
-
 local InCombatLockdown = InCombatLockdown
 local GetStablePetInfo = GetStablePetInfo
 local UnitName = UnitName
 local UnitIsDead = UnitIsDead
 local GetPetIcon = GetPetIcon
-
 local _, addon = ...
 local GetSpecialization = addon.GetSpecialization
 local IsPlayerSpell = addon.IsPlayerSpell
 local L = addon.L
-
 -- 安全值比较
 -- taint环境下API返回的secret string/number不能tostring/..""/format清洗,
 -- 结果也继承secret状态, 只能用issecretvalue检测或pcall保护比较.
@@ -23,19 +18,24 @@ local function SafeEqual(a, b)
 		if issecretvalue(a) or issecretvalue(b) then
 			return false  -- secret值视为不相等, 触发更新
 		end
+
 		return a == b
 	end
+
 	-- 没有issecretvalue时用pcall兜底
 	local ok, result = pcall(function() return a == b end)
+
 	return ok and result or false
 end
 
 -- 判断非空字符串, 避免secret string和""直接比较报错
 local function SafeNotEmpty(s)
 	if not s then return false end
+
 	if issecretvalue and issecretvalue(s) then
 		return true  -- secret string视为非空
 	end
+
 	return type(s) == "string" and s ~= ""
 end
 
@@ -45,10 +45,11 @@ addon:BuildSpellList(spellList, 83242)
 addon:BuildSpellList(spellList, 83243)
 addon:BuildSpellList(spellList, 83244)
 addon:BuildSpellList(spellList, 83245)
-
 local i
+
 for i = 1, 5 do
 	local data = spellList[i]
+
 	if data then
 		data.rawName = data.spell
 	end
@@ -60,7 +61,6 @@ local button = addon:CreateActionButton("HunterPets", L["pets"], nil, nil, "DUAL
 button:SetFlyProtect()
 button:SetScrollable(spellList, "spell1")
 button:RequireSpell(883)
-
 button:SetAttribute("petalive", DISMISS.spell)
 button:SetAttribute("petdead", REVIVE.spell)
 
@@ -86,19 +86,21 @@ button:SetAttribute("_onstate-petstate", [[
 	self:SetAttribute("spell2", spell)
 	self:CallMethod("OnPetAlive", alive, spell)
 ]])
-
 RegisterStateDriver(button, "petstate", "[@pet,exists,nodead] 1; 0")
 
 function button:PET_STABLE_UPDATE()
 	local maxIndex = 1
 	local i
+
 	for i = 1, 5 do
 		local icon, name
 		-- 返回值是 spellID, overrideSpellID, isKnownSlot(同暴雪SpellFlyout.lua)
 		local spellID, _, isKnown = GetFlyoutSlotInfo(9, i);
+
 		if spellID and isKnown then
 			icon = GetSpellTexture(spellID)
 			local petIndex, petName = GetCallPetSpellInfo(spellID);
+
 			if petIndex and petName then
 				-- 避免secret string和""比较崩溃
 				if SafeNotEmpty(petName) then
@@ -106,6 +108,7 @@ function button:PET_STABLE_UPDATE()
 				end
 			end
 		end
+
 		if icon and name and spellList[i] then
 			spellList[i].icon = icon
 			spellList[i].spell = name
@@ -121,6 +124,7 @@ function button:PET_STABLE_UPDATE()
 end
 
 function button:UNIT_NAME_UPDATE(unit)
+
 	if unit == "pet" then
 		self:PET_STABLE_UPDATE()
 	end
@@ -134,6 +138,7 @@ local function UpdatePetIconDarkness()
 	local data = spellList[button.index]
 	local match = petAlive and petName and petIcon and data and SafeEqual(petName, data.spell) and SafeEqual(petIcon, data.icon)
 	local dark
+
 	if not petExists then
 		dark = true
 	elseif not petAlive then
@@ -141,6 +146,7 @@ local function UpdatePetIconDarkness()
 	else
 		dark = not match
 	end
+
 	if button.flying then dark = true end
 	button.icon:SetDesaturated(dark)
 	button.icon2:SetDesaturated(dark)
@@ -150,6 +156,7 @@ function button:OnUpdateTimer()
 	UpdatePetIconDarkness()
 	local petExists = UnitExists("pet")
 	local alive = petExists and not UnitIsDead("pet")
+
 	if not petExists then
 		-- 没召唤宠物：暗色即可，不闪红
 		return "NONE"
@@ -164,6 +171,7 @@ end
 
 -- UpdateStatus会把顶点颜色重置回(1,1,1)，所以在它之后再应用一次宠物图标亮暗
 local _HunterPetsUpdateStatus = button.UpdateStatus
+
 function button:UpdateStatus(...)
 	_HunterPetsUpdateStatus(self, ...)
 	UpdatePetIconDarkness()

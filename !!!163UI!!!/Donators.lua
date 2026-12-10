@@ -275,6 +275,7 @@ U1Donators.players = player_shown
 function U1GetDonatorTitles(fullname, onlyone)
     if not fullname then return end
     local aby = U1STAFF and U1STAFF[fullname] or U1STAFFDY[fullname] or U1STAFFBZ[fullname] or U1STAFFDYZ[fullname]
+
     if not aby then
         aby = U1Donators.players[fullname]
         if aby then aby = "|cFFFFFF00★|r|cff19CCF9老|cffffb300农|cffD56AFF整|cffFF2AA5合|cff3cff00包|r" .. (aby > 0 and "" or "") .. " |CFFFFFFFF-|r |cffff5900星|cff3cff00耀|cffFFD100粉|cffFF2AA5丝|r|cFFFFFF00★|r" end
@@ -289,33 +290,36 @@ end
 
 function U1IsDonator(fullname)
     if not fullname then return end
+
     return (U1STAFF and U1STAFF[fullname]) or (U1Donators and U1Donators.players[fullname])
 end
 
 function U1IsDonatorDY(fullname)
     if not fullname then return end
+
     return U1STAFFDY[fullname]
 end
 
 function U1IsDonatorBZ(fullname)
     if not fullname then return end
+
     return U1STAFFBZ[fullname]
 end
 
 function U1IsDonatorDYZ(fullname)
     if not fullname then return end
+
     return U1STAFFDYZ[fullname]
 end
 
 local topNamesOrder = {} for i, name in ipairs({ strsplit(',', topNames) }) do topNamesOrder[name] = 5000 + i end
 local lastNamesOrder = {}
-
 local pairs, ipairs, strsplit, format = pairs, ipairs, strsplit, format
-
 local players = {}
 
 local function GetPlayerNames(day_realm_players)
     if not day_realm_players then return end
+
     for realm, allday in pairs(day_realm_players) do
         for _, oneday in ipairs({strsplit(';', allday)}) do
             for i, player in ipairs({strsplit(',', oneday)}) do
@@ -327,6 +331,7 @@ local function GetPlayerNames(day_realm_players)
         end
     end
 end
+
 GetPlayerNames(recentDonators)
 GetPlayerNames(U1.historyDonators)
 for _, fullname in ipairs({ strsplit(',', afdianDonators) }) do player_shown[fullname] = 0 end
@@ -336,9 +341,11 @@ function U1Donators:CreateFrame()
 
     for realm, allday in pairs(recentDonators) do
         local realm_clean = realm:gsub("%[.-%]", "")
+
         for _, player in ipairs({strsplit(',', allday)}) do
             if player ~= "" then
                 local fullname = player .. '-' .. realm_clean
+
                 if not player_seen[fullname] then
                     table.insert(players, fullname)
                     player_seen[fullname] = true
@@ -346,14 +353,17 @@ function U1Donators:CreateFrame()
             end
         end
     end
+
     recentDonators = nil
 
     if U1.historyDonators then
         for realm, allday in pairs(U1.historyDonators) do
             local realm_clean = realm:gsub("%[.-%]", "")
+
             for _, player in ipairs({strsplit(',', allday)}) do
                 if player ~= "" then
                     local fullname = player .. '-' .. realm_clean
+
                     if not player_seen[fullname] then
                         table.insert(players, fullname)
                         player_seen[fullname] = true
@@ -361,6 +371,7 @@ function U1Donators:CreateFrame()
                 end
             end
         end
+
         U1.historyDonators = nil
     end
 
@@ -370,32 +381,31 @@ function U1Donators:CreateFrame()
             player_seen[fullname] = true
         end
     end
+
     afdianDonators = nil
-
     player_seen = nil
-
     table.sort(players, function(a, b)
         local order1 = lastNamesOrder[a] or topNamesOrder[a] or 9999
         local order2 = lastNamesOrder[b] or topNamesOrder[b] or 9999
         if order1 ~= order2 then return order1 < order2 end
         local _, r1 = strsplit("-", a)
         local _, r2 = strsplit("-", b)
+
         if r1 ~= r2 then
             if r1 == '???' then return false
             elseif r2 == '???' then return true
             else return r1 < r2; end
         end
+
         return a < b
     end)
+
     topNames = nil
     lastNamesOrder = nil
-
     local f = WW:Frame("U1DonatorsFrame", UIParent, "BasicFrameTemplateWithInset"):Size(320, 530):TR(U1Frame, "TL", -10, 0):SetToplevel(1):SetFrameStrata("DIALOG")
-
     f.TitleText:SetText("|cff19CCF9老|cffffb300农|cffD56AFF整|cffFF2AA5合|cff3cff00包|r |CFFFFFFFF-|r |cffff5900星|cff3cff00耀|cffFFD100粉|cffFF2AA5丝|cff96ff00榜|r")
     f.InsetBg:SetPoint("TOPLEFT", 4, -80)
     CoreUIMakeMovable(f)
-
     local searchBox = CreateFrame("EditBox", "U1DonatorsSearchBox", f(), "InputBoxTemplate")
     searchBox:SetSize(200, 22)
     searchBox:SetPoint("TOPLEFT", (f()).InsetBg, "TOPLEFT", 40, 55)
@@ -403,23 +413,19 @@ function U1Donators:CreateFrame()
     searchBox:SetMaxLetters(50)
     searchBox:SetText("搜索粉丝姓名...")
     searchBox:SetTextColor(0.5, 0.5, 0.5)
-
     local sbLeft = _G["U1DonatorsSearchBoxLeft"]
     local sbRight = _G["U1DonatorsSearchBoxRight"]
     local sbMid = _G["U1DonatorsSearchBoxMiddle"]
     if sbLeft then sbLeft:Show() end
     if sbRight then sbRight:Show() end
     if sbMid then sbMid:Show() end
-
     local searchLabel = f():CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
     searchLabel:SetPoint("RIGHT", searchBox, "LEFT", -5, 0)
     searchLabel:SetText("搜索:")
-
     local searchBtn = CreateFrame("Button", nil, f(), "UIPanelButtonTemplate")
     searchBtn:SetSize(50, 22)
     searchBtn:SetPoint("LEFT", searchBox, "RIGHT", 5, 0)
     searchBtn:SetText("查找")
-
     local searchHighlight = nil
     local lastSearchText = nil
     local lastFoundIndex = nil
@@ -427,11 +433,10 @@ function U1Donators:CreateFrame()
     local function doSearch(findNext)
         local text = searchBox:GetText()
         if not text or text == "" or text == "搜索粉丝姓名..." then return end
-
         text = text:lower():gsub("^[ ]+", ""):gsub("[ ]+$", "")
         if text == "" then return end
-
         local startIndex = 1
+
         if findNext and lastSearchText == text and lastFoundIndex then
             startIndex = lastFoundIndex + 1
             if startIndex > #players then startIndex = 1 end
@@ -441,6 +446,7 @@ function U1Donators:CreateFrame()
 
         local searchCount = 0
         local i = startIndex
+
         while searchCount < #players do
             local fullname = players[i]
             local name, realm = strsplit('-', fullname)
@@ -453,6 +459,7 @@ function U1Donators:CreateFrame()
                 lastFoundIndex = i
                 CoreUIScrollTo(f.scroll, i - 1)
                 if f.scroll.update then f.scroll.update() end
+
                 return
             end
 
@@ -463,6 +470,7 @@ function U1Donators:CreateFrame()
 
         searchHighlight = nil
         lastFoundIndex = nil
+
         if UIErrorsFrame and UIErrorsFrame.AddMessage then
             UIErrorsFrame:AddMessage("未找到匹配的粉丝: " .. text, 1.0, 0.2, 0.2, 1.0)
         end
@@ -473,6 +481,7 @@ function U1Donators:CreateFrame()
     end)
 
     searchBox:SetScript("OnEditFocusGained", function(self)
+
         if self:GetText() == "搜索粉丝姓名..." then
             self:SetText("")
             self:SetTextColor(1, 1, 1)
@@ -480,6 +489,7 @@ function U1Donators:CreateFrame()
     end)
 
     searchBox:SetScript("OnEditFocusLost", function(self)
+
         if self:GetText() == "" then
             self:SetText("搜索粉丝姓名...")
             self:SetTextColor(0.5, 0.5, 0.5)
@@ -490,11 +500,9 @@ function U1Donators:CreateFrame()
     end)
 
     searchBtn:SetScript("OnClick", function() doSearch(false) end)
-
     local scroll = CoreUICreateHybridStep1(nil, f(), nil, true, true, nil)
     WW(scroll):TL(f.InsetBg, -5, -3):BR(f.InsetBg, -2-21, 2):un()
     f.scroll = scroll
-
     local headn = TplColumnButton(f, nil, 22):SetWidth(160):SetText("玩家主角色"):SetScript("OnClick", noop):un()
     WW(headn:GetFontString()):SetFontHeight(14):un()
     local heads = TplColumnButton(f, nil, 22):SetWidth(130):SetText("服务器"):SetScript("OnClick", noop):un()
@@ -508,14 +516,12 @@ function U1Donators:CreateFrame()
     scroll.creator = function(self, index, name)
         local row = WW(self.scrollChild):Button(name):LEFT():RIGHT():Size(0, 20)
         row:SetHighlightTexture([[Interface\QuestFrame\UI-QuestTitleHighlight]], 'ADD')
-
         row.name = row:Button():Size(150, 20):EnableMouse(false):SetButtonFont(U1FCenterTextMid):SetText(111):GetButtonText():SetJustifyH("Center"):up()
         row.server = row:Button():Size(120, 20):EnableMouse(false):SetButtonFont(U1FCenterTextTiny):SetText(111):GetButtonText():SetJustifyH("Right"):up()
-
         fix_text_width(row.name)
         fix_text_width(row.server)
-
         CoreUIAnchor(row, "LEFT", "LEFT", 5, 0, "LEFT", "RIGHT", 5, 0, row.name, row.server)
+
         return row:un()
     end
 
@@ -526,6 +532,7 @@ function U1Donators:CreateFrame()
     scroll.updateFunc = function(self, row, index)
         row.index = index
         local name, realm = strsplit('-', players[index])
+
         if searchHighlight and searchHighlight == index then
             row.name:SetText("|cff00aaff" .. name .. "|r")
         elseif topNamesOrder[players[index]] then
@@ -533,22 +540,25 @@ function U1Donators:CreateFrame()
         else
             row.name:SetText(name)
         end
+
         row.server:SetText(realm)
     end
 
     CoreUICreateHybridStep2(scroll, 0, 0, "TOPLEFT", "TOPLEFT", 0)
-
     f:Hide()
-
     collectgarbage()
+
     return f()
 end
 
 CoreOnEvent("PLAYER_LOGIN", function()
+
 	local function donatorSenderNameFilter(_, senderName, _, arg1, ...)
+
 		if issecretvalue(arg1) or issecretvalue(senderName)then
 			return
 		end
+
 		if arg1 and senderName then
             if U1IsDonatorDY(arg1) then
                 senderName = CreateSimpleTextureMarkup("Interface\\AddOns\\!!!163UI!!!\\Textures\\dy", 20) .. senderName
@@ -560,7 +570,9 @@ CoreOnEvent("PLAYER_LOGIN", function()
 				senderName = CreateSimpleTextureMarkup("Interface\\AddOns\\!!!163UI!!!\\Textures\\UI2-logo-small", 20) .. senderName
             end
         end
+
         return senderName
 	end
+
 	ChatFrameUtil.AddSenderNameFilter(donatorSenderNameFilter)
 end)

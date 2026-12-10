@@ -5,10 +5,8 @@ local Category = BtWQuests.Constant.Category.Midnight
 local Chain = BtWQuests.Constant.Chain.Midnight
 local ALLIANCE_RESTRICTIONS, HORDE_RESTRICTIONS = 924, 923
 local LEVEL_RANGE = {80, 90}
-
 Chain.TheCultWithin = 120001
 Chain.RageOfTheRendorei = 120010
-
 Database:AddChain(Chain.TheCultWithin, {
     name = {
         type = "quest",

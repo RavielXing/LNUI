@@ -1,5 +1,4 @@
 local preset_datas, data2profile
-
 U1RegisterAddon("ShadowedUnitFrames", {
     title = LOCALE_zhCN and "SUF头像增强" or "SUF頭像增強",
     defaultEnable = 0,
@@ -14,6 +13,7 @@ U1RegisterAddon("ShadowedUnitFrames", {
     end,
 
     toggle = function(name, info, enable, justload)
+
         if justload then
             if enable and info.neverUsedSUF then
                 data2profile(preset_datas.SIDE)
@@ -21,9 +21,11 @@ U1RegisterAddon("ShadowedUnitFrames", {
         else
             if enable then
                 U1ChangeReloadList("ShadowedUnitFrames", false, 0, 1)
+
                 if UUI and UUI.ReloadFlashRefresh then
                     UUI.ReloadFlashRefresh()
                 end
+
                 U1DB.ShadowedUnitFramesLastEnableState = true
             else
                 U1DB.ShadowedUnitFramesLastEnableState = false
@@ -32,12 +34,15 @@ U1RegisterAddon("ShadowedUnitFrames", {
     end,
 
     runAfterLoad = function(info, name)
+
         if U1IsAddonEnabled(name) then
             if not U1DB.ShadowedUnitFramesLastEnableState then
                 U1ChangeReloadList("ShadowedUnitFrames", false, 0, 1)
+
                 if UUI and UUI.ReloadFlashRefresh then
                     UUI.ReloadFlashRefresh()
                 end
+
                 U1DB.ShadowedUnitFramesLastEnableState = true
             end
         end
@@ -47,7 +52,6 @@ U1RegisterAddon("ShadowedUnitFrames", {
         type = "text",
         text = "|cffFF2D2D勾选启用插件后，请“重载界面”。|r",
     },
-
     {
         type = 'button',
         text = LOCALE_zhCN and '锁定解锁框架' or '鎖定解鎖框架',
@@ -55,7 +59,6 @@ U1RegisterAddon("ShadowedUnitFrames", {
             SlashCmdList["SHADOWEDUF"]("lock")
         end,
     },
-
     {
         type = 'button',
         text = LOCALE_zhCN and '配置选项' or '配置選項',
@@ -74,9 +77,11 @@ U1RegisterAddon("ShadowedUnitFrames", {
         tip = LOCALE_zhCN and "说明`预设了几套方案，感谢玩家叶心安提供的配置。注意，每次切换方案会把当前方案保存在'备份'方案中，可以恢复，但连续切换就无法恢复了。" or "說明`預設了幾套方案，感謝群友葉心安提供的配置。註意，每次切換方案會把當前方案保存在'備份'方案中，可以恢復，但連續切換就無法恢復了。",
         callback = function(cfg, v, loading)
             if(loading) then return end
+
             if ShadowUF.db:GetCurrentProfile() == "备份" then
                 return U1Message(LOCALE_zhCN and "请不要在SUF界面里选择'备份'方案" or "請不要在SUF界面裏選擇'備份'方案")
             end
+
             data2profile(preset_datas[v])
         end
     },
@@ -84,19 +89,20 @@ U1RegisterAddon("ShadowedUnitFrames", {
         type = 'button',
         text = LOCALE_zhCN and '恢复备份方案' or '恢復備份方案',
         callback = function()
+
             if ShadowUF.db:GetCurrentProfile() == "备份" then
                 return U1Message(LOCALE_zhCN and "请不要在SUF界面里选择'备份'方案" or "請不要在SUF界面裏選擇'備份'方案")
             end
+
             ShadowUF.db:CopyProfile("备份", true)
             ShadowUF:ProfilesChanged()
         end
     },
-
 });
-
 U1RegisterAddon("ShadowedUF_Options", { hide = 1, protected = 1, })
 
 local function copyDefaults(dest, src)
+
 	for k, v in pairs(src) do
 		if k == "*" or k == "**" then
 			if type(v) == "table" then
@@ -106,10 +112,12 @@ local function copyDefaults(dest, src)
 							local tbl = {}
 							copyDefaults(tbl, v)
 							rawset(t, k, tbl)
+
 							return tbl
 						end,
 				}
 				setmetatable(dest, mt)
+
 				for dk, dv in pairs(dest) do
 					if not rawget(src, dk) and type(dv) == "table" then
 						copyDefaults(dv, v)
@@ -121,8 +129,10 @@ local function copyDefaults(dest, src)
 			end
 		elseif type(v) == "table" then
 			if not rawget(dest, k) then rawset(dest, k, {}) end
+
 			if type(dest[k]) == "table" then
 				copyDefaults(dest[k], v)
+
 				if src['**'] then
 					copyDefaults(dest[k], src['**'])
 				end
@@ -137,6 +147,7 @@ end
 
 local function removeDefaults(db, defaults, blocker)
 	setmetatable(db, nil)
+
 	for k,v in pairs(defaults) do
 		if k == "*" or k == "**" then
 			if type(v) == "table" then
@@ -144,6 +155,7 @@ local function removeDefaults(db, defaults, blocker)
 					if type(value) == "table" then
 						if defaults[key] == nil and (not blocker or blocker[key] == nil) then
 							removeDefaults(value, v)
+
 							if next(value) == nil then
 								db[key] = nil
 							end
@@ -161,6 +173,7 @@ local function removeDefaults(db, defaults, blocker)
 			end
 		elseif type(v) == "table" and type(db[k]) == "table" then
 			removeDefaults(db[k], v, blocker and blocker[k])
+
 			if next(db[k]) == nil then
 				db[k] = nil
 			end
@@ -171,6 +184,7 @@ local function removeDefaults(db, defaults, blocker)
 		end
 	end
 end
+
 _G.AceRemoveDefaults = removeDefaults
 _G.AceCopyDefaults = copyDefaults
 
@@ -182,7 +196,6 @@ function data2profile(data)
     end
 
     ShadowUF.db:ResetProfile(false, true)
-
     local old = ShadowUF.db
     ShadowUF.db = { profile = CopyTable(ShadowUF.defaults.profile) }
     ShadowUF:LoadDefaultLayout()
@@ -190,9 +203,11 @@ function data2profile(data)
     ShadowUF.db = old
     data = CopyTable(data)
     AceCopyDefaults(data, defaults.profile)
+
     for k, v in pairs(data) do
         ShadowUF.db.profile[k] = v
     end
+
     ShadowUF:ProfilesChanged()
 end
 
@@ -2193,6 +2208,5 @@ preset_datas = {
       wowBuild = 80000,
     },
 }
-
 _G.data2profile = data2profile
 _G.preset_datas = preset_datas

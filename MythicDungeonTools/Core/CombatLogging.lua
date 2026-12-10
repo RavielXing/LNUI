@@ -1,5 +1,4 @@
 local _, MDT = ...
-
 local contentTypes = {
   LFR = "lfr",
   NORMAL = "normal",
@@ -8,7 +7,6 @@ local contentTypes = {
   MYTHIC_DUNGEON = "mythic_dungeon",
   MYTHIC_PLUS = "mythic_plus",
 }
-
 local raidDifficultyToContent = {
   [3] = contentTypes.NORMAL,
   [4] = contentTypes.NORMAL,
@@ -22,12 +20,10 @@ local raidDifficultyToContent = {
   [17] = contentTypes.LFR,
   [233] = contentTypes.MYTHIC,
 }
-
 local partyDifficultyToContent = {
   [8] = contentTypes.MYTHIC_PLUS,
   [23] = contentTypes.MYTHIC_DUNGEON,
 }
-
 local eventFrame = CreateFrame("Frame")
 local hasSyncedState
 
@@ -81,6 +77,7 @@ end
 
 function MDT:CombatLogging_ShouldLogInstance()
   local contentType = self:CombatLogging_GetCurrentInstanceContentType()
+
   return contentType and self:CombatLogging_IsContentEnabled(contentType) or false
 end
 
@@ -91,13 +88,16 @@ function MDT:CombatLogging_EvaluateInstanceLogging(forceDisable)
   if not hasSyncedState then
     self:CombatLogging_SetCombatLoggingState(shouldLog, true)
     hasSyncedState = true
+
     return
   end
+
   self:CombatLogging_SetCombatLoggingState(shouldLog)
 end
 
 function MDT:CombatLogging_SetEnabled(enabled)
   local settings = getSettings()
+
   if enabled then
     settings.enabled = true
     hasSyncedState = false
@@ -118,6 +118,5 @@ eventFrame:SetScript("OnEvent", function()
 end)
 
 if getSettings().enabled then MDT:CombatLogging_SetEnabled(true) end
-
 MDT:ExportAPI("CombatLogging_SetEnabled")
 MDT:ExportAPI("CombatLogging_SetContentEnabled")

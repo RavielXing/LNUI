@@ -1,14 +1,16 @@
 local _, addon = ...
 local API = addon.API;
-
 local RedactorMixin = {};
 do
 	function RedactorMixin:AcquireHighlightTexture()
+
 		if not self.texturePool then
 			local function Texture_Create()
 				local obj = self:CreateTexture(nil, "OVERLAY", nil, 5);
+
 				return obj
 			end
+
 			self.texturePool = addon.LandingPageUtil.CreateObjectPool(Texture_Create);
 		end
 
@@ -31,16 +33,20 @@ do
 			index = index + 1;
 			toIndex = toIndex + 1;
 			complete = index == maxIndex;
+
 			if complete then
 				toIndex = maxIndex;
 			end
+
 			local areas = self.fontString:CalculateScreenAreaFromCharacterSpan(fromIndex, toIndex);
 			local screenArea = areas and areas[#areas];
+
 			if screenArea then
 				if screenArea.bottom ~= lastBottom or complete then
 					if complete then
 						lastLeft = screenArea.left;
 						lineWidth = screenArea.width;
+
 						if numTex == 0 then
 							lineWidth = lineWidth + 8;
 						end
@@ -53,7 +59,6 @@ do
 						local highlightTexture = self:AcquireHighlightTexture();
 						highlightTexture:SetColorTexture(self.r, self.g, self.b);
 						numTex = numTex + 1;
-
 						highlightTexture:SetPoint("TOPRIGHT", self.fontString, "BOTTOMLEFT", lastLeft + lineWidth + expand, lastBottom + expand + fontHeight);
 						highlightTexture:SetSize(lineWidth + expand, fontHeight + expand);
 						highlightTexture:Show();
@@ -88,17 +93,14 @@ do
 		self.index = 0;
 		self.t = 0;
 		self.numTex = 0;
-
 		self.lineWidth = nil;
 		self.lastLeft = nil;
 		self.lastBottom = nil;
-
 		local width = fontString:GetWrappedWidth();
 		local height = fontString:GetHeight();
 		self:SetSize(width, height);
 		self:ClearAllPoints();
 		self:SetPoint("TOPLEFT", fontString, "TOPLEFT", 0, 0);
-
 		fontString:Hide();
 		self:SetScript("OnEnter", nil);
 		self:SetScript("OnUpdate", self.OnUpdate_Load);
@@ -116,6 +118,7 @@ do
 	end
 
 	function RedactorMixin:OnEnter()
+
 		if not self.revealed then
 			self.revealed = true;
 			self:StartRevealing();
@@ -125,6 +128,7 @@ do
 	function RedactorMixin:StartRevealing()
 		local total = 0;
 		self.objects = {};
+
 		for i, obj in self.texturePool:EnumerateActive() do
 			total = total + 1;
 			self.objects[i] = obj;
@@ -133,6 +137,7 @@ do
 		end
 
 		self.total = total;
+
 		if total > 0 and self:IsVisible() then
 			self.t = 0;
 			self:SetScript("OnUpdate", self.OnUpdate_Reveal);
@@ -147,14 +152,17 @@ do
 
 		for i = 1, self.total do
 			obj = self.objects[i];
+
 			if obj.delay < 0 then
 				allDone = false;
 				obj.delay = obj.delay + elapsed;
 			else
 				obj.delay = 1;
+
 				if obj.width > 0 then
 					allDone = false;
 					obj.width = obj.width - 200 * elapsed;
+
 					if obj.width < 1 then
 						obj.width = -1;
 						obj:Hide();
@@ -178,4 +186,5 @@ local function CreateTextRedactor(parent)
 
 	return f
 end
+
 addon.CreateTextRedactor = CreateTextRedactor;

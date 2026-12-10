@@ -6,7 +6,6 @@ end
 
 function AuctionatorItemKeyCellTemplateMixin:Populate(rowData, index)
   AuctionatorCellMixin.Populate(self, rowData, index)
-
   self.Text:SetText(rowData.itemName or "")
 
   if rowData.iconTexture ~= nil then
@@ -18,17 +17,21 @@ function AuctionatorItemKeyCellTemplateMixin:Populate(rowData, index)
 end
 
 function AuctionatorItemKeyCellTemplateMixin:OnEnter()
+
   if self.rowData.itemLink then
     GameTooltip:SetOwner(self:GetParent(), "ANCHOR_RIGHT")
     GameTooltip:SetHyperlink(self.rowData.itemLink)
     GameTooltip:Show()
   end
+
   AuctionatorCellMixin.OnEnter(self)
 end
 
 function AuctionatorItemKeyCellTemplateMixin:OnLeave()
+
   if self.rowData.itemLink then
     GameTooltip:Hide()
   end
+
   AuctionatorCellMixin.OnLeave(self)
 end

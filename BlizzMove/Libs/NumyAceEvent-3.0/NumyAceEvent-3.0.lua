@@ -1,13 +1,8 @@
 local CallbackHandler = LibStub("CallbackHandler-1.0")
-
 local MAJOR, MINOR = "NumyAceEvent-3.0", 2
-
 local AceEvent = LibStub:NewLibrary(MAJOR, MINOR)
-
 if not AceEvent then return end
-
 local pairs = pairs
-
 AceEvent.frame = AceEvent.frame or CreateFrame("Frame")
 AceEvent.embeds = AceEvent.embeds or {}
 
@@ -28,6 +23,7 @@ if not AceEvent.messages then
     AceEvent.messages = CallbackHandler:New(AceEvent,
         "RegisterMessage", "UnregisterMessage", "UnregisterAllMessages"
     )
+
     AceEvent.SendMessage = AceEvent.messages.Fire
 end
 
@@ -64,7 +60,9 @@ function AceEvent:Embed(target)
     for k, v in pairs(mixins) do
         target[v] = instance[v] or self[v]
     end
+
     self.embeds[target] = instance
+
     return target
 end
 

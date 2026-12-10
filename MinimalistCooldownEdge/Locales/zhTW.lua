@@ -1,18 +1,13 @@
-
 local L = LibStub("AceLocale-3.0"):NewLocale("MinimalistCooldownEdge", "zhTW")
 if not L then return end
-
 L["ForeverAuras"] = true
 L["FOREVERAURAS_DESC"] = "為 ForeverAuras 圖示倒數（包括複製體）設定樣式。倒數可見性與滑動動畫仍由 ForeverAuras 控制。"
-
 L["Shrink text to fit icons"] = "縮小文字以配合圖示"
 L["FIT_TEXT_DESC"] = "將設定的文字大小視為最大值，並在小圖示上縮小計時文字。使用固定的短計時樣本以達成可讀且穩定的尺寸。較長的計時格式可能會超出小圖示範圍。"
-
 L["MINIAURAS_COUNTDOWN_COLORS_NOTICE"] = "MiniAuras 擁有倒數閾值顏色。請在 MiniAuras > 雜項 > 倒數顏色 中進行設定。"
 L["MYDRS_SWIPE_ALPHA_DESC"] = "0% = 透明，100% = 全暗。在此分類啟用時取代 MyDRs 冷卻滑動透明度設定；100% 與 MyDRs 自身繪製的滑動效果一致。"
 L["MINIAURAS_SWIPE_ALPHA_DESC"] = "0% = 透明，100% = 全暗。適用於所有 MiniAuras 模組群組；80% 與 MiniAuras 自身繪製的滑動效果一致。"
 L["SHACKLED_SWIPE_ALPHA_DESC"] = "0% = 透明，100% = 全暗。Shackled 繪製的是暴雪預設的普通滑動效果，因此此項僅重新調整其陰影。"
-
 -- 核心
 L["Show login messages"] = "顯示登入訊息"
 L["LOGIN_MESSAGES_DESC"] = "在登入時或外掛載入時，於聊天視窗顯示 MiniCE 的外掛相容性通知。停用這些訊息仍會保持衝突保護功能啟用。"
@@ -20,7 +15,6 @@ L["MiniAuras test command is unavailable."] = "MiniAuras 測試命令無法使�
 L["MyDRs test command is unavailable."] = "MyDRs 測試命令無法使用。"
 L["Toggle MyDRs' built-in test icons using /mydrs test."] = "使用 /mydrs test 切換 MyDRs 內建測試圖示。"
 L["sArena slash command is unavailable."] = "sArena 斜線命令無法使用。"
-
 -- 分類名稱
 L["Action Bars"] = "動作列"
 L["Nameplates"] = "名條"
@@ -39,7 +33,6 @@ L["Profiles"] = "設定檔"
 L["ShinyAuras"] = "ShinyAuras"
 L["Dominos"] = "Dominos"
 L["ElvUI"] = "ElvUI"
-
 -- 群組標題
 L["General"] = "一般"
 L["Typography (Cooldown Numbers)"] = "字型排版（冷卻數字）"
@@ -58,7 +51,6 @@ L["Aura Targets"] = "光環目標"
 L["Buff Styling"] = "增益樣式"
 L["Debuff Styling"] = "減益樣式"
 L["External Defensive Buffs Styling"] = "外部防禦增益樣式"
-
 -- 開關與設定
 L["Enable %s"] = "啟用 %s"
 L["Toggle styling for this category."] = "切換此分類的樣式。"
@@ -160,12 +152,10 @@ L["Applies to MiniAuras portrait icons."] = "適用於 MiniAuras 頭像圖示。
 L["Applies to MiniAuras Alerts, Healer CC, Kick Timer, Precognition, Trinkets, and Custom Auras modules."] = "適用於 MiniAuras 警報、HealerCC、斷法計時器、預知、飾品與自訂光環模組。"
 L["Show sArena test frames using /sarena test."] = "使用 /sarena test 顯示 sArena 測試框架。"
 L["Hide sArena test frames using /sarena hide."] = "使用 /sarena hide 隱藏 sArena 測試框架。"
-
 -- 描邊值
 L["None"] = "無"
 L["Thick"] = "粗"
 L["Mono"] = "等寬"
-
 -- 錨點值
 L["Bottom Right"] = "右下"
 L["Bottom Left"] = "左下"
@@ -176,7 +166,6 @@ L["Top"] = "上"
 L["Bottom"] = "下"
 L["Left"] = "左"
 L["Right"] = "右"
-
 -- 一般分頁
 L["Factory Reset (All)"] = "恢復原廠設定（全部）"
 L["Resets the entire profile to default values and reloads the UI."] = "將整個設定檔重設為預設值並重新載入介面。"
@@ -203,20 +192,16 @@ L["Failed to deserialize import string."] = "匯入字串反序列化失敗。"
 L["Import string is too large."] = "匯入字串過大。"
 L["Import profile contains invalid data."] = "匯入的設定檔包含無效資料。"
 L["Failed to apply imported profile."] = "套用匯入的設定檔失敗。"
-
 -- 橫幅
 L["BANNER_DESC"] = "極簡的冷卻設定。從左側選擇一個分類開始。"
-
 -- 聊天訊息
 L["%s settings reset."] = "%s 設定已重設。"
 L["Profile reset. Reloading UI..."] = "設定檔已重設。正在重新載入介面..."
 L["Some changes require a UI reload to be fully applied.\n\nReload the interface now?"] = "部分變更需要重新載入介面才能完全套用。\n\n要立即重新載入介面嗎？"
-
 -- 狀態指示器
 L["ON"] = "開"
 L["OFF"] = "關"
 L["Retired"] = "已停用"
-
 -- 一般儀表板
 L["Enable categories styling"] = "啟用分類樣式"
 L["Addon Integrations"] = "外掛整合"
@@ -231,12 +216,10 @@ L["Routes supported Dominos action bar cooldowns through the Action Bars categor
 L["Routes supported Bartender4 action bar cooldowns through the Action Bars category. Disable this if you want Bartender4 to keep its native cooldown styling untouched."] = "將支援的 Bartender4 動作列冷卻透過動作列分類路由。如果你希望 Bartender4 保持其原生冷卻樣式不變，請停用此項。"
 L["Routes supported ElvUI action bar, unit frame, and nameplate cooldowns through MiniCE categories. Disable this if you want ElvUI to keep its native cooldown styling untouched."] = "將支援的 ElvUI 動作列、單位框架與名條冷卻透過 MiniCE 分類路由。如果你希望 ElvUI 保持其原生冷卻樣式不變，請停用此項。"
 L["CooldownManagerCentered also styles %s. This may add a small performance cost. Disable CMC timer fonts if you want MiniCE to remain the only owner of those viewer timers."] = "居中冷卻管理器也會設定 %s 的樣式。這可能會增加少量效能成本。如果你希望 MiniCE 保持為這些檢視器計時器的唯一擁有者，請停用 CMC 計時器字型。"
-
 -- 連結
 L["Copy this link to open the CurseForge project page in your browser."] = "複製此連結以在瀏覽器中開啟 CurseForge 專案頁面。"
 L["Copy this link to open Raid Frame Auras on CurseForge."] = "複製此連結以在 CurseForge 上開啟團隊框架光環。"
 L["Copy this link to view other projects from Anahkas on CurseForge."] = "複製此連結以在 CurseForge 上查看 Anahkas 的其他專案。"
-
 -- 說明
 L["Help & Support"] = "說明與支援"
 L["Project"] = "專案"
@@ -251,14 +234,11 @@ L["HELP_PVPTAB_DESC"] = "在 PvP 中讓 TAB 僅選取玩家。非常適合競技
 L["Copy this link to open Smart PvP Tab Targeting on CurseForge."] = "複製此連結以在 CurseForge 上開啟 Smart PvP Tab Targeting。"
 L["HELP_ARENADR_DESC"] = "在競技場中直接在名條上追蹤敵方遞減。"
 L["Copy this link to open ArenaDR Nameplates on CurseForge."] = "複製此連結以在 CurseForge 上開啟 ArenaDR Nameplates。"
-
 -- 快速切換儀表板
 L["QUICK_TOGGLES_DESC"] = "從單一位置切換你的主要冷卻分類。"
-
 -- 危險區域 / 維護
 L["DANGER_ZONE_DESC"] = "此操作無法復原。你的設定檔將被完全重設，且介面會重新載入。"
 L["MAINTENANCE_DESC"] = "將此分類還原為原廠預設值。其他分類不受影響。"
-
 -- 分類說明
 L["ACTIONBAR_DESC"] = "為動作列上的冷卻設定樣式。"
 L["NAMEPLATE_DESC"] = "為敵方與友方名條上的冷卻設定樣式。"
@@ -275,7 +255,6 @@ L["TELLMEWHEN_DESC"] = "為 TellMeWhen 冷卻文字與滑動邊緣設定樣式�
 L["TELLMEWHEN_TIMER_OPTIONS_NOTICE"] = "計時器可見性、計時文字、陰影方向與 GCD 顯示仍由 TellMeWhen 控制。滑動邊緣可見性與粗細則在此控制。"
 L["TELLMEWHEN_EDGE_SCALE_DESC"] = "當 MiniCE 已啟用 TellMeWhen 滑動邊緣時，縮放該邊緣。"
 L["SHACKLED_DESC"] = "為 Shackled 的敵方控場追蹤圖示冷卻設定樣式。Shackled 會自行繪製剩餘時間文字；MiniCE 接管其字型、大小、顏色與滑動效果。"
-
 -- 動態文字顏色
 L["Dynamic Text Colors"] = "動態文字顏色"
 L["Color by Remaining Time"] = "依剩餘時間上色"
@@ -297,7 +276,6 @@ L["Moves the start of each next color band. Negative values switch slightly earl
 L["Beyond Thresholds Color"] = "超出閾值顏色"
 L["Default Color"] = "預設顏色"
 L["Color used when the remaining time exceeds all thresholds."] = "當剩餘時間超過所有閾值時使用的顏色。"
-
 -- 縮寫
 L["Abbreviate Above"] = "縮寫閾值"
 L["Abbreviate Above (seconds)"] = "縮寫閾值（秒）"
@@ -305,9 +283,7 @@ L["Cooldown numbers above this threshold will be abbreviated (e.g. 5m instead of
 L["Show Tenths Below (seconds)"] = "顯示小數位低於（秒）"
 L["Cooldown numbers below this threshold will show one decimal place (e.g. 8.7). Set 0 to disable."] = "低於此閾值的冷卻數字將顯示一位小數（例如 8.7）。設為 0 以停用。"
 L["ABBREV_THRESHOLD_DESC"] = "控制冷卻數字何時切換為縮寫格式。超過此閾值的計時器會顯示縮短值，如 5m 或 1h。"
-
 -- 效能警告
 L["PERF_WARNING_DESC"] = "此功能可能影響效能並導致 FPS 下降。僅在效能強勁的電腦上使用。"
-
 -- 字型選項
 L["Game Default"] = "遊戲預設"

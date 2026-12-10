@@ -2,15 +2,11 @@ local _, addon = ...
 local L = addon.L;
 local Housing = {};
 addon.Housing = Housing;
-
 Housing.Database = {};
-
 local DataProvider = CreateFrame("Frame");
 Housing.DataProvider = DataProvider;
-
 local C_Housing = C_Housing;
 local GetCatalogEntryInfoByRecordID = C_HousingCatalog.GetCatalogEntryInfoByRecordID;
-
 do
 	function DataProvider:OnEvent(event, ...)
 		local callbackInfo = self[event];
@@ -29,14 +25,17 @@ do
 			self:UnregisterEvent(event);
 		end
 	end
+
 	DataProvider:SetScript("OnEvent", DataProvider.OnEvent);
 
 	function DataProvider:RegisterEventCallback(event, callback, oneoff)
 		local callbackInfo = self[event];
+
 		if not callbackInfo then
 			callbackInfo = {};
 			self[event] = callbackInfo;
 		end
+
 		callbackInfo[callback] = {
 			processed = false,
 			oneoff = oneoff or false,
@@ -45,45 +44,48 @@ do
 	end
 
 	function Housing.GetCatalogDecorInfo(decorID, tryGetOwnedInfo)
-
 		tryGetOwnedInfo = true;
+
 		return GetCatalogEntryInfoByRecordID(1, decorID, tryGetOwnedInfo)
 	end
 
 	function Housing.GetDecorSourceText(decorID, ownedOnly)
+
 		if ownedOnly then
 			local info = GetCatalogEntryInfoByRecordID(1, decorID, true);
+
 			return info and info.quantity and info.quantity > 0 and info.sourceText
 		else
 			local info = GetCatalogEntryInfoByRecordID(1, decorID, false);
+
 			return info and info.sourceText
 		end
 	end
 
 	function Housing.GetDecorItemID(decorID)
 		local info = GetCatalogEntryInfoByRecordID(1, decorID, false);
+
 		if info and info.itemID then
 			return info.itemID
 		end
+
 		return Housing.Database.DecorItem[decorID]
 	end
 end
-
 do
 	DataProvider.numEntries = 0;
 
 	function DataProvider:Init()
 		if self.catalogSearcher then return end;
-
 		self.catalogSearcher = C_HousingCatalog.CreateCatalogSearcher();
 		self.catalogSearcher:SetOwnedOnly(false);
 		self.catalogSearcher:SetEditorModeContext(Enum.HouseEditorMode.BasicDecor);
 		self.catalogSearcher:SetCollected(true);
 		self.catalogSearcher:SetUncollected(true);
 		self.catalogSearcher:SetFirstAcquisitionBonusOnly(false);
-
 		self.catalogSearcher:SetResultsUpdatedCallback(function()
 			self.isLoadingData = false;
+
 			if self.resultsUpdatedCallback then
 				local callback = self.resultsUpdatedCallback;
 				self.resultsUpdatedCallback = nil;
@@ -102,10 +104,12 @@ do
 
 	function DataProvider:GetAllDecorIDs()
 		self:Init();
+
 		if not self.allDecorIDs then
 			local tbl = {};
 			self.allDecorIDs = tbl;
 			local n = 0;
+
 			if self.allEntries then
 				for k, v in ipairs(self.allEntries) do
 					if v.entryType == 1 and v.recordID then
@@ -115,6 +119,7 @@ do
 				end
 			end
 		end
+
 		return self.allDecorIDs
 	end
 
@@ -139,7 +144,6 @@ do
 		self.resultsUpdatedCallback = resultsUpdatedCallback;
 	end
 end
-
 do
 	function DataProvider:GetMaxHousePlayerCanOwn()
 		return 2
@@ -147,6 +151,7 @@ do
 
 	function DataProvider:RequestHouseLevelInfo()
 		local houseInfo = self.houseInfoList and self.houseInfoList[1];
+
 		if houseInfo then
 			self:RegisterEventCallback("HOUSE_LEVEL_FAVOR_UPDATED", self.OnHouseLevelReceived, true);
 			C_Housing.GetCurrentHouseLevelFavor(houseInfo.houseGUID);
@@ -154,14 +159,15 @@ do
 	end
 
 	function DataProvider:OnHouseLevelReceived(houseLevelFavor)
+
 		if not houseLevelFavor then
 			return
 		end
+
 		self.actualLevel = houseLevelFavor.houseLevel;
 		self.displayLevel = houseLevelFavor.houseLevel + 1;
 		self.houseFavor = houseLevelFavor.houseFavor;
 		self.houseFavorNeeded = C_Housing.GetHouseLevelFavorForLevel(self.actualLevel + 1);
-
 	end
 
 	function DataProvider:LoadHouses()
@@ -176,12 +182,15 @@ do
 
 	function DataProvider:GetTeleportCooldownText()
 		local cooldownInfo = C_Housing.GetVisitCooldownInfo();
+
 		if cooldownInfo and cooldownInfo.isEnabled then
 			local endTime = cooldownInfo.startTime + cooldownInfo.duration;
 			local currentTime = GetTime();
 			local diff = endTime - currentTime;
+
 			if diff > 1 then
 				local timeString = addon.API.SecondsToTime(diff, true);
+
 				return timeString
 			end
 		end
@@ -201,6 +210,7 @@ do
 
 		for i = 1, self:GetMaxHousePlayerCanOwn() do
 			local info = self.houseInfoList[i];
+
 			if info then
 				local uiMapID = C_Housing.GetUIMapIDForNeighborhood(info.neighborhoodGUID);
 				local mapIndex = uiMapID and NeighborhoodMapIndex[uiMapID];
@@ -237,32 +247,39 @@ do
 
 	function Housing.CheckTeleportInCooldown()
 		local timeString = DataProvider:GetTeleportCooldownText();
+
 		if timeString then
 			local messageType = 0;
 			UIErrorsFrame:TryDisplayMessage(messageType, ITEM_COOLDOWN_TIME:format("|cffffffff"..timeString.."|r"), RED_FONT_COLOR:GetRGB());
+
 			return true
 		end
 	end
 
 	function Housing.GetAllianceMapName()
+
 		if not DataProvider.mapName1 then
 			DataProvider.mapName1 = addon.API.GetZoneName(16105);
 		end
+
 		return DataProvider.mapName1
 	end
 
 	function Housing.GetHordeMapName()
+
 		if not DataProvider.mapName2 then
 			DataProvider.mapName2 = addon.API.GetZoneName(15524);
 		end
+
 		return DataProvider.mapName2
 	end
 
 	function Housing.ShouldShowTeleportToPlot(factionIndex)
+
 		if DataProvider.neighborhoodGUIDs and C_HousingNeighborhood.CanReturnAfterVisitingHouse() then
 			local currentNeighborhoodGUID = C_Housing.GetCurrentNeighborhoodGUID();
-			if factionIndex then
 
+			if factionIndex then
 				if currentNeighborhoodGUID and (
 					(factionIndex == 1 and currentNeighborhoodGUID == DataProvider.neighborhoodGUIDs.Alliance) or
 					(factionIndex == 2 and currentNeighborhoodGUID == DataProvider.neighborhoodGUIDs.Horde)
@@ -277,10 +294,12 @@ do
 				end
 			end
 		end
+
 		return true;
 	end
 
 	function Housing.SetupTeleportTooltip(tooltip, index)
+
 		if not Housing.ShouldShowTeleportToPlot(index) then
 			tooltip:SetText(L["Leave Home"]);
 		else
@@ -293,9 +312,11 @@ do
 			end
 
 			local timeString = DataProvider:GetTeleportCooldownText();
+
 			if timeString then
 				tooltip:AddLine(ITEM_COOLDOWN_TIME:format(timeString), 1, 1, 1, true);
 			end
+
 			tooltip:Show();
 		end
 	end
@@ -313,9 +334,11 @@ do
 
 		if Housing.ShouldShowTeleportToPlot(factionIndex) then
 			local cooldownInfo = C_Housing.GetVisitCooldownInfo();
+
 			if cooldownInfo and cooldownInfo.isEnabled then
 				button.Cooldown:SetCooldown(cooldownInfo.startTime, cooldownInfo.duration, cooldownInfo.modRate);
 				button.Cooldown:Show();
+
 				return;
 			end
 		end
@@ -325,6 +348,7 @@ do
 	end
 
 	function Housing.RequestUpdateHouseInfo()
+
 		if not Housing.isUpdatingHouseInfo then
 			Housing.isUpdatingHouseInfo = true;
 			DataProvider:LoadHouses();
@@ -336,11 +360,9 @@ do
 
 	addon.CallbackRegistry:Register("ModulesLoaded", Housing.RequestUpdateHouseInfo);
 end
-
 do
 	local SWATCH_FORMAT = "|TInterface\\AddOns\\Plumber\\Art\\Housing\\DyeSwatchSmall:%d:%d:0:0:64:64:0:32:0:32:%d:%d:%d|t";
 	local EMPTY_SWATCH_MARKUP = "|TInterface\\AddOns\\Plumber\\Art\\Housing\\DyeSwatchSmall:%d:%d:0:0:64:64:0:32:32:64|t";
-
 	local GetDyeColorInfo = C_DyeColor.GetDyeColorInfo;
 
 	function Housing.GetSwatchMarkup(dyeColorID, iconSize, showName)
@@ -348,28 +370,30 @@ do
 		local markup;
 		local dyeColorInfo = dyeColorID and GetDyeColorInfo(dyeColorID);
 		local numOwned = 0;
+
 		if dyeColorInfo then
 			local r, g, b = dyeColorInfo.swatchColorStart:GetRGBAsBytes();
 			markup = SWATCH_FORMAT:format(iconSize, iconSize, r, g, b);
+
 			if showName then
 				markup = markup.." "..dyeColorInfo.name;
 			end
+
 			numOwned = dyeColorInfo.numOwned;
 		else
 			markup = EMPTY_SWATCH_MARKUP:format(iconSize, iconSize);
+
 			if showName then
 				markup = markup.." "..NONE;
 			end
 		end
+
 		return markup, numOwned
 	end
 
 	local PigmentNameSorted = {};
-
 	local DyePigmentNames;
-
 	local DyeColors = {
-
 		Black = {31, 33, 13, 18, 21, 7},
 		Blue = {63, 56, 25, 45, 39},
 		Brown = {51, 55, 38, 32, 22, 3, 12, 5, 10},
@@ -381,9 +405,7 @@ do
 		White = {30, 59, 4, 8},
 		Yellow = {27, 48, 47, 16, 15, 20, 9, 6},
 	};
-
 	local PigmentData = {
-
 		[262639] = DyeColors.Black,
 		[262643] = DyeColors.Blue,
 		[262642] = DyeColors.Brown,
@@ -395,9 +417,7 @@ do
 		[260947] = DyeColors.White,
 		[262648] = DyeColors.Yellow,
 	};
-
 	local PigmentRecipes = {
-
 		Alchemy = {
 			[1269228] = DyeColors.Black,
 			[1269226] = DyeColors.Blue,
@@ -410,7 +430,6 @@ do
 			[1269227] = DyeColors.White,
 			[1269234] = DyeColors.Yellow,
 		},
-
 		Inscription = {
 			[1268662] = DyeColors.Black,
 			[1268984] = DyeColors.Blue,
@@ -424,9 +443,7 @@ do
 			[1268989] = DyeColors.Yellow,
 		},
 	};
-
 	local DyeRecipes = {
-
 		nil,
 		nil,
 		1277207,
@@ -494,13 +511,13 @@ do
 	};
 
 	local function Debug_SaveDyeRecipes()
-
 		local tbl = {};
 		local dyeColorXItem = {};
-
 		local ownedColorsOnly = false;
+
 		for _, dyeColorID in ipairs(C_DyeColor.GetAllDyeColors(ownedColorsOnly)) do
 			local info = C_DyeColor.GetDyeColorInfo(dyeColorID);
+
 			if info and info.itemID then
 				dyeColorXItem[info.itemID] = dyeColorID;
 			else
@@ -511,8 +528,10 @@ do
 		for _, recipeID in ipairs(C_TradeSkillUI.GetFilteredRecipeIDs()) do
 			local outputInfo = C_TradeSkillUI.GetRecipeOutputItemData(recipeID);
 			local itemID = outputInfo and outputInfo.itemID;
+
 			if itemID then
 				local dyeColorID = dyeColorXItem[itemID];
+
 				if dyeColorID then
 					tbl[dyeColorID] = recipeID;
 				else
@@ -528,10 +547,12 @@ do
 	end
 
 	function Housing.GetDyesByPigmentItemID(itemID)
+
 		if PigmentData[itemID] then
 			if not PigmentNameSorted[itemID] then
 				PigmentNameSorted[itemID] = true;
 				local dyeName = {};
+
 				for _, dyeColorID in ipairs(PigmentData[itemID]) do
 					local dyeColorInfo = GetDyeColorInfo(dyeColorID);
 					dyeName[dyeColorID] = dyeColorInfo and dyeColorInfo.name or dyeColorID;
@@ -551,10 +572,13 @@ do
 	end
 
 	function Housing.GetDyePigmentName(dyeColorID)
+
 		if not DyePigmentNames then
 			DyePigmentNames = {};
+
 			for key, colors in pairs(DyeColors) do
 				local name = L["DyeColorNameAbbr "..key];
+
 				if name then
 					for _, id in ipairs(colors) do
 						DyePigmentNames[id] = name;
@@ -562,6 +586,7 @@ do
 				end
 			end
 		end
+
 		return DyePigmentNames[dyeColorID]
 	end
 

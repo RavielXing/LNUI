@@ -1,29 +1,38 @@
--- Run from the addon root with Lua 5.1: lua Tests/Feedback.lua
--- Geometry and provider mocks verify routing and sizing, not in-game visuals.
 local unpack = unpack or table.unpack
 local modules, loaded, queued = {}, {}, {}
 local ns = { ClientCompat = { IsForever = true } }
 local MCE = {}
 local count = 0
+
 local function check(value, label)
     assert(value, label)
     count = count + 1
 end
+
 function wipe(t) for k in pairs(t) do t[k] = nil end end
+
 function CopyTable(t)
     local out = {}
     for k, v in pairs(t) do out[k] = type(v) == "table" and CopyTable(v) or v end
+
     return out
 end
+
 function issecretvalue(value) return type(value) == "table" and value.secret == true end
+
 function canaccessallvalues(value) return not issecretvalue(value) end
+
 function GetBuildInfo() return "1.60.1", "test", "test", 16001 end
+
 function GetTime() return 0 end
+
 function strtrim(s) return s:match("^%s*(.-)%s*$") end
 local reportedErrors = {}
+
 function geterrorhandler()
     return function(message) reportedErrors[#reportedErrors + 1] = message end
 end
+
 STANDARD_TEXT_FONT = "test"
 GameFontNormal = {GetFont = function() return STANDARD_TEXT_FONT end}
 StaticPopupDialogs = {}
@@ -32,50 +41,76 @@ C_AddOns = {
     IsAddOnLoaded = function(name) return loaded[name] == true end,
     GetAddOnMetadata = function() return "test" end,
 }
+
 local function Frame(name, parent)
     local f = {name = name, parent = parent, width = 36, height = 36, scripts = {}, children = {},
         objectType = "Frame"}
     if parent and parent.children then parent.children[#parent.children + 1] = f end
+
     function f:GetObjectType() return self.objectType end
+
     function f:GetName() return self.name end
+
     function f:GetParent() return self.parent end
+
     function f:IsForbidden() return false end
+
     function f:GetWidth() return self.width end
+
     function f:GetHeight() return self.height end
+
     function f:Hide() end
+
     function f:SetScript(event, fn) self.scripts[event] = fn end
+
     function f:HookScript(event, fn)
         local old = self.scripts[event]
         self.scripts[event] = function(...) if old then old(...) end; fn(...) end
     end
+
     function f:CreateFontString() return Frame() end
+
     function f:SetFont(font, size, flags) self.font, self.size, self.flags = font, size, flags; return true end
+
     function f:GetFont() return self.font, self.size, self.flags end
+
     function f:SetText(text) self.text = text end
+
     function f:GetStringWidth() return #self.text * self.size * 0.6 end
+
     function f:GetStringHeight() return self.size end
+
     function f:GetText() error("live countdown must never be inspected") end
+
     return f
 end
+
 function CreateFrame(_, name, parent) return Frame(name, parent) end
 UIParent = Frame("UIParent")
+
 function hooksecurefunc() end
+
 function MCE:NewModule(name) local module = {}; modules[name] = module; return module end
+
 function MCE:GetModule(name) return modules[name] end
 local locale = setmetatable({}, {__index = function(_, key) return key end})
+
 function LibStub(name, optional)
     if name == "AceAddon-3.0" then return {NewAddon = function() return MCE end, GetAddon = function() return MCE end} end
     if name == "AceLocale-3.0" then return {GetLocale = function() return locale end} end
     if name == "AceDBOptions-3.0" then return {GetOptionsTable = function() return {} end} end
     if name == "AceConfigRegistry-3.0" then return {NotifyChange = function() end} end
     if optional then return nil end
+
     return {}
 end
+
 local function load(path) assert(loadfile(path))("MinimalistCooldownEdge", ns) end
 load("Core/Constants.lua")
 load("Core/Core.lua")
 local C = ns.Constants
 ns.RunNextFrame = function(fn) queued[#queued + 1] = fn end
+
 local function drain()
     local work = queued; queued = {}
     for _, fn in ipairs(work) do fn() end
@@ -98,18 +133,22 @@ WeakAuras = {
     GetRegion = function(id, clone) return regions[id .. (clone or "")] end,
     GetActiveStates = function(id)
         if id == "unloaded" then error("no trigger state") end
+
         return {[""] = {}, clone = {}, missing = {}}
     end,
 }
 ForeverAurasSaved = {displays = {aura = {}, unloaded = {}}}
+
 local function Icon(id, clone)
     local region = Frame()
     region.regionType, region.id, region.cloneId = "icon", id, clone or ""
     local cooldown = Frame("WeakAurasCooldown" .. id .. (clone or ""), region)
     region.cooldown = cooldown
     regions[id .. (clone or "")] = region
+
     return cooldown, region
 end
+
 local original, originalRegion = Icon("aura")
 local clone = Icon("aura", "clone")
 adapter:Rebuild()
@@ -132,7 +171,6 @@ originalRegion.id = "aura"
 MCE:SetAddonLoadState("ForeverAuras", false)
 check(adapter:TryClaim(original) == nil, "do not claim without the provider")
 MCE:SetAddonLoadState("ForeverAuras", true)
-
 load("Modules/TextFit.lua")
 load("Modules/StyleEngine.lua")
 local engine = modules.StyleEngine
@@ -155,29 +193,31 @@ check(engine:GetDesiredDrawSwipe(original, C.Categories.ForeverAuras, config) ==
 registry:RegisterAdapter(C.Categories.TellMeWhen, {GetTimerOption = function(_, _, option) return option == "drawSwipe" end})
 check(engine:GetDesiredDrawSwipe(original, C.Categories.TellMeWhen, config) == true, "TellMeWhen routing still works")
 check(engine:GetDesiredHideCountdownNumbers(original, C.Categories.TellMeWhen, config) == false, "TellMeWhen visibility still works")
-
 local icon = Frame()
 icon.width, icon.height = 16, 16
 local fitted = ns.GetFittedFontSize(icon, "test", 18, "OUTLINE", true)
 check(fitted >= 8 and fitted < 18, "small aura reserves readable text space")
 local previous = fitted
+
 for _, dimension in ipairs({20, 24, 36, 64}) do
     icon.width, icon.height = dimension, dimension
     local value = ns.GetFittedFontSize(icon, "test", 18, "OUTLINE", true)
     check(value >= previous and value <= 18, "larger icons grow toward the configured maximum")
     previous = value
 end
+
 check(previous == 18, "large icons retain the configured size")
 icon.width, icon.height = 16, 36
 check(ns.GetFittedFontSize(icon, "test", 18, "OUTLINE", true) == fitted, "narrow rectangular icons fit by width")
 check(ns.GetFittedFontSize(icon, "test", 18, "OUTLINE", false) == 18, "fit off preserves configured size")
+
 for _, value in ipairs({0, -1, 0/0, math.huge, {secret = true}}) do
     icon.width = value
     check(ns.GetFittedFontSize(icon, "test", 18, "OUTLINE", true) == 18, "ignore inaccessible geometry")
 end
+
 icon.GetWidth = function() error("restricted") end
 check(ns.GetFittedFontSize(icon, "test", 18, "OUTLINE", true) == 18, "ignore throwing geometry getter")
--- Tainted execution: a secret number that issecretvalue alone does not flag.
 icon = Frame(); icon.width, icon.height = 42, 16
 local realCanAccess, realHelper = canaccessallvalues, ns.CanAccessAllValues
 ns.CanAccessAllValues = function(value) return value ~= 42 and realHelper(value) end
@@ -202,7 +242,6 @@ text:SetFont("test", shrunk, "OUTLINE")
 wipe(ns.fontState)
 check(engine:GetFittedCooldownFontSize(text, icon, "test", 18, "OUTLINE", false, true) == 18,
     "restore provider font after style cache reset")
-
 load("UI/Options.lua")
 local options = MCE:GetOptions()
 check(options.args[C.Categories.ForeverAuras] ~= nil, "dedicated style panel exists")
@@ -210,7 +249,9 @@ check(not options.args[C.Categories.ForeverAuras].hidden(), "style panel visible
 local toggle = options.args.general.args.quickToggles.args.toggleForeverAuras
 check(toggle and not toggle.hidden(), "dashboard toggle visible when provider is loaded")
 local fullScan
+
 function MCE:ForceUpdateAll(value) fullScan = value end
+
 function MCE:MarkReloadRequired() end
 toggle.set(nil, true)
 check(toggle.get() == true and fullScan == true, "enabling from dashboard saves setting and rebuilds ownership")
@@ -219,8 +260,6 @@ check(toggle.get() == false, "dashboard can disable integration")
 ns.ClientCompat.IsForever = false
 check(options.args[C.Categories.ForeverAuras].hidden(), "style panel hidden on Retail")
 check(toggle.hidden(), "dashboard toggle hidden on Retail")
-
--- Login notices can be muted without suppressing command feedback or protection.
 local loginToggle = options.args.general.args.showLoginMessages
 check(MCE.defaults.profile.showLoginMessages == true and loginToggle.get(), "login messages default to enabled")
 local messages = {}
@@ -256,23 +295,26 @@ MCE.db.profile = CopyTable(MCE.defaults.profile)
 check(loginToggle.get(), "option follows active profile")
 MCE.db.profile = savedProfile
 check(not loginToggle.get(), "saved preference is read after profile replacement")
-
 local button = Frame("ActionButton1")
 local actionCooldown = Frame(nil, button)
 button.cooldown = actionCooldown
 local rejectVisualUpdate = true
+
 function actionCooldown:SetDrawSwipe(value)
     if rejectVisualUpdate then error("swipe is temporarily inaccessible") end
     self.drawSwipe = value
 end
+
 function actionCooldown:SetSwipeColor(_, _, _, alpha)
     if rejectVisualUpdate then error("swipe color is temporarily inaccessible") end
     self.swipeAlpha = alpha
 end
+
 function actionCooldown:SetHideCountdownNumbers(value)
     if rejectVisualUpdate then error("countdown visibility is temporarily inaccessible") end
     self.hideNumbers = value
 end
+
 local actionbar = C.Categories.Actionbar
 registry:Register(actionCooldown, actionbar)
 engine:ApplyStyle(actionCooldown)
@@ -281,9 +323,9 @@ engine:ApplyStyle(actionCooldown)
 check(actionCooldown.drawSwipe == true, "retry a failed swipe visibility update")
 check(actionCooldown.swipeAlpha == 0.8, "retry a failed swipe color update")
 check(actionCooldown.hideNumbers == false, "retry a failed countdown visibility update")
-
 local chargeCooldown = Frame(nil, button)
 button.chargeCooldown = chargeCooldown
+
 function chargeCooldown:IsShown() return self.shown end
 MCE.db.profile.categories[actionbar].hideChargeTimers = false
 chargeCooldown.shown = true
@@ -293,24 +335,25 @@ chargeCooldown.shown = false
 engine:ApplyStyle(actionCooldown)
 check(actionCooldown.hideNumbers == false and actionCooldown.drawSwipe == true,
     "show the main cooldown's swipe and numbers when the charge widget is gone")
-
 load("Modules/BatchProcessor.lua")
 local batch = modules.BatchProcessor
 local restyled = {}
 local failFirstStyle = true
 batch:SetStyleCallback(function(frame, category)
+
     if failFirstStyle then
         failFirstStyle = false
         error("one cooldown failed to style")
     end
+
     restyled[frame] = category
 end)
+
 local firstCooldown, secondCooldown = Frame(), Frame()
 local nextCooldown = Frame()
 batch:QueueUpdate(firstCooldown, actionbar)
 batch:QueueUpdate(secondCooldown, actionbar)
 local scheduledBatch = table.remove(queued, 1)
--- The game's work driver reports errors escaping its deferred callbacks.
 xpcall(scheduledBatch, geterrorhandler())
 check(#reportedErrors == 1 and reportedErrors[1]:find("one cooldown failed to style", 1, true),
     "report the styling error through the game error handler")
@@ -321,17 +364,18 @@ check((restyled[firstCooldown] == actionbar) ~= (restyled[secondCooldown] == act
 drain()
 check(restyled[nextCooldown] == actionbar, "process new updates after a styling error")
 
--- WoW 12.1.7 refuses secret durations on Cooldowns that carry addon script
--- handlers, so MiniCE must only hook scripts on a child driver frame.
 local function ScriptlessCooldown(parent)
     local cooldown = Frame(nil, parent)
     cooldown.objectType = "Cooldown"
     cooldown.scriptAttempts = 0
+
     function cooldown:HookScript() self.scriptAttempts = self.scriptAttempts + 1 end
+
     function cooldown:SetScript() self.scriptAttempts = self.scriptAttempts + 1 end
+
     return cooldown
 end
--- Child frames on a Cooldown made the swipe flicker in game, so none are allowed.
+
 local fitCooldown = ScriptlessCooldown(Frame())
 ns.WatchTextFit(fitCooldown, true, function() end)
 check(fitCooldown.scriptAttempts == 0 and #fitCooldown.children == 0,
@@ -339,7 +383,6 @@ check(fitCooldown.scriptAttempts == 0 and #fitCooldown.children == 0,
 local fitButton = Frame()
 ns.WatchTextFit(fitButton, true, function() end)
 check(fitButton.scripts.OnSizeChanged ~= nil, "aura buttons still refit on resize")
-
 load("Modules/DurationColorController.lua")
 check(modules.DurationColorController.EnsureCooldownLifecycleHooks == nil,
     "duration colours install no per-cooldown lifecycle scripts")

@@ -1,7 +1,6 @@
 local tabPadding = 0
 local tabAbsoluteSize = nil
 local minTabWidth = 36
-
 AuctionatorTabContainerMixin = {}
 
 local function InitializeFromDetails(details)
@@ -11,11 +10,10 @@ local function InitializeFromDetails(details)
     AuctionFrame,
     "AuctionatorTabButtonTemplate"
   )
+
   local frameName = "AuctionatorTabs_" .. details.name
   _G[frameName] = frame
-
   frame:SetText(details.textLabel)
-
   frame:Initialize(details.name, details.tabTemplate, details.tabHeader, {details.tabFrameName})
   PanelTemplates_TabResize(frame, tabPadding, tabAbsoluteSize, minTabWidth)
 
@@ -24,9 +22,6 @@ end
 
 function AuctionatorTabContainerMixin:OnLoad()
   Auctionator.Debug.Message("AuctionatorTabContainerMixin:OnLoad()")
-
-  -- Tabs are sorted to avoid inconsistent ordering based on the addon loading
-  -- order
   table.sort(
     Auctionator.Tabs.State.knownTabs,
     function(left, right)
@@ -47,12 +42,14 @@ function AuctionatorTabContainerMixin:OnShow()
 end
 
 function AuctionatorTabContainerMixin:OnHide()
+
   for _, auctionatorTab in pairs(self.Tabs) do
     auctionatorTab:DeselectTab()
   end
 end
 
 function AuctionatorTabContainerMixin:IsAuctionatorFrame(tab)
+
   for _, frame in pairs(self.Tabs) do
     if frame == tab then
       return true
@@ -64,11 +61,13 @@ end
 
 function AuctionatorTabContainerMixin:HookTabs()
   hooksecurefunc(_G, "AuctionFrameTab_OnClick", function(tabButton, ...)
+
     for _, tab in ipairs(self.Tabs) do
       tab:DeselectTab()
     end
 
     local isAuctionatorFrame = self:IsAuctionatorFrame(tabButton)
+
     if isAuctionatorFrame then
       tabButton:Selected()
     end

@@ -1,7 +1,5 @@
----@class addonTableBaganator
 local addonTable = select(2, ...)
 local IT = Enum.PlayerInteractionType
-
 local event_drivers = {
   BANKFRAME_OPENED = { option = "bank", isOpen = true, default = true },
   BANKFRAME_CLOSED = { option = "bank", isOpen = false, default = true },
@@ -21,7 +19,6 @@ local interactions = {
   [IT.ItemUpgrade] = {option = "item_upgrade", default = true },
   [IT.ItemInteraction] = {option = "item_interaction", default = true },
 }
-
 local frames = {
   ["CharacterFrame"] = { option = "character_panel", default = false },
 }
@@ -34,7 +31,6 @@ BaganatorOpenCloseMixin = {}
 
 function BaganatorOpenCloseMixin:OnLoad()
   self.autoOpened = false
-
   local data = addonTable.Config.Get(addonTable.Config.Options.AUTO_OPEN)
 
   for _, details in pairs(event_drivers) do
@@ -68,6 +64,7 @@ function BaganatorOpenCloseMixin:OnLoad()
     local details = frames["CharacterFrame"]
     self:ApplyState(details, true)
   end)
+
   CharacterFrame:HookScript("OnHide", function()
     local details = frames["CharacterFrame"]
     self:ApplyState(details, false)
@@ -83,12 +80,15 @@ function BaganatorOpenCloseMixin:IsBagShown()
 end
 
 function BaganatorOpenCloseMixin:ApplyState(details, state)
+
   if not CheckOption(details.option) then
     return
   end
+
   if self:IsBagShown() and not self.autoOpened then
     return
   end
+
   if state then
     self.autoOpened = true
     addonTable.CallbackRegistry:TriggerEvent("BagShow")
@@ -99,12 +99,15 @@ function BaganatorOpenCloseMixin:ApplyState(details, state)
 end
 
 function BaganatorOpenCloseMixin:OnEvent(eventName, ...)
+
   if eventName == "PLAYER_INTERACTION_MANAGER_FRAME_SHOW" or eventName == "PLAYER_INTERACTION_MANAGER_FRAME_HIDE" then
     local interactionType = ...
     local details = interactions[interactionType]
+
     if not details then
       return
     end
+
     self:ApplyState(details, eventName == "PLAYER_INTERACTION_MANAGER_FRAME_SHOW")
   else
     local details = event_drivers[eventName]

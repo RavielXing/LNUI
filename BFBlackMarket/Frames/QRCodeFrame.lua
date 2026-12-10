@@ -1,7 +1,6 @@
 local BFBM = select(2, ...)
 local L = BFBM.L
 local AF = _G.AbstractFramework
-
 local qrCodeFrame
 
 local function CreateQRCodeFrame()
@@ -10,13 +9,11 @@ local function CreateQRCodeFrame()
     qrCodeFrame:SetFrameStrata("DIALOG")
     qrCodeFrame:SetClampedToScreen(true)
     qrCodeFrame:Hide()
-
     local text = AF.CreateFontString(qrCodeFrame, "打开" .. AF.WrapTextInColorCode("微信", "91ED61") .. "\n扫一扫下面的二维码\n使用" .. AF.WrapTextInColor("大脚微信小程序", "accent") .. "\n可以查看更多数据哦")
     AF.SetPoint(text, "TOPLEFT", 10, -10)
     AF.SetPoint(text, "TOPRIGHT", -10, -10)
     text:Hide()
     text:SetSpacing(5)
-
     local qrcode = AF.GetQRCodeFrame(qrCodeFrame, "https://bfi.stargame.com/wx_app/bf?source=bfbm", 140)
     AF.SetPoint(qrcode, "TOP", text, "BOTTOM", 0, -10)
     qrcode:Hide()
@@ -41,8 +38,10 @@ local function CreateQRCodeFrame()
 end
 
 function BFBM.ToggleQRCodeFrame()
+
     if not qrCodeFrame then
         CreateQRCodeFrame()
     end
+
     qrCodeFrame:Toggle()
 end

@@ -1,6 +1,4 @@
----@class addonTableCoolinator
 local addonTable = select(2, ...)
-
 addonTable.Display.StackMixin = {}
 
 function addonTable.Display.StackMixin:OnLoad()
@@ -24,6 +22,7 @@ function addonTable.Display.StackMixin:Setup(details)
 end
 
 function addonTable.Display.StackMixin:ApplySize(width, height)
+
   for _, child in ipairs(self.children) do
     if child.ApplySize then
       child:ApplySize(self.width, self.height)
@@ -32,12 +31,15 @@ function addonTable.Display.StackMixin:ApplySize(width, height)
 end
 
 function addonTable.Display.StackMixin:TriggerLayout()
+
   for _, child in ipairs(self.children) do
     if child.TriggerLayout then
       child:TriggerLayout()
     end
   end
+
   self:SetSize(0.001, 0.001)
+
   if self.ResizeToBoundsRect then
     self:ResizeToBoundsRect()
   else
@@ -47,11 +49,13 @@ function addonTable.Display.StackMixin:TriggerLayout()
 end
 
 function addonTable.Display.StackMixin:ApplyPadding(horizontal, vertical)
+
   for _, child in ipairs(self.children) do
     child:ApplyPadding(horizontal / child:GetScale(), vertical / child:GetScale())
   end
 
   self:SetSize(0.001, 0.001)
+
   if self.ResizeToBoundsRect then
     self:ResizeToBoundsRect()
   else

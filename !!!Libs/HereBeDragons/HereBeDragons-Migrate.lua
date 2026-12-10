@@ -1,9 +1,7 @@
 local MAJOR, MINOR = "HereBeDragons-Migrate", 2
 assert(LibStub, MAJOR .. " requires LibStub")
-
 local HBDMigrate, _oldversion = LibStub:NewLibrary(MAJOR, MINOR)
 if not HBDMigrate then return end
-
 local SetupMigrationData
 local MapMigrationData, mapFileToIdMap, uiMapIdToIdMap
 
@@ -24,15 +22,18 @@ function HBDMigrate:GetUIMapIDFromMapAreaId(mapId, floor)
                     break
                 end
             end
+
             data.defaultFloor = floor
         end
     end
+
     return data[floor]
 end
 
 function HBDMigrate:GetUIMapIDFromMapFile(mapFile, floor)
     if not mapFile then return nil end
     if not mapFileToIdMap then SetupMigrationData() end
+
     return self:GetUIMapIDFromMapAreaId(mapFileToIdMap[mapFile], floor)
 end
 
@@ -41,8 +42,8 @@ function HBDMigrate:GetLegacyMapInfo(uiMapId)
     if not uiMapIdToIdMap then SetupMigrationData() end
     local c = uiMapIdToIdMap[uiMapId]
     if not c then return end
-
     local m, f = floor(c / 10000), (c % 10000)
+
     return m, f, MapMigrationData[m].mapFile
 end
 
@@ -496,6 +497,7 @@ MapMigrationData = {
 
 function SetupMigrationData()
     mapFileToIdMap = {}
+
     for id, t in pairs(MapMigrationData) do
         if t.mapFile then
             mapFileToIdMap[t.mapFile] = id
@@ -503,6 +505,7 @@ function SetupMigrationData()
     end
 
     uiMapIdToIdMap = {}
+
     for id, t in pairs(MapMigrationData) do
         for floor, uiMapId in pairs(t) do
             if floor ~= "mapFile" and floor ~= "defaultFloor" then

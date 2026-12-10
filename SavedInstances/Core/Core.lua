@@ -1,11 +1,9 @@
 local SI, L = unpack((select(2, ...)))
-
 local QTip = SI.Libs.QTip
 local db
 local maxdiff = 33
 local maxcol = 4
 local maxid = 4000
-
 local table, math, bit, string, pairs, ipairs, unpack, strsplit, time, type, wipe, tonumber, select, strsub =
   table, math, bit, string, pairs, ipairs, unpack, strsplit, time, type, wipe, tonumber, select, strsub
 local GetSavedInstanceInfo, GetNumSavedInstances, GetSavedInstanceChatLink, GetLFGDungeonNumEncounters, GetLFGDungeonEncounterInfo, GetNumRandomDungeons, GetLFGRandomDungeonInfo, GetLFGDungeonInfo, GetLFGDungeonRewards, GetTime, UnitIsUnit, GetInstanceInfo, IsInInstance, SecondsToTime, GetNumGroupMembers =
@@ -24,7 +22,6 @@ local GetSavedInstanceInfo, GetNumSavedInstances, GetSavedInstanceChatLink, GetL
   IsInInstance,
   SecondsToTime,
   GetNumGroupMembers
-
 local RAID_CLASS_COLORS = RAID_CLASS_COLORS
 local FONTEND = FONT_COLOR_CODE_CLOSE
 local GOLDFONT = NORMAL_FONT_COLOR_CODE
@@ -35,14 +32,11 @@ local WHITEFONT = HIGHLIGHT_FONT_COLOR_CODE
 local GRAYFONT = GRAY_FONT_COLOR_CODE
 local GRAY_COLOR = { 0.5, 0.5, 0.5, 1 }
 local INSTANCE_SAVED, TRANSFER_ABORT_TOO_MANY_INSTANCES, NO_RAID_INSTANCES_SAVED = INSTANCE_SAVED, TRANSFER_ABORT_TOO_MANY_INSTANCES, NO_RAID_INSTANCES_SAVED
-
 local ALREADY_LOOTED = ERR_LOOT_GONE:gsub("%(.*%)", "")
 ALREADY_LOOTED = ALREADY_LOOTED:gsub("（.*）", "")
-
 local currency = SI.currency
 local QuestExceptions = SI.QuestExceptions
 local TimewalkingItemQuest = SI.TimewalkingItemQuest
-
 local Config = SI:GetModule("Config")
 local Tooltip = SI:GetModule("Tooltip")
 local Calling = SI:GetModule("Calling")
@@ -51,7 +45,6 @@ local MythicPlus = SI:GetModule("MythicPlus")
 local Progress = SI:GetModule("Progress")
 local TradeSkill = SI:GetModule("TradeSkill")
 local Warfront = SI:GetModule("Warfront")
-
 SI.Indicators = {
   ICON_STAR = ICON_LIST[1] .. "16:16:0:0|t",
   ICON_CIRCLE = ICON_LIST[2] .. "16:16:0:0|t",
@@ -63,11 +56,12 @@ SI.Indicators = {
   ICON_SKULL = ICON_LIST[8] .. "16:16:0:0|t",
   BLANK = "None",
 }
-
 SI.Categories = {}
 local maxExpansion
+
 for i = 0, GetExpansionLevel() do
   local ename = _G["EXPANSION_NAME" .. i]
+
   if ename then
     maxExpansion = i
     SI.Categories["D" .. i] = ename .. ": " .. LFG_TYPE_DUNGEON
@@ -81,24 +75,30 @@ end
 SI.DefaultShowExpansion = 11
 
 function SI:DefaultInstanceShow(expansion)
+
   if expansion and expansion >= SI.DefaultShowExpansion then
     return "always"
   end
+
   return "never"
 end
 
 function SI:QuestInfo(questid)
+
   if not questid or questid == 0 then
     return nil
   end
+
   SI.ScanTooltip:SetOwner(UIParent, "ANCHOR_NONE")
   SI.ScanTooltip:SetHyperlink("\124cffffff00\124Hquest:" .. questid .. ":90\124h[]\124h\124r")
   SI.ScanTooltip:Show()
   local l = _G[SI.ScanTooltip:GetName() .. "TextLeft1"]
   l = l and l:GetText()
+
   if not l or #l == 0 then
     return nil
   end
+
   return l, "\124cffffff00\124Hquest:" .. questid .. ":90\124h[" .. l .. "]\124h\124r"
 end
 
@@ -115,17 +115,22 @@ end
 
 function SI:formatNumber(num, ismoney)
   num = tonumber(num)
+
   if not num then
     return ""
   end
+
   local post = ""
+
   if ismoney then
     if num < 1000 * 10000 then
       return GetMoneyString(num)
     end
+
     num = math.floor(num / 10000)
     post = " \124TInterface\\MoneyFrame\\UI-GoldIcon:0:0:2:0\124t"
   end
+
   if SI.db.Tooltip.NumberFormat then
     local str = ""
     local neg = num < 0
@@ -133,19 +138,24 @@ function SI:formatNumber(num, ismoney)
     local int = math.floor(num)
     local dec = num - int
     local t = tostring(int)
+
     if #t > 4 then
       while #t > 3 do
         str = LARGE_NUMBER_SEPERATOR .. t:sub(-3) .. str
         t = t:sub(1, -4)
       end
     end
+
     str = t .. str
+
     if dec > 0 then
       str = str .. string.format("%15g", dec):match("(%..*)$")
     end
+
     if neg then
       str = "-" .. str
     end
+
     return str .. post
   else
     return num .. post
@@ -156,7 +166,6 @@ SI.defaultDB = {
   DBVersion = 12,
   History = {},
   Toons = {},
-
   Indicators = {
     D1Indicator = "BLANK",
     D1Text = "KILLED/TOTAL",
@@ -318,21 +327,27 @@ SI.defaultDB = {
 }
 
 function SI:SkinFrame(frame, name)
+
   if C_AddOns.IsAddOnLoaded("ElvUI") or C_AddOns.IsAddOnLoaded("Tukui") then
     if frame.StripTextures then
       frame:StripTextures()
     end
+
     if frame.CreateBackdrop then
       frame:CreateBackdrop("Transparent")
     end
+
     local closeButton = _G[name .. "CloseButton"] or frame.CloseButton
+
     if closeButton and closeButton.SetAlpha then
       if ElvUI then
         ElvUI[1]:GetModule("Skins"):HandleCloseButton(closeButton)
       end
+
       if Tukui and Tukui[1] and Tukui[1].SkinCloseButton then
         Tukui[1].SkinCloseButton(closeButton)
       end
+
       closeButton:SetAlpha(1)
     end
   end
@@ -348,46 +363,57 @@ end
 
 local function ClassColorise(class, targetstring)
   local c = (CUSTOM_CLASS_COLORS and CUSTOM_CLASS_COLORS[class]) or RAID_CLASS_COLORS[class]
+
   if c.colorStr then
     c = "|c" .. c.colorStr
   else
     c = ColorCodeOpen(c)
   end
+
   return c .. targetstring .. FONTEND
 end
 
 local function CurrencyColor(amt, max, alt)
   amt = amt or 0
   local samt = SI:formatNumber(amt)
+
   if max == nil or max == 0 then
     return samt
   end
+
   if SI.db.Tooltip.CurrencyValueColor then
     local pct = alt and (alt / max) or (amt / max)
     local color = GREENFONT
+
     if pct >= 1 then
       color = REDFONT
     elseif pct > 0.75 then
       color = GOLDFONT
     end
+
     samt = color .. samt .. FONTEND
   end
+
   return samt
 end
 
 local function TableLen(table)
   local i = 0
+
   for _, _ in pairs(table) do
     i = i + 1
   end
+
   return i
 end
 
 function SI:QuestIgnored(questID)
+
   if TimewalkingItemQuest[questID] and SI.activeHolidays then
     if SI.activeHolidays[TimewalkingItemQuest[questID]] then
       return
     end
+
     return true
   elseif Progress:QuestEnabled(questID) then
     return true
@@ -396,16 +422,20 @@ end
 
 function SI:QuestCount(toonname)
   local t
+
   if toonname then
     t = SI and SI.db.Toons and SI.db.Toons[toonname]
   else
     t = db
   end
+
   if not t then
     return 0, 0
   end
+
   local dailycount, weeklycount = 0, 0
   local id, info
+
   for id, info in pairs(t.Quests) do
     if not self:QuestIgnored(id) then
       if info.isDaily then
@@ -415,14 +445,17 @@ function SI:QuestCount(toonname)
       end
     end
   end
+
   return dailycount, weeklycount
 end
 
 local function GetLastLockedInstance()
   local numsaved = GetNumSavedInstances()
+
   if numsaved > 0 then
     for i = 1, numsaved do
       local name, id, expires, diff, locked, extended, mostsig, raid, players, diffname = GetSavedInstanceInfo(i)
+
       if locked then
         return name, id, expires, diff, locked, extended, mostsig, raid, players, diffname
       end
@@ -461,104 +494,136 @@ SI.transInstance = {
 }
 
 function SI:FindInstance(name, raid)
+
   if not name or #name == 0 then
     return nil
   end
+
   local nname = SI:normalizeName(name)
   local info = SI.db.Instances[name]
+
   if info then
     return name, info.LFDID
   end
+
   for i = 1, GetNumSavedInstances() do
     local link = GetSavedInstanceChatLink(i) or ""
     local lid, lname = link:match(":(%d+):%d+:%d+\124h%[(.+)%]\124h")
     lname = lname and SI:normalizeName(lname)
     lid = lid and tonumber(lid)
     local lfdid = lid and SI.transInstance[lid]
+
     if lname == nname and lfdid then
       local truename = SI:UpdateInstance(lfdid)
+
       if truename then
         return truename, lfdid
       end
     end
   end
+
   for truename, info in pairs(SI.db.Instances) do
     local tname = SI:normalizeName(truename)
+
     if (tname:find(nname, 1, true) or nname:find(tname, 1, true)) and info.Raid == raid then
       return truename, info.LFDID
     end
   end
+
   return nil
 end
 
 function SI:LookupInstance(id, name, raid)
   local truename, instance
+
   if name then
     truename, id = SI:FindInstance(name, raid)
   end
+
   if id then
     truename = SI:UpdateInstance(id)
   end
+
   if truename then
     instance = SI.db.Instances[truename]
   end
+
   if not instance then
     SI:Debug("LookupInstance() failed to find instance: " .. (name or "") .. ":" .. (id or 0) .. " : " .. GetLocale())
     SI.warned = SI.warned or {}
+
     if not SI.warned[name] then
       SI.warned[name] = true
       local lid
+
       for i = 1, GetNumSavedInstances() do
         local link = GetSavedInstanceChatLink(i) or ""
         local tlid, tlname = link:match(":(%d+):%d+:%d+\124h%[(.+)%]\124h")
+
         if tlname == name then
           lid = tlid
         end
       end
+
       SI:BugReport("SavedInstances: ERROR: Refresh() failed to find instance: " .. name .. " : " .. GetLocale() .. " : " .. (lid or "x"))
     end
+
     instance = {}
   end
+
   return truename, instance
 end
 
 function SI:InstanceCategory(instance)
+
   if not instance then
     return nil
   end
+
   instance = SI.db.Instances[instance]
+
   if instance.Holiday then
     return "H"
   end
+
   if instance.Random then
     return "N"
   end
+
   return ((instance.Raid and "R") or ((not instance.Raid) and "D")) .. instance.Expansion
 end
 
 function SI:InstancesInCategory(targetcategory)
+
   if not targetcategory then
     return {}
   end
+
   local list = {}
+
   for instance, _ in pairs(SI.db.Instances) do
     if SI:InstanceCategory(instance) == targetcategory then
       table.insert(list, instance)
     end
   end
+
   return list
 end
 
 function SI:CategorySize(category)
+
   if not category then
     return nil
   end
+
   local i = 0
+
   for instance, _ in pairs(SI.db.Instances) do
     if category == SI:InstanceCategory(instance) then
       i = i + 1
     end
   end
+
   return i
 end
 
@@ -648,12 +713,16 @@ local _instance_exceptions = {
 }
 
 function SI:instanceException(LFDID)
+
   if not LFDID then
     return nil
   end
+
   local exc = _instance_exceptions[LFDID]
+
   if exc then
     local total = 0
+
     for idx, id in ipairs(exc) do
       if type(id) == "number" then
         SI.ScanTooltip:SetOwner(UIParent, "ANCHOR_NONE")
@@ -661,14 +730,18 @@ function SI:instanceException(LFDID)
         SI.ScanTooltip:Show()
         local line = _G[SI.ScanTooltip:GetName() .. "TextLeft1"]
         line = line and line:GetText()
+
         if line and (issecretvalue(line) or #line > 0) then
           exc[idx] = line
         end
       end
+
       total = total + 1
     end
+
     exc.total = exc.total or total
   end
+
   return exc
 end
 
@@ -676,19 +749,24 @@ function SI:instanceBosses(instance, toon, diff)
   local killed, total, base = 0, 0, 1
   local inst = SI.db.Instances[instance]
   local save = inst and inst[toon] and inst[toon][diff]
+
   if inst.WorldBoss then
     return (save[1] and 1 or 0), 1, 1
   end
+
   if not inst or not inst.LFDID then
     return 0, 0, 1
   end
+
   local exc = SI:instanceException(inst.LFDID)
   total = (exc and exc.total) or GetLFGDungeonNumEncounters(inst.LFDID)
+
   if not save then
     return killed, total, base
   elseif save.Link then
     local bits = save.Link:match(":(%d+)\124h")
     bits = bits and tonumber(bits)
+
     if bits then
       if inst.LFDID == 1944 then
         if db.Toons[toon].Faction == "Alliance" then
@@ -697,10 +775,12 @@ function SI:instanceBosses(instance, toon, diff)
           bits = bit.band(bits, 0x3135A)
         end
       end
+
       while bits > 0 do
         if bit.band(bits, 1) > 0 then
           killed = killed + 1
         end
+
         bits = bit.rshift(bits, 1)
       end
     end
@@ -709,10 +789,12 @@ function SI:instanceBosses(instance, toon, diff)
       killed = killed + (save[i] and 1 or 0)
     end
   end
+
   return killed, total, base
 end
 
 local lfrkey = "^" .. L["LFR"] .. ": "
+
 local function instanceSort(i1, i2)
   local instance1 = SI.db.Instances[i1]
   local instance2 = SI.db.Instances[i2]
@@ -722,18 +804,23 @@ local function instanceSort(i1, i2)
   local id2 = instance2.LFDID or instance2.WorldBoss or 0
   local key1 = level1 * 1000000 + id1
   local key2 = level2 * 1000000 + id2
+
   if i1:match(lfrkey) then
     key1 = key1 - 20000
   end
+
   if i2:match(lfrkey) then
     key2 = key2 - 20000
   end
+
   if instance1.WorldBoss then
     key1 = key1 - 30000
   end
+
   if instance2.WorldBoss then
     key2 = key2 - 30000
   end
+
   if SI.db.Tooltip.ReverseInstances then
     return key1 < key2
   else
@@ -742,24 +829,31 @@ local function instanceSort(i1, i2)
 end
 
 SI.oi_cache = {}
+
 function SI:OrderedInstances(category)
   local instances = SI.oi_cache[category]
+
   if not instances then
     instances = SI:InstancesInCategory(category)
     table.sort(instances, instanceSort)
+
     if SI.instancesUpdated then
       SI.oi_cache[category] = instances
     end
   end
+
   return instances
 end
 
 function SI:OrderedCategories()
+
   if SI.oc_cache then
     return SI.oc_cache
   end
+
   local orderedlist = {}
   local firstexpansion, lastexpansion, expansionstep, firsttype, lasttype
+
   if SI.db.Tooltip.NewFirst then
     firstexpansion = maxExpansion
     lastexpansion = 0
@@ -769,6 +863,7 @@ function SI:OrderedCategories()
     lastexpansion = maxExpansion
     expansionstep = 1
   end
+
   if SI.db.Tooltip.RaidsFirst then
     firsttype = "R"
     lasttype = "D"
@@ -776,27 +871,34 @@ function SI:OrderedCategories()
     firsttype = "D"
     lasttype = "R"
   end
+
   for i = firstexpansion, lastexpansion, expansionstep do
     table.insert(orderedlist, firsttype .. i)
+
     if SI.db.Tooltip.CategorySort == "EXPANSION" then
       table.insert(orderedlist, lasttype .. i)
     end
   end
+
   if SI.db.Tooltip.CategorySort == "TYPE" then
     for i = firstexpansion, lastexpansion, expansionstep do
       table.insert(orderedlist, lasttype .. i)
     end
   end
+
   SI.oc_cache = orderedlist
+
   return orderedlist
 end
 
 local function DifficultyString(instance, diff, toon, expired, killoverride, totoverride)
   local setting, color
+
   if not instance then
     setting = "D1"
   else
     local inst = SI.db.Instances[instance]
+
     if not inst or not inst.Raid then
       if diff == 2 then
         setting = "D2"
@@ -817,11 +919,14 @@ local function DifficultyString(instance, diff, toon, expired, killoverride, tot
       setting = "D1"
     end
   end
+
   local prefs = SI.db.Indicators
   local classcolor = prefs[setting .. "ClassColor"]
+
   if classcolor == nil then
     classcolor = SI.defaultDB.Indicators[setting .. "ClassColor"]
   end
+
   if expired then
     color = GRAY_COLOR
   elseif classcolor then
@@ -830,63 +935,81 @@ local function DifficultyString(instance, diff, toon, expired, killoverride, tot
     prefs[setting .. "Color"] = prefs[setting .. "Color"] or SI.defaultDB.Indicators[setting .. "Color"]
     color = prefs[setting .. "Color"]
   end
+
   local text = prefs[setting .. "Text"] or SI.defaultDB.Indicators[setting .. "Text"]
   local indicator = prefs[setting .. "Indicator"] or SI.defaultDB.Indicators[setting .. "Indicator"]
   text = ColorCodeOpen(color) .. text .. FONTEND
+
   if text:find("ICON", 1, true) and indicator ~= "BLANK" then
     text = text:gsub("ICON", FONTEND .. SI.Indicators[indicator] .. ColorCodeOpen(color))
   end
+
   if text:find("KILLED", 1, true) or text:find("TOTAL", 1, true) then
     local killed, total
+
     if killoverride then
       killed, total = killoverride, totoverride
     else
       killed, total = SI:instanceBosses(instance, toon, diff)
     end
+
     if killed == 0 and total == 0 then
       killed = "*"
       total = "*"
     elseif killed == 1 and total == 1 and not expired then
       text = text:gsub("KILLED/TOTAL", SI.questCheckMark)
     end
+
     text = text:gsub("KILLED", killed)
     text = text:gsub("TOTAL", total)
   end
+
   return text
 end
 
 function SI:UpdateInstanceData()
+
   if SI.instancesUpdated then
     return
   end
+
   SI.instancesUpdated = true
   local added = 0
   local lfdid_to_name = {}
   local wbid_to_name = {}
   local id_blacklist = {}
   local starttime = debugprofilestop()
+
   for id = 1, maxid do
     local instname, newentry, blacklist = SI:UpdateInstance(id)
+
     if newentry then
       added = added + 1
     end
+
     if blacklist then
       id_blacklist[id] = true
     end
+
     if instname then
       if lfdid_to_name[id] then
         SI:Debug("Duplicate entry in lfdid_to_name: " .. id .. ":" .. lfdid_to_name[id] .. ":" .. instname)
       end
+
       lfdid_to_name[id] = instname
     end
   end
+
   for eid, info in pairs(SI.WorldBosses) do
     info.eid = eid
+
     if not info.name then
       info.name = select(2, EJ_GetCreatureInfo(1, eid))
     end
+
     info.name = info.name or ("UNKNOWN" .. eid)
     local instance = SI.db.Instances[info.name]
+
     if info.remove then
       SI.db.Instances[info.name] = nil
       SI.WorldBosses[eid] = nil
@@ -896,6 +1019,7 @@ function SI:UpdateInstanceData()
         instance = {}
         SI.db.Instances[info.name] = instance
       end
+
       instance.Show = instance.Show or SI:DefaultInstanceShow(info.expansion)
       instance.WorldBoss = eid
       instance.Expansion = info.expansion
@@ -908,8 +1032,10 @@ function SI:UpdateInstanceData()
   local renames = 0
   local merges = 0
   local conflicts = 0
+
   for instname, inst in pairs(SI.db.Instances) do
     local truename
+
     if inst.WorldBoss then
       truename = wbid_to_name[inst.WorldBoss]
     elseif inst.LFDID then
@@ -917,6 +1043,7 @@ function SI:UpdateInstanceData()
     else
       SI:Debug("Ignoring bogus entry in instance database: " .. instname)
     end
+
     if not truename then
       if inst.LFDID and id_blacklist[inst.LFDID] then
         SI:Debug("Removing blacklisted entry in instance database: " .. instname)
@@ -927,6 +1054,7 @@ function SI:UpdateInstanceData()
     elseif instname == truename then
     else
       local trueinst = SI.db.Instances[truename]
+
       if not trueinst or trueinst == inst then
         SI:Debug("Merge error in UpdateInstanceData: " .. truename)
       else
@@ -941,6 +1069,7 @@ function SI:UpdateInstanceData()
             end
           end
         end
+
         trueinst.Show = inst.Show or trueinst.Show
         SI.db.Instances[instname] = nil
         renames = renames + 1
@@ -952,13 +1081,14 @@ function SI:UpdateInstanceData()
     for _, inst in pairs(SI.db.Instances) do
       inst.Show = SI:DefaultInstanceShow(inst.Expansion)
     end
+
     SI.db.ExpansionShowApplied = true
   end
 
   Config:BuildOptions()
-
   starttime = debugprofilestop() - starttime
   SI:Debug("UpdateInstanceData(): completed in %.3f ms : %d added, %d renames, %d merges, %d conflicts.", starttime, added, renames, merges, conflicts)
+
   if SI.RefreshPending then
     SI.RefreshPending = nil
     SI:Refresh()
@@ -966,18 +1096,23 @@ function SI:UpdateInstanceData()
 end
 
 function SI:UpdateInstance(id)
+
   if not id or id <= 0 then
     return
   end
+
   local name, typeID, subtypeID, minLevel, maxLevel, recLevel, minRecLevel, maxRecLevel, expansionLevel, groupID, textureFilename, difficulty, maxPlayers, description, isHoliday =
     GetLFGDungeonInfo(id)
   maxPlayers = tonumber(maxPlayers)
+
   if not name or not expansionLevel or not recLevel or (typeID > 2 and typeID ~= TYPEID_RANDOM_DUNGEON) then
     return
   end
+
   if name:find(PVP_RATED_BATTLEGROUND) then
     return nil, nil, true
   end
+
   if id == 1347 then
     name = SPLASH_LEGION_NEW_7_1_RIGHT_TITLE
     expansionLevel = 6
@@ -990,47 +1125,60 @@ function SI:UpdateInstance(id)
     local _
     _, typeID, subtypeID, _, _, recLevel, _, _, expansionLevel, _, _, difficulty, maxPlayers, _, isHoliday, _, _, _, name = GetLFGDungeonInfo(2004)
   end
+
   if subtypeID == LFG_SUBTYPEID_SCENARIO and typeID ~= TYPEID_RANDOM_DUNGEON then
     return nil, nil, true
   end
+
   if difficulty == 7 or difficulty == 17 then
     return nil, nil, true
   end
+
   if difficulty == 220 then
     return nil, nil, true
   end
+
   if typeID == 1 and subtypeID == 5 and difficulty == 14 and maxPlayers == 25 then
     return nil, nil, true
   end
+
   if id == 1966 then
     return nil, nil, true
   end
+
   if id == 1661 then
     return nil, nil, true
   end
+
   if id == 1508 then
     return nil, nil, true
   end
+
   if id == 1428 then
     return nil, nil, true
   end
+
   if id == 852 and expansionLevel == 5 then
     return nil, nil, true
   end
+
   if id == 767 then
     return nil, nil, true
   end
+
   if id == 768 then
     return nil, nil, true
   end
 
   local instance = SI.db.Instances[name]
   local newinst = false
+
   if not instance then
     SI:Debug("UpdateInstance: " .. id .. " " .. (name or "nil") .. " " .. (expansionLevel or "nil") .. " " .. (recLevel or "nil") .. " " .. (maxPlayers or "nil"))
     instance = {}
     newinst = true
   end
+
   SI.db.Instances[name] = instance
   instance.Show = instance.Show or SI:DefaultInstanceShow(expansionLevel)
   instance.Encounters = nil
@@ -1038,29 +1186,36 @@ function SI:UpdateInstance(id)
   instance.LFDID = id
   instance.Holiday = isHoliday or nil
   instance.Expansion = expansionLevel
+
   if not instance.RecLevel or instance.RecLevel < 1 then
     instance.RecLevel = recLevel
   end
+
   if recLevel > 0 and recLevel < instance.RecLevel then
     instance.RecLevel = recLevel
   end
+
   instance.Raid = (maxPlayers > 5 or ((maxPlayers == 0 or maxPlayers == 5) and typeID == 2))
+
   if typeID == TYPEID_RANDOM_DUNGEON then
     instance.Random = true
   end
+
   if subtypeID == LFG_SUBTYPEID_SCENARIO then
     instance.Scenario = true
   end
+
   return name, newinst
 end
 
 function SI:updateSpellTip(spellID)
   SI.db.spelltip = SI.db.spelltip or {}
   SI.db.spelltip[spellID] = SI.db.spelltip[spellID] or {}
-
   local auraInfo = C_UnitAuras.GetPlayerAuraBySpellID(spellID)
+
   if auraInfo and auraInfo.auraInstanceID then
     local data = C_TooltipInfo.GetUnitDebuffByAuraInstanceID('player', auraInfo.auraInstanceID)
+
     if data and data.lines then
       for i, line in ipairs(data.lines) do
         SI.db.spelltip[spellID][i] = line.leftText
@@ -1072,9 +1227,11 @@ end
 function SI:UpdateToonData()
   SI.activeHolidays = SI.activeHolidays or {}
   wipe(SI.activeHolidays)
+
   for i = 1, GetNumRandomDungeons() do
     local id, name = GetLFGRandomDungeonInfo(i)
     local d = SI.db.Instances[name]
+
     if d and d.Holiday then
       SI.activeHolidays[id] = true
       SI.activeHolidays[name] = true
@@ -1082,6 +1239,7 @@ function SI:UpdateToonData()
   end
 
   local nextreset = SI:GetNextDailyResetTime()
+
   for instance, i in pairs(SI.db.Instances) do
     for toon, t in pairs(SI.db.Toons) do
       if i[toon] then
@@ -1089,6 +1247,7 @@ function SI:UpdateToonData()
           if d.Expires and d.Expires < time() then
             d.Locked = false
             d.Expires = 0
+
             if d.ID < 0 then
               i[toon][difficulty] = nil
             end
@@ -1096,6 +1255,7 @@ function SI:UpdateToonData()
         end
       end
     end
+
     if (i.Holiday and SI.activeHolidays[instance]) or (i.Random and not i.Holiday) then
       local id = i.LFDID
       GetLFGDungeonInfo(id)
@@ -1120,6 +1280,7 @@ function SI:UpdateToonData()
       then
         donetoday = false
       end
+
       if nextreset and donetoday and (i.Holiday or (money and money > 0)) then
         i[SI.thisToon] = i[SI.thisToon] or {}
         i[SI.thisToon][1] = i[SI.thisToon][1] or {}
@@ -1130,8 +1291,10 @@ function SI:UpdateToonData()
       end
     end
   end
+
   local t = SI.db.Toons[SI.thisToon]
   local now = time()
+
   if SI.logout or SI.PlayedTime or SI.playedpending then
     if SI.PlayedTime then
       local more = now - SI.PlayedTime
@@ -1143,63 +1306,82 @@ function SI:UpdateToonData()
     SI.playedpending = true
     SI.playedreg = SI.playedreg or {}
     wipe(SI.playedreg)
+
     for i = 1, 10 do
       local c = _G["ChatFrame" .. i]
+
       if c and c:IsEventRegistered("TIME_PLAYED_MSG") then
         c:UnregisterEvent("TIME_PLAYED_MSG")
         SI.playedreg[c] = true
       end
     end
+
     RequestTimePlayed()
   end
+
   t.LFG1 = SI:GetTimeToTime(GetLFGRandomCooldownExpiration()) or t.LFG1
   t.LFG2 = SI:GetTimeToTime(SI:GetPlayerAuraExpirationTime(71041)) or t.LFG2
+
   if t.LFG2 then
     SI:updateSpellTip(71041)
   end
+
   t.pvpdesert = SI:GetTimeToTime(SI:GetPlayerAuraExpirationTime(26013)) or t.pvpdesert
+
   if t.pvpdesert then
     SI:updateSpellTip(26013)
   end
+
   for toon, ti in pairs(SI.db.Toons) do
     if ti.LFG1 and (ti.LFG1 < now) then
       ti.LFG1 = nil
     end
+
     if ti.LFG2 and (ti.LFG2 < now) then
       ti.LFG2 = nil
     end
+
     if ti.pvpdesert and (ti.pvpdesert < now) then
       ti.pvpdesert = nil
     end
+
     ti.Quests = ti.Quests or {}
   end
+
   local IL, ILe, ILPvp = GetAverageItemLevel()
+
   if IL and tonumber(IL) and tonumber(IL) > 0 then
     t.IL, t.ILe = tonumber(IL), tonumber(ILe)
   end
+
   if ILPvp and tonumber(ILPvp) > 0 then
     t.ILPvp = tonumber(ILPvp)
   end
+
   t.Arena2v2rating = tonumber(GetPersonalRatedInfo(1), 10) or t.Arena2v2rating
   t.Arena3v3rating = tonumber(GetPersonalRatedInfo(2), 10) or t.Arena3v3rating
   t.RBGrating = tonumber(GetPersonalRatedInfo(4), 10) or t.RBGrating
-
   t.SpecializationIDs = t.SpecializationIDs or {}
+
   for i = 1, GetNumSpecializations() do
     t.SpecializationIDs[i] = C_SpecializationInfo.GetSpecializationInfo(i) or t.SpecializationIDs[i]
   end
+
   t.SoloShuffleRating = t.SoloShuffleRating or {}
   local currentSpecID = C_SpecializationInfo.GetSpecialization()
+
   if currentSpecID then
     t.SoloShuffleRating[currentSpecID] = GetPersonalRatedInfo(7) or t.SoloShuffleRating[currentSpecID]
   end
 
   t.BGBRating = t.BGBRating or {}
+
   if currentSpecID then
     t.BGBRating[currentSpecID] = GetPersonalRatedInfo(9) or t.BGBRating[currentSpecID]
   end
 
   TradeSkill:ScanItemCDs()
+
   if nextreset and nextreset > time() then
     for toon, ti in pairs(SI.db.Toons) do
       if not ti.DailyResetTime or (ti.DailyResetTime < time()) then
@@ -1208,28 +1390,35 @@ function SI:UpdateToonData()
             ti.Quests[id] = nil
           end
         end
+
         Progress:OnDailyReset(toon)
         ti.DailyResetTime = (ti.DailyResetTime and ti.DailyResetTime + 24 * 3600) or nextreset
       end
     end
+
     Calling:OnDailyReset()
     t.DailyResetTime = nextreset
+
     if not db.DailyResetTime or (db.DailyResetTime < time()) then
       for id, qi in pairs(db.Quests) do
         if qi.isDaily then
           db.Quests[id] = nil
         end
       end
+
       if SI.db.Emissary and SI.db.Emissary.Expansion then
         local expansionLevel, tbl
+
         for expansionLevel, tbl in pairs(SI.db.Emissary.Expansion) do
           while tbl[1] and tbl[1].expiredTime < time() do
             tbl[1] = tbl[2]
             tbl[2] = tbl[3]
             tbl[3] = nil
+
             for toon, ti in pairs(SI.db.Toons) do
               if ti.Emissary then
                 local t = ti.Emissary[expansionLevel]
+
                 if t and t.unlocked then
                   t.days[1] = t.days[2]
                   t.days[2] = t.days[3]
@@ -1244,9 +1433,11 @@ function SI:UpdateToonData()
           end
         end
       end
+
       db.DailyResetTime = nextreset
     end
   end
+
   for toon, ti in pairs(SI.db.Toons) do
     if ti.Skills then
       for spellid, sinfo in pairs(ti.Skills) do
@@ -1256,43 +1447,54 @@ function SI:UpdateToonData()
       end
     end
   end
+
   nextreset = SI:GetNextWeeklyResetTime()
+
   if nextreset and nextreset > time() then
     for toon, ti in pairs(SI.db.Toons) do
       if not ti.WeeklyResetTime or (ti.WeeklyResetTime < time()) then
         ti.currency = ti.currency or {}
+
         for _, idx in ipairs(currency) do
           local ci = ti.currency[idx]
+
           if ci and ci.earnedThisWeek then
             ci.earnedThisWeek = 0
           end
         end
+
         Progress:OnWeeklyReset(toon)
         ti.WeeklyResetTime = (ti.WeeklyResetTime and ti.WeeklyResetTime + 7 * 24 * 3600) or nextreset
       end
     end
+
     t.WeeklyResetTime = nextreset
   end
+
   for toon, ti in pairs(SI.db.Toons) do
     for id, qi in pairs(ti.Quests) do
       if not qi.isDaily and (qi.Expires or 0) < time() then
         ti.Quests[id] = nil
       end
+
       if QuestExceptions[id] == "Regular" then
         ti.Quests[id] = nil
       end
     end
   end
+
   for toon, ti in pairs(SI.db.Toons) do
     if ti.MythicKey and (ti.MythicKey.ResetTime or 0) < time() then
       ti.MythicKey = {}
     end
   end
+
   for toon, ti in pairs(SI.db.Toons) do
     if ti.TimewornMythicKey and (ti.TimewornMythicKey.ResetTime or 0) < time() then
       ti.TimewornMythicKey = {}
     end
   end
+
   for toon, ti in pairs(SI.db.Toons) do
     if ti.MythicKeyBest and (ti.MythicKeyBest.ResetTime or 0) < time() then
       ti.MythicKeyBest.rewardWaiting = ti.MythicKeyBest.lastCompletedIndex and ti.MythicKeyBest.lastCompletedIndex > 0
@@ -1304,30 +1506,37 @@ function SI:UpdateToonData()
       ti.MythicKeyBest.ResetTime = SI:GetNextWeeklyResetTime()
     end
   end
+
   for id, qi in pairs(db.Quests) do
     if not qi.isDaily and (qi.Expires or 0) < time() then
       db.Quests[id] = nil
     end
   end
+
   Calling:PostRefresh()
   Currency:UpdateCurrency()
   local zone = GetRealZoneText()
+
   if zone and #zone > 0 then
     t.Zone = zone
   end
+
   t.Level = UnitLevel("player")
   local lrace, race = UnitRace("player")
   local faction, lfaction = UnitFactionGroup("player")
   t.Faction = faction
   t.oRace = race
+
   if race == "Pandaren" then
     t.Race = lrace .. " (" .. lfaction .. ")"
   else
     t.Race = lrace
   end
+
   if not SI.logout then
     t.isResting = IsResting()
     t.MaxXP = UnitXPMax("player")
+
     if t.Level < SI.maxLevel then
       t.XP = UnitXP("player")
       t.RestXP = GetXPExhaustion()
@@ -1335,6 +1544,7 @@ function SI:UpdateToonData()
       t.XP = nil
       t.RestXP = nil
     end
+
     t.Warmode = C_PvP.IsWarModeDesired()
     t.Covenant = C_Covenants.GetActiveCovenantID()
     t.MythicPlusScore = C_ChallengeMode.GetOverallDungeonScore()
@@ -1345,47 +1555,56 @@ function SI:UpdateToonData()
 end
 
 function SI:QuestIsDarkmoonMonthly()
+
   if QuestIsDaily() then
     return false
   end
 
   local id = GetQuestID()
   local scope = id and QuestExceptions[id]
+
   if scope and scope ~= "Darkmoon" then
     return false
   end
 
   local currencyRewards = C_QuestLog.GetQuestRewardCurrencies(id)
+
   for _, reward in ipairs(currencyRewards) do
     if reward.currencyID == 515 then
       return true
     end
   end
+
   return false
 end
 
 local function SI_GetQuestReward()
   local t = SI and SI.db.Toons[SI.thisToon]
+
   if not t then
     return
   end
+
   local id = GetQuestID() or -1
   local title = GetTitleText() or ""
   local isMonthly = SI:QuestIsDarkmoonMonthly()
   local isWeekly = QuestIsWeekly()
   local isDaily = QuestIsDaily()
   local isAccount = C_QuestLog.IsAccountQuest(id)
-
   local link = GetQuestLink(id)
+
   if id > 1 then
     local t, l = SI:QuestInfo(id)
+
     if not (link and #link > 0) then
       link = l
     end
+
     if not (title and #title > 0) then
       title = t or "<unknown>"
     end
   end
+
   if QuestExceptions[id] then
     local qe = QuestExceptions[id]
     isAccount = qe:find("Account") and true
@@ -1393,8 +1612,10 @@ local function SI_GetQuestReward()
     isWeekly = qe:find("Weekly") and true
     isMonthly = qe:find("Darkmoon") and true
   end
+
   local expires
   local questDB
+
   if isWeekly then
     expires = SI:GetNextWeeklyResetTime()
     questDB = (isAccount and db.QuestDB.AccountWeekly) or db.QuestDB.Weekly
@@ -1404,6 +1625,7 @@ local function SI_GetQuestReward()
   elseif isDaily then
     questDB = (isAccount and db.QuestDB.AccountDaily) or db.QuestDB.Daily
   end
+
   SI:Debug(
     "Quest Complete: "
       .. (link or title)
@@ -1417,9 +1639,11 @@ local function SI_GetQuestReward()
       .. "  "
       .. (expires and date("%c", expires) or "")
   )
+
   if not isMonthly and not isWeekly and not isDaily then
     return
   end
+
   local mapid = SI:GetCurrentMapAreaID()
   questDB[id] = mapid
   local qinfo = {
@@ -1430,79 +1654,102 @@ local function SI_GetQuestReward()
     ["Zone"] = mapid and C_Map.GetMapInfo(mapid),
   }
   local scope = t
+
   if isAccount then
     scope = db
+
     if t.Quests then
       t.Quests[id] = nil
     end
   end
+
   scope.Quests = scope.Quests or {}
   scope.Quests[id] = qinfo
   local dc, wc = SI:QuestCount(SI.thisToon)
   local adc, awc = SI:QuestCount(nil)
   SI:Debug("DailyCount: " .. dc .. "  WeeklyCount: " .. wc .. " AccountDailyCount: " .. adc .. "  AccountWeeklyCount: " .. awc)
 end
+
 hooksecurefunc("GetQuestReward", SI_GetQuestReward)
 
 local function coloredText(fontstring)
+
   if not fontstring then
     return nil
   end
+
   local text = fontstring:GetText()
+
   if not text then
     return nil
   end
+
   local textR, textG, textB, textAlpha = fontstring:GetTextColor()
+
   return string.format("|c%02x%02x%02x%02x" .. text .. "|r", textAlpha * 255, textR * 255, textG * 255, textB * 255)
 end
 
 local hoverTooltip = {}
 SI.hoverTooltip = hoverTooltip
-
 hoverTooltip.ShowToonTooltip = function(cell, arg, ...)
   local toon = arg
+
   if not toon then
     return
   end
+
   local t = SI.db.Toons[toon]
+
   if not t then
     return
   end
+
   local indicatortip = Tooltip:AcquireIndicatorTip(2, "LEFT", "RIGHT")
   local ftex = ""
+
   if t.Faction == "Alliance" then
     ftex = "\124TInterface\\TargetingFrame\\UI-PVP-Alliance:0:0:0:0:100:100:0:50:0:55\124t "
   elseif t.Faction == "Horde" then
     ftex = "\124TInterface\\TargetingFrame\\UI-PVP-Horde:0:0:0:0:100:100:10:70:0:55\124t"
   end
+
   indicatortip:SetCell(indicatortip:AddHeader(), 1, ftex .. ClassColorise(t.Class, toon))
   indicatortip:SetCell(1, 2, ClassColorise(t.Class, LEVEL .. " " .. t.Level .. " " .. (t.LClass or "")))
+
   if t.Level < SI.maxLevel and t.XP then
     local restXP = (t.RestXP or 0) + (t.MaxXP / 20) * ((time() - t.LastSeen) / (3600 * (t.isResting and 8 or 32)))
     local percent = min(floor(restXP / t.MaxXP * 100), 150) * (t.oRace == "Pandaren" and 2 or 1)
     indicatortip:AddLine(COMBAT_XP_GAIN, format("%.0f%% + %.0f%%", t.XP / t.MaxXP * 100, percent))
   end
+
   indicatortip:AddLine(STAT_AVERAGE_ITEM_LEVEL, ("%d "):format(t.IL or 0) .. STAT_AVERAGE_ITEM_LEVEL_EQUIPPED:format(t.ILe or 0))
   indicatortip:AddLine(LFG_LIST_ITEM_LEVEL_INSTR_PVP_SHORT, ("%d"):format(t.ILPvp or 0))
+
   if t.Covenant and t.Covenant > 0 then
     local data = C_Covenants.GetCovenantData(t.Covenant)
     local name = data and data.name
+
     if name then
       indicatortip:AddLine(L["Covenant"], name)
     end
   end
+
   if t.MythicPlusScore and t.MythicPlusScore > 0 then
     indicatortip:AddLine(DUNGEON_SCORE, t.MythicPlusScore)
   end
+
   if t.Arena2v2rating and t.Arena2v2rating > 0 then
     indicatortip:AddLine(ARENA_2V2 .. ARENA_RATING, t.Arena2v2rating)
   end
+
   if t.Arena3v3rating and t.Arena3v3rating > 0 then
     indicatortip:AddLine(ARENA_3V3 .. ARENA_RATING, t.Arena3v3rating)
   end
+
   if t.RBGrating and t.RBGrating > 0 then
     indicatortip:AddLine(BG_RATING_ABBR, t.RBGrating)
   end
+
   if t.SoloShuffleRating and t.SpecializationIDs then
     for i, specID in ipairs(t.SpecializationIDs) do
       if t.SoloShuffleRating[i] and t.SoloShuffleRating[i] > 0 then
@@ -1511,6 +1758,7 @@ hoverTooltip.ShowToonTooltip = function(cell, arg, ...)
       end
     end
   end
+
   if t.BGBRating and t.SpecializationIDs then
     for i, specID in ipairs(t.SpecializationIDs) do
       if t.BGBRating[i] and t.BGBRating[i] > 0 then
@@ -1519,23 +1767,29 @@ hoverTooltip.ShowToonTooltip = function(cell, arg, ...)
       end
     end
   end
+
   if t.Money then
     indicatortip:AddLine(MONEY, SI:formatNumber(t.Money, true))
   end
+
   if t.Warmode and t.Warmode == true then
     indicatortip:AddLine(PVP_LABEL_WAR_MODE, PVP_WAR_MODE_ENABLED)
   end
+
   if t.Zone then
     indicatortip:AddLine(ZONE, t.Zone)
   end
+
   if t.LastSeen then
     local when = date("%c", t.LastSeen)
     indicatortip:AddLine(L["Last updated"], when)
   end
+
   if SI.db.Tooltip.TrackPlayed and t.PlayedTotal and t.PlayedLevel then
     indicatortip:AddLine((TIME_PLAYED_TOTAL):format(""), SecondsToTime(t.PlayedTotal))
     indicatortip:AddLine((TIME_PLAYED_LEVEL):format(""), SecondsToTime(t.PlayedLevel))
   end
+
   indicatortip:Show()
 end
 
@@ -1545,24 +1799,32 @@ hoverTooltip.ShowQuestTooltip = function(cell, arg, ...)
   local t = db
   local scopestr = L["Account"]
   local reset
+
   if toon then
     t = SI.db.Toons[toon]
+
     if not t then
       return
     end
+
     scopestr = ClassColorise(t.Class, toon)
     reset = (isDaily and t.DailyResetTime) or (not isDaily and t.WeeklyResetTime)
   end
+
   local indicatortip = Tooltip:AcquireIndicatorTip(2, "LEFT", "RIGHT")
   indicatortip:AddHeader(scopestr, qstr)
+
   if not reset then
     reset = (isDaily and SI:GetNextDailyResetTime()) or (not isDaily and SI:GetNextWeeklyResetTime())
   end
+
   if reset then
     indicatortip:AddLine(YELLOWFONT .. L["Time Left"] .. ":" .. FONTEND, SecondsToTime(reset - time()))
   end
+
   local ql = {}
   local zonename, id
+
   for id, qi in pairs(t.Quests) do
     if (not isDaily) == not qi.isDaily then
       if not SI:QuestIgnored(id) then
@@ -1571,13 +1833,16 @@ hoverTooltip.ShowQuestTooltip = function(cell, arg, ...)
       end
     end
   end
+
   table.sort(ql)
+
   for _, e in ipairs(ql) do
     zonename, id = e:match("(.*) # (%d+)")
     id = tonumber(id)
     local qi = t.Quests[id]
     local line = indicatortip:AddLine()
     local link = qi.Link
+
     if not link then
       if qi.Title and qi.Title:find("(" .. LOOT .. ")") then
         link = qi.Title
@@ -1585,12 +1850,15 @@ hoverTooltip.ShowQuestTooltip = function(cell, arg, ...)
         link = "\124cffffff00[" .. (qi.Title or "???") .. "]\124r"
       end
     end
+
     if id == 31752 or id == 34774 or id == 40753 or id == 56042 then
       zonename = ""
     end
+
     indicatortip:SetCell(line, 1, zonename, "LEFT")
     indicatortip:SetCell(line, 2, link, "RIGHT")
   end
+
   indicatortip:Show()
 end
 
@@ -1598,20 +1866,24 @@ hoverTooltip.ShowSkillTooltip = function(cell, arg, ...)
   local toon, cnt = unpack(arg)
   local cstr = cnt .. " " .. L["Trade Skill Cooldowns"]
   local t = SI.db.Toons[toon]
+
   if not t then
     return
   end
+
   local indicatortip = Tooltip:AcquireIndicatorTip(3, "LEFT", "RIGHT", "RIGHT")
   local tname = ClassColorise(t.Class, toon)
   indicatortip:AddHeader()
   indicatortip:SetCell(1, 1, tname, "LEFT")
   indicatortip:SetCell(1, 2, cstr, "RIGHT", 2)
-
   local tmp = {}
+
   for _, sinfo in pairs(t.Skills) do
     table.insert(tmp, sinfo)
   end
+
   table.sort(tmp, function(s1, s2)
+
     if s1.Expires ~= s2.Expires then
       return (s1.Expires or 0) < (s2.Expires or 0)
     else
@@ -1626,6 +1898,7 @@ hoverTooltip.ShowSkillTooltip = function(cell, arg, ...)
     indicatortip:SetCell(line, 1, title, "LEFT", 2)
     indicatortip:SetCell(line, 3, tstr, "RIGHT")
   end
+
   indicatortip:Show()
 end
 
@@ -1634,53 +1907,67 @@ hoverTooltip.ShowEmissarySummary = function(cell, arg, ...)
   local day
   local first = true
   local indicatortip = Tooltip:AcquireIndicatorTip(2, "LEFT", "RIGHT")
+
   for _, day in pairs(days) do
     if first == false then
       indicatortip:AddSeparator(6, 0, 0, 0, 0)
     end
+
     first = false
     indicatortip:AddHeader(L["Emissary quests"], "+" .. (day - 1) .. " " .. L["Day"])
     local tbl = {}
     local toon, t
+
     for toon, t in pairs(SI.db.Toons) do
       local info = (t.Emissary and t.Emissary[expansionLevel] and t.Emissary[expansionLevel].days and t.Emissary[expansionLevel].days[day])
+
       if info then
         tbl[t.Faction] = true
       end
     end
+
     if (not tbl.Alliance and not tbl.Horde) or not SI.db.Emissary.Expansion[expansionLevel][day] then
       indicatortip:AddLine(L["Emissary Missing"], "")
     else
       local globalInfo = SI.db.Emissary.Expansion[expansionLevel][day]
       local merge = (globalInfo.questID.Alliance == globalInfo.questID.Horde) and true or false
       local header = false
+
       for fac, _ in pairs(tbl) do
         if merge == false then
           header = false
         end
+
         for toon, t in pairs(SI.db.Toons) do
           if t.Faction == fac then
             local info = (t.Emissary and t.Emissary[expansionLevel] and t.Emissary[expansionLevel].days and t.Emissary[expansionLevel].days[day])
+
             if info then
               if header == false then
                 local name = SI.db.Emissary.Cache[globalInfo.questID[fac]]
+
                 if not name then
                   name = L["Emissary Missing"]
                 end
+
                 indicatortip:AddLine(name)
                 header = true
               end
+
               local text
+
               if info.isComplete == true then
                 text = SI.questCheckMark
               elseif info.isFinish == true then
                 text = SI.questTurnin
               else
                 text = info.questDone
+
                 if globalInfo.questNeed then
                   text = text .. "/" .. globalInfo.questNeed
                 end
               end
+
               indicatortip:AddLine(ClassColorise(t.Class, toon), text)
             end
           end
@@ -1688,34 +1975,42 @@ hoverTooltip.ShowEmissarySummary = function(cell, arg, ...)
       end
     end
   end
+
   indicatortip:Show()
 end
 
 hoverTooltip.ShowEmissaryTooltip = function(cell, arg, ...)
   local expansionLevel, day, toon = unpack(arg)
   local info = db.Toons[toon].Emissary[expansionLevel].days[day]
+
   if not info then
     return
   end
+
   local indicatortip = Tooltip:AcquireIndicatorTip(2, "LEFT", "RIGHT")
   local globalInfo = SI.db.Emissary.Expansion[expansionLevel][day] or {}
   local text
+
   if info.isComplete == true then
     text = SI.questCheckMark
   elseif info.isFinish == true then
     text = SI.questTurnin
   else
     text = info.questDone
+
     if globalInfo.questNeed then
       text = text .. "/" .. globalInfo.questNeed
     end
   end
+
   indicatortip:AddLine(ClassColorise(db.Toons[toon].Class, toon), text)
   text = (globalInfo.questID and db.Emissary.Cache[globalInfo.questID[db.Toons[toon].Faction]]) or L["Emissary Missing"]
   indicatortip:AddLine()
   indicatortip:SetCell(2, 1, text, "LEFT", 2)
+
   if info.questReward then
     text = ""
+
     if info.questReward.itemName then
       text = "|c" .. select(4, C_Item.GetItemQualityColor(info.questReward.quality)) .. "[" .. info.questReward.itemName .. "(" .. info.questReward.itemLvl .. ")]" .. FONTEND
     elseif info.questReward.money then
@@ -1725,20 +2020,25 @@ hoverTooltip.ShowEmissaryTooltip = function(cell, arg, ...)
       local iconID = Currency.OverrideTexture[info.questReward.currencyID] or data.iconFileID
       text = "\124T" .. iconID .. ":0\124t " .. info.questReward.quantity
     end
+
     indicatortip:AddLine()
     indicatortip:SetCell(3, 1, text, "RIGHT", 2)
   end
+
   indicatortip:Show()
 end
 
 hoverTooltip.ShowCallingTooltip = function(cell, arg, ...)
   local day, toon = unpack(arg)
   local info = db.Toons[toon].Calling[day]
+
   if not info then
     return
   end
+
   local indicatortip = Tooltip:AcquireIndicatorTip(2, "LEFT", "RIGHT")
   local text
+
   if info.isCompleted == true then
     text = SI.questCheckMark
   elseif not info.isOnQuest then
@@ -1752,9 +2052,11 @@ hoverTooltip.ShowCallingTooltip = function(cell, arg, ...)
       text = info.questDone .. "/" .. info.questNeed
     end
   end
+
   indicatortip:AddLine(ClassColorise(db.Toons[toon].Class, toon), text)
   indicatortip:AddLine()
   text = info.title
+
   if not text then
     for _, t in pairs(SI.db.Toons) do
       if t.Calling and t.Calling[day] and t.Calling[day].title then
@@ -1763,40 +2065,50 @@ hoverTooltip.ShowCallingTooltip = function(cell, arg, ...)
       end
     end
   end
+
   indicatortip:SetCell(2, 1, text or L["Calling Missing"], "LEFT", 2)
+
   if info.questReward and info.questReward.itemName then
     text = "|c" .. select(4, C_Item.GetItemQualityColor(info.questReward.quality)) .. "[" .. info.questReward.itemName .. "]" .. FONTEND
     indicatortip:AddLine()
     indicatortip:SetCell(3, 1, text, "RIGHT", 2)
   end
+
   indicatortip:Show()
 end
 
 hoverTooltip.ShowParagonTooltip = function(cell, arg, ...)
   local toon = arg
   local t = SI.db.Toons[toon]
+
   if not t or not t.Paragon then
     return
   end
+
   local indicatortip = Tooltip:AcquireIndicatorTip(2, "LEFT", "RIGHT")
   indicatortip:AddHeader(ClassColorise(t.Class, toon), #t.Paragon)
+
   for k, v in pairs(t.Paragon) do
     local data = C_Reputation.GetFactionDataByID(v)
     indicatortip:AddLine()
     indicatortip:SetCell(k + 1, 1, data.name, "RIGHT", 2)
   end
+
   indicatortip:Show()
 end
 
 hoverTooltip.ShowMythicPlusTooltip = function(cell, arg, ...)
   local toon, keydesc = unpack(arg)
   local t = SI.db.Toons[toon]
+
   if not t or not t.MythicKeyBest then
     return
   end
+
   local indicatortip = Tooltip:AcquireIndicatorTip(2, "LEFT", "RIGHT")
   local text = keydesc or ""
   indicatortip:AddHeader(ClassColorise(t.Class, toon), text)
+
   if t.MythicKeyBest.runHistory and #t.MythicKeyBest.runHistory > 0 then
     local maxThreshold = t.MythicKeyBest.threshold and t.MythicKeyBest.threshold[#t.MythicKeyBest.threshold]
     local displayNumber = min(#t.MythicKeyBest.runHistory, maxThreshold or 8)
@@ -1804,86 +2116,105 @@ hoverTooltip.ShowMythicPlusTooltip = function(cell, arg, ...)
     indicatortip:SetCell(2, 1, format(WEEKLY_REWARDS_MYTHIC_TOP_RUNS, displayNumber), "LEFT", 2)
     indicatortip:AddLine()
     indicatortip:SetCell(3, 1, format(TOTAL_STACKS, #t.MythicKeyBest.runHistory), "LEFT", 2)
+
     for i = 1, displayNumber do
       local runInfo = t.MythicKeyBest.runHistory[i]
+
       if runInfo.level and runInfo.name and runInfo.rewardLevel then
         indicatortip:AddLine()
         text = string.format("(%3$d) %1$s - %2$s", runInfo.level, runInfo.name, runInfo.rewardLevel)
+
         if t.MythicKeyBest.threshold and tContains(t.MythicKeyBest.threshold, i) then
           text = GREENFONT .. text .. FONTEND
         end
+
         indicatortip:SetCell(2 + i, 1, text, "LEFT", 2)
       end
     end
   end
+
   indicatortip:Show()
 end
 
 hoverTooltip.ShowBonusTooltip = function(cell, arg, ...)
   local toon = arg
   local parent
+
   if type(toon) == "table" then
     toon, parent = unpack(toon)
   end
+
   local t = SI.db.Toons[toon]
+
   if not t or not t.BonusRoll then
     return
   end
+
   local indicatortip = Tooltip:AcquireIndicatorTip(4, "LEFT", "LEFT", "LEFT", "LEFT")
+
   if parent then
     indicatortip:SetAutoHideDelay(0.1, parent)
     indicatortip:SmartAnchorTo(parent)
   end
+
   local tname = ClassColorise(t.Class, toon)
   indicatortip:AddHeader()
   indicatortip:SetCell(1, 1, tname, "LEFT", 2)
   indicatortip:SetCell(1, 3, L["Recent Bonus Rolls"], "RIGHT", 2)
-
   local line = indicatortip:AddLine()
+
   for i, roll in ipairs(t.BonusRoll) do
     if i > 10 then
       break
     end
+
     local line = indicatortip:AddLine()
     local icon = roll.costCurrencyID and (Currency.OverrideTexture[roll.costCurrencyID] or C_CurrencyInfo.GetCurrencyInfo(roll.costCurrencyID).iconFileID)
+
     if icon then
       indicatortip:SetCell(line, 1, " \124T" .. icon .. ":0\124t ")
     end
+
     if roll.name then
       indicatortip:SetCell(line, 2, roll.name)
     end
+
     if roll.item then
       indicatortip:SetCell(line, 3, roll.item)
     elseif roll.currencyID then
       local data = C_CurrencyInfo.GetCurrencyInfo(roll.currencyID)
       local currencyIcon = Currency.OverrideTexture[roll.currencyID] or data.iconFileID
       local str = "\124T" .. currencyIcon .. ":0\124t "
+
       if roll.money then
         str = str .. roll.money
       else
         str = str .. data.name
       end
+
       indicatortip:SetCell(line, 3, str)
     elseif roll.money then
       indicatortip:SetCell(line, 3, GetMoneyString(roll.money))
     end
+
     if roll.time then
       indicatortip:SetCell(line, 4, date("%b %d %H:%M", roll.time))
     end
   end
+
   indicatortip:Show()
 end
 
 hoverTooltip.ShowAccountSummary = function(cell, arg, ...)
   local indicatortip = Tooltip:AcquireIndicatorTip(2, "LEFT", "RIGHT")
   indicatortip:SetCell(indicatortip:AddHeader(), 1, GOLDFONT .. L["Account Summary"] .. FONTEND, "LEFT", 2)
-
   local tmoney = 0
   local ttime = 0
   local ttoons = 0
   local tmaxtoons = 0
   local warbandMoney = C_Bank.FetchDepositedMoney(Enum.BankType.Account)
   local r = {}
+
   for toon, t in pairs(SI.db.Toons) do
     local realm = toon:match(" %- (.+)$")
     local money = t.Money or 0
@@ -1894,23 +2225,30 @@ hoverTooltip.ShowAccountSummary = function(cell, arg, ...)
     r[realm] = ri
     ttime = ttime + (t.PlayedTotal or 0)
     ttoons = ttoons + 1
+
     if t.Level == SI.maxLevel then
       tmaxtoons = tmaxtoons + 1
     end
   end
+
   indicatortip:AddLine(L["Characters"], ttoons)
   indicatortip:AddLine(string.format(L["Level %d Characters"], SI.maxLevel), tmaxtoons)
+
   if SI.db.Tooltip.TrackPlayed then
     indicatortip:AddLine((TIME_PLAYED_TOTAL):format(""), SecondsToTime(ttime))
   end
+
   indicatortip:AddLine(TOTAL .. " " .. MONEY, SI:formatNumber(tmoney, true))
   local rmoney = {}
+
   for _, ri in pairs(r) do
     table.insert(rmoney, ri)
   end
+
   table.sort(rmoney, function(a, b)
     return a.money > b.money
   end)
+
   for _, ri in ipairs(rmoney) do
     if ri.money > 10000 * 10000 then
       indicatortip:AddLine(ri.realm .. " " .. MONEY, SI:formatNumber(ri.money, true))
@@ -1923,18 +2261,23 @@ hoverTooltip.ShowAccountSummary = function(cell, arg, ...)
   SI:HistoryUpdate()
   local tmp = {}
   local cnt = 0
+
   for _, ii in pairs(db.History) do
     table.insert(tmp, ii)
   end
+
   cnt = #tmp
   table.sort(tmp, function(i1, i2)
     return i1.last < i2.last
   end)
+
   indicatortip:SetCell(indicatortip:AddHeader(), 1, GOLDFONT .. cnt .. " " .. L["Recent Instances"] .. ": " .. FONTEND, "LEFT", 2)
+
   for _, ii in ipairs(tmp) do
     local tstr = REDFONT .. SecondsToTime(ii.last + SI.histReapTime - time(), false, false, 1) .. FONTEND
     indicatortip:AddLine(tstr, ii.desc)
   end
+
   indicatortip:AddLine("")
   indicatortip:SetCell(
     indicatortip:AddLine(),
@@ -1957,9 +2300,11 @@ hoverTooltip.ShowWorldBossTooltip = function(cell, arg, ...)
   local worldbosses = arg[1]
   local toon = arg[2]
   local saved = arg[3]
+
   if not worldbosses or not toon then
     return
   end
+
   local indicatortip = Tooltip:AcquireIndicatorTip(2, "LEFT", "RIGHT")
   local line = indicatortip:AddHeader()
   local toonstr = (db.Tooltip.ShowServer and toon) or strsplit(" ", toon)
@@ -1968,12 +2313,15 @@ hoverTooltip.ShowWorldBossTooltip = function(cell, arg, ...)
   indicatortip:SetCell(line, 1, ClassColorise(SI.db.Toons[toon].Class, toonstr), indicatortip:GetHeaderFont(), "LEFT")
   indicatortip:SetCell(line, 2, GOLDFONT .. L["World Bosses"] .. FONTEND, indicatortip:GetHeaderFont(), "RIGHT")
   indicatortip:AddLine(YELLOWFONT .. L["Time Left"] .. ":" .. FONTEND, SecondsToTime(reset - time()))
+
   for _, instance in ipairs(worldbosses) do
     local thisinstance = SI.db.Instances[instance]
+
     if thisinstance then
       local info = thisinstance[toon] and thisinstance[toon][2]
       local n = indicatortip:AddLine()
       indicatortip:SetCell(n, 1, instance, "LEFT")
+
       if info and info[1] then
         indicatortip:SetCell(n, 2, REDFONT .. ALREADY_LOOTED .. FONTEND, "RIGHT")
       else
@@ -1981,6 +2329,7 @@ hoverTooltip.ShowWorldBossTooltip = function(cell, arg, ...)
       end
     end
   end
+
   indicatortip:Show()
 end
 
@@ -1988,16 +2337,20 @@ hoverTooltip.ShowIndicatorTooltip = function(cell, arg, ...)
   local instance = arg[1]
   local toon = arg[2]
   local diff = arg[3]
+
   if not instance or not toon or not diff then
     return
   end
+
   local indicatortip = Tooltip:AcquireIndicatorTip(3, "LEFT", "LEFT", "RIGHT")
   local thisinstance = SI.db.Instances[instance]
   local worldboss = thisinstance and thisinstance.WorldBoss
   local info = thisinstance[toon][diff]
+
   if not info then
     return
   end
+
   local id = info.ID or 0
   local nameline = indicatortip:AddHeader()
   indicatortip:SetCell(nameline, 1, DifficultyString(instance, diff, toon), indicatortip:GetHeaderFont(), "LEFT", 1)
@@ -2007,14 +2360,17 @@ hoverTooltip.ShowIndicatorTooltip = function(cell, arg, ...)
   indicatortip:SetCell(toonline, 1, ClassColorise(SI.db.Toons[toon].Class, toonstr), indicatortip:GetHeaderFont(), "LEFT", 1)
   indicatortip:SetCell(toonline, 2, SI:idtext(thisinstance, diff, info), "RIGHT", 2)
   local EMPH = " !!! "
+
   if info.Extended then
     indicatortip:SetCell(indicatortip:AddLine(), 1, WHITEFONT .. EMPH .. L["Extended Lockout - Not yet saved"] .. EMPH .. FONTEND, "CENTER", 3)
   elseif info.Locked == false and id > 0 then
     indicatortip:SetCell(indicatortip:AddLine(), 1, WHITEFONT .. EMPH .. L["Expired Lockout - Can be extended"] .. EMPH .. FONTEND, "CENTER", 3)
   end
+
   if info.Expires > 0 then
     indicatortip:AddLine(YELLOWFONT .. L["Time Left"] .. ":" .. FONTEND, nil, SecondsToTime(thisinstance[toon][diff].Expires - time()))
   end
+
   if
     id > 0 and (
       (thisinstance.Raid and (diff == 5 or diff == 6 or diff == 16))
@@ -2025,39 +2381,51 @@ hoverTooltip.ShowIndicatorTooltip = function(cell, arg, ...)
     indicatortip:SetCell(n, 1, YELLOWFONT .. ID .. ":" .. FONTEND, "LEFT", 1)
     indicatortip:SetCell(n, 2, id, "RIGHT", 2)
   end
+
   if info.Link then
     local link = info.Link
+
     if thisinstance.LFDID == 1944 then
       local locFaction = UnitFactionGroup("player")
+
       if db.Toons[toon].Faction ~= locFaction then
         local bits = tonumber(link:match(":(%d+)\124h"))
+
         if db.Toons[toon].Faction == "Alliance" then
           bits = bit.band(bits, 0x3134D)
+
           if bit.band(bits, 0x1) > 0 then
             bits = bit.bor(bits, 0x2)
           end
+
           if bit.band(bits, 0x4) > 0 then
             bits = bit.bor(bits, 0x10)
           end
         else
           bits = bit.band(bits, 0x3135A)
+
           if bit.band(bits, 0x2) > 0 then
             bits = bit.bor(bits, 0x1)
           end
+
           if bit.band(bits, 0x10) > 0 then
             bits = bit.bor(bits, 0x4)
           end
         end
+
         link = "\124cffff8000\124Hinstancelock:Player-0000-00000000:2070:" .. diff .. ":" .. bits .. "\124h[Battle of Dazar'alor]\124h\124r"
       end
     end
+
     SI.ScanTooltip:SetOwner(UIParent, "ANCHOR_NONE")
     SI.ScanTooltip:SetHyperlink(link)
     SI.ScanTooltip:Show()
     local name = SI.ScanTooltip:GetName()
     local gotbossinfo
+
     for i = 2, SI.ScanTooltip:NumLines() do
       local left, right = _G[name .. "TextLeft" .. i], _G[name .. "TextRight" .. i]
+
       if right and right:GetText() then
         local n = indicatortip:AddLine()
         indicatortip:SetCell(n, 1, coloredText(left), "LEFT", 2)
@@ -2067,17 +2435,21 @@ hoverTooltip.ShowIndicatorTooltip = function(cell, arg, ...)
         indicatortip:SetCell(indicatortip:AddLine(), 1, coloredText(left), "CENTER", 3)
       end
     end
+
     if not gotbossinfo then
       local exc = SI:instanceException(thisinstance.LFDID)
       local bits = tonumber(link:match(":(%d+)\124h"))
+
       if exc and bits then
         for i = 1, exc.total do
           local n = indicatortip:AddLine()
           indicatortip:SetCell(n, 1, exc[i], "LEFT", 2)
           local text = "\124cff00ff00" .. BOSS_ALIVE .. "\124r"
+
           if bit.band(bits, 1) > 0 then
             text = "\124cffff1f1f" .. BOSS_DEAD .. "\124r"
           end
+
           indicatortip:SetCell(n, 3, text, "RIGHT", 1)
           bits = bit.rshift(bits, 1)
         end
@@ -2092,18 +2464,23 @@ hoverTooltip.ShowIndicatorTooltip = function(cell, arg, ...)
       end
     end
   end
+
   if id < 0 then
     local killed, total, base = SI:instanceBosses(instance, toon, diff)
+
     for i = base, base + total - 1 do
       local bossid = i
       local bossname
+
       if worldboss then
         bossname = SI.WorldBosses[worldboss].name or "UNKNOWN"
       else
         bossname = GetLFGDungeonEncounterInfo(thisinstance.LFDID, bossid)
       end
+
       local n = indicatortip:AddLine()
       indicatortip:SetCell(n, 1, bossname, "LEFT", 2)
+
       if info[bossid] then
         indicatortip:SetCell(n, 3, REDFONT .. ALREADY_LOOTED .. FONTEND, "RIGHT", 1)
       else
@@ -2111,18 +2488,23 @@ hoverTooltip.ShowIndicatorTooltip = function(cell, arg, ...)
       end
     end
   end
+
   indicatortip:Show()
 end
 
 hoverTooltip.ShowSpellIDTooltip = function(cell, arg, ...)
   local toon, spellid, timestr = unpack(arg)
+
   if not toon or not spellid or not timestr then
     return
   end
+
   local indicatortip = Tooltip:AcquireIndicatorTip(2, "LEFT", "RIGHT")
   indicatortip:AddHeader(ClassColorise(SI.db.Toons[toon].Class, strsplit(" ", toon)), timestr)
+
   if spellid > 0 then
     local tip = SI.db.spelltip and SI.db.spelltip[spellid]
+
     for i = 1, #tip do
       indicatortip:AddLine("")
       indicatortip:SetCell(indicatortip:GetLineCount(), 1, tip[i], nil, "LEFT", 2, nil, nil, nil, 250)
@@ -2133,35 +2515,40 @@ hoverTooltip.ShowSpellIDTooltip = function(cell, arg, ...)
     indicatortip:AddLine("")
     indicatortip:SetCell(indicatortip:GetLineCount(), 1, queuestr, nil, "LEFT", 2, nil, nil, nil, 250)
   end
+
   indicatortip:Show()
 end
 
 hoverTooltip.ShowCurrencyTooltip = function(cell, arg, ...)
   local toon, idx, ci = unpack(arg)
+
   if not toon or not idx or not ci then
     return
   end
+
   local info = C_CurrencyInfo.GetBasicCurrencyInfo(idx)
   local tex = " \124T" .. info.icon .. ":0\124t"
   local indicatortip = Tooltip:AcquireIndicatorTip(2, "LEFT", "RIGHT")
   indicatortip:AddHeader(ClassColorise(SI.db.Toons[toon].Class, strsplit(" ", toon)), CurrencyColor(ci.amount or 0, ci.totalMax) .. tex)
-
   indicatortip:AddLine("")
   indicatortip:SetCell(indicatortip:GetLineCount(), 1, GOLDFONT .. info.description .. FONTEND, nil, "LEFT", 2, nil, nil, nil, 220)
-
   local spacer = nil
+
   if ci.weeklyMax and ci.weeklyMax > 0 then
     if not spacer then
       indicatortip:AddLine(" ")
       spacer = true
     end
+
     indicatortip:AddLine(format(CURRENCY_WEEKLY_CAP, "", CurrencyColor(ci.earnedThisWeek or 0, ci.weeklyMax), SI:formatNumber(ci.weeklyMax)))
   end
+
   if ci.totalEarned and ci.totalEarned > 0 and ci.totalMax and ci.totalMax > 0 then
     if not spacer then
       indicatortip:AddLine(" ")
       spacer = true
     end
+
     indicatortip:AddLine(format(CURRENCY_TOTAL, "", CurrencyColor(ci.amount or 0, ci.totalMax)))
     indicatortip:AddLine(format(CURRENCY_SEASON_TOTAL_MAXIMUM, "", CurrencyColor(ci.totalEarned or 0, ci.totalMax), SI:formatNumber(ci.totalMax)))
   elseif ci.totalMax and ci.totalMax > 0 then
@@ -2169,13 +2556,16 @@ hoverTooltip.ShowCurrencyTooltip = function(cell, arg, ...)
       indicatortip:AddLine(" ")
       spacer = true
     end
+
     indicatortip:AddLine(format(CURRENCY_TOTAL_CAP, "", CurrencyColor(ci.amount or 0, ci.totalMax), SI:formatNumber(ci.totalMax)))
   end
+
   if ci.covenant then
     if not spacer then
       indicatortip:AddLine(" ")
       spacer = true
     end
+
     for covenantID = 1, 4 do
       if ci.covenant[covenantID] then
         local data = C_Covenants.GetCovenantData(covenantID)
@@ -2184,12 +2574,15 @@ hoverTooltip.ShowCurrencyTooltip = function(cell, arg, ...)
       end
     end
   end
+
   if SI.specialCurrency[idx] and SI.specialCurrency[idx].relatedItem then
     if not spacer then
       indicatortip:AddLine(" ")
       spacer = true
     end
+
     local itemName = C_Item.GetItemNameByID(SI.specialCurrency[idx].relatedItem.id) or ""
+
     if SI.specialCurrency[idx].relatedItem.holdingMax then
       local holdingMax = SI.specialCurrency[idx].relatedItem.holdingMax
       indicatortip:AddLine(itemName .. ": " .. CurrencyColor(ci.relatedItemCount or 0, holdingMax) .. "/" .. holdingMax)
@@ -2197,34 +2590,42 @@ hoverTooltip.ShowCurrencyTooltip = function(cell, arg, ...)
       indicatortip:AddLine(itemName .. ": " .. (ci.relatedItemCount or 0))
     end
   end
+
   indicatortip:Show()
 end
 
 hoverTooltip.ShowCurrencySummary = function(cell, arg, ...)
   local idx = arg
+
   if not idx then
     return
   end
+
   local data = C_CurrencyInfo.GetCurrencyInfo(idx)
   local name = Currency.OverrideName[idx] or data.name
   local tex = Currency.OverrideTexture[idx] or data.iconFileID
   tex = " \124T" .. tex .. ":0\124t"
   local itemFlag, itemIcon
+
   if SI.specialCurrency[idx] and SI.specialCurrency[idx].relatedItem then
     itemFlag = true
     itemIcon = C_Item.GetItemIconByID(SI.specialCurrency[idx].relatedItem.id)
     itemIcon = itemIcon and (" \124T" .. itemIcon .. ":0\124t") or ""
   end
+
   local indicatortip = Tooltip:AcquireIndicatorTip(2, "LEFT", "RIGHT")
   indicatortip:AddHeader(name, "")
   local total = 0
   local tmax
   local temp = {}
+
   for toon, t in pairs(SI.db.Toons) do
     local ci = t.currency and t.currency[idx]
+
     if ci and ci.amount then
       tmax = tmax or ci.totalMax
       local str2 = CurrencyColor(ci.amount or 0, tmax) .. tex
+
       if itemFlag then
         if SI.specialCurrency[idx].relatedItem.holdingMax then
           str2 = str2 .. " + " .. CurrencyColor(ci.relatedItemCount or 0, SI.specialCurrency[idx].relatedItem.holdingMax) .. itemIcon
@@ -2232,6 +2633,7 @@ hoverTooltip.ShowCurrencySummary = function(cell, arg, ...)
           str2 = str2 .. " + " .. (ci.relatedItemCount or 0) .. itemIcon
         end
       end
+
       tinsert(temp, {
         toon = toon,
         amount = ci.amount,
@@ -2242,23 +2644,29 @@ hoverTooltip.ShowCurrencySummary = function(cell, arg, ...)
       total = total + ci.amount
     end
   end
+
   indicatortip:SetCell(1, 2, CurrencyColor(total, 0) .. tex)
   SI.currency_sort = SI.currency_sort
     or function(a, b)
+
       if a.amount ~= b.amount then
         return a.amount > b.amount
       elseif a.itemCount ~= b.itemCount then
         return a.itemCount > b.itemCount
       end
+
       local an, as = a.toon:match("^(.*) [-] (.*)$")
       local bn, bs = b.toon:match("^(.*) [-] (.*)$")
+
       if db.Tooltip.ServerSort and as ~= bs then
         return as < bs
       else
         return a.toon < b.toon
       end
     end
+
   table.sort(temp, SI.currency_sort)
+
   for _, t in ipairs(temp) do
     indicatortip:AddLine(t.str1, t.str2)
   end
@@ -2292,8 +2700,8 @@ end
 function SI:OnInitialize()
   local versionString = C_AddOns.GetAddOnMetadata("SavedInstances", "version")
   SI.version = versionString
-
   SavedInstancesDB = SavedInstancesDB or SI.defaultDB
+
   if not SavedInstancesDB.DBVersion or SavedInstancesDB.DBVersion < 10 then
     SavedInstancesDB = SI.defaultDB
   elseif SavedInstancesDB.DBVersion < 12 then
@@ -2310,26 +2718,34 @@ function SI:OnInitialize()
   db.Quests = db.Quests or SI.defaultDB.Quests
   db.QuestDB = db.QuestDB or SI.defaultDB.QuestDB
   db.Warfront = db.Warfront or SI.defaultDB.Warfront
+
   for name, default in pairs(SI.defaultDB.Tooltip) do
     db.Tooltip[name] = (db.Tooltip[name] == nil and default) or db.Tooltip[name]
   end
+
   for _, id in ipairs(SI.currency) do
     local name = "Currency" .. id
     db.Tooltip[name] = (db.Tooltip[name] == nil and SI.defaultDB.Tooltip[name]) or db.Tooltip[name]
   end
+
   if not db.CurrencyExpansionApplied then
     for _, id in ipairs(SI.currency) do
       local name = "Currency" .. id
       db.Tooltip[name] = SI.defaultDB.Tooltip[name] == true
     end
+
     db.CurrencyExpansionApplied = true
   end
+
   local currtmp = {}
+
   for _, idx in ipairs(currency) do
     currtmp[idx] = true
   end
+
   for toon, t in pairs(SI.db.Toons) do
     t.Order = t.Order or 50
+
     if t.currency then
       for idx, ci in pairs(t.currency) do
         if
@@ -2342,22 +2758,27 @@ function SI:OnInitialize()
       end
     end
   end
+
   for qid, _ in pairs(db.QuestDB.Daily) do
     if db.QuestDB.AccountDaily[qid] then
       SI:Debug("Removing duplicate questDB entry: " .. qid)
       db.QuestDB.Daily[qid] = nil
     end
   end
+
   for qid, escope in pairs(QuestExceptions) do
     local val = -1
+
     for scope, qdb in pairs(db.QuestDB) do
       val = qdb[qid] or val
       qdb[qid] = nil
     end
+
     if db.QuestDB[escope] then
       db.QuestDB[escope][qid] = val
     end
   end
+
   RequestRatedInfo()
   RequestRaidInfo()
   RequestLFDPlayerLockInfo()
@@ -2367,16 +2788,20 @@ function SI:OnInitialize()
       type = "launcher",
       icon = "Interface\\Addons\\SavedInstances\\Media\\Icon.tga",
       OnEnter = function(frame)
+
         if not Tooltip:IsDetached() and not db.Tooltip.DisableMouseover then
           SI:ShowTooltip(frame)
         end
       end,
+
       OnLeave = function(frame) end,
       OnClick = function(frame, button)
+
         if button == "MiddleButton" then
           if InCombatLockdown() then
             return
           end
+
           ToggleRaidFrame()
         elseif button == "LeftButton" then
           Tooltip:ToggleDetached()
@@ -2385,6 +2810,7 @@ function SI:OnInitialize()
         end
       end,
     })
+
   if SI.Libs.LDBI then
     SI.Libs.LDBI:Register("SavedInstances", SI.dataobject, db.MinimapIcon)
     SI.Libs.LDBI:AddButtonToCompartment("SavedInstances")
@@ -2396,13 +2822,16 @@ function SI:OnEnable()
   self:RegisterBucketEvent("UPDATE_INSTANCE_INFO", 2, function()
     SI:Refresh(nil)
   end)
+
   self:RegisterBucketEvent("LOOT_CLOSED", 1, function()
     SI:QuestRefresh(nil)
   end)
+
   self:RegisterBucketEvent("LFG_UPDATE_RANDOM_INFO", 1, function()
     SI:UpdateInstanceData()
     SI:UpdateToonData()
   end)
+
   self:RegisterBucketEvent("RAID_INSTANCE_WELCOME", 1, RequestRaidInfo)
   self:RegisterEvent("CHAT_MSG_SYSTEM", "CheckSystemMessage")
   self:RegisterEvent("CHAT_MSG_CURRENCY", "CheckSystemMessage")
@@ -2421,6 +2850,7 @@ function SI:OnEnable()
 
     SI:UpdateToonData()
   end)
+
   self:RegisterEvent("PLAYER_SPECIALIZATION_CHANGED", function()
     C_Timer.After(1, function()
       RequestRatedInfo()
@@ -2429,30 +2859,38 @@ function SI:OnEnable()
 
     SI:UpdateToonData()
   end)
+
   self:RegisterBucketEvent("LFG_LOCK_INFO_RECEIVED", 1, RequestRaidInfo)
   self:RegisterEvent("PLAYER_LOGOUT", function()
     SI.logout = true
     SI:UpdateToonData()
   end)
+
   self:RegisterEvent("LFG_COMPLETION_REWARD", "RefreshLockInfo")
   self:RegisterEvent("BOSS_KILL")
   self:RegisterEvent("ENCOUNTER_END")
   self:RegisterEvent("TIME_PLAYED_MSG", function(_, total, level)
     local t = SI.thisToon and SI and SI.db and SI.db.Toons[SI.thisToon]
+
     if total > 0 and t then
       t.PlayedTotal = total
       t.PlayedLevel = level
     end
+
     SI.PlayedTime = time()
+
     if SI.playedpending then
       for c, _ in pairs(SI.playedreg) do
         c:RegisterEvent("TIME_PLAYED_MSG")
       end
+
       SI.playedpending = false
     end
   end)
+
   self:RegisterEvent("ADDON_LOADED")
   SI:ADDON_LOADED()
+
   if not SI.resetDetect then
     SI.resetDetect = CreateFrame("Button", "SavedInstancesResetDetectHiddenFrame", UIParent)
     for _, e in pairs({
@@ -2468,6 +2906,7 @@ function SI:OnEnable()
       SI.resetDetect:RegisterEvent(e)
     end
   end
+
   SI.resetDetect:SetScript("OnEvent", SI.HistoryEvent)
   C_ChatInfo.RegisterAddonMessagePrefix("SavedInstances")
   SI:HistoryEvent("PLAYER_ENTERING_WORLD")
@@ -2476,12 +2915,14 @@ function SI:OnEnable()
 end
 
 function SI:ADDON_LOADED()
+
   if DBM and DBM.EndCombat and not SI.dbmhook then
     SI.dbmhook = true
     hooksecurefunc(DBM, "EndCombat", function(self, mod, wipe)
       SI:BossModEncounterEnd("DBM:EndCombat", mod and mod.combatInfo and mod.combatInfo.name)
     end)
   end
+
   if BigWigsLoader and not SI.bigwigshook then
     SI.bigwigshook = true
     BigWigsLoader.RegisterMessage(self, "BigWigs_OnBossWin", function(self, event, mod)
@@ -2502,10 +2943,12 @@ end
 
 function SI:RefreshLockInfo()
   local now = GetTime()
+
   if now > (SI.lastrefreshlock or 0) + 1 then
     SI.lastrefreshlock = now
     SI:RequestLockInfo()
   end
+
   if now > (SI.lastrefreshlocksched or 0) + 120 then
     SI.lastrefreshlockshed = now
     SI:ScheduleTimer("RequestLockInfo", 5)
@@ -2517,6 +2960,7 @@ function SI:RefreshLockInfo()
 end
 
 local currency_msg = CURRENCY_GAINED:gsub(":.*$", "")
+
 function SI:CheckSystemMessage(event, msg)
   if issecretvalue(msg) then return end
   local inst, t = IsInInstance()
@@ -2537,16 +2981,20 @@ function SI:updateRealmMap()
   local lmap = GetAutoCompleteRealms()
   local rmap = SI.db.RealmMap or {}
   SI.db.RealmMap = rmap
+
   if lmap and next(lmap) then
     table.sort(lmap)
     local mapid = rmap[realm]
+
     if not mapid then
       for _, r in ipairs(lmap) do
         mapid = mapid or rmap[r]
       end
     end
+
     if mapid then
       local oldmap = rmap[mapid]
+
       if oldmap and #lmap > #oldmap then
         rmap[mapid] = lmap
       end
@@ -2554,6 +3002,7 @@ function SI:updateRealmMap()
       mapid = #rmap + 1
       rmap[mapid] = lmap
     end
+
     for _, r in ipairs(rmap[mapid]) do
       rmap[r] = mapid
     end
@@ -2564,6 +3013,7 @@ function SI:getRealmGroup(realm)
   realm = realm:gsub("%s+", "")
   local rmap = SI.db.RealmMap
   local gid = rmap and rmap[realm]
+
   return gid, gid and rmap[gid]
 end
 
@@ -2575,9 +3025,11 @@ end
 
 function SI:ENCOUNTER_END(event, encounterID, encounterName, difficultyID, raidSize, endStatus)
   SI:Debug("ENCOUNTER_END:%s:%s:%s:%s:%s", tostring(encounterID), tostring(encounterName), tostring(difficultyID), tostring(raidSize), tostring(endStatus))
+
   if endStatus ~= 1 then
     return
   end
+
   self:RefreshLockInfo()
   SI:BossRecord(SI.thisToon, encounterName, difficultyID)
 end
@@ -2585,6 +3037,7 @@ end
 function SI:BOSS_KILL(event, encounterID, encounterName, ...)
   SI:Debug("BOSS_KILL:%s:%s", tostring(encounterID), tostring(encounterName))
   local name = encounterName
+
   if name and type(name) == "string" then
     name = name:gsub(",.*$", "")
     name = strtrim(name)
@@ -2593,6 +3046,7 @@ function SI:BOSS_KILL(event, encounterID, encounterName, ...)
 end
 
 function SI:InGroup()
+
   if IsInRaid() then
     return "RAID"
   elseif GetNumGroupMembers() > 0 then
@@ -2603,18 +3057,22 @@ function SI:InGroup()
 end
 
 local function doExplicitReset(instancemsg, failed)
+
   if HasLFGRestrictions() or IsInInstance() or (SI:InGroup() and not UnitIsGroupLeader("player")) then
     return
   end
+
   if not failed then
     SI:HistoryUpdate(true)
   end
 
   local reportchan = SI:InGroup()
+
   if reportchan then
     if not failed then
       C_ChatInfo.SendAddonMessage("SavedInstances", "GENERATION_ADVANCE", reportchan)
     end
+
     if SI.db.Tooltip.ReportResets then
       local msg = instancemsg or RESET_INSTANCES
       msg = msg:gsub("\1241.+;.+;", "")
@@ -2622,28 +3080,35 @@ local function doExplicitReset(instancemsg, failed)
     end
   end
 end
-hooksecurefunc("ResetInstances", doExplicitReset)
 
+hooksecurefunc("ResetInstances", doExplicitReset)
 local resetmsg = INSTANCE_RESET_SUCCESS:gsub("%%s", ".+")
 local resetfails = { INSTANCE_RESET_FAILED, INSTANCE_RESET_FAILED_OFFLINE, INSTANCE_RESET_FAILED_ZONING }
+
 for k, v in pairs(resetfails) do
   resetfails[k] = v:gsub("%%s", ".+")
 end
+
 local raiddiffmsg = ERR_RAID_DIFFICULTY_CHANGED_S:gsub("%%s", ".+")
 local dungdiffmsg = ERR_DUNGEON_DIFFICULTY_CHANGED_S:gsub("%%s", ".+")
 local delaytime = 3
+
 function SI.HistoryEvent(f, evt, ...)
+
   if evt == "CHAT_MSG_ADDON" then
     local prefix, message, channel, sender = ...
+
     if prefix ~= "SavedInstances" then
       return
     end
+
     if message:match("^GENERATION_ADVANCE$") and not UnitIsUnit(sender, "player") then
       SI:HistoryUpdate(true)
     end
   elseif evt == "CHAT_MSG_SYSTEM" then
     local msg = ...
     if issecretvalue(msg) then return end
+
     if msg:match("^" .. resetmsg .. "$") then
       doExplicitReset(msg)
     elseif msg:match("^" .. INSTANCE_SAVED .. "$") then
@@ -2679,108 +3144,143 @@ end
 
 SI.histReapTime = 60 * 60
 SI.histLimit = 10
+
 function SI:histZoneKey()
   local instname, insttype, diff, diffname, maxPlayers, playerDifficulty, isDynamicInstance = GetInstanceInfo()
+
   if insttype == nil or insttype == "none" or insttype == "arena" or insttype == "pvp" then
     return nil
   end
+
   if diff == 208 then
     return nil
   end
+
   if (IsInLFGDungeon() or IsInScenarioGroup()) and diff ~= 19 and diff ~= 17 then
     return nil
   end
+
   if C_Garrison.IsOnGarrisonMap() then
     return nil
   end
+
   if C_Housing.IsOnNeighborhoodMap() then
     return nil
   end
+
   local truename = SI:FindInstance(instname, insttype == "raid")
   local locked = false
   local inst = truename and SI.db.Instances[truename]
   inst = inst and inst[SI.thisToon]
+
   for d = 1, maxdiff do
     if inst and inst[d] and inst[d].Locked then
       locked = true
     end
   end
+
   if diff == 1 and maxPlayers == 5 then
     locked = false
   end
+
   local toonstr = SI.thisToon
+
   if not db.Tooltip.ShowServer then
     toonstr = strsplit(" - ", toonstr)
   end
+
   local desc = toonstr .. ": " .. instname
+
   if diffname and #diffname > 0 then
     desc = desc .. " - " .. diffname
   end
+
   local key = SI.thisToon .. ":" .. instname .. ":" .. insttype .. ":" .. diff
+
   if not locked then
     key = key .. ":" .. SI.db.histGeneration
   end
+
   return key, desc, locked
 end
 
 function SI:HistoryUpdate(forcereset, forcemesg)
   SI.db.histGeneration = SI.db.histGeneration or 1
+
   if forcereset and SI:histZoneKey() then
     SI:Debug("HistoryUpdate reset delayed")
     SI.delayedReset = true
   end
+
   if (forcereset or SI.delayedReset) and not SI:histZoneKey() then
     SI:Debug("HistoryUpdate generation advance")
     SI.db.histGeneration = (SI.db.histGeneration + 1) % 100000
     SI.delayedReset = false
   end
+
   local now = time()
+
   if SI.delayUpdate and now < SI.delayUpdate then
     SI:Debug("HistoryUpdate delayed")
+
     return
   end
+
   local zoningin = false
   local newzone, newdesc, locked = SI:histZoneKey()
+
   if SI.histLastZone then
     local lz = SI.db.History[SI.histLastZone]
+
     if lz then
       lz.last = now
     end
   elseif newzone then
     zoningin = true
   end
+
   SI.histLastZone = newzone
   SI.histInGroup = SI:InGroup()
+
   if newzone then
     local nz = SI.db.History[newzone]
+
     if not nz then
       nz = { create = now, desc = newdesc }
       SI.db.History[newzone] = nz
+
       if locked then
         SI.db.History[newzone .. ":" .. SI.db.histGeneration] = nil
       end
     end
+
     nz.last = now
   end
+
   local livecnt = 0
   local oldestkey, oldesttime
+
   for zk, zi in pairs(SI.db.History) do
     if now > zi.last + SI.histReapTime or zi.last > (now + 3600) then
       SI:Debug("Reaping %s", zi.desc)
       SI.db.History[zk] = nil
     else
       livecnt = livecnt + 1
+
       if not oldesttime or zi.last < oldesttime then
         oldestkey = zk
         oldesttime = zi.last
       end
     end
   end
+
   local oldestrem = oldesttime and (oldesttime + SI.histReapTime - now)
   local oldestremt = (oldestrem and SecondsToTime(oldestrem, false, false, 1)) or "n/a"
   local oldestremtm = (oldestrem and SecondsToTime(math.floor((oldestrem + 59) / 60) * 60, false, false, 1)) or "n/a"
+
   if SI.db.dbg then
     local msg = livecnt .. " live instances, oldest (" .. (oldestkey or "none") .. ") expires in " .. oldestremt .. ". Current Zone=" .. (newzone or "nil")
+
     if msg ~= SI.lasthistdbg then
       SI.lasthistdbg = msg
       SI:Debug(msg)
@@ -2795,8 +3295,10 @@ function SI:HistoryUpdate(forcereset, forcemesg)
       oldestremt
     )
   end
+
   SI.histLiveCount = livecnt
   SI.histOldest = oldestremt
+
   if db.Tooltip.HistoryText and livecnt > 0 then
     SI.dataobject.text = "(" .. livecnt .. "/" .. (oldestremt or "?") .. ")"
     SI.histTextthrottle = math.min(oldestrem + 1, SI.histTextthrottle or 15)
@@ -2806,11 +3308,14 @@ function SI:HistoryUpdate(forcereset, forcemesg)
     SI.resetDetect:SetScript("OnUpdate", nil)
   end
 end
+
 function SI.histTextUpdate(self, elap)
   SI.histTextthrottle = SI.histTextthrottle - elap
+
   if SI.histTextthrottle > 0 then
     return
   end
+
   SI.histTextthrottle = 15
   SI:HistoryUpdate()
 end
@@ -2818,6 +3323,7 @@ end
 local function localarr(name)
   name = "localarr#" .. name
   SI[name] = SI[name] or {}
+
   return wipe(SI[name])
 end
 
@@ -2825,6 +3331,7 @@ function SI:memcheck(context)
   UpdateAddOnMemoryUsage()
   local newval = GetAddOnMemoryUsage("SavedInstances")
   SI.memusage = SI.memusage or 0
+
   if newval ~= SI.memusage then
     SI:Debug("%.3f KB in %s", (newval - SI.memusage), context)
     SI.memusage = newval
@@ -2834,22 +3341,27 @@ end
 function SI:QuestRefresh(recoverdaily, nextreset, weeklyreset)
   local tiq = SI.db.Toons[SI.thisToon]
   tiq = tiq and tiq.Quests
+
   if not tiq then
     return
   end
+
   nextreset = nextreset or SI:GetNextDailyResetTime()
   weeklyreset = weeklyreset or SI:GetNextWeeklyResetTime()
+
   if not nextreset or not weeklyreset then
     return
   end
 
   for _, qinfo in pairs(SI:specialQuests()) do
     local qid = qinfo.quest
+
     if C_QuestLog.IsQuestFlaggedCompleted(qid) then
       local q = tiq[qid] or {}
       tiq[qid] = q
       q.Title = qinfo.name
       q.Zone = qinfo.zone
+
       if qinfo.daily then
         q.Expires = nextreset
         q.isDaily = true
@@ -2864,11 +3376,14 @@ function SI:QuestRefresh(recoverdaily, nextreset, weeklyreset)
   db.QuestDB.Weekly.expires = weeklyreset
   db.QuestDB.AccountWeekly.expires = weeklyreset
   db.QuestDB.Darkmoon.expires = SI:GetNextDarkmoonResetTime()
+
   for scope, list in pairs(db.QuestDB) do
     local questlist = tiq
+
     if scope:find("Account") then
       questlist = db.Quests
     end
+
     if recoverdaily or (scope ~= "Daily") then
       for qid, mapid in pairs(list) do
         if
@@ -2878,14 +3393,17 @@ function SI:QuestRefresh(recoverdaily, nextreset, weeklyreset)
           and (list.expires == nil or list.expires > now)
         then
           local title, link = SI:QuestInfo(qid)
+
           if title then
             local found
+
             for _, info in pairs(questlist) do
               if title == info.Title then
                 found = true
                 break
               end
             end
+
             if not found then
               SI:Debug("Recovering lost quest: " .. title .. " (" .. scope .. ")")
               questlist[qid] = {
@@ -2901,41 +3419,55 @@ function SI:QuestRefresh(recoverdaily, nextreset, weeklyreset)
       end
     end
   end
+
   SI:QuestCount(SI.thisToon)
 end
 
 function SI:Refresh(recoverdaily)
   SI:UpdateInstanceData()
+
   if not SI.instancesUpdated then
     SI.RefreshPending = true
+
     return
   end
+
   local nextreset = SI:GetNextDailyResetTime()
+
   if not nextreset or ((nextreset - time()) > (24 * 3600 - 5 * 60)) then
     SI:Debug("Skipping SI:Refresh() near daily reset")
     SI:UpdateToonData()
+
     return
   end
+
   local temp = localarr("RefreshTemp")
+
   for name, instance in pairs(SI.db.Instances) do
     if instance[SI.thisToon] then
       temp[name] = instance[SI.thisToon]
+
       for diff, info in pairs(temp[name]) do
         wipe(info)
       end
+
       instance[SI.thisToon] = nil
     end
   end
+
   local numsaved = GetNumSavedInstances()
+
   if numsaved > 0 then
     for i = 1, numsaved do
       local name, id, expires, diff, locked, extended, mostsig, raid, players, diffname = GetSavedInstanceInfo(i)
       local truename, instance = SI:LookupInstance(nil, name, raid)
+
       if expires and expires > 0 then
         expires = expires + time()
       else
         expires = 0
       end
+
       instance.Raid = instance.Raid or raid
       instance[SI.thisToon] = instance[SI.thisToon] or temp[truename] or {}
       local info = instance[SI.thisToon][diff] or {}
@@ -2950,14 +3482,15 @@ function SI:Refresh(recoverdaily)
   end
 
   local weeklyreset = SI:GetNextWeeklyResetTime()
-
   local wbsave = localarr("wbsave")
+
   if GetNumSavedWorldBosses and GetSavedWorldBossInfo then
     for i = 1, GetNumSavedWorldBosses() do
       local name, id, reset = GetSavedWorldBossInfo(i)
       wbsave[name] = true
     end
   end
+
   for _, einfo in pairs(SI.WorldBosses) do
     if weeklyreset and ((einfo.quest and C_QuestLog.IsQuestFlaggedCompleted(einfo.quest)) or wbsave[einfo.savename or einfo.name]) then
       local truename = einfo.name
@@ -2974,8 +3507,8 @@ function SI:Refresh(recoverdaily)
 
   SI:QuestRefresh(recoverdaily, nextreset, weeklyreset)
   Warfront:UpdateQuest()
-
   local icnt, dcnt = 0, 0
+
   for name, _ in pairs(temp) do
     if SI.db.Instances[name][SI.thisToon] then
       for diff, info in pairs(SI.db.Instances[name][SI.thisToon]) do
@@ -2988,22 +3521,26 @@ function SI:Refresh(recoverdaily)
       icnt = icnt + 1
     end
   end
+
   wipe(temp)
   SI:UpdateToonData()
 end
 
 local function UpdateTooltip(self, elapsed)
+
   if not self.anchorframe then
     self:SetScript("OnUpdate", nil)
+
     return
   end
 
   self.elapsed = (self.elapsed or 10) + elapsed
+
   if self.elapsed < 0.5 then
     return
   end
-  self.elapsed = 0
 
+  self.elapsed = 0
   SI:ShowTooltip(self.anchorframe)
 end
 
@@ -3012,24 +3549,30 @@ do
   local cnext_list = {}
   local cnext_pos
   local cnext_ekey
+
   local function cnext(t, i)
     local e = cnext_list[cnext_pos]
+
     if not e then
       return nil
     else
       cnext_pos = cnext_pos + 1
       local n = e[cnext_ekey]
+
       return n, t[n]
     end
   end
 
   local function cpairs_sort(a, b)
+
     for k, av in ipairs(a) do
       local bv = b[k]
+
       if av ~= bv then
         return av < bv
       end
     end
+
     return false
   end
 
@@ -3037,17 +3580,22 @@ do
     local settings = db.Tooltip
     local realmgroup_key
     local realmgroup_min
+
     if not usecache then
       local thisrealm = GetRealmName()
+
       if settings.ConnectedRealms ~= "ignore" then
         local group = SI:getRealmGroup(thisrealm)
         thisrealm = group or thisrealm
       end
+
       wipe(cnext_list)
       cnext_pos = 1
+
       for n, _ in pairs(t) do
         local t = SI.db.Toons[n]
         local tn, tr = n:match("^(.*) [-] (.*)$")
+
         if t and (t.Show ~= "never" or (n == SI.thisToon and settings.SelfAlways)) and (not settings.ServerOnly or thisrealm == tr or thisrealm == SI:getRealmGroup(tr)) then
           local e = {}
           cnext_ekey = 1
@@ -3058,6 +3606,7 @@ do
             else
               e[cnext_ekey] = 2
             end
+
             cnext_ekey = cnext_ekey + 1
           end
 
@@ -3067,14 +3616,17 @@ do
               cnext_ekey = cnext_ekey + 1
             else
               local rgroup = SI:getRealmGroup(tr)
+
               if rgroup then
                 realmgroup_min = realmgroup_min or {}
+
                 if not realmgroup_min[rgroup] or tr < realmgroup_min[rgroup] then
                   realmgroup_min[rgroup] = tr
                 end
               else
                 rgroup = tr
               end
+
               realmgroup_key = cnext_ekey
               e[cnext_ekey] = rgroup
               cnext_ekey = cnext_ekey + 1
@@ -3088,29 +3640,35 @@ do
 
           e[cnext_ekey] = t.Order
           cnext_ekey = cnext_ekey + 1
-
           e[cnext_ekey] = n
           cnext_list[cnext_pos] = e
           cnext_pos = cnext_pos + 1
         end
       end
+
       if realmgroup_key then
         for _, e in ipairs(cnext_list) do
           local id = e[realmgroup_key]
+
           if type(id) == "number" then
             e[realmgroup_key] = realmgroup_min[id]
           end
         end
       end
+
       table.sort(cnext_list, cpairs_sort)
     end
+
     cnext_pos = 1
+
     return cnext, t, nil
   end
 end
+
 SI.cpairs = cpairs
 
 local function OpenWeeklyRewards()
+
   if WeeklyRewardsFrame and WeeklyRewardsFrame:IsVisible() then
     return
   end
@@ -3118,14 +3676,17 @@ local function OpenWeeklyRewards()
   if not C_AddOns.IsAddOnLoaded("Blizzard_WeeklyRewards") then
     C_AddOns.LoadAddOn("Blizzard_WeeklyRewards")
   end
+
   WeeklyRewardsFrame:Show()
 end
 
 local function OpenLFD(self, instanceid, button)
+
   if LFDParentFrame and LFDParentFrame:IsVisible() and LFDQueueFrame.type ~= instanceid then
   else
     ToggleLFDParentFrame()
   end
+
   if LFDParentFrame and LFDParentFrame:IsVisible() and LFDQueueFrame_SetType then
     LFDQueueFrame_SetType(instanceid)
   end
@@ -3140,9 +3701,11 @@ local function OpenCurrency(self, _, button)
 end
 
 local function ChatLink(self, link, button)
+
   if not link then
     return
   end
+
   if ChatFrameUtil.GetActiveWindow() then
     ChatFrameUtil.InsertLink(link)
   else
@@ -3159,19 +3722,25 @@ local function ShowAll()
 end
 
 local columnCache = { [true] = {}, [false] = {} }
+
 local function addColumns(columns, toon, tooltip)
+
   for c = 1, maxcol do
     columns[toon .. c] = columns[toon .. c] or tooltip:AddColumn("CENTER")
   end
+
   columnCache[ShowAll()][toon] = true
 end
+
 SI.scaleCache = {}
 
 function SI:ShowTooltip(anchorframe)
   local showall = ShowAll()
+
   if Tooltip:IsTooltipShown() and SI.showall == showall and SI.scale == (SI.scaleCache[showall] or SI.db.Tooltip.Scale) then
     return
   end
+
   local starttime = debugprofilestop()
   SI.showall = showall
   local showexpired = showall or SI.db.Tooltip.ShowExpired
@@ -3184,37 +3753,45 @@ function SI:ShowTooltip(anchorframe)
   tooltip:SetScale(SI.scale)
   SI:HistoryUpdate()
   local headText
+
   if SI.histLiveCount and SI.histLiveCount > 0 then
     headText = string.format("%s%s (%d/%s)%s", GOLDFONT, "SavedInstances", SI.histLiveCount, (SI.histOldest or "?"), FONTEND)
   else
     headText = string.format("%s%s%s", GOLDFONT, "SavedInstances", FONTEND)
   end
+
   local headLine = tooltip:AddHeader(headText)
   tooltip:SetCellScript(headLine, 1, "OnEnter", hoverTooltip.ShowAccountSummary)
   tooltip:SetCellScript(headLine, 1, "OnLeave", CloseTooltips)
   tooltip:SetCellScript(headLine, 1, "OnMouseDown", OpenWeeklyRewards)
   SI:UpdateToonData()
   local columns = localarr("columns")
+
   for toon, _ in cpairs(columnCache[showall]) do
     addColumns(columns, toon, tooltip)
     columnCache[showall][toon] = false
   end
+
   for toon, t in cpairs(SI.db.Toons) do
     if SI.db.Toons[toon].Show == "always" or (toon == SI.thisToon and SI.db.Tooltip.SelfAlways) then
       addColumns(columns, toon, tooltip)
     end
   end
+
   local categoryshown = localarr("categoryshown")
   local instancesaved = localarr("instancesaved")
   local wbcons = SI.db.Tooltip.CombineWorldBosses
   local worldbosses = wbcons and localarr("worldbosses")
   local wbalways = false
+
   for _, category in ipairs(SI:OrderedCategories()) do
     for _, instance in ipairs(SI:OrderedInstances(category)) do
       local inst = SI.db.Instances[instance]
+
       if inst.Show == "always" then
         categoryshown[category] = true
       end
+
       if inst.Show ~= "never" then
         if wbcons and inst.WorldBoss and inst.Expansion <= GetExpansionLevel() then
           if SI.db.Tooltip.ReverseInstances then
@@ -3222,8 +3799,10 @@ function SI:ShowTooltip(anchorframe)
           else
             table.insert(worldbosses, 1, instance)
           end
+
           wbalways = wbalways or (inst.Show == "always")
         end
+
         for toon, t in cpairs(SI.db.Toons, true) do
           for diff = 1, maxdiff do
             if inst[toon] and inst[toon][diff] then
@@ -3233,6 +3812,7 @@ function SI:ShowTooltip(anchorframe)
                 else
                   instancesaved[instance] = true
                 end
+
                 categoryshown[category] = true
               elseif showall then
                 categoryshown[category] = true
@@ -3243,17 +3823,22 @@ function SI:ShowTooltip(anchorframe)
       end
     end
   end
+
   local categories = 0
+
   if SI.db.Tooltip.ShowCategories then
     for category, _ in pairs(categoryshown) do
       categories = categories + 1
     end
   end
+
   local categoryrow = localarr("categoryrow")
   local instancerow = localarr("instancerow")
   local blankrow = localarr("blankrow")
   local firstcategory = true
+
   local function addsep()
+
     if firstcategory then
       firstcategory = false
     else
@@ -3261,22 +3846,27 @@ function SI:ShowTooltip(anchorframe)
       blankrow[line] = true
     end
   end
+
   for _, category in ipairs(SI:OrderedCategories()) do
     if categoryshown[category] then
       if SI.db.Tooltip.CategorySpaces then
         addsep()
       end
+
       if (categories > 1 or SI.db.Tooltip.ShowSoloCategory) and categoryshown[category] then
         local line = tooltip:AddLine()
         categoryrow[category] = line
         blankrow[line] = true
       end
+
       for _, instance in ipairs(SI:OrderedInstances(category)) do
         local inst = SI.db.Instances[instance]
+
         if not (wbcons and inst.WorldBoss) then
           if inst.Show == "always" then
             instancerow[instance] = instancerow[instance] or tooltip:AddLine()
           end
+
           if inst.Show ~= "never" then
             for toon, t in cpairs(SI.db.Toons, true) do
               for diff = 1, maxdiff do
@@ -3291,27 +3881,34 @@ function SI:ShowTooltip(anchorframe)
       end
     end
   end
+
   for instance, row in pairs(instancerow) do
     local inst = SI.db.Instances[instance]
     tooltip:SetCell(row, 1, (instancesaved[instance] and GOLDFONT or GRAYFONT) .. instance .. FONTEND)
+
     for toon, t in cpairs(SI.db.Toons, true) do
       if inst[toon] then
         local showcol = localarr("showcol")
         local showcnt = 0
+
         for diff = 1, maxdiff do
           if inst[toon][diff] and (inst[toon][diff].Expires > 0 or showexpired) then
             showcnt = showcnt + 1
             showcol[diff] = true
           end
         end
+
         local base = 1
         local span = maxcol
+
         if showcnt > 1 then
           span = 1
         end
+
         if showcnt > maxcol then
           SI:BugReport("Column overflow! showcnt=" .. showcnt)
         end
+
         for diff = 1, maxdiff do
           if showcol[diff] then
             local col = columns[toon .. base]
@@ -3319,9 +3916,11 @@ function SI:ShowTooltip(anchorframe)
             tooltip:SetCellScript(row, col, "OnEnter", hoverTooltip.ShowIndicatorTooltip, { instance, toon, diff })
             tooltip:SetCellScript(row, col, "OnLeave", CloseTooltips)
             local link = inst[toon][diff].Link
+
             if link then
               tooltip:SetCellScript(row, col, "OnMouseDown", ChatLink, link)
             end
+
             base = base + 1
           elseif columns[toon .. diff] and showcnt > 1 then
             tooltip:SetCell(row, columns[toon .. diff], "")
@@ -3335,16 +3934,21 @@ function SI:ShowTooltip(anchorframe)
     if SI.db.Tooltip.CategorySpaces then
       addsep()
     end
+
     local line = tooltip:AddLine((instancesaved[L["World Bosses"]] and YELLOWFONT or GRAYFONT) .. L["World Bosses"] .. FONTEND)
+
     for toon, t in cpairs(SI.db.Toons, true) do
       local saved = 0
       local diff = 2
+
       for _, instance in ipairs(worldbosses) do
         local inst = SI.db.Instances[instance]
+
         if inst[toon] and inst[toon][diff] and inst[toon][diff].Expires > 0 then
           saved = saved + 1
         end
       end
+
       if saved > 0 then
         addColumns(columns, toon, tooltip)
         local col = columns[toon .. 1]
@@ -3357,21 +3961,26 @@ function SI:ShowTooltip(anchorframe)
 
   local holidayinst = localarr("holidayinst")
   local firstlfd = true
+
   for instance, info in pairs(SI.db.Instances) do
     if showall or (info.Holiday and SI.db.Tooltip.ShowHoliday) or (info.Random and SI.db.Tooltip.ShowRandom) then
       for toon, t in cpairs(SI.db.Toons, true) do
         local d = info[toon] and info[toon][1]
+
         if d then
           addColumns(columns, toon, tooltip)
           local row = holidayinst[instance]
+
           if not row then
             if SI.db.Tooltip.CategorySpaces and firstlfd then
               addsep()
               firstlfd = false
             end
+
             row = tooltip:AddLine(YELLOWFONT .. abbreviate(instance) .. FONTEND)
             holidayinst[instance] = row
           end
+
           local tstr = SecondsToTime(d.Expires - time(), false, false, 1)
           tooltip:SetCell(row, columns[toon .. 1], ClassColorise(t.Class, tstr), "CENTER", maxcol)
           tooltip:SetLineScript(row, "OnMouseDown", OpenLFD, info.LFDID)
@@ -3382,26 +3991,33 @@ function SI:ShowTooltip(anchorframe)
 
   if SI.db.Tooltip.TrackLFG or showall then
     local cd1, cd2 = false, false
+
     for toon, t in cpairs(SI.db.Toons, true) do
       cd2 = cd2 or t.LFG2
       cd1 = cd1 or (t.LFG1 and (not t.LFG2 or showall))
+
       if t.LFG1 or t.LFG2 then
         addColumns(columns, toon, tooltip)
       end
     end
+
     local randomLine
+
     if cd1 or cd2 then
       if SI.db.Tooltip.CategorySpaces and firstlfd then
         addsep()
         firstlfd = false
       end
+
       local cooldown = ITEM_COOLDOWN_TOTAL:gsub("%%s", ""):gsub("%p", "")
       cd1 = cd1 and tooltip:AddLine(YELLOWFONT .. LFG_TYPE_RANDOM_DUNGEON .. cooldown .. FONTEND)
       cd2 = cd2 and tooltip:AddLine(YELLOWFONT .. C_Spell.GetSpellName(71041) .. FONTEND)
     end
+
     for toon, t in cpairs(SI.db.Toons, true) do
       local d1 = (t.LFG1 and t.LFG1 - time()) or -1
       local d2 = (t.LFG2 and t.LFG2 - time()) or -1
+
       if d1 > 0 and (d2 < 0 or showall) then
         local col = columns[toon .. 1]
         local tstr = SecondsToTime(d1, false, false, 1)
@@ -3409,6 +4025,7 @@ function SI:ShowTooltip(anchorframe)
         tooltip:SetCellScript(cd1, col, "OnEnter", hoverTooltip.ShowSpellIDTooltip, { toon, -1, tstr })
         tooltip:SetCellScript(cd1, col, "OnLeave", CloseTooltips)
       end
+
       if d2 > 0 then
         local col = columns[toon .. 1]
         local tstr = SecondsToTime(d2, false, false, 1)
@@ -3418,21 +4035,26 @@ function SI:ShowTooltip(anchorframe)
       end
     end
   end
+
   if SI.db.Tooltip.TrackDeserter or showall then
     local show = false
+
     for toon, t in cpairs(SI.db.Toons, true) do
       if t.pvpdesert then
         show = true
         addColumns(columns, toon, tooltip)
       end
     end
+
     if show then
       if SI.db.Tooltip.CategorySpaces and firstlfd then
         addsep()
         firstlfd = false
       end
+
       show = tooltip:AddLine(YELLOWFONT .. DESERTER .. FONTEND)
     end
+
     for toon, t in cpairs(SI.db.Toons, true) do
       if t.pvpdesert and time() < t.pvpdesert then
         local col = columns[toon .. 1]
@@ -3443,52 +4065,65 @@ function SI:ShowTooltip(anchorframe)
       end
     end
   end
-
   do
     local showd, showw
+
     for toon, t in cpairs(SI.db.Toons, true) do
       local dc, wc = SI:QuestCount(toon)
+
       if dc > 0 and (SI.db.Tooltip.TrackDailyQuests or showall) then
         showd = true
         addColumns(columns, toon, tooltip)
       end
+
       if wc > 0 and (SI.db.Tooltip.TrackWeeklyQuests or showall) then
         showw = true
         addColumns(columns, toon, tooltip)
       end
     end
+
     local adc, awc = SI:QuestCount(nil)
+
     if adc > 0 and (SI.db.Tooltip.TrackDailyQuests or showall) then
       showd = true
     end
+
     if awc > 0 and (SI.db.Tooltip.TrackWeeklyQuests or showall) then
       showw = true
     end
+
     if SI.db.Tooltip.CategorySpaces and (showd or showw) then
       addsep()
     end
+
     if showd then
       showd = tooltip:AddLine(YELLOWFONT .. L["Daily Quests"] .. (adc > 0 and " (" .. adc .. ")" or "") .. FONTEND)
+
       if adc > 0 then
         tooltip:SetCellScript(showd, 1, "OnEnter", hoverTooltip.ShowQuestTooltip, { nil, adc, true })
         tooltip:SetCellScript(showd, 1, "OnLeave", CloseTooltips)
       end
     end
+
     if showw then
       showw = tooltip:AddLine(YELLOWFONT .. L["Weekly Quests"] .. (awc > 0 and " (" .. awc .. ")" or "") .. FONTEND)
+
       if awc > 0 then
         tooltip:SetCellScript(showw, 1, "OnEnter", hoverTooltip.ShowQuestTooltip, { nil, awc, false })
         tooltip:SetCellScript(showw, 1, "OnLeave", CloseTooltips)
       end
     end
+
     for toon, t in cpairs(SI.db.Toons, true) do
       local dc, wc = SI:QuestCount(toon)
       local col = columns[toon .. 1]
+
       if showd and col and dc > 0 then
         tooltip:SetCell(showd, col, ClassColorise(t.Class, dc), "CENTER", maxcol)
         tooltip:SetCellScript(showd, col, "OnEnter", hoverTooltip.ShowQuestTooltip, { toon, dc, true })
         tooltip:SetCellScript(showd, col, "OnLeave", CloseTooltips)
       end
+
       if showw and col and wc > 0 then
         tooltip:SetCell(showw, col, ClassColorise(t.Class, wc), "CENTER", maxcol)
         tooltip:SetCellScript(showw, col, "OnEnter", hoverTooltip.ShowQuestTooltip, { toon, wc, false })
@@ -3498,18 +4133,22 @@ function SI:ShowTooltip(anchorframe)
   end
 
   Progress:ShowTooltip(tooltip, columns, showall, function()
+
     if SI.db.Tooltip.CategorySpaces then
       addsep()
     end
+
     if SI.db.Tooltip.ShowCategories then
       tooltip:AddLine(YELLOWFONT .. L["Quest progresses"] .. FONTEND)
     end
   end)
 
   Warfront:ShowTooltip(tooltip, columns, showall, function()
+
     if SI.db.Tooltip.CategorySpaces then
       addsep()
     end
+
     if SI.db.Tooltip.ShowCategories then
       tooltip:AddLine(YELLOWFONT .. L["Warfronts"] .. FONTEND)
     end
@@ -3517,25 +4156,31 @@ function SI:ShowTooltip(anchorframe)
 
   if SI.db.Tooltip.TrackSkills or showall then
     local show = false
+
     for toon, t in cpairs(SI.db.Toons, true) do
       if t.Skills and next(t.Skills) then
         show = true
         addColumns(columns, toon, tooltip)
       end
     end
+
     if show then
       if SI.db.Tooltip.CategorySpaces then
         addsep()
       end
+
       show = tooltip:AddLine(YELLOWFONT .. L["Trade Skill Cooldowns"] .. FONTEND)
     end
+
     for toon, t in cpairs(SI.db.Toons, true) do
       local cnt = 0
+
       if t.Skills then
         for _ in pairs(t.Skills) do
           cnt = cnt + 1
         end
       end
+
       if cnt > 0 then
         local col = columns[toon .. 1]
         tooltip:SetCell(show, col, ClassColorise(t.Class, cnt), "CENTER", maxcol)
@@ -3547,25 +4192,30 @@ function SI:ShowTooltip(anchorframe)
 
   if SI.db.Tooltip.MythicKey or showall then
     local show = false
+
     for toon, t in cpairs(SI.db.Toons, true) do
       if t.MythicKey and t.MythicKey.link and t.MythicKey.mapID then
         show = true
         addColumns(columns, toon, tooltip)
       end
     end
+
     if show then
       if SI.db.Tooltip.CategorySpaces then
         addsep()
       end
+
       show = tooltip:AddLine(YELLOWFONT .. L["Mythic Keystone"] .. FONTEND)
       tooltip:SetCellScript(show, 1, "OnEnter", hoverTooltip.ShowKeyReportTarget)
       tooltip:SetCellScript(show, 1, "OnLeave", CloseTooltips)
       tooltip:SetCellScript(show, 1, "OnMouseDown", ReportKeys, "MythicKey")
     end
+
     for toon, t in cpairs(SI.db.Toons, true) do
       if t.MythicKey and t.MythicKey.link and t.MythicKey.mapID then
         local col = columns[toon .. 1]
         local mapName = C_ChallengeMode.GetMapUIInfo(t.MythicKey.mapID)
+
         if mapName then
           local name = SI.db.Tooltip.AbbreviateKeystone and SI.KeystoneAbbrev[t.MythicKey.mapID] or mapName
           local color = C_ChallengeMode.GetKeystoneLevelRarityColor(t.MythicKey.level) or WHITE_FONT_COLOR
@@ -3582,25 +4232,30 @@ function SI:ShowTooltip(anchorframe)
 
   if SI.db.Tooltip.TimewornMythicKey or showall then
     local show = false
+
     for toon, t in cpairs(SI.db.Toons, true) do
       if t.TimewornMythicKey and t.TimewornMythicKey.link then
         show = true
         addColumns(columns, toon, tooltip)
       end
     end
+
     if show then
       if SI.db.Tooltip.CategorySpaces and not (SI.db.Tooltip.MythicKey or showall) then
         addsep()
       end
+
       show = tooltip:AddLine(YELLOWFONT .. L["Timeworn Mythic Keystone"] .. FONTEND)
       tooltip:SetCellScript(show, 1, "OnEnter", hoverTooltip.ShowKeyReportTarget)
       tooltip:SetCellScript(show, 1, "OnLeave", CloseTooltips)
       tooltip:SetCellScript(show, 1, "OnMouseDown", ReportKeys, "TimewornMythicKey")
     end
+
     for toon, t in cpairs(SI.db.Toons, true) do
       if t.TimewornMythicKey and t.TimewornMythicKey.link then
         local col = columns[toon .. 1]
         local mapName = C_ChallengeMode.GetMapUIInfo(t.TimewornMythicKey.mapID)
+
         if mapName then
           local name = SI.db.Tooltip.AbbreviateKeystone and SI.KeystoneAbbrev[t.TimewornMythicKey.mapID] or mapName
           local color = C_ChallengeMode.GetKeystoneLevelRarityColor(t.TimewornMythicKey.level) or WHITE_FONT_COLOR
@@ -3617,6 +4272,7 @@ function SI:ShowTooltip(anchorframe)
 
   if SI.db.Tooltip.MythicKeyBest or showall then
     local show = false
+
     for toon, t in cpairs(SI.db.Toons, true) do
       if t.MythicKeyBest then
         if t.MythicKeyBest.lastCompletedIndex or t.MythicKeyBest.rewardWaiting then
@@ -3625,15 +4281,19 @@ function SI:ShowTooltip(anchorframe)
         end
       end
     end
+
     if show then
       if SI.db.Tooltip.CategorySpaces and not (SI.db.Tooltip.MythicKey or SI.db.Tooltip.TimewornMythicKey or showall) then
         addsep()
       end
+
       show = tooltip:AddLine(YELLOWFONT .. L["Dungeon Runs"] .. FONTEND)
     end
+
     for toon, t in cpairs(SI.db.Toons, true) do
       if t.MythicKeyBest then
         local keydesc = ""
+
         if t.MythicKeyBest.lastCompletedIndex then
           for index = 1, t.MythicKeyBest.lastCompletedIndex do
             if t.MythicKeyBest[index] then
@@ -3641,6 +4301,7 @@ function SI:ShowTooltip(anchorframe)
             end
           end
         end
+
         if t.MythicKeyBest.rewardWaiting then
           if keydesc == "" then
             keydesc = SI.questTurnin
@@ -3648,6 +4309,7 @@ function SI:ShowTooltip(anchorframe)
             keydesc = keydesc .. "(" .. SI.questTurnin .. ")"
           end
         end
+
         if keydesc ~= "" then
           local col = columns[toon .. 1]
           tooltip:SetCell(show, col, keydesc, "CENTER", maxcol)
@@ -3659,9 +4321,11 @@ function SI:ShowTooltip(anchorframe)
   end
 
   local firstEmissary = true
+
   for expansionLevel, _ in pairs(SI.Emissaries) do
     if SI.db.Tooltip["Emissary" .. expansionLevel] or showall then
       local day, tbl, show
+
       for toon, t in cpairs(SI.db.Toons, true) do
         if t.Emissary and t.Emissary[expansionLevel] and t.Emissary[expansionLevel].unlocked then
           for day, tbl in pairs(t.Emissary[expansionLevel].days) do
@@ -3669,9 +4333,11 @@ function SI:ShowTooltip(anchorframe)
               if not show then
                 show = {}
               end
+
               if not show[day] then
                 show[day] = {}
               end
+
               if not show[day][1] then
                 show[day][1] = t.Faction
               elseif show[day][1] ~= t.Faction then
@@ -3687,9 +4353,11 @@ function SI:ShowTooltip(anchorframe)
           if SI.db.Tooltip.CategorySpaces then
             addsep()
           end
+
           if SI.db.Tooltip.ShowCategories then
             tooltip:AddLine(YELLOWFONT .. L["Emissary Quests"] .. FONTEND)
           end
+
           firstEmissary = false
         end
 
@@ -3697,23 +4365,28 @@ function SI:ShowTooltip(anchorframe)
           local line = tooltip:AddLine(GOLDFONT .. _G["EXPANSION_NAME" .. expansionLevel] .. FONTEND)
           tooltip:SetCellScript(line, 1, "OnEnter", hoverTooltip.ShowEmissarySummary, { expansionLevel, { 1, 2, 3 } })
           tooltip:SetCellScript(line, 1, "OnLeave", CloseTooltips)
+
           for toon, t in cpairs(SI.db.Toons, true) do
             if t.Emissary and t.Emissary[expansionLevel] and t.Emissary[expansionLevel].unlocked then
               for day = 1, 3 do
                 tbl = t.Emissary[expansionLevel].days[day]
+
                 if tbl then
                   local col = columns[toon .. day]
                   local text = ""
+
                   if tbl.isComplete == true then
                     text = SI.questCheckMark
                   elseif tbl.isFinish == true then
                     text = SI.questTurnin
                   else
                     text = tbl.questDone
+
                     if SI.db.Emissary.Expansion[expansionLevel][day] and SI.db.Emissary.Expansion[expansionLevel][day].questNeed then
                       text = text .. "/" .. SI.db.Emissary.Expansion[expansionLevel][day].questNeed
                     end
                   end
+
                   if col then
                     tooltip:SetCell(line, col, text, "CENTER", 1)
                     tooltip:SetCellScript(line, col, "OnEnter", hoverTooltip.ShowEmissaryTooltip, { expansionLevel, day, toon })
@@ -3727,27 +4400,33 @@ function SI:ShowTooltip(anchorframe)
           for day = 1, 3 do
             if show[day] and show[day][1] then
               local name = ""
+
               if not SI.db.Emissary.Expansion[expansionLevel][day] then
                 name = L["Emissary Missing"]
               else
                 local length, tbl = 0, SI.db.Emissary.Expansion[expansionLevel][day].questID
+
                 if SI.db.Emissary.Cache[tbl[show[day][1]]] then
                   name = SI.db.Emissary.Cache[tbl[show[day][1]]]
                   length = length + 1
                 end
+
                 if (length == 0 or SI.db.Tooltip.EmissaryFullName) and show[day][2] then
                   if tbl[show[day][1]] ~= tbl[show[day][2]] and SI.db.Emissary.Cache[tbl[show[day][2]]] then
                     if length > 0 then
                       name = name .. " / "
                     end
+
                     name = name .. SI.db.Emissary.Cache[tbl[show[day][2]]]
                     length = length + 1
                   end
                 end
+
                 if length == 0 then
                   name = L["Emissary Missing"]
                 end
               end
+
               local line = tooltip:AddLine(GOLDFONT .. name .. " (+" .. (day - 1) .. " " .. L["Day"] .. ")" .. FONTEND)
               tooltip:SetCellScript(line, 1, "OnEnter", hoverTooltip.ShowEmissarySummary, { expansionLevel, { day } })
               tooltip:SetCellScript(line, 1, "OnLeave", CloseTooltips)
@@ -3755,19 +4434,23 @@ function SI:ShowTooltip(anchorframe)
               for toon, t in cpairs(SI.db.Toons, true) do
                 if t.Emissary and t.Emissary[expansionLevel] and t.Emissary[expansionLevel].unlocked then
                   tbl = t.Emissary[expansionLevel].days[day]
+
                   if tbl then
                     local col = columns[toon .. 1]
                     local text = ""
+
                     if tbl.isComplete == true then
                       text = SI.questCheckMark
                     elseif tbl.isFinish == true then
                       text = SI.questTurnin
                     else
                       text = tbl.questDone
+
                       if SI.db.Emissary.Expansion[expansionLevel][day] and SI.db.Emissary.Expansion[expansionLevel][day].questNeed then
                         text = text .. "/" .. SI.db.Emissary.Expansion[expansionLevel][day].questNeed
                       end
                     end
+
                     if col then
                       tooltip:SetCell(line, col, text, "CENTER", maxcol)
                       tooltip:SetCellScript(line, col, "OnEnter", hoverTooltip.ShowEmissaryTooltip, { expansionLevel, day, toon })
@@ -3785,6 +4468,7 @@ function SI:ShowTooltip(anchorframe)
 
   if SI.db.Tooltip.Calling or showall then
     local show
+
     for day = 1, 3 do
       for toon, t in cpairs(SI.db.Toons, true) do
         if t.Calling and t.Calling.unlocked then
@@ -3792,23 +4476,28 @@ function SI:ShowTooltip(anchorframe)
             if not show then
               show = {}
             end
+
             show[day] = true
             break
           end
         end
       end
     end
+
     if show then
       if SI.db.Tooltip.CategorySpaces then
         addsep()
       end
+
       if SI.db.Tooltip.CombineCalling then
         local line = tooltip:AddLine(GOLDFONT .. CALLINGS_QUESTS .. FONTEND)
+
         for toon, t in cpairs(SI.db.Toons, true) do
           if t.Calling and t.Calling.unlocked then
             for day = 1, 3 do
               local col = columns[toon .. day]
               local text = ""
+
               if t.Calling[day].isCompleted then
                 text = SI.questCheckMark
               elseif not t.Calling[day].isOnQuest then
@@ -3822,6 +4511,7 @@ function SI:ShowTooltip(anchorframe)
                   text = t.Calling[day].questDone .. "/" .. t.Calling[day].questNeed
                 end
               end
+
               if col then
                 tooltip:SetCell(line, col, text, "CENTER", 1)
                 tooltip:SetCellScript(line, col, "OnEnter", hoverTooltip.ShowCallingTooltip, { day, toon })
@@ -3834,10 +4524,12 @@ function SI:ShowTooltip(anchorframe)
         if SI.db.Tooltip.ShowCategories then
           tooltip:AddLine(YELLOWFONT .. CALLINGS_QUESTS .. FONTEND)
         end
+
         for day = 1, 3 do
           if show[day] then
             local name = L["Calling Missing"]
             local t = SI.db.Toons[SI.thisToon]
+
             if t and t.Calling and t.Calling[day] and t.Calling[day].title then
               name = t.Calling[day].title
             else
@@ -3848,12 +4540,14 @@ function SI:ShowTooltip(anchorframe)
                 end
               end
             end
+
             local line = tooltip:AddLine(GOLDFONT .. name .. " (+" .. (day - 1) .. " " .. L["Day"] .. ")" .. FONTEND)
 
             for toon, t in cpairs(SI.db.Toons, true) do
               if t.Calling and t.Calling.unlocked then
                 local col = columns[toon .. 1]
                 local text = ""
+
                 if t.Calling[day].isCompleted then
                   text = SI.questCheckMark
                 elseif not t.Calling[day].isOnQuest then
@@ -3867,6 +4561,7 @@ function SI:ShowTooltip(anchorframe)
                     text = t.Calling[day].questDone .. "/" .. t.Calling[day].questNeed
                   end
                 end
+
                 if col then
                   tooltip:SetCell(line, col, text, "CENTER", maxcol)
                   tooltip:SetCellScript(line, col, "OnEnter", hoverTooltip.ShowCallingTooltip, { day, toon })
@@ -3882,17 +4577,21 @@ function SI:ShowTooltip(anchorframe)
 
   if SI.db.Tooltip.TrackParagon or showall then
     local show
+
     for toon, t in cpairs(SI.db.Toons, true) do
       if t.Paragon and #t.Paragon > 0 then
         show = true
         addColumns(columns, toon, tooltip)
       end
     end
+
     if show then
       if SI.db.Tooltip.CategorySpaces then
         addsep()
       end
+
       show = tooltip:AddLine(YELLOWFONT .. L["Paragon Chests"] .. FONTEND)
+
       for toon, t in cpairs(SI.db.Toons, true) do
         if t.Paragon and #t.Paragon > 0 then
           local col = columns[toon .. 1]
@@ -3907,26 +4606,33 @@ function SI:ShowTooltip(anchorframe)
   if SI.db.Tooltip.TrackBonus or showall then
     local show
     local toonbonus = localarr("toonbonus")
+
     for toon, t in cpairs(SI.db.Toons, true) do
       local count = SI:BonusRollCount(toon)
+
       if count then
         toonbonus[toon] = count
         show = true
       end
     end
+
     if show then
       if SI.db.Tooltip.CategorySpaces then
         addsep()
       end
+
       show = tooltip:AddLine(YELLOWFONT .. L["Roll Bonus"] .. FONTEND)
     end
+
     for toon, t in cpairs(SI.db.Toons, true) do
       if toonbonus[toon] then
         local col = columns[toon .. 1]
         local str = toonbonus[toon]
+
         if str > 0 then
           str = "+" .. str
         end
+
         if col then
           tooltip:SetCell(show, col, ClassColorise(t.Class, str), "CENTER", maxcol)
           tooltip:SetCellScript(show, col, "OnEnter", hoverTooltip.ShowBonusTooltip, toon)
@@ -3938,20 +4644,26 @@ function SI:ShowTooltip(anchorframe)
 
   local firstcurrency = true
   local ckeys = currency
+
   if SI.db.Tooltip.CurrencySortName then
     ckeys = SI.currencySorted
   end
+
   for _, idx in ipairs(ckeys) do
     if SI.db.Tooltip["Currency" .. idx] or showall then
       local show
+
       for toon, t in cpairs(SI.db.Toons, true) do
         local ci = t.currency and t.currency[idx]
+
         if ci then
           local gotThisWeek = ((ci.earnedThisWeek or 0) > 0 and (ci.weeklyMax or 0) > 0)
           local gotSome = ((ci.relatedItemCount or 0) > 0) or ((ci.amount or 0) > 0)
+
           if gotThisWeek or (gotSome and showall) then
             addColumns(columns, toon, tooltip)
           end
+
           if not show and (gotThisWeek or gotSome) and columns[toon .. 1] then
             local data = C_CurrencyInfo.GetCurrencyInfo(idx)
             local name = Currency.OverrideName[idx] or data.name
@@ -3960,12 +4672,15 @@ function SI:ShowTooltip(anchorframe)
           end
         end
       end
+
       local currLine
+
       if show then
         if SI.db.Tooltip.CategorySpaces and firstcurrency then
           addsep()
           firstcurrency = false
         end
+
         currLine = tooltip:AddLine(YELLOWFONT .. show .. FONTEND)
         tooltip:SetLineScript(currLine, "OnMouseDown", OpenCurrency)
         tooltip:SetCellScript(currLine, 1, "OnEnter", hoverTooltip.ShowCurrencySummary, idx)
@@ -3975,12 +4690,15 @@ function SI:ShowTooltip(anchorframe)
         for toon, t in cpairs(SI.db.Toons, true) do
           local ci = t.currency and t.currency[idx]
           local col = columns[toon .. 1]
+
           if ci and col then
             local earned, weeklymax, totalmax = "", "", ""
+
             if SI.db.Tooltip.CurrencyMax then
               if (ci.weeklyMax or 0) > 0 then
                 weeklymax = "/" .. SI:formatNumber(ci.weeklyMax)
               end
+
               if (ci.totalMax or 0) > 0 then
                 if (ci.totalEarned or 0) > 0 then
                   totalmax = "/" .. SI:formatNumber(ci.totalMax - ci.totalEarned + ci.amount)
@@ -3989,19 +4707,24 @@ function SI:ShowTooltip(anchorframe)
                 end
               end
             end
+
             if SI.db.Tooltip.CurrencyEarned or showall then
               earned = CurrencyColor(ci.amount, ci.totalMax) .. totalmax
             end
+
             local str
+
             if (ci.amount or 0) > 0 or (ci.earnedThisWeek or 0) > 0 or (ci.totalEarned or 0) > 0 or (ci.relatedItemCount or 0) > 0 then
               if (ci.weeklyMax or 0) > 0 then
                 str = earned .. " (" .. CurrencyColor(ci.earnedThisWeek, ci.weeklyMax) .. weeklymax .. ")"
               elseif (ci.amount or 0) > 0 or (ci.totalEarned or 0) > 0 or (ci.relatedItemCount or 0) > 0 then
                 str = CurrencyColor(ci.amount, ci.totalMax, ci.totalEarned) .. totalmax
               end
+
               if SI.specialCurrency[idx] and SI.specialCurrency[idx].relatedItem then
                 if SI.specialCurrency[idx].relatedItem.holdingMax then
                   local holdingMax = SI.specialCurrency[idx].relatedItem.holdingMax
+
                   if SI.db.Tooltip.CurrencyMax then
                     str = str .. " (" .. CurrencyColor(ci.relatedItemCount or 0, holdingMax) .. "/" .. holdingMax .. ")"
                   else
@@ -4012,10 +4735,12 @@ function SI:ShowTooltip(anchorframe)
                 end
               end
             end
+
             if str then
               if not SI.db.Tooltip.CurrencyValueColor then
                 str = ClassColorise(t.Class, str)
               end
+
               tooltip:SetCell(currLine, col, str, "CENTER", maxcol)
               tooltip:SetCellScript(currLine, col, "OnEnter", hoverTooltip.ShowCurrencyTooltip, { toon, idx, ci })
               tooltip:SetCellScript(currLine, col, "OnLeave", CloseTooltips)
@@ -4030,17 +4755,21 @@ function SI:ShowTooltip(anchorframe)
   for toondiff, col in pairs(columns) do
     local toon = strsub(toondiff, 1, #toondiff - 1)
     local diff = strsub(toondiff, #toondiff, #toondiff)
+
     if diff == "1" then
       local toonname, toonserver = toon:match("^(.*) [-] (.*)$")
       local toonstr = toonname
+
       if db.Tooltip.ShowServer then
         toonstr = toonstr .. "\n" .. toonserver
       end
+
       tooltip:SetCell(headLine, col, ClassColorise(SI.db.Toons[toon].Class, toonstr), tooltip:GetHeaderFont(), "CENTER", maxcol)
       tooltip:SetCellScript(headLine, col, "OnEnter", hoverTooltip.ShowToonTooltip, toon)
       tooltip:SetCellScript(headLine, col, "OnLeave", CloseTooltips)
     end
   end
+
   if SI.db.Tooltip.ShowCategories then
     for category, row in pairs(categoryrow) do
       if (categories > 1 or SI.db.Tooltip.ShowSoloCategory) and categoryshown[category] then
@@ -4050,6 +4779,7 @@ function SI:ShowTooltip(anchorframe)
   end
 
   local hi = true
+
   for i = 2, tooltip:GetLineCount() do
     tooltip:SetLineScript(i, "OnEnter", DoNothing)
     tooltip:SetLineScript(i, "OnLeave", DoNothing)
@@ -4067,9 +4797,11 @@ function SI:ShowTooltip(anchorframe)
     local noneLine = tooltip:AddLine()
     tooltip:SetCell(noneLine, 1, GRAYFONT .. NO_RAID_INSTANCES_SAVED .. FONTEND, "LEFT", tooltip:GetColumnCount())
   end
+
   if SI.db.Tooltip.ShowHints then
     tooltip:AddSeparator(8, 0, 0, 0, 0)
     local hintLine, hintCol
+
     if not Tooltip:IsDetached() then
       hintLine, hintCol = tooltip:AddLine()
       tooltip:SetCell(hintLine, hintCol, L["|cffffff00Left-click|r to detach tooltip"], "LEFT", tooltip:GetColumnCount())
@@ -4078,11 +4810,14 @@ function SI:ShowTooltip(anchorframe)
       hintLine, hintCol = tooltip:AddLine()
       tooltip:SetCell(hintLine, hintCol, L["|cffffff00Right-click|r to configure SavedInstances"], "LEFT", tooltip:GetColumnCount())
     end
+
     hintLine, hintCol = tooltip:AddLine()
     tooltip:SetCell(hintLine, hintCol, L["Hover mouse on indicator for details"], "LEFT", tooltip:GetColumnCount())
+
     if not showall then
       hintLine, hintCol = tooltip:AddLine()
       tooltip:SetCell(hintLine, hintCol, L["Hold Alt to show all data"], "LEFT", math.max(1, tooltip:GetColumnCount() - maxcol))
+
       if tooltip:GetColumnCount() < maxcol + 1 then
         tooltip:AddLine("SavedInstances" .. " version " .. SI.version)
       else
@@ -4093,24 +4828,29 @@ function SI:ShowTooltip(anchorframe)
 
   local fail = false
   local maxidx = 0
+
   for toon, val in cpairs(columnCache[showall]) do
     if not val then
       columnCache[showall][toon] = nil
       fail = true
     else
       local thisidx = columns[toon .. 1]
+
       if thisidx < maxidx then
         fail = true
       end
+
       maxidx = thisidx
     end
   end
+
   if fail then
     SI:Debug("Tooltip cache miss")
     SI.scaleCache[showall] = nil
     SI:ScheduleTimer("ShowTooltip", 0, anchorframe)
   else
     SI:SkinFrame(tooltip, "SavedInstancesTooltip")
+
     if Tooltip:IsDetached() then
       local detachFrame = Tooltip:GetDetachedFrame()
       tooltip:Show()
@@ -4123,6 +4863,7 @@ function SI:ShowTooltip(anchorframe)
       tooltip:SetAutoHideDelay(0.1, anchorframe)
       tooltip:Show()
     end
+
     if db.Tooltip.FitToScreen then
       QTip.layoutCleaner:CleanupLayouts()
       local scale = tooltip:GetScale()
@@ -4130,6 +4871,7 @@ function SI:ShowTooltip(anchorframe)
       local sw, sh = UIParent:GetSize()
       w = w * scale
       h = h * scale
+
       if w > sw or h > sh then
         scale = scale / math.max(w / sw, h / sh)
         scale = scale * 0.95
@@ -4141,6 +4883,7 @@ function SI:ShowTooltip(anchorframe)
       end
     end
   end
+
   starttime = debugprofilestop() - starttime
   SI:Debug("ShowTooltip(): completed in %.3fms", starttime)
 end

@@ -4,9 +4,7 @@ local C = rematch.constants
 local settings = rematch.settings
 rematch.panelTabs = rematch.frame.PanelTabs
 rematch.frame:Register("panelTabs")
-
 local knownTabs = {}
-
 local anchors = {
     BOTTOMLEFT = {"TOPLEFT",rematch.frame,"BOTTOMLEFT",6,2},
     BOTTOM = {"TOP",rematch.frame,"BOTTOM",-1,2},
@@ -18,15 +16,19 @@ local anchors = {
 
 function rematch.panelTabs:Register(layoutName)
     local def = rematch.layout:GetDefinition(layoutName)
+
     if not def or not def.tab then
         return
     end
+
     for _,tab in ipairs(knownTabs) do
         if def.view==tab.view then
             tab.modes[def.mode] = true
+
             return
         end
     end
+
     local tab = CreateFrame("Button",nil,rematch.panelTabs,"RematchPanelTabTemplate")
     tab.Text:SetText(def.tab)
     tab.view = def.view
@@ -40,17 +42,21 @@ function rematch.panelTabs:Configure()
     self:ClearAllPoints()
     local anchor = rematch.journal:IsActive() and "BOTTOMRIGHT" or settings.PanelTabAnchor
     self.tabsAtTop = anchor:match("^TOP") and true
+
     if anchors[anchor] then
         self:SetPoint(anchors[anchor][1],anchors[anchor][2],anchors[anchor][3],anchors[anchor][4],anchors[anchor][5])
     else
         assert(false,"Invalid anchor setting: "..tostring(settings.Anchor))
     end
+
     local mode = rematch.layout:GetMode(C.CURRENT)
     local maximizedMode = rematch.layout:GetMode(C.MAXIMIZED)
     local xoffset = 0
+
     for i,tab in ipairs(knownTabs) do
         local showTab = false
         tab.isTopTab = self.tabsAtTop
+
         if tab.modes[mode] and xoffset+C.PANEL_TAB_SPACING < rematch.frame:GetWidth() then
             showTab = true
         elseif mode==0 then
@@ -66,6 +72,7 @@ function rematch.panelTabs:Configure()
                 showTab = not settings.PreferPetsTab
             end
         end
+
         if showTab then
             tab:SetPoint("TOPLEFT",self,"TOPLEFT",xoffset,0)
             xoffset = xoffset + C.PANEL_TAB_SPACING
@@ -74,6 +81,7 @@ function rematch.panelTabs:Configure()
             tab:Hide()
         end
     end
+
     if xoffset>0 then
         self:SetWidth(xoffset)
         self:Show()
@@ -84,6 +92,7 @@ end
 
 function rematch.panelTabs:Update()
     local view = rematch.layout:GetView(C.CURRENT)
+
     for _,tab in ipairs(knownTabs) do
         tab.isSelected = view==tab.view
         tab:Update()
@@ -91,6 +100,7 @@ function rematch.panelTabs:Update()
 end
 
 function rematch.panelTabs:TabOnClick()
+
     if rematch.layout:GetMode(C.CURRENT)==0 then
         rematch.frame:ToggleMinimized(rematch.layout:GetMode(C.MAXIMIZED).."-"..self.view)
     elseif rematch.layout:GetView(C.CURRENT)==self.view and not rematch.journal:IsActive() then

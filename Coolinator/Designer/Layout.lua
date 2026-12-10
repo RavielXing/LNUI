@@ -1,4 +1,3 @@
----@class addonTableCoolinator
 local addonTable = select(2, ...)
 
 local function Announce()
@@ -6,12 +5,14 @@ local function Announce()
 end
 
 local function SavePresetAnchor(details)
+
   if details.kind == "group" and details.anchor and details.preset then
     addonTable.Core.SavePreset(details.preset, details, true)
   end
 end
 
 local function CheckChildren(details, checker)
+
   if checker(details) then
     return true
   elseif details.kind == "group" then
@@ -21,18 +22,21 @@ local function CheckChildren(details, checker)
       end
     end
   end
+
   return false
 end
 
--- Strip all groups that aren't strictly necessary for layout
 local function Degroup(groupDetails)
+
   for _, entry in ipairs(groupDetails.entries) do
     if entry.kind == "group" then
       Degroup(entry)
     end
   end
+
   if groupDetails.layout ~= "standalone" then
     local final = {}
+
     for _, entry in ipairs(groupDetails.entries) do
       if entry.kind == "group" and (
         entry.layout == groupDetails.layout and entry.padding == groupDetails.padding and entry.alignment == groupDetails.alignment
@@ -44,6 +48,7 @@ local function Degroup(groupDetails)
         table.insert(final, entry)
       end
     end
+
     groupDetails.entries = final
 
     if #final == 1 and final[1].kind == "group" then
@@ -58,6 +63,7 @@ local function Degroup(groupDetails)
       groupDetails.targetWidth = entry.targetWidth
       groupDetails.targetHeight = entry.targetHeight
       tAppendAll(groupDetails.visibility, entry.visibility)
+
       if groupDetails.anchor then
         SavePresetAnchor(groupDetails)
       end
@@ -66,38 +72,48 @@ local function Degroup(groupDetails)
 end
 
 local function IsSimilarEnough(details1, details2)
+
   if not details1 or not details2 then
     return false
   end
+
   if details1.kind ~= details2.kind then
     return false
   end
+
   if details1.kind == "bar" and details1.resource.kind ~= details2.resource.kind then
     return false
   end
+
   return true
 end
 
--- Group similar widgets together automatically
 local function GroupSimilar(groupDetails)
+
   if groupDetails.layout == "standalone" then
     for _, entry in ipairs(groupDetails.entries) do
       GroupSimilar(entry)
     end
+
     return
   end
+
   local last
   local count = 1
   local index = 1
+
   local function Apply()
     local entries = {}
+
     for i = index - count, index - 1 do
       local entry = groupDetails.entries[i]
       table.insert(entries, entry)
     end
+
     for i = index - 1, index - count, -1 do
       table.remove(groupDetails.entries, i)
     end
+
     index = index - count
     local new = CopyTable(addonTable.Designer.Defaults.Group)
     new.alignment = groupDetails.alignment
@@ -106,8 +122,10 @@ local function GroupSimilar(groupDetails)
     new.entries = entries
     table.insert(groupDetails.entries, index, new)
   end
+
   while index <= #groupDetails.entries do
     local details = groupDetails.entries[index]
+
     if IsSimilarEnough(details, last) and details.kind ~= "group" then
       count = count + 1
     elseif count > 1 then
@@ -116,9 +134,11 @@ local function GroupSimilar(groupDetails)
     else
       count = 1
     end
+
     index = index + 1
     last = details
   end
+
   if count > 1 and count ~= #groupDetails.entries then
     Apply()
   end
@@ -150,17 +170,21 @@ local function AutoGroup(groupDetails)
 end
 
 local function DeleteRoot(root, shouldUpdate)
+
   if root.details.layout == "standalone" then
     return
   end
+
   local parentDetails = root:GetParent().details
   local index = tIndexOf(parentDetails.entries, root.details)
+
   if not index then
     return
   end
 
   table.remove(parentDetails.entries, index)
   root.deleted = true
+
   if #parentDetails.entries == 0 and parentDetails.layout ~= "standalone" then
     DeleteRoot(root:GetParent(), false)
   elseif parentDetails.kind == "stack" and #parentDetails.entries == 1 then
@@ -170,6 +194,7 @@ local function DeleteRoot(root, shouldUpdate)
   end
 
   local details = root.details
+
   if shouldUpdate then
     addonTable.CallbackRegistry:TriggerEvent("Designer.Options", {})
   end
@@ -186,6 +211,7 @@ local function DoesRootOverlapSufficiently(root, group)
   local isWider = root:GetWidth()*root:GetEffectiveScale() >= group:GetWidth()*group:GetEffectiveScale() * 0.8
   local widthDifference = (root:GetWidth()*root:GetEffectiveScale() - group:GetWidth()*group:GetEffectiveScale()) * 0.6
   local heightDifference = (root:GetHeight()*root:GetEffectiveScale() - group:GetHeight()*group:GetEffectiveScale()) * 0.6
+
   return (
     (topExtension < heightMargin and bottomExtension < heightMargin) or
     isTaller and (
@@ -215,6 +241,7 @@ end
 
 local function ImportStyle(new, old)
   assert(new.resource.kind == old.resource.kind)
+
   for key, val in pairs(old) do
     if key ~= "kind" and key ~= "resource" then
       new[key] = type(val) == "table" and CopyTable(val) or val
@@ -227,7 +254,6 @@ function addonTable.Designer.LayoutManagerMixin:OnLoad()
   self.relativeLayoutMode = false
   self.autoSize = false
   self:SetScript("OnEvent", self.OnEvent)
-
   self.pools = {
     group = addonTable.Display.GeneratePool(addonTable.Designer.GroupMixin, ""),
     stack = addonTable.Display.GeneratePool(addonTable.Display.StackMixin, ""),
@@ -236,16 +262,13 @@ function addonTable.Designer.LayoutManagerMixin:OnLoad()
     bar = addonTable.Display.GeneratePool(addonTable.Designer.BarMixin, ""),
     barIcon = addonTable.Display.GeneratePool(addonTable.Designer.BarWithIconMixin, ""),
   }
-
   self.selectorPool = CreateFramePool("Frame", UIParent, nil, nil, false, addonTable.Designer.GetSelectorMarker)
   self.hoverMarker = addonTable.Designer.GetSelectorMarker(CreateFrame("Frame", nil, UIParent), true)
   self.hoverMarker:SetFrameLevel(9999)
-
   self.insertVertical = GetInsertionMarker(CreateFrame("Frame", nil, UIParent), "CDM-horizontal")
   self.insertVertical:SetFrameLevel(9999)
   self.insertHorizontal = GetInsertionMarker(CreateFrame("Frame", nil, UIParent), "CDM-vertical")
   self.insertHorizontal:SetFrameLevel(9999)
-
   self.auraFrame = addonTable.Designer.GetAuraDialog()
   self.itemFrame = addonTable.Designer.GetItemDialog()
   self.abilityFrame = addonTable.Designer.GetAbilityDialog()
@@ -259,56 +282,66 @@ function addonTable.Designer.LayoutManagerMixin:OnLoad()
     GameTooltip:SetOwner(self.selectParentButton, "ANCHOR_LEFT")
     GameTooltip:SetText(addonTable.Locales.SELECT_GROUP)
   end)
+
   self.selectParentButton:SetScript("OnLeave", function()
     GameTooltip:Hide()
   end)
+
   self.insertButton = {
     addonTable.Designer.GetButton(self, "Interface/AddOns/Coolinator/Assets/Buttons/plus.png"),
     addonTable.Designer.GetButton(self, "Interface/AddOns/Coolinator/Assets/Buttons/plus.png"),
   }
+
   for _, b in ipairs(self.insertButton) do
     b:SetScript("OnEnter", function()
       GameTooltip:SetOwner(b, "ANCHOR_LEFT")
       GameTooltip:SetText(addonTable.Locales.INSERT)
     end)
+
     b:SetScript("OnLeave", function()
       GameTooltip:Hide()
     end)
   end
+
   self.deleteButton = addonTable.Designer.GetButton(self, "Interface/AddOns/Coolinator/Assets/Buttons/cross.png")
   self.dragButton = addonTable.Designer.GetButton(self, "Interface/AddOns/Coolinator/Assets/Buttons/drag.png")
   self.dragButton:SetSize(40, 40)
-
   addonTable.CallbackRegistry:RegisterCallback("Designer.Open", function()
     self.open = true
     self:Layout()
   end)
+
   addonTable.CallbackRegistry:RegisterCallback("Designer.Layout", function()
+
     if self.open then
       self:Layout()
     end
   end)
+
   addonTable.CallbackRegistry:RegisterCallback("Designer.Close", function()
     self:Delayout()
     self:HideSelectedButtons()
     self.selection = {}
     self.open = false
   end)
+
   addonTable.CallbackRegistry:RegisterCallback("Designer.Options", function(_, new)
     self.selection = new
   end, self)
   addonTable.CallbackRegistry:RegisterCallback("Designer.Reanchor", self.Reanchor, self)
-
   addonTable.CallbackRegistry:RegisterCallback("Designer.SelectAbility", function(_, callback)
     self.abilityFrame:Update(callback)
   end)
 
   self.keyboardTrap = CreateFrame("Frame", nil, self)
   self.keyboardTrap:Hide()
+
   local function OffsetWidgets(x, y)
     local any = false
+
     for _, details in ipairs(self.selection) do
       local root = self:GetForDetails(details, self.root)
+
       if root:GetParent().details.layout == "standalone" then
         any = true
         root:AdjustPointsOffset(x / root.details.scale, y / root.details.scale)
@@ -318,8 +351,10 @@ function addonTable.Designer.LayoutManagerMixin:OnLoad()
         SavePresetAnchor(root.details)
       end
     end
+
     if any then
       Announce()
+
       return true
     end
   end
@@ -327,10 +362,13 @@ function addonTable.Designer.LayoutManagerMixin:OnLoad()
   self.keyboardTrap:SetScript("OnKeyDown", function(_, key)
     self.keyboardTrap:SetPropagateKeyboardInput(false)
     local amount = 0.5
+
     if IsShiftKeyDown() then
       amount = 10
     end
+
     local result
+
     if key == "LEFT" then
       result = OffsetWidgets(-amount, 0)
     elseif key == "RIGHT" then
@@ -342,10 +380,12 @@ function addonTable.Designer.LayoutManagerMixin:OnLoad()
     elseif key == "DELETE" then
       for _, details in ipairs(self.selection) do
         local root = self:GetForDetails(details, self.root)
+
         if root then
           DeleteRoot(root, false)
         end
       end
+
       if #self.selection > 0 then
         result = true
         AutoGroup(self.root.details)
@@ -353,8 +393,10 @@ function addonTable.Designer.LayoutManagerMixin:OnLoad()
         Announce()
       end
     end
+
     self.keyboardTrap:SetPropagateKeyboardInput(not result)
   end)
+
   self.keyboardTrap:RegisterEvent("PLAYER_REGEN_ENABLED")
   self.keyboardTrap:RegisterEvent("PLAYER_REGEN_DISABLED")
   self.keyboardTrap:SetScript("OnEvent", function(_, event)
@@ -366,13 +408,16 @@ end
 
 function addonTable.Designer.LayoutManagerMixin:GetBar(details)
   local bar
+
   if details.resource.kind == "aura" or details.resource.kind == "ability" or details.resource.kind == "cast" then
     bar = self.pools.barIcon:Acquire()
   else
     bar = self.pools.bar:Acquire()
   end
+
   bar:Show()
   bar:Setup(details)
+
   return bar
 end
 
@@ -380,18 +425,19 @@ function addonTable.Designer.LayoutManagerMixin:GetIcon(details)
   local icon = self.pools.icon:Acquire()
   icon:Show()
   icon:Setup(details)
+
   return icon
 end
 
 function addonTable.Designer.LayoutManagerMixin:Delayout()
   self.pending = true
+
   for _, p in pairs(self.pools) do
     p:ReleaseAll()
   end
 
   self.insertHorizontal:Hide()
   self.insertVertical:Hide()
-
   self:SetScript("OnUpdate", nil)
   self:UnregisterAllEvents()
   self.toArrange = {}
@@ -399,12 +445,15 @@ function addonTable.Designer.LayoutManagerMixin:Delayout()
 end
 
 function addonTable.Designer.LayoutManagerMixin:GetDeepestGroupOverlapping(root, currentGroup)
+
   if currentGroup.details.kind ~= "group" then
     return nil
   end
+
   for _, g in ipairs(currentGroup.children) do
     if g.details ~= root.details and g.details.kind == "group" and g:Intersects(root) and (DoesRootOverlapSufficiently(root, g) or currentGroup.details.layout == "standalone") then
       local nested = self:GetDeepestGroupOverlapping(root, g)
+
       if nested and DoesRootOverlapSufficiently(root, nested) then
         return nested
       else
@@ -418,10 +467,12 @@ end
 
 function addonTable.Designer.LayoutManagerMixin:GetInsertionPointFromGroup(root, group)
   local startIndex, endIndex
+
   if group.details.layout == "vertical" then
     for index, child in ipairs(group.children) do
       if root:GetBottom()*root:GetEffectiveScale() <= child:GetTop()*child:GetEffectiveScale() and root:GetTop()*root:GetEffectiveScale() >= child:GetBottom()*child:GetEffectiveScale() and child.details ~= root.details then
         local mod = child:GetTop()*child:GetEffectiveScale()<root:GetTop()*root:GetEffectiveScale() and 1 or 0
+
         if startIndex == nil then
           startIndex = index + mod
           endIndex = index + mod
@@ -434,6 +485,7 @@ function addonTable.Designer.LayoutManagerMixin:GetInsertionPointFromGroup(root,
     for index, child in ipairs(group.children) do
       if root:GetLeft()*root:GetEffectiveScale() <= child:GetRight()*child:GetEffectiveScale() and root:GetRight()*root:GetEffectiveScale() >= child:GetLeft()*child:GetEffectiveScale() and child.details ~= root.details then
         local mod = child:GetRight()*child:GetEffectiveScale()<root:GetRight()*root:GetEffectiveScale() and 1 or 0
+
         if startIndex == nil then
           startIndex = index + mod
           endIndex = index + mod
@@ -453,6 +505,7 @@ end
 
 function addonTable.Designer.LayoutManagerMixin:GetInsertDirection(root, group)
   local startIndex, endIndex
+
   if group.details.layout == "vertical" then
     for index, child in ipairs(group.children) do
       if root:GetBottom()*root:GetEffectiveScale() <= child:GetTop()*child:GetEffectiveScale() and root:GetTop()*root:GetEffectiveScale() >= child:GetBottom()*child:GetEffectiveScale() and child.details ~= root.details then
@@ -476,11 +529,12 @@ function addonTable.Designer.LayoutManagerMixin:GetInsertDirection(root, group)
       end
     end
   end
+
   if startIndex == nil then
     return nil
   end
-  local index = startIndex + math.floor((endIndex - startIndex) / 2)
 
+  local index = startIndex + math.floor((endIndex - startIndex) / 2)
   local child = group.children[index]
 
   if child.details.kind ~= root.details.kind and (child.details.kind ~= "group" or child.details.entries[1].kind ~= root.details.kind) then
@@ -511,16 +565,19 @@ local wrapper = CreateFrame("Frame", nil, UIParent)
 
 function addonTable.Designer.LayoutManagerMixin:InsertRootAt(root)
   local group = self:GetDeepestGroupOverlapping(root, self.root)
+
   if not group or IsAltKeyDown() or IsMetaKeyDown() then
     local details = root.details
     wrapper:SetAllPoints(root)
     local point, x, y = addonTable.Designer.ConvertAnchorToCorner("BOTTOM", wrapper, UIParent)
     wrapper:ClearAllPoints()
     local scale = 1
+
     if details.anchor then
       scale = root:GetEffectiveScale() / self.root:GetEffectiveScale()
       point, x, y = addonTable.Designer.ConvertAnchorToCorner(details.anchor[1], root, UIParent)
     end
+
     details.anchor = nil
     local new = CopyTable(addonTable.Designer.Defaults.Group)
     table.insert(new.entries, details)
@@ -529,28 +586,36 @@ function addonTable.Designer.LayoutManagerMixin:InsertRootAt(root)
     table.insert(self.root.details.entries, new)
     AutoGroup(self.root.details)
     Announce()
+
     return
   end
+
   if root:GetParent() == group and #group.details.entries == 1 then
     if group.details.anchor then
       local point, _, relativePoint, x, y = root:GetPoint(1)
       group.details.anchor = {point, "UIParent", relativePoint, x * root:GetEffectiveScale() / self.root:GetEffectiveScale(), y * root:GetEffectiveScale() / self.root:GetEffectiveScale()}
       SavePresetAnchor(group.details)
     end
+
     Announce()
+
     return
   end
+
   local insertIndex = self:GetInsertionPointFromGroup(root, group)
   local altIndex, newIndex, layout = self:GetInsertDirection(root, group)
   local groupDetails = group.details
   local rootDetails = root.details
   local rootIndex = tIndexOf(groupDetails.entries, rootDetails)
   DeleteRoot(root, false)
+
   if layout and layout ~= groupDetails.layout then
     if rootIndex and altIndex >= rootIndex then
       altIndex = altIndex - 1
     end
+
     local childDetails = groupDetails.entries[altIndex]
+
     if #groupDetails.entries == 1 then
       groupDetails.layout = layout
       table.insert(groupDetails.entries, newIndex, rootDetails)
@@ -560,10 +625,12 @@ function addonTable.Designer.LayoutManagerMixin:InsertRootAt(root)
       new.entries = {groupDetails}
       table.insert(new.entries, newIndex, rootDetails)
       local groupParentDetails = group:GetParent().details
+
       if groupParentDetails.layout == "standalone" then
         new.anchor = groupDetails.anchor
         groupDetails.anchor = nil
       end
+
       groupParentDetails.entries[tIndexOf(groupParentDetails.entries, groupDetails)] = new
     else
       local new = CopyTable(addonTable.Designer.Defaults.Group)
@@ -572,17 +639,20 @@ function addonTable.Designer.LayoutManagerMixin:InsertRootAt(root)
       table.insert(new.entries, newIndex, rootDetails)
       groupDetails.entries[altIndex] = new
     end
+
     AutoGroup(self.root.details)
   elseif insertIndex then
     if rootIndex and rootIndex < insertIndex then
       insertIndex = insertIndex - 1
     end
+
     table.insert(groupDetails.entries, insertIndex,  rootDetails)
     AutoGroup(self.root.details)
   else
     table.insert(groupDetails.entries, rootIndex,  rootDetails)
     AutoGroup(self.root.details)
   end
+
   Announce()
 end
 
@@ -591,28 +661,39 @@ function addonTable.Designer.LayoutManagerMixin:AddHandlers(root)
   root:SetFrameLevel(root:GetParent():GetFrameLevel() + 1)
   root:SetAlpha(root.details.alpha or 1)
   root:SetScript("OnEnter", function()
+
     if root.OnEnter then
       root:OnEnter()
     end
+
     self.hoverMarker:SetAllPoints(root)
     self.hoverMarker:Show()
   end)
+
   root:SetScript("OnLeave", function()
+
     if root.OnLeave then
       root:OnLeave()
     end
+
     self.hoverMarker:Hide()
   end)
+
   root.isMoving = nil
   root:SetScript("OnMouseUp", function(_, button)
+
     if root.isMoving then
       root.isMoving = nil
+
       return
     end
+
     if button == "LeftButton" then
       local parentDetails = root:GetParent().details
+
       if parentDetails.kind == "stack" then
         MenuUtil.CreateContextMenu(root, function(_, rootDescription)
+
           for _, entry in ipairs(parentDetails.entries) do
             rootDescription:CreateButton(addonTable.Designer.GetLabel(entry), function()
               self:MarkSelected(entry)
@@ -627,7 +708,9 @@ function addonTable.Designer.LayoutManagerMixin:AddHandlers(root)
         rootDescription:CreateButton(addonTable.Locales.OPTIONS, function()
           addonTable.CallbackRegistry:TriggerEvent("Designer.Options", {root.details})
         end)
+
         local parentDetails = root:GetParent() ~= UIParent and root:GetParent().details
+
         if parentDetails and parentDetails.layout ~= "standalone" then
           local insert = rootDescription:CreateButton(addonTable.Locales.INSERT)
           self:AddEntryToInsert(insert, root.details, function(new)
@@ -637,6 +720,7 @@ function addonTable.Designer.LayoutManagerMixin:AddHandlers(root)
             addonTable.CallbackRegistry:TriggerEvent("Designer.Options", {new})
           end)
         end
+
         if root.details.kind == "icon" then
           local stack = rootDescription:CreateButton(addonTable.Locales.STACK)
           self:AddEntryToInsert(stack, root.details, function(new)
@@ -646,16 +730,20 @@ function addonTable.Designer.LayoutManagerMixin:AddHandlers(root)
       end)
     end
   end)
+
   root:SetMovable(true)
+
   if root.details.kind ~= "group" then
     root:RegisterForDrag("LeftButton")
     root:SetScript("OnDragStart", function()
       self:StartMovingRoot(root)
     end)
+
     root:SetScript("OnDragStop", function()
       self:StopMovingRoot(root)
     end)
   end
+
   if root.details.kind == "group" or root.details.kind == "stack" then
     for _, entry in ipairs(root.children) do
       self:AddHandlers(entry)
@@ -664,10 +752,12 @@ function addonTable.Designer.LayoutManagerMixin:AddHandlers(root)
 end
 
 function addonTable.Designer.LayoutManagerMixin:StartMovingRoot(root)
+
   if self.selection[1] ~= root.details or #self.selection > 1 then
     self.selection = {root.details}
     self:UpdateSelection()
   end
+
   root:SetFrameLevel(5000)
   root.isMoving = true
   root:StartMoving()
@@ -675,13 +765,16 @@ function addonTable.Designer.LayoutManagerMixin:StartMovingRoot(root)
     self.insertHorizontal:Hide()
     self.insertVertical:Hide()
     local group = self:GetDeepestGroupOverlapping(root, self.root)
+
     if not group or IsAltKeyDown() or IsMetaKeyDown() then
       return
     end
+
     local insertIndex = self:GetInsertionPointFromGroup(root, group)
     local altIndex, newIndex, layout = self:GetInsertDirection(root, group)
     local anchorFrame
     local point = group.children[insertIndex]
+
     if layout and layout ~= group.details.layout then
       if altIndex == -1 then
         anchorFrame = group
@@ -692,6 +785,7 @@ function addonTable.Designer.LayoutManagerMixin:StartMovingRoot(root)
       anchorFrame = group
       layout = group.details.layout
     end
+
     if anchorFrame then
       if layout == "vertical" then
         self.insertVertical:Show()
@@ -717,15 +811,18 @@ function addonTable.Designer.LayoutManagerMixin:StartMovingRoot(root)
 end
 
 function addonTable.Designer.LayoutManagerMixin:StopMovingRoot(root)
+
   if not root.isMoving then
     return
   end
+
   root.isMoving = nil
   root:StopMovingOrSizing()
   root:SetScript("OnDragStart", nil)
-  root:SetScript("OnDragStop", nil) -- Necessary to prevent OnDragStop firing twice (second time is when hiden in relayout)
+  root:SetScript("OnDragStop", nil) 
   root:SetScript("OnUpdate", nil)
   local details = root.details
+
   if details.kind == "group" then
     details = details.entries[1]
     self:InsertRootAt(root)
@@ -740,13 +837,13 @@ end
 
 function addonTable.Designer.LayoutManagerMixin:StackElements(root, new)
   local parentDetails = root:GetParent().details
+
   if parentDetails.kind == "stack" then
     table.insert(parentDetails.entries, new)
   else
     local stack = CopyTable(addonTable.Designer.Defaults.Stack)
     table.insert(stack.entries, root.details)
     table.insert(stack.entries, new)
-
     local index = tIndexOf(parentDetails.entries, root.details)
     parentDetails.entries[index] = stack
     Announce()
@@ -760,156 +857,200 @@ function addonTable.Designer.LayoutManagerMixin:AddEntryToInsert(rootDescription
     self.abilityFrame:Update(function(data)
       local new = CopyTable(addonTable.Designer.Defaults.AbilityIcon)
       new.resource.spellID = data
+
       if origin.kind == "icon" and origin.resource.kind == "ability" then
         ImportStyle(new, origin)
       end
+
       inserter(new)
     end)
   end)
+
   ability:CreateButton(addonTable.Locales.BAR, function()
     self.abilityFrame:Update(function(data)
       local new = CopyTable(addonTable.Designer.Defaults.AbilityBar)
       new.resource.spellID = data
+
       if origin.kind == "bar" and origin.resource.kind == "ability" then
         ImportStyle(new, origin)
       end
+
       inserter(new)
     end)
   end)
+
   if not noGroups then
     ability:CreateButton(addonTable.Locales.CHARGES, function()
       self.abilityChargesFrame:Update(function(data)
         local new = CopyTable(addonTable.Designer.Defaults.AbilityCharges)
+
         for _, entry in ipairs(new.entries) do
           entry.resource.spellID = data
         end
+
         inserter(new)
       end)
     end)
   end
+
   local aura = rootDescription:CreateButton(addonTable.Locales.AURA)
   aura:CreateButton(addonTable.Locales.ICON, function()
     self.auraFrame:Update(function(data)
       local new = CopyTable(addonTable.Designer.Defaults.AuraIcon)
       new.resource.spellID = data
+
       if origin.kind == "icon" and origin.resource.kind == "aura" then
         ImportStyle(new, origin)
       end
+
       inserter(new)
     end)
   end)
+
   aura:CreateButton(addonTable.Locales.ICON_WHEN_MISSING, function()
     self.auraFrame:Update(function(data)
       local new = CopyTable(addonTable.Designer.Defaults.AuraMissingIcon)
       new.resource.spellID = data
+
       if origin.kind == "icon" and origin.resource.kind == "auraMissing" then
         ImportStyle(new, origin)
       end
+
       inserter(new)
     end, true)
   end)
+
   aura:CreateButton(addonTable.Locales.BAR, function()
     self.auraFrame:Update(function(data)
       local new = CopyTable(addonTable.Designer.Defaults.AuraBar)
       new.resource.spellID = data
+
       if origin.kind == "bar" and origin.resource.kind == "aura" then
         ImportStyle(new, origin)
       end
+
       inserter(new)
     end)
   end)
+
   if not noGroups then
     aura:CreateButton(addonTable.Locales.STACKS_PIPS, function()
       self.auraFrame:Update(function(data)
         local new = CopyTable(addonTable.Designer.Defaults.AuraStackPips)
+
         for _, entry in ipairs(new.entries) do
           entry.resource.spellID = data
         end
+
         inserter(new)
       end, true)
     end)
   end
+
   aura:CreateButton(addonTable.Locales.STACKS_BAR, function()
     self.auraFrame:Update(function(data)
       local new = CopyTable(addonTable.Designer.Defaults.AuraStacksBar)
       new.resource.spellID = data
+
       if origin.kind == "bar" and origin.resource.kind == "auraStacks" then
         ImportStyle(new, origin)
       end
+
       inserter(new)
     end, true)
   end)
+
   aura:CreateButton(addonTable.Locales.POTION_EFFECT, function()
     self.potionFrame:Update(function(data)
       local new = CopyTable(addonTable.Designer.Defaults.AuraIcon)
       new.resource.spellID = data
+
       if origin.kind == "icon" and origin.resource.kind == "aura" then
         ImportStyle(new, origin)
       end
+
       inserter(new)
     end)
   end)
+
   rootDescription:CreateButton(addonTable.Locales.ITEM, function()
     self.itemFrame:Update(function(data)
       local new = CopyTable(addonTable.Designer.Defaults.ItemIcon)
       new.resource.itemID = data
+
       if origin.kind == "icon" and origin.resource.kind == "item" then
         ImportStyle(new, origin)
       end
+
       inserter(new)
     end)
   end)
+
   rootDescription:CreateButton(addonTable.Locales.EQUIPMENT, function()
     self.equipmentFrame:Update(function(data)
       local new = CopyTable(addonTable.Designer.Defaults.EquipmentIcon)
       new.resource.equipmentSlot = data
+
       if origin.kind == "icon" and origin.resource.kind == "equipment" then
         ImportStyle(new, origin)
       end
+
       inserter(new)
     end)
   end)
+
   rootDescription:CreateButton(addonTable.Locales.CAST_BAR, function()
     local new = CopyTable(addonTable.Designer.Defaults.CastBar)
     addonTable.Core.SavePreset(new.preset, new, false)
     addonTable.Core.ApplyPresetToDetails(new)
     inserter(new)
   end)
+
   if addonTable.Constants.IsForever then
     local enchant = rootDescription:CreateButton(addonTable.Locales.WEAPON_ENCHANT)
+
     if #addonTable.Constants.Imbues > 0 then
       enchant:CreateButton(addonTable.Locales.ABILITY, function()
         self.weaponImbuesFrame:Update(function(data)
           local new = CopyTable(addonTable.Designer.Defaults.WeaponEnchantIcon)
           new.resource.spellID = data
+
           if origin.kind == "icon" and origin.resource.kind == "weaponEnchant" then
             ImportStyle(new, origin)
           end
+
           inserter(new)
         end)
       end)
     end
+
     enchant:CreateButton(addonTable.Locales.OIL, function()
       self.weaponOilsFrame:Update(function(data)
         local new = CopyTable(addonTable.Designer.Defaults.WeaponEnchantIcon)
         new.resource.itemID = data
+
         if origin.kind == "icon" and origin.resource.kind == "weaponEnchant" then
           ImportStyle(new, origin)
         end
+
         inserter(new)
       end)
     end)
   end
+
   if not noGroups then
     rootDescription:CreateButton(addonTable.Locales.SPACER, function()
       local new = CopyTable(addonTable.Designer.Defaults.Spacer)
       inserter(new)
     end)
   end
+
   if not noGroups then
     local resources = addonTable.Designer.GetAvailableClassResources()
+
     if #resources > 0 then
       local class = rootDescription:CreateButton(addonTable.Locales.CLASS)
+
       for _, r in ipairs(resources) do
         if addonTable.Designer.Defaults.ClassResource[r] then
           class:CreateButton(addonTable.Constants.BarClassResourceLabelMap[r], function()
@@ -927,11 +1068,13 @@ function addonTable.Designer.LayoutManagerMixin:AddEntryToInsert(rootDescription
       new.resource.weapon = "main-hand"
       inserter(new)
     end)
+
     swing:CreateButton(addonTable.Locales.OFF_HAND, function()
       local new = CopyTable(addonTable.Designer.Defaults.SwingBar)
       new.resource.weapon = "off-hand"
       inserter(new)
     end)
+
     swing:CreateButton(addonTable.Locales.RANGED, function()
       local new = CopyTable(addonTable.Designer.Defaults.SwingBar)
       new.resource.weapon = "ranged"
@@ -942,12 +1085,14 @@ end
 
 function addonTable.Designer.LayoutManagerMixin:MarkSelected(details)
   local index = tIndexOf(self.selection, details)
+
   if index then
     if IsShiftKeyDown() then
       table.remove(self.selection, index)
     else
       self.selection = {}
     end
+
     addonTable.CallbackRegistry:TriggerEvent("Designer.Options", self.selection)
   elseif IsShiftKeyDown() then
     local current = self.selection[1]
@@ -970,15 +1115,18 @@ function addonTable.Designer.LayoutManagerMixin:MarkSelected(details)
     self.selection = {details}
     addonTable.CallbackRegistry:TriggerEvent("Designer.Options", self.selection)
   end
+
   self:UpdateSelection()
 end
 
 function addonTable.Designer.LayoutManagerMixin:GetForDetails(details, root)
+
   if root.details == details then
     return root
   elseif root.details.kind == "group" or root.details.kind == "stack" then
     for _, e in ipairs(root.children) do
       local result = self:GetForDetails(details, e)
+
       if result then
         return result
       end
@@ -988,19 +1136,25 @@ end
 
 function addonTable.Designer.LayoutManagerMixin:UpdateSelectionJustOne()
   local frame = self:GetForDetails(self.selection[1], self.root)
+
   if not frame then
     self.selection = {}
+
     return
   end
+
   local selector = self.selectorPool:Acquire()
   selector:Show()
   selector:SetFrameLevel(9999)
   selector:SetAllPoints(frame)
+
   if IsShiftKeyDown() then
     return
   end
+
   local details = self.selection[1]
   local parentDetails = frame:GetParent() ~= UIParent and frame:GetParent().details
+
   for index, button in ipairs(self.insertButton) do
     button:ClearAllPoints()
     button:Show()
@@ -1014,7 +1168,9 @@ function addonTable.Designer.LayoutManagerMixin:UpdateSelectionJustOne()
       end)
     end)
   end
+
   local insertOffset = details.kind == "group" and 8 or 2
+
   if parentDetails.layout == "vertical" then
     self.insertButton[1]:SetPoint("TOP", frame, "BOTTOM", 0, -insertOffset)
     self.insertButton[2]:SetPoint("BOTTOM", frame, "TOP", 0, insertOffset)
@@ -1022,6 +1178,7 @@ function addonTable.Designer.LayoutManagerMixin:UpdateSelectionJustOne()
     self.insertButton[1]:SetPoint("RIGHT", frame, "LEFT", -insertOffset, 0)
     self.insertButton[2]:SetPoint("LEFT", frame, "RIGHT", insertOffset, 0)
   end
+
   if details.kind == "group" then
     self.dragButton:Show()
     self.dragButton:SetPoint("CENTER", frame)
@@ -1029,15 +1186,18 @@ function addonTable.Designer.LayoutManagerMixin:UpdateSelectionJustOne()
       selector:Hide()
       self:StartMovingRoot(frame)
     end)
+
     self.dragButton:SetScript("OnDragStop", function()
       selector:Show()
       self:StopMovingRoot(frame)
     end)
+
     self.dragButton:RegisterForDrag("LeftButton")
+
     if parentDetails.layout == "standalone" then
-      -- Shortcut to center horizontally or vertically
       self.dragButton:RegisterForClicks("LeftButtonUp", "RightButtonUp")
       self.dragButton:SetScript("OnClick", function(_, button)
+
         if button == "RightButton" then
           MenuUtil.CreateContextMenu(UIParent, function(_, rootDescription)
             self:GetAlignmentMenu(frame, rootDescription)
@@ -1048,6 +1208,7 @@ function addonTable.Designer.LayoutManagerMixin:UpdateSelectionJustOne()
       self.dragButton:SetScript("OnClick", nil)
     end
   end
+
   if parentDetails.layout ~= "standalone" then
     self.selectParentButton:Show()
     self.selectParentButton:SetPoint("BOTTOMRIGHT", frame, "TOPLEFT", -3, 3)
@@ -1064,15 +1225,19 @@ function addonTable.Designer.LayoutManagerMixin:UpdateSelectionJustOne()
     addonTable.CallbackRegistry:TriggerEvent("Designer.Options", {})
     Announce()
   end)
+
   self.deleteButton:SetScript("OnEnter", function()
     frame:SetAlpha(0.5 * frame.details.alpha)
     GameTooltip:SetOwner(self.deleteButton, "ANCHOR_RIGHT")
     GameTooltip:SetText(addonTable.Locales.DELETE)
   end)
+
   self.deleteButton:SetScript("OnLeave", function()
+
     if frame.details == details then
       frame:SetAlpha(frame.details.alpha)
     end
+
     GameTooltip:Hide()
   end)
 end
@@ -1084,6 +1249,7 @@ function addonTable.Designer.LayoutManagerMixin:GetAlignmentMenu(frame, rootDesc
     rootDescription:CreateTitle(GRAY_FONT_COLOR:WrapTextInColorCode(addonTable.Locales.CENTER_HORIZONTAL))
   else
     rootDescription:CreateButton(addonTable.Locales.CENTER_HORIZONTAL, function()
+
       if details.anchor[1] == "TOPLEFT" or details.anchor[1] == "TOPRIGHT" or details.anchor[1] == "TOP" then
         details.anchor = {"TOP", "UIParent", "TOP", 0, details.anchor[5]}
       elseif details.anchor[1] == "BOTTOMLEFT" or details.anchor[1] == "BOTTOMRIGHT" or details.anchor[1] == "BOTTOM" then
@@ -1093,14 +1259,17 @@ function addonTable.Designer.LayoutManagerMixin:GetAlignmentMenu(frame, rootDesc
         local offsetY = UIParent:GetHeight() / 2 + details.anchor[5] - halfFrameHeight
         details.anchor = {"BOTTOM", "UIParent", "BOTTOM", 0, offsetY}
       end
+
       SavePresetAnchor(details)
       Announce()
     end)
   end
+
   if (details.anchor[1] == "LEFT" or details.anchor[1] == "RIGHT") and (details.anchor[5] == nil or details.anchor[5] == 0) then
     rootDescription:CreateTitle(GRAY_FONT_COLOR:WrapTextInColorCode(addonTable.Locales.CENTER_VERTICAL))
   else
     rootDescription:CreateButton(addonTable.Locales.CENTER_VERTICAL, function()
+
       if details.anchor[1] == "TOPRIGHT" or details.anchor[1] == "BOTTOMRIGHT" or details.anchor[1] == "RIGHT" then
         details.anchor = {"RIGHT", "UIParent", "RIGHT", details.anchor[4] or 0, 0}
       elseif details.anchor[1] == "TOPLEFT" or details.anchor[1] == "BOTTOMLEFT" or details.anchor[1] == "LEFT" then
@@ -1110,20 +1279,23 @@ function addonTable.Designer.LayoutManagerMixin:GetAlignmentMenu(frame, rootDesc
         local offsetX = UIParent:GetWidth() / 2 + details.anchor[4] - halfFrameWidth
         details.anchor = {"LEFT", "UIParent", "LEFT", offsetX, 0}
       end
+
       SavePresetAnchor(details)
       Announce()
     end)
   end
 
   local anchors = {}
+
   for key, anchor in pairs(addonTable.Config.Get(addonTable.Config.Options.SAVED_ANCHORS)) do
     table.insert(anchors, {label = key, anchor = anchor})
   end
+
   table.sort(anchors, function(a, b)
     return a.label < b.label
   end)
-  table.insert(anchors, 1, {label = BLUE_FONT_COLOR:WrapTextInColorCode(DEFAULT), anchor = {"BOTTOM", "UIParent", "BOTTOM", 0, 200}})
 
+  table.insert(anchors, 1, {label = BLUE_FONT_COLOR:WrapTextInColorCode(DEFAULT), anchor = {"BOTTOM", "UIParent", "BOTTOM", 0, 200}})
   rootDescription:CreateDivider()
 
   for _, info in ipairs(anchors) do
@@ -1135,10 +1307,10 @@ function addonTable.Designer.LayoutManagerMixin:GetAlignmentMenu(frame, rootDesc
   end
 
   rootDescription:CreateDivider()
-
   rootDescription:CreateButton(addonTable.Locales.SAVE_ANCHOR, function()
     local anchor = CopyTable(frame.details.anchor)
     addonTable.Dialogs.ShowEditBox(addonTable.Locales.CHOOSE_AN_ANCHOR_NAME, OKAY, CANCEL, function(value)
+
       if value:match("^%s*$") then
         addonTable.Dialogs.ShowAcknowledge(addonTable.Locales.INVALID_ANCHOR_NAME)
       else
@@ -1146,6 +1318,7 @@ function addonTable.Designer.LayoutManagerMixin:GetAlignmentMenu(frame, rootDesc
       end
     end)
   end)
+
   rootDescription:CreateButton(addonTable.Locales.RESET_SAVED_ANCHORS, function()
     addonTable.Dialogs.ShowConfirm(addonTable.Locales.ARE_YOU_SURE_CLEAR_ANCHORS, YES, NO, function()
         addonTable.Config.Set(addonTable.Config.Options.SAVED_ANCHORS, {})
@@ -1154,9 +1327,11 @@ function addonTable.Designer.LayoutManagerMixin:GetAlignmentMenu(frame, rootDesc
 end
 
 function addonTable.Designer.LayoutManagerMixin:HideSelectedButtons()
+
   for _, frame in ipairs(self.insertButton) do
     frame:Hide()
   end
+
   self.selectParentButton:Hide()
   self.deleteButton:Hide()
   self.dragButton:Hide()
@@ -1165,12 +1340,14 @@ end
 function addonTable.Designer.LayoutManagerMixin:UpdateSelection()
   self.selectorPool:ReleaseAll()
   self:HideSelectedButtons()
+
   if #self.selection == 1 then
     self:UpdateSelectionJustOne()
   elseif #self.selection > 1 then
     for i = #self.selection, 1, -1 do
       local details = self.selection[i]
       local frame = self:GetForDetails(details, self.root)
+
       if not frame then
         table.remove(self.selection, i)
       else
@@ -1181,6 +1358,7 @@ function addonTable.Designer.LayoutManagerMixin:UpdateSelection()
       end
     end
   end
+
   self.keyboardTrap:SetShown(#self.selection > 0 and not InCombatLockdown())
 end
 
@@ -1210,10 +1388,12 @@ function addonTable.Designer.LayoutManagerMixin:ShowBlankAddButton()
       end)
     end)
   end)
+
   button:Show()
 end
 
 function addonTable.Designer.LayoutManagerMixin:OnEvent(eventName)
+
   if eventName == "MODIFIER_STATE_CHANGED" and #self.selection > 0 then
     if not IsShiftKeyDown() then
       self:UpdateSelection()
@@ -1225,24 +1405,15 @@ end
 
 function addonTable.Designer.LayoutManagerMixin:Layout()
   self.pending = true
-
   self.autoSize = false
-
   self.currentLayout = addonTable.Designer.GetCurrent()
-
   self:Delayout()
-
   self:RegisterEvent("MODIFIER_STATE_CHANGED")
-
   addonTable.Core.ApplyPresets(self.currentLayout)
-
   local wrapper = self:GetGroup(self.currentLayout)
-
   wrapper:SetParent(UIParent)
   wrapper:Show()
-
   self:ArrangeGroup(wrapper, wrapper.details)
-
   self.root = wrapper
 
   if self.root.children[1] then
@@ -1250,10 +1421,9 @@ function addonTable.Designer.LayoutManagerMixin:Layout()
   end
 
   self:UpdateSelection()
-
   self:AddHandlers(wrapper)
 
-  if not self.currentLayout.entries[1] then -- Fallback for everything being deleted
+  if not self.currentLayout.entries[1] then
     self:ShowBlankAddButton()
   end
 

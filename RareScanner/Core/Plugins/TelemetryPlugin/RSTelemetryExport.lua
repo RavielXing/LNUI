@@ -1,28 +1,14 @@
------------------------------------------------------------------------
--- AddOn namespace.
------------------------------------------------------------------------
 local ADDON_NAME, private = ...
-
 local RSTelemetryExport = private.NewLib("RareScannerTelemetryExport")
-
 local AL = LibStub("AceLocale-3.0"):GetLocale("RareScanner", false)
-
--- RareScanner libraries
 local RSConstants = private.ImportLib("RareScannerConstants")
 local RSConfigDB = private.ImportLib("RareScannerConfigDB")
 local RSTelemetryDB = private.ImportLib("RareScannerTelemetryDB")
 local RSLogger = private.ImportLib("RareScannerLogger")
 
----============================================================================
--- Export of the telemetry, to be uploaded to the portal. Format (one item per line):
---   RSTELEMETRY,<format version>,<addon version>,<game build>,<region> (GetCurrentRegion: 1 US, 2 KR, 3 EU, 4 TW, 5 CN)
---   S,npcID,spawnTime,deathTime,mapID,gap,shard,offline,live,sender,game
---   K,npcID,shard,timestamp,mapID,game
--- The text is compressed (deflate) and encoded in Base64, so it can be copied as one string
----============================================================================
-
 local function GetAddonVersion()
 	local version = C_AddOns.GetAddOnMetadata(ADDON_NAME, "Version") or "0"
+
 	return string.sub(string.gsub(version, "[^%w%._%-]", ""), 1, 20)
 end
 
@@ -30,10 +16,9 @@ local function GetSampleLine(npcID, sample)
 	return string.format("S,%d,%d,%s,%s,%d,%s,%s,%d,%s,%s", npcID, sample.spawnTime, sample.deathTime or "", sample.mapID or "", sample.gap and 1 or 0, sample.shard or "", sample.offline or "", sample.live and 1 or 0, sample.sender or "", RSConstants.TELEMETRY_GAME)
 end
 
---- Returns the text of the export and the number of samples.
--- If there are too many lines the newest samples go first. The kills are not exported: with the obfuscated GUIDs they can't be paired
 function RSTelemetryExport.BuildText()
 	local samples = {}
+
 	for npcID, npcData in pairs(RSTelemetryDB.GetAllTelemetryNpcs()) do
 		for _, sample in ipairs(npcData.samples) do
 			if (not RSTelemetryDB.IsObfuscatedGuidSample(sample)) then
@@ -43,14 +28,17 @@ function RSTelemetryExport.BuildText()
 	end
 
 	table.sort(samples, function(a, b)
+
 		if (a.sample.spawnTime ~= b.sample.spawnTime) then
 			return a.sample.spawnTime > b.sample.spawnTime
 		end
+
 		return a.npcID < b.npcID
 	end)
 
 	local lines = { string.format("RSTELEMETRY,%d,%s,%d,%d", RSConstants.TELEMETRY_EXPORT_VERSION, GetAddonVersion(), select(4, GetBuildInfo()) or 0, GetCurrentRegion() or 0) }
 	local samplesCount = 0
+
 	for _, item in ipairs(samples) do
 		if (#lines > RSConstants.TELEMETRY_EXPORT_MAX_LINES) then
 			break
@@ -63,24 +51,21 @@ function RSTelemetryExport.BuildText()
 	return table.concat(lines, "\n"), samplesCount
 end
 
---- Compresses and encodes the text. Returns nil if it can't be done
 function RSTelemetryExport.Encode(text)
 	local isCompressed, compressedText = pcall(C_EncodingUtil.CompressString, text, Enum.CompressionMethod.Deflate)
+
 	if (not isCompressed or not compressedText) then
 		return nil
 	end
 
 	local isEncoded, encodedText = pcall(C_EncodingUtil.EncodeBase64, compressedText)
+
 	if (not isEncoded) then
 		return nil
 	end
 
 	return encodedText
 end
-
----============================================================================
--- Window with the text to copy
----============================================================================
 
 local exportFrame
 
@@ -96,18 +81,14 @@ local function CreateExportFrame()
 	frame:SetScript("OnDragStop", frame.StopMovingOrSizing)
 	frame.TitleText:SetText(AL["TELEMETRY_EXPORT_TITLE"])
 	tinsert(UISpecialFrames, frame:GetName())
-
 	frame.Help = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
 	frame.Help:SetPoint("TOPLEFT", 14, -32)
 	frame.Help:SetPoint("TOPRIGHT", -14, -32)
 	frame.Help:SetJustifyH("LEFT")
 	frame.Help:SetText(AL["TELEMETRY_EXPORT_HELP"])
-
 	frame.PortalHelp = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
 	frame.PortalHelp:SetPoint("TOPLEFT", 14, -52)
 	frame.PortalHelp:SetText(AL["TELEMETRY_EXPORT_PORTAL"])
-
-	-- The addons can't open the browser, so the link is selected with a click to be copied
 	frame.PortalUrl = CreateFrame("EditBox", nil, frame, "InputBoxTemplate")
 	frame.PortalUrl:SetAutoFocus(false)
 	frame.PortalUrl:SetHeight(20)
@@ -117,6 +98,7 @@ local function CreateExportFrame()
 	frame.PortalUrl:SetText(RSConstants.TELEMETRY_PORTAL_URL)
 	frame.PortalUrl:SetCursorPosition(0)
 	frame.PortalUrl:SetScript("OnTextChanged", function(self, isUserInput)
+
 		if (isUserInput) then
 			self:SetText(RSConstants.TELEMETRY_PORTAL_URL)
 			self:HighlightText()
@@ -125,44 +107,47 @@ local function CreateExportFrame()
 
 	frame.Summary = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
 	frame.Summary:SetPoint("BOTTOMLEFT", 14, 12)
-
 	frame.TextArea = CreateFrame("ScrollFrame", nil, frame, "InputScrollFrameTemplate")
 	frame.TextArea:SetPoint("TOPLEFT", 14, -82)
 	frame.TextArea:SetPoint("BOTTOMRIGHT", -14, 34)
 	frame.TextArea.CharCount:Hide()
-
-	-- The text can't be edited, but it can be selected and copied
 	local editBox = frame.TextArea.EditBox
 	editBox:SetMaxLetters(0)
 	editBox:HookScript("OnTextChanged", function(self, isUserInput)
+
 		if (isUserInput and frame.exportedText) then
 			self:SetText(frame.exportedText)
 			self:HighlightText()
 		end
 	end)
 
-	-- With the focus in the text box the first ESC would only take the focus out
 	editBox:HookScript("OnEscapePressed", function()
 		frame:Hide()
 	end)
+
 	frame.PortalUrl:HookScript("OnEscapePressed", function()
 		frame:Hide()
 	end)
 
 	frame:Hide()
+
 	return frame
 end
 
 function RSTelemetryExport.ShowWindow()
 	local text, samplesCount = RSTelemetryExport.BuildText()
+
 	if (samplesCount == 0) then
 		RSLogger:PrintTelemetryMessage(AL["TELEMETRY_EXPORT_NO_DATA"])
+
 		return
 	end
 
 	local encodedText = RSTelemetryExport.Encode(text)
+
 	if (not encodedText) then
 		RSLogger:PrintTelemetryMessage(AL["TELEMETRY_EXPORT_ERROR"])
+
 		return
 	end
 
@@ -178,10 +163,6 @@ function RSTelemetryExport.ShowWindow()
 	exportFrame.TextArea.EditBox:HighlightText()
 end
 
----============================================================================
--- Invitation to upload the data
----============================================================================
-
 local invitationFrame
 
 local function CreateInvitationFrame()
@@ -196,14 +177,12 @@ local function CreateInvitationFrame()
 	frame:SetScript("OnDragStop", frame.StopMovingOrSizing)
 	frame.TitleText:SetText(AL["TELEMETRY_INVITATION_TITLE"])
 	tinsert(UISpecialFrames, frame:GetName())
-
 	frame.Text = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
 	frame.Text:SetPoint("TOPLEFT", 16, -34)
 	frame.Text:SetWidth(408)
 	frame.Text:SetJustifyH("LEFT")
 	frame.Text:SetText(AL["TELEMETRY_INVITATION_TEXT"])
 	frame:SetHeight(frame.Text:GetStringHeight() + 90)
-
 	frame.AcceptButton = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
 	frame.AcceptButton:SetSize(140, 24)
 	frame.AcceptButton:SetPoint("BOTTOMRIGHT", frame, "BOTTOM", -6, 14)
@@ -222,11 +201,12 @@ local function CreateInvitationFrame()
 	end)
 
 	frame:Hide()
+
 	return frame
 end
 
---- True if there are samples from before the live mode (not live): the player collected them with an old version of the addon
 local function HasLegacySamples()
+
 	for _, npcData in pairs(RSTelemetryDB.GetAllTelemetryNpcs()) do
 		for _, sample in ipairs(npcData.samples) do
 			if (not sample.live and not RSTelemetryDB.IsObfuscatedGuidSample(sample)) then
@@ -238,22 +218,7 @@ local function HasLegacySamples()
 	return false
 end
 
-
 function RSTelemetryExport.ShowInvitation()
 	return --lnui 屏蔽遥测数据上传邀请弹窗，不再弹出
 	--lnui 以下为原弹窗逻辑，已停用
-	-- if (private.dbglobal.telemetryInvitationShown) then
-	-- 	return
-	-- end
-	--
-	-- private.dbglobal.telemetryInvitationShown = true
-	--
-	-- if (not RSConfigDB.IsTelemetryEnabled() or not HasLegacySamples()) then
-	-- 	return
-	-- end
-	--
-	-- if (not invitationFrame) then
-	-- 	invitationFrame = CreateInvitationFrame()
-	-- end
-	-- invitationFrame:Show()
 end

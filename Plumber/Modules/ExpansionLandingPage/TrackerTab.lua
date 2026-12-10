@@ -3,26 +3,22 @@ local API = addon.API;
 local L = addon.L;
 local LandingPageUtil = addon.LandingPageUtil;
 local CallbackRegistry = addon.CallbackRegistry;
-
 local MainContextMenu = LandingPageUtil.MainContextMenu;
 local IsQuestCompleted = API.IsQuestCompleted;
-
 local TrackerTab;
 local EditorPopup;
 local PopupLayouts = {};
 local DropdownInfoGetters = {};
 local SearchResultMenu = {};
-
 local POPUP_WIDTH = 408;
-
 local Enum_TrackerTypes = {
 	"Boss",
 	"Instance",
 	"Quest",
 	"Rare",
 };
-
 local TrackerTypeXID = {};
+
 for k, v in ipairs(Enum_TrackerTypes) do
 	TrackerTypeXID[v] = k;
 end
@@ -30,8 +26,10 @@ end
 local TrackingList = {};
 do
 	function TrackingList:Init()
+
 		if not PlumberDB then
 			self.rawList = {};
+
 			return
 		end
 
@@ -45,12 +43,12 @@ do
 
 		self.rawList = PlumberDB.LadningPageTrackingList;
 		self.collapsedTypes = PlumberDB.LadningPageTrackingListCollapsedTypes;
-
 		self.uniqueQuestIDs = {};
 		self.uniqueCreatureIDs = {};
 	end
 
 	local function SortFunc_TypeThenID(a, b)
+
 		if a.type ~= b.type then
 			return a.type < b.type
 		end
@@ -59,6 +57,7 @@ do
 	end
 
 	local function SortFunc_IncompleteFirst(a, b)
+
 		if a.typeID ~= b.typeID then
 			return a.typeID < b.typeID
 		end
@@ -83,6 +82,7 @@ do
 	end
 
 	function TrackingList:GetSortedList(forceUpdate)
+
 		if self.sortedList and not forceUpdate then
 			return self.sortedList
 		end
@@ -92,10 +92,8 @@ do
 		end
 
 		table.sort(self.rawList, SortFunc_TypeThenID);
-
 		self.uniqueQuestIDs = {};
 		self.uniqueCreatureIDs = {};
-
 		local tbl = {};
 		local n = 0;
 		local lastType;
@@ -106,6 +104,7 @@ do
 
 		for k, v in ipairs(self.rawList) do
 			trackerType = Enum_TrackerTypes[v.type];
+
 			if v.type ~= lastType then
 				lastType = v.type;
 				n = n + 1;
@@ -129,12 +128,14 @@ do
 
 			if lastType == TrackerTypeXID.Quest then
 				self.uniqueQuestIDs[v.id] = k;
+
 				if IsQuestCompleted(v.id, v.warband) then
 					numCompleted = numCompleted + 1;
 					data.completed = true;
 				end
 			elseif lastType == TrackerTypeXID.Rare then
 				self.uniqueCreatureIDs[v.id] = k;
+
 				if IsQuestCompleted(v.flagQuest, v.warband) then
 					numCompleted = numCompleted + 1;
 					data.completed = true;
@@ -148,7 +149,6 @@ do
 		end
 
 		table.sort(tbl, SortFunc_IncompleteFirst);
-
 		self.sortedList = tbl;
 
 		return tbl, numCompleted
@@ -159,6 +159,7 @@ do
 	end
 
 	function TrackingList:AddQuest(questID)
+
 		if self:IsQuestAdded(questID) then
 			return false
 		end
@@ -172,10 +173,13 @@ do
 	end
 
 	function TrackingList:ModifyQuest(questID, isAccountwide)
+
 		if self:IsQuestAdded(questID) then
 			local data = self.rawList[self.uniqueQuestIDs[questID]];
+
 			if data and data.id == questID then
 				data.warband = isAccountwide or nil;
+
 				return true
 			end
 		end
@@ -186,6 +190,7 @@ do
 	end
 
 	function TrackingList:AddRareCreature(creatureID, flagQuest, isAccountwide)
+
 		if (self:IsCreatureAdded(creatureID)) or (not flagQuest) then
 			return false
 		end
@@ -201,11 +206,14 @@ do
 	end
 
 	function TrackingList:ModifyRareCreature(creatureID, flagQuest, isAccountwide)
+
 		if self:IsCreatureAdded(creatureID) and flagQuest then
 			local data = self.rawList[self.uniqueCreatureIDs[creatureID]];
+
 			if data and data.id == creatureID then
 				data.warband = isAccountwide or nil;
 				data.flagQuest = API.GetKnownRareFlagQuest(creatureID) or flagQuest;
+
 				return true
 			end
 		end
@@ -216,6 +224,7 @@ do
 
 		if data then
 			local _data = self.rawList[data.dataIndex];
+
 			if _data then
 				if _data.type == data.typeID and _data.id == data.id then
 					table.remove(self.rawList, data.dataIndex);
@@ -229,23 +238,23 @@ do
 		end
 	end
 end
-
 do
 	local function GetSelectedTrackerTypeText()
 		local trackerTypeID = EditorPopup and EditorPopup.trackerTypeID;
+
 		if trackerTypeID and Enum_TrackerTypes[trackerTypeID] then
 			return L["TrackerType "..Enum_TrackerTypes[trackerTypeID]];
 		else
 			return L["Select Instruction"]
 		end
 	end
+
 	DropdownInfoGetters.GetSelectedTrackerTypeText = GetSelectedTrackerTypeText;
 
 	function DropdownInfoGetters.NewTrackerType()
 		local tbl = {
 			key = "TrackerEditor.TrackerType",
 		};
-
 		local selectedTrackerType = EditorPopup.trackerTypeID
 		local widgets = {};
 
@@ -259,10 +268,12 @@ do
 					EditorPopup:SetLayoutByID(k);
 					EditorPopup:Show();
 				end,
+
 				selected = k == selectedTrackerType,
 				rightTexture = string.format("Interface/AddOns/Plumber/Art/ExpansionLandingPage/Icons/TrackerType-%s.png", v);
 			};
 		end
+
 		tbl.widgets = widgets;
 
 		return tbl
@@ -278,8 +289,8 @@ do
 			local tbl = {
 				key = "TrackerEditor.ValidDifficulties",
 			};
-
 			local widgets = {};
+
 			for k, v in ipairs(difficulties) do
 				widgets[k] = {
 					type = "Radio",
@@ -288,11 +299,13 @@ do
 					onClickFunc = function()
 						EditorPopup:SetDifficultyID(v.difficultyID);
 					end,
+
 					selected = v.difficultyID == selectedDifficultyID,
 				};
 			end
 
 			local total = #difficulties;
+
 			if total > 2 then
 				table.insert(widgets, total, {type = "Divider"});
 			end
@@ -313,6 +326,7 @@ do
 
 	function DropdownInfoGetters.GetSelectedDifficultyText()
 		local selectedDifficultyID = EditorPopup.difficultyID;
+
 		if selectedDifficultyID then
 			return API.GetRaidDifficultyString(selectedDifficultyID)
 		else
@@ -322,18 +336,17 @@ do
 
 	function DropdownInfoGetters.GenericEntryContextMenu(entryButton)
 		local data = entryButton.data;
+
 		if data then
 			local tbl = {
 				key = "TrackingListEntryContextMenu",
 			};
-
 			local widgets = {
 				{type = "Header", text = data.localizedName},
 				{type = "Button", text = L["Edit"], closeAfterClick = true, onClickFunc = function() TrackerTab:EditData(data); end,},
 				{type = "Divider"},
 				{type = "Button", text = L["Delete"], isDangerousAction = true, closeAfterClick = true, onClickFunc = function() TrackingList:DeleteData(data); end,},
 			};
-
 			tbl.widgets = widgets;
 
 			return tbl
@@ -344,6 +357,7 @@ end
 local LabelFrameMixin = {};
 do
 	function LabelFrameMixin:SetOptionEnabled(state)
+
 		if state then
 			self.Label:SetTextColor(0.804, 0.667, 0.498);
 		else
@@ -370,8 +384,10 @@ do
 
 	function EditorPopupMixin:SetLayoutByID(trackerTypeID)
 		local layoutKey = Enum_TrackerTypes[trackerTypeID];
+
 		if layoutKey then
 			self.trackerTypeID = trackerTypeID;
+
 			if layoutKey ~= self.layoutKey then
 				self:SetLayout(layoutKey);
 			else
@@ -382,10 +398,12 @@ do
 
 	function EditorPopupMixin:UpdateMode()
 		local dropdownButton = self:GetWidgetByKey("TrackerTypeDropdown")
+
 		if dropdownButton then
 			dropdownButton:SetEnabled(self.isCreatingNewTracker);
 			dropdownButton:GetParent():SetOptionEnabled(self.isCreatingNewTracker);
 		end
+
 		if self.isCreatingNewTracker then
 			EditorPopup.Header:SetName(L["New Tracker Title"]);
 		else
@@ -430,10 +448,8 @@ do
 	function EditorPopupMixin:SetLayout(layoutKey)
 		self:ReleaseAllObjects();
 		if not PopupLayouts[layoutKey] then return end;
-
 		self.layoutKey = layoutKey;
 		self.CanSaveOptions = self["CanSaveOptions_"..layoutKey] or self.CanSaveOptions_False;
-
 		local offsetY = 36;
 		local rowHeight = 24;
 		local rowGap = 16;
@@ -456,19 +472,21 @@ do
 				obj:SetParent(f);
 				obj:SetPoint("RIGHT", f, "RIGHT", 0, 0);
 				obj.menuInfoGetter = v.menuInfoGetter;
+
 				if v.valueGetter then
 					obj:SetText(v.valueGetter());
 				end
-
 			elseif v.type == "EditBox" then
 				obj = self.EditBoxPool:Acquire();
 				obj:SetParent(f);
 				obj:SetPoint("RIGHT", f, "RIGHT", 0, 0);
 				obj:SetInstruction(v.instruction);
 				obj:SetIsSearchBox(v.isSearchbox);
+
 				if v.isSearchbox then
 					obj:SetSearchResultMenu(SearchResultMenu);
 				end
+
 				obj.HasStickyFocus = v.HasStickyFocus;
 				obj:SetNumeric(v.numeric);
 				obj:SetMaxLetters(v.maxLetters or 0);
@@ -476,18 +494,17 @@ do
 				obj:SetOnEditFocusGainedCallback(v.onEditFocusGainedCallback);
 				obj:SetOnEditFocusLostCallback(v.onEditFocusLostCallback);
 				obj:SetDisabledTooltipText(v.disabledTooltipText);
-
 				enabled = not v.disabled;
+
 				if shouldLoadData then
 					if v.valueKey then
 						obj:SetText(self[v.valueKey] or "");
 					end
-					if v.disabledFromEditing then
 
+					if v.disabledFromEditing then
 						enabled = false;
 					end
 				end
-
 			elseif v.type == "Checkbox" then
 				obj = self.CheckboxPool:Acquire();
 				obj:SetParent(f);
@@ -497,7 +514,6 @@ do
 				obj:SetOnClickFunc(v.onClickFunc);
 				obj:UpdateVisual();
 				f.Label:SetText(nil);
-
 			end
 
 			f:SetOptionEnabled(enabled);
@@ -505,6 +521,7 @@ do
 			if obj then
 				obj.parentLabelFrame = f;
 				obj:SetEnabled(enabled);
+
 				if v.widgetKey then
 					self.keyXWidget[v.widgetKey] = obj;
 				end
@@ -519,23 +536,26 @@ do
 				offsetY = offsetY + gap + rowGap;
 			end
 		end
+
 		local totalHeight = offsetY + headerHeight;
 		self:SetHeight(totalHeight);
-
 		self:UpdateSaveButton();
 		self:UpdateMode();
 	end
 
 	function EditorPopupMixin:ShowHomePage()
+
 		if not self.layoutKey then
 			self:SetLayout("HomePage");
 		end
+
 		if not self.isCreatingNewTracker then
 			self.isCreatingNewTracker = true;
 			local trackerTypeID = self.trackerTypeID;
 			self.layoutKey = nil;
 			self:SetLayoutByID(trackerTypeID);
 		end
+
 		self:UpdateMode();
 		self:Show();
 	end
@@ -543,7 +563,6 @@ do
 	function EditorPopupMixin:SetInstanceAndEncounter(instanceID, encounterID)
 		self.instanceID = instanceID;
 		self.encounterID = encounterID;
-
 		local valid, bestDifficultyID = API.IsDifficultyValidForEncounter(instanceID, encounterID, self.difficultyID);
 
 		if bestDifficultyID then
@@ -555,6 +574,7 @@ do
 	function EditorPopupMixin:SetDifficultyID(difficultyID)
 		self.difficultyID = difficultyID;
 		local dropdownButton = self:GetWidgetByKey("DifficultyDropdown");
+
 		if dropdownButton then
 			dropdownButton:Enable();
 			dropdownButton:SetText(DropdownInfoGetters.GetSelectedDifficultyText());
@@ -578,35 +598,27 @@ do
 
 	function EditorPopup_Init()
 		if EditorPopup then return end;
-
 		local self = CreateFrame("Frame", nil, TrackerTab);
 		EditorPopup = self;
 		EditorPopup:Hide();
 		API.Mixin(self, EditorPopupMixin);
 		self:SetSize(POPUP_WIDTH, 480);
 		self:SetFrameStrata("DIALOG");
-
 		self:SetScript("OnShow", self.OnShow);
 		self:SetScript("OnHide", self.OnHide);
-
 		local MainFrame = PlumberExpansionLandingPage;
-
 		self:SetPoint("CENTER", MainFrame, "CENTER", 0, 0);
-
 		local BlackScreen = self:CreateTexture(nil, "BACKGROUND", nil, -1);
 		BlackScreen:SetPoint("TOPLEFT", MainFrame, "TOPLEFT", 8, -8);
 		BlackScreen:SetPoint("BOTTOMRIGHT", MainFrame, "BOTTOMRIGHT", -8, 8);
 		BlackScreen:SetColorTexture(0, 0, 0, 0.8);
-
 		local NineSlice = LandingPageUtil.CreateExpansionThemeFrame(self, 10);
 		self.NineSlice = NineSlice;
 		NineSlice:ShowCloseButton(true);
 		NineSlice:SetCloseButtonOwner(self);
-
 		local Header = LandingPageUtil.CreateListCategoryButton(self, L["New Tracker Title"]);
 		self.Header = Header;
 		Header:SetPoint("CENTER", self, "TOP", 0, -4);
-
 		local Divider = LandingPageUtil.CreateMajorDivider(self);
 		self.Divider = Divider;
 		Divider:SetPoint("CENTER", self, "CENTER", 0, 0);
@@ -616,7 +628,6 @@ do
 			local f = CreateFrame("Frame", nil, self);
 			API.Mixin(f, LabelFrameMixin);
 			f:SetSize(POPUP_WIDTH - 80, 24);
-
 			local fs = f:CreateFontString(nil, "OVERLAY", "GameFontNormal");
 			f.Label = fs;
 			fs:SetTextColor(0.804, 0.667, 0.498);
@@ -628,12 +639,12 @@ do
 
 		local LabelFramePool = LandingPageUtil.CreateObjectPool(LabelFrame_Create);
 		self.LabelFramePool = LabelFramePool;
-
 		local widgetWidth = 192;
 
 		local function DropdownButton_Create()
 			local f = LandingPageUtil.CreateDropdownButton(self);
 			f:SetWidth(widgetWidth);
+
 			return f
 		end
 
@@ -643,6 +654,7 @@ do
 		local function Checkbox_Create()
 			local f = LandingPageUtil.CreateCheckboxButton(self);
 			f:SetWidth(widgetWidth);
+
 			return f
 		end
 
@@ -656,6 +668,7 @@ do
 		local function EditBox_Create()
 			local f = LandingPageUtil.CreateEditBox(self);
 			f:SetWidth(widgetWidth);
+
 			return f
 		end
 
@@ -667,7 +680,6 @@ do
 
 		local EditBoxPool = LandingPageUtil.CreateObjectPool(EditBox_Create, nil, EditBox_OnRemove);
 		self.EditBoxPool = EditBoxPool;
-
 		local redButtonOffsetY = 24;
 		local redButtonGap = 16;
 		local redbuttonWidth = 0.5 * (POPUP_WIDTH - redButtonGap - 2*redButtonOffsetY);
@@ -688,7 +700,6 @@ do
 		end);
 	end
 end
-
 do
 	function EditorPopupMixin:UpdateSaveButton(forceEnabled)
 		local enabled;
@@ -704,7 +715,6 @@ do
 	end
 
 	function EditorPopupMixin:CanSaveOptions()
-
 	end
 
 	function EditorPopupMixin:CanSaveOptions_False()
@@ -712,33 +722,38 @@ do
 	end
 
 	function EditorPopupMixin:CanSaveOptions_Boss()
+
 		if self.instanceID and self.encounterID and self.difficultyID then
 			local valid = API.IsDifficultyValidForEncounter(self.instanceID, self.encounterID, self.difficultyID);
+
 			return valid
 		end
 	end
 
 	function EditorPopupMixin:CanSaveOptions_Instance()
+
 		if self.instanceID and self.difficultyID then
 			local valid = API.IsDifficultyValidForEncounter(self.instanceID, nil, self.difficultyID);
+
 			return valid
 		end
 	end
 
 	function EditorPopupMixin:CanSaveOptions_Quest()
-
 		local valid, failureReason;
 		local questID = self.questID;
 		local editBoxText;
 
 		if questID then
 			local name = API.GetQuestName(questID);
+
 			if name then
 				valid = true;
 				editBoxText = name;
 			else
 				editBoxText = "";
 				CallbackRegistry:LoadQuest(questID, function(_questID)
+
 					if self.trackerTypeID == TrackerTypeXID.Quest and self.questID == _questID then
 						self:UpdateSaveButton();
 					end
@@ -749,6 +764,7 @@ do
 		end
 
 		local nameEditBox = self:GetWidgetByKey("QuestNameEditBox");
+
 		if nameEditBox then
 			nameEditBox:SetText(editBoxText);
 			nameEditBox:UpdateTextInsets();
@@ -763,19 +779,20 @@ do
 	end
 
 	function EditorPopupMixin:CanSaveOptions_Rare()
-
 		local valid, failureReason;
 		local creatureID = self.creatureID;
 		local editBoxText;
 
 		if creatureID then
 			local name = API.GetAndCacheCreatureName(creatureID);
+
 			if name then
 				valid = true;
 				editBoxText = name;
 			else
 				editBoxText = "";
 				CallbackRegistry:LoadCreature(creatureID, function(_creatureID, _name)
+
 					if self.layoutKey == "Rare" and self.creatureID == _creatureID then
 						self:UpdateSaveButton();
 					end
@@ -786,15 +803,18 @@ do
 		end
 
 		local nameEditBox = self:GetWidgetByKey("CreatureNameEditBox");
+
 		if nameEditBox then
 			nameEditBox:SetText(editBoxText);
 			nameEditBox:UpdateTextInsets();
 		end
 
 		local flagQuestID = creatureID and API.GetKnownRareFlagQuest(creatureID);
+
 		if flagQuestID then
 			self.flagQuestID = flagQuestID;
 			local flagQuestEditBox = self:GetWidgetByKey("CreatureFlagQuestEditBox");
+
 			if flagQuestEditBox then
 				flagQuestEditBox:SetText(flagQuestID);
 				flagQuestEditBox:UpdateTextInsets();
@@ -803,6 +823,7 @@ do
 			end
 		else
 			local flagQuestEditBox = self:GetWidgetByKey("CreatureFlagQuestEditBox");
+
 			if flagQuestEditBox then
 				flagQuestEditBox:UpdateTextInsets();
 				flagQuestEditBox:Enable();
@@ -838,6 +859,7 @@ do
 		elseif self.selectedData then
 			local selectedData = self.selectedData;
 			local trackerTypeID = selectedData.typeID;
+
 			if trackerTypeID == TrackerTypeXID.Quest then
 				success = TrackingList:ModifyQuest(selectedData.id, self.questAccountwide);
 			elseif trackerTypeID == TrackerTypeXID.Rare then
@@ -848,7 +870,6 @@ do
 		TrackerTab:MarkForUpdate();
 
 		if success then
-
 		end
 
 		EditorPopup:Hide();
@@ -856,6 +877,7 @@ do
 end
 
 local function SearchBox_HasStickyFocus(searchBox)
+
 	if searchBox:IsMouseOver() or SearchResultMenu:IsFocused() then
 		return true
 	end
@@ -877,7 +899,6 @@ local function SearchBox_QusetID(searchBox, questID)
 end
 
 local function SearchBox_CreatureID(searchBox, creatureID)
-
 	EditorPopup.creatureID = creatureID;
 	EditorPopup:UpdateSaveButton();
 end
@@ -902,7 +923,6 @@ end
 local function Checkbox_Accountwide_Rare_OnClick(checkbox, state)
 	EditorPopup.rareAccountwide = state;
 end
-
 do
 	function SearchResultMenu:OnLoad()
 		self.OnLoad = nil;
@@ -920,24 +940,28 @@ do
 	function SearchResultMenu:ClearResult()
 		self.hasSeachResult = nil;
 		self.owner = nil;
+
 		if self.buttonPool then
 			self.buttonPool:ReleaseAll();
 		end
 	end
 
 	function SearchResultMenu:SetOwner(searchBox)
+
 		if self.OnLoad then
 			self:OnLoad();
 		end
 
 		if searchBox and searchBox == self.owner then
 			self:AnchorToObject(searchBox);
+
 			if self.Frame and self.hasSeachResult then
 				self.Frame:Show();
 			end
 		end
 
 		self.owner = searchBox;
+
 		if not searchBox then
 			self:Hide();
 		end
@@ -954,13 +978,12 @@ do
 			local menuInfo = {
 				key = "TrackerEditor.SearchResult",
 			};
-
 			local format = string.format;
 			local displayedName;
 			local nameFormat1 = "%s, |cff808080%s|r";
 			local nameFormat2 = "|cff808080%s|r, %s";
-
 			local widgets = {};
+
 			for k, v in ipairs(results) do
 				if v.instanceName then
 					displayedName = format(nameFormat1, v.name, v.instanceName);
@@ -969,6 +992,7 @@ do
 				else
 					displayedName = v.name;
 				end
+
 				widgets[k] = {
 					type = "Button",
 					text = displayedName,
@@ -980,8 +1004,8 @@ do
 					end,
 				};
 			end
-			menuInfo.widgets = widgets;
 
+			menuInfo.widgets = widgets;
 			self.firstOnClickFunc = widgets[1].onClickFunc;
 			self:ShowMenu(self.owner, menuInfo);
 		else
@@ -993,19 +1017,17 @@ do
 	end
 
 	function SearchResultMenu:SelectFirstResult()
+
 		if self.firstOnClickFunc then
 			self.firstOnClickFunc();
 		end
 	end
 end
-
 do
 	local SharedHeader = {type = "Dropdown", label = L["Type"], widgetKey = "TrackerTypeDropdown", menuInfoGetter = DropdownInfoGetters.NewTrackerType, valueGetter = DropdownInfoGetters.GetSelectedTrackerTypeText};
-
 	PopupLayouts.HomePage = {
 		SharedHeader
 	};
-
 	PopupLayouts.Boss = {
 		SharedHeader,
 		{type = "EditBox", label = L["Name"], instruction = L["Boss Name"], isSearchbox = true, HasStickyFocus = SearchBox_HasStickyFocus, valueKey = "autoFilledName", disabledFromEditing = true,
@@ -1017,7 +1039,6 @@ do
 			menuInfoGetter = DropdownInfoGetters.GetValidDifficultiesForEncounter, valueGetter = DropdownInfoGetters.GetSelectedDifficultyText
 		},
 	};
-
 	PopupLayouts.Instance = {
 		SharedHeader,
 		{type = "EditBox", label = L["Name"], instruction = L["Instance Or Boss Name"], isSearchbox = true, HasStickyFocus = SearchBox_HasStickyFocus, valueKey = "autoFilledName", disabledFromEditing = true,
@@ -1029,14 +1050,12 @@ do
 			menuInfoGetter = DropdownInfoGetters.GetValidDifficultiesForInstance, valueGetter = DropdownInfoGetters.GetSelectedDifficultyText
 		},
 	};
-
 	PopupLayouts.Quest = {
 		SharedHeader,
 		{type = "EditBox", label = L["Quest ID"], numeric = true, maxLetters = 6, searchFunc = SearchBox_QusetID, valueKey = "questID", disabledFromEditing = true,},
 		{type = "EditBox", label = L["Name"], widgetKey = "QuestNameEditBox", disabled = true, disabledTooltipText = L["Name EditBox Disabled Reason Format"]:format("Quest ID"), valueKey = "autoFilledName"},
 		{type = "Checkbox", label = L["Accountwide"], getCheckedFunc = Checkbox_Accountwide_Quest_GetChecked, onClickFunc = Checkbox_Accountwide_Quest_OnClick},
 	};
-
 	PopupLayouts.Rare = {
 		SharedHeader,
 		{type = "EditBox", label = L["Creature ID"], numeric = true, maxLetters = 6, searchFunc = SearchBox_CreatureID, valueKey = "creatureID", disabledFromEditing = true,},
@@ -1049,10 +1068,13 @@ end
 local GenericEntryButtonMixin = {};
 do
 	function GenericEntryButtonMixin:OnClick(button)
+
 		if button == "LeftButton" then
 			MainContextMenu:HideMenu();
+
 			if self.isHeader then
 				self:ToggleCollapsed();
+
 				return
 			end
 		end
@@ -1063,6 +1085,7 @@ do
 				local function getter()
 					return DropdownInfoGetters.GenericEntryContextMenu(self)
 				end
+
 				MainContextMenu:ToggleMenu(self, getter);
 			end
 		end
@@ -1070,6 +1093,7 @@ do
 
 	function GenericEntryButtonMixin:ToggleCollapsed()
 		local trackerTypeID = self.data and self.data.typeID;
+
 		if trackerTypeID then
 			TrackerTab:SetTrackerTypeCollapsed(trackerTypeID, not TrackingList:IsTrackerTypeCollapsed(trackerTypeID));
 		end
@@ -1082,9 +1106,7 @@ do
 		"QUEST_LOG_UPDATE",
 		"QUEST_REMOVED", "QUEST_ACCEPTED", "QUEST_TURNED_IN",
 	};
-
 	local OptionalEvents = {
-
 		"QUESTLINE_UPDATE",
 	};
 
@@ -1114,17 +1136,21 @@ do
 	end
 
 	function TrackerTabMixin:OpenEditorPopup()
+
 		if not EditorPopup then
 			EditorPopup_Init();
 		end
+
 		EditorPopup:ShowHomePage();
 	end
 
 	function TrackerTabMixin:EditData(data)
+
 		if data and not data.isHeader then
 			if not EditorPopup then
 				EditorPopup_Init();
 			end
+
 			EditorPopup.isCreatingNewTracker = false;
 			EditorPopup:OpenToData(data);
 		end
@@ -1133,7 +1159,6 @@ do
 	function TrackerTabMixin:Init()
 		self.Init = nil;
 		EditorPopup_Init();
-
 		local headerWidgetOffsetY = -10;
 		local Checkbox_HideCompleted = LandingPageUtil.CreateCheckboxButton(self);
 		self.Checkbox_HideCompleted = Checkbox_HideCompleted;
@@ -1144,7 +1169,6 @@ do
 		Checkbox_HideCompleted.useDarkYellowLabel = true;
 		Checkbox_HideCompleted:UpdateChecked();
 		addon.CallbackRegistry:RegisterSettingCallback("LandingPage_Tracker_HideCompleted", self.FullUpdate, self);
-
 		local CreateNewTrackerButton = LandingPageUtil.CreateBasicIconTextButton(self);
 		self.CreateNewTrackerButton = CreateNewTrackerButton;
 		CreateNewTrackerButton:SetPoint("TOPLEFT", self, "TOPLEFT", 60, headerWidgetOffsetY);
@@ -1163,39 +1187,33 @@ do
 			button:RegisterForClicks("LeftButtonUp", "RightButtonUp");
 			API.Mixin(button, GenericEntryButtonMixin);
 			button:SetScript("OnClick", button.OnClick);
+
 			return button
 		end
 
 		local function GenericEntryButton_OnAcquired(button)
-
 		end
-		local function GenericEntryButton_OnRemoved(button)
 
+		local function GenericEntryButton_OnRemoved(button)
 		end
 
 		ScrollView:AddTemplate("GenericEntryButton", GenericEntryButton_Create, GenericEntryButton_OnAcquired, GenericEntryButton_OnRemoved);
-
 		TrackingList:Init();
 	end
 
 	function TrackerTabMixin:FullUpdate()
 		self.fullUpdate = nil;
-
 		local uiMapID = API.GetPlayerMap();
 		self.uiMapID = uiMapID;
-
 		local content = {};
 		local n = 0;
 		local buttonHeight = 24;
 		local gap = 4;
 		local offsetY = 2;
-
 		local entryWidth = 544;
 		local headerWidth = entryWidth + 62;
-
 		local top, bottom;
 		local showActivity, showGroup;
-
 		local sortedList, numCompleted = TrackingList:GetSortedList(true);
 
 		for k, v in ipairs(sortedList) do
@@ -1222,6 +1240,7 @@ do
 					templateKey = "GenericEntryButton",
 					setupFunc = function(obj)
 						obj.isOdd = isOdd;
+
 						if v.isHeader then
 							obj:SetWidth(headerWidth);
 							obj.isCollapsed = v.isCollapsed;
@@ -1230,8 +1249,10 @@ do
 							obj:SetWidth(entryWidth);
 							obj:SetEntry();
 						end
+
 						obj:SetData(v);
 					end,
+
 					top = top,
 					bottom = bottom,
 				};
@@ -1241,19 +1262,20 @@ do
 
 		local retainPosition = true;
 		self.ScrollView:SetContent(content, retainPosition);
-
 		self.Checkbox_HideCompleted:SetFormattedText(numCompleted);
 	end
 
 	function TrackerTabMixin:RequestUpdate(fullUpdate)
 		self.t = 0;
 		self:SetScript("OnUpdate", self.OnUpdate);
+
 		if fullUpdate then
 			self.fullUpdate = true;
 		end
 	end
 
 	function TrackerTabMixin:UpdateScrollViewContent()
+
 		if self.ScrollView then
 			self.ScrollView:CallObjectMethod("GenericEntryButton", "UpdateProgress", true);
 		end
@@ -1261,9 +1283,11 @@ do
 
 	function TrackerTabMixin:OnUpdate(elapsed)
 		self.t = self.t + elapsed;
+
 		if self.t > 0.5 then
 			self.t = nil;
 			self:SetScript("OnUpdate", nil);
+
 			if self.fullUpdate then
 				self:FullUpdate();
 			else
@@ -1283,6 +1307,7 @@ do
 
 	function TrackerTabMixin:OnEditStop()
 		self.pauseUpdate = nil;
+
 		if self.requireUpdate and self:IsVisible() then
 			self:FullUpdate();
 		end

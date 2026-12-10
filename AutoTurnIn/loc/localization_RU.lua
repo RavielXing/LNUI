@@ -1,4 +1,5 @@
 local addonName, privateTable = ...
+
 if (GetLocale() == "ruRU")  then
 privateTable.L = setmetatable({
 	["reset"]="настройки были сброшены",
@@ -13,7 +14,6 @@ privateTable.L = setmetatable({
 	["dontlootfalse"]="завершать задания с выбором наград, брать самый дорогой предмет",
 	["dontloottrue"]="не завершать задания, где есть выбор наград",
 	["resetbutton"]="Сброс",
-
 	["questTypeLabel"] = "Задания",
 	["questTypeAll"] = "все",
     ["questTypeList"] = "ежедневные",
@@ -21,38 +21,30 @@ privateTable.L = setmetatable({
     ["TrivialQuests"]="Брать 'серые' квесты",
 	["ShareQuestsLabel"] = "Предлагать задание группе",
     ["CompleteOnly"] = "Только завершать",
-
 	["lootTypeLabel"]="задания с наградами",
 	["lootTypeFalse"]="не сдавать",
 	["lootTypeGreed"]="взять самую дорогую",
 	["lootTypeNeed"]="взять самую нужную",
-
 	["tournamentLabel"]="Серебряный Турнир",
 	["tournamentWrit"]="Удостоверение чемпиона",
 	["tournamentPurse"]="Кошелек чемпиона",
-
 	["DarkmoonTeleLabel"]="Ярмарка Новолуния: телепортация к пушке",
 	["ToDarkmoonLabel"]="Ярмарка Новолуния: телепортация на остров",
 	["DarkmoonFaireTeleport"]="Телепортолог Фоцлебульб",
 	["DarkmoonAutoLabel"]="Ярмарка Новолуния: начинать игру",
 	["Darkmoon Island"]="Остров Новолуния",
 	["Darkmoon Faire Mystic Mage"]="Гадалка ярмарки Новолуния",
-
 	["ReviveBattlePetLabel"]="Лечение боевых питомцев",
 	["ReviveBattlePetQ"]="Мне бы хотелось воскресить и исцелить моих боевых питомцев.",
 	["ReviveBattlePetA"]="За это надо бы и заплатить немножко.",
-
 	["DismissKyrianStewardLabel"]="Dismiss Kyrian Steward.",
-
 	["The Jade Forest"]="Нефритовый лес",
 	["Scared Pandaren Cub"]="Испуганный юный пандарен",
-
 	["rewardtext"]="Показывать финальный текст задания",
 	["questlevel"]="Уровни заданий в журнале",
 	["watchlevel"]="Уровни отслеживаемых заданий",
 	["autoequip"]="Надеть полученную награду",
 	["togglekey"]="клавиша разового включения/отключения",
-
 	['Jewelry']="Ювелирные украшения",
 	["rewardlootoptions"]="Правила выбора награды",
 	["greedifnothing"]="Взять самую дорогую, если ничего не нашлось",
@@ -70,7 +62,6 @@ privateTable.L = setmetatable({
 	["cantstopignore"]="Этого персонажа нельзя перестать игнорировать",
 	},
 	{__index = function(table, index) return index end})
-
 privateTable.L.quests = {
 ['Восстановление добрых отношений']={item="Руническая ткань", amount=40, currency=false},
 ['Морской бой']={item="Магическая ткань", amount=40, currency=false},
@@ -105,7 +96,6 @@ privateTable.L.quests = {
 ["Покровительство братства, огненное ядро"]={item="Огненное ядро", amount=1, currency=false},
 ["Покровительство братства, черное железо"]={item="Руда черного железа", amount=10, currency=false},
 ["Покровительство братства, ядро лавы"]={item="Ядро лавы", amount=1, currency=false},
-
 ['Дневник Аргуса']={donotaccept=true},
 ['Камень Римблата']={donotaccept=true},
 ['Кукла Памелы']={donotaccept=true},
@@ -114,7 +104,6 @@ privateTable.L.quests = {
 ['Счастливый талисман Фионы']={donotaccept=true},
 ['Талисман Таренара']={donotaccept=true},
 ['Шестеренка Бизила']={donotaccept=true},
-
 ["Больше перьев"]={item="Перо араккоа", amount=30, currency=false},
 ["Больше знаков Кил'джедена"]={item="Знак Кил'джедена", amount=10, currency=false},
 ["Больше знаков Саргераса"]={item="Знак Саргераса", amount=10, currency=false},
@@ -138,21 +127,16 @@ privateTable.L.quests = {
 ["Новые мешочки со спорами"]={item="Прорастающие споры", amount=10, currency=false},
 ["Еще усиков!"]={item="Усик болотника", amount=6, currency=false},
 ["Раз уж мы по-прежнему друзья..."]="",
-
 ["Больше Вечного льда!"]={item="Частичка Вечного льда", amount=1, currency=false},
-
 ["Подношение Ходиру"]={item="Реликвия Ульдуара", amount=10, currency=false},
-
 ["В огонь"]={donotaccept=true},
 ["Одинокая башня"]={donotaccept=true},
 ["Дополнительное оружие"]={item=416, amount=125, currency=true},
 ["Наполнение лунного колодца"]={item=416, amount=125, currency=true},
 ["Призыв Древних"]={item=416, amount=125, currency=true},
 ["Развлечения для самых маленьких"] = {item=393, amount=15, currency=true},
-
 ["Семена Страха"]={item="Осколки жуткого янтаря", amount=5, currency=false},
 ["Поход за продуктами"]={item="Пакет с продуктами", amount=1, currency=false},
-
 ["Угощение для Йогу"]={item="Пассерованная морковь", amount=5, currency=false},
 ["Угощение для Эллы"]={item="Клецки с раками-богомолами", amount=5, currency=false},
 ["Угощение для Чи-Чи"]={item="Cтир-фрай долины", amount=5, currency=false},
@@ -170,7 +154,6 @@ privateTable.L.quests = {
 ['Нетронутое яйцо огненной бури']={item="Нетронутое яйцо огненной бури", amount=1, currency=false},
 ['Толстый тигриный окорок']={item="Толстый тигриный окорок", amount=1, currency=false},
 }
-
 privateTable.L.ignoreList = {
 ["Болотная лилия для"]="",
 ["Милое яблочко для"]="",

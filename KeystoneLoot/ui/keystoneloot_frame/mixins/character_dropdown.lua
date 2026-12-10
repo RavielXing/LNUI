@@ -1,17 +1,13 @@
 local AddonName, KeystoneLoot = ...;
-
 local DB = KeystoneLoot.DB;
 local Character = KeystoneLoot.Character;
 local L = KeystoneLoot.L;
-
 KeystoneLootCharacterDropdownMixin = CreateFromMixins(KSLDropdownButtonMixin);
 
 function KeystoneLootCharacterDropdownMixin:Init()
     self:Refresh();
-
     self:SetupMenu(function(dropdown, rootDescription)
         rootDescription:SetTag("MENU_KEYSTONELOOT_CHARACTER_DROPDOWN");
-
         local extent = 20;
         local maxCharacters = 18;
         local maxScrollExtent = extent * maxCharacters;
@@ -23,8 +19,8 @@ function KeystoneLootCharacterDropdownMixin:Init()
 
         local function SetSelected(data)
             DB:Set("ui.selectedCharacterKey", data.key);
-
             local info = Character:ParseKey(data.key);
+
             if (info) then
                 DB:Set("filters.classId", info.classId);
                 DB:Set("filters.specId", 0);
@@ -72,6 +68,7 @@ end
 
 function KeystoneLootCharacterDropdownMixin:Refresh()
     local info = Character:ParseKey(Character:GetSelectedKey());
+
     if (not info) then
         return;
     end

@@ -7,7 +7,6 @@ local OLD_ADDONS = { 'MeetingStone', 'MeetingStoneEX' }
 local DIALOG_NAME = 'MSFoehn_ConflictWarning'
 -- 进世界后等一会儿再查，避开加载期
 local CHECK_DELAY = 1.5
-
 local TEXTS = {
     zhCN = {
         title = '集合石冲突警告',
@@ -40,9 +39,7 @@ The character-level MeetingStone.lua under World of Warcraft\_retail_\WTF\Accoun
         reload = 'Reload UI',
     },
 }
-
 local text = TEXTS[GetLocale()] or TEXTS.enUS
-
 -- 暴雪弹窗没有标题栏，标题放正文第一行
 StaticPopupDialogs[DIALOG_NAME] = {
     text = '|cffff2020' .. text.title .. '|r\n\n' .. text.body,
@@ -53,19 +50,21 @@ StaticPopupDialogs[DIALOG_NAME] = {
     OnAccept = function()
         ReloadUI()
     end,
+
     timeout = 0,
     whileDead = true,
     hideOnEscape = true,
     showAlert = true,
 }
-
 -- 装了就算（启用没启用、加载没加载都算）。GetAddOnInfo对没装的名字也照样返回名字和标题，不能拿它的返回值判有没有装。
 local function HasOldAddon()
+
     for _, name in ipairs(OLD_ADDONS) do
         if C_AddOns.DoesAddOnExist(name) or C_AddOns.IsAddOnLoaded(name) then
             return true
         end
     end
+
     return false
 end
 
@@ -74,13 +73,16 @@ local function Check()
     if _G.MEETINGSTONE_CFG_CONFLICT then
         return
     end
+
     if not HasOldAddon() then
         return
     end
 
     local UI = LibStub and LibStub('FoehnUI-1.0', true)
+
     if UI and UI.CallMessageDialog then
         UI:CallMessageDialog('|cffff2020' .. text.title .. '|r\n\n' .. text.body, function(accepted)
+
             if accepted then
                 ReloadUI()
             end
@@ -92,10 +94,13 @@ end
 
 -- 本次界面只查一次：换地图、进出副本再收到进世界事件也不重复弹。重载界面算新的一次。
 local scheduled = false
+
 local function Schedule()
+
     if scheduled then
         return
     end
+
     scheduled = true
     C_Timer.After(CHECK_DELAY, Check)
 end
@@ -106,6 +111,7 @@ watcher:SetScript('OnEvent', function(frame)
     frame:UnregisterEvent('PLAYER_ENTERING_WORLD')
     Schedule()
 end)
+
 -- 整合包里本插件由AddonLoader在登录后才加载，那时第一次进世界的事件早就过了，不会再来
 if IsLoggedIn() then
     Schedule()

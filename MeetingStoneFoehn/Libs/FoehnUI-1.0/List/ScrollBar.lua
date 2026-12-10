@@ -4,19 +4,20 @@
 -- "列表设滚动条→滚动条回调列表→列表再刷新"这种重入。
 local UI = LibStub('FoehnUI-1.0')
 local ScrollBar = UI:NewClass('ListScrollBar', 'Slider.UIPanelScrollBarTemplate')
-
 local floor = math.floor
-
 -- 列表区给滚动条让出的宽度（模板的滑块16宽，两边各留1）。
 local FIXED_WIDTH = 18
 
 local function OnValueChanged(self, value)
     value = floor(value + 0.5)
+
     if value == self.current then
         return
     end
+
     self.current = value
     self:UpdateArrows()
+
     if not self.syncing then
         self.list:OnScrollBarValue(value)
     end
@@ -61,9 +62,11 @@ end
 
 -- 只挪滑块（平滑滚动时每帧跟着内容走）：范围没变，不重设。
 function ScrollBar:SyncValue(value)
+
     if value == self.current then
         return
     end
+
     self.syncing = true
     self:SetValue(value)
     self.syncing = nil
@@ -73,9 +76,11 @@ end
 
 function ScrollBar:UpdateArrows()
     local up, down = self.ScrollUpButton, self.ScrollDownButton
+
     if up then
         up:SetEnabled(self.current ~= self.low)
     end
+
     if down then
         down:SetEnabled(self.current ~= self.high)
     end

@@ -1,17 +1,13 @@
 local Mapster = LibStub("AceAddon-3.0"):GetAddon("Mapster")
 local L = LibStub("AceLocale-3.0"):GetLocale("Mapster")
-
 local MODNAME = "Coords"
 local Coords = Mapster:NewModule(MODNAME)
-
 local GetCursorPosition = GetCursorPosition
 local GetPlayerMapPosition = C_Map.GetPlayerMapPosition
 local WorldMapScrollChild = WorldMapFrame.ScrollContainer.Child
 local display, cursortext, playertext
 local texttemplate, text = "%%s: %%.%df, %%.%df"
-
 local MouseXY, OnUpdate
-
 local db
 local defaults = {
 	profile = {
@@ -19,12 +15,13 @@ local defaults = {
 		fontSize = 14,--lnui
 	}
 }
-
 local optGetter, optSetter
 do
 	local mod = Coords
+
 	function optGetter(info)
 		local key = info[#info]
+
 		return Coords.db.profile[key]
 	end
 
@@ -36,7 +33,9 @@ do
 end
 
 local options
+
 local function getOptions()
+
 	if not options then
 		options = {
 			type = "group",
@@ -85,35 +84,28 @@ end
 function Coords:OnInitialize()
 	self.db = Mapster.db:RegisterNamespace(MODNAME, defaults)
 	db = self.db.profile
-
 	self:SetEnabledState(Mapster:GetModuleEnabled(MODNAME))
 	Mapster:RegisterModuleOptions(MODNAME, getOptions, L["Coordinates"])
 end
 
 function Coords:OnEnable()
+
 	if not display then
 		display = CreateFrame("Frame", "Mapster_CoordsFrame", WorldMapFrame.ScrollContainer)
-
 		cursortext = display:CreateFontString(nil, "OVERLAY")
 		playertext = display:CreateFontString(nil, "OVERLAY")
-
 		self:UpdateMapSize()
-
 		cursortext:SetTextColor(255,255,0)
 		playertext:SetTextColor(255,255,0)
-
 		cursortext:SetPoint("TOPLEFT", WorldMapFrame.ScrollContainer, "BOTTOM", 30, WoWClassic and -9 or 15) --LNui
 		playertext:SetPoint("TOPRIGHT", WorldMapFrame.ScrollContainer, "BOTTOM", -30, WoWClassic and -9 or 15)
-
 		tinsert(Mapster.elementsToHide, display)
 	end
 
 	C_CVar.SetCVar("worldMapShowPlayerCoords", nil)
 	C_CVar.SetCVar("worldMapShowCursorCoords", nil)
-
 	display:SetScript("OnUpdate", OnUpdate)
 	display:Show()
-
 	self:Refresh()
 end
 
@@ -125,7 +117,6 @@ end
 function Coords:Refresh()
 	db = self.db.profile
 	if not self:IsEnabled() then return end
-
 	local acc = tonumber(db.accuracy) or 1
 	text = texttemplate:format(acc, acc)
 	self:UpdateMapSize()
@@ -142,7 +133,6 @@ function MouseXY()
 	local width, height = WorldMapScrollChild:GetWidth(), WorldMapScrollChild:GetHeight()
 	local scale = WorldMapScrollChild:GetEffectiveScale()
 	if not left or not top then return end
-
 	local x, y = GetCursorPosition()
 	local cx = (x/scale - left) / width
 	local cy = (top - y/scale) / height
@@ -155,10 +145,12 @@ function MouseXY()
 end
 
 local cursor, player = L["Cursor"], L["Player"]
+
 function OnUpdate()
 	local cx, cy = MouseXY()
 	local px, py
 	local xy = GetPlayerMapPosition(WorldMapFrame:GetMapID(), "player")
+
 	if xy then
 		px, py = xy:GetXY()
 	end

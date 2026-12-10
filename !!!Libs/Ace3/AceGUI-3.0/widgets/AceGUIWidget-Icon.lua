@@ -1,18 +1,8 @@
-
-
-
 local Type, Version = "Icon", 22
 local AceGUI = LibStub and LibStub("AceGUI-3.0", true)
 if not AceGUI or (AceGUI:GetWidgetVersion(Type) or 0) >= Version then return end
-
-
 local select, pairs, print = select, pairs, print
-
-
 local CreateFrame, UIParent = CreateFrame, UIParent
-
-
-
 
 local function Control_OnEnter(frame)
 	frame.obj:Fire("OnEnter")
@@ -27,9 +17,6 @@ local function Button_OnClick(frame, button)
 	AceGUI:ClearFocus()
 end
 
-
-
-
 local methods = {
 	["OnAcquire"] = function(self)
 		self:SetHeight(110)
@@ -40,9 +27,8 @@ local methods = {
 		self:SetDisabled(false)
 	end,
 
-	
-
 	["SetLabel"] = function(self, text)
+
 		if text and text ~= "" then
 			self.label:Show()
 			self.label:SetText(text)
@@ -59,6 +45,7 @@ local methods = {
 
 		if image:GetTexture() then
 			local n = select("#", ...)
+
 			if n == 4 or n == 8 then
 				image:SetTexCoord(...)
 			else
@@ -75,7 +62,7 @@ local methods = {
 	["SetImageSize"] = function(self, width, height)
 		self.image:SetWidth(width)
 		self.image:SetHeight(height)
-		
+
 		if self.label:IsShown() then
 			self:SetHeight(height + 25)
 		else
@@ -85,6 +72,7 @@ local methods = {
 
 	["SetDisabled"] = function(self, disabled)
 		self.disabled = disabled
+
 		if disabled then
 			self.frame:Disable()
 			self.label:SetTextColor(0.5, 0.5, 0.5)
@@ -97,42 +85,35 @@ local methods = {
 	end
 }
 
-
-
-
 local function Constructor()
 	local frame = CreateFrame("Button", nil, UIParent)
 	frame:Hide()
-
 	frame:EnableMouse(true)
 	frame:SetScript("OnEnter", Control_OnEnter)
 	frame:SetScript("OnLeave", Control_OnLeave)
 	frame:SetScript("OnClick", Button_OnClick)
-
 	local label = frame:CreateFontString(nil, "BACKGROUND", "GameFontHighlight")
 	label:SetPoint("BOTTOMLEFT")
 	label:SetPoint("BOTTOMRIGHT")
 	label:SetJustifyH("CENTER")
 	label:SetJustifyV("TOP")
 	label:SetHeight(18)
-
 	local image = frame:CreateTexture(nil, "BACKGROUND")
 	image:SetWidth(64)
 	image:SetHeight(64)
 	image:SetPoint("TOP", 0, -5)
-
 	local highlight = frame:CreateTexture(nil, "HIGHLIGHT")
 	highlight:SetAllPoints(image)
-	highlight:SetTexture(136580) 
+	highlight:SetTexture(136580)
 	highlight:SetTexCoord(0, 1, 0.23, 0.77)
 	highlight:SetBlendMode("ADD")
-
 	local widget = {
 		label = label,
 		image = image,
 		frame = frame,
 		type  = Type
 	}
+
 	for method, func in pairs(methods) do
 		widget[method] = func
 	end

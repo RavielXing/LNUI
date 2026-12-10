@@ -1,21 +1,17 @@
 local SI, L = unpack((select(2, ...)))
 local Module = SI:NewModule("Quest")
-
 local _G = _G
 local pairs, strtrim = pairs, strtrim
-
 local C_Item_GetItemInfo = C_Item.GetItemInfo
 local C_Map_GetMapInfo = C_Map.GetMapInfo
 local C_Spell_GetSpellName = C_Spell.GetSpellName
 local GetAchievementCriteriaInfo = GetAchievementCriteriaInfo
 local LOOT = LOOT
-
 local _specialQuests = {
   [32610] = { zid = 504, lid = 94221 },
   [32611] = { zid = 504, lid1 = 95350 },
   [32626] = { zid = 504, lid = 94222 },
   [32609] = { zid = 504, aid = 8104, aline = "Left5" },
-
   [32962] = { zid = 554, aid = 8743, daily = true },
   [32961] = { zid = 554, daily = true },
   [32956] = { zid = 554, aid = 8727, acid = 2, aline = "Right7" },
@@ -24,42 +20,34 @@ local _specialQuests = {
   [32968] = { zid = 554, aid = 8726, acid = 2, aline = "Right7" },
   [32969] = { zid = 554, aid = 8726, acid = 1, aline = "Left7" },
   [32971] = { zid = 554, aid = 8726, acid = 3, aline = "Left8" },
-
   [37638] = { zone = GARRISON_LOCATION_TOOLTIP, aid = 9162 },
   [37639] = { zone = GARRISON_LOCATION_TOOLTIP, aid = 9164 },
   [37640] = { zone = GARRISON_LOCATION_TOOLTIP, aid = 9165 },
   [38482] = { zone = GARRISON_LOCATION_TOOLTIP, aid = 9826 },
-
   [39287] = { zid = 534, daily = true },
   [39288] = { zid = 534, daily = true },
   [39289] = { zid = 534, daily = true },
   [39290] = { zid = 534, daily = true },
-
   [42481] = { zid = 717, daily = true },
   [43763] = { zid = 695, lid = 141069 },
   [44707] = { zid = 719, daily = true, sid = 228651 },
-
   [57081] = { name = L["Mechanized Chest"] },
   [56139] = { daily = true, zid = 1462 },
   [55901] = { daily = true, zid = 1462 },
   [56141] = { daily = true, zid = 1462 },
-
   [57628] = { name = L["Cursed Coffer"] },
   [57214] = { name = L["Mogu Strongbox"] },
   [58137] = { name = L["Infested Strongbox"] },
   [55692] = { name = L["Amathet Reliquary"] },
   [58770] = { name = L["Ambered Coffer"] },
-
   [63433] = { name = L["Hunt: Shadehounds"] },
   [63194] = { name = L["Hunt: Winged Soul Eaters"] },
   [63198] = { name = L["Hunt: Death Elementals"] },
   [63199] = { name = L["Hunt: Soul Eaters"] },
-
   [63543] = { zid = 1543 },
   [63822] = { zid = 1543 },
   [63823] = { zid = 1543 },
   [63824] = { zid = 1543 },
-
   [66419] = { zid = 2022 },
   [66133] = { zid = 2022 },
   [66805] = { zid = 2022 },
@@ -132,9 +120,7 @@ local _specialQuests = {
   [66387] = { name = L["Disturbed Dirt / Expedition Scout's Pack"] .. " - " .. C_Spell_GetSpellName(3908) },
   [66388] = { name = L["Disturbed Dirt / Expedition Scout's Pack"] .. " - " .. C_Spell_GetSpellName(25229) },
   [66389] = { name = L["Disturbed Dirt / Expedition Scout's Pack"] .. " - " .. C_Spell_GetSpellName(25229) },
-
   [81090] = { name = L["Alchemy Thaumaturgy"], daily = true },
-
   [83727] = { lid = 222550 },
   [83728] = { lid = 222621 },
   [83729] = { lid = 222552 },
@@ -144,7 +130,6 @@ local _specialQuests = {
   [83733] = { lid = 222553 },
   [83734] = { lid = 222649 },
   [83735] = { lid = 222547 },
-
   [95127] = { lid = 245755 },
   [95128] = { lid = 245763 },
   [95129] = { lid = 245759 },
@@ -156,7 +141,6 @@ local _specialQuests = {
   [95135] = { lid = 245762 },
   [95136] = { lid = 245828 },
   [95137] = { lid = 245756 },
-
   [47461] = { daily = true, name = L["Lord Kazzak"] },
   [47462] = { daily = true, name = L["Azuregos"] },
   [47463] = { daily = true, name = L["Dragon of Nightmare"] },
@@ -164,21 +148,25 @@ local _specialQuests = {
 }
 
 function SI:specialQuests()
+
   for qid, qinfo in pairs(_specialQuests) do
     qinfo.quest = qid
 
     if not qinfo.name and (qinfo.lid or qinfo.lid1) then
       local itemname, itemlink = C_Item_GetItemInfo(qinfo.lid or qinfo.lid1)
+
       if itemlink and qinfo.lid then
         qinfo.name = itemlink .. " (" .. LOOT .. ")"
       elseif itemname and qinfo.lid1 then
         local name = itemname:match("^[^%s]+")
+
         if name and #name > 0 then
           qinfo.name = name .. " (" .. LOOT .. ")"
         end
       end
     elseif not qinfo.name and qinfo.aid and qinfo.acid then
       local l = GetAchievementCriteriaInfo(qinfo.aid, qinfo.acid)
+
       if l then
         qinfo.name = l:gsub("%p$", "")
       end
@@ -188,14 +176,17 @@ function SI:specialQuests()
       SI.ScanTooltip:Show()
       local l = _G[SI.ScanTooltip:GetName() .. "Text" .. (qinfo.aline or "Left1")]
       l = l and l:GetText()
+
       if l then
         qinfo.name = l:gsub("%p$", "")
       end
     elseif not qinfo.name and qinfo.sid then
       qinfo.name = C_Spell_GetSpellName(qinfo.sid)
     end
+
     if not qinfo.name or #qinfo.name == 0 then
       local title, link = SI:QuestInfo(qid)
+
       if title then
         title = title:gsub("%p?%s*[Tt]racking%s*[Qq]uest", "")
         title = strtrim(title)
@@ -220,7 +211,6 @@ local QuestExceptions = {
   [33134] = "Regular",
   [33338] = "Weekly",
   [33334] = "Weekly",
-
   [44226] = "Regular",
   [44235] = "Regular",
   [44236] = "Regular",
@@ -237,7 +227,6 @@ local QuestExceptions = {
   [48634] = "Regular",
   [48635] = "Regular",
   [48636] = "Regular",
-
   [53435] = "Weekly",
   [53436] = "Weekly",
   [53414] = "Regular",
@@ -291,7 +280,6 @@ local QuestExceptions = {
   [58151] = "Daily",
   [58167] = "Daily",
   [58156] = "Daily",
-
   [60242] = "Weekly",
   [60243] = "Weekly",
   [60244] = "Weekly",
@@ -334,7 +322,6 @@ local QuestExceptions = {
   [62450] = "Weekly",
   [62452] = "Weekly",
   [64522] = "Weekly",
-
   [70750] = "Weekly",
   [72068] = "Regular",
   [72373] = "Regular",
@@ -463,7 +450,6 @@ local QuestExceptions = {
   [78444] = "Weekly",
   [78821] = "Weekly",
   [79226] = "Weekly",
-
   [76169] = "Weekly",
   [76394] = "Weekly",
   [76600] = "Weekly",
@@ -585,7 +571,6 @@ local QuestExceptions = {
   [84130] = "Weekly",
   [84131] = "Weekly",
   [84132] = "Weekly",
-
   [93766] = "Weekly",
   [93767] = "Weekly",
   [93769] = "Weekly",
@@ -642,23 +627,19 @@ local QuestExceptions = {
   [94386] = "Weekly",
   [96995] = "Weekly",
   [95520] = "Weekly",
-
   [7905] = "Regular",
   [7926] = "Regular",
   [37819] = "Regular",
   [47767] = "Darkmoon",
-
   [31752] = "AccountDaily",
   [34774] = "AccountDaily",
   [40753] = "AccountDaily",
   [56042] = "AccountDaily",
-
   [45539] = "AccountWeekly",
   [46292] = "AccountWeekly",
   [54186] = "AccountWeekly",
   [56492] = "AccountWeekly",
   [58458] = "AccountWeekly",
-
   [93607] = "Weekly",
   [93608] = "Weekly",
   [93610] = "Weekly",
@@ -677,7 +658,6 @@ local QuestExceptions = {
   [93595] = "Weekly",
 }
 SI.QuestExceptions = QuestExceptions
-
 local TimewalkingItemQuest = {
   [40168] = 744,
   [40173] = 995,

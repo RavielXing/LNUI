@@ -1,16 +1,17 @@
 BuildEnv(...)
-
 ApplicantPanel = Addon:NewModule(CreateFrame('Frame', nil, ManagerPanel), 'ApplicantPanel', 'AceEvent-3.0', 'AceTimer-3.0',
     'AceBucket-3.0')
-
 -- 列定义
 -- 粉丝判定跟浏览页、tooltip同一份（Logic/FanList.lua，挂在Addon.FanList上）。secret名字先挡掉，IsFan里要比较字符串。
 -- 没装整合包时整套关掉（FanList.Enabled），连名字都不读。
 local function IsFanApplicant(applicant)
+
     if not Addon.FanList.Enabled() then
         return false
     end
+
     local playerName = applicant:GetName()
+
     return not issecretvalue(playerName) and Addon.FanList.IsFan(playerName)
 end
 
@@ -18,34 +19,41 @@ end
 -- 键跟浏览页过滤同一个Profile:BlockKey；名字读不到（secret、nil）就当不在。只打标记，拒不拒由队长定。
 local function IsBlockedApplicant(applicant)
     local name = applicant:GetName()
+
     if issecretvalue(name) then
         return false
     end
+
     local key = Profile:BlockKey(name)
+
     if not key then
         return false
     end
+
     local _, withLeader, leaderOnly = Profile:GetBlockMaps()
+
     return leaderOnly[key] == true or withLeader[key] == true
 end
 
 -- 灯表示“这个人是粉丝”，图标表示“他跟你的关系”：好友/公会也照亮，只有屏蔽不亮（屏蔽是明确的负面操作）。
 local function IsFanRowApplicant(applicant)
+
     if not applicant or IsBlockedApplicant(applicant) then
         return false
     end
+
     return IsFanApplicant(applicant)
 end
 
 local function _PartySortHandler(applicant)
     local numMembers = applicant:GetNumMembers()
     if issecretvalue(numMembers) then numMembers = 1 end
+
     return numMembers > 1 and format('%08x', applicant:GetID()) or nil
 end
 
 -- 逃跑者（暴雪叫“钥石逃亡者”）的图标，挂在名字列文字前面（不占@列），一个汉字大小（14×14）。
 local LEAVER_MARK = '|A:groupfinder-icon-leaver:14:14|a '
-
 -- 列宽：左栏193；描述243、@28、角色名123、职责38、职业38，其余列不动，总宽832。
 local APPLICANT_LIST_HEADER = {
     {
@@ -60,11 +68,14 @@ local APPLICANT_LIST_HEADER = {
             if IsBlockedApplicant(applicant) then
                 return [[Interface\DialogFrame\UI-Dialog-Icon-AlertNew]], 0, 1, 0, 1
             end
+
             local rel = applicant:GetRelationship()
             if issecretvalue(rel) then rel = nil end
+
             if rel then
                 return [[Interface\AddOns\MeetingStoneFoehn\Media\Icons]], 0, 0.125, 0, 1
             end
+
             -- 粉丝图标
             if IsFanApplicant(applicant) then
                 return [[Interface\AddOns\MeetingStoneFoehn\Media\laonong]], 0, 1, 0, 1
@@ -88,6 +99,7 @@ local APPLICANT_LIST_HEADER = {
             if name and applicant:IsLeaverShown() then
                 name = LEAVER_MARK .. name
             end
+
             return name, color.r, color.g, color.b
         end
     },
@@ -99,6 +111,7 @@ local APPLICANT_LIST_HEADER = {
         formatHandler = function(grid, applicant)
             grid:SetMember(applicant)
         end,
+
         sortHandler = function(applicant)
             local roleID = applicant:GetRoleID()
             if issecretvalue(roleID) then roleID = nil end
@@ -116,22 +129,26 @@ local APPLICANT_LIST_HEADER = {
             local class = applicant:GetClass()
             -- 职业可能还在向服务器要（暴雪申请人行同样按nil处理），这时不画图标，等下次重画。
             if issecretvalue(class) then class = "WARRIOR" end
+
             if type(class) ~= 'string' then
                 return nil
             end
-            local icon = "Interface/AddOns/MeetingStoneFoehn/Media/ClassIcon/" .. string.lower(class) .. "_flatborder2"
 
+            local icon = "Interface/AddOns/MeetingStoneFoehn/Media/ClassIcon/" .. string.lower(class) .. "_flatborder2"
             local specID = applicant:GetSpecID()
             if issecretvalue(specID) then specID = nil end
 
             if specID and flagCheckShowSpecIcon then
                 icon = "Interface/AddOns/MeetingStoneFoehn/Media/SpellIcon/circular_" .. string.lower(specID)
             end
+
             return icon
         end,
+
         sortHandler = function(applicant)
             local class = applicant:GetClass()
             if issecretvalue(class) then class = "" end
+
             return _PartySortHandler(applicant) or class
         end
     },
@@ -143,15 +160,18 @@ local APPLICANT_LIST_HEADER = {
         iconHandler = function(applicant)
             local factionIndex = applicant:GetFactionIndex()
             if issecretvalue(factionIndex) then factionIndex = 1 end
+
             if factionIndex == 0 then
                 return "|TInterface/FriendsFrame/PlusManz-horde:18:18:0:0|t"
             else
                 return "|TInterface/FriendsFrame/PlusManz-alliance:18:18:0:0|t"
             end
         end,
+
         sortHandler = function(applicant)
             local factionIndex = applicant:GetFactionIndex()
             if issecretvalue(factionIndex) then factionIndex = 0 end
+
             return _PartySortHandler(applicant) or tostring(factionIndex)
         end
     },
@@ -173,7 +193,6 @@ local APPLICANT_LIST_HEADER = {
                     local colorAll = GetDungeonScoreRarityHex(score)
                     local scoreText
                     local info = applicant:GetBestDungeonScore()
-
                     local mapScore = info and info.mapScore
                     if issecretvalue(mapScore) then mapScore = 0 end
                     local finishedSuccess = info and info.finishedSuccess
@@ -188,16 +207,19 @@ local APPLICANT_LIST_HEADER = {
                     else
                         scoreText = format("%s / %s", WrapTextInColorCode(score, colorAll), L["|cff7f7f7f无|r"])
                     end
+
                     return scoreText
                 else
                     return NONE, GRAY_FONT_COLOR.r, GRAY_FONT_COLOR.g, GRAY_FONT_COLOR.b
                 end
             end
-          
+
             local pvPRating = applicant:GetPvPRating()
             if issecretvalue(pvPRating) then pvPRating = nil end
+
             return pvPRating or '-'
         end,
+
         sortHandler = function(applicant)
             local score = applicant:GetDungeonScore()
             if issecretvalue(score) then score = 0 end
@@ -206,7 +228,6 @@ local APPLICANT_LIST_HEADER = {
             if issecretvalue(pvPRating) or type(pvPRating) ~= 'number' then pvPRating = 0 end
             local isMythicPlus = applicant:IsMythicPlusActivity()
             if issecretvalue(isMythicPlus) then isMythicPlus = false end
-
             -- 键是字符串、按字典序比，必须定宽且非负，不然2000分会排在2400前面、500排在900前面。
             if isMythicPlus or score > 0 then
                 return _PartySortHandler(applicant) or format('%06d', max(0, 99999 - floor(score)))
@@ -231,9 +252,11 @@ local APPLICANT_LIST_HEADER = {
                 return itemLevel, GRAY_FONT_COLOR.r, GRAY_FONT_COLOR.g, GRAY_FONT_COLOR.b
             end
         end,
+
         sortHandler = function(applicant)
             local itemLevel = applicant:GetItemLevel()
             if issecretvalue(itemLevel) then itemLevel = 0 end
+
             return _PartySortHandler(applicant) or tostring(9999 - itemLevel)
         end
     },
@@ -245,6 +268,7 @@ local APPLICANT_LIST_HEADER = {
         showHandler = function(applicant)
             local result = applicant:GetResult()
             if issecretvalue(result) then result = false end
+
             if result then
                 return applicant:GetMsg()
             else
@@ -260,20 +284,20 @@ local APPLICANT_LIST_HEADER = {
         formatHandler = function(grid, applicant)
             -- 活动可能已经解散或过期，拿不到就跳过这次SetMember，别把0或nil当活动id传进去。
             local activity = CurrentActivity:GetActive()
+
             if not activity then
                 return
             end
+
             grid:SetMember(applicant, activity:GetActivityID())
         end
     }
 }
-
 -- 建面板
 function ApplicantPanel:OnInitialize()
     self:SetPoint('TOPRIGHT')
     self:SetPoint('BOTTOMRIGHT')
     self:SetPoint('TOPLEFT', CreatePanel, 'TOPRIGHT', 8, 0)
-
     local ApplicantList = UI:GetClass('DataGridView'):New(self) do
         ApplicantList:SetAllPoints(true)
         -- 第二个参数：表头字一律居中，数据格各列还按自己的style。
@@ -285,61 +309,80 @@ function ApplicantPanel:OnInitialize()
         ApplicantList:SetGroupHandle(function(applicant)
             return applicant:GetID()
         end)
+
         -- 不是队长/助理时这几个按钮本来就不给（Items.lua）；万一点到了（权限刚变、行还没重画），也什么都不发。
         ApplicantList:SetCallback('OnRoleClick', function(_, _, applicant, role)
+
             if not CanManageApplicants() then
                 return
             end
+
             C_LFGList.SetApplicantMemberRole(applicant:GetID(), applicant:GetIndex(), role)
         end)
+
         -- 按钮的转圈由这里在真发出去以后再开（第2个参数是那一格）：被权限拦下、弹了转团框的不转，
         -- 不然按钮一直灰着转圈，要等下一次重画。
         ApplicantList:SetCallback('OnInviteClick', function(_, grid, applicant)
+
             if not CanManageApplicants() then
                 return
             end
+
             if self:Invite(applicant:GetID(), applicant:GetNumMembers()) then
                 grid.Option:SetSpinner(true)
             end
         end)
+
         ApplicantList:SetCallback('OnDeclineClick', function(_, grid, applicant)
+
             if not CanManageApplicants() then
                 return
             end
+
             self:Decline(applicant:GetID(), applicant:GetStatus())
             grid.Option:SetSpinner(true)
         end)
+
         ApplicantList:SetCallback('OnItemEnter', function(_, _, applicant)
             MainPanel:OpenApplicantTooltip(applicant)
         end)
+
         ApplicantList:SetCallback('OnItemLeave', function()
             MainPanel:CloseTooltip()
         end)
+
         -- 粉丝图标悬浮提示
         ApplicantList:SetCallback('OnGridEnter_Icon', function(_, button, applicant)
+
             if IsBlockedApplicant(applicant) then
                 GameTooltip:SetOwner(button.Icon, 'ANCHOR_RIGHT')
                 GameTooltip:SetText(L['在你的屏蔽名单里'], 1, 0.82, 0)
                 GameTooltip:Show()
+
                 return
             end
+
             local rel = applicant:GetRelationship()
             if issecretvalue(rel) then rel = nil end
             if rel then return end -- 好友图标有自己的tooltip逻辑
+
             if IsFanApplicant(applicant) then
                 GameTooltip:SetOwner(button.Icon, 'ANCHOR_RIGHT')
                 GameTooltip:SetText(L['老农粉丝'], 1, 0.82, 0)
                 GameTooltip:Show()
             end
         end)
+
         ApplicantList:SetCallback('OnGridLeave_Icon', GameTooltip_Hide)
         ApplicantList:SetCallback('OnItemMenu', function(_, button, applicant)
             self:ToggleEventMenu(button, applicant)
         end)
+
         -- 实参：列表、这一行、这一行的申请人（ItemButton:FireHandler插的）、奇偶标记、endButton、startButton。
         -- 组首行只给endButton（这一组最后一个可见行），组内其余行给startButton。
         -- 斑马纹在ApplicantItem:SetID里按行号画，这里只定组首和块尾，每次整组重设。
         ApplicantList:SetCallback('OnItemGrouped', function(_, button, _, _, endButton, startButton)
+
             if startButton and startButton ~= button then
                 button:SetBlockRange(nil)
             else
@@ -348,25 +391,27 @@ function ApplicantPanel:OnInitialize()
         end)
     end
 
-
     self.ApplicantList = ApplicantList
-
     -- 粉丝那一行套浏览页同款金色跑马灯。表格每画一行都发OnItemFormatted（滚动、换页、名单变动都会画），
     -- 所以灯挂在这上面按“这一行现在是谁”现判：是粉丝就点亮，不是就藏，不靠别处记得去关。
     -- 非老农用户整段不装（连挂钩都不加）：不然每画一行都要先过屏蔽名单判断才轮到FanList.Enabled。
     local function InstallApplicantMarquee()
         local origFormatted = ApplicantList:GetCallback('OnItemFormatted')
         ApplicantList:SetCallback('OnItemFormatted', function(view, row, applicant)
+
             if origFormatted then
                 origFormatted(view, row, applicant)
             end
+
             -- 灯的实现放在Widget/FanMarquee.lua（跟浏览页共用一份），这里只在运行时取。
             local marquee = Addon.LaonongMarquee
+
             if marquee then
                 marquee.Apply(row, IsFanRowApplicant(applicant))
             end
         end)
     end
+
     if Addon.FanList then
         Addon.FanList.OnEnabled(InstallApplicantMarquee)
     end
@@ -382,7 +427,6 @@ function ApplicantPanel:OnInitialize()
     self.shownApplicants = {}
     -- 列表重建时取成员用的暂存表。自动邀请、自动拒绝的账和暂存表在ApplicantAuto.lua。
     self.listMembers = {}
-
     -- 点名攒批晚0.2秒，名单事件和自动拒绝是即时的，这0.2秒里可能拿没标脏的列表旧对象判。
     -- 要错判得同时满足好几样：变的正好在复用六项以外、0.2秒内排到、判定结果还得不同。
     -- 概率太窄，先不处理；真要处理，就在点名时另挂一个不攒批的，只标脏、清只读缓存。
@@ -392,18 +436,22 @@ function ApplicantPanel:OnInitialize()
     self:RegisterEvent('LFG_LIST_ACTIVE_ENTRY_UPDATE', function()
         -- 当前挂牌缓存由创建面板/最近玩友收同一个事件时作废，AceEvent派发先后没保证；这里要重画操作列，先自己作废一次（只涨版本号）。
         CurrentActivity:InvalidateActive()
+
         if not C_LFGList.HasActiveEntryInfo() then
             self:ClearNewPendingIfIdle()
         end
+
         self:MarkAllApplicantsDirty()
         self:UpdateApplicantsList()
     end)
+
     -- 下面几处先重建列表，再发MEETINGSTONE_APPLICANTS_SETTLED让自动邀请、自动拒绝重判（ApplicantAuto收）。
     -- 顺序由这里定：消息是同步派发的，发的时候列表已经按新数据重建完、过期标记已经清了（IsListStale），不靠两边注册事件的先后。
     -- 受限期间自动邀请整轮跳过；解除时暴雪不保证再发名单事件，等不到的话这批人一直没人邀（直到超时）。
     -- 所以解除那一下补一轮，能不能真邀仍由自动邀请自己重查（开关、队长、受限、空位）。
     -- 列表也整表重建一次：受限期间重建的行（名字清成nil、整表secret被跳过的条目）不会自己恢复，要等下一条申请人事件。
     self:RegisterMessage('MEETINGSTONE_RESTRICTION_CHANGED', function(_, restricted)
+
         if not restricted then
             self.dataLockTouched = nil
             self:MarkAllApplicantsDirty()
@@ -411,30 +459,37 @@ function ApplicantPanel:OnInitialize()
             self:SendMessage('MEETINGSTONE_APPLICANTS_SETTLED')
         end
     end)
+
     -- 首领战/PvP对局不冻结，但聊天锁里申请人字段照样是secret：整表secret的条目没进列表（partial），名字、职业读不到的行是残缺的，
     -- 过滤开着时判不了的人也没邀、没拒。锁解除时照上面补一次：整表重建，再让自动邀请、自动拒绝各按真数据重判一轮。
     -- 两本自动邀请的账不动（在途、试过照旧算）。锁里没碰过申请人就不补；大秘境解除时上面已经补过、标记清了，不重复。
     self:RegisterMessage('MEETINGSTONE_LFG_DATALOCK_RELEASED', function()
+
         if not self.dataLockTouched then
             return
         end
+
         self.dataLockTouched = nil
         self:MarkAllApplicantsDirty()
         self:UpdateApplicantsList()
         self:SendMessage('MEETINGSTONE_APPLICANTS_SETTLED')
     end)
+
     -- 条件放宽了，原来被过滤挡下的人可能该邀了，自动邀请也补一轮（它自己会查开关、队长、受限、空位）。
     self:RegisterMessage('MEETINGSTONE_APPLICANT_FILTER_CHANGED', function()
         self:UpdateApplicantsList()
         self:SendMessage('MEETINGSTONE_APPLICANTS_SETTLED')
     end)
+
     -- 屏蔽名单改了，图标列的屏蔽标记跟着变。只要重画行，不用重读申请人；面板关着时列表在显示时自己会刷。
     self:RegisterMessage('MEETINGSTONE_BLOCK_CHANGED', function()
         self.ApplicantList:Refresh()
     end)
+
     -- 当上/卸掉队长、助理（ManagerPanel:UpdateUseable发的）：行上的邀请、拒绝、职责按钮跟着重画。只在真变了时刷。
     self:RegisterMessage('MEETINGSTONE_PERMISSION_UPDATE', function()
         local canManage = CanManageApplicants() and true or false
+
         if canManage ~= self.canManage then
             self.canManage = canManage
             self.ApplicantList:Refresh()
@@ -453,10 +508,13 @@ end
 local readOnlyObjects = setmetatable({}, { __mode = 'v' })
 
 local function ForgetReadOnly(id)
+
     if id == nil then
         wipe(readOnlyObjects)
+
         return
     end
+
     -- 一条申请最多MAX_RAID_MEMBERS个成员位；弱表被回收过的位置是空的，所以按上限清，不按“清到第一个空位为止”。
     for j = 1, MAX_RAID_MEMBERS do
         readOnlyObjects[id * 1000 + j] = nil
@@ -470,8 +528,10 @@ local function GetReadOnly(id, j, info, activityID, isMythicPlusActivity)
         and applicant:IsMythicPlusActivity() == isMythicPlusActivity then
         return applicant
     end
+
     applicant = Applicant:New(id, j, activityID, isMythicPlusActivity, info)
     readOnlyObjects[key] = applicant
+
     return applicant
 end
 
@@ -500,6 +560,7 @@ function ApplicantPanel:LFG_LIST_APPLICANT_UPDATED_BUCKET(ids)
         self.allDirty = true
         ForgetReadOnly()
     end
+
     self:UpdateApplicantsList()
     self:ClearNewPendingIfIdle()
 end
@@ -507,8 +568,10 @@ end
 -- “有新申请”只在这里点亮，之后的名单事件（别人撤回、重拉）不改它；熄灭只有两条路：打开面板（ClearNewPending）、
 -- 活跃申请数变成0（ClearNewPendingIfIdle）。跟暴雪招募页的发光一个规矩（LFGList.lua的APPLICANT_LIST_UPDATED/APPLICANT_UPDATED）。
 function ApplicantPanel:LFG_LIST_APPLICANT_LIST_UPDATED(_, hasNewPending, hasNewPendingWithData)
+
     if hasNewPending and hasNewPendingWithData and CanManageApplicants() then
         self.hasNewPending = true
+
         if Profile:GetSetting("sound") then
             -- 走主声道，免得被“界面音效”音量压小。47615是UI_GROUP_FINDER_RECEIVE_APPLICATION的号。
             PlaySound(SOUNDKIT and SOUNDKIT.UI_GROUP_FINDER_RECEIVE_APPLICATION or 47615, "Master", false)
@@ -516,6 +579,7 @@ function ApplicantPanel:LFG_LIST_APPLICANT_LIST_UPDATED(_, hasNewPending, hasNew
     else
         self:ClearNewPendingIfIdle(true)
     end
+
     -- 不把整张表标脏：这个事件管的是名单和顺序，没变的行由UpdateApplicantsList逐项比对后复用
     -- （状态变化会走APPLICANT_UPDATED那个桶点名）。
     self:UpdateApplicantsList()
@@ -543,14 +607,19 @@ end
 
 -- 活跃申请数（第2个返回值）变成0就熄灭。读到secret就不动，等下次。quiet：调用方自己会发状态消息。
 function ApplicantPanel:ClearNewPendingIfIdle(quiet)
+
     if not self.hasNewPending then
         return
     end
+
     local numActive = select(2, C_LFGList.GetNumApplicants())
+
     if issecretvalue(numActive) or numActive ~= 0 then
         return
     end
+
     self.hasNewPending = false
+
     if not quiet then
         self:SendMessage('MEETINGSTONE_NEW_APPLICANT_STATUS_UPDATE')
     end
@@ -571,23 +640,29 @@ local function _SortApplicants(applicant1, applicant2)
     local order2 = applicant2:GetOrderID()
     if issecretvalue(order1) then order1 = 0 end
     if issecretvalue(order2) then order2 = 0 end
+
     if order1 ~= order2 then
         return order1 < order2
     end
+
     -- 平局（同一条申请的几个人orderID一样；受限时全清成0）：按申请编号、再按成员位排，
     -- 不然table.sort不保证先后，一组人会被拆开、组内谁在第一行（邀请/拒绝按钮那行）每次重排都可能变。
     local id1, id2 = applicant1:GetID(), applicant2:GetID()
+
     if id1 ~= id2 then
         return id1 < id2
     end
+
     return applicant1:GetIndex() < applicant2:GetIndex()
 end
-  
+
 -- secret值不能比较或拼接，读到就换成普通值。
 local function SafeValue(value, fallback)
+
     if value == nil or issecretvalue(value) then
         return fallback
     end
+
     return value
 end
 
@@ -600,18 +675,23 @@ local function GetMembers(out, id, info, activityID, isMythicPlusActivity, force
     wipe(out)
     local reread = false
     local numMembers = SafeValue(info.numMembers, 1)
+
     for j = 1, numMembers do
         local applicant = Applicant:Peek(id, j)
+
         if forced or not Applicant.CanReuse(applicant, info) then
             if readOnly then
                 applicant = GetReadOnly(id, j, info, activityID, isMythicPlusActivity)
             else
                 applicant = Applicant:Get(id, j, activityID, isMythicPlusActivity, info)
             end
+
             reread = true
         end
+
         out[j] = applicant
     end
+
     return reread
 end
 
@@ -625,6 +705,7 @@ end
 -- entry是GetActiveEntryInfo()那张表，活动编号从它取、是不是大秘境按编号查，跟列表重建时同一个取法。
 function ApplicantPanel:ReadMembers(out, id, info, entry)
     local activityID = entry.activityIDs[1]
+
     return GetMembers(out, id, info, activityID, IsMythicPlusEntry(activityID), self:IsListStale(id), true)
 end
 
@@ -633,13 +714,15 @@ function ApplicantPanel:UpdateApplicantsList()
     if Restriction:IsDataLocked() then
         self.dataLockTouched = true
     end
+
     if not self:IsVisible() then
         -- 面板没开着就只记账，等打开时补。
         self.rebuildOnShow = true
+
         return
     end
-    self.rebuildOnShow = nil
 
+    self.rebuildOnShow = nil
     -- 写进草稿表，别动列表手里那张（见OnInitialize）。
     local list = wipe(self.buildList)
     local dirty = self.dirtyApplicants
@@ -649,7 +732,6 @@ function ApplicantPanel:UpdateApplicantsList()
     local reread = false
     -- 被申请人过滤藏掉的人数，显示在管理页右上角。
     local hidden = 0
-
     local applicants = C_LFGList.GetApplicants()
     -- 有挂牌、拿到了名单，才算按标记真重建过一遍，下面才清标记。
     -- 人数是secret的申请只重建了第一个成员位（SafeValue退成1），后面的成员位还是旧对象，记下来，它的标记留着。
@@ -679,10 +761,12 @@ function ApplicantPanel:UpdateApplicantsList()
                 if GetMembers(members, id, applicantInfo, activityID, isMythicPlusActivity, allDirty or dirty[id]) then
                     reread = true
                 end
+
                 if issecretvalue(applicantInfo.numMembers) then
                     partial = partial or {}
                     partial[id] = true
                 end
+
                 -- 判成命中的整条申请不进列表，按人头计数；判不了的照常显示，宁可多显示也不误藏。
                 -- 过滤条件改了不用另外标记重画：藏掉的人一变，下面比对象那步自然看得出来。
                 if filterOn and ApplicantFilter.Judge(members, filterConfig) == ApplicantFilter.HIT then
@@ -698,11 +782,13 @@ function ApplicantPanel:UpdateApplicantsList()
 
         table.sort(list, _SortApplicants)
     end
+
     ManagerPanel:SetApplicantFilterCount(hidden)
 
     if rebuilt then
         self.allDirty = nil
         wipe(dirty)
+
         if partial then
             for id in pairs(partial) do
                 dirty[id] = true
@@ -717,9 +803,11 @@ function ApplicantPanel:UpdateApplicantsList()
     local numInvited = SafeValue(C_LFGList.GetNumInvitedApplicantMembers(), 0)
     local shown = self.shownApplicants
     local changed = reread or count ~= #shown
+
     if not changed and (numGroup ~= self.shownNumGroup or numInvited ~= self.shownNumInvited) then
         changed = true
     end
+
     if not changed then
         for i = 1, count do
             if shown[i] ~= list[i] then
@@ -728,13 +816,16 @@ function ApplicantPanel:UpdateApplicantsList()
             end
         end
     end
+
     if changed then
         for i = 1, count do
             shown[i] = list[i]
         end
+
         for i = #shown, count + 1, -1 do
             shown[i] = nil
         end
+
         self.shownNumGroup, self.shownNumInvited = numGroup, numInvited
         -- 换表和重画是一起的：草稿交给列表，列表原来那张下次当草稿。
         self.applicantList, self.buildList = list, self.applicantList
@@ -749,6 +840,7 @@ end
 local function GroupSize()
     local n = GetNumGroupMembers(LE_PARTY_CATEGORY_HOME)
     if issecretvalue(n) then n = 1 end
+
     return math.max(n, 1)
 end
 
@@ -761,27 +853,30 @@ function ApplicantPanel:Invite(id, numMembers)
     if issecretvalue(numMembers) then numMembers = 1 end
     local numInvited = C_LFGList.GetNumInvitedApplicantMembers()
     if issecretvalue(numInvited) then numInvited = 0 end
-
     -- 会超出小队：自动邀请开着时直接转团再邀（ApplicantAuto:ConvertForInvite），关着照旧弹暴雪的转团框。
     -- 任务挂牌（上限40）还在小队时，会让小队占满5人的这一下就得先转：小队满5服务端就按“人数到上限”撤牌（351.回复 §1）。
     -- 战斗中两条都不走：转团框是插件弹的，点“邀请”时ConfirmConvertToRaid跑在插件染过的调用链里，战斗中照样被拦。
     local partyCap = ApplicantAuto:QuestPartyLimit() or MAX_PARTY_MEMBERS + 1
     local overParty = not IsInRaid(LE_PARTY_CATEGORY_HOME) and GroupSize() + numMembers + numInvited > partyCap
+
     if overParty and InCombatLockdown() then
         Restriction:NotifyBlocked(ERR_NOT_IN_COMBAT)
     elseif overParty and not ApplicantAuto:ConvertForInvite() then
         local dialog = StaticPopup_Show('LFG_LIST_INVITING_CONVERT_TO_RAID')
+
         if dialog then
             dialog.data = id
         end
     else
         C_LFGList.InviteApplicant(id)
+
         return true
     end
 end
 
 function ApplicantPanel:Decline(id, status)
     if issecretvalue(status) then status = "" end
+
     if status ~= 'applied' and status ~= 'invited' then
         C_LFGList.RemoveApplicant(id)
     else
@@ -795,7 +890,6 @@ function ApplicantPanel:ToggleEventMenu(button, applicant)
     if issecretvalue(name) then name = "" end
     local result = applicant:GetResult()
     if issecretvalue(result) then result = false end
-
     local menu = {
         {
             text = name,
@@ -807,6 +901,7 @@ function ApplicantPanel:ToggleEventMenu(button, applicant)
                 -- 旧名只在暴雪兼容层里有（loadDeprecationFallbacks关了或兼容层移除就是nil），先用新接口。
                 (ChatFrameUtil and ChatFrameUtil.SendTell or ChatFrame_SendTell)(name)
             end,
+
             disabled = not name or not result,
         },
         {
@@ -830,6 +925,7 @@ function ApplicantPanel:ToggleEventMenu(button, applicant)
                     self:Decline(applicant:GetID(), applicant:GetStatus())
                 end
             end,
+
             disabled = not name,
         },
         {

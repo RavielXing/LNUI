@@ -4,30 +4,20 @@ local F = Cell.funcs
 local B = Cell.bFuncs
 local A = Cell.animations
 local P = Cell.pixelPerfectFuncs
-
 local tooltipPoint, tooltipRelativePoint, tooltipX, tooltipY
-
 local petFrame = CreateFrame("Frame", "CellPetFrame", Cell.frames.mainFrame, "SecureHandlerAttributeTemplate")
 Cell.frames.petFrame = petFrame
-
--------------------------------------------------
--- anchor
--------------------------------------------------
 local anchorFrame = CreateFrame("Frame", "CellPetAnchorFrame", petFrame, "BackdropTemplate")
 Cell.frames.petFrameAnchor = anchorFrame
 anchorFrame:SetPoint("TOPLEFT", CellParent, "CENTER")
 anchorFrame:SetMovable(true)
 anchorFrame:SetClampedToScreen(true)
--- Cell.StylizeFrame(anchorFrame, {1, 0, 0, 0.4})
-
 local hoverFrame = CreateFrame("Frame", nil, petFrame)
 hoverFrame:SetPoint("TOP", anchorFrame, 0, 1)
 hoverFrame:SetPoint("BOTTOM", anchorFrame, 0, -1)
 hoverFrame:SetPoint("LEFT", anchorFrame, -1, 0)
 hoverFrame:SetPoint("RIGHT", anchorFrame, 1, 0)
-
 A.ApplyFadeInOutToMenu(anchorFrame, hoverFrame)
-
 local dumb = Cell.CreateButton(anchorFrame, nil, "accent", {20, 10}, false, true)
 dumb:Hide()
 dumb:SetFrameStrata("MEDIUM")
@@ -37,9 +27,11 @@ dumb:SetScript("OnDragStart", function()
         P.SavePosition(anchorFrame, Cell.vars.currentLayoutTable["pet"]["position"])
     end)
 end)
+
 dumb:SetScript("OnDragStop", function()
     F.StopAnchorMoving()
 end)
+
 dumb:HookScript("OnEnter", function()
     hoverFrame:GetScript("OnEnter")(hoverFrame)
     CellTooltip:SetOwner(dumb, "ANCHOR_NONE")
@@ -47,6 +39,7 @@ dumb:HookScript("OnEnter", function()
     CellTooltip:AddLine(L["Pets"])
     CellTooltip:Show()
 end)
+
 dumb:HookScript("OnLeave", function()
     hoverFrame:GetScript("OnLeave")(hoverFrame)
     CellTooltip:Hide()
@@ -60,8 +53,10 @@ local function UpdateAnchor()
     end
 
     hoverFrame:EnableMouse(show)
+
     if show then
         dumb:Show()
+
         if CellDB["general"]["fadeOut"] then
             if hoverFrame:IsMouseOver() then
                 anchorFrame.fadeIn:Play()
@@ -74,12 +69,8 @@ local function UpdateAnchor()
     end
 end
 
--------------------------------------------------
--- header
--------------------------------------------------
 local header = CreateFrame("Frame", "CellPetFrameHeader", petFrame, "SecureGroupPetHeaderTemplate")
 header:SetAllPoints(petFrame)
-
 header:SetAttribute("initialConfigFunction", [[
     --! button for pet/vehicle only, toggleForVehicle MUST be false
     self:SetAttribute("toggleForVehicle", false)
@@ -90,7 +81,6 @@ header:SetAttribute("initialConfigFunction", [[
     -- self:SetWidth(header:GetAttribute("buttonWidth") or 66)
     -- self:SetHeight(header:GetAttribute("buttonHeight") or 46)
 ]])
-
 function header:UpdateButtonUnit(bName, unit)
     if not unit then return end
     Cell.unitButtons.pet.units[unit] = _G[bName]
@@ -101,47 +91,40 @@ header:SetAttribute("_initialAttributeNames", "refreshUnitChange")
 header:SetAttribute("_initialAttribute-refreshUnitChange", [[
     self:GetParent():CallMethod("UpdateButtonUnit", self:GetName(), self:GetAttribute("unit"))
 ]])
-
 header:SetAttribute("template", "CellUnitButtonTemplate")
 header:SetAttribute("point", "TOP")
 header:SetAttribute("columnAnchorPoint", "LEFT")
 header:SetAttribute("unitsPerColumn", 5)
-header:SetAttribute("showPlayer", true) -- show player pet while not in a raid
+header:SetAttribute("showPlayer", true) 
 
 if Cell.isRetail then
     header:SetAttribute("maxColumns", 4)
-    --! make needButtons == 20
     header:SetAttribute("startingIndex", -19)
 else
     header:SetAttribute("maxColumns", 5)
-    --! make needButtons == 25
     header:SetAttribute("startingIndex", -24)
 end
+
 header:Show()
 header:SetAttribute("startingIndex", 1)
 
 for i, b in ipairs(header) do
     Cell.unitButtons.pet[i] = b
-    -- b.type = "pet" -- layout setup
 end
 
--- update mover
 header[1]:HookScript("OnShow", function()
     UpdateAnchor()
 end)
+
 header[1]:HookScript("OnHide", function()
     UpdateAnchor()
 end)
 
--------------------------------------------------
--- functions
--------------------------------------------------
 local function UpdatePosition()
     petFrame:ClearAllPoints()
-    -- NOTE: detach from spotlightPreviewAnchor
     P.LoadPosition(anchorFrame, Cell.vars.currentLayoutTable["pet"]["position"])
-
     local anchor
+
     if Cell.vars.currentLayoutTable["pet"]["sameArrangementAsMain"] then
         anchor = Cell.vars.currentLayoutTable["main"]["anchor"]
     else
@@ -150,6 +133,7 @@ local function UpdatePosition()
 
     if CellDB["general"]["menuPosition"] == "top_bottom" then
         P.Size(anchorFrame, 20, 10)
+
         if anchor == "BOTTOMLEFT" then
             petFrame:SetPoint("BOTTOMLEFT", anchorFrame, "TOPLEFT", 0, 4)
             tooltipPoint, tooltipRelativePoint, tooltipX, tooltipY = "TOPLEFT", "BOTTOMLEFT", 0, -3
@@ -165,6 +149,7 @@ local function UpdatePosition()
         end
     else
         P.Size(anchorFrame, 10, 20)
+
         if anchor == "BOTTOMLEFT" then
             petFrame:SetPoint("BOTTOMLEFT", anchorFrame, "BOTTOMRIGHT", 4, 0)
             tooltipPoint, tooltipRelativePoint, tooltipX, tooltipY = "BOTTOMRIGHT", "BOTTOMLEFT", -3, 0
@@ -184,6 +169,7 @@ local function UpdatePosition()
 end
 
 local function UpdateMenu(which)
+
     if not which or which == "lock" then
         if CellDB["general"]["locked"] then
             dumb:RegisterForDrag()
@@ -204,18 +190,19 @@ local function UpdateMenu(which)
         UpdatePosition()
     end
 end
+
 Cell.RegisterCallback("UpdateMenu", "PetFrame_UpdateMenu", UpdateMenu)
 
 local function PetFrame_UpdateLayout(layout, which)
-    -- visibility
+
     if Cell.vars.groupType == "solo" or Cell.vars.isHidden then
         UnregisterAttributeDriver(petFrame, "state-visibility")
         petFrame:Hide()
+
         return
     end
-    RegisterAttributeDriver(petFrame, "state-visibility", "[@raid1,exists] show;[@party1,exists] show;hide")
 
-    -- update
+    RegisterAttributeDriver(petFrame, "state-visibility", "[@raid1,exists] show;[@party1,exists] show;hide")
     layout = CellDB["layouts"][layout]
 
     if not which or strfind(which, "size$") or strfind(which, "power$") or which == "barOrientation" then
@@ -231,15 +218,11 @@ local function PetFrame_UpdateLayout(layout, which)
 
         P.Size(petFrame, width, height)
 
-        -- header:SetAttribute("buttonWidth", P.Scale(width))
-        -- header:SetAttribute("buttonHeight", P.Scale(height))
-
         for i, b in ipairs(header) do
             if not which or strfind(which, "size$") then
                 P.Size(b, width, height)
             end
 
-            -- NOTE: SetOrientation BEFORE SetPowerSize
             if not which or which == "barOrientation" then
                 B.SetOrientation(b, layout["barOrientation"][1], layout["barOrientation"][2])
             end
@@ -252,6 +235,7 @@ local function PetFrame_UpdateLayout(layout, which)
 
     if not which or strfind(which, "arrangement$") then
         local orientation, anchor, spacingX, spacingY
+
         if layout["pet"]["sameArrangementAsMain"] then
             orientation = layout["main"]["orientation"]
             anchor = layout["main"]["anchor"]
@@ -265,8 +249,8 @@ local function PetFrame_UpdateLayout(layout, which)
         end
 
         local point, anchorPoint, unitSpacing, headerPoint, headerColumnAnchorPoint
+
         if orientation == "vertical" then
-            -- anchor
             if anchor == "BOTTOMLEFT" then
                 point, anchorPoint = "BOTTOMLEFT", "TOPLEFT"
                 headerPoint, headerColumnAnchorPoint = "BOTTOM", "LEFT"
@@ -289,7 +273,6 @@ local function PetFrame_UpdateLayout(layout, which)
             header:SetAttribute("xOffset", 0)
             header:SetAttribute("yOffset", P.Scale(unitSpacing))
         else
-            -- anchor
             if anchor == "BOTTOMLEFT" then
                 point, anchorPoint = "BOTTOMLEFT", "BOTTOMRIGHT"
                 headerPoint, headerColumnAnchorPoint = "LEFT", "BOTTOM"
@@ -313,15 +296,13 @@ local function PetFrame_UpdateLayout(layout, which)
             header:SetAttribute("yOffset", 0)
         end
 
-        -- header:ClearAllPoints()
-        -- header:SetPoint(point)
         header:SetAttribute("point", headerPoint)
         header:SetAttribute("columnAnchorPoint", headerColumnAnchorPoint)
 
-        --! force update unitbutton's point
         for i, b in ipairs(header) do
             b:ClearAllPoints()
         end
+
         header:SetAttribute("unitsPerColumn", 5)
         header:SetAttribute("maxColumns", 8)
     end
@@ -332,13 +313,14 @@ local function PetFrame_UpdateLayout(layout, which)
 
     if not which or which == "pet" then
         if (Cell.vars.groupType == "party" or Cell.vars.inBattleground == 5) and layout["pet"]["partyEnabled"] and layout["pet"]["partyDetached"] then
-            if Cell.vars.inBattleground == 5 then -- arena
+            if Cell.vars.inBattleground == 5 then
                 header:SetAttribute("showParty", false)
                 header:SetAttribute("showRaid", true)
             else
                 header:SetAttribute("showParty", true)
                 header:SetAttribute("showRaid", false)
             end
+
             petFrame:Show()
         elseif Cell.vars.groupType == "raid" and layout["pet"]["raidEnabled"] and Cell.vars.inBattleground ~= 5 then
             header:SetAttribute("showParty", false)
@@ -351,4 +333,5 @@ local function PetFrame_UpdateLayout(layout, which)
         end
     end
 end
+
 Cell.RegisterCallback("UpdateLayout", "PetFrame_UpdateLayout", PetFrame_UpdateLayout)

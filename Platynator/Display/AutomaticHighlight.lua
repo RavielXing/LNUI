@@ -1,10 +1,9 @@
----@class addonTablePlatynator
 local addonTable = select(2, ...)
-
 addonTable.Display.AutomaticHighlightMixin = {}
 
 function addonTable.Display.AutomaticHighlightMixin:SetUnit(unit)
   self.unit = unit
+
   if self.unit then
     addonTable.Display.RegisterForColorEvents(self, self.details.autoColors)
   else
@@ -20,6 +19,7 @@ end
 
 function addonTable.Display.AutomaticHighlightMixin:SetColor(...)
   self:SetShown(... ~= nil)
+
   if ... then
     self.highlight:SetVertexColor(...)
   end

@@ -1,6 +1,5 @@
 local TABLE_NAME = "LFF_GLOBAL_STRINGS";
 local TABLE_MINOR = 4;
-
 local LibFroznFunctions = LibStub:GetLibrary("LibFroznFunctions-1.0");
 
 if ((LibFroznFunctions:GetTableVersion(TABLE_NAME) or 0) >= TABLE_MINOR) then

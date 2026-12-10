@@ -1,6 +1,4 @@
----@class addonTablePlatynator
 local addonTable = select(2, ...)
-
 local LSM = LibStub("LibSharedMedia-3.0")
 
 function addonTable.Designer.CreateAuraContainers(preview, SetHover, NotifyMouseDown, ForceSelection, ToggleSelection, StartMovingSelection)
@@ -20,6 +18,7 @@ function addonTable.Designer.CreateAuraContainers(preview, SetHover, NotifyMouse
     local dispelAsset = LSM:Fetch("nineslice", "MM: 4px")
     local dispelColor = CreateColorFromHexString("fffc982f")
     assert(dispelAsset and dispelColor)
+
     for kind, w in pairs(auraContainers) do
       w:SetSize(10, 10)
       w.Wrapper = CreateFrame("Frame", nil, w)
@@ -28,6 +27,7 @@ function addonTable.Designer.CreateAuraContainers(preview, SetHover, NotifyMouse
       w:SetFrameStrata("MEDIUM")
       w.count = #textures[kind]
       w.auras = {}
+
       for index, tex in ipairs(textures[kind]) do
         local buff = CreateFrame("Frame", nil, w.Wrapper, "PlatynatorNameplateBuffButtonTemplate")
         buff.Border = buff:CreateTexture(nil, "OVERLAY")
@@ -49,14 +49,18 @@ function addonTable.Designer.CreateAuraContainers(preview, SetHover, NotifyMouse
         buff:SetPoint("LEFT", (index - 1) * 22, 0)
         table.insert(w.auras, buff)
       end
+
       w.kind = "auras"
       w:SetScript("OnEnter", function()
+
         if w == GetMouseFoci()[1] then
           SetHover(w, true)
         end
       end)
+
       w:SetScript("OnLeave", function()
         local foci = GetMouseFoci()
+
         if foci[1] and foci[1]:GetParent() == preview then
           foci[1]:GetScript("OnEnter")()
         else
@@ -70,7 +74,9 @@ function addonTable.Designer.CreateAuraContainers(preview, SetHover, NotifyMouse
       w:SetScript("OnMouseDown", function()
         NotifyMouseDown()
       end)
+
       w:SetScript("OnDragStart", function()
+
         if addonTable.Utilities.IsChangesRestricted() then
           addonTable.Dialogs.ShowAcknowledge(addonTable.Locales.CANNOT_ALTER_AURAS_IN_COMBAT)
         else
@@ -78,7 +84,9 @@ function addonTable.Designer.CreateAuraContainers(preview, SetHover, NotifyMouse
           StartMovingSelection()
         end
       end)
+
       w:SetScript("OnMouseUp", function(_, button)
+
         if addonTable.Utilities.IsChangesRestricted() then
           addonTable.Dialogs.ShowAcknowledge(addonTable.Locales.CANNOT_ALTER_AURAS_IN_COMBAT)
         else
@@ -96,6 +104,7 @@ function addonTable.Designer.CreateRegions(preview, SetHover, NotifyMouseDown, F
     click = CreateFrame("Frame", nil, preview, "PlatynatorPropagateMouseTemplate"),
     stack = CreateFrame("Frame", nil, preview, "PlatynatorPropagateMouseTemplate"),
   }
+
   for _, w in pairs(regionWidgets) do
     w.kind = "regions"
     w.visual = w:CreateTexture()
@@ -108,33 +117,40 @@ function addonTable.Designer.CreateRegions(preview, SetHover, NotifyMouseDown, F
     w.border:SetScale(borderSliceDetails.scaleModifier)
     w.border:SetTextureSliceMargins(borderSliceDetails.margins.left, borderSliceDetails.margins.top, borderSliceDetails.margins.right, borderSliceDetails.margins.bottom)
     w:SetScript("OnEnter", function()
+
       if w == GetMouseFoci()[1] then
         SetHover(w, true)
       end
     end)
+
     w:SetScript("OnLeave", function()
       local foci = GetMouseFoci()
+
       if foci[1] and foci[1]:GetParent() == preview then
         foci[1]:GetScript("OnEnter")()
       else
         SetHover(w, false)
       end
     end)
+
     w:SetMovable(true)
     w:EnableMouse(true)
     w:RegisterForDrag("LeftButton")
     w:SetScript("OnMouseDown", function()
       NotifyMouseDown()
     end)
+
     w:SetScript("OnDragStart", function()
       ForceSelection()
       w.details.autoSized = false
       StartMovingSelection()
     end)
+
     w:SetScript("OnMouseUp", function(_, button)
       ToggleSelection(GetMouseFoci(), button)
     end)
   end
+
   regionWidgets.click.visual:SetColorTexture(addonTable.Constants.ClickRegionColor.r, addonTable.Constants.ClickRegionColor.g, addonTable.Constants.ClickRegionColor.b, addonTable.Constants.ClickRegionColor.a)
   regionWidgets.click.border:SetVertexColor(addonTable.Constants.ClickRegionBorderColor.r, addonTable.Constants.ClickRegionBorderColor.g, addonTable.Constants.ClickRegionBorderColor.b)
   regionWidgets.stack.visual:SetColorTexture(addonTable.Constants.StackRegionColor.r, addonTable.Constants.StackRegionColor.g, addonTable.Constants.StackRegionColor.b, addonTable.Constants.StackRegionColor.a)

@@ -1,21 +1,22 @@
-
 local wipe = wipe
 local select = select
 local type = type
 local tinsert = tinsert
-
 local _, addon = ...
 local L = addon.L
 local templates = addon.templates
 
 local function FindItem(itemList)
 	local i
+
 	for i = 1, #itemList do
 		local data = itemList[i]
 		local count = C_Item.GetItemCount(data.id, false, data.asCharges)
+
 		if issecretvalue and issecretvalue(count) then
 			count = 0
 		end
+
 		if count and count > 0 then
 			return data, count
 		end
@@ -33,6 +34,7 @@ local function Button_OnBagUpdate(self)
 		if issecretvalue and issecretvalue(start) then start = 0 end
 		if issecretvalue and issecretvalue(duration) then duration = 0 end
 		if issecretvalue and issecretvalue(enable) then enable = false end
+
 		if start and start > 0 and duration > 0 and ((type(enable) == "number" and enable > 0) or (type(enable) == "boolean" and enable)) then
 			self.icon.cooldown:SetCooldown(start, duration)
 			self.icon.cooldown:Show()
@@ -60,8 +62,8 @@ local function Button_SetItem(self, ...)
 	self.itemCount = 0
 	self.itemCooldownExpires = 0
 	wipe(self.itemList)
-
 	local i
+
 	for i = 1, select("#", ...), 3 do
 		local id = select(i, ...)
 		local threshold = select(i + 1, ...)

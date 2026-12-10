@@ -1,8 +1,6 @@
-
 CanIMogIt.eventFrame = CreateFrame("Frame", nil, UIParent, BackdropTemplateMixin and "BackdropTemplate");
 CanIMogIt.eventFrame:SetPoint("BOTTOMLEFT", UIParent, "TOPLEFT", 0, 0);
 CanIMogIt.eventFrame:SetSize(1, 1);
-
 local EVENTS = {
     "ADDON_LOADED",
     "AUCTION_HOUSE_BROWSE_RESULTS_UPDATED",
@@ -55,33 +53,33 @@ for i, event in pairs(EVENTS) do
 end
 
 local ifNotBusyLimit = .008
-
 local ifNotBusyEvents = {}
-
 local loadingScreenEnabled = true
-
 local loadingScreenEvents = {
     ["PLAYER_LOGIN"] = true,
     ["ADDON_LOADED"] = true,
 }
 
 local function RunIfNotBusy(func, ...)
-
     local args = {...}
-
     table.insert(ifNotBusyEvents, {func, args})
 end
 
 local function RunIfNotBusyEvents()
+
     if #ifNotBusyEvents == 0 or loadingScreenEnabled then
         return
     end
+
     local startTime = GetTimePreciseSec()
+
     while #ifNotBusyEvents > 0 do
         local currentTime = GetTimePreciseSec()
+
         if currentTime - startTime > ifNotBusyLimit then
             break
         end
+
         local eventData = ifNotBusyEvents[1]
         table.remove(ifNotBusyEvents, 1)
         local func, args = eventData[1], eventData[2]
@@ -91,9 +89,7 @@ end
 
 CanIMogIt.eventFrame:SetScript("OnUpdate", RunIfNotBusyEvents)
 CanIMogIt.eventFrame:Show();
-
 CanIMogIt.eventFrame.eventFunctions = {}
-
 CanIMogIt.eventFrame.smartEventFunctions = {}
 
 function CanIMogIt.eventFrame:AddSmartEvent(func, events)
@@ -102,6 +98,7 @@ function CanIMogIt.eventFrame:AddSmartEvent(func, events)
         if not CanIMogIt.eventFrame.smartEventFunctions[event] then
             CanIMogIt.eventFrame.smartEventFunctions[event] = {}
         end
+
         table.insert(CanIMogIt.eventFrame.smartEventFunctions[event], func)
     end
 end
@@ -114,6 +111,7 @@ local function RunSmartEvent(event, ...)
 end
 
 local function SmartEventHook(self, event, ...)
+
     if event == "LOADING_SCREEN_ENABLED" then
         loadingScreenEnabled = true
     elseif event == "LOADING_SCREEN_DISABLED" then
@@ -122,6 +120,7 @@ local function SmartEventHook(self, event, ...)
 
     if loadingScreenEvents[event] then
         RunSmartEvent(event, ...)
+
         return
     end
 
@@ -133,15 +132,17 @@ local function SmartEventHook(self, event, ...)
         RunSmartEvent(event, ...)
     end
 end
+
 CanIMogIt.eventFrame:SetScript("OnEvent", SmartEventHook);
 
 function CanIMogIt.frame.AddonLoaded(event, addonName)
+
     if event == "ADDON_LOADED" and addonName == "CanIMogIt" then
         CanIMogIt.frame.Init()
     end
 end
-CanIMogIt.eventFrame:AddSmartEvent(CanIMogIt.frame.AddonLoaded, {"ADDON_LOADED"})
 
+CanIMogIt.eventFrame:AddSmartEvent(CanIMogIt.frame.AddonLoaded, {"ADDON_LOADED"})
 local transmogEvents = {
     ["TRANSMOG_COLLECTION_SOURCE_ADDED"] = true,
     ["TRANSMOG_COLLECTION_SOURCE_REMOVED"] = true,
@@ -149,6 +150,7 @@ local transmogEvents = {
 }
 
 local function TransmogCollectionUpdated(event, ...)
+
     if transmogEvents[event] then
         CanIMogIt:ResetCache()
     end

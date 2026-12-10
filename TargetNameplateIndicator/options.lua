@@ -3,9 +3,7 @@ local ACR = LibStub("AceConfigRegistry-3.0")
 local ACD = LibStub("AceConfigDialog-3.0")
 local ACC = LibStub("AceConfigCmd-3.0")
 local frameRef, categoryID
-
 local L = LibStub("AceLocale-3.0"):GetLocale(addon)
-
 local TEXTURE_NAMES = {
 	"Reticule",
 	"RedArrow",
@@ -55,7 +53,6 @@ local TEXTURE_NAMES = {
 	"NeonPurpleArrow",
 	"NeonYellowArrow",
 }
-
 local TEXTURES = {
 	custom = "Custom"
 }
@@ -79,7 +76,6 @@ local FRAME_STRATA_NAMES = {
 	"FULLSCREEN_DIALOG",
 	"TOOLTIP",
 }
-
 local FRAME_STRATAS = {}
 do
 	for _, frameStrata in ipairs(FRAME_STRATA_NAMES) do
@@ -98,7 +94,6 @@ local REGION_POINT_NAMES = {
 	"BOTTOMRIGHT",
 	"CENTER",
 }
-
 local REGION_POINTS = {}
 do
 	for _, regionPoint in ipairs(REGION_POINT_NAMES) do
@@ -122,19 +117,20 @@ end
 
 local function get(info)
 	local tab, key = findProfileTableAndKey(info)
+
 	return tab[key]
 end
 
 local function set(info, val)
 	local tab, key = findProfileTableAndKey(info)
 	tab[key] = val
-
 	local unit = info[UNIT_INFO_INDEX]
 	TNI:RefreshIndicator(unit)
 end
 
 local function getNumber(info)
 	local val = get(info)
+
 	return tostring(val)
 end
 
@@ -194,6 +190,7 @@ local function CreateUnitReactionTypeConfigTable(unit, unitReactionType, order)
 
 	local function nextIndex()
 		index = index + 1
+
 		return index
 	end
 
@@ -226,6 +223,7 @@ local function CreateUnitReactionTypeConfigTable(unit, unitReactionType, order)
 				type = "input",
 				hidden = function(info)
 					local unitConfig, _ = findProfileTableAndKey(info)
+
 					return unitConfig.texture ~= "custom"
 				end,
 			},
@@ -243,6 +241,7 @@ local function CreateUnitReactionTypeConfigTable(unit, unitReactionType, order)
 
 					return unitConfig.texture
 				end,
+
 				imageWidth = 100,
 				imageHeight = 100,
 			},
@@ -366,16 +365,15 @@ local options = {
 	get = get,
 	set = set,
 }
-
 local slashes = {
 	"targetnameplateindicator",
 	"tni",
 }
-
 TNI.ACC_HandleCommand = ACC.HandleCommand
-
 local slash = slashes[1]
+
 function TNI:HandleChatCommand(input)
+
 	if input:trim() == "" then
 		if Settings and Settings.OpenToCategory then
 			Settings.OpenToCategory(categoryID)
@@ -391,6 +389,7 @@ function TNI:RegisterOptions()
 	options.args.profiles = LibStub("AceDBOptions-3.0"):GetOptionsTable(self.db)
 	ACR:RegisterOptionsTable(addon, options)
 	frameRef, categoryID = ACD:AddToBlizOptions(addon)
+
 	for _, cmd in ipairs(slashes) do
 		self:RegisterChatCommand(cmd, "HandleChatCommand")
 	end

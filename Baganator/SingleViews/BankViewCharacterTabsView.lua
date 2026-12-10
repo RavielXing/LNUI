@@ -1,8 +1,8 @@
----@class addonTableBaganator
 local addonTable = select(2, ...)
 BaganatorSingleViewBankViewCharacterTabsViewMixin = CreateFromMixins(BaganatorItemViewCommonBankViewCharacterTabsViewMixin)
 
 function BaganatorSingleViewBankViewCharacterTabsViewMixin:GetSearchMatches()
+
   if self.Container.BankTabLive:IsShown() then
     return self.Container.BankTabLive.SearchMonitor:GetMatches()
   else
@@ -24,14 +24,10 @@ function BaganatorSingleViewBankViewCharacterTabsViewMixin:ShowTab(character, ta
 
   self.Container.BankTabLive:SetShown(self.isLive and self.currentTab > 0)
   self.Container.BankTabCached:SetShown(not self.isLive and self.currentTab > 0)
-
   self.Container.BankUnifiedLive:SetShown(self.isLive and self.currentTab == 0)
   self.Container.BankUnifiedCached:SetShown(not self.isLive and self.currentTab == 0)
-
   local bankWidth = addonTable.Config.Get(addonTable.Config.Options.CHARACTER_BANK_VIEW_WIDTH)
-
   local refresh = self.refreshState[addonTable.Constants.RefreshReason.ItemData] or self.refreshState[addonTable.Constants.RefreshReason.ItemWidgets] or self.refreshState[addonTable.Constants.RefreshReason.ItemTextures] or self.refreshState[addonTable.Constants.RefreshReason.Flow] or self.refreshState[addonTable.Constants.RefreshReason.Layout]
-
   local activeBank
 
   if self.currentTab > 0 then
@@ -54,6 +50,7 @@ function BaganatorSingleViewBankViewCharacterTabsViewMixin:ShowTab(character, ta
     if refresh then
       local characterData = Syndicator.API.GetCharacter(self.lastCharacter)
       local bagData = {}
+
       for _, tab in ipairs(characterData.bankTabs) do
         table.insert(bagData, tab.slots)
       end
@@ -63,6 +60,7 @@ function BaganatorSingleViewBankViewCharacterTabsViewMixin:ShowTab(character, ta
   end
 
   self.searchToApply = self.searchToApply or refresh
+
   if self.searchToApply then
     local searchText = self:GetParent().SearchWidget.SearchBox:GetText()
     self:ApplySearch(searchText)
@@ -70,17 +68,13 @@ function BaganatorSingleViewBankViewCharacterTabsViewMixin:ShowTab(character, ta
 
   if self.refreshState[addonTable.Constants.RefreshReason.Layout] then
     local sideSpacing, topSpacing = addonTable.Utilities.GetSpacing()
-
     self.bankHeight = activeBank:GetHeight()
-
     activeBank:ClearAllPoints()
     activeBank:SetPoint("TOPLEFT", 0, 0)
-
     self.Container:SetSize(math.max(activeBank:GetWidth(), self:GetButtonsWidth(sideSpacing)), self.bankHeight)
   end
 
   addonTable.CallbackRegistry:TriggerEvent("ViewComplete")
-
   self:OnFinished()
 
   if self.refreshState[addonTable.Constants.RefreshReason.Layout] then

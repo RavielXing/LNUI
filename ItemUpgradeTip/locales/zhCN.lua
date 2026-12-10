@@ -1,5 +1,4 @@
 local AddOnFolderName = ...
-
 local L = LibStub("AceLocale-3.0"):NewLocale(AddOnFolderName, "zhCN", false)
 
 if not L then

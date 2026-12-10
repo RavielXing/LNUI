@@ -1,9 +1,6 @@
 local AF = select(2, ...)
-
 local setmetatable, wipe = setmetatable, wipe
-
 local QUEUE_THRESHOLD = 100000
-
 local FIFOQueue = {}
 FIFOQueue.__index = FIFOQueue
 
@@ -16,6 +13,7 @@ function FIFOQueue:new(threshold)
         queue = {},
     }
     setmetatable(instance, FIFOQueue)
+
     return instance
 end
 
@@ -35,6 +33,7 @@ function FIFOQueue:pop()
     self.queue[self.first] = nil
     self.first = self.first + 1
     self.length = self.length - 1
+
     return value
 end
 
@@ -52,16 +51,19 @@ end
 function FIFOQueue:shrink()
     local newQueue = {}
     local newFirst = 1
+
     for i = self.first, self.last do
         newQueue[newFirst] = self.queue[i]
         newFirst = newFirst + 1
     end
+
     self.queue = newQueue
     self.first = 1
     self.last = newFirst - 1
 end
 
 function FIFOQueue:checkShrink()
+
     if self.first > self.threshold then
         FIFOQueue:shrink()
     end

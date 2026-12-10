@@ -1,31 +1,31 @@
 local BFBM = select(2, ...)
 local L = BFBM.L
 local AF = _G.AbstractFramework
-
 local SEND_INTERVAL = 99
-
 local GetHotItem = C_BlackMarket.GetHotItem
 local GetNumItems = C_BlackMarket.GetNumItems
 local GetItemInfoByIndex = C_BlackMarket.GetItemInfoByIndex
 local GetItemInfoInstant = C_Item.GetItemInfoInstant
 local GetServerTime = GetServerTime
-
 local lastSent
+
 local function BLACK_MARKET_ITEM_UPDATE()
     local numItems = GetNumItems()
+
     if not numItems or numItems == 0 then
         return
     end
 
     local lastScanned = {}
+
     for itemID, t in pairs(BFBM.currentServerData.items) do
         lastScanned[itemID] = {
             numBids = t.numBids,
             timeLeft = t.timeLeft,
         }
     end
-    wipe(BFBM.currentServerData.items)
 
+    wipe(BFBM.currentServerData.items)
     local dataChanged
 
     for i = 1, numItems do
@@ -71,6 +71,7 @@ local function BLACK_MARKET_ITEM_UPDATE()
         BFBM.SendData("group")
     end
 end
+
 BFBM:RegisterEvent("BLACK_MARKET_ITEM_UPDATE", AF.GetDelayedInvoker(0.5, BLACK_MARKET_ITEM_UPDATE))
 
 function BFBM.UpdateHistoryCache(server, lastUpdate, items)
@@ -102,6 +103,7 @@ function BFBM.UpdateHistoryCache(server, lastUpdate, items)
         end
 
         local day = AF.GetDateString(lastUpdate)
+
         if not BFBM_DB.data.items[itemID].history[server][day] then
             BFBM_DB.data.items[itemID].history[server][day] = {
                 bids = {},
@@ -129,23 +131,20 @@ function BFBM.UpdateHistoryCache(server, lastUpdate, items)
 end
 
 function BFBM.UpdateLocalCache(server, lastUpdate, items)
+
     if not BFBM_DB.data.servers[server] then
         BFBM_DB.data.servers[server] = {
             items = items,
             lastUpdate = lastUpdate,
         }
-
     elseif not BFBM_DB.data.servers[server].lastUpdate or BFBM_DB.data.servers[server].lastUpdate < lastUpdate then
-
         BFBM_DB.data.servers[server].items = items
         BFBM_DB.data.servers[server].lastUpdate = lastUpdate
-
     else
         return
     end
 
     BFBM.UpdateHistoryCache(server, lastUpdate, items)
-
     BFBM.UpdateCurrentItems(server)
     BFBM.UpdateHistoryItems()
     BFBM.UpdateDataForSend()
@@ -155,6 +154,7 @@ end
 
 function BFBM.AlertFavorites(server, items)
     if not BFBM_DB.config.priceChangeAlerts then return end
+
     if not BFBM_DB.alert.servers[server] then
         BFBM_DB.alert.servers[server] = {}
     end
@@ -177,6 +177,7 @@ function BFBM.AlertFavorites(server, items)
                 local text = L["%s\nThe bid price has changed!\nCurrent bid: %s\nServer: %s"]:format(t.link, currBid, server)
                 AF.ShowNotificationPopup(text, 60, t.texture, AF.GetSound("notification1"), 220, "LEFT", BFBM.OpenCurrentFrame, server, itemID)
             end
+
             BFBM_DB.alert.servers[server][itemID] = t.numBids
         end
     end
@@ -185,15 +186,18 @@ end
 local lastAlerts = {}
 
 function BFBM.ShowChatAlerts(server)
+
     if BFBM_DB.config.chatAlerts == "all" or (BFBM_DB.config.chatAlerts == "current" and AF.IsConnectedRealm(server)) then
         if BFBM_DB.config.chatAlertsInterval and BFBM_DB.config.chatAlertsInterval ~= 0 then
             if lastAlerts[server] and time() - lastAlerts[server] < BFBM_DB.config.chatAlertsInterval then
                 return
             end
+
             lastAlerts[server] = time()
         end
 
         local serverName
+
         if AF.IsConnectedRealm(server) then
             serverName = AF.WrapTextInColor(server, "softlime")
         else
@@ -207,6 +211,7 @@ end
 
 EventRegistry:RegisterCallback("SetItemRef", function(_, link)
     local linkType, addonName, server = strsplit(":", link)
+
     if linkType == "addon" and addonName == "BFBlackMarket" then
         BFBM.OpenCurrentFrame(nil, nil, server)
     end

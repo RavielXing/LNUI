@@ -1,10 +1,10 @@
 local addonName, ns = ...
-
 ns.L = setmetatable({}, {
     __index = function(t, key) return key end
 })
 
 local function MergeDefaults(target, source)
+
     for k, v in pairs(source) do
         if type(v) == "table" then
             if target[k] == nil then target[k] = {} end
@@ -17,12 +17,15 @@ end
 
 EventUtil.ContinueOnAddOnLoaded(addonName, function()
     RoyMapGuideDB = RoyMapGuideDB or {}
+
     if ns.defaults then
         MergeDefaults(RoyMapGuideDB, ns.defaults)
     end
 
     SLASH_RoyMapGuide1 = "/rmg"
+
     SlashCmdList["RoyMapGuide"] = function()
+
         if ns.categoryID then
             Settings.OpenToCategory(ns.categoryID)
         end

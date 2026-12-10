@@ -1,12 +1,5 @@
-﻿--[[
-	Localization_zhCN.lua
-	2008/12/4 Modified by xuxianhe@gmail.com
-    Sep 9. 2012 yaroot##gmail#com
---]]
-
-local L = LibStub('AceLocale-3.0'):NewLocale('Dominos-Config', 'zhCN')
+﻿local L = LibStub('AceLocale-3.0'):NewLocale('Dominos-Config', 'zhCN')
 if not L then return end
-
 L.ActionBarBehavior = "动作条行为"
 L.ActionButtonLookAndFeel = "动作按钮外观"
 L.BagBarShowBags = "显示背包"
@@ -58,22 +51,16 @@ L.State_NOTARGET = '无目标'
 L.State_SHIELD = "持盾"
 L.ThemeActionButtons = '启用动作条主题 (需要重载界面)'
 L.ThemeActionButtonsDesc = "启用时，对动作按钮应用一些自定义样式，未启用时，保持不变"
-L.Visibility = '可见性' --NOUSE
-
--- derived translations
+L.Visibility = '可见性' 
 L.State_ALTSHIFT = strjoin('-', ALT_KEY_TEXT, SHIFT_KEY_TEXT)
 L.State_CTRLALT = strjoin('-', CTRL_KEY_TEXT, ALT_KEY_TEXT)
 L.State_CTRLALTSHIFT = strjoin('-', CTRL_KEY_TEXT, ALT_KEY_TEXT, SHIFT_KEY_TEXT)
 L.State_CTRLSHIFT = strjoin('-', CTRL_KEY_TEXT, SHIFT_KEY_TEXT)
-
 L.State_META = IsMacClient() and 'Command 键' or 'Meta 键'
-
 L.Width = '宽'
 L.Height = '高'
 L.Font = '字体'
 L.Texture = '材质'
-
--- config mode
 L.ConfigMode = '设置模式'
 L.ConfigModeHelp = '<拖动> 移动技能条(按住Alt键可以不粘附)。\n<右键> 进入设置。\n<中键> 或 <Shift+右键> 设置是否显示。'
 L.HideBar = '<中键或者Shift+右键> 隐藏'

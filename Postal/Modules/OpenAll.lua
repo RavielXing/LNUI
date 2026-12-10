@@ -7,7 +7,6 @@ Postal_OpenAll.description2 = L[ [[|cFFFFCC00*|r Simple filters are available fo
 |cFFFFCC00*|r OpenAll will never delete any mail (mail without text is auto-deleted by the game when all attached items and gold are taken).
 |cFFFFCC00*|r OpenAll will skip CoD mails and mails from Blizzard.
 |cFFFFCC00*|r Disable the Verbose option to stop the chat spam while opening mail.]] ]
-
 local MAX_MAIL_SHOWN = 100
 local mailIndex, attachIndex
 local numUnshownItems
@@ -34,13 +33,17 @@ local updateFrame = CreateFrame("Frame")
 updateFrame:Hide()
 updateFrame:SetScript("OnShow", function(self)
 	self.time = Postal.db.profile.OpenSpeed
+
 	if invAlmostFull and self.time < 1.0 and not self.lootingMoney then
 		self.time = 1.0
 	end
+
 	self.lootingMoney = nil
 end)
+
 updateFrame:SetScript("OnUpdate", function(self, elapsed)
 	self.time = self.time - elapsed
+
 	if self.time <= 0 then
 		self:Hide()
 		Postal_OpenAll:ProcessNext()
@@ -53,8 +56,10 @@ refreshFrame:SetScript("OnShow", function(self)
 	self.time = 10
 	self.mode = nil
 end)
+
 refreshFrame:SetScript("OnUpdate", function(self, elapsed)
 	self.time = self.time - elapsed
+
 	if self.time <= 0 then
 		if self.mode == nil then
 			self.time = 10
@@ -68,30 +73,37 @@ refreshFrame:SetScript("OnUpdate", function(self, elapsed)
 		end
 	end
 end)
+
 function refreshFrame:OnEvent(event)
 	local current, total = GetInboxNumItems()
+
 	if current == MAX_MAIL_SHOWN or current == total then
 		self.time = 3
 		self.mode = 1
 		self:UnregisterEvent("MAIL_INBOX_UPDATE")
 	end
 end
+
 refreshFrame:SetScript("OnEvent", refreshFrame.OnEvent)
 
 function Postal_OpenAll:OnEnable()
+
 	if not button then
 		button = CreateFrame("Button", "PostalOpenAllButton", InboxFrame, "UIPanelButtonTemplate")
 		button:SetWidth(120)
 		button:SetHeight(25)
+
 		if GetLocale() == "frFR" then
 			button:SetPoint("CENTER", InboxFrame, "TOP", -46, -399)
 		else
 			button:SetPoint("CENTER", InboxFrame, "TOP", -36, -399)
 		end
+
 		button:SetText(L["Open All"])
 		button:SetScript("OnClick", function() Postal_OpenAll:OpenAll() end)
 		button:SetFrameLevel(button:GetFrameLevel() + 1)
 	end
+
 	if not Postal_OpenAllMenuButton then
 		Postal_OpenAllMenuButton = CreateFrame("Button", "Postal_OpenAllMenuButton", InboxFrame);
 		Postal_OpenAllMenuButton:SetWidth(30);
@@ -102,12 +114,15 @@ function Postal_OpenAll:OnEnable()
 		Postal_OpenAllMenuButton:SetDisabledTexture("Interface\\ChatFrame\\UI-ChatIcon-ScrollDown-Disabled");
 		Postal_OpenAllMenuButton:SetPushedTexture("Interface\\ChatFrame\\UI-ChatIcon-ScrollDown-Down");
 		Postal_OpenAllMenuButton:SetScript("OnClick", function(self, button, down)
+
 			if Postal_DropDownMenu.initialize ~= Postal_OpenAll.ModuleMenu then
 				CloseDropDownMenus()
 				Postal_DropDownMenu.initialize = Postal_OpenAll.ModuleMenu
 			end
+
 			ToggleDropDownMenu(1, nil, Postal_DropDownMenu, self:GetName(), 0, 0)
 		end)
+
 		Postal_OpenAllMenuButton:SetFrameLevel(Postal_OpenAllMenuButton:GetFrameLevel() + 1)
 	end
 
@@ -116,6 +131,7 @@ function Postal_OpenAll:OnEnable()
 	else
 		Postal_OpenAll:RegisterEvent("PLAYER_INTERACTION_MANAGER_FRAME_SHOW")
 	end
+
 	OpenAllMail:Hide()
 	button:Show()
 	Postal_OpenAllMenuButton:SetScript("OnHide", Postal_DropDownMenu.HideMenu)
@@ -131,11 +147,13 @@ function Postal_OpenAll:OnDisable()
 end
 
 function Postal_OpenAll:MAIL_SHOW()
+
 	if Postal.WOWBCClassic then
 		self:RegisterEvent("MAIL_CLOSED", "Reset")
 	else
 		Postal_OpenAll:RegisterEvent("PLAYER_INTERACTION_MANAGER_FRAME_HIDE", "Reset")
 	end
+
 	self:RegisterEvent("PLAYER_LEAVING_WORLD", "Reset")
 end
 
@@ -155,20 +173,21 @@ function Postal_OpenAll:OpenAll(isRecursive)
 	lastNumGold = nil
 	wait = false
 	if not isRecursive then openAllOverride = IsShiftKeyDown() end
+
 	if mailIndex == 0 then
 		return
 	end
-	firstMailDaysLeft = select(7, GetInboxHeaderInfo(1))
 
+	firstMailDaysLeft = select(7, GetInboxHeaderInfo(1))
 	Postal:DisableInbox(1)
 	button:SetText(L["In Progress"])
-
 	self:RegisterEvent("UI_ERROR_MESSAGE")
 	self:ProcessNext()
 end
 
 function Postal_OpenAll:ProcessNext()
 	local currentFirstMailDaysLeft = select(7, GetInboxHeaderInfo(1))
+
 	if currentFirstMailDaysLeft ~= 0 and currentFirstMailDaysLeft ~= firstMailDaysLeft then
 		return self:OpenAll(true)
 	end
@@ -176,22 +195,27 @@ function Postal_OpenAll:ProcessNext()
 	if mailIndex > 0 then
 		if wait then
 			local attachCount, goldCount = Postal:CountItemsAndMoney()
+
 			if lastNumGold ~= goldCount then
 				wait = false
 				mailIndex = mailIndex - 1
 				attachIndex = ATTACHMENTS_MAX_RECEIVE
+
 				return self:ProcessNext()
 			elseif lastNumAttach ~= attachCount then
 				wait = false
 				attachIndex = attachIndex - 1
+
 				if lastItem then
 					lastItem = false
 					mailIndex = mailIndex - 1
 					attachIndex = ATTACHMENTS_MAX_RECEIVE
+
 					return self:ProcessNext()
 				end
 			else
 				updateFrame:Show()
+
 				return
 			end
 		end
@@ -202,10 +226,12 @@ function Postal_OpenAll:ProcessNext()
 			skipFlag = true
 			mailIndex = mailIndex - 1
 			attachIndex = ATTACHMENTS_MAX_RECEIVE
+
 			return self:ProcessNext()
 		end
 
 		local mailType = Postal:GetMailType(msgSubject)
+
 		if mailType == "NonAHMail" then
 			if msgItem and Postal.db.profile.OpenAll.Postmaster and sender
 			   and (sender:find(L["The Postmaster"])
@@ -215,12 +241,14 @@ function Postal_OpenAll:ProcessNext()
 			else
 				mailIndex = mailIndex - 1
 				attachIndex = ATTACHMENTS_MAX_RECEIVE
+
 				return self:ProcessNext()
 			end
 		else
 			if not (openAllOverride or Postal.db.profile.OpenAll[mailType]) then
 				mailIndex = mailIndex - 1
 				attachIndex = ATTACHMENTS_MAX_RECEIVE
+
 				return self:ProcessNext()
 			end
 		end
@@ -229,10 +257,12 @@ function Postal_OpenAll:ProcessNext()
 			if not invFull or msgMoney > 0 then
 				local moneyString = msgMoney > 0 and " ["..Postal:GetMoneyString(msgMoney).."]" or ""
 				local playerName
+
 				if (mailType == "AHSuccess" or mailType == "AHWon") then
 					playerName = select(3,GetInboxInvoiceInfo(mailIndex))
 					playerName = playerName and (" ("..playerName..")")
 				end
+
 				Postal:Print(format("%s %d: %s%s%s", L["Processing Message"], mailIndex, msgSubject or "", moneyString, (playerName or "")))
 			end
 		end
@@ -243,13 +273,16 @@ function Postal_OpenAll:ProcessNext()
 
 		if attachIndex > 0 and not invFull and Postal.db.profile.OpenAll.KeepFreeSpace>0 then
 			local free=0
+
 			for bag=0,NUM_BAG_SLOTS do
 				local bagFree, bagFam
 				bagFree, bagFam = C_Container.GetContainerNumFreeSlots(bag)
+
 				if bagFam==0 then
 					free = free + bagFree
 				end
 			end
+
 			if free <= Postal.db.profile.OpenAll.KeepFreeSpace then
 				invFull = true
 				invAlmostFull = nil
@@ -260,21 +293,26 @@ function Postal_OpenAll:ProcessNext()
 		end
 
 		local lootFlag = false
+
 		if attachIndex > 0 and invFull then
 			local name, itemID, itemTexture, count, quality, canUse = GetInboxItem(mailIndex, attachIndex)
 			local link = GetInboxItemLink(mailIndex, attachIndex)
 			local itemID = strmatch(link, "item:(%d+)")
 			local stackSize = select(8, C_Item.GetItemInfo(link))
+
 			if itemID and stackSize and C_Item.GetItemCount(itemID) > 0 then
 				for bag = 0, NUM_BAG_SLOTS do
 					local ContainerNumSlots
+
 					if Postal.WOWBCClassic then
 						ContainerNumSlots = GetContainerNumSlots(bag)
 					else
 						ContainerNumSlots = C_Container.GetContainerNumSlots(bag)
 					end
+
 					for slot = 1, ContainerNumSlots do
 						local count2, link2
+
 						if Postal.WOWBCClassic then
 							count2 = select(2, GetContainerItemInfo(bag, slot))
 							link2 = select(7, GetContainerItemInfo(bag, slot))
@@ -288,14 +326,17 @@ function Postal_OpenAll:ProcessNext()
 								link2 = nil
 							end
 						end
+
 						if link2 then
 							local itemID2 = strmatch(link2, "item:(%d+)")
+
 							if itemID == itemID2 and count + count2 <= stackSize then
 								lootFlag = true
 								break
 							end
 						end
 					end
+
 					if lootFlag then break end
 				end
 			end
@@ -304,36 +345,36 @@ function Postal_OpenAll:ProcessNext()
 		if attachIndex > 0 and (lootFlag or not invFull) then
 			lastNumAttach, lastNumGold = Postal:CountItemsAndMoney()
 			TakeInboxItem(mailIndex, attachIndex)
-
 			wait = true
 			local attachIndex2 = attachIndex - 1
+
 			while not GetInboxItemLink(mailIndex, attachIndex2) and attachIndex2 > 0 do
 				attachIndex2 = attachIndex2 - 1
 			end
-			if attachIndex2 == 0 and msgMoney == 0 then lastItem = true end
 
+			if attachIndex2 == 0 and msgMoney == 0 then lastItem = true end
 			updateFrame:Show()
 		elseif msgMoney > 0 then
 			lastNumAttach, lastNumGold = Postal:CountItemsAndMoney()
 			TakeInboxMoney(mailIndex)
-
 			wait = true
-
 			updateFrame.lootingMoney = true
 			updateFrame:Show()
 		else
 			mailIndex = mailIndex - 1
 			attachIndex = ATTACHMENTS_MAX_RECEIVE
+
 			return self:ProcessNext()
 		end
-
 	else
 		local numItems, totalItems = GetInboxNumItems()
+
 		if numUnshownItems ~= totalItems - numItems then
 			return self:OpenAll(true)
 		elseif totalItems > numItems and numItems < MAX_MAIL_SHOWN then
 			Postal:Print(L["Not all messages are shown, refreshing mailbox soon to continue Open All..."])
 			refreshFrame:Show()
+
 			return
 		end
 
@@ -348,17 +389,20 @@ function Postal_OpenAll:Reset(event)
 	self:UnregisterEvent("UI_ERROR_MESSAGE")
 	button:SetText(L["Open All"])
 	Postal:DisableInbox()
+
 	if event == "MAIL_CLOSED" or event == "PLAYER_LEAVING_WORLD" or (event == "PLAYER_INTERACTION_MANAGER_FRAME_HIDE" and paneType == Enum.PlayerInteractionType.MailInfo) then
 		if Postal.WOWBCClassic then
 			self:UnregisterEvent("MAIL_CLOSED")
 		else
 			self:UnregisterEvent("PLAYER_INTERACTION_MANAGER_FRAME_HIDE")
 		end
+
 		self:UnregisterEvent("PLAYER_LEAVING_WORLD")
 	end
 end
 
 function Postal_OpenAll:UI_ERROR_MESSAGE(event, error_message)
+
 	if error_message == ERR_INV_FULL then
 		invFull = true
 		wait = false
@@ -384,21 +428,16 @@ function Postal_OpenAll.ModuleMenu(self, level)
 		info.keepShownOnClick = 1
 		info.func = self.UncheckHack
 		info.notCheckable = 1
-
 		info.text = L["AH-related mail"]
 		info.value = "AHMail"
 		UIDropDownMenu_AddButton(info, level)
-
 		info.text = L["Non-AH related mail"]
 		info.value = "NonAHMail"
 		UIDropDownMenu_AddButton(info, level)
-
 		info.text = L["Other options"]
 		info.value = "OtherOptions"
 		UIDropDownMenu_AddButton(info, level)
-
 	elseif level == 2 + self.levelAdjust then
-
 		info.keepShownOnClick = 1
 		info.func = Postal.SaveOption
 		info.arg1 = "OpenAll"
@@ -408,38 +447,31 @@ function Postal_OpenAll.ModuleMenu(self, level)
 			info.arg2 = "AHCancelled"
 			info.checked = db.AHCancelled
 			UIDropDownMenu_AddButton(info, level)
-
 			info.text = L["Open all Auction expired mail"]
 			info.arg2 = "AHExpired"
 			info.checked = db.AHExpired
 			UIDropDownMenu_AddButton(info, level)
-
 			info.text = L["Open all Outbid on mail"]
 			info.arg2 = "AHOutbid"
 			info.checked = db.AHOutbid
 			UIDropDownMenu_AddButton(info, level)
-
 			info.text = L["Open all Auction successful mail"]
 			info.arg2 = "AHSuccess"
 			info.checked = db.AHSuccess
 			UIDropDownMenu_AddButton(info, level)
-
 			info.text = L["Open all Auction won mail"]
 			info.arg2 = "AHWon"
 			info.checked = db.AHWon
 			UIDropDownMenu_AddButton(info, level)
-
 		elseif UIDROPDOWNMENU_MENU_VALUE == "NonAHMail" then
 			info.text = L["Open mail from the Postmaster"]
 			info.arg2 = "Postmaster"
 			info.checked = db.Postmaster
 			UIDropDownMenu_AddButton(info, level)
-
 			info.text = L["Open all mail with attachments"]
 			info.arg2 = "Attachments"
 			info.checked = db.Attachments
 			UIDropDownMenu_AddButton(info, level)
-
 		elseif UIDROPDOWNMENU_MENU_VALUE == "OtherOptions" then
 			info.text = L["Keep free space"]
 			info.hasArrow = 1
@@ -448,7 +480,6 @@ function Postal_OpenAll.ModuleMenu(self, level)
 			UIDropDownMenu_AddButton(info, level)
 			local listFrame = _G["DropDownList"..level]
 			self.UncheckHack(_G[listFrame:GetName().."Button"..listFrame.numButtons])
-
 			info.text = L["Verbose mode"]
 			info.hasArrow = nil
 			info.value = nil
@@ -457,12 +488,12 @@ function Postal_OpenAll.ModuleMenu(self, level)
 			info.checked = db.SpamChat
 			UIDropDownMenu_AddButton(info, level)
 		end
-
 	elseif level == 3 + self.levelAdjust then
 		if UIDROPDOWNMENU_MENU_VALUE == "KeepFreeSpace" then
 			local keepFree = db.KeepFreeSpace
 			info.func = Postal_OpenAll.SetKeepFreeSpace
 			info.isNotRadio = nil
+
 			for _, v in ipairs(Postal.keepFreeOptions) do
 				info.text = v
 				info.checked = v == keepFree

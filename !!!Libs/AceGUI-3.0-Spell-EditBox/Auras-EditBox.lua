@@ -9,12 +9,15 @@ do
 
 		if( select(9, GetSpellInfo(spellID)) > 100 ) then
 			filterCache[spellID] = true
+
 			return false
 		end
 
 		self.tooltip:SetHyperlink("spell:" .. spellID)
+
 		for i=1, self.tooltip:NumLines() do
 			local text = self.tooltip["TextLeft" .. i]
+
 			if( text ) then
 				local r, g, b = text:GetTextColor()
 				r = math.floor(r + 0.10)
@@ -23,21 +26,25 @@ do
 
 				if( i == 1 and ( r ~= 1 or g ~= 1 or g ~= 1 ) ) then
 					filterCache[spellID] = false
+
 					return false
 				elseif( r ~= 1 or g ~= 1 or b ~= 1 ) then
 					filterCache[spellID] = true
+
 					return true
 				end
 			end
 		end
 
 		filterCache[spellID] = false
+
 		return false
 	end
 
 	local function Constructor()
 		local self = AceGUI:Create("Predictor_Base")
 		self.spellFilter = spellFilter
+
 		return self
 	end
 

@@ -1,8 +1,6 @@
 -- 版本控制：2.0.9优化代码
-
 local AddonName, Addon = ...
 local L = Addon.L
-
 -- 显示UI元素
 local function ShowUIElements(show)
     Addon.Output.dropdowntitle:SetShown(show)
@@ -23,7 +21,6 @@ SLASH_MLC2 = "/ml"
 
 SlashCmdList["MLC"] = function(Command)
     local cmd = Command:lower()
-
     -- 映射命令到相应的模式
     local commandModes = {
         all = "ALL",
@@ -36,7 +33,6 @@ SlashCmdList["MLC"] = function(Command)
         received = "RMAIL",
         rm = "RMAIL"  -- 添加对 /rm 的支持
     }
-
     local mode = commandModes[cmd]
 
     if cmd == "gui" then

@@ -1,7 +1,6 @@
 local _, MDT = ...
 local L = MDT.L
 local UI = MDT.UI
-
 local SIZES = {
   { scale = 0.85, label = "Smaller" },
   { scale = 1, label = "Default" },
@@ -12,16 +11,17 @@ local SIZES = {
 function MDT:ShowScaleChooser()
   local db = MDT:GetDB()
   if db.scaleChooserShown then return end
+
   if db.uiScale ~= 1 then
     db.scaleChooserShown = true
+
     return
   end
 
   if UI.Dialogs.Count() > 0 then return end
-
   local buttons = {}
-  local function pick(dialog, scale)
 
+  local function pick(dialog, scale)
     dialog:SetScale(1 / scale)
     MDT:SetUserScale(scale)
     for index, button in ipairs(buttons) do button:SetSelected(SIZES[index].scale == db.uiScale) end
@@ -33,17 +33,17 @@ function MDT:ShowScaleChooser()
     title = L["Choose your MDT size"],
     width = 400,
     pinned = true,
-
     place = { point = "CENTER", relativeTo = MDT.main_frame },
     onClose = function(dialog)
-
       dialog:SetScale(1)
       UI.Pixel.Refresh()
       db.scaleChooserShown = true
       MDT:Settings_Refresh()
     end,
+
     build = function(content, dialog)
       local columns = UI.Columns(content, { weights = { 1, 1, 1, 1 }, gap = "sm" })
+
       for index, size in ipairs(SIZES) do
         buttons[index] = UI.Button(columns[index], {
           id = "size"..index,
@@ -54,6 +54,7 @@ function MDT:ShowScaleChooser()
         })
         UI.Text(columns[index], { text = L[size.label], font = "small", color = "text.muted", justify = "CENTER" })
       end
+
       UI.Text(content, { text = L["scaleChooserHint"]:format(L["Settings"], L["MDT Scale"]), font = "small", color = "text.muted" })
       local footer = UI.Row(content, { align = "end" })
       UI.Button(footer, { id = "done", text = L["Done"], variant = "primary", onClick = function() dialog:Close("confirm") end })

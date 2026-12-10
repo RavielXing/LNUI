@@ -1,18 +1,7 @@
--- Adapters/UnitFrameAdapter.lua - Blizzard + third-party unit frame cooldowns
---
--- Retail 12.1 ownership model:
---   * Blizzard's AuraContainer owns aura tracking, assignment, visibility, and
---     icon/count/duration updates.
---   * MiniCE creates each Target/Focus host once, configures its immutable aura
---     groups once, and only reapplies layout when structural inputs change.
---   * MiniCE-owned AuraButtons capture their public output regions and receive
---     one structural style pass during initializeFrame.
-
 local _, addon = ...
 local C = addon.Constants
 local MCE = LibStub("AceAddon-3.0"):GetAddon(C.Addon.AceName)
 local Adapter = MCE:NewModule("UnitFrameAdapter")
-
 local ipairs, pairs, type, pcall = ipairs, pairs, type, pcall
 local format = string.format
 local strfind = string.find
@@ -21,12 +10,10 @@ local CreateFrame = CreateFrame
 local hooksecurefunc = hooksecurefunc
 local InCombatLockdown = InCombatLockdown
 local RunNextFrame = addon.RunNextFrame
-
 local CATEGORY = C.Categories
 local UF = C.Adapter.UnitFrames
 local MINIAURAS_PREFIX = C.Classifier.MiniAurasNamePrefix
 local frameState = addon.frameState
-
 local CUSTOM_GROUPS = {
     {
         key = "BuffMine", helpful = true, isMine = true,
@@ -46,9 +33,6 @@ local CUSTOM_GROUPS = {
     },
 }
 
--- These tables are immutable after declaration and are never mutated after
--- being passed to AuraContainer. Structural changes therefore do not allocate
--- four new layout tables on every application.
 for _, group in ipairs(CUSTOM_GROUPS) do
     group.friendlyLayout = {
         elementSpacing = 3,
@@ -74,11 +58,9 @@ local HOST_DEFINITIONS = {
     { name = "TargetFrame", unit = "target" },
     { name = "FocusFrame", unit = "focus" },
 }
-
 local CUSTOM_AURA_MEMBER_KEYS = {
     "MCEUnitFrameCooldown", "bbfCooldown", "cooldown", "Cooldown",
 }
-
 local Registry
 local hostsByName = {}
 local hookedRoots = setmetatable({}, addon.weakMeta)
@@ -106,18 +88,19 @@ local FALLBACK_UNIT_TOKENS = {
 }
 local UNIT_TOKEN_KEYS = { "unitid", "unitID", "unitToken", "displayedUnit", "unit" }
 
--- MiniAuras portrait cooldowns use the addon's stable frame-name prefix.
--- Skip them here so MiniAurasAdapter retains ownership.
 local function IsMiniAurasFrame(frame)
     local name = MCE:GetFrameName(frame)
+
     return type(name) == "string" and strfind(name, MINIAURAS_PREFIX, 1, true) == 1
 end
 
 local function SafeCall(object, methodName, ...)
     local method = MCE:SafeTableGet(object, methodName)
+
     if type(method) ~= "function" then
         return false
     end
+
     return pcall(method, object, ...)
 end
 
@@ -127,16 +110,19 @@ local function GetAccessibleBoolean(value)
        or not addon.CanAccessAllValues(value) then
         return nil
     end
+
     return value == true
 end
 
 local function IsObjectTypeSafe(frame, objectType)
     local isObjectType = MCE:SafeTableGet(frame, "IsObjectType")
+
     if type(isObjectType) ~= "function" then
         return false
     end
 
     local ok, result = pcall(isObjectType, frame, objectType)
+
     if not ok or MCE:IsSecretValue(result) or not addon.CanAccessAllValues(result) then
         return false
     end
@@ -146,11 +132,13 @@ end
 
 local function GetParentSafe(frame)
     local getParent = MCE:SafeTableGet(frame, "GetParent")
+
     if type(getParent) ~= "function" then
         return nil
     end
 
     local ok, parent = pcall(getParent, frame)
+
     if not ok or not MCE:CanUseFrameAsTableKey(parent) then
         return nil
     end
@@ -160,11 +148,13 @@ end
 
 local function GetCooldownCountdownText(cooldown)
     local getCountdownFontString = MCE:SafeTableGet(cooldown, "GetCountdownFontString")
+
     if type(getCountdownFontString) ~= "function" then
         return nil
     end
 
     local ok, countdownText = pcall(getCountdownFontString, cooldown)
+
     if not ok or not IsObjectTypeSafe(countdownText, "FontString") then
         return nil
     end
@@ -199,17 +189,20 @@ local function EnsureNativeDurationText(button, cooldown, meta)
 
     if not MCE:CanUseFrameAsTableKey(holder) then
         local createOk, createdHolder = pcall(CreateFrame, "Frame", nil, button)
+
         if not createOk or not MCE:CanUseFrameAsTableKey(createdHolder) then
             return false
         end
+
         holder = createdHolder
         holder:SetAllPoints(button)
-
         local getFrameLevel = MCE:SafeTableGet(cooldown, "GetFrameLevel")
         local levelOk, level = false, nil
+
         if type(getFrameLevel) == "function" then
             levelOk, level = pcall(getFrameLevel, cooldown)
         end
+
         holder:SetFrameLevel(levelOk and type(level) == "number" and (level + 5) or 5)
         button.MCEUnitFrameDurationTextHolder = holder
     end
@@ -219,9 +212,11 @@ local function EnsureNativeDurationText(button, cooldown, meta)
         if type(createFontString) ~= "function" then return false end
         local textOk, createdText = pcall(
             createFontString, holder, nil, "OVERLAY", "NumberFontNormalSmall")
+
         if not textOk or not IsObjectTypeSafe(createdText, "FontString") then
             return false
         end
+
         durationText = createdText
         durationText:SetJustifyH("CENTER")
         durationText:SetPoint("CENTER", cooldown, "CENTER", 0, 0)
@@ -234,11 +229,13 @@ local function EnsureNativeDurationText(button, cooldown, meta)
     meta.countdownText = durationText
     meta.nativeDurationText = true
     trackedCooldownMeta[cooldown] = meta
+
     return true
 end
 
 local function IsCompactGroupFrameName(name)
     name = MCE:GetNonSecretString(name)
+
     if not name then
         return false
     end
@@ -250,6 +247,7 @@ end
 local function GetUnitFrameConfig()
     local profile = MCE.db and MCE.db.profile
     local categories = profile and profile.categories
+
     return categories and categories[CATEGORY.Unitframe] or nil
 end
 
@@ -259,27 +257,29 @@ end
 
 local function RefreshNativeDurationText(cooldown)
     local config = GetUnitFrameConfig()
+
     if not MCE:IsCategoryActive(CATEGORY.Unitframe, config) then
         return false
     end
 
     local durationColor = MCE:GetModule("DurationColorController", true)
+
     if not durationColor or not durationColor.RefreshNativeUnitFrameDurationText then
         return false
     end
+
     return durationColor:RefreshNativeUnitFrameDurationText(
         cooldown, CATEGORY.Unitframe, config)
 end
 
 local function SyncTrackedCooldownState(cooldown, meta)
     local state = frameState[cooldown]
+
     if not state then
         state = {}
         frameState[cooldown] = state
     end
 
-    -- AuraButtons become restricted after initializeFrame. Retain only their
-    -- supported public output objects and immutable group metadata.
     state.allowBlacklisted = true
     state.unitFrameCustomAura = true
     state.unitFrameManagedAura = meta.managedByMiniCE == true
@@ -295,34 +295,41 @@ local function SyncTrackedCooldownState(cooldown, meta)
 end
 
 local function MarkTrackedCooldown(cooldown, meta)
+
     if not MCE:CanUseFrameAsTableKey(cooldown) then
         return false
     end
 
     local existingMeta = trackedCooldownMeta[cooldown]
+
     if existingMeta and meta and existingMeta ~= meta then
         for key, value in pairs(meta) do
             if value ~= nil then
                 existingMeta[key] = value
             end
         end
+
         meta = existingMeta
     else
         meta = meta or existingMeta or {}
     end
+
     if meta.countdownText == nil then
         meta.countdownText = GetCooldownCountdownText(cooldown)
     end
+
     trackedCooldownMeta[cooldown] = meta
     SyncTrackedCooldownState(cooldown, meta)
 
     if Registry then
         Registry:Register(cooldown, CATEGORY.Unitframe)
     end
+
     return true
 end
 
 local function RegisterKnownTrackedCooldowns()
+
     for cooldown, meta in pairs(trackedCooldownMeta) do
         MarkTrackedCooldown(cooldown, meta)
     end
@@ -330,6 +337,7 @@ end
 
 local function RegisterLegacyCooldown(cooldown)
     if not MCE:CanUseFrameAsTableKey(cooldown) then return end
+
     if Registry then
         Registry:Register(cooldown, CATEGORY.Unitframe)
     end
@@ -340,6 +348,7 @@ local function GetButtonCooldown(button)
 
     for i = 1, #CUSTOM_AURA_MEMBER_KEYS do
         local cooldown = MCE:SafeTableGet(button, CUSTOM_AURA_MEMBER_KEYS[i])
+
         if MCE:CanUseFrameAsTableKey(cooldown) then
             return cooldown
         end
@@ -347,8 +356,10 @@ local function GetButtonCooldown(button)
 
     for _, methodName in ipairs({ "GetDurationCooldown", "GetCooldown" }) do
         local method = MCE:SafeTableGet(button, methodName)
+
         if type(method) == "function" then
             local ok, cooldown = pcall(method, button)
+
             if ok and MCE:CanUseFrameAsTableKey(cooldown) then
                 return cooldown
             end
@@ -358,6 +369,7 @@ local function GetButtonCooldown(button)
     if IsObjectTypeSafe(button, "Cooldown") then
         return button
     end
+
     return nil
 end
 
@@ -366,11 +378,13 @@ local function GetButtonCount(button)
         or MCE:SafeTableGet(button, "bbfCount")
         or MCE:SafeTableGet(button, "Count")
         or MCE:SafeTableGet(button, "count")
+
     return IsObjectTypeSafe(count, "FontString") and count or nil
 end
 
 local function GetButtonLargeAuraState(button, style)
     local tier = type(style) == "table" and MCE:SafeTableGet(style, "tier") or nil
+
     if tier == "mine" or tier == "whitelistmine" or tier == "whitelistpandemic" then
         return true
     elseif tier == "others" or tier == "whitelist" then
@@ -385,6 +399,7 @@ local function GetButtonLargeAuraState(button, style)
     end
 
     local getWidth = MCE:SafeTableGet(button, "GetWidth")
+
     if type(getWidth) == "function" then
         local ok, width = pcall(getWidth, button)
         if ok and type(width) == "number"
@@ -394,25 +409,23 @@ local function GetButtonLargeAuraState(button, style)
             return width > 20
         end
     end
+
     return nil
 end
 
--- Legacy layouts and public third-party AuraContainers remain on the generic
--- discovery/styling path. The persistent-host optimization is deliberately not
--- applied to arbitrary providers.
 local function ScanAuraContainer(container)
     if not MCE:CanUseFrameAsTableKey(container) then return end
-
     local getChildren = MCE:SafeTableGet(container, "GetChildren")
     if type(getChildren) ~= "function" then return end
-
     local children = { pcall(getChildren, container) }
     if not children[1] then return end
 
     for i = 2, #children do
         local child = children[i]
+
         if MCE:CanUseFrameAsTableKey(child) then
             local cooldown = GetButtonCooldown(child)
+
             if cooldown then
                 RegisterLegacyCooldown(cooldown)
             end
@@ -422,21 +435,18 @@ end
 
 local function ScanUnitFrame(frame)
     if not MCE:CanUseFrameAsTableKey(frame) then return end
-
     local buffFrame = MCE:SafeTableGet(frame, "BuffFrame")
         or MCE:SafeTableGet(frame, "buffFrame")
     if MCE:CanUseFrameAsTableKey(buffFrame) then ScanAuraContainer(buffFrame) end
-
     local debuffFrame = MCE:SafeTableGet(frame, "DebuffFrame")
         or MCE:SafeTableGet(frame, "debuffFrame")
     if MCE:CanUseFrameAsTableKey(debuffFrame) then ScanAuraContainer(debuffFrame) end
-
     local auraFrame = MCE:SafeTableGet(frame, "AuraFrame")
         or MCE:SafeTableGet(frame, "auraFrame")
     if MCE:CanUseFrameAsTableKey(auraFrame) then ScanAuraContainer(auraFrame) end
-
     local customContainer = MCE:SafeTableGet(frame, "AuraContainer")
         or MCE:SafeTableGet(frame, "auras")
+
     if MCE:CanUseFrameAsTableKey(customContainer) then
         ScanAuraContainer(customContainer)
     end
@@ -450,23 +460,26 @@ local function BuildFilterString(group)
     end
 
     local parts = { group.helpful and filters.Helpful or filters.Harmful }
+
     if not group.helpful and filters.IncludeNameplateOnly then
         parts[#parts + 1] = filters.IncludeNameplateOnly
     end
+
     parts[#parts + 1] = group.isMine and filters.Player or ("!" .. filters.Player)
+
     return AuraUtil.CreateFilterString(unpack(parts))
 end
 
 local function AddUniformAsset(map, asset)
+
     for _, dispelType in ipairs({ "None", "Magic", "Curse", "Disease", "Poison", "Bleed" }) do
         map[dispelType] = { asset = asset }
     end
 end
 
--- Dispel borders are parented to the AuraButton, below the raised duration
--- text holder, preserving the existing visual layering.
 local function InitializeAuraBorder(button, icon, harmful, auraSize)
     local textureStyles = Enum and Enum.CustomAuraButtonDispelTypeTextureStyle
+
     if not textureStyles or type(button.AddDispelTypeTexture) ~= "function" then
         return
     end
@@ -484,17 +497,16 @@ local function InitializeAuraBorder(button, icon, harmful, auraSize)
             showWithoutDispelType = true,
         })
         button.MCEUnitFrameBorder = border
+
         return
     end
 
     local stealableFilter = Enum.CustomAuraButtonDispelTypeStealableFilter
     if not stealableFilter then return end
-
     local border = button:CreateTexture(nil, "OVERLAY")
     border:SetSize((auraSize or 21) * (24 / 21), (auraSize or 21) * (24 / 21))
     border:SetPoint("CENTER", icon, "CENTER")
     border:SetBlendMode("ADD")
-
     local assetMap = {}
     AddUniformAsset(assetMap, "Interface\\TargetingFrame\\UI-TargetingFrame-Stealable")
     button:AddDispelTypeTexture(border, {
@@ -510,15 +522,12 @@ end
 
 local function InitializeCustomAuraButton(_, button, group)
     if not button then return end
-
     HookCustomAuraButtonBindings(button)
     button:SetSize(group.size, group.size)
-
     local icon = button:CreateTexture(nil, "BACKGROUND")
     icon:SetAllPoints(button)
     button.MCEUnitFrameIcon = icon
     button:SetIcon(icon)
-
     local cooldown = CreateFrame("Cooldown", nil, button, "CooldownFrameTemplate")
     cooldown:SetAllPoints(icon)
     cooldown:SetReverse(true)
@@ -526,19 +535,15 @@ local function InitializeCustomAuraButton(_, button, group)
     cooldown:SetDrawBling(false)
     cooldown:SetUsingParentLevel(true)
     button.MCEUnitFrameCooldown = cooldown
-
     local overlay = CreateFrame("Frame", nil, button)
     overlay:SetAllPoints(button)
     overlay:SetFrameLevel(cooldown:GetFrameLevel() + 1)
     button.MCEUnitFrameOverlay = overlay
-
     local count = overlay:CreateFontString(nil, "OVERLAY", "NumberFontNormalSmall")
     count:SetJustifyH("RIGHT")
     count:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", 1, 0)
     button.MCEUnitFrameCount = count
-
     InitializeAuraBorder(button, icon, not group.helpful, group.size)
-
     local meta = {
         managedByMiniCE = true,
         initializing = true,
@@ -548,19 +553,13 @@ local function InitializeCustomAuraButton(_, button, group)
         button = button,
     }
     EnsureNativeDurationText(button, cooldown, meta)
-
-    -- Register before Blizzard binds its outputs. SetDurationCooldown immediately
-    -- calls the cooldown API, so HookBridge must see the initializing fast-path
-    -- state before that call begins.
     MarkTrackedCooldown(cooldown, meta)
-
     button:SetApplicationCount(count)
     button:SetDurationCooldown(cooldown)
     meta.nativeDurationTextReady = meta.nativeDurationText == true
     SyncTrackedCooldownState(cooldown, meta)
-
-    -- This is the single structural style pass for this AuraButton lifetime.
     local styleEngine = MCE:GetModule("StyleEngine", true)
+
     if styleEngine then
         styleEngine:ApplyStyle(cooldown, CATEGORY.Unitframe)
     else
@@ -570,7 +569,6 @@ local function InitializeCustomAuraButton(_, button, group)
     meta.initializing = false
     meta.initialized = true
     SyncTrackedCooldownState(cooldown, meta)
-
     button:SetTooltipAnchorPoint("ANCHOR_BOTTOMLEFT", 0, 0)
 end
 
@@ -584,18 +582,21 @@ local function GetNativeAuraContainer(root)
     local method = MCE:SafeTableGet(root, "GetAuraContainer")
     if type(method) ~= "function" then return nil end
     local ok, container = pcall(method, root)
+
     return ok and MCE:CanUseFrameAsTableKey(container) and container or nil
 end
 
 local function GetCustomContainerParent(root)
     local content = MCE:SafeTableGet(root, "TargetFrameContent")
     local contextual = MCE:SafeTableGet(content, "TargetFrameContentContextual")
+
     return MCE:CanUseFrameAsTableKey(contextual) and contextual or root
 end
 
 local function GetCustomContainerAnchor(root)
     local targetContainer = MCE:SafeTableGet(root, "TargetFrameContainer")
     local texture = MCE:SafeTableGet(targetContainer, "FrameTexture")
+
     return MCE:CanUseFrameAsTableKey(texture) and texture or root
 end
 
@@ -607,12 +608,14 @@ local function GetConfiguredMaxCount(root, field, fallback)
        and value >= 0 then
         return value
     end
+
     return fallback
 end
 
 local function GetHostFriendlyState(host)
     if type(UnitIsFriend) ~= "function" then return false end
     local ok, result = pcall(UnitIsFriend, "player", host.unit)
+
     return ok and GetAccessibleBoolean(result) == true or false
 end
 
@@ -630,10 +633,8 @@ end
 
 local function ApplyHostConfigurationIfDirty(host, force)
     if not host.created or not host.container then return false end
-
     local config = GetUnitFrameConfig()
     if not config then return false end
-
     local root = host.root
     local friendly = GetHostFriendlyState(host)
     local maxBuffs = GetConfiguredMaxCount(root, "maxBuffs", 32)
@@ -642,11 +643,11 @@ local function ApplyHostConfigurationIfDirty(host, force)
     local anchor = GetCustomContainerAnchor(root)
     local signature = BuildHostConfigurationSignature(
         host, config, friendly, maxBuffs, maxDebuffs, buffsOnTop)
-
     if not force
        and host.configurationSignature == signature
        and host.configurationAnchor == anchor then
         host.configurationDirty = nil
+
         return false
     end
 
@@ -655,6 +656,7 @@ local function ApplyHostConfigurationIfDirty(host, force)
             host.container:SetAuraGroupLayout(
                 group.key, friendly and group.friendlyLayout or group.hostileLayout)
         end
+
         host.appliedFriendly = friendly
     end
 
@@ -663,6 +665,7 @@ local function ApplyHostConfigurationIfDirty(host, force)
         local onlyMine = group.helpful
             and config.onlyMineBuffs == true
             or (not group.helpful and config.onlyMineDebuffs == true)
+
         if not group.isMine and onlyMine then
             maxCount = 0
         end
@@ -681,7 +684,6 @@ local function ApplyHostConfigurationIfDirty(host, force)
         local verticalDirection = buffsOnTop
             and AnchorUtil.FlowDirection.Up or AnchorUtil.FlowDirection.Down
         local offsetY = buffsOnTop and -6 or 9
-
         host.container:SetFlowLayoutAnchorPoint(point)
         host.container:SetFlowLayoutGrowthDirection(
             AnchorUtil.FlowDirection.Right, verticalDirection)
@@ -693,11 +695,13 @@ local function ApplyHostConfigurationIfDirty(host, force)
     host.configurationSignature = signature
     host.configurationAnchor = anchor
     host.configurationDirty = nil
+
     return true
 end
 
 local function SuppressNativeContainer(host, force)
     if not host.native then return false end
+
     if host.nativeSuppressed and not host.nativeSuppressionDirty and not force then
         return false
     end
@@ -708,12 +712,12 @@ local function SuppressNativeContainer(host, force)
     SafeCall(host.native, "SetUnit", "none")
     host.nativeSuppressed = true
     host.nativeSuppressionDirty = nil
+
     return true
 end
 
 local function RestoreNativeContainer(host)
     if not host.native or not host.nativeSuppressed then return false end
-
     host.restoringNative = true
     SafeCall(host.native, "SetUnit", host.unit)
     SafeCall(host.native, "SetMaxBuffs",
@@ -722,29 +726,30 @@ local function RestoreNativeContainer(host)
         GetConfiguredMaxCount(host.root, "maxDebuffs", host.nativeMaxDebuffs or 16))
     SafeCall(host.native, "SetEnabled", host.nativeWasEnabled ~= false)
     SafeCall(host.native, "Show")
-
-    -- Restoring native ownership is an exceptional lifecycle transition. Ask
-    -- Blizzard to reconfigure and parse the current unit once.
     host.nativeSuppressed = nil
     host.nativeSuppressionDirty = nil
     SafeCall(host.root, "ConfigureAuraContainer")
     SafeCall(host.native, "UpdateAllAuras")
     host.restoringNative = nil
+
     return true
 end
 
 local function RefreshHostData(host)
     if not host.created or not host.active or not host.container then return false end
     host.container:UpdateAllAuras()
+
     return true
 end
 
 local function ActivateHost(host)
     if not host.created then return false end
+
     if host.active then
         if host.nativeSuppressionDirty then
             SuppressNativeContainer(host, true)
         end
+
         return false
     end
 
@@ -753,19 +758,19 @@ local function ActivateHost(host)
     host.container:SetEnabled(true)
     host.container:Show()
     host.active = true
-
-    -- A disabled container can miss changes. Reactivation performs one explicit
-    -- parse; steady-state aura churn is entirely Blizzard-driven afterward.
     RefreshHostData(host)
+
     return true
 end
 
 local function DeactivateHost(host, restoreNative)
+
     if host.created and host.active then
         SafeCall(host.container, "SetEnabled", false)
         SafeCall(host.container, "Hide")
         host.active = nil
     end
+
     if restoreNative then
         RestoreNativeContainer(host)
     end
@@ -773,6 +778,7 @@ end
 
 local function HostAPIsAvailable()
     local filters = AuraUtil and AuraUtil.AuraFilters
+
     return type(CreateFrame) == "function"
        and AnchorUtil ~= nil
        and AnchorUtil.FlowLayoutAxis ~= nil
@@ -785,10 +791,11 @@ end
 local function UpdateRegenEventRegistration()
     local eventFrame = Adapter.eventFrame
     if not eventFrame then return end
-
     local pending = false
+
     for _, definition in ipairs(HOST_DEFINITIONS) do
         local host = hostsByName[definition.name]
+
         if host.pendingCreate then
             pending = true
             break
@@ -809,54 +816,57 @@ local function EnsureHost(host)
        or not HostAPIsAvailable() then
         host.pendingCreate = nil
         UpdateRegenEventRegistration()
+
         return false
     end
 
     if type(InCombatLockdown) == "function" and InCombatLockdown() then
         host.pendingCreate = true
         UpdateRegenEventRegistration()
+
         return false
     end
 
     local root = _G[host.name]
     if not MCE:CanUseFrameAsTableKey(root) then return false end
-
     local native = GetNativeAuraContainer(root)
     if not native then return false end
-
     local nativeEnabled = true
     local enabledOk, enabled = SafeCall(native, "IsEnabled")
+
     if enabledOk then
         local accessibleEnabled = GetAccessibleBoolean(enabled)
+
         if accessibleEnabled ~= nil then
             nativeEnabled = accessibleEnabled
         end
     end
+
     if not nativeEnabled then
-        -- A provider other than MiniCE already owns this presentation.
         return false
     end
 
     local parent = GetCustomContainerParent(root)
     local groupFilters = {}
+
     for _, group in ipairs(CUSTOM_GROUPS) do
         local filterString = BuildFilterString(group)
+
         if not filterString then
             return false
         end
+
         groupFilters[group.key] = filterString
     end
 
     local container = CreateFrame(
         "AuraContainer", nil, parent, "CustomAuraContainerTemplate")
-
     host.root = root
     host.native = native
     host.nativeWasEnabled = nativeEnabled
     host.nativeMaxBuffs = GetConfiguredMaxCount(root, "maxBuffs", 32)
     host.nativeMaxDebuffs = GetConfiguredMaxCount(root, "maxDebuffs", 16)
     host.container = container
-
     container:SetSize(1, 1)
     container:SetUnit(host.unit)
     container:SetEnabled(false)
@@ -864,15 +874,9 @@ local function EnsureHost(host)
     container:SetFlowLayoutAxis(AnchorUtil.FlowLayoutAxis.Horizontal)
     container:SetFlowLayoutPadding(0, 0, 0, 0)
     container:SetFlowLayoutMaximumLineSize(122)
-
-    -- AddAuraGroup stamps UntrustedLayoutScriptExecution onto AuraContainer.
-    -- Seed the spell-bar dependency first so the aspect can propagate through
-    -- the existing anchor relationship instead of rejecting a later SetPoint.
     SeedCastBarAnchor(host)
 
     for _, group in ipairs(CUSTOM_GROUPS) do
-        -- Declare full topology once while safely out of combat. Runtime
-        -- visibility is controlled by SetAuraGroupMaxFrameCount.
         container:AddAuraGroup(group.key, groupFilters[group.key], {
             maxFrameCount = group.maxCount,
             layout = group.friendlyLayout,
@@ -885,19 +889,12 @@ local function EnsureHost(host)
     host.configurationSignature = nil
     ApplyHostConfigurationIfDirty(host, true)
     UpdateRegenEventRegistration()
+
     return true
 end
 
--- ── Cast bar repositioning ────────────────────────────────────────────────
---
--- Blizzard anchors the Target/Focus spell bar below its own AuraContainer.
--- MiniCE suppresses that container and renders auras from its own, so the
--- spell bar collapses back against the frame and overlaps the aura rows.
--- When enabled, re-anchor it to the bottom of the MiniCE container so it
--- always sits under the last buff/debuff row and follows it as rows change.
 local CASTBAR_ANCHOR_X = 18
 local CASTBAR_ANCHOR_Y = -5
-
 local castBarHooked = setmetatable({}, addon.weakMeta)
 local castBarAnchoring = {}
 local castBarOwned = {}
@@ -905,21 +902,24 @@ local AnchorCastBar
 
 local function GetSpellBar(host)
     local spellBar = _G[host.name .. "SpellBar"]
+
     return MCE:CanUseFrameAsTableKey(spellBar) and spellBar or nil
 end
 
 local function IsCastBarRepositionEnabled()
     local config = GetUnitFrameConfig()
+
     return config ~= nil
        and MCE:IsCategoryActive(CATEGORY.Unitframe, config)
        and config.castBarReposition ~= false
 end
 
 local function ApplyCastBarPoint(spellBar, point, relativeTo, relativePoint, x, y)
-    -- 12.1 spell bars carry an additive offset on top of their anchor.
+
     if type(spellBar.ClearPointsOffset) == "function" then
         spellBar:ClearPointsOffset()
     end
+
     spellBar:ClearAllPoints()
     spellBar:SetPoint(point, relativeTo, relativePoint, x, y)
 end
@@ -928,25 +928,26 @@ local function TryCastBarPoint(host, spellBar, point, relativeTo, relativePoint,
     castBarAnchoring[host.name] = true
     local ok = pcall(ApplyCastBarPoint, spellBar, point, relativeTo, relativePoint, x, y)
     castBarAnchoring[host.name] = nil
+
     return ok
 end
 
--- Blizzard's resting placement, reapplied when MiniCE gives ownership back.
 local function GetBlizzardCastBarBase(root)
     local smallSize = GetAccessibleBoolean(MCE:SafeTableGet(root, "smallSize")) == true
     local haveToT = GetAccessibleBoolean(MCE:SafeTableGet(root, "haveToT")) == true
     local x = smallSize and 38 or 43
     local y = smallSize and 3 or 5
+
     if haveToT then
         y = smallSize and -48 or -46
     end
+
     return x, y
 end
 
 SeedCastBarAnchor = function(host)
     local spellBar = GetSpellBar(host)
     if not spellBar or not host.container then return false end
-
     castBarOwned[host.name] = true
     if TryCastBarPoint(host, spellBar, "TOPLEFT", host.container, "BOTTOMLEFT",
         CASTBAR_ANCHOR_X, CASTBAR_ANCHOR_Y) then
@@ -955,35 +956,35 @@ SeedCastBarAnchor = function(host)
 
     castBarOwned[host.name] = nil
     local root = host.root or _G[host.name]
+
     if MCE:CanUseFrameAsTableKey(root) then
         local x, y = GetBlizzardCastBarBase(root)
         TryCastBarPoint(host, spellBar, "TOPLEFT", root, "BOTTOMLEFT", x, y)
     end
+
     return false
 end
 
 local function ReleaseCastBar(host)
     if not castBarOwned[host.name] then return end
     castBarOwned[host.name] = nil
-
     local spellBar = GetSpellBar(host)
     local root = host.root or _G[host.name]
     if not spellBar or not MCE:CanUseFrameAsTableKey(root) then return end
-
     local x, y = GetBlizzardCastBarBase(root)
     TryCastBarPoint(host, spellBar, "TOPLEFT", root, "BOTTOMLEFT", x, y)
 end
 
--- Anchoring a clean frame onto one that carries restricted layout execution
--- taints the layout pass. Only anchor while both sides share the aspect.
 local function CanAnchorCastBarTo(spellBar, container)
     local aspect = Enum and Enum.ForbiddenAspect
         and Enum.ForbiddenAspect.UntrustedLayoutScriptExecution
+
     if not aspect or type(container.HasAnyForbiddenAspects) ~= "function" then
         return true
     end
 
     local ok, containerRestricted = pcall(container.HasAnyForbiddenAspects, container, aspect)
+
     if not ok or not containerRestricted then
         return ok
     end
@@ -991,25 +992,27 @@ local function CanAnchorCastBarTo(spellBar, container)
     if type(spellBar.HasAnyForbiddenAspects) ~= "function" then
         return false
     end
+
     local barOk, barRestricted = pcall(spellBar.HasAnyForbiddenAspects, spellBar, aspect)
+
     return barOk and barRestricted == true
 end
 
 AnchorCastBar = function(host)
     if castBarAnchoring[host.name] then return end
-
-    -- With buffs on top the container grows away from the spell bar, so
-    -- Blizzard's own placement below the frame is already correct.
     if not IsCastBarRepositionEnabled()
        or not host.created or not host.active or not host.container
        or host.appliedBuffsOnTop then
         ReleaseCastBar(host)
+
         return
     end
 
     local spellBar = GetSpellBar(host)
+
     if not spellBar or not CanAnchorCastBarTo(spellBar, host.container) then
         ReleaseCastBar(host)
+
         return
     end
 
@@ -1018,13 +1021,10 @@ AnchorCastBar = function(host)
         CASTBAR_ANCHOR_X, CASTBAR_ANCHOR_Y)
 end
 
--- Blizzard re-points the spell bar every time a cast starts. Reassert the
--- MiniCE anchor from the same hook instead of polling.
 local function HookCastBar(host)
     local spellBar = GetSpellBar(host)
     if not spellBar or castBarHooked[spellBar] then return end
     castBarHooked[spellBar] = true
-
     hooksecurefunc(spellBar, "SetPoint", function()
         if castBarAnchoring[host.name] then return end
         AnchorCastBar(host)
@@ -1032,14 +1032,16 @@ local function HookCastBar(host)
 end
 
 local function ScheduleHostWork(host, configuration, dataRefresh)
+
     if configuration then
         host.configurationDirty = true
     end
+
     if dataRefresh then
         host.dataRefreshPending = true
     end
-    host.workPending = true
 
+    host.workPending = true
     if hostWorkScheduled then return end
     hostWorkScheduled = true
     RunNextFrame(ProcessPendingHostWork)
@@ -1050,6 +1052,7 @@ ProcessPendingHostWork = function()
 
     for _, definition in ipairs(HOST_DEFINITIONS) do
         local host = hostsByName[definition.name]
+
         if host.workPending or host.pendingCreate then
             host.workPending = nil
             HookCastBar(host)
@@ -1065,9 +1068,11 @@ ProcessPendingHostWork = function()
                 end
 
                 local activated = ActivateHost(host)
+
                 if host.dataRefreshPending and not activated then
                     RefreshHostData(host)
                 end
+
                 host.dataRefreshPending = nil
             end
 
@@ -1080,36 +1085,39 @@ end
 
 local function HookBlizzardRoot(host)
     local root = _G[host.name]
+
     if not MCE:CanUseFrameAsTableKey(root) or hookedRoots[root] then
         return
     end
-    hookedRoots[root] = true
 
+    hookedRoots[root] = true
     local configure = MCE:SafeTableGet(root, "ConfigureAuraContainer")
+
     if type(configure) == "function" then
         hooksecurefunc(root, "ConfigureAuraContainer", function()
             if not Adapter:IsEnabled() or host.restoringNative then return end
             if not IsUnitFrameCategoryEnabled() then return end
 
-            -- Blizzard may have reapplied native settings. Reassert suppression
-            -- once for this structural callback, and only reapply MiniCE layout
-            -- if its signature changed.
             if host.active and host.nativeSuppressed then
                 host.nativeSuppressionDirty = true
             end
+
             ScheduleHostWork(host, true, false)
         end)
     end
 end
 
 local function HandleHostEvent(_, event, unit)
+
     if event == "PLAYER_REGEN_ENABLED" then
         for _, definition in ipairs(HOST_DEFINITIONS) do
             local host = hostsByName[definition.name]
+
             if host.pendingCreate then
                 ScheduleHostWork(host, true, true)
             end
         end
+
         return
     end
 
@@ -1131,10 +1139,8 @@ end
 
 function Adapter:OnEnable()
     if MCE:IsBetterBlizzFramesAvailable() then return end
-
     Registry = MCE:GetModule("TargetRegistry")
     Registry:RegisterAdapter(CATEGORY.Unitframe, self)
-
     local eventFrame = CreateFrame("Frame")
     self.eventFrame = eventFrame
     eventFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
@@ -1147,6 +1153,7 @@ function Adapter:OnEnable()
         local host = hostsByName[definition.name]
         HookBlizzardRoot(host)
         HookCastBar(host)
+
         if IsUnitFrameCategoryEnabled() then
             ScheduleHostWork(host, true, true)
         end
@@ -1155,6 +1162,7 @@ end
 
 function Adapter:OnDisable()
     hostWorkScheduled = false
+
     if self.eventFrame then
         self.eventFrame:UnregisterAllEvents()
         self.eventFrame:SetScript("OnEvent", nil)
@@ -1173,6 +1181,7 @@ function Adapter:OnDisable()
 end
 
 function Adapter:Rebuild()
+
     if MCE:IsBetterBlizzFramesAvailable() then
         for _, definition in ipairs(HOST_DEFINITIONS) do
             local host = hostsByName[definition.name]
@@ -1180,7 +1189,9 @@ function Adapter:Rebuild()
             DeactivateHost(host, true)
             ReleaseCastBar(host)
         end
+
         UpdateRegenEventRegistration()
+
         return
     end
 
@@ -1194,12 +1205,12 @@ function Adapter:Rebuild()
             DeactivateHost(host, true)
             ReleaseCastBar(host)
         end
+
         UpdateRegenEventRegistration()
+
         return
     end
 
-    -- Registry rebuilds wipe ownership, not persistent AuraButtons. Restore
-    -- known registrations without walking every host on ordinary aura events.
     RegisterKnownTrackedCooldowns()
 
     for _, definition in ipairs(HOST_DEFINITIONS) do
@@ -1216,6 +1227,7 @@ function Adapter:Rebuild()
 
     for _, pattern in ipairs(UF.ThirdPartyPatterns) do
         local root = _G[pattern]
+
         if root and not MCE:IsForbidden(root) then
             ScanUnitFrame(root)
         end
@@ -1224,9 +1236,11 @@ end
 
 local function ExtractUnitToken(unit)
     local directToken = MCE:GetNonSecretString(unit)
+
     if directToken then
         return directToken
     end
+
     if type(unit) ~= "table"
        or MCE:IsSecretValue(unit)
        or not addon.CanAccessAllValues(unit) then
@@ -1235,14 +1249,17 @@ local function ExtractUnitToken(unit)
 
     for i = 1, #UNIT_TOKEN_KEYS do
         local token = MCE:GetNonSecretString(MCE:SafeTableGet(unit, UNIT_TOKEN_KEYS[i]))
+
         if token then
             return token
         end
     end
+
     return nil
 end
 
 local function ClaimUnitFrameCooldown(cooldown, customAuraButton, foundCustomTargetContainer)
+
     if foundCustomTargetContainer then
         MarkTrackedCooldown(cooldown, {
             managedByMiniCE = false,
@@ -1251,6 +1268,7 @@ local function ClaimUnitFrameCooldown(cooldown, customAuraButton, foundCustomTar
             button = customAuraButton,
         })
     end
+
     return CATEGORY.Unitframe
 end
 
@@ -1258,9 +1276,7 @@ function Adapter:TryClaim(cooldown)
     if MCE:IsBetterBlizzFramesAvailable() then return nil end
     if not MCE:CanUseFrameAsTableKey(cooldown) then return nil end
     if trackedCooldownMeta[cooldown] then return CATEGORY.Unitframe end
-
     if IsMiniAurasFrame(cooldown) then return nil end
-
     local current = GetParentSafe(cooldown)
     local customAuraButton
     if current
@@ -1268,6 +1284,7 @@ function Adapter:TryClaim(cooldown)
        and type(MCE:SafeTableGet(current, "SetDurationCooldown")) == "function" then
         customAuraButton = current
     end
+
     local foundCustomTargetContainer = false
 
     for _ = 1, UF.MaxAncestorDepth do
@@ -1279,8 +1296,10 @@ function Adapter:TryClaim(cooldown)
 
         if not unitToken then
             local getUnit = MCE:SafeTableGet(current, "GetUnit")
+
             if type(getUnit) == "function" then
                 local unitOk, methodUnit = pcall(getUnit, current)
+
                 if unitOk then
                     unitToken = ExtractUnitToken(methodUnit)
                 end
@@ -1290,6 +1309,7 @@ function Adapter:TryClaim(cooldown)
         if IsCompactGroupFrameName(name) then
             return nil
         end
+
         if name ~= "" and strfind(name, MINIAURAS_PREFIX, 1, true) then
             return nil
         end
@@ -1329,20 +1349,21 @@ function Adapter:TryClaim(cooldown)
         return ClaimUnitFrameCooldown(
             cooldown, customAuraButton, foundCustomTargetContainer)
     end
+
     return nil
 end
-
 do
     local durationHooked = false
     local countHooked = false
     local customAuraButtonAPI
 
     local function GetCustomAuraButtonAPI(button)
+
         if customAuraButtonAPI then
             return customAuraButtonAPI
         end
-        if not MCE:CanUseFrameAsTableKey(button) then return nil end
 
+        if not MCE:CanUseFrameAsTableKey(button) then return nil end
         local metaOk, meta = pcall(getmetatable, button)
         if not metaOk or type(meta) ~= "table" then return nil end
         local api = MCE:SafeTableGet(meta, "__index")
@@ -1351,25 +1372,23 @@ do
            or type(MCE:SafeTableGet(api, "SetApplicationCount")) ~= "function" then
             return nil
         end
+
         customAuraButtonAPI = api
+
         return customAuraButtonAPI
     end
 
     HookCustomAuraButtonBindings = function(button)
         local api = GetCustomAuraButtonAPI(button)
         if not api then return end
-
         if not durationHooked
            and type(MCE:SafeTableGet(api, "SetDurationCooldown")) == "function" then
             local hookOk = pcall(hooksecurefunc, api, "SetDurationCooldown", function(button, cooldown)
                 if not IsUnitFrameCategoryEnabled() then return end
                 if not MCE:CanUseFrameAsTableKey(cooldown) then return end
-
                 local meta = trackedCooldownMeta[cooldown]
+
                 if meta and meta.managedByMiniCE then
-                    -- Blizzard is rebinding dynamic aura data to an already
-                    -- styled public output. The native binding and HookBridge
-                    -- fast path require no structural work here.
                     return
                 end
 
@@ -1384,17 +1403,16 @@ do
                         isMine = GetButtonLargeAuraState(button),
                     }
                 end
-                if not meta or not MCE:CanUseFrameAsTableKey(button) then return end
 
+                if not meta or not MCE:CanUseFrameAsTableKey(button) then return end
                 EnsureNativeDurationText(button, cooldown, meta)
                 meta.nativeDurationTextReady = meta.nativeDurationText == true
+
                 if meta.isMine == nil then
                     meta.isMine = GetButtonLargeAuraState(button)
                 end
-                MarkTrackedCooldown(cooldown, meta)
 
-                -- Third-party custom UnitFrames remain on the generic styling
-                -- path; only MiniCE-owned outputs use the no-restyle fast path.
+                MarkTrackedCooldown(cooldown, meta)
                 if not hookedCustomAuraButtons[button]
                    and type(MCE:SafeTableGet(button, "SetSize")) == "function" then
                     local sizeHooked = pcall(hooksecurefunc, button, "SetSize", function(_, width)
@@ -1403,12 +1421,14 @@ do
                            and addon.CanAccessAllValues(width)
                            and width > 0 then
                             local currentMeta = trackedCooldownMeta[cooldown]
+
                             if currentMeta then
                                 currentMeta.isMine = width > 20
                                 SyncTrackedCooldownState(cooldown, currentMeta)
                             end
                         end
                     end)
+
                     if sizeHooked then
                         hookedCustomAuraButtons[button] = true
                     end
@@ -1417,6 +1437,7 @@ do
                 if category == CATEGORY.Unitframe or (Registry
                    and Registry:GetCategory(cooldown) == CATEGORY.Unitframe) then
                     local styleEngine = MCE:GetModule("StyleEngine", true)
+
                     if styleEngine then
                         styleEngine:ApplyStyle(cooldown, CATEGORY.Unitframe)
                     else
@@ -1424,6 +1445,7 @@ do
                     end
                 end
             end)
+
             durationHooked = hookOk
         end
 
@@ -1431,21 +1453,24 @@ do
            and type(MCE:SafeTableGet(api, "SetApplicationCount")) == "function" then
             local hookOk = pcall(hooksecurefunc, api, "SetApplicationCount", function(button, count)
                 if not IsUnitFrameCategoryEnabled() then return end
-
                 local cooldown = GetButtonCooldown(button)
                 local meta = cooldown and trackedCooldownMeta[cooldown] or nil
+
                 if meta and meta.managedByMiniCE then
                     return
                 end
+
                 if not meta and Registry and cooldown
                    and Registry:GetCategory(cooldown) == CATEGORY.Unitframe then
                     meta = { managedByMiniCE = false }
                 end
+
                 if meta and IsObjectTypeSafe(count, "FontString") then
                     meta.count = count
                     MarkTrackedCooldown(cooldown, meta)
                 end
             end)
+
             countHooked = hookOk
         end
     end

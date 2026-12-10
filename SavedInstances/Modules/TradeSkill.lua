@@ -1,10 +1,8 @@
 local SI, L = unpack((select(2, ...)))
 local Module = SI:NewModule("TradeSkill", "AceEvent-3.0", "AceTimer-3.0", "AceBucket-3.0")
-
 local _G = _G
 local abs, date, floor, format, ipairs = abs, date, floor, format, ipairs
 local pairs, time, tonumber, type = pairs, time, tonumber, type
-
 local C_Item_GetItemCooldown = C_Item.GetItemCooldown
 local C_Item_GetItemInfo = C_Item.GetItemInfo
 local C_Spell_GetSpellLink = C_Spell.GetSpellLink
@@ -14,7 +12,6 @@ local C_TradeSkillUI_GetFilteredRecipeIDs = C_TradeSkillUI.GetFilteredRecipeIDs
 local C_TradeSkillUI_GetRecipeCooldown = C_TradeSkillUI.GetRecipeCooldown
 local C_TradeSkillUI_IsTradeSkillGuild = C_TradeSkillUI.IsTradeSkillGuild
 local C_TradeSkillUI_IsTradeSkillLinked = C_TradeSkillUI.IsTradeSkillLinked
-
 local tradeSpells = {
   [11479] = "310",
   [11480] = "310",
@@ -127,13 +124,11 @@ local tradeSpells = {
   [1230891] = "2528",
   [1230892] = "2528",
   [1230893] = "2528",
-
   [138646] = true,
   [143255] = true,
   [171690] = true,
   [176090] = true,
   [453727] = true,
-
   [139176] = true,
   [169080] = true,
   [177054] = true,
@@ -142,7 +137,6 @@ local tradeSpells = {
   [382358] = true,
   [447312] = true,
   [447374] = true,
-
   [32866] = "1154",
   [32867] = "1154",
   [32868] = "1154",
@@ -179,14 +173,12 @@ local tradeSpells = {
   [435339] = true,
   [435369] = true,
   [435370] = true,
-
   [140040] = "1434",
   [140041] = "1434",
   [142976] = true,
   [171391] = true,
   [171713] = true,
   [176089] = true,
-
   [56005] = true,
   [75141] = true,
   [75142] = true,
@@ -204,14 +196,12 @@ local tradeSpells = {
   [446928] = true,
   [1227926] = true,
   [1228060] = true,
-
   [28027] = "1174",
   [28028] = "1174",
   [116499] = true,
   [169092] = true,
   [177043] = true,
   [178241] = true,
-
   [86654] = "1267",
   [89244] = "1267",
   [112996] = true,
@@ -219,9 +209,7 @@ local tradeSpells = {
   [176513] = true,
   [177045] = true,
   [178240] = true,
-
   [378302] = true,
-
   [54710] = "item",
   [67826] = "item",
   [126459] = "item",
@@ -243,7 +231,6 @@ local tradeSpells = {
   [382134] = "item",
   [442680] = "item",
 }
-
 local itemCDs = {
   [54710] = 40768,
   [67826] = 49040,
@@ -266,7 +253,6 @@ local itemCDs = {
   [382134] = 193906,
   [442680] = 219007,
 }
-
 local categoryNames = {
   ["310"] = C_Spell_GetSpellName(2259) .. ": " .. L["Transmute"],
   ["1154"] = C_Spell_GetSpellName(25229) .. ": " .. L["Outland Cut Jewel"],
@@ -294,8 +280,10 @@ function Module:OnEnable()
 end
 
 function Module:ScanItemCDs()
+
   for spellID, itemID in pairs(itemCDs) do
     local start, duration = C_Item_GetItemCooldown(itemID)
+
     if start and duration and start > 0 then
       self:RecordSkill(spellID, SI:GetTimeToTime(start + duration))
     end
@@ -303,33 +291,40 @@ function Module:ScanItemCDs()
 end
 
 function Module:RecordSkill(spellID, expires)
+
   if not spellID then
     return
   end
+
   local info = tradeSpells[spellID]
+
   if not info then
     self.missingWarned = self.missingWarned or {}
+
     if expires and expires > 0 and not self.missingWarned[spellID] then
       self.missingWarned[spellID] = true
       SI:BugReport("Unrecognized trade skill cd " .. (C_Spell_GetSpellName(spellID) or "??") .. " (" .. spellID .. ")")
     end
+
     return
   end
 
   local t = SI.db.Toons[SI.thisToon]
   t.Skills = t.Skills or {}
-
   local index = spellID
   local spellName = C_Spell_GetSpellName(spellID)
   local title = spellName
   local link = nil
+
   if info == "item" then
     if not expires then
       self:ScheduleTimer("ScanItemCDs", 2)
+
       return
     elseif expires - time() < 6 then
       return
     end
+
     if itemCDs[spellID] then
       title, link = C_Item_GetItemInfo(itemCDs[spellID])
       title = title or spellName
@@ -339,6 +334,7 @@ function Module:RecordSkill(spellID, expires)
     title = categoryNames[info] or title
   elseif expires ~= 0 then
     local slink = C_Spell_GetSpellLink(spellID)
+
     if slink and #slink > 0 then
       link = "\124cffffd000\124Henchant:" .. spellID .. "\124h[X]\124h\124r"
       SI.ScanTooltip:SetOwner(UIParent, "ANCHOR_NONE")
@@ -346,6 +342,7 @@ function Module:RecordSkill(spellID, expires)
       SI.ScanTooltip:Show()
       local line = _G[SI.ScanTooltip:GetName() .. "TextLeft1"]
       line = line and line:GetText()
+
       if line and #line > 0 then
         title = line
         link = link:gsub("X", line)
@@ -359,22 +356,27 @@ function Module:RecordSkill(spellID, expires)
     if t.Skills[index] then
       SI:Debug("Clearing Trade skill cd: %s (%s)", spellName, spellID)
     end
+
     t.Skills[index] = nil
+
     return
   elseif not expires then
     expires = SI:GetNextDailySkillResetTime()
+
     if not expires then
       return
     end
+
     if type(info) == "number" then
       expires = expires + (info - 1) * 24 * 60 * 60
     end
   end
-  expires = floor(expires)
 
+  expires = floor(expires)
   local skillInfo = t.Skills[index] or {}
   t.Skills[index] = skillInfo
   local change = expires - (skillInfo.Expires or 0)
+
   if abs(change) > 180 then
     SI:Debug(
       "Trade skill cd: "
@@ -387,6 +389,7 @@ function Module:RecordSkill(spellID, expires)
         .. date("%c", expires)
     )
   end
+
   skillInfo.Title = title
   skillInfo.Link = link
   skillInfo.Expires = expires
@@ -404,12 +407,14 @@ function Module:RescanTradeSkill(spellID)
 end
 
 function Module:ScanTradeSkill(isAll)
+
   if C_TradeSkillUI_IsTradeSkillLinked() or C_TradeSkillUI_IsTradeSkillGuild() then
     return
   end
 
   local count = 0
   local data = isAll and C_TradeSkillUI_GetAllRecipeIDs() or C_TradeSkillUI_GetFilteredRecipeIDs()
+
   for _, spellID in ipairs(data) do
     local cooldown, isDayCooldown = C_TradeSkillUI_GetRecipeCooldown(spellID)
     if
@@ -425,6 +430,7 @@ function Module:ScanTradeSkill(isAll)
     end
 
     self:RecordSkill(spellID, cooldown)
+
     if cooldown then
       self.cooldownFound = self.cooldownFound or {}
       self.cooldownFound[spellID] = true
@@ -440,6 +446,7 @@ function Module:TRADE_SKILL_LIST_UPDATE()
 end
 
 function Module:UNIT_SPELLCAST_SUCCEEDED(_, unit, _, spellID)
+
   if unit ~= "player" or not tradeSpells[spellID] then
     return
   end
@@ -449,5 +456,6 @@ function Module:UNIT_SPELLCAST_SUCCEEDED(_, unit, _, spellID)
   if not self:RecordSkill(spellID) then
     return
   end
+
   self:ScheduleTimer("RescanTradeSkill", 0.5, spellID)
 end

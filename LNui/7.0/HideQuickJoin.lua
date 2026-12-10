@@ -4,6 +4,7 @@ hider:SetPoint("BOTTOMLEFT", -500, -500)
 hider:Hide()
 
 function U1Toggle_QuickJoinToasts(allow, loading)
+
     if allow then
         btn:RegisterEvent("SOCIAL_QUEUE_UPDATE")
         btn.Toast:SetParent(btn)

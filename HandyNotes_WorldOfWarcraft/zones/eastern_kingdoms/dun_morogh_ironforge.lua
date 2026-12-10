@@ -1,26 +1,19 @@
-
 local ADDON_NAME, ns = ...
 local L = ns.locale
-
 local Rare = ns.node.Rare
 local RareElite = ns.node.RareElite
 local Safari = ns.node.Safari
-
 local Transmog = ns.reward.Transmog
-
 local POI = ns.poi.POI
-
 local map = ns.Map({id = 27, settings = true})
 local ironforge = ns.Map({id = 87, settings = true})
 local new_tinkertown = ns.Map({id = 469, settings = true})
 local coldridge_valley = ns.Map({id = 427, settings = true})
 local grizzled_den = ns.Map({id = 29})
-
 map.nodes[67805880] = Rare({
     id = 1130,
     rewards = {Transmog({item = 2069, type = L['leather']})}
 })
-
 grizzled_den.nodes[31202640] = RareElite({
     id = 1271,
     rewards = {
@@ -28,7 +21,6 @@ grizzled_den.nodes[31202640] = RareElite({
     },
     parent = {id = map.id, location = L['in_cave'], pois = {POI({49335208})}}
 })
-
 new_tinkertown.nodes[40804520] = Rare({
     id = 8503,
     parent = map.id,
@@ -37,7 +29,6 @@ new_tinkertown.nodes[40804520] = Rare({
         Transmog({item = 10553, type = L['cloth']})
     }
 })
-
 new_tinkertown.nodes[67603580] = Rare({
     id = 1132,
     parent = map.id,
@@ -46,7 +37,6 @@ new_tinkertown.nodes[67603580] = Rare({
         Transmog({item = 1965, type = L['leather']})
     }
 })
-
 new_tinkertown.nodes[29806660] = Rare({
     id = 1260,
     location = L['in_cave'],
@@ -56,7 +46,6 @@ new_tinkertown.nodes[29806660] = Rare({
         Transmog({item = 3223, type = L['1h_mace']})
     }
 })
-
 grizzled_den.nodes[32245270] = Rare({
     id = 1137,
     rewards = {
@@ -65,7 +54,6 @@ grizzled_den.nodes[32245270] = Rare({
     },
     parent = {id = map.id, location = L['in_cave'], pois = {POI({49335208})}}
 })
-
 ns.Map({id = 31}).nodes[54924013] = Rare({
     id = 1119,
     rewards = {
@@ -74,7 +62,6 @@ ns.Map({id = 31}).nodes[54924013] = Rare({
     },
     parent = {id = map.id, location = L['in_cave'], pois = {POI({77875490})}}
 })
-
 map.nodes[55404560] = Safari.AlpineHare({
     pois = {
         POI({
@@ -96,7 +83,6 @@ map.nodes[55404560] = Safari.AlpineHare({
         })
     }
 })
-
 new_tinkertown.nodes[46404640] = Safari.AlpineHare({
     parent = map.id,
     pois = {
@@ -109,7 +95,6 @@ new_tinkertown.nodes[46404640] = Safari.AlpineHare({
         })
     }
 })
-
 coldridge_valley.nodes[56204860] = Safari.AlpineHare({
     parent = map.id,
     pois = {
@@ -119,7 +104,6 @@ coldridge_valley.nodes[56204860] = Safari.AlpineHare({
         })
     }
 })
-
 map.nodes[27203600] = Safari.IrradiatedRoach({
     pois = {
         POI({
@@ -128,7 +112,6 @@ map.nodes[27203600] = Safari.IrradiatedRoach({
         })
     }
 })
-
 ironforge.nodes[42808040] = Safari.LongTailedMole({
     parent = map.id,
     pois = {
@@ -142,7 +125,6 @@ ironforge.nodes[42808040] = Safari.LongTailedMole({
         })
     }
 })
-
 map.nodes[56803660] = Safari.SnowCub({
     pois = {
         POI({
@@ -168,7 +150,6 @@ map.nodes[56803660] = Safari.SnowCub({
         })
     }
 })
-
 new_tinkertown.nodes[48605740] = Safari.SnowCub({
     parent = map.id,
     pois = {
@@ -178,12 +159,10 @@ new_tinkertown.nodes[48605740] = Safari.SnowCub({
         })
     }
 })
-
 coldridge_valley.nodes[62405020] = Safari.SnowCub({
     parent = map.id,
     pois = {POI({56002980, 62405020, 67605680})}
 })
-
 new_tinkertown.nodes[45605280] = ns.node.CrazyForCats({
     parent = map.id,
     id = 68838,

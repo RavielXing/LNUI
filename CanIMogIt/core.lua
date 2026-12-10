@@ -1,14 +1,14 @@
-
 CanIMogIt = LibStub("AceAddon-3.0"):NewAddon("CanIMogIt", "AceConsole-3.0", "AceEvent-3.0")
-
 CanIMogIt.Print = CanIMogIt.Print
-
 CanIMogIt.L = CanIMogIt.L or setmetatable({}, {
     __index = function(t, k)
         rawset(t, k, k)
+
         return k
     end,
+
     __newindex = function(t, k, v)
+
         if v == true then
             rawset(t, k, k)
         else
@@ -19,6 +19,7 @@ CanIMogIt.L = CanIMogIt.L or setmetatable({}, {
 
 function CanIMogIt:RegisterLocale(locale, tbl)
     if not tbl then return end
+
     if locale == "enUS" or locale == GetLocale() then
         for k,v in pairs(tbl) do
             if v == true then
@@ -39,12 +40,13 @@ function CanIMogIt:RegisterMessage(message, func)
     if not CanIMogIt.messageFunctions[message] then
         CanIMogIt.messageFunctions[message] = {}
     end
+
     table.insert(CanIMogIt.messageFunctions[message], func)
 end
 
 function CanIMogIt:SendMessage(message)
-
     if CanIMogIt.messageFunctions[message] == nil then return end
+
     for i, func in ipairs(CanIMogIt.messageFunctions[message]) do
         func(message)
     end

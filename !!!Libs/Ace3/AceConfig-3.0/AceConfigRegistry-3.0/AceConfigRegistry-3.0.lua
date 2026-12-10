@@ -1,55 +1,32 @@
-
-
-
-
-
-
-
-
-
-
-
 local CallbackHandler = LibStub("CallbackHandler-1.0")
-
 local MAJOR, MINOR = "AceConfigRegistry-3.0", 23
 local AceConfigRegistry = LibStub:NewLibrary(MAJOR, MINOR)
-
 if not AceConfigRegistry then return end
-
 AceConfigRegistry.tables = AceConfigRegistry.tables or {}
 
 if not AceConfigRegistry.callbacks then
 	AceConfigRegistry.callbacks = CallbackHandler:New(AceConfigRegistry)
 end
 
-
 local tinsert, tconcat = table.insert, table.concat
 local strfind, strmatch = string.find, string.match
 local type, tostring, select, pairs = type, tostring, select, pairs
 local error, assert = error, assert
-
-
-
-
-
 AceConfigRegistry.validated = {
-	
-	
 	cmd = {},
 	dropdown = {},
 	dialog = {},
 }
 
-
-
 local function err(msg, errlvl, ...)
 	local t = {}
+
 	for i=select("#",...),1,-1 do
 		tinsert(t, (select(i, ...)))
 	end
+
 	error(MAJOR..":ValidateOptionsTable(): "..tconcat(t,".")..msg, errlvl+2)
 end
-
 
 local isstring={["string"]=true, _="string"}
 local isstringfunc={["string"]=true,["function"]=true, _="string or funcref"}
@@ -67,7 +44,6 @@ local opttable={["nil"]=true,["table"]=true,  _="table"}
 local optbool={["nil"]=true,["boolean"]=true,  _="boolean"}
 local optboolnumber={["nil"]=true,["boolean"]=true,["number"]=true,  _="boolean or number"}
 local optstringnumber={["nil"]=true,["string"]=true,["number"]=true, _="string or number"}
-
 local basekeys={
 	type=isstring,
 	name=isstringfunc,
@@ -94,7 +70,6 @@ local basekeys={
 	width=optstringnumber,
 	relWidth=optnumber,
 }
-
 local typedkeys={
 	header={
 		control=optstring,
@@ -197,9 +172,11 @@ local typedkeys={
 
 local function validateKey(k,errlvl,...)
 	errlvl=(errlvl or 0)+1
+
 	if type(k)~="string" then
 		err("["..tostring(k).."] - key is not a string", errlvl,...)
 	end
+
 	if strfind(k, "[%c\127]") then
 		err("["..tostring(k).."] - key name contained control characters", errlvl,...)
 	end
@@ -212,6 +189,7 @@ local function validateVal(v, oktypes, errlvl,...)
 	if not isok then
 		err(": expected a "..oktypes._..", got '"..tostring(v).."'", errlvl,...)
 	end
+
 	if type(isok)=="table" then		
 		if not isok[v] then
 			err(": did not expect "..type(v).." value '"..tostring(v).."'", errlvl,...)
@@ -221,46 +199,47 @@ end
 
 local function validate(options,errlvl,...)
 	errlvl=(errlvl or 0)+1
-	
+
 	if type(options)~="table" then
 		err(": expected a table, got a "..type(options), errlvl,...)
 	end
+
 	if type(options.type)~="string" then
 		err(".type: expected a string, got a "..type(options.type), errlvl,...)
 	end
 
-	
 	local tk = typedkeys[options.type]
+
 	if not tk then
 		err(".type: unknown type '"..options.type.."'", errlvl,...)
 	end
 
-	
 	for k,v in pairs(options) do
 		if not (tk[k] or basekeys[k]) then
 			err(": unknown parameter", errlvl,tostring(k),...)
 		end
 	end
 
-	
 	for k,oktypes in pairs(basekeys) do
 		validateVal(options[k], oktypes, errlvl,k,...)
 	end
+
 	for k,oktypes in pairs(tk) do
 		validateVal(options[k], oktypes, errlvl,k,...)
 	end
 
-	
 	if options.type=="group" then
 		for k,v in pairs(options.args) do
 			validateKey(k,errlvl,"args",...)
 			validate(v, errlvl,k,"args",...)
 		end
+
 		if options.plugins then
 			for plugname,plugin in pairs(options.plugins) do
 				if type(plugin)~="table" then
 					err(": expected a table, got '"..tostring(plugin).."'", errlvl,tostring(plugname),"plugins",...)
 				end
+
 				for k,v in pairs(plugin) do
 					validateKey(k,errlvl,tostring(plugname),"plugins",...)
 					validate(v, errlvl,k,tostring(plugname),"plugins",...)
@@ -270,63 +249,50 @@ local function validate(options,errlvl,...)
 	end
 end
 
-
-
-
-
-
-
 function AceConfigRegistry:ValidateOptionsTable(options,name,errlvl)
 	errlvl=(errlvl or 0)+1
 	name = name or "Optionstable"
+
 	if not options.name then
-		options.name=name	
+		options.name=name
 	end
+
 	validate(options,errlvl,name)
 end
-
-
-
-
 
 function AceConfigRegistry:NotifyChange(appName)
 	if not AceConfigRegistry.tables[appName] then return end
 	AceConfigRegistry.callbacks:Fire("ConfigTableChange", appName)
 end
 
-
-
-
-
-
-
 local function validateGetterArgs(uiType, uiName, errlvl)
 	errlvl=(errlvl or 0)+2
+
 	if uiType~="cmd" and uiType~="dropdown" and uiType~="dialog" then
 		error(MAJOR..": Requesting options table: 'uiType' - invalid configuration UI type, expected 'cmd', 'dropdown' or 'dialog'", errlvl)
 	end
+
 	if not strmatch(uiName, "[A-Za-z]%-[0-9]") then	
 		error(MAJOR..": Requesting options table: 'uiName' - badly formatted or missing version number. Expected e.g. 'MyLib-1.2'", errlvl)
 	end
 end
 
-
-
-
-
-
 function AceConfigRegistry:RegisterOptionsTable(appName, options, skipValidation)
+
 	if type(options)=="table" then
 		if options.type~="group" then	
 			error(MAJOR..": RegisterOptionsTable(appName, options): 'options' - missing type='group' member in root group", 2)
 		end
+
 		AceConfigRegistry.tables[appName] = function(uiType, uiName, errlvl)
 			errlvl=(errlvl or 0)+1
 			validateGetterArgs(uiType, uiName, errlvl)
+
 			if not AceConfigRegistry.validated[uiType][appName] and not skipValidation then
-				AceConfigRegistry:ValidateOptionsTable(options, appName, errlvl)	
+				AceConfigRegistry:ValidateOptionsTable(options, appName, errlvl)
 				AceConfigRegistry.validated[uiType][appName] = true
 			end
+
 			return options
 		end
 	elseif type(options)=="function" then
@@ -334,10 +300,12 @@ function AceConfigRegistry:RegisterOptionsTable(appName, options, skipValidation
 			errlvl=(errlvl or 0)+1
 			validateGetterArgs(uiType, uiName, errlvl)
 			local tab = assert(options(uiType, uiName, appName))
+
 			if not AceConfigRegistry.validated[uiType][appName] and not skipValidation then
-				AceConfigRegistry:ValidateOptionsTable(tab, appName, errlvl)	
+				AceConfigRegistry:ValidateOptionsTable(tab, appName, errlvl)
 				AceConfigRegistry.validated[uiType][appName] = true
 			end
+
 			return tab
 		end
 	else
@@ -345,30 +313,20 @@ function AceConfigRegistry:RegisterOptionsTable(appName, options, skipValidation
 	end
 end
 
-
 function AceConfigRegistry:IterateOptionsTables()
 	return pairs(AceConfigRegistry.tables)
 end
 
-
-
-
-
-
-
-
-
-
-
 function AceConfigRegistry:GetOptionsTable(appName, uiType, uiName)
 	local f = AceConfigRegistry.tables[appName]
+
 	if not f then
 		return nil
 	end
 
 	if uiType then
-		return f(uiType,uiName,1)	
+		return f(uiType,uiName,1)
 	else
-		return f	
+		return f
 	end
 end

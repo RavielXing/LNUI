@@ -1,21 +1,15 @@
-
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local L = ns.locale
 local Map = ns.Map
-
 local Collectible = ns.node.Collectible
-
 local Achievement = ns.reward.Achievement
 local Buff = ns.reward.Buff
 local Item = ns.reward.Item
-
 local Entrance = ns.poi.Entrance
 local POI = ns.poi.POI
 local Path = ns.poi.Path
-
 local QuestStatus = ns.tooltip.QuestStatus
-
 local tanaris = ns.maps[71] or Map({id = 71, settings = false})
 local zuldazar = ns.maps[862] or Map({id = 862, settings = false})
 local desolace = ns.maps[66] or Map({id = 66, settings = false})
@@ -30,17 +24,13 @@ local nagrand = ns.maps[107] or Map({id = 107, settings = false})
 local ahnQiraj = ns.maps[327] or Map({id = 327, settings = false})
 local stormheim = ns.maps[634] or Map({id = 634, settings = false})
 local maldraxxus = ns.maps[1536] or Map({id = 1536, settings = false})
-
 local dornogal = ns.maps[2339] or Map({id = 2339, settings = true})
-
 local SecretOfAzeroth = Class('SecretOfAzeroth', Collectible, {
     icon = 'peg_gn',
     scale = 2,
     group = ns.groups.SECRETS_OF_AZEROTH
 })
-
 local START_QUEST = 84617
-
 local CELEBRATION_CRATES = {
     [1] = {
         coordinates = 54235421,
@@ -179,7 +169,6 @@ thousandNeedles.nodes[64938438] = SecretOfAzeroth({
         Item({item = 228768, bag = true})
     }
 })
-
 ashenvale.nodes[47903840] = SecretOfAzeroth({
     label = '{spell:463368}',
     note = L['8_mildewed_celebration_crate'],
@@ -188,7 +177,6 @@ ashenvale.nodes[47903840] = SecretOfAzeroth({
         Buff({id = 463368})
     }
 })
-
 ahnQiraj.nodes[44559008] = SecretOfAzeroth({
     label = '{item:228772}',
     note = L['mysterious_bones_note'],
@@ -198,7 +186,6 @@ ahnQiraj.nodes[44559008] = SecretOfAzeroth({
         Item({item = 228772, bag = true})
     }
 })
-
 local Alyx = Class('Alyx', SecretOfAzeroth, {
     label = '{npc:226683}',
     rewards = {
@@ -212,12 +199,14 @@ local Alyx = Class('Alyx', SecretOfAzeroth, {
 function Alyx.getters:note()
     local note = L['alyx_kickoff_note'] .. '\n\n'
     note = note .. L['celebration_crates_note'] .. '\n'
+
     for num, crate in ipairs(CELEBRATION_CRATES) do
         local mName = C_Map.GetMapInfo(crate.map.id).name
         local pName = C_Map.GetMapInfo(crate.parentMapID).name
         local qDone = QuestStatus(crate.quest, num, false)
         note = note .. format('%s %s (%s)', qDone, mName, pName)
     end
+
     return note
 end
 

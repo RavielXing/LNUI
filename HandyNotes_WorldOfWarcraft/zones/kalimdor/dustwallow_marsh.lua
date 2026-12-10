@@ -1,12 +1,7 @@
-
 local ADDON_NAME, ns = ...
-
 local Safari = ns.node.Safari
-
 local POI = ns.poi.POI
-
 local map = ns.Map({id = 70, settings = true})
-
 map.nodes[50607880] = Safari.Mouse({
     pois = {
         POI({
@@ -16,7 +11,6 @@ map.nodes[50607880] = Safari.Mouse({
         })
     }
 })
-
 map.nodes[50207280] = Safari.Snake({
     pois = {
         POI({
@@ -34,7 +28,6 @@ map.nodes[50207280] = Safari.Snake({
         })
     }
 })
-
 map.nodes[52007440] = Safari.SpawnOfOnyxia({
     pois = {
         POI({
@@ -50,11 +43,9 @@ map.nodes[52007440] = Safari.SpawnOfOnyxia({
         })
     }
 })
-
 map.nodes[53808260] = Safari.Spider({
     pois = {POI({50808020, 53808260, 55408300})}
 })
-
 map.nodes[49606940] = Safari.Toad({
     pois = {
         POI({
@@ -71,7 +62,6 @@ map.nodes[49606940] = Safari.Toad({
         })
     }
 })
-
 map.nodes[55101490] = ns.node.ScavengerPool(3875)
 map.nodes[56906130] = ns.node.ScavengerPool(3875)
 map.nodes[58601760] = ns.node.ScavengerPool(3875)

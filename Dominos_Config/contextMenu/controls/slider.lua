@@ -1,10 +1,3 @@
--- a labeled slider with a number box. typing a number, or holding shift while
--- stepping it, goes past the limits of controls that have softLimits.
---
--- sliderWithCheck is the same control with a check box in place of the label's
--- left edge. the check has its own get and set under def.check. while it is off
--- the slider is dimmed, and keeps its value for when it is turned back on
-
 local _, Addon = ...
 
 local function readLimits(control)
@@ -13,9 +6,8 @@ local function readLimits(control)
     return menu:Resolve(def.min) or 0, menu:Resolve(def.max) or 100
 end
 
--- a slider can't be changed while its check is off, or when its limits leave
--- nothing to choose between
 local function isEnabled(control)
+
     if control.CheckButton and not control.checked then
         return false
     end
@@ -26,7 +18,6 @@ end
 local function updateEnabled(control)
     local enabled = isEnabled(control)
     local alpha = enabled and 1 or 0.5
-
     control.Slider:SetEnabled(enabled)
     control.Slider:SetAlpha(alpha)
     control.ValueInput:SetEnabled(enabled)
@@ -38,11 +29,11 @@ local function updateEnabled(control)
 end
 
 local function refresh(control)
+
     if control.CheckButton then
         Addon:RefreshControlCheck(control)
     end
 
-    -- never rewrite the number while it is being typed
     if control.ValueInput:HasFocus() then
         return
     end
@@ -57,34 +48,27 @@ local function refresh(control)
     control.synced = true
     control.value = value
     control.limitMin, control.limitMax = minValue, maxValue
-
-    -- a soft limit can be passed with shift, so there is still a choice
     control.noRange = not control.def.softLimits and maxValue <= minValue
     updateEnabled(control)
 
-    -- a value past a soft limit was put there on purpose, so show it
     if control.def.softLimits then
         minValue = math.min(minValue, value)
         maxValue = math.max(maxValue, value)
     end
 
     control.minValue, control.maxValue = minValue, maxValue
-
     local shown = Clamp(value, minValue, maxValue)
-
     control.Slider:SetMinMaxValues(minValue, maxValue)
     control.Slider:SetValue(shown)
     control.ValueInput:SetText(shown)
 end
 
 local function setValue(control, value)
+
     if control.value ~= value then
         control.value = value
-
         control.Slider:SetValue(value)
 
-        -- typing a number one digit at a time passes through values that get
-        -- limited, so leave the box alone until the user is done with it
         if not control.ValueInput:HasFocus() then
             control.ValueInput:SetText(value)
         end
@@ -95,12 +79,12 @@ end
 
 local function setMinMaxValues(control, minValue, maxValue)
     control.minValue, control.maxValue = minValue, maxValue
-
     control.Slider:SetMinMaxValues(minValue, maxValue)
     control.Slider:SetValue(Clamp(control.Slider:GetValue(), minValue, maxValue))
 end
 
 local function trySetValue(control, value, limitBreak)
+
     if not isEnabled(control) then
         return
     end
@@ -117,10 +101,9 @@ local function trySetValue(control, value, limitBreak)
 end
 
 local function step(control, direction)
-    if control.def then
-        -- round off the error that adding fractional steps builds up
-        local value = control.value + direction * (control.def.step or 1)
 
+    if control.def then
+        local value = control.value + direction * (control.def.step or 1)
         trySetValue(control, tonumber(format('%.4f', value)), IsShiftKeyDown())
     end
 end
@@ -132,7 +115,6 @@ end
 local function onEnter(region)
     local control = region.control
 
-    -- the bar may have changed since the menu last looked
     if control.def then
         refresh(control)
     end
@@ -158,6 +140,7 @@ local function input_OnEnter(input)
 end
 
 local function input_OnLeave(input)
+
     if not input:HasFocus() then
         input.HoverBG:Hide()
     end
@@ -201,18 +184,15 @@ end
 
 local function createSlider(control)
     local slider = CreateFrame('Slider', nil, control, 'MinimalSliderTemplate')
-
     slider:EnableMouseWheel(true)
     slider:SetObeyStepOnDrag(true)
     slider:SetMinMaxValues(0, 100)
     slider:SetValueStep(1)
     slider:SetValue(0)
-
     slider:SetScript('OnMouseWheel', onMouseWheel)
     slider:SetScript('OnValueChanged', slider_OnValueChanged)
     slider:SetScript('OnEnter', onEnter)
     slider:SetScript('OnLeave', onLeave)
-
     slider.control = control
 
     return slider
@@ -220,14 +200,12 @@ end
 
 local function createInput(control)
     local input = CreateFrame('EditBox', nil, control)
-
     input:SetAutoFocus(false)
     input:ClearFocus()
     input:SetFontObject('GameFontHighlight')
     input:SetJustifyH('RIGHT')
     input:SetJustifyV('MIDDLE')
     input:SetSize(36, 20)
-
     input:SetScript('OnEnter', input_OnEnter)
     input:SetScript('OnLeave', input_OnLeave)
     input:SetScript('OnEscapePressed', input.ClearFocus)
@@ -237,7 +215,6 @@ local function createInput(control)
     input:SetScript('OnTextChanged', input_OnTextChanged)
     input:EnableMouseWheel(true)
     input:SetScript('OnMouseWheel', onMouseWheel)
-
     local hoverBG = input:CreateTexture(nil, 'BACKGROUND')
     hoverBG:Hide()
     hoverBG:SetColorTexture(1, 1, 1, 0.1)
@@ -249,8 +226,6 @@ local function createInput(control)
     return input
 end
 
--- the label, number box and, for controls with a check, the check box and the
--- hitbox over it
 local function createHeader(control, withCheck)
     local label = control:CreateFontString(nil, 'ARTWORK', 'GameFontHighlight')
     label:SetJustifyH('LEFT')
@@ -258,35 +233,27 @@ local function createHeader(control, withCheck)
 
     if not withCheck then
         label:SetJustifyV('BOTTOM')
-        -- the height comes from one line of text, so measure it before there is any
         label:SetText('X')
         label:SetHeight(label:GetStringHeight())
         label:SetPoint('TOPLEFT', 2, -4)
-
         control.ValueInput = createInput(control)
         control.ValueInput:SetPoint('TOPRIGHT', -4, 0)
+
         return
     end
 
     local checkbox = Addon:AddControlCheck(control, label, updateEnabled)
     checkbox:SetPoint('TOPLEFT')
-
     control.ValueInput = createInput(control)
-    -- centered on the check box, which is taller than the number
     control.ValueInput:SetPoint('RIGHT', control, 'TOPRIGHT', -4, -checkbox:GetHeight() / 2)
-
-    -- the label ends where the number starts
     label:SetPoint('RIGHT', control.ValueInput, 'LEFT', -4, 0)
 end
 
 local function create(parent, withCheck)
     local control = CreateFrame('Frame', nil, parent, 'ResizeLayoutFrame')
-
     control.expand = true
     control.control = control
-
     createHeader(control, withCheck)
-
     control.Slider = createSlider(control)
     control.Slider:SetPoint('BOTTOMLEFT')
     control.Slider:SetPoint('BOTTOMRIGHT')
@@ -304,12 +271,10 @@ end
 
 local function bind(control)
     local def = control.def
-
     control.Label:SetText(control.menu:Localize(def.name, def.locale))
     control.Slider:SetValueStep(def.step or 1)
     control.synced = false
     control.checked = nil
-
     refresh(control)
 end
 
@@ -329,7 +294,7 @@ local function release(control)
 end
 
 local function getEditBox(control)
-    -- a disabled number can't take focus
+
     if not isEnabled(control) then
         return nil
     end
@@ -344,7 +309,6 @@ Addon:RegisterControlType('slider', {
     Release = release,
     GetEditBox = getEditBox
 })
-
 Addon:RegisterControlType('sliderWithCheck', {
     Create = function(parent) return create(parent, true) end,
     Bind = bind,

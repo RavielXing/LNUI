@@ -1,6 +1,5 @@
 local MSQ = LibStub("Masque", true)
 if not MSQ then return end
-
 MSQ:AddSkin("Parabole", {
   Author = "MoonWitch",
   Version = "5.4.0.1",

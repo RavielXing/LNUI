@@ -1,6 +1,4 @@
-
 local addonTable = select(2, ...)
-
 SyndicatorCurrencyCacheMixin = {}
 
 function SyndicatorCurrencyCacheMixin:OnLoad()
@@ -12,30 +10,32 @@ function SyndicatorCurrencyCacheMixin:OnLoad()
   end
 
   self.currentCharacter = addonTable.Utilities.GetCharacterFullName()
-
   SYNDICATOR_DATA.Characters[self.currentCharacter].money = GetMoney()
 
   if C_CurrencyInfo then
     self:RegisterEvent("CURRENCY_DISPLAY_UPDATE")
     self:ScanAllCurrencies()
   end
+
   if addonTable.Constants.IsRetail then
     self:RegisterEvent("CURRENCY_TRANSFER_FAILED")
     hooksecurefunc(C_CurrencyInfo, "RequestCurrencyFromAccountCharacter", function(sourceGUID, currencyID, amount)
+
       if type(sourceGUID) ~= "string" then
         return
       end
 
       local info = C_CurrencyInfo.GetCurrencyInfo(currencyID)
+
       if not info then
         return
       end
 
       local possibilities = C_CurrencyInfo.FetchCurrencyDataFromAccountCharacters(currencyID)
+
       for _, option in ipairs(possibilities) do
         if option.characterGUID == sourceGUID then
           self:RegisterEvent("CURRENCY_TRANSFER_LOG_UPDATE")
-
           self.pendingTransfer = {
             sourceCharacter = option.fullCharacterName,
             currencyID = currencyID,
@@ -48,9 +48,10 @@ function SyndicatorCurrencyCacheMixin:OnLoad()
 end
 
 function SyndicatorCurrencyCacheMixin:OnEvent(eventName, ...)
-  if eventName == "CURRENCY_DISPLAY_UPDATE" then
 
+  if eventName == "CURRENCY_DISPLAY_UPDATE" then
     local currencyID = ...
+
     if currencyID ~= nil then
       if SYNDICATOR_DATA.Characters[self.currentCharacter].currencies[currencyID] == nil then
         self:ScanAllCurrencies()
@@ -73,14 +74,16 @@ function SyndicatorCurrencyCacheMixin:OnEvent(eventName, ...)
     end
   elseif eventName == "CURRENCY_TRANSFER_LOG_UPDATE" then
     local sourceCharacter = self.pendingTransfer.sourceCharacter
+
     if SYNDICATOR_DATA.Characters[sourceCharacter] then
       local oldValue = SYNDICATOR_DATA.Characters[sourceCharacter].currencies[self.pendingTransfer.currencyID]
+
       if oldValue ~= nil then
         SYNDICATOR_DATA.Characters[sourceCharacter].currencies[self.pendingTransfer.currencyID] = oldValue - self.pendingTransfer.quantity
-
         self:SetScript("OnUpdate", self.OnUpdate)
       end
     end
+
     self:UnregisterEvent("CURRENCY_TRANSFER_LOG_UPDATE")
   elseif eventName == "CURRENCY_TRANSFER_FAILED" then
     self.pendingTransfer = nil
@@ -95,20 +98,24 @@ function SyndicatorCurrencyCacheMixin:ScanAllCurrencies()
   if addonTable.Constants.IsRetail or addonTable.Constants.IsForever then
     local index = 0
     local toCollapse = {}
+
     while index < C_CurrencyInfo.GetCurrencyListSize() do
       index = index + 1
       local info = C_CurrencyInfo.GetCurrencyListInfo(index)
+
       if info.isHeader then
         table.insert(currencyByHeader, {
           header = info.name,
           currencies = {},
         })
+
         if not info.isHeaderExpanded then
           table.insert(toCollapse, index)
           C_CurrencyInfo.ExpandCurrencyList(index, true)
         end
       elseif info.discovered then
         local link = C_CurrencyInfo.GetCurrencyListLink(index)
+
         if link ~= nil then
           local currencyID = C_CurrencyInfo.GetCurrencyIDFromLink(link)
           currencies[currencyID] = info.quantity
@@ -125,20 +132,24 @@ function SyndicatorCurrencyCacheMixin:ScanAllCurrencies()
   else
     local index = 0
     local toCollapse = {}
+
     while index < GetCurrencyListSize() do
       index = index + 1
       local name, isHeader, isHeaderExpanded, _, _, quantity = GetCurrencyListInfo(index)
+
       if isHeader then
         table.insert(currencyByHeader, {
           header = name,
           currencies = {},
         })
+
         if not isHeaderExpanded then
           table.insert(toCollapse, index)
           ExpandCurrencyList(index, 1)
         end
       else
         local link = C_CurrencyInfo.GetCurrencyListLink(index)
+
         if link ~= nil then
           local currencyID = tonumber((link:match("|Hcurrency:(%d+)")))
           currencies[currencyID] = quantity
@@ -156,12 +167,10 @@ function SyndicatorCurrencyCacheMixin:ScanAllCurrencies()
 
   SYNDICATOR_DATA.Characters[self.currentCharacter].currencies = currencies
   SYNDICATOR_DATA.Characters[self.currentCharacter].currencyByHeader = currencyByHeader
-
   self:SetScript("OnUpdate", self.OnUpdate)
 end
 
 function SyndicatorCurrencyCacheMixin:OnUpdate()
   self:SetScript("OnUpdate", nil)
-
   addonTable.CallbackRegistry:TriggerEvent("CurrencyCacheUpdate", self.currentCharacter)
 end

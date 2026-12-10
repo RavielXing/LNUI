@@ -1,14 +1,10 @@
 BuildEnv(...)
-
 SettingPanel = Addon:NewModule(CreateFrame('Frame', nil, MainPanel), 'SettingPanel', 'AceEvent-3.0')
-
 local BINDING_KEY = 'MEETINGSTONE_TOGGLE'
 local UIScaleTimer = nil
 local IsAddOnLoaded = C_AddOns.IsAddOnLoaded
-
 -- 改了要重载的项，名字后面挂这个橙色星号，页底有一行说明。
 local RELOAD_MARK = ' |cffff8000*|r'
-
 -- col1：窗口在哪、怎么打开
 local function BuildUiColumn(order)
     return {
@@ -30,8 +26,10 @@ local function BuildUiColumn(order)
                         get = function()
                             return not Profile:GetMinimapDB().hide
                         end,
+
                         set = function(_, value)
                             Profile:GetMinimapDB().hide = not value
+
                             if value then
                                 LibStub('LibDBIcon-1.0'):Show('MeetingStone')
                             else
@@ -65,6 +63,7 @@ local function BuildUiColumn(order)
                         disabled = function()
                             return not Profile:GetSetting('panel')
                         end,
+
                         get = function() return Profile:GetExtra('BROKER_APPLICANT_SUMMARY') end,
                         set = function(_, v) Profile:SetExtra('BROKER_APPLICANT_SUMMARY', v and true or false) end,
                     },
@@ -102,11 +101,14 @@ local function BuildUiColumn(order)
                             -- 没设过就按1.0显示，跟MainPanel一致，不然滑条没有位置。
                             return Profile:GetSetting('uiscale') or DEFAULT_CONFIG.fallback.uiscale
                         end,
+
                         set = function(info, key)
                             Profile:SetSetting('uiscale', key)
+
                             if (UIScaleTimer ~= nil) then
                                 UIScaleTimer:Cancel()
                             end
+
                             UIScaleTimer = C_Timer.NewTimer(0.5, function() MainPanel:SetUIScale(key) end)
                         end
                     },
@@ -118,35 +120,46 @@ local function BuildUiColumn(order)
                         get = function()
                             return GetBindingKey(BINDING_KEY)
                         end,
+
                         -- 这里只管第一个键（框里显示的那个），玩家在暴雪按键设置里配的第二个键留着，跟暴雪那边两格各管各的一样。
                         -- 新键等于原来的第二个键：就只剩这一个键（第二个升成第一个，不再重复绑）。
                         -- 清空（按Esc，key是空串）：只解第一个键，第二个键还在、框里接着显示它，要清再清一次。
                         -- 第二个键先解再绑，是为了让它排在新键后面，GetBindingKey取第一个时拿到的是新键。
                         -- 战斗中不改：改按键在战斗锁定里不保证生效，提示一句，框按get读回原来的键。
                         set = function(info, key)
+
                             if InCombatLockdown() then
                                 System:Log(ERR_NOT_IN_COMBAT)
+
                                 return
                             end
+
                             local first, second = GetBindingKey(BINDING_KEY)
+
                             if key ~= '' then
                                 -- 客户端不收的键（SetBinding返回false）：原来的键都不动，聊天框说一句。
                                 if SetBinding(key, BINDING_KEY) == false then
                                     System:Log(L['按键绑定失败：%s']:format(key))
+
                                     return
                                 end
                             end
+
                             if first and first ~= key then
                                 SetBinding(first, nil)
                             end
+
                             if second and second ~= key then
                                 SetBinding(second, nil)
                                 SetBinding(second, BINDING_KEY)
                             end
+
                             SaveBindings(GetCurrentBindingSet())
                         end,
+
                         confirm = function(info, key)
                             local action = GetBindingAction(key)
+
                             if action ~= '' and action ~= BINDING_KEY then
                                 return L['按键已绑定到|cffffd100%s|r，你确定要覆盖吗？']:format(_G
                                     ['BINDING_NAME_' .. action] or action)
@@ -184,6 +197,7 @@ local function BuildListColumn(order)
                         hidden = function()
                             return not Profile:GetShowClassIco()
                         end,
+
                         width = 'full',
                         order = order(),
                     },
@@ -193,6 +207,7 @@ local function BuildListColumn(order)
                         hidden = function()
                             return not Profile:GetShowClassIco()
                         end,
+
                         width = 'full',
                         order = order(),
                     },
@@ -202,6 +217,7 @@ local function BuildListColumn(order)
                         hidden = function()
                             return not Profile:GetShowClassIco()
                         end,
+
                         width = 'full',
                         order = order(),
                     },
@@ -235,6 +251,7 @@ local function BuildListColumn(order)
                         hidden = function()
                             return not IsAddOnLoaded("ElvUI_WindTools")
                         end,
+
                         disabled = function()
                             return not IsAddOnLoaded("ElvUI_WindTools")
                         end
@@ -276,8 +293,10 @@ local function BuildListColumn(order)
                         order = order(),
                         hidden = function()
                             local FanList = Addon.FanList
+
                             return not (FanList and FanList.Enabled())
                         end,
+
                         get = function() return Profile:GetExtra('LAONONG_MARQUEE') end,
                         set = function(_, v)
                             Profile:SetExtra('LAONONG_MARQUEE', v and true or false)
@@ -403,6 +422,7 @@ local function BuildFilterColumn(order)
                         confirm = function()
                             return L['你确定要清理最近创建及搜索列表吗？']
                         end,
+
                         func = function()
                             Profile:ClearHistory()
                         end
@@ -417,6 +437,7 @@ local function BuildFilterColumn(order)
                         confirm = function()
                             return L['你确定要取消所有的队伍申请吗？']
                         end,
+
                         func = function()
                             BrowsePanel:CancelAllApplications()
                         end
@@ -430,13 +451,13 @@ end
 function SettingPanel:OnInitialize()
     UI:Embed(self, 'Owner')
     MainPanel:RegisterPanel(L['设置'], self, 3)
-
-
     local order
     do
         local index = 0
+
         function order()
             index = index + 1
+
             return index
         end
     end
@@ -453,7 +474,6 @@ function SettingPanel:OnInitialize()
         ['enableArmoryLink']  = true,
         ['globalPanelPos']    = true,
     }
-
     -- 分col1/col2/col3三个子组，每组再按用途分块（inline组，块名就是标题），设置页左边的分类就是这些块；
     -- 路径名OptionPanelNative.lua里写死了几处（排最前、固定底栏），改名要一起改。
     -- 叶子收到的items[#items]还是叶子自己的键，顶层的get/set照旧按键分流。
@@ -469,6 +489,7 @@ function SettingPanel:OnInitialize()
                 return Profile:GetSetting(item)
             end
         end,
+
         set = function(items, value)
             local item = items[#items]
 
@@ -480,17 +501,16 @@ function SettingPanel:OnInitialize()
                 Profile:SetSetting(item, value)
             end
         end,
+
         args = {
             col1 = BuildUiColumn(order),
             col2 = BuildListColumn(order),
             col3 = BuildFilterColumn(order),
         }
     }
-
     -- 渲染在OptionPanelNative.lua；页底的重载说明用同一个星号，传过去，不在那边再定义一份。
     self:BuildNativeOptions(options, RELOAD_MARK)
 end
-
 
 function SettingPanel:OnEnable()
 end

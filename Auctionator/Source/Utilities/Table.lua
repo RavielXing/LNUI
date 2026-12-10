@@ -1,21 +1,20 @@
-
--- https://coronalabs.com/blog/2014/09/02/tutorial-printing-table-contents/
 function Auctionator.Utilities.TablePrint( t, name )
+
   if not Auctionator.Debug.IsOn() then
     return
   end
 
   name = name or 'Unknown'
-
   print( '*************** TABLE ' .. name .. ' *****************' )
-  -- print( 'Utilities.Print', debugstack( 2, 1, 0 ) )
   local print_r_cache={}
 
   local function sub_print_r(t,indent)
+
     if (print_r_cache[tostring(t)]) then
       print(indent.."*"..tostring(t))
     else
       print_r_cache[tostring(t)]=true
+
       if (type(t)=="table") then
         for pos,val in pairs(t) do
           if (type(val)=="table") then

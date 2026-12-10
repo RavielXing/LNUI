@@ -1,5 +1,4 @@
 local addonName, addonTable = ...
-
 local isNormalAuraRegistered = false
 local registeredNormalAuraIDs = {}
 
@@ -9,16 +8,19 @@ local function AreAurasSecret()
     local ok, res = pcall(fn)
     if not ok then return false end
     if issecretvalue and issecretvalue(res) then return true end
+
     return res == true
 end
 
 local function CanChangeAuraSoundRegistrations()
     if InCombatLockdown() then return false end
     if AreAurasSecret() then return false end
+
     return true
 end
 
 local JINGBAO_SOUND_FILE = "jingbao"
+
 local function IsJingBaoSoundEntry(soundFile)
     return type(soundFile) == "string" and soundFile:lower() == JINGBAO_SOUND_FILE
 end
@@ -31,6 +33,7 @@ local function DoRegisterNormalAuras()
     if isNormalAuraRegistered then return true end
     if not (C_UnitAuras and C_UnitAuras.AddAuraSound) then return true end
     if not addonTable.NormalAura then return true end
+
     if DiGuaTimelineAudioHelper and DiGuaTimelineAudioHelper.normalAuraSoundEnabled == false then
         return true
     end
@@ -45,19 +48,21 @@ local function DoRegisterNormalAuras()
     local appliedEnum   = (Enum.AuraSoundTrigger and Enum.AuraSoundTrigger.Applied) or 0
     local refreshedEnum = (Enum.AuraSoundTrigger and Enum.AuraSoundTrigger.Refreshed) or 1
     local removedEnum   = (Enum.AuraSoundTrigger and Enum.AuraSoundTrigger.Removed) or 2
-
     local raidVoiceMuted = DiGuaTimelineAudioHelper and DiGuaTimelineAudioHelper.raidVoiceDisabled
 
     local function BuildAuraList(parts, raidList)
         local merged = {}
+
         for _, part in ipairs(parts) do
             if part then
                 for k, v in pairs(part) do merged[k] = v end
             end
         end
+
         if not raidVoiceMuted and raidList then
             for k, v in pairs(raidList) do merged[k] = v end
         end
+
         return merged
     end
 
@@ -67,7 +72,6 @@ local function DoRegisterNormalAuras()
         [refreshedEnum] = BuildAuraList({ normalAura.refreshedList }, normalAura.raidRefreshedList),
         [removedEnum]   = BuildAuraList({ normalAura.removedList }, normalAura.raidRemovedList),
     }
-
     local expandMap = {
         nameplate = 40,
         party     = 5,
@@ -75,30 +79,38 @@ local function DoRegisterNormalAuras()
         boss      = 5,
         arena     = 5,
     }
+
     local function GetUnitTokenList(token)
         local count = expandMap[token]
+
         if count then
             local tokens = {}
+
             for i = 1, count do
                 tokens[i] = token .. i
             end
+
             return tokens
         end
+
         return { token }
     end
 
     local function RegisterAuraValue(triggerEnum, spellID, value)
+
         for subValue in string.gmatch(value, "[^|]+") do
             local soundFile, unitToken, roleFilter = strsplit(":", subValue)
             if not soundFile or soundFile == "" then soundFile = subValue end
             if not unitToken or unitToken == "" then unitToken = "player" end
-
             local isRoleMatch = true
+
             if roleFilter and roleFilter ~= "" then
                 local getRole = addonTable.GetPlayerRole
                 local currentRole = getRole and getRole()
+
                 if currentRole then
                     isRoleMatch = false
+
                     for role in string.gmatch(roleFilter, "[^,]+") do
                         if role == currentRole then
                             isRoleMatch = true
@@ -122,6 +134,7 @@ local function DoRegisterNormalAuras()
                     soundInfo.unitToken = token
                     if not CanChangeAuraSoundRegistrations() then return true end
                     local ok, auraSoundID = pcall(C_UnitAuras.AddAuraSound, triggerEnum, soundInfo)
+
                     if ok and auraSoundID then
                         table.insert(registeredNormalAuraIDs, auraSoundID)
                     end
@@ -131,6 +144,7 @@ local function DoRegisterNormalAuras()
     end
 
     local aborted = false
+
     for triggerEnum, list in pairs(triggers) do
         if list then
             for spellID, value in pairs(list) do
@@ -142,6 +156,7 @@ local function DoRegisterNormalAuras()
                 end
             end
         end
+
         if aborted then break end
     end
 
@@ -150,12 +165,12 @@ local function DoRegisterNormalAuras()
     end
 
     isNormalAuraRegistered = true
+
     return true
 end
 
 addonTable.NormalAura = {
     appliedList = {
-
         [1294557] = "JiSuJiangDi",
         [1294569] = "YouBu:player:DAMAGER,TANK|QuSanMoFasmall:player:HEALER|QuSanMoFasmall:party:HEALER",
         [1294845] = "NiBeiYiShang",
@@ -179,7 +194,6 @@ addonTable.NormalAura = {
         [1309416] = "JingBao",
         [1309980] = "ZuZhou",
         [1310974] = "ShangHaiJiangDi",
-
         [458835]  = "JingBao",
         [1222103] = "KuaiKaiJianShang",
         [1222642] = "alarmbeep",
@@ -218,7 +232,6 @@ addonTable.NormalAura = {
         [1311730] = "JiSuJiangDi",
         [1311778] = "KuaiKaiJianShang",
         [1300248] = "ZhuanHuoXiaoGuai:nameplate:DAMAGER,TANK",
-
         [473898]  = "NiBeiJianLiao",
         [474234]  = "JingBao",
         [474515]  = "ZhongDu",
@@ -260,7 +273,6 @@ addonTable.NormalAura = {
         [1302010] = "AOE",
         [1311136] = "LiuXue",
         [1294824] = "ZhuYiDuoQuan:nameplate",
-
         [1234802] = "JingBao",
         [1235574] = "alarmbeep",
         [1235828] = "JingBao",
@@ -287,7 +299,6 @@ addonTable.NormalAura = {
         [1276586] = "KuaiKaiJianShang",
         [1303039] = "alarmbeep",
         [1237073] = "ShouLingQiangHua:boss",
-
         [1297696] = "LouDuan:target",
         [1234681] = "KuaiKaiJianShang",
         [1234846] = "ZhongDu",
@@ -326,7 +337,6 @@ addonTable.NormalAura = {
         [1309919] = "YouBu",
         [1309964] = "JingBao",
         [1311695] = "HuJiaJiangDi",
-
         [264206]  = "alarmbeep",
         [266923]  = "alarmbeep",
         [267027]  = "ZhongDu",
@@ -364,7 +374,6 @@ addonTable.NormalAura = {
         [1308148] = "ZhongDu",
         [1308546] = "KuaiKaiJianShang",
         [1308838] = "KuaiKaiJianShang",
-
         [1297763]  = "JiNusmall:nameplate",
         [265914]  = "JingBao",
         [266191]  = "LiuXue",
@@ -406,7 +415,6 @@ addonTable.NormalAura = {
         [1306763] = "ZhongDu",
         [1311956] = "YiMiaoTieBianFangShui",
         [1312569] = "KuaiKaiJianShang",
-
         [373972]  = "DuoQuan:nameplate",
         [372047]  = "alarmbeep",
         [372820]  = "JingBao",
@@ -434,7 +442,6 @@ addonTable.NormalAura = {
         [1310599] = "alarmbeep",
         [392569]  = "HuanJingAOE:nameplate:HEALER",
     },
-
     raidAppliedList = {
         [1285623] = "JingBao",
         [1287434] = "TieBianQuSan",
@@ -444,7 +451,6 @@ addonTable.NormalAura = {
         [1300239] = "alarmbeep",
         [1294933] = "QuanZhuShiTi",
         [1292751] = "ZhunBeiNeiChang",
-
         [1284947] = "KuaiKaiJianShang",
         [1284491] = "alarmbeep",
         [1288260] = "YiMiaoMuBiaoShiNi:player",
@@ -452,7 +458,6 @@ addonTable.NormalAura = {
         [1284471] = "alarmbeep",
         [1284210] = "JingBao",
         [1296880] = "KaoJinDuiYou",
-
         [1296025] = "YuanLiRenQun:player",
         [1291918] = "alarmbeep",
         [1286922] = "KuaiKaiJianShang",
@@ -466,13 +471,11 @@ addonTable.NormalAura = {
         [1297650] = "JingBao",
         [1310500] = "JingBao",
         [1296092] = "YiMiaoMuBiaoShiNi",
-
         [1280935] = "NiBeiYiShang",
         [1294994] = "ZhuYiJiaoXia",
         [1295224] = "KaoJinDuiYou",
         [1295380] = "alarmbeep",
         [1295173] = "YiMiaoKuaiKaiJianShang",
-
         [1297707] = "WuMaFenSan",
         [1299899] = "WuMaFenSan",
         [1277051] = "alarmbeep",
@@ -482,7 +485,6 @@ addonTable.NormalAura = {
         [1287205] = "alarmbeep",
         [1287083] = "ZhongDu",
         [1305621] = "MuBiaoShiNi",
-
         [1289192] = "KuaiKaiJianShang",
         [1288484] = "alarmbeep",
         [1294293] = "JingBao",
@@ -496,7 +498,6 @@ addonTable.NormalAura = {
         [1291478] = "SheXianDianNi",
         [1292552] = "JingBao",
         [1306925] = "JingBao",
-
         [1285911] = "XiaoGuaiDingNi",
         [1286399] = "LouDuan",
         [1285017] = "JingBao",
@@ -514,7 +515,6 @@ addonTable.NormalAura = {
         [1282419] = "alarmbeep|WuSiSanErYi",
         [1310498] = "alarmbeep|WuSiSanErYi",
         [1286912] = "YiMiaoKuaiKaiJianShang:nameplate",
-
         [1311609] = "alarmbeep",
         [1311600] = "alarmbeep",
         [1300312] = "alarmbeep",
@@ -530,7 +530,6 @@ addonTable.NormalAura = {
         [1296301] = "alarmbeep",
         [1295995] = "JingBao",
         [1305709] = "alarmbeep",
-
         [1268562] = "ZhuYiXiaoShui",
         [1313393] = "NiBeiDianMing",
         [1258668] = "JingBao",
@@ -542,7 +541,6 @@ addonTable.NormalAura = {
         [1258677] = "JingBao",
         [1271458] = "ZhuYiXiaoShui",
         [1281341] = "JingBao",
-
         [1303406] = "MuBiaoShiNi",
         [1304948] = "NiBeiYiShang",
         [1302319] = "alarmbeep",
@@ -558,15 +556,11 @@ addonTable.NormalAura = {
         [1304045] = "TieBianQuSan",
         [1302334] = "alarmbeep",
     },
-
     appliedListCommon = {
-
         [1298887] = "JingBao",
-
         [204018] = "PoZhouZhuFu",
         [406789] = "YiDongShiFa",
     },
-
     refreshedList = {
         [1311730] = "alarmbeep",
         [1282892] = "alarmbeep",
@@ -575,11 +569,9 @@ addonTable.NormalAura = {
         [1219631] = "alarmbeep",
         [1308875] = "alarmbeep",
     },
-
     raidRefreshedList = {
         [1311609] = "alarmbeep",
     },
-
     raidRemovedList = {
         [1311609] = "AnQuan",
         [1286837] = "AnQuan",
@@ -590,13 +582,11 @@ addonTable.NormalAura = {
         [1218187] = "AnQuan",
         [1313393] = "AnQuan",
     },
-
     removedList = {
         [1310309] = "AnQuan",
         [270927]  = "AnQuan",
         [204018] = "PoZhouJieShu",
     },
-
 }
 
 local function DoUnregisterNormalAuras()
@@ -612,31 +602,33 @@ local function DoUnregisterNormalAuras()
     end
 
     isNormalAuraRegistered = false
+
     return true
 end
 
 local pendingNormalAuraAction = nil
-
 local RegenFrame
 local ExecuteNormalAuraAction
 local ScheduleRetry
-
 local RETRY_EVENTS = {
     "PLAYER_REGEN_ENABLED",
     "ENCOUNTER_END",
     "PLAYER_ENTERING_WORLD",
     "ZONE_CHANGED_NEW_AREA",
 }
-
 RegenFrame = CreateFrame("Frame")
 RegenFrame:SetScript("OnEvent", function(self)
+
     if not pendingNormalAuraAction then
         for _, e in ipairs(RETRY_EVENTS) do self:UnregisterEvent(e) end
+
         return
     end
+
     local action = pendingNormalAuraAction
     pendingNormalAuraAction = nil
     ExecuteNormalAuraAction(action)
+
     if not pendingNormalAuraAction then
         for _, e in ipairs(RETRY_EVENTS) do self:UnregisterEvent(e) end
     end
@@ -647,6 +639,7 @@ ScheduleRetry = function()
 end
 
 ExecuteNormalAuraAction = function(action)
+
     if action == "register" then
         if not DoRegisterNormalAuras() then
             pendingNormalAuraAction = "register"
@@ -669,23 +662,25 @@ ExecuteNormalAuraAction = function(action)
 end
 
 local function RunNormalAuraAction(action)
+
     if not CanChangeAuraSoundRegistrations() then
         pendingNormalAuraAction = action
         ScheduleRetry()
+
         return
     end
+
     ExecuteNormalAuraAction(action)
 end
 
 addonTable.RegisterNormalAuras   = function() RunNormalAuraAction("register") end
 addonTable.UnregisterNormalAuras = function() RunNormalAuraAction("unregister") end
 addonTable.ReloadNormalAuras     = function() RunNormalAuraAction("reload") end
-
 local frame = CreateFrame("Frame")
 frame:RegisterEvent("PLAYER_LOGIN")
 frame:RegisterEvent("PLAYER_SPECIALIZATION_CHANGED")
-
 frame:SetScript("OnEvent", function(self, event, ...)
+
     if event == "PLAYER_LOGIN" then
         local versionStr = GetBuildInfo()
         local major, minor = strsplit(".", versionStr)
@@ -698,11 +693,9 @@ frame:SetScript("OnEvent", function(self, event, ...)
         end
 
         self:UnregisterEvent("PLAYER_LOGIN")
-
     elseif event == "PLAYER_SPECIALIZATION_CHANGED" then
         C_Timer.After(1, function()
             RunNormalAuraAction("reload")
         end)
-
     end
 end)

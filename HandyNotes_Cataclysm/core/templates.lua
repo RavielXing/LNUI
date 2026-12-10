@@ -1,12 +1,12 @@
-
 local ADDON_NAME, ns = ...
 local L = ns.locale
-
 local LibDD = LibStub:GetLibrary('LibUIDropDownMenu-4.0')
 
 local function Custom_UIDropDownMenu_AddSlider(info, level)
+
     local function format(v)
         if info.percentage then return FormatPercentage(v, true) end
+
         return string.format('%.2f', v)
     end
 
@@ -20,8 +20,8 @@ local function Custom_UIDropDownMenu_AddSlider(info, level)
         info.frame.Value:SetText(format(v))
         info.func(v)
     end)
-    info.frame.Slider:UpdateVisibleState()
 
+    info.frame.Slider:UpdateVisibleState()
     LibDD:UIDropDownMenu_AddButton({customFrame = info.frame}, level)
 end
 
@@ -31,11 +31,9 @@ _G[ADDON_NAME .. 'WorldMapOptionsButtonMixin'] = WorldMapOptionsButtonMixin
 function WorldMapOptionsButtonMixin:OnLoad()
     local drop_down_name = ADDON_NAME .. 'WorldMapDropDownMenu'
     self.DropDown = LibDD:Create_UIDropDownMenu(drop_down_name, self)
-
     LibDD:UIDropDownMenu_SetInitializeFunction(self.DropDown, function(dropdown,
         level) dropdown:GetParent():InitializeDropDown(level) end)
     LibDD:UIDropDownMenu_SetDisplayMode(self.DropDown, 'MENU')
-
     self.GroupDesc = CreateFrame('Frame', ADDON_NAME .. 'GroupMenuSliderOption',
         nil, ADDON_NAME .. 'TextMenuOptionTemplate')
     self.AlphaOption = CreateFrame('Frame',
@@ -68,6 +66,7 @@ end
 function WorldMapOptionsButtonMixin:Refresh()
     local enabled = ns:GetOpt('show_worldmap_button')
     local map = ns.maps[self:GetParent():GetMapID() or 0]
+
     if enabled and map and map:HasEnabledGroups() then
         self:Show()
     else
@@ -79,6 +78,7 @@ function WorldMapOptionsButtonMixin:AddGroupButton(group, level)
     local map = ns.maps[self:GetParent():GetMapID()]
     local icon, iconLink = group.icon
     local status = ''
+
     if group.achievement then
         local _, _, _, completed, _, _, _, _, _, _, _, _, earnedByMe =
             GetAchievementInfo(group.achievement)
@@ -87,7 +87,6 @@ function WorldMapOptionsButtonMixin:AddGroupButton(group, level)
     end
 
     if group.name == 'misc' then
-
         for coord, node in pairs(map.nodes) do
             if node.group[1] == group then
                 icon = node.icon
@@ -118,12 +117,10 @@ end
 
 function WorldMapOptionsButtonMixin:AddGroupOptions(group, level)
     local map = ns.maps[self:GetParent():GetMapID()]
-
     self.GroupDesc.Text:SetText(ns.RenderLinks(group.desc))
     LibDD:UIDropDownMenu_AddButton({customFrame = self.GroupDesc}, level)
     LibDD:UIDropDownMenu_AddButton({notClickable = true, notCheckable = true},
         level)
-
     Custom_UIDropDownMenu_AddSlider({
         text = L['options_opacity'],
         min = 0,
@@ -134,7 +131,6 @@ function WorldMapOptionsButtonMixin:AddGroupOptions(group, level)
         percentage = true,
         func = function(v) group:SetAlpha(v, map.id) end
     }, level)
-
     Custom_UIDropDownMenu_AddSlider({
         text = L['options_scale'],
         min = 0.3,
@@ -152,11 +148,12 @@ function WorldMapOptionsButtonMixin:InitializeDropDown(level)
     if level == 1 then
         local current_group_type = nil
         local achievements_menu_added = false
-        for i, group in ipairs(map.groups) do
 
+        for i, group in ipairs(map.groups) do
             if current_group_type ~= nil and current_group_type ~= group.type then
                 LibDD:UIDropDownMenu_AddSeparator()
             end
+
             current_group_type = group.type
 
             if group:IsEnabled() and group:HasEnabledNodes(map) then
@@ -250,11 +247,13 @@ function WorldMapOptionsButtonMixin:InitializeDropDown(level)
             disabled = not map.settings,
             func = function(button, option)
                 HideUIPanel(WorldMapFrame)
+
                 for _, category in ipairs(SettingsPanel:GetAllCategories()) do
                     if category:GetName() == 'HandyNotes' then
                         Settings.OpenToCategory(category:GetID())
                     end
                 end
+
                 LibStub('AceConfigDialog-3.0'):SelectGroup('HandyNotes',
                     'plugins', ADDON_NAME, 'ZonesTab', 'Zone_' .. map.id)
             end
@@ -335,11 +334,9 @@ function WorldMapOptionsButtonMixin:InitializeDropDown(level)
                 end
             }, 2)
         else
-
             self:AddGroupOptions(L_UIDROPDOWNMENU_MENU_VALUE, 2)
         end
     elseif level == 3 then
-
         self:AddGroupOptions(L_UIDROPDOWNMENU_MENU_VALUE, 3)
     end
 end

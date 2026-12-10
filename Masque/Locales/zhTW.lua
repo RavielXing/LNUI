@@ -1,8 +1,6 @@
 if GetLocale() ~= "zhTW" then return end
-
 local _, Core = ...
 local L = Core.Locale
-
 L["About Masque"] = "關於按鈕外觀 Masque"
 L["API"] = "API"
 L["Author"] = "作者"
@@ -26,7 +24,6 @@ L["Version"] = "版本"
 L["Website"] = "網站"
 L["Websites"] = "網站"
 L["You must have an add-on that supports Masque installed to use it."] = "必須安裝支援 Masque 按鈕外觀的插件才能使用。"
-
 L["About"] = "關於"
 L["Add-On Compartment"] = "插件選單"
 L["Adjust the scale of this group's skin."] = "調整群組外觀的縮放。"
@@ -122,7 +119,6 @@ L["This section will allow you to skin the buttons of the add-ons and add-on gro
 L["This section will allow you to view information about Masque and any skins you have installed."] = "此部分允許您查看有關Masque和已安裝的任何外觀的訊息。"
 L["Unavailable in combat."] = "戰鬥中無法使用。"
 L["Use a resizable, stand-alone options window."] = "使用可調整大小的獨立選項視窗。"
-
 L["A square skin with trimmed icons and a semi-transparent background."] = "方形的外觀，帶有修剪過的圖示以及半透明的背景。"
 L["A square skin with zoomed icons and a semi-transparent background."] = "方形的外觀，帶有縮放過的圖示以及半透明的背景。"
 L["An enhanced version of the classic button style."] = "經典按鈕樣式的修改版。"

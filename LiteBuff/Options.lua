@@ -1,14 +1,10 @@
 local SlashCmdList = SlashCmdList
-
 local addonName, addon = ...
 local L = addon.L
 local D = addon.DEFAULTS
-
 local frame = UICreateInterfaceOptionPage("LiteBuffOptionFrame", "LiteBuff", L["subtitle"])
-
 local group = frame:CreateMultiSelectionGroup(L["general options"])
 frame:AnchorToTopLeft(group)
-
 group:AddButton(L["lock frames"], "lock")
 
 function group:OnCheckInit(value)
@@ -61,4 +57,5 @@ end
 
 SLASH_LITEBUFF1 = "/lb"
 SLASH_LITEBUFF2 = "/litebuff"
+
 SlashCmdList["LITEBUFF"] = function() frame:Open() end

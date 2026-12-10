@@ -1,9 +1,6 @@
 if not QueueStatusButton then return end
-
 local AddonName, Addon = ...
 local L = LibStub('AceLocale-3.0'):GetLocale(AddonName)
-
--- bar
 local QueueStatusBar = Addon:CreateClass('Frame', Addon.Frame)
 
 function QueueStatusBar:New()
@@ -34,14 +31,10 @@ end)
 function QueueStatusBar:Layout()
     local w, h = QueueStatusButton:GetSize()
     local pW, pH = self:GetPadding()
-
     self:TrySetSize(w + pW, h + pH)
 end
 
--- export
 Addon.QueueStatusBar = QueueStatusBar
-
--- module
 local QueueStatusBarModule = Addon:NewModule('QueueStatusBar')
 
 function QueueStatusBarModule:Load()
@@ -49,6 +42,7 @@ function QueueStatusBarModule:Load()
 end
 
 function QueueStatusBarModule:Unload()
+
     if self.frame then
         self.frame:Free()
         self.frame = nil
@@ -61,6 +55,7 @@ function QueueStatusBarModule:OnFirstLoad()
 
     if method then
         hooksecurefunc(QueueStatusButton, method, function()
+
             if self.frame then
                 self.frame:AttachChild(QueueStatusButton)
             end

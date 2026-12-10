@@ -178,7 +178,6 @@ local i = {
         tooltip = "quest:92632",
     },
 }
-
 BtWQuestsDatabase:AddSearchBuckets({
     ["除"] = { i[12], },
     ["责"] = { i[5], i[6], },

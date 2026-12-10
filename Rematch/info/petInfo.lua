@@ -2,12 +2,9 @@ local _,rematch = ...
 local L = rematch.localization
 local C = rematch.constants
 local settings = rematch.settings
-
 local GetPetInfoByPetID = C_PetJournal.GetPetInfoByPetID
 local GetPetInfoBySpeciesID = C_PetJournal.GetPetInfoBySpeciesID
-
 local fillInfoByPetID, fillInfoBySpeciesID, getIDType, fetch, reset, lookup, create
-
 local stats = {
     speciesID="General", customName="General", level="General", xp="General", maxXp="General",
     displayID="General", isFavorite="General", speciesName="General", name="General", icon="General",
@@ -46,13 +43,13 @@ local stats = {
     formattedName="FormattedName",
     isStickied="Stickied",
 }
-
 local funcs = {}
 local generalSubFuncs
 local reusedTables = {}
 
 function funcs:General()
     local idType = self.idType
+
     if idType and generalSubFuncs[idType] then
         generalSubFuncs[idType](self)
     else
@@ -63,6 +60,7 @@ end
 
 function funcs:Valid()
     local idType = self.idType
+
     if idType=="pet" and self.speciesID then
         self.isValid = true
         self.isOwned = true
@@ -78,10 +76,12 @@ end
 function funcs:Stats()
     local idType = self.idType
     local rarity,health,maxHealth,power,speed
+
     if idType=="pet" then
         health,maxHealth,power,speed,rarity = C_PetJournal.GetPetStats(self.petID)
     elseif idType=="link" then
         rarity,health,power,speed = self.petID:match("battlepet:%d+:%d+:(%d+):(%d+):(%d+):(%d+)")
+
         if rarity then
             rarity = tonumber(rarity)+1
             health = tonumber(health)
@@ -92,6 +92,7 @@ function funcs:Stats()
     elseif idType=="battle" then
         local owner = self.battleOwner
         local index = self.battleIndex
+
         if C_PetBattles.GetPetSpeciesID(owner,index) then
             rarity = C_PetBattles.GetBreedQuality(owner,index)+1
             health = C_PetBattles.GetHealth(owner,index)
@@ -100,23 +101,27 @@ function funcs:Stats()
             speed = C_PetBattles.GetSpeed(owner,index)
         end
     end
+
     if not self.canBattle then
         health = nil
         maxHealth = nil
         power = nil
         speed = nil
     end
+
     self.rarity = rarity
     self.health = health
     self.maxHealth = maxHealth
     self.power = power
     self.speed = speed
+
     if rarity then
         self.color = rematch.utils:GetRarityColor(rarity-1)
     end
 end
 
 function funcs:Dead()
+
     if self.maxHealth and self.maxHealth > 0 then
         self.isDead = self.health==0
         self.isInjured = self.health<self.maxHealth
@@ -125,6 +130,7 @@ end
 
 function funcs:Status()
     local health,maxHealth = self.health,self.maxHealth
+
     if self.isDead then
         self.shortHealthStatus = DEAD
         self.longHealthStatus = format("%s%d/%d (%s)\124r",C.HEX_RED,health,maxHealth,DEAD)
@@ -138,6 +144,7 @@ function funcs:Status()
 end
 
 function funcs:Other()
+
     if self.idType=="pet" then
         local petID = self.petID
         self.isRevoked = C_PetJournal.PetIsRevoked(petID)
@@ -146,11 +153,14 @@ function funcs:Other()
 end
 
 function funcs:SummonInfo()
+
     if self.idType=="pet" then
         local isSummonable, error, errorText = C_PetJournal.GetPetSummonInfo(self.petID)
+
         if not isSummonable and error==Enum.PetJournalError.PetIsDead then
             isSummonable = true
         end
+
         self.isSummonable = isSummonable
         self.summonError = error
         self.summonErrorText = errorText
@@ -163,6 +173,7 @@ function funcs:IsSummoned()
 end
 
 function funcs:Abilities()
+
     if self.speciesID then
         local abilityList = reusedTables[self].abilityList
         local levelList = reusedTables[self].levelList
@@ -176,16 +187,20 @@ function funcs:UsableAbilities()
     local usableAbilities = reusedTables[self].usableAbilities
     wipe(usableAbilities)
     local level = self.level
+
     if level and level > 0 then
         local abilityList = self.abilityList
         local levelList = self.levelList
+
         for i=1,6 do
             local listLevel = levelList[i]
+
             if listLevel and listLevel <= level then
                 usableAbilities[abilityList[i]] = true
             end
         end
     end
+
     self.usableAbilities = usableAbilities
 end
 
@@ -193,14 +208,17 @@ function funcs:StrongVs()
     local strongVs = reusedTables[self].strongVs
     local abilityList = self.abilityList
     wipe(strongVs)
+
     if abilityList then
         for _,abilityID in ipairs(abilityList) do
             local _,_,_,_,_,_,abilityType,noHints = C_PetBattles.GetAbilityInfoByID(abilityID)
+
             if not noHints and abilityType then
                 strongVs[abilityID] = C.HINTS_OFFENSE[abilityType][1]
             end
         end
     end
+
     self.strongVs = strongVs
 end
 
@@ -211,9 +229,11 @@ function funcs:ToughVs()
 end
 
 function funcs:Count()
+
     if self.speciesID then
         local count,maxCount = C_PetJournal.GetNumCollectedInfo(self.speciesID)
         self.count,self.maxCount = count,maxCount
+
         if not count or count==0 then
             self.countColor = C.HEX_WHITE
         elseif count==maxCount then
@@ -226,6 +246,7 @@ end
 
 function funcs:FullLevel()
     local xp = self.xp
+
     if xp then
         self.fullLevel = self.level + (xp/self.maxXp)
     else
@@ -235,6 +256,7 @@ end
 
 function funcs:Suffix()
     local petType = self.petType
+
     if petType then
         self.suffix = PET_TYPE_SUFFIX[petType]
         self.petTypeName = _G["BATTLE_PET_NAME_"..petType]
@@ -242,6 +264,7 @@ function funcs:Suffix()
 end
 
 function funcs:Battle()
+
     if self.idType=="battle" then
        local owner,index = self.petID:match("battle:(%d):(%d)")
        self.battleOwner = tonumber(owner)
@@ -257,8 +280,10 @@ end
 function funcs:Breed()
     local source = rematch.breedInfo:GetBreedSource()
     local idType = self.idType
+
     if source and self.isValid and self.canBattle and (idType=="pet" or idType=="link" or idType=="battle") then
         local breedID,breedName
+
         if source=="BattlePetBreedID" then
             if idType=="pet" or idType=="link" then
                 breedID = BPBID_Internal.CalculateBreedID(self.speciesID,self.rarity,self.level,self.maxHealth,self.power,self.speed,false,false)
@@ -274,10 +299,12 @@ function funcs:Breed()
                 breedID = PetTracker.Battle(self.battleOwner,self.battleIndex):GetBreed()
             end
         end
+
         if type(breedID)~="number" then
             breedID = 0
             breedName = self.numPossibleBreeds==0 and "NEW" or "???"
         end
+
         self.breedID = breedID
         self.breedName = breedName or rematch.breedInfo:GetBreedNameByID(breedID)
         self.hasBreed = true
@@ -293,22 +320,27 @@ function funcs:PossibleBreeds()
     wipe(possibleBreedNames)
     local source = rematch.breedInfo:GetBreedSource()
     local speciesID = self.speciesID
+
     if source and type(speciesID)=="number" and self.canBattle then
         local data
+
         if source=="BattlePetBreedID" then
             if not BPBID_Arrays.BreedsPerSpecies then
                 BPBID_Arrays.InitializeArrays()
             end
+
             data = BPBID_Arrays.BreedsPerSpecies[speciesID]
         elseif source=="PetTracker" then
             data = PetTracker.SpecieBreeds[speciesID]
         end
+
         if data and type(data)=="table" then
             for _,breed in ipairs(data) do
                 tinsert(possibleBreedIDs,breed)
                 tinsert(possibleBreedNames,rematch.breedInfo:GetBreedNameByID(breed))
             end
         end
+
         self.possibleBreedIDs = possibleBreedIDs
         self.possibleBreedNames = possibleBreedNames
         self.numPossibleBreeds = #possibleBreedIDs
@@ -316,6 +348,7 @@ function funcs:PossibleBreeds()
 end
 
 function funcs:Moveset()
+
     if type(self.abilityList)=="table" then
         self.moveset = table.concat(self.abilityList,",")
     else
@@ -339,6 +372,7 @@ end
 
 function funcs:Expansion()
     local expansionID = rematch.speciesInfo:GetExpansion(self.speciesID)
+
     if expansionID then
         self.expansionID = expansionID
         self.expansionName = _G["EXPANSION_NAME"..expansionID]
@@ -362,6 +396,7 @@ end
 
 function funcs:Passive()
     local petType = self.petType
+
     if petType and not self.isSpecialType then
         self.passive = select(5,C_PetBattles.GetAbilityInfoByID(PET_BATTLE_PET_TYPE_PASSIVES[petType])):match("^.-\r\n(.-)\r"):gsub("%[percentage.-%]%%","4%%")
     end
@@ -369,12 +404,14 @@ end
 
 function funcs:PetMarker()
     local speciesID = self.speciesID
+
     if speciesID then
         self.marker = settings.PetMarkers[speciesID]
     end
 end
 
 function funcs:Tint()
+
     if not self.isSummonable and not self.isSpecialType then
         self.tint = self.isOwned and "red" or "grey"
     end
@@ -385,6 +422,7 @@ function funcs:IsLeveling()
 end
 
 function funcs:FormattedName()
+
     if settings.ColorPetNames then
         local color = self.color
         self.formattedName = format("%s%s\124r",color and color.hex or C.HEX_WHITE,self.name)
@@ -401,37 +439,46 @@ generalSubFuncs = {
     pet =       function(self)
                     fillInfoByPetID(self,self.petID)
                 end,
+
     species =   function(self)
                     fillInfoBySpeciesID(self,self.petID)
                 end,
+
     leveling =  function(self)
                     self.name = L["Leveling Pet"]
                     self.icon = C.LEVELING_ICON
                     self.displayID = "Interface\\Buttons\\talktomequestion_ltblue.m2"
                 end,
+
     ignored =   function(self)
                     self.name = L["Ignored Pet"]
                     self.icon = C.IGNORED_ICON
                     self.displayID = "Interface\\Buttons\\talktomered.m2"
                 end,
+
     link =      function(self)
                     local speciesID,level = self.petID:match("battlepet:(%d+):(%d+):")
                     speciesID = tonumber(speciesID)
+
                     if speciesID then
                         fillInfoBySpeciesID(self,speciesID)
                         self.level = tonumber(level)
                     end
                 end,
+
     battle =    function(self)
                     local owner = self.battleOwner
                     local index = self.battleIndex
+
                     if owner==1 then
                         local petID = C_PetJournal.GetPetLoadOutInfo(index)
+
                         if petID then
                             fillInfoByPetID(self,petID)
                         end
                     elseif owner==2 then
                         local speciesID = C_PetBattles.GetPetSpeciesID(owner,index)
+
                         if speciesID then
                             fillInfoBySpeciesID(self,speciesID)
                             self.level = C_PetBattles.GetLevel(owner,index)
@@ -439,6 +486,7 @@ generalSubFuncs = {
                         end
                     end
                 end,
+
     random =    function(self)
                     local petType = math.min(10,math.max(0,tonumber(self.petID:match("random:(%d+)")) or 0))
                     self.petType = petType
@@ -447,10 +495,12 @@ generalSubFuncs = {
                     self.icon = suffix and format("Interface\\Icons\\Icon_PetFamily_%s",suffix) or "Interface\\Icons\\INV_Misc_Dice_02"
                     self.displayID = "Interface\\Buttons\\talktomequestionmark.m2"
                 end,
+
     empty =     function(self)
                     self.name = L["Empty Pet Slot"]
                     self.icon = C.EMPTY_ICON
                 end,
+
     unnotable = function(self)
                     self.name = L["Not Notable"]
                     self.icon = C.UNNOTABLE_ICON
@@ -470,11 +520,13 @@ function fillInfoByPetID(self,petID)
     self.customName = customName
     self.speciesName = speciesName
     canBattle = rematch.speciesInfo:CanBattle(speciesID)
+
     if canBattle then
         self.level = level
         self.xp = xp
         self.maxXp = maxXp
     end
+
     self.canBattle = canBattle
 end
 
@@ -483,14 +535,17 @@ function fillInfoBySpeciesID(self,speciesID)
     speciesName,icon,self.petType,self.creatureID,self.sourceText,
     self.loreText,self.isWild,self.canBattle,self.isTradable,self.isUnique,
     self.isObtainable,self.displayID = GetPetInfoBySpeciesID(speciesID)
+
     if type(speciesName)=="function" then
         speciesName = nil
         icon = nil
     end
+
     self.speciesName = speciesName
     self.name = speciesName
     self.speciesID = speciesID
     self.icon = icon
+
     if not self.icon then
         self.icon = C.REMATCH_ICON
     end
@@ -498,6 +553,7 @@ end
 
 function getIDType(petID,forJournal)
     local idType = type(petID)
+
     if forJournal then
         if idType=="string" then
             return "pet"
@@ -529,23 +585,28 @@ function getIDType(petID,forJournal)
     elseif idType=="nil" then
         return "empty"
     end
+
     return "unknown"
 end
 
 function fetch(self,petID,fromJournal)
+
     if petID~=self.petID or not petID then
         reset(self)
         self.petID = petID
         self.idType = getIDType(petID,fromJournal)
     end
+
     return self
 end
 
 function reset(self)
     wipe(self)
+
     for _,tbl in pairs(reusedTables[self]) do
         wipe(tbl)
     end
+
     self.Fetch = fetch
     self.Reset = reset
     self.Create = create
@@ -554,10 +615,12 @@ end
 function lookup(self,stat)
     local func = stats[stat]
     local fetchedFuncs = reusedTables[self].fetchedFuncs
+
     if func and not fetchedFuncs[func] and funcs[func] then
         fetchedFuncs[func] = true
         funcs[func](self)
     end
+
     return rawget(self,stat)
 end
 
@@ -576,6 +639,7 @@ function create()
     info.Reset = reset
     info.Create = create
     setmetatable(info,{__index=lookup})
+
     return info
 end
 

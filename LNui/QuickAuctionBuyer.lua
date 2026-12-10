@@ -1,22 +1,16 @@
 U1PLUG["QuickAuctionBuyer"] = function()
-
 local WINDOW_WIDTH       = 330
 local WINDOW_HEIGHT      = 540
-
 local ICON_SIZE          = 37
 local ICON_HGAP          = 14
 local ICON_VGAP          = 26
 local LABEL_GAP          = 4
 local SECTION_HEADER_H   = 22
-
 local SECTION_V_SPACING    = 16
-
 local FRAME_INSET_MARGIN = 12
 local CONTENT_MARGIN     = 22
 local SCROLLBAR_WIDTH    = 28
-
 local CONTENT_WIDTH = WINDOW_WIDTH - 2 * FRAME_INSET_MARGIN - CONTENT_MARGIN - SCROLLBAR_WIDTH
-
 local COLOR_TEXT_NORMAL    = {1.0, 0.82, 0.0}
 local COLOR_TEXT_LIGHT     = {1.0, 1.0, 1.0}
 local COLOR_TEXT_DIM       = {0.5, 0.5, 0.5}
@@ -25,6 +19,7 @@ local COLOR_COUNT          = {0.1, 1.0, 0.1}
 local function FontDownOne(fs)
     if not fs or not fs.GetFont then return end
     local fontFile, size, flags = fs:GetFont()
+
     if fontFile and size then
         fs:SetFont(fontFile, math.max(8, math.floor(size + 0.5) - 1), flags or "")
     end
@@ -372,7 +367,6 @@ local DATA = {
                 { id = {240166, 240167}, tag = "奥纹" },
                 { id = {240164, 240165}, tag = "阳炎" },
                 { id = {251489, 251490}, tag = "珠宝" },
-
             },
             {
                 { id = {245871, 245872}, tag = "鲜血" },
@@ -397,18 +391,17 @@ local DATA = {
         }
     },
 }
-
 local TABS = {
     { name = "消耗品", categories = {"增益", "食物", "药水", "其他"} },
     { name = "宝石", categories = {"钻石", "血石", "高级宝石", "初级宝石"} },
     { name = "附魔", categories = {"附魔 - 武器", "附魔 - 头盔", "附魔 - 护肩", "附魔 - 胸甲", "附魔 - 腿甲", "附魔 - 靴子", "附魔 - 戒指", "附魔 - 工具"} },
     { name = "制造", categories = {"公函 - 武器护甲", "公函 - 专业工具", "美化材料", "工程齿轮"} },
 }
-
 local tabData = {}
 
 for _, tabInfo in ipairs(TABS) do
     local sections = {}
+
     for _, catName in ipairs(tabInfo.categories) do
         for _, d in ipairs(DATA) do
             if d.name == catName then
@@ -417,6 +410,7 @@ for _, tabInfo in ipairs(TABS) do
             end
         end
     end
+
     tabData[tabInfo.name] = sections
 end
 
@@ -426,22 +420,28 @@ local MAX_BUTTON_POOL = 50
 local createdButtons = 0
 
 local function AcquireButton(parent)
+
     if buttonPoolSize > 0 then
         local btn = table.remove(buttonPool)
         buttonPoolSize = buttonPoolSize - 1
         btn:SetParent(parent)
         btn:Show()
+
         return btn
     end
+
     return nil
 end
 
 local function ReleaseButton(btn)
+
     if buttonPoolSize >= MAX_BUTTON_POOL then
         btn:Hide()
         btn:SetParent(nil)
+
         return
     end
+
     btn:Hide()
     btn:SetParent(nil)
     table.insert(buttonPool, btn)
@@ -451,51 +451,64 @@ end
 local itemNameCache = {}
 
 local function GetItemCountSafe(itemID)
+
     if C_Item and C_Item.GetItemCount then
         return C_Item.GetItemCount(itemID, false, false, false) or 0
     elseif GetItemCount then
         return GetItemCount(itemID) or 0
     end
+
     return 0
 end
 
 local function GetItemInfoSafe(itemID)
     if not (C_Item and C_Item.GetItemInfo) then return nil end
     local itemName, _, itemQuality, itemLevel = C_Item.GetItemInfo(itemID)
+
     if type(itemName) == "table" then
         local info = itemName
+
         return info.itemName, info.itemQuality, info.itemLevel
     end
+
     return itemName, itemQuality, itemLevel
 end
 
 local function GetItemNameSafe(itemID)
     local itemName = GetItemInfoSafe(itemID)
+
     return itemName or ("物品" .. tostring(itemID))
 end
 
 local function GetItemIconSafe(itemID)
     if not itemID then return nil end
+
     if C_Item and C_Item.GetItemIconByID then
         return C_Item.GetItemIconByID(itemID)
     end
+
     if GetItemIcon then
         return GetItemIcon(itemID)
     end
+
     return nil
 end
 
 local function GetItemQualitySafe(itemID)
+
     if C_Item and C_Item.GetItemQualityByID then
         local q = C_Item.GetItemQualityByID(itemID)
         if q ~= nil then return q end
     end
+
     local _, itemQuality = GetItemInfoSafe(itemID)
+
     return itemQuality or 0
 end
 
 local function GetItemLevelSafe(itemID)
     local _, _, itemLevel = GetItemInfoSafe(itemID)
+
     return itemLevel or 0
 end
 
@@ -505,28 +518,33 @@ local COLOR_TIP_COUNT_LOW  = {0.78, 0.78, 0.82}
 local function GetItemSearchName(itemID)
     local cached = itemNameCache[itemID]
     if cached then return cached end
-
     local name = GetItemInfoSafe(itemID)
+
     if name and name ~= "" then
         itemNameCache[itemID] = name
+
         return name
     end
+
     return nil
 end
 
 local function EnsureItemName(itemID, callback)
     if not itemID or not callback then return end
-
     local name = GetItemSearchName(itemID)
+
     if name then
         callback(name)
+
         return
     end
 
     local done = false
+
     local function Finish(n)
         if done then return end
         done = true
+
         if n then
             itemNameCache[itemID] = n
             callback(n)
@@ -535,6 +553,7 @@ local function EnsureItemName(itemID, callback)
 
     if Item and Item.CreateFromItemID then
         local item = Item:CreateFromItemID(itemID)
+
         if item and item.ContinueOnItemLoad then
             item:ContinueOnItemLoad(function()
                 local n = item:GetItemName()
@@ -553,19 +572,19 @@ end
 local function SearchItem(itemName)
     local ah = AuctionHouseFrame or AuctionFrame
     if not ah or not ah:IsShown() then return false end
-
     local sb = ah.SearchBar
     if not sb or not sb.SearchBox then return false end
-
     sb.SearchBox:SetText(itemName)
 
     if sb.StartSearch then
         pcall(function() sb:StartSearch() end)
+
         return true
     end
 
     if sb.SearchButton then
         pcall(function() sb.SearchButton:Click() end)
+
         return true
     end
 
@@ -578,7 +597,6 @@ frame:SetPoint("CENTER")
 frame:SetFrameStrata("LOW")
 frame:Hide()
 frame:SetClampedToScreen(true)
-
 frame:SetMovable(true)
 frame:EnableMouse(true)
 frame:RegisterForDrag("LeftButton")
@@ -603,17 +621,22 @@ end
 if ButtonFrameTemplate_HidePortrait then
     ButtonFrameTemplate_HidePortrait(frame)
 end
+
 if frame.PortraitContainer then
     frame.PortraitContainer:Hide()
+
     local function ScrubPortraitSubtree(f)
         if not f then return end
+
         for i = 1, f:GetNumRegions() do
             ScrubElement(select(i, f:GetRegions()))
         end
+
         for i = 1, f:GetNumChildren() do
             ScrubPortraitSubtree(select(i, f:GetChildren()))
         end
     end
+
     ScrubPortraitSubtree(frame.PortraitContainer)
 end
 
@@ -622,9 +645,11 @@ for _, name in ipairs({
 }) do
     ScrubElement(frame[name])
 end
+
 for i = 1, frame:GetNumRegions() do
     local region = select(i, frame:GetRegions())
     local rname = region.GetName and region:GetName()
+
     if rname and rname:lower():find("portrait") then
         ScrubElement(region)
     end
@@ -633,6 +658,7 @@ end
 local titleText = frame.TitleText
     or (frame.TitleContainer and frame.TitleContainer.TitleText)
     or _G[(frame:GetName() or "") .. "TitleText"]
+
 if titleText then
     titleText:ClearAllPoints()
     titleText:SetPoint("TOP", frame, "TOP", 0, -6)
@@ -648,6 +674,7 @@ if frame.Inset then
         frame.Inset.Bg = frame.Inset:CreateTexture(nil, "BACKGROUND")
         frame.Inset.Bg:SetAllPoints(frame.Inset)
     end
+
     frame.Inset.Bg:SetTexture("Interface\\AuctionFrame\\AuctionHouseFrameBg")
     frame.Inset.Bg:SetTexCoord(0, 1, 0, 1)
 end
@@ -656,8 +683,8 @@ local allButtons = {}
 
 local function UpdateButtonState(btn)
     if not btn or not btn.itemIDs then return end
-
     local total = 0
+
     for _, itemID in ipairs(btn.itemIDs) do
         total = total + GetItemCountSafe(itemID)
     end
@@ -680,6 +707,7 @@ local function UpdateButtonState(btn)
 end
 
 local function RefreshAllButtons()
+
     for _, btn in ipairs(allButtons) do
         UpdateButtonState(btn)
     end
@@ -688,16 +716,15 @@ end
 local function CreateIconButton(parent, itemData)
     local btn = AcquireButton(parent)
     local isNew = false
+
     if not btn then
         isNew = true
         btn = CreateFrame("Button", nil, parent)
         btn:SetSize(ICON_SIZE, ICON_SIZE)
         createdButtons = createdButtons + 1
-
         local bg = btn:CreateTexture(nil, "BACKGROUND")
         bg:SetAllPoints()
         bg:SetColorTexture(0, 0, 0, 1)
-
         local icon = btn:CreateTexture(nil, "ARTWORK")
         icon:SetAllPoints()
         icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
@@ -706,28 +733,26 @@ local function CreateIconButton(parent, itemData)
         local function MakeEdge()
             local t = btn:CreateTexture(nil, "BORDER")
             t:SetColorTexture(0, 0, 0, 0.9)
+
             return t
         end
+
         local eT, eB, eL, eR = MakeEdge(), MakeEdge(), MakeEdge(), MakeEdge()
         eT:SetPoint("TOPLEFT");     eT:SetPoint("TOPRIGHT");    eT:SetHeight(1)
         eB:SetPoint("BOTTOMLEFT");  eB:SetPoint("BOTTOMRIGHT"); eB:SetHeight(1)
         eL:SetPoint("TOPLEFT");     eL:SetPoint("BOTTOMLEFT");  eL:SetWidth(1)
         eR:SetPoint("TOPRIGHT");    eR:SetPoint("BOTTOMRIGHT"); eR:SetWidth(1)
-
         btn:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
         local hl = btn:GetHighlightTexture()
         if hl then hl:SetAllPoints() end
-
         btn:SetPushedTexture("Interface\\Buttons\\UI-Quickslot-Depress")
         local pushed = btn:GetPushedTexture()
         if pushed then pushed:SetAllPoints() end
-
         local count = btn:CreateFontString(nil, "OVERLAY", "NumberFontNormal")
         count:SetPoint("BOTTOMRIGHT", btn, "BOTTOMRIGHT", -1, 1)
         count:Hide()
         FontDownOne(count)
         btn.Count = count
-
         local label = btn:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
         label:SetPoint("TOP", btn, "BOTTOM", 0, -LABEL_GAP)
         label:SetTextColor(unpack(COLOR_TEXT_LIGHT))
@@ -736,6 +761,7 @@ local function CreateIconButton(parent, itemData)
     end
 
     local itemIDs
+
     if type(itemData.id) == "table" then
         itemIDs = itemData.id
     elseif itemData.id then
@@ -743,14 +769,16 @@ local function CreateIconButton(parent, itemData)
     else
         itemIDs = {}
     end
+
     btn.itemIDs = itemIDs
     btn.tag = itemData.tag or ""
-
     local iconPath = "Interface\\Icons\\INV_Misc_QuestionMark"
+
     for _, id in ipairs(itemIDs) do
         local p = GetItemIconSafe(id)
         if p then iconPath = p; break end
     end
+
     btn.icon:SetTexture(iconPath)
 
     if itemIDs[1] then
@@ -760,17 +788,23 @@ local function CreateIconButton(parent, itemData)
     btn:RegisterForClicks("LeftButtonUp")
     btn:SetScript("OnClick", function()
         local itemIDs = btn.itemIDs
+
         for _, id in ipairs(itemIDs) do
             local searchName = GetItemSearchName(id)
+
             if searchName then
                 SearchItem(searchName)
                 PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
+
                 return
             end
         end
+
         local firstID = itemIDs[1]
+
         if firstID then
             EnsureItemName(firstID, function(name)
+
                 if name then
                     SearchItem(name)
                     PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
@@ -781,22 +815,26 @@ local function CreateIconButton(parent, itemData)
 
     btn:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-
         local firstName = nil
+
         for _, id in ipairs(self.itemIDs) do
             firstName = GetItemSearchName(id)
             if firstName then break end
         end
+
         if not firstName and self.itemIDs[1] then
             EnsureItemName(self.itemIDs[1], function() end)
         end
+
         GameTooltip:SetText(firstName or self.tag, 1, 1, 1)
         GameTooltip:AddLine("点击在拍卖行搜索此物品", 0.7, 0.7, 0.7)
 
         if #self.itemIDs > 1 then
             local rows = {}
+
             for _, id in ipairs(self.itemIDs) do
                 local count = GetItemCountSafe(id)
+
                 if count > 0 then
                     table.insert(rows, {
                         name    = GetItemNameSafe(id),
@@ -806,9 +844,11 @@ local function CreateIconButton(parent, itemData)
                     })
                 end
             end
+
             if #rows > 0 then
                 GameTooltip:AddLine(" ")
                 local bestIdx = 1
+
                 if #rows > 1 then
                     for i = 2, #rows do
                         if rows[i].quality > rows[bestIdx].quality then
@@ -819,8 +859,10 @@ local function CreateIconButton(parent, itemData)
                         end
                     end
                 end
+
                 for i, r in ipairs(rows) do
                     local cr, cg, cb
+
                     if #rows == 1 then
                         if r.quality >= 3 then
                             cr, cg, cb = unpack(COLOR_TIP_COUNT_HIGH)
@@ -834,14 +876,16 @@ local function CreateIconButton(parent, itemData)
                             cr, cg, cb = unpack(COLOR_TIP_COUNT_LOW)
                         end
                     end
+
                     GameTooltip:AddDoubleLine(r.name, tostring(r.count), cr, cg, cb, cr, cg, cb)
                 end
             end
         end
+
         GameTooltip:Show()
     end)
-    btn:SetScript("OnLeave", GameTooltip_Hide)
 
+    btn:SetScript("OnLeave", GameTooltip_Hide)
     table.insert(allButtons, btn)
     UpdateButtonState(btn)
 
@@ -851,13 +895,11 @@ end
 local function CreateSectionHeader(parent, text)
     local f = CreateFrame("Frame", nil, parent)
     f:SetHeight(SECTION_HEADER_H)
-
     local label = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     label:SetPoint("LEFT", f, "LEFT", 0, 0)
     label:SetText(text)
     label:SetTextColor(unpack(COLOR_TEXT_NORMAL))
     FontDownOne(label)
-
     local line = f:CreateTexture(nil, "ARTWORK")
     line:SetHeight(1)
     line:SetPoint("LEFT", label, "RIGHT", 8, 0)
@@ -881,6 +923,7 @@ local function CreateScrollContent(parent)
             sf.ScrollBar.trackBg = sf.ScrollBar:CreateTexture(nil, "BACKGROUND")
             sf.ScrollBar.trackBg:SetAllPoints(sf.ScrollBar)
         end
+
         sf.ScrollBar.trackBg:SetColorTexture(0.14, 0.14, 0.14, 0.7)
     end
 
@@ -930,7 +973,6 @@ end
 local tabContents = {}
 local tabBuilt = {}
 local TAB_DEFS = TABS
-
 local insetParent = frame.Inset or frame.inset or frame
 
 local function BuildTab(tabID)
@@ -938,41 +980,41 @@ local function BuildTab(tabID)
     tabBuilt[tabID] = true
     local info = TAB_DEFS[tabID]
     if not info then return nil end
-
     local container = CreateFrame("Frame", nil, insetParent)
     container:SetAllPoints(insetParent)
     container:Hide()
-
     local _, content = CreateScrollContent(container)
     BuildCategoryContent(content, tabData[info.name])
-
     tabContents[tabID] = container
+
     return container
 end
 
 local function ShowTab(tabID)
     PanelTemplates_SetTab(frame, tabID)
+
     for i = 1, #TAB_DEFS do
         local c = tabContents[i]
         if c and i ~= tabID then c:Hide() end
     end
+
     local selected = BuildTab(tabID)
     if selected then selected:Show() end
     PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
 end
 
 BuildTab(1)
-
 local prevTab
+
 for i, info in ipairs(TAB_DEFS) do
     local tab = CreateFrame("Button", "QuickAuctionBuyerFrameTab" .. i, frame, "PanelTabButtonTemplate")
     tab:SetID(i)
     tab:SetText(info.name)
-
     PanelTemplates_TabResize(tab, 24, nil, 64)
     tab:SetScript("OnClick", function(self)
         ShowTab(self:GetID())
     end)
+
     local tabFs = tab.Text or tab.FontString
     if tabFs then FontDownOne(tabFs) end
 
@@ -981,21 +1023,19 @@ for i, info in ipairs(TAB_DEFS) do
     else
         tab:SetPoint("LEFT", prevTab, "RIGHT", 4, 0)
     end
+
     prevTab = tab
 end
 
 frame.numTabs = #TAB_DEFS
 ShowTab(1)
-
 local minimizeIcon = CreateFrame("Button", "QuickAuctionBuyerMinimizeIcon", UIParent)
 minimizeIcon:SetSize(40, 40)
 minimizeIcon:SetFrameStrata("HIGH")
 minimizeIcon:Hide()
-
 local miBg = minimizeIcon:CreateTexture(nil, "BACKGROUND")
 miBg:SetAllPoints()
 miBg:SetColorTexture(0, 0, 0, 1)
-
 local miIcon = minimizeIcon:CreateTexture(nil, "ARTWORK")
 miIcon:SetPoint("TOPLEFT", 1, -1)
 miIcon:SetPoint("BOTTOMRIGHT", -1, 1)
@@ -1005,6 +1045,7 @@ miIcon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
 for _, side in ipairs({"TOP", "BOTTOM", "LEFT", "RIGHT"}) do
     local t = minimizeIcon:CreateTexture(nil, "BORDER")
     t:SetColorTexture(0, 0, 0, 1)
+
     if side == "TOP" or side == "BOTTOM" then
         t:SetHeight(1)
         t:SetPoint(side .. "LEFT")
@@ -1019,15 +1060,14 @@ end
 minimizeIcon:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
 local miHL = minimizeIcon:GetHighlightTexture()
 if miHL then miHL:SetAllPoints() end
-
 minimizeIcon:HookScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_LEFT")
     GameTooltip:SetText("购物助手", 1, 1, 1)
     GameTooltip:AddLine("点击展开", 0.7, 0.7, 0.7)
     GameTooltip:Show()
 end)
-minimizeIcon:HookScript("OnLeave", GameTooltip_Hide)
 
+minimizeIcon:HookScript("OnLeave", GameTooltip_Hide)
 local isMinimized = false
 
 local function PositionByAuctionHouse()
@@ -1071,8 +1111,10 @@ minimizeIcon:SetScript("OnClick", function()
 end)
 
 local watcherTimer = nil
+
 local function WatcherTick()
     local ah = AuctionHouseFrame or AuctionFrame
+
     if ah and ah:IsShown() then
         if not frame:IsShown() and not minimizeIcon:IsShown() then
             if isMinimized then ShowMinimized() else ShowMain() end
@@ -1081,11 +1123,14 @@ local function WatcherTick()
         HideAll()
     end
 end
+
 local function StartWatcher()
     if watcherTimer then return end
     watcherTimer = C_Timer.NewTicker(2, WatcherTick)
 end
+
 local function StopWatcher()
+
     if watcherTimer then
         watcherTimer:Cancel()
         watcherTimer = nil
@@ -1096,12 +1141,13 @@ frame:RegisterEvent("AUCTION_HOUSE_SHOW")
 frame:RegisterEvent("AUCTION_HOUSE_CLOSED")
 frame:RegisterEvent("BAG_UPDATE")
 frame:RegisterEvent("PLAYER_LOGIN")
-
 local bagRefreshTimer = nil
+
 local function ScheduleRefreshButtons()
     if bagRefreshTimer then return end
     bagRefreshTimer = C_Timer.NewTimer(0.3, function()
         bagRefreshTimer = nil
+
         if frame:IsShown() or minimizeIcon:IsShown() then
             RefreshAllButtons()
         end
@@ -1109,13 +1155,16 @@ local function ScheduleRefreshButtons()
 end
 
 frame:SetScript("OnEvent", function(self, event)
+
     if event == "AUCTION_HOUSE_SHOW" then
         StartWatcher()
+
         if isMinimized then
             ShowMinimized()
         else
             ShowMain()
         end
+
         RefreshAllButtons()
     elseif event == "AUCTION_HOUSE_CLOSED" then
         StopWatcher()
@@ -1128,5 +1177,4 @@ frame:SetScript("OnEvent", function(self, event)
         RefreshAllButtons()
     end
 end)
-
 end

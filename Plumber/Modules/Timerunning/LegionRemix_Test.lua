@@ -1,15 +1,10 @@
-
 local _, addon = ...
 local RemixAPI = addon.RemixAPI
 if not RemixAPI then return end;
-
 local type = type;
-
 local DataProvider = RemixAPI.DataProvider;
 local CommitUtil = RemixAPI.CommitUtil;
-
 local TraitNodeXEntryDB = {
-
 	[108102] = 133485,
 	[108103] = {133486, 133508},
 	[108104] = {133487, 135715},
@@ -115,9 +110,7 @@ local TraitNodeXEntryDB = {
 	[109273] = 135334,
 	[109274] = 135335,
 };
-
 local TraitNodeEntryDB = {
-
 	[133485] = {138271, 3, 2},
 	[133486] = {138272, 1, 2},
 	[133487] = {138273, 3, 2},
@@ -225,9 +218,7 @@ local TraitNodeEntryDB = {
 	[135335] = {140102, 1, 3},
 	[135715] = {140470, 3, 2},
 };
-
 local NextNodeDB = {
-
 	[109264] = 109272,
 	[109268] = 109264,
 	[109269] = 109268,
@@ -327,7 +318,6 @@ local NextNodeDB = {
 	[109267] = 109274,
 	[108875] = 109267,
 };
-
 local TrackNodes = {
 	{
 		108114,
@@ -425,9 +415,7 @@ local TrackNodes = {
 		109272,
 	},
 };
-
 local ItemXEntry = {
-
 	[246195] = 135715,
 	[246191] = 133493,
 	[246196] = 135326,
@@ -436,7 +424,6 @@ local ItemXEntry = {
 	[246193] = 133490,
 	[246190] = 134248,
 	[245996] = 133485,
-
 	[245998] = 133486,
 	[246197] = 133508,
 	[246202] = 135715,
@@ -445,7 +432,6 @@ local ItemXEntry = {
 	[246201] = 133490,
 	[245997] = 133491,
 	[246199] = 133485,
-
 	[246204] = 133486,
 	[246206] = 133508,
 	[246208] = 133488,
@@ -454,11 +440,8 @@ local ItemXEntry = {
 	[246205] = 133487,
 	[246000] = 133491,
 	[245999] = 134248,
-
 };
-
 local ItemXIcon = {
-
 	[246200] = 1322283,
 	[246204] = 4638528,
 	[246208] = 236415,
@@ -483,7 +466,6 @@ local ItemXIcon = {
 	[245998] = 4638528,
 	[246192] = 136126,
 	[246196] = 5764906,
-
 	[230633] = 4638528,
 	[242397] = 236415,
 };
@@ -496,6 +478,7 @@ function DataProvider:LocalGetNodeInfo(nodeID)
 	local v = TraitNodeXEntryDB[nodeID];
 	local info = {};
 	info.ID = nodeID;
+
 	if type(v) == "number" then
 		info.type = 0;
 		info.entryID = v;
@@ -503,11 +486,13 @@ function DataProvider:LocalGetNodeInfo(nodeID)
 		info.type = 2;
 		info.entryIDs = v;
 	end
+
 	return info
 end
 
 function DataProvider:GetRightNodeInfo(leftNodeID)
 	local nodeID = NextNodeDB[leftNodeID]
+
 	if nodeID then
 		return self:LocalGetNodeInfo(nodeID)
 	end
@@ -526,13 +511,16 @@ function DataProvider:GetArtifactTrackNodeIDs(artifactTrackIndex)
 end
 
 function DataProvider:GetNodeArtifactTrack(nodeID)
+
 	if not self.NodeIDXTrack then
 		self.NodeIDXTrack = {};
+
 		for artifactTrackIndex, nodes in ipairs(TrackNodes) do
 			for _, _nodeID in ipairs(nodes) do
 				self.NodeIDXTrack[_nodeID] = artifactTrackIndex;
 			end
 		end
 	end
+
 	return self.NodeIDXTrack[nodeID]
 end

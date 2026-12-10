@@ -2,7 +2,6 @@ local _, MDT = ...
 local L = MDT.L
 local UI = MDT.UI
 local Theme, Selection, Model = UI.Theme, UI.Selection, MDT.SidebarModel
-
 local TOP_HEIGHT = 24
 local ACTION_COUNT = 4
 local STEPPER_WIDTH = 64
@@ -11,7 +10,6 @@ local VISIBLE_ROUTES = 7
 local ACTION_HEIGHT = 32
 local ACTION_ICON = 20
 local BAR_TONES = { ["text.normal"] = "bar.progress", ok = "bar.ok", warn = "bar.warn" }
-
 local db
 local sidebar
 local lastRoute = {}
@@ -30,16 +28,17 @@ local function authorColor(createdBy)
   if not classFile then return nil end
   local r, g, b = GetClassColor(classFile)
   if not r then return nil end
+
   return { r, g, b }
 end
 
 function MDT:SidebarContext()
-
   db = db or MDT:GetDB()
   local dungeonIdx = db.currentDungeonIdx
   local preset = MDT:GetCurrentPreset()
   local author = MDT:GetCurrentRouteAuthor()
   local totals = MDT.dungeonTotalCount[dungeonIdx]
+
   return {
     enemies = MDT.dungeonEnemies[dungeonIdx] or {},
     totalForces = totals and totals.normal or 0,
@@ -75,6 +74,7 @@ end
 local function previewForces(cumulative)
   if previewResetTimer then previewResetTimer:Cancel() end
   previewResetTimer = nil
+
   if cumulative then
     paintForces(cumulative)
   else
@@ -115,6 +115,7 @@ end
 function MDT:SetSidebarShown(shown)
   if not sidebar then return end
   sidebar.root:SetHidden(not shown)
+
   if not shown then
     UI.Overlay.PopAll("popover", "api")
     MDT:HidePullListCards()
@@ -127,6 +128,7 @@ function MDT:SwitchToPreset(presetIdx)
 end
 
 local function sendPullsIfLive()
+
   if MDT.liveSessionActive and MDT:GetCurrentPreset().uid == MDT.livePresetUID then
     MDT:LiveSession_SendPulls(MDT:GetPulls())
   end
@@ -142,6 +144,7 @@ local function applyLevelChange(level)
 end
 
 local function commitLevelChange()
+
   if MDT.liveSessionActive and MDT:GetCurrentLivePreset() == MDT:GetCurrentPreset() then
     MDT:LiveSession_SendDifficulty()
   end
@@ -161,6 +164,7 @@ local routeActions = {
     MDT:TakePresetOwnership(MDT:GetCurrentPreset())
     MDT:RefreshSidebar()
   end,
+
   import = function() MDT:OpenImportPresetDialog() end,
   export = function() MDT:OpenExportDialog() end,
   share = function() MDT:SendCurrentPresetToGroup() end,
@@ -169,52 +173,63 @@ local routeActions = {
   returnToLive = function() MDT:ReturnToLivePreset() end,
   delete = function() MDT:OpenDeletePresetDialog() end,
 }
-
 local pullActions = {
   moveUp = function(index)
     MDT:MovePullUp(index)
     sendPullsIfLive()
   end,
+
   moveDown = function(index)
     MDT:MovePullDown(index)
     sendPullsIfLive()
   end,
+
   insertBefore = function(index)
     MDT:AddPull(index)
     sendPullsIfLive()
   end,
+
   insertAfter = function(index)
     MDT:AddPull(index + 1)
     sendPullsIfLive()
   end,
+
   mergeUp = function(index)
     MDT:MergePulls({ index, index - 1 }, index - 1)
     sendPullsIfLive()
   end,
+
   mergeDown = function(index)
     MDT:MergePulls({ index, index + 1 }, index + 1)
     sendPullsIfLive()
   end,
+
   merge = function(selection, into)
     local list = {}
+
     for _, index in ipairs(selection) do
       if index ~= into then list[#list + 1] = index end
     end
+
     list[#list + 1] = into
     MDT:MergePulls(list, into)
     sendPullsIfLive()
   end,
+
   clear = function(indices)
     for _, index in ipairs(indices) do MDT:ClearPull(index) end
     sendPullsIfLive()
   end,
+
   resetPreset = function() MDT:OpenClearPresetDialog() end,
   delete = function(indices, anchor)
+
     if #indices == 1 then
       MDT:DeletePull(indices[1])
     else
       MDT:DeletePulls(indices, anchor)
     end
+
     sendPullsIfLive()
   end,
 }
@@ -228,17 +243,21 @@ local function selectPull(index, selection)
 end
 
 local function onSelect(selection, index, mods)
+
   if mods.button == "RightButton" then
     if mods.shift or mods.ctrl then return end
     if Selection.Contains(MDT:GetSelection(), index) then return end
+
     if #MDT:GetSelection() == 1 then
       selectPull(index, { index })
     else
       MDT:GetCurrentPreset().value.selection = selection
       sidebar.list:SetSelection(selection)
     end
+
     return
   end
+
   if mods.ctrl then
     if Selection.Contains(MDT:GetSelection(), index) then
       MDT:GetCurrentPreset().value.selection = selection
@@ -246,17 +265,22 @@ local function onSelect(selection, index, mods)
     else
       selectPull(index, selection)
     end
+
     return
   end
+
   if mods.shift then
     selectPull(index, selection)
+
     return
   end
+
   MDT:EnsureDBTables()
   MDT:GetCurrentPreset().value.selection = { index }
   local changed = MDT:SetMapSublevel(index)
   MDT:SetSelectionToPull(index)
   local shouldAutoPan = db.autoPanToPull ~= false
+
   if changed then
     if shouldAutoPan then MDT.pendingAutoPanToPull = index end
     MDT:UpdateMap()
@@ -266,6 +290,7 @@ local function onSelect(selection, index, mods)
 end
 
 local function onActivate(item, index, mods)
+
   if item.kind == "newPull" and not mods.shift and not mods.ctrl then
     MDT:AddPull()
     sendPullsIfLive()
@@ -275,15 +300,20 @@ end
 local function onContext(item, index, mods)
   if item.kind ~= "pull" or mods.ctrl then return nil end
   local pulls = MDT:GetPulls()
+
   if mods.shift then
     if #pulls > 1 then MDT:DeletePull(index) end
+
     return nil
   end
+
   if #MDT:GetSelection() <= 1 then
     MDT:SetMapSublevel(index)
     MDT:SetSelectionToPull(index)
   end
+
   MDT:OpenPullMenu(sidebar.list, index)
+
   return nil
 end
 
@@ -314,21 +344,23 @@ end
 local function onRouteReorder(keys, slot)
   local items = sidebar.routes.kitProps.items
   local dragGroup
+
   for _, item in ipairs(items) do
     if item.key == keys[1] then dragGroup = item.dragGroup end
   end
+
   local order = {}
+
   for _, item in ipairs(items) do
     if dragGroup ~= nil and item.dragGroup == dragGroup then order[#order + 1] = item.idx end
   end
+
   local newOrder, changed = UI.ListMath.Reorder(order, keys, slot)
   if changed then MDT:ReorderPresets(newOrder) end
 end
 
 local function onHover(item, index, row)
-
   if item.kind ~= "pull" or MDT:IsEnemyDragging() then return end
-
   if not (IsControlKeyDown() and MDT:IsEnemyHoverCardShown()) then MDT:ShowPullCardBesideRow(row, item) end
   row:kitWatchPortraits(true)
   previewForces(item.cumulative)
@@ -338,7 +370,6 @@ end
 local function onHoverEnd(item, index, row)
   if item.kind ~= "pull" then return end
   row:kitWatchPortraits(false)
-
   if IsControlKeyDown() then MDT:HidePullCardBesideRow(row) else MDT:HidePullListCards(row) end
   previewForces(nil)
   MDT:PullClickAreaOnLeave()
@@ -367,6 +398,7 @@ local function groupReason(key)
   return function()
     if MDT:IsInRestrictedEnvironment() then return L["Action blocked: Restricted environment"] end
     local block = sidebar.state.header.actions[key]
+
     return block and L[BLOCK_REASONS[block]] or nil
   end
 end
@@ -388,6 +420,7 @@ local function routeMenuItems(idx)
 
   local function run(action)
     return function()
+
       for index, candidate in ipairs(db.presets[db.currentDungeonIdx]) do
         if candidate == preset then return MDT:RunRouteAction(action, index) end
       end
@@ -396,6 +429,7 @@ local function routeMenuItems(idx)
 
   local canTakeOwnership = idx ~= 1 and not (a.liveActive and idx == a.livePresetIdx)
     and not Model.IsAuthoredBy(preset.createdBy, MDT:GetCurrentRouteAuthor())
+
   return {
     { text = L["Rename"], onSelect = run("rename") },
     { text = L["Duplicate"], onSelect = run("duplicate") },
@@ -421,7 +455,6 @@ function MDT:MakeSidebar(sidePanel)
   root:SetPoint("BOTTOMRIGHT", sidePanel, "BOTTOMRIGHT", -4, 30)
   local built = { root = root }
   root:Batch(function()
-
     local gap = Theme.Space("xs")
     local buttonWidth = math.floor((sidePanel:GetWidth() - 8 - gap * (ACTION_COUNT - 1)) / ACTION_COUNT)
     local top = UI.Row(root, { id = "top", height = TOP_HEIGHT, width = buttonWidth * (ACTION_COUNT - 1) + gap * (ACTION_COUNT - 2), valign = "center" })
@@ -440,6 +473,7 @@ function MDT:MakeSidebar(sidePanel)
       onReorder = onRouteReorder,
       onContext = function(item)
         MDT:CreateContextMenu(sidebar.routes, routeMenuItems(item.idx))
+
         return nil
       end,
     })
@@ -458,6 +492,7 @@ function MDT:MakeSidebar(sidePanel)
       onHover = onHover, onHoverEnd = onHoverEnd,
     })
   end)
+
   sidebar = built
   sidePanel:GetParent():HookScript("OnHide", function() MDT:HidePullListCards() end)
   MDT:RefreshSidebar()

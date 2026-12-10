@@ -4,9 +4,7 @@ local C = rematch.constants
 local settings = rematch.settings
 rematch.targetMenu = {}
 local tm = rematch.targetMenu
-
 rematch.events:Register(rematch.targetMenu,"PLAYER_LOGIN",function(self)
-
     local targetMenu = {
         {title=tm.GetTargetName},
         {text=L["Edit Target"], func=tm.SetTeams},
@@ -16,10 +14,8 @@ rematch.events:Register(rematch.targetMenu,"PLAYER_LOGIN",function(self)
         {text=CANCEL},
     }
     rematch.menus:Register("TargetMenu",targetMenu)
-
     rematch.menus:Register("TargetEditTeamMenu",{{title=L["Teams"]}})
     rematch.menus:Register("TargetLoadTeamMenu",{{title=L["Teams"]}})
-
     rematch.dialog:Register("SetTargetTeams",{
         title=L["Edit Target"],
         accept=SAVE,
@@ -27,6 +23,7 @@ rematch.events:Register(rematch.targetMenu,"PLAYER_LOGIN",function(self)
         width = 290,
         layout={"Text","TeamPicker","Help"},
         refreshFunc = function(self,info,subject,firstRun)
+
             if firstRun then
                 rematch.dialog:SetTitle(rematch.targetInfo:GetNpcName(subject.targetID))
                 self.Text:SetText(format(L["These are the teams saved for %s."],rematch.utils:GetFormattedTargetName(subject.targetID)))
@@ -34,15 +31,16 @@ rematch.events:Register(rematch.targetMenu,"PLAYER_LOGIN",function(self)
                 self.TeamPicker:SetList(subject.listType,subject.list)
             end
         end,
+
         acceptFunc = function(self,info,subject)
             local npcID = rematch.targetInfo:GetNpcID(subject.targetID)
+
             if npcID then
                 rematch.savedTargets:Set(npcID,self.TeamPicker:GetList())
                 rematch.targetsPanel.List:BlingData(subject.targetID)
             end
         end
     })
-
 end)
 
 function rematch.targetMenu:GetTargetName(npcID)
@@ -51,19 +49,23 @@ end
 
 function rematch.targetMenu:SetTeams(targetID)
     local list = {}
+
     if rematch.savedTargets[targetID] then
         for _,npcID in ipairs(rematch.savedTargets[targetID]) do
             tinsert(list,npcID)
         end
     end
+
     rematch.dialog:ShowDialog("SetTargetTeams",{targetID=targetID, listType=C.LIST_TYPE_TEAM, list=list})
 end
 
 function rematch.targetMenu:LoadRandomTeam(targetID)
     local npcID = rematch.targetInfo:GetNpcID(targetID)
+
     if npcID then
         rematch.loadedTargetPanel:SetTarget(npcID,true)
     end
+
     rematch.randomPets:BuildCounterTeam(npcID)
     rematch.loadTeam:LoadTeamID("counter")
 end
@@ -74,10 +76,13 @@ end
 
 function rematch.targetMenu:BuildTeamSubMenu(targetID,menu,func)
     local def = rematch.menus:GetDefinition(menu)
+
     for i=#def,2,-1 do
         tremove(def,i)
     end
+
     local teams = rematch.savedTargets:GetTeams(targetID)
+
     if teams and #teams>0 then
         for _,teamID in ipairs(teams) do
             local name = rematch.utils:GetFormattedTeamName(teamID)
@@ -86,6 +91,7 @@ function rematch.targetMenu:BuildTeamSubMenu(targetID,menu,func)
     else
         tinsert(def,{text=L["No teams :("]})
     end
+
     tinsert(def,{text=CANCEL})
     rematch.menus:Register(menu,def)
 end
@@ -108,16 +114,20 @@ end
 
 function rematch.targetMenu:LoadSavedTeam(targetID)
     local teams,index = rematch.savedTargets:GetTeams(targetID)
+
     if teams and index and teams[index] then
         rematch.loadTeam:LoadTeamID(teams[index])
     end
+
     rematch.menus:Hide()
 end
 
 function rematch.targetMenu:EditSavedTeam(targetID)
     local teams,index = rematch.savedTargets:GetTeams(targetID)
+
     if teams and index and teams[index] then
         rematch.teamMenu:EditTeam(teams[index])
     end
+
     rematch.menus:Hide()
 end

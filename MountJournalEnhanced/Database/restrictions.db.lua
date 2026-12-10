@@ -1,5 +1,4 @@
 local _, ADDON = ...
-
 ADDON.DB.Restrictions = {
 [17] = { ["class"]={"WARLOCK",}, },
 [41] = { ["class"]={"PALADIN",}, },

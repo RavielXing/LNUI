@@ -3,14 +3,12 @@ local L = addon.L;
 local AddTextureToTooltip = addon.API.AddTextureToTooltip;
 local GameTooltipItemManager = addon.GameTooltipManager:GetItemManager();
 local WeeklyRewardsConstant = addon.WeeklyRewardsConstant;
-
 local DataProvider = {};
 do
 	DataProvider.DelvesNemesisSummonItem = 248017;
 
 	function DataProvider:Init()
 		self.Init = nil;
-
 		self.Chests1 = {};
 		self.Chests2 = {};
 
@@ -26,16 +24,20 @@ do
 	function DataProvider:SetWeeklyKeyTooltip(tooltip, isDialogueUI)
 		local IsQuestFlaggedCompleted = C_QuestLog.IsQuestFlaggedCompleted;
 		local n = 0;
+
 		for _, questID in ipairs(WeeklyRewardsConstant.CofferKeyFlags) do
 			if IsQuestFlaggedCompleted(questID) then
 				n = n + 1;
 			end
 		end
+
 		tooltip:AddLine(" ");
+
 		if n >= 4 then
 			tooltip:AddLine(L["Weekly Cap Reached"], 0.5, 0.5, 0.5);
 		else
 			tooltip:AddDoubleLine(L["Restored Coffer Key"], string.format("%d/%d", n, 4), 1, 1, 1, 1, 1, 1);
+
 			if isDialogueUI then
 				tooltip:AddTexture(4622270);
 			else
@@ -47,16 +49,20 @@ do
 	function DataProvider:SetWeeklyShardTooltip(tooltip, isDialogueUI)
 		local IsQuestFlaggedCompleted = C_QuestLog.IsQuestFlaggedCompleted;
 		local n = 0;
+
 		for _, questID in ipairs(WeeklyRewardsConstant.CofferKeyShardFlags) do
 			if IsQuestFlaggedCompleted(questID) then
 				n = n + 1;
 			end
 		end
+
 		tooltip:AddLine(" ");
+
 		if n >= 4 then
 			tooltip:AddLine(L["Weekly Cap Reached"], 0.5, 0.5, 0.5);
 		else
 			tooltip:AddDoubleLine(string.format("%s x50", L["Coffer Key Shard"], 50), string.format("%d/%d", n, 4), 1, 1, 1, 1, 1, 1);
+
 			if isDialogueUI then
 				tooltip:AddTexture(133016);
 			else
@@ -67,35 +73,44 @@ do
 
 	function DataProvider:SetNemesisSummonItem(tooltip)
 		local flagQuest = 86371;
+
 		if C_QuestLog.IsQuestFlaggedCompleted(flagQuest) then
 			local rewardItemID = 233071;
 			local itemName = C_Item.GetItemNameByID(rewardItemID);
+
 			if not itemName then
 				itemName = "item:"..rewardItemID;
 			end
+
 			tooltip:AddLine(" ");
 			tooltip:AddLine(string.format(L["You Have Received Weekly Item Format"], itemName), 0.5, 0.5, 0.5, true);
+
 			return true
 		end
 	end
 end
 
 local function ProcessItemTooltip(tooltip, itemID, itemLink, isDialogueUI)
+
 	if DataProvider.Chests1[itemID] then
 		DataProvider:SetWeeklyKeyTooltip(tooltip, isDialogueUI);
+
 		return true
 	elseif DataProvider.Chests2[itemID] then
 		DataProvider:SetWeeklyShardTooltip(tooltip, isDialogueUI);
+
 		return true
 	elseif itemID == DataProvider.DelvesNemesisSummonItem then
 		return DataProvider:SetNemesisSummonItem(tooltip);
 	end
+
 	return false
 end
 
 local ItemSubModule = {};
 do
 	function ItemSubModule:ProcessData(tooltip, itemID)
+
 		if self.enabled then
 			return ProcessItemTooltip(tooltip, itemID)
 		else
@@ -116,18 +131,19 @@ do
 		return self.enabled == true
 	end
 end
-
 do
 	local function ProcessItemTooltip_DialogueUI(tooltip, itemID, itemLink)
 		return ProcessItemTooltip(tooltip, itemID, itemLink, true)
 	end
 
 	local function EnableModule(state)
+
 		if DataProvider.Init then
 			DataProvider:Init();
 		end
 
 		ItemSubModule:SetEnabled(state);
+
 		if state then
 			GameTooltipItemManager:AddSubModule(ItemSubModule);
 		end
@@ -152,6 +168,5 @@ do
 			"Tooltip",
 		},
 	};
-
 	addon.ControlCenter:AddModule(moduleData);
 end

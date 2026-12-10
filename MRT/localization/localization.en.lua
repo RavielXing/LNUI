@@ -6,7 +6,6 @@ end
 
 local L = ExRT.L
 local PH = ExRT.L
-
 L.message = "Note"
 L.marks = "Marks"
 L.bossmods = "Bossmods"
@@ -40,7 +39,6 @@ L.RaidGroups = "Raid Groups"
 L.Reminder = "Reminder"
 L.Interrupts = "Interrupts"
 L.panelmarks = "Automarking"
-
 L.messagebutsend = "Send"
 L.messagebutclear = "Clear"
 L.messageButCopy = "Move to a clean copy,\nsave and send"
@@ -135,7 +133,6 @@ L.NoteBossAutoLoadPersonal = "Use autoload for personal note"
 L.NoteFontTextAlign = "Text align"
 L.NoteHelp12 = "All text inside this code (\"...\" in current example) will be removed for displaying."
 L.NoteTimersOnlyMyEnableAllNames = "Hide other names in shown line"
-
 L.setminimap1 = "Hide minimap icon"
 L.setauthor = "Author"
 L.setver = "Version"
@@ -147,7 +144,6 @@ L.SetAdditionalTabs = "Additional Tabs"
 L.SetTranslate = "Translator"
 L.SetScaleReset = "* Right click - reset"
 L.SetHideOnESC = "Disable closing on ESC"
-
 L.bossmodstot = "Throne of Thunder"
 PH.bossmodsradenhelp = "Ra-Den. Players are sorted into two columns (groups 2 and 4 are in the left column, 3 and 5 in the right). Players with \"Unstable Vita\" debuff are highlighted in green, players with \"Vita Sensitivity\" - in red, without debuffs - in white."
 L.bossmodsradenonly25 = "Only for 25 ppl raids"
@@ -214,7 +210,6 @@ L.BossmodsArchimondeDisableMarking = "Disable marking"
 L.BossmodsArchimondeDisableText = "Hide names"
 L.BossmodsGorefiendTargeting = "Enable targeting souls on click"
 PH.BossmodsGorefiendWithClicking = "<with an option to allow click to target>"
-
 PH.timerstxt1 = "/rt pull\n/rt pull X\n/rt afk X\n/rt afk 0\n/rt timer S X\n/rt dpt|cFFFFFFFF |r\n\n\n/rt mytimer X"
 PH.timerstxt2 = "- pull timer, 10 seconds\n- pull timer, X seconds\n- afk (break) timer, X minutes\n- cancel afk timer\n- run timer with name \"S\" with duration X seconds\n- dynamic pull timer, X seconds, where X is based on specs in the raid\n\n\n- countdown on combat timer, X seconds"
 L.timerattack = "Pull"
@@ -237,7 +232,6 @@ L.TimerDisableRWmessage = "Disable countdown in chat"
 PH.TimerTimeToKillTime = "Time for analyze, seconds"
 L.TimerEnableBlizz = "Enable timer from default interface (will be shown for all players)"
 L.TimerEnableBlizzTooltip = "This timer will be shown for all players in party/raid, even without addon. But it can be inaccurate."
-
 L.raidchecknofood = "No food"
 L.raidchecknoflask = "No flask"
 L.raidcheckfood = "Check food"
@@ -302,7 +296,6 @@ L.RaidCheckOwnOilItemTip = "Type item ID, this option is personal for every char
 L.RaidCheckOnlyUnlimRune = "Use only unlimited rune"
 L.RaidCheckMinRank = "Minimal rank"
 L.RaidCheckSortByName = "Sort by name"
-
 L.marksbarstart = "Clear"
 L.marksbardel = "Delete"
 L.marksbarrc = "Ready"
@@ -325,7 +318,6 @@ L.MarksBarTimerLeftClick = "Left click"
 L.MarksBarTimerRightClick = "Right click"
 L.MarksBarShowOnHover = "Show only on hover"
 L.MarksBarDisableWOAssist = "Disable without RL or assist"
-
 L.inviterank = "Rank:"
 L.inviteinv = "Invite"
 PH.inviteguildonly = "Invite only guild members"
@@ -351,7 +343,6 @@ PH.InviteListTip = "Each name on a new line"
 L.invitewordssay = "Invite by keywords in /say or /yell"
 PH.invitewordstooltipany = "Keyword |cff00ff00ANYKEYWORD|r will allow to invite anyone, regardless of the content of the message"
 L.InviteMasterlootersEnable = "Autochange loot distribution method"
-
 L.cd2fix = "Lock"
 L.cd2alpha = "Alpha"
 L.cd2scale = "Scale"
@@ -619,12 +610,10 @@ L.cd2ByRoleTip = "Role column always has priority over anything"
 L.cd2OtherSetStyleAnimation3 = "Starts Full for active and empty for cd"
 L.cd2ColSetTopToBot = "Growing by cols"
 L.cd2ColSetTopToBotTip = "If you have more than 1 cols (lines in row) than growing will be form top to bottom before moving to next col"
-
 L.sallspellsEggClear = "Clear"
 L.sallspellsEgg = "Combat log"
 PH.sallspellsEggPlayers = "Record players"
 L.sallspellsEggAutoLoad = "Autoload"
-
 L.sooitemstrash = "Trash"
 L.sooitemssets = "Sets"
 L.RaidLootSelect = "Select"
@@ -640,7 +629,6 @@ L.RaidLootWODCraftInscription = "Inscription"
 L.RaidLootT18HCBoss13trink = "Archimonde (trinkets)"
 L.RaidLootTitleRaid = "Raid / dungeon:"
 L.RaidLootTitleBoss = "Boss:"
-
 L.sencounterUnknown = "unknown"
 L.sencounter5ppl = "5 players"
 L.sencounter5pplHC = "5 players heroic"
@@ -674,7 +662,6 @@ L.EncounterAllTimeTooltip = "Total time of all pulls on the boss"
 PH.EncounterFirstKillTooltip = "First kill. Number of pull when boss has been killed for the first time"
 PH.EncounterFastKillTooltip = "Fastest kill time"
 L.EncounterPullsTooltip = "Total number of pulls on the boss (only fights that last more than 30 seconds)"
-
 L.BossWatcherFilterTaunts = "Taunts"
 L.BossWatcherFilterOnlyBuffs = "Only Buffs"
 L.BossWatcherFilterOnlyDebuffs = "Only Debuffs"
@@ -937,7 +924,6 @@ L.BossWatcherTimelineText = "Timeline"
 L.BossWatcherFrames = "Frames"
 L.BossWatcherDamageTaken = "Damage Taken"
 L.BossWatcherInstaKill = "instantly kills"
-
 L.InspectViewerTalents = "Talents and glyps"
 L.InspectViewerInfo = "Other info"
 L.InspectViewerItems = "Equipment"
@@ -987,7 +973,6 @@ PH.InspectViewerNoExRTAddon = "Player has no MRT"
 L.InspectViewerRefreshAll = "Refresh all"
 L.InspectViewerCheap = "Cheap"
 PH.InspectViewerColorizeLowIlvlCustom = "Mark out low ilvl items (custom)"
-
 L.CoinsSpoilsOfPandariaWinTrigger = "System resetting. Don't turn the power off, or the whole thing will probably explode."
 PH.CoinsEmpty = "Empty yet"
 PH.CoinsHelp = "History of raid's bonus rolls and loots"
@@ -995,7 +980,6 @@ L.CoinsClear = "Clear all data"
 L.CoinsClearPopUp = "All data will be lost. Are you sure?"
 PH.CoinsShowMessage = "Show private message when someone used the bonus roll coin"
 PH.CoinsMessage = "%s used bonus roll"
-
 L.ChatwindowName = "Report - Method Raid Tools"
 L.ChatwindowChatSelf = "Self"
 L.ChatwindowChatSay = "Say"
@@ -1010,7 +994,6 @@ L.ChatwindowChannel = "Channel"
 L.ChatwindowNameEB = "Name (for whisper)"
 L.ChatwindowSend = "Send"
 PH.ChatwindowHelp = ""
-
 PH.ArrowTextLeft = "/rt arrow X Y\n/rt range NAME\n/rt arrowbuff BUFF\n\n/rt arrowplayer NAME\n/rt arrowmark N\n\n/rt arrowthis\n/rt arrowhide\n\n|cFFFFFFFF* Arrow to track players only works only for group or raid members|r"
 PH.ArrowTextRight = "- arrow to coordinate X Y (0-100)\n- show the distance between self and player NAME\n- arrow to the player with the aura BUFF\n*(works with buff name or spell ID)\n- arrow to the player with the name NAME\n- arrow to the player with mark, where N - number of mark\n(1 - {1}, 2 - {2}, 3 - {3}, 4 - {4}, 5 - {5} ,6 - {6}, 7 - {7}, 8 - {8})\n- arrow to current postition of the player\n- hide arrow"
 L.ArrowSetPoint = "Set Position"
@@ -1020,20 +1003,16 @@ L.ArrowScale = "Scale"
 L.ArrowAlpha = "Alpha"
 PH.ArrowTextBottom = "Additional functions:\nGMRT.F.ArrowTextPlayer(\"name\",size) |cffffffff- shows arrow in text with size \"size\" (16 as default) to the player with name \"name\"|r\nGMRT.F.ArrowTextCoord(X,Y,size) |cffffffff- shows arrow in text with size \"size\" (16 as default) directed to the X,Y coordinates|r|n|nExamples:|n"
 L.ArrowFind = "Find arrow"
-
 L.MarksDisable = "Disable"
 L.MarksClear = "Clear"
 PH.MarksTooltip = "Sets on players in list \"permanent\" mark\nAvailable only for targets, who are the players of group or raid"
 PH.MarksMultiplyNames = "Multiply names allowed separated by a space or comma"
-
 PH.LoggingEnable = "Enable recording combat log in zones:"
 PH.LoggingHelp1 = "Log will be saved to 'Logs\\WoWCombatLog.txt' in game's folder. You also can upload it to special analytical sites (ex www.warcraftlogs.com). Don't forget to upload/delete this file after every raid."
 PH.LoggingStart = "MRT: log record started"
 PH.LoggingEnd = "MRT: log record ended"
-
 PH.LootLinkEnable = "Enable linking loot from bosses to the chat"
 PH.LootLinkSlashHelp = "Additional chat command:\n|cffffffff/rt loot|r - link current loot to the chat"
-
 PH.BattleResFix = "Lock"
 L.BattleResAlpha = "Alpha"
 L.BattleResScale = "Scale"
@@ -1041,13 +1020,10 @@ PH.BattleResHelp = "Battle Res icon will be shown in combat in raid."
 L.BattleResHideTime = "Hide time"
 PH.BattleResHideTimeTooltip = "Hide timer on icon if You use addons like omniCC"
 L.BattleResHideCD = "Hide CD Animation"
-
 L.SkadaDamageToCurrentTarget = "Damge to the current target"
-
 L.LegendaryRingEnable = "Send a message to the chat with the name of player who used the |cffff7f00legendary|r ring"
 L.LegendaryRingFrodo = "Frodo"
 L.LegendaryRingType = "Show type of ring (heal / tank / dd)"
-
 L.AttendanceFirstPerRaid = "Save raid roster only at the first pull during a raid"
 L.AttendanceFirstPerRaidKill = "Save raid roster only at the first kill during a raid"
 L.AttendanceEveryPull = "Save raid roster on every pull"
@@ -1070,10 +1046,8 @@ L.AttendanceAltTooltip = "Enter alt names and their owners, each on a new line. 
 L.AttendanceHelpTop = "You can save roster manually via chat command \"|cff00ff00/rt roster|r\""
 L.AttendanceHelpNames = "2 and 3 columns show attendance number in any raid group, 4 and 5 columns show attendance number in first groups (4 for mythic, 6 for other diffs)"
 L.AttendanceSaveCurrent = "Save current roster"
-
 L.WhoPulledlastPull = "Last pull"
 L.WhoPulledChatOption = "Message in chat"
-
 L.WACheckerWANotFound = "Addon WeakAuras not found"
 L.WACheckerMissingAura = "No aura"
 PH.WACheckerExistsAura = "Aura exists"
@@ -1081,7 +1055,6 @@ L.WACheckerPlayerHaveNotWA = "Player without addon"
 PH.WACheckerConfirmOverride = "Auras with the same names will be overwritten"
 L.WACheckerShareTooltip = "Every player in raid with updated MRT addon will able to get this WA"
 L.WACheckerDiff = "Weakaura is different"
-
 L.ProfilesIntro = "You can change the active database profile, so you can have different settings for every character."
 L.ProfilesDefault = "Default"
 L.ProfilesChooseDesc = "You can either create a new profile by entering a name in the editbox, or choose one of the already existing profiles."
@@ -1104,7 +1077,6 @@ L.ProfilesAddedText = "Profile added as "
 L.ProfilesFail1 = "Import unsuccessful"
 L.ProfilesFail2 = "This profile is for another game version"
 L.ProfilesFail3 = "Wrong or unsupported format"
-
 L.VisualNoteTextToAdd = "Text to add:"
 L.VisualNoteSelectMap = "Select Map"
 L.VisualNoteLiveSession = "Live session"
@@ -1116,7 +1088,6 @@ L.VisualNoteDisableUpdate = "Disable updates from players for this note"
 L.VisualNoteDisableUpdateShort = "Disable updates"
 PH.VisualNotePopupButTooltip = "Display a note in a separate window"
 PH.VisualNotePopupButTooltip2 = "Hold SHIFT key to reset window settings"
-
 L.LootHistoryDate = "Date"
 L.LootHistoryDungeonName = "Dungeon name"
 L.LootHistoryBossName = "Boss name"
@@ -1124,7 +1095,6 @@ L.LootHistoryDifficulty = "Difficulty"
 L.LootHistoryPlayer = "Player"
 L.LootHistoryItem = "Loot"
 L.LootHistoryDelOne = "Remove this record?"
-
 L.RaidGroupsCurrentRoster = "Set current roster"
 L.RaidGroupsSetGroups = "Apply groups"
 L.RaidGroupsPlayersInCombat = "This players are still in combat"
@@ -1141,7 +1111,6 @@ L.RaidGroupsSplitRoster = "Split roster"
 L.RaidGroupsSplitGroups = "Groups affected by sort"
 L.RaidGroupsSplitParts = "Number of parts for split"
 L.RaidGroupsSplitRule = "Split rule"
-
 L.panelmarksclear = "Clear"
 L.panelmarkstooltip = "Use macro /rt mark 1, /rt mark 2, /rt mark 3, /rt mark 4 for placing group of marks and /rt mark 5 for clearing all marks"
 L.panelmarksSpellCastSuccess = "Spell cast success"
@@ -1157,7 +1126,6 @@ L.panelmarksTab3 = "Automarking auras"
 L.panelmarksBuffMarkTooltip = "Spell ID for aura"
 L.panelmarksBuffAddMore = "Add more slots"
 L.panelmarksTab3Tooltip = "Players with buffs/debuffs will be marked with next free mark until buff/debuff ends. Marks settings: drag&drop - change position, Right Click - remove mark, button with arrow - reset"
-
 L.InterruptsStopNextAnn = "No \"next\" announce"
 L.InterruptsStopSCS = "No increase for \"cast success\" event (channel fix)"
 L.InterruptsAdditionalOpts = "Additional settings for this spell"
@@ -1203,7 +1171,6 @@ L.InterruptsGetList = "Get List"
 L.InterruptsGetListTooltip = "Text format of current setup for note.\nHold SHIFT for list of only players from raid"
 L.InterruptsFromNote = "From Note"
 L.InterruptsFromNoteTooltip = "Add assignments setup for this spell from note."
-
 L.ReminderDefText = "Normal text"
 L.ReminderBigText = "Big text"
 L.ReminderSmallText = "Small text"
@@ -1697,27 +1664,21 @@ L.ReminderSoundDelay = "Sound delay"
 L.ReminderSoundDelayTip = "Delay in seconds before playing sound after reminder is triggered.\nYou can specify more than one comma separated.\nLeave empty for immediately sound activation."
 L.ReminderRecent = "Recent"
 L.ReminderHistorySync = "Send timeline history to raid after recent boss fight"
-
 L.OtherCovHelper = "Help me with choice"
-
 L.WaringToRemoveExport = "Attention! This module is planned to be removed in future updates. Export data if you need to keep it."
-
 L.Export = "Export"
 PH.ExportInfo = "* For using in Google Docs or Excel"
 L.S_Strata = "Strata"
 PH.OptionsUpdateVerTooltip = "Request information about addons version from raid/party players"
 L.Import = "Import"
 L.ImportHelp = "Paste text below"
-
 L.Enable = "Enable"
-
 L.minimaptooltiplmp = "Left Click - main window"
 L.minimaptooltiprmp = "Right Click - open menu"
 L.minimaptooltipfree = "Shift+Alt+Left Click - free move"
 L.minimapmenu = "Menu MRT"
 L.minimapmenuset = "Settings"
 L.minimapmenuclose = "Close"
-
 L.creatureNames = {
 	Abyssal = "Abyssal",
 	Basilisk = "Basilisk",
@@ -1796,5 +1757,4 @@ L.creatureNames = {
 	[2] = "Cunning",
 	[3] = "Ferocity",
 }
-
 L.TranslateBy = ""

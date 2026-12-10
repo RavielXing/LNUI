@@ -1,6 +1,4 @@
--- vanilla specific states
 local _, Addon = ...
-
 Addon.BarStates:LoadClass{
     DRUID = {
         { 'bear', macro = '[bonusbar:3]', label = 5487 },

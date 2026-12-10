@@ -1,8 +1,6 @@
 local Mapster = LibStub("AceAddon-3.0"):NewAddon("Mapster", "AceEvent-3.0", "AceHook-3.0")
-
 local LibWindow = LibStub("LibWindow-1.1")
 local L = LibStub("AceLocale-3.0"):GetLocale("Mapster")
-
 local defaults = {
 	profile = {
 		hideMapButton = false,
@@ -21,7 +19,6 @@ local defaults = {
 		point = "LEFT",
 	}
 }
-
 local WorldMapFrameStartMoving, WorldMapFrameStopMoving
 local WorldMapUnitPin, WorldMapUnitPinSizes
 local db
@@ -29,26 +26,24 @@ local db
 function Mapster:OnInitialize()
 	self.db = LibStub("AceDB-3.0"):New("MapsterDB", defaults, true)
 	db = self.db.profile
-
 	self.db.RegisterCallback(self, "OnProfileChanged", "Refresh")
 	self.db.RegisterCallback(self, "OnProfileCopied", "Refresh")
 	self.db.RegisterCallback(self, "OnProfileReset", "Refresh")
-
 	self.elementsToHide = {}
-
 	self.UIHider = CreateFrame("Frame")
 	self.UIHider:Hide()
-
 	self:SetupOptions()
 end
 
 local function purgeKey(t, k)
 	t[k] = nil
 	local c = 42
+
 	repeat
 		if t[c] == nil then
 			t[c] = nil
 		end
+
 		c = c + 1
 	until issecurevariable(t, k)
 end
@@ -63,16 +58,12 @@ FaderFrame:SetScript("OnUpdate", FaderOnUpdate)
 
 function Mapster:OnEnable()
 	LibWindow.RegisterConfig(WorldMapFrame, db)
-
 	HideUIPanel(WorldMapFrame)
-
 	purgeKey(UIPanelWindows, "WorldMapFrame")
 	WorldMapFrame:SetAttribute("UIPanelLayout-area", nil)
 	WorldMapFrame:SetAttribute("UIPanelLayout-enabled", false)
-
 	WorldMapFrame:SetAttribute("UIPanelLayout-defined", true)
 	WorldMapFrame:SetAttribute("UIPanelLayout-maximizePoint", "TOP")
-
 	WorldMapFrame:SetMovable(true)
 	WorldMapFrame:RegisterForDrag("LeftButton")
 	WorldMapFrame:SetScript("OnDragStart", WorldMapFrameStartMoving)
@@ -97,9 +88,7 @@ function Mapster:OnEnable()
 	end
 
 	self:SecureHook("ShowUIPanel", "ShowUIPanelHook")
-
 	table.insert(UISpecialFrames, "WorldMapFrame")
-
 	self:SetFadeAlpha()
 	self:SetArrow()
 	self:SetEJScale()
@@ -121,6 +110,7 @@ function Mapster:Refresh()
 		elseif not self:GetModuleEnabled(k) and v:IsEnabled() then
 			self:DisableModule(k)
 		end
+
 		if type(v.Refresh) == "function" then
 			v:Refresh()
 		end
@@ -141,11 +131,13 @@ function Mapster:Refresh()
 		if not self.optionsButton then
 			self:SetupMapButton()
 		end
+
 		self.optionsButton:Show()
 	end
 end
 
 function Mapster:SetFadeAlpha()
+
 	if GetCVarBool("mapFade") then
 		FaderFrame:Show()
 	else
@@ -161,6 +153,7 @@ function Mapster:WorldMapFrameOnUpdate(elapsed)
 end
 
 function WorldMapFrameStartMoving(frame)
+
 	if not WorldMapFrame:IsMaximized() then
 		WorldMapFrame:StartMoving()
 	end
@@ -168,12 +161,14 @@ end
 
 function WorldMapFrameStopMoving(frame)
 	WorldMapFrame:StopMovingOrSizing()
+
 	if not WorldMapFrame:IsMaximized() then
 		LibWindow.SavePosition(WorldMapFrame)
 	end
 end
 
 function Mapster:SetPosition()
+
 	if not WorldMapFrame:IsMaximized() then
 		LibWindow.RestorePosition(WorldMapFrame)
 	end
@@ -184,6 +179,7 @@ function Mapster:WorldMapFrame_OnShow()
 end
 
 function Mapster:SetScale(force)
+
 	if WorldMapFrame:IsMaximized() and WorldMapFrame:GetScale() ~= 1 then
 		WorldMapFrame:SetScale(1)
 	elseif not WorldMapFrame:IsMaximized() and (WorldMapFrame:GetScale() ~= db.scale or force) then
@@ -194,18 +190,22 @@ end
 function Mapster:WorldMapFrame_ScrollContainer_GetCursorPosition()
 	local x,y = GetCursorPosition()
 	local s = WorldMapFrame:GetEffectiveScale()
+
 	return x / s, y / s
 end
 
 function Mapster:WorldMapFrame_SynchronizeDisplayState()
 	self:SetScale()
+
 	if not WorldMapFrame:IsMaximized() then
 		self:SetPosition()
 	end
+
 	self:SetArrow()
 end
 
 function Mapster:HelpPlate_Show(plate, frame)
+
 	if frame == WorldMapFrame then
 		HelpPlate:SetScale(db.scale)
 		HelpPlate.__Mapster = true
@@ -213,6 +213,7 @@ function Mapster:HelpPlate_Show(plate, frame)
 end
 
 function Mapster:HelpPlate_Hide(userToggled)
+
 	if HelpPlate.__Mapster and not userToggled then
 		HelpPlate:SetScale(1.0)
 		HelpPlate.__Mapster = nil
@@ -220,6 +221,7 @@ function Mapster:HelpPlate_Hide(userToggled)
 end
 
 function Mapster:HelpPlate_Button_AnimGroup_Show_OnFinished()
+
 	if HelpPlate.__Mapster then
 		HelpPlate:SetScale(1.0)
 		HelpPlate.__Mapster = nil
@@ -243,12 +245,14 @@ function Mapster:SetPOIScale()
 end
 
 function Mapster:ShowUIPanelHook(frame)
+
 	if frame == WorldMapFrame and InCombatLockdown() and not frame:IsShown() then
 		frame:Show()
 	end
 end
 
 function Mapster:SetArrow()
+
 	if not WorldMapUnitPin or not WorldMapUnitPinSizes then
 		return
 	end
@@ -264,6 +268,7 @@ end
 function Mapster:SetModuleEnabled(module, value)
 	local old = db.modules[module]
 	db.modules[module] = value
+
 	if old ~= value then
 		if value then
 			self:EnableModule(module)

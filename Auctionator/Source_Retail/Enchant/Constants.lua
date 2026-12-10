@@ -2,27 +2,21 @@ local ENCHANT_REAGENTS = {
   SOUL_DUST = "172230",
   SACRED_SHARD = "172231",
   ETERNAL_CRYSTAL = "172232",
-
   GLOOM_DUST = "152875",
   UMBRA_SHARD = "152876",
   VEILED_CRYSTAL = "152877",
-
   ARKANA = "124440",
   LEYLIGHT_SHARD = "124441",
   CHAOS_CRYSTAL = "124442",
-
   DRAENIC_DUST = "109693",
   LUMINOUS_SHARD = "111245",
   SMALL_LUMINOUS_SHARD = "115502",
   TEMPORAL_CRYSTAL = "113588",
   FRACTURED_TEMPORAL_CRYSTAL = "115504",
 }
-
 Auctionator.Enchant.DE_TABLE = {
   [LE_EXPANSION_SHADOWLANDS or LE_EXPANSION_9_0] = {
     [Enum.ItemQuality.Uncommon] = {
-      -- This example has 33.3% drop chance of 1, 33.3% drop chance of 2 and a
-      -- 33.3% drop chance of 3
       [ENCHANT_REAGENTS.SOUL_DUST] = {0.333, 0.333, 0.333}
     },
     [Enum.ItemQuality.Rare]  = {

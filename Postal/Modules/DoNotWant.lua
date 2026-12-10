@@ -2,11 +2,9 @@ local Postal = LibStub("AceAddon-3.0"):GetAddon("Postal")
 local Postal_DoNotWant = Postal:NewModule("DoNotWant", "AceEvent-3.0", "AceHook-3.0")
 local L = LibStub("AceLocale-3.0"):GetLocale("Postal")
 Postal_DoNotWant.description = L["Shows a clickable visual icon as to whether a mail will be returned or deleted on expiry."]
-
 local _G = getfenv(0)
 local selectedID
 local selectedIDmoney
-
 StaticPopupDialogs["POSTAL_DELETE_MAIL"] = {
 	text = DELETE_MAIL_CONFIRMATION,
 	button1 = ACCEPT,
@@ -15,11 +13,11 @@ StaticPopupDialogs["POSTAL_DELETE_MAIL"] = {
 		DeleteInboxItem(selectedID)
 		selectedID = nil
 	end,
+
 	showAlert = 1,
 	timeout = 0,
 	hideOnEscape = 1
 }
-
 StaticPopupDialogs["POSTAL_DELETE_MONEY"] = {
 	text = DELETE_MONEY_CONFIRMATION,
 	button1 = ACCEPT,
@@ -28,9 +26,11 @@ StaticPopupDialogs["POSTAL_DELETE_MONEY"] = {
 		DeleteInboxItem(selectedID)
 		selectedID = nil
 	end,
+
 	OnShow = function(self)
 		MoneyFrame_Update(self.MoneyFrame or self.moneyFrame, selectedIDmoney)
 	end,
+
 	hasMoneyFrame = 1,
 	showAlert = 1,
 	timeout = 0,
@@ -42,16 +42,20 @@ function Postal_DoNotWant.Click(self, button, down)
 	local packageIcon, stationeryIcon, sender, subject, money, CODAmount, daysLeft, itemCount, wasRead, wasReturned, textCreated, canReply = GetInboxHeaderInfo(selectedID)
 	selectedIDmoney = money
 	local firstAttachName
+
 	for i = 1, ATTACHMENTS_MAX_RECEIVE do
 		firstAttachName = GetInboxItem(selectedID, i)
 		if firstAttachName then break end
 	end
+
 	if InboxItemCanDelete(selectedID) then
 		if firstAttachName then
 			StaticPopup_Show("POSTAL_DELETE_MAIL", firstAttachName)
+
 			return
 		elseif money and money > 0 then
 			StaticPopup_Show("POSTAL_DELETE_MONEY")
+
 			return
 		else
 			DeleteInboxItem(selectedID)
@@ -60,12 +64,15 @@ function Postal_DoNotWant.Click(self, button, down)
 		ReturnInboxItem(selectedID)
 		StaticPopup_Hide("COD_CONFIRMATION")
 	end
+
 	selectedID = nil
 end
 
 function Postal_DoNotWant:OnEnable()
+
 	for i = 1, 7 do
 		local b = _G["MailItem"..i.."ExpireTime"]
+
 		if not b.returnicon then
 			b.returnicon = CreateFrame("BUTTON", nil, b)
 			b.returnicon:SetPoint("TOPRIGHT", b, "BOTTOMRIGHT", -5, -1)
@@ -79,6 +86,7 @@ function Postal_DoNotWant:OnEnable()
 			b.returnicon:SetScript("OnEnter", b:GetScript("OnEnter"))
 			b.returnicon:SetScript("OnLeave", b:GetScript("OnLeave"))
 		end
+
 		b.returnicon:Show()
 	end
 
@@ -90,16 +98,20 @@ function Postal_DoNotWant:OnEnable()
 end
 
 function Postal_DoNotWant:OnDisable()
+
 	for i = 1, 7 do
 		_G["MailItem"..i.."ExpireTime"].returnicon:Hide()
 	end
+
 	self:UnregisterEvent("MAIL_INBOX_UPDATE")
 end
 
 function Postal_DoNotWant:InboxFrame_Update()
+
 	for i = 1, 7 do
 		local index = i + (InboxFrame.pageNum-1)*7
 		local b = _G["MailItem"..i.."ExpireTime"].returnicon
+
 		if index > GetInboxNumItems() then
 			b:Hide()
 		else

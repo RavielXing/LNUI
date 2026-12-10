@@ -1,96 +1,53 @@
-
-
-
-
 local MAJOR,MINOR = "AceLocale-3.0", 6
-
 local AceLocale, oldminor = LibStub:NewLibrary(MAJOR, MINOR)
-
-if not AceLocale then return end 
-
-
+if not AceLocale then return end
 local assert, tostring, error = assert, tostring, error
 local getmetatable, setmetatable, rawset, rawget = getmetatable, setmetatable, rawset, rawget
-
 local gameLocale = GetLocale()
+
 if gameLocale == "enGB" then
 	gameLocale = "enUS"
 end
 
-AceLocale.apps = AceLocale.apps or {}          
-AceLocale.appnames = AceLocale.appnames or {}  
-
-
+AceLocale.apps = AceLocale.apps or {}
+AceLocale.appnames = AceLocale.appnames or {}
 local readmeta = {
-	__index = function(self, key) 
-		rawset(self, key, key)      
+	__index = function(self, key)
+		rawset(self, key, key)
 		geterrorhandler()(MAJOR..": "..tostring(AceLocale.appnames[self])..": Missing entry for '"..tostring(key).."'")
+
 		return key
 	end
 }
-
-
 local readmetasilent = {
-	__index = function(self, key) 
-		rawset(self, key, key)      
+	__index = function(self, key)
+		rawset(self, key, key)
+
 		return key
 	end
 }
-
-
-
 local registering
-
-
 local assertfalse = function() assert(false) end
-
-
 local writeproxy = setmetatable({}, {
 	__newindex = function(self, key, value)
-		rawset(registering, key, value == true and key or value) 
+		rawset(registering, key, value == true and key or value)
 	end,
+
 	__index = assertfalse
 })
-
-
-
-
-
-
-
-
 local writedefaultproxy = setmetatable({}, {
 	__newindex = function(self, key, value)
+
 		if not rawget(registering, key) then
 			rawset(registering, key, value == true and key or value)
 		end
 	end,
+
 	__index = assertfalse
 })
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 function AceLocale:NewLocale(application, locale, isDefault, silent)
-
-	
 	local activeGameLocale = GAME_LOCALE or gameLocale
-
 	local app = AceLocale.apps[application]
 
 	if silent and app and getmetatable(app) ~= readmetasilent then
@@ -103,15 +60,16 @@ function AceLocale:NewLocale(application, locale, isDefault, silent)
 		else
 			app = setmetatable({}, silent and readmetasilent or readmeta)
 		end
+
 		AceLocale.apps[application] = app
 		AceLocale.appnames[app] = application
 	end
 
 	if locale ~= activeGameLocale and not isDefault then
-		return 
+		return
 	end
 
-	registering = app 
+	registering = app
 
 	if isDefault then
 		return writedefaultproxy
@@ -120,14 +78,11 @@ function AceLocale:NewLocale(application, locale, isDefault, silent)
 	return writeproxy
 end
 
-
-
-
-
-
 function AceLocale:GetLocale(application, silent)
+
 	if not silent and not AceLocale.apps[application] then
 		error("Usage: GetLocale(application[, silent]): 'application' - No locales registered for '"..tostring(application).."'", 2)
 	end
+
 	return AceLocale.apps[application]
 end

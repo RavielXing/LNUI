@@ -3,9 +3,7 @@
 --   Tab：输入框按Tab键在同一页里轮着跳，Shift+Tab倒着跳，藏着的、灰掉的跳过。
 --   Refresh：把Update推迟到下一帧再跑，一帧里连着要求刷新多次只刷一次。
 local UI = LibStub('FoehnUI-1.0')
-
 local IsShiftKeyDown = IsShiftKeyDown
-
 local Owner = UI:NewMixin('Owner')
 
 function Owner:SetOwner(owner)
@@ -28,20 +26,25 @@ end
 local function Neighbour(boxes, start, step)
     local count = #boxes
     local at = start
+
     for _ = 1, count do
         at = (at - 1 + step) % count + 1
+
         if Usable(boxes[at]) then
             return boxes[at]
         end
     end
+
     return boxes[start]
 end
 
 local function OnTabPressed(box)
     local page = pageOf[box]
+
     if not page then
         return
     end
+
     local step = IsShiftKeyDown() and -1 or 1
     Neighbour(boxesOf[page], box:GetID(), step):SetFocus()
 end
@@ -50,10 +53,12 @@ local Tab = UI:NewMixin('Tab')
 
 function Tab:RegisterInputBox(box)
     local boxes = boxesOf[self]
+
     if not boxes then
         boxes = {}
         boxesOf[self] = boxes
     end
+
     boxes[#boxes + 1] = box
     pageOf[box] = self
     box:SetID(#boxes)
@@ -62,6 +67,7 @@ end
 
 function Tab:ClearInputBoxFocus()
     local boxes = boxesOf[self]
+
     if boxes then
         for i = 1, #boxes do
             boxes[i]:ClearFocus()
@@ -78,6 +84,7 @@ end
 
 -- 没有Update的页面调了也不出事，什么都不做。
 function Refresh:Refresh()
+
     if type(self.Update) == 'function' then
         self:SetScript('OnUpdate', RunPendingUpdate)
     end

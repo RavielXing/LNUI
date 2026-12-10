@@ -1,9 +1,7 @@
 local _, addon = ...
 local L = addon.L;
 local API = addon.API;
-
 local GetMouseFocus = API.GetMouseFocus;
-
 do
 	local EditModeSelectionMixin = {};
 
@@ -16,7 +14,6 @@ do
 	end
 
 	function EditModeSelectionMixin:ShowHighlighted()
-
 		if not self.parent:IsShown() then return end;
 		self.isSelected = false;
 		self.Background:SetTexture("Interface/AddOns/Plumber/Art/Frame/EditModeHighlighted");
@@ -25,7 +22,6 @@ do
 	end
 
 	function EditModeSelectionMixin:ShowSelected()
-
 		if not self.parent:IsShown() then return end;
 		self.isSelected = true;
 		self.Background:SetTexture("Interface/AddOns/Plumber/Art/Frame/EditModeSelected");
@@ -49,6 +45,7 @@ do
 	end
 
 	function EditModeSelectionMixin:OnEnter()
+
 		if (not self.isSelected) and self.uiName then
 			GameTooltip:SetOwner(self, "ANCHOR_CURSOR");
 			GameTooltip:SetText(L["Addon Name Colon"]..self.uiName, 1, 0.82, 0, 1, true);
@@ -62,6 +59,7 @@ do
 
 	local function IsMouseOverOptionToggle()
 		local obj = GetMouseFocus();
+
 		if obj and obj.isPlumberSettingsPanelToggle then
 			return true
 		else
@@ -70,9 +68,11 @@ do
 	end
 
 	function EditModeSelectionMixin:OnEvent(event, ...)
+
 		if event == "GLOBAL_MOUSE_DOWN" then
 			if self:IsShown() and not(self.parent:IsFocused() or IsMouseOverOptionToggle()) then
 				self:ShowHighlighted();
+
 				if self.parent.ShowOptions then
 					self.parent:ShowOptions(false);
 				end
@@ -86,6 +86,7 @@ do
 
 	function EditModeSelectionMixin:OnMouseDown(button)
 		self:ShowSelected();
+
 		if self.parent.ShowOptions then
 			self.parent:ShowOptions(true);
 		end
@@ -104,7 +105,6 @@ do
 	local function CreateEditModeSelection(parent, uiName, hideLabel)
 		local f = CreateFrame("Frame", nil, parent);
 		f:Hide();
-
 		local offsetH = parent.selectionOffsetH;
 		local offsetTop = parent.selectionOffsetTop;
 		local offsetBottom = parent.selectionOffsetBottom;
@@ -123,22 +123,18 @@ do
 		f:EnableMouse(true);
 		f:RegisterForDrag("LeftButton");
 		f:SetIgnoreParentAlpha(true);
-
 		f.Label = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightMedium");
 		f.Label:SetText(uiName);
 		f.Label:SetJustifyH("CENTER");
 		f.Label:SetPoint("CENTER", f, "CENTER", 0, 0);
 		f.Label:Hide();
-
 		f.Background = f:CreateTexture(nil, "BACKGROUND");
 		f.Background:SetTexture("Interface/AddOns/Plumber/Art/Frame/EditModeHighlighted");
 		f.Background:SetTextureSliceMargins(16, 16, 16, 16);
 		f.Background:SetTextureSliceMode(0);
 		f.Background:SetPoint("TOPLEFT", f, "TOPLEFT", 0, 0);
 		f.Background:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", 0, 0);
-
 		Mixin(f, EditModeSelectionMixin);
-
 		f:SetScript("OnShow", f.OnShow);
 		f:SetScript("OnHide", f.OnHide);
 		f:SetScript("OnEnter", f.OnEnter);
@@ -147,7 +143,6 @@ do
 		f:SetScript("OnMouseDown", f.OnMouseDown);
 		f:SetScript("OnDragStart", f.OnDragStart);
 		f:SetScript("OnDragStop", f.OnDragStop);
-
 		parent.Selection = f;
 		f.parent = parent;
 		f.uiName = uiName;
@@ -155,21 +150,18 @@ do
 
 		return f
 	end
+
 	addon.CreateEditModeSelection = CreateEditModeSelection;
 end
-
 do
 	local EditModeSettingsDialog;
-
 	local Def = {
 		DialogWidth = 432,
 		PaddingH = 24,
 		PaddingTop = 48,
 		PaddingBottom = 20,
 	};
-
 	Def.CheckboxLabelMaxWidth = Def.DialogWidth - 2*Def.PaddingH - 20;
-
 	local EditModeSettingsDialogMixin = {};
 
 	function EditModeSettingsDialogMixin:Exit()
@@ -177,26 +169,30 @@ do
 		self:ClearAllPoints();
 		self.requireResetPosition = true;
 		self.moduleDBKey = nil;
+
 		if self.parent then
 			if self.parent.Selection then
 				self.parent.Selection:ShowHighlighted();
 			end
+
 			if self.parent.ExitEditMode and not API.IsInEditMode() then
 				self.parent:ExitEditMode();
 			end
+
 			self.parent = nil;
 		end
 	end
 
 	function EditModeSettingsDialogMixin:ReleaseAllWidgets()
+
 		for _, widget in ipairs(self.activeWidgets) do
 			if widget.isCustomWidget then
 				widget:Hide();
 				widget:ClearAllPoints();
 			end
 		end
-		self.activeWidgets = {};
 
+		self.activeWidgets = {};
 		self.frameContainerPool:ReleaseAll();
 		self.checkboxPool:ReleaseAll();
 		self.sliderPool:ReleaseAll();
@@ -239,6 +235,7 @@ do
 
 				height = height + preOffset;
 				widget:ClearAllPoints();
+
 				if widget.align and widget.align ~= "left" then
 					if widget.align == "center" then
 						if widget.effectiveWidth then
@@ -252,8 +249,10 @@ do
 				else
 					widget:SetPoint("TOPLEFT", self, "TOPLEFT", leftPadding + (widget.isSubOption and subOptionOffset or 0), -height);
 				end
+
 				widgetHeight = API.Round(widget:GetHeight());
 				height = height + widgetHeight + OPTION_GAP_Y + postOffset;
+
 				if widget.matchParentWidth then
 					widget:SetWidth(contentWidth);
 				end
@@ -290,12 +289,10 @@ do
 
 	function EditModeSettingsDialogMixin:CreateCheckbox(widgetData)
 		local checkbox = self:AcquireWidgetByType("Checkbox");
-
 		checkbox.Label:SetWidth(Def.CheckboxLabelMaxWidth);
 		checkbox.Label:SetFontObject("GameFontHighlightMedium");
 		checkbox.Label:SetTextColor(1, 1, 1);
 		checkbox.useWhiteLabel = true;
-
 		checkbox:SetData(widgetData);
 
 		return checkbox;
@@ -303,7 +300,6 @@ do
 
 	function EditModeSettingsDialogMixin:CreateSlider(widgetData)
 		local slider = self:AcquireWidgetByType("Slider");
-
 		slider:SetLabel(widgetData.label);
 		slider:SetMinMaxValues(widgetData.minValue, widgetData.maxValue);
 
@@ -325,7 +321,6 @@ do
 		slider:SetOnValueChangedFunc(widgetData.onValueChangedFunc);
 		slider:SetOnMouseDownFunc(widgetData.onMouseDownFunc);
 		slider:SetOnMouseUpFunc(widgetData.onMouseUpFunc);
-
 		slider.tooltip = widgetData.tooltip;
 		slider.onEnterFunc = widgetData.onEnterFunc;
 		slider.onLeaveFunc = widgetData.onLeaveFunc;
@@ -342,12 +337,15 @@ do
 		local button = self:AcquireWidgetByType("UIPanelButton");
 		button:SetButtonText(widgetData.label);
 		button:SetScript("OnClick", widgetData.onClickFunc);
+
 		if (not widgetData.stateCheckFunc) or (widgetData.stateCheckFunc()) then
 			button:Enable();
 		else
 			button:Disable();
 		end
+
 		button.matchParentWidth = true;
+
 		return button
 	end
 
@@ -359,6 +357,7 @@ do
 		texture:SetHeight(4);
 		texture.matchParentWidth = true;
 		API.DisableSharpening(texture);
+
 		return texture
 	end
 
@@ -369,6 +368,7 @@ do
 		fontString:SetSpacing(2);
 		fontString.matchParentWidth = true;
 		fontString:SetText(widgetData.label);
+
 		return fontString
 	end
 
@@ -378,6 +378,7 @@ do
 		button.tooltip = widgetData.tooltip;
 		button:SetKeyText(addon.GetDBValue(widgetData.dbKey));
 		button:SetLabel(widgetData.label);
+
 		return button
 	end
 
@@ -389,24 +390,21 @@ do
 		f:SetShortened(false);
 		f:SetLabel(widgetData.label);
 		f:SetMenuData(widgetData.menuData);
+
 		return f
 	end
 
 	function EditModeSettingsDialogMixin:CreateCheckboxDropdown(widgetData)
 		local f = self.frameContainerPool:Acquire();
 		f.matchParentWidth = true;
-
 		local checkbox = self:CreateCheckbox(widgetData);
 		local dropdown = self:CreateDropdownFrame(widgetData);
 		dropdown:SetShortened(true);
-
 		checkbox:SetPoint("TOPLEFT", f, "TOPLEFT", 0, 0);
 		checkbox.Label:SetWidth(216);
 		dropdown:SetPoint("RIGHT", f, "RIGHT", 0, 0);
-
 		local height = math.max(checkbox:GetWidgetHeight(), dropdown:GetHeight());
 		f:SetSize(24, height);
-
 		f.SetEnabled = function(_, enabled)
 			checkbox:SetEnabled(enabled);
 			dropdown:UpdateEnabledState();
@@ -420,6 +418,7 @@ do
 
 		if widget.widgetType == "Dropdown" then
 			widget:UpdateEnabledState();
+
 			return
 		end
 
@@ -444,12 +443,11 @@ do
 		if schematic.widgets then
 			for order, widgetData in ipairs(schematic.widgets) do
 				local widget;
-				if (not widgetData.validityCheckFunc) or (widgetData.validityCheckFunc()) then
 
+				if (not widgetData.validityCheckFunc) or (widgetData.validityCheckFunc()) then
 					if widgetData.type == "Checkbox" then
 						widget = self:CreateCheckbox(widgetData);
 					elseif widgetData.type == "RadioGroup" then
-
 					elseif widgetData.type == "Slider" then
 						widget = self:CreateSlider(widgetData);
 					elseif widgetData.type == "UIPanelButton" then
@@ -466,6 +464,7 @@ do
 						widget = self:CreateCheckboxDropdown(widgetData);
 					elseif widgetData.type == "Custom" then
 						widget = widgetData.onAcquire();
+
 						if widget then
 							widget:SetParent(self);
 							widget:ClearAllPoints();
@@ -482,10 +481,13 @@ do
 						widget.shouldEnableOption = widgetData.stateCheckFunc;
 						widget.widgetType = widgetData.type;
 						widget.isSubOption = widgetData.isSubOption;
+
 						if widget.SetMotionScriptsWhileDisabled then
 							widget:SetMotionScriptsWhileDisabled(true);
 						end
+
 						self:UpdateWidgetEnabledState(widget);
+
 						if widgetData.newFeature then
 							local label = self.newFeatureLabelPool:Acquire();
 							local width = widget.Label:GetWrappedWidth();
@@ -496,10 +498,12 @@ do
 				end
 			end
 		end
+
 		self:Layout();
 	end
 
 	function EditModeSettingsDialogMixin:FindWidget(widgetKey)
+
 		if self.activeWidgets then
 			for _, widget in pairs(self.activeWidgets) do
 				if widget.widgetKey == widgetKey then
@@ -519,7 +523,6 @@ do
 	end
 
 	function EditModeSettingsDialogMixin:ConvertAnchor()
-
 		local left = self:GetLeft();
 		local top = self:GetTop();
 		self:ClearAllPoints();
@@ -539,20 +542,22 @@ do
 	end
 
 	function EditModeSettingsDialogMixin:HideOption(parent)
+
 		if (not parent) or self:IsOwner(parent) then
 			self:Hide();
 		end
 	end
 
 	function EditModeSettingsDialogMixin:CloseUI()
+
 		if self:IsShown() then
 			self:Exit();
+
 			return true
 		end
 	end
 
 	function EditModeSettingsDialogMixin:OnShow()
-
 	end
 
 	function EditModeSettingsDialogMixin:OnHide()
@@ -560,6 +565,7 @@ do
 	end
 
 	local function SetupSettingsDialog(parent, schematic, forceUpdate)
+
 		if not EditModeSettingsDialog then
 			local f = CreateFrame("Frame", nil, UIParent);
 			EditModeSettingsDialog = f;
@@ -573,23 +579,20 @@ do
 			f:SetFrameStrata("DIALOG");
 			f:SetFrameLevel(200);
 			f:EnableMouse(true);
-
 			f.activeWidgets = {};
 			f.requireResetPosition = true;
-
 			Mixin(f, EditModeSettingsDialogMixin);
 			addon.AddModuleOptionExitMethod(f, f.CloseUI);
-
 			f.Border = CreateFrame("Frame", nil, f, "DialogBorderTranslucentTemplate");
 			f.CloseButton = CreateFrame("Button", nil, f, "UIPanelCloseButtonNoScripts");
 			f.CloseButton:SetPoint("TOPRIGHT", f, "TOPRIGHT", 0, 0);
 			f.CloseButton:SetScript("OnClick", function()
 				f:Exit();
 			end);
+
 			f.Title = f:CreateFontString(nil, "ARTWORK", "GameFontHighlightLarge");
 			f.Title:SetPoint("TOP", f, "TOP", 0, -20);
 			f.Title:SetText("Title");
-
 			f:SetScript("OnDragStart", f.OnDragStart);
 			f:SetScript("OnDragStop", f.OnDragStop);
 			f:SetScript("OnShow", f.OnShow);
@@ -598,48 +601,56 @@ do
 			local function CreateFrameContainer()
 				return CreateFrame("Frame", nil, f);
 			end
+
 			f.frameContainerPool = API.CreateObjectPool(CreateFrameContainer);
 
 			local function CreateCheckbox()
 				return addon.CreateCheckbox(f);
 			end
+
 			f.checkboxPool = API.CreateObjectPool(CreateCheckbox);
 
 			local function CreateSlider()
 				return addon.CreateSlider(f);
 			end
+
 			f.sliderPool = API.CreateObjectPool(CreateSlider);
 
 			local function CreateUIPanelButton()
 				return addon.CreateUIPanelButton(f);
 			end
+
 			f.uiPanelButtonPool = API.CreateObjectPool(CreateUIPanelButton);
 
 			local function CreateTexture()
 				return f:CreateTexture(nil, "OVERLAY");
 			end
+
 			f.texturePool = API.CreateObjectPool(CreateTexture);
 
 			local function CreateFontString()
 				return f:CreateFontString(nil, "OVERLAY", "GameFontHighlight");
 			end
+
 			f.fontStringPool = API.CreateObjectPool(CreateFontString);
 
 			local function CreateKeybindButton()
 				return addon.CreateKeybindButton(f);
 			end
+
 			f.keybindButtonPool = API.CreateObjectPool(CreateKeybindButton);
 
 			local function CreateDropdownFrame()
 				return addon.CreateDropdownFrame(f);
 			end
+
 			f.dropdownFramePool = API.CreateObjectPool(CreateDropdownFrame);
 
 			local function CreateNewFeatureLabel()
 				return CreateFrame("Frame", nil, f, "NewFeatureLabelNoAnimateTemplate");
 			end
-			f.newFeatureLabelPool = API.CreateObjectPool(CreateNewFeatureLabel);
 
+			f.newFeatureLabelPool = API.CreateObjectPool(CreateNewFeatureLabel);
 			addon.AllowFrameClosingByEsc(f);
 		end
 
@@ -661,24 +672,30 @@ do
 
 		return EditModeSettingsDialog
 	end
+
 	addon.SetupSettingsDialog = SetupSettingsDialog;
 
 	local function ToggleSettingsDialog(parent, schematic, forceUpdate)
+
 		if EditModeSettingsDialog and EditModeSettingsDialog:IsShown() and EditModeSettingsDialog:IsOwner(parent) then
 			EditModeSettingsDialog:Exit();
 		else
 			local f = SetupSettingsDialog(parent, schematic, forceUpdate);
+
 			if f then
 				f:Show();
 				f:ClearAllPoints();
 				f:SetPoint("LEFT", UIParent, "CENTER", 256, 0);
+
 				return f
 			end
 		end
 	end
+
 	addon.ToggleSettingsDialog = ToggleSettingsDialog;
 
 	local function UpdateSettingsDialog()
+
 		if EditModeSettingsDialog and EditModeSettingsDialog.activeWidgets then
 			for _, widget in ipairs(EditModeSettingsDialog.activeWidgets) do
 				EditModeSettingsDialog:UpdateWidgetEnabledState(widget);
@@ -689,30 +706,36 @@ do
 			end
 		end
 	end
+
 	addon.UpdateSettingsDialog = UpdateSettingsDialog;
 
 	local function CloseSettingsDialogByModuleDBKey(moduleDBKey)
+
 		if EditModeSettingsDialog and EditModeSettingsDialog.moduleDBKey == moduleDBKey then
 			EditModeSettingsDialog:Hide();
+
 			return true
 		end
 	end
+
 	addon.CloseSettingsDialogByModuleDBKey = CloseSettingsDialogByModuleDBKey;
 end
-
 do
 	local NodeButtonMixin = {};
 
 	function NodeButtonMixin:OnClick()
+
 		if self.owner then
 			self.owner:SelectNode(self);
 		end
+
 		if self.onClickFunc then
 			self.onClickFunc(self);
 		end
 	end
 
 	function NodeButtonMixin:OnEnter()
+
 		if self.tooltip then
 			GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
 			GameTooltip:SetText(self.tooltip, 1, 1, 1, 1, true);
@@ -725,26 +748,22 @@ do
 	end
 
 	function NodeButtonMixin:SetSelected(selected)
-
 	end
 
 	local function CreateNode(parent)
 		local node = CreateFrame("Button", nil, parent);
 		local nodeTexture = "Interface/AddOns/Plumber/Art/ControlCenter/EditModeControlPoint.png";
 		node:SetSize(20, 20);
-
 		node.Texture = node:CreateTexture(nil, "ARTWORK");
 		node.Texture:SetSize(12, 12);
 		node.Texture:SetPoint("CENTER", node, "CENTER", 0, 0);
 		node.Texture:SetTexture(nodeTexture, nil, nil, "TRILINEAR");
 		node.Texture:SetTexCoord(0, 0.25, 0, 0.25);
-
 		node.Highlight = node:CreateTexture(nil, "HIGHLIGHT");
 		node.Highlight:SetSize(32, 32);
 		node.Highlight:SetPoint("CENTER", node, "CENTER", 0, 0);
 		node.Highlight:SetTexture(nodeTexture, nil, nil, "TRILINEAR");
 		node.Highlight:SetTexCoord(0.5, 1, 0, 0.5);
-
 		Mixin(node, NodeButtonMixin);
 		node:SetScript("OnClick", node.OnClick);
 		node:SetScript("OnEnter", node.OnEnter);
@@ -752,9 +771,11 @@ do
 
 		return node
 	end
+
 	addon.CreateEditModeControlNode = CreateNode;
 
 	local function NodePool_SelectNode(self, node)
+
 		for _, _node in ipairs(self.activeWidgets) do
 			_node:SetSelected(_node == node);
 		end
@@ -766,6 +787,7 @@ do
 		local function Create()
 			local node = CreateNode(parent);
 			node.owner = pool;
+
 			return node
 		end
 
@@ -774,5 +796,6 @@ do
 
 		return pool
 	end
+
 	addon.CreateEditModeNodePool = CreateEditModeNodePool;
 end

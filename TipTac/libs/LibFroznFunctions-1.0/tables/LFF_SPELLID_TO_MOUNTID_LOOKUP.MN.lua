@@ -1,6 +1,5 @@
 local TABLE_NAME = "LFF_SPELLID_TO_MOUNTID_LOOKUP";
 local TABLE_MINOR = 6;
-
 local LibFroznFunctions = LibStub:GetLibrary("LibFroznFunctions-1.0");
 
 if ((LibFroznFunctions:GetTableVersion(TABLE_NAME) or 0) >= TABLE_MINOR) then
@@ -8,7 +7,6 @@ if ((LibFroznFunctions:GetTableVersion(TABLE_NAME) or 0) >= TABLE_MINOR) then
 end
 
 LFF_SPELLID_TO_MOUNTID_LOOKUP = {};
-
 LibFroznFunctions:ChainTables(LFF_SPELLID_TO_MOUNTID_LOOKUP, {
 	[458]=284,
 	[459]=4268,

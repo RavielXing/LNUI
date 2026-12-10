@@ -1,5 +1,4 @@
 local AF = select(2, ...)
-
 local AF_FrameMixin = {}
 
 function AF.CreateFrame(parent, name, width, height, template)
@@ -8,6 +7,7 @@ function AF.CreateFrame(parent, name, width, height, template)
     Mixin(f, AF_FrameMixin)
     Mixin(f, AF_BaseWidgetMixin)
     AF.AddToPixelUpdater_OnShow(f)
+
     return f
 end
 
@@ -16,6 +16,7 @@ local AF_HeaderedFrameMixin = {}
 function AF_HeaderedFrameMixin:SetTitleJustify(justify)
     self.header.text:SetJustifyH(justify)
     AF.ClearPoints(self.header.text)
+
     if justify == "LEFT" then
         AF.SetPoint(self.header.text, "LEFT", 5, 0)
         AF.SetPoint(self.header.text, "RIGHT", self.header.closeBtn, "LEFT", -5, 0)
@@ -48,13 +49,16 @@ end
 
 function AF_HeaderedFrameMixin:SetMovable(movable)
     self:_SetMovable(movable)
+
     if movable then
         self.header:SetScript("OnDragStart", function()
             self:StartMoving()
+
             if self.notUserPlaced then
                 self:SetUserPlaced(false)
             end
         end)
+
         self.header:SetScript("OnDragStop", function()
             self:StopMovingOrSizing()
         end)
@@ -80,9 +84,7 @@ end
 function AF.CreateHeaderedFrame(parent, name, title, width, height, frameStrata, frameLevel, notUserPlaced)
     local f = CreateFrame("Frame", name, parent, "BackdropTemplate")
     f:Hide()
-
     f.notUserPlaced = notUserPlaced
-
     f:EnableMouse(true)
     f:SetFrameStrata(frameStrata or "HIGH")
     f:SetFrameLevel(frameLevel or 1)
@@ -92,44 +94,34 @@ function AF.CreateHeaderedFrame(parent, name, title, width, height, frameStrata,
     AF.SetSize(f, width, height)
     f:SetPoint("CENTER")
     AF.ApplyDefaultBackdropWithColors(f)
-
     local header = CreateFrame("Frame", nil, f, "BackdropTemplate")
     f.header = header
     header:EnableMouse(true)
     header:SetClampedToScreen(true)
     header:RegisterForDrag("LeftButton")
-
     AF.ShowNormalGlow(f, "shadow", 2)
     AF.ClearPoints(f.normalGlow)
     AF.SetPoint(f.normalGlow, "TOPLEFT", header, -2, 2)
     AF.SetPoint(f.normalGlow, "BOTTOMRIGHT", f, 2, -2)
-
     AF.SetPoint(header, "BOTTOMLEFT", f, "TOPLEFT", 0, -1)
     AF.SetPoint(header, "BOTTOMRIGHT", f, "TOPRIGHT", 0, -1)
     AF.SetHeight(header, 20)
     AF.ApplyDefaultBackdropWithColors(header, "header")
-
     header.text = AF.CreateFontString(header, title, AF.GetAddonAccentColorName(), "AF_FONT_TITLE")
     header.text:SetWordWrap(false)
-
     header.closeBtn = AF.CreateCloseButton(header, f, 20, 20)
     header.closeBtn:SetPoint("TOPRIGHT")
     AF.RemoveFromPixelUpdater(header.closeBtn)
-
     local r, g, b = AF.GetAddonAccentColorRGB()
     header.tex = header:CreateTexture(nil, "ARTWORK")
     AF.SetOnePixelInside(header.tex, header)
     header.tex:SetColorTexture(r, g, b, 0.025)
-
     f._SetMovable = f.SetMovable
-
     Mixin(f, AF_FrameMixin)
     Mixin(f, AF_HeaderedFrameMixin)
     Mixin(f, AF_BaseWidgetMixin)
-
     f:SetMovable(true)
     f:SetTitleJustify("CENTER")
-
     AF.AddToPixelUpdater_OnShow(f)
 
     return f
@@ -138,11 +130,12 @@ end
 local AF_BorderedFrameMixin = {}
 
 function AF_BorderedFrameMixin:SetLabel(label, fontColor, font, isInside)
+
     if not self.label then
         self.label = AF.CreateFontString(self, label, fontColor or self.accentColor, font)
         self.label:SetJustifyH("LEFT")
-
         AF.ClearPoints(self.label)
+
         if isInside then
             AF.SetPoint(self.label, "TOPLEFT", 5, -5)
         else
@@ -154,6 +147,7 @@ function AF_BorderedFrameMixin:SetLabel(label, fontColor, font, isInside)
 end
 
 function AF_BorderedFrameMixin:SetBorderColor(color)
+
     if type(color) == "string" then
         self:SetBackdropBorderColor(AF.GetColorRGB(color))
     elseif type(color) == "table" then
@@ -164,6 +158,7 @@ function AF_BorderedFrameMixin:SetBorderColor(color)
 end
 
 function AF_BorderedFrameMixin:SetBackgroundColor(color)
+
     if type(color) == "string" then
         self:SetBackdropColor(AF.GetColorRGB(color))
     elseif type(color) == "table" then
@@ -177,9 +172,7 @@ function AF.CreateBorderedFrame(parent, name, width, height, color, borderColor)
     local f = CreateFrame("Frame", name, parent, "BackdropTemplate")
     AF.ApplyDefaultBackdropWithColors(f, color, borderColor)
     AF.SetSize(f, width, height)
-
     f.accentColor = AF.GetAddonAccentColorName()
-
     Mixin(f, AF_FrameMixin)
     Mixin(f, AF_BorderedFrameMixin)
     Mixin(f, AF_BaseWidgetMixin)
@@ -204,38 +197,35 @@ function AF_TitledPaneMixin:UpdatePixels()
 end
 
 function AF_TitledPaneMixin:SetTips(...)
+
     if not self.tips then
         self.tips = AF.CreateTipsButton(self)
         self.tips:SetPoint("BOTTOMRIGHT", self.line, "TOPRIGHT")
     end
+
     self.tips:SetTips(...)
 end
 
 function AF.CreateTitledPane(parent, title, width, height, color)
     color = color or AF.GetAddonAccentColorName()
-
     local pane = CreateFrame("Frame", nil, parent)
     AF.SetSize(pane, width, height)
-
     local line = pane:CreateTexture()
     pane.line = line
     line:SetColorTexture(AF.GetColorRGB(color, 0.8))
     AF.SetHeight(line, 1)
     AF.SetPoint(line, "TOPLEFT", pane, 0, -17)
     AF.SetPoint(line, "TOPRIGHT", pane, 0, -17)
-
     local shadow = pane:CreateTexture()
     pane.shadow = shadow
     AF.SetHeight(shadow, 1)
     shadow:SetColorTexture(0, 0, 0, 1)
     AF.SetPoint(shadow, "TOPLEFT", line, 1, -1)
     AF.SetPoint(shadow, "TOPRIGHT", line, 1, -1)
-
     local text = AF.CreateFontString(pane, title, color)
     pane.title = text
     text:SetJustifyH("LEFT")
     AF.SetPoint(text, "BOTTOMLEFT", line, "TOPLEFT", 1, 2)
-
     Mixin(pane, AF_TitledPaneMixin)
     Mixin(pane, AF_BaseWidgetMixin)
     AF.AddToPixelUpdater_OnShow(pane)
@@ -246,34 +236,33 @@ end
 function AF.CreateMask(parent)
     local mask = AF.CreateFrame(parent)
     parent.mask = mask
-
     AF.ApplyDefaultBackdrop_NoBorder(mask)
     mask:SetBackdropColor(AF.GetColorRGB("mask"))
     mask:BlockMouse(true)
-
     mask.text = AF.CreateFontString(mask, "", "firebrick")
     AF.SetPoint(mask.text, "LEFT", 5, 0)
     AF.SetPoint(mask.text, "RIGHT", -5, 0)
-
     mask:Hide()
 
     return mask
 end
 
 function AF.ShowMask(parent, text, tlX, tlY, brX, brY)
+
     if not parent.mask then
         AF.CreateMask(parent)
     end
 
     parent.mask.text:SetText(text)
-
     AF.ClearPoints(parent.mask)
+
     if tlX or tlY or brX or brY then
         AF.SetPoint(parent.mask, "TOPLEFT", tlX, tlY)
         AF.SetPoint(parent.mask, "BOTTOMRIGHT", brX, brY)
     else
         AF.SetOnePixelInside(parent.mask, parent)
     end
+
     AF.SetFrameLevel(parent.mask, 100, parent)
     parent.mask:Show()
 
@@ -281,6 +270,7 @@ function AF.ShowMask(parent, text, tlX, tlY, brX, brY)
 end
 
 function AF.HideMask(parent)
+
     if parent.mask then
         parent.mask:Hide()
     end
@@ -307,8 +297,8 @@ function AF.CreateCooldown(parent, name, texture, color, reverse)
     cd:SetDrawSwipe(true)
     cd:SetDrawBling(false)
     cd:SetReverse(reverse)
-
     color = color or "white"
+
     if type(color) == "string" then
         cd:SetSwipeColor(AF.GetColorRGB(color))
     elseif type(color) == "table" then
@@ -316,12 +306,9 @@ function AF.CreateCooldown(parent, name, texture, color, reverse)
     end
 
     cd.noCooldownCount = true
-
     cd.SetCooldown = nil
     cd.SetCooldownDuration = nil
-
     Mixin(cd, AF_CooldownMixin)
-
     AF.AddToPixelUpdater_OnShow(cd)
 
     return cd
@@ -351,6 +338,7 @@ end
 
 function AF_FlipBookMixin:SetTexture(texture)
     self.tex:SetTexture(texture)
+
     if self:IsPlaying() then
         self:Restart()
     else
@@ -371,7 +359,6 @@ end
 
 function AF.CreateFlipBookFrame(parent, createMask, template)
     local flipbook = AF.CreateFrame(parent, nil, nil, nil, template)
-
     local tex = flipbook:CreateTexture(nil, "ARTWORK")
     flipbook.tex = tex
     tex:SetAllPoints()
@@ -386,11 +373,9 @@ function AF.CreateFlipBookFrame(parent, createMask, template)
     local ag = flipbook:CreateAnimationGroup()
     flipbook.animation = ag
     ag:SetLooping("REPEAT")
-
     local flip = ag:CreateAnimation("FlipBook")
     flipbook.animation.flipbook = flip
     flip:SetTarget(tex)
-
     Mixin(flipbook, AF_FlipBookMixin)
     AF.AddToPixelUpdater_OnShow(flipbook)
 
@@ -401,18 +386,15 @@ local function CreateCombatMask(parent, tlX, tlY, brX, brY)
     parent.combatMask = AF.CreateFrame(parent)
     AF.ApplyDefaultBackdrop_NoBorder(parent.combatMask)
     parent.combatMask:SetBackdropColor(AF.GetColorRGB("combat_mask"))
-
     AF.SetFrameLevel(parent.combatMask, 200, parent)
     parent.combatMask:EnableMouse(true)
     parent.combatMask:SetScript("OnMouseWheel", function() end)
-
     parent.combatMask.text = AF.CreateFontString(parent.combatMask, "", "firebrick")
     AF.SetPoint(parent.combatMask.text, "LEFT", 5, 0)
     AF.SetPoint(parent.combatMask.text, "RIGHT", -5, 0)
-
     parent.combatMask.text:SetText(_G.ERR_AFFECTING_COMBAT)
-
     AF.ClearPoints(parent.combatMask)
+
     if tlX or tlY or brX or brY then
         AF.SetPoint(parent.combatMask, "TOPLEFT", tlX, tlY)
         AF.SetPoint(parent.combatMask, "BOTTOMRIGHT", brX, brY)
@@ -424,13 +406,15 @@ local function CreateCombatMask(parent, tlX, tlY, brX, brY)
 end
 
 local protectedFrames = {}
+
 function AF.ApplyCombatProtectionToFrame(frame, tlX, tlY, brX, brY)
+
     if not frame.combatMask then
         CreateCombatMask(frame, tlX, tlY, brX, brY)
-
         frame:HookScript("OnShow", function()
             if not frame.combatMask.enabled then return end
             protectedFrames[frame] = true
+
             if InCombatLockdown() then
                 frame.combatMask:Show()
             else
@@ -449,6 +433,7 @@ function AF.ApplyCombatProtectionToFrame(frame, tlX, tlY, brX, brY)
 
     if frame:IsShown() then
         protectedFrames[frame] = true
+
         if InCombatLockdown() then
             frame.combatMask:Show()
         end
@@ -456,21 +441,24 @@ function AF.ApplyCombatProtectionToFrame(frame, tlX, tlY, brX, brY)
 end
 
 function AF.RemoveCombatProtectionFromFrame(frame)
+
     if frame.combatMask then
         frame.combatMask:Hide()
         frame.combatMask.enabled = false
     end
+
     protectedFrames[frame] = nil
 end
 
 local protectedWidgets = {}
+
 function AF.ApplyCombatProtectionToWidget(widget)
+
     if InCombatLockdown() then
         widget:SetEnabled(false)
     end
 
     protectedWidgets[widget] = true
-
     widget:HookScript("OnShow", function()
         protectedWidgets[widget] = true
         widget:SetEnabled(not InCombatLockdown())
@@ -486,6 +474,7 @@ local combatHiddenFrames = {}
 
 function AF.RegisterCombatHiddenFrame(frame)
     combatHiddenFrames[frame] = true
+
     if InCombatLockdown() then
         frame:Hide()
     end
@@ -496,13 +485,16 @@ function AF.UnregisterCombatHiddenFrame(frame)
 end
 
 AF.CreateBasicEventHandler(function(self, event)
+
     if event == "PLAYER_REGEN_DISABLED" then
         for f in next, protectedFrames do
             f.combatMask:Show()
         end
+
         for w in next, protectedWidgets do
             w:SetEnabled(false)
         end
+
         for f in next, combatHiddenFrames do
             f:Hide()
         end
@@ -510,9 +502,11 @@ AF.CreateBasicEventHandler(function(self, event)
         for f in next, protectedFrames do
             f.combatMask:Hide()
         end
+
         for w in next, protectedWidgets do
             w:SetEnabled(true)
         end
+
         for f in next, combatHiddenFrames do
             f:Show()
         end

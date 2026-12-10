@@ -10,11 +10,13 @@ local MAPPING = {
 function Auctionator.Search.Filters.Create(browseResult, allFilters, filterTracker)
   local result = {}
   local key, filter
+
   for key, filter in pairs(allFilters) do
     if MAPPING[key] ~= nil then
       table.insert(result, CreateAndInitFromMixin(MAPPING[key], filterTracker, browseResult, filter))
     end
   end
+
   if #result == 0 then
     table.insert(result, CreateAndInitFromMixin(
         Auctionator.Search.Filters.BlankFilterMixin,
@@ -23,5 +25,6 @@ function Auctionator.Search.Filters.Create(browseResult, allFilters, filterTrack
       )
     )
   end
+
   return result
 end

@@ -2,23 +2,18 @@ local _, MDT = ...
 local L = MDT.L
 local UI = MDT.UI
 local Theme, Fonts = UI.Theme, UI.Fonts
-
 MDT.EnemyRing = {
   texture = "Interface\\AddOns\\MythicDungeonTools\\Textures\\UI-EncounterJournalTextures",
   coords = { 0.85, 0.97, 0.43, 0.4865 },
   face = 15 / 20,
 }
-
 local NUMBER_WIDTH = 18
 local PORTRAIT = 27
-
 local PORTRAIT_RING = PORTRAIT + 4
 local PORTRAIT_OVERLAP = 4
 local MAX_PORTRAITS = 7
-
 local COUNT_OVERHANG = 3
 local ROW_HEIGHT = 34
-
 local TINT_MUTE = 0.5
 local TINT_BACKGROUND = 0.07
 local TINT_FROM, TINT_TO = 0.9, 0.18
@@ -27,6 +22,7 @@ function MDT:PlaceBesidePullRow(frame, row)
   frame:ClearAllPoints()
   frame:SetPoint("TOPRIGHT", row, "TOPLEFT", 0, 0)
   local main = MDT.main_frame
+
   if main and frame:GetBottom() and frame:GetBottom() < main:GetBottom() then
     frame:ClearAllPoints()
     frame:SetPoint("BOTTOMRIGHT", row, "BOTTOMLEFT", 0, 0)
@@ -38,6 +34,7 @@ local PullRow = {}
 function PullRow:kitUpdatePortraitHover()
   local item = self.kitItem
   local hit
+
   for i, portrait in ipairs(self.kitPortraits) do
     if portrait:IsShown() and portrait:IsMouseOver() then
       hit = i
@@ -47,11 +44,14 @@ function PullRow:kitUpdatePortraitHover()
 
   if IsControlKeyDown() and MDT:IsEnemyHoverCardShown() then
     self.kitHeldByCtrl = true
+
     return
   end
+
   if hit == self.kitHoverPortrait and not self.kitHeldByCtrl then return end
   self.kitHeldByCtrl = nil
   self.kitHoverPortrait = hit
+
   if hit and item and item.portraits and item.portraits[hit] then
     MDT:HidePullCardBesideRow()
     MDT:ShowEnemyCardBesideRow(self.kitPortraits[hit], item.portraits[hit], self)
@@ -68,11 +68,9 @@ function PullRow:kitWatchPortraits(watching)
 end
 
 function PullRow:OnCreate()
-
   self.kitTint = self:CreateTexture(nil, "BACKGROUND", nil, 1)
   self.kitTint:SetAllPoints()
   self.kitTint:SetColorTexture(1, 1, 1, 1)
-
   self.kitComplete = self:CreateTexture(nil, "ARTWORK")
   self.kitComplete:SetPoint("BOTTOMLEFT")
   self.kitComplete:SetPoint("BOTTOMRIGHT")
@@ -90,17 +88,19 @@ function PullRow:OnCreate()
   self.kitNumber:SetJustifyH("CENTER")
   Theme.Bind(self.kitNumber, "text.normal")
   self.kitPortraits = {}
+
   for i = 1, MAX_PORTRAITS do
     local portrait = CreateFrame("Frame", nil, self)
     portrait:SetSize(PORTRAIT, PORTRAIT)
+
     if i == 1 then
       portrait:SetPoint("LEFT", self.kitNumber, "RIGHT", Theme.Space("sm"), 0)
     else
       portrait:SetPoint("LEFT", self.kitPortraits[i - 1], "RIGHT", -PORTRAIT_OVERLAP, 0)
     end
+
     portrait:SetFrameLevel(self:GetFrameLevel() + MAX_PORTRAITS - i + 1)
     portrait:EnableMouse(false)
-
     portrait.ring = portrait:CreateTexture(nil, "ARTWORK", nil, 1)
     portrait.ring:SetTexture(MDT.EnemyRing.texture)
     portrait.ring:SetTexCoord(unpack(MDT.EnemyRing.coords))
@@ -122,6 +122,7 @@ function PullRow:OnCreate()
     portrait:Hide()
     self.kitPortraits[i] = portrait
   end
+
   self.kitCumulative = self:CreateFontString(nil, "ARTWORK")
   self.kitCumulative:SetFontObject(Fonts.Get("heading"))
   self.kitCumulative:SetShadowColor(0, 0, 0, 1)
@@ -145,6 +146,7 @@ function PullRow:OnCreate()
     row:kitWatchPortraits(false)
     MDT:HidePullListCards(row)
   end)
+
   self:HookScript("OnSizeChanged", function(row) row:kitFitPortraits() end)
 end
 
@@ -152,10 +154,10 @@ function PullRow:kitFitPortraits()
   local item = self.kitItem
   if not item then return end
   local valuesWidth = math.max(self.kitCumulative:GetUnboundedStringWidth(), self.kitPull:GetUnboundedStringWidth())
-
   local width = self:GetWidth()
   local room = width > 0 and width - Theme.Space("md") - valuesWidth - Theme.Space("sm") or math.huge
   local left = Theme.Space("xs") + NUMBER_WIDTH + Theme.Space("sm")
+
   for i, portrait in ipairs(self.kitPortraits) do
     local right = left + i * PORTRAIT - (i - 1) * PORTRAIT_OVERLAP + COUNT_OVERHANG
     portrait:SetShown(item.portraits[i] ~= nil and right <= room)
@@ -167,24 +169,26 @@ function PullRow:Bind(item)
   r, g, b = r * TINT_MUTE + TINT_BACKGROUND * (1 - TINT_MUTE), g * TINT_MUTE + TINT_BACKGROUND * (1 - TINT_MUTE), b * TINT_MUTE + TINT_BACKGROUND * (1 - TINT_MUTE)
   self.kitTint:SetGradient("HORIZONTAL", CreateColor(r, g, b, TINT_FROM), CreateColor(r, g, b, TINT_TO))
   self.kitNumber:SetText(item.index)
+
   for i, portrait in ipairs(self.kitPortraits) do
     local data = item.portraits[i]
+
     if data then
       if data.displayId then
         SetPortraitTextureFromCreatureDisplayID(portrait.texture, data.displayId)
       else
         portrait.texture:SetTexture("Interface\\Icons\\achievement_boss_hellfire_mannorothreanimated")
       end
+
       portrait.count:SetText("x"..data.quantity)
     end
   end
+
   self.kitComplete:SetShown(item.completes == true)
   self.kitCumulative:SetText(item.cumulativeText)
-
   local pull, health = item.pullText, item.healthText
   if health then pull = pull ~= "" and pull.." · "..health or health end
   self.kitPull:SetText(pull)
-
   for _, text in ipairs({ self.kitCumulative, self.kitPull }) do text:SetWidth(math.ceil(text:GetUnboundedStringWidth())) end
   self:kitFitPortraits()
 end
@@ -206,7 +210,6 @@ function NewPullRow:OnCreate()
 end
 
 function NewPullRow:Bind() end
-
 MDT.SidebarRowKinds = {
   pull = { height = ROW_HEIGHT, mixin = PullRow, draggable = true, selectable = true },
   newPull = { height = "md", mixin = NewPullRow },

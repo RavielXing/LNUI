@@ -2,7 +2,6 @@ local _, Cell = ...
 local L = Cell.L
 local F = Cell.funcs
 local P = Cell.pixelPerfectFuncs
-
 local codeSnippetsFrame
 local topPane, codePane, bottomPane, renameEB, newBtn, errorPopup
 local buttons = {}
@@ -14,34 +13,27 @@ local function CreateCodeSnippetsFrame()
     Cell.frames.codeSnippetsFrame = codeSnippetsFrame
     codeSnippetsFrame:SetToplevel(true)
     codeSnippetsFrame:SetPoint("CENTER")
-
     local reloadBtn = Cell.CreateButton(codeSnippetsFrame.header, _G.RELOADUI, "blue", {100, 20})
     reloadBtn:SetPoint("TOPRIGHT", codeSnippetsFrame.header.closeBtn, "TOPLEFT", P.Scale(1), 0)
     reloadBtn:SetScript("OnClick", ReloadUI)
-
     local tips = Cell.CreateScrollTextFrame(codeSnippetsFrame, "|cffb7b7b7" .. L["SNIPPETS_TIPS"])
     tips:SetPoint("TOPLEFT", 10, -10)
     tips:SetPoint("TOPRIGHT", -10, -10)
-
-    -- rename box
     renameEB = Cell.CreateEditBox(codeSnippetsFrame, 20, 20)
     Cell.StylizeFrame(renameEB, {0.115, 0.115, 0.115, 0.9}, Cell.GetAccentColorTable())
     renameEB:Hide()
     renameEB:SetScript("OnEscapePressed", function()
         renameEB:Hide()
     end)
+
     renameEB:SetScript("OnHide", function()
         renameEB:Hide()
     end)
 
-    -- top
     topPane = CreateFrame("Frame", nil, codeSnippetsFrame, "BackdropTemplate")
-    -- Cell.StylizeFrame(topPane, {0,1,0,0.1}, {0,0,0,0})
     topPane:SetPoint("TOPLEFT", 10, -40)
     topPane:SetPoint("TOPRIGHT", -10, -40)
     topPane:SetHeight(20)
-
-    -- add
     newBtn = Cell.CreateButton(topPane, "", "accent-hover", {156, 20})
     newBtn.tex = newBtn:CreateTexture(nil, "ARTWORK")
     newBtn.tex:SetPoint("CENTER")
@@ -51,36 +43,36 @@ local function CreateCodeSnippetsFrame()
         tinsert(CellDB["snippets"], {
             ["name"] = L["unnamed"],
             ["autorun"] = false,
-            ["code"] = "\n\n", -- NOTE: FAIAP
+            ["code"] = "\n\n", 
         })
         selected = #CellDB["snippets"]
         forceLoadSelected = true
         LoadList()
     end)
 
-    -- bottom
     bottomPane = CreateFrame("Frame", nil, codeSnippetsFrame, "BackdropTemplate")
-    -- Cell.StylizeFrame(bottomPane, {0,1,0,0.1}, {0,0,0,0})
     bottomPane:SetPoint("BOTTOMLEFT", 10, 10)
     bottomPane:SetPoint("BOTTOMRIGHT", -10, 10)
     bottomPane:SetHeight(20)
-
     local runBtn = Cell.CreateButton(bottomPane, L["Run"], "red", {200, 20})
     bottomPane.runBtn = runBtn
     runBtn:SetPoint("BOTTOMLEFT")
     runBtn:SetEnabled(false)
     runBtn:SetScript("OnClick", function()
         local errorMsg = RunSnippet(codePane:GetText())
+
         if errorMsg then
             errorPopup.text:SetText(errorMsg)
             errorPopup.count = 1
             errorPopup:SetScript("OnUpdate", function(self, elapsed)
                 errorPopup.count = errorPopup.count + 1
                 errorPopup:SetHeight(errorPopup.text:GetStringHeight() + 40)
+
                 if errorPopup.count >= 5 then
                     errorPopup:SetScript("OnUpdate", nil)
                 end
             end)
+
             errorPopup:Show()
         end
     end)
@@ -106,11 +98,8 @@ local function CreateCodeSnippetsFrame()
         bottomPane.cancelBtn:SetEnabled(false)
     end)
 
-    -- current line number
     local lineNumber = codeSnippetsFrame.header:CreateFontString(nil, "OVERLAY", "CELL_FONT_CLASS")
     lineNumber:SetPoint("LEFT", 5, 0)
-
-    -- code
     codePane = Cell.CreateScrollEditBox(codeSnippetsFrame, nil, 3)
     codePane.scrollFrame:SetScrollStep(1000)
     codePane.eb:SetEnabled(false)
@@ -118,8 +107,6 @@ local function CreateCodeSnippetsFrame()
     Cell.StylizeFrame(codePane.scrollFrame, {0.115, 0.115, 0.115, 0.9})
     codePane:SetPoint("TOPLEFT", topPane, "BOTTOMLEFT", 0, -10)
     codePane:SetPoint("BOTTOMRIGHT", bottomPane, "TOPRIGHT", 0, 10)
-    -- codePane.eb:SetSpacing(3)
-
     codePane.eb:HookScript("OnTextChanged", function(self, userChanged)
         local changed = CellDB["snippets"][selected]["code"] ~= codePane:GetText()
         saveBtn:SetEnabled(changed)
@@ -129,17 +116,18 @@ local function CreateCodeSnippetsFrame()
     codePane.eb:SetScript("OnEditFocusGained", function()
         lineNumber:Show()
     end)
+
     codePane.eb:SetScript("OnEditFocusLost", function()
         lineNumber:Hide()
     end)
 
-    codePane.OriginalGetText = codePane.eb.GetText -- NOTE: FAIAP overrides GetText
+    codePane.OriginalGetText = codePane.eb.GetText
     codePane.eb:HookScript("OnCursorChanged", function(self, x, y)
         if not codePane.eb:HasFocus() then return end
-
         local cursorPosition = codePane.eb:GetCursorPosition()
         local next = -1
         local line = 0
+
         while (next and cursorPosition >= next) do
             next = codePane.OriginalGetText(codePane.eb):find("[\n]", next + 1)
             line = line + 1
@@ -148,10 +136,7 @@ local function CreateCodeSnippetsFrame()
         lineNumber:SetText(line)
     end)
 
-    -- NOTE: indentation
     Cell.IndentationLib.enable(codePane.eb)
-
-    -- errorPopup
     errorPopup = CreateFrame("Frame", nil, codePane, "BackdropTemplate")
     errorPopup:SetFrameStrata("TOOLTIP")
     Cell.StylizeFrame(errorPopup, {0.15, 0.1, 0.1, 0.95})
@@ -159,7 +144,6 @@ local function CreateCodeSnippetsFrame()
     errorPopup:SetPoint("BOTTOMLEFT")
     errorPopup:SetPoint("BOTTOMRIGHT")
     errorPopup:Hide()
-
     errorPopup.close = Cell.CreateButton(errorPopup, "×", "red", {18, 18}, false, false, "CELL_FONT_SPECIAL", "CELL_FONT_SPECIAL")
     errorPopup.close:SetPoint("TOPRIGHT")
     errorPopup.close:SetScript("OnClick", function()
@@ -176,25 +160,24 @@ local function CreateCodeSnippetsFrame()
 end
 
 LoadList = function()
-    -- built-in
+
     if not buttons[0] then
         buttons[0] = Cell.CreateButton(topPane, "", "accent-hover", {156, 20})
-        buttons[0].id = 0 -- for highlight
+        buttons[0].id = 0
         buttons[0]:SetPoint("TOPLEFT")
-
-        -- checkbox
         buttons[0].cb = Cell.CreateCheckButton(buttons[0], "", function(checked)
             CellDB["snippets"][0]["autorun"] = checked
         end)
+
         buttons[0].cb:SetPoint("LEFT", 3, 0)
         buttons[0].cb:HookScript("OnEnter", function()
             buttons[0]:GetScript("OnEnter")(buttons[0])
         end)
+
         buttons[0].cb:HookScript("OnLeave", function()
             buttons[0]:GetScript("OnLeave")(buttons[0])
         end)
 
-        -- label
         buttons[0].label = buttons[0]:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
         buttons[0].label:SetPoint("LEFT", buttons[0].cb, "RIGHT", 3, 0)
         buttons[0].label:SetPoint("RIGHT", -3, 0)
@@ -205,13 +188,10 @@ LoadList = function()
 
     buttons[0].cb:SetChecked(CellDB["snippets"][0]["autorun"])
 
-    -- user created
     for i, t in ipairs(CellDB["snippets"]) do
         if not buttons[i] then
             buttons[i] = Cell.CreateButton(topPane, "", "accent-hover", {156, 20})
-            buttons[i].id = i -- for highlight
-
-            -- rename
+            buttons[i].id = i
             buttons[i]:SetScript("OnDoubleClick", function()
                 renameEB:ClearAllPoints()
                 renameEB:SetAllPoints(buttons[i])
@@ -226,19 +206,19 @@ LoadList = function()
                 end)
             end)
 
-            -- checkbox
             buttons[i].cb = Cell.CreateCheckButton(buttons[i], "", function(checked)
                 CellDB["snippets"][i]["autorun"] = checked
             end)
+
             buttons[i].cb:SetPoint("LEFT", 3, 0)
             buttons[i].cb:HookScript("OnEnter", function()
                 buttons[i]:GetScript("OnEnter")(buttons[i])
             end)
+
             buttons[i].cb:HookScript("OnLeave", function()
                 buttons[i]:GetScript("OnLeave")(buttons[i])
             end)
 
-            -- delete
             buttons[i].del = CreateFrame("Button", nil, buttons[i])
             buttons[i].del:SetPoint("RIGHT", -1, 0)
             buttons[i].del:SetSize(12, 12)
@@ -250,33 +230,36 @@ LoadList = function()
                 buttons[i]:GetScript("OnEnter")(buttons[i])
                 buttons[i].del.tex:SetVertexColor(1, 1, 1, 1)
             end)
+
             buttons[i].del:SetScript("OnLeave", function()
                 buttons[i]:GetScript("OnLeave")(buttons[i])
                 buttons[i].del.tex:SetVertexColor(0.4, 0.4, 0.4, 1)
             end)
+
             buttons[i].del:SetScript("OnClick", function()
+
                 if IsShiftKeyDown() then
                     tremove(CellDB["snippets"], i)
-                    if selected == i then -- delete selected
+
+                    if selected == i then
                         selected = 0
                         forceLoadSelected = true
-                    elseif selected > i then -- before selected
+                    elseif selected > i then
                         selected = selected - 1
                         renameEB:Hide()
                     end
+
                     LoadList()
                 end
             end)
 
-            -- label
             buttons[i].label = buttons[i]:CreateFontString(nil, "OVERLAY", "CELL_FONT_WIDGET")
             buttons[i].label:SetPoint("LEFT", buttons[i].cb, "RIGHT", 3, 0)
             buttons[i].label:SetPoint("RIGHT", buttons[i].del, "LEFT", -3, 0)
             buttons[i].label:SetJustifyH("LEFT")
             buttons[i].label:SetWordWrap(false)
-
-            -- tooltip
             buttons[i].ShowTooltip = function()
+
                 if buttons[i].label:IsTruncated() then
                     CellTooltip:SetOwner(buttons[i], "ANCHOR_NONE")
                     CellTooltip:SetPoint("BOTTOMLEFT", buttons[i], "TOPLEFT", 0, 1)
@@ -284,6 +267,7 @@ LoadList = function()
                     CellTooltip:Show()
                 end
             end
+
             buttons[i].HideTooltip = function()
                 CellTooltip:Hide()
             end
@@ -291,8 +275,8 @@ LoadList = function()
 
         buttons[i].cb:SetChecked(t["autorun"])
         buttons[i].label:SetText(i .. "." .. t["name"])
-
         buttons[i]:ClearAllPoints()
+
         if i % 4 == 0 then
             buttons[i]:SetPoint("TOPLEFT", buttons[i - 4], "BOTTOMLEFT", 0, 1)
         else
@@ -302,8 +286,8 @@ LoadList = function()
         buttons[i]:Show()
     end
 
-    -- update NEW button
     local total = #CellDB["snippets"]
+
     if total == 0 then
         newBtn:ClearAllPoints()
         newBtn:SetPoint("TOPLEFT", buttons[0], "TOPRIGHT", -1, 0)
@@ -321,27 +305,23 @@ LoadList = function()
         newBtn:Show()
     end
 
-    -- highlight
     local Highlight = Cell.CreateButtonGroup(buttons, function(index)
         LoadSnippet(index)
     end)
 
     Highlight(selected)
     LoadSnippet(selected)
-
-    -- update height
     local rows
+
     if total == 19 then
         rows = 5
     else
         rows = math.ceil((total + 2) / 4)
     end
-    topPane:SetHeight(rows * 20 - (rows - 1))
 
-    -- update scroll
+    topPane:SetHeight(rows * 20 - (rows - 1))
     codePane.scrollFrame:UpdateSize()
 
-    -- hide spare buttons
     for i = total + 1, #buttons do
         buttons[i]:ClearAllPoints()
         buttons[i]:Hide()
@@ -349,6 +329,7 @@ LoadList = function()
 end
 
 LoadSnippet = function(index)
+
     if selected ~= index or forceLoadSelected then
         selected = index
         forceLoadSelected = false
@@ -363,18 +344,21 @@ LoadSnippet = function(index)
 end
 
 RunSnippet = function(snippet)
-    -- https://wowpedia.fandom.com/wiki/API_loadstring
     local func, errorMessage = loadstring(snippet)
+
     if (not func) then
         return errorMessage
     end
+
     local success, errorMessage = pcall(func)
+
     if (not success) then
         return errorMessage
     end
 end
 
 function F.ShowCodeSnippets()
+
     if not codeSnippetsFrame then
         CreateCodeSnippetsFrame()
         P.PixelPerfectPoint(codeSnippetsFrame)
@@ -389,10 +373,13 @@ function F.ShowCodeSnippets()
 end
 
 function F.RunSnippets()
+
     for i = 0, #CellDB["snippets"] do
         local t = CellDB["snippets"][i]
+
         if t["autorun"] then
             local errorMsg = RunSnippet(t["code"])
+
             if errorMsg then
                 F.Print("|cFFFF3030Snippet Error (" .. i .. "." .. (t["name"] or "Cell") .. "):|r " .. errorMsg)
             end
@@ -402,6 +389,7 @@ end
 
 function F.RunSnippet(indexOrName)
     local t
+
     if type(indexOrName) == "number" then
         t = CellDB["snippets"][indexOrName]
     elseif type(indexOrName) == "string" then
@@ -415,6 +403,7 @@ function F.RunSnippet(indexOrName)
 
     if t then
         local errorMsg = RunSnippet(t["code"])
+
         if errorMsg then
             F.Print("|cFFFF3030Snippet Error (" .. (t["name"] or "Cell") .. "):|r " .. errorMsg)
         end
@@ -452,6 +441,7 @@ function F.GetDefaultSnippet()
 end
 
 function F.DisableSnippets()
+
     for i = 1, #CellDB["snippets"] do
         CellDB["snippets"][i]["autorun"] = false
     end

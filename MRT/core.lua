@@ -1,8 +1,6 @@
 local GlobalAddonName, MRT = ...
-
 MRT.V = 5335
 MRT.T = "R"
-
 MRT.Slash = {}
 MRT.OnAddonMessage = {}
 MRT.MiniMapMenu = {}
@@ -14,28 +12,24 @@ MRT.Debug = {}
 MRT.RaidVersions = {}
 MRT.Temp = {}
 MRT.Profiling = {}
-
 MRT.A = {}
 MRT.F = {}
-
 MRT.msg_prefix = {
 	["EXRTADD"] = true,
 	MRTADDA = true,	MRTADDB = true,	MRTADDC = true,
 	MRTADDD = true,	MRTADDE = true,	MRTADDF = true,
 	MRTADDG = true,	MRTADDH = true,	MRTADDI = true,
 }
-
 MRT.L = {}
 MRT.locale = GetLocale()
-
 do
 	local version, buildVersion, buildDate, uiVersion = GetBuildInfo()
-
 	MRT.clientBuildVersion = buildVersion
 	MRT.clientUIinterface = uiVersion
 	local expansion,majorPatch,minorPatch = (version or "5.0.0"):match("^(%d+)%.(%d+)%.(%d+)")
 	MRT.clientVersion = (expansion or 0) * 10000 + (majorPatch or 0) * 100 + (minorPatch or 0)
 end
+
 if MRT.clientVersion < 16000 then
 	MRT.isClassic = true
 	MRT.T = "Classic"
@@ -76,8 +70,8 @@ elseif MRT.clientVersion < 70000 then
 elseif MRT.clientVersion >= 120000 then
 	MRT.isMN = true
 end
-MRT.SDB = {}
 
+MRT.SDB = {}
 do
 	local realmKey = GetRealmName() or ""
 	local charName = UnitName'player' or ""
@@ -87,6 +81,7 @@ do
 	MRT.SDB.charName = charName
 	MRT.SDB.charLevel = UnitLevel'player'
 end
+
 MRT.GDB = {}
 local pcall, unpack, pairs, coroutine, assert, next, type = pcall, unpack, pairs, coroutine, assert, next, type
 local GetTime, CombatLogGetCurrentEventInfo = GetTime, CombatLogGetCurrentEventInfo
@@ -98,6 +93,7 @@ if MRT.T == "D" then
 	MRT.isDev = true
 	pcall = function(func,...)
 		func(...)
+
 		return true
 	end
 end
@@ -105,70 +101,69 @@ end
 MRT.NULLfunc = function() end
 MRT.NULL = {}
 MRT.mod = {}
-
 do
 	local function mod_LoadOptions(this)
 		this:SetScript("OnShow",nil)
+
 		if this.Load then
 			this:Load()
 		end
+
 		this.Load = nil
 		MRT.F.dprint(this.moduleName.."'s options loaded")
 		this.isLoaded = true
-
 		MRT.F:FireCallback("OPTIONS_LOADED", this, this.moduleName)
 	end
+
 	local function mod_Options_CreateTitle(self)
 		self.title = MRT.lib:Text(self,self.name,20):Point(15,6):Top()
 	end
+
 	local function mod_Options_OpenPage(self)
 		MRT.Options:Open(self)
 	end
+
 	local function mod_Options_ForceLoad(self)
 		mod_LoadOptions(self)
 	end
+
 	function MRT:New(moduleName,localizatedName,disableOptions)
+
 		if MRT.A[moduleName] then
 			return false
 		end
+
 		local self = {}
 		for k,v in pairs(MRT.mod) do self[k] = v end
 
 		if not disableOptions or disableOptions == 2 then
 			self.options = MRT.Options:Add(moduleName,localizatedName,disableOptions == 2 and true or false)
-
 			self.options:Hide()
 			self.options.moduleName = moduleName
 			self.options.name = localizatedName or moduleName
 			self.options:SetScript("OnShow",mod_LoadOptions)
-
 			self.options.CreateTilte = mod_Options_CreateTitle
 			self.options.OpenPage = mod_Options_OpenPage
 			self.options.ForceLoad = mod_Options_ForceLoad
-
 			MRT.ModulesOptions[#MRT.ModulesOptions + 1] = self.options
 		end
 
 		self.main = CreateFrame("Frame", nil)
 		self.main.events = {}
 		self.main:SetScript("OnEvent",MRT.mod.Event)
-
 		self.main.ADDON_LOADED = MRT.NULLfunc
 
 		if MRT.T == "D" or MRT.T == "DU" then
 			self.main.eventsCounter = {}
 			self.main:HookScript("OnEvent",MRT.mod.HookEvent)
-
 			self.main.name = moduleName
 		end
 
 		self.db = {}
-
 		self.name = moduleName
 		self.main.moduleName = moduleName
 		table.insert(MRT.Modules,self)
 		MRT.A[moduleName] = self
-
 		MRT.F.dprint("New module: "..moduleName)
 
 		return self
@@ -178,6 +173,7 @@ end
 function MRT.mod:Event(event,...)
 	return self[event](self,...)
 end
+
 function MRT.mod:EventProfiling(event,...)
 	local t = debugprofilestop()
 	self[event](self,...)
@@ -187,8 +183,10 @@ function MRT.mod:EventProfiling(event,...)
 	MRT.Profiling.M[eventKey] = max(t, MRT.Profiling.M[eventKey] or 0)
 	MRT.Profiling.C[eventKey] = (MRT.Profiling.C[eventKey] or 0) + 1
 end
+
 if MRT.T == "DU" then
 	local MRTDebug = MRT.Debug
+
 	function MRT.mod:Event(event,...)
 		local dt = debugprofilestop()
 		self[event](self,...)
@@ -204,10 +202,8 @@ local CLEUFrame = CreateFrame("Frame")
 local CLEUList = {}
 local CLEUModules = {}
 local CLEUListLen = 0
-
 CLEUFrame.CLEUList = CLEUList
 CLEUFrame.CLEUModules = CLEUModules
-
 local CLEU_realmKey = MRT.SDB.realmKey:gsub("[ %-]","")
 
 local function CLEU_OnEvent()
@@ -217,14 +213,17 @@ local function CLEU_OnEvent()
 
 	if type(sourceName)=="string" then
 		local name,server,region = strsplit("-",sourceName)
+
 		if server == CLEU_realmKey then
 			sourceName = name
 		elseif region then
 			sourceName = name .. "-" .. server
 		end
 	end
+
 	if type(destName)=="string" then
 		local name,server,region = strsplit("-",destName)
+
 		if server == CLEU_realmKey then
 			destName = name
 		elseif region then
@@ -240,6 +239,7 @@ end
 local function CLEU_OnEvent_Recreate()
 	for i=1,#CLEUList do CLEUList[i]=nil end
 	CLEUListLen = 0
+
 	for mod,func in pairs(CLEUModules) do
 		CLEUListLen = CLEUListLen + 1
 		CLEUList[CLEUListLen] = func
@@ -252,9 +252,11 @@ local function CLEU_OnEvent_Recreate()
 	CLEUFrame:SetScript("OnEvent",CLEU_OnEvent)
 	CLEU_OnEvent()
 end
+
 local function CLEU_OnEvent_RecreateProfiling()
 	for i=1,#CLEUList do CLEUList[i]=nil end
 	CLEUListLen = 0
+
 	for mod,func in pairs(CLEUModules) do
 		CLEUListLen = CLEUListLen + 1
 		CLEUList[CLEUListLen] = function(...)
@@ -280,8 +282,10 @@ CLEUFrame:SetScript("OnEvent",CLEU_OnEvent_Recreate)
 MRT.CLEUFrame = CLEUFrame
 
 function MRT.mod:RegisterEvents(...)
+
 	for i=1,select("#", ...) do
 		local event = select(i,...)
+
 		if event ~= "COMBAT_LOG_EVENT_UNFILTERED" then
 			if not MRT.isClassic then
 				self.main:RegisterEvent(event)
@@ -295,25 +299,31 @@ function MRT.mod:RegisterEvents(...)
 			self.CLEU:RegisterEvent('COMBAT_LOG_EVENT_UNFILTERED')
 		else
 			local func = self.main.COMBAT_LOG_EVENT_UNFILTERED
+
 			if type(func) == "function" then
 				CLEUModules[self] = func
 				CLEUFrame:SetScript("OnEvent",CLEU_OnEvent_Recreate)
+
 				if MRT.Profiling.Enabled then
 					CLEUFrame:SetScript("OnEvent",CLEU_OnEvent_RecreateProfiling)
 				end
+
 				CLEUFrame:RegisterEvent('COMBAT_LOG_EVENT_UNFILTERED')
 			else
 				error("MRT: "..self.name..": wrong CLEU function.")
 			end
 		end
+
 		self.main.events[event] = true
 		MRT.F.dprint(self.name,'RegisterEvent',event)
 	end
 end
 
 function MRT.mod:UnregisterEvents(...)
+
 	for i=1,select("#", ...) do
 		local event = select(i,...)
+
 		if event ~= "COMBAT_LOG_EVENT_UNFILTERED" then
 			if not MRT.isClassic then
 				self.main:UnregisterEvent(event)
@@ -329,6 +339,7 @@ function MRT.mod:UnregisterEvents(...)
 			CLEUModules[self] = nil
 			CLEUFrame:SetScript("OnEvent",CLEU_OnEvent_Recreate)
 		end
+
 		self.main.events[event] = nil
 		MRT.F.dprint(self.name,'UnregisterEvent',event)
 	end
@@ -364,11 +375,11 @@ end
 function MRT.mod:UnregisterMiniMapMenu()
 	MRT.MiniMapMenu[self.name] = nil
 end
-
 do
 	local hideOnPetBattle = {}
 	local petBattleTracker = CreateFrame("Frame")
 	petBattleTracker:SetScript("OnEvent",function (self, event)
+
 		if event == "PET_BATTLE_OPENING_START" then
 			for _,frame in pairs(hideOnPetBattle) do
 				if frame:IsShown() then
@@ -387,16 +398,19 @@ do
 			end
 		end
 	end)
+
 	if not MRT.isClassic then
 		petBattleTracker:RegisterEvent("PET_BATTLE_OPENING_START")
 		petBattleTracker:RegisterEvent("PET_BATTLE_CLOSE")
 	end
+
 	function MRT.mod:RegisterHideOnPetBattle(frame)
 		hideOnPetBattle[#hideOnPetBattle + 1] = frame
 	end
 end
 
 local profilingTicker
+
 function MRT.F:StartProfiling()
 	MRT.Profiling = {
 		T = {},
@@ -405,18 +419,23 @@ function MRT.F:StartProfiling()
 		Enabled = true,
 		Start = debugprofilestop(),
 	}
+
 	for _,mod in pairs(MRT.Modules) do
 		mod.main:SetScript("OnEvent",MRT.mod.EventProfiling)
 	end
+
 	CLEUFrame:SetScript("OnEvent",CLEU_OnEvent_RecreateProfiling)
 	MRT.frame:OnUpdate_Recreate(0)
 end
+
 function MRT.F:StopProfiling()
 	MRT.Profiling.End = debugprofilestop()
 	MRT.Profiling.Enabled = false
+
 	for _,mod in pairs(MRT.Modules) do
 		mod.main:SetScript("OnEvent",MRT.mod.Event)
 	end
+
 	CLEUFrame:SetScript("OnEvent",CLEU_OnEvent_Recreate)
 	MRT.frame:OnUpdate_Recreate(0)
 
@@ -425,7 +444,9 @@ function MRT.F:StopProfiling()
 		profilingTicker = nil
 	end
 end
+
 function MRT.F:StartStopProfiling()
+
 	if MRT.Profiling.Enabled then
 		MRT.F:StopProfiling()
 		print('MRT: profiling stopped')
@@ -434,13 +455,17 @@ function MRT.F:StartStopProfiling()
 		print('MRT: profiling started')
 	end
 end
+
 function MRT.F:StartProfilingBoss()
+
 	if profilingTicker then
 		profilingTicker:Cancel()
 		profilingTicker = nil
 	end
+
 	MRT.F:StartProfiling()
 	profilingTicker = C_Timer.NewTicker(1,function(self)
+
 		if not IsEncounterInProgress() and not MRT.Profiling.BossStarted then
 			MRT.F:StartProfiling()
 		elseif not IsEncounterInProgress() and MRT.Profiling.BossStarted then
@@ -452,30 +477,37 @@ function MRT.F:StartProfilingBoss()
 		end
 	end)
 end
+
 function MRT.F:IsProfilingBoss()
+
 	if profilingTicker then
 		return true
 	else
 		return false
 	end
 end
+
 function MRT.F:GetProfiling()
 	local now = (MRT.Profiling.End or debugprofilestop()) - MRT.Profiling.Start
 	local str = ""..MRT.V.." "..MRT.T.." "..now.."\n"
 	local r = {}
+
 	for event in pairs(MRT.Profiling.T) do
 		local t = MRT.Profiling.T[event]
 		local c = MRT.Profiling.C[event]
 		local m = MRT.Profiling.M[event]
-
 		r[#r+1] = {event,t,c,m,(t/c),t/now*1000}
 	end
+
 	sort(r,function(a,b) return a[2]>b[2] end)
+
 	for i=1,#r do
 		str = str .. r[i][1] .. " "..r[i][2].." "..r[i][3].." "..r[i][4].." "..r[i][5] .." "..r[i][6] .. "\n"
 	end
+
 	MRT.F:Export2(str)
 end
+
 function MRT.F:LiveProfiling()
 	debugStringFrame = CreateFrame("Frame",nil,UIParent)
 	debugStringFrame:SetAllPoints()
@@ -485,31 +517,34 @@ function MRT.F:LiveProfiling()
 	debugString:SetJustifyH("LEFT")
 	debugString:SetJustifyV("TOP")
 	debugString:SetFont("Interface\\AddOns\\MRT\\media\\skurri.ttf", 12,"OUTLINE")
-
 	C_Timer.NewTicker(0.5,function()
 		local str = ""
 		local r = {}
 		local now = (MRT.Profiling.End or debugprofilestop()) - MRT.Profiling.Start
+
 		for event in pairs(MRT.Profiling.T) do
 			local t = MRT.Profiling.T[event]
 			local c = MRT.Profiling.C[event]
 			local m = MRT.Profiling.M[event]
-
 			r[#r+1] = {event,t,c,m,(t/c),t/now*1000}
 		end
+
 		sort(r,function(a,b) return a[2]>b[2] end)
+
 		for i=1,#r do
 			str = str .. r[i][1] .. " "..format("%dms",r[i][2]).." c:"..r[i][3].." peak:"..format("%.1fms",r[i][4]).." per1:"..format("%.1fms",r[i][5]) .." persec:"..format("%.1fms",r[i][6]) .. "\n"
 		end
+
 		debugString:SetText(str)
 	end)
+
 	MRT.F:StartProfiling()
 end
-
 do
 	local function TimerFunc(self)
 		self.func(unpack(self.args))
 	end
+
 	local function TimerFuncProfiling(self)
 		local t = debugprofilestop()
 		self.func(unpack(self.args))
@@ -519,18 +554,22 @@ do
 		MRT.Profiling.M[eventKey] = max(t, MRT.Profiling.M[eventKey] or 0)
 		MRT.Profiling.C[eventKey] = (MRT.Profiling.C[eventKey] or 0) + 1
 	end
+
 	function MRT.F.ScheduleTimer(func, delay, ...)
 		local self = nil
 		local isProfiling = MRT.Profiling.Enabled
 		local tf = isProfiling and TimerFuncProfiling or TimerFunc
+
 		if delay > 0 then
 			self = C_Timer_NewTicker(delay,tf,1)
 		else
 			self = C_Timer_NewTicker(-delay,tf)
 		end
+
 		if isProfiling then
 			local path = debugstack()
 			local str
+
 			for s in path:gmatch("[^/%[%]]+%]:%d+") do
 				if not s:find("core.lua",1,true) then
 					str = ":"..s:gsub('"%]',"")
@@ -540,24 +579,28 @@ do
 
 			self.profilingevent = str or ""
 		end
+
 		self.args = {...}
 		self.func = func
 
 		return self
 	end
+
 	function MRT.F.CancelTimer(self)
+
 		if self then
 			self:Cancel()
 		end
 	end
+
 	function MRT.F.ScheduleETimer(self, func, delay, ...)
 		MRT.F.CancelTimer(self)
+
 		return MRT.F.ScheduleTimer(func, delay, ...)
 	end
 
 	MRT.F.NewTimer = MRT.F.ScheduleTimer
 	MRT.F.Timer = MRT.F.ScheduleTimer
-
 	local st = MRT.F.ScheduleTimer
 	MRT.F.After = function(delay, func, ...)
 		st(func, delay, ...)
@@ -568,32 +611,35 @@ MRT.Coroutinies = {}
 local coroutineFrame
 
 function MRT.F:AddCoroutine(func, errorHandler, disableInCombat)
+
 	if not coroutineFrame then
 		coroutineFrame = CreateFrame("Frame")
-
 		local sleep = {}
 		local coroutineData = MRT.Coroutinies
-
 		coroutineFrame:Hide()
 		coroutineFrame:SetScript("OnUpdate", function(self, elapsed)
 			local start = debugprofilestop()
+
 			if not next(coroutineData) then
 				self:Hide()
+
 				return
 			end
 
 			local now = start
 			local anyFunc
+
 			while (now - start < 16) do
 				anyFunc = false
+
 				for func,opt in pairs(coroutineData) do
 					if opt.cmt and InCombatLockdown() then
 					elseif opt.w == start then
 					elseif coroutine.status(func) ~= "dead" then
 						if (not sleep[func]) or (now > sleep[func]) then
 							sleep[func] = nil
-
 							local ok, msg, resumeTime = coroutine.resume(func)
+
 							if ok and msg == "sleep" then
 								sleep[func] = now + (resumeTime or 1000)
 							elseif ok and msg == "await" then
@@ -614,8 +660,10 @@ function MRT.F:AddCoroutine(func, errorHandler, disableInCombat)
 						end
 					else
 						coroutineData[func] = nil
+
 						if not next(coroutineData) then
 							self:Hide()
+
 							return
 						end
 					end
@@ -641,7 +689,6 @@ function MRT.F:AddCoroutine(func, errorHandler, disableInCombat)
 		cmt = disableInCombat,
 		f = func,
 	}
-
 	coroutineFrame:Show()
 
 	return c
@@ -726,35 +773,43 @@ elseif MRT.locale == "koKR" then
 end
 
 local isVersionCheckCallback = nil
+
 local function DisableVersionCheckCallback()
 	isVersionCheckCallback = nil
 end
 
 local CallbackRecent
+
 local function CallbackErrorHandler(err)
 	print ("Callback Error", err)
 	print("Source:",CallbackRecent.root)
 end
 
 local callbacks = {}
+
 function MRT.F:RegisterCallback(eventName, func, key)
+
 	if not callbacks[eventName] then
 		callbacks[eventName] = {}
 	end
+
 	local callbackData = {
 		f = func,
 		root = debugstack(2),
 		k = key,
 	}
 	tinsert(callbacks[eventName], callbackData)
-
 	MRT.F:FireCallback("CallbackRegistered", eventName, func)
 end
+
 function MRT.F:UnregisterCallback(eventName, func, key)
+
 	if not callbacks[eventName] then
 		return
 	end
+
 	local count = 0
+
 	for i=#callbacks[eventName],1,-1 do
 		if key and callbacks[eventName][i].k == key then
 			tremove(callbacks[eventName], i)
@@ -769,9 +824,11 @@ function MRT.F:UnregisterCallback(eventName, func, key)
 end
 
 function MRT.F:FireCallback(eventName, ...)
+
 	if not callbacks[eventName] then
 		return
 	end
+
 	for _,callbackData in pairs(callbacks[eventName]) do
 		CallbackRecent = callbackData
 		xpcall(callbackData.f, CallbackErrorHandler, eventName, ...)
@@ -780,8 +837,10 @@ end
 
 SlashCmdList["mrtSlash"] = function (arg)
 	local argL = strlower(arg)
+
 	if argL == "icon" then
 		VMRT.Addon.IconMiniMapHide = not VMRT.Addon.IconMiniMapHide
+
 		if not VMRT.Addon.IconMiniMapHide then
 			MRT.MiniMapIcon:Show()
 		else
@@ -798,10 +857,12 @@ SlashCmdList["mrtSlash"] = function (arg)
 	elseif argL == "quit" then
 		for mod,data in pairs(MRT.A) do
 			data.main:UnregisterAllEvents()
+
 			if data.CLEU then
 				data.CLEU:UnregisterAllEvents()
 			end
 		end
+
 		MRT.frame:UnregisterAllEvents()
 		MRT.frame:SetScript("OnUpdate",nil)
 		print("MRT Disabled")
@@ -809,21 +870,22 @@ SlashCmdList["mrtSlash"] = function (arg)
 		MRT.F:ProfilingWindow()
 	elseif string.len(argL) == 0 then
 		MRT.Options:Open()
+
 		return
 	end
+
 	for _,mod in pairs(MRT.Slash) do
 		mod:slash(argL,arg)
 	end
 end
+
 SLASH_mrtSlash1 = "/exrt"
 SLASH_mrtSlash2 = "/rt"
 SLASH_mrtSlash3 = "/raidtools"
 SLASH_mrtSlash4 = "/methodraidtools"
 SLASH_mrtSlash5 = "/ert"
 SLASH_mrtSlash6 = "/mrt"
-
 local reloadTimer = 0.1
-
 MRT.frame = CreateFrame("Frame")
 
 local function loader(self,func)
@@ -833,27 +895,33 @@ end
 local migrateReplace
 do
 	local tr
+
 	function migrateReplace(t)
+
 		if not t then
 			if tr then
 				for i=1,#tr,2 do
 					local t,k = tr[i],tr[i+1]
 					local str = t[k]
+
 					if str:find("AddOns[\\/]ExRT") then
 						t[k] = str:gsub("(AddOns[\\/])ExRT","%1MRT")
 					end
 				end
+
 				tr = nil
 			end
 		else
 			for k,v in pairs(t) do
 				local vt = type(v)
+
 				if vt == "table" then
 					migrateReplace(v)
 				elseif vt == "string" then
 					if not tr then
 						tr = {}
 					end
+
 					tr[#tr+1] = t
 					tr[#tr+1] = k
 				end
@@ -863,37 +931,40 @@ do
 end
 
 MRT.frame:SetScript("OnEvent",function (self, event, ...)
+
 	if event == "CHAT_MSG_ADDON" then
 		local prefix, message, channel, sender = ...
+
 		if prefix and MRT.msg_prefix[prefix] and (channel=="RAID" or channel=="GUILD" or channel=="INSTANCE_CHAT" or channel=="PARTY" or (channel=="WHISPER" and (MRT.F.UnitInGuild(sender) or sender == MRT.SDB.charName)) or (message and (message:find("^version") or message:find("^needversion")))) then
 			MRT.F.GetExMsg(sender, strsplit("\t", message))
 		end
+
 		if prefix and MRT.msg_prefix[prefix] then
 			MRT.F.GetAnyExMsg(sender, prefix, message, channel, sender)
 		end
 	elseif event == "ADDON_LOADED" then
 		local addonName = ...
+
 		if addonName ~= GlobalAddonName then
 			return
 		end
+
 		VMRT = VMRT or {}
 		VMRT.Addon = VMRT.Addon or {}
 
 		if not VMRT.Addon.migrateMRT and VExRT and VExRT.Addon then
 			VMRT = VExRT
-
 			migrateReplace(VMRT)
 			migrateReplace()
-
 			VMRT.Addon = VMRT.Addon or {}
 			VMRT.Addon.migrateMRT = true
 		end
+
 		VExRT = nil
 		VExRT = setmetatable({}, {
 			__index = VMRT,
 			__newindex = VMRT,
 		})
-
 		VMRT.Addon.Timer = VMRT.Addon.Timer or 0.1
 		reloadTimer = VMRT.Addon.Timer
 
@@ -919,11 +990,10 @@ MRT.frame:SetScript("OnEvent",function (self, event, ...)
 
 		MRT.F.dprint("ADDON_LOADED event")
 		MRT.F.dprint("MODULES FIND",#MRT.Modules)
+
 		for i=1,#MRT.Modules do
 			loader(self,MRT.Modules[i].main.ADDON_LOADED)
-
 			MRT.ModulesLoaded[i] = true
-
 			MRT.F.dprint("ADDON_LOADED",i,MRT.Modules[i].name)
 		end
 
@@ -932,12 +1002,10 @@ MRT.frame:SetScript("OnEvent",function (self, event, ...)
 		end
 
 		VMRT.Addon.Version = MRT.V
-
 		MRT.F.ScheduleTimer(function()
 			MRT.frame:SetScript("OnUpdate", MRT.frame.OnUpdate_Recreate)
 		end,1)
 		self:UnregisterEvent("ADDON_LOADED")
-
 		MRT.AddonLoaded = true
 
 		if not MRT.isClassic then
@@ -953,15 +1021,15 @@ MRT.frame:SetScript("OnEvent",function (self, event, ...)
 		return true
 	end
 end)
-
 do
 	local encounterTime,isEncounter = 0,nil
 	local OnUpdate_Funcs = {}
 	local OnUpdate_Modules = {}
-
 	local frameElapsed = 0
+
 	local function OnUpdate(self,elapsed)
 		frameElapsed = frameElapsed + elapsed
+
 		if frameElapsed >= 0.1 then
 			if not isEncounter and IsEncounterInProgress() then
 				isEncounter = true
@@ -973,11 +1041,14 @@ do
 			for mod, func in next, OnUpdate_Funcs do
 				func(mod, frameElapsed)
 			end
+
 			frameElapsed = 0
 		end
 	end
+
 	local function OnUpdateProfiling(self,elapsed)
 		frameElapsed = frameElapsed + elapsed
+
 		if frameElapsed >= 0.1 then
 			if not isEncounter and IsEncounterInProgress() then
 				isEncounter = true
@@ -995,12 +1066,14 @@ do
 				MRT.Profiling.M[eventKey] = max(t, MRT.Profiling.M[eventKey] or 0)
 				MRT.Profiling.C[eventKey] = (MRT.Profiling.C[eventKey] or 0) + 1
 			end
+
 			frameElapsed = 0
 		end
 	end
 
 	local function OnUpdate_Recreate(self,elapsed)
 		for k in pairs(OnUpdate_Funcs) do OnUpdate_Funcs[k]=nil end
+
 		for mod,func in pairs(OnUpdate_Modules) do
 			OnUpdate_Funcs[mod] = func
 		end
@@ -1008,8 +1081,10 @@ do
 		if MRT.Profiling.Enabled then
 			self:SetScript("OnUpdate", OnUpdateProfiling)
 			OnUpdateProfiling(self,elapsed)
+
 			return
 		end
+
 		self:SetScript("OnUpdate", OnUpdate)
 		OnUpdate(self,elapsed)
 	end
@@ -1021,18 +1096,19 @@ do
 
 	function MRT.mod:RegisterTimer()
 		local func = self.timer
+
 		if type(func) ~= "function" then
 			error("MRT: "..self.name..": wrong timer function.")
+
 			return
 		end
-		OnUpdate_Modules[self] = func
 
+		OnUpdate_Modules[self] = func
 		MRT.frame:SetScript("OnUpdate", OnUpdate_Recreate)
 	end
 
 	function MRT.mod:UnregisterTimer()
 		OnUpdate_Modules[self] = nil
-
 		MRT.frame:SetScript("OnUpdate", OnUpdate_Recreate)
 	end
 
@@ -1041,6 +1117,7 @@ do
 	end
 
 	function MRT.F.GetEncounterTime()
+
 		if isEncounter then
 			return GetTime() - encounterTime
 		end
@@ -1048,28 +1125,31 @@ do
 end
 
 local prefix_sorted = {"EXRTADD","MRTADDA","MRTADDB","MRTADDC","MRTADDD","MRTADDE","MRTADDF","MRTADDG","MRTADDH","MRTADDI"}
-
 local sendPending = {}
 local sendPrev = {0}
 local sendTmr
 local _SendAddonMessage = SendAddonMessage
 local SEND_LIMIT = 10
 local sendLimit = {SEND_LIMIT}
-
 local count5 = 0
 local count5_t = 0
 
 local function send(self)
+
 	if self then
 		sendTmr = nil
 	end
+
 	local t = debugprofilestop()
+
 	if t - count5_t > 5000 then
 		count5 = 0
 		count5_t = t
 	end
+
 	for p=1,#prefix_sorted do
 		local limitNow = (sendLimit[p] or SEND_LIMIT) + floor((t - (sendPrev[p] or 0))/1000)
+
 		if limitNow > SEND_LIMIT then
 			limitNow = SEND_LIMIT
 		elseif limitNow < -30 and sendPrev[p] and t < sendPrev[p] then
@@ -1077,13 +1157,17 @@ local function send(self)
 			sendLimit[p] = 0
 			limitNow = 0
 		end
+
 		if limitNow > 0 then
 			local cp = 1
+
 			for i=1,#sendPending do
 				if limitNow <= 0 then
 					break
 				end
+
 				local pendingNow = sendPending[cp]
+
 				if pendingNow.maxPer5Sec and count5 > pendingNow.maxPer5Sec then
 					cp = cp + 1
 				elseif (not pendingNow.prefixNum or pendingNow.prefixNum == p) and (not pendingNow.prefixMax or p <= pendingNow.prefixMax) then
@@ -1092,11 +1176,14 @@ local function send(self)
 					pendingNow[1] = prefix_sorted[p]
 					_SendAddonMessage(unpack(pendingNow))
 					sendPrev[p] = debugprofilestop()
+
 					if pendingNow.ondone then
 						pendingNow.ondone()
 					end
+
 					tremove(sendPending, cp)
 					count5 = count5 + 1
+
 					if not next(sendPending) then
 						return
 					end
@@ -1106,8 +1193,10 @@ local function send(self)
 			end
 		end
 	end
+
 	if not sendTmr and next(sendPending) then
 		sendTmr = C_Timer.NewTimer(0.5, send)
+
 		return
 	end
 end
@@ -1115,20 +1204,25 @@ end
 local specialOpt = nil
 SendAddonMessage = function (...)
 	local entry = {...}
+
 	if type(specialOpt)=="table" then
 		if type(specialOpt.maxPer5Sec)=="number" then
 			entry.maxPer5Sec = specialOpt.maxPer5Sec
 		end
+
 		if type(specialOpt.prefixNum)=="number" and specialOpt.prefixNum <= #prefix_sorted and specialOpt.prefixNum > 0 then
 			entry.prefixNum = specialOpt.prefixNum
 		end
+
 		if type(specialOpt.prefixMax)=="number" and specialOpt.prefixMax <= #prefix_sorted and specialOpt.prefixMax > 0 then
 			entry.prefixMax = specialOpt.prefixMax
 		end
+
 		if type(specialOpt.ondone)=="function" then
 			entry.ondone = specialOpt.ondone
 		end
 	end
+
 	sendPending[#sendPending+1] = entry
 	send()
 end
@@ -1136,20 +1230,25 @@ end
 function MRT.F.SendExMsg(prefix, msg, tochat, touser, addonPrefix)
 	addonPrefix = addonPrefix or "EXRTADD"
 	msg = msg or ""
+
 	if tochat and not touser then
 		SendAddonMessage(addonPrefix, prefix .. "\t" .. msg, tochat)
 	elseif tochat and touser then
 		SendAddonMessage(addonPrefix, prefix .. "\t" .. msg, tochat, touser)
 	else
 		local chat_type, playerName = MRT.F.chatType()
+
 		if chat_type == "WHISPER" and playerName == MRT.SDB.charName then
 			if type(specialOpt)=="table" and type(specialOpt.ondone)=="function" then
 				specialOpt.ondone()
 			end
+
 			specialOpt = nil
 			MRT.F.GetExMsg(MRT.SDB.charName, prefix, strsplit("\t", msg))
+
 			return
 		end
+
 		SendAddonMessage(addonPrefix, prefix .. "\t" .. msg, chat_type, playerName)
 	end
 end
@@ -1161,6 +1260,7 @@ function MRT.F.SendExMsgExt(opt, ...)
 end
 
 function MRT.F.GetExMsg(sender, prefix, ...)
+
 	if prefix == "needversion" then
 		MRT.F.SendExMsg("version2", MRT.V)
 	elseif prefix == "needversiong" then
@@ -1171,11 +1271,13 @@ function MRT.F.GetExMsg(sender, prefix, ...)
 		MRT.RaidVersions[sender] = msgver
 	elseif prefix == "version2" then
 		MRT.RaidVersions[sender] = ...
+
 		if isVersionCheckCallback then
 			local msgver = ...
 			print(sender..": "..msgver)
 		end
 	end
+
 	if not MRT.Profiling.Enabled then
 		for _,mod in pairs(MRT.OnAddonMessage) do
 			mod:addonMessage(sender, prefix, ...)
@@ -1194,11 +1296,13 @@ function MRT.F.GetExMsg(sender, prefix, ...)
 end
 
 function MRT.F.GetAnyExMsg(sender, prefix, ...)
+
 	if Ambiguate(sender, "none") == MRT.SDB.charName then
 		return
 	end
 
 	local p
+
 	for j=1,#prefix_sorted do
 		if prefix_sorted[j] == prefix then
 			p = j

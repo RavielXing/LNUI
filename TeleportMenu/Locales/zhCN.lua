@@ -1,6 +1,5 @@
 local L = LibStub("AceLocale-3.0"):NewLocale("TeleportMenu", "zhCN")
 if not L then return end
-
 L["AddonNamePrint"] = "\124cFFFF0000TeleportMenu：\124r "
 L["Common:Loading"] = "加载中"
 L["Not In Combat Tooltip"] = "\124cFFFF0000<你无法在战斗中实施那个动作>\124r"
@@ -9,7 +8,6 @@ L["Random Hearthstone Tooltip"] = "\124cFF34B7EB点击后，会随机使用一�
 L["Random Hearthstone Location"] = "\n\124cFF34B7EB炉石位置：\124r \124cFF1EFF0C%s\124r"
 L["No Hearthtone In Bags"] = "你背包里没有炉石，也没有设置自定义炉石，请使用 /tpm 命令设置一个炉石。"
 L["Hearthone Reset Error"] = "我们已将你的炉石重置为默认状态，因为你的收藏中没有物品ID：%s  的炉石玩具。"
-
 L["The Vortex Pinnacle"] = "旋云"
 L["Throne of the Tides"] = "潮汐"
 L["Grim Batol"] = "格瑞姆"
@@ -92,7 +90,6 @@ L["Voidscar Arena"] = "竞技场"
 L["Den of Nalorakk"] = "洞穴"
 L["Murder Row"] = "密谋"
 L["Altar of Fangs"] = "毒牙"
-
 L["Cataclysm"] = "大裂变"
 L["Mists of Pandaria"] = "熊猫人"
 L["Warlords of Draenor"] = "德拉诺"
@@ -110,7 +107,6 @@ L["Season 3"] = "3赛季"
 L["Season 4"] = "4赛季"
 L["Midnight"] = "至暗"
 L["Midnight Raids"] = "至暗\n团\n"
-
 L["Stormwind"] = "暴风"
 L["Ironforge"] = "铁炉"
 L["Darnassus"] = "达纳"
@@ -118,7 +114,6 @@ L["Exodar"] = "埃索"
 L["Theramore"] = "塞拉"
 L["Stormshield"] = "暴风\n之盾\n"
 L["Boralus"] = "伯拉"
-
 L["Orgrimmar"] = "奥格"
 L["Undercity"] = "幽暗"
 L["Thunder Bluff"] = "雷霆"
@@ -126,7 +121,6 @@ L["Silvermoon"] = "银月\n燃烧\n"
 L["Stonard"] = "斯通"
 L["Warspear"] = "战争\n之矛\n"
 L["Dazar'alor"] = "达萨\n罗\n"
-
 L["Shattrath"] = "沙塔"
 L["Dalaran - Northrend"] = "诺森\n德\n"
 L["Tol Barad"] = "托尔\n巴拉\n"
@@ -138,7 +132,6 @@ L["Dalaran - Ancient"] = "远古\n达拉\n"
 L["Hall of the Guardian"] = "守护\n圣殿\n"
 L["Dornogal"] = "多恩岛"
 L["Silvermoon City"] = "银月"
-
 L["Enabled"] = "启用"
 L["Enable Tooltip"] = "启用/禁用传送菜单"
 L["Character Settings"] = "角色专属设置"
@@ -171,7 +164,6 @@ L["Teleports:Items:Filters:Held_Items"] = "背包内物品"
 L["Teleports:Items:Filters:Items_To_Be_Obtained"] = "物品信息"
 L["Teleports:Hearthstone:Random:Pool"] = "随机炉石"
 L["Reset Page Confirm"] = "是否将 %s 上的所有选项重置为默认值？"
-
 L["ADDON_NAME"] = "TeleportMenu"
 L["GENERAL"] = "通用设置"
 L["BUTTON_SETTINGS"] = "按键设置"

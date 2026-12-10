@@ -1,9 +1,7 @@
 local _, MDT = ...
 local L = MDT.L
 local UI = MDT.UI
-
 local ATLAS = "Interface\\AddOns\\MythicDungeonTools\\Textures\\icons"
-
 MDT.externalLinks = {
   {
     name = "GitHub",
@@ -34,7 +32,6 @@ MDT.externalLinks = {
     icon = "Interface\\AddOns\\MythicDungeonTools\\Textures\\donate",
   },
 }
-
 local linkButtons
 
 function MDT:AddCopyableLinkRow(parent, spec)
@@ -46,6 +43,7 @@ function MDT:AddCopyableLinkRow(parent, spec)
       copyButton:SetDisabled(false)
       MDT.copyHelper:SmartHide()
     end,
+
     onCopy = function()
       MDT.copyHelper:SmartFadeOut()
       editBox:ClearFocus()
@@ -58,6 +56,7 @@ function MDT:AddCopyableLinkRow(parent, spec)
     copyButton:SetDisabled(true)
     MDT.copyHelper:SmartShow(spec.anchor, 0, 0)
   end })
+
   return row
 end
 
@@ -68,10 +67,12 @@ function MDT:CreateHoverHighlight(button, yInset)
   highlight:SetPoint("BOTTOMRIGHT", 0, yInset)
   highlight:SetColorTexture(1, 1, 1, 0.08)
   button:SetHighlightTexture(highlight)
+
   return highlight
 end
 
 function MDT:CloseBottomLeftPanels()
+
   for _, key in ipairs({ "versionCheck", "errors", "externalLink" }) do
     local dialog = UI.Dialogs.Get(key)
     if dialog then dialog:Close("replaced") end
@@ -82,10 +83,13 @@ local shownLink
 
 function MDT:ToggleExternalLink(link)
   local open = UI.Dialogs.Get("externalLink")
+
   if open and shownLink == link then
     open:Close("api")
+
     return
   end
+
   MDT:CloseBottomLeftPanels()
   shownLink = link
   UI.Dialogs.Open({
@@ -95,6 +99,7 @@ function MDT:ToggleExternalLink(link)
       shownLink = nil
       MDT.copyHelper:SmartHide()
     end,
+
     build = function(content, dialog)
       MDT:AddCopyableLinkRow(content, {
         url = link.url, anchor = MDT.main_frame,
@@ -109,6 +114,7 @@ function MDT:CreateExternalLinkButtons(frame)
   linkButtons:SetPoint("LEFT", frame.bottomLeftPanelString, "RIGHT", UI.Theme.Space("sm"), 0)
   linkButtons:SetFrameStrata("HIGH")
   linkButtons:SetFrameLevel(7)
+
   for _, link in ipairs(MDT.externalLinks) do
     UI.Button(linkButtons, {
       id = link.name, variant = "plain", icon = link.icon, iconCoords = link.iconCoords, iconSize = 18,
@@ -116,6 +122,7 @@ function MDT:CreateExternalLinkButtons(frame)
       onClick = function() MDT:ToggleExternalLink(link) end,
     })
   end
+
   UI.Button(linkButtons, {
     id = "errors", variant = "plain", icon = ATLAS, iconCoords = { 0.76, 1, 0.25, 0.5 }, iconSize = 18, iconColor = "warn",
     width = 24, height = "sm", hidden = true, tooltip = L["encounteredErrors"],

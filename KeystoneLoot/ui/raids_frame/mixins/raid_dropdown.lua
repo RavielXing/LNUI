@@ -1,18 +1,13 @@
 local AddonName, KeystoneLoot = ...;
-
 local DB = KeystoneLoot.DB;
-
 KeystoneLootRaidDropdownMixin = CreateFromMixins(KSLDropdownButtonMixin);
 
 function KeystoneLootRaidDropdownMixin:Init(raids)
     self.selectedIndex = 1;
-
-    
     local raid = raids[self.selectedIndex];
     local raidName = EJ_GetInstanceInfo(raid.journalInstanceId);
     self:SetText(raidName);
 
-    
     local function IsSelected(index)
         return self.selectedIndex == index;
     end
@@ -21,10 +16,8 @@ function KeystoneLootRaidDropdownMixin:Init(raids)
         self.selectedIndex = index;
         local raid = raids[index];
         local raidName = EJ_GetInstanceInfo(raid.journalInstanceId);
-
         self:GetParent():SetRaid(raid);
         self:SetText(raidName);
-
         DB:Set("ui.selectedRaidTab", raid.journalInstanceId);
     end
 
@@ -40,13 +33,13 @@ end
 
 function KeystoneLootRaidDropdownMixin:SetText(text)
     self.Text:SetText(text);
-
     local raidIcon = 20;
     local arrow = 18;
     self:SetWidth(raidIcon + self.Text:GetWidth() + arrow);
 end
 
 function KeystoneLootRaidDropdownMixin:OnMouseDown()
+
     if (not self:IsEnabled()) then
         return;
     end
@@ -57,6 +50,7 @@ function KeystoneLootRaidDropdownMixin:OnMouseDown()
 end
 
 function KeystoneLootRaidDropdownMixin:OnMouseUp()
+
     if (not self:IsEnabled()) then
         return;
     end

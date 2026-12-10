@@ -1,23 +1,16 @@
 local AddonName, KeystoneLoot = ...;
-
-
 KeystoneLoot.API              = {};
 KeystoneLoot.APIInternal      = {};
-
 local API                     = KeystoneLoot.API;
 local Internal                = KeystoneLoot.APIInternal;
-
 local Character               = KeystoneLoot.Character;
 local DB                      = KeystoneLoot.DB;
 local Favorites               = KeystoneLoot.Favorites;
 local Query                   = KeystoneLoot.Query;
-
 local API_VERSION             = 2;
-
 local isReady                 = false;
 local isRefreshPending        = false;
 local callbacks               = {};
-
 API.Tier                      = {
     NICE     = Favorites.TIER_NICE,
     MUST     = Favorites.TIER_MUST,
@@ -25,7 +18,6 @@ API.Tier                      = {
     TRANSMOG = Favorites.TIER_TRANSMOG,
     CATALYST = Favorites.TIER_CATALYST,
 };
-
 API.Event                     = {
     READY                 = "READY",
     FAVORITE_ADDED        = "FAVORITE_ADDED",
@@ -34,7 +26,6 @@ API.Event                     = {
     FAVORITES_IMPORTED    = "FAVORITES_IMPORTED",
     FAVORITES_CHANGED     = "FAVORITES_CHANGED",
 };
-
 local MUTATION_EVENTS         = {
     [API.Event.FAVORITE_ADDED]        = true,
     [API.Event.FAVORITE_REMOVED]      = true,
@@ -44,11 +35,13 @@ local MUTATION_EVENTS         = {
 
 local function Dispatch(event, ...)
     local handlers = callbacks[event];
+
     if (not handlers) then
         return;
     end
 
     local snapshot = {};
+
     for _, callback in pairs(handlers) do
         table.insert(snapshot, callback);
     end
@@ -59,16 +52,16 @@ local function Dispatch(event, ...)
 end
 
 local function RefreshUI()
+
     if (isRefreshPending or not isReady) then
         return;
     end
 
     isRefreshPending = true;
-
     C_Timer.After(0, function()
         isRefreshPending = false;
-
         local Frame = KeystoneLootFrame;
+
         if (not Frame) then
             return;
         end
@@ -126,6 +119,7 @@ local function ToTier(tier)
 end
 
 local function ToCharacterKey(characterKey)
+
     if (characterKey == nil) then
         return Character:GetSelectedKey();
     end
@@ -163,6 +157,7 @@ local function BuildEntry(sourceId, specId, itemId, itemInfo)
 end
 
 local function SortEntries(a, b)
+
     if (a.specId ~= b.specId) then
         return a.specId < b.specId;
     end
@@ -171,6 +166,7 @@ local function SortEntries(a, b)
 end
 
 function Internal.SetReady()
+
     if (isReady) then
         return;
     end
@@ -192,16 +188,13 @@ function Internal.Fire(event, ...)
     end
 end
 
-
 function API:GetVersion()
     return API_VERSION, C_AddOns.GetAddOnMetadata(AddonName, "Version");
 end
 
-
 function API:IsReady()
     return isReady;
 end
-
 
 function API:GetTierName(tier)
     tier = ToTier(tier);
@@ -213,7 +206,6 @@ function API:GetTierName(tier)
     return Favorites:GetTierName(tier);
 end
 
-
 function API:GetTierTexture(tier)
     tier = ToTier(tier);
 
@@ -223,7 +215,6 @@ function API:GetTierTexture(tier)
 
     return Favorites:GetTierIcon(tier);
 end
-
 
 function API:IsTierValidForItem(tier, itemId)
     tier = ToTier(tier);
@@ -236,9 +227,8 @@ function API:IsTierValidForItem(tier, itemId)
     return Favorites:IsTierAllowedForItem(tier, itemId);
 end
 
-
-
 function API:GetTiers(itemId)
+
     if (itemId ~= nil) then
         itemId = ToItemId(itemId);
 
@@ -260,13 +250,12 @@ function API:GetTiers(itemId)
     return tiers;
 end
 
-
 function API:GetCurrentCharacterKey()
     return Character:GetKey();
 end
 
-
 function API:GetSelectedCharacterKey()
+
     if (not isReady) then
         return nil;
     end
@@ -274,8 +263,8 @@ function API:GetSelectedCharacterKey()
     return Character:GetSelectedKey();
 end
 
-
 function API:GetCharacters(includeHidden)
+
     if (not isReady) then
         return {};
     end
@@ -283,15 +272,14 @@ function API:GetCharacters(includeHidden)
     return Character:GetAllCharacters(includeHidden);
 end
 
-
 function API:ParseCharacterKey(characterKey)
+
     if (type(characterKey) ~= "string") then
         return nil;
     end
 
     return Character:ParseKey(characterKey);
 end
-
 
 function API:GetFavorites(characterKey)
     characterKey = ToCharacterKey(characterKey);
@@ -301,6 +289,7 @@ function API:GetFavorites(characterKey)
     end
 
     local characterFavorites = GetCharacterFavorites(characterKey);
+
     if (not characterFavorites) then
         return {};
     end
@@ -320,7 +309,6 @@ function API:GetFavorites(characterKey)
     return entries;
 end
 
-
 function API:GetFavoritesBySpec(specId, characterKey)
     specId = ToSpecId(specId);
     characterKey = ToCharacterKey(characterKey);
@@ -330,6 +318,7 @@ function API:GetFavoritesBySpec(specId, characterKey)
     end
 
     local characterFavorites = GetCharacterFavorites(characterKey);
+
     if (not characterFavorites) then
         return {};
     end
@@ -349,7 +338,6 @@ function API:GetFavoritesBySpec(specId, characterKey)
     return entries;
 end
 
-
 function API:GetFavorite(itemId, specId, characterKey)
     itemId = ToItemId(itemId);
     specId = ToSpecId(specId or 0, true);
@@ -360,6 +348,7 @@ function API:GetFavorite(itemId, specId, characterKey)
     end
 
     local characterFavorites = GetCharacterFavorites(characterKey);
+
     if (not characterFavorites) then
         return nil;
     end
@@ -385,18 +374,15 @@ function API:GetFavorite(itemId, specId, characterKey)
     return bestEntry;
 end
 
-
 function API:IsFavorite(itemId, specId, characterKey)
     return self:GetFavorite(itemId, specId, characterKey) ~= nil;
 end
-
 
 function API:GetTier(itemId, specId, characterKey)
     local entry = self:GetFavorite(itemId, specId, characterKey);
 
     return entry and entry.tier or 0;
 end
-
 
 function API:GetItemSpecs(itemId, characterKey)
     itemId = ToItemId(itemId);
@@ -407,6 +393,7 @@ function API:GetItemSpecs(itemId, characterKey)
     end
 
     local characterFavorites = GetCharacterFavorites(characterKey);
+
     if (not characterFavorites) then
         return {};
     end
@@ -428,7 +415,6 @@ function API:GetItemSpecs(itemId, characterKey)
     return specs;
 end
 
-
 function API:GetItemSource(itemId)
     itemId = ToItemId(itemId);
 
@@ -439,13 +425,14 @@ function API:GetItemSource(itemId)
     return Query:GetItemSource(itemId);
 end
 
-
 function API:GetSourceInfo(sourceId)
+
     if (sourceId == "catalyst" or sourceId == "custom") then
         return { type = sourceId };
     end
 
     sourceId = tonumber(sourceId);
+
     if (not sourceId) then
         return nil;
     end
@@ -479,8 +466,6 @@ function API:GetSourceInfo(sourceId)
     return nil;
 end
 
-
-
 function API:GetItemInfo(itemId)
     itemId = ToItemId(itemId);
 
@@ -489,8 +474,10 @@ function API:GetItemInfo(itemId)
     end
 
     local catalystItem = KeystoneLoot.CatalystDatabase[itemId];
+
     if (catalystItem) then
         local specIds = {};
+
         for _, spec in ipairs(Character:GetAllSpecs(catalystItem.classId)) do
             table.insert(specIds, spec.specId);
         end
@@ -531,8 +518,6 @@ function API:GetItemInfo(itemId)
     };
 end
 
-
-
 function API:AddFavorite(itemId, specId, tier, options)
     itemId = ToItemId(itemId);
     specId = ToSpecId(specId, true);
@@ -543,7 +528,6 @@ function API:AddFavorite(itemId, specId, tier, options)
     end
 
     options = options or {};
-
     if ((options.bonusIds ~= nil and type(options.bonusIds) ~= "table")
             or (options.gems ~= nil and type(options.gems) ~= "table")) then
         return false;
@@ -556,16 +540,17 @@ function API:AddFavorite(itemId, specId, tier, options)
     end
 
     local info = Character:ParseKey(characterKey);
+
     if (not info) then
         return false;
     end
 
     local isValid, sourceId = Favorites:IsValidForSpec(itemId, specId, info.classId);
+
     if (not sourceId) then
         return false;
     end
 
-    
     if (specId ~= 0 and not isValid) then
         return false;
     end
@@ -579,7 +564,6 @@ function API:AddFavorite(itemId, specId, tier, options)
 
     return success;
 end
-
 
 function API:RemoveFavorite(itemId, specId, characterKey)
     itemId = ToItemId(itemId);
@@ -598,7 +582,6 @@ function API:RemoveFavorite(itemId, specId, characterKey)
 
     return success;
 end
-
 
 function API:SetTier(itemId, specId, tier, characterKey)
     itemId = ToItemId(itemId);
@@ -619,7 +602,6 @@ function API:SetTier(itemId, specId, tier, characterKey)
     return success;
 end
 
-
 function API:Export(characterKey)
     characterKey = ToCharacterKey(characterKey);
 
@@ -629,14 +611,12 @@ function API:Export(characterKey)
 
     local exportString = Favorites:Export(characterKey);
 
-    
     if (type(exportString) ~= "string" or not string.match(exportString, "^KeystoneLoot:v%d+,")) then
         return nil;
     end
 
     return exportString;
 end
-
 
 function API:Import(importString, overwrite, characterKey)
     characterKey = ToCharacterKey(characterKey);
@@ -658,8 +638,8 @@ function API:Import(importString, overwrite, characterKey)
     return success, result, skippedSpecs, importedSpecId;
 end
 
-
 function API:RegisterCallback(event, callback, owner)
+
     if (type(event) ~= "string" or not API.Event[event]) then
         return false;
     end
@@ -684,6 +664,7 @@ function API:RegisterCallback(event, callback, owner)
 end
 
 function API:UnregisterCallback(event, owner)
+
     if (type(event) ~= "string" or owner == nil or not callbacks[event]) then
         return false;
     end

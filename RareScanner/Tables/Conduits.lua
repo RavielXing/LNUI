@@ -1,8 +1,4 @@
--------------------------------------------------------------------------------
--- AddOn namespace.
--------------------------------------------------------------------------------
 local FOLDER_NAME, private = ...
-
 private.CONDUITS = {
 	[180932] = { conduitID = 10, conduitType = 2, covenantID = 0, specSetID = 42 };
 	[182125] = { conduitID = 100, conduitType = 1, covenantID = 0, specSetID = 11 };

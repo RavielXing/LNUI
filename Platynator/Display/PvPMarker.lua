@@ -1,15 +1,12 @@
----@class addonTablePlatynator
 local addonTable = select(2, ...)
-
 addonTable.Display.PvPMarkerMixin = {}
 
 function addonTable.Display.PvPMarkerMixin:SetUnit(unit)
   self.unit = unit
+
   if self.unit and addonTable.Constants.IsRetail then
     self:RegisterUnitEvent("UNIT_CLASSIFICATION_CHANGED", self.unit)
-
     self.showClassification = C_PvP.IsPVPMap()
-
     self:Update()
   else
     self:Strip()
@@ -25,6 +22,7 @@ function addonTable.Display.PvPMarkerMixin:OnEvent(eventName, ...)
 end
 
 local PVP_CLASSIFICATION_ATLAS_ELEMENTS
+
 if Enum.PvPUnitClassification then
   PVP_CLASSIFICATION_ATLAS_ELEMENTS = {
     [Enum.PvPUnitClassification.FlagCarrierHorde] = "nameplates-icon-flag-horde",
@@ -42,8 +40,10 @@ if Enum.PvPUnitClassification then
 end
 
 function addonTable.Display.PvPMarkerMixin:Update()
+
   if not self.showClassification then
     self:Hide()
+
     return
   end
 

@@ -1,6 +1,5 @@
 local rematch = Rematch
 rematch.allIcons = {}
-
 local allIcons = {
     "132089;ability_ambush.blp",
     "132090;ability_backstab.blp",
@@ -25847,42 +25846,53 @@ local allIcons = {
     "4876560;inv_mace_1h_blackdragonoutdoor_d_01.blp",
     "4887539;inv_mace_1h_khazgorianhammer_b_01.blp",
 }
-
 local displayedIcons = {}
 local lastSearch = ""
 
 function rematch.allIcons:GetIcons(search)
+
     if search then
         search = search:trim():lower()
+
         if search=="" then
             search = nil
         end
     end
+
     if search~=lastSearch then
         wipe(displayedIcons)
+
         for fileID in self:SearchIcons(search) do
             tinsert(displayedIcons,fileID)
         end
+
         lastSearch = search
     end
+
     return displayedIcons
 end
 
 function rematch.allIcons:SearchIcons(search)
 	local i=0
     local mask
+
     if search and type(search)=="string" then
         search = search:trim()
+
         if search~="" then
             mask = rematch.utils:DesensitizeText(search)
         end
     end
+
 	return function()
+
         while i<#allIcons do
 		    i=i+1
+
             if not mask or rematch.utils:match(mask,allIcons[i]) then
                 local fileID = allIcons[i]:match("(%d+);.+")
                 fileID = tonumber(fileID)
+
                 return fileID
             end
 		end

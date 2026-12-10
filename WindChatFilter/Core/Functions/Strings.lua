@@ -1,5 +1,4 @@
 local W, F, L = unpack(select(2, ...))
-
 local error = error
 local strbyte = strbyte
 local strfind = strfind
@@ -8,7 +7,6 @@ local strsub = strsub
 local tinsert = tinsert
 local type = type
 local unpack = unpack
-
 F.Strings = {}
 
 function F.Strings.CharBytes(s, i)
@@ -17,6 +15,7 @@ function F.Strings.CharBytes(s, i)
 	if type(s) ~= "string" then
 		error("bad argument #1 to 'F.CharBytes' (string expected, got " .. type(s) .. ")")
 	end
+
 	if type(i) ~= "number" then
 		error("bad argument #2 to 'F.CharBytes' (number expected, got " .. type(i) .. ")")
 	end
@@ -90,9 +89,11 @@ function F.Strings.CharBytes(s, i)
 end
 
 function F.Strings.Replace(s, mapping)
+
 	if type(s) ~= "string" then
 		error("bad argument #1 to 'F.Replace' (string expected, got " .. type(s) .. ")")
 	end
+
 	if type(mapping) ~= "table" then
 		error("bad argument #2 to 'F.Replace' (table expected, got " .. type(mapping) .. ")")
 	end
@@ -105,9 +106,7 @@ function F.Strings.Replace(s, mapping)
 	while pos <= bytes do
 		charbytes = F.Strings.CharBytes(s, pos)
 		local c = strsub(s, pos, pos + charbytes - 1)
-
 		newstr = newstr .. (mapping[c] or c)
-
 		pos = pos + charbytes
 	end
 
@@ -115,18 +114,19 @@ function F.Strings.Replace(s, mapping)
 end
 
 function F.Strings.Split(subject, delimiter)
+
 	if not subject or subject == "" then
 		return {}
 	end
 
 	local length = strlen(delimiter)
 	local results = {}
-
 	local i = 0
 	local j = 0
 
 	while true do
 		j = strfind(subject, delimiter, i + length)
+
 		if strlen(subject) == i then
 			break
 		end

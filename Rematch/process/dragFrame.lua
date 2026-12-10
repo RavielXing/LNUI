@@ -3,9 +3,7 @@ local L = rematch.localization
 local C = rematch.constants
 local settings = rematch.settings
 rematch.dragFrame = RematchDragFrame
-
 rematch.events:Register(rematch.dragFrame,"PLAYER_LOGIN",function(self)
-
     rematch.dialog:Register("CombineGroups",{
         title = L["Combine Groups"],
         accept = YES,
@@ -23,10 +21,13 @@ rematch.events:Register(rematch.dragFrame,"PLAYER_LOGIN",function(self)
             self.CheckButton:SetChecked(settings.DontDeleteOnCombine or cantDelete)
             self.CheckButton:SetEnabled(not cantDelete)
         end,
+
         changeFunc = function(self,info,subject)
             settings.DontDeleteOnCombine = self.CheckButton:GetChecked()
         end,
+
         acceptFunc = function(self,info,subject)
+
             if subject.fromID~=subject.toID and rematch.savedGroups[subject.fromID] and rematch.savedGroups[subject.toID] then
                 for teamID,team in rematch.savedTeams:AllTeams() do
                     if team.groupID==subject.fromID then
@@ -37,21 +38,24 @@ rematch.events:Register(rematch.dragFrame,"PLAYER_LOGIN",function(self)
                             team.homeID = nil
                             team.favorite = nil
                         end
+
                         team.groupID = subject.toID
+
                         if settings.EchoTeamDrag then
                             rematch.utils:Write(rematch.utils:GetFormattedTeamName(teamID),"moved to",rematch.utils:GetFormattedGroupName(subject.toID))
                         end
                     end
                 end
+
                 if not settings.DontDeleteOnCombine and subject.fromID~="group:favorites" and subject.fromID~="group:none" then
                     rematch.savedGroups:Delete(subject.fromID)
                 end
+
                 rematch.savedTeams:TeamsChanged(true)
                 rematch.teamsPanel.List:BlingData(subject.toID)
             end
         end
     })
-
 end)
 
 function rematch.dragFrame:GetCursorInfo()
@@ -59,6 +63,7 @@ function rematch.dragFrame:GetCursorInfo()
 end
 
 function rematch.dragFrame:GetCursorDirection()
+
     if self.GlowFrame.GlowLine:IsVisible() then
         return self.GlowFrame.GlowLine.direction
     end
@@ -80,6 +85,7 @@ function rematch.dragFrame:OnHide()
 end
 
 function rematch.dragFrame:OnUpdate(elapsed)
+
     if GetCursorInfo() then
         self:Hide()
     elseif self:GetCursorInfo() then
@@ -100,14 +106,17 @@ end
 
 function rematch.dragFrame:GLOBAL_MOUSE_UP()
     local focus = GetMouseFoci()[1]
+
     if focus then
         if MouseIsOver(self.GlowFrame) and rematch.teamsPanel:IsVisible() and (focus.groupID or focus.teamID or focus==rematch.teamsPanel.List.CaptureButton) then
             self:HandleReceiveDrag(focus)
         end
+
         if MouseIsOver(rematch.teamTabs) and rematch.teamTabs:IsVisible() and focus.groupID and self:GetCursorInfo()==C.CURSOR_TYPE_TEAM then
             self:HandleReceiveDrag(focus)
         end
     end
+
     rematch.events:Unregister(self,"GLOBAL_MOUSE_UP")
 end
 
@@ -118,19 +127,21 @@ end
 
 function rematch.dragFrame:PickupGroup(groupID,fromDrag)
     ClearCursor()
+
     if rematch.savedGroups[groupID] then
         rematch.utils:HideWidgets()
         rematch.dialog:Hide()
         self.cursorType = C.CURSOR_TYPE_GROUP
         self.cursorID = groupID
-
         self.Group.Name:SetWidth(0)
         self.Group.Name:SetText(rematch.utils:GetFormattedGroupName(groupID))
         local nameWidth = self.Group.Name:GetStringWidth()
+
         if nameWidth > 120 then
             self.Group.Name:SetWidth(120)
             nameWidth = 120
         end
+
         self.Group:SetWidth(nameWidth+6+4+18+4)
         self.Group.Icon:SetTexture(rematch.savedGroups[groupID].icon or C.EMPTY_ICON)
         self.Team:Hide()
@@ -139,24 +150,28 @@ function rematch.dragFrame:PickupGroup(groupID,fromDrag)
         if rematch.layout:GetMode()~=0 and rematch.layout:GetView()~="teams" then
             rematch.layout:ChangeView("teams")
         end
+
         if rematch.teamsPanel.List:IsSearching() then
             rematch.teamsPanel.Top.SearchBox.Clear:Click()
         end
+
         rematch.teamsPanel.List:CollapseAllHeaders()
         rematch.teamsPanel.List:LockHeaders()
-
         self:Show()
         self:ShowGlowFrame(rematch.teamsPanel.List)
         PlaySound(C.SOUND_DRAG_START)
+
         if fromDrag and not settings.ClickToDrag then
             rematch.events:Register(self,"GLOBAL_MOUSE_UP",self.GLOBAL_MOUSE_UP)
         end
+
         rematch.teamsPanel.List:Select("Moving",groupID)
     end
 end
 
 function rematch.dragFrame:PickupTeam(teamID,fromDrag)
     ClearCursor()
+
     if rematch.savedTeams[teamID] then
         rematch.utils:HideWidgets()
         rematch.dialog:Hide()
@@ -169,6 +184,7 @@ function rematch.dragFrame:PickupTeam(teamID,fromDrag)
             self.Team.Pets[i]:SetTexture(petInfo.icon)
             self.Team.Pets[i]:SetDesaturated(petInfo.idType=="species")
         end
+
         self.Group:Hide()
         self.Team:Show()
 
@@ -178,14 +194,16 @@ function rematch.dragFrame:PickupTeam(teamID,fromDrag)
         else
             rematch.teamsPanel.List:CollapseAllButData(teamID)
         end
-        rematch.teamsPanel.List:LockHeaders()
 
+        rematch.teamsPanel.List:LockHeaders()
         self:Show()
         self:ShowGlowFrame(rematch.teamsPanel.List)
         PlaySound(C.SOUND_DRAG_START)
+
         if fromDrag and not settings.ClickToDrag then
             rematch.events:Register(self,"GLOBAL_MOUSE_UP",self.GLOBAL_MOUSE_UP)
         end
+
         rematch.teamsPanel.List:Select("Moving",teamID)
     end
 end
@@ -194,11 +212,13 @@ function rematch.dragFrame:ShowGlowFrame(parent)
     self.GlowFrame:SetPoint("TOPLEFT",parent,"TOPLEFT")
     self.GlowFrame:SetPoint("BOTTOMRIGHT",parent,"BOTTOMRIGHT")
     self.GlowFrame.GlowLine:Hide()
+
     if rematch.layout:GetMode()==1 then
         self.GlowFrame.GlowLine:SetWidth(C.LIST_BUTTON_WIDE_WIDTH-2)
     else
         self.GlowFrame.GlowLine:SetWidth(C.LIST_BUTTON_NORMAL_WIDTH-2)
     end
+
     self.GlowFrame.GlowLine.Animation:Play()
     self.GlowFrame.GlowArea.Animation:Play()
     self.GlowFrame:SetScript("OnUpdate",self.GlowFrame.OnUpdate)
@@ -216,11 +236,9 @@ function rematch.dragFrame.GlowFrame:OnUpdate(elapsed)
     local cursorX,cursorY = GetCursorPosition()
     local scale = focus:GetEffectiveScale()
     local centerX,centerY = focus:GetCenter()
-
     local showGlowLine = false
     local showGlowArea = false
     local isMouseOver = MouseIsOver(self)
-
     self.GlowLine.direction = nil
 
     if cursorType==C.CURSOR_TYPE_GROUP and isMouseOver then
@@ -237,16 +255,19 @@ function rematch.dragFrame.GlowFrame:OnUpdate(elapsed)
                     self.GlowLine:SetPoint("CENTER",focus,"BOTTOM")
                     self.GlowLine.direction = C.DRAG_DIRECTION_NEXT
                 end
+
                 showGlowLine = true
             end
         elseif focus==rematch.teamsPanel.List.CaptureButton then
             if not rematch.dragFrame:IsCombineGroupKeyUsed() then
                 local lastListButton = rematch.teamsPanel.List:GetLastListButton()
+
                 if lastListButton and lastListButton.groupID then
                     self.GlowLine:SetPoint("CENTER",lastListButton,"BOTTOM")
                 else
                     self.GlowLine:SetPoint("CENTER",self,"TOP")
                 end
+
                 self.GlowLine.direction = C.DRAG_DIRECTION_END
                 showGlowLine = true
             end
@@ -260,6 +281,7 @@ function rematch.dragFrame.GlowFrame:OnUpdate(elapsed)
                 self.GlowLine:SetPoint("CENTER",focus,"BOTTOM")
                 self.GlowLine.direction = C.DRAG_DIRECTION_NEXT
             end
+
             showGlowLine = true
         elseif focus and focus.groupID then
             self.GlowArea:SetPoint("TOPLEFT",focus,"TOPLEFT")
@@ -273,7 +295,6 @@ function rematch.dragFrame.GlowFrame:OnUpdate(elapsed)
 end
 
 function rematch.dragFrame:HandleReceiveDrag(button,mouseButton)
-
     local cursorType,cursorID = self:GetCursorInfo()
 
     if not cursorType then
@@ -282,6 +303,7 @@ function rematch.dragFrame:HandleReceiveDrag(button,mouseButton)
 
     if mouseButton=="RightButton" then
         self:ClearCursor()
+
         return true
     end
 
@@ -291,20 +313,24 @@ function rematch.dragFrame:HandleReceiveDrag(button,mouseButton)
         if button.groupID then
             PlaySound(C.SOUND_DRAG_STOP)
             rematch.dragFrame:ReceiveGroupToGroup(cursorID,button.groupID,direction)
+
             return true
         elseif direction==C.DRAG_DIRECTION_END then
             PlaySound(C.SOUND_DRAG_STOP)
             rematch.dragFrame:ReceiveGroupToCapture(cursorID)
+
             return true
         end
     elseif cursorType==C.CURSOR_TYPE_TEAM then
         if button.groupID then
             PlaySound(C.SOUND_DRAG_STOP)
             rematch.dragFrame:ReceiveTeamToGroup(cursorID,button.groupID)
+
             return true
         elseif button.teamID then
             PlaySound(C.SOUND_DRAG_STOP)
             rematch.dragFrame:ReceiveTeamToTeam(cursorID,button.teamID,direction)
+
             return true
         end
     end
@@ -313,6 +339,7 @@ function rematch.dragFrame:HandleReceiveDrag(button,mouseButton)
 end
 
 function rematch.dragFrame:ReceiveGroupToGroup(cursorID,groupID,direction)
+
     if cursorID==groupID then
         rematch.dragFrame:ClearCursor()
         rematch.teamsPanel.List:BlingData(cursorID)
@@ -321,6 +348,7 @@ function rematch.dragFrame:ReceiveGroupToGroup(cursorID,groupID,direction)
         rematch.dragFrame:ClearCursor()
     elseif direction then
         rematch.utils:TableRemoveByValue(settings.GroupOrder,cursorID)
+
         if groupID then
             for i=1,#settings.GroupOrder do
                 if settings.GroupOrder[i]==groupID then
@@ -329,13 +357,16 @@ function rematch.dragFrame:ReceiveGroupToGroup(cursorID,groupID,direction)
                     elseif direction==C.DRAG_DIRECTION_NEXT then
                         tinsert(settings.GroupOrder,i+1,cursorID)
                     end
+
                     break
                 end
             end
         end
+
         if not groupID or direction==C.DRAG_DIRECTION_END then
             tinsert(settings.GroupOrder,cursorID)
         end
+
         rematch.dragFrame:ClearCursor()
         rematch.teamsPanel:Update()
         rematch.teamTabs:Update()
@@ -351,6 +382,7 @@ function rematch.dragFrame:ReceiveTeamToGroup(cursorID,groupID,noBling)
     local teamName = rematch.utils:GetFormattedTeamName(cursorID)
     local team = rematch.savedTeams[cursorID]
     local teamMoved = false
+
     if team and team.groupID==groupID then
         rematch.dragFrame:ClearCursor()
     elseif team then
@@ -361,14 +393,17 @@ function rematch.dragFrame:ReceiveTeamToGroup(cursorID,groupID,noBling)
             team.homeID = nil
             team.favorite = nil
         end
+
         team.groupID = groupID
         rematch.dragFrame:ClearCursor()
         rematch.savedTeams:TeamsChanged(true)
         teamMoved = true
     end
+
     if not noBling then
         rematch.teamsPanel.List:BlingData(groupID)
     end
+
     if settings.EchoTeamDrag and teamMoved then
         rematch.utils:Write(teamName,"moved to",rematch.utils:GetFormattedGroupName(groupID))
     end
@@ -384,7 +419,9 @@ function rematch.dragFrame:ReceiveTeamToTeam(cursorID,teamID,direction)
         if group.sortMode==C.GROUP_SORT_ALPHA or group.sortMode==C.GROUP_SORT_WINS then
             group.sortMode = C.GROUP_SORT_CUSTOM
         end
+
         rematch.utils:TableRemoveByValue(group.teams,cursorID)
+
         if teamID then
             for i=1,#group.teams do
                 if group.teams[i]==teamID then
@@ -393,13 +430,16 @@ function rematch.dragFrame:ReceiveTeamToTeam(cursorID,teamID,direction)
                     elseif direction==C.DRAG_DIRECTION_NEXT then
                         tinsert(group.teams,i+1,cursorID)
                     end
+
                     break
                 end
             end
+
             rematch.dragFrame:ClearCursor()
             rematch.teamsPanel:Update()
         end
     end
+
     rematch.teamsPanel.List:BlingData(cursorID)
 end
 

@@ -2,9 +2,7 @@
 -- 值按菜单表里条目的value找（含二级菜单），找不到就不变。
 -- 另有UI:ToggleMenu(主人, 菜单表, ...)：右键菜单用的公共菜单，参数同DropMenu:Toggle。
 local UI = LibStub('FoehnUI-1.0')
-
 local Dropdown = UI:NewClass('Dropdown', 'Button')
-
 local BUTTON_SIZE = 24
 -- 字离左边10：和改按压前（框身内缩2+字8）看起来的位置一样。
 local TEXT_LEFT = 10
@@ -20,6 +18,7 @@ local CHEVRON_COLOR = { 0.85, 0.7, 0.3 }
 local CHEVRON_HOVER_COLOR = { 1, 0.9, 0.5 }
 
 local function ChevronOnEnter(button)
+
     if button:IsEnabled() then
         button.Chevron:SetTextColor(CHEVRON_HOVER_COLOR[1], CHEVRON_HOVER_COLOR[2], CHEVRON_HOVER_COLOR[3])
     end
@@ -32,15 +31,16 @@ end
 -- 字：可用白、禁用灰。字串没交给按钮（SetFontString），按钮的禁用字体管不到它，得自己设色。
 local TEXT_COLOR = { 1, 1, 1, 1 }
 local TEXT_DISABLED_COLOR = { 0.5, 0.5, 0.5, 1 }
-
 -- 小箭头和字跟着下拉框一起亮/灰，OnEnable/OnDisable和构造时都走这一个函数。三角在悬停时被禁用的话，退回原色。
 -- 字色在SyncMenuButton里按启用/禁用统一设；OnEnable/OnDisable只挂这个脚本，别再另外HookScript，钩子会被后来的SetScript冲掉。
 local function SyncMenuButton(self)
     local enabled = self:IsEnabled()
     self.MenuButton:SetEnabled(enabled)
+
     if not enabled then
         ChevronOnLeave(self.MenuButton)
     end
+
     local color = enabled and TEXT_COLOR or TEXT_DISABLED_COLOR
     self.Text:SetTextColor(color[1], color[2], color[3], color[4])
 end
@@ -54,7 +54,6 @@ function Dropdown:Constructor()
     button:SetPoint('RIGHT', 0, 1)
     -- 按右边小三角也算按下框身。
     UI:ApplyPressButton(self, button)
-
     -- 字和三角都挂在内容框里、相对内容框定位：按下时内容框围着中心缩，它们跟着一起缩。
     -- 三角在小按钮正中（右边往里12、往上1）；字右端到小按钮左边，竖直位置照旧跟小按钮（往上1）。
     local content = UI:GetPressContent(self)
@@ -69,20 +68,19 @@ function Dropdown:Constructor()
     button:SetScript('OnLeave', ChevronOnLeave)
     button:SetScript('OnHide', ChevronOnLeave)
     button:SetScript('OnClick', MenuButtonOnClick)
-
     local textFont = 'GameFontHighlightSmallLeft'
     local text = content:CreateFontString(nil, 'OVERLAY', textFont)
     text:SetPoint('LEFT', content, 'LEFT', TEXT_LEFT, 0)
     text:SetPoint('RIGHT', content, 'RIGHT', -BUTTON_SIZE, 1)
     text:SetWordWrap(false)
     UI:SetButtonFonts(self, textFont, nil, 'GameFontDisableSmallLeft')
+
     if text.SetDrawLayer then
         text:SetDrawLayer('OVERLAY', 7)
     end
 
     self.Text = text
     self.MenuButton = button
-
     -- 点框身不放音效，点右边的小箭头才放（一直是这样）。
     self:SetScript('OnClick', self.ToggleMenu)
     self:SetScript('OnEnable', SyncMenuButton)
@@ -114,13 +112,17 @@ function Dropdown:GetValue()
 end
 
 local function FindItem(menuTable, value)
+
     for _, item in ipairs(menuTable) do
         if item.value == value then
             return item
         end
+
         local sub = item.menuTable
+
         if sub then
             local found = FindItem(sub, value)
+
             if found then
                 return found
             end
@@ -131,13 +133,17 @@ end
 -- nil按默认值；默认值也没有就清空成默认文字。
 function Dropdown:SetValue(value)
     value = value or self.defaultValue
+
     if value then
         local item = self.menuTable and FindItem(self.menuTable, value)
+
         if item then
             self:SetItem(item)
         end
+
         return
     end
+
     self.value, self.item = nil, nil
     self:SetText(self.defaultText)
 end
@@ -165,12 +171,15 @@ local sharedMenu
 
 function Dropdown:ToggleMenu()
     local menuTable = self.menuTable
+
     if not menuTable or #menuTable == 0 then
         return
     end
+
     if not sharedMenu then
         sharedMenu = UI:GetClass('DropMenu'):New(UIParent)
     end
+
     sharedMenu:Toggle(1, menuTable, self, self.maxItem, 'TOPLEFT', self, 'BOTTOMLEFT')
 end
 
@@ -181,9 +190,11 @@ function Dropdown:SetItem(item)
     self.value = item.value
     self.item = item
     self:SetText(item.full or item.text)
+
     if sharedMenu and sharedMenu:GetOwner() == self then
         sharedMenu:Close()
     end
+
     if changed then
         self:Fire('OnSelectChanged', item)
     end
@@ -194,13 +205,14 @@ function Dropdown:GetItem()
 end
 
 -- 右键菜单
-
 local publicMenu
 
 function UI:ToggleMenu(owner, menuTable, ...)
+
     if not publicMenu then
         -- 父级要是UIParent：菜单的缩放才跟面板走同一条链（UIParent缩放×插件缩放）。
         publicMenu = UI:GetClass('DropMenu'):New(UIParent, 'MENU')
     end
+
     publicMenu:Toggle(1, menuTable, owner, ...)
 end

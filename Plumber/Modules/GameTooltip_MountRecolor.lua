@@ -1,22 +1,17 @@
 local _, addon = ...
 local GameTooltipItemManager = addon.GameTooltipManager:GetItemManager();
 local TOOLTIP_TEXT_1 = addon.L["Color Applied"];
-
 local GetMountInfoExtraByID = C_MountJournal.GetMountInfoExtraByID;
-
 local ItemIDXInfo = {
-
 	[233493] = {126133, 1},
 	[233494] = {126134, 2},
 	[233495] = {126135, 3},
 	[233497] = {126136, 4},
-
 	[233498] = {126137, 5},
 	[233499] = {126138, 6},
 	[233500] = {126139, 7},
 	[233501] = {126140, 8},
 };
-
 local TextureInfo_Snapdragon_Base = {
 	file = "Interface/AddOns/Plumber/Art/Tooltip/PrismaticSnapdragon.jpg",
 	width = 236,
@@ -28,24 +23,23 @@ local TextureInfo_Snapdragon_Base = {
 	texCoords = {left = 0, right = 320/1024, top = 0, bottom = 240/1024},
 	vertexColor = {r = 1, g = 1, b = 1, a = 1},
 };
-
 local ItemSubModule = {};
 
 function ItemSubModule:ProcessData(tooltip, itemID)
+
 	if self.enabled then
 		local info = ItemIDXInfo[itemID];
+
 		if info then
 			local currentDisplayID = GetMountInfoExtraByID(2469);
 			local isCurrentChoice = currentDisplayID == info[1];
 			local row = math.ceil(info[2] / 3);
 			local col = info[2] - 3 * (row - 1);
-
 			TextureInfo_Snapdragon_Base.margin.bottom = isCurrentChoice and 4 or 0;
 			TextureInfo_Snapdragon_Base.texCoords.left = (col - 1) * 320/1024;
 			TextureInfo_Snapdragon_Base.texCoords.right = col * 320/1024;
 			TextureInfo_Snapdragon_Base.texCoords.top = (row - 1) * 240/1024;
 			TextureInfo_Snapdragon_Base.texCoords.bottom = row * 240/1024;
-
 			tooltip:AddLine(" ");
 			tooltip:AddLine(" ");
 			tooltip:AddTexture(TextureInfo_Snapdragon_Base.file, TextureInfo_Snapdragon_Base);
@@ -57,6 +51,7 @@ function ItemSubModule:ProcessData(tooltip, itemID)
 			return true
 		end
 	end
+
 	return false
 end
 
@@ -72,9 +67,9 @@ end
 function ItemSubModule:IsEnabled()
 	return self.enabled == true
 end
-
 do
 	local function EnableModule(state)
+
 		if state then
 			ItemSubModule:SetEnabled(true);
 			GameTooltipItemManager:AddSubModule(ItemSubModule);
@@ -98,6 +93,5 @@ do
 			"Tooltip",
 		};
 	};
-
 	addon.ControlCenter:AddModule(moduleData);
 end

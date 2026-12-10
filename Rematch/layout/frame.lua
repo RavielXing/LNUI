@@ -3,11 +3,9 @@ local L = rematch.localization
 local C = rematch.constants
 local settings = rematch.settings
 rematch.frame = RematchFrame
-
 local modules = {}
 local showAfterCombat = false
 local chromeModules = {"titlebar","toolbar","bottombar","panelTabs","teamTabs"}
-
 local frameFuncEvents = {
     Configure = "REMATCH_UI_CONFIGURE",
     Resize = "REMATCH_UI_RESIZE",
@@ -28,12 +26,14 @@ rematch.events:Register(rematch.frame,"PLAYER_LOGIN",function(self)
 end)
 
 function rematch.frame:OnMouseDown()
+
     if not rematch.journal:IsActive() and (not settings.LockPosition or IsShiftKeyDown()) then
         self:StartMoving()
     end
 end
 
 function rematch.frame:OnMouseUp()
+
     if not rematch.journal:IsActive() then
         self:StopMovingOrSizing()
         self:SetUserPlaced(false)
@@ -45,6 +45,7 @@ function rematch.frame:OnShow()
     rematch.events:Register(self,"PLAYER_TARGET_CHANGED",self.PLAYER_TARGET_CHANGED)
     rematch.events:Register(rematch.frame,"PLAYER_REGEN_DISABLED",rematch.frame.PLAYER_REGEN_DISABLED)
     rematch.events:Register(rematch.frame,"PET_JOURNAL_LIST_UPDATE",rematch.frame.PET_JOURNAL_LIST_UPDATE)
+
     if not rematch.journal:IsActive() then
         PlaySound(C.SOUND_REMATCH_OPEN)
     end
@@ -56,16 +57,20 @@ function rematch.frame:OnHide()
     rematch.events:Unregister(rematch.frame,"PET_JOURNAL_LIST_UPDATE")
     rematch.utils:HideWidgets()
     rematch.dialog:HideDialog()
+
     if rematch.sort:ClearStickiedPetIDs() then
         rematch.filters:ForceUpdate()
     end
+
     rematch.timer:Start(0.1,rematch.teamStrings.CheckForBackup)
+
     if not rematch.journal:IsActive() then
         PlaySound(C.SOUND_REMATCH_CLOSE)
     end
 end
 
 function rematch.frame:Toggle(auto)
+
     if rematch.frame:IsVisible() then
         if rematch.journal:IsActive() then
             ToggleCollectionsJournal()
@@ -79,9 +84,11 @@ function rematch.frame:Toggle(auto)
         rematch.utils:Write(L["Rematch can't be summoned during combat. Try again later"])
     end
 end
+
 RematchToggleWindow = rematch.frame.Toggle
 
 function rematch.frame:ToggleMinimized(layoutName)
+
     if rematch.journal:IsActive() then
         return
     elseif rematch.layout:GetMode(C.CURRENT)==0 then
@@ -95,8 +102,10 @@ end
 
 function rematch.frame:PLAYER_TARGET_CHANGED()
     local def = rematch.layout:GetDefinition(C.CURRENT)
+
     if def and def.hasTempTarget then
         local shouldShowTarget = rematch.loadedTargetPanel:ShouldShowTarget()
+
         if shouldShowTarget and not def.subview then
             rematch.frame:Configure(format("%d-%s-target",def.mode,def.view))
         elseif not shouldShowTarget and def.subview=="target" then
@@ -106,26 +115,33 @@ function rematch.frame:PLAYER_TARGET_CHANGED()
 end
 
 function rematch.frame:PLAYER_ENTERING_WORLD()
+
     if not settings.LockWindow and not rematch.journal:IsActive() then
         self:Hide()
     end
 end
 
 local lastNotedTeamID
+
 function rematch.frame:PET_BATTLE_OPENING_START()
+
     if (not settings.LockWindow or not settings.StayForBattle) and not rematch.journal:IsActive() then
         self:Hide()
     end
+
     local teamID = settings.currentTeamID
+
     if teamID and rematch.savedTeams[teamID] and rematch.savedTeams[teamID].notes and settings.ShowNotesInBattle then
         if not settings.ShowNotesOnce or lastNotedTeamID~=teamID then
             rematch.cardManager:ShowCard(rematch.notes,teamID)
         end
     end
+
     lastNotedTeamID = teamID
 end
 
 function rematch.frame:REMATCH_PETS_LOADED()
+
     if settings.LockWindow and settings.StayOnLogout and not rematch.frame:IsVisible() and settings.WasShownOnLogout then
         self:Toggle()
     end
@@ -136,6 +152,7 @@ function rematch.frame:PLAYER_LOGOUT()
 end
 
 function rematch.frame:PLAYER_REGEN_DISABLED()
+
     if rematch.frame:IsVisible() and not rematch.journal:IsActive() then
         rematch.frame:Hide()
         showAfterCombat = true
@@ -144,6 +161,7 @@ function rematch.frame:PLAYER_REGEN_DISABLED()
 end
 
 function rematch.frame:PLAYER_REGEN_ENABLED()
+
     if showAfterCombat then
         showAfterCombat = false
         rematch.events:Unregister(rematch.frame,"PLAYER_REGEN_ENABLED")
@@ -152,9 +170,11 @@ function rematch.frame:PLAYER_REGEN_ENABLED()
 end
 
 function rematch.frame:PET_JOURNAL_LIST_UPDATE()
+
     if not rematch.filters:IsAllClear() then
         rematch.filters:ForceUpdate()
     end
+
     rematch.timer:Start(0,self.Update)
 end
 
@@ -164,6 +184,7 @@ local function negotiateLayout(layoutName)
 
     if def and def.hasTempTarget then
         local shouldShowTarget = rematch.loadedTargetPanel:ShouldShowTarget()
+
         if shouldShowTarget and not def.subview then
             layoutName = rematch.layout:GetLayout(format("%d-%s-target",def.mode,def.view))
             def = rematch.layout:GetDefinition(layoutName)
@@ -178,6 +199,7 @@ end
 
 local function anchorChrome(layoutName,def)
     local chromeHeight,chromeYOffset
+
     if def.mode==0 then
         chromeHeight = C.TOOLBAR_HEIGHT + 5
         chromeYOffset = C.TOOLBAR_HEIGHT + 5
@@ -193,16 +215,17 @@ local function anchorChrome(layoutName,def)
         rematch.bottombar:SetPoint("BOTTOMRIGHT",rematch.frame.Canvas,"BOTTOMRIGHT",0,-C.BOTTOMBAR_HEIGHT-2)
         rematch.bottombar:Show()
     end
+
     return chromeHeight,chromeYOffset
 end
 
 local function applyLayout(layoutName,def)
     rematch.layout:HidePanels(def)
-
     rematch.frame.Canvas:SetSize(def.width,def.height)
 
     for _,info in ipairs(def.panels) do
         local panel = rematch.frame[info[1]]
+
         if panel then
             panel:SetPoint(info[2],rematch.frame[info[3]],info[4],info[5],info[6])
             panel:SetPoint(info[7],rematch.frame[info[8]],info[9],info[10],info[11])
@@ -211,12 +234,14 @@ local function applyLayout(layoutName,def)
     end
 
     settings.CurrentLayout = def.layoutName
+
     if rematch.journal:IsActive() then
         settings.JournalLayout = def.layoutName
         settings.LastOpenLayout = def.layoutName
         settings.LastOpenJournal = true
     else
         settings.StandaloneLayout = def.layoutName
+
         if def.mode~=0 then
             settings.MaximizedLayout = def.layoutName
             settings.LastOpenLayout = def.layoutName
@@ -226,11 +251,13 @@ local function applyLayout(layoutName,def)
 end
 
 local function runFrameFuncs(func,def)
+
     for _,chrome in ipairs(chromeModules) do
         if rematch[chrome] and type(rematch[chrome][func])=="function" then
             rematch[chrome][func](rematch[chrome])
         end
     end
+
     for _,module in ipairs(modules) do
         if def.panelsUsed[module] then
             if type(module[func])=="function" then
@@ -238,18 +265,17 @@ local function runFrameFuncs(func,def)
             end
         end
     end
+
     if frameFuncEvents[func] then
         rematch.events:Fire(frameFuncEvents[func])
     end
 end
 
 function rematch.frame:Configure(newLayoutName)
-
     local layoutName,def = negotiateLayout(newLayoutName)
+
     if layoutName and def then
-
         rematch.utils:HideWidgets()
-
         local chromeHeight,chromeYOffset = anchorChrome(layoutName,def)
         rematch.frame:SetSize(def.width + C.FRAME_LEFT_MARGIN + C.FRAME_RIGHT_MARGIN, def.height + C.FRAME_TOP_MARGIN + C.FRAME_BOTTOM_MARGIN + chromeHeight)
         rematch.frame.Canvas:SetPoint("BOTTOMLEFT",rematch.frame,"BOTTOMLEFT",C.FRAME_LEFT_MARGIN,3+chromeYOffset)
@@ -257,6 +283,7 @@ function rematch.frame:Configure(newLayoutName)
         runFrameFuncs("Configure",def)
         runFrameFuncs("Resize",def)
         runFrameFuncs("Update",def)
+
         if rematch.journal:IsActive() then
             rematch.frame:ClearAllPoints()
             rematch.frame:SetPoint("BOTTOMLEFT",CollectionsJournal,"BOTTOMLEFT",-1,0)
@@ -267,6 +294,7 @@ function rematch.frame:Configure(newLayoutName)
     else
         assert(false,"Layout "..(newLayoutName or "nil").." can't resolve to valid layout.")
     end
+
     rematch.frame:UpdateScale()
     self:EnableMouse(not rematch.journal:IsActive())
 end
@@ -280,16 +308,20 @@ end
 function rematch.frame:Update()
     local def = rematch.layout:GetDefinition(C.CURRENT)
     runFrameFuncs("Update",def)
+
     if rematch.petCard:IsVisible() then
         rematch.petCard:Update()
     end
 end
 
 function rematch.frame:SavePosition()
+
     if not self:IsVisible() or not self:GetLeft() or rematch.journal:IsActive() then
         return
     end
+
     local anchor = settings.Anchor
+
     if anchor=="BOTTOMLEFT" then
         settings.XPos,settings.YPos = self:GetLeft(),self:GetBottom()
     elseif anchor=="TOPLEFT" then
@@ -306,6 +338,7 @@ function rematch.frame:SavePosition()
 end
 
 function rematch.frame:RestorePosition()
+
     if settings.XPos and settings.YPos then
         self:ClearAllPoints()
         self:SetPoint(settings.Anchor,UIParent,"BOTTOMLEFT",settings.XPos,settings.YPos)
@@ -318,6 +351,7 @@ function rematch.frame:ChangeAnchor(anchor)
     assert(anchor=="BOTTOMLEFT" or anchor=="TOPLEFT" or anchor=="TOP" or anchor=="TOPRIGHT" or anchor=="BOTTOMRIGHT" or anchor=="BOTTOM","Anchor "..(anchor or nil).." is invalid.")
     rematch.settings.Anchor = anchor
     rematch.settings.PanelTabAnchor = anchor
+
     if rematch.frame:IsVisible() and not rematch.journal:IsActive() then
         rematch.frame:SavePosition()
         rematch.frame:Configure(C.CURRENT)
@@ -325,12 +359,14 @@ function rematch.frame:ChangeAnchor(anchor)
 end
 
 function rematch.frame:UpdateScale()
+
     if settings.CustomScale and not rematch.journal:IsActive() then
         local scale = max(50,min(tonumber(settings.CustomScaleValue) or 100,200))/100
         rematch.frame:SetScale(scale)
     else
         rematch.frame:SetScale(1)
     end
+
     if rematch.frame:IsVisible() then
         rematch.frame:SavePosition()
     end

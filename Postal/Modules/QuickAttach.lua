@@ -14,6 +14,7 @@ local function SetQAButtonGameTooltip(button, toolTip)
 		GameTooltip:SetText(toolTip,1,1,1,1,true)
 		GameTooltip:Show()
 	end)
+
 	button:SetScript("OnLeave", function()
 		GameTooltip:Hide()
 	end)
@@ -26,7 +27,7 @@ local function CreateQAButton(name, texture, classID, subclassID, toolTip)
 	TempButton = CreateFrame("Button", name, SendMailFrame, "ActionButtonTemplate")
 	local buttonHeight = math.floor(TempButton:GetHeight() + 0.5)
 	TempButton:SetScale(scale)
-	TempButton.icon:SetTexture(texture) 
+	TempButton.icon:SetTexture(texture)
 	TempButton:ClearAllPoints()
 	TempButton:SetPoint("TOPLEFT", "MailFrame", "TOPRIGHT", ofsxBase, ofsyBase - (buttonHeight + ofsyGap) * QAButtonPos)
 	TempButton:RegisterForClicks("AnyUp")
@@ -40,6 +41,7 @@ end
 
 local function Postal_QuickAttachHideButtons()
 	local i, name
+
 	for i = 1, #QAButtons, 1 do
 		name = "Postal_QuickAttachButton"..tostring(i)
 		if _G[name] then _G[name]:Hide() end
@@ -48,6 +50,7 @@ end
 
 local function Postal_QuickAttachShowButtons()
 	local i, name
+
 	for i = 1, #QAButtons, 1 do
 		name = "Postal_QuickAttachButton"..tostring(i)
 		if _G[name] then _G[name]:Show() end
@@ -55,12 +58,15 @@ local function Postal_QuickAttachShowButtons()
 end
 
 function Postal_QuickAttach:OnEnable()
+
 	if not Postal_QuickAttachButton1 then
 		QAButtons = {}
+
 		if Postal.WOWClassic == true then
 			table.insert(QAButtons, {"Postal_QuickAttachButton1", GetSpellTexture(2018), 7, 0, L["Trade Goods"]})
 			table.insert(QAButtons, {"Postal_QuickAttachButton2", "Interface/Icons/inv_misc_food_02", 5, 0, L["Reagent"]})
 		end
+
 		if Postal.WOWBCClassic == true then
 			table.insert(QAButtons, {"Postal_QuickAttachButton1", GetSpellTexture(3908), 7, 5, L["Cloth"]})
 			table.insert(QAButtons, {"Postal_QuickAttachButton2", GetSpellTexture(2108), 7, 6, L["Leather"]})
@@ -76,6 +82,7 @@ function Postal_QuickAttach:OnEnable()
 			table.insert(QAButtons, {"Postal_QuickAttachButton12", "Interface/Icons/INV_Misc_Rune_09", 7, 11, L["Other"]})
 			table.insert(QAButtons, {"Postal_QuickAttachButton13", "Interface/Icons/Ability_Ensnare", 7, -1, L["Trade Goods"]})
 		end
+
 		if Postal.WOWWotLKClassic == true then
 			table.insert(QAButtons, {"Postal_QuickAttachButton1", GetSpellTexture(3908), 7, 5, L["Cloth"]})
 			table.insert(QAButtons, {"Postal_QuickAttachButton2", GetSpellTexture(2108), 7, 6, L["Leather"]})
@@ -94,6 +101,7 @@ function Postal_QuickAttach:OnEnable()
 			table.insert(QAButtons, {"Postal_QuickAttachButton15", 237172, 7, 15, L["Weapon Enchantment"]})
 			table.insert(QAButtons, {"Postal_QuickAttachButton16", "Interface/Icons/Ability_Ensnare", 7, -1, L["Trade Goods"]})
 		end
+
 		if Postal.WOWCataClassic == true then
 			table.insert(QAButtons, {"Postal_QuickAttachButton1", GetSpellTexture(3908), 7, 5, L["Cloth"]})
 			table.insert(QAButtons, {"Postal_QuickAttachButton2", GetSpellTexture(2108), 7, 6, L["Leather"]})
@@ -111,6 +119,7 @@ function Postal_QuickAttach:OnEnable()
 			table.insert(QAButtons, {"Postal_QuickAttachButton14", 237050, 7, 14, L["Item Enchantment"]})
 			table.insert(QAButtons, {"Postal_QuickAttachButton15", "Interface/Icons/Ability_Ensnare", 7, -1, L["Trade Goods"]})
 		end
+
 		if Postal.WOWMists == true then
 			table.insert(QAButtons, {"Postal_QuickAttachButton1", GetSpellTexture(3908), 7, 5, L["Cloth"]})
 			table.insert(QAButtons, {"Postal_QuickAttachButton2", GetSpellTexture(2108), 7, 6, L["Leather"]})
@@ -128,6 +137,7 @@ function Postal_QuickAttach:OnEnable()
 			table.insert(QAButtons, {"Postal_QuickAttachButton14", 237050, 7, 14, L["Item Enchantment"]})
 			table.insert(QAButtons, {"Postal_QuickAttachButton15", "Interface/Icons/Ability_Ensnare", 7, -1, L["Trade Goods"]})
 		end
+
 		if Postal.WOWRetail == true then
 			table.insert(QAButtons, {"Postal_QuickAttachButton1", 4620681, 7, 5, L["Cloth"]})
 			table.insert(QAButtons, {"Postal_QuickAttachButton2", 4620678, 7, 6, L["Leather"]})
@@ -143,10 +153,12 @@ function Postal_QuickAttach:OnEnable()
 			table.insert(QAButtons, {"Postal_QuickAttachButton12", "Interface/Icons/INV_Misc_Rune_09", 7, 11, L["Other"]})
 			table.insert(QAButtons, {"Postal_QuickAttachButton13", "Interface/Icons/Ability_Ensnare", 7, -1, L["Trade Goods"]})
 		end
+
 		for i = 1, #QAButtons, 1 do
 			CreateQAButton(QAButtons[i][1], QAButtons[i][2], QAButtons[i][3], QAButtons[i][4], QAButtons[i][5])
 		end
 	end
+
 	Postal_QuickAttachShowButtons()
 end
 
@@ -158,11 +170,13 @@ end
 local function SendMailNumberOfFreeSlots()
 	local itemIndex, NumberOfFreeSlots
 	NumberOfFreeSlots = ATTACHMENTS_MAX_SEND
+
 	for itemIndex = 1, ATTACHMENTS_MAX_SEND do
 		if HasSendMailItem(itemIndex) then
 			NumberOfFreeSlots = NumberOfFreeSlots - 1
 		end
 	end
+
 	return NumberOfFreeSlots
 end
 
@@ -174,14 +188,18 @@ end
 function Postal_QuickAttachLeftButtonClick(classID, subclassID)
 	local bagID, bindType, itemclassID, itemID, itemsubclassID, locked, numberOfSlots, slot, slotIndex
 	local name = Postal_QuickAttachGetQAButtonCharName(classID, subclassID)
+
 	if name ~= "" then
 		SendMailNameEditBox:SetText(name)
 		SendMailNameEditBox:HighlightText()
 	end
+
 	local bagIDmax = NUM_BAG_FRAMES
+
 	if Postal.WOWRetail then
 		bagIDmax = bagIDmax + NUM_REAGENTBAG_FRAMES
 	end
+
 	for bagID = 0, bagIDmax, 1 do
 		if (bagID == 0) and Postal.db.profile.QuickAttach.EnableBag0 or
 			(bagID == 1) and Postal.db.profile.QuickAttach.EnableBag1 or
@@ -195,6 +213,7 @@ function Postal_QuickAttachLeftButtonClick(classID, subclassID)
 			else
 				numberOfSlots = C_Container.GetContainerNumSlots(bagID)
 			end
+
 			for slotIndex = 1, numberOfSlots, 1 do
 				if Postal.WOWBCClassic then
 					locked = select(3, GetContainerItemInfo(bagID, slotIndex))
@@ -206,6 +225,7 @@ function Postal_QuickAttachLeftButtonClick(classID, subclassID)
 						locked = false
 					end
 				end
+
 				if locked == false then
 					if Postal.WOWBCClassic then
 						itemID = select(10, GetContainerItemInfo(bagID, slotIndex))
@@ -217,12 +237,16 @@ function Postal_QuickAttachLeftButtonClick(classID, subclassID)
 							itemID = nil
 						end
 					end
+
 					if itemID then
 						bindType = select(14, C_Item.GetItemInfo(itemID))
+
 						if bindType ~= 	LE_ITEM_BIND_ON_ACQUIRE then
 							itemclassID = select(12, C_Item.GetItemInfo(itemID))
+
 							if itemclassID == classID then
 								itemsubclassID = select(13, C_Item.GetItemInfo(itemID))
+
 								if itemsubclassID == subclassID or subclassID == -1 then
 										if SendMailNumberOfFreeSlots() > 0 then
 											if Postal.WOWBCClassic then
@@ -230,6 +254,7 @@ function Postal_QuickAttachLeftButtonClick(classID, subclassID)
 											else
 												C_Container.PickupContainerItem(bagID, slotIndex)
 											end
+
 											ClickSendMailItemButton()
 									end
 								end
@@ -253,12 +278,15 @@ function Postal_QuickAttachGetQAButtonCharName(classID, subclassID)
 	if not (db.QuickAttach) then return "" end
 	if not (db.QuickAttach.QAbuttons) then return "" end
 	db = Postal.db.profile.QuickAttach.QAbuttons
+
 	for i = #db, 1, -1 do
 		local n, c, s = strsplit("|", db[i])
+
 		if tonumber(c) == tonumber(classID) and tonumber(s) == tonumber(subclassID) then
 			return n
 		end
 	end
+
 	return ""
 end
 
@@ -268,22 +296,27 @@ local function Postal_QuickAttachSetQAButtonCharName(name, classID, subclassID)
 	if not (db.QuickAttach) then db.QuickAttach = {} end
 	if not (db.QuickAttach.QAbuttons) then db.QuickAttach.QAbuttons = {} end
 	db = Postal.db.profile.QuickAttach.QAbuttons
+
 	for i = #db, 1, -1 do
 		local n, c, s = strsplit("|", db[i])
+
 		if tonumber(c) == tonumber(classID) and tonumber(s) == tonumber(subclassID) then
 			tremove(db, i)
 		end
 	end
+
 	if name ~= "" then tinsert(db, buttonString) end
 	table.sort(db)
 	if #db == 0 then wipe(Postal.db.profile.QuickAttach) end
+
 	for i = 1, #QAButtons, 1 do
 		local c, s, t = QAButtons[i][3], QAButtons[i][4], QAButtons[i][5]
+
 		if tonumber(c) == tonumber(classID) and tonumber(s) == tonumber(subclassID) then
 			if name ~= "" then t = t.."\n"..L["Default recipient:"].." "..name end
 			SetQAButtonGameTooltip(_G[QAButtons[i][1]], t)
 		end
-	end	
+	end
 end
 
 StaticPopupDialogs["POSTAL_QUICKATTACH_CHARACTER_NAME"] = {
@@ -296,22 +329,25 @@ StaticPopupDialogs["POSTAL_QUICKATTACH_CHARACTER_NAME"] = {
 	OnAccept = function(self)
 		local name, classID, subclassID = strsplit("|", QAButtonDialogInfo)
 		name = strtrim(StaticPopup1EditBox:GetText())
-		Postal_QuickAttachSetQAButtonCharName(name, classID, subclassID)	
+		Postal_QuickAttachSetQAButtonCharName(name, classID, subclassID)
 	end,
+
 	OnShow = function(self)
 		local name, classID, subclassID = strsplit("|", QAButtonDialogInfo)
 		StaticPopup1EditBox:SetText(name)
 		StaticPopup1EditBox:HighlightText()
 		StaticPopup1EditBox:SetFocus()
 	end,
+
 	OnHide = StaticPopupDialogs["SET_GUILDPLAYERNOTE"].OnHide,
 	EditBoxOnEnterPressed = function(self)
 		local parent = self:GetParent()
 		local name, classID, subclassID = strsplit("|", QAButtonDialogInfo)
 		name = strtrim(StaticPopup1EditBox:GetText())
-		Postal_QuickAttachSetQAButtonCharName(name, classID, subclassID)	
+		Postal_QuickAttachSetQAButtonCharName(name, classID, subclassID)
 		parent:Hide()
 	end,
+
 	EditBoxOnEscapePressed = StaticPopupDialogs["SET_GUILDPLAYERNOTE"].EditBoxOnEscapePressed,
 	timeout = 0,
 	exclusive = 1,
@@ -324,38 +360,34 @@ function Postal_QuickAttach.ModuleMenu(self, level)
 	local info = self.info
 	wipe(info)
 	info.isNotRadio = 1
+
 	if level == 1 + self.levelAdjust then
 		local db = Postal.db.profile.QuickAttach
 		info.keepShownOnClick = 1
-
 		info.text = L["Enable for backpack"]
 		info.func = Postal.SaveOption
 		info.arg1 = "QuickAttach"
 		info.arg2 = "EnableBag0"
 		info.checked = Postal.db.profile.QuickAttach.EnableBag0
 		UIDropDownMenu_AddButton(info, level)
-
 		info.text = L["Enable for bag one"]
 		info.func = Postal.SaveOption
 		info.arg1 = "QuickAttach"
 		info.arg2 = "EnableBag1"
 		info.checked = Postal.db.profile.QuickAttach.EnableBag1
 		UIDropDownMenu_AddButton(info, level)
-
 		info.text = L["Enable for bag two"]
 		info.func = Postal.SaveOption
 		info.arg1 = "QuickAttach"
 		info.arg2 = "EnableBag2"
 		info.checked = Postal.db.profile.QuickAttach.EnableBag2
 		UIDropDownMenu_AddButton(info, level)
-
 		info.text = L["Enable for bag three"]
 		info.func = Postal.SaveOption
 		info.arg1 = "QuickAttach"
 		info.arg2 = "EnableBag3"
 		info.checked = Postal.db.profile.QuickAttach.EnableBag3
 		UIDropDownMenu_AddButton(info, level)
-
 		info.text = L["Enable for bag four"]
 		info.func = Postal.SaveOption
 		info.arg1 = "QuickAttach"

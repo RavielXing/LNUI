@@ -1,16 +1,13 @@
 local _, MDT = ...
 local UI = MDT.UI
 local Theme = UI.Theme
-
 local TRACK_WIDTH = 8
 local WHEEL_STEP = 40
 local BAR_RESERVE = TRACK_WIDTH + Theme.Space("xs")
-
 local ScrollbarMethods = {}
 
 function ScrollbarMethods:SetRange(viewH, contentH)
   self.kitViewH, self.kitContentH = math.max(1, viewH), math.max(1, contentH)
-
   local fits = contentH - viewH < 0.01
   self:SetShown(not fits)
   local trackH = self:GetHeight()
@@ -63,23 +60,26 @@ UI.Define({
       self.kitDrag = { startY = cursorY / self:GetEffectiveScale(), startValue = self.kitValue }
       UI.Script(self, "OnUpdate", thumbDrag)
     end)
+
     UI.Script(self.kitThumb, "OnMouseUp", function()
       self.kitDrag = nil
       UI.Script(self, "OnUpdate", nil)
     end)
+
     UI.Script(self, "OnMouseDown", function()
       local _, cursorY = GetCursorPosition()
       local aboveThumb = cursorY / self:GetEffectiveScale() > self.kitThumb:GetTop()
       self:SetValue(self.kitValue + (aboveThumb and -1 or 1) * self.kitViewH, true)
     end)
   end,
+
   OnRelease = function(self)
     self.kitDrag = nil
     UI.Script(self, "OnUpdate", nil)
   end,
+
   Measure = function(self) return TRACK_WIDTH, self:GetHeight() end,
 })
-
 local ScrollMethods = {}
 
 function ScrollMethods:GetOffset() return self.kitViewport:GetVerticalScroll() end
@@ -96,6 +96,7 @@ function ScrollMethods:ScrollToChild(child)
   if not contentTop or not childTop then return end
   local top = contentTop - childTop
   local offset, viewH = self:GetOffset(), self.kitViewport:GetHeight()
+
   if top < offset then
     self:SetOffset(top)
   elseif top + child:GetHeight() > offset + viewH then
@@ -107,10 +108,12 @@ function ScrollMethods:kitPlaced() self:kitUpdateRange() end
 
 function ScrollMethods:kitUpdateRange()
   local viewW = self:GetWidth() - BAR_RESERVE
+
   if viewW > 0 and math.abs(self.content:GetWidth() - viewW) > 0.01 then
     self.content:SetWidth(viewW)
     UI.Layout.Invalidate(self.content)
   end
+
   self.kitBar:SetRange(self:GetHeight(), self.content:GetHeight())
   self:SetOffset(self:GetOffset())
 end
@@ -135,13 +138,14 @@ UI.Define({
     self.kitViewport:EnableMouseWheel(true)
     UI.Script(self.kitViewport, "OnMouseWheel", function(_, delta) self:SetOffset(self:GetOffset() - delta * WHEEL_STEP) end)
     UI.Script(self, "OnSizeChanged", function() self:kitUpdateRange() end)
-
     UI.Script(self, "OnShow", function() self:kitUpdateRange() end)
     UI.HookScript(self.content, "OnSizeChanged", function() self:kitUpdateRange() end)
   end,
+
   OnRelease = function(self)
     self.content:ReleaseChildren()
     self:SetOffset(0)
   end,
+
   Measure = function(self, availW) return self.kitProps.width or availW, self:GetHeight() end,
 })

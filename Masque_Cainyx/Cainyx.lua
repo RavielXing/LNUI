@@ -1,9 +1,7 @@
 local MSQ = LibStub("Masque", true)
 if not MSQ then return end
-
 local AddOn, _ = ...
 local Version = C_AddOns.GetAddOnMetadata(AddOn, "Version")
-
 MSQ:AddSkin("Cainyx", {
 	Author = "WoWLoreConfusedMe",
 	Version = Version,
@@ -109,7 +107,6 @@ MSQ:AddSkin("Cainyx", {
 		OffsetY = -1,
 	},
 }, true)
-
 MSQ:AddSkin("Cainyx Raven Highlights", {
 	Template = "Cainyx",
 	Normal = {
@@ -119,7 +116,6 @@ MSQ:AddSkin("Cainyx Raven Highlights", {
 		Texture = [[Interface\AddOns\Masque_Cainyx\Textures\NormalRAVEN]],
 	},
 }, true)
-
 MSQ:AddSkin("Cainyx - Modded Bartender4 font", {
 	Template = "Cainyx",
 	HotKey = {
@@ -129,7 +125,6 @@ MSQ:AddSkin("Cainyx - Modded Bartender4 font", {
 		OffsetY = -1,
 	},
 }, true)
-
 MSQ:AddSkin("Cainyx Raven Highlights - Modded Bartender4 font", {
 	Template = "Cainyx",
 	Normal = {

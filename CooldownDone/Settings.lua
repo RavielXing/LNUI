@@ -1,11 +1,8 @@
 local ADDON_NAME, CooldownDone = ...
-
 local L = CooldownDone.Locale
-
 local LibBlzSettings = LibStub("LibBlzSettings-1.0")
 local CONTROL_TYPE = LibBlzSettings.CONTROL_TYPE
 local SETTING_TYPE = LibBlzSettings.SETTING_TYPE
-
 CooldownDone.category = nil
 local CATEGORY_NAME_AURA = L["BuffList"]
 local CATEGORY_NAME_ABILITIES = L["AbilityList"]
@@ -14,6 +11,7 @@ local CONTROL_AURA_GAINED = L["AuraGained"]
 
 local function EnumerateTaintedKeysTable(tableToIterate)
     local pairsIterator, enumerateTable, initialIteratorKey = securecallfunction(pairs, tableToIterate);
+
     local function IteratorFunction(tbl, key)
         return securecallfunction(pairsIterator, tbl, key);
     end
@@ -23,28 +21,38 @@ end
 
 local function formatNameIdTexture(name, id, texture)
     local ret = name .. "(" .. tostring(id) .. ")"
+
     if texture and texture ~= "" then
         ret = ret .. "|T" .. texture .. ":14:14:1:0|t"
     end
+
     return ret
 end
 
 function CooldownDone:addAura(control)
     local auraID = tonumber(control.Editbox:GetText())
+
     if not auraID then
         print("|cffff0000" .. L["PleaseEnterID"] .. "|r")
+
         return
     end
+
     local showAuraID = self.specialSpellIdGroups[auraID] and self.specialSpellIdGroups[auraID][1] or auraID
     local auraName = C_Spell.GetSpellName(showAuraID)
+
     if not auraName then
         print("|cffff0000" .. L["IDNotFound"] .. "|r")
+
         return
     end
+
     if self.auras[auraID] then
         print(string.format("|cffff0000%s-%s " .. L["IDExists"] .. "|r", auraID, auraName))
+
         return
     end
+
     local key = string.format("CooldownDone.aura.%s.name", auraID)
     CooldownDoneCharDB[key] = ""
     self:getAuras()
@@ -64,20 +72,24 @@ function CooldownDone:addAura(control)
             end,
         },
     }
+
     for _, subCategory in ipairs(CooldownDone.category:GetSubcategories()) do
         if subCategory:GetName() == CATEGORY_NAME_AURA then
             local layout = SettingsPanel:GetLayout(subCategory)
             local _, initializer = CDDSettingsEditboxAndButtonBuildFunction(ADDON_NAME, subCategory, layout, dataTbl, CooldownDoneCharDB)
             initializer.LibBlzSettingsData = {}
             local newInitializers = {}
+
             for k, v in EnumerateTaintedKeysTable(layout:GetInitializers()) do
                 if v.data.name == CONTROL_AURA_GAINED then
                     table.insert(newInitializers, initializer)
                 end
+
                 if v ~= initializer then
                     table.insert(newInitializers, v)
                 end
             end
+
             layout.initializers = newInitializers
             SettingsPanel:DisplayLayout(layout)
             break
@@ -87,20 +99,28 @@ end
 
 function CooldownDone:addAddedAura(control)
     local auraID = tonumber(control.Editbox:GetText())
+
     if not auraID then
         print("|cffff0000" .. L["PleaseEnterID"] .. "|r")
+
         return
     end
+
     local showAuraID = self.specialSpellIdGroups[auraID] and self.specialSpellIdGroups[auraID][1] or auraID
     local auraName = C_Spell.GetSpellName(showAuraID)
+
     if not auraName then
         print("|cffff0000" .. L["IDNotFound"] .. "|r")
+
         return
     end
+
     if self.addedAuras[auraID] then
         print(string.format("|cffff0000%s-%s " .. L["IDExists"] .. "|r", auraID, auraName))
+
         return
     end
+
     local key = string.format("CooldownDone.addedaura.%s.name", auraID)
     CooldownDoneCharDB[key] = ""
     self:getAuras()
@@ -120,6 +140,7 @@ function CooldownDone:addAddedAura(control)
             end,
         },
     }
+
     for _, subCategory in ipairs(CooldownDone.category:GetSubcategories()) do
         if subCategory:GetName() == CATEGORY_NAME_AURA then
             local layout = SettingsPanel:GetLayout(subCategory)
@@ -136,22 +157,28 @@ function CooldownDone:removeAura(control)
     local key = initializer.data.key
     local auraID = key:match("CooldownDone.aura.([-]?[%d]+).name")
     auraID = tonumber(auraID)
+
     if not auraID then
         print("|cffff0000" .. ERRORS .. "|r")
+
         return
     end
+
     local key = string.format("CooldownDone.aura.%s.name", auraID)
     CooldownDoneCharDB[key] = nil
     self:getAuras()
+
     for _, subCategory in ipairs(CooldownDone.category:GetSubcategories()) do
         if subCategory:GetName() == CATEGORY_NAME_AURA then
             local layout = SettingsPanel:GetLayout(subCategory)
             local newInitializers = {}
+
             for k, v in EnumerateTaintedKeysTable(layout:GetInitializers()) do
                 if initializer ~= v then
                     table.insert(newInitializers, v)
                 end
             end
+
             layout.initializers = newInitializers
             SettingsPanel:DisplayLayout(layout)
             break
@@ -164,22 +191,28 @@ function CooldownDone:removeAddedAura(control)
     local key = initializer.data.key
     local auraID = key:match("CooldownDone.addedaura.([-]?[%d]+).name")
     auraID = tonumber(auraID)
+
     if not auraID then
         print("|cffff0000" .. ERRORS .. "|r")
+
         return
     end
+
     local key = string.format("CooldownDone.addedaura.%s.name", auraID)
     CooldownDoneCharDB[key] = nil
     self:getAuras()
+
     for _, subCategory in ipairs(CooldownDone.category:GetSubcategories()) do
         if subCategory:GetName() == CATEGORY_NAME_AURA then
             local layout = SettingsPanel:GetLayout(subCategory)
             local newInitializers = {}
+
             for k, v in EnumerateTaintedKeysTable(layout:GetInitializers()) do
                 if initializer ~= v then
                     table.insert(newInitializers, v)
                 end
             end
+
             layout.initializers = newInitializers
             SettingsPanel:DisplayLayout(layout)
             break
@@ -189,14 +222,18 @@ end
 
 local function sortedSpells(spells)
     local entries = {}
+
     for _, spell in pairs(spells) do
         entries[#entries + 1] = spell
     end
+
     table.sort(entries, function(a, b)
         local left, right = a.name:lower(), b.name:lower()
         if left == right then return a.id < b.id end
+
         return left < right
     end)
+
     return entries
 end
 
@@ -204,16 +241,19 @@ function CooldownDone:prepareSettings()
     local voiceIDOptions = {}
     local voiceIDDefault = nil
     local ttsVoices = C_VoiceChat.GetTtsVoices()
+
     for index, voice in ipairs(ttsVoices) do
         if voiceIDDefault == nil then
             voiceIDDefault = voice.voiceID
         end
+
         table.insert(voiceIDOptions, {
             value = voice.voiceID,
             name = voice.name,
             tooltip = voice.name,
         })
     end
+
     local settings = {
         name = L["addonName"],
         settings = {
@@ -302,11 +342,11 @@ function CooldownDone:prepareSettings()
             }
         }
     }
-
     table.insert(settings.subCategorys[1].settings, {
         controlType = CONTROL_TYPE.SECTION_HEADER,
         name = L["SpellList"],
     })
+
     for _, spell in ipairs(sortedSpells(self.spellBookSpells)) do
         local keyCheckbox = string.format("CooldownDone.spell.%s.enable", spell.id)
         local keyEditbox = string.format("CooldownDone.spell.%s.name", spell.id)
@@ -321,6 +361,7 @@ function CooldownDone:prepareSettings()
             onValueChanged = function(enabled)
                 if not enabled then self:cancelCooldown(spell.id) end
             end,
+
             template = "CDDSettingsCheckboxEditboxControlTemplate",
             editbox = {
                 controlType = CONTROL_TYPE.EDITBOX,
@@ -332,10 +373,12 @@ function CooldownDone:prepareSettings()
             },
         })
     end
+
     table.insert(settings.subCategorys[1].settings, {
         controlType = CONTROL_TYPE.SECTION_HEADER,
         name = L["EquippedItemList"],
     })
+
     for _, spell in ipairs(sortedSpells(self.equippedItemSpells)) do
         local keyCheckbox = string.format("CooldownDone.spell.%s.enable", spell.id)
         local keyEditbox = string.format("CooldownDone.spell.%s.name", spell.id)
@@ -351,6 +394,7 @@ function CooldownDone:prepareSettings()
             onValueChanged = function(enabled)
                 if not enabled then self:cancelCooldown(spell.id) end
             end,
+
             template = "CDDSettingsCheckboxEditboxControlTemplate",
             editbox = {
                 controlType = CONTROL_TYPE.EDITBOX,
@@ -378,6 +422,7 @@ function CooldownDone:prepareSettings()
             end,
         },
     })
+
     for _, aura in pairs(self.auras) do
         local keyEditbox = string.format("CooldownDone.aura.%s.name", aura.id)
         local name = formatNameIdTexture(aura.name, aura.id, aura.texture)
@@ -397,6 +442,7 @@ function CooldownDone:prepareSettings()
             },
         })
     end
+
     table.insert(settings.subCategorys[2].settings, {
         controlType = CONTROL_TYPE.SECTION_HEADER,
         name = CONTROL_AURA_GAINED,
@@ -412,6 +458,7 @@ function CooldownDone:prepareSettings()
             end,
         },
     })
+
     for _, aura in pairs(self.addedAuras) do
         local keyEditbox = string.format("CooldownDone.addedaura.%s.name", aura.id)
         local name = formatNameIdTexture(aura.name, aura.id, aura.texture)
@@ -433,13 +480,16 @@ function CooldownDone:prepareSettings()
     end
 
     CooldownDone.category, _ = LibBlzSettings:RegisterVerticalSettingsTable(ADDON_NAME, settings, CooldownDoneDB, true)
-
     _G.SLASH_COOLDOWNDONE1 = "/cdd";
+
     _G.SlashCmdList["COOLDOWNDONE"] = function()
+
         if InCombatLockdown() then
             print("|cffff0000" .. L["ERR_InCombatSettings"] .. "|r")
+
             return
         end
+
         Settings.OpenToCategory(CooldownDone.category:GetID())
     end
 end

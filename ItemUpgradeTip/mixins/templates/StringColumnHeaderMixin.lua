@@ -13,6 +13,7 @@ function ItemUpgradeTipStringColumnHeaderTemplateMixin:OnMouseUp(button, ...)
 end
 
 function ItemUpgradeTipStringColumnHeaderTemplateMixin:OnEnter()
+
     if self.tooltipText then
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         GameTooltip_AddColoredLine(GameTooltip, self.tooltipText, WHITE_FONT_COLOR, true)

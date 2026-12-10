@@ -1,6 +1,5 @@
 local _, MDT = ...
 local L = MDT.L
-
 local defaultSavedVars = {
   global = {
     toolbarExpanded = true,
@@ -88,12 +87,10 @@ for i = 1, 200 do
 end
 
 local db
-
 local anchorPoints = {
   TOPLEFT = true, TOP = true, TOPRIGHT = true, LEFT = true, CENTER = true, RIGHT = true,
   BOTTOMLEFT = true, BOTTOM = true, BOTTOMRIGHT = true,
 }
-
 local minNonFullscreenScale = 0.9
 
 local function isFiniteNumber(value)
@@ -103,6 +100,7 @@ end
 local function validateWindowSettings()
   local defaults = defaultSavedVars.global
   if not (isFiniteNumber(db.uiScale) and db.uiScale > 0) then db.uiScale = defaults.uiScale end
+
   if not isFiniteNumber(db.nonFullscreenScale) then
     db.nonFullscreenScale = defaults.nonFullscreenScale
   elseif db.nonFullscreenScale < minNonFullscreenScale then
@@ -113,6 +111,7 @@ local function validateWindowSettings()
     db.anchorFrom, db.anchorTo = defaults.anchorFrom, defaults.anchorTo
     db.xoffset, db.yoffset = defaults.xoffset, defaults.yoffset
   end
+
   for _, key in ipairs({ "xoffset", "yoffset" }) do
     if not isFiniteNumber(db[key]) then db[key] = defaults[key] end
   end
@@ -127,6 +126,7 @@ function MDT:GetDefaultSavedVariables()
 end
 
 local function copyDefaults(target, defaults)
+
   for key, value in pairs(defaults) do
     if type(value) == "table" then
       if target[key] == nil then target[key] = {} end
@@ -138,8 +138,10 @@ local function copyDefaults(target, defaults)
 end
 
 local function removeDefaults(target, defaults)
+
   for key, value in pairs(defaults) do
     local current = target[key]
+
     if type(value) == "table" then
       if type(current) == "table" then
         removeDefaults(current, value)
@@ -153,7 +155,6 @@ end
 
 function MDT:InitializeSavedVariables()
   if db then return db end
-
   MythicDungeonToolsDB.profileKeys = nil
   db = MythicDungeonToolsDB.global
   copyDefaults(db, defaultSavedVars.global)
@@ -161,6 +162,7 @@ function MDT:InitializeSavedVariables()
   for dungeonIdx, presetIdx in pairs(db.currentPreset) do
     if presetIdx <= 0 then db.currentPreset[dungeonIdx] = 1 end
   end
+
   validateWindowSettings()
 
   return db
@@ -184,7 +186,6 @@ function MDT:HardReset()
 end
 
 MDT:InitializeSavedVariables()
-
 local logoutFrame = CreateFrame("Frame")
 logoutFrame:RegisterEvent("PLAYER_LOGOUT")
 logoutFrame:SetScript("OnEvent", function() removeDefaults(db, defaultSavedVars.global) end)

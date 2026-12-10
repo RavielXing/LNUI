@@ -1,9 +1,7 @@
 local _, MDT = ...
 local UI = MDT.UI
 local Theme, Overlay = UI.Theme, UI.Overlay
-
 local DEFAULT_WIDTH = 240
-
 local Methods = {}
 
 function Methods:Close(reason)
@@ -29,6 +27,7 @@ UI.Define({
       self:SetSize(content:GetWidth(), content:GetHeight())
     end)
   end,
+
   OnRelease = function(self)
     self.content:ReleaseChildren()
     self.kitEntry = nil
@@ -51,5 +50,6 @@ function UI.Popover(spec)
   Overlay.Push(popover.kitEntry)
   Overlay.Place(popover, spec.anchor, spec.prefer or "below", Theme.Space("xs"))
   popover:Show()
+
   return popover
 end

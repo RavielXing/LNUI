@@ -1,12 +1,8 @@
 local _, Core = ...
-
 local table_concat, tostring = table.concat, tostring
-
 local Setup = Core.Setup
-
 local COLOR_2 = "|cffa335ee"
 local COLOR_3 = "|cff0070dd"
-
 local Supporters = {
 	COLOR_2.."ElectricPulse|r",
 	COLOR_2.."Qissi|r",
@@ -20,13 +16,10 @@ local Supporters = {
 
 function Setup.About(self)
 	local L = self.Locale
-
 	local CRLF = Core.CRLF
-
 	local Desc = L["Masque is a skinning engine for button-based add-ons."].." "..
 		L["You must have an add-on that supports Masque installed to use it."].." "..
 		L["For more information, please visit one of the sites listed below."]..CRLF
-
 	local Options = {
 		type = "group",
 		name = L["About Masque"],
@@ -79,16 +72,13 @@ function Setup.About(self)
 			},
 		},
 	}
-
 	local args = Options.args.Info.args
-
 	local Authors = self.Authors
 	local Websites = self.Websites
-
 	local Order = 4
 	local Count
-
 	Count = #Authors
+
 	if Count > 0 then
 		for i = 1, Count do
 			local Name = (i == 1 and L["Authors"]) or ""
@@ -103,6 +93,7 @@ function Setup.About(self)
 			}
 			Order = Order + 1
 		end
+
 		args["SPC"..Order] = {
 			type = "description",
 			name = " ",
@@ -119,15 +110,14 @@ function Setup.About(self)
 		dialogControl = "SFX-Info-URL",
 	}
 	Order = Order + 1
-
 	args["SPC"..Order] = {
 		type = "description",
 		name = " ",
 		order = Order,
 	}
 	Order = Order + 1
-
 	Count = #Websites
+
 	if Count > 0 then
 		for i = 1, Count do
 			local Name = (i == 1 and L["Websites"]) or ""
@@ -141,6 +131,7 @@ function Setup.About(self)
 			}
 			Order = Order + 1
 		end
+
 		args["SPC"..Order] = {
 			type = "description",
 			name = " ",
@@ -157,8 +148,6 @@ function Setup.About(self)
 		disabled = true,
 		dialogControl = "SFX-Info",
 	}
-
 	self.Options.args.Core.args.About = Options
-
 	Setup.About = nil
 end

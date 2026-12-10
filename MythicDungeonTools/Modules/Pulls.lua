@@ -1,5 +1,4 @@
 local _, MDT = ...
-
 local tinsert, tremove, tonumber, pairs, ipairs = table.insert, table.remove, tonumber, pairs, ipairs
 local db
 
@@ -13,10 +12,10 @@ end
 
 function MDT:CountForces(currentPull, currentOnly)
   initializeDB()
-
   currentPull = currentPull or 1000
   local preset = self:GetCurrentPreset()
   local pullCurrent = 0
+
   for pullIdx, pull in pairs(preset.value.pulls) do
     if not currentOnly or (currentOnly and pullIdx == currentPull) then
       if pullIdx <= currentPull then
@@ -36,6 +35,7 @@ function MDT:CountForces(currentPull, currentOnly)
       end
     end
   end
+
   return pullCurrent
 end
 
@@ -45,8 +45,8 @@ function MDT:SumCurrentPullHealth(currentPull)
   local preset = self:GetCurrentPreset()
   local pull = preset.value.pulls[currentPull]
   if not pull then return 0 end
-
   local totalHealth = 0
+
   for enemyIdx, clones in pairs(pull) do
     if tonumber(enemyIdx) then
       for k, v in pairs(clones) do
@@ -58,6 +58,7 @@ function MDT:SumCurrentPullHealth(currentPull)
       end
     end
   end
+
   return totalHealth
 end
 
@@ -66,11 +67,13 @@ function MDT:IsCloneIncluded(enemyIdx, cloneIdx)
   local enemy = MDT.dungeonEnemies[db.currentDungeonIdx][enemyIdx]
   local clone = enemy and enemy["clones"][cloneIdx]
   if not clone then return false end
+
   return true
 end
 
 function MDT:GetCurrentPull()
   local selection = MDT:GetSelection()
+
   return selection[#selection]
 end
 
@@ -88,7 +91,6 @@ local colorPaletteValues = {
     [10] = { [1] = 1, [2] = 0.60971, [3] = 0.2446 },
     [11] = { [1] = 1, [2] = 0.98741, [3] = 0.2446 },
     [12] = { [1] = 0.63489, [2] = 1, [3] = 0.2446 },
-
   },
   [2] = {
     [1] = { [1] = 0.4, [2] = 0.4, [3] = 0.4 },
@@ -114,7 +116,6 @@ local colorPaletteValues = {
   },
   [5] = {
     [1] = { [1] = 0.39215686274509803, [2] = 0.5607843137254902, [3] = 1.0 },
-
     [2] = { [1] = 0.8627450980392157, [2] = 0.14901960784313725, [3] = 0.4980392156862745 },
     [3] = { [1] = 0.996078431372549, [2] = 0.3803921568627451, [3] = 0.0 },
     [4] = { [1] = 1.0, [2] = 0.6901960784313725, [3] = 0.0 },
@@ -125,24 +126,23 @@ function MDT:ColorPull(colorValues, pullIdx, preset, bypass, exportColorBlind)
   initializeDB()
   local colorPaletteInfo = MDT:GetPresetColorPaletteInfo(preset)
   local pullIdx = pullIdx or MDT:GetCurrentPull()
+
   if (pullIdx) then
     local colorValues
     local numberColors
     local r, g, b
+
     if colorPaletteInfo.autoColoring or bypass == true then
-
       if db.colorPaletteInfo.forceColorBlindMode == true and not exportColorBlind then
-
         colorValues = colorValues or colorPaletteValues[colorValues] or colorPaletteValues[5]
         numberColors = #colorValues
       else
-
         colorValues = colorValues or colorPaletteValues[colorValues] or colorPaletteInfo.colorPaletteIdx == 6 and colorPaletteInfo.customPaletteValues or colorPaletteValues[colorPaletteInfo.colorPaletteIdx]
         numberColors = colorPaletteInfo.colorPaletteIdx == 6 and colorPaletteInfo.numberCustomColors or #colorValues
       end
+
       local colorIdx = (pullIdx - 1) % numberColors + 1
       r, g, b = colorValues[colorIdx][1], colorValues[colorIdx][2], colorValues[colorIdx][3]
-
       MDT:DungeonEnemies_SetPullColor(pullIdx, r, g, b)
       MDT:DungeonEnemies_UpdateBlipColors(pullIdx, r, g, b)
     end
@@ -152,6 +152,7 @@ end
 function MDT:ColorAllPulls(colorValues, startFrom, bypass, exportColorBlind)
   local preset = self:GetCurrentPreset()
   local startFrom = startFrom or 0
+
   for pullIdx, _ in pairs(preset.value.pulls) do
     if pullIdx >= startFrom then
       MDT:ColorPull(colorValues, pullIdx, preset, bypass, exportColorBlind)
@@ -166,6 +167,7 @@ function MDT:ColorPullsForExport(preset)
   local colorValues = custom and info.customPaletteValues or colorPaletteValues[info.colorPaletteIdx]
   local numberColors = custom and info.numberCustomColors or colorValues and #colorValues
   if not colorValues or not numberColors or numberColors < 1 then return end
+
   for pullIdx, pull in pairs(preset.value.pulls) do
     local color = colorValues[(pullIdx - 1) % numberColors + 1]
     if color then pull.color = MDT:RGBToHex(color[1], color[2], color[3]) end
@@ -175,15 +177,18 @@ end
 function MDT:PresetsAddPull(index, data, preset)
   preset = preset or self:GetCurrentPreset()
   if not data then data = {} end
+
   if index then
     tinsert(preset.value.pulls, index, data)
   else
     tinsert(preset.value.pulls, data)
   end
+
   self:EnsureDBTables()
 end
 
 function MDT:PresetsMergePulls(pulls, destination)
+
   if type(pulls) == "number" then
     pulls = { pulls, destination }
   end
@@ -193,7 +198,6 @@ function MDT:PresetsMergePulls(pulls, destination)
   end
 
   local count_if = self.U.count_if
-
   local newPull = {}
   local removed_pulls = {}
 
@@ -207,7 +211,6 @@ function MDT:PresetsMergePulls(pulls, destination)
 
     for enemyIdx, clones in pairs(pull) do
       if string.match(enemyIdx, "^%d+$") then
-
         if tonumber(enemyIdx) then
           if not newPull[enemyIdx] then
             newPull[enemyIdx] = clones
@@ -223,7 +226,6 @@ function MDT:PresetsMergePulls(pulls, destination)
           end
         end
       else
-
         local optionName = enemyIdx
         local optionValue = clones
         newPull[optionName] = optionValue
@@ -240,24 +242,29 @@ function MDT:PresetsMergePulls(pulls, destination)
 
   local index = destination - offset
   self:PresetsAddPull(index, newPull)
+
   return index
 end
 
 function MDT:PresetsDeletePull(p, preset)
   preset = preset or self:GetCurrentPreset()
+
   if p == preset.value.currentPull then
     preset.value.currentPull = math.max(p - 1, 1)
   end
+
   tremove(preset.value.pulls, p)
 end
 
 function MDT:GetPulls(preset)
   preset = preset or self:GetCurrentPreset()
+
   return preset.value.pulls
 end
 
 function MDT:GetPullsNum(preset)
   preset = preset or self:GetCurrentPreset()
+
   return #preset.value.pulls
 end
 
@@ -270,9 +277,11 @@ function MDT:SetSelectionToPull(pull, ignoreHulls)
 
   if not pull then
     local count = 0
+
     for k, v in pairs(MDT:GetCurrentPreset().value.pulls) do
       count = count + 1
     end
+
     pull = count
   end
 
@@ -283,10 +292,12 @@ function MDT:SetSelectionToPull(pull, ignoreHulls)
   elseif type(pull) == "table" then
     MDT:GetCurrentPreset().value.currentPull = pull[#pull]
     MDT:GetCurrentPreset().value.selection = pull
+
     for _, pullIdx in ipairs(MDT:GetSelection()) do
       MDT:DungeonEnemies_UpdateSelected(pullIdx, nil, ignoreHulls)
     end
   end
+
   MDT:RefreshSidebar()
   MDT:PullClickAreaOnLeave()
 end
@@ -328,9 +339,11 @@ function MDT:DeletePull(index)
   self:PresetsDeletePull(index)
   pullsChanged()
   local pullCount = 0
+
   for k, v in pairs(pulls) do
     pullCount = pullCount + 1
   end
+
   if index > pullCount then index = pullCount end
   self:SetSelectionToPull(index)
 end
@@ -362,6 +375,7 @@ function MDT:MergePulls(list, into)
 end
 
 function MDT:GetSelection()
+
   if not MDT:GetCurrentPreset().value.selection or #MDT:GetCurrentPreset().value.selection == 0 then
     MDT:GetCurrentPreset().value.selection = { MDT:GetCurrentPreset().value.currentPull }
   end
@@ -377,7 +391,6 @@ function MDT:CopyPullOptions(sourceIdx, destinationIdx)
 
   if source and destination then
     for optionName, optionValue in pairs(source) do
-
       if not string.match(optionName, "^%d+$") then
         destination[optionName] = optionValue
       end

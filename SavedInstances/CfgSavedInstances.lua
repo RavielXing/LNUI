@@ -6,7 +6,6 @@ U1RegisterAddon("SavedInstances", {
     minimap = "LibDBIcon10_SavedInstances",
     desc = LOCALE_zhCN and "增加小地图按钮，可以查看帐号下所有角色的副本进度和Boss击杀情况。" or "增加小地圖按鈕，可以查看帳號下所有角色的副本進度和Boss擊殺情況。",
     pics = 1,
-
     {
         text = LOCALE_zhCN and "显示副本进度框" or "顯示副本進度框",
         callback = function(cfg, v, loading) SlashCmdList["ACECONSOLE_SAVEDINSTANCES"]("show") end,

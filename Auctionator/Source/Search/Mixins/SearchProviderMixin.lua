@@ -1,48 +1,38 @@
 AuctionatorSearchProviderMixin = {}
 
--- Derive
 function AuctionatorSearchProviderMixin:OnSearchEventReceived(eventName, ...)
 end
 
--- Derive
 function AuctionatorSearchProviderMixin:CreateSearchTerm(term)
 end
 
--- Derive
 function AuctionatorSearchProviderMixin:GetSearchProvider()
 end
 
--- Derive
 function AuctionatorSearchProviderMixin:RegisterProviderEvents()
 end
 
--- Derive
 function AuctionatorSearchProviderMixin:UnregisterProviderEvents()
 end
 
--- Derive
 function AuctionatorSearchProviderMixin:HasCompleteTermResults()
 end
 
--- Derive
 function AuctionatorSearchProviderMixin:GetCurrentEmptyResult()
 end
 
 function AuctionatorSearchProviderMixin:RegisterEvents(events)
   Auctionator.Debug.Message("AuctionatorSearchProviderMixin:RegisterEvents()", events)
-
   FrameUtil.RegisterFrameForEvents(self, events)
 end
 
 function AuctionatorSearchProviderMixin:UnregisterEvents(events)
   Auctionator.Debug.Message("AuctionatorSearchProviderMixin:UnregisterEvents()", events)
-
   FrameUtil.UnregisterFrameForEvents(self, events)
 end
 
 function AuctionatorSearchProviderMixin:SetTerms(terms, config)
   Auctionator.Debug.Message("AuctionatorSearchProviderMixin:SetTerms()", terms, config)
-
   self.terms = terms
   self.config = config or {}
   self.index = 1

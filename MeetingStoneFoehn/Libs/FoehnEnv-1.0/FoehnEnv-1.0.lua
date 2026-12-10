@@ -44,49 +44,46 @@ API
   Settings = {}                    -- 写进插件命名空间，_G.Settings 仍是 nil
   local frame = CreateFrame(...)   -- 命名空间里没有 CreateFrame，取 _G 的并缓存
 ]]
-
 local MAJOR, MINOR = 'FoehnEnv-1.0', 2
-
 -- 新命名空间自带的两个字段名、模块表自带的字段名
 local FIELD_REQUIRE = 'require'
 local FIELD_SELF = '_ENV'
 local FIELD_MODULE_SELF = '_M'
-
 local ERR_NO_NAMESPACE = "Cannot find namespace '%s'"
-
 local lib = LibStub:NewLibrary(MAJOR, MINOR)
+
 if not lib then
     return
 end
 
 -- 必须在下面定义两个全局之前取：这是加载前它们的主人
 local ownerBuildEnv, ownerBuildModule = _G.BuildEnv, _G.BuildModule
-
 local namespaces = {} -- 名字 -> 命名空间表
 local modules = {}    -- 名字 -> 模块表
 -- 命名空间表 -> { 被引入的名字 -> 被引入的命名空间表 }。
 -- 只有真的引入过别的命名空间的才有条目；没有条目就跳过 pairs 直接去 _G，
 -- 插件实际不引入任何命名空间，这是最常走的路。
 local includesOf = {}
-
 -- 外部工具按旧库的字段名取命名空间表（_NSList），字段名沿用旧库，别改。
 lib._NSList = namespaces
 lib._NSModules = modules
-
 -- 命名空间里读不到的名字从这里查。插件里每个没缓存到的全局读取都会进来，
 -- 尤其是值为 nil 的名字（如 if SomeOptionalGlobal then），每次都会进来，所以这里不建表、不拼串。
 local function lookup(ns, key)
     local includes = includesOf[ns]
+
     if includes then
         for _, other in pairs(includes) do
             -- 先判断再取值，共读两次，返回第二次读到的值
             if other[key] then
                 local value = other[key]
                 ns[key] = value
+
                 return value
             end
         end
     end
+
     local value = _G[key]
     -- 值为 nil 时不写：往表里写 nil 会占一个空键位，GC 回收后再写又要找新位置，
     -- 位置用完就得重排整张表（会分配内存）。不写跟写 nil 在表里看不出区别。
@@ -94,6 +91,7 @@ local function lookup(ns, key)
     if value ~= nil or key == nil or key ~= key then
         ns[key] = value
     end
+
     return value
 end
 
@@ -110,6 +108,7 @@ end
 
 function BuildEnv(name, ...)
     local ns = namespaces[name]
+
     if not ns then
         ns = setmetatable({ [FIELD_REQUIRE] = require }, namespaceMeta)
         ns[FIELD_SELF] = ns
@@ -118,16 +117,21 @@ function BuildEnv(name, ...)
 
     for i = 1, select('#', ...) do
         local includeName = select(i, ...)
+
         if type(includeName) == 'string' then
             local included = namespaces[includeName]
+
             if not included then
                 error(ERR_NO_NAMESPACE:format(includeName), 1)
             end
+
             local includes = includesOf[ns]
+
             if not includes then
                 includes = {}
                 includesOf[ns] = includes
             end
+
             includes[includeName] = included
         end
     end
@@ -139,11 +143,13 @@ end
 
 function BuildModule(name)
     local module = modules[name]
+
     if not module then
         module = {}
         module[FIELD_MODULE_SELF] = module
         modules[name] = module
     end
+
     -- 同上，不能尾调用
     setfenv(2, module)
 end

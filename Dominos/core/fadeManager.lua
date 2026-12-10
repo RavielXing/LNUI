@@ -1,9 +1,4 @@
---------------------------------------------------------------------------------
--- Handles fading out frames when not moused over
---------------------------------------------------------------------------------
-
 local _, Addon = ...
-
 local FadeManager = Addon:NewModule('FadeManager', 'AceEvent-3.0')
 local watched = {}
 
@@ -17,6 +12,7 @@ function FadeManager:Unload()
 end
 
 function FadeManager:Update()
+
     for frame in pairs(watched) do
         if frame:IsFocus() then
             if not frame.focused then
@@ -37,6 +33,7 @@ function FadeManager:Update()
 end
 
 function FadeManager:RequestUpdate()
+
     if not self._update then
         self._update = function()
             self._waiting = false
@@ -51,25 +48,23 @@ function FadeManager:RequestUpdate()
 end
 
 function FadeManager:Add(frame)
+
     if not watched[frame] then
         watched[frame] = true
-
         frame.focused = frame:IsFocus() and true or nil
         frame:UpdateAlpha()
-
         self:RequestUpdate()
     end
 end
 
 function FadeManager:Remove(frame)
+
     if watched[frame] then
         watched[frame] = nil
-
         frame:StopFade()
         frame.focused = nil
         frame:UpdateAlpha()
     end
 end
 
--- exports
 Addon.FadeManager = FadeManager

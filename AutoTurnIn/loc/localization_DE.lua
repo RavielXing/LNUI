@@ -1,4 +1,5 @@
 ﻿local addonName, privateTable = ...
+
 if (GetLocale() == "deDE") then
 privateTable.L = setmetatable({
 	["reset"]="zurücksetzen",
@@ -13,7 +14,6 @@ privateTable.L = setmetatable({
 	["dontlootfalse"]="Wähle die teuerste Belohnung",
 	["dontloottrue"]="Quests mit Belohnungen nicht beenden",
 	["resetbutton"]="zurücksetzen",
-
 	["questTypeLabel"] = "quests",
 	["questTypeAll"] = "alle",
     ["questTypeList"] = "Tägliche",
@@ -21,38 +21,30 @@ privateTable.L = setmetatable({
     ["TrivialQuests"]="'graue' Quests annehmen",
 	["ShareQuestsLabel"] = "teilen die Quest",
     ["CompleteOnly"] = "zurückliefern bloß",
-
 	["lootTypeLabel"]="Jobs mit Belohnungen",
 	["lootTypeFalse"]="nicht abgeben",
 	["lootTypeGreed"]="Teuerste Belohnung wählen",
 	["lootTypeNeed"]="Wähle Belohnung nach Parametern",
-
 	["tournamentLabel"]="Das Argentumturnier",
 	["tournamentWrit"]="Verfügung des Champions",
 	["tournamentPurse"]="Geldbeutel des Champions",
-
 	["DarkmoonTeleLabel"]="Dunkelmond-Jahrmarkt: Zurück zur Kanone!",
 	["ToDarkmoonLabel"]="Dunkelmond-Jahrmarkt: Zurück zur Insel",
 	["DarkmoonFaireTeleport"]="Teleportologe Fosselbab",
 	["DarkmoonAutoLabel"]="Dunkelmond-Jahrmarkt: Spiel starten!",
 	["Darkmoon Island"]="Dunkelmond-Insel",
 	["Darkmoon Faire Mystic Mage"]="Mystischer Magier des Dunkelmond-Jahrmarkts",
-
 	["ReviveBattlePetLabel"]="Kampfhaustier heilen",
 	["ReviveBattlePetQ"]="Ich würde gern meine Kampfhaustiere heilen und wiederbeleben.",
 	["ReviveBattlePetA"]="Es wird eine kleine Gebühr für die medizinische Hilfe erhoben.",
-
 	["DismissKyrianStewardLabel"]="Entlässt Kyrian Steward.",
-
 	["The Jade Forest"]="Der Jadewald",
 	["Scared Pandaren Cub"]="verängstigte Pandarenkinder",
-
 	["rewardtext"]="Zeige Questabgabetext",
 	["questlevel"]="Zeige Quest Level",
 	["watchlevel"]="Zeige Level von beobachtetem Quest",
 	["autoequip"]="Belohnung ausrüsten",
 	["togglekey"]="aktivieren/deaktivieren Taste",
-
 	['Jewelry']="Schmuck",
 	["rewardlootoptions"]="Belohnungsregeln",
 	['greedifnothing']='Wertvollstes nehmen wenn nichts passendes gefunden',
@@ -70,7 +62,6 @@ privateTable.L = setmetatable({
 	["cantstopignore"]="Ich kann nicht aufhören, diesen Charakter zu ignorieren",
 	},
 	{__index = function(table, index) return index end})
-
 privateTable.L.quests = {
 ['Wiedergutmachung']={item="Runenstoff", amount=40, currency=false},
 ['Krieg zur See']={item="Magiestoff", amount=40, currency=false},
@@ -105,7 +96,6 @@ privateTable.L.quests = {
 ['Gunst der Bruderschaft, Lavakern']={item="Lavakern", amount=1, currency=false},
 ['Anerkennung erlangen']={item="Dunkeleisenrückstände", amount=4, currency=false},
 ['Noch mehr Anerkennung erlangen']={item="Dunkeleisenrückstände", amount=100, currency=false},
-
 ["Argus' Tagebuch"]={donotaccept=true},
 ['Beezils Zahnrad']={donotaccept=true},
 ['Fionas Glücksbringer']={donotaccept=true},
@@ -114,7 +104,6 @@ privateTable.L.quests = {
 ['Rimblats Stein']={donotaccept=true},
 ['Tarenars Talisman']={donotaccept=true},
 ["Vex'tuls Armbinden"]={donotaccept=true},
-
 ["Mehr Federn"]={item="Arakkoafeder", amount=30, currency=false},
 ["Ein reinigendes Licht"]={item="Teuflische Waffen", amount=1, currency=false},
 ['Einzelne Male des Sargeras']={item="Mal des Sargeras", amount=1, currency=false},
@@ -144,7 +133,6 @@ privateTable.L.quests = {
 ["Kristallpulver von Oshu'gun"]={item="Kristallpulverprobe von Oshu'gun", amount=10, currency=false},
 ['Hodirs Tribut']={item="Relikt von Ulduar", amount=10, currency=false},
 ['Vergesst das Immerfrosteis nicht!']={item="Immerfrostsplitter", amount=1, currency=false},
-
 ["Befüllung des Mondbrunnens"]={item=416, amount=125, currency=true},
 ['Der Einsame Turm']={donotaccept=true},
 ['Ins Feuer']={donotaccept=true},
@@ -153,7 +141,6 @@ privateTable.L.quests = {
 ["Spaß für die Kleinen"] = {item=393, amount=15, currency=true},
 ["Saat der Angst"]={item="Schreckensambersplitter", amount=5, currency=false},
 ["Ein Gericht für Jogu"]={item="Gebratene Karotten", amount=5, currency=false},
-
 ["Garnelenklößchen"]={item="Garnelenklößchen", amount=5, currency=false},
 ["Ein Gericht für Chi-Chi"]={item="Pfannengericht nach Vier-Winde-Art", amount=5, currency=false},
 ["Ein Gericht für Bauer Fung"]={item="Wildgeflügelbraten", amount=5, currency=false},
@@ -169,9 +156,7 @@ privateTable.L.quests = {
 ['Großschildkrötenfleisch']={item="Großschildkrötenfleisch", amount=1, currency=false},
 ['Makelloses Feuersturmei']={item="Makelloses Feuersturmei", amount=1, currency=false},
 ['Schwere Yakrippe']={item="Schwere Yakrippe", amount=1, currency=false},
-
 }
-
 privateTable.L.ignoreList = {
 ["Eine Sumpflilie für"]="",
 ["Ein hübscher Apfel für"]="",

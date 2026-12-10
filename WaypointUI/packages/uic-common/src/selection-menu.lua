@@ -7,10 +7,8 @@ local UIAnim = env.modules:Import("packages\\ui-anim")
 local UICSharedMixin = env.modules:Import("packages\\uic-sharedmixin")
 local UICCommonPreload = env.modules:Import("packages\\uic-common\\preload")
 local UICCommonSelectionMenu = env.modules:New("packages\\uic-common\\selection-menu")
-
 local Mixin = Mixin
 local CreateFromMixins = CreateFromMixins
-
 local UIDEF = {
     UIRow               = UICCommonPreload.ATLAS{ inset = 4, scale = 1, left = 401 / 1024, right = 433 / 1024, top = 102 / 512, bottom = 118 / 512 },
     UIMenu              = UICCommonPreload.ATLAS{ inset = { 35, 35, 22, 51 }, scale = 0.9, left = 192 / 1024, right = 319 / 1024, top = 98 / 512, bottom = 192 / 512 },
@@ -20,7 +18,6 @@ local UIDEF = {
     UIEdgeFade_Top      = UICCommonPreload.ATLAS{ inset = 0, left = 321 / 1024, right = 353 / 1024, top = 102 / 512, bottom = 134 / 512 },
     UIEdgeFade_Bottom   = UICCommonPreload.ATLAS{ inset = 0, left = 361 / 1024, right = 393 / 1024, top = 102 / 512, bottom = 134 / 512 }
 }
-
 do
     local WIDTH = UIKit.Define.Percentage{ value = 100 }
     local HEIGHT = 28
@@ -33,16 +30,13 @@ do
     local TEXT_COLOR_SELECTED = GenericEnum.UIColorRGB.NORMAL_FONT_COLOR
     local TEXT_Y_PUSHED = -1
     local TEXT_Y = 0
-
     local RowMixin = CreateFromMixins(UICSharedMixin.ButtonMixin)
 
     function RowMixin:OnLoad()
         self:InitButton()
-
         self.isSelected = false
         self.__parentRef = nil
         self.__index = nil
-
         self:RegisterMouseEvents()
         self:HookButtonStateChange(self.UpdateAnimation)
         self:HookMouseUp(self.Row_OnClick)
@@ -58,7 +52,6 @@ do
         self.__parentRef = parent
         self.__index = index
         self:UpdateAnimation()
-
         self.Text:SetText(value)
 
         if self.__parentRef.customElementUpdateHandler then
@@ -77,9 +70,7 @@ do
 
     function RowMixin:UpdateAnimation()
         if not self.__parentRef then return end
-
         self:UpdateSelected()
-
         local isSelected = self:IsSelected()
         local buttonState = self:GetButtonState()
 
@@ -125,30 +116,24 @@ do
             :background(UIDEF.UIRow)
             :backgroundColor(BACKGROUND_COLOR)
             :size(WIDTH, HEIGHT)
-
         frame.Text = UIKit.GetElementById("Text", id)
-
         Mixin(frame, RowMixin)
         frame:OnLoad()
 
         return frame
     end)
 end
-
 do
     local ARROW_SIZE = 11
     local EDGE_FADE_WIDTH = UIKit.Define.Percentage{ value = 100 }
     local EDGE_FADE_HEIGHT = 35
-
     local ContentArrowMixin = CreateFromMixins(UICSharedMixin.ButtonMixin)
 
     function ContentArrowMixin:OnLoad(parent, scrollContainer, isTop)
         self:InitButton()
-
         self.parent = parent
         self.scrollContainer = scrollContainer
         self.isTop = isTop
-
         self:RegisterMouseEvents()
         self:HookButtonStateChange(self.UpdateAnimation)
         self:HookMouseUp(self.ContextArrow_OnClick)
@@ -166,6 +151,7 @@ do
 
     function ContentArrowMixin:UpdateAnimation()
         local buttonState = self:GetButtonState()
+
         if buttonState == "PUSHED" then
             self:background(UIDEF.UIArrow_Pushed)
         elseif buttonState == "HIGHLIGHTED" then
@@ -207,6 +193,7 @@ do
         ContentArrowMixin.AnimGroup:State("INTRO", function(frame)
             IntroAlpha:Play(frame)
         end)
+
         ContentArrowMixin.AnimGroup:State("OUTRO", function(frame)
             OutroAlpha:Play(frame)
         end)
@@ -224,15 +211,12 @@ do
             :background(UIKit.UI.TEXTURE_NIL)
             :size(EDGE_FADE_WIDTH, EDGE_FADE_HEIGHT)
             :_updateMode(UIKit.Enum.UpdateMode.ExcludeVisibilityChanged)
-
         frame.Arrow = UIKit.GetElementById("Arrow", id)
-
         Mixin(frame.Arrow, ContentArrowMixin)
 
         return frame
     end)
 end
-
 do
     local BACKGROUND_SIZE = UIKit.Define.Fill{ left = -33, right = -33, top = -20, bottom = -45 }
     local LIST_WIDTH = UIKit.Define.Percentage{ value = 100 }
@@ -241,10 +225,10 @@ do
     local CONTENT_HEIGHT = UIKit.Define.Fit{ delta = 7 }
     local CONTENT_SCROLL_WIDTH = UIKit.Define.Percentage{ value = 100 }
     local CONTENT_SCROLL_HEIGHT = UIKit.Define.Fit{}
-
     local SelectionMenuMixin = {}
 
     local function UpdateArrowVisibility(arrow, shouldReveal)
+
         if shouldReveal then
             arrow:Reveal()
         else
@@ -256,7 +240,6 @@ do
         if not self:IsShown() then return end
         if self:IsMouseOver() then return end
         if self.root and self.root:IsMouseOver() then return end
-
         self:Close()
     end
 
@@ -266,18 +249,17 @@ do
         self.selectedIndex = 0
         self.customElementUpdateHandler = nil
         self.onValueChangeHook = nil
-
         self.List:SetOnElementUpdate(function(...) self:HandleElementUpdate(...) end)
         self.List:HookEvent("OnContentAboveChanged", function(_, hasContentAbove)
             UpdateArrowVisibility(self.ArrowUp.Arrow, hasContentAbove)
         end)
+
         self.List:HookEvent("OnContentBelowChanged", function(_, hasContentBelow)
             UpdateArrowVisibility(self.ArrowDown.Arrow, hasContentBelow)
         end)
 
         self.ArrowUp:Hide()
         self.ArrowDown:Hide()
-
         self:RegisterEvent("GLOBAL_MOUSE_DOWN")
         self:SetScript("OnEvent", OnGlobalMouseClick)
     end
@@ -320,21 +302,16 @@ do
         assert(relativePoint, "Invalid variable `relativePoint`")
         assert(x, "Invalid variable `x`")
         assert(y, "Invalid variable `y`")
-
         self.customElementUpdateHandler = customElementUpdateHandler or self.customElementUpdateHandler
         self.onValueChangeHook = onValueChange or self.onValueChangeHook
         self.root = root
-
         self:ClearAllPoints()
         self:SetPoint(point, relativeTo, relativePoint, x, y)
-
         self:SetData(data)
         self:SetSelectedIndex(initialIndex)
-
         self:Show()
         C_Timer.After(0, function() self.List:ScrollToIndex(initialIndex) end)
         self.AnimGroup:Play(self, "INTRO")
-
         self.isOpen = true
     end
 
@@ -343,6 +320,7 @@ do
         self.AnimGroup:Play(self, "OUTRO"):onFinish(function()
             self:Hide()
         end)
+
         self.isOpen = false
     end
 
@@ -380,7 +358,6 @@ do
                         :alpha(0.925)
                         :_excludeFromCalculations()
                         :_updateMode(UIKit.Enum.UpdateMode.ExcludeVisibilityChanged),
-
                     LazyScrollContainer(name .. ".List")
                         :id("List", id)
                         :frameLevel(3)
@@ -394,14 +371,12 @@ do
                         :poolTemplate(UICCommonSelectionMenu.Row)
                         :lazyScrollContainerElementHeight(28)
                         :_updateMode(UIKit.Enum.UpdateMode.ExcludeVisibilityChanged),
-
                     UICCommonSelectionMenu.ContentArrow(name .. ".ArrowUp")
                         :id("ArrowUp", id)
                         :frameLevel(5)
                         :point(UIKit.Enum.Point.Top)
                         :_excludeFromCalculations()
                         :_updateMode(UIKit.Enum.UpdateMode.ExcludeVisibilityChanged),
-
                     UICCommonSelectionMenu.ContentArrow(name .. ".ArrowDown")
                         :id("ArrowDown", id)
                         :frameLevel(5)
@@ -415,19 +390,16 @@ do
                     :_updateMode(UIKit.Enum.UpdateMode.ExcludeVisibilityChanged)
             })
             :_updateMode(UIKit.Enum.UpdateMode.ExcludeVisibilityChanged)
-
         frame.Content = UIKit.GetElementById("Content", id)
         frame.Background = UIKit.GetElementById("Background", id)
         frame.BackgroundTexture = frame.Background:GetTextureFrame()
         frame.List = UIKit.GetElementById("List", id)
         frame.ArrowUp = UIKit.GetElementById("ArrowUp", id)
         frame.ArrowDown = UIKit.GetElementById("ArrowDown", id)
-
         Mixin(frame, SelectionMenuMixin)
         frame:OnLoad()
         frame.ArrowUp.Arrow:OnLoad(frame.ArrowUp, frame.List, true)
         frame.ArrowDown.Arrow:OnLoad(frame.ArrowDown, frame.List, false)
-
         frame.List.__parentRef = frame
 
         return frame

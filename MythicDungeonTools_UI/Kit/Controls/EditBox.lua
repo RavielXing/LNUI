@@ -1,13 +1,11 @@
 local _, MDT = ...
 local UI = MDT.UI
 local Theme, Fonts = UI.Theme, UI.Fonts
-
 local INSET = 6
 local LABEL_HEIGHT = 14
 local LINE_HEIGHT = 14
 local NATURAL_WIDTH = 160
 local WHEEL_STEP = 28
-
 local COPY_GRACE = 0.5
 
 local function trackCtrl(edit)
@@ -15,9 +13,13 @@ local function trackCtrl(edit)
 end
 
 local Methods = {}
+
 function Methods:GetValue() return self.kitProps.value end
+
 function Methods:Focus() self.kitEdit:SetFocus() end
+
 function Methods:ClearFocus() self.kitEdit:ClearFocus() end
+
 function Methods:SelectAll() self.kitEdit:HighlightText(0, -1) end
 
 function Methods:SetCursor(position) self.kitEdit:SetCursorPosition(position) end
@@ -34,6 +36,7 @@ end
 local function arrange(self)
   local props = self.kitProps
   local top = 0
+
   if props.label and props.label ~= "" then
     self.kitLabel:SetText(props.label)
     self.kitLabel:Show()
@@ -41,8 +44,10 @@ local function arrange(self)
   else
     self.kitLabel:Hide()
   end
+
   self.kitField:SetPoint("TOPLEFT", self, "TOPLEFT", 0, -top)
   self.kitEdit:SetMultiLine(props.multiline)
+
   if props.multiline then
     self.kitScroll:SetPoint("BOTTOMRIGHT", self.kitField, "BOTTOMRIGHT", -(INSET + 8 + Theme.Space("xs")), INSET)
     self.kitEdit:SetJustifyV("TOP")
@@ -52,12 +57,14 @@ local function arrange(self)
     self.kitEdit:SetJustifyV("MIDDLE")
     self.kitBar:Hide()
   end
+
   self:InvalidateLayout()
 end
 
 local function fieldHeight(self)
   local props = self.kitProps
   if props.multiline then return (props.lines or 1) * LINE_HEIGHT + INSET * 2 end
+
   return Theme.Size("md")
 end
 
@@ -65,7 +72,6 @@ local function fitHeight(self)
   if not self.kitProps.multiline then return end
   local measure = self.kitTextMeasure
   measure:SetWidth(math.max(1, self.kitEdit:GetWidth()))
-
   measure:SetText((self.kitEdit:GetText() or ""):gsub("\n$", "\n ").." ")
   local height = math.max(self.kitScroll:GetHeight(), math.ceil(measure:GetStringHeight()) + 2)
   if math.abs(self.kitEdit:GetHeight() - height) > 0.5 then self.kitEdit:SetHeight(height) end
@@ -84,11 +90,13 @@ end
 local function setValue(self, text)
   text = text or ""
   self.kitProps.value = text
+
   if self.kitEdit:GetText() ~= text then
     self.kitSettingValue = true
     self.kitEdit:SetText(text)
     self.kitSettingValue = nil
   end
+
   updateScroll(self)
   repaint(self)
 end
@@ -110,11 +118,13 @@ end
 
 local function bufferChar(self, char)
   if not self.kitProps.onPaste then return end
+
   if not self.kitPaste then
     self.kitPaste = {}
     self.kitEdit:SetMaxBytes(1)
     UI.Script(self, "OnUpdate", flushPaste)
   end
+
   self.kitPaste[#self.kitPaste + 1] = char
 end
 
@@ -154,14 +164,12 @@ UI.Define({
     self.kitLabel:SetPoint("TOPRIGHT", self, "TOPRIGHT", 0, 0)
     self.kitLabel:SetHeight(LABEL_HEIGHT)
     self.kitLabel:SetJustifyH("LEFT")
-
     self.kitField = CreateFrame("Frame", nil, self)
     self.kitField:SetPoint("TOPLEFT", self, "TOPLEFT", 0, 0)
     self.kitField:SetPoint("BOTTOMRIGHT", self, "BOTTOMRIGHT", 0, 0)
     self.kitFieldBackground = self.kitField:CreateTexture(nil, "BACKGROUND")
     self.kitFieldBackground:SetAllPoints()
     self.kitFieldBorder = UI.Pixel.Border(self.kitField, "border.strong")
-
     self.kitScroll = CreateFrame("ScrollFrame", nil, self.kitField)
     self.kitScroll:SetPoint("TOPLEFT", self.kitField, "TOPLEFT", INSET, -INSET)
     self.kitScroll:SetClipsChildren(true)
@@ -178,21 +186,25 @@ UI.Define({
       if not self.kitProps.multiline then self.kitEdit:SetHeight(scroll:GetHeight()) end
       updateScroll(self)
     end)
+
     self.kitScroll:EnableMouseWheel(true)
     UI.Script(self.kitScroll, "OnMouseWheel", function(scroll, delta)
+
       if self.kitProps.onWheel then
         self:Emit("onWheel", delta, self)
+
         return
       end
+
       local maxOffset = math.max(0, self.kitEdit:GetHeight() - scroll:GetHeight())
       local offset = math.max(0, math.min(maxOffset, scroll:GetVerticalScroll() - delta * WHEEL_STEP))
       scroll:SetVerticalScroll(offset)
       self.kitBar:SetValue(offset)
     end)
+
     self.kitBar = UI.Scrollbar(self.kitField, { onChange = function(offset) self.kitScroll:SetVerticalScroll(offset) end })
     self.kitBar:SetPoint("TOPRIGHT", self.kitField, "TOPRIGHT", -INSET, -INSET)
     self.kitBar:SetPoint("BOTTOMRIGHT", self.kitField, "BOTTOMRIGHT", -INSET, INSET)
-
     self.kitTextMeasure = self:CreateFontString(nil, "ARTWORK")
     self.kitTextMeasure:SetFontObject(Fonts.Get("body"))
     self.kitTextMeasure:SetWordWrap(true)
@@ -204,35 +216,42 @@ UI.Define({
     self.kitPlaceholder:SetPoint("TOPLEFT", self.kitScroll, "TOPLEFT", 0, 0)
     self.kitPlaceholder:SetJustifyH("LEFT")
     Theme.Bind(self.kitPlaceholder, "text.disabled")
-
     UI.Script(self.kitEdit, "OnTextChanged", function(edit, userInput)
       if self.kitSettingValue then return end
       local text = edit:GetText()
+
       if self.kitProps.readOnly and text ~= self.kitProps.value then
         self.kitSettingValue = true
         edit:SetText(self.kitProps.value)
         self.kitSettingValue = nil
+
         return
       end
+
       self.kitProps.value = text
       updateScroll(self)
       repaint(self)
       if userInput then self:Emit("onChange", text, self) end
     end)
+
     UI.Script(self.kitEdit, "OnEnterPressed", function(edit)
       if self.kitProps.multiline then return end
       commit(self, "enter")
       edit:ClearFocus()
     end)
+
     UI.Script(self.kitEdit, "OnEscapePressed", function(edit)
       local committed = self.kitLastCommit
+
       if committed and edit:GetText() ~= committed then
         edit:SetText(committed)
         self:Emit("onChange", committed, self)
       end
+
       edit:ClearFocus()
       self:Emit("onEscape", self)
     end)
+
     UI.Script(self.kitEdit, "OnEditFocusGained", function(edit)
       self.kitFocused = true
       if self.kitProps.onCopy then UI.Script(edit, "OnUpdate", trackCtrl) end
@@ -240,6 +259,7 @@ UI.Define({
       repaint(self)
       if self.kitProps.selectAllOnFocus then edit:HighlightText(0, -1) end
     end)
+
     UI.Script(self.kitEdit, "OnEditFocusLost", function(edit)
       self.kitFocused = nil
       UI.Script(edit, "OnUpdate", nil)
@@ -249,17 +269,19 @@ UI.Define({
       commit(self, "blur")
       self:Emit("onFocusLost", self)
     end)
+
     UI.Script(self.kitEdit, "OnChar", function(_, char) bufferChar(self, char) end)
     UI.Script(self.kitEdit, "OnKeyUp", function(edit, key)
       if key ~= "C" then return end
+
       if IsControlKeyDown() or (edit.kitCtrlAt and GetTime() - edit.kitCtrlAt < COPY_GRACE) then
         edit.kitCtrlAt = nil
         self:Emit("onCopy", self)
       end
     end)
+
     UI.Script(self.kitEdit, "OnCursorChanged", function(edit, x, y, _, height)
       if not self.kitProps.multiline or not y then return end
-
       if x == self.kitCursorX and y == self.kitCursorY then return end
       self.kitCursorX, self.kitCursorY = x, y
       local offset = self.kitScroll:GetVerticalScroll()
@@ -268,24 +290,29 @@ UI.Define({
       self.kitScroll:SetVerticalScroll(math.max(0, offset))
       self.kitBar:SetValue(offset)
     end)
+
     self.kitField:EnableMouse(true)
     self:kitForwardHover(self.kitField, self.kitEdit)
     UI.Script(self.kitField, "OnMouseDown", function() if not self.kitProps.disabled then self.kitEdit:SetFocus() end end)
     self.kitRepaint = repaint
   end,
+
   OnRelease = function(self)
     self.kitEdit:ClearFocus()
     self.kitLastCommit = nil
     self.kitCursorX, self.kitCursorY = nil, nil
+
     if self.kitPaste then
       self.kitPaste = nil
       UI.Script(self, "OnUpdate", nil)
     end
   end,
+
   Measure = function(self, availW)
     local props = self.kitProps
     local height = fieldHeight(self)
     if props.label and props.label ~= "" then height = height + LABEL_HEIGHT + Theme.Space("xs") end
+
     return props.width or math.min(availW, NATURAL_WIDTH), height
   end,
 })

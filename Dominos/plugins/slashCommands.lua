@@ -1,19 +1,15 @@
--- slash commands
-
 local AddonName, Addon = ...
 local L = LibStub('AceLocale-3.0'):GetLocale(AddonName)
-
 local SlashCommands = Addon:NewModule('SlashCommands', 'AceConsole-3.0')
 
 local function printCommand(cmd, desc)
     print((' - |cFF33FF99%s|r: %s'):format(cmd, desc))
 end
 
--- "8x12", "8 x 12" or "8 12": returns the bar count and length
 local function parseBarSize(text)
     text = text or ''
-
     local count, length = text:match('^%s*(%d+)%s*[xX%*]%s*(%d+)%s*$')
+
     if not count then
         count, length = text:match('^%s*(%d+)%s+(%d+)%s*$')
     end
@@ -94,7 +90,6 @@ end
 
 function SlashCommands:PrintHelp(cmd)
     Addon:Print('Commands (/dom, /dominos)')
-
     printCommand('config', L.ConfigDesc)
     printCommand('actions', L.ActionsDesc)
     printCommand('scale <frameList> <scale>', L.SetScaleDesc)

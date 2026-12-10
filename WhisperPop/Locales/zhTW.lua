@@ -1,7 +1,5 @@
 if GetLocale() ~= "zhTW" then return end
-
 local _, addon = ...
-
 addon.L = {
 	["title"] = "WhisperPop",
 	["no new messages"] = "沒有未閱讀消息",

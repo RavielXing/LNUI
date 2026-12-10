@@ -1,4 +1,3 @@
-
 if GetLocale() ~= "zhTW" then return end
 BINDING_HEADER_LITEBUFF_MOUNT = "智能坐騎快速鍵";
 BINDING_NAME_LITEBUFF_MOUNT_NORMAL = "智能偏好坐騎";
@@ -10,7 +9,6 @@ BINDING_NAME_LITEBUFF_MOUNT_NOFLY = "地面坐騎";
 BINDING_NAME_LITEBUFF_MOUNT_AUCTION = "拍賣坐騎";
 BINDING_NAME_LITEBUFF_MOUNT_TRANSMOG = "幻化坐騎"
 BINDING_NAME_LITEBUFF_MOUNT_MAIL = "郵箱坐騎";
-
 local _, addon = ...
 addon.L = {
 	["lock frames"] = "鎖定框體",

@@ -1,9 +1,11 @@
 function CanIMogIt:IsItemMount(itemLink)
     local itemID = CanIMogIt:GetItemID(itemLink)
     if itemID == nil then return false end
+
     if C_MountJournal.GetMountFromItem(itemID) then
         return true
     end
+
     return false
 end
 
@@ -12,6 +14,7 @@ function CanIMogIt:PlayerKnowsMount(itemLink)
     if itemID == nil then return false end
     local mountID = C_MountJournal.GetMountFromItem(itemID)
     local playerKnowsMount = select(11, C_MountJournal.GetMountInfoByID(mountID))
+
     return playerKnowsMount
 end
 
@@ -34,4 +37,5 @@ local function OnMountAdded(event)
     if event ~= "NEW_MOUNT_ADDED" then return end
     CanIMogIt:ResetCache()
 end
+
 CanIMogIt.eventFrame:AddSmartEvent(OnMountAdded, {"NEW_MOUNT_ADDED"})

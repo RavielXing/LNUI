@@ -1,14 +1,4 @@
-﻿
-
-
-
-
-
-
-
-
-
-local function PawnUseThisLocalization()
+﻿local function PawnUseThisLocalization()
 PawnLocal =
 {
 	["AverageItemLevelIgnoringRarityTooltipLine"] = "Average item level",
@@ -67,12 +57,12 @@ PawnLocal =
 	["Usage"] = [=[
 Pawn by Vger-Azjol-Nerub
 www.vgermods.com
- 
+
 /pawn -- show or hide the Pawn UI
 /pawn debug [ on | off ] -- spam debug messages to the console
 /pawn backup -- backup all of your scales to scale tags
 /pawn compare [ left | right ] ItemID | ItemLink -- compare items
- 
+
 For more information on customizing Pawn, please see the help file (Readme.md) that comes with the mod.
 ]=],
 	["ValueCalculationMessage"] = "   %g %s x %g each = %g",
@@ -288,12 +278,9 @@ For example, if it's "175", then Pawn will show gems that are appropriate for us
 		["HelpTab"] = "Getting started",
 		["HelpText"] = [=[Pawn helps you find your best gear and identify upgrades that you come across.
 
-
 When you earn quest rewards or dungeon loot that may be better than your current equipment, Pawn will let you know with a green arrow icon.
 
     |cff8ec3e6Fire:|r  |TInterface\AddOns\Pawn\Textures\UpgradeArrow:0|t |cff00ff00+10% upgrade|r
-
-
 
 |cff8ec3e6Try out these features once you get used to the basics:|r
 
@@ -477,7 +464,6 @@ For more information on this setting, see the readme file.]=],
 		["ValuesWelcomeReadOnly"] = "This built-in scale can't be changed.  If you'd like to customize these weights, go to the Scale tab, enable Manual mode, and make a copy of this scale.",
 	}
 }
-
 PawnLocal.TooltipParsing = {
 	["Agility"] = "^%+?# Agility$",
 	["AllResist"] = "^%+?# to All Resistances$",
@@ -718,7 +704,6 @@ PawnLocal.TooltipParsing = {
 	["WeaponDamageShadow"] = "^# %- # Shadow Damage$",
 	["WeaponDamageShadowExact"] = "^# Shadow Damage$",
 }
-
 PawnLocal.Specs =
 {
     [1] = {
@@ -783,9 +768,7 @@ PawnLocal.Specs =
 		{ Name="Devourer", Icon=7455385, Role="DAMAGER" },
     },
 }
-
 end
-
 
 PawnUseThisLocalization()
 PawnUseThisLocalization = nil

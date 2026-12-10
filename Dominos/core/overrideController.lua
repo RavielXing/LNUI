@@ -1,5 +1,4 @@
 if not OverrideActionBar then return end
-
 local _, Addon = ...
 local OverrideController = CreateFrame('Frame', nil, OverrideActionBar, 'SecureHandlerAttributeTemplate, SecureHandlerShowHideTemplate')
 
@@ -34,14 +33,10 @@ function OverrideController:OnLoad()
 			end
 		end
 	]])
-
 	self:SetAttributeNoHandler("_onshow", [[ self:SetAttribute("overrideui", 1) ]])
 	self:SetAttributeNoHandler("_onhide", [[ self:SetAttribute("overrideui", 0) ]])
 	self:SetAttributeNoHandler('overrideui', OverrideActionBar:IsVisible())
-
-	-- init
 	self:Execute([[ myFrames = table.new() ]])
-
 	for attribute, driver in pairs {
 		form = '[form]1;0',
 		overridebar = '[overridebar]1;0',
@@ -70,8 +65,6 @@ end
 function OverrideController:Add(frame)
 	self:SetFrameRef('add', frame)
 	self:Execute([[ table.insert(myFrames, self:GetFrameRef('add')) ]])
-
-	-- initialize state
 	frame:SetAttribute('state-overrideui', tonumber(self:GetAttribute('overrideui')) == 1)
 	frame:SetAttribute('state-petbattleui', tonumber(self:GetAttribute('petbattleui')) == 1)
 	frame:SetAttribute('state-overridepage', self:GetAttribute('overridepage') or 0)
@@ -79,7 +72,6 @@ end
 
 function OverrideController:Remove(frame)
 	self:SetFrameRef('rem', frame)
-
 	self:Execute([[
 		for i, frame in pairs(myFrames) do
 			if frame == self:GetFrameRef('rem') then
@@ -91,7 +83,9 @@ function OverrideController:Remove(frame)
 end
 
 local originalParent = nil
+
 function OverrideController:SetShowOverrideUI(show)
+
 	if show then
 		if originalParent ~= nil then
 			OverrideActionBar:SetParent(originalParent)
@@ -103,13 +97,9 @@ function OverrideController:SetShowOverrideUI(show)
 	end
 end
 
--- returns true if the player is in a state where they should be using actions
--- normally found on the override bar
 function OverrideController:OverrideBarActive()
 	return (self:GetAttribute("overridepage") or 0) > 10
 end
 
 OverrideController:OnLoad()
-
--- exports
 Addon.OverrideController = OverrideController

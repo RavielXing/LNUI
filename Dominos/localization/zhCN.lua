@@ -1,13 +1,6 @@
-﻿--[[
-	Localization_zhCN.lua
-	2008/12/4 Modified by xuxianhe@gmail.com
-    Sep 9. 2012     yaroot##gmail#com
---]]
-
-local AddonName = ...
+﻿local AddonName = ...
 local L = LibStub('AceLocale-3.0'):NewLocale(AddonName, 'zhCN')
 if not L then return end
-
 L.AlertsBarDisplayName = "警报"
 L.AvailableProfiles = '可用配置'
 L.BarDisplayName = "%s 条"

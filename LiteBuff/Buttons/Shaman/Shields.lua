@@ -1,10 +1,7 @@
-
 if select(2, UnitClass("player")) ~= "SHAMAN" then return end
-
 local _, addon = ...
 local IsSpellKnown = addon.IsSpellKnown
 local L = addon.L
-
 local button = addon:CreateActionButton("ShamanShields1", L["shields"], nil, 3600, "PLAYER_AURA")
 
 local function RegisterShieldByList()
@@ -14,6 +11,7 @@ local function RegisterShieldByList()
 	button:SetAttribute("spell2", button.spell2)
 	button:SetAttribute("spell", button.spell)
 end
+
 button:SetFlyProtect("type1", "spell", "type2", "spell")
 RegisterShieldByList()
 

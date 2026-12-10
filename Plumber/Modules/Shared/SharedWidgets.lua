@@ -1,12 +1,9 @@
 local _, addon = ...
 local API = addon.API;
 local L = addon.L;
-
 local BUTTON_MIN_SIZE = 24;
-
 local Mixin = API.Mixin;
 local FadeFrame = API.UIFrameFade;
-
 local tinsert = table.insert;
 local floor = math.floor;
 local ipairs = ipairs;
@@ -25,7 +22,6 @@ local CreateFrame = CreateFrame;
 local UIParent = UIParent;
 local GameTooltip = GameTooltip;
 local Secret_CanAccess = API.Secret_CanAccess;
-
 local Def = {
 	CheckboxTexture = "Interface/AddOns/Plumber/Art/Frame/EditModeCheckbox.png",
 	SliderTexture = "Interface/AddOns/Plumber/Art/Frame/EditModeSlider.png",
@@ -36,10 +32,9 @@ local function DisableSharpening(texture)
 	texture:SetTexelSnappingBias(0);
 	texture:SetSnapToPixelGrid(false);
 end
+
 API.DisableSharpening = DisableSharpening;
-
 local DelayedTooltip = CreateFrame("Frame");
-
 do
 	local NineSliceLayouts = {
 		WhiteBorder = true,
@@ -51,10 +46,8 @@ do
 		NineSlice_GenericBox_Black = true,
 		NineSlice_GenericBox_Black_Shadowed = true,
 		NineSlice_DarkBrownBox = true,
-
 		Forever_NineSlice_GenericBox_Black_Shadowed = true,
 	};
-
 	local ThreeSliceLayouts = {
 		GenericBox = true,
 		WhiteBorder = true,
@@ -64,13 +57,12 @@ do
 		Phantom = true,
 		CoinBox = true,
 	};
-
 	local SliceFrameMixin = {};
 
 	local function NiceSlice_CreatePieces(frame)
+
 		if not frame.NineSlice then
 			frame.NineSlice = frame:CreateTexture(nil, "BACKGROUND");
-
 			frame.TestBG = frame:CreateTexture(nil, "OVERLAY");
 			frame.TestBG:SetAllPoints(true);
 			frame.TestBG:SetColorTexture(1, 0, 0, 0.5);
@@ -121,7 +113,6 @@ do
 	end
 
 	function SliceFrameMixin:CreatePieces(n)
-
 		if self.pieces then return end;
 		self.pieces = {};
 		self.numSlices = n;
@@ -139,11 +130,9 @@ do
 			self.pieces[3]:SetPoint("CENTER", self, "RIGHT", 0, 0);
 			self.pieces[2]:SetPoint("TOPLEFT", self.pieces[1], "TOPRIGHT", 0, 0);
 			self.pieces[2]:SetPoint("BOTTOMRIGHT", self.pieces[3], "BOTTOMLEFT", 0, 0);
-
 			self.pieces[1]:SetTexCoord(0, 0.25, 0, 1);
 			self.pieces[2]:SetTexCoord(0.25, 0.75, 0, 1);
 			self.pieces[3]:SetTexCoord(0.75, 1, 0, 1);
-
 		elseif n == 9 then
 			self.pieces[1]:SetPoint("CENTER", self, "TOPLEFT", 0, 0);
 			self.pieces[3]:SetPoint("CENTER", self, "TOPRIGHT", 0, 0);
@@ -159,7 +148,6 @@ do
 			self.pieces[6]:SetPoint("BOTTOMRIGHT", self.pieces[9], "TOPRIGHT", 0, 0);
 			self.pieces[8]:SetPoint("TOPLEFT", self.pieces[7], "TOPRIGHT", 0, 0);
 			self.pieces[8]:SetPoint("BOTTOMRIGHT", self.pieces[9], "BOTTOMLEFT", 0, 0);
-
 			self.pieces[1]:SetTexCoord(0, 0.25, 0, 0.25);
 			self.pieces[2]:SetTexCoord(0.25, 0.75, 0, 0.25);
 			self.pieces[3]:SetTexCoord(0.75, 1, 0, 0.25);
@@ -173,11 +161,11 @@ do
 	end
 
 	function SliceFrameMixin:SetCornerSize(a)
+
 		if self.numSlices == 3 then
 			self.pieces[1]:SetSize(a, 2*a);
 			self.pieces[3]:SetSize(a, 2*a);
 		elseif self.numSlices == 9 then
-
 			self.pieces[1]:SetSize(a, a);
 			self.pieces[3]:SetSize(a, a);
 			self.pieces[7]:SetSize(a, a);
@@ -197,12 +185,14 @@ do
 	end
 
 	function SliceFrameMixin:SetDisableSharpening(state)
+
 		for i = 1, #self.pieces do
 			self.pieces[i]:SetSnapToPixelGrid(not state);
 		end
 	end
 
 	function SliceFrameMixin:SetColor(r, g, b)
+
 		for i = 1, #self.pieces do
 			self.pieces[i]:SetVertexColor(r, g, b);
 		end
@@ -212,6 +202,7 @@ do
 		paddingH = paddingH or 0;
 		paddingV = paddingV or paddingH;
 		local parent = self:GetParent();
+
 		if parent then
 			self:ClearAllPoints();
 			self:SetPoint("TOPLEFT", parent, "TOPLEFT", -paddingH, paddingV);
@@ -220,43 +211,54 @@ do
 	end
 
 	function SliceFrameMixin:ShowBackground(state)
+
 		for _, piece in ipairs(self.pieces) do
 			piece:SetShown(state);
 		end
 	end
 
 	local function CreateNineSliceFrame(parent, layoutName)
+
 		if not (layoutName and NineSliceLayouts[layoutName]) then
 			layoutName = "WhiteBorder";
 		end
+
 		local f = CreateFrame("Frame", nil, parent);
 		Mixin(f, SliceFrameMixin);
 		f:CreatePieces(9);
 		f:SetTexture("Interface/AddOns/Plumber/Art/Frame/"..layoutName);
 		f:ClearAllPoints();
+
 		return f
 	end
+
 	addon.CreateNineSliceFrame = CreateNineSliceFrame;
 
 	local function CreateThreeSliceFrame(parent, layoutName, frameType)
+
 		if not (layoutName and ThreeSliceLayouts[layoutName]) then
 			layoutName = "GenericBox";
 		end
+
 		frameType = frameType or "Frame";
 		local f = CreateFrame(frameType, nil, parent);
 		Mixin(f, SliceFrameMixin);
 		f:CreatePieces(3);
 		f:SetTexture("Interface/AddOns/Plumber/Art/Frame/ThreeSlice_"..layoutName);
 		f:ClearAllPoints();
+
 		return f
 	end
+
 	addon.CreateThreeSliceFrame = CreateThreeSliceFrame;
 
 	local function CreateTextureSlice(frame)
+
 		if not frame.TextureSlice then
 			frame.TextureSlice = frame:CreateTexture(nil, "BACKGROUND");
 			frame.TextureSlice:SetTextureSliceMode(1);
 		end
+
 		local pixelMargin = 1;
 		frame.TextureSlice:SetTextureSliceMargins(pixelMargin, pixelMargin, pixelMargin, pixelMargin);
 		local offset = 0;
@@ -265,19 +267,18 @@ do
 		frame.TextureSlice:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", offset, -offset);
 		frame.TextureSlice:SetTexture("Interface/AddOns/Plumber/Art/Frame/PixelBorder_Dashed_Moving");
 	end
+
 	addon.CreateTextureSlice = CreateTextureSlice;
 end
-
 do
 	local LABEL_OFFSET = 20;
 	local BUTTON_HITBOX_MIN_WIDTH = 120;
-
 	local SFX_CHECKBOX_ON = SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON or 856;
 	local SFX_CHECKBOX_OFF = SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_OFF or 857;
-
 	local CheckboxMixin = {};
 
 	function CheckboxMixin:ShowTooltip()
+
 		if self.tooltip then
 			local f = GameTooltip;
 			f:Hide();
@@ -292,11 +293,13 @@ do
 
 			if self.tooltip2 then
 				local tooltip2;
+
 				if type(self.tooltip2) == "function" then
 					tooltip2 = self.tooltip2();
 				else
 					tooltip2 = self.tooltip2;
 				end
+
 				if tooltip2 then
 					f:AddLine(" ", 1, 0.82, 0, true);
 					f:AddLine(tooltip2, 1, 0.82, 0, true);
@@ -315,6 +318,7 @@ do
 	function CheckboxMixin:OnEnter()
 		if IsMouseButtonDown() then return end;
 		self:ShowTooltip();
+
 		if self.onEnterFunc then
 			self.onEnterFunc(self);
 		end
@@ -363,6 +367,7 @@ do
 	function CheckboxMixin:OnEnable()
 		self.CheckedTexture:SetDesaturated(false);
 		self.CheckedTexture:SetVertexColor(1, 1, 1);
+
 		if self.useWhiteLabel then
 			self.Label:SetTextColor(1, 1, 1);
 		else
@@ -387,6 +392,7 @@ do
 	end
 
 	function CheckboxMixin:UpdateChecked()
+
 		if self.dbKey then
 			self:SetChecked(addon.GetDBBool(self.dbKey));
 		end
@@ -398,7 +404,6 @@ do
 	end
 
 	function CheckboxMixin:SetMaxWidth(maxWidth)
-
 		self.Label:SetWidth(maxWidth - LABEL_OFFSET);
 		self:SetWidth(maxWidth);
 	end
@@ -408,8 +413,8 @@ do
 		local width = self.Label:GetWrappedWidth() + LABEL_OFFSET;
 		local height = self.Label:GetHeight();
 		local lines = self.Label:GetNumLines();
-
 		self.Label:ClearAllPoints();
+
 		if lines > 1 then
 			self.Label:SetPoint("TOPLEFT", self, "TOPLEFT", LABEL_OFFSET, -4);
 		else
@@ -420,6 +425,7 @@ do
 			return self.fixedWidth
 		else
 			self:SetWidth(math.max(BUTTON_HITBOX_MIN_WIDTH, width));
+
 			return width
 		end
 	end
@@ -440,7 +446,6 @@ do
 		self.restrictionInstance = data.restrictionInstance;
 		self.parentDBKey = data.parentDBKey;
 		self.shouldEnableOption = data.shouldEnableOption;
-
 		self:UpdateChecked();
 
 		if data.label then
@@ -453,21 +458,18 @@ do
 	local function CreateCheckbox(parent)
 		local b = CreateFrame("Button", nil, parent);
 		b:SetSize(BUTTON_MIN_SIZE, BUTTON_MIN_SIZE);
-
 		b.Label = b:CreateFontString(nil, "OVERLAY", "GameFontNormal");
 		b.Label:SetJustifyH("LEFT");
 		b.Label:SetJustifyV("TOP");
 		b.Label:SetTextColor(1, 0.82, 0);
 		b.Label:SetPoint("LEFT", b, "LEFT", LABEL_OFFSET, 0);
 		b.Label:SetMaxLines(1);
-
 		b.Border = b:CreateTexture(nil, "ARTWORK");
 		b.Border:SetTexture(Def.CheckboxTexture);
 		b.Border:SetTexCoord(0, 0.5, 0, 0.5);
 		b.Border:SetPoint("CENTER", b, "LEFT", 8, 0);
 		b.Border:SetSize(32, 32);
 		DisableSharpening(b.Border);
-
 		b.CheckedTexture = b:CreateTexture(nil, "OVERLAY");
 		b.CheckedTexture:SetTexture(Def.CheckboxTexture);
 		b.CheckedTexture:SetTexCoord(0.5, 0.75, 0.5, 0.75);
@@ -475,7 +477,6 @@ do
 		b.CheckedTexture:SetSize(16, 16);
 		DisableSharpening(b.CheckedTexture);
 		b.CheckedTexture:Hide();
-
 		b.Highlight = b:CreateTexture(nil, "HIGHLIGHT");
 		b.Highlight:SetTexture(Def.CheckboxTexture);
 		b.Highlight:SetTexCoord(0, 0.5, 0.5, 1);
@@ -484,7 +485,6 @@ do
 		b.Highlight:SetBlendMode("ADD");
 		b.Highlight:SetVertexColor(0.5, 0.5, 0.5);
 		DisableSharpening(b.Highlight);
-
 		Mixin(b, CheckboxMixin);
 		b:SetScript("OnClick", CheckboxMixin.OnClick);
 		b:SetScript("OnEnter", CheckboxMixin.OnEnter);
@@ -497,10 +497,10 @@ do
 
 	addon.CreateCheckbox = CreateCheckbox;
 end
-
 do
 	local function CloseButton_OnClick(self)
 		local parent = self:GetParent();
+
 		if parent.CloseUI then
 			parent:CloseUI();
 		else
@@ -521,21 +521,17 @@ do
 	local function CreateCloseButton(parent)
 		local b = CreateFrame("Button", nil, parent);
 		b:SetSize(BUTTON_MIN_SIZE, BUTTON_MIN_SIZE);
-
 		b.Texture = b:CreateTexture(nil, "ARTWORK");
 		b.Texture:SetTexture("Interface/AddOns/Plumber/Art/Button/CloseButton");
 		b.Texture:SetPoint("CENTER", b, "CENTER", 0, 0);
 		b.Texture:SetSize(32, 32);
 		DisableSharpening(b.Texture);
-
 		b.Highlight = b:CreateTexture(nil, "HIGHLIGHT");
 		b.Highlight:SetTexture("Interface/AddOns/Plumber/Art/Button/CloseButton");
 		b.Highlight:SetPoint("CENTER", b, "CENTER", 0, 0);
 		b.Highlight:SetSize(32, 32);
 		DisableSharpening(b.Highlight);
-
 		CloseButton_ShowNormalTexture(b);
-
 		b:SetScript("OnClick", CloseButton_OnClick);
 		b:SetScript("OnMouseUp", CloseButton_ShowNormalTexture);
 		b:SetScript("OnMouseDown", CloseButton_ShowPushedTexture);
@@ -552,6 +548,7 @@ do
 
 	local function CreateCategoryDivider(parent, alignCenter)
 		local fontString = parent:CreateFontString(nil, "OVERLAY", "GameFontNormal");
+
 		if alignCenter then
 			fontString:SetJustifyH("CENTER");
 		else
@@ -560,28 +557,22 @@ do
 
 		fontString:SetJustifyV("TOP");
 		fontString:SetTextColor(1, 1, 1);
-
 		local divider = parent:CreateTexture(nil, "OVERLAY");
 		divider:SetHeight(4);
-
 		divider:SetPoint("TOPLEFT", fontString, "BOTTOMLEFT", 0, -4);
 		divider:SetPoint("RIGHT", parent, "RIGHT", -8, 0);
-
 		divider:SetTexture("Interface/AddOns/Plumber/Art/Frame/Divider_Gradient_Horizontal");
 		divider:SetVertexColor(0.5, 0.5, 0.5);
 		DisableSharpening(divider);
-
 		Mixin(fontString, CategoryDividerMixin);
 
 		return fontString
 	end
 
 	addon.CreateCategoryDivider = CreateCategoryDivider;
-
 	local HeaderFrameMixin = {};
 
 	function HeaderFrameMixin:SetCornerSize(a)
-
 	end
 
 	function HeaderFrameMixin:ShowCloseButton(state)
@@ -599,19 +590,15 @@ do
 	local function CreateHeaderFrame(parent, showCloseButton)
 		local f = CreateFrame("Frame", nil, parent);
 		f:ClearAllPoints();
-
 		local p = {};
 		f.pieces = p;
-
 		f.Title = f:CreateFontString(nil, "OVERLAY", "GameFontNormal");
 		f.Title:SetJustifyH("CENTER");
 		f.Title:SetJustifyV("MIDDLE");
 		f.Title:SetTextColor(1, 0.82, 0);
 		f.Title:SetPoint("CENTER", f, "TOP", 0, -8 -1);
-
 		f.CloseButton = CreateCloseButton(f);
 		f.CloseButton:SetPoint("CENTER", f, "TOPRIGHT", -9, -9);
-
 		local tex = "Interface/AddOns/Plumber/Art/Frame/CommonFrameWithHeader_Opaque";
 
 		for i = 1, 9 do
@@ -635,12 +622,10 @@ do
 		p[6]:SetPoint("BOTTOMRIGHT",p[9], "TOPRIGHT", 0, 0);
 		p[8]:SetPoint("TOPLEFT",p[7], "TOPRIGHT", 0, 0);
 		p[8]:SetPoint("BOTTOMRIGHT",p[9], "BOTTOMLEFT", 0, 0);
-
 		p[1]:SetSize(16, 32);
 		p[3]:SetSize(16, 32);
 		p[7]:SetSize(16, 16);
 		p[9]:SetSize(16, 16);
-
 		p[1]:SetTexCoord(0, 0.25, 0, 0.5);
 		p[2]:SetTexCoord(0.25, 0.75, 0, 0.5);
 		p[3]:SetTexCoord(0.75, 1, 0, 0.5);
@@ -650,36 +635,40 @@ do
 		p[7]:SetTexCoord(0, 0.25, 0.75, 1);
 		p[8]:SetTexCoord(0.25, 0.75, 0.75, 1);
 		p[9]:SetTexCoord(0.75, 1, 0.75, 1);
-
 		Mixin(f, HeaderFrameMixin);
 		f:ShowCloseButton(showCloseButton);
 		f:EnableMouse(true);
 
 		return f
 	end
+
 	addon.CreateHeaderFrame = CreateHeaderFrame;
 
 	local function CreateCommonFrame(parent)
 		local showCloseButton = false;
 		local f = CreateHeaderFrame(parent, showCloseButton);
 		local texture = "Interface/AddOns/Plumber/Art/Frame/CommonFrameNoHeader";
+
 		for _, p in ipairs(f.pieces) do
 			p:SetTexture(texture);
 		end
+
 		return f
 	end
-	addon.CreateCommonFrame = CreateCommonFrame;
 
+	addon.CreateCommonFrame = CreateCommonFrame;
 	local ExpandCollapseButtonMixin = {};
 
 	function ExpandCollapseButtonMixin:OnClick()
 		local parent = self:GetParent();
+
 		if parent.ToggleExpanded then
 			parent:ToggleExpanded();
 		end
 	end
 
 	function ExpandCollapseButtonMixin:ShowNormalTexture()
+
 		if self.expanded then
 			self.Texture:SetTexCoord(0, 0.15625, 0, 0.15625);
 		else
@@ -688,6 +677,7 @@ do
 	end
 
 	function ExpandCollapseButtonMixin:ShowPushedTexture()
+
 		if self.expanded then
 			self.Texture:SetTexCoord(0.15625, 0.3125, 0, 0.15625);
 		else
@@ -703,15 +693,12 @@ do
 	local function CreateExpandCollapseButton(parent)
 		local b = CreateFrame("Button", nil, parent);
 		b:SetSize(BUTTON_MIN_SIZE, BUTTON_MIN_SIZE);
-
 		Mixin(b, ExpandCollapseButtonMixin);
-
 		b.Texture = b:CreateTexture(nil, "ARTWORK");
 		b.Texture:SetTexture("Interface/AddOns/Plumber/Art/Button/ExpandCollapseButton");
 		b.Texture:SetPoint("CENTER", b, "CENTER", 0, 0);
 		b.Texture:SetSize(20, 20);
 		DisableSharpening(b.Texture);
-
 		b.Highlight = b:CreateTexture(nil, "HIGHLIGHT");
 		b.Highlight:SetTexture("Interface/AddOns/Plumber/Art/Button/ExpandCollapseButton");
 		b.Highlight:SetBlendMode("ADD");
@@ -719,9 +706,7 @@ do
 		b.Highlight:SetSize(20, 20);
 		b.Highlight:SetTexCoord(0.3125, 0.46875, 0, 0.15625);
 		b.Highlight:SetVertexColor(0.8, 0.8, 0.8);
-
 		b:SetExpanded(true);
-
 		b:SetScript("OnClick", b.OnClick);
 		b:SetScript("OnMouseUp", b.ShowNormalTexture);
 		b:SetScript("OnMouseDown", b.ShowPushedTexture);
@@ -729,34 +714,30 @@ do
 
 		return b
 	end
+
 	addon.CreateExpandCollapseButton = CreateExpandCollapseButton;
 end
-
 do
 	local TOKEN_TYPE_CURRENCY = 0;
 	local TOKEN_TYPE_ITEM = 1;
-
 	local TOKEN_FRAME_SIDE_PADDING = 8;
 	local TOKEN_FRAME_BUTTON_PADDING = 6;
 	local TOKEN_BUTTON_TEXT_ICON_GAP = 0;
 	local TOKEN_BUTTON_ICON_SIZE = 12;
 	local TOKEN_BUTTON_HEIGHT = 16;
-
 	local COIN_TYPE_GAP = 4;
 	local COIN_TEXTURE_SIZE = 13;
 	local COLORBLIND_TEXT_GAP = 0;
 	local AMOUNT_COIN_GAP = 0;
-
 	local NUMBER_K = L["Number Thousands"];
 	local NUMBER_M = L["Number Millions"];
-
 	local BreakUpLargeNumbers = BreakUpLargeNumbers;
 	local GetMoney = GetMoney;
-
 	local MoneyDisplayMixin = {};
 
 	function MoneyDisplayMixin:SetSimplified(simplified, noUpdate)
 		self.isSimplified = simplified;
+
 		if not noUpdate then
 			self:Layout();
 		end
@@ -775,9 +756,7 @@ do
 		local gold = floor(self.rawCopper / 10000);
 		local silver = floor((self.rawCopper - gold * 10000) / 100);
 		local copper = floor(self.rawCopper - gold * 10000 - silver * 100);
-
 		self:ClearAmount();
-
 		local coinIndex = 0;
 
 		if self.isSimplified then
@@ -801,6 +780,7 @@ do
 				end
 
 				coinIndex = coinIndex + 1;
+
 				if abbrev then
 					self:SetGoldAmount(coinIndex, gold..abbrev);
 				else
@@ -839,7 +819,6 @@ do
 		end
 
 		local width;
-
 		self.Amount1:SetPoint("LEFT", self, "LEFT", 0, 0);
 		width = self.Amount1:GetWrappedWidth() + self.valueSymbolGap;
 		self.Symbol1:SetPoint("LEFT", self, "LEFT", width, 0);
@@ -855,6 +834,7 @@ do
 			self.Amount2:SetPoint("LEFT", self, "LEFT", width, 0);
 			width = width + self.Amount2:GetWrappedWidth() + self.valueSymbolGap;
 			self.Symbol2:SetPoint("LEFT", self, "LEFT", width, 0);
+
 			if self.colorblindMode then
 				width = width + COLORBLIND_TEXT_GAP;
 			else
@@ -867,6 +847,7 @@ do
 			self.Amount3:SetPoint("LEFT", self, "LEFT", width, 0);
 			width = width + self.Amount3:GetWrappedWidth() + self.valueSymbolGap;
 			self.Symbol3:SetPoint("LEFT", self, "LEFT", width, 0);
+
 			if self.colorblindMode then
 				width = width + COLORBLIND_TEXT_GAP;
 			else
@@ -880,6 +861,7 @@ do
 
 		width = floor(width + 0.5);
 		self:SetWidth(width);
+
 		return width
 	end
 
@@ -904,7 +886,6 @@ do
 
 	function MoneyDisplayMixin:SetAmount(rawCopper, playerMoney, minusMoney)
 		self.rawCopper = rawCopper or 0;
-
 		local color;
 
 		if playerMoney then
@@ -921,6 +902,7 @@ do
 
 		if self.color ~= color then
 			self.color = color;
+
 			if color == 1 then
 				self.Amount1:SetTextColor(0.6, 0.6, 0.6);
 				self.Amount2:SetTextColor(0.6, 0.6, 0.6);
@@ -957,6 +939,7 @@ do
 			if self.updateTime > 0.05 then
 				self.newValue = self.deltaLerp(self.fromCopper, self.toCopper, 0.2, self.updateTime);
 				local delta = self.newValue - self.fromCopper;
+
 				if delta < 10 and delta > -10 then
 					self.totalTime = 1;
 				else
@@ -971,10 +954,12 @@ do
 	end
 
 	function MoneyDisplayMixin:SetAmountByDelta(addRawCopper, animte)
+
 		if animte then
 			if not self.fromCopper then
 				self.fromCopper = 0;
 			end
+
 			self.rawCopper = self:GetAmount() + addRawCopper;
 			self.toCopper = self.rawCopper;
 			self.updateTime = 0;
@@ -990,6 +975,7 @@ do
 	end
 
 	function MoneyDisplayMixin:SetGoldAmount(coinIndex, amount)
+
 		if self.colorblindMode then
 			self["Amount"..coinIndex]:SetText(amount..self.goldSymbol);
 			self["Symbol"..coinIndex]:Hide();
@@ -1000,6 +986,7 @@ do
 	end
 
 	function MoneyDisplayMixin:SetSilverAmount(coinIndex, amount)
+
 		if self.colorblindMode then
 			self["Amount"..coinIndex]:SetText(amount..self.silverSymbol);
 			self["Symbol"..coinIndex]:Hide();
@@ -1010,6 +997,7 @@ do
 	end
 
 	function MoneyDisplayMixin:SetCopperAmount(coinIndex, amount)
+
 		if self.colorblindMode then
 			self["Amount"..coinIndex]:SetText(amount..self.copperSymbol);
 			self["Symbol"..coinIndex]:Hide();
@@ -1028,54 +1016,42 @@ do
 		f:SetHeight(16);
 		f:SetWidth(32);
 		Mixin(f, MoneyDisplayMixin);
-
 		f.rawCopper = 0;
-
 		local fontObject = numberFont or "NumberFontNormal";
-
 		f.Amount1 = f:CreateFontString(nil, "OVERLAY", fontObject);
 		f.Amount2 = f:CreateFontString(nil, "OVERLAY", fontObject);
 		f.Amount3 = f:CreateFontString(nil, "OVERLAY", fontObject);
-
 		f.Amount1:SetJustifyH("LEFT");
 		f.Amount2:SetJustifyH("LEFT");
 		f.Amount3:SetJustifyH("LEFT");
-
 		local iconSize = COIN_TEXTURE_SIZE;
-
 		f.Symbol1 = f:CreateTexture(nil, "OVERLAY");
 		f.Symbol1:SetSize(iconSize, iconSize);
 		f.Symbol1:SetTexture("Interface/AddOns/Plumber/Art/BackpackItemTracker/CoinSymbol");
 		f.Symbol1:SetTexCoord(0, 0.25, 0, 1);
-
 		f.Symbol2 = f:CreateTexture(nil, "OVERLAY");
 		f.Symbol2:SetSize(iconSize, iconSize);
 		f.Symbol2:SetTexture("Interface/AddOns/Plumber/Art/BackpackItemTracker/CoinSymbol");
 		f.Symbol2:SetTexCoord(0, 0.25, 0, 1);
-
 		f.Symbol3 = f:CreateTexture(nil, "OVERLAY");
 		f.Symbol3:SetSize(iconSize, iconSize);
 		f.Symbol3:SetTexture("Interface/AddOns/Plumber/Art/BackpackItemTracker/CoinSymbol");
 		f.Symbol3:SetTexCoord(0, 0.25, 0, 1);
-
 		f:SetTextureGold(f.Symbol1);
 		f:SetTextureSilver(f.Symbol2);
 		f:SetTextureCopper(f.Symbol3);
-
 		f.goldSymbol = GOLD_AMOUNT_SYMBOL or "g";
 		f.silverSymbol = SILVER_AMOUNT_SYMBOL or "s";
 		f.copperSymbol = COPPER_AMOUNT_SYMBOL or "c";
-
 		f.valueSymbolGap = 2;
 		f.deltaLerp = API.DeltaLerp;
-
 		f:SetScript("OnShow", f.OnShow);
 		f:OnShow();
 
 		return f
 	end
-	addon.CreateMoneyDisplay = CreateMoneyDisplay;
 
+	addon.CreateMoneyDisplay = CreateMoneyDisplay;
 	local TokenDisplayMixin = {};
 	local ITEM_COUNT_HANDLED_ALIENT;
 
@@ -1086,15 +1062,16 @@ do
 		Mixin(f, TokenDisplayMixin);
 		f.tokens = {};
 		f.tokenButtons = {};
-
 		f:SetScript("OnHide", f.OnHide);
 		f:SetScript("OnEvent", f.OnEvent);
 
 		return f
 	end
+
 	addon.CreateTokenDisplay = CreateTokenDisplay;
 
 	function TokenDisplayMixin:AddCurrency(currencyID)
+
 		for i, tokenInfo in ipairs(self.tokens) do
 			if tokenInfo[1] == TOKEN_TYPE_CURRENCY and tokenInfo[2] == currencyID then
 				return
@@ -1122,6 +1099,7 @@ do
 	end
 
 	function TokenDisplayMixin:AddItem(itemID)
+
 		for i, tokenInfo in ipairs(self.tokens) do
 			if tokenInfo[1] == TOKEN_TYPE_ITEM and tokenInfo[2] == itemID then
 				return
@@ -1153,15 +1131,18 @@ do
 			"ElvUI", "NDui",
 		};
 		local IsAddOnLoaded = C_AddOns.IsAddOnLoaded;
+
 		for _, name in ipairs(addons) do
 			if IsAddOnLoaded(name) then
 				ITEM_COUNT_HANDLED_ALIENT = true;
+
 				return
 			end
 		end
 	end
 
 	local function AppendItemCount(tooltip, itemID, questionableData)
+
 		if ITEM_COUNT_HANDLED_ALIENT == nil then
 			CheckOtherItemAddOns();
 		end
@@ -1173,7 +1154,6 @@ do
 		local inBag = GetItemCount(itemID);
 		local total = GetItemCount(itemID, true, false, true, true);
 		local inBank = total - inBag;
-
 		local text = L["Num Items In Bag Format"]:format(inBag);
 
 		if inBank > 0 then
@@ -1181,9 +1161,11 @@ do
 		end
 
 		tooltip:AddLine(text, 1, 0.82, 0, true);
+
 		if questionableData and total > 0 then
 			tooltip:AddLine(L["Questionable Item Count Tooltip"], 0.5, 0.5, 0.5, true);
 		end
+
 		tooltip:Show();
 
 		return true
@@ -1191,8 +1173,8 @@ do
 
 	local function TokenButton_OnEnter(self)
 		self.UpdateTooltip = nil;
-
 		GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
+
 		if self.tokenType == 0 and self.currencyID then
 			GameTooltip:SetCurrencyByID(self.currencyID);
 		elseif self.tokenType == 1 and self.item then
@@ -1203,9 +1185,11 @@ do
 			else
 				GameTooltip:SetItemByID(self.item);
 			end
+
 			if not AppendItemCount(GameTooltip, self.item, self.questionableData) then
 				GameTooltip:Show();
 			end
+
 			self.UpdateTooltip = function()
 				TokenButton_OnEnter(self)
 			end
@@ -1224,13 +1208,16 @@ do
 
 		if IsModifiedClick("CHATLINK") then
 			local link;
+
 			if self.tokenType == 0 and self.currencyID then
 				link = C_CurrencyInfo.GetCurrencyLink(self.currencyID);
 			elseif self.tokenType == 1 and self.item then
 				local _;
 				_, link = C_Item.GetItemInfo(self.item);
 			end
+
 			local linkedToChat = link and HandleModifiedItemClick(link);
+
 			if linkedToChat then
 				return
 			end
@@ -1238,20 +1225,17 @@ do
 
 		if self.tokenType == 0 and self.currencyID then
 			API.ToggleBlizzardTokenUIIfWarbandCurrency(self.currencyID);
-
 		end
 	end
 
 	function TokenDisplayMixin:SetupTokenButton(tokenButton, currencyData, currencyInfoCache)
 		local tokenType = currencyData[1];
 		local id = currencyData[2];
-
 		local numRequired = currencyData[3];
 		local icon = currencyData[4];
 		local link = currencyData[5];
 		local quantity;
 		local grayColor = false;
-
 		tokenButton.tokenType = tokenType;
 		tokenButton.link = link;
 		tokenButton.merchantSlot = currencyData[6];
@@ -1259,11 +1243,9 @@ do
 		tokenButton.questionableData = nil;
 
 		if tokenType == TOKEN_TYPE_CURRENCY then
-
 			self.anyCurrency = true;
 			tokenButton.currencyID = id;
 			tokenButton.item = nil;
-
 			local info;
 
 			if currencyInfoCache then
@@ -1279,16 +1261,13 @@ do
 
 			icon = info.iconFileID;
 			quantity = info.quantity;
-
 		elseif tokenType == TOKEN_TYPE_ITEM then
-
 			self.anyItem = true;
 			tokenButton.currencyID = nil;
 			tokenButton.item = id;
 			icon = GetItemIconByID(id)
 
 			if type(id) == "string" then
-
 				tokenButton.questionableData = true;
 			end
 
@@ -1301,11 +1280,13 @@ do
 
 		if quantity then
 			tokenButton.Icon:SetTexture(icon);
+
 			if numRequired then
 				tokenButton.Count:SetText(BreakUpLargeNumbers(numRequired));
 			else
 				tokenButton.Count:SetText(BreakUpLargeNumbers(quantity));
 			end
+
 			if numRequired and numRequired > quantity then
 				grayColor = true;
 			end
@@ -1324,28 +1305,26 @@ do
 
 		local span = TOKEN_BUTTON_ICON_SIZE + TOKEN_BUTTON_TEXT_ICON_GAP + floor(tokenButton.Count:GetWrappedWidth() + 0.5);
 		tokenButton:SetWidth(span);
+
 		return span
 	end
 
 	function TokenDisplayMixin:AcquireTokenButton(index)
+
 		if not self.tokenButtons[index] then
 			local button = CreateFrame("Button", nil, self);
 			button.owner = self;
 			button:SetSize(TOKEN_BUTTON_ICON_SIZE, TOKEN_BUTTON_HEIGHT);
-
 			button.Icon = button:CreateTexture(nil, "ARTWORK");
 			button.Icon:SetPoint("RIGHT", button, "RIGHT", 0, 0);
 			button.Icon:SetSize(TOKEN_BUTTON_ICON_SIZE, TOKEN_BUTTON_ICON_SIZE);
 			button.Icon:SetTexCoord(0.0625, 0.9375, 0.0625, 0.9375);
-
 			button.Count = button:CreateFontString(nil, "ARTWORK", self.numberFont or "GameFontHighlightSmall");
 			button.Count:SetJustifyH("RIGHT");
 			button.Count:SetPoint("RIGHT", button.Icon, "LEFT", -TOKEN_BUTTON_TEXT_ICON_GAP, 0);
-
 			button:SetScript("OnEnter", TokenButton_OnEnter);
 			button:SetScript("OnLeave", TokenButton_OnLeave);
 			button:SetScript("OnClick", TokenButton_OnClick);
-
 			self.tokenButtons[index] = button;
 		end
 
@@ -1355,10 +1334,8 @@ do
 	function TokenDisplayMixin:Update()
 		local numTokens = #self.tokens;
 		local button;
-
 		local totalWidth = TOKEN_FRAME_SIDE_PADDING;
 		local buttonWidth;
-
 		self:ListenEvents(true);
 
 		if self.useMoneyFrame and self.MoneyFrame then
@@ -1380,9 +1357,11 @@ do
 		end
 
 		totalWidth = totalWidth - TOKEN_FRAME_BUTTON_PADDING + TOKEN_FRAME_SIDE_PADDING;
+
 		if totalWidth < TOKEN_BUTTON_ICON_SIZE then
 			totalWidth = TOKEN_BUTTON_ICON_SIZE;
 		end
+
 		self:SetWidth(totalWidth);
 
 		for i = numTokens + 1, #self.tokenButtons do
@@ -1399,18 +1378,14 @@ do
 	end
 
 	function TokenDisplayMixin:SetFrameOwner(owner, position, offsetX, offsetY, frameStrata)
-
 		offsetX = offsetX or 0;
 		offsetY = offsetY or 0;
-
 		self:ClearAllPoints();
 		self:SetFrameStrata(frameStrata or "FULLSCREEN");
-
 		local realParent = owner;
 
 		if position == "BOTTOMRIGHT" then
 			self:SetPoint("BOTTOMRIGHT", realParent, "BOTTOMRIGHT", offsetX, offsetY);
-
 		elseif position == "BOTTOM" then
 			self:SetPoint("BOTTOM", realParent, "BOTTOM", offsetX, offsetY);
 		elseif position == "BOTTOMLEFT" then
@@ -1428,17 +1403,20 @@ do
 	function TokenDisplayMixin:DisplayMerchantPriceOnFrame(tokens, owner, offsetX, offsetY, merchantSlotIndexList)
 		local position = "BOTTOMRIGHT";
 		local fullyLoaded = true;
-		if merchantSlotIndexList then
 
+		if merchantSlotIndexList then
 			local GetMerchantCostItem = C_TooltipInfo.GetMerchantCostItem;
 			local numCost, slot;
 			local uniqueLinks = {};
+
 			for _, v in ipairs(merchantSlotIndexList) do
 				slot, numCost = v[1], v[2];
+
 				if numCost > 0 then
 					for costIndex = 1, numCost do
 						local info = GetMerchantCostItem(slot, costIndex);
 						local itemLevel = 0;
+
 						if info and info.hyperlink then
 							for _, line in ipairs(info.lines) do
 								if line.itemLevel then
@@ -1446,6 +1424,7 @@ do
 									break
 								end
 							end
+
 							uniqueLinks[info.hyperlink] = itemLevel;
 						else
 							fullyLoaded = false;
@@ -1453,7 +1432,9 @@ do
 					end
 				end
 			end
+
 			local linkList = {};
+
 			for link, itemLevel in pairs(uniqueLinks) do
 				tinsert(linkList, {link, itemLevel});
 			end
@@ -1463,6 +1444,7 @@ do
 				if a[2] ~= b[2] and a[2] > 0 and b[2] > 0 then
 					return a[2] < b[2]
 				end
+
 				return a[1] < b[1]
 			end);
 
@@ -1470,9 +1452,11 @@ do
 			local match = string.match;
 			local currencyType;
 			local id;
+
 			for i, v in ipairs(linkList) do
 				local hyperlink = v[1];
 				id = match(hyperlink, "currency:(%d+)");
+
 				if id then
 					currencyType = 0;
 					id = tonumber(id);
@@ -1485,21 +1469,25 @@ do
 		end
 
 		self:DisplayCurrencyOnFrame(tokens, owner, position, offsetX, offsetY);
+
 		return fullyLoaded
 	end
 
 	function TokenDisplayMixin:ShowMoneyFrame(state)
+
 		if state and not self.MoneyFrame then
 			self.MoneyFrame = CreateMoneyDisplay(self);
 		end
 
 		self.useMoneyFrame = state;
+
 		if self.MoneyFrame then
 			self.MoneyFrame:SetShown(state);
 		end
 	end
 
 	function TokenDisplayMixin:HideTokenFrame()
+
 		if self:IsShown() then
 			self:Hide();
 			self:ClearAllPoints();
@@ -1507,9 +1495,11 @@ do
 	end
 
 	function TokenDisplayMixin:ListenEvents(state)
+
 		if state then
 			self:RegisterEvent("BAG_UPDATE");
 			self:RegisterEvent("CURRENCY_DISPLAY_UPDATE");
+
 			if self.useMoneyFrame then
 				self:RegisterEvent("PLAYER_MONEY");
 			end
@@ -1527,6 +1517,7 @@ do
 
 	local function Update_Delay(self, elapsed)
 		self.t = self.t + elapsed;
+
 		if self.t >= 0.2 then
 			self.t = 0;
 			self:SetScript("OnUpdate", nil);
@@ -1536,7 +1527,6 @@ do
 
 	function TokenDisplayMixin:RequestUpdate()
 		if not self:IsVisible() then return end;
-
 		self.t = 0;
 		self:SetScript("OnUpdate", Update_Delay);
 	end
@@ -1551,7 +1541,6 @@ do
 	end
 
 	function TokenDisplayMixin:SetButtonClickable(state)
-
 		self.clickable = state;
 	end
 
@@ -1573,20 +1562,19 @@ do
 		end
 
 		self.tokens = altCurrency;
-
 		self:Update();
 	end
 
 	function PriceDisplayMixin:Update()
 		local numTokens = self.tokens and #self.tokens or 0;
 		local button, tokenInfo;
-
 		local totalWidth = 0;
 		local buttonWidth;
 
 		if self.useMoneyFrame then
 			self.MoneyFrame:SetPoint("LEFT", self, "LEFT", totalWidth, 0);
 			totalWidth = totalWidth + self.MoneyFrame:GetWidth();
+
 			if numTokens > 0 then
 				totalWidth = totalWidth + TOKEN_FRAME_BUTTON_PADDING;
 			end
@@ -1602,16 +1590,17 @@ do
 			tokenInfo = self.tokens[i];
 			button = self:AcquireTokenButton(i);
 			button:Show();
+
 			if i > 1 then
 				totalWidth = totalWidth + TOKEN_FRAME_BUTTON_PADDING;
 			end
+
 			button:SetPoint("LEFT", self, "LEFT", totalWidth, 0);
 			buttonWidth = self:SetupTokenButton(button, tokenInfo, currencyInfoCache);
 			totalWidth = totalWidth + buttonWidth;
 		end
 
 		if totalWidth < 0 then
-
 			totalWidth = 1;
 		end
 
@@ -1620,7 +1609,6 @@ do
 
 	local function CreatePriceDisplay(parent)
 		local f = CreateFrame("Frame", nil, parent);
-
 		f:SetHeight(16);
 		f:SetWidth(32);
 		Mixin(f, PriceDisplayMixin);
@@ -1631,9 +1619,9 @@ do
 
 		return f
 	end
+
 	addon.CreatePriceDisplay = CreatePriceDisplay;
 end
-
 do
 	local PostClickOverlay;
 	local GetItemMaxStackSizeByID = C_Item.GetItemMaxStackSizeByID;
@@ -1642,10 +1630,12 @@ do
 		self.t = self.t + elapsed;
 		self.alpha = 1 - self.t*5;
 		self.scale = 1 + self.t*0.5;
+
 		if self.alpha < 0 then
 			self.alpha = 0;
 			self:Hide();
 		end
+
 		self:SetAlpha(self.alpha);
 		self:SetScale(self.scale);
 	end
@@ -1653,12 +1643,12 @@ do
 	local PeudoActionButtonMixin = {};
 
 	function PeudoActionButtonMixin:ShowPostClickEffect()
+
 		if not PostClickOverlay then
 			PostClickOverlay = CreateFrame("Frame", nil, self);
 			PostClickOverlay:Hide();
 			PostClickOverlay:SetScript("OnUpdate", PostClickOverlay_OnUpdate);
 			PostClickOverlay:SetSize(64, 64);
-
 			local texture = PostClickOverlay:CreateTexture(nil, "OVERLAY");
 			PostClickOverlay.Texture = texture;
 			texture:SetSize(64, 64);
@@ -1681,6 +1671,7 @@ do
 	end
 
 	function PeudoActionButtonMixin:SetIconState(index)
+
 		if index == 1 then
 			self.Icon:SetVertexColor(1, 1, 1);
 		elseif index == 2 then
@@ -1702,6 +1693,7 @@ do
 		if not stackSize then
 			self.stackable = false;
 			addon.CallbackRegistry:LoadItem(item, function(_itemID)
+
 				if _itemID == self.id and self.actionType == "item" then
 					local _stackSize = GetItemMaxStackSizeByID(item);
 					self.stackable = _stackSize and _stackSize > 1;
@@ -1716,9 +1708,11 @@ do
 	end
 
 	function PeudoActionButtonMixin:SetSpell(spell, icon)
+
 		if not icon then
 			icon = C_Spell.GetSpellTexture(spell);
 		end
+
 		self:SetIcon(icon);
 		self.id = spell;
 		self.actionType = "spell";
@@ -1730,6 +1724,7 @@ do
 
 		if self.actionType == "item" then
 			count = GetItemCount(self.id);
+
 			if self.stackable then
 				self.Count:SetText(count);
 			else
@@ -1738,6 +1733,7 @@ do
 		elseif self.actionType == "spell" then
 			local chargeInfo = GetSpellCharges(self.id);
 			local currentCharges = chargeInfo and chargeInfo.currentCharges;
+
 			if currentCharges then
 				count = currentCharges;
 				self.Count:SetText(count);
@@ -1761,9 +1757,11 @@ do
 	end
 
 	function PeudoActionButtonMixin:GetCharges()
+
 		if not self.charges then
 			self:UpdateCount();
 		end
+
 		return self.charges
 	end
 
@@ -1784,6 +1782,7 @@ do
 	end
 
 	function PeudoActionButtonMixin:UseHighContrast(state)
+
 		if state then
 			self.NormalTexture:SetSize(128, 128);
 			self.NormalTexture:SetTexture("Interface/AddOns/Plumber/Art/Button/ActionButtonCircle-Border-HC");
@@ -1799,16 +1798,16 @@ do
 
 	function PeudoActionButtonMixin:HideCooldownNumber(state)
 		self.Cooldown:SetHideCountdownNumbers(state);
-
 	end
 
 	local function CreatePeudoActionButton(parent)
 		local button = CreateFrame("Button", nil, parent, "PlumberPeudoActionButtonTemplate");
 		Mixin(button, PeudoActionButtonMixin);
+
 		return button
 	end
-	addon.CreatePeudoActionButton = CreatePeudoActionButton;
 
+	addon.CreatePeudoActionButton = CreatePeudoActionButton;
 	local ActionButtonSpellCastOverlayMixin = {};
 
 	function ActionButtonSpellCastOverlayMixin:FadeIn()
@@ -1825,11 +1824,13 @@ do
 
 	local function Cooldown_OnUpdate(self, elapsed)
 		self.t = self.t + elapsed;
+
 		if self.t < self.duration then
 			self.EdgeTexture:SetRotation( self.t/self.duration * PI2 );
 		end
 
 		self.tick = self.tick + elapsed;
+
 		if self.tick >= 0.2 then
 			self.tick = 0;
 			local startTimeMs, durationMs = self:GetCooldownTimes();
@@ -1837,6 +1838,7 @@ do
 			local elapsedTime = currentTimeSeconds - (startTimeMs / 1000.0);
 			local remainingTimeSeconds = (durationMs / 1000.0) - elapsedTime;
 			self.t = elapsedTime;
+
 			if self.showCountdownNumber then
 				remainingTimeSeconds = ceil(remainingTimeSeconds);
 				self.BackupCountdownNumber:SetText(remainingTimeSeconds);
@@ -1847,6 +1849,7 @@ do
 	function ActionButtonSpellCastOverlayMixin:SetDuration(second)
 		second = second or 0;
 		self.Cooldown:SetCooldownDuration(second);
+
 		if second > 0 then
 			self.Cooldown:Resume();
 			self.Cooldown.t = 0;
@@ -1871,19 +1874,16 @@ do
 	local function CreateActionButtonSpellCastOverlay(parent)
 		local f = CreateFrame("Frame", nil, parent);
 		f:SetSize(46, 46);
-
 		local InnerShadow = f:CreateTexture(nil, "OVERLAY", nil, 1);
 		InnerShadow:SetSize(64, 64);
 		InnerShadow:SetPoint("CENTER", f, "CENTER", 0, 0);
 		InnerShadow:SetTexture("Interface/AddOns/Plumber/Art/Button/ActionButtonCircle-SpellCast-InnerShadow");
 		InnerShadow:SetTexCoord(0, 1, 0, 1);
-
 		f.Cooldown = CreateFrame("Cooldown", nil, f);
 		f.Cooldown:SetSize(64, 64);
 		f.Cooldown:SetPoint("CENTER", f, "CENTER", 0, 0);
 		f.Cooldown:SetHideCountdownNumbers(false);
 		f.Cooldown.noCooldownCount = true;
-
 		local CountdownNumber = f.Cooldown:CreateFontString(nil, "OVERLAY", nil, 6);
 		f.Cooldown.BackupCountdownNumber = CountdownNumber;
 		local font, fontHeight, flBarShake = GameFontNormal:GetFont();
@@ -1894,11 +1894,9 @@ do
 		CountdownNumber:SetShadowOffset(1, -1);
 		CountdownNumber:SetShadowColor(0, 0, 0);
 		CountdownNumber:SetTextColor(1, 1, 1);
-
 		f.Cooldown:SetSwipeTexture("Interface/AddOns/Plumber/Art/Button/ActionButtonCircle-SpellCast-Swipe");
 		f.Cooldown:SetSwipeColor(1, 1, 1);
 		f.Cooldown:SetDrawSwipe(true);
-
 		local EdgeTexture = f.Cooldown:CreateTexture(nil, "OVERLAY", nil, 6);
 		f.Cooldown.EdgeTexture = EdgeTexture;
 		EdgeTexture:SetSize(64, 64);
@@ -1906,24 +1904,22 @@ do
 		EdgeTexture:SetTexture("Interface/AddOns/Plumber/Art/Button/ActionButtonCircle-SpellCast-Edge");
 		EdgeTexture:SetTexCoord(0, 1, 0, 1);
 		EdgeTexture:Hide();
-
 		Mixin(f, ActionButtonSpellCastOverlayMixin);
 
 		return f
 	end
+
 	addon.CreateActionButtonSpellCastOverlay = CreateActionButtonSpellCastOverlay;
 end
-
 do
 	local InCombatLockdown = InCombatLockdown;
-
 	local SecureButtons = {};
 	local PrivateSecureButtons = {};
-
 	local SecureButtonContainer = CreateFrame("Frame");
 	SecureButtonContainer:Hide();
 
 	function SecureButtonContainer:CollectButton(button)
+
 		if not InCombatLockdown() then
 			button:ClearAllPoints();
 			button:Hide();
@@ -1935,8 +1931,10 @@ do
 	end
 
 	SecureButtonContainer:SetScript("OnEvent", function(self, event, ...)
+
 		if event == "PLAYER_REGEN_DISABLED" then
 			local anyActive = false;
+
 			for i, button in ipairs(SecureButtons) do
 				if button.isActive then
 					self:CollectButton(button);
@@ -1951,9 +1949,11 @@ do
 	end);
 
 	local function SecureActionButton_OnHide(self)
+
 		if self.isActive then
 			self:Release();
 		end
+
 		if self.onHideCallback then
 			self.onHideCallback(self);
 			self.onHideCallback = nil;
@@ -1967,6 +1967,7 @@ do
 	end
 
 	function SecureButtonMixin:ShowDebugHitRect(state)
+
 		if state then
 			if not self.debugBG then
 				self.debugBG = self:CreateTexture(nil, "BACKGROUND");
@@ -1986,6 +1987,7 @@ do
 	end
 
 	function SecureButtonMixin:ClearActions()
+
 		if self.macroText then
 			self.macroText = nil;
 			self:SetAttribute("type", nil);
@@ -2012,6 +2014,7 @@ do
 
 	function SecureButtonMixin:CoverParent(padding)
 		local parent = self:GetParent();
+
 		if parent then
 			self:CoverObject(parent, padding);
 		end
@@ -2069,11 +2072,9 @@ do
 		button.index = index;
 		button.isActive = true;
 		Mixin(button, SecureButtonMixin);
-
 		button:RegisterForClicks("LeftButtonDown", "LeftButtonUp", "RightButtonDown", "RightButtonUp");
 		button:SetScript("OnHide", SecureActionButton_OnHide);
 		button:SetAttribute("useOnKeyDown", false);
-
 		SecureButtonContainer:RegisterEvent("PLAYER_REGEN_DISABLED");
 
 		return button
@@ -2081,11 +2082,11 @@ do
 
 	local function AcquireSecureActionButton(privateKey, propagateMouseMotion, propagateMouseClicks)
 		if InCombatLockdown() then return end;
-
 		local button;
 
 		if privateKey then
 			button = PrivateSecureButtons[privateKey];
+
 			if not button then
 				button = CreateSecureActionButton();
 				PrivateSecureButtons[privateKey] = button;
@@ -2119,6 +2120,7 @@ do
 			return button
 		end
 	end
+
 	addon.AcquireSecureActionButton = AcquireSecureActionButton;
 
 	local function HideSecureActionButton(privateKey)
@@ -2126,20 +2128,21 @@ do
 
 		if privateKey then
 			local button = PrivateSecureButtons[privateKey];
+
 			if button then
 				button:Release();
 			end
 		end
 	end
+
 	addon.HideSecureActionButton = HideSecureActionButton;
 end
-
 do
 	local SecondsToTime = API.SecondsToTime;
-
 	local TimerFrameMixin = {};
 
 	function TimerFrameMixin:Init()
+
 		if not self.styleID then
 			self:SetStyle(2);
 			self:SetBarColor(131/255, 208/255, 228/255);
@@ -2154,13 +2157,16 @@ do
 		self.s1 = 1;
 		self.s0 = 1;
 		self.startTime = nil;
+
 		if self.BarMark then
 			self.BarMark:Hide();
 		end
+
 		self.DisplayProgress(self);
 	end
 
 	function TimerFrameMixin:Calibrate()
+
 		if self.startTime then
 			local currentTime = time();
 			self.t0 = currentTime - self.startTime;
@@ -2170,6 +2176,7 @@ do
 	end
 
 	function TimerFrameMixin:SetTimes(currentSecond, total)
+
 		if currentSecond >= total or total == 0 then
 			self:Clear();
 		else
@@ -2180,6 +2187,7 @@ do
 			self:SetScript("OnUpdate", self.OnUpdate);
 			self.DisplayProgress(self);
 			self.startTime = time();
+
 			if self.BarMark and self.styleID == 2 then
 				self.BarMark:Show();
 			end
@@ -2196,7 +2204,6 @@ do
 	end
 
 	function TimerFrameMixin:SetReverse(reverse)
-
 		self.isReverse = reverse;
 	end
 
@@ -2206,6 +2213,7 @@ do
 
 		if self.t0 >= self.s0 then
 			self:Clear();
+
 			return
 		end
 
@@ -2225,6 +2233,7 @@ do
 	end
 
 	local function DisplayProgress_SimpleText(self)
+
 		if self.isReverse then
 			self.TimeText:SetText( SecondsToTime(self.s0 - self.s1, self.abbreviated) );
 		else
@@ -2233,14 +2242,17 @@ do
 	end
 
 	local function DisplayProgress_StatusBar(self)
+
 		if self.isReverse then
 			self.fw = (1 - self.s1/self.s0) * self.maxBarFillWidth;
 		else
 			self.fw = (self.s1/self.s0) * self.maxBarFillWidth;
 		end
+
 		if self.fw < 0.1 then
 			self.fw = 0.1;
 		end
+
 		self.BarFill:SetWidth(self.fw);
 	end
 
@@ -2250,18 +2262,20 @@ do
 	end
 
 	local function UpdateEveryFrame_TimeText(self)
-
 	end
 
 	local function UpdateEveryFrame_StatusBar(self)
+
 		if self.isReverse then
 			self.fw = (1 - self.t0/self.s0) * self.maxBarFillWidth;
 		else
 			self.fw = (self.t0/self.s0) * self.maxBarFillWidth;
 		end
+
 		if self.fw < 0.1 then
 			self.fw = 0.1;
 		end
+
 		self.BarFill:SetWidth(self.fw);
 	end
 
@@ -2270,7 +2284,6 @@ do
 	end
 
 	function TimerFrameMixin:SetContinuous(state)
-
 		self.continuous = state or false;
 	end
 
@@ -2279,11 +2292,11 @@ do
 		self.styleID = styleID;
 
 		if styleID == 1 then
-
 			self.DisplayProgress = DisplayProgress_SimpleText;
 			self.UpdateEveryFrame = UpdateEveryFrame_TimeText;
 			self.TimeText:SetFontObject("GameTooltipText");
 			self.TimeText:SetTextColor(1, 1, 1);
+
 			if self.BarLeft then
 				self.BarLeft:Hide();
 				self.BarCenter:Hide();
@@ -2293,10 +2306,8 @@ do
 				self.BarMark:Hide();
 			end
 		elseif styleID == 2 then
-
 			self.DisplayProgress = DisplayProgress_Style2;
 			self.UpdateEveryFrame = UpdateEveryFrame_StatusBar;
-
 			local font, height, flBarShake = GameFontHighlightSmall:GetFont();
 			self.TimeText:SetFont(font, 10, "");
 			self.TimeText:SetTextColor(0, 0, 0);
@@ -2308,44 +2319,37 @@ do
 				self.BarLeft:SetTexture(file);
 				self.BarLeft:SetTexCoord(0, 0.25, 0, 0.5);
 				self.BarLeft:SetPoint("CENTER", self, "LEFT", 0, 0);
-
 				self.BarRight = self:CreateTexture(nil, "OVERLAY");
 				self.BarRight:SetSize(16, 32);
 				self.BarRight:SetTexture(file);
 				self.BarRight:SetTexCoord(0.75, 1, 0, 0.5);
 				self.BarRight:SetPoint("CENTER", self, "RIGHT", 0, 0);
-
 				self.BarCenter = self:CreateTexture(nil, "OVERLAY");
 				self.BarCenter:SetTexture(file);
 				self.BarCenter:SetTexCoord(0.25, 0.75, 0, 0.5);
 				self.BarCenter:SetPoint("TOPLEFT", self.BarLeft, "TOPRIGHT", 0, 0);
 				self.BarCenter:SetPoint("BOTTOMRIGHT", self.BarRight, "BOTTOMLEFT", 0, 0);
-
 				self.BarBG = self:CreateTexture(nil, "BACKGROUND");
 				self.BarBG:SetTexture(file);
 				self.BarBG:SetTexCoord(0.015625, 0.265625, 0.515625, 0.765625);
 				self.BarBG:SetSize(14, 14);
 				self.BarBG:SetPoint("LEFT", self, "LEFT", 0, 0);
 				self.BarBG:SetPoint("RIGHT", self, "RIGHT", 0, 0);
-
 				self.BarFill = self:CreateTexture(nil, "ARTWORK");
 				self.BarFill:SetTexture(file);
 				self.BarFill:SetTexCoord(0.296875, 0.5, 0.53125, 0.734375);
 				self.BarFill:SetSize(13, 13);
 				self.BarFill:SetPoint("LEFT", self, "LEFT", 2, 0);
-
 				self.BarMark = self:CreateTexture(nil, "OVERLAY", nil, 1);
 				self.BarMark:SetTexture(file);
 				self.BarMark:SetTexCoord(0.625, 1, 0.515625, 0.765625);
 				self.BarMark:SetSize(24, 16);
 				self.BarMark:SetPoint("CENTER", self.BarFill, "RIGHT", 0, 0);
-
 				API.DisableSharpening(self.BarLeft);
 				API.DisableSharpening(self.BarRight);
 				API.DisableSharpening(self.BarCenter);
 				API.DisableSharpening(self.BarBG);
 				API.DisableSharpening(self.BarFill);
-
 				self:UpdateMaxBarFillWidth();
 			end
 
@@ -2359,6 +2363,7 @@ do
 	end
 
 	function TimerFrameMixin:SetBarColor(r, g, b)
+
 		if self.BarFill then
 			self.BarFill:SetVertexColor(r, g, b);
 		end
@@ -2367,11 +2372,9 @@ do
 	local function CreateTimerFrame(parent)
 		local f = CreateFrame("Frame", nil, parent);
 		f:SetSize(48, 16);
-
 		f.TimeText = f:CreateFontString(nil, "OVERLAY", "GameTooltipText", 2);
 		f.TimeText:SetJustifyH("CENTER");
 		f.TimeText:SetPoint("CENTER", f, "CENTER", 0, 0);
-
 		Mixin(f, TimerFrameMixin);
 		f:SetScript("OnSizeChanged", f.UpdateMaxBarFillWidth);
 		f:SetScript("OnShow", f.Calibrate);
@@ -2379,8 +2382,8 @@ do
 
 		return f
 	end
-	addon.CreateTimerFrame = CreateTimerFrame;
 
+	addon.CreateTimerFrame = CreateTimerFrame;
 	local TinyStatusBarMixin = {};
 
 	function TinyStatusBarMixin:Init()
@@ -2398,6 +2401,7 @@ do
 	end
 
 	function TinyStatusBarMixin:Calibrate()
+
 		if self.startTime then
 			local currentTime = time();
 			self.t0 = currentTime - self.startTime;
@@ -2419,6 +2423,7 @@ do
 	end
 
 	function TinyStatusBarMixin:SetTimes(currentSecond, total)
+
 		if currentSecond >= total or total == 0 then
 			self:Clear();
 		else
@@ -2432,6 +2437,7 @@ do
 	end
 
 	function TinyStatusBarMixin:DisplayProgress()
+
 		if self.isReverse then
 			self.BarFill:SetWidth(self.maxBarFillWidth * (1 - self.t/self.duration));
 		else
@@ -2454,15 +2460,19 @@ do
 
 	function TinyStatusBarMixin:OnUpdate(elapsed)
 		self.t = self.t + elapsed;
+
 		if self.t >= self.duration then
 			self:SetScript("OnUpdate", nil);
 			self.BarFill:Hide();
+
 			return
 		end
+
 		self:DisplayProgress();
 	end
 
 	function TinyStatusBarMixin:SetBarHeight(pixel)
+
 		if pixel ~= self.heightPixel then
 			self.heightPixel = pixel;
 			self:Init();
@@ -2472,45 +2482,37 @@ do
 	local function CreateTinyStatusBar(parent)
 		local f = CreateFrame("Frame", nil, parent);
 		f:SetSize(24, 2);
-
 		f.BarBG = f:CreateTexture(nil, "ARTWORK");
 		f.BarBG:SetAllPoints(true);
 		f.BarBG:SetColorTexture(0, 0, 0, 0.5);
-
 		f.Stroke = f:CreateTexture(nil, "BORDER");
 		f.Stroke:SetColorTexture(0, 0, 0);
 		f.Stroke:SetPoint("TOPLEFT", f, "TOPLEFT", -1, 1);
 		f.Stroke:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", 1, -1);
-
 		f.OutStroke = f:CreateTexture(nil, "BACKGROUND");
 		f.OutStroke:SetColorTexture(1, 0.82, 0, 0.5);
 		f.OutStroke:SetPoint("TOPLEFT", f, "TOPLEFT", -2, 2);
 		f.OutStroke:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", 2, -2);
-
 		local mask1 = f:CreateMaskTexture(nil, "BORDER");
 		mask1:SetPoint("TOPLEFT", f, "TOPLEFT", 0, 0);
 		mask1:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", 0, 0);
 		mask1:SetTexture("Interface/AddOns/Plumber/Art/BasicShape/Mask-Exclusion", "CLAMPTOWHITE", "CLAMPTOWHITE");
 		f.Stroke:AddMaskTexture(mask1);
-
 		local mask2 = f:CreateMaskTexture(nil, "BACKGROUND");
 		mask2:SetPoint("TOPLEFT", f, "TOPLEFT", 0, 0);
 		mask2:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", 0, 0);
 		mask2:SetTexture("Interface/AddOns/Plumber/Art/BasicShape/Mask-Exclusion", "CLAMPTOWHITE", "CLAMPTOWHITE");
 		f.OutStroke:AddMaskTexture(mask2);
-
 		f.BarFill = f:CreateTexture(nil, "OVERLAY");
 		f.BarFill:SetPoint("TOPLEFT", f, "TOPLEFT", 0, 0);
 		f.BarFill:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", 0, 0);
 		f.BarFill:SetWidth(12);
-
 		DisableSharpening(f.BarBG);
 		DisableSharpening(f.Stroke);
 		DisableSharpening(f.OutStroke);
 		DisableSharpening(mask1);
 		DisableSharpening(mask2);
 		DisableSharpening(f.BarFill);
-
 		Mixin(f, TinyStatusBarMixin);
 		f:SetBarColor(1, 0.82, 0);
 		f:SetBarHeight(2);
@@ -2519,19 +2521,20 @@ do
 
 		return f
 	end
+
 	addon.CreateTinyStatusBar = CreateTinyStatusBar;
 end
-
 do
 	local RedButtonMixin = {};
-
 	local LONG_CLICK_DURATION = 0.5;
 	local LongClickListner = CreateFrame("Frame");
 
 	function LongClickListner:OnUpdate(elapsed)
 		self.t = self.t + elapsed;
+
 		if self.t >= LONG_CLICK_DURATION then
 			self:SetScript("OnUpdate", nil);
+
 			if self.owner and self.owner:IsVisible() and self.owner:IsEnabled() then
 				self.owner:SetButtonState(4);
 			end
@@ -2555,6 +2558,7 @@ do
 	function LongClickListner:OnHide()
 		self:Stop();
 	end
+
 	LongClickListner:SetScript("OnHide", LongClickListner.OnHide);
 
 	function RedButtonMixin:SetButtonText(text)
@@ -2587,11 +2591,13 @@ do
 
 		if stateIndex == 1 or stateIndex == 2 or stateIndex == 4 then
 			self:Enable();
+
 			if self:IsShown() and self:IsMouseOver() then
 				self.ButtonText:SetTextColor(1, 1, 1);
 			else
 				self.ButtonText:SetTextColor(1, 0.82, 0);
 			end
+
 			if stateIndex == 1 then
 				self.ButtonText:SetPoint("CENTER", 0, 0);
 				self:StopAllAnimations();
@@ -2618,6 +2624,7 @@ do
 
 		if button == "LeftButton" then
 			self.leftButtonDown = true;
+
 			if self.onMouseDownFunc then
 				self.onMouseDownFunc(self);
 			end
@@ -2636,33 +2643,37 @@ do
 
 	function RedButtonMixin:OnMouseUp()
 		self.leftButtonDown = nil;
-
 		LongClickListner:Stop();
 		self:StopAllAnimations();
 
 		if self.onMouseUpFunc then
 			self.onMouseUpFunc(self);
 		end
+
 		if not self:IsEnabled() then return end;
 		self:SetButtonState(1);
 	end
 
 	function RedButtonMixin:OnHide()
+
 		if self:IsEnabled() then
 			self:SetButtonState(1);
 		else
 			self:SetButtonState(3);
 		end
+
 		self.leftButtonDown = nil;
 	end
 
 	function RedButtonMixin:OnEnter()
+
 		if self:IsEnabled() then
 			self.ButtonText:SetTextColor(1, 1, 1);
 		end
 	end
 
 	function RedButtonMixin:OnLeave()
+
 		if self:IsEnabled() then
 			self.ButtonText:SetTextColor(1, 0.82, 0);
 		end
@@ -2677,7 +2688,6 @@ do
 		ScanTexture:SetVertexColor(0.4, 0.1, 0.1);
 		ScanTexture:SetBlendMode("ADD");
 		ScanTexture:SetAlpha(0);
-
 		local AnimFill = f:CreateAnimationGroup();
 		f.AnimFill = AnimFill;
 		AnimFill:SetToFinalAlpha(true);
@@ -2699,7 +2709,6 @@ do
 		a2:SetDuration(0.5);
 		a2:SetStartDelay(LONG_CLICK_DURATION);
 		a2:SetOrder(1);
-
 		local PulseTexture = f:CreateTexture(nil, "OVERLAY", nil, -1);
 		f.PulseTexture = PulseTexture;
 		PulseTexture:SetPoint("TOPLEFT", f, "LEFT", 4, 8);
@@ -2708,7 +2717,6 @@ do
 		PulseTexture:SetVertexColor(0.5, 0.25, 0.1);
 		PulseTexture:SetBlendMode("ADD");
 		PulseTexture:SetAlpha(0);
-
 		local AnimPulse = f:CreateAnimationGroup();
 		f.AnimPulse = AnimPulse;
 		AnimPulse:SetToFinalAlpha(true);
@@ -2723,27 +2731,22 @@ do
 
 	local function CreateRedButton(parent, sizeType)
 		sizeType = sizeType or "normal";
-
 		local f = CreateFrame("Button", nil, parent);
 		Mixin(f, RedButtonMixin);
-
 		f:SetScript("OnMouseDown", RedButtonMixin.OnMouseDown);
 		f:SetScript("OnMouseUp", RedButtonMixin.OnMouseUp);
 		f:SetScript("OnHide", RedButtonMixin.OnHide);
 		f:SetScript("OnEnter", RedButtonMixin.OnEnter);
 		f:SetScript("OnLeave", RedButtonMixin.OnLeave);
-
 		f.Left = f:CreateTexture(nil, "BORDER");
 		f.Left:SetPoint("CENTER", f, "LEFT", 0, 0);
-
 		f.Right = f:CreateTexture(nil, "BORDER");
 		f.Right:SetPoint("CENTER", f, "RIGHT", 0, 0);
-
 		f.Middle = f:CreateTexture(nil, "BORDER");
 		f.Middle:SetPoint("TOPLEFT", f.Left, "TOPRIGHT", 0, 0);
 		f.Middle:SetPoint("BOTTOMRIGHT", f.Right, "BOTTOMLEFT", 0, 0);
-
 		local file;
+
 		if sizeType == "normal" then
 			file = "RedButton-Normal";
 			f:SetSize(112, 22);
@@ -2759,36 +2762,33 @@ do
 			f.SetButtonStateFunc = SetButtonState_Large;
 			f.pushOffset = 2;
 		end
+
 		file = "Interface/AddOns/Plumber/Art/Frame/"..file;
 		f.Left:SetTexture(file);
 		f.Right:SetTexture(file);
 		f.Middle:SetTexture(file);
-
 		f.ButtonText = f:CreateFontString(nil, "OVERLAY", "GameFontNormal", 4);
 		f.ButtonText:SetJustifyH("CENTER");
 		f.ButtonText:SetJustifyV("MIDDLE");
 		f.ButtonText:SetTextColor(1, 0.82, 0);
 		f.ButtonText:SetPoint("CENTER", f, "CENTER", 0, 0);
-
 		f.Highlight = f:CreateTexture(nil, "HIGHLIGHT");
 		f.Highlight:SetPoint("TOPLEFT", f, "TOPLEFT", 0, 0);
 		f.Highlight:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", 0, 0);
 		f.Highlight:SetTexture("Interface/AddOns/Plumber/Art/Frame/RedButton-Highlight", nil, nil, "TRILINEAR");
 		f.Highlight:SetVertexColor(0.4, 0.1, 0.1);
 		f.Highlight:SetBlendMode("ADD");
-
 		DisableSharpening(f.Left);
 		DisableSharpening(f.Right);
 		DisableSharpening(f.Middle);
-
 		CreateLongClickAnimation(f);
 		f:SetButtonState(1);
 
 		return f
 	end
+
 	addon.CreateRedButton = CreateRedButton;
 end
-
 do
 	local ProgressBarMixin = {};
 
@@ -2809,27 +2809,33 @@ do
 	local function SmoothFill_OnUpdate(self, elapsed)
 		self.t = self.t + elapsed;
 		local ratio = EasingFunc(self.t, self.fromRatio, self.toRatio, self.easeDuration);
+
 		if self.t >= self.easeDuration then
 			ratio = self.toRatio;
 			self.easeDuration = nil;
 			self:SetScript("OnUpdate", nil);
 		end
+
 		self:SetValueByRatio(ratio);
 	end
 
 	function ProgressBarMixin:SetValue(barValue, barMax, playPulse)
+
 		if barValue > barMax then
 			barValue = barMax;
 		end
+
 		if self.BarValue then
 			self.BarValue:SetText(barValue.."/"..barMax);
 		end
+
 		if barValue == 0 or barMax == 0 then
 			self.BarFill:Hide();
 			self:SetScript("OnUpdate", nil);
 		else
 			self.BarFill:Show();
 			local newRatio = barValue/barMax;
+
 			if self.smoothFill then
 				local deltaRatio, oldRatio;
 
@@ -2839,6 +2845,7 @@ do
 					else
 						oldRatio = self.visualRatio;
 					end
+
 					deltaRatio = newRatio - oldRatio;
 				else
 					oldRatio = 0;
@@ -2856,16 +2863,18 @@ do
 				local easeDuration = deltaRatio*self.maxBarFillWidth / FILL_SIZE_PER_SEC;
 
 				if self.wasHidden then
-
 					self.wasHidden = false;
 					easeDuration = 0;
 				end
+
 				if easeDuration > 0.25 then
 					self.toRatio = newRatio;
 					self.fromRatio = oldRatio;
+
 					if easeDuration > 1.5 then
 						easeDuration = 1.5;
 					end
+
 					self.easeDuration = easeDuration;
 					self.t = 0;
 					self:SetScript("OnUpdate", SmoothFill_OnUpdate);
@@ -2902,11 +2911,14 @@ do
 	function ProgressBarMixin:SetSmoothFill(state)
 		state = state or false;
 		self.smoothFill = state;
+
 		if not state then
 			self:SetScript("OnUpdate", nil);
+
 			if self.barValue and self.barMax then
 				self:SetValue(self.barValue, self.barMax);
 			end
+
 			self.easeDuration = nil;
 		end
 	end
@@ -2914,6 +2926,7 @@ do
 	function ProgressBarMixin:Flash()
 		self.BarPulse.AnimPulse:Stop();
 		self.BarPulse.AnimPulse:Play();
+
 		if self.playShake then
 			self.BarShake:Play();
 		end
@@ -2956,7 +2969,6 @@ do
 	end
 
 	function ProgressBarMixin:SetNumThreshold(numThreshold)
-
 		if numThreshold == self.numThreshold then return end;
 		self.numThreshold = numThreshold;
 
@@ -2969,8 +2981,8 @@ do
 		end
 
 		if numThreshold == 0 then return end;
-
 		local d = self.maxBarFillWidth / (numThreshold + 1);
+
 		for i = 1, numThreshold do
 			if not self.notches[i] then
 				self.notches[i] = self.Container:CreateTexture(nil, "OVERLAY", nil, 2);
@@ -2978,6 +2990,7 @@ do
 				self.SetupNotchTexture(self.notches[i]);
 				API.DisableSharpening(self.notches[i]);
 			end
+
 			self.notches[i]:ClearAllPoints();
 			self.notches[i]:SetPoint("CENTER", self.Container, "LEFT", i*d, 0);
 			self.notches[i]:Show();
@@ -2986,41 +2999,32 @@ do
 
 	local function CreateMetalProgressBar(parent, sizeType)
 		sizeType = sizeType or "normal";
-
 		local f = CreateFrame("Frame", nil, parent);
 		Mixin(f, ProgressBarMixin);
-
 		f:SetScript("OnHide", ProgressBarMixin.OnHide);
-
 		local Container = CreateFrame("Frame", nil, f);
 		f.Container = Container;
 		Container:SetPoint("TOPLEFT", f, "TOPLEFT", 0, 0);
 		Container:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", 0 ,0);
-
 		f.visualRatio = 0;
 		f.wasHidden = true;
-
 		f.BarFill = Container:CreateTexture(nil, "ARTWORK");
 		f.BarFill:SetTexCoord(0, 1, 0, 0.125);
 		f.BarFill:SetTexture("Interface/AddOns/Plumber/Art/Frame/ProgressBar-Fill");
 		f.BarFill:SetPoint("LEFT", Container, "LEFT", 0, 0);
-
 		f.Background = Container:CreateTexture(nil, "BACKGROUND");
 		f.Background:SetColorTexture(0.1, 0.1, 0.1, 0.8);
 		f.Background:SetPoint("TOPLEFT", Container, "TOPLEFT", 0, -2);
 		f.Background:SetPoint("BOTTOMRIGHT", Container, "BOTTOMRIGHT", 0, 2);
-
 		f.BarLeft = Container:CreateTexture(nil, "OVERLAY");
 		f.BarLeft:SetPoint("CENTER", Container, "LEFT", 0, 0);
-
 		f.BarRight = Container:CreateTexture(nil, "OVERLAY");
 		f.BarRight:SetPoint("CENTER", Container, "RIGHT", 0, 0);
-
 		f.BarMiddle = Container:CreateTexture(nil, "OVERLAY");
 		f.BarMiddle:SetPoint("TOPLEFT", f.BarLeft, "TOPRIGHT", 0, 0);
 		f.BarMiddle:SetPoint("BOTTOMRIGHT", f.BarRight, "BOTTOMLEFT", 0, 0);
-
 		local file, barWidth, barHeight;
+
 		if sizeType == "normal" then
 			file = "ProgressBar-Metal-Normal";
 			barWidth, barHeight = 168, 18;
@@ -3048,22 +3052,17 @@ do
 		f.BarLeft:SetTexture(barFile);
 		f.BarRight:SetTexture(barFile);
 		f.BarMiddle:SetTexture(barFile);
-
 		API.DisableSharpening(f.BarFill);
 		API.DisableSharpening(f.BarLeft);
 		API.DisableSharpening(f.BarRight);
 		API.DisableSharpening(f.BarMiddle);
-
 		f:SetBarWidth(barWidth);
 		f:SetHeight(barHeight);
 		f:SetBarColorTint(2);
-
 		f:SetValue(0, 100);
-
 		local BarPulse = CreateFrame("Frame", nil, f, "PlumberBarPulseTemplate");
 		BarPulse:SetPoint("RIGHT", f.BarFill, "RIGHT", 0, 0);
 		f.BarPulse = BarPulse;
-
 		local BarShake = Container:CreateAnimationGroup();
 		f.BarShake = BarShake;
 		local a1 = BarShake:CreateAnimation("Translation");
@@ -3082,9 +3081,9 @@ do
 
 		return f
 	end
+
 	addon.CreateMetalProgressBar = CreateMetalProgressBar;
 end
-
 do
 	local function CreateTextDropShadow(fontString, parent)
 		parent = parent or fontString:GetParent();
@@ -3094,24 +3093,20 @@ do
 		Shadow:SetTexture("Interface/AddOns/Plumber/Art/Button/GenericTextDropShadow");
 		fontString.Shadow = Shadow;
 	end
+
 	addon.CreateTextDropShadow = CreateTextDropShadow;
 end
-
 do
 	local TEXTURE_WIDTH, TEXTURE_HEIGHT = 256, 256;
 	local BLEEDING = 10;
 	local PIXEL_INGAME_RATIO = 0.5;
-
 	local KeyboardKeys;
 
 	if IsMacClient and IsMacClient() then
-
 		KeyboardKeys = {
-
 			Alt = {128, 192, 0, 64, "LALT"},
 		};
 	else
-
 		KeyboardKeys = {
 			Alt = {0, 78, 0, 64, "LALT"},
 		};
@@ -3154,6 +3149,7 @@ do
 
 	function HotkeyIconMixin:OnShow()
 		self.FlashTexture:SetAlpha(0);
+
 		if self.responsive and self.hotkey then
 			self:RegisterEvent("MODIFIER_STATE_CHANGED");
 		end
@@ -3165,8 +3161,10 @@ do
 	end
 
 	function HotkeyIconMixin:OnEvent(event, ...)
+
 		if event == "MODIFIER_STATE_CHANGED" then
 			local key, down = ...
+
 			if down == 1 then
 				if key == self.keyName then
 					self:Flash();
@@ -3184,7 +3182,6 @@ do
 		f.Texture:SetTexture("Interface/AddOns/Plumber/Art/Button/Keyboard", nil, nil, "LINEAR");
 		f.Texture:SetTexCoord(0, 0.001, 0, 0.001);
 		DisableSharpening(f.Texture);
-
 		f.FlashTexture = f:CreateTexture(nil, "OVERLAY");
 		f.FlashTexture:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", 2, 1);
 		f.FlashTexture:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -2, 1);
@@ -3192,7 +3189,6 @@ do
 		f.FlashTexture:SetTexture("Interface/AddOns/Plumber/Art/Button/KeyboardFlash", nil, nil, "TRILINEAR");
 		f.FlashTexture:SetBlendMode("ADD");
 		f.FlashTexture:SetAlpha(0);
-
 		local AnimFlash = f:CreateAnimationGroup();
 		AnimFlash:SetToFinalAlpha(true);
 		f.AnimFlash = AnimFlash;
@@ -3208,21 +3204,18 @@ do
 		a2:SetToAlpha(0);
 		a2:SetDuration(0.5);
 		a2:SetOrder(2);
-
 		Mixin(f, HotkeyIconMixin);
 		f:SetScript("OnShow", HotkeyIconMixin.OnShow);
 		f:SetScript("OnHide", HotkeyIconMixin.OnHide);
 
 		return f
 	end
+
 	addon.CreateHotkeyIcon = CreateHotkeyIcon;
 end
-
 do
 	local UnitCastingInfo = UnitCastingInfo;
-
 	local CursorProgressIndicator;
-
 	local CursorProgressMixin = {};
 
 	function CursorProgressMixin:FadeIn()
@@ -3238,6 +3231,7 @@ do
 	end
 
 	function CursorProgressMixin:SetColorIndex(colorIndex)
+
 		if colorIndex == 1 then
 			self:SetSwipeTexture("Interface/AddOns/Plumber/Art/Button/GenericCooldown-Swipe-Blue");
 		elseif colorIndex == 2 then
@@ -3246,14 +3240,17 @@ do
 	end
 
 	function CursorProgressMixin:OnEvent(event, ...)
+
 		if event == "UNIT_SPELLCAST_START" then
 			local _, _, spellID = ...
+
 			if spellID ~= self.watchedSpellID then
 				return
 			end
-			local _, _, _, startTimeMs, endTimeMs = UnitCastingInfo("player");
-			if startTimeMs and endTimeMs then
 
+			local _, _, _, startTimeMs, endTimeMs = UnitCastingInfo("player");
+
+			if startTimeMs and endTimeMs then
 				local durationMs = endTimeMs - startTimeMs;
 				self:SetCooldown(startTimeMs / 1000.0, durationMs / 1000.0);
 				self:FadeIn();
@@ -3261,7 +3258,6 @@ do
 				self:Clear();
 			end
 		elseif event == "UNIT_SPELLCAST_SUCCEEDED" then
-
 		elseif event == "UNIT_SPELLCAST_STOP" then
 			self:Clear();
 		end
@@ -3283,6 +3279,7 @@ do
 	end
 
 	local function AcquireCursorProgressIndicator()
+
 		if not CursorProgressIndicator then
 			local f = CreateFrame("Cooldown", nil, UIParent, "PlumberGenericCooldownTemplate");
 			CursorProgressIndicator = f;
@@ -3291,21 +3288,20 @@ do
 			DisableSharpening(f.Background);
 			f:SetScript("OnEvent", CursorProgressMixin.OnEvent);
 			f:SetScript("OnHide", CursorProgressMixin.OnHide);
-
 			f:SetColorIndex(2);
 			f:SetFrameStrata("FULLSCREEN");
 			f:SetFixedFrameStrata(true);
 			f:WatchSpell();
 		end
+
 		return CursorProgressIndicator
 	end
+
 	addon.AcquireCursorProgressIndicator = AcquireCursorProgressIndicator;
 end
-
 do
 	local OPTION_BUTTON_WIDTH = 16;
 	local OPTION_BUTTON_HEIGHT = 14;
-
 	local SizeOptionButtonMixin = {};
 
 	function SizeOptionButtonMixin:OnEnter()
@@ -3314,11 +3310,13 @@ do
 	end
 
 	function SizeOptionButtonMixin:OnLeave()
+
 		if not self.selected then
 			self:SetAlpha(0.6);
 		else
 			self:SetAlpha(0.8);
 		end
+
 		self:GetParent():ShowTitle(false);
 	end
 
@@ -3328,6 +3326,7 @@ do
 
 	function SizeOptionButtonMixin:SetSelected(state)
 		self.selected = state;
+
 		if state then
 			self.Icon:SetTexCoord(0.25*(self.id - 1), 0.25*self.id, 0, 0.5);
 			self:SetAlpha(1);
@@ -3349,6 +3348,7 @@ do
 	local SizeSelectMixin = {};
 
 	function SizeSelectMixin:SelectSize(id, runScript)
+
 		if id ~= self.selectedSize then
 			self.selectedSize = id;
 		else
@@ -3365,6 +3365,7 @@ do
 	end
 
 	function SizeSelectMixin:SetNumChoices(numChoices)
+
 		if numChoices > 3 then
 			numChoices = 3;
 		end
@@ -3397,8 +3398,10 @@ do
 				button:SetScript("OnClick", SizeOptionButtonMixin.OnClick);
 				Mixin(button, SizeOptionButtonMixin);
 			end
+
 			self.buttons[i]:Show();
 		end
+
 		self:SetWidth(numChoices*OPTION_BUTTON_WIDTH);
 
 		for i = numChoices + 1, #self.buttons do
@@ -3417,25 +3420,25 @@ do
 	local function CreateSimpleSizeSelect(parent)
 		local f = CreateFrame("Frame", nil, parent);
 		f:SetSize(OPTION_BUTTON_WIDTH, 16);
-
 		f.Title = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall");
 		f.Title:SetJustifyH("RIGHT");
 		f.Title:SetPoint("RIGHT", f, "LEFT", -2, 0);
 		f.Title:Hide();
 		f.Title:SetText(addon.L["Pin Size"]);
 		f.Title:SetTextColor(1, 0.82, 0);
-
 		Mixin(f, SizeSelectMixin);
+
 		return f
 	end
+
 	addon.CreateSimpleSizeSelect = CreateSimpleSizeSelect;
 end
-
 do
 	local ArcMixin = {};
 
 	function ArcMixin:SetThickness(pixel, update)
 		self.px = API.GetPixelForWidget(self, pixel*0.5);
+
 		if self.radius and update then
 			self:SetRadius(self.radius);
 		end
@@ -3456,7 +3459,6 @@ do
 	end
 
 	function ArcMixin:SetFromRadian(fromRadian)
-
 		self.Mask1:SetRotation(fromRadian);
 	end
 
@@ -3478,21 +3480,18 @@ do
 		circle0:SetTexture("Interface/AddOns/Plumber/Art/BasicShape/Mask-Circle-HD");
 		circle0:SetPoint("CENTER", self, "CENTER", 0, 0);
 		DisableSharpening(circle0);
-
 		local circle1 = self:CreateMaskTexture(nil, "BACKGROUND");
 		self.Mask1 = circle1;
 		circle1:SetTexture("Interface/AddOns/Plumber/Art/BasicShape/Mask-Circle-Inverse-Right-HD", "CLAMP", "CLAMP");
 		circle1:SetPoint("CENTER", self, "CENTER", 0, 0);
 		circle0:AddMaskTexture(circle1);
 		DisableSharpening(circle1);
-
 		local circle3 = self:CreateMaskTexture(nil, "BACKGROUND");
 		self.Mask2 = circle3;
 		circle3:SetTexture("Interface/AddOns/Plumber/Art/BasicShape/Mask-Circle-Inverse-Right-HD", "CLAMP", "CLAMP");
 		circle3:SetPoint("CENTER", self, "CENTER", 0, 0);
 		circle0:AddMaskTexture(circle3);
 		DisableSharpening(circle3);
-
 		self.Init = nil;
 	end
 
@@ -3502,11 +3501,12 @@ do
 		Mixin(f, ArcMixin);
 		f:SetThickness(1);
 		f:Init();
+
 		return f
 	end
+
 	addon.CreateArc = CreateArc;
 end
-
 do
 	local MENU_PADDING_X = 2;
 	local MENU_PADDING_Y = 8;
@@ -3516,9 +3516,7 @@ do
 	local MENU_BUTTON_TEXT_OFFSET = 12;
 	local MENU_SUBBUTTON_TEXT_OFFSET = 30;
 	local MENU_TOOLTIP_DELAY = 0.5;
-
 	local GetScaledCursorPosition = API.GetScaledCursorPosition;
-
 	local SharedContextMenu;
 	local ContextMenuMixin = {};
 	local MenuButtonMixin = {};
@@ -3533,6 +3531,7 @@ do
 	end
 
 	function MenuButtonMixin:OnClick(button)
+
 		if self.onClickFunc and self.onClickFunc(self, button) then
 			self.parent:CloseMenu();
 		end
@@ -3551,6 +3550,7 @@ do
 	end
 
 	function MenuButtonMixin:SetupButtonTexture()
+
 		if self.divider then
 			self.divider:Hide();
 		end
@@ -3559,6 +3559,7 @@ do
 			if self.Tex1 then
 				self.Tex1:Hide();
 			end
+
 			if self.Tex2 then
 				self.Tex2:Hide();
 			end
@@ -3571,6 +3572,7 @@ do
 					self.divider:SetColorTexture(0.2, 0.2, 0.2);
 					DisableSharpening(self.divider);
 				end
+
 				local px = API.GetPixelForWidget(self, 1);
 				self.divider:SetHeight(px);
 				self.divider:Show();
@@ -3587,6 +3589,7 @@ do
 			self.Tex1:SetTexCoord(0, 0.5, 0, 0.5);
 			DisableSharpening(self.Tex1);
 		end
+
 		if not self.Tex2 then
 			self.Tex2 = self:CreateTexture(nil, "OVERLAY");
 			self.Tex2:SetSize(16, 16);
@@ -3605,6 +3608,7 @@ do
 		end
 
 		self.Tex2:SetShown(self.selected);
+
 		if self.selected then
 			self.Tex1:SetTexCoord(0, 0.5, 0, 0.5);
 		else
@@ -3613,6 +3617,7 @@ do
 	end
 
 	function MenuButtonMixin:SetButtonType(buttonType, selected)
+
 		if buttonType ~= self.buttonType or selected ~= self.selected then
 			self.buttonType = buttonType;
 			self.selected = selected;
@@ -3628,9 +3633,11 @@ do
 
 		if buttonType == "divider" or buttonType == "title" then
 			self:Disable();
+
 			if self.Tex1 then
 				self.Tex1:Hide();
 			end
+
 			if self.Tex2 then
 				self.Tex2:Hide();
 			end
@@ -3642,6 +3649,7 @@ do
 	end
 
 	function MenuButtonMixin:SetButtonColor(color)
+
 		if self.buttonType == "title" then
 			self.Text:SetTextColor(0.5, 0.5, 0.5);
 		elseif color then
@@ -3661,11 +3669,13 @@ do
 	end
 
 	function MenuButtonMixin:SetButtonLevel(level)
+
 		if level == 1 then
 			self.baseTextOffset = MENU_SUBBUTTON_TEXT_OFFSET;
 		else
 			self.baseTextOffset = MENU_BUTTON_TEXT_OFFSET;
 		end
+
 		self.Text:SetPoint("LEFT", self, "LEFT", self.baseTextOffset, 0);
 	end
 
@@ -3680,6 +3690,7 @@ do
 	end
 
 	function ContextMenuMixin:AcquireButton()
+
 		if not self.buttons then
 			self.numActive = 0;
 			self.buttons = {};
@@ -3707,6 +3718,7 @@ do
 			else
 				button:SetPoint("TOPLEFT", self.buttons[index - 1], "BOTTOMLEFT", 0, 0);
 			end
+
 			Mixin(button, MenuButtonMixin);
 			button:SetScript("OnEnter", MenuButtonMixin.OnEnter);
 			button:SetScript("OnLeave", MenuButtonMixin.OnLeave);
@@ -3730,12 +3742,15 @@ do
 	end
 
 	function ContextMenuMixin:SetMenuSize(width, height)
+
 		if self.minWidth and width < self.minWidth then
 			width = self.minWidth;
 		end
+
 		if self.minHeight and height < self.minHeight then
 			height = self.minHeight;
 		end
+
 		self:SetSize(width, height);
 	end
 
@@ -3744,18 +3759,20 @@ do
 	end
 
 	function ContextMenuMixin:SetContent(content, forceUpdate)
+
 		if content == self.content and not forceUpdate then
 			return
 		end
+
 		self.content = content;
 		self:ReleaseButtons();
-
 		local button;
 		local numDivider = 0;
 
 		for i, buttonData in ipairs(content) do
 			button = self:AcquireButton();
 			button:SetButtonData(buttonData);
+
 			if buttonData.type == "divider" then
 				numDivider = numDivider + 1;
 			end
@@ -3784,6 +3801,7 @@ do
 	end
 
 	function ContextMenuMixin:OnEvent(event, ...)
+
 		if event == "GLOBAL_MOUSE_DOWN" then
 			if not self:IsFocuesd() then
 				self:CloseMenu();
@@ -3797,6 +3815,7 @@ do
 
 		if self.mouseoverTime then
 			self.mouseoverTime = self.mouseoverTime + elapsed;
+
 			if self.mouseoverTime >= MENU_TOOLTIP_DELAY then
 				self.mouseoverTime = nil;
 				SharedContextMenu:ShowFocusedButtonTooltip();
@@ -3806,6 +3825,7 @@ do
 
 	function ContextMenuMixin:FocusOnButton(menuButton)
 		self.focusedButton = menuButton;
+
 		if menuButton then
 			self.HighlightFrame:ClearAllPoints();
 			self.HighlightFrame:SetPoint("TOPLEFT", menuButton, "TOPLEFT", 0, 0);
@@ -3819,13 +3839,14 @@ do
 	end
 
 	function ContextMenuMixin:ShowFocusedButtonTooltip()
+
 		if self.focusedButton and self.focusedButton.tooltip and self.focusedButton:IsVisible() then
 			local tooltip = GameTooltip;
 			tooltip:Hide();
 			tooltip:SetOwner(self.focusedButton, "ANCHOR_NONE");
-
 			local buttonRight = self.focusedButton:GetRight();
 			local uiRight = UIParent:GetRight();
+
 			if buttonRight and uiRight and buttonRight + 240 > uiRight then
 				tooltip:SetPoint("TOPRIGHT", self.focusedButton, "TOPLEFT", -4, 6);
 			else
@@ -3842,15 +3863,12 @@ do
 		self:SetFrameStrata("TOOLTIP");
 		self:SetFixedFrameStrata(true);
 		self:SetClampedToScreen(true);
-
 		self:SetScript("OnShow", ContextMenuMixin.OnShow);
 		self:SetScript("OnHide", ContextMenuMixin.OnHide);
 		self:SetScript("OnEvent", ContextMenuMixin.OnEvent);
-
 		self:SetMinWidth(MENU_BUTTON_WIDTH + 2*MENU_PADDING_X);
 		self:SetMinHeight(MENU_BUTTON_HEIGHT + 2*MENU_PADDING_Y);
 		self:SetMenuSize(64, 64);
-
 		self.HighlightFrame = CreateFrame("Frame", nil, self);
 		self.HighlightFrame:SetClipsChildren(true);
 		local HighlightTexture = self.HighlightFrame:CreateTexture(nil, "ARTWORK");
@@ -3859,11 +3877,11 @@ do
 		HighlightTexture:SetAlpha(0.15);
 		self.HighlightFrame.HighlightTexture = HighlightTexture;
 		self.HighlightFrame:SetScript("OnUpdate", HighlightFrame_OnUpdate);
-
 		self.Init = nil;
 	end
 
 	local function GetSharedContextMenu()
+
 		if not SharedContextMenu then
 			local parent = UIParent;
 			local f = addon.CreateNineSliceFrame(parent, "Menu_Black");
@@ -3872,24 +3890,29 @@ do
 			f:Hide();
 			f:Init();
 		end
+
 		return SharedContextMenu
 	end
+
 	addon.GetSharedContextMenu = GetSharedContextMenu;
 end
-
 do
 	local GetScaledCursorPosition = API.GetScaledCursorPosition;
 
 	local function OnUpdate_Frequency(self, elapsed)
 		self.t = self.t + elapsed;
+
 		if self.t > 0.016 then
 			self.t = 0;
+
 			return true
 		end
+
 		return false
 	end
 
 	local function OnUpdate_OnMoving(self, elapsed)
+
 		if OnUpdate_Frequency(self, elapsed) then
 			local x, y = GetScaledCursorPosition();
 			local offsetX, offsetY;
@@ -3897,12 +3920,14 @@ do
 
 			if self.orientation == "x" then
 				offsetX = x - self.fromX;
+
 				if offsetX ~= self.offsetX then
 					self.offsetX = offsetX;
 					anyChange = true
 				end
 			elseif self.orientation == "y" then
 				offsetY = y - self.fromX;
+
 				if offsetY ~= self.offsetY then
 					self.offsetY = offsetY;
 					anyChange = true
@@ -3920,14 +3945,17 @@ do
 		if OnUpdate_Frequency(self, elapsed) then
 			local diff = 0;
 			local x, y = GetScaledCursorPosition();
+
 			if self.orientation == "x" then
 				diff = x - self.fromX;
 			elseif self.orientation == "y" then
 				diff = y - self.fromY;
 			end
+
 			if diff < 0 then
 				diff = -diff;
 			end
+
 			if diff >= 4 then
 				self.fromX, self.fromY = x, y;
 				self.isMovingFrame = true;
@@ -3941,10 +3969,11 @@ do
 	local RepositionButtonMixin = {};
 
 	function RepositionButtonMixin:OnMouseDown(button)
+
 		if self:IsEnabled() then
 			self.Icon:SetPoint("CENTER", self, "CENTER", 0, -1);
-			if button == "LeftButton" then
 
+			if button == "LeftButton" then
 				self:LockHighlight();
 				self.t = 0;
 				self.fromX, self.fromY = GetScaledCursorPosition();
@@ -3961,15 +3990,18 @@ do
 	end
 
 	function RepositionButtonMixin:OnMouseUp()
+
 		if self.isMovingFrame then
 			self.frameToControl:ConfirmNewPosition();
 			self:StopReposition();
 		end
+
 		self.Icon:SetPoint("CENTER", self, "CENTER", 0, 0);
 		self:UnlockHighlight();
 	end
 
 	function RepositionButtonMixin:OnClick(button)
+
 		if button =="RightButton" then
 			self:OnDoubleClick();
 		end
@@ -3977,6 +4009,7 @@ do
 
 	function RepositionButtonMixin:OnDoubleClick()
 		self:StopReposition();
+
 		if self.frameToControl then
 			self.frameToControl:ResetFramePosition();
 		end
@@ -3993,18 +4026,17 @@ do
 		self.Icon:SetDesaturated(true);
 		self.Icon:SetVertexColor(0.8, 0.8, 0.8);
 		self.Icon:SetPoint("CENTER", self, "CENTER", 0, 0);
-
 		self:RefreshOnEnter();
 	end
 
 	function RepositionButtonMixin:RefreshOnEnter()
+
 		if self:IsVisible() and self:IsMouseOver() then
 			self:OnEnter();
 		end
 	end
 
 	function RepositionButtonMixin:OnShow()
-
 	end
 
 	function RepositionButtonMixin:OnHide()
@@ -4013,7 +4045,6 @@ do
 
 	function RepositionButtonMixin:OnEnter()
 		if self.isMovingFrame then return end;
-
 		local tooltip = GameTooltip;
 		tooltip:Hide();
 		tooltip:SetOwner(self, "ANCHOR_RIGHT");
@@ -4030,17 +4061,18 @@ do
 
 	function RepositionButtonMixin:OnLeave()
 		GameTooltip:Hide();
-
 	end
 
 	function RepositionButtonMixin:SetOrientation(xy)
 		self.orientation = xy;
 		local tex;
+
 		if xy == "x" then
 			tex = "Interface/AddOns/Plumber/Art/Button/MoveButton-X";
 		elseif xy == "y" then
 			tex = "Interface/AddOns/Plumber/Art/Button/MoveButton-Y";
 		end
+
 		self.Highlight:SetTexture(tex);
 		self.Icon:SetTexture(tex);
 	end
@@ -4052,22 +4084,17 @@ do
 		button:SetMotionScriptsWhileDisabled(true);
 		button:RegisterForClicks("LeftButtonUp", "RightButtonUp");
 		Mixin(button, RepositionButtonMixin);
-
 		local tex = "Interface/AddOns/Plumber/Art/Button/MoveButton-X";
-
 		button.Highlight = button:CreateTexture(nil, "HIGHLIGHT");
-
 		button.Highlight:SetSize(32, 32);
 		button.Highlight:SetPoint("CENTER", button, "CENTER", 0, 0);
 		button.Highlight:SetTexture(tex);
 		button.Highlight:SetTexCoord(0.5, 1, 0, 1);
-
 		button.Icon = button:CreateTexture(nil, "ARTWORK");
 		button.Icon:SetSize(32, 32);
 		button.Icon:SetPoint("CENTER", button, "CENTER", 0, 0);
 		button.Icon:SetTexture(tex);
 		button.Icon:SetTexCoord(0, 0.5, 0, 1);
-
 		button:SetScript("OnMouseDown", button.OnMouseDown);
 		button:SetScript("OnMouseUp", button.OnMouseUp);
 		button:SetScript("OnClick", button.OnClick);
@@ -4081,25 +4108,21 @@ do
 
 		return button
 	end
+
 	addon.CreateRepositionButton = CreateRepositionButton;
 end
-
 do
 	local SliderFrameMixin = {};
-
 	local TEX_COORDS = {
 		Thumb_Nomral = {0, 0.5, 0, 0.25},
 		Thumb_Disable = {0.5, 1, 0, 0.25},
 		Thumb_Highlight = {0, 0.5, 0.25, 0.5},
-
 		Back_Nomral = {0, 0.25, 0.5, 0.625},
 		Back_Disable = {0.25, 0.5, 0.5, 0.625},
 		Back_Highlight = {0.5, 0.75, 0.5, 0.625},
-
 		Forward_Nomral = {0, 0.25, 0.625, 0.75},
 		Forward_Disable = {0.25, 0.5, 0.625, 0.75},
 		Forward_Highlight = {0.5, 0.75, 0.625, 0.75},
-
 		Slider_Left = {0, 0.125, 0.875, 1},
 		Slider_Middle = {0.125, 0.375, 0.875, 1},
 		Slider_Right = {0.375, 0.5, 0.875, 1},
@@ -4122,12 +4145,14 @@ do
 	local SliderScripts = {};
 
 	function SliderScripts:OnMinMaxChanged(min, max)
+
 		if self.formatMinMaxValueFunc then
 			self.formatMinMaxValueFunc(min, max);
 		end
 	end
 
 	function SliderScripts:OnValueChanged(value, userInput)
+
 		if value ~= self.value then
 			self.value = value;
 		else
@@ -4152,15 +4177,18 @@ do
 	end
 
 	function SliderScripts:OnMouseDown()
+
 		if self:IsEnabled() then
 			self:LockHighlight();
 			self:GetParent().isDraggingThumb = true;
+
 			if self.onMouseDownFunc then
 				self.onMouseDownFunc(self);
 			end
 		else
 			self:GetParent().isDraggingThumb = false;
 		end
+
 		GameTooltip:Hide();
 	end
 
@@ -4168,9 +4196,11 @@ do
 		self:UnlockHighlight();
 		local parent = self:GetParent();
 		parent.isDraggingThumb = false;
+
 		if parent:IsFocused() then
 			parent:OnEnter();
 		end
+
 		if self.onMouseUpFunc then
 			self.onMouseUpFunc(self);
 		end
@@ -4199,19 +4229,20 @@ do
 	end
 
 	local function BackForwardButton_OnClick(self)
+
 		if self.delta then
 			self:GetParent():SetValueByDelta(self.delta, true);
 		end
 	end
 
 	function SliderFrameMixin:OnLoad()
+
 		for k, v in pairs(SliderScripts) do
 			self.Slider:SetScript(k, v);
 		end
 
 		self.Back:SetScript("OnClick", BackForwardButton_OnClick);
 		self.Forward:SetScript("OnClick", BackForwardButton_OnClick);
-
 		self.Slider.Left:SetTexture(Def.SliderTexture);
 		self.Slider.Middle:SetTexture(Def.SliderTexture);
 		self.Slider.Right:SetTexture(Def.SliderTexture);
@@ -4219,38 +4250,31 @@ do
 		self.Slider.ThumbHighlight:SetTexture(Def.SliderTexture);
 		self.Slider.ThumbHighlight:SetBlendMode("ADD");
 		self.Slider.ThumbHighlight:SetVertexColor(0.5, 0.5, 0.5);
-
 		SetTextureCoord(self.Slider.Left, "Slider_Left");
 		SetTextureCoord(self.Slider.Middle, "Slider_Middle");
 		SetTextureCoord(self.Slider.Right, "Slider_Right");
 		SetTextureCoord(self.Slider.ThumbTexture, "Thumb_Nomral");
 		SetTextureCoord(self.Slider.ThumbHighlight, "Thumb_Highlight");
-
 		self.Back.Texture:SetTexture(Def.SliderTexture);
 		self.Back.Highlight:SetTexture(Def.SliderTexture);
 		SetTextureCoord(self.Back.Texture, "Back_Nomral");
 		SetTextureCoord(self.Back.Highlight, "Back_Highlight");
 		self.Back.Highlight:SetBlendMode("ADD");
 		self.Back.Highlight:SetVertexColor(0.5, 0.5, 0.5);
-
 		self.Forward.Texture:SetTexture(Def.SliderTexture);
 		self.Forward.Highlight:SetTexture(Def.SliderTexture);
 		SetTextureCoord(self.Forward.Texture, "Forward_Nomral");
 		SetTextureCoord(self.Forward.Highlight, "Forward_Highlight");
 		self.Forward.Highlight:SetBlendMode("ADD");
 		self.Forward.Highlight:SetVertexColor(0.5, 0.5, 0.5);
-
 		self:SetMinMaxValues(0, 100);
 		self:SetValueStep(10);
 		self:SetObeyStepOnDrag(true);
 		self:SetValue(0);
-
 		self:Enable();
-
 		DisableSharpening(self.Slider.Left);
 		DisableSharpening(self.Slider.Middle);
 		DisableSharpening(self.Slider.Right);
-
 		self:SetLabelWidth(144);
 
 		local function OnEnter()
@@ -4269,7 +4293,6 @@ do
 		self.Forward:SetScript("OnLeave", OnLeave);
 		self.Slider:SetScript("OnEnter", OnEnter);
 		self.Slider:SetScript("OnLeave", OnLeave);
-
 		self:SetFormatValueFunc(nil);
 	end
 
@@ -4315,6 +4338,7 @@ do
 
 	function SliderFrameMixin:SetObeyStepOnDrag(obey)
 		self.Slider:SetObeyStepOnDrag(obey);
+
 		if not obey then
 			local min, max = self.GetMinMaxValues();
 			local delta = (max - min) * 0.1;
@@ -4328,9 +4352,11 @@ do
 	end
 
 	function SliderFrameMixin:SetFormatValueFunc(formatValueFunc)
+
 		if not formatValueFunc then
 			formatValueFunc = ValueFormatter.NoChange;
 		end
+
 		self.Slider.formatValueFunc = formatValueFunc;
 		self.RightText:SetText(formatValueFunc(self:GetValue() or 0));
 	end
@@ -4359,6 +4385,7 @@ do
 	end
 
 	function SliderFrameMixin:OnEnter()
+
 		if self.tooltip and not self:IsDraggingThumb() then
 			local f = GameTooltip;
 			f:Hide();
@@ -4366,20 +4393,25 @@ do
 			f:SetPoint("BOTTOMLEFT", self.Slider, "TOPLEFT", 0, 4);
 			f:SetText(self.Label:GetText(), 1, 1, 1, 1, true);
 			f:AddLine(self.tooltip, 1, 0.82, 0, true);
+
 			if self.tooltip2 then
 				local tooltip2;
+
 				if type(self.tooltip2) == "function" then
 					tooltip2 = self.tooltip2();
 				else
 					tooltip2 = self.tooltip2;
 				end
+
 				if tooltip2 then
 					f:AddLine(" ", 1, 0.82, 0, true);
 					f:AddLine(tooltip2, 1, 0.82, 0, true);
 				end
 			end
+
 			f:Show();
 		end
+
 		if self.onEnterFunc then
 			self.onEnterFunc(self);
 		end
@@ -4387,6 +4419,7 @@ do
 
 	function SliderFrameMixin:OnLeave()
 		GameTooltip:Hide();
+
 		if self.onLeaveFunc and not self.isDraggingThumb then
 			self.onLeaveFunc(self);
 		end
@@ -4397,6 +4430,7 @@ do
 	end
 
 	function SliderFrameMixin:SetEnabled(enabled)
+
 		if enabled then
 			self:Enable();
 		else
@@ -4411,18 +4445,16 @@ do
 	local function CreateSlider(parent)
 		local f = CreateFrame("Frame", nil, parent, "PlumberMinimalSliderWithControllerTemplate");
 		Mixin(f, SliderFrameMixin);
-
 		f.Slider.ValueText = f.RightText;
 		f.Slider.Back = f.Back;
 		f.Slider.Forward = f.Forward;
-
 		f:OnLoad();
 
 		return f
 	end
+
 	addon.CreateSlider = CreateSlider;
 end
-
 do
 	local DropdownFrameMixin = {};
 
@@ -4435,6 +4467,7 @@ do
 	end
 
 	function DropdownFrameMixin:SetPushed(pushed)
+
 		if pushed then
 			self.Textures[3]:SetTexCoord(176/256, 1, 80/256, 160/256);
 		else
@@ -4448,6 +4481,7 @@ do
 	end
 
 	function DropdownFrameMixin:UpdateSelectedText()
+
 		if self.menuData and self.menuData.GetSelectedText then
 			self:SetButtonText(self.menuData.GetSelectedText());
 		else
@@ -4473,6 +4507,7 @@ do
 	end
 
 	function DropdownFrameMixin:SetEnabled(enabled)
+
 		if enabled then
 			self:Enable();
 		else
@@ -4486,6 +4521,7 @@ do
 		self.Button:Enable();
 		self.Label:SetTextColor(1, 1, 1);
 		self.Button.Text:SetTextColor(1, 1, 1);
+
 		for _, tex in ipairs(self.Textures) do
 			tex:SetDesaturated(false);
 			tex:SetVertexColor(1, 1, 1);
@@ -4498,6 +4534,7 @@ do
 		self.Button:Disable();
 		self.Label:SetTextColor(0.5, 0.5, 0.5);
 		self.Button.Text:SetTextColor(0.5, 0.5, 0.5);
+
 		for _, tex in ipairs(self.Textures) do
 			tex:SetDesaturated(true);
 			tex:SetVertexColor(0.5, 0.5, 0.5);
@@ -4510,6 +4547,7 @@ do
 	end
 
 	function DropdownFrameMixin:SetShortened(shortened)
+
 		if shortened then
 			self.Label:Hide();
 			self:SetWidth(300);
@@ -4522,10 +4560,12 @@ do
 	local DropdownButtonMixin = {};
 
 	function DropdownButtonMixin:OnEnter()
+
 		if self.Text:IsTruncated() or self.tooltip then
 			local tooltip = GameTooltip;
 			tooltip:SetOwner(self, "ANCHOR_RIGHT");
 			tooltip:SetText(self.Text:GetText(), 1, 1, 1);
+
 			if self.tooltip then
 				if type(self.tooltip) == "function" then
 					tooltip:AddLine(self.tooltip(), 1, 0.82, 0, true);
@@ -4533,6 +4573,7 @@ do
 					tooltip:AddLine(self.tooltip, 1, 0.82, 0, true);
 				end
 			end
+
 			tooltip:Show();
 		end
 	end
@@ -4542,6 +4583,7 @@ do
 	end
 
 	function DropdownButtonMixin:OnMouseDown()
+
 		if self:IsEnabled() then
 			self:GetParent():SetPushed(true);
 		end
@@ -4559,28 +4601,24 @@ do
 		local f = CreateFrame("Frame", nil, parent);
 		Mixin(f, DropdownFrameMixin);
 		f:SetSize(342, 24);
-
 		local Label = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightMedium");
 		f.Label = Label;
 		Label:SetJustifyH("LEFT");
 		Label:SetPoint("LEFT", f, "LEFT", 0, 0);
-
 		local Button = CreateFrame("Button", nil, f);
 		f.Button = Button;
-
 		f.Textures = API.CreateThreeSliceTextures(Button, "BACKGROUND", 16, 40, 8, Def.DropdownTexture, true);
 		f.Textures[1]:SetTexCoord(0, 32/256, 0, 80/256);
 		f.Textures[2]:SetTexCoord(32/256, 176/256, 0, 80/256);
 		f.Textures[3]:SetTexCoord(176/256, 1, 0, 80/256);
 		f.Textures[3]:SetSize(40, 40);
-
 		f.HighlightTextures = API.CreateThreeSliceTextures(Button, "HIGHLIGHT", 16, 40, 8, Def.DropdownTexture, true);
 		f.HighlightTextures[1]:SetTexCoord(0, 32/256, 160/256, 240/256);
 		f.HighlightTextures[2]:SetTexCoord(32/256, 176/256, 160/256, 240/256);
 		f.HighlightTextures[3]:SetTexCoord(176/256, 1, 160/256, 240/256);
 		f.HighlightTextures[3]:SetSize(40, 40);
-
 		local a = 0.25;
+
 		for _, tex in ipairs(f.HighlightTextures) do
 			tex:SetVertexColor(a, a, a);
 			tex:SetBlendMode("ADD");
@@ -4588,13 +4626,11 @@ do
 
 		Button:SetSize(240, 24);
 		Button:SetPoint("RIGHT", f, "RIGHT", -12, 0);
-
 		Button.Text = Button:CreateFontString(nil, "OVERLAY", "GameFontHighlight");
 		Button.Text:SetPoint("LEFT", Button, "LEFT", 8, 0);
 		Button.Text:SetPoint("RIGHT", Button, "RIGHT", -46, 0);
 		Button.Text:SetMaxLines(1);
 		Button.Text:SetJustifyH("LEFT");
-
 		Mixin(Button, DropdownButtonMixin);
 		Button:SetScript("OnEnter", Button.OnEnter);
 		Button:SetScript("OnLeave", Button.OnLeave);
@@ -4602,7 +4638,6 @@ do
 		Button:SetScript("OnMouseDown", Button.OnMouseDown);
 		Button:SetScript("OnMouseUp", Button.OnMouseUp);
 		Button:SetMotionScriptsWhileDisabled(true);
-
 		f:SetShortened(false);
 		f:SetLabelWidth(144);
 		f:Enable();
@@ -4610,12 +4645,10 @@ do
 		return f
 	end
 end
-
 do
 	local UIPanelButtonMixin = {};
 
 	function UIPanelButtonMixin:OnClick(button)
-
 	end
 
 	function UIPanelButtonMixin:SetButtonState(stateIndex)
@@ -4630,12 +4663,14 @@ do
 	end
 
 	function UIPanelButtonMixin:OnMouseDown(button)
+
 		if self:IsEnabled() then
 			self:SetButtonState(2);
 		end
 	end
 
 	function UIPanelButtonMixin:OnMouseUp(button)
+
 		if self:IsEnabled() then
 			self:SetButtonState(1);
 		end
@@ -4650,11 +4685,9 @@ do
 	end
 
 	function UIPanelButtonMixin:OnEnter()
-
 	end
 
 	function UIPanelButtonMixin:OnLeave()
-
 	end
 
 	function UIPanelButtonMixin:SetButtonText(text)
@@ -4665,21 +4698,18 @@ do
 		local f = CreateFrame("Button", nil, parent);
 		f:SetSize(144, 24);
 		Mixin(f, UIPanelButtonMixin);
-
 		f:SetScript("OnMouseDown", f.OnMouseDown);
 		f:SetScript("OnMouseUp", f.OnMouseUp);
 		f:SetScript("OnEnter", f.OnEnter);
 		f:SetScript("OnLeave", f.OnLeave);
 		f:SetScript("OnEnable", f.OnEnable);
 		f:SetScript("OnDisable", f.OnDisable);
-
 		f.Background = f:CreateTexture(nil, "BACKGROUND");
 		f.Background:SetTexture("Interface/AddOns/Plumber/Art/Button/UIPanelButton");
 		f.Background:SetTextureSliceMargins(32, 16, 32, 16);
 		f.Background:SetTextureSliceMode(1);
 		f.Background:SetAllPoints(true);
 		DisableSharpening(f.Background);
-
 		f.Highlight = f:CreateTexture(nil, "HIGHLIGHT");
 		f.Highlight:SetTexture("Interface/AddOns/Plumber/Art/Button/UIPanelButton");
 		f.Highlight:SetTextureSliceMargins(32, 16, 32, 16);
@@ -4688,23 +4718,22 @@ do
 		f.Highlight:SetBlendMode("ADD");
 		f.Highlight:SetVertexColor(0.5, 0.5, 0.5);
 		f.Highlight:SetTexCoord(396/512, 1, 0, 0.125);
-
 		f:SetNormalFontObject("GameFontNormal");
 		f:SetHighlightFontObject("GameFontHighlight");
 		f:SetDisabledFontObject("GameFontDisable");
 		f:SetPushedTextOffset(0, -1);
-
 		f:SetButtonState(1);
 
 		return f
 	end
+
 	addon.CreateUIPanelButton = CreateUIPanelButton;
 end
-
 do
 	local KeybindListener = CreateFrame("Frame");
 
 	function KeybindListener:SetOwner(keybindButton)
+
 		if keybindButton:IsVisible() then
 			self:OnHide();
 			self:SetParent(keybindButton);
@@ -4717,13 +4746,14 @@ do
 	function KeybindListener:OnHide()
 		self:Hide();
 		self:SetScript("OnKeyDown", nil);
+
 		if self.owner then
 			self.owner:ListenKey(false);
 			self.owner = nil;
 		end
 	end
-	KeybindListener:SetScript("OnHide", KeybindListener.OnHide);
 
+	KeybindListener:SetScript("OnHide", KeybindListener.OnHide);
 	KeybindListener.invalidKeys = {
 		ESCAPE = true,
 		UNKNOWN = true,
@@ -4731,13 +4761,16 @@ do
 	};
 
 	function KeybindListener:OnKeyDown(key, down)
+
 		if self.invalidKeys[key] then
 			self:Hide();
+
 			return
 		end
 
 		if self.owner then
 			self.owner:SetKeyText(key);
+
 			if self.owner.dbKey then
 				addon.SetDBValue(self.owner.dbKey, key, true);
 			end
@@ -4749,6 +4782,7 @@ do
 	local KeybindButtonMixin = {};
 
 	function KeybindButtonMixin:OnClick(button)
+
 		if button == "LeftButton" then
 			self.isActive = not self.isActive;
 			self:ListenKey(self.isActive);
@@ -4759,11 +4793,13 @@ do
 
 	function KeybindButtonMixin:ListenKey(state)
 		self.isActive = state;
+
 		if state then
 			self:SetButtonState(3);
 			KeybindListener:SetOwner(self);
 		else
 			self:SetButtonState(1);
+
 			if KeybindListener.owner == self then
 				KeybindListener:Hide();
 			end
@@ -4799,14 +4835,13 @@ do
 	end
 
 	function KeybindButtonMixin:OnDisable()
-
 	end
 
 	function KeybindButtonMixin:OnEnable()
-
 	end
 
 	function KeybindButtonMixin:OnEnter()
+
 		if self.tooltip then
 			local f = GameTooltip;
 			f:Hide();
@@ -4827,6 +4862,7 @@ do
 	end
 
 	function KeybindButtonMixin:SetKeyText(text)
+
 		if text and type(text) == "string" then
 			self:SetText(text);
 		else
@@ -4839,7 +4875,6 @@ do
 		local f = CreateFrame("Button", nil, parent);
 		f:SetSize(144, 24);
 		Mixin(f, KeybindButtonMixin);
-
 		f:SetScript("OnMouseDown", f.OnMouseDown);
 		f:SetScript("OnMouseUp", f.OnMouseUp);
 		f:SetScript("OnEnter", f.OnEnter);
@@ -4847,14 +4882,12 @@ do
 		f:SetScript("OnEnable", f.OnEnable);
 		f:SetScript("OnDisable", f.OnDisable);
 		f:SetScript("OnClick", f.OnClick);
-
 		f.Background = f:CreateTexture(nil, "BACKGROUND");
 		f.Background:SetTexture("Interface/AddOns/Plumber/Art/Button/UIPanelButton");
 		f.Background:SetTextureSliceMargins(32, 16, 32, 16);
 		f.Background:SetTextureSliceMode(1);
 		f.Background:SetAllPoints(true);
 		DisableSharpening(f.Background);
-
 		f.Highlight = f:CreateTexture(nil, "HIGHLIGHT");
 		f.Highlight:SetTexture("Interface/AddOns/Plumber/Art/Button/UIPanelButton");
 		f.Highlight:SetTextureSliceMargins(32, 16, 32, 16);
@@ -4863,29 +4896,25 @@ do
 		f.Highlight:SetBlendMode("ADD");
 		f.Highlight:SetVertexColor(0.5, 0.5, 0.5);
 		f.Highlight:SetTexCoord(396/512, 1, 68/512, 132/512);
-
 		f:SetNormalFontObject("GameFontHighlight");
 		f:SetHighlightFontObject("GameFontHighlight");
 		f:SetDisabledFontObject("GameFontDisable");
 		f:SetPushedTextOffset(0, -1);
-
 		f.Label = f:CreateFontString(nil, "OVERLAY", "GameFontNormal");
 		f.Label:SetJustifyH("RIGHT");
 		f.Label:SetJustifyV("MIDDLE");
 		f.Label:SetTextColor(1, 0.82, 0);
 		f.Label:SetPoint("RIGHT", f, "LEFT", -20, 0);
 		f.Label:SetWidth(144);
-
 		f.effectiveWidth = 288;
 		f.align = "center";
-
 		f:SetButtonState(1);
 
 		return f
 	end
+
 	addon.CreateKeybindButton = CreateKeybindButton;
 end
-
 do
 	local RadialProgressBarMixin = {};
 
@@ -4906,6 +4935,7 @@ do
 	end
 
 	function RadialProgressBarMixin:SetValue(currentValue, maxValue)
+
 		if not currentValue or not maxValue or maxValue == 0 then
 			currentValue = 0;
 			maxValue = 1;
@@ -4915,12 +4945,15 @@ do
 	end
 
 	function RadialProgressBarMixin:ShowNumber(showNumber)
+
 		if showNumber then
 			if self.showNumber ~= true then
 				self.showNumber = true;
+
 				if self.ValueText then
 					self.ValueText:Show();
 				end
+
 				self.visualOffset = 0.07;
 				self.Border:SetTexCoord(0, 80/256, 80/256, 160/256);
 				self.BorderHighlight:SetTexCoord(0, 80/256, 80/256, 160/256);
@@ -4939,9 +4972,11 @@ do
 		else
 			if self.showNumber ~= false then
 				self.showNumber = false;
+
 				if self.ValueText then
 					self.ValueText:Hide();
 				end
+
 				self.visualOffset = 0.01;
 				self.Border:SetTexCoord(0, 80/256, 0/256, 80/256);
 				self.BorderHighlight:SetTexCoord(0, 80/256, 0/256, 80/256);
@@ -4977,9 +5012,7 @@ do
 	local function CreateRadialProgressBar(parent, createValueText)
 		local f = CreateFrame("Cooldown", nil, parent, "PlumberRadialProgressBarTemplate");
 		Mixin(f, RadialProgressBarMixin);
-
 		local tex = "Interface/AddOns/Plumber/Art/Frame/ProgressBar-Radial-WarWithin";
-
 		f.Border:SetTexture(tex);
 		f.BorderHighlight:SetTexture(tex);
 		f:SetSwipeTexture(tex);
@@ -4992,33 +5025,28 @@ do
 		end
 
 		f:ShowNumber(true);
-
 		f.noCooldownCount = true;
 
 		return f
 	end
-	addon.CreateRadialProgressBar = CreateRadialProgressBar;
 
+	addon.CreateRadialProgressBar = CreateRadialProgressBar;
 	addon.RadialProgressBarMixin = RadialProgressBarMixin;
 end
-
 do
 	local LevelProgressBarMixin = {};
-
 	local FILL_TEXTURE_LEFT = 26;
 	local FILL_TEXTURE_RIGHT = 262;
 	local FILL_TEXTURE_FULLWIDTH = 288;
 
 	function LevelProgressBarMixin:SetSizeScale(scale)
 		self.sizeScale = scale;
-
 		local hexSize = 96;
 		local hexOffset = -16;
 		local barBGWidth, barBGHeight = 288, 96;
 		local barFillHeight = 32;
 		local effectiveHeight = 64;
 		local effectiveWidth, barOffsetX, barOffsetY;
-
 		self.Label:ClearAllPoints();
 
 		if self.showLevel then
@@ -5036,35 +5064,25 @@ do
 		end
 
 		self:SetSize(effectiveWidth*scale, effectiveHeight*scale);
-
 		self.BarBackground:ClearAllPoints();
 		self.BarBackground:SetPoint("CENTER", self, "CENTER", barOffsetX * scale, barOffsetY * scale);
 		self.BarBackground:SetSize(barBGWidth * scale, barBGHeight * scale);
-
 		self.BarFill:ClearAllPoints();
 		self.BarFill:SetPoint("LEFT", self.BarBackground, "LEFT", 0, -16 * scale);
 		self.BarFill:SetHeight(barFillHeight * scale);
-
 		self.MouseoverFrame.ValueText:SetPoint("CENTER", self.BarBackground, "CENTER", 0, -16 * scale);
-
 		self.BarSurface:ClearAllPoints();
 		self.BarSurface:SetPoint("RIGHT", self.BarFill, "RIGHT", 8 * scale, 0);
 		self.BarSurface:SetSize(48 * scale, 32 * scale);
-
 		self.LevelBackground:ClearAllPoints();
 		self.LevelBackground:SetPoint("LEFT", self, "LEFT", hexOffset * scale, 0);
 		self.LevelBackground:SetSize(hexSize * scale, hexSize * scale);
-
 		self.MaxLevelIcon:SetSize(48 * scale, 48 * scale);
-
 		self.MouseoverArea:SetSize(248 * scale, 32 * scale);
 		self.MouseoverArea:SetPoint("CENTER", self.BarBackground, "CENTER", 0, -16 * scale);
-
 		self.BarSurfaceMask:SetWidth(236 * scale);
-
 		self.DeltaValueFrame:ClearAllPoints();
 		self.DeltaValueFrame:SetPoint("BOTTOMLEFT", self.BarBackground, "RIGHT", -60, 8);
-
 		self:SetValue(self.value or 0);
 	end
 
@@ -5085,6 +5103,7 @@ do
 
 	function LevelProgressBarMixin:SetLevel(level, reachMaxLevel)
 		self.level = level;
+
 		if reachMaxLevel then
 			self.LevelText:Hide();
 			self.MaxLevelIcon:Show();
@@ -5096,6 +5115,7 @@ do
 	end
 
 	function LevelProgressBarMixin:SetVisualByRatio(ratio)
+
 		if ratio > 1 then
 			ratio = 1;
 		end
@@ -5110,6 +5130,7 @@ do
 	local EasingFunc = addon.EasingFunctions.outSine;
 
 	local function CalculateEaseDuration(deltaRatio)
+
 		if deltaRatio < 0 then
 			deltaRatio = -deltaRatio;
 		end
@@ -5118,11 +5139,13 @@ do
 			return 0
 		else
 			local t = deltaRatio / FILL_RATIO_PER_SEC;
+
 			if t < 0.5 then
 				t = 0.5;
 			elseif t > 2 then
 				t = 2;
 			end
+
 			return t
 		end
 	end
@@ -5130,21 +5153,26 @@ do
 	local function AnimFill_Plus_SameLevel(self, elapsed)
 		self.t = self.t + elapsed;
 		local ratio = EasingFunc(self.t, self.fromRatio, self.toRatio, self.easeDuration);
+
 		if self.t >= self.easeDuration then
 			self:ClearAnimation();
+
 			return
 		end
+
 		self:SetVisualByRatio(ratio);
 	end
 
 	local function AnimFill_Plus_LevelUp(self, elapsed)
 		local ratio = self.fromRatio + 2*FILL_RATIO_PER_SEC * elapsed;
 		self.fromRatio = ratio;
+
 		if ratio >= 1 then
 			ratio = 1;
 			self.t = 0;
 			self.fromRatio = 0;
 			self.easeDuration = CalculateEaseDuration(self.toRatio - self.fromRatio);
+
 			if self.easeDuration > 0 then
 				self:SetScript("OnUpdate", AnimFill_Plus_SameLevel);
 			else
@@ -5156,6 +5184,7 @@ do
 	end
 
 	function LevelProgressBarMixin:ClearAnimation()
+
 		if self.toRatio then
 			self:SetScript("OnUpdate", nil);
 			self:SetVisualByRatio(self.toRatio);
@@ -5182,11 +5211,14 @@ do
 
 			if levelUp then
 				self:SetScript("OnUpdate", AnimFill_Plus_LevelUp);
+
 				return
 			else
 				self.easeDuration = CalculateEaseDuration(self.toRatio - self.fromRatio);
+
 				if self.easeDuration > 0 then
 					self:SetScript("OnUpdate", AnimFill_Plus_SameLevel);
+
 					return
 				end
 			end
@@ -5197,6 +5229,7 @@ do
 	end
 
 	function LevelProgressBarMixin:SetMaxValue(maxValue)
+
 		if maxValue <= 0 then
 			maxValue = 1;
 		end
@@ -5231,6 +5264,7 @@ do
 	end
 
 	function LevelProgressBarMixin:SetBarReachMaxLevel(state)
+
 		if state and not self.isMaxed then
 			self.isMaxed = true;
 			self:SetLevel(self.level or 0, true);
@@ -5255,15 +5289,13 @@ do
 	local function CreateLevelProgressBar(parent)
 		local f = CreateFrame("Frame", nil, parent, "PlumberWoWProgressBarTemplate");
 		Mixin(f, LevelProgressBarMixin);
-
 		f:SetMaxValue(100);
 		f:ShowLevel(true);
 		f:SetSizeScale(0.8);
-
 		f.BarSurfaceMask:SetTexture("Interface/AddOns/Plumber/Art/BasicShape/Mask-Full", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE", "NEAREST");
-
 		f.MouseoverArea:SetScript("OnEnter", function()
 			f.MouseoverFrame:Show();
+
 			if f.onEnterFunc then
 				f.onEnterFunc(f);
 			end
@@ -5271,6 +5303,7 @@ do
 
 		f.MouseoverArea:SetScript("OnLeave", function()
 			f.MouseoverFrame:Hide();
+
 			if f.onLeaveFunc then
 				f.onLeaveFunc(f);
 			end
@@ -5284,12 +5317,13 @@ do
 
 		return f
 	end
+
 	addon.CreateLevelProgressBar = CreateLevelProgressBar;
 end
-
 do
 	function DelayedTooltip:OnUpdate(elapsed)
 		self.t = self.t + elapsed;
+
 		if self.t > 0.5 then
 			self.t = 0;
 			self:SetScript("OnUpdate", nil);
@@ -5298,11 +5332,13 @@ do
 	end
 
 	function DelayedTooltip:ProcessTooltip()
+
 		if self.owner and self.owner:IsVisible() and self.owner:IsMouseMotionFocus() then
 			if self.owner.ShowTooltip then
 				self.owner.ShowTooltip(self.owner);
 			end
 		end
+
 		self.owner = nil;
 	end
 
@@ -5313,26 +5349,23 @@ do
 	end
 
 	function DelayedTooltip:OnObjectLeave(owner)
+
 		if self.owner == owner then
 			self.owner = nil;
 		end
 	end
 end
-
 do
-
 	local NameplateTokenMixin = {};
 
 	function NameplateTokenMixin:SetStyle(styleID)
 		if styleID == self.styleID then return end;
-
 		local selfSize, iconSize, borderSize, borderTexture;
 		local mask = "Interface/AddOns/Plumber/Art/BasicShape/";
 		self.Count:ClearAllPoints();
 		self.Border:ClearAllPoints();
 
 		if styleID == 2 then
-
 			selfSize = 32;
 			iconSize = 30;
 			borderSize = 64;
@@ -5343,7 +5376,6 @@ do
 			self.Border:SetPoint("CENTER", self, "CENTER", 0, 0);
 			self.dynamicSize = false;
 		else
-
 			selfSize = 20;
 			iconSize = 16;
 			borderSize = 32;
@@ -5384,9 +5416,9 @@ do
 		if currencyID == self.id then return end;
 		self.id = currencyID;
 		self.type = "currency";
-
 		local info = GetCurrencyInfo(currencyID);
 		local icon, quantity;
+
 		if info then
 			icon = info.iconFileID;
 			quantity = info.quantity;
@@ -5394,11 +5426,13 @@ do
 			icon = 134400;
 			quantity = 0;
 		end
+
 		self.Icon:SetTexture(icon);
 		self:UpdateCount(quantity);
 	end
 
 	function NameplateTokenMixin:OnShow()
+
 		if self.type == "item" then
 			self:RegisterEvent("BAG_UPDATE_DELAYED");
 		elseif self.type == "currency" then
@@ -5421,15 +5455,18 @@ do
 	end
 
 	function NameplateTokenMixin:OnEvent(event, ...)
+
 		if event == "BAG_UPDATE_DELAYED" then
 			self:RequestUpdateCount();
 		elseif event == "CURRENCY_DISPLAY_UPDATE" then
 			local currencyID = ...
+
 			if currencyID == self.currencyID then
 				self:RequestUpdateCount();
 			end
 		elseif event == "UPDATE_UI_WIDGET" then
 			local widgetInfo = ...
+
 			if widgetInfo.widgetID == self.requiredWidgetID then
 				self:EvaluateVisibility();
 			end
@@ -5437,8 +5474,10 @@ do
 	end
 
 	function NameplateTokenMixin:OnUpdate(elapsed)
+
 		if self.quantityDirty then
 			self.t =  self.t + elapsed;
+
 			if self.t > 0.016 then
 				self.t = 0;
 				self:UpdateCount();
@@ -5447,10 +5486,12 @@ do
 
 		if self.toAlpha then
 			self.alpha = self.alpha + 5 * elapsed;
+
 			if self.alpha > 1 then
 				self.alpha = 1;
 				self.toAlpha = nil;
 			end
+
 			self:SetAlpha(self.alpha);
 		end
 
@@ -5467,6 +5508,7 @@ do
 
 	function NameplateTokenMixin:UpdateCount(quantity)
 		self.quantityDirty = nil;
+
 		if not quantity then
 			if self.type == "item" then
 				quantity = GetItemCount(self.id);
@@ -5475,7 +5517,9 @@ do
 				quantity = info and info.quantity or 0;
 			end
 		end
+
 		self.Count:SetText(quantity);
+
 		if quantity > 0 then
 			self.Icon:SetVertexColor(1, 1, 1);
 			self.Count:SetTextColor(1, 1, 1);
@@ -5483,8 +5527,10 @@ do
 			self.Icon:SetVertexColor(0.4, 0.4, 0.4);
 			self.Count:SetTextColor(0.5, 0.5, 0.5);
 		end
+
 		if self.dynamicSize then
 			local textWidth = self.Count:GetWidth();
+
 			if Secret_CanAccess(textWidth) then
 				self:SetWidth(textWidth + self.sizeConstant);
 			else
@@ -5521,7 +5567,6 @@ do
 
 	function NameplateTokenMixin:ShowTooltip()
 		if not self.visible then return end;
-
 		local method;
 
 		if self.type == "item" then
@@ -5531,7 +5576,6 @@ do
 		end
 
 		if method then
-
 			local tooltip = GameTooltip;
 			tooltip:SetOwner(UIParent, "ANCHOR_CURSOR_RIGHT", 4, 8);
 			tooltip[method](tooltip, self.id);
@@ -5549,19 +5593,21 @@ do
 		Mixin(f, NameplateTokenMixin);
 		f:OnLoad();
 		f:SetInteractable(true);
+
 		if selfDrivenUpdate then
 			f:SetScript("OnShow", f.OnShow);
 			f:SetScript("OnHide", f.OnHide);
 		end
+
 		return f
 	end
 end
-
 do
 	local SimpleTooltipMixin = {};
 
 	function SimpleTooltipMixin:SetText(title, description)
 		local textHeight, textWidth;
+
 		if not (title or description) then
 			self.Text1:SetText(nil);
 			self.Text2:SetText(nil);
@@ -5569,6 +5615,7 @@ do
 			textWidth = 12;
 		else
 			self.Text2:ClearAllPoints();
+
 			if description then
 				self.Text2:SetPoint("TOPLEFT", self.Text1, "BOTTOMLEFT", 0, -self.titleDescGap);
 				self.Text1:SetText(title);
@@ -5583,6 +5630,7 @@ do
 				textWidth = self.Text2:GetWrappedWidth();
 			end
 		end
+
 		self:SetSize(API.Round(textWidth + 2*self.padding), API.Round(textHeight + 2*self.padding));
 	end
 
@@ -5603,37 +5651,31 @@ do
 		local f = CreateFrame("Frame", nil, parent);
 		f.padding = 8;
 		f.titleDescGap = 4;
-
 		Mixin(f, SimpleTooltipMixin);
-
 		local bg = addon.CreateNineSliceFrame(f, "NineSlice_GenericBox_Black");
 		bg:SetUsingParentLevel(true);
 		bg:SetCornerSize(8);
 		bg:SetAllPoints(true);
-
 		f.Text1 = f:CreateFontString(nil, "OVERLAY", "GameTooltipHeaderText");
 		f.Text1:SetJustifyH("LEFT");
 		f.Text1:SetJustifyV("TOP");
 		f.Text1:SetPoint("TOPLEFT", f, "TOPLEFT", f.padding, -f.padding);
 		f.Text1:SetTextColor(1, 0.82, 0);
 		f.Text1:SetSpacing(2);
-
 		f.Text2 = f:CreateFontString(nil, "OVERLAY", "GameTooltipText");
 		f.Text2:SetJustifyH("LEFT");
 		f.Text2:SetJustifyV("TOP");
 		f.Text2:SetPoint("TOPLEFT", f.Text1, "BOTTOMLEFT", 0, -f.titleDescGap);
 		f.Text2:SetSpacing(2);
-
 		f:SetMaxLineWidth(290);
 
 		return f
 	end
+
 	addon.CreateSimpleTooltip = CreateSimpleTooltip;
 end
-
 do
 	local NewSliceFrameMixin = {};
-
 	local LayoutInfo = {
 		RoughWideFrame = {
 			file = "Interface/AddOns/Plumber/Art/Frame/MacroForge.png",
@@ -5647,9 +5689,7 @@ do
 	function NewSliceFrameMixin:UpdatePixel()
 		local scale = API.GetPixelForScale(self:GetEffectiveScale());
 		self.Background:SetScale(scale);
-
 		local pixelOffset = self.Background.pixelOffset;
-
 		local offset = pixelOffset * scale;
 		self.Background:ClearAllPoints();
 		self.Background:SetPoint("TOPLEFT", self, "TOPLEFT", -offset, offset);
@@ -5658,6 +5698,7 @@ do
 
 	function NewSliceFrameMixin:SetLayoutByName(layoutName)
 		local info = LayoutInfo[layoutName];
+
 		if info then
 			self.Background:SetTexture(info.file);
 			self.Background:SetTexCoord(info.coords[1]/info.imageWidth, info.coords[2]/info.imageWidth, info.coords[3]/info.imageHeight, info.coords[4]/info.imageHeight);
@@ -5673,25 +5714,22 @@ do
 		API.Mixin(f, NewSliceFrameMixin);
 		f:SetLayoutByName(layoutName);
 		f:UpdatePixel();
+
 		return f
 	end
 end
-
 do
 	function API.CreateGoldPlateButton(parent, onEnterFunc, onLeaveFunc, onClickFunc)
 		local f = CreateFrame("Button", nil, parent);
 		f:SetSize(32, 32);
-
 		f.Ring = f:CreateTexture(nil, "BORDER");
 		f.Ring:SetSize(64, 64);
 		f.Ring:SetPoint("CENTER", f, "CENTER", 12 ,-13);
 		f.Ring:SetTexture("Interface/Minimap/MiniMap-TrackingBorder");
-
 		f.Icon = f:CreateTexture(nil, "BACKGROUND");
 		f.Icon:SetSize(23, 23);
 		f.Icon:SetPoint("CENTER", f, "CENTER", 0, 0);
 		f.Icon:SetColorTexture(1, 0, 0)
-
 		f:SetScript("OnEnter", onEnterFunc);
 		f:SetScript("OnLeave", onLeaveFunc);
 		f:SetScript("OnClick", onClickFunc);
@@ -5699,15 +5737,15 @@ do
 		return f
 	end
 end
-
 do
 	local BlizzardCheckButtonMixin = {};
-
 	BlizzardCheckButtonMixin.ButtonMixin = {};
 	do
 		function BlizzardCheckButtonMixin.ButtonMixin:OnEnter()
+
 			if self.tooltip1 then
 				local tooltip1, tooltip2;
+
 				if type(self.tooltip1 == "function") then
 					tooltip1, tooltip2 = self.tooltip1();
 				else
@@ -5719,9 +5757,11 @@ do
 					local tooltip = GameTooltip;
 					tooltip:SetOwner(self, "ANCHOR_RIGHT");
 					tooltip:SetText(tooltip1, 1, 1, 1);
+
 					if tooltip2 then
 						tooltip:AddLine(tooltip2, 1, 0.82, 0, true);
 					end
+
 					tooltip:Show();
 				end
 			end
@@ -5738,6 +5778,7 @@ do
 			if dbKey then
 				addon.SetDBValue(dbKey, checked, true);
 			end
+
 			if self.onCheckedFunc then
 				self.onCheckedFunc(self, checked);
 			end
@@ -5786,24 +5827,23 @@ do
 		local f = CreateFrame("Frame", nil, parent, "PlumberBlizzardCheckButtonTemplate");
 		Mixin(f, BlizzardCheckButtonMixin);
 		Mixin(f.Button, BlizzardCheckButtonMixin.ButtonMixin);
+
 		for method, func in pairs(BlizzardCheckButtonMixin.ButtonMixin) do
 			f.Button:SetScript(method, func);
 		end
+
 		return f
 	end
 end
-
 do
-
 	local FramePool = {};
-
 	local CloseDummy = CreateFrame("Frame", "PlumberCloseDummyFrame", UIParent);
 	CloseDummy:Hide();
 	table.insert(UISpecialFrames, CloseDummy:GetName());
-
 	CloseDummy:SetScript("OnHide", function(self)
 		self:Hide();
 		self:SetScript("OnUpdate", nil);
+
 		for f in pairs(FramePool) do
 			f:Hide();
 		end
@@ -5811,11 +5851,13 @@ do
 
 	function CloseDummy:OnUpdate()
 		self:SetScript("OnUpdate", nil);
+
 		for f in pairs(FramePool) do
 			if f:IsShown() then
 				return
 			end
 		end
+
 		self:Hide();
 	end
 
@@ -5824,12 +5866,11 @@ do
 	end
 
 	function addon.AllowFrameClosingByEsc(frame)
+
 		if not FramePool[frame] then
 			FramePool[frame] = true;
-
 			assert(frame:GetScript("OnShow") ~= nil, "This frame does not have an OnShow script.");
 			assert(frame:GetScript("OnHide") ~= nil, "This frame does not have an OnHide script.");
-
 			frame:HookScript("OnShow", function()
 				CloseDummy:Show();
 			end);
@@ -5840,19 +5881,15 @@ do
 		end
 	end
 end
-
 do
 	local ClickAndHoldCounter;
 
 	function addon.InitClickAndHoldCallback()
-
 		if ClickAndHoldCounter then return end;
-
 		ClickAndHoldCounter = CreateFrame("Cooldown", nil, UIParent, "PlumberCursorCooldownTemplate");
 		ClickAndHoldCounter:Hide();
 		ClickAndHoldCounter:SetSize(48, 48);
 		ClickAndHoldCounter:SetReverse(true);
-
 		ClickAndHoldCounter:SetScript("OnShow", function(self)
 			self:RegisterEvent("GLOBAL_MOUSE_UP");
 		end);
@@ -5864,6 +5901,7 @@ do
 			self:Hide();
 			self:Clear();
 			self.mouseDownTime = nil;
+
 			if self.onStopCallback then
 				local cb = self.onStopCallback;
 				local success = self.success;
@@ -5880,7 +5918,6 @@ do
 
 	function addon.SetClickAndHoldCallback(duration, onSuccessCallback, parent, relativeTo, onStopCallback)
 		addon.InitClickAndHoldCallback()
-
 		ClickAndHoldCounter:Hide();
 
 		if parent then
@@ -5897,8 +5934,8 @@ do
 			self:Hide();
 			onSuccessCallback();
 		end);
-		ClickAndHoldCounter.onStopCallback = onStopCallback;
 
+		ClickAndHoldCounter.onStopCallback = onStopCallback;
 		ClickAndHoldCounter.AnimFadeIn:Stop();
 		ClickAndHoldCounter.AnimFadeIn:Play();
 		ClickAndHoldCounter:Show();
@@ -5906,12 +5943,14 @@ do
 	end
 
 	function addon.CancelClickAndHoldCallback()
+
 		if ClickAndHoldCounter then
 			ClickAndHoldCounter:Hide();
 		end
 	end
 
 	function addon.IsClickAndHoldInProgress()
+
 		if ClickAndHoldCounter and ClickAndHoldCounter.mouseDownTime then
 			return GetTime() - ClickAndHoldCounter.mouseDownTime > 0.12
 		else

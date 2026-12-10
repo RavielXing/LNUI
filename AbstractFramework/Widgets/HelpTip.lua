@@ -1,13 +1,12 @@
 local AF = select(2, ...)
-
 local pool
-
 local AF_HelpTipMixin = {}
 
 function AF_HelpTipMixin:OnShow()
     self.elapsed = 0
     self:SetFrameStrata("TOOLTIP")
     self:Raise()
+
     if self.calloutGlow then
         self.calloutGlow:SetParent(self.widget)
         AF.SetFrameLevel(self.calloutGlow, 1)
@@ -15,13 +14,16 @@ function AF_HelpTipMixin:OnShow()
 end
 
 function AF_HelpTipMixin:Close()
+
     if self.callback then
         self.callback(self.widget)
     end
+
     pool:Release(self)
 end
 
 function AF_HelpTipMixin:Next()
+
     if self.nextTip then
         local next = self.nextTip
         self:Close()
@@ -38,22 +40,18 @@ local function HelpTipBuilder()
     tip:SetClampedToScreen(true)
     tip:SetIgnoreParentAlpha(true)
     tip:Hide()
-
     Mixin(tip, AF_HelpTipMixin)
-
     AF.ShowNormalGlow(tip, "#dbb800", 3)
-
     local bg = AF.CreateGradientTexture(tip, "VERTICAL", "#010000", "#3a2f00", nil, "BACKGROUND")
     tip.bg = bg
     bg:SetAllPoints()
-
     local arrow = AF.CreateTexture(tip, AF.GetIcon("ArrowRight2"), "gold", "BORDER")
     tip.arrow = arrow
-
     tip:SetOnShow(tip.OnShow)
     tip.elapsed = 0
     tip:SetOnUpdate(function(self, elapsed)
         self:SetHeight(self.text:GetHeight() + 25)
+
         if pool:IsActive(self) and (not self.widget or not self.widget:IsVisible()) then
             pool:Release(self)
         end
@@ -62,9 +60,9 @@ local function HelpTipBuilder()
     local close = AF.CreateIconButton(tip, AF.GetIcon("Close"), 14, 14, 1, "gold")
     tip.close = close
     AF.SetPoint(close, "TOPRIGHT")
-
     close:HookOnMouseDown(function()
         if tip.closeHoldDuration == 0 then return end
+
         if tip.timer:IsShown() and tip.timer:IsPaused() then
             tip.timer:Resume()
         else
@@ -80,6 +78,7 @@ local function HelpTipBuilder()
     end)
 
     close:SetOnClick(function()
+
         if tip.closeHoldDuration == 0 then
             tip:Close()
         end
@@ -129,6 +128,7 @@ pool = AF.CreateObjectPool(HelpTipBuilder, Release)
 
 local function OnMouseDown(widget)
     local helpTip = widget._helptip
+
     if helpTip.widget == widget and helpTip:IsShown() then
         helpTip:Close()
     end
@@ -136,9 +136,11 @@ end
 
 local function HookOnMouseDown(widget, tip)
     tip.widget = widget
+
     if not widget._helptip then
         widget:HookScript("OnMouseDown", OnMouseDown)
     end
+
     widget._helptip = tip
 end
 
@@ -151,7 +153,6 @@ local pos = {
 
 function AF.ShowHelpTip(info)
     assert(type(info) == "table", "Usage: ShowHelpTip({widget=Frame, position=\"LEFT\"|\"RIGHT\"|\"TOP\"|\"BOTTOM\", text=string, width=number, glow=boolean, closeHoldDuration=number, callback=function})")
-
     local widget = info.widget
     local position = info.position
     local text = info.text
@@ -167,21 +168,17 @@ function AF.ShowHelpTip(info)
 
     position = position:upper()
     local anchor, x, y, icon, w, h, coords = AF.Unpack7(pos[position])
-
     local tip = pool:Acquire()
     HookOnMouseDown(widget, tip)
     AF.SetWidth(tip, width or 200)
     tip:SetText(text)
-
     AF.ClearPoints(tip)
     AF.SetPoint(tip, anchor, widget, position, info.x or x, info.y or y)
-
     AF.SetSize(tip.arrow, w, h)
     tip.arrow:SetTexture(AF.GetIcon(icon))
     tip.arrow:ClearAllPoints()
     tip.arrow:SetPoint(position, tip, anchor)
     tip.arrow:SetTexCoord(AF.Unpack4(coords))
-
     tip.timer:Clear()
     tip.closeHoldDuration = closeHoldDuration or 0.5
 
@@ -206,6 +203,7 @@ function AF.ShowHelpTip(info)
     elseif not widget._helpTipHelper then
         widget._helpTipHelper = CreateFrame("Frame", nil, widget)
         widget._helpTipHelper:SetScript("OnShow", function(self)
+
             if widget._helptip and widget._helptip.widget == widget then
                 widget._helptip:Show()
             end
@@ -217,12 +215,15 @@ end
 
 function AF.ShowHelpTipGroup(tips)
     local n = #tips
+
     for i, info in ipairs(tips) do
         local info = tips[i]
+
         if i < n then
             info._nextTip = tips[i + 1]
         end
     end
+
     AF.ShowHelpTip(tips[1])
 end
 

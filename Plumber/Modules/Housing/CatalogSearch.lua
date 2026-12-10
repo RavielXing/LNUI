@@ -1,17 +1,14 @@
 local _, addon = ...
 local L = addon.L;
 local API = addon.API;
-
 local Housing = addon.Housing;
 local GetCurrencyName = API.GetCurrencyName;
 local GetDecorSourceText = Housing.GetDecorSourceText;
-
 local strlenutf8 = strlenutf8;
 local strtrim = strtrim;
 local find = string.find;
 local lower = string.lower;
 local match = string.match;
-
 local MODULE_ENABLED;
 
 local function ShouldShowDecor(catalogSearcher)
@@ -31,14 +28,18 @@ do
 	end
 
 	function UpdatorMixin:OnUpdate(elapsed)
+
 		if not self.foundIDs then
 			local foundIDs = {};
+
 			for _, v in ipairs(self.catalogEntries) do
 				if v.entryType == 1 then
 					foundIDs[v.recordID] = true;
 				end
 			end
+
 			self.foundIDs = foundIDs;
+
 			return
 		end
 
@@ -49,11 +50,14 @@ do
 		while updateThisFrame < 50 do
 			self.index = self.index + 1;
 			v = self.allEntries[self.index];
+
 			if v then
 				if v.entryType == 1 then
 					decorID = v.recordID;
+
 					if not self.foundIDs[decorID] then
 						sourceText = GetDecorSourceText(decorID, self.ownedOnly);
+
 						if sourceText then
 							updateThisFrame = updateThisFrame + 1;
 							sourceText = lower(sourceText);
@@ -61,6 +65,7 @@ do
 
 							if currencyID then
 								currencyName = GetCurrencyName(currencyID);
+
 								if currencyName then
 									currencyName = lower(currencyName);
 								end
@@ -70,11 +75,13 @@ do
 
 							if find(sourceText, self.searchText, 1, true) or (currencyName and find(currencyName, self.searchText, 1, true)) then
 								self.foundIDs[decorID] = true;
+
 								if not self.anyExtraMatch then
 									self.anyExtraMatch = true;
 									self.n = self.n + 1;
 									self.catalogEntries[self.n] = {isHeader = true, text = L["Match Sources"]};
 								end
+
 								self.n = self.n + 1;
 								self.catalogEntries[self.n] = v;
 							end
@@ -106,20 +113,19 @@ do
 
 	function UpdatorMixin:ProcessResult()
 		self:SetScript("OnUpdate", nil);
-
 		local searchText = self.searcher:GetSearchText() or "";
 		searchText = strtrim(searchText);
-
 		local useAdvancedSearch = searchText and strlenutf8(searchText) >= 3;
+
 		if not (self.anyExtraMatch and ShouldShowDecor(self.searcher) and useAdvancedSearch and self.catalogEntries and self.optionsContainer:IsShown())  then
 			self:Wipe();
+
 			return
 		end
 
 		local entryTypeDecor = Enum.HousingCatalogEntryType.Decor;
 		local entryTypeRoom = Enum.HousingCatalogEntryType.Room;
 		local entryContextGetter = GenerateClosure(self.optionsContainer.GetEntryDisplayContext, self);
-
 		local lastTemplate = nil;
 		local n = 0;
 		local catalogElements = {};
@@ -151,6 +157,7 @@ do
 				else
 					elementData = { entryvariantID = catalogEntry, };
 					local entryType = catalogEntry.entryType;
+
 					if entryType == entryTypeDecor then
 						elementData.templateKey = "CATALOG_ENTRY_DECOR";
 					elseif entryType == entryTypeRoom then
@@ -177,6 +184,7 @@ do
 		if self.previewFrame and (not self.anyOriginalMatch) and n >= 2 then
 			local firstEntry = self.catalogEntries[2];
 			local firstEntryInfo = C_HousingCatalog.GetCatalogEntryInfo(firstEntry);
+
 			if firstEntryInfo then
 				self.previewFrame:PreviewCatalogEntryInfo(firstEntryInfo);
 			end
@@ -188,11 +196,9 @@ do
 	end
 
 	function CreateUpdator(searcher, optionsContainer, previewFrame)
-
 		local f = CreateFrame("Frame", nil, optionsContainer);
 		f:Hide();
 		Mixin(f, UpdatorMixin);
-
 		f.searcher = searcher;
 		f.optionsContainer = optionsContainer;
 		f.previewFrame = previewFrame;
@@ -203,7 +209,6 @@ do
 			ResultCount:SetTextColor(0.5, 0.5, 0.5);
 			ResultCount:SetPoint("LEFT", optionsContainer.CategoryText, "RIGHT", 4, 0);
 			f.ResultCount = ResultCount;
-
 			optionsContainer.CategoryText:SetText(HOUSING_CATALOG_CATEGORIES_ALL);
 		end
 
@@ -213,10 +218,8 @@ end
 
 local function ModifySearcherBase(f, ownedOnly)
 	local searcher = f.catalogSearcher;
-
 	local Updator = CreateUpdator(searcher, f.OptionsContainer, f.PreviewFrame);
 	Updator.ownedOnly = ownedOnly;
-
 	hooksecurefunc(f.OptionsContainer, "SetCatalogData", function(_, catalogEntries, retainCurrentPosition, headerText, instructionText)
 		Updator:Wipe();
 
@@ -226,11 +229,13 @@ local function ModifySearcherBase(f, ownedOnly)
 
 		if MODULE_ENABLED and ShouldShowDecor(searcher) and catalogEntries then
 			local n = #catalogEntries;
+
 			if n > 0 and Updator.ResultCount then
 				Updator.ResultCount:SetText(n);
 			end
 
 			local searchText = searcher:GetSearchText() or "";
+
 			if strlenutf8(searchText) >= 3 then
 				searchText = strtrim(searchText);
 				Housing.DataProvider:SetSearchCallback(
@@ -244,17 +249,16 @@ local function ModifySearcherBase(f, ownedOnly)
 							Updator.searchText = lower(searchText);
 							Updator.n = n;
 							Updator.anyOriginalMatch = n > 0;
-
 							Updator.catalogEntries = catalogEntries;
 							Updator.retainCurrentPosition = retainCurrentPosition;
 							Updator.headerText = headerText;
 							Updator.instructionText = instructionText;
-
 							Updator:SetScript("OnUpdate", Updator.OnUpdate);
 							Updator:Show();
 						end
 					end
 				);
+
 				Housing.DataProvider:TriggerRefresh();
 			end
 		end
@@ -263,7 +267,6 @@ end
 
 local function Blizzard_HouseEditor_OnLoad(HouseEditorFrame)
 	Housing.DataProvider:Init();
-
 	C_Timer.After(0, function()
 		local ownedOnly = true;
 		ModifySearcherBase(HouseEditorFrame.StoragePanel, ownedOnly);
@@ -272,7 +275,6 @@ end
 
 local function Blizzard_HousingDashboard_OnLoad(HousingDashboardFrame)
 	Housing.DataProvider:Init();
-
 	C_Timer.After(0, function()
 		ModifySearcherBase(HousingDashboardFrame.CatalogContent);
 	end);
@@ -282,23 +284,20 @@ local BlizzardAddOns = {
 	{frameName = "HousingDashboardFrame", callback = Blizzard_HousingDashboard_OnLoad},
 	{frameName = "HouseEditorFrame", callback = Blizzard_HouseEditor_OnLoad},
 };
-
 local MENU_CHANGED = false;
 
 local function ModifyContextMenu()
-
 	if MENU_CHANGED then return end;
 	MENU_CHANGED = true;
-
 	Menu.ModifyMenu("MENU_HOUSING_CATALOG_ENTRY", function(owner, rootDescription, contextData)
 		if not MODULE_ENABLED then return end;
-
 		local object = API.GetMouseFocus();
+
 		if object and object.entryID and type(object.entryID) == "table" and object.entryID.entryType and object.entryID.recordID then
 			local itemID = Housing.GetDecorItemID(object.entryID.recordID)
+
 			if itemID then
 				C_Item.GetItemInfo(itemID);
-
 				rootDescription:CreateDivider();
 				rootDescription:CreateSpacer();
 
@@ -311,17 +310,19 @@ local function ModifyContextMenu()
 		end
 	end);
 end
-
 do
 	local function EnableModule(state)
+
 		if state then
 			for _, v in ipairs(BlizzardAddOns) do
 				addon.BlizzardFrameUtil:AddFrameModifier(v.frameName, v.callback);
 			end
+
 			ModifyContextMenu();
 			MODULE_ENABLED = true;
 		else
 			MODULE_ENABLED = false;
+
 			for _, v in ipairs(BlizzardAddOns) do
 				addon.BlizzardFrameUtil:RemoveFrameModifier(v.frameName, v.callback);
 			end
@@ -344,6 +345,5 @@ do
 		},
 		consultant = 1,
 	};
-
 	addon.ControlCenter:AddModule(moduleData);
 end

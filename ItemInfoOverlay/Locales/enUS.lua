@@ -1,7 +1,5 @@
 local ADDON_NAME, ItemInfoOverlay = ...
-
 local L = ItemInfoOverlay.Locale
-
 L["addon.name"] = ADDON_NAME
 L["addon.sanluliUtils.tooltip"] = "\n\n|cffff0000This feature comes from \"SanluliUtils\". If you have this addon loaded, this feature will not work|r"
 L["alias.itemUpgrade"] = {
@@ -127,7 +125,6 @@ L["equipmentSummary.style.transparent"] = "Transparent"
 L["equipmentSummary.title"] = "Equipment Summary"
 L["equipmentSummary.title.font"] = "Title Font"
 L["equipmentSummary.title.fontSize"] = "Title Font Size"
-L["item.uniqueness.embellished"] = "Embellished"--lnui
 L["itemInfoOverlay.bonding.boe"] = "BoE"
 L["itemInfoOverlay.bonding.btw"] = "BtW"
 L["itemInfoOverlay.bonding.wue"] = "WuE"
@@ -158,7 +155,6 @@ L["itemInfoOverlay.itemLevel.fontSize"] = "Item Level Font Size"
 L["itemInfoOverlay.itemLevel.title"] = "Show Item Levels"
 L["itemInfoOverlay.itemLevel.tooltip"] = "Display item level on equippable items and set tokens\n\nMythic+ Keystone levels will also be shown"
 L["itemInfoOverlay.itemType.alias"] = {
-
     ["One-Handed Axes"] = "1H-Axe",
     ["Two-Handed Axes"] = "2H-Axe",
     ["One-Handed Maces"] = "1H-Mace",

@@ -1,8 +1,6 @@
 local GetItemInfo = GetItemInfo or C_Item.GetItemInfo
 local GlobalAddonName, ExRT = ...
-
 ExRT.F.FUNC_FILE_LOADED = true
-
 local UnitName, GetTime, GetCursorPosition, UnitIsUnit = UnitName, GetTime, GetCursorPosition, UnitIsUnit
 local select, floor, tonumber, tostring, string_sub, string_find, string_len, bit_band, type, unpack, pairs, format, strsplit = select, floor, tonumber, tostring, string.sub, string.find, string.len, bit.band, type, unpack, pairs, format, strsplit
 local string_gsub, string_match = string.gsub, string.match
@@ -17,44 +15,52 @@ local SendChatMessage = C_ChatInfo and C_ChatInfo.SendChatMessage or SendChatMes
 if not GetSpecialization and ExRT.isClassic then
 	GetSpecialization = function()
 		local n,m = 1,1
+
 		for spec=1,3 do
 			local selectedNum = 0
+
 			for talPos=1,22 do
 				local name, iconTexture, tier, column, rank, maxRank, isExceptional, available = GetTalentInfo(spec, talPos)
+
 				if name and maxRank > 0 and rank > 0 then
 					selectedNum = selectedNum + 1
 				end
 			end
+
 			if selectedNum > m then
 				n = spec
 				m = selectedNum
 			end
 		end
+
 		return n
 	end
 end
-
 do
 	local antiSpamArr = {}
+
 	function ExRT.F.AntiSpam(numantispam,addtime)
 		local t = GetTime()
+
 		if not antiSpamArr[numantispam] or antiSpamArr[numantispam] < t then
 			antiSpamArr[numantispam] = t + addtime
+
 			return true
 		else
 			return false
 		end
 	end
+
 	function ExRT.F.ResetAntiSpam(numantispam)
 		antiSpamArr[numantispam] = nil
 	end
 end
-
 do
-
 	local classColorArray = nil
+
 	function ExRT.F.classColor(class)
 		classColorArray = type(CUSTOM_CLASS_COLORS)=="table" and CUSTOM_CLASS_COLORS[class] or RAID_CLASS_COLORS[class]
+
 		if classColorArray and classColorArray.colorStr then
 			return classColorArray.colorStr
 		else
@@ -64,6 +70,7 @@ do
 
 	function ExRT.F.classColorNum(class)
 		classColorArray = type(CUSTOM_CLASS_COLORS)=="table" and CUSTOM_CLASS_COLORS[class] or RAID_CLASS_COLORS[class]
+
 		if classColorArray then
 			return classColorArray.r,classColorArray.g,classColorArray.b
 		else
@@ -73,24 +80,29 @@ do
 
 	function ExRT.F.classColorByGUID(guid)
 		local class,_ = ""
+
 		if guid and guid ~= "" and guid ~= "0000000000000000" then
 			_,class = GetPlayerInfoByGUID(guid)
 		end
+
 		return ExRT.F.classColor(class)
 	end
 end
 
 function ExRT.F.clearTextTag(text,SpellLinksEnabled)
+
 	if text then
 		text = string_gsub(text,"|c........","")
 		text = string_gsub(text,"|r","")
 		text = string_gsub(text,"|T.-:0|t ","")
 		text = string_gsub(text,"|HExRT:.-|h(.-)|h","%1")
+
 		if SpellLinksEnabled then
 			text = string_gsub(text,"|H(spell:.-)|h(.-)|h","|cff71d5ff|H%1|h[%2]|h|r")
 		else
 			text = string_gsub(text,"|H(spell:.-)|h(.-)|h","%2")
 		end
+
 		return text
 	end
 end
@@ -98,19 +110,24 @@ end
 function ExRT.F.splitLongLine(text,maxLetters,SpellLinksEnabled)
 	maxLetters = maxLetters or 250
 	local result = {}
+
 	repeat
 		local lettersNow = maxLetters
+
 		if SpellLinksEnabled then
 			local lastC = 0
 			local lastR = 0
+
 			for i=1,(maxLetters-1) do
 				local word = string.sub(text,i,i+1)
+
 				if word == "|c" then
 					lastC = i
 				elseif word == "|r" then
 					lastR = i
 				end
 			end
+
 			if lastC > 0 and lastC > lastR then
 				lettersNow = lastC - 1
 			end
@@ -118,10 +135,10 @@ function ExRT.F.splitLongLine(text,maxLetters,SpellLinksEnabled)
 
 		local utf8pos = 1
 		local textLen = string.len(text)
+
 		while true do
 			local char = string.sub(text,utf8pos,utf8pos)
 			local c = char:byte()
-
 			local lastPos = utf8pos
 
 			if c > 0 and c <= 127 then
@@ -143,12 +160,15 @@ function ExRT.F.splitLongLine(text,maxLetters,SpellLinksEnabled)
 				break
 			end
 		end
+
 		result[#result + 1] = string.sub(text,1,lettersNow)
 		text = string.sub(text,lettersNow+1)
 	until string.len(text) < maxLetters
+
 	if string.len(text) > 0 then
 		result[#result + 1] = text
 	end
+
 	return unpack(result)
 end
 
@@ -157,15 +177,11 @@ function ExRT.F:SetScaleFix(scale)
 	local t = self:GetTop()
 	local s = self:GetScale()
 	if not l or not t or not s then return end
-
 	s = scale / s
-
 	self:SetScale(scale)
 	local f = self:GetScript("OnDragStop")
-
 	self:ClearAllPoints()
 	self:SetPoint("TOPLEFT",UIParent,"BOTTOMLEFT",l / s,t / s)
-
 	if f then f(self) end
 end
 
@@ -174,15 +190,11 @@ function ExRT.F:SetScaleFixTR(scale)
 	local t = self:GetTop()
 	local s = self:GetScale()
 	if not l or not t or not s then return end
-
 	s = scale / s
-
 	self:SetScale(scale)
 	local f = self:GetScript("OnDragStop")
-
 	self:ClearAllPoints()
 	self:SetPoint("TOPRIGHT",UIParent,"BOTTOMLEFT",l / s,t / s)
-
 	if f then f(self) end
 end
 
@@ -193,28 +205,35 @@ function ExRT.F:GetCursorPos()
 	local x,y = self:GetLeft(),self:GetTop()
 	x = x_f-x
 	y = (y_f-y)*(-1)
+
 	return x,y
 end
-
 do
 	local function FindAllParents(self,obj)
+
 		while obj do
 			if obj == self then
 				return true
 			end
+
 			obj = obj:GetParent()
 		end
 	end
+
 	function ExRT.F:IsInFocus(x,y,childs)
+
 		if not x then
 			x,y = ExRT.F.GetCursorPos(self)
 		end
+
 		local obj
+
 		if GetMouseFoci then
 			obj = GetMouseFoci()[1]
 		else
 			obj = GetMouseFocus()
 		end
+
 		if x > 0 and y > 0 and x < self:GetWidth() and y < self:GetHeight() and (obj == self or (childs and FindAllParents(self,obj))) then
 			return true
 		end
@@ -222,6 +241,7 @@ do
 end
 
 function ExRT.F:LockMove(isLocked,touchTexture,dontTouchMouse)
+
 	if isLocked then
 		if touchTexture then touchTexture:SetColorTexture(0,0,0,0.3) end
 		self:SetMovable(true)
@@ -234,9 +254,11 @@ function ExRT.F:LockMove(isLocked,touchTexture,dontTouchMouse)
 end
 
 local MAX_RAID_GROUP = 5
+
 if (ExRT.isClassic or ExRT.isFE) and not ExRT.isBC then
 	MAX_RAID_GROUP = 8
 end
+
 local DIFF_TO_MAX_GROUP = {
 	[8] = 1,
 	[1] = 1,
@@ -260,8 +282,10 @@ local DIFF_TO_MAX_GROUP = {
 	[193] = 2,
 	[194] = 5,
 }
+
 function ExRT.F.GetRaidDiffMaxGroup()
 	local _,instance_type,difficulty = GetInstanceInfo()
+
 	if (instance_type == "party" or instance_type == "scenario") and not IsInRaid() then
 		return 1
 	elseif instance_type ~= "raid" then
@@ -275,9 +299,11 @@ end
 
 function ExRT.F.GetDifficultyForCooldownReset()
 	local _,_,difficulty = GetInstanceInfo()
+
 	if difficulty == 3 or difficulty == 4 or difficulty == 5 or difficulty == 6 or difficulty == 7 or difficulty == 14 or difficulty == 15 or difficulty == 16 or difficulty == 17 or (ExRT.isLK and (difficulty == 175 or difficulty == 176 or difficulty == 193 or difficulty == 194)) then
 		return true
 	end
+
 	return false
 end
 
@@ -286,6 +312,7 @@ function ExRT.F.Round(i)
 end
 
 function ExRT.F.NumberInRange(i,mi,mx,incMi,incMx)
+
 	if i and ((incMi and i >= mi) or (not incMi and i > mi)) and ((incMx and i <= mx) or (not incMx and i < mx)) then
 		return true
 	end
@@ -293,20 +320,23 @@ end
 
 function ExRT.F.delUnitNameServer(unitName)
 	unitName = strsplit("-",unitName)
+
 	return unitName
 end
 
 function ExRT.F.UnitCombatlogname(unit)
 	local name,server = UnitName(unit or "?")
+
 	if issecretvalue and issecretvalue(name) then
 		return
 	end
+
 	if name and server and server~="" then
 		name = name .. "-" .. server
 	end
+
 	return name
 end
-
 do
 	local old_types = {
 		Player = 0,
@@ -318,9 +348,12 @@ do
 		Item = 8,
 		Uniq = 9,
 	}
+
 	function ExRT.F.GetUnitTypeByGUID(guid)
+
 		if guid then
 			local _type = string_match(guid,"^([A-z]+)%-")
+
 			if _type then
 				return old_types[_type]
 			end
@@ -330,30 +363,29 @@ end
 
 function ExRT.F.UnitIsPlayerOrPet(guid)
 	local id = ExRT.F.GetUnitTypeByGUID(guid)
+
 	if id == 0 or id == 4 then
 		return true
 	end
 end
 
 function ExRT.F.GetUnitInfoByUnitFlag(unitFlag,infoType)
+
 	if infoType == 1 then
 		return bit_band(unitFlag,COMBATLOG_OBJECT_TYPE_MASK)
-
 	elseif infoType == 2 then
 		return bit_band(unitFlag,COMBATLOG_OBJECT_CONTROL_MASK)
-
 	elseif infoType == 3 then
 		return bit_band(unitFlag,COMBATLOG_OBJECT_REACTION_MASK)
-
 	elseif infoType == 4 then
 		return bit_band(unitFlag,COMBATLOG_OBJECT_AFFILIATION_MASK)
-
 	elseif infoType == 5 then
 		return bit_band(unitFlag,COMBATLOG_OBJECT_SPECIAL_MASK)
 	end
 end
 
 function ExRT.F.UnitIsFriendlyByUnitFlag(unitFlag)
+
 	if ExRT.F.GetUnitInfoByUnitFlag(unitFlag,2) == 256 then
 		return true
 	end
@@ -361,6 +393,7 @@ end
 
 function ExRT.F.UnitIsFriendlyByUnitFlag2(unitFlag)
 	local reaction = ExRT.F.GetUnitInfoByUnitFlag(unitFlag or 0,3)
+
 	if reaction == 16 then
 		return true
 	elseif reaction == 32 then
@@ -373,16 +406,20 @@ end
 function ExRT.F.dprint(...)
 	return nil
 end
+
 function ExRT.F.dtime(...)
 	return nil
 end
+
 if ExRT.isDev then
 	ExRT.F.dprint = function(...)
 		print(...)
 	end
+
 	local debugprofilestop = debugprofilestop
 	local lastTime = nil
 	ExRT.F.dtime = function(arg,...)
+
 		if arg and lastTime then
 			arg[#arg+1] = {debugprofilestop() - lastTime,...}
 		else
@@ -392,10 +429,13 @@ if ExRT.isDev then
 end
 
 local GetSpellLink = C_Spell and C_Spell.GetSpellLink or GetSpellLink
+
 function ExRT.F.LinkSpell(SpellID,SpellLink)
+
 	if not SpellLink then
 		SpellLink = GetSpellLink(SpellID)
 	end
+
 	if SpellLink then
 		if ChatEdit_GetActiveWindow() then
 			ChatEdit_InsertLink(SpellLink)
@@ -406,15 +446,19 @@ function ExRT.F.LinkSpell(SpellID,SpellLink)
 end
 
 function ExRT.F.LinkItem(itemID, itemLink)
+
 	if not itemLink then
 		if not itemID then
 			return
 		end
+
 		itemLink = select(2,GetItemInfo(itemID))
 	end
+
 	if not itemLink then
 		return
 	end
+
 	if IsModifiedClick("DRESSUP") then
 		return DressUpItemLink(itemLink)
 	else
@@ -427,6 +471,7 @@ function ExRT.F.LinkItem(itemID, itemLink)
 end
 
 function ExRT.F.shortNumber(num)
+
 	if num < 1000 then
 		return tostring(num)
 	elseif num < 1000000 then
@@ -439,8 +484,10 @@ function ExRT.F.shortNumber(num)
 end
 
 function ExRT.F.classIconInText(class,size)
+
 	if CLASS_ICON_TCOORDS[class] then
 		size = size or 0
+
 		if class == "EVOKER" then
 			return "|Tinterface\\icons\\classicon_evoker:"..size..":"..size.."|t"
 		else
@@ -451,11 +498,13 @@ end
 
 function ExRT.F.GUIDtoID(guid)
 	local type,_,serverID,instanceID,zoneUID,id,spawnID = strsplit("-", guid or "")
+
 	return tonumber(id or 0)
 end
 
 function ExRT.F.table_copy(table1,table2)
 	table.wipe(table2)
+
 	for key,val in pairs(table1) do
 		table2[key] = val
 	end
@@ -463,6 +512,7 @@ end
 
 function ExRT.F.table_copy2(table1)
 	local table2 = {}
+
 	for key,val in pairs(table1) do
 		if type(val) == 'table' then
 			table2[key] = ExRT.F.table_copy2(val)
@@ -470,22 +520,27 @@ function ExRT.F.table_copy2(table1)
 			table2[key] = val
 		end
 	end
+
 	return table2
 end
 
 function ExRT.F.table_wipe(arr)
+
 	if not arr or type(arr) ~= "table" then
 		return
 	end
+
 	for key,val in pairs(arr) do
 		if type(val) == "table" then
 			ExRT.F.table_wipe(val)
 		end
+
 		arr[key] = nil
 	end
 end
 
 function ExRT.F.table_find(arr,subj,pos)
+
 	if pos then
 		for j=1,#arr do
 			if arr[j][pos] == subj then
@@ -502,6 +557,7 @@ function ExRT.F.table_find(arr,subj,pos)
 end
 
 function ExRT.F.table_find2(arr,subj)
+
 	for key,val in pairs(arr) do
 		if val == subj then
 			return key
@@ -510,6 +566,7 @@ function ExRT.F.table_find2(arr,subj)
 end
 
 function ExRT.F.table_find3(arr,subj,pos)
+
 	for j=1,#arr do
 		if arr[j][pos] == subj then
 			return arr[j]
@@ -519,19 +576,23 @@ end
 
 function ExRT.F.table_len(arr)
 	local len = 0
+
 	for _ in pairs(arr) do
 		len = len + 1
 	end
+
 	return len
 end
 
 function ExRT.F.table_add(arr,add)
+
 	for i=1,#add do
 		arr[#arr+1] = add[i]
 	end
 end
 
 function ExRT.F.table_add2(arr,add)
+
 	for key,val in pairs(add) do
 		arr[key] = val
 	end
@@ -539,19 +600,23 @@ end
 
 function ExRT.F.table_keys(arr)
 	local r = {}
+
 	for key,val in pairs(arr) do
 		r[#r+1] = key
 	end
+
 	return r
 end
-
 do
 	local function swap(array, index1, index2)
 		array[index1], array[index2] = array[index2], array[index1]
 	end
+
 	local math_random = math.random
+
 	function ExRT.F.table_shuffle(array)
 		local counter = #array
+
 		while counter > 1 do
 			local index = math_random(counter)
 			swap(array, index, counter)
@@ -559,16 +624,19 @@ do
 		end
 	end
 end
-
 do
 	local printDiff = false
 	local printTable = nil
+
 	local function cmp(t1,t2,r,p)
 		local c,t = 0,0
+
 		if type(t1) ~= "table" or type(t2) ~= "table" then
 			return c, t
 		end
+
 		p = p or "."
+
 		for k,v in pairs(t1) do
 			if type(v) == "table" then
 				if type(t2[k]) == "table" then
@@ -577,6 +645,7 @@ do
 					t = t + t2
 				else
 					t = t + 1
+
 					if printTable then
 						printTable[p..k] = true
 					elseif printDiff then
@@ -585,6 +654,7 @@ do
 				end
 			else
 				t = t + 1
+
 				if t1[k] == t2[k] then
 					c = c + 1
 				elseif type(v) == "number" and type(t2[k]) == "number" and tostring(v) == tostring(t2[k]) then
@@ -596,21 +666,26 @@ do
 				end
 			end
 		end
+
 		if not r then
 			local c2,t2 = cmp(t2,t1,true,p)
 			c = c + c2
 			t = t + t2
 		end
+
 		return c, t
 	end
+
 	function ExRT.F.table_compare(t1,t2,showDiff)
 		printDiff = showDiff
+
 		if type(printDiff) == "table" then
 			printTable = printDiff
 			printDiff = nil
 		else
 			printTable = nil
 		end
+
 		local c, t = cmp(t1,t2)
 
 		return c / max(1,t), c, t
@@ -619,6 +694,7 @@ end
 
 function ExRT.F.table_rewrite(t1,t2)
 	local toRemove = {}
+
 	for k,v in pairs(t1) do
 		if not t2[k] then
 			toRemove[k] = true
@@ -628,9 +704,11 @@ function ExRT.F.table_rewrite(t1,t2)
 			t1[k] = t2[k]
 		end
 	end
+
 	for k,v in pairs(toRemove) do
 		t1[k] = nil
 	end
+
 	for k,v in pairs(t2) do
 		if not t1[k] then
 			t1[k] = v
@@ -640,14 +718,18 @@ end
 
 function ExRT.F.table_random(t)
 	local keys_num = 0
+
 	for k,v in pairs(t) do
 		keys_num = keys_num + 1
 	end
+
 	if keys_num == 0 then return end
 	local key_need = math.random(1,keys_num)
 	keys_num = 0
+
 	for k,v in pairs(t) do
 		keys_num = keys_num + 1
+
 		if keys_num == key_need then
 			return v
 		end
@@ -655,29 +737,37 @@ function ExRT.F.table_random(t)
 end
 
 local sort_f = function(a,b) return a[1]<b[1] end
+
 function ExRT.F.table_to_string(t)
 	if type(t)~="table" then return end
 	local keys = {}
 	local res = {}
+
 	for q,w in pairs(t) do
 		if type(q)~="function" and type(q)~="table" and not (w=="") then
 			keys[#keys+1]={tostring(q),w}
 		end
 	end
+
 	sort(keys,sort_f)
+
 	for i=1,#keys do
 		local v = keys[i][2]
 		res[#res+1] = keys[i][1] .. "=" .. (type(v)=="table" and ExRT.F.table_to_string(v) or type(v)=="function" and "<f>" or tostring(v))
 	end
+
 	local str = "{"..table.concat(res,",").."}"
+
 	return str
 end
 
 function ExRT.F.table_keys_to_string(t,sep)
 	local str = ""
+
 	for k in pairs(t) do
 		str = str .. (str ~= "" and (sep or " ") or "") .. k
 	end
+
 	return str
 end
 
@@ -688,15 +778,19 @@ end
 function ExRT.F.UnitInGuild(unit)
 	local sunit = ExRT.F.delUnitNameServer(unit)
 	local gplayers = GetNumGuildMembers() or 0
+
 	for i=1,gplayers do
 		local name = GetGuildRosterInfo(i)
+
 		if name and ExRT.F.delUnitNameServer(name) == sunit then
 			return true
 		end
 	end
+
 	if UnitIsInMyGuild(unit) or UnitIsInMyGuild(sunit) then
 		return true
 	end
+
 	return false
 end
 
@@ -706,24 +800,30 @@ function ExRT.F.chatType(toSay)
 	local isInRaid = IsInRaid()
 	local playerName = nil
 	local chat_type = (isInInstance and "INSTANCE_CHAT") or (isInRaid and "RAID") or (isInParty and "PARTY")
+
 	if not chat_type and not toSay then
 		chat_type = "WHISPER"
 		playerName = UnitName("player")
 	elseif not chat_type then
 		chat_type = "SAY"
 	end
+
 	return chat_type, playerName
 end
 
 function ExRT.F.IsBonusOnItem(link,bonus)
+
 	if link then
 		local _,itemID,enchant,gem1,gem2,gem3,gem4,suffixID,uniqueID,level,specializationID,upgradeType,instanceDifficultyID,numBonusIDs,restLink = strsplit(":",link,15)
+
 		if restLink then
 			local bonuses = {strsplit(":",strsplit("|h",restLink),nil)}
 			numBonusIDs = tonumber(numBonusIDs) or 0
 			local isTable = type(bonus) == "table"
+
 			for i = 1, numBonusIDs do
 				local bonusID = tonumber(bonuses[i]) or -999
+
 				if (isTable and bonus[bonusID]) or (not isTable and bonusID == bonus) then
 					return true
 				end
@@ -733,26 +833,34 @@ function ExRT.F.IsBonusOnItem(link,bonus)
 end
 
 function ExRT.F.GetItemBonuses(link)
+
 	if link then
 		local _,itemID,enchant,gem1,gem2,gem3,gem4,suffixID,uniqueID,level,specializationID,upgradeType,instanceDifficultyID,numBonusIDs,restLink = strsplit(":",link:match("|H.-|h") or link,15)
 		numBonusIDs = tonumber(numBonusIDs or "?") or 0
 		local bonusStr = ""
+
 		for i=1,numBonusIDs do
 			local bonus = select(i,strsplit(":",restLink))
+
 			if bonus then
 				bonusStr = bonusStr .. bonus .. ":"
 			end
 		end
+
 		bonusStr = strtrim(bonusStr,":")
+
 		return bonusStr,numBonusIDs
 	end
+
 	return "",0
 end
 
 function ExRT.F.IsPlayerRLorOfficer(unitName)
 	local shortName = ExRT.F.delUnitNameServer(unitName)
+
 	for i=1,GetNumGroupMembers() do
 		local name,rank = GetRaidRosterInfo(i)
+
 		if UnitIsUnit(unitName,"raid"..i) or UnitIsUnit(shortName,"raid"..i) then
 			if rank > 0 then
 				return rank
@@ -761,12 +869,12 @@ function ExRT.F.IsPlayerRLorOfficer(unitName)
 			end
 		end
 	end
-
 end
 
 if ExRT.isMN then
 	function ExRT.F.IsPlayerRLorOfficer(unitName)
 		unitName = Ambiguate(unitName,"none") or unitName
+
 		if UnitIsGroupLeader(unitName) then
 			return 2
 		elseif UnitIsGroupAssistant(unitName) then
@@ -778,59 +886,75 @@ if ExRT.isMN then
 end
 
 function ExRT.F.GetPlayerParty(unitName)
+
 	for i=1,GetNumGroupMembers() do
 		local name,_,subgroup = GetRaidRosterInfo(i)
+
 		if (not C_Secrets or not C_Secrets.ShouldUnitComparisonBeSecret(name,unitName)) and name and UnitIsUnit(name,unitName) then
 			return subgroup
 		end
 	end
+
 	return 0
 end
 
 function ExRT.F.GetOwnPartyNum()
+
 	for i=1,GetNumGroupMembers() do
 		local name,_,subgroup = GetRaidRosterInfo(i)
+
 		if (not C_Secrets or not C_Secrets.ShouldUnitComparisonBeSecret(name,'player')) and name and UnitIsUnit(name,'player') then
 			return subgroup
 		end
 	end
+
 	return 1
 end
+
 if ExRT.isMN then
 	function ExRT.F.GetOwnPartyNum()
 		local shortName = UnitName'player'
+
 		for i=1,GetNumGroupMembers() do
 			local name,_,subgroup = GetRaidRosterInfo(i)
+
 			if (not canaccessvalue or canaccessvalue(name)) and name and shortName == ExRT.F.delUnitNameServer(name) then
 				return subgroup
 			end
 		end
+
 		return 1
 	end
 end
 
 function ExRT.F.CreateAddonMsg(...)
 	local result = ""
+
 	for i=1,select('#',...) do
 		local a = select(i,...)
 		result = result..(result ~= "" and "\t" or "")..tostring(a)
 	end
+
 	return result
 end
 
 function ExRT.F.GetPlayerRole(checkNotInGroup)
 	local role = UnitGroupRolesAssigned('player')
+
 	if (not role or role == "NONE") and checkNotInGroup and GetSpecializationInfo then
 		role = select(5,GetSpecializationInfo(GetSpecialization() or 0))
 	end
+
 	if role == "HEALER" then
 		local _,class = UnitClass('player')
+
 		return role, (class == "PALADIN" or class == "MONK") and "MHEALER" or "RHEALER"
 	elseif role ~= "DAMAGER" then
 		return role
 	else
 		local _,class = UnitClass('player')
 		local isMelee = (class == "WARRIOR" or class == "PALADIN" or class == "ROGUE" or class == "DEATHKNIGHT" or class == "MONK" or class == "DEMONHUNTER")
+
 		if class == "DRUID" then
 			isMelee = GetSpecialization() ~= 1
 		elseif class == "SHAMAN" then
@@ -838,6 +962,7 @@ function ExRT.F.GetPlayerRole(checkNotInGroup)
 		elseif class == "HUNTER" then
 			isMelee = GetSpecialization() == 3
 		end
+
 		if isMelee then
 			return role, "MDD"
 		else
@@ -848,14 +973,17 @@ end
 
 function ExRT.F.GetUnitRole(unit)
 	local role = UnitGroupRolesAssigned(unit)
+
 	if role == "HEALER" then
 		local _,class = UnitClass(unit)
+
 		return role, (class == "PALADIN" or class == "MONK") and "MHEALER" or "RHEALER"
 	elseif role ~= "DAMAGER" then
 		return role
 	else
 		local _,class = UnitClass(unit)
 		local isMelee = (class == "WARRIOR" or class == "PALADIN" or class == "ROGUE" or class == "DEATHKNIGHT" or class == "MONK" or class == "DEMONHUNTER")
+
 		if class == "DRUID" then
 			isMelee = not (UnitPowerType(unit) == 8)
 		elseif class == "SHAMAN" then
@@ -863,6 +991,7 @@ function ExRT.F.GetUnitRole(unit)
 		elseif class == "HUNTER" then
 			isMelee = (ExRT.A.Inspect and UnitName(unit) and ExRT.A.Inspect.db.inspectDB[UnitName(unit)] and ExRT.A.Inspect.db.inspectDB[UnitName(unit)].spec) == 255
 		end
+
 		if isMelee then
 			return role, "MDD"
 		else
@@ -870,17 +999,21 @@ function ExRT.F.GetUnitRole(unit)
 		end
 	end
 end
+
 if ExRT.isClassic and not ExRT.isWoD then
 	function ExRT.F.GetPlayerRole()
 		local role = UnitGroupRolesAssigned('player')
+
 		if role == "HEALER" then
 			local _,class = UnitClass('player')
+
 			return role, (class == "PALADIN" or class == "MONK") and "MHEALER" or "RHEALER"
 		elseif role ~= "DAMAGER" then
 			return role
 		else
 			local _,class = UnitClass('player')
 			local isMelee = (class == "WARRIOR" or class == "PALADIN" or class == "ROGUE" or class == "DEATHKNIGHT" or class == "MONK" or class == "DEMONHUNTER")
+
 			if class == "DRUID" then
 				isMelee = GetSpecialization() ~= 1
 			elseif class == "SHAMAN" then
@@ -888,6 +1021,7 @@ if ExRT.isClassic and not ExRT.isWoD then
 			elseif class == "HUNTER" then
 				isMelee = false
 			end
+
 			if isMelee then
 				return role, "MDD"
 			else
@@ -898,14 +1032,17 @@ if ExRT.isClassic and not ExRT.isWoD then
 
 	function ExRT.F.GetUnitRole(unit)
 		local role = UnitGroupRolesAssigned(unit)
+
 		if role == "HEALER" then
 			local _,class = UnitClass(unit)
+
 			return role, (class == "PALADIN" or class == "MONK") and "MHEALER" or "RHEALER"
 		elseif role ~= "DAMAGER" then
 			return role
 		else
 			local _,class = UnitClass(unit)
 			local isMelee = (class == "WARRIOR" or class == "PALADIN" or class == "ROGUE" or class == "DEATHKNIGHT" or class == "MONK" or class == "DEMONHUNTER")
+
 			if class == "DRUID" then
 				isMelee = not (UnitPowerType(unit) == 8)
 			elseif class == "SHAMAN" then
@@ -913,6 +1050,7 @@ if ExRT.isClassic and not ExRT.isWoD then
 			elseif class == "HUNTER" then
 				isMelee = false
 			end
+
 			if isMelee then
 				return role, "MDD"
 			else
@@ -926,19 +1064,24 @@ function ExRT.F.TextureToText(textureName,widthInText,heightInText,textureWidth,
 	return "|T"..textureName..":"..(widthInText or 0)..":"..(heightInText or 0)..":0:0:"..textureWidth..":"..textureHeight..":"..
 		format("%d",leftTexCoord*textureWidth)..":"..format("%d",rightTexCoord*textureWidth)..":"..format("%d",topTexCoord*textureHeight)..":"..format("%d",bottomTexCoord*textureHeight).."|t"
 end
+
 function ExRT.F.GetRaidTargetText(icon,size)
 	size = size or 0
+
 	return ExRT.F.TextureToText([[Interface\TargetingFrame\UI-RaidTargetingIcons]],size,size,256,256,((icon-1)%4)/4,((icon-1)%4+1)/4,floor((icon-1)/4)/4,(floor((icon-1)/4)+1)/4)
 end
 
 function ExRT.F.IterateMediaData(mediaType)
 	local list
+
 	if LibStub then
 		local loaded,media = pcall(LibStub,"LibSharedMedia-3.0")
+
 		if loaded and media then
 			list = media:HashTable(mediaType)
 		end
 	end
+
 	return next, list or {}
 end
 
@@ -950,19 +1093,22 @@ function ExRT.F.IterateRoster(maxGroup,index)
 		if index > GetNumGroupMembers() then
 			return
 		end
+
 		local name, rank, subgroup, level, class, fileName, zone, online, isDead, role, isML, combatRole = GetRaidRosterInfo(index)
+
 		if subgroup > maxGroup then
 			return ExRT.F.IterateRoster(maxGroup,index)
 		end
+
 		local guid = UnitGUID("raid"..index)
 		name = name or ""
+
 		return index, name, subgroup, fileName, guid, rank, level, online, isDead, combatRole, "raid"..index
 	else
 		local name, rank, subgroup, level, class, fileName, online, isDead, combatRole, _
-
 		local unit = index == 1 and "player" or "party"..(index-1)
-
 		local guid = UnitGUID(unit)
+
 		if not guid then
 			return
 		end
@@ -995,29 +1141,32 @@ end
 
 function ExRT.F.vpairs(t)
 	local prev
+
 	local function it()
 		local k,v = next(t,prev)
 		prev = k
+
 		return v
 	end
+
 	return it
 end
 
 function ExRT.F:SafeCall(func, ...)
 	local res, arg1, arg2, arg3, arg4, arg5, arg6, arg7 = xpcall(func, geterrorhandler(), ...)
+
 	if res then
 		return arg1, arg2, arg3, arg4, arg5, arg6, arg7
 	end
 end
-
 do
-
 	local function utf8charbytes(s, i)
 		i = i or 1
 
 		if type(s) ~= "string" then
 			error("bad argument #1 to 'utf8charbytes' (string expected, got ".. type(s).. ")")
 		end
+
 		if type(i) ~= "number" then
 			error("bad argument #2 to 'utf8charbytes' (number expected, got ".. type(i).. ")")
 		end
@@ -1026,7 +1175,6 @@ do
 
 		if c > 0 and c <= 127 then
 			return 1
-
 		elseif c >= 194 and c <= 223 then
 			local c2 = strbyte(s, i + 1)
 
@@ -1039,7 +1187,6 @@ do
 			end
 
 			return 2
-
 		elseif c >= 224 and c <= 239 then
 			local c2 = strbyte(s, i + 1)
 			local c3 = strbyte(s, i + 2)
@@ -1061,7 +1208,6 @@ do
 			end
 
 			return 3
-
 		elseif c >= 240 and c <= 244 then
 			local c2 = strbyte(s, i + 1)
 			local c3 = strbyte(s, i + 2)
@@ -1088,7 +1234,6 @@ do
 			end
 
 			return 4
-
 		else
 			error("Invalid UTF-8 character")
 		end
@@ -1109,11 +1254,9 @@ do
 
 	function ExRT.F.utf8sub(s, i, j)
 		j = j or -1
-
 		local pos = 1
 		local bytes = strlen(s)
 		local len = 0
-
 		local l = (i >= 0 and j >= 0) or ExRT.F.utf8len(s)
 		local startChar = (i >= 0) and i or l + i + 1
 		local endChar   = (j >= 0) and j or l + j + 1
@@ -1151,8 +1294,10 @@ function ExRT.F.GetFirstTableInText(str)
 	local inStr
 	local inWideStr
 	local wideStrEqCount = 0
+
 	while i <= strlen do
 		local b = str:byte(i)
+
 		if not start and not inStr and b == 123 then
 			start = i
 		elseif start and not inStr and b == 123 then
@@ -1172,8 +1317,10 @@ function ExRT.F.GetFirstTableInText(str)
 		elseif not inStr and b == 91 then
 			local k = i + 1
 			local eqc = 0
+
 			while k <= strlen do
 				local c1 = str:byte(k)
+
 				if c1 == 61 then
 					eqc = eqc + 1
 				elseif c1 == b then
@@ -1184,13 +1331,16 @@ function ExRT.F.GetFirstTableInText(str)
 				else
 					break
 				end
+
 				k = k + 1
 			end
 		elseif inStr and inWideStr and b == 93 then
 			local k = i + 1
 			local eqc = 0
+
 			while k <= strlen do
 				local c1 = str:byte(k)
+
 				if c1 == 61 then
 					eqc = eqc + 1
 				elseif c1 == b then
@@ -1199,22 +1349,25 @@ function ExRT.F.GetFirstTableInText(str)
 						inStr = false
 						inWideStr = false
 					end
+
 					break
 				else
 					break
 				end
+
 				k = k + 1
 			end
 		end
+
 		i = i + 1
 	end
 end
-
 do
 	local chatWindow = nil
 	local activeChat = "RAID"
 	local activeName = ""
 	local UpdateLines = nil
+
 	local function CreateChatWindow()
 		chatWindow = ELib:Template("ExRTDialogModernTemplate",UIParent)
 		_G["MRTToChatWindow"] = chatWindow
@@ -1229,16 +1382,14 @@ do
 		chatWindow:SetScript("OnDragStart", function(self)
 			self:StartMoving()
 		end)
+
 		chatWindow:SetScript("OnDragStop", function(self)
 			self:StopMovingOrSizing()
 		end)
 
 		chatWindow.border = ExRT.lib:Shadow(chatWindow,20)
-
 		chatWindow.title:SetText(ExRT.L.ChatwindowName)
-
 		chatWindow.box = ExRT.lib:MultiEdit(chatWindow):Size(230,265):Point(10,-23):Font('x',11)
-
 		local chats = {
 			{"ME",ExRT.L.ChatwindowChatSelf},
 			{"SAY",ExRT.L.ChatwindowChatSay},
@@ -1250,9 +1401,9 @@ do
 			{"GUILD",ExRT.L.ChatwindowChatGuild},
 			{"OFFICER",ExRT.L.ChatwindowChatOfficer},
 		}
-
 		chatWindow.dropDown = ExRT.lib:DropDown(chatWindow,130,#chats):Size(130):Point(255,-60):SetText(ExRT.L.ChatwindowChatRaid)
 		chatWindow.dropDownText = ExRT.lib:Text(chatWindow,ExRT.L.ChatwindowChannel,10):Size(350,14):Point("BOTTOMLEFT",chatWindow.dropDown,"TOPLEFT",5,2):Color():Shadow()
+
 		for i=1,#chats do
 			local chatData = chats[i]
 			chatWindow.dropDown.List[i] = {
@@ -1272,82 +1423,104 @@ do
 		chatWindow.target = ExRT.lib:Edit(chatWindow):Size(130,20):Point(255,-115):OnChange(function (self)
 			activeName = self:GetText()
 		end)
-		chatWindow.targetText = ExRT.lib:Text(chatWindow,ExRT.L.ChatwindowNameEB,10):Size(350,14):Point("BOTTOMLEFT",chatWindow.target,"TOPLEFT",5,2):Bottom():Color():Shadow()
 
+		chatWindow.targetText = ExRT.lib:Text(chatWindow,ExRT.L.ChatwindowNameEB,10):Size(350,14):Point("BOTTOMLEFT",chatWindow.target,"TOPLEFT",5,2):Bottom():Color():Shadow()
 		chatWindow.button = ExRT.lib:Button(chatWindow,ExRT.L.ChatwindowSend):Size(130,22):Point(255,-150):OnClick(function (self)
 			local lines = {strsplit("\n", chatWindow.box.EditBox:GetText())}
 			local channel = activeChat
 			local whisper = activeName
+
 			if channel == "TARGET" then
 				channel = "WHISPER"
 				whisper = ExRT.F.UnitCombatlogname("target")
+
 				if not whisper then
 					return
 				end
 			end
+
 			if channel == "ME" then
 				for i=1,#lines do
 					if lines[i] ~= "" then
 						print(lines[i])
 					end
 				end
+
 				chatWindow:Hide()
+
 				return
 			end
+
 			if whisper == "" then
 				whisper = nil
 			end
+
 			for i=1,#lines do
 				if lines[i] ~= "" then
 					SendChatMessage(lines[i],channel,nil,whisper)
 				end
 			end
+
 			chatWindow:Hide()
 		end)
 
 		chatWindow.helpText = ExRT.lib:Text(chatWindow,ExRT.L.ChatwindowHelp,10):Size(130,100):Point("TOP",chatWindow.button,"BOTTOM",0,-10):Top():Color():Shadow()
-
 		chatWindow.chk1 = ExRT.lib:Check(chatWindow,"Option 1"):Point(255,-260):OnClick(function()
 			UpdateLines()
 		end)
 	end
+
 	function UpdateLines()
 		local lines = chatWindow.lines
+
 		if not lines or type(lines)~="table" then
 			return
 		end
+
 		local editData = ""
 		local linesCount = #lines
 		local clearTags = chatWindow.clearTags
 		local option1 = chatWindow.option1enabled and chatWindow.chk1:GetChecked() and "%1" or ""
+
 		for i=1,linesCount do
 			local thisLine = lines[i]
+
 			if thisLine ~= "" then
 				thisLine = thisLine:gsub("@1@(.-)@1#",option1)
+
 				if clearTags then
 					thisLine = ExRT.F.clearTextTag(thisLine)
 				end
+
 				if strlen(thisLine) > 254 then
 					thisLine = strjoin("\n",ExRT.F.splitLongLine(thisLine,254))
 				end
+
 				editData = editData .. thisLine
+
 				if i ~= linesCount then
 					editData = editData .. "\n"
 				end
 			end
 		end
+
 		chatWindow.box.EditBox:SetText(editData)
 	end
+
 	function ExRT.F:ToChatWindow(lines,clearTags,option1Name)
+
 		if not lines or type(lines)~="table" then
 			return
 		end
+
 		if not chatWindow then
 			CreateChatWindow()
 		end
+
 		chatWindow.lines = lines
 		chatWindow.clearTags = clearTags
 		chatWindow.option1enabled = option1Name
+
 		if option1Name then
 			chatWindow.chk1.text:SetText(option1Name)
 			chatWindow.chk1:SetChecked(false)
@@ -1355,21 +1528,20 @@ do
 		else
 			chatWindow.chk1:Hide()
 		end
+
 		UpdateLines()
 		chatWindow:Show()
 	end
 end
-
 do
 	local alertWindow = nil
 	local alertFunc = nil
 	local alertArg1 = nil
+
 	local function CreateWindow()
 		alertWindow = ExRT.lib:Popup():Size(500,65)
 		alertWindow:SetFrameStrata("FULLSCREEN_DIALOG")
-
 		alertWindow.EditBox = ExRT.lib:Edit(alertWindow):Size(480,16):Point("TOP",0,-20)
-
 		alertWindow.OK = ExRT.lib:Button(alertWindow,ACCEPT):Size(130,20):Point("TOP",0,-40):OnClick(function (self)
 			alertWindow:Hide()
 			local input = alertWindow.EditBox:GetText()
@@ -1380,10 +1552,13 @@ do
 			self:GetParent().OK:Click("LeftButton")
 		end)
 	end
+
 	function ExRT.F.ShowInput(text,func,arg1,onlyNum,defText,funcOnEdit)
+
 		if not alertWindow then
 			CreateWindow()
 		end
+
 		alertWindow.OK:Enable()
 		alertWindow.title:SetText(text)
 		alertWindow.EditBox:SetScript("OnTextChanged",funcOnEdit)
@@ -1392,18 +1567,23 @@ do
 		alertWindow:SetPoint("CENTER",UIParent,0,0)
 		alertFunc = func
 		alertArg1 = arg1
+
 		if onlyNum then
 			alertWindow.EditBox:SetNumeric(true)
 		else
 			alertWindow.EditBox:SetNumeric(false)
 		end
+
 		alertWindow:Show()
 		alertWindow.EditBox:SetFocus()
 	end
+
 	function ExRT.F.ShowText(text)
+
 		if not alertWindow then
 			CreateWindow()
 		end
+
 		alertWindow.title:SetText("")
 		alertWindow:ClearAllPoints()
 		alertWindow:SetPoint("CENTER",UIParent,0,0)
@@ -1414,66 +1594,72 @@ do
 		alertFunc = ExRT.NULLfunc
 	end
 end
-
 do
 	local alertWindow = nil
 	local alertFunc = nil
 	local alertArg1 = nil
 	local ce = 0
+
 	local function CreateEdit()
 		ce = ce + 1
 		local e = alertWindow.EditBox[ce]
+
 		if not e then
 			e = ELib:Edit(alertWindow):Size(400,16):Point("TOPLEFT",90,-20-(ce-1)*20)
 			alertWindow.EditBox[ce] = e
-
 			e:SetScript("OnEnterPressed",function (self)
 				self:GetParent().OK:Click("LeftButton")
 			end)
 		end
+
 		e:Show()
 
 		return alertWindow.EditBox[ce]
 	end
+
 	local function CreateWindow()
 		alertWindow = ExRT.lib:Popup():Size(500,65)
 		alertWindow:SetFrameStrata("FULLSCREEN_DIALOG")
-
 		alertWindow.EditBox = {}
-
 		alertWindow.OK = ExRT.lib:Button(alertWindow,ACCEPT):Size(130,20):Point("BOTTOM",0,3):OnClick(function (self)
 			alertWindow:Hide()
 			local r = {}
+
 			for i=1,#alertWindow.EditBox do
 				local e = alertWindow.EditBox[i]
 				local input = e:GetText()
 				r[i] = input
 			end
+
 			alertFunc(r)
 		end)
 	end
+
 	function ExRT.F.ShowInput2(text,func,...)
+
 		if not alertWindow then
 			CreateWindow()
 		end
+
 		ce = 0
 		alertWindow.title:SetText(text)
+
 		for i=1,select("#",...) do
 			local opt = select(i,...)
-
 			local e = CreateEdit()
 			e:LeftText(type(opt) == "table" and opt.text or opt)
 			e:SetScript("OnTextChanged",type(opt) == "table" and opt.funcOnEdit or nil)
 			e:Tooltip(type(opt) == "table" and opt.tip or nil)
 			e:SetText(type(opt) == "table" and opt.defText or "")
+
 			if type(opt) == "table" and opt.onlyNum then
 				e:SetNumeric(true)
 			else
 				e:SetNumeric(false)
 			end
 		end
-		alertFunc = func
 
+		alertFunc = func
 		alertWindow:ClearAllPoints()
 		alertWindow:SetPoint("CENTER",UIParent,0,0)
 		alertWindow:SetHeight(45+20*ce)
@@ -1481,19 +1667,23 @@ do
 		alertWindow.EditBox[1]:SetFocus()
 	end
 end
-
 do
 	local chatLinkFormat = "|HMRT:%s:0|h|cffffff00[MRT: %s]|r|h"
 	local funcTable = {}
+
 	local function createChatHook()
 		local SetHyperlink = ItemRefTooltip.SetHyperlink
+
 		function ItemRefTooltip:SetHyperlink(link, ...)
 			local funcName = link:match("^MRT:([^:]+):")
+
 			if funcName then
 				local func = funcTable[funcName]
+
 				if not func then
 					return
 				end
+
 				func()
 			else
 				SetHyperlink(self, link, ...)
@@ -1503,16 +1693,21 @@ do
 
 	function ExRT.F.CreateChatLink(funcName,func,stringName)
 		if createChatHook then createChatHook() createChatHook = nil end
+
 		if not funcName or not stringName or type(func) ~= "function" then
 			return ""
 		end
+
 		funcTable[funcName] = func
+
 		return chatLinkFormat:format(funcName,stringName)
 	end
 end
 do
 	local exportWindow
+
 	function ExRT.F:Export(stringData,hideTextInfo,windowName,onChangeFunc)
+
 		if not exportWindow then
 			exportWindow = ELib:Popup(ExRT.L.Export):Size(650,615)
 			exportWindow.Edit = ELib:MultiEdit(exportWindow):Point("TOP",0,-20):Size(640,575)
@@ -1520,29 +1715,35 @@ do
 			exportWindow:SetScript("OnHide",function(self)
 				self.Edit:SetText("")
 			end)
+
 			exportWindow.Next = ExRT.lib:Button(exportWindow,">>>"):Size(100,16):Point("BOTTOMRIGHT",0,0):OnClick(function (self)
 				self.now = self.now + 1
 				self:SetText(">>> "..self.now.."/"..#exportWindow.hugeText)
 				exportWindow.Edit:SetText(exportWindow.hugeText[self.now])
 				exportWindow.Edit.EditBox:HighlightText()
 				exportWindow.Edit.EditBox:SetFocus()
+
 				if self.now == #exportWindow.hugeText then
 					self:Hide()
 				end
 			end)
 		end
+
 		exportWindow.title:SetText(windowName or ExRT.L.Export)
 		exportWindow.Edit.OnTextChanged = onChangeFunc
 		exportWindow:NewPoint("CENTER",UIParent,0,0)
 		exportWindow.TextInfo:SetShown(not hideTextInfo)
 		exportWindow:Show()
+
 		if #stringData > 200000 then
 			exportWindow.hugeText = {}
+
 			while stringData and stringData ~= "" do
 				local newText = stringData:sub(1,200000)..strsplit("\n",stringData:sub(200001))
 				exportWindow.hugeText[#exportWindow.hugeText+1] = newText
 				stringData = select(2,strsplit("\n",stringData:sub(200001),2))
 			end
+
 			exportWindow.Next.now = 0
 			exportWindow.Next:Show()
 			exportWindow.Next:Click()
@@ -1554,25 +1755,29 @@ do
 			exportWindow.Edit.EditBox:SetFocus()
 		end
 	end
-
 end
-
 do
 	local exportWindow
 	local pendingToShow
+
 	function ExRT.F:Export2(stringData)
+
 		if not exportWindow then
 			exportWindow = ExRT.lib:Popup("Export"):Size(650,50)
 			exportWindow.Edit = ExRT.lib:Edit(exportWindow):Point("TOP",0,-20):Size(640,25)
 			exportWindow:SetScript("OnHide",function(self)
 				self.Edit:SetText("")
 				self.onEnterFunc = nil
+
 				if pendingToShow then
 					stringData = select(2,next(pendingToShow))
+
 					if not stringData then
 						pendingToShow = nil
+
 						return
 					end
+
 					tremove(pendingToShow, 1)
 					C_Timer.After(0,function()
 						exportWindow.Edit:SetText(stringData)
@@ -1580,26 +1785,34 @@ do
 					end)
 				end
 			end)
+
 			exportWindow.Edit:SetScript("OnEditFocusGained", function(self)
 				self:HighlightText()
 			end)
+
 			exportWindow.Edit:SetScript("OnMouseUp", function(self, button)
 				self:HighlightText()
+
 				if button == "RightButton" then
 					self:GetParent():Hide()
 				end
 			end)
+
 			exportWindow.Edit:SetScript("OnKeyUp", function(self, c)
+
 				if (c == "c" or c == "C") and IsControlKeyDown() then
 					self:GetParent():Hide()
 				end
 			end)
+
 			exportWindow.Edit:SetScript("OnEnterPressed",function(self)
+
 				if self:GetParent().onEnterFunc then
 					self:GetParent().onEnterFunc(self:GetText())
 					self:GetParent():Hide()
 				end
 			end)
+
 			function exportWindow:OnShow()
 				self.Edit:SetFocus()
 			end
@@ -1607,9 +1820,10 @@ do
 			if not pendingToShow then
 				pendingToShow = {}
 			end
-			pendingToShow[#pendingToShow+1] = stringData
-			return
 
+			pendingToShow[#pendingToShow+1] = stringData
+
+			return
 		end
 
 		if type(stringData) == "function" then
@@ -1632,30 +1846,29 @@ do
 end
 do
 	local profilingWindow
+
 	function ExRT.F:ProfilingWindow()
+
 		if not profilingWindow then
 			profilingWindow = ExRT.lib:Popup("Profiling"):Size(700,300)
 			local self = profilingWindow
-
 			profilingWindow.decorationLine = ELib:DecorationLine(self,true,"BACKGROUND",-5):Point("TOPLEFT",self,0,-15):Point("BOTTOMRIGHT",self,"TOPRIGHT",0,-35)
-
 			profilingWindow.list = ELib:ScrollTableList(self,300,80,80,80,80,0):Size(700,300-35-25):Point("TOP",0,-35):FontSize(11):HideBorders()
-
 			profilingWindow.headertext1 = ELib:Text(self,"  Event"):Point("LEFT",self.list,2,0):Point("TOP",self.decorationLine,0,0):Size(300,20):Left():Middle():Color():Shadow()
 			profilingWindow.headertext2 = ELib:Text(self,"Total, ms"):Point("LEFT",self.headertext1,"RIGHT",0,0):Point("TOP",self.decorationLine,0,0):Size(80,20):Left():Middle():Color():Shadow()
 			profilingWindow.headertext3 = ELib:Text(self,"Count"):Point("LEFT",self.headertext2,"RIGHT",0,0):Point("TOP",self.decorationLine,0,0):Size(80,20):Left():Middle():Color():Shadow()
 			profilingWindow.headertext4 = ELib:Text(self,"Peak"):Point("LEFT",self.headertext3,"RIGHT",0,0):Point("TOP",self.decorationLine,0,0):Size(80,20):Left():Middle():Color():Shadow()
 			profilingWindow.headertext5 = ELib:Text(self,"Per 1, ms"):Point("LEFT",self.headertext4,"RIGHT",0,0):Point("TOP",self.decorationLine,0,0):Size(80,20):Left():Middle():Color():Shadow()
 			profilingWindow.headertext6 = ELib:Text(self,"Per sec, ms"):Point("LEFT",self.headertext5,"RIGHT",0,0):Point("TOP",self.decorationLine,0,0):Size(80,20):Left():Middle():Color():Shadow()
-
 			local t = 0
 			profilingWindow:SetScript("OnUpdate",function(self,elapsed)
 				t = t + elapsed
+
 				if t < 0.5 then
 					return
 				end
-				t = t % 0.5
 
+				t = t % 0.5
 				profilingWindow.nextBoss:SetEnabled(not ExRT.F:IsProfilingBoss())
 
 				if not ExRT.Profiling.Start then
@@ -1664,15 +1877,15 @@ do
 
 				local r,total = {},{"Total",0,"","","",0}
 				local now = (ExRT.Profiling.End or debugprofilestop()) - ExRT.Profiling.Start
+
 				for event in pairs(ExRT.Profiling.T) do
 					local t = ExRT.Profiling.T[event]
 					local c = ExRT.Profiling.C[event]
 					local m = ExRT.Profiling.M[event]
-
 					r[#r+1] = {event,format("%.1f",t),c,format("%.1f",m),format("%.1f",t/c),format("%.1f",t/now*1000),sort=t}
-
 					total[2] = total[2] + t
 				end
+
 				sort(r,function(a,b) return a.sort>b.sort end)
 				total[6] = format("%.1f",total[2] / now*1000)
 				total[2] = format("%.1f",total[2])
@@ -1684,7 +1897,6 @@ do
 
 				profilingWindow.list.L = r
 				profilingWindow.list:Update()
-
 				profilingWindow.startBut:SetText(ExRT.Profiling.Enabled and "Stop profiling" or "Start profiling")
 			end)
 
@@ -1692,9 +1904,11 @@ do
 				ExRT.F:StartStopProfiling()
 				t = 0.5
 			end)
+
 			profilingWindow.exportBut = ELib:Button(profilingWindow,"Export to string"):Size(200,20):Point("LEFT",profilingWindow.startBut,"RIGHT",2,0):OnClick(function()
 				ExRT.F:GetProfiling()
 			end)
+
 			profilingWindow.nextBoss = ELib:Button(profilingWindow,"Next boss encounter"):Size(200,20):Point("LEFT",profilingWindow.exportBut,"RIGHT",2,0):OnClick(function()
 				ExRT.F:StartProfilingBoss()
 			end)
@@ -1704,17 +1918,20 @@ do
 		profilingWindow:Show()
 	end
 end
-
 do
 	local function StringToText(str)
+
 		if str:find("\n") then
 			local n = 0
+
 			if str:find("%]$") then
 				n = n + 1
 			end
+
 			while str:find("%["..string.rep("=",n).."%[") or str:find("%]"..string.rep("=",n).."%]") do
 				n = n + 1
 			end
+
 			return "["..string.rep("=",n).."["..str.."]"..string.rep("=",n).."]", true
 		else
 			return "\""..str:gsub("\\","\\\\"):gsub("\"","\\\"").."\""
@@ -1726,24 +1943,32 @@ do
 		local index = 1
 		local indexMax
 		local isIndexDone
+
 		local function it()
+
 			if not indexMax then
 				local v = t[index]
+
 				if v then
 					index = index + 1
+
 					return index-1, v, true
 				else
 					indexMax = index - 1
 				end
 			end
+
 			local k,v = next(t,prev)
 			prev = k
+
 			while k and type(k)=="number" and k >= 1 and k <= indexMax do
 				k,v = next(t,prev)
 				prev = k
 			end
+
 			return k, v, false
 		end
+
 		return it
 	end
 
@@ -1752,15 +1977,19 @@ do
 		b[t] = true
 		e = e or {"{"}
 		local ignoreIndex = false
+
 		for k,v,isIndex in IterateTable(t) do
 			local newline = ""
 			local ignore = true
+
 			if type(v) == "boolean" or type(v) == "number" or type(v) == "string" or type(v) == "table" then
 				ignore = false
 			end
+
 			if type(v) == "table" and b[v] then
 				ignore = true
 			end
+
 			if ignore then
 				ignoreIndex = true
 			elseif isIndex and not ignoreIndex then
@@ -1778,8 +2007,10 @@ do
 			else
 				ignore = true
 			end
+
 			if not ignore then
 				local tableToExplore
+
 				if type(v)=="number" then
 					newline = newline .. v .. ","
 				elseif type(v)=="string" then
@@ -1790,34 +2021,41 @@ do
 					newline = newline .."{"
 					tableToExplore = v
 				end
+
 				e[#e+1] = newline
+
 				if tableToExplore then
 					ExRT.F.TableToText(tableToExplore,e,b)
 					e[#e] = e[#e] .. ","
 				end
 			end
 		end
+
 		e[#e] = e[#e]:gsub(",$","")
 		e[#e+1] = "}"
+
 		return e
 	end
 
 	local string_byte = string.byte
+
 	function ExRT.F.TextToTable(str,map,offset)
+
 		if not map and string_byte(str, 1) == 123 then
 			str = str:sub(2,-2)
 		end
+
 		local strlen = str:len()
 		local i = 1
 		local prev = 1
 		map = map or {}
 		offset = offset or 0
-
 		local inTable, inString, inWideString
 		local startTable, wideStringEqCount = 1, 0
 
 		while i <= strlen do
 			local b1 = string_byte(str, i)
+
 			if not inString and not inTable and b1 == 123 then
 				inTable = 0
 				startTable = i
@@ -1849,8 +2087,10 @@ do
 				else
 					local k = i + 1
 					local eqc = 0
+
 					while k <= strlen do
 						local c1 = string_byte(str, k)
+
 						if c1 == 61 then
 							eqc = eqc + 1
 						elseif c1 == b1 then
@@ -1862,14 +2102,17 @@ do
 						else
 							break
 						end
+
 						k = k + 1
 					end
 				end
 			elseif inString and inWideString and b1 == 93 then
 				local k = i + 1
 				local eqc = 0
+
 				while k <= strlen do
 					local c1 = string_byte(str, k)
+
 					if c1 == 61 then
 						eqc = eqc + 1
 					elseif c1 == b1 then
@@ -1880,23 +2123,28 @@ do
 							inString = false
 							inWideString = false
 						end
+
 						break
 					else
 						break
 					end
+
 					k = k + 1
 				end
 			end
+
 			if not inString and not inTable and (b1 == 44 or i == strlen) then
 				map[-prev-offset] = i - (b1 == 44 and 1 or 0) + offset
 				prev = i + 1
 			end
+
 			i = i + 1
 		end
 
 		local res = {}
 		local numKey = 1
 		i = 1
+
 		while i <= strlen do
 			if map[-i-offset] then
 				local s, e = i, map[-i-offset] - offset
@@ -1904,6 +2152,7 @@ do
 				local key, value
 				local isError
 				prev = k
+
 				while k <= e do
 					if map[k+offset] then
 						if map[k+0.5+offset] == 1 then
@@ -1913,17 +2162,21 @@ do
 						elseif map[k+0.5+offset] == 3 then
 							value = str:sub(k,map[k+offset]-offset):gsub("^%[=*%[",""):gsub("%]=*%]$","")
 						end
+
 						k = map[k+offset] + 1 - offset
 					else
 						local b1 = string_byte(str, k)
+
 						if b1 == 61 then
 							if value then
 								key = value
 								value = nil
 							else
 								key = str:sub(prev, k-1):trim()
+
 								if key:find("^%[") and key:find("%]$") then
 									key = key:gsub("^%[",""):gsub("%]$","")
+
 									if tonumber(key) then
 										key = tonumber(key)
 									end
@@ -1936,14 +2189,17 @@ do
 								else
 									key = key:match("[A-Za-z_][A-Za-z_0-9]*")
 								end
+
 								if not key then
 									isError = true
 									break
 								end
 							end
+
 							prev = k + 1
 						elseif k == e and not value then
 							value = str:sub(prev, k):trim()
+
 							if value == "true" then
 								value = true
 							elseif value == "false" then
@@ -1952,32 +2208,39 @@ do
 								value = tonumber(value)
 							end
 						end
+
 						k = k + 1
 					end
 				end
+
 				if not isError then
 					if not key then
 						key = numKey
 						numKey = numKey + 1
 					end
+
 					res[key] = value
 				end
+
 				i = map[-i-offset] - offset
 			end
+
 			i = i + 1
 		end
+
 		return res
 	end
 
 	function ExRT.F.CreateImportExportWindows()
+
 		local function ImportOnUpdate(self, elapsed)
 			self.tmr = self.tmr + elapsed
+
 			if self.tmr >= 0.1 then
 				self.tmr = 0
 				self:SetScript("OnUpdate",nil)
 				local str = table.concat(self.buff):trim()
 				self.parent:Hide()
-
 				self.buff = {}
 				self.buffPos = 0
 
@@ -1992,39 +2255,47 @@ do
 		importWindow:SetScript("OnHide",function(self)
 			self.Edit:SetText("")
 		end)
+
 		importWindow:SetScript("OnShow",function(self)
 			self.Edit.EditBox.buffPos = 0
 			self.Edit.EditBox.tmr = 0
 			self.Edit.EditBox.buff = {}
 			self.Edit.EditBox:SetFocus()
 		end)
+
 		importWindow.Edit.EditBox:SetMaxBytes(1)
 		importWindow.Edit.EditBox:SetScript("OnChar", function(self, c)
 			self.buffPos = self.buffPos + 1
 			self.buff[self.buffPos] = c
 			self:SetScript("OnUpdate",ImportOnUpdate)
 		end)
-		importWindow.Edit.EditBox.parent = importWindow
 
+		importWindow.Edit.EditBox.parent = importWindow
 		local exportWindow = ELib:Popup(ExRT.L.Export):Size(650,50)
 		exportWindow.Edit = ELib:Edit(exportWindow):Point("TOP",0,-20):Size(640,25)
 		exportWindow:SetScript("OnHide",function(self)
 			self.Edit:SetText("")
 		end)
+
 		exportWindow.Edit:SetScript("OnEditFocusGained", function(self)
 			self:HighlightText()
 		end)
+
 		exportWindow.Edit:SetScript("OnMouseUp", function(self, button)
 			self:HighlightText()
+
 			if button == "RightButton" then
 				self:GetParent():Hide()
 			end
 		end)
+
 		exportWindow.Edit:SetScript("OnKeyUp", function(self, c)
+
 			if (c == "c" or c == "C") and IsControlKeyDown() then
 				self:GetParent():Hide()
 			end
 		end)
+
 		function exportWindow:OnShow()
 			self.Edit:SetFocus()
 		end
@@ -2075,7 +2346,6 @@ ExRT.GDB.ClassSpecializationIcons = {
 	[1473] = "Interface\\Icons\\classicon_evoker_augmentation",
 	[1480] = "Interface\\Icons\\classicon_demonhunter_void",
 }
-
 ExRT.GDB.ClassList = {
 	"WARRIOR",
 	"PALADIN",
@@ -2091,7 +2361,6 @@ ExRT.GDB.ClassList = {
 	"DEMONHUNTER",
 	"EVOKER",
 }
-
 ExRT.GDB.ClassSpecializationList = {
 	["WARRIOR"] = {71, 72, 73},
 	["PALADIN"] = {65, 66, 70},
@@ -2107,7 +2376,6 @@ ExRT.GDB.ClassSpecializationList = {
 	["DEMONHUNTER"] = {577, 581, 1480},
 	["EVOKER"] = {1467, 1468, 1473},
 }
-
 ExRT.GDB.ClassArmorType = {
 	WARRIOR="PLATE",
 	PALADIN="PLATE",
@@ -2123,7 +2391,6 @@ ExRT.GDB.ClassArmorType = {
 	DEMONHUNTER="LEATHER",
 	EVOKER="MAIL",
 }
-
 ExRT.GDB.ClassSpecializationRole = {
 	[62] = 'RANGE',
 	[63] = 'RANGE',
@@ -2166,7 +2433,6 @@ ExRT.GDB.ClassSpecializationRole = {
 	[1473] = 'RANGE',
 	[1480] = 'MELEE',
 }
-
 ExRT.GDB.ClassID = {
 	WARRIOR=1,
 	PALADIN=2,
@@ -2196,7 +2462,6 @@ if ExRT.isCata and not ExRT.isMoP then
 		WARLOCK = {871,867,865},
 		DRUID = {752,750,748},
 	}
-
 	ExRT.GDB.ClassSpecializationIcons = {
 		[181] = 132090,
 		[182] = 132292,
@@ -2229,7 +2494,6 @@ if ExRT.isCata and not ExRT.isMoP then
 		[867] = 136172,
 		[871] = 136145,
 	}
-
 	ExRT.GDB.ClassSpecializationRole = {
 		[181] = "MELEE",
 		[182] = "MELEE",
@@ -2266,6 +2530,7 @@ end
 
 if ExRT.isClassic then
 	local classLocalizateEngine = {}
+
 	if LocalizedClassList then
 		local classList = LocalizedClassList()
 		MergeTable(classLocalizateEngine, classList)
@@ -2324,9 +2589,9 @@ if ExRT.isClassic then
 		[1468] = {name="Preservation",class=13,role="HEALER",desc="Calls upon the Emerald Dream to rejuvenate life, and the Bronze sands of time to prevent harm. Preferred Weapon: Staff, Sword, Dagger, Mace",icon=4511812},
 		[1473] = {name="Augmentation",class=13,role="DAMAGER",desc="Imbues allies with the might of the Black dragons, and bends time & fate in their favor with Bronze magic. Preferred Weapon: Staff, Sword, Dagger, Mace",icon=5198700},
 	}
-
 	ExRT.Classic.GetSpecializationInfoByID = function(id)
 		local data = specializationData[id] or ExRT.NULL
+
 		return id, data.name, data.desc, data.icon, data.role, ExRT.GDB.ClassList[data.class]
 	end
 end
@@ -2347,7 +2612,6 @@ ExRT.GDB.JournalInstance = {
 {10,1268,1267,1210,1269,1271,1272,1270,1274,1298,1303,0,1273,1296,1278,1302},
 {11,1299,1300,1304,1311,1309,1315,1316,1313,0,1307,1308,1312,1314},
 }
-
 ExRT.GDB.MapIDToJournalInstance = {
 [3029]=1319,[2939]=1314,[2930]=1312,[2923]=1313,[2915]=1316,[2913]=1308,[2912]=1307,[2874]=1315,[2859]=1309,[2830]=1303,[2825]=1311,[2813]=1304,[2811]=1300,[2810]=1302,[2805]=1299,[2792]=1301,[2774]=1278,
 [2773]=1298,[2769]=1296,[2669]=1274,[2662]=1270,[2661]=1272,[2660]=1271,[2657]=1273,[2652]=1269,[2651]=1210,[2649]=1267,[2648]=1268,[2579]=1209,[2574]=1205,[2569]=1208,[2559]=1192,[2549]=1207,[2527]=1204,
@@ -2361,7 +2625,6 @@ ExRT.GDB.MapIDToJournalInstance = {
 [554]=258,[553]=257,[552]=254,[550]=749,[548]=748,[547]=260,[546]=262,[545]=261,[544]=747,[543]=248,[542]=256,[540]=259,[534]=750,[533]=754,[532]=745,[531]=744,[509]=743,[469]=742,[429]=1277,[429]=1277,
 [429]=1277,[409]=741,[389]=226,[349]=232,[329]=1292,[329]=1292,[269]=255,[249]=760,[230]=228,[229]=229,[209]=241,[129]=233,[109]=237,[90]=231,[70]=239,[48]=227,[47]=234,[43]=240,[36]=63,[34]=238,[33]=64,
 }
-
 ExRT.GDB.EncountersList = {
 	{350,652,653,654,655,656,657,658,659,660,661,662},
 	{129,519,520,2009,522,521,2010,2011,524,523,525,526,2012,527},
@@ -2447,11 +2710,9 @@ ExRT.GDB.EncountersList = {
 	{595,1749,1748,1750,1754},
 	{601,1698,1699,1700,1701},
 	{606,1715,1732,1736},
-
 	{616,1761,1758,1759,1760,1762},
 	{620,1746,1757,1751,1752,1756},
 	{624,1755,1770,1801},
-
 	{703,1805,1806,1807,1808,1809},
 	{708,1822,1823,1824},
 	{710,1815,1850,1816,1817,1818},
@@ -2462,15 +2723,10 @@ ExRT.GDB.EncountersList = {
 	{749,1825,1826,1827,1828,1829},
 	{751,1832,1833,1834,1835},
 	{761,1868,1869,1870},
-
 	{790,1879,1880,1888,1917,1950,1951,1952,1953,1949},
-
 	{809,1957,1954,1961,1960,1964,1965,1959,2017,2031},
-
 	{845,2055,2057,2039,2053},
-
 	{903,2065,2066,2067,2068},
-
 	{934,2084,2085,2086,2087},
 	{936,2093,2094,2095,2096},
 	{974,2101,2102,2103,2104},
@@ -2482,7 +2738,6 @@ ExRT.GDB.EncountersList = {
 	{1039,2130,2131,2132,2133},
 	{1004,2139,2142,2140,2143},
 	{1490,2290,2292,2312,2291,2257,2258,2259,2260},
-
 	{1666,2387,2388,2389,2390},
 	{1674,2382,2384,2385,2386},
 	{1669,2397,2392,2393},
@@ -2491,7 +2746,6 @@ ExRT.GDB.EncountersList = {
 	{1683,2391,2365,2366,2364,2404},
 	{1679,2395,2394,2400,2396},
 	{1675,2360,2361,2362,2363},
-
 	{2096,2570,2568,2567,2569},
 	{2071,2555,2556,2557,2558,2559},
 	{2093,2637,2636,2581,2580},
@@ -2501,7 +2755,6 @@ ExRT.GDB.EncountersList = {
 	{2073,2582,2585,2583,2584},
 	{2082,2615,2616,2617,2618},
 	{2190,2666,2667,2668,2669,2670,2671,2672,2672,2673},
-
 	{2316,2816,2861,2836},
 	{2308,2847,2835,2848},
 	{2303,2829,2826,2787,2788},
@@ -2513,7 +2766,6 @@ ExRT.GDB.EncountersList = {
 	{2387,3020,3019,3053,3054},
 	{2449,3107,3108,3109},
 	{1989,2425,2441,2424,2440,2437,2426,2419,2442},
-
 	{2494,3056,3057,3058,3059},
 	{2511,3071,3072,3073,3074},
 	{2433,3101,3102,3103,3105},
@@ -2523,7 +2775,6 @@ ExRT.GDB.EncountersList = {
 	{2556,3328,3332,3333},
 	{2572,3285,3286,3287},
 	{2588,3456,3457,3458},
-
 	{232,663,664,665,666,667,668,669,670,671,672},
 	{287,610,611,612,613,614,615,616,617},
 	{319,709,710,711,712,713,714,715,716,717},
@@ -2552,7 +2803,6 @@ ExRT.GDB.EncountersList = {
 	{456,1409,1505,1506,1431},
 	{508,1577,1575,1570,1565,1578,1573,1572,1574,1576,1559,1560,1579,1580},
 	{556,1602,1598,1624,1604,1622,1600,1606,1603,1595,1594,1599,1601,1593,1623},
-
         {610,1721,1706,1720,1722,1719,1723,1705},
 	{596,1696,1691,1693,1694,1689,1692,1690,1713,1695,1704},
 	{661,1778,1785,1787,1798,1786,1783,1788,1794,1777,1800,1784,1795,1799},
@@ -2569,15 +2819,12 @@ ExRT.GDB.EncountersList = {
 	{1735,2398,2418,2402,2383,2405,2406,2412,2399,2417,2407},
 	{1998,2423,2433,2429,2432,2434,2430,2436,2431,2422,2435},
 	{2047,2512,2540,2553,2544,2539,2542,2529,2546,2543,2549,2537},
-
 	{2119,2587,2639,2590,2592,2635,2605,2614,2607},
 	{2166,2688,2682,2687,2693,2680,2689,2683,2684,2685},
 	{2232,2820,2709,2737,2731,2728,2708,2824,2786,2677},
-
 	{2292,2902,2917,2898,2918,2919,2920,2921,2922},
 	{2406,3009,3010,3011,3012,3013,3014,3015,3016},
 	{2460,3129,3131,3130,3132,3122,3133,3134,3135},
-
 	{2529,3176,3177,3179,3178,3180,3181},
 	{2532,3306},
 	{2533,3182,3183},
@@ -2589,7 +2836,6 @@ ExRT.GDB.EncountersList = {
 
 function ExRT.F.EJ_AutoScan()
 	local TIER_MIN = 11
-
 	local NEW_DATA = {
 		encounterIDtoEJ = {},
 		EncountersList_dung = {},
@@ -2597,21 +2843,26 @@ function ExRT.F.EJ_AutoScan()
 		MapIDToJournalInstance = {},
 		JournalInstance = {-2},
 	}
-
 	local encounterMap = {}
 	local dungeonPosInsert = 1
+
 	for i=1,#ExRT.GDB.EncountersList do
 		local dung = ExRT.GDB.EncountersList[i]
+
 		if dung[1] == 232 then
 			dungeonPosInsert = i
 		end
+
 		for j=2,#dung do
 			encounterMap[ dung[j] ] = true
 		end
 	end
+
 	local instanceMap = {}
+
 	for i=1,#ExRT.GDB.JournalInstance do
 		local tier = ExRT.GDB.JournalInstance[i]
+
 		for j=2,#tier do
 			instanceMap[ tier[j] ] = true
 		end
@@ -2622,25 +2873,24 @@ function ExRT.F.EJ_AutoScan()
 
 		for j=1,2 do
 			local isRaid = j == 1 and true or false
-
 			local instanceIndex = 1
+
 			while EJ_GetInstanceByIndex(instanceIndex,isRaid) do
 				local instanceID, iname, description, bgImage, buttonImage1, loreImage, buttonImage2, dungeonAreaMapID, link, shouldDisplayDifficulty, mapID = EJ_GetInstanceByIndex(instanceIndex,isRaid)
-
 				EJ_SelectInstance(instanceID)
-
 				local isNewInstance = true
-
 				local EncountersList_new = {dungeonAreaMapID}
+
 				if dungeonAreaMapID == 0 then
 					isNewInstance = false
 				end
 
 				local encounterIndex = 1
+
 				while EJ_GetEncounterInfoByIndex(encounterIndex, instanceID) do
 					local name, description, journalEncounterID, rootSectionID, link, journalInstanceID, dungeonEncounterID, instanceID = EJ_GetEncounterInfoByIndex(encounterIndex, instanceID)
-
 					EncountersList_new[#EncountersList_new+1] = dungeonEncounterID
+
 					if dungeonEncounterID and encounterMap[dungeonEncounterID] then
 						isNewInstance = false
 					end
@@ -2662,19 +2912,15 @@ function ExRT.F.EJ_AutoScan()
 					for k=2,#EncountersList_new do
 						encounterMap[ EncountersList_new[k] ] = true
 					end
-
 				end
 
 				if mapID and not ExRT.GDB.MapIDToJournalInstance[mapID] then
 					NEW_DATA.MapIDToJournalInstance[mapID] = instanceID
-
 				end
 
 				if not instanceMap[instanceID] then
 					instanceMap[instanceID] = true
-
 					tinsert(NEW_DATA.JournalInstance, 2, instanceID)
-
 				end
 
 				instanceIndex = instanceIndex + 1
@@ -2685,22 +2931,26 @@ function ExRT.F.EJ_AutoScan()
 	VMRT.Addon.EJ_CHECK_VER = ExRT.clientUIinterface
 	VMRT.Addon.EJ_DATA = NEW_DATA
 	VMRT.Addon.EJ_CHECK_VER_PTR = ExRT.clientBuildVersion
-
 	ExRT.F.EJ_LoadData()
 end
+
 function ExRT.F.EJ_LoadData()
+
 	if not VMRT.Addon.EJ_DATA then
 		return
 	end
-	local NEW_DATA = VMRT.Addon.EJ_DATA
 
+	local NEW_DATA = VMRT.Addon.EJ_DATA
 	local encounterMap = {}
 	local dungeonPosInsert = 1
+
 	for i=1,#ExRT.GDB.EncountersList do
 		local dung = ExRT.GDB.EncountersList[i]
+
 		if dung[1] == 232 then
 			dungeonPosInsert = i
 		end
+
 		for j=2,#dung do
 			encounterMap[ dung[j] ] = true
 		end
@@ -2708,12 +2958,15 @@ function ExRT.F.EJ_LoadData()
 
 	for i=1,#NEW_DATA.EncountersList_raid do
 		local new_dung = NEW_DATA.EncountersList_raid[i]
+
 		if new_dung[2] and not encounterMap[ new_dung[2] ] then
 			tinsert(ExRT.GDB.EncountersList, new_dung)
 		end
 	end
+
 	for i=1,#NEW_DATA.EncountersList_dung do
 		local new_dung = NEW_DATA.EncountersList_dung[i]
+
 		if new_dung[2] and not encounterMap[ new_dung[2] ] then
 			tinsert(ExRT.GDB.EncountersList, dungeonPosInsert, new_dung)
 			dungeonPosInsert = dungeonPosInsert + 1
@@ -2725,11 +2978,13 @@ function ExRT.F.EJ_LoadData()
 			ExRT.GDB.MapIDToJournalInstance[k] = v
 		end
 	end
+
 	for k,v in pairs(NEW_DATA.encounterIDtoEJ) do
 		if not ExRT.GDB.encounterIDtoEJ[k] then
 			ExRT.GDB.encounterIDtoEJ[k] = v
 		end
 	end
+
 	if #NEW_DATA.JournalInstance > 1 then
 		tinsert(ExRT.GDB.JournalInstance,NEW_DATA.JournalInstance)
 	end
@@ -2737,6 +2992,7 @@ end
 
 local ACTUAL_RAID = 1735
 local ACTUAL_DUNG = 1666
+
 if UnitLevel'player' > 80 then
 	ACTUAL_DUNG = 2494
 	ACTUAL_RAID = 2529
@@ -2747,20 +3003,24 @@ elseif UnitLevel'player' > 60 then
 	ACTUAL_DUNG = 2096
 	ACTUAL_RAID = 2119
 end
-
 do
 	local function StringVerToNumber(ver)
 		local i = 0
 		local r = 0
+
 		for n in ver:gmatch("%d+") do
 			r = r + tonumber(n) * (10 ^ i)
 			i = i - 2
 		end
+
 		return r
 	end
+
 	local ver_now = StringVerToNumber(GetBuildInfo())
+
 	for i=#ExRT.GDB.EncountersList,1,-1 do
 		local t = ExRT.GDB.EncountersList[i]
+
 		if type(t[1]) == "string" then
 			if StringVerToNumber(t[1]) > ver_now then
 				tremove(ExRT.GDB.EncountersList, i)
@@ -2771,8 +3031,10 @@ do
 			break
 		end
 	end
+
 	for i=#ExRT.GDB.JournalInstance,1,-1 do
 		local t = ExRT.GDB.JournalInstance[i]
+
 		if type(t[1]) == "string" then
 			if StringVerToNumber(t[1]) > ver_now then
 				tremove(ExRT.GDB.JournalInstance, i)
@@ -2785,6 +3047,7 @@ do
 					if StringVerToNumber(t[j]) > ver_now then
 						tremove(t, j)
 					end
+
 					tremove(t, j)
 				end
 			end
@@ -2794,8 +3057,8 @@ end
 
 function ExRT.F.GetEncountersList(onlyRaid,onlyActual,reverse,onlyDung)
 	local new = {}
-
 	local isActual,isRaid
+
 	for _,v in ipairs(ExRT.GDB.EncountersList) do
 		if v[1] == 232 then
 			isRaid = true
@@ -2806,15 +3069,19 @@ function ExRT.F.GetEncountersList(onlyRaid,onlyActual,reverse,onlyDung)
 		elseif v[1] == ACTUAL_RAID then
 			isActual = true
 		end
+
 		if (not onlyActual or isActual) and (not onlyRaid or isRaid) then
 			new[#new+1] = v
 		end
 	end
+
 	if reverse then
 		local len = #new
+
 		for i=1,floor(len/2) do
 			new[i], new[len+1-i] = new[len+1-i], new[i]
 		end
 	end
+
 	return new
 end

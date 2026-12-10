@@ -1,43 +1,36 @@
-
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local Group = ns.Group
 local L = ns.locale
-
 local Map = ns.Map
-
 local Collectible = ns.node.Collectible
-
 local Achievement = ns.reward.Achievement
 local Mount = ns.reward.Mount
 local Pet = ns.reward.Pet
 local Reward = ns.reward.Reward
 local Toy = ns.reward.Toy
 local Transmog = ns.reward.Transmog
-
 ns.expansion = 9
-
 local ICONS = 'Interface\\Addons\\' .. ADDON_NAME .. '\\artwork\\icons'
 local GLOWS = 'Interface\\Addons\\' .. ADDON_NAME .. '\\artwork\\glows'
-local function Icon(name) return ICONS .. '\\' .. name .. '.blp' end
-local function Glow(name) return GLOWS .. '\\' .. name .. '.blp' end
 
+local function Icon(name) return ICONS .. '\\' .. name .. '.blp' end
+
+local function Glow(name) return GLOWS .. '\\' .. name .. '.blp' end
 ns.icons.cov_sigil_ky = {Icon('covenant_kyrian'), nil}
 ns.icons.cov_sigil_nl = {Icon('covenant_necrolord'), nil}
 ns.icons.cov_sigil_nf = {Icon('covenant_nightfae'), nil}
 ns.icons.cov_sigil_vn = {Icon('covenant_venthyr'), nil}
 ns.icons.tormentor = {Icon('tormentor'), Glow('tormentor')}
-
 ns.addon:RegisterEvent('UNIT_SPELLCAST_SUCCEEDED', function(...)
-
     local _, source, _, spellID = ...
+
     if source == 'player' and (spellID == 321337 or spellID == 335400) then
         C_Timer.After(1, function() ns.addon:Refresh() end)
     end
 end)
 
 local GILDED_WADER = Pet({item = 180866, id = 2938})
-
 local BLEAKWOOD_CHEST = {Pet({item = 180592, id = 2901})}
 local BROKEN_SKYWARD_BELL = {GILDED_WADER, Toy({item = 184415})}
 local DECAYED_HUSK = {
@@ -54,7 +47,6 @@ local SLIME_COATED_CRATE = {
     Toy({item = 184447})
 }
 local SPOUTING_GROWTH = {Pet({item = 181173, id = 2949})}
-
 local VIGNETTES = {
     [4173] = SECRET_TREASURE,
     [4174] = SECRET_TREASURE,
@@ -103,13 +95,11 @@ local VIGNETTES = {
     [4460] = HUNT_SHADEHOUNDS,
     [4577] = SILVER_STRONGBOX
 }
-
 ns.hook.Vignette({
     vignetteIDs = VIGNETTES,
     rewardsSpaceBefore = true,
     rewardsSpaceAfter = false
 })
-
 ns.covenants = {
     KYR = {id = 1, icon = 'cov_sigil_ky', assault = 63824},
     VEN = {id = 2, icon = 'cov_sigil_vn', assault = 63822},
@@ -121,7 +111,6 @@ local function ProcessCovenant(node)
     local covenant = node.covenant or node.assault
     if not covenant then return end
     if node._covenantProcessed then return end
-
     local name = C_Covenants.GetCovenantData(covenant.id).name
     local str = node.covenant and L['covenant_required'] or
                     L['cov_assault_only']
@@ -131,6 +120,7 @@ local function ProcessCovenant(node)
     if not node.getters.rlabel then
         node.rlabel = node.rlabel and node.rlabel .. ' ' .. ricon or ricon
     end
+
     node.sublabel = node.sublabel and subl .. '\n' .. node.sublabel or subl
     node._covenantProcessed = true
 end
@@ -140,11 +130,13 @@ function Reward:GetCategoryIcon()
 end
 
 function Reward:IsObtainable()
+
     if self.covenant then
         if self.covenant.id ~= C_Covenants.GetActiveCovenantID() then
             return false
         end
     end
+
     return true
 end
 
@@ -291,7 +283,6 @@ ns.groups.ZERETH_CACHE = Group('zereth_caches', 3950362,
     {defaults = ns.GROUP_HIDDEN75})
 ns.groups.ZOVAAL_VAULT = Group('zovault', 'star_chest_g',
     {defaults = ns.GROUP_ALPHA75})
-
 ns.groups.ANIMA_VESSEL = Group('anima_vessel', 'chest_tl', {
     defaults = ns.GROUP_ALPHA75,
     IsEnabled = function(self)
@@ -299,23 +290,22 @@ ns.groups.ANIMA_VESSEL = Group('anima_vessel', 'chest_tl', {
         if not C_QuestLog.IsQuestFlaggedCompleted(64061) then
             return false
         end
+
         return Group.IsEnabled(self)
     end
 })
-
 ns.groups.BROKEN_MIRROR = Group('broken_mirror', 3854020, {
     defaults = ns.GROUP_ALPHA75,
     IsEnabled = function(self)
-
         if C_Covenants.GetActiveCovenantID() ~= 2 then return false end
 
         if not C_QuestLog.IsQuestFlaggedCompleted(59740) then
             return false
         end
+
         return Group.IsEnabled(self)
     end
 })
-
 ns.groups.RELIC = Group('relic', 'star_chest_b', {
     defaults = ns.GROUP_ALPHA75,
     type = ns.group_types.ACHIEVEMENT,
@@ -325,10 +315,10 @@ ns.groups.RELIC = Group('relic', 'star_chest_b', {
         if not C_QuestLog.IsQuestFlaggedCompleted(64506) then
             return false
         end
+
         return Group.IsEnabled(self)
     end
 })
-
 ns.groups.CORELESS_AUTOMA = Group('coreless_automa', 4327618, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.ACHIEVEMENT,
@@ -338,54 +328,50 @@ ns.groups.CORELESS_AUTOMA = Group('coreless_automa', 4327618, {
         if not C_QuestLog.IsQuestFlaggedCompleted(65700) then
             return false
         end
+
         return Group.IsEnabled(self)
     end
 })
-
 ns.groups.SAFARI = Group('safari', 3046536, {
     defaults = ns.GROUP_HIDDEN,
     type = ns.group_types.COLLECTIBLE,
     achievement = 15542
 })
-
 local Soulshape = Class('Soulshape', Collectible, {
     covenant = ns.covenants.FAE,
     IsEnabled = function(self)
+
         if C_Covenants.GetActiveCovenantID() ~= ns.covenants.FAE.id then
             return false
         end
+
         return Collectible.IsEnabled(self)
     end
 })
-
 ns.node.Soulshape = Soulshape
-
 local Squirrel = Class('Squirrel', Collectible, {
     group = ns.groups.SQUIRRELS,
     icon = 237182,
     note = L['squirrels_note']
 })
-
 ns.node.Squirrel = Squirrel
-
 local SLMap = Class('ShadowlandsMap', Map)
 
 function SLMap:Prepare()
     Map.Prepare(self)
-    for coord, node in pairs(self.nodes) do
 
+    for coord, node in pairs(self.nodes) do
         ProcessCovenant(node)
     end
 end
 
 ns.Map = SLMap
-
 local RiftMap = Class('RiftMap', SLMap)
 
 function RiftMap:Prepare()
     SLMap.Prepare(self)
-
     self.rifted = false
+
     for i, spellID in ipairs {352795, 354870} do
         if C_UnitAuras.GetPlayerAuraBySpellID(spellID) ~= nil then
             self.rifted = true
@@ -394,14 +380,13 @@ function RiftMap:Prepare()
 end
 
 function RiftMap:CanDisplay(node, coord, minimap)
-
     if self.rifted and not node.rift then return false end
     if not self.rifted and node.rift == 1 then return false end
+
     return SLMap.CanDisplay(self, node, coord, minimap)
 end
 
 ns.RiftMap = RiftMap
-
 local Venari = Class('Venari', ns.requirement.Requirement)
 
 function Venari:Initialize(quest)
@@ -410,12 +395,9 @@ function Venari:Initialize(quest)
 end
 
 function Venari:IsMet() return C_QuestLog.IsQuestFlaggedCompleted(self.quest) end
-
 ns.requirement.Venari = Venari
-
 local Safari = Class('Safari', Collectible,
     {icon = 'paw_g', group = ns.groups.SAFARI})
-
 ns.node.Safari = {
     AnimatedCruor = Class('AnimatedCruor', Safari, {
         id = 175023,
@@ -593,7 +575,6 @@ ns.node.Safari = {
         }
     })
 }
-
 ns.hooks.worldquest.Add(ns.groups.RARE, {
     [61813] = {
         Transmog({item = 184170, slot = L['cloth']}),

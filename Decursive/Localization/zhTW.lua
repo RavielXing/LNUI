@@ -1,14 +1,13 @@
-
 local addonName, T = ...;
 
 if not T._FatalError then
-
 StaticPopupDialogs["DECURSIVE_ERROR_FRAME"] = {
     text = "|cFFFF0000Decursive Error:|r\n%s",
     button1 = "OK",
     OnAccept = function()
         return false;
     end,
+
     timeout = 0,
     whileDead = 1,
     hideOnEscape = 1,
@@ -21,14 +20,16 @@ end
 if not T._LoadedFiles or not T._LoadedFiles["enUS.lua"] then
     if not DecursiveInstallCorrupted then T._FatalError("Decursive installation is corrupted! (enUS.lua not loaded)"); end;
     DecursiveInstallCorrupted = true;
+
     return;
 end
-T._LoadedFiles["zhTW.lua"] = false;
 
+T._LoadedFiles["zhTW.lua"] = false;
 local L = LibStub("AceLocale-3.0"):NewLocale("Decursive", "zhTW");
 
 if not L then
     T._LoadedFiles["zhTW.lua"] = "2.9.0-RC5";
+
     return;
 end;
 
@@ -482,5 +483,4 @@ L["TOO_MANY_ERRORS_ALERT"] = [=[你的UI有太多LUA錯誤 (%d)。你的遊戲�
 L["TOOFAR"] = "太遠"
 L["UNITSTATUS"] = "玩家狀態: "
 L["UNSTABLERELEASE"] = "不穩定釋出版"
-
 T._LoadedFiles["zhTW.lua"] = "2.9.0-RC5";

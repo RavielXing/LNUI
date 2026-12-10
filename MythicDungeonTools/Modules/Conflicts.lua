@@ -1,6 +1,5 @@
 local _, MDT = ...
 local L = MDT.L
-
 local candidates = {
   ["DungeonTools"] = {
     name = "Dungeon Tools",
@@ -9,6 +8,7 @@ local candidates = {
       SLASH_DUNGEONTOOLS1 = "/mplus"
       SLASH_DUNGEONTOOLS2 = "/mdt"
       SLASH_DUNGEONTOOLS3 = "/dungeontools"
+
       function SlashCmdList.DUNGEONTOOLS(cmd, editbox)
         MDT:Async(function() MDT:ShowInterfaceInternal() end, "showInterface")
       end
@@ -22,15 +22,14 @@ local candidates = {
     version = 209,
     detected = false,
     onDetect = function()
-
     end,
+
     note = L["MDTGuideNote"]
   },
   ["MethodDungeonTools"] = {
     name = "MethodDungeonTools",
     detected = false,
     onDetect = function()
-
     end,
   },
   ["ChatCopyPaste"] = {
@@ -38,7 +37,6 @@ local candidates = {
     version = 122,
     detected = false,
     onDetect = function()
-
     end,
   },
   ["MDT_Legacy"] = {
@@ -46,7 +44,6 @@ local candidates = {
     version = 112,
     detected = false,
     onDetect = function()
-
     end,
   },
   ["WowauditInviteTool"] = {
@@ -54,41 +51,40 @@ local candidates = {
     version = 117,
     detected = false,
     onDetect = function()
-
     end,
   },
   ["PetJournalEnhanced"] = {
     name = "PetJournalEnhanced",
     detected = false,
     onDetect = function()
-
     end,
   },
 }
-
 local conflictCheckFrame = CreateFrame("Frame")
 conflictCheckFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
 conflictCheckFrame:SetScript("OnEvent", function(self, event, ...)
-  if event == "PLAYER_ENTERING_WORLD" then
 
+  if event == "PLAYER_ENTERING_WORLD" then
     for _, candidate in pairs(candidates) do
       if candidate.detected then
         candidate.onDetect()
       end
     end
+
     conflictCheckFrame:UnregisterEvent("ADDON_LOADED")
     conflictCheckFrame:UnregisterEvent("PLAYER_ENTERING_WORLD")
   end
 end)
 
 function MDT:CheckAddonConflicts()
+
   for i = 1, C_AddOns.GetNumAddOns() do
     local name = C_AddOns.GetAddOnInfo(i)
     local loaded = C_AddOns.IsAddOnLoaded(i)
     local candidate = candidates[name]
+
     if loaded and candidate then
       if candidate.version then
-
         local version = C_AddOns.GetAddOnMetadata(i, "Version"):gsub("%.", "")
         local versionNum = tonumber(version)
         candidate.detected = versionNum ~= nil and versionNum <= candidate.version
@@ -103,6 +99,7 @@ function MDT:CheckAddonConflicts()
       return true
     end
   end
+
   return false
 end
 
@@ -112,9 +109,11 @@ function MDT:ShowConflictFrame()
   for _, candidate in pairs(candidates) do
     if candidate.detected then
       local updateNote = "\n- |cFFFF0000"..candidate.name.."|r"
+
       if candidate.note then
         updateNote = updateNote.." "..candidate.note
       end
+
       labelText = labelText..updateNote
     end
   end

@@ -1,23 +1,16 @@
-
 local ADDON_NAME, ns = ...
 local L = ns.locale
-
 local Rare = ns.node.Rare
 local Safari = ns.node.Safari
-
 local Section = ns.reward.Section
 local Spacer = ns.reward.Spacer
 local Transmog = ns.reward.Transmog
-
 local POI = ns.poi.POI
-
 local map = ns.Map({id = 26, settings = true})
-
 map.nodes[64808160] = Rare({
     id = 8217,
     rewards = {Transmog({item = 17050, type = L['cloth']})}
 })
-
 map.nodes[63602800] = ns.node.AnniversaryBoss({
     id = 121821,
     quest = 47463,
@@ -36,7 +29,6 @@ map.nodes[63602800] = ns.node.AnniversaryBoss({
         Transmog({item = 150408, type = L['staff']})
     }
 })
-
 map.nodes[33806720] = Safari.BrownMarmot({
     pois = {
         POI({
@@ -77,7 +69,6 @@ map.nodes[33806720] = Safari.BrownMarmot({
         })
     }
 })
-
 map.nodes[60606540] = Safari.Cockroach({
     pois = {
         POI({
@@ -90,7 +81,6 @@ map.nodes[60606540] = Safari.Cockroach({
         })
     }
 })
-
 map.nodes[60005280] = Safari.Hare({
     pois = {
         POI({
@@ -117,7 +107,6 @@ map.nodes[60005280] = Safari.Hare({
         })
     }
 })
-
 map.nodes[57204400] = Safari.JadeOozeling({
     pois = {
         POI({
@@ -127,7 +116,6 @@ map.nodes[57204400] = Safari.JadeOozeling({
         })
     }
 })
-
 map.nodes[57604240] = Safari.Maggot({
     pois = {
         POI({
@@ -137,7 +125,6 @@ map.nodes[57604240] = Safari.Maggot({
         })
     }
 })
-
 map.nodes[53203920] = Safari.Rat({
     pois = {
         POI({

@@ -1,45 +1,31 @@
 local MASQUE, Core = ...
-
 assert(LibStub, MASQUE.." requires LibStub.")
-
 local print = print
-
 local LIB_DBI = LibStub("LibDBIcon-1.0", true)
 local LIB_LDS = LibStub("LibDualSpec-1.0", true)
-
 local L = Core.Locale
-
 local Masque = LibStub("AceAddon-3.0"):NewAddon(MASQUE)
-
 local API_VERSION = 120001
-
 local WOW_VERSION = select(4, GetBuildInfo()) or 0
 local WOW_RETAIL = ((WOW_VERSION > 110000) and true) or nil
 
 local function UpdateDB()
 	local db = Core.db.profile
-
 	db.API_VERSION = API_VERSION
 	db.CB_Warn = nil
-
 	Core:UpdateIconPosition()
 	Core.Debug = db.Developer.Debug
 end
 
 Core.LIB_DBI = LIB_DBI
 Core.LIB_LDS = LIB_LDS
-
 Core.API_VERSION = API_VERSION
 Core.OLD_VERSION = 70200
-
 Core.API = LibStub:NewLibrary(MASQUE, API_VERSION)
-
 Core.WOW_VERSION = WOW_VERSION
 Core.WOW_RETAIL = WOW_RETAIL
-
 Core.Version = "12.1.8"
 Core.Discord = "https://discord.gg/7MTWRgDzz8"
-
 Core.Authors = {
 	"StormFX",
 	"|cff999999JJSheets|r",
@@ -54,7 +40,6 @@ Core.Websites = {
 function Core.ToggleDebug()
 	local db = Core.db.profile.Developer
 	local Debug = not db.Debug
-
 	db.Debug = Debug
 	Core.Debug = Debug
 
@@ -66,15 +51,14 @@ function Core.ToggleDebug()
 end
 
 function Core:UpdateProfile()
+
 	if LIB_DBI then
 		LIB_DBI:Refresh(MASQUE, Core.db.profile.LDB)
 	end
 
 	UpdateDB()
-
 	local Global = self.GetGroup()
 	Global:__Update()
-
 	self.Setup("Info")
 end
 
@@ -122,13 +106,10 @@ function Masque:OnInitialize()
 			},
 		},
 	}
-
 	local db = LibStub("AceDB-3.0"):New("MasqueDB", Defaults, true)
-
 	db.RegisterCallback(Core, "OnProfileChanged", "UpdateProfile")
 	db.RegisterCallback(Core, "OnProfileCopied", "UpdateProfile")
 	db.RegisterCallback(Core, "OnProfileReset", "UpdateProfile")
-
 	Core.db = db
 
 	if LIB_LDS then
@@ -139,6 +120,7 @@ function Masque:OnInitialize()
 	SLASH_MASQUE2 = "/masque"
 
 	SlashCmdList["MASQUE"] = function(Cmd, ...)
+
 		if Cmd == "debug" then
 			Core.ToggleDebug()
 		else
@@ -188,8 +170,6 @@ function Masque:SetProfile(Name)
 end
 
 local function NoOp() end
-
 Core.NoOp = NoOp
 Core.HasSecrets = _G.hasanysecretvalues or NoOp
-
 Core.API.Register = NoOp

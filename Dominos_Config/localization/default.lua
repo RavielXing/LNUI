@@ -1,11 +1,4 @@
-﻿-------------------------------------------------------------------------------
--- Dominos Config Localization
--- English (Default)
--------------------------------------------------------------------------------
-
-local L = LibStub("AceLocale-3.0"):NewLocale("Dominos-Config", "enUS", true)
-
--- general options
+﻿local L = LibStub("AceLocale-3.0"):NewLocale("Dominos-Config", "enUS", true)
 L.ActionBarBehavior = "Action Bar Behavior"
 L.ActionBarNumber = HUD_EDIT_MODE_ACTION_BAR_LABEL
 L.ActionBarSize = "Action Bar Size"
@@ -43,18 +36,12 @@ L.StickyBars = "Sticky Bars"
 L.StickyBarsTooltip = "Snaps bars to other bars, screen edges, and the grid (when shown)"
 L.ThemeActionButtons = "Theme Action Buttons (Requires Reload)"
 L.ThemeActionButtonsDesc = "Applies some custom style adjustments to action buttons when enabled, and leaves them untouched when not"
-
--- action button coloring
 L.Color = COLOR
 L.Colors = COLORS
-
--- profiles
 L.CopyProfile = "Copy Profile..."
 L.Profiles = "Profiles"
 L.ResetProfile = "Reset Profile..."
 L.Set = "Set"
-
--- bar menus
 L.Advanced = ADVANCED_LABEL
 L.Appearance = APPEARANCE_LABEL
 L.Bar = "Bar %d"
@@ -109,15 +96,11 @@ L.Spacing = "Spacing"
 L.Texture = "Texture"
 L.Visibility = "Visibility"
 L.Width = "Width"
-
--- bar specific
 L.BagBarShowBags = "Show Bag Slots"
 L.BagBarShowKeyRing = "Show Keyring"
 L.ExtraBarShowBlizzardTexture = "Show Blizzard Texture"
 L.ShowInOverrideUI = "Show With Override UI"
 L.ShowInPetBattleUI = "Show With Pet Battle UI"
-
--- show states
 L.CustomConditions = "Macro Conditionals"
 L.ShowAlways = HUD_EDIT_MODE_SETTING_ACTION_BAR_VISIBLE_SETTING_ALWAYS
 L.ShowCustom = CUSTOM
@@ -129,8 +112,6 @@ L.ShowOutOfCombat = HUD_EDIT_MODE_SETTING_ACTION_BAR_VISIBLE_SETTING_OUT_OF_COMB
 L.ShowStates = "Show States"
 L.ShowStatesDescription = "Enter a macro conditional that results in show, hide, or an opacity value from 0 to 100. For example: [combat]100;50"
 L.ShowWithTarget = "With Target"
-
--- paging
 L.BarInState = "%s in %s"
 L.BarState = "%s: %s"
 L.Modifiers = "Modifiers"
@@ -140,13 +121,8 @@ L.PagingUnavailable = "%s (unavailable)"
 L.PagingUnset = "Unset"
 L.QuickPaging = "Quick Paging"
 L.Targeting = BINDING_HEADER_TARGETING
-
--- action book
 L.ActionBook = "Action Book"
 L.ShowWithSpellbook = "Show with Spellbook"
-
--- config mode
--- left out of short bar names, space separated
 L.ShortNameSkippedWords = "Bar Bars"
 L.AlignmentGridSpacing = "Grid Spacing"
 L.AlignmentGridSpacingTooltip = "How far apart grid lines are"
@@ -163,15 +139,11 @@ L.ShowBar = 'Middle click or Shift right click to show'
 L.ShowConfig = 'Right click or Shift click to configure'
 L.Shown = "Shown"
 L.Undocked = 'Undocked'
-
--- paging states
 L.State_DRAGONRIDING = GENERIC_TRAIT_FRAME_DRAGONRIDING_TITLE
 L.State_HARM = "Harm"
 L.State_HELP = "Help"
 L.State_NOTARGET = "No Target"
 L.State_SHIELD = "Shield Equipped"
-
--- derived translations
 L.State_ALTSHIFT = strjoin("-", ALT_KEY_TEXT, SHIFT_KEY_TEXT)
 L.State_CTRLALT = strjoin("-", CTRL_KEY_TEXT, ALT_KEY_TEXT)
 L.State_CTRLALTSHIFT = strjoin("-", CTRL_KEY_TEXT, ALT_KEY_TEXT, SHIFT_KEY_TEXT)

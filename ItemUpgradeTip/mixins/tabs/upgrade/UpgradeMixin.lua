@@ -51,24 +51,20 @@ local UPGRADE_DATA_PROVIDER_LAYOUT = {
         width = 150
     },
 }
-
 ItemUpgradeTipUpgradeDataProviderMixin = CreateFromMixins(ItemUpgradeTipDisplayDataProviderMixin)
 
 function ItemUpgradeTipUpgradeDataProviderMixin:Refresh()
     self.onPreserveScroll()
     self:Reset()
-
     local results = {}
     local UPGRADE_TIER_FORMAT_STRING = "%d/%d"
 
     for index, upgradeTrack in ipairs(ItemUpgradeTip:GetUpgradeTrackInfo()) do
         local icon = upgradeTrack.currency.icon and CreateTextureMarkup(upgradeTrack.currency.icon, 64, 64, 0, 0, 0.1, 0.9, 0.1, 0.9) or ""
-
         local rank1 = upgradeTrack.upgrade1.rank
         local rank2 = nil
         local rank3 = nil
         local rank4 = nil
-
         local upgradeTierString1 = UPGRADE_TIER_FORMAT_STRING:format(upgradeTrack.upgrade1.upgradeLevel, upgradeTrack.upgrade1.maxUpgradeLevel)
         local upgradeTierString2 = nil
         local upgradeTierString3 = nil
@@ -101,7 +97,6 @@ function ItemUpgradeTipUpgradeDataProviderMixin:Refresh()
             selected = self:IsSelected(index),
             crestTypeCurrencyId = upgradeTrack.currency.currencyId
         }
-
         table.insert(results, upgradeInfo)
     end
 

@@ -178,7 +178,6 @@ local i = {
         tooltip = "quest:92632",
     },
 }
-
 BtWQuestsDatabase:AddSearchBuckets({
     ["d i"] = { i[1], i[5], i[6], i[7], i[8], i[9], i[13], },
     ["c i"] = { i[2], i[3], i[4], i[12], i[14], i[15], },

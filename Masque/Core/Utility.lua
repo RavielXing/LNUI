@@ -1,16 +1,11 @@
 local _, Core = ...
-
 local _G, ipairs, type = _G, ipairs, type
-
 local SkinRoot = Core.SKIN_BASE
-
 local BASE_POINT = SkinRoot.Point
 local BASE_RELPOINT = SkinRoot.RelPoint
 local BASE_OFFSETX = SkinRoot.OffsetX
 local BASE_OFFSETY = SkinRoot.OffsetY
-
 local STR_ANIMKEY = "FlipAnim"
-
 local isValidFrame = {
 	Button = true,
 	CheckButton = true,
@@ -19,18 +14,19 @@ local isValidFrame = {
 
 function Core.GetFlipBookAnimation(AnimGroup)
 	local FlipAnim = AnimGroup.FlipAnim
-
 	if FlipAnim then return FlipAnim end
 
 	for _, Animation in ipairs({AnimGroup:GetAnimations()}) do
 		if Animation and (Animation:GetObjectType() == "FlipBook") then
 			Animation:SetParentKey(STR_ANIMKEY)
+
 			return Animation
 		end
 	end
 end
 
 function Core.GetColor(Color, Alpha)
+
 	if type(Color) == "table" then
 		return Color[1] or 1, Color[2] or 1, Color[3] or 1, Alpha or Color[4] or 1
 	else
@@ -39,6 +35,7 @@ function Core.GetColor(Color, Alpha)
 end
 
 function Core.GetFrameType(Frame)
+
 	if type(Frame) == "table" and Frame.GetObjectType then
 		local frameType = Frame:GetObjectType()
 
@@ -50,7 +47,6 @@ end
 
 function Core.SetSkinPoint(Region, Button, Skin, SetAllPoints, Anchor, Default)
 	local Skin_Anchor = Skin and Skin.Anchor
-
 	Anchor = Anchor or Button
 
 	if Skin_Anchor then
@@ -66,6 +62,7 @@ function Core.SetSkinPoint(Region, Button, Skin, SetAllPoints, Anchor, Default)
 
 	if SetAllPoints then
 		Region:SetAllPoints(Anchor)
+
 		return
 	end
 
@@ -88,6 +85,7 @@ function Core.SetSkinPoint(Region, Button, Skin, SetAllPoints, Anchor, Default)
 end
 
 function Core.GetTexCoords(Coords)
+
 	if type(Coords) == "table" then
 		return Coords[1] or 0, Coords[2] or 1, Coords[3] or 0, Coords[4] or 1
 	else
@@ -97,16 +95,15 @@ end
 
 Core.Queue = {
 	Cache = {},
-
 	Add = function(self, Group)
 		self.Cache[#self.Cache + 1] = Group
 		Group.Queued = true
 	end,
 
 	ReSkin = function(self)
+
 		for i = 1, #self.Cache do
 			local Group = self.Cache[i]
-
 			Group:ReSkin(true)
 			Group.Queued = nil
 		end
@@ -115,7 +112,6 @@ Core.Queue = {
 		Core.Queue = nil
 	end,
 }
-
 setmetatable(Core.Queue, {__call = Core.Queue.Add})
 
 function Core.GetRegion(Button, Info)

@@ -1,14 +1,10 @@
 local W, F, L = unpack(select(2, ...))
 local CORE = W:GetModule("Core")
-
 local next = next
 local pairs = pairs
 local strfind = strfind
-
 local GetNumClasses = GetNumClasses
-
 local C_CreatureInfo_GetClassInfo = C_CreatureInfo.GetClassInfo
-
 local races = {
 	neutral = {
 		"Pandaren",
@@ -43,11 +39,13 @@ local races = {
 }
 
 local function getPlayerInfoFilter(rule)
+
 	if not rule.playerInfo or not rule.playerInfo.enabled then
 		return nil
 	end
 
 	local configIsValid = false
+
 	for _, v in pairs(rule.playerInfo.config) do
 		if v then
 			configIsValid = true
@@ -67,6 +65,7 @@ local function getPlayerInfoFilter(rule)
 	for i = 1, GetNumClasses() do
 		local classInfo = C_CreatureInfo_GetClassInfo(i)
 		local className = classInfo and classInfo.classFile
+
 		if className then
 			matchClasses[className] = rule.playerInfo.class and rule.playerInfo.class[className]
 		end
@@ -103,6 +102,7 @@ local function getPlayerInfoFilter(rule)
 	end
 
 	return function(data)
+
 		if not data.guid then
 			return false
 		end

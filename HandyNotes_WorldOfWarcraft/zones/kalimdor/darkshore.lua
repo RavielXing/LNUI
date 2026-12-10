@@ -1,20 +1,14 @@
-
 local ADDON_NAME, ns = ...
 local L = ns.locale
-
 local Rare = ns.node.Rare
 local Safari = ns.node.Safari
-
 local Section = ns.reward.Section
 local Spacer = ns.reward.Spacer
 local Transmog = ns.reward.Transmog
-
 local POI = ns.poi.POI
-
 local map = ns.Map({id = 62, settings = true})
 
 function map:CanDisplay(node, coord, minimap)
-
     if ns.IsInstance(node, ns.node.Rare) and
         not C_QuestLog.IsQuestFlaggedCompleted(54411) then return false end
 
@@ -29,7 +23,6 @@ map.nodes[48604160] = Rare({
         Transmog({item = 68756, type = L['cloak']})
     }
 })
-
 map.nodes[41007780] = Safari.DarkshoreCub({
     pois = {
         POI({
@@ -43,7 +36,6 @@ map.nodes[41007780] = Safari.DarkshoreCub({
         })
     }
 })
-
 map.nodes[44605920] = Safari.Rat({
     pois = {
         POI({
@@ -51,7 +43,6 @@ map.nodes[44605920] = Safari.Rat({
         })
     }
 })
-
 map.nodes[38407660] = Safari.ShimmershellSnail({
     pois = {
         POI({
@@ -81,11 +72,9 @@ map.nodes[38407660] = Safari.ShimmershellSnail({
             54801680, 56401640, 56401660, 56601640, 56601660, 57401520,
             57601500, 57601680, 57801260, 58001240, 58001380, 58600900,
             58601220, 58801100, 59601160
-
         })
     }
 })
-
 map.nodes[44405520] = Safari.Squirrel({
     pois = {
         POI({

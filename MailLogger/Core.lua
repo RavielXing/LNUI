@@ -1,20 +1,14 @@
-
 local AddonName, Addon = ...
 local L = Addon.L
-
 -- 獲取版本號 (兼容各個版本)
 Addon.Version = (C_AddOns and C_AddOns.GetAddOnMetadata(AddonName, "Version")) or GetAddOnMetadata(AddonName, "Version") or "2.1.6"
 Addon.VerNum = tonumber((string.gsub(Addon.Version, "%.", ""))) or 0
-
 Addon.TradeLog = {} -- 交易记录
-
 Addon.Output = {} -- 交易记录输出窗口
 Addon.SetWindow = {} -- 設置窗口
 Addon.MinimapIcon = {} -- 小地图按钮
 Addon.Calendar = {} -- 日曆
-
 Addon.AvailableDate = {} -- 日期緩存
-
 --需要存入SavedVariables的内容
 Addon.Config = { --默认config
 	["SendToPublic"] = false,
@@ -24,7 +18,6 @@ Addon.Config = { --默认config
 	["MinimapIconAngle"] = 345,
 	["OutputFramePos"] = {"RIGHT", true, "RIGHT", -20, 0},
 	["SetWindowPos"] = {"CENTER", nil, "CENTER", -210, 0},
-
 	["AltList"] = {},
 	["SelectName"] = nil,
 	["LogEverything"] = false,
@@ -32,19 +25,16 @@ Addon.Config = { --默认config
 	["OnlyThisCharacter"] = false;
 	["Mode"] = "ALL";
 }
-
 Addon.IgnoreItems = {
 	[L["Conjured Crystal Water"]] = true,
 	[L["Conjured Cinnamon Roll"]] = true,
 	[L["Major Healthstone"]] = true,
 }
-
 Addon.DefaultIgnoreItems = {
 	[L["Conjured Crystal Water"]] = true,
 	[L["Conjured Cinnamon Roll"]] = true,
 	[L["Major Healthstone"]] = true,
 }
-
 --注册Frames
 Addon.Frame = CreateFrame("Frame", AddonName .. "Frame")
 Addon.Frame:Hide()

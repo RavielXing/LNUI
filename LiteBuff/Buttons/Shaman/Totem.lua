@@ -1,16 +1,11 @@
-
 -- 沐风
-
 if select(2, UnitClass("player")) ~= "SHAMAN" then return end
-
 local UnitGUID = UnitGUID
 local GetTime = GetTime
 local pairs = pairs
-
 local _, addon = ...
 local IsSpellKnown = addon.IsSpellKnown
 local L = addon.L
-
 local spellList = {}
 local totemNames = {}
 local placedTraps = {}
@@ -25,9 +20,11 @@ local function RegisterTotemByList()
 		2484, -- 地缚
 		8143, -- 战栗
 	}
+
 	for _, spellId in next, totemList do
 		if (IsSpellKnown(spellId)) then
 			local data = addon:BuildSpellList(spellList, spellId)
+
 			if data then
 				totemNames[data.spell] = data
 			end
@@ -36,7 +33,6 @@ local function RegisterTotemByList()
 end
 
 RegisterTotemByList()
-
 local button = addon:CreateActionButton("SHAMANTotems", L["totems"], nil, 60, "DUAL")
 button:SetFlyProtect()
 button:SetScrollable(spellList, "spell1")

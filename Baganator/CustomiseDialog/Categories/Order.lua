@@ -1,7 +1,6 @@
----@class addonTableBaganator
 local addonTable = select(2, ...)
-
 local folderMarker
+
 if C_Texture.GetAtlasInfo("AnimCreate_Icon_Folder") then
   folderMarker = "AnimCreate_Icon_Folder"
 else
@@ -10,16 +9,17 @@ end
 
 local function PopulateCategoryOrder(container)
   local hidden = addonTable.Config.Get(addonTable.Config.Options.CATEGORY_HIDDEN)
-
   local elements = {}
   local dataProviderElements = {}
   local customCategories = addonTable.Config.Get(addonTable.Config.Options.CUSTOM_CATEGORIES)
   local categoryMods = addonTable.Config.Get(addonTable.Config.Options.CATEGORY_MODIFICATIONS)
   local sections = addonTable.Config.Get(addonTable.Config.Options.CATEGORY_SECTIONS)
   local indentLevel = 0
+
   for _, source in ipairs(addonTable.Config.Get(addonTable.Config.Options.CATEGORY_DISPLAY_ORDER)) do
     local indent = string.rep("      ", indentLevel)
     local color = WHITE_FONT_COLOR
+
     if hidden[source] then
       color = GRAY_FONT_COLOR
     elseif categoryMods[source] and categoryMods[source].color then
@@ -27,32 +27,41 @@ local function PopulateCategoryOrder(container)
     end
 
     local category = addonTable.CategoryViews.Constants.SourceToCategory[source]
+
     if category then
       table.insert(dataProviderElements, {value = source, label = indent .. color:WrapTextInColorCode(category.name)})
       table.insert(elements, source)
     end
+
     category = customCategories[source]
+
     if category then
       table.insert(dataProviderElements, {value = source, label = indent .. color:WrapTextInColorCode(category.name .. " (*)")})
       table.insert(elements, source)
     end
+
     if source == addonTable.CategoryViews.Constants.DividerName then
       table.insert(dataProviderElements, {value = source, label = indent .. addonTable.CategoryViews.Constants.DividerLabel})
       table.insert(elements, source)
     end
+
     if source:match("^_") then
       local name
+
       if source == addonTable.CategoryViews.Constants.SectionEnd then
         indentLevel = indentLevel - 1
         name = " "
       else
         indentLevel = indentLevel + 1
         local sectionDetails = sections[source:match("^_(.*)")]
+
         if sectionDetails.color then
           color = CreateColorFromRGBHexString(sectionDetails.color)
         end
+
         name = indent .. CreateAtlasMarkup(folderMarker) .. " " .. color:WrapTextInColorCode(addonTable.Locales["SECTION_" .. sectionDetails.name] or sectionDetails.name)
       end
+
       table.insert(dataProviderElements, {value = source, label = name})
       table.insert(elements, source)
     end
@@ -69,7 +78,6 @@ end
 
 local function GetCategoryContainer(parent, pickupCallback)
   local selectedValue, selectedIndex = "", -1
-
   local container = CreateFrame("Frame", nil, parent)
   local inset = CreateFrame("Frame", nil, container, "InsetFrameTemplate")
   inset:SetPoint("TOPLEFT")
@@ -81,13 +89,16 @@ local function GetCategoryContainer(parent, pickupCallback)
 
   local function UpdateSelected(value, index)
     selectedValue, selectedIndex = value, index
+
     for _, f in ipairs(container.ScrollBox:GetFrames()) do
       f.selectedTexture:SetShown(f.value == selectedValue and (f.value ~= addonTable.CategoryViews.Constants.DividerName or f.indexValue == selectedIndex))
     end
   end
+
   addonTable.CallbackRegistry:RegisterCallback("SetSelectedCategory", function(_, categoryName)
     UpdateSelected(categoryName, -1)
   end)
+
   addonTable.CallbackRegistry:RegisterCallback("ResetCategoryEditor", function()
     UpdateSelected("", -1)
   end)
@@ -95,15 +106,19 @@ local function GetCategoryContainer(parent, pickupCallback)
   container:SetScript("OnHide", function()
     UpdateSelected("", -1)
   end)
+
   local scrollView = CreateScrollBoxListLinearView()
   scrollView:SetElementExtentCalculator(function(index, elementData)
+
     if elementData.value ~= addonTable.CategoryViews.Constants.SectionEnd then
       return 20
     else
       return 8
     end
   end)
+
   scrollView:SetElementInitializer("Button", function(frame, elementData)
+
     if not frame.initialized then
       frame.initialized = true
       frame:SetNormalFontObject(GameFontHighlight)
@@ -114,6 +129,7 @@ local function GetCategoryContainer(parent, pickupCallback)
       frame.selectedTexture:SetAtlas("Options_List_Active")
       frame:SetScript("OnClick", function(self, button)
         UpdateSelected(self.value, self.indexValue)
+
         if self.value:match("^_") then
           addonTable.CallbackRegistry:TriggerEvent("EditCategorySection", (self.value:match("^_(.*)")))
         elseif self.value == "default_auto_recents" then
@@ -126,6 +142,7 @@ local function GetCategoryContainer(parent, pickupCallback)
           addonTable.CallbackRegistry:TriggerEvent("EditCategory", self.value)
         end
       end)
+
       frame:SetText(" ")
       frame:GetFontString():SetWordWrap(false)
       local button = CreateFrame("Button", nil, frame)
@@ -141,17 +158,20 @@ local function GetCategoryContainer(parent, pickupCallback)
         GameTooltip:Show()
         button:SetAlpha(0.4)
       end)
+
       button:SetScript("OnLeave", function()
         GameTooltip:Hide()
         button:SetAlpha(0.8)
       end)
+
       button:SetScript("OnClick", function(self)
         pickupCallback(self:GetParent().value, self:GetParent():GetText(), self:GetParent().indexValue)
       end)
-      button:SetPoint("LEFT", 4, 1)
 
+      button:SetPoint("LEFT", 4, 1)
       frame.repositionButton = button
     end
+
     frame.indexValue = container.ScrollBox:GetDataProvider():FindIndex(elementData)
     frame.value = elementData.value
     frame.selectedTexture:SetShown(frame.value == selectedValue and (frame.value ~= addonTable.CategoryViews.Constants.DividerName or frame.indexValue == selectedIndex))
@@ -163,14 +183,13 @@ local function GetCategoryContainer(parent, pickupCallback)
     frame:SetEnabled(not categoryEnd)
     frame.repositionButton:SetShown(not categoryEnd)
   end)
+
   container.ScrollBar = CreateFrame("EventFrame", nil, container, "MinimalScrollBar")
   container.ScrollBar:SetPoint("TOPRIGHT")
   container.ScrollBar:SetPoint("BOTTOMRIGHT")
   ScrollUtil.InitScrollBoxListWithScrollBar(container.ScrollBox, container.ScrollBar, scrollView)
   addonTable.Skins.AddFrame("TrimScrollBar", container.ScrollBar)
-
   container:SetSize(250, 630)
-
   PopulateCategoryOrder(container)
 
   return container
@@ -178,9 +197,11 @@ end
 
 local function GetInsertedCategories()
   local result = {}
+
   for _, source in ipairs(addonTable.Config.Get(addonTable.Config.Options.CATEGORY_DISPLAY_ORDER)) do
     result[source] = true
   end
+
   return result
 end
 
@@ -188,19 +209,23 @@ local function SetCategoriesToDropDown(dropdown, ignore)
   dropdown:SetupMenu(function(_, rootDescription)
     local categoryMods = addonTable.Config.Get(addonTable.Config.Options.CATEGORY_MODIFICATIONS)
     local defaultOptions = {}
+
     for source, category in pairs(addonTable.CategoryViews.Constants.SourceToCategory) do
       local color = categoryMods[source] and categoryMods[source].color or "ffffff"
+
       if not ignore[source] then
         table.insert(defaultOptions, {label = "|cff" .. color .. category.name .. "|r", sortKey = category.name, value = source})
       end
     end
-    table.sort(defaultOptions, function(a, b) return a.label:lower() < b.label:lower() end)
 
+    table.sort(defaultOptions, function(a, b) return a.label:lower() < b.label:lower() end)
     local customOptions = {}
     local nameCount = {}
+
     for source, category in pairs(addonTable.Config.Get(addonTable.Config.Options.CUSTOM_CATEGORIES)) do
       if not ignore[source] then
         local color = categoryMods[source] and categoryMods[source].color or "ffffff"
+
         if not nameCount[category.name] then
           local raw = category.name .. " (*)"
           table.insert(customOptions, {label = "|cff" .. color .. raw .. "|r", sortKey = raw, value = source, isCustom = true})
@@ -212,11 +237,10 @@ local function SetCategoriesToDropDown(dropdown, ignore)
         end
       end
     end
-    table.sort(customOptions, function(a, b) return a.sortKey:lower() < b.sortKey:lower() end)
 
+    table.sort(customOptions, function(a, b) return a.sortKey:lower() < b.sortKey:lower() end)
     local options = customOptions
     tAppendAll(options, defaultOptions)
-
     table.insert(options, 1, {
       value = "", label = NORMAL_FONT_COLOR:WrapTextInColorCode(addonTable.Locales.CREATE_NEW_CATEGORY)
     })
@@ -229,6 +253,7 @@ local function SetCategoriesToDropDown(dropdown, ignore)
 
     for _, opt in ipairs(options) do
       local button = rootDescription:CreateButton(opt.label, function() dropdown:OnEntryClicked({value = opt.value, label = opt.label}) end)
+
       if opt.isCustom then
         button:AddInitializer(function(button, description, menu)
           local delete = MenuTemplates.AttachAutoHideButton(button, "transmog-icon-remove")
@@ -244,11 +269,13 @@ local function SetCategoriesToDropDown(dropdown, ignore)
               categoryMods[opt.value] = nil
               addonTable.Config.Set(addonTable.Config.Options.CUSTOM_CATEGORIES, CopyTable(customCategories))
             end
+
             local scroll = menu.ScrollBox:GetScrollPercentage() * menu.ScrollBox:GetExtent()
             menu:Close()
             dropdown:OpenMenu()
             dropdown.menu.ScrollBox:SetScrollPercentage(scroll / dropdown.menu.ScrollBox:GetExtent())
           end)
+
           MenuUtil.HookTooltipScripts(delete, function(tooltip)
             GameTooltip_SetTitle(tooltip, DELETE);
           end);
@@ -264,9 +291,7 @@ function addonTable.CustomiseDialog.GetCategoriesOrganiser(parent)
   local container = CreateFrame("Frame", nil, parent)
   container:SetSize(300, 700)
   container:SetPoint("CENTER")
-
   local previousOrder = CopyTable(addonTable.Config.Get(addonTable.Config.Options.CATEGORY_DISPLAY_ORDER))
-
   container:SetScript("OnShow", function()
     previousOrder = CopyTable(addonTable.Config.Get(addonTable.Config.Options.CATEGORY_DISPLAY_ORDER))
   end)
@@ -279,9 +304,11 @@ function addonTable.CustomiseDialog.GetCategoriesOrganiser(parent)
   highlight:Hide()
   local draggable
   draggable = addonTable.CustomiseDialog.GetDraggable(function()
+
     if categoryOrder:IsMouseOver() then
       local f, isTop, index = addonTable.CustomiseDialog.GetMouseOverInContainer(categoryOrder)
       local insertIndex = #categoryOrder.elements
+
       if f then
         if isTop then
           insertIndex = index
@@ -289,6 +316,7 @@ function addonTable.CustomiseDialog.GetCategoriesOrganiser(parent)
           insertIndex = index + 1
         end
       end
+
       if insertIndex == 0 then
         insertIndex = 1
       end
@@ -296,6 +324,7 @@ function addonTable.CustomiseDialog.GetCategoriesOrganiser(parent)
       if draggable.value:match("^_") then
         local sections = addonTable.Config.Get(addonTable.Config.Options.CATEGORY_SECTIONS)
         table.insert(categoryOrder.elements, insertIndex, draggable.value)
+
         for _, value in ipairs(draggable.sectionValues) do
           insertIndex = insertIndex + 1
           table.insert(categoryOrder.elements, insertIndex, value)
@@ -303,6 +332,7 @@ function addonTable.CustomiseDialog.GetCategoriesOrganiser(parent)
       else
         table.insert(categoryOrder.elements, insertIndex, draggable.value)
       end
+
       addonTable.Config.Set(addonTable.Config.Options.CATEGORY_DISPLAY_ORDER, categoryOrder.elements)
     elseif draggable.value:match("^_") then
       local key = draggable.value:match("^_(.*)")
@@ -310,40 +340,50 @@ function addonTable.CustomiseDialog.GetCategoriesOrganiser(parent)
       sections[key] = nil
       addonTable.Config.Set(addonTable.Config.Options.CATEGORY_DISPLAY_ORDER, CopyTable(addonTable.Config.Get(addonTable.Config.Options.CATEGORY_DISPLAY_ORDER)))
     end
+
     for _, frame in categoryOrder.ScrollBox:EnumerateFrames() do
       frame:UnlockHighlight()
     end
+
     highlight:Hide()
   end, function()
     highlight:ClearAllPoints()
     highlight:Hide()
+
     for _, frame in categoryOrder.ScrollBox:EnumerateFrames() do
       frame:UnlockHighlight()
     end
+
     if categoryOrder:IsMouseOver() then
       highlight:Show()
       local hoverFrame, isTop, hoverIndex = addonTable.CustomiseDialog.GetMouseOverInContainer(categoryOrder)
+
       if hoverFrame and ((categoryOrder.elements[hoverIndex] == addonTable.CategoryViews.Constants.SectionEnd and isTop) or (categoryOrder.elements[hoverIndex + 1] == addonTable.CategoryViews.Constants.SectionEnd and not isTop)) then
         local level = 1
         local startIndex = 1
+
         for i = isTop and hoverIndex - 1 or hoverIndex, 1, -1 do
           local value = categoryOrder.elements[i]
+
           if value == addonTable.CategoryViews.Constants.SectionEnd then
             level = level + 1
           elseif value:match("^_") then
             level = level - 1
           end
+
           if level == 0 then
             startIndex = i
             break
           end
         end
+
         for _, frame in categoryOrder.ScrollBox:EnumerateFrames() do
           if frame.indexValue <= hoverIndex and frame.indexValue >= startIndex then
             frame:LockHighlight()
           end
         end
       end
+
       if hoverFrame and isTop then
         highlight:SetPoint("BOTTOMLEFT", hoverFrame, "TOPLEFT", 0, -10)
       elseif hoverFrame then
@@ -364,14 +404,18 @@ function addonTable.CustomiseDialog.GetCategoriesOrganiser(parent)
   local function Pickup(value, label, index)
     draggable.value = value
     draggable.sectionValues = {}
+
     if index ~= nil then
       table.remove(categoryOrder.elements, index)
-      if value:match("^_") then -- section
+
+      if value:match("^_") then 
         local level = 1
+
         while level ~= 0 and #categoryOrder.elements > 0 do
           local tmp = categoryOrder.elements[index]
           table.insert(draggable.sectionValues, tmp)
           table.remove(categoryOrder.elements, index)
+
           if tmp == addonTable.CategoryViews.Constants.SectionEnd then
             level = level - 1
           elseif tmp:match("^_") then
@@ -379,6 +423,7 @@ function addonTable.CustomiseDialog.GetCategoriesOrganiser(parent)
           end
         end
       end
+
       addonTable.Config.Set(addonTable.Config.Options.CATEGORY_DISPLAY_ORDER, categoryOrder.elements)
     end
 
@@ -389,13 +434,12 @@ function addonTable.CustomiseDialog.GetCategoriesOrganiser(parent)
 
   categoryOrder = GetCategoryContainer(container, Pickup)
   categoryOrder:SetPoint("TOPLEFT", 0, -40)
-
   dropdown:SetText(addonTable.Locales.INSERT_OR_CREATE)
-
   dropdown.OnEntryClicked = function(_, option)
+
     if option.value == "_" then
       addonTable.CallbackRegistry:TriggerEvent("EditCategorySection", (option.value:match("^_(.*)")))
-      local newOption = categoryOrder.dataProviderElements[1] -- Assumes that the section editor will put it as the first item
+      local newOption = categoryOrder.dataProviderElements[1]
       Pickup(newOption.value, newOption.label, 1)
     elseif option.value == addonTable.CategoryViews.Constants.DividerName then
       Pickup(option.value, addonTable.CategoryViews.Constants.DividerLabel, nil)
@@ -403,13 +447,15 @@ function addonTable.CustomiseDialog.GetCategoriesOrganiser(parent)
       Pickup(option.value, option.label, tIndexOf(categoryOrder.elements, option.value))
     else
       addonTable.CallbackRegistry:TriggerEvent("EditCategory", option.value)
-      local newOption = categoryOrder.dataProviderElements[1] -- Assumes that the category editor will put it as the first item
+      local newOption = categoryOrder.dataProviderElements[1]
       Pickup(newOption.value, newOption.label, 1)
     end
   end
+
   draggable:SetScript("OnHide", function()
     dropdown:SetText(addonTable.Locales.INSERT_OR_CREATE)
     local displayOrder = addonTable.Config.Get(addonTable.Config.Options.CATEGORY_DISPLAY_ORDER)
+
     for _, source in ipairs(addonTable.CategoryViews.Constants.ProtectedCategories) do
       if tIndexOf(displayOrder, source) == nil then
         table.insert(displayOrder, source)
@@ -417,16 +463,19 @@ function addonTable.CustomiseDialog.GetCategoriesOrganiser(parent)
       end
     end
   end)
+
   dropdown:SetPoint("BOTTOMLEFT", categoryOrder, "TOPLEFT", 0, 8)
   dropdown:SetPoint("RIGHT", categoryOrder.ScrollBar, 5, 0)
-
   addonTable.CallbackRegistry:RegisterCallback("RefreshStateChange", function(_, refreshState)
+
     if refreshState[addonTable.Constants.RefreshReason.Cosmetic] or refreshState[addonTable.Constants.RefreshReason.Searches] then
       SetCategoriesToDropDown(dropdown, GetInsertedCategories())
       PopulateCategoryOrder(categoryOrder)
     end
   end)
+
   addonTable.CallbackRegistry:RegisterCallback("SettingChanged", function(_, settingName)
+
     if settingName == addonTable.Config.Options.CATEGORY_DISPLAY_ORDER or settingName == addonTable.Config.Options.CATEGORY_HIDDEN or settingName == addonTable.Config.Options.CUSTOM_CATEGORIES then
       SetCategoriesToDropDown(dropdown, GetInsertedCategories())
       PopulateCategoryOrder(categoryOrder)
@@ -441,8 +490,8 @@ function addonTable.CustomiseDialog.GetCategoriesOrganiser(parent)
   exportButton:SetScript("OnClick", function()
     addonTable.Dialogs.ShowCopy(addonTable.CustomiseDialog.CleanupSearch(addonTable.CustomiseDialog.CategoriesExport()))
   end)
-  addonTable.Skins.AddFrame("Button", exportButton)
 
+  addonTable.Skins.AddFrame("Button", exportButton)
   local importButton = CreateFrame("Button", nil, container, "UIPanelDynamicResizeButtonTemplate")
   importButton:SetPoint("LEFT", categoryOrder, 0, 0)
   importButton:SetPoint("BOTTOM", container)
@@ -451,38 +500,54 @@ function addonTable.CustomiseDialog.GetCategoriesOrganiser(parent)
   importButton:SetScript("OnClick", function()
     addonTable.CustomiseDialog.ShowImportDialog(function(text)
       local import
+
       if text:sub(1, 1) == "{" then
         local status
         status, import = pcall(C_EncodingUtil.DeserializeJSON, text)
+
         if not status or type(import) ~= "table" then
           addonTable.Dialogs.ShowAcknowledge(addonTable.Locales.INVALID_IMPORT)
+
           return
         end
       else
         local prefix = text:match("^BGR!1!")
+
         if not prefix then
           addonTable.Dialogs.ShowAcknowledge(addonTable.Locales.INVALID_IMPORT)
+
           return
         end
+
         local status, decoded = pcall(C_EncodingUtil.DecodeBase64, text:sub(7))
+
         if not status then
           addonTable.Dialogs.ShowAcknowledge(addonTable.Locales.INVALID_IMPORT)
+
           return
         end
+
         local status, decompressed = pcall(C_EncodingUtil.DecompressString, decoded)
+
         if not status then
           addonTable.Dialogs.ShowAcknowledge(addonTable.Locales.INVALID_IMPORT)
+
           return
         end
+
         status, import = pcall(C_EncodingUtil.DeserializeCBOR, decompressed)
+
         if not status or type(import) ~= "table" or import.addon ~= "Baganator" then
           addonTable.Dialogs.ShowAcknowledge(addonTable.Locales.INVALID_IMPORT)
+
           return
         end
       end
+
       addonTable.CustomiseDialog.CategoriesImport(import)
     end)
   end)
+
   addonTable.Skins.AddFrame("Button", importButton)
 
   return container

@@ -81,37 +81,30 @@ local CANCELLING_TABLE_LAYOUT = {
     width = 90,
   },
 }
-
 local DATA_EVENTS = {
   "AUCTION_OWNED_LIST_UPDATE",
 }
-
 local EVENT_BUS_EVENTS = {
   Auctionator.Cancelling.Events.UndercutStatus,
   Auctionator.Cancelling.Events.UndercutScanStart,
   Auctionator.AH.Events.ThrottleUpdate,
 }
-
 AuctionatorCancellingDataProviderMixin = CreateFromMixins(AuctionatorDataProviderMixin, AuctionatorItemStringLoadingMixin)
 
 function AuctionatorCancellingDataProviderMixin:OnLoad()
   AuctionatorDataProviderMixin.OnLoad(self)
   AuctionatorItemStringLoadingMixin.OnLoad(self)
-
   self.undercutCutoff = {}
 end
 
 function AuctionatorCancellingDataProviderMixin:OnShow()
   Auctionator.EventBus:Register(self, EVENT_BUS_EVENTS)
-
   self:NoQueryRefresh()
-
   FrameUtil.RegisterFrameForEvents(self, DATA_EVENTS)
 end
 
 function AuctionatorCancellingDataProviderMixin:OnHide()
   Auctionator.EventBus:Unregister(self, EVENT_BUS_EVENTS)
-
   FrameUtil.UnregisterFrameForEvents(self, DATA_EVENTS)
 end
 
@@ -135,7 +128,6 @@ local COMPARATORS = {
 
 function AuctionatorCancellingDataProviderMixin:Sort(fieldName, sortDirection)
   local comparator = COMPARATORS[fieldName](sortDirection, fieldName)
-
   table.sort(self.results, function(left, right)
     return comparator(left, right)
   end)
@@ -144,21 +136,20 @@ function AuctionatorCancellingDataProviderMixin:Sort(fieldName, sortDirection)
 end
 
 function AuctionatorCancellingDataProviderMixin:OnEvent(eventName, auctionID, ...)
+
   if eventName == "AUCTION_OWNED_LIST_UPDATE" then
     self:NoQueryRefresh()
   end
 end
 
 function AuctionatorCancellingDataProviderMixin:ReceiveEvent(eventName, eventData, ...)
+
   if eventName == Auctionator.Cancelling.Events.UndercutScanStart then
     self.undercutCutoff = {}
-
     self:NoQueryRefresh()
-
   elseif eventName == Auctionator.Cancelling.Events.UndercutStatus then
     local positions, maxItemsAhead, minPrice = ...
     self.undercutCutoff[eventData] = { positions = positions, maxItemsAhead = maxItemsAhead, minPrice = minPrice }
-
     self:NoQueryRefresh()
   elseif eventName == Auctionator.AH.Events.ThrottleUpdate then
     if eventData then
@@ -175,7 +166,6 @@ function AuctionatorCancellingDataProviderMixin:IsSoldAuction(auctionInfo)
   return auctionInfo.isSold and auctionInfo.stackPrice ~= 0
 end
 
-
 function AuctionatorCancellingDataProviderMixin:FilterAuction(auctionInfo)
   return self:GetParent():IsAuctionShown(auctionInfo)
 end
@@ -186,8 +176,8 @@ end
 
 local function GroupAuctions(allAuctions)
   local seenDetails = {}
-
   local results = {}
+
   for index, auction in ipairs(allAuctions) do
     local newEntry = {
       itemLink = auction.itemLink,
@@ -203,8 +193,10 @@ local function GroupAuctions(allAuctions)
       timeLeft = auction.timeLeft,
       index = index,
     }
+
     if newEntry.itemLink ~= nil then
       local key = ToUniqueKey(newEntry)
+
       if seenDetails[key] then
         seenDetails[key].numStacks = seenDetails[key].numStacks + 1
       else
@@ -215,6 +207,7 @@ local function GroupAuctions(allAuctions)
   end
 
   table.sort(results, function(a, b)
+
     if a.bidAmount > 0 and b.bidAmount == 0 then
       return true
     elseif b.bidAmount > 0 and a.bidAmount == 0 then
@@ -230,11 +223,13 @@ local function GroupAuctions(allAuctions)
 end
 
 local function GetItemsAhead(unitPrice, positions, maxItemsAhead)
+
   for _, p in ipairs(positions) do
     if p.unitPrice == unitPrice then
       return p.itemsAhead, FormatLargeNumber(p.itemsAhead)
     end
   end
+
   return maxItemsAhead, FormatLargeNumber(maxItemsAhead) .. "+"
 end
 
@@ -243,19 +238,17 @@ function AuctionatorCancellingDataProviderMixin:PopulateAuctions()
   local allAuctions = GroupAuctions(Auctionator.AH.DumpAuctions("owner"))
   local totalOnSale = 0
   local totalPending = 0
-
   local results = {}
-  for _, auction in ipairs(allAuctions) do
 
-    --Only display unsold and uncancelled (yet) auctions
+  for _, auction in ipairs(allAuctions) do
     if self:IsValidAuction(auction)  then
       if self:FilterAuction(auction) then
         totalOnSale = totalOnSale + auction.stackPrice * auction.numStacks
-
         local cleanLink = Auctionator.Search.GetCleanItemLink(auction.itemLink)
         local undercutStatus
         local undercutPrice
         local itemsAhead, itemsAheadPretty
+
         if auction.bidAmount ~= 0 then
           undercutStatus = AUCTIONATOR_L_UNDERCUT_BID
         elseif self.undercutCutoff[cleanLink] == nil then
@@ -263,6 +256,7 @@ function AuctionatorCancellingDataProviderMixin:PopulateAuctions()
         elseif auction.unitPrice > self.undercutCutoff[cleanLink].minPrice then
           undercutPrice = self.undercutCutoff[cleanLink].minPrice
           itemsAhead, itemsAheadPretty = GetItemsAhead(auction.unitPrice, self.undercutCutoff[cleanLink].positions, self.undercutCutoff[cleanLink].maxItemsAhead)
+
           if itemsAhead > Auctionator.Config.Get(Auctionator.Config.Options.UNDERCUT_ITEMS_AHEAD) then
             undercutStatus = AUCTIONATOR_L_UNDERCUT_YES
           else
@@ -273,6 +267,7 @@ function AuctionatorCancellingDataProviderMixin:PopulateAuctions()
           itemsAheadPretty = tostring(itemsAhead)
           undercutStatus = AUCTIONATOR_L_UNDERCUT_NO
         end
+
         table.insert(results, {
           numStacks = auction.numStacks,
           stackSize = auction.stackSize,
@@ -282,7 +277,7 @@ function AuctionatorCancellingDataProviderMixin:PopulateAuctions()
           unitPrice = auction.unitPrice,
           bidder = auction.bidder or "",
           bidAmount = auction.bidAmount,
-          itemLink = auction.itemLink, -- Used for tooltips
+          itemLink = auction.itemLink,
           timeLeft = auction.timeLeft,
           timeLeftPretty = Auctionator.Utilities.FormatTimeLeftBand(auction.timeLeft),
           undercut = undercutStatus,
@@ -296,8 +291,8 @@ function AuctionatorCancellingDataProviderMixin:PopulateAuctions()
       totalPending = totalPending + auction.stackPrice * auction.numStacks
     end
   end
-  self:AppendEntries(results, true)
 
+  self:AppendEntries(results, true)
   Auctionator.EventBus:RegisterSource(self, "CancellingDataProvider")
     :Fire(self, Auctionator.Cancelling.Events.TotalUpdated, totalOnSale, totalPending)
     :UnregisterSource(self)

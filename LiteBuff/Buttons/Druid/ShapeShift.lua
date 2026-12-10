@@ -1,16 +1,14 @@
-
 if select(2, UnitClass("player")) ~= "DRUID" then return end
-
 local _, addon = ...
 local IsSpellKnown = addon.IsSpellKnown
 local L = addon.L
-
 local spellList = {}
 
 local function RegisterShapeByList()
 	wipe(spellList)
 	addon:BuildSpellList(spellList, 5487)
     addon:BuildSpellList(spellList, 768)
+
     if(IsSpellKnown(24858)) then
         addon:BuildSpellList(spellList, 24858)
     end

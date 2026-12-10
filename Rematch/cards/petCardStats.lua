@@ -2,10 +2,8 @@ local _,rematch = ...
 local L = rematch.localization
 local C = rematch.constants
 local settings = rematch.settings
-
 local reusedStrongVsWeights = {}
 local reusedStrongVsOrder = {}
-
 rematch.petCardStats = {
     {
         icon = "Interface\\Buttons\\UI-GroupLoot-Pass-Down",
@@ -23,10 +21,12 @@ rematch.petCardStats = {
         tooltipBody = function(self,petInfo)
             return petInfo.summonErrorText
         end,
+
         isWide = true,
         value = function(self,petInfo)
             return petInfo.summonShortError
         end,
+
         show = function(self,petInfo)
             return petInfo.isOwned and not petInfo.isSummonable and not petInfo.isRevoked and not petInfo.isDead
         end
@@ -40,6 +40,7 @@ rematch.petCardStats = {
         value = function(self,petInfo)
             return rematch.utils:GetFormattedExpansionName(petInfo.expansionID)
         end,
+
         show = function(self,petInfo)
             return petInfo.expansionID and settings.PetCardShowExpansionStat
         end
@@ -58,20 +59,24 @@ rematch.petCardStats = {
         icon = "Interface\\TargetingFrame\\UI-RaidTargetingIcons",
         iconCoords = function(self,petInfo)
             local coords = petInfo.marker and C.COORDS_4X4[petInfo.marker]
+
             if coords then
                 return coords[1],coords[2],coords[3],coords[4]
             else
                 return 0,1,0,1
             end
         end,
+
         tooltipTitle = function(self,petInfo)
             return rematch.utils:GetFormattedMarkerName(petInfo.marker)
         end,
+
         tooltipBody = L["This is the pet marker you've chosen for this pet. You can change the marker from the pet's right-click menu."],
         isWide = true,
         value = function(self,petInfo)
             return rematch.utils:GetFormattedMarkerName(petInfo.marker)
         end,
+
         show = function(self,petInfo)
             return petInfo.marker and true
         end
@@ -112,6 +117,7 @@ rematch.petCardStats = {
         value = function(self,petInfo)
             return petInfo.health==petInfo.maxHealth and petInfo.maxHealth or format("%s%d/%d",C.HEX_RED,petInfo.health,petInfo.maxHealth)
         end,
+
         show = function(self,petInfo)
             return petInfo.canBattle and petInfo.health
         end
@@ -124,6 +130,7 @@ rematch.petCardStats = {
         value = function(self,petInfo)
             return petInfo.power
         end,
+
         show = function(self,petInfo)
             return petInfo.canBattle and petInfo.power
         end
@@ -136,6 +143,7 @@ rematch.petCardStats = {
         value = function(self,petInfo)
             return petInfo.speed
         end,
+
         show = function(self,petInfo)
             return petInfo.canBattle and petInfo.speed
         end
@@ -148,6 +156,7 @@ rematch.petCardStats = {
         value = function(self,petInfo)
             return format("%s%s",petInfo.color.hex,_G["BATTLE_PET_BREED_QUALITY"..(min(6,petInfo.rarity))])
         end,
+
         show = function(self,petInfo)
             return petInfo.canBattle and petInfo.rarity and not settings.PetCardMinimized
         end
@@ -159,15 +168,19 @@ rematch.petCardStats = {
         tooltipTitle = L["Breed"],
         tooltipBody = function(self,petInfo)
             local breedSource,breedSourceName = rematch.breedInfo:GetBreedSource()
+
             if breedSource then
                 return format(L["Determines how stats are distributed. All breed data is pulled from your installed %s%s\124r addon."],C.HEX_WHITE,breedSourceName)
             end
         end,
+
         value = function(self,petInfo)
+
             if rematch.breedInfo:GetBreedSource() then
                 return petInfo.breedName or UNKNOWN
             end
         end,
+
         show = function(self,petInfo)
             return rematch.breedInfo:GetBreedSource() and petInfo.canBattle and petInfo.breedID
         end
@@ -180,10 +193,13 @@ rematch.petCardStats = {
         value = function(self,petInfo)
             return format(L["%d Teams"],petInfo.numTeams or 0)
         end,
+
         show = function(self,petInfo)
             return petInfo.inTeams
         end,
+
         click = function(self,petInfo)
+
             if petInfo.isOwned and petInfo.idType=="pet" then
                 local petID = petInfo.petID
                 rematch.layout:SummonView("teams")
@@ -220,9 +236,11 @@ rematch.petCardStats = {
         tooltipBody = function(self,petInfo)
             return rematch.petCard:GetCollectedList(petInfo)
         end,
+
         value = function(self,petInfo)
             return format("%s%d/%d",petInfo.countColor,petInfo.count or 0,petInfo.maxCount or 0)
         end,
+
         show = function(self,petInfo)
             return (settings.PetCardMinimized or settings.PetCardCompactCollected) and petInfo.count
         end
@@ -234,24 +252,31 @@ rematch.petCardStats = {
         tooltipBody = L["These are the pet types this pet is strongest against. One or more of this pet's attack abilities will deal extra damage to these pet types."],
         value = function(self,petInfo)
             local results = L["vs "]
+
             for _,petType in pairs(petInfo.strongVs) do
                 reusedStrongVsWeights[petType] = (reusedStrongVsWeights[petType] or 0)+1
             end
+
             for k,v in pairs(reusedStrongVsWeights) do
                 tinsert(reusedStrongVsOrder,k)
             end
+
             table.sort(reusedStrongVsOrder,function(e1,e2)
                 return reusedStrongVsWeights[e1] > reusedStrongVsWeights[e2]
             end)
+
             for i=1,3 do
                 if reusedStrongVsOrder[i] then
                     results = results..rematch.utils:PetTypeAsText(reusedStrongVsOrder[i],16,true)
                 end
             end
+
             wipe(reusedStrongVsOrder)
             wipe(reusedStrongVsWeights)
+
             return results
         end,
+
         show = function(self,petInfo)
             return settings.ShowStrongestVsStat and petInfo.canBattle
         end,
@@ -264,6 +289,7 @@ rematch.petCardStats = {
         value = function(self,petInfo)
             return petInfo.speciesID
         end,
+
         show = function(self,petInfo)
             return settings.ShowSpeciesID and not petInfo.isSpecialType
         end
@@ -275,12 +301,15 @@ rematch.petCardStats = {
         show = function(self,petInfo)
             return petInfo.hasNotes
         end,
+
         enter = function(self,petInfo)
             rematch.cardManager:OnEnter(rematch.notes,self,petInfo.petID)
         end,
+
         leave = function(self,petInfo)
             rematch.cardManager:OnLeave(rematch.notes,self,petInfo.petID)
         end,
+
         click = function(self,petInfo)
             rematch.cardManager:OnClick(rematch.notes,self,petInfo.petID)
         end
@@ -293,6 +322,7 @@ rematch.petCardStats = {
         show = function(self,petInfo)
             return petInfo.isObtainable
         end,
+
         click = function(self,petInfo)
             local petID = petInfo.petID
             rematch.layout:SummonView("pets")
@@ -305,5 +335,4 @@ rematch.petCardStats = {
             rematch.petCard:Hide()
         end
     },
-
 }

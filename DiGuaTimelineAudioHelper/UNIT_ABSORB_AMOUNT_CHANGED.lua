@@ -1,12 +1,9 @@
 local addonName, addonTable = ...
-
 local frame = CreateFrame("Frame")
-
 addonTable.UnitAbsorbAmountChanged = addonTable.UnitAbsorbAmountChanged or {}
-
 frame:RegisterEvent("UNIT_ABSORB_AMOUNT_CHANGED")
-
 frame:SetScript("OnEvent", function(self, event, unitTarget)
+
     if event == "UNIT_ABSORB_AMOUNT_CHANGED" then
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget)
             and select(8, GetInstanceInfo()) == 2521
@@ -24,7 +21,6 @@ frame:SetScript("OnEvent", function(self, event, unitTarget)
             PlaySoundFile(addonTable.GetMediaPath() .. "HuDunKuaiDa.ogg", DiGuaTimelineAudioHelper.audioChannel)
             addonTable.UnitAbsorbAmountChanged[unitTarget] = true
             C_Timer.After(20, function() addonTable.UnitAbsorbAmountChanged[unitTarget] = nil end) end
-
         if unitTarget and unitTarget:find("nameplate") and UnitCanAttack("player", unitTarget)
             and select(8, GetInstanceInfo()) == 2923
             and UnitLevel(unitTarget) == UnitLevel("player") + 1

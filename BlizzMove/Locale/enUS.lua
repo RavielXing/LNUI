@@ -1,9 +1,6 @@
 local name, _ = ...
-
 local debug = false
-
 local L = LibStub("AceLocale-3.0"):NewLocale(name, "enUS", true, debug)
-
 L["Addon authors can enable support for their own custom frames by utilizing the BlizzMoveAPI functions"] = "Addon authors can enable support for their own custom frames by utilizing the BlizzMoveAPI functions"
 L["All frames"] = "All frames"
 L["ALT + %s to re-attach a child window."] = "ALT + %s to re-attach a child window."

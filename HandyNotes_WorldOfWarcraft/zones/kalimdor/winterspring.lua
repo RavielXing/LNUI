@@ -1,12 +1,7 @@
-
 local ADDON_NAME, ns = ...
-
 local Safari = ns.node.Safari
-
 local POI = ns.poi.POI
-
 local map = ns.Map({id = 83, settings = true})
-
 map.nodes[53804920] = Safari.AlpineChipmunk({
     pois = {
         POI({
@@ -44,7 +39,6 @@ map.nodes[53804920] = Safari.AlpineChipmunk({
         })
     }
 })
-
 map.nodes[30005420] = Safari.AlpineHare({
     pois = {
         POI({
@@ -90,7 +84,6 @@ map.nodes[30005420] = Safari.AlpineHare({
         })
     }
 })
-
 map.nodes[50605460] = Safari.CrystalSpider({
     pois = {
         POI({
@@ -104,11 +97,9 @@ map.nodes[50605460] = Safari.CrystalSpider({
         })
     }
 })
-
 map.nodes[47404420] = Safari.MountainSkunk({
     pois = {POI({44005900, 47404420, 58408120})}
 })
-
 map.nodes[60405100] = Safari.RabidNutVarmint5000({
     pois = {
         POI({
@@ -118,7 +109,6 @@ map.nodes[60405100] = Safari.RabidNutVarmint5000({
         })
     }
 })
-
 map.nodes[59805000] = Safari.RoboChick({
     pois = {
         POI({
@@ -128,7 +118,6 @@ map.nodes[59805000] = Safari.RoboChick({
         })
     }
 })
-
 map.nodes[57404600] = Safari.SnowyOwl({
     pois = {
         POI({
@@ -151,7 +140,6 @@ map.nodes[57404600] = Safari.SnowyOwl({
         })
     }
 })
-
 map.nodes[59925159] = ns.node.CrazyForCats({
     id = 52830,
     rewards = {

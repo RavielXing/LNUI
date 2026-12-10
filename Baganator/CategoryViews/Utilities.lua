@@ -1,9 +1,6 @@
----@class addonTableBaganator
 local addonTable = select(2, ...)
 addonTable.CategoryViews.Utilities = {}
 
--- Gets a table describing an item to be used in custom category's list of added
--- items
 function addonTable.CategoryViews.Utilities.GetAddedItemData(itemID, itemLink)
   local petID = tonumber((itemLink:match("battlepet:(%d+)")))
 
@@ -16,12 +13,13 @@ end
 
 function addonTable.CategoryViews.Utilities.GetBagTypes(characterData, section, indexes, offset)
   offset = offset or 0
-
   local result = {}
+
   if not characterData.containerInfo or not characterData.containerInfo[section] then
     for index, bagID in ipairs(indexes) do
       table.insert(result, 0)
     end
+
     return result
   end
 
@@ -30,9 +28,9 @@ function addonTable.CategoryViews.Utilities.GetBagTypes(characterData, section, 
   for index, bagID in ipairs(indexes) do
     local details = containerInfo[index + offset]
     local itemID = details and details.itemID
-
     table.insert(result, addonTable.Utilities.GetBagType(bagID, itemID))
   end
+
   return result
 end
 
@@ -44,5 +42,6 @@ end
 
 function addonTable.CategoryViews.Utilities.GetMinWidth(rowWidth)
   local iconPadding, iconSize = addonTable.ItemButtonUtil.GetPaddingAndSize()
+
   return math.min(350, rowWidth * (iconSize + iconPadding) - iconPadding)
 end

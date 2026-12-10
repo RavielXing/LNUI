@@ -3,7 +3,6 @@ local L = rematch.localization
 local C = rematch.constants
 local settings = rematch.settings
 rematch.tooltipManager = {}
-
 local tooltipInfo = {}
 
 function rematch.tooltipManager:AddBehavior(tooltip)
@@ -16,9 +15,11 @@ function rematch.tooltipManager:AddBehavior(tooltip)
     }
     tooltip.Show = function(self,now)
         local timer = tooltipInfo[self].timer
+
         if rematch.timer:IsRunning(timer) then
             rematch.timer:Stop(timer)
         end
+
         if now then
             tooltipInfo[self].oldShow(self)
             self.fadeWait = C.TOOLTIP_FADE_WAIT
@@ -30,18 +31,24 @@ function rematch.tooltipManager:AddBehavior(tooltip)
         else
             tooltipInfo[self].oldShow(self)
         end
+
         self:SetAlpha(1)
+
         if self.RedBorder then
             self.RedBorder:SetShown(now and true or false)
         end
     end
+
     tooltip.Hide = function(self)
         local timer = tooltipInfo[self].timer
+
         if rematch.timer:IsRunning(timer) then
             rematch.timer:Stop(timer)
         end
+
         tooltipInfo[self].oldHide(self)
         self:SetScript("OnUpdate",nil)
+
         if self.RedBorder then
             self.RedBorder:Hide()
         end

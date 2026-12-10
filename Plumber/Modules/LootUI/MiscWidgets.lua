@@ -1,27 +1,29 @@
-
 local _, addon = ...
 local L = addon.L;
 local API = addon.API;
 local LootUI = addon.LootUI;
 local Def = LootUI.Defination;
 local Formatter = LootUI.Formatter;
-
 do
 	local UIButtonMixin = {};
 
 	function UIButtonMixin:SetHotkeyVisual(key)
+
 		if key then
 			self.hotkeyName = key;
+
 			if API.GetModifierKeyName(key) ~= nil then
 				self.HotkeyFrame.Hotkey:SetText(API.GetModifierKeyName(key));
 			else
 				self.HotkeyFrame.Hotkey:SetText(key);
 			end
+
 			self.HotkeyFrame:Show();
 		else
 			self.hotkeyName = nil;
 			self.HotkeyFrame:Hide();
 		end
+
 		self:Layout();
 	end
 
@@ -38,10 +40,12 @@ do
 		local buttonHeight = Formatter.UI_BUTTON_HEIGHT;
 		local buttonWidth;
 		local minWidth = 2 * buttonHeight;
+
 		if self.hotkeyName then
 			local bgPadding = 4;
 			local bgHeight = Formatter.BASE_FONT_SIZE + 2*bgPadding;
 			local bgWidth;
+
 			if string.len(self.hotkeyName) > 1 then
 				bgWidth = self.HotkeyFrame.Hotkey:GetUnboundedStringWidth() + 2*bgPadding;
 			else
@@ -66,6 +70,7 @@ do
 	end
 
 	function UIButtonMixin:SetHighlighted(state)
+
 		if state then
 			self.Background:SetTexCoord(136/1024, 264/1024, 72/512, 104/512);
 		else
@@ -95,10 +100,10 @@ do
 		Mixin(f, UIButtonMixin);
 		f:SetScript("OnEnter", f.OnEnter);
 		f:SetScript("OnLeave", f.OnLeave);
+
 		return f;
 	end
 end
-
 do
 	local TakeAllButtonMixin = {};
 
@@ -111,16 +116,19 @@ do
 
 	function TakeAllButtonMixin:OnKeyDown(key)
 		local isValid;
+
 		if key == self.hotkeyName then
 			isValid = true;
 			self:OnClick();
 		end
+
 		if not InCombatLockdown() then
 			self:SetPropagateKeyboardInput(not isValid);
 		end
 	end
 
 	function TakeAllButtonMixin:OnEvent(event, ...)
+
 		if event == "PLAYER_REGEN_DISABLED" then
 			self:SetPropagateKeyboardInput(true);
 			self:UpdateHotKey();
@@ -128,6 +136,7 @@ do
 			self:UpdateHotKey();
 		elseif event == "MODIFIER_STATE_CHANGED" then
 			local key, down = ...
+
 			if down == 1 and key == Def.TAKE_ALL_MODIFIER_KEY then
 				self:OnClick();
 			end
@@ -135,10 +144,12 @@ do
 	end
 
 	function TakeAllButtonMixin:OnShow()
+
 		if self.lootFrame.inEditMode then
 			self:SetScript("OnKeyDown", nil);
 			self:UnregisterEvent("MODIFIER_STATE_CHANGED");
 			self:SetHotkeyVisual(Def.TAKE_ALL_KEY);
+
 			return;
 		end
 
@@ -162,6 +173,7 @@ do
 
 		if Def.USE_HOTKEY and Def.TAKE_ALL_KEY and (Def.TAKE_ALL_MODIFIER_KEY or (not (InCombatLockdown() or inCombat))) then
 			self:SetHotkeyVisual(Def.TAKE_ALL_KEY);
+
 			if Def.TAKE_ALL_MODIFIER_KEY then
 				self:RegisterEvent("MODIFIER_STATE_CHANGED");
 			else
@@ -181,14 +193,15 @@ do
 		f:SetScript("OnClick", f.OnClick);
 		f:UpdateHotKey();
 		f:SetButtonText(L["Take All"]);
+
 		return f;
 	end
 end
-
 do
 	local CloseButtonMixin = {};
 
 	function CloseButtonMixin:SetHighlighted(state)
+
 		if state then
 			self.Background:SetTexCoord(32/1024, 64/1024, 104/512, 136/512);
 		else
@@ -212,6 +225,7 @@ do
 	end
 
 	function CloseButtonMixin:OnClick()
+
 		if not self.pauseUpdate then
 			self.pauseUpdate = true;
 			CloseLoot();
@@ -219,6 +233,7 @@ do
 				self.pauseUpdate = nil;
 			end);
 		end
+
 		self.lootFrame:TryHide(true);
 	end
 
@@ -235,10 +250,10 @@ do
 		f:SetScript("OnShow", f.OnShow);
 		f:SetScript("OnClick", f.OnClick);
 		f:RegisterForClicks("LeftButtonUp", "RightButtonUp");
+
 		return f;
 	end
 end
-
 do
 	local FrameHighlightMixin = {};
 
@@ -251,7 +266,6 @@ do
 		self.FeedbackFrame.BottomTexture:SetSize(textureWidth, textureHeight);
 		self.FeedbackFrame.TopTexture:SetPoint("BOTTOM", self.FeedbackFrame, "TOP", 0.33*textureHeight, -offsetY);
 		self.FeedbackFrame.BottomTexture:SetPoint("TOP", self.FeedbackFrame, "BOTTOM", -0.33*textureHeight, offsetY);
-
 		Formatter:PixelPerfectTextureSlice(self.Texture);
 	end
 
@@ -275,10 +289,10 @@ do
 		Mixin(f, FrameHighlightMixin);
 		f:UpdatePixel();
 		f:ShowMouseUpFeedback();
+
 		return f;
 	end
 end
-
 do
 	local GLOW_COLORS = {
 		[1] = {0.8, 0.8, 0.8},
@@ -287,12 +301,10 @@ do
 		[4] = {0.5, 0, 1},
 		[5] = {1, 0.5, 0},
 	};
-
 	local SPIKE_COLORS = {
 		[3] = {0.5, 0.8, 1},
 		[4] = {0.83, 0.5, 1},
 	};
-
 	local SpikeyGlowMixin = {};
 
 	function SpikeyGlowMixin:SetFrameSize(width, height)
@@ -305,15 +317,19 @@ do
 	end
 
 	function SpikeyGlowMixin:SetQualityColor(quality)
+
 		if not GLOW_COLORS[quality] then
 			quality = 1;
 		end
+
 		if GLOW_COLORS[quality] then
 			local c = GLOW_COLORS[quality];
 			self.Glow:SetVertexColor(c[1], c[2], c[3]);
+
 			if SPIKE_COLORS[quality] then
 				c = SPIKE_COLORS[quality];
 			end
+
 			self.Spike:SetVertexColor(1, 1, 1);
 		else
 			self:Hide();
@@ -327,14 +343,16 @@ do
 		f.Glow:SetTexCoord(0.875, 1, 0.875, 1);
 		f.Spike:SetTexture("Interface/AddOns/Plumber/Art/LootUI/LootUI.png");
 		f.Spike:SetTexCoord(422/1024, 494/1024, 0, 72/512);
+
 		return f
 	end
 end
-
 do
 	local function OnUpdate_Background(self, elapsed)
+
 		if self.toWidth then
 			self.deltaValue = (self.toWidth - self.width) * 4 * elapsed;
+
 			if self.deltaValue > -0.12 and self.deltaValue < 0.12 then
 				if self.deltaValue < 0 then
 					self.deltaValue = -0.12;
@@ -342,7 +360,9 @@ do
 					self.deltaValue = 0.12;
 				end
 			end
+
 			self.width = self.width + self.deltaValue;
+
 			if self.widthDelta > 0 then
 				if self.width + 0.5 >= self.toWidth then
 					self.width = self.toWidth;
@@ -358,6 +378,7 @@ do
 
 		if self.toHeight then
 			self.deltaValue = (self.toHeight - self.height) * 4 * elapsed
+
 			if self.deltaValue > -0.12 and self.deltaValue < 0.12 then
 				if self.deltaValue < 0 then
 					self.deltaValue = -0.12;
@@ -365,7 +386,9 @@ do
 					self.deltaValue = 0.12;
 				end
 			end
+
 			self.height = self.height + self.deltaValue;
+
 			if self.heightDelta > 0 then
 				if self.height + 0.5 >= self.toHeight then
 					self.height = self.toHeight;
@@ -390,9 +413,9 @@ do
 
 	function BackgroundMixin:SetBackgroundSize(width, height)
 		local lineLenth;
-
 		lineLenth = height + self.lineShrink;
 		self.LeftLine:SetSize(self.lineWeight, lineLenth);
+
 		if lineLenth > self.maxLineSize then
 			self.LeftLine:SetTexCoord(504/1024, 0.5, 0, 1);
 		else
@@ -401,6 +424,7 @@ do
 
 		lineLenth = width + self.lineShrink;
 		self.TopLine:SetSize(lineLenth, self.lineWeight);
+
 		if lineLenth > self.maxLineSize then
 			self.TopLine:SetTexCoord(0, 0.5, 504/512, 1);
 		else
@@ -409,7 +433,6 @@ do
 
 		local bgWidth = width + self.bgExtrude;
 		local bgHeight = height + self.bgExtrude;
-
 		local maxSize = (bgWidth > bgHeight and bgWidth) or bgHeight;
 
 		if maxSize > self.maxBgSize then
@@ -442,7 +465,6 @@ do
 	function BackgroundMixin:UpdatePixel()
 		local scale = 1;
 		local px = API.GetPixelForScale(scale, 1);
-
 		local lineOffset = 16*px;
 		local bgExtrude = 16*px;
 		self.lineWeight = 8*px;
@@ -451,18 +473,14 @@ do
 		self.maxBgSize = 512*px;
 		self.bgExtrude = bgExtrude;
 		self.bgMaskSize = 64*px;
-
 		self.LeftLine:ClearAllPoints();
 		self.LeftLine:SetPoint("TOP", self, "TOPLEFT", 0, lineOffset);
 		self.TopLine:ClearAllPoints();
 		self.TopLine:SetPoint("LEFT", self, "TOPLEFT", -lineOffset, 0);
-
 		self.LeftLineEnd:SetSize(self.lineWeight, 2*self.lineWeight);
 		self.TopLineEnd:SetSize(2*self.lineWeight, self.lineWeight);
-
 		self.Background:ClearAllPoints();
 		self.Background:SetPoint("TOPLEFT", self, "TOPLEFT", -bgExtrude, bgExtrude);
-
 		self.MaskRight:ClearAllPoints();
 		self.MaskRight:SetPoint("TOPRIGHT", self.Background, "TOPRIGHT", 0, 0);
 		self.MaskBottom:ClearAllPoints();
@@ -470,6 +488,7 @@ do
 	end
 
 	function BackgroundMixin:AnimateSize(width, height)
+
 		if width > self.width then
 			self.widthDelta = 1;
 			self.toWidth = width;
@@ -492,11 +511,9 @@ do
 	function LootUI.Templates.CreateFrameBackground(parent)
 		local f = CreateFrame("Frame", nil, parent, "PlumberLootUIBackgroundTemplate");
 		Mixin(f, BackgroundMixin);
-
 		f:UpdatePixel();
 		f:SetBackgroundSize(256, 256);
 		f:SetBackgroundAlpha(0.50);
-
 		local file = "Interface/AddOns/Plumber/Art/LootUI/LootUI.png";
 		f.Background:SetTexture(file);
 		f.TopLine:SetTexture(file);

@@ -2,19 +2,16 @@
 local WQT = addon.WQT;
 local _V = addon.variables;
 local _M = addon.mixins;
-
 local _pinType = {
 		["zone"] = 1
 		,["continent"] = 2
 		,["world"] = 3
 	}
-
 local _pinTypeScales = {
 		[_pinType.zone] = 1
 		,[_pinType.continent] = 1
 		,[_pinType.world] = 0.5
 	}
-
 local ICON_ANGLE_START = 270;
 local ICON_ANGLE_DISTANCE = 50;
 local ICON_CENTER_DISTANCE = 13;
@@ -32,7 +29,6 @@ local function OnPinRelease(pool, pin)
 	pin.isExpired = false;
 	pin.isFaded = false;
 	pin.timeIcon = nil;
-
 	pin:ReleaseMiniIcons();
 	pin:ResetInRangePins();
 	pin:ResetNudge();
@@ -41,9 +37,9 @@ local function OnPinRelease(pool, pin)
 end
 
 local function ShouldShowPin(questInfo, mapType, settingsZoneVisible, settingsPinContinent, settingsFilterPins, isFlightMap)
+
 	if (not addon.debug) then
 		if (not questInfo.isValid) then return false; end
-
 		if (settingsFilterPins and not questInfo.passedFilter) then return false; end
 	end
 
@@ -51,17 +47,21 @@ local function ShouldShowPin(questInfo, mapType, settingsZoneVisible, settingsPi
 
 	if (mapType == Enum.UIMapType.Continent) then
 		local enumPinContinent = _V:GetPinContinentEnum();
+
 		if (settingsPinContinent == enumPinContinent.none) then
 			return false;
 		end
+
 		if (settingsPinContinent == enumPinContinent.tracked and not C_QuestLog.GetQuestWatchType(questInfo.questID)) then
 			return false;
 		end
 	elseif (mapType >= Enum.UIMapType.Zone) then
 		local enumPinZone = _V:GetPinZoneEnum();
+
 		if (settingsZoneVisible == enumPinZone.none) then
 			return false;
 		end
+
 		if (settingsZoneVisible == enumPinZone.tracked and not C_QuestLog.GetQuestWatchType(questInfo.questID)) then
 			return false;
 		end
@@ -71,6 +71,7 @@ local function ShouldShowPin(questInfo, mapType, settingsZoneVisible, settingsPi
 end
 
 local function GetPinType(mapType)
+
 	if (mapType == Enum.UIMapType.Continent) then
 		return _pinType.continent;
 	end
@@ -81,11 +82,13 @@ end
 local function GetPinColorForQuest(questInfo, colorType, isText)
 	local baseColorID = isText and "fontWhite" or "rewardCurrency";
 	local color = _V:GetDefaultColor(baseColorID);
+
 	if (not questInfo or questInfo:IsDisliked()) then
 		return _V:GetDefaultColor("fontWhite");
 	end
 
 	local enumPinColorType = _V:GetPinColorType();
+
 	if (colorType == enumPinColorType.reward) then
 		local selectIndex = isText and 2 or 1;
 		color = select(selectIndex, WQT_Utils:GetRewardTypeColorIDs(questInfo:GetRewardType()));
@@ -93,15 +96,19 @@ local function GetPinColorForQuest(questInfo, colorType, isText)
 		color = select(3, WQT_Utils:GetQuestTimeString(questInfo));
 	elseif (colorType == enumPinColorType.rarity) then
 		local questQuality = questInfo:GetTagInfoQuality();
+
 		if (questQuality and questQuality > Enum.WorldQuestQuality.Common and WORLD_QUEST_QUALITY_COLORS[questQuality]) then
 			color = WORLD_QUEST_QUALITY_COLORS[questQuality].color;
 		end
 	elseif (colorType == enumPinColorType.rewardQuality) then
 		local rewardQuality = questInfo:GetRewardQuality();
+
 		if (rewardQuality > Enum.ItemQuality.Common) then
 			color = C_ColorOverrides.GetColorForQuality(rewardQuality)
 		end
+
 		local questQuality = questInfo:GetTagInfoQuality();
+
 		if (questQuality and questQuality > Enum.WorldQuestQuality.Common and WORLD_QUEST_QUALITY_COLORS[questQuality]) then
 			color = WORLD_QUEST_QUALITY_COLORS[questQuality].color;
 		end
@@ -118,47 +125,47 @@ function WQT_PinDataProvider:Init()
 	self.frame:RegisterEvent("SUPER_TRACKING_CHANGED");
 	self.frame:RegisterEvent("QUEST_WATCH_LIST_CHANGED");
 	self.frame:RegisterEvent("CVAR_UPDATE");
-
 	self.miniIconPool =  CreateFramePool("FRAME", nil, "WQT_MiniIconTemplate", function(pool, iconFrame) iconFrame:Reset() end);
 	self.pinPool = CreateFramePool("FRAME", nil, "WQT_PinTemplate", OnPinRelease, nil, function(pin)
 		pin:Init(self);
 	end);
+
 	self.activePins = {};
 	self.pingedQuests = {};
 	self.hookedCanvasChanges = {};
-
 	WQT_CallbackRegistry:RegisterCallback(
 		"WQT.DataProvider.FilteredListUpdated",
 		function()
 				self:RefreshAllData();
 			end,
-		self);
 
+		self);
 	WQT_CallbackRegistry:RegisterCallback(
 	"WQT.SettingChanged",
 		function(_, categoryID)
+
 				if (categoryID == "CUSTOM_COLORS_TIME" or categoryID == "CUSTOM_COLORS_AMOUNT" or categoryID == "CUSTOM_COLORS_RING") then
 					self:UpdateAllVisuals();
 				elseif (categoryID == "MAPPINS" or categoryID == "MAPPINS_MINIICONS" or categoryID == "PROFILES") then
 					self:RefreshAllData();
 				end
 			end,
-		self);
 
+		self);
 	WQT_CallbackRegistry:RegisterCallback(
 		"WQT.QuestListButtonMouseEnter",
 		function(_, questID, isEnter)
 				self:SetQuestIDPinged(questID, isEnter);
 			end,
-		self);
 
+		self);
 	EventRegistry:RegisterCallback(
 		"MapCanvas.MapSet",
 		function()
 				self:RemoveAllData();
 			end,
-		self);
 
+		self);
 	WQT_CallbackRegistry:RegisterCallback(
 		"WQT.MapButton.HidePins",
 		function(callback, hidePins)
@@ -166,10 +173,9 @@ function WQT_PinDataProvider:Init()
 				self.hidePinsByMapButton = hidePins;
 				self:RefreshAllData();
 			end,
+
 		self);
-
 	self:HookPinHidingToMapFrame(WorldMapFrame);
-
 	EventUtil.ContinueOnAddOnLoaded("Blizzard_FlightMap", function()
 			self:HookPinHidingToMapFrame(FlightMapFrame);
 		end);
@@ -182,20 +188,20 @@ end
 
 local function TrackSuppressedPinHook(hubPin, otherPin)
 	if (WQT.settings.pin.disablePoI) then return; end
+
 	if (otherPin:MatchesAnyTag(MapPinTags.WorldQuest, MapPinTags.BonusObjective)) then
 		hubPin.suppressedPins[otherPin] = nil;
 	end
 end
 
 function WQT_PinDataProvider:HookPinHidingToMapFrame(mapFrame)
+
 	if (not self.hookedPins) then
 		self.hookedPins = {};
 	end
 
 	if (not mapFrame.RegisterPin) then return; end
-
 	if (WQT.settings.pin.disablePoI) then return; end
-
 	local templatedToSuppress = {
 		["BonusObjectivePinTemplate"] = true;
 		[WorldMap_WorldQuestDataProviderMixin:GetPinTemplate()] = true;
@@ -206,8 +212,10 @@ function WQT_PinDataProvider:HookPinHidingToMapFrame(mapFrame)
 	end
 
 	hooksecurefunc(mapFrame, "RegisterPin", function(_, pin)
+
 		if (templatedToSuppress[pin.pinTemplate]) then
 			local isHooked = self.hookedPins[pin];
+
 			if (not isHooked) then
 				self.hookedPins[pin] = true;
 				pin:HookScript("OnShow", HideOfficialPin);
@@ -215,6 +223,7 @@ function WQT_PinDataProvider:HookPinHidingToMapFrame(mapFrame)
 			end
 		elseif (pin.pinTemplate == "QuestHubPinTemplate") then
 			local isHooked = self.hookedPins[pin];
+
 			if (not isHooked) then
 				self.hookedPins[pin] = true;
 				hooksecurefunc(pin, "TrackSuppressedPin", TrackSuppressedPinHook);
@@ -224,12 +233,14 @@ function WQT_PinDataProvider:HookPinHidingToMapFrame(mapFrame)
 end
 
 function WQT_PinDataProvider:OnEvent(event, ...)
+
 	if (event == "SUPER_TRACKING_CHANGED") then
 		self:RefreshAllData();
 	elseif (event == "QUEST_WATCH_LIST_CHANGED") then
 		self:UpdateAllVisuals();
 	elseif (event == "CVAR_UPDATE") then
 		local cvar, value = ...;
+
 		if (cvar == "questPOIWQ") then
 			self:RefreshAllData();
 		end
@@ -244,6 +255,7 @@ end
 
 function WQT_PinDataProvider:AcquireMiniIcon()
 	local icon = self.miniIconPool:Acquire();
+
 	return icon
 end
 
@@ -253,9 +265,11 @@ function WQT_PinDataProvider:ReleaseMiniIcon(frame)
 end
 
 function WQT_PinDataProvider:RefreshAllData()
+
 	if (self.isUpdating) then
 		return;
 	end
+
 	self.isUpdating = true;
 	self:RemoveAllData();
 	self:PlacePins();
@@ -264,16 +278,17 @@ end
 
 function WQT_PinDataProvider:PlacePins()
 	if (self.hidePinsByMapButton) then return; end
-
 	if (not C_CVar.GetCVarBool("questPOIWQ")) then return; end
 
-	if (WQT_Utils:GetSetting("pin", "disablePoI")) then
+	if (WQT_Utils:GetSetting("pin", "disablePoI")) then 
 		self.isUpdating = false;
+
 		return;
 	end
 
 	local parentMapFrame;
 	local isFlightMap = false;
+
 	if (WorldMapFrame:IsShown()) then
 		parentMapFrame = WorldMapFrame;
 	elseif (FlightMapFrame and FlightMapFrame:IsShown()) then
@@ -283,6 +298,7 @@ function WQT_PinDataProvider:PlacePins()
 
 	if (not parentMapFrame) then
 		self.isUpdating = false;
+
 		return;
 	end
 
@@ -292,15 +308,15 @@ function WQT_PinDataProvider:PlacePins()
 	local settingsContinentVisible = WQT_Utils:GetSetting("pin", "continentVisible");
 	local settingsZoneVisible = WQT_Utils:GetSetting("pin", "zoneVisible");
 	local settingsFilterPoI  = WQT_Utils:GetSetting("pin", "filterPoI");
-
 	local canvas = parentMapFrame:GetCanvas();
-
 	wipe(self.activePins);
+
 	if (mapInfo.mapType >= Enum.UIMapType.Continent) then
 		for k, questInfo in WQT_WorldQuestFrame.dataProvider:EnumerateProcessedQuestList() do
 			if (ShouldShowPin(questInfo, mapInfo.mapType, settingsZoneVisible, settingsContinentVisible, settingsFilterPoI, isFlightMap)) then
 				local pinType = GetPinType(mapInfo.mapType);
 				local posX, posY, clusterData = WQT_Utils:GetQuestMapLocation(questInfo, mapID);
+
 				if (posX and posX > 0 and posY > 0) then
 					local pin = self.pinPool:Acquire();
 					pin.clusterData = clusterData;
@@ -316,9 +332,10 @@ function WQT_PinDataProvider:PlacePins()
 	self:UpdateQuestPings();
 
 	if (not self.hookedCanvasChanges[parentMapFrame]) then
-		hooksecurefunc(parentMapFrame, "OnCanvasScaleChanged", function()
+		hooksecurefunc(parentMapFrame, "OnCanvasScaleChanged", function() 
 				self:FixOverlaps(canvas)
 			end);
+
 		self.hookedCanvasChanges[parentMapFrame] = true;
 	end
 
@@ -328,27 +345,33 @@ end
 local function SortPinsByXPos(pinA, pinB)
 	local ax = pinA:GetPosition();
 	local bx = pinB:GetPosition();
+
 	if (ax and bx and ax ~= bx) then
 		return ax < bx;
 	end
+
 	return pinA.questID < pinB.questID;
 end
 
 local function SortPinsByNudgedPos(pinA, pinB)
 	local aX, aY = pinA:GetNudgedPosition();
 	local bX, bY = pinB:GetNudgedPosition();
+
 	if (aY and bY and aY ~= bY) then
 		return aY < bY;
 	end
+
 	return pinA.questID < pinB.questID;
 end
 
 local function SortPinNumInRange(pinA, pinB)
 	local numA = pinA:GetNumInRangePins();
 	local numB = pinB:GetNumInRangePins();
+
 	if (numA ~= numB) then
 		return numA > numB;
 	end
+
 	return SortPinsByXPos(pinA, pinB);
 end
 
@@ -358,11 +381,12 @@ local COS_45_DEG = 0.7071;
 
 function WQT_PinDataProvider:FixOverlaps(canvas)
 	if (not canvas) then return; end
-
 	local pinSize = 0;
+
 	for k, pin in ipairs(self.activePins) do
 		pin:ResetNudge();
 		pin:ResetInRangePins();
+
 		if (pinSize == 0) then
 			pinSize = pin:GetButton():GetSize();
 		end
@@ -377,9 +401,9 @@ function WQT_PinDataProvider:FixOverlaps(canvas)
 		local pinLengthY = pinSize / (canvas:GetHeight() * canvasScale);
 		local clusterDistance = pinLengthX * PIN_CLUSTER_RANGE;
 		local cluserDistanceSqd = clusterDistance * clusterDistance;
-
 		local hasLinkedPins = false;
 		table.sort(self.activePins, SortPinsByXPos);
+
 		for indexA = 1, #self.activePins, 1 do
 			local pinA = self.activePins[indexA];
 
@@ -390,11 +414,13 @@ function WQT_PinDataProvider:FixOverlaps(canvas)
 
 			local ax, ay = pinA:GetPosition();
 			ay = ay * ratio;
+
 			for indexB = 1, #self.activePins, 1 do
 				if (indexA < indexB) then
 					local pinB = self.activePins[indexB];
 					local bx, by = pinB:GetPosition();
 					local xdiff = indexB > indexA and ax - bx or bx-ax;
+
 					if (xdiff > -clusterDistance) then
 						if (xdiff > clusterDistance) then
 							break;
@@ -402,6 +428,7 @@ function WQT_PinDataProvider:FixOverlaps(canvas)
 
 						by = by * ratio;
 						local distanceSquared = SquaredDistanceBetweenPoints(ax, ay, bx, by);
+
 						if(distanceSquared < cluserDistanceSqd) then
 							pinA:AddInRangePin(pinB);
 							pinB:AddInRangePin(pinA);
@@ -420,18 +447,19 @@ function WQT_PinDataProvider:FixOverlaps(canvas)
 			local columnOffset = spreadx * COS_45_DEG;
 			local alreadyClusteredPins = {};
 			local validPins = {};
+
 			for _, sourcePin in ipairs(self.activePins) do
 				local numInRange = sourcePin:GetNumInRangePins();
 				if (numInRange == 0) then break; end
-
 				wipe(validPins);
+
 				if (not alreadyClusteredPins[sourcePin]) then
 					tinsert(validPins, sourcePin);
 					alreadyClusteredPins[sourcePin] = true;
-
 					local centerX , centerY = sourcePin:GetPosition();
 					local totalX = centerX;
 					local totalY = centerY;
+
 					for k2, inRangePin in sourcePin:IterateInRangePins() do
 						if (sourcePin.clusterData == inRangePin.clusterData) then
 							if (not alreadyClusteredPins[inRangePin]) then
@@ -446,6 +474,7 @@ function WQT_PinDataProvider:FixOverlaps(canvas)
 
 					local numPassedPins = #validPins;
 					local clusterData = sourcePin.clusterData;
+
 					if (clusterData and clusterData.NudgeFunction) then
 						clusterData:NudgeFunction(validPins, canvas);
 					elseif (numPassedPins >= 2) then
@@ -454,6 +483,7 @@ function WQT_PinDataProvider:FixOverlaps(canvas)
 						local xWidth = (numColumns-1) * columnOffset;
 						centerX = (totalX / numPassedPins) - xWidth * 0.5;
 						centerY = (totalY / numPassedPins) - (numRows-1) * spreadY * 0.5;
+
 						for k, pin in ipairs(validPins) do
 							local mathIndex = k-1;
 							local column = mathIndex % numColumns;
@@ -470,6 +500,7 @@ function WQT_PinDataProvider:FixOverlaps(canvas)
 	end
 
 	table.sort(self.activePins, SortPinsByNudgedPos);
+
 	for k, pin in ipairs(self.activePins) do
 		pin.index = k;
 		pin:UpdatePlacement();
@@ -477,12 +508,14 @@ function WQT_PinDataProvider:FixOverlaps(canvas)
 end
 
 function WQT_PinDataProvider:UpdateAllPlacements()
+
 	for pin in self.pinPool:EnumerateActive() do
 		pin:UpdatePlacement();
 	end
 end
 
 function WQT_PinDataProvider:UpdateAllVisuals()
+
 	for pin in self.pinPool:EnumerateActive() do
 		pin:UpdateVisuals();
 		pin:UpdatePinTime();
@@ -533,16 +566,20 @@ function WQT_PinDataProvider:SetQuestIDPinged(questId, shouldPing)
 	if (not questId) then return; end
 	self.pingedQuests[questId] = shouldPing or nil;
 
-	if (WQT_Utils:GetSetting("pin", "disablePoI")) then
+	if (WQT_Utils:GetSetting("pin", "disablePoI")) then 
 		if (not shouldPing or InCombatLockdown()) then return; end
+
 		if (WorldMapFrame:IsShown()) then
 			local WQProvider = WQT_Utils:GetMapWQProvider();
+
 			if (WQProvider) then
 				WQProvider:PingQuestID(questId);
 			end
 		end
+
 		if (FlightMapFrame and FlightMapFrame:IsShown()) then
 			local FlightWQProvider = WQT_Utils:GetFlightWQProvider();
+
 			if (FlightWQProvider) then
 				FlightWQProvider:PingQuestID(questId);
 			end
@@ -558,6 +595,7 @@ function WQT_PinDataProvider:SetQuestIDPinged(questId, shouldPing)
 			else
 				pin:ClearFocus();
 			end
+
 			break;
 		end
 	end
@@ -574,17 +612,17 @@ end
 function _M.WQT_PinLabelMixin:UpdateVisuals(questInfo)
 	local scale = WQT_Utils:GetSetting("pin", "labelScale");
 	self:SetScale(scale);
-
 	local settingPinTimeLabel = WQT_Utils:GetSetting("pin", "label");
 	local labelFontString = self:GetLabelText();
 	local _, _, _, timeStringShort = WQT_Utils:GetQuestTimeString(questInfo);
-
 	local enumPinLabel = _V:GetPinLabelEnum();
 	local showLabel = settingPinTimeLabel == enumPinLabel.time and timeStringShort ~= "";
+
 	if (settingPinTimeLabel == enumPinLabel.amount) then
 		local questCanWarmode = C_QuestLog.QuestCanHaveWarModeBonus(questInfo.questID);
 		local mainReward = questInfo:GetReward(1);
 		showLabel = mainReward and true or false;
+
 		if (mainReward) then
 			local amountString, rawAmount = WQT_Utils:GetDisplayRewardAmount(mainReward, questCanWarmode);
 			showLabel = rawAmount > 1;
@@ -595,20 +633,20 @@ function _M.WQT_PinLabelMixin:UpdateVisuals(questInfo)
 	local labelColorType = WQT_Utils:GetSetting("pin", "labelColorType");
 	local isText = true;
 	local labelColor = GetPinColorForQuest(questInfo, labelColorType, isText);
-
 	labelFontString:SetVertexColor(labelColor:GetRGB());
 	self:SetShown(showLabel);
 end
 
 function _M.WQT_PinLabelMixin:UpdateTime(timeString, color)
 	local labelFontString = self:GetLabelText();
-
 	local enumPinLabel = _V:GetPinLabelEnum();
+
 	if (WQT_Utils:GetSetting("pin", "label") == enumPinLabel.time) then
 	 	labelFontString:SetText(timeString);
 	end
 
 	local enumPinColorType = _V:GetPinColorType();
+
 	if (WQT_Utils:GetSetting("pin", "labelColorType") == enumPinColorType.time) then
 		labelFontString:SetVertexColor(color:GetRGB());
 	end
@@ -618,8 +656,10 @@ _M.WQT_PinButtonMixin = {};
 
 function _M.WQT_PinButtonMixin:OnEnter()
 	self:GetParent():Focus();
+
 	if (self.questInfo) then
 		WQT_Utils:ShowQuestTooltip(self, self.questInfo);
+
 		if (self.questID ~= WQT_ListContainer.PoIHoverId) then
 			WQT_ListContainer.PoIHoverId = self.questID;
 			WQT_ListContainer:DisplayQuestList();
@@ -681,12 +721,13 @@ end
 function _M.WQT_PinButtonMixin:PlaceMiniIcons()
 	local icons = self:GetMiniPins();
 	local numIcons = #icons;
+
 	if (numIcons > 0) then
 		local angle = ICON_ANGLE_START - (ICON_ANGLE_DISTANCE * (numIcons - 1)) / 2;
 		numIcons = min(numIcons, ICON_MAX_AMOUNT);
+
 		for i = 1, numIcons do
 			local iconFrame = icons[i];
-
 			local posX = ICON_CENTER_DISTANCE * cos(angle);
 			local posY = ICON_CENTER_DISTANCE * sin(angle);
 			iconFrame:SetPoint("CENTER", self, "CENTER", posX, posY);
@@ -703,10 +744,12 @@ end
 function _M.WQT_PinButtonMixin:AddIcon()
 	local icon = self.pinRoot:AcquireMiniIcon();
 	icon:SetParent(self);
+
 	return icon;
 end
 
 function _M.WQT_PinButtonMixin:SetIconsDesaturated(desaturate)
+
 	for k, icon in self:IterateMiniIcons() do
 		icon:SetDesaturated(desaturate);
 	end
@@ -715,16 +758,20 @@ end
 function _M.WQT_PinButtonMixin:GetIconBottomDifference()
 	local maxBottomDiff = 2;
 	local selfBottom = self:GetBottom();
+
 	for k, icon in self:IterateMiniIcons() do
 		local diff = selfBottom - icon:GetBottom();
 		maxBottomDiff = max(maxBottomDiff, diff);
 	end
+
 	return maxBottomDiff;
 end
 
 local TWO_PI = math.pi * 2.0;
+
 function _M.WQT_PinButtonMixin:UpdateTime(start, timeLeft, total, color, timeCategory)
 	local enumPinColorType = _V:GetPinColorType();
+
 	if (WQT_Utils:GetSetting("pin", "ringType") ~= enumPinColorType.time) then
 		return;
 	end
@@ -734,8 +781,8 @@ function _M.WQT_PinButtonMixin:UpdateTime(start, timeLeft, total, color, timeCat
 	local pointerTexture = self:GetPointer();
 	local r, g, b = color:GetRGB();
 	local now = time();
-
 	pointerTexture:SetShown(total > 0);
+
 	if (total > 0) then
 		pointerTexture:SetRotation((timeLeft) / (total) * TWO_PI);
 		pointerTexture:SetVertexColor(r * 1.1, g * 1.1, b * 1.1);
@@ -743,11 +790,13 @@ function _M.WQT_PinButtonMixin:UpdateTime(start, timeLeft, total, color, timeCat
 	else
 		ringCooldown:SetCooldownUNIX(now, now);
 	end
+
 	ringBGTexture:SetVertexColor(r, g, b);
 	ringCooldown:SetSwipeColor(r, g, b);
 
 	if (self.timeIcon) then
 		local enumTimeRemaining = _V:GetTimeRemainingEnum();
+
 		if (timeCategory == enumTimeRemaining.medium) then
 			self.timeIcon.Icon:SetTexCoord(0.25, 0.5, 0.5, 1);
 		elseif (timeCategory == enumTimeRemaining.short) then
@@ -766,10 +815,8 @@ local CUSTOM_ICONS_PATH = "Interface/Addons/WorldQuestTab/Images/CustomIcons";
 
 function _M.WQT_PinButtonMixin:UpdateVisuals(questInfo)
 	if (not questInfo) then return; end
-
 	local scale = WQT_Utils:GetSetting("pin", "scale");
 	self:SetScale(scale);
-
 	self.questInfo = questInfo;
 	local questQuality = questInfo:GetTagInfoQuality();
 	local isDisliked = questInfo:IsDisliked();
@@ -777,11 +824,9 @@ function _M.WQT_PinButtonMixin:UpdateVisuals(questInfo)
 	local typeAtlas, typeAtlasWidth, typeAtlasHeight =  WQT_Utils:GetCachedTypeIconData(questInfo);
 	local isTracked = QuestUtils_IsQuestWatched(questInfo.questID);
 	local isSuperTracked = questInfo.questID == C_SuperTrack.GetSuperTrackedQuestID();
-
 	local showTrackingGlow = isTracked and WQT_Utils:GetSetting("pin", "trackingGlow");
 	local trackingGlow = self:GetTrackingGlow();
 	trackingGlow:SetShown(showTrackingGlow);
-
 	local ringType = WQT_Utils:GetSetting("pin", "ringType");
 	local now = time();
 	local ringBGTexture = self:GetRingBG();
@@ -793,14 +838,15 @@ function _M.WQT_PinButtonMixin:UpdateVisuals(questInfo)
 	local r, g, b = color:GetRGB();
 	ringBGTexture:SetVertexColor(r, g, b);
 	ringCooldown:SetSwipeColor(r, g, b);
-
 	local customUnderlayTexture = self:GetCustomUnderlay();
 	local isElite = tagInfo and tagInfo.isElite;
 	local useEliteRing = WQT_Utils:GetSetting("pin", "eliteRing");
 	ringBGTexture:SetTexture("Interface/Addons/WorldQuestTab/Images/PoIRingBG");
 	ringCooldown:SetSwipeTexture("Interface/Addons/WorldQuestTab/Images/PoIRingBar");
+
 	if (useEliteRing) then
 		customUnderlayTexture:SetShown(false);
+
 		if(isElite) then
 			ringBGTexture:SetTexture("Interface/Addons/WorldQuestTab/Images/PoIRingBGElite");
 			ringCooldown:SetSwipeTexture("Interface/Addons/WorldQuestTab/Images/PoIRingBarElite");
@@ -810,7 +856,6 @@ function _M.WQT_PinButtonMixin:UpdateVisuals(questInfo)
 	end
 
 	customUnderlayTexture:SetDesaturated(isDisliked);
-
 	local settingCenterType = WQT_Utils:GetSetting("pin", "centerType");
 	local customTypeIconTexture = self:GetCustomTypeIcon();
 	local customSelectedGlowTexture = self:GetCustomSelectedGlow();
@@ -818,31 +863,27 @@ function _M.WQT_PinButtonMixin:UpdateVisuals(questInfo)
 	customTypeIconTexture:SetShown(false);
 	customSelectedGlowTexture:Hide()
 	customBountyRingTexture:Hide()
-
 	local iconTexture = self:GetIcon();
 	iconTexture:SetTexture("Interface/PETBATTLES/BattleBar-AbilityBadge-Neutral");
 	iconTexture:SetTexCoord(0.06, 0.93, 0.05, 0.93);
 	iconTexture:SetDesaturated(false);
 	iconTexture:SetScale(1);
 	iconTexture:Show();
-
 	local hasIcon = true;
-
 	local enumPinCenterType = _V:GetPinCenterTypeEnum();
 
 	if(settingCenterType == enumPinCenterType.reward) then
 		local rewardTexture = questInfo:GetRewardTexture();
 		iconTexture:SetTexture(rewardTexture);
 		iconTexture:SetTexCoord(0, 1, 0, 1);
-
 		hasIcon = questInfo:GetRewardType() ~= WQT_REWARDTYPE.none;
 	elseif(settingCenterType == enumPinCenterType.blizzard) then
 		customTypeIconTexture:SetShown(true);
 		local showSlectedGlow = tagInfo and questQuality ~= Enum.WorldQuestQuality.Common and isSuperTracked;
 		local selectedBountyOnly = WQT_Utils:GetSetting("general", "bountySelectedOnly");
-
 		customBountyRingTexture:SetShown(questInfo:IsCriteria(selectedBountyOnly));
 		customSelectedGlowTexture:SetShown(showSlectedGlow);
+
 		if (tagInfo) then
 			if (questQuality == Enum.WorldQuestQuality.Rare) then
 				iconTexture:SetAtlas("worldquest-questmarker-rare");
@@ -852,11 +893,13 @@ function _M.WQT_PinButtonMixin:UpdateVisuals(questInfo)
 				customSelectedGlowTexture:SetAtlas("worldquest-questmarker-epic");
 			else
 				iconTexture:SetTexture("Interface/WorldMap/UI-QuestPoi-NumberIcons");
+
 				if (isSuperTracked) then
 					iconTexture:SetTexCoord(0.52, 0.605, 0.395, 0.48);
 				else
 					iconTexture:SetTexCoord(0.895, 0.98, 0.395, 0.48);
 				end
+
 				iconTexture:SetScale(1.1);
 			end
 		else
@@ -880,11 +923,11 @@ function _M.WQT_PinButtonMixin:UpdateVisuals(questInfo)
 	if (isDisliked) then
 		iconTexture:SetDesaturated(true);
 	end
+
 	customTypeIconTexture:SetDesaturated(isDisliked);
-
 	local questType = tagInfo and tagInfo.worldQuestType;
-
 	self.timeIcon = nil;
+
 	if (typeAtlas and typeAtlas ~= "Worldquest-icon" and WQT_Utils:GetSetting("pin", "typeIcon") ) then
 		local iconFrame = self:AddIcon();
 		iconFrame:SetupIcon(typeAtlas);
@@ -893,6 +936,7 @@ function _M.WQT_PinButtonMixin:UpdateVisuals(questInfo)
 
 	if (questQuality and questQuality > Enum.WorldQuestQuality.Common and WQT_Utils:GetSetting("pin", "rarityIcon")) then
 		local color = WORLD_QUEST_QUALITY_COLORS[questQuality];
+
 		if (color) then
 			local iconFrame = self:AddIcon();
 			iconFrame:SetupIcon(CUSTOM_ICONS_PATH, 0, 0.25, 0, 0.5);
@@ -905,9 +949,11 @@ function _M.WQT_PinButtonMixin:UpdateVisuals(questInfo)
 	if (WQT_Utils:GetSetting("pin", "timeIcon")) then
 		local _, _, color, _, _, timeCategory = WQT_Utils:GetQuestTimeString(questInfo);
 		local enumTimeRemaining = _V:GetTimeRemainingEnum();
+
 		if (timeCategory >= enumTimeRemaining.critical) then
 			local iconFrame = self:AddIcon();
 			iconFrame:SetupIcon(CUSTOM_ICONS_PATH, 0, 0.25, 0.5, 1);
+
 			if (timeCategory == enumTimeRemaining.medium) then
 				iconFrame:SetIconCoords(0.25, 0.5, 0.5, 1);
 			elseif (timeCategory == enumTimeRemaining.short) then
@@ -930,6 +976,7 @@ function _M.WQT_PinButtonMixin:UpdateVisuals(questInfo)
 	end
 
 	local numRewardIcons = WQT_Utils:GetSetting("pin", "numRewardIcons");
+
 	for k, rewardInfo in questInfo:IterateRewards() do
 		if (k <= numRewardIcons) then
 			local iconFrame = self:AddIcon();
@@ -938,6 +985,7 @@ function _M.WQT_PinButtonMixin:UpdateVisuals(questInfo)
 	end
 
 	local showTrackIcon = isTracked and WQT_Utils:GetSetting("pin", "trackingIcon");
+
 	if (showTrackIcon) then
 		local iconFrame = self:AddIcon();
 		iconFrame:SetupIcon(isSuperTracked and  "Waypoint-MapPin-Minimap-Tracked" or "Waypoint-MapPin-Minimap-Untracked");
@@ -945,6 +993,7 @@ function _M.WQT_PinButtonMixin:UpdateVisuals(questInfo)
 	end
 
 	local showFavoriteIcon = questInfo:IsFavorite() and WQT_Utils:GetSetting("pin", "favoriteIcon");
+
 	if (showFavoriteIcon) then
 		local iconFrame = self:AddIcon();
 		iconFrame:SetupIcon("PetJournal-FavoritesIcon");
@@ -959,6 +1008,7 @@ end
 _M.WQT_PinMixin = {};
 
 function _M.WQT_PinMixin:ClearTimer()
+
 	if (self.timer) then
 		self.timer:Cancel();
 		self.timer = nil;
@@ -1002,7 +1052,6 @@ function _M.WQT_PinMixin:Init(dataProvider)
 	self.miniIcons = {};
 	local button = self:GetButton();
 	button.pinRoot = self;
-
 	self.inRangePins = {};
 	self.inRangePinsLookup = {};
 end
@@ -1014,7 +1063,6 @@ end
 
 function _M.WQT_PinMixin:AddInRangePin(pin)
 	if (self.inRangePinsLookup[pin]) then return; end
-
 	self.inRangePinsLookup[pin] = true;
 	tinsert(self.inRangePins, pin);
 end
@@ -1028,6 +1076,7 @@ function _M.WQT_PinMixin:IterateInRangePins()
 end
 
 function _M.WQT_PinMixin:ReleaseMiniIcons()
+
 	if (self.miniIcons) then
 		for k, frame in ipairs(self.miniIcons) do
 			self.dataProvider:ReleaseMiniIcon(frame);
@@ -1041,6 +1090,7 @@ function _M.WQT_PinMixin:AcquireMiniIcon()
 	local icon = self.dataProvider:AcquireMiniIcon();
 	icon:SetParent(self);
 	tinsert(self.miniIcons, icon);
+
 	return icon;
 end
 
@@ -1052,6 +1102,7 @@ function _M.WQT_PinMixin:SetupCanvasType(pinType, parentMapFrame, isWatched)
 	self.alphaFactor = 1;
 	self.startAlpha = 1;
 	self.endAlpha = 1;
+
 	if (FlightMapFrame and parentMapFrame == FlightMapFrame) then
 		self.alphaFactor = 2;
 		self.startAlpha = isWatched and 1 or 0;
@@ -1062,11 +1113,9 @@ end
 function _M.WQT_PinMixin:Setup(questInfo, index, x, y, pinType, parentMapFrame)
 	local isWatched = QuestUtils_IsQuestWatched(questInfo.questID);
 	self:SetupCanvasType(pinType, parentMapFrame, isWatched);
-
 	self.index = index;
 	self.questInfo = questInfo;
 	self.questID = questInfo.questID;
-
 	self.currentScale = 1;
 	self:SetAlpha(self.startAlpha);
 	self.currentAlpha = self.startAlpha;
@@ -1074,26 +1123,20 @@ function _M.WQT_PinMixin:Setup(questInfo, index, x, y, pinType, parentMapFrame)
 	self.posX = x;
 	self.posY = y;
 	self.baseFrameLevel = PIN_FRAME_LEVEL_BASE;
-
 	local buttonFrame = self:GetButton();
 	buttonFrame.owningMap = parentMapFrame;
-
 	self:UpdateVisuals();
 	self:UpdatePinTime();
-
 	WQT_CallbackRegistry:TriggerEvent("WQT.MapPinProvider.PinInitialized", self);
 end
 
 function _M.WQT_PinMixin:UpdateVisuals()
 	local questInfo = self.questInfo;
 	if (not questInfo:DataIsValid()) then return end;
-
 	self:ReleaseMiniIcons();
 	self:UpdatePlacement();
-
 	local buttonFrame = self:GetButton();
 	buttonFrame:UpdateVisuals(questInfo);
-
 	local labelFrame = self:GetLabel();
 	labelFrame:UpdateVisuals(questInfo);
 
@@ -1107,22 +1150,21 @@ end
 function _M.WQT_PinMixin:UpdatePinTime()
 	local start, total, timeLeft, seconds, color, timeStringShort, timeCategory = WQT_Utils:GetPinTime(self.questInfo);
 	local isDisliked = self.questInfo:IsDisliked();
-
 	local ringColor = isDisliked and _V:GetDefaultColor("fontWhite") or color;
 	local buttonFrame = self:GetButton();
 	buttonFrame:UpdateTime(start, timeLeft, total, ringColor, timeCategory);
 	buttonFrame:SetIconsDesaturated(isDisliked);
 	self:GetLabel():UpdateTime(timeStringShort, ringColor);
-
 	local enumTimeRemaining = _V:GetTimeRemainingEnum();
+
 	if (timeCategory == enumTimeRemaining.expired) then
 		self.isExpired = true;
 		timeLeft = 0;
 	end
 
 	self:ClearTimer();
-
 	local timerInterval = WQT_Utils:TimeLeftToUpdateTime(timeLeft, true);
+
 	if (timerInterval > 0) then
 		self.timer = C_Timer.NewTimer(timerInterval, function() self:UpdatePinTime() end);
 	end
@@ -1133,14 +1175,12 @@ function _M.WQT_PinMixin:UpdatePlacement(alpha)
 	local parentScaleFactor = 1 / self.parentMapFrame:GetCanvasScale();
 	parentScaleFactor = parentScaleFactor * Lerp(self.startScale, self.endScale, Saturate(self.scaleFactor * zoomPercent));
 	self:SetScale(parentScaleFactor);
-
 	local startAlpha, targetAlpha = self:GetAlphas();
 	local newAlpha = alpha or Lerp(startAlpha, targetAlpha, Saturate(self.alphaFactor * zoomPercent));
 	self:SetAlpha(newAlpha);
 	self:SetShown(newAlpha > 0.05);
 	self.currentAlpha = newAlpha;
 	self.currentScale = parentScaleFactor;
-
 	self:ApplyScaledPosition(parentScaleFactor);
 	self:SetFrameLevel(PIN_FRAME_LEVEL_BASE + self.index);
 	self.Label:SetFrameLevel(self.baseFrameLevel + self.index);
@@ -1148,6 +1188,7 @@ function _M.WQT_PinMixin:UpdatePlacement(alpha)
 end
 
 function _M.WQT_PinMixin:GetAlphas()
+
 	if (self.questInfo:IsDisliked()) then
 		return min(self.startAlpha,0.5), 0.5;
 	end
@@ -1168,21 +1209,18 @@ end
 function _M.WQT_PinMixin:Focus(playPing)
 	if (not self.questID) then return; end
 	local parentScaleFactor = 1 / self.parentMapFrame:GetCanvasScale();
-
 	local fadeInAnim = self:GetFadeInAnim();
 	local fadeOutAnim = self:GetFadeOutAnim();
 	fadeInAnim:Stop();
 	fadeOutAnim:Stop();
-
 	self.isFaded = false;
-
 	self.isFocussed = true;
 	self:SetAlpha(1);
 	self:SetScale(parentScaleFactor);
 	self:Show();
 	self:ApplyScaledPosition();
-
 	local ringAnim = self:GetRingAnim();
+
 	if (playPing and not ringAnim:IsPlaying()) then
 		local pingTexture = self:GetPing();
 		local pingStaticTexture = self:GetPingStatic();
@@ -1204,8 +1242,8 @@ function _M.WQT_PinMixin:ClearFocus()
 	self:SetShown(self.currentAlpha > 0.05);
 	self:ApplyScaledPosition(self.currentScale);
 	self.isFocussed = false;
-
 	local ringAnim = self:GetRingAnim();
+
 	if (ringAnim:IsPlaying()) then
 		local pingTexture = self:GetPing();
 		local pingStaticTexture = self:GetPingStatic();
@@ -1215,6 +1253,7 @@ function _M.WQT_PinMixin:ClearFocus()
 		local ringAnim2 = self:GetRingAnim2();
 		ringAnim2:Stop();
 	end
+
 	self.baseFrameLevel = PIN_FRAME_LEVEL_BASE;
 	self:UpdatePlacement();
 end
@@ -1223,8 +1262,8 @@ function _M.WQT_PinMixin:FadeIn()
 	local fadeInAnim = self:GetFadeInAnim();
 	local fadeOutAnim = self:GetFadeOutAnim();
 	if(fadeOutAnim:IsPlaying()) then fadeOutAnim:Stop(); end
-
 	self.isFaded = false;
+
 	if (not fadeInAnim:IsPlaying()) then
 		self:SetAlpha(0.5);
 		fadeInAnim.Alpha:SetFromAlpha(self:GetAlpha());
@@ -1238,6 +1277,7 @@ function _M.WQT_PinMixin:FadeOut()
 	local fadeOutAnim = self:GetFadeOutAnim();
 	if(fadeInAnim:IsPlaying()) then fadeInAnim:Stop(); end
 	self.isFaded = true;
+
 	if (not fadeOutAnim:IsPlaying()) then
 		fadeOutAnim.Alpha:SetFromAlpha(self:GetAlpha());
 		fadeOutAnim:Play();
@@ -1254,10 +1294,11 @@ function _M.WQT_PinMixin:GetPosition()
 end
 
 function _M.WQT_PinMixin:GetNudgedPosition()
-	if (self.nudgeX and self.nudgeY)then
 
+	if (self.nudgeX and self.nudgeY)then
 		return self.nudgeX, self.nudgeY;
 	end
+
 	return self:GetPosition();
 end
 

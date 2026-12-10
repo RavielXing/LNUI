@@ -11,11 +11,9 @@ local sizeBox
 local activeTextures = MDT.presetObjectActiveTextures
 local currentTool
 local objectDrawLayer = "OVERLAY"
-
 local tinsert, CreateFrame, tonumber, pi, max, atan2, abs, pairs, ipairs, GetCursorPosition, MDTTooltip =
     table.insert, CreateFrame, tonumber, math.pi, math.max, math.atan2, math.abs, pairs, ipairs, GetCursorPosition,
     MDTTooltip
-
 MDT.ToolbarTools = {
   { id = "pencil", coords = { 0, 0.25, 0, 0.25 }, tooltip = L["Drawing: Freehand"] },
   { id = "line", coords = { 0, 0.25, 0.75, 1 }, tooltip = L["Drawing: Line"] },
@@ -31,10 +29,8 @@ MDT.ToolbarTools = {
 
 function MDT:initToolbar(frame)
   db = MDT:GetDB()
-
   frame.toolbar = CreateFrame("Frame", "MDTToolbarFrame", frame)
   frame.toolbar:SetFrameStrata("HIGH")
-
   frame.toolbar:SetFrameLevel(20)
   frame.toolbar.tex = frame.toolbar:CreateTexture(nil, "BACKGROUND")
   frame.toolbar.tex:SetAllPoints()
@@ -42,18 +38,17 @@ function MDT:initToolbar(frame)
   frame.toolbar.toggleButton = CreateFrame("Button", nil, frame);
   frame.toolbar.toggleButton:SetFrameStrata("HIGH")
   frame.toolbar.toggleButton:SetFrameLevel(21)
-
   frame.toolbar.toggleButton:SetPoint("LEFT", frame, "LEFT")
   frame.toolbar.toggleButton:SetSize(11, 32)
   frame.toolbar.toggleButton:SetNormalTexture("Interface\\AddOns\\MythicDungeonTools\\Textures\\arrows")
   frame.toolbar.toggleButton:GetNormalTexture():SetTexCoord(0.7, 1, 0, 1)
-
   frame.toolbar:Hide()
   frame.toolbar:SetScript("OnHide", function()
     MDT:UpdateSelectedToolbarTool(nil)
   end)
 
   frame.toolbar.toggleButton:SetScript("OnClick", function()
+
     if frame.toolbar:IsShown() then
       frame.toolbar:Hide()
       frame.toolbar.toggleButton:ClearAllPoints()
@@ -75,6 +70,7 @@ function MDT:initToolbar(frame)
       width = CONTROL_SIZE, height = CONTROL_SIZE, tooltip = tooltip, onClick = onClick,
     })
   end
+
   local function setBrushSize(size)
     db.toolbar.brushSize = math.max(MIN_BRUSH, math.min(MAX_BRUSH, size))
     sizeBox:SetValue(tostring(db.toolbar.brushSize))
@@ -99,15 +95,18 @@ function MDT:initToolbar(frame)
         local size = tonumber(text)
         if size and size >= MIN_BRUSH then db.toolbar.brushSize = size end
       end,
+
       onCommit = function(text) setBrushSize(tonumber(text) or db.toolbar.brushSize) end,
       onWheel = function(delta) setBrushSize(db.toolbar.brushSize + delta) end,
     })
     iconButton(stack, "brushDown", { 0, 0.25, 0.5, 0.75 }, L["Decrease Brush Size"], function() setBrushSize(db.toolbar.brushSize - 1) end)
+
     for _, tool in ipairs(MDT.ToolbarTools) do
       toolButtons[tool.id] = iconButton(stack, tool.id, tool.coords, tool.tooltip, function()
         MDT:UpdateSelectedToolbarTool(currentTool ~= tool.id and tool.id or nil)
       end, tool.texture)
     end
+
     iconButton(stack, "deleteAll", { 0.25, 0.5, 0.75, 1 }, L["Delete ALL drawings"], function()
       UI.Dialogs.Confirm({
         key = "deleteAllDrawings", title = L["Delete ALL drawings"], width = 400,
@@ -119,12 +118,11 @@ function MDT:initToolbar(frame)
       })
     end)
   end)
-  frame.toolbar.controls = stack
 
+  frame.toolbar.controls = stack
   frame.toolbar:SetSize(stack:GetWidth(), stack:GetHeight())
   frame.toolbar:ClearAllPoints()
   frame.toolbar:SetPoint("LEFT", frame, "LEFT", 0, 0)
-
   MDT:CreateBrushPreview(frame)
   MDT:UpdateSelectedToolbarTool()
 end
@@ -138,7 +136,6 @@ function MDT:CreateBrushPreview(frame)
   frame.brushPreview.tex:SetTexture("Interface\\AddOns\\MythicDungeonTools\\Textures\\ring")
   frame.brushPreview.tex:SetAllPoints()
   frame.brushPreview.text = frame.brushPreview:CreateFontString(nil, "OVERLAY")
-
   frame.brushPreview.text:SetPoint("LEFT")
   frame.brushPreview.text:SetShadowOffset(1, -1)
   frame.brushPreview.text:SetShadowColor(0, 0, 0, 1)
@@ -151,11 +148,12 @@ local function updateTextPreview(preview)
   if not MDTScrollFrame:IsMouseOver() or MDTToolbarFrame:IsMouseOver() or MDT:IsEditingPresetText()
       or MDT:IsMouseOverPresetText() then
     preview.text:Hide()
+
     return
   end
+
   local x, y = GetCursorPosition()
   local scale = preview:GetEffectiveScale()
-
   preview:SetSize(1, 1)
   preview:ClearAllPoints()
   preview:SetPoint("CENTER", UIParent, "BOTTOMLEFT", x / scale, y / scale)
@@ -169,6 +167,7 @@ local function updateTextPreview(preview)
     preview.text:SetTextColor(r, g, b)
     preview.text:SetText("Aa")
   end
+
   preview.text:Show()
 end
 
@@ -177,27 +176,35 @@ function MDT:EnableBrushPreview(tool)
 
   if tool == "mover" then
     MDT:DisableBrushPreview()
+
     return
   end
+
   frame.brushPreview:Show()
   frame.brushPreview.text:Hide()
+
   if tool == "text" then
     frame.brushPreview:SetScript("OnUpdate", updateTextPreview)
+
     return
   end
+
   frame.brushPreview:SetScript("OnUpdate", function(self, tick)
+
     if MDTScrollFrame:IsMouseOver() and not MDTToolbarFrame:IsMouseOver() then
       local x, y = GetCursorPosition()
       x = x / self:GetEffectiveScale()
       y = y / self:GetEffectiveScale()
       self:ClearAllPoints()
       self:SetPoint("CENTER", UIParent, "BOTTOMLEFT", x, y)
+
       if tool == "eraser" then
         frame.brushPreview.tex:SetVertexColor(1, 1, 1, 1)
       else
         frame.brushPreview.tex:SetVertexColor(db.toolbar.color.r, db.toolbar.color.g, db.toolbar.color.b,
           db.toolbar.color.a)
       end
+
       frame.brushPreview:SetSize(30, 30)
       frame.brushPreview.tex:ClearAllPoints()
       frame.brushPreview.tex:SetAllPoints()
@@ -217,6 +224,7 @@ function MDT:DisableBrushPreview()
 end
 
 function MDT:ToggleToolbarTooltip(show, widget, anchor)
+
   if not show then
     MDTTooltip:Hide()
   else
@@ -230,9 +238,11 @@ function MDT:UpdateSelectedToolbarTool(toolId)
   MDT:ClearPresetTextSelection()
   if not toolButtons[toolId] then toolId = nil end
   for id, button in pairs(toolButtons) do button:SetSelected(id == toolId) end
+
   if not toolId then
     MDT:RestoreScrollframeScripts()
     MDT:DisableBrushPreview()
+
     if MDT.drawingActive then
       if currentTool == "pencil" then MDT:StopPencilDrawing() end
       if currentTool == "arrow" then MDT:StopArrowDrawing() end
@@ -240,12 +250,15 @@ function MDT:UpdateSelectedToolbarTool(toolId)
       if currentTool == "mover" then MDT:StopMovingDrawing() end
       if currentTool == "eraser" then MDT:StopEraserDrawing() end
     end
+
     currentTool = nil
     MDT.main_frame.toolbar:SetScript("OnUpdate", nil)
     MDT:UpdatePresetTextInteractivity()
     MDT:UpdatePullLabelInteractivity()
+
     return
   end
+
   currentTool = toolId
   MDT:OverrideScrollframeScripts()
   MDT:EnableBrushPreview(currentTool)
@@ -258,11 +271,12 @@ function MDT:GetCurrentToolbarTool()
 end
 
 local textSelectionCleared
+
 function MDT:OverrideScrollframeScripts()
   local frame = MDT.main_frame
   frame.scrollFrame:SetScript("OnMouseDown", function(self, button)
-    if button == "LeftButton" then
 
+    if button == "LeftButton" then
       textSelectionCleared = MDT:ClearPresetTextSelection()
       if currentTool == "pencil" then MDT:StartPencilDrawing() end
       if currentTool == "arrow" then MDT:StartArrowDrawing() end
@@ -270,17 +284,22 @@ function MDT:OverrideScrollframeScripts()
       if currentTool == "mover" then MDT:StartMovingObject() end
       if currentTool == "eraser" then MDT:StartEraserDrawing() end
     end
+
     if button == "RightButton" then
       local scrollFrame = MDT.main_frame.scrollFrame
+
       if scrollFrame.zoomedIn then
         scrollFrame.panning = true;
         scrollFrame.cursorX, scrollFrame.cursorY = GetCursorPosition()
       end
+
       scrollFrame.oldX = scrollFrame.cursorX
       scrollFrame.oldY = scrollFrame.cursorY
     end
   end)
+
   frame.scrollFrame:SetScript("OnMouseUp", function(self, button)
+
     if button == "LeftButton" then
       if currentTool == "pencil" then MDT:StopPencilDrawing() end
       if currentTool == "arrow" then MDT:StopArrowDrawing() end
@@ -290,6 +309,7 @@ function MDT:OverrideScrollframeScripts()
       if currentTool == "note" then MDT:StartNoteDrawing() end
       if currentTool == "text" and not textSelectionCleared then MDT:OnTextToolMapClick() end
     end
+
     if button == "RightButton" then
       local scrollFrame = MDT.main_frame.scrollFrame
       if scrollFrame.panning then scrollFrame.panning = false end
@@ -302,6 +322,7 @@ function MDT:OverrideScrollframeScripts()
       end
     end
   end)
+
   MDT:SetPresetNotesMovable(currentTool == "mover")
 end
 
@@ -325,18 +346,22 @@ function MDT:GetCursorPosition()
   local frameY = scrollFrame:GetTop() - (cursorY / frameScale)
   frameX = (frameX / mapScale) + scrollH
   frameY = (frameY / mapScale) + scrollV
+
   return frameX - 1, -frameY
 end
 
 function MDT:GetHighestFrameLevelAtCursor()
   local currentSublevel = -8
+
   for k, v in pairs(activeTextures) do
     if v:IsMouseOver() and v:IsShown() and (not v.isOwn) then
       local _, sublevel = v:GetDrawLayer()
       currentSublevel = max(currentSublevel, sublevel + 1)
     end
   end
+
   if currentSublevel > 7 then currentSublevel = 7 end
+
   return currentSublevel
 end
 
@@ -358,7 +383,6 @@ function MDT:StartArrowDrawing()
   tinsert(activeTextures, line)
   tinsert(activeTextures, arrow)
   local drawLayer = -8
-
   local arrowBrushSize = db.toolbar.brushSize + 8
   nobj = {
     d = { arrowBrushSize, 1, MDT:GetCurrentSubLevel(), true,
@@ -373,6 +397,7 @@ function MDT:StartArrowDrawing()
     local x, y = MDT:GetCursorPosition()
     local currentDrawLayer = MDT:GetHighestFrameLevelAtCursor()
     drawLayer = max(drawLayer, currentDrawLayer)
+
     if x ~= startx and y ~= starty then
       DrawLine(line, MDT.main_frame.mapPanelTile1, startx, starty, x, y, (arrowBrushSize * 0.3) * scale, 1, "TOPLEFT")
       nobj.l[3] = MDT:Round(x, 1)
@@ -382,14 +407,12 @@ function MDT:StartArrowDrawing()
     arrow:Show()
     arrow:SetWidth(1 * arrowBrushSize * scale)
     arrow:SetHeight(1 * arrowBrushSize * scale)
-
     local rotation = atan2(starty - y, startx - x)
     arrow:SetRotation(rotation + pi)
     arrow:ClearAllPoints()
     arrow:SetPoint("CENTER", MDT.main_frame.mapPanelTile1, "TOPLEFT", x, y)
     arrow:SetDrawLayer(objectDrawLayer, drawLayer)
     line:SetDrawLayer(objectDrawLayer, drawLayer)
-
     nobj.d[6] = drawLayer
     nobj.t[1] = rotation
   end)
@@ -400,9 +423,11 @@ function MDT:StopArrowDrawing()
   MDT:StorePresetObject(nobj)
   if self.liveSessionActive then self:LiveSession_SendObject(nobj) end
   frame.toolbar:SetScript("OnUpdate", nil)
+
   for k, v in pairs(activeTextures) do
     v.isOwn = nil
   end
+
   MDT.drawingActive = false
 end
 
@@ -417,27 +442,24 @@ function MDT:StartLineDrawing()
   line:SetVertexColor(db.toolbar.color.r, db.toolbar.color.g, db.toolbar.color.b, db.toolbar.color.a)
   line.isOwn = true
   tinsert(activeTextures, line)
-
   local circle1 = MDT:AcquirePresetObjectTexture()
   tinsert(activeTextures, circle1)
   local circle2 = MDT:AcquirePresetObjectTexture()
   tinsert(activeTextures, circle2)
-
   local drawLayer = -8
-
   nobj = {
     d = { db.toolbar.brushSize, 1.1, MDT:GetCurrentSubLevel(), true,
       MDT:RGBToHex(db.toolbar.color.r, db.toolbar.color.g, db.toolbar.color.b), nil, true },
     l = {}
   }
   nobj.l = {}
-
   local scale = MDT:GetScale()
   frame.toolbar:SetScript("OnUpdate", function(self, tick)
     if not MDTScrollFrame:IsMouseOver() then return end
     local currentDrawLayer = MDT:GetHighestFrameLevelAtCursor()
     drawLayer = max(drawLayer, currentDrawLayer)
     endx, endy = MDT:GetCursorPosition()
+
     if endx ~= startx and endy ~= starty then
       DrawLine(line, MDT.main_frame.mapPanelTile1, startx, starty, endx, endy, (db.toolbar.brushSize * 0.3) * 1.1 * scale
       , 1.00, "TOPLEFT")
@@ -455,6 +477,7 @@ end
 function MDT:StopLineDrawing()
   local frame = MDT.main_frame
   frame.toolbar:SetScript("OnUpdate", nil)
+
   for k, v in pairs(activeTextures) do
     v.isOwn = nil
   end
@@ -463,6 +486,7 @@ function MDT:StopLineDrawing()
   local numSegments = d * 2 / (math.max(db.toolbar.brushSize, 5))
   numSegments = math.max(numSegments, 1)
   local x, y = startx, starty
+
   for i = 1, numSegments do
     local t = i / numSegments
     local newx = startx + (endx - startx) * t
@@ -473,11 +497,11 @@ function MDT:StopLineDrawing()
     nobj.l[4 * i] = MDT:Round(newy, 1)
     x, y = newx, newy
   end
+
   tinsert(nobj.l, MDT:Round(x, 1))
   tinsert(nobj.l, MDT:Round(y, 1))
   tinsert(nobj.l, MDT:Round(endx, 1))
   tinsert(nobj.l, MDT:Round(endy, 1))
-
   MDT:StorePresetObject(nobj)
   if self.liveSessionActive then self:LiveSession_SendObject(nobj) end
   MDT.drawingActive = false
@@ -493,14 +517,12 @@ function MDT:StartPencilDrawing()
   oldy = nil
   local layerSublevel = -8
   local thresholdDefault = 10
-
   nobj = {
     d = { db.toolbar.brushSize, 1.1, MDT:GetCurrentSubLevel(), true,
       MDT:RGBToHex(db.toolbar.color.r, db.toolbar.color.g, db.toolbar.color.b), 0, true },
     l = {}
   }
   nobj.l = {}
-
   local lineIdx = 1
   local scale = MDT:GetScale()
   frame.toolbar:SetScript("OnUpdate", function(self, tick)
@@ -510,10 +532,13 @@ function MDT:StartPencilDrawing()
     local x, y = MDT:GetCursorPosition()
     local mapScale = MDT.main_frame.mapPanelFrame:GetScale()
     local threshold = thresholdDefault * 1 / mapScale
+
     if not oldx or not oldy then
       oldx, oldy = x, y
+
       return
     end
+
     if (oldx and abs(x - oldx) > threshold) or (oldy and abs(y - oldy) > threshold) then
       MDT:DrawLine(oldx, oldy, x, y, (db.toolbar.brushSize * 0.3) * scale, db.toolbar.color, true, objectDrawLayer,
         layerSublevel, nil, true)
@@ -537,16 +562,18 @@ function MDT:StopPencilDrawing()
   if x ~= oldx or y ~= oldy then
     MDT:DrawLine(oldx, oldy, x, y, (db.toolbar.brushSize * 0.3) * scale, db.toolbar.color, true, objectDrawLayer,
       layerSublevel)
-
     local size = 0
+
     for k, v in ipairs(nobj.l) do
       size = size + 1
     end
+
     nobj.l[size + 1] = MDT:Round(oldx, 1)
     nobj.l[size + 2] = MDT:Round(oldy, 1)
     nobj.l[size + 3] = MDT:Round(x, 1)
     nobj.l[size + 4] = MDT:Round(y, 1)
   end
+
   frame.toolbar:SetScript("OnUpdate", nil)
 
   for k, v in pairs(activeTextures) do
@@ -554,14 +581,14 @@ function MDT:StopPencilDrawing()
   end
 
   local lineCount = 0
+
   for _, _ in pairs(nobj.l) do
     lineCount = lineCount + 1
   end
-  if lineCount > 0 then
 
+  if lineCount > 0 then
     MDT:DrawCircle(x, y, db.toolbar.brushSize * 0.3 * scale, db.toolbar.color, objectDrawLayer, layerSublevel)
     MDT:StorePresetObject(nobj)
-
     if self.liveSessionActive then self:LiveSession_SendObject(nobj) end
   end
 
@@ -569,7 +596,6 @@ function MDT:StopPencilDrawing()
 end
 
 function MDT:StartNoteDrawing()
-
   local x, y = MDT:GetCursorPosition()
   nobj = { d = { x, y, MDT:GetCurrentSubLevel(), true, "" } }
   nobj.n = true

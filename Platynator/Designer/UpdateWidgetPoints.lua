@@ -1,6 +1,4 @@
----@class addonTablePlatynator
 local addonTable = select(2, ...)
-
 local pixelStep = 0.5
 
 local function RoundPixel(pixel)
@@ -17,10 +15,9 @@ function addonTable.Designer.UpdateWidgetPoints(preview, w, snapping, offsetX, o
   local previewRect = {left = left, bottom = bottom, width = width, height = height}
   local widgetCenter = {x = widgetRect.left + widgetRect.width / 2, y = widgetRect.bottom + widgetRect.height / 2}
   local previewCenter = {x = previewRect.left + previewRect.width / 2, y = previewRect.bottom + previewRect.height / 2}
-
   local point, x, y = "", 0, 0
-
   local snapX, snapY, xLock, yLock = 0, 0, false, false
+
   if math.abs(widgetCenter.y - previewCenter.y) < snapping then
     snapY = previewCenter.y - widgetCenter.y
     point = point
@@ -56,13 +53,10 @@ function addonTable.Designer.UpdateWidgetPoints(preview, w, snapping, offsetX, o
   if x ~= 0 then
     snapX = RoundPixel(x) - x
   end
+
   if y ~= 0 then
     snapY = RoundPixel(y) - y
   end
 
-  -- snapX, snapY used to offset other widgets to keep them all consistent to each other
-  -- xLock, yLock used to prevent a widget shifting because its been centered on an axis
-  -- (this prevents infinite loops from the shifts bouncing around)
   return snapX, snapY, xLock, yLock
 end
-

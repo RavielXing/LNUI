@@ -1,9 +1,6 @@
 local _, TS = ...
-
 TS.DATA_VERSION = 20261031
-
 TS.VERSION_BOSSES = { -63651, "乌" }
-
 local FIRST_TAB = {
     tab = "总览",
     ids = { -62447, -62448, -62449,},
@@ -12,7 +9,6 @@ local FIRST_TAB = {
     tips = { "钥石大师（账号共享，任意角色钥石2000分）", "钥石英雄（账号共享，任意角色钥石2500分）", "钥石传奇（账号共享，任意角色钥石3000分）",},
     reports = { false, false, false, },
 }
-
 local INSTANCES = {
     {
         bosses = {
@@ -29,7 +25,6 @@ local INSTANCES = {
         tab = "烈毒之渊",
     },
 }
-
 local INSTANCES2 = {
     {
         bosses = {
@@ -39,7 +34,6 @@ local INSTANCES2 = {
         tab = "巢穴",
     },
 }
-
 local INSTANCES3 = {
     {
         bosses = {
@@ -49,19 +43,18 @@ local INSTANCES3 = {
         tab = "基希克斯破封",
     },
 }
-
 local TABS = {}
-
 local ALL_INSTANCES = {}
+
 for _, list in ipairs({ INSTANCES, INSTANCES2, INSTANCES3 }) do
     for _, ins in ipairs(list) do
         ALL_INSTANCES[#ALL_INSTANCES+1] = ins
     end
 end
-
 do
     local tab = FIRST_TAB
     local one = { ids = {}, names = {}, tips = {}, tab = tab.tab, widths = {}, reports = {} }
+
     for i = 1, #tab.ids do
         if tab.names[i] and #tab.names[i] > 0 then
             one.ids[i] = tab.ids[i]
@@ -76,9 +69,11 @@ do
         for j, diff in ipairs(ins.diff) do
             if diff and #diff > 0 then
                 local bosses = {}
+
                 for k = 1, #ins.bosses do
                     bosses[k] = ins.bosses[k][j + 1]
                 end
+
                 table.insert(one.ids, bosses)
                 table.insert(one.names, diff)
                 table.insert(one.reports, ins.report == nil and true or ins.report)
@@ -99,7 +94,6 @@ table.insert(TABS, {
     tips = { "", tip, tip, tip, tip, tip, tip, tip, tip, },
     names = { "钥石评分", "毒牙", "密谋", "洞穴", "夺目", "竞技场", "诸王", "红玉", "神庙",},
 })
-
 table.insert(TABS, {
     tab = "千钧一发",
     any_done = true,
@@ -160,7 +154,6 @@ table.insert(TABS, {
         "加尔鲁什", "莱登","雷神", "惧之煞", "夏柯希尔", "皇帝意志"
     },
 })
-
 local ResilientTip = "钥石坚韧等级（铁钥匙），钥石等级不会降低至相应层数之下|n|cff19CCF9此数据为角色所属战网下的最高进度，可能并非角色本身的坚韧等级，建议根据史诗钥石分数综合进行判断|r"
 table.insert(TABS, {
     tab = "坚韧钥石（第2赛季）",
@@ -177,6 +170,5 @@ table.insert(TABS, {
         ResilientTip, ResilientTip, ResilientTip, ResilientTip, ResilientTip,
     },
 })
-
 TS.TABS = TABS
 for _, v in ipairs(TABS) do v.numCols = #(v.specialIDs or v.ids) end

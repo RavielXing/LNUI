@@ -1,20 +1,17 @@
 local _, addon = ...
 if addon.IS_RETAIL then return end;
-
 local L = addon.L;
 local API = addon.API;
 local InCombatLockdown = InCombatLockdown;
 local CreateFrame = CreateFrame;
 local GetCurrentDelvesSeasonNumber = C_DelvesUI.GetCurrentDelvesSeasonNumber;
-
 local IsPlayerAtMaxLevel = API.IsPlayerAtMaxLevel;
-
 local ITEMBUTTON_WIDTH, ITEMBUTTON_HEIGHT = 156, 40;
-
 local GreatVaultFrame = CreateFrame("Frame", nil);
 
 local function HasActiveSeason()
 	local season = GetCurrentDelvesSeasonNumber();
+
 	return season and season > 0
 end
 
@@ -23,14 +20,11 @@ do
 	function GreatVaultItemButtonMixin:SetVisualLocked()
 		if not self.unlocked then return end;
 		self.unlocked = false;
-
 		self.Left:SetTexCoord(0, 24/512, 0.125, 0.25);
 		self.Center:SetTexCoord(24/512, 134/512, 0.125, 0.25);
 		self.Right:SetTexCoord(134/512, 224/512, 0.125, 0.25);
-
 		API.SetTextColorByGlobal(self.Text1, DISABLED_FONT_COLOR);
 		API.SetTextColorByGlobal(self.Text2, DISABLED_FONT_COLOR);
-
 		self.Text1:ClearAllPoints();
 		self.Text1:SetPoint("LEFT", self, "LEFT", 12, 0);
 		self.Text2:SetText("");
@@ -39,14 +33,11 @@ do
 	function GreatVaultItemButtonMixin:SetVisualUnlocked()
 		if self.unlocked then return end;
 		self.unlocked = true;
-
 		self.Left:SetTexCoord(0, 24/512, 0, 0.125);
 		self.Center:SetTexCoord(24/512, 134/512, 0, 0.125);
 		self.Right:SetTexCoord(134/512, 224/512, 0, 0.125);
-
 		API.SetTextColorByGlobal(self.Text1, NORMAL_FONT_COLOR);
 		API.SetTextColorByGlobal(self.Text2, GREEN_FONT_COLOR);
-
 		self.Text1:ClearAllPoints();
 		self.Text1:SetPoint("BOTTOMLEFT", self, "LEFT", 12, 1);
 	end
@@ -59,11 +50,10 @@ do
 
 	function GreatVaultItemButtonMixin:ShowIncompleteTooltip()
 		local tooltip = GameTooltip;
-
 		tooltip:SetOwner(self, "ANCHOR_RIGHT", 0, 0);
 		GameTooltip_SetTitle(tooltip, WEEKLY_REWARDS_UNLOCK_REWARD);
-
 		local description;
+
 		if self.index == 2 then
 			description = GREAT_VAULT_REWARDS_WORLD_COMPLETED_FIRST;
 		elseif self.index == 3 then
@@ -93,7 +83,6 @@ do
 		GreatVaultFrame:HighlightButton(self);
 		self:ShowPreviewItemTooltip();
 		API.AddRecentDelvesRecordsToTooltip(GameTooltip, self.threshold);
-
 		GameTooltip:Show();
 	end
 
@@ -103,6 +92,7 @@ do
 	end
 
 	function GreatVaultItemButtonMixin:OnClick()
+
 		if not InCombatLockdown() then
 			WeeklyRewards_ShowUI();
 		end
@@ -112,9 +102,7 @@ end
 local CrestProgressBarMixin = {};
 do
 	local CREST_SPELL = 1216211;
-
 	local WidgetIDs = {
-
 		6659,
 		6718,
 		6719,
@@ -132,8 +120,8 @@ do
 		7193,
 		7591,
 	};
-
 	local KeyWidgets = {};
+
 	for _, widgetID in ipairs(WidgetIDs) do
 		KeyWidgets[widgetID] = true;
 	end
@@ -141,13 +129,13 @@ do
 	local Getter = C_UIWidgetManager.GetSpellDisplayVisualizationInfo;
 
 	local function GetCrestStashTooltip()
-
 		local info;
+
 		for _, widgetID in ipairs(WidgetIDs) do
 			info = Getter(widgetID);
+
 			if info then
 				if info.spellInfo and info.spellInfo.spellID == CREST_SPELL and info.spellInfo.shownState == 1 then
-
 					return info.spellInfo.tooltip
 				end
 			end
@@ -156,11 +144,14 @@ do
 
 	local function GetCrestStashProgess()
 		local sourceText = GetCrestStashTooltip();
+
 		if sourceText then
 			local current, max = string.match(sourceText, "(%d+)/(%d+)");
+
 			if current and max then
 				current = tonumber(current);
 				max = tonumber(max);
+
 				if max > 0 then
 					return current, max
 				end
@@ -170,18 +161,21 @@ do
 
 	function CrestProgressBarMixin:OnLoad()
 		local title = C_Spell.GetSpellName(CREST_SPELL);
+
 		if not title then
 			C_Timer.After(0.25, function()
 				title = C_Spell.GetSpellName(CREST_SPELL);
 				self.Title:SetText(title);
 			end);
 		end
+
 		self.Title:SetText(title);
 		self:SetScript("OnEnter", self.OnEnter);
 		self:SetScript("OnLeave", self.OnLeave);
 		self:SetScript("OnShow", self.OnShow);
 		self:SetScript("OnHide", self.OnHide);
 		self:SetScript("OnEvent", self.OnEvent);
+
 		if self:IsVisible() then
 			self:OnShow();
 		end
@@ -201,6 +195,7 @@ do
 
 	function CrestProgressBarMixin:OnUpdate(elapsed)
 		self.t = self.t + elapsed;
+
 		if self.t > 0 then
 			self.t = nil;
 			self:SetScript("OnUpdate", nil);
@@ -214,8 +209,10 @@ do
 	end
 
 	function CrestProgressBarMixin:OnEvent(event, ...)
+
 		if event == "UPDATE_UI_WIDGET" then
 			local widgetInfo = ...
+
 			if widgetInfo.widgetID and KeyWidgets[widgetInfo.widgetID] then
 				self:RequestUpdate();
 			end
@@ -230,23 +227,25 @@ do
 		tooltip:SetOwner(self, "ANCHOR_RIGHT");
 		local title = C_Spell.GetSpellName(CREST_SPELL);
 		tooltip:SetText(title, 1, 1, 1);
+
 		if tooltipText then
 			tooltipText = string.gsub(tooltipText, title.."%c+", "");
-
 			tooltip:AddLine(L["Delve Crest Stash Requirement"], 1, 0.82, 0, true);
 			tooltip:AddLine(" ");
 			tooltip:AddLine(tooltipText, 1, 0.82, 0, true);
-
 			local info = C_CurrencyInfo.GetCurrencyInfo(addon.ItemUpgradeConstant.DelveWeeklyStashCurrencyID);
+
 			if info then
 				tooltip:AddLine(" ");
 				local r, g, b = C_Item.GetItemQualityColor(info.quality);
 				tooltip:AddLine(info.name, r, g, b, true);
 				tooltip:AddLine(L["Total Colon"].." |cffffffff"..(info.quantity or 0).."|r", 1, 0.82, 0);
 				local maxQuantity = info.useTotalEarnedForMaxQty and info.maxQuantity or 0;
+
 				if maxQuantity > 0 then
 					local totalEarned = info.totalEarned or 0;
 					local quantityText = ("|cffffd100"..L["Season Maximum Colon"].."|r ")..(totalEarned.."/"..maxQuantity);
+
 					if totalEarned >= maxQuantity then
 						tooltip:AddLine(quantityText, 1, 0.282, 0, true);
 					else
@@ -257,6 +256,7 @@ do
 		else
 			tooltip:AddLine(L["Delve Crest Stash No Info"], 1, 0.1, 0.1, true);
 		end
+
 		tooltip:Show();
 	end
 
@@ -275,6 +275,7 @@ do
 			self.Title:SetTextColor(0.5, 0.5, 0.5);
 			self.Texture:SetDesaturated(true);
 			self.Texture:SetVertexColor(0.8, 0.8, 0.8);
+
 			if self.initialzed then
 				return
 			end
@@ -296,19 +297,15 @@ end
 
 local function CreateThreeSliceBackground(f)
 	local a = 0.8;
-
 	f.Left = f:CreateTexture(nil, "BACKGROUND");
 	f.Left:SetSize(24*a, 64*a);
 	f.Left:SetPoint("LEFT", f, "LEFT", -10*a, 4*a);
-
 	f.Right = f:CreateTexture(nil, "BACKGROUND");
 	f.Right:SetSize(90*a, 64*a);
 	f.Right:SetPoint("RIGHT", f, "RIGHT", 10*a, 4*a);
-
 	f.Center = f:CreateTexture(nil, "BACKGROUND");
 	f.Center:SetPoint("TOPLEFT", f.Left, "TOPRIGHT", 0, 0);
 	f.Center:SetPoint("BOTTOMRIGHT", f.Right, "BOTTOMLEFT", 0, 0);
-
 	local textureFile = "Interface/AddOns/Plumber/Art/Delves/DelvesDashboard.png";
 	f.Left:SetTexture(textureFile);
 	f.Center:SetTexture(textureFile);
@@ -319,38 +316,32 @@ local function CreateGreatVaultItemButton(parent)
 	local f = CreateFrame("Button", nil, parent);
 	API.Mixin(f, GreatVaultItemButtonMixin);
 	f:SetSize(ITEMBUTTON_WIDTH, ITEMBUTTON_HEIGHT);
-
 	CreateThreeSliceBackground(f);
-
 	f.Text1 = f:CreateFontString(nil, "OVERLAY", "GameFontNormal");
 	f.Text1:SetJustifyH("LEFT");
 	f.Text1:SetJustifyV("TOP");
 	f.Text1:SetPoint("BOTTOMLEFT", f, "LEFT", 12, 1);
-
 	f.Text2 = f:CreateFontString(nil, "OVERLAY", "GameFontNormal");
 	f.Text2:SetJustifyH("LEFT");
 	f.Text2:SetJustifyV("BOTTOM");
 	f.Text2:SetPoint("TOPLEFT", f, "LEFT", 12, -1);
-
 	f.Text1:SetText("Tier 8");
 	f.Text2:SetText("2/3");
-
 	f:SetVisualUnlocked();
-
 	f:SetScript("OnEnter", f.OnEnter);
 	f:SetScript("OnLeave", f.OnLeave);
 	f:SetScript("OnClick", f.OnClick);
 
 	return f
 end
-
 do
 	function GreatVaultFrame:Init()
 		self.Init = nil;
-
 		local parent = API.GetGlobalObject("DelvesDashboardFrame.ButtonPanelLayoutFrame.GreatVaultButtonPanel");
+
 		if not parent then
 			print("Plumber: Delves Dashboard couldn't find GreatVaultButtonPanel");
+
 			return
 		end
 
@@ -372,22 +363,21 @@ do
 		end
 
 		local NewPanelTitle = self:CreateFontString(nil, "OVERLAY", "GameFontHighlightLarge");
+
 		if AutoScalingFontStringMixin then
 			API.Mixin(NewPanelTitle, AutoScalingFontStringMixin);
 			NewPanelTitle:SetWidth(ITEMBUTTON_WIDTH);
 			NewPanelTitle.minLineHeight = 10;
 			NewPanelTitle:SetMaxLines(1);
 		end
+
 		NewPanelTitle:SetHeight(32);
 		NewPanelTitle:SetPoint("TOP", self, "TOP", 0, 0);
 		NewPanelTitle:SetText(PVP_WEEKLY_REWARD);
-
 		self.Items = {};
-
 		local ButtonContainer = CreateFrame("Frame", nil, self);
 		self.ButtonContainer = ButtonContainer;
 		ButtonContainer:SetAllPoints(true);
-
 		local buttonWidth = ITEMBUTTON_WIDTH;
 		local buttonHeight = ITEMBUTTON_HEIGHT;
 		local gap = 6;
@@ -416,16 +406,13 @@ do
 		CrestProgressBar.Title:SetPoint("BOTTOM", CrestProgressBar, "TOP", 0, 4);
 		CrestProgressBar.Title:SetJustifyH("CENTER");
 		CrestProgressBar:OnLoad();
-
 		local errorOffset = 16;
-
 		local ErrorTexture = self:CreateTexture(nil, "BACKGROUND");
 		self.ErrorTexture = ErrorTexture;
 		ErrorTexture:SetSize(buttonWidth, buttonWidth);
 		ErrorTexture:SetPoint("CENTER", self, "CENTER", 0, errorOffset);
 		ErrorTexture:SetTexture("Interface/AddOns/Plumber/Art/Delves/DelvesDashboard.png");
 		ErrorTexture:SetTexCoord(0.5, 448/512, 0, 192/512);
-
 		local ErrorText = self:CreateFontString(nil, "OVERLAY", "GameFontNormal");
 		self.ErrorText = ErrorText;
 		ErrorText:SetPoint("CENTER", self, "CENTER", 0, errorOffset);
@@ -434,22 +421,18 @@ do
 		ErrorText:SetJustifyV("MIDDLE");
 		ErrorText:SetTextColor(0.6, 0.6, 0.6);
 		ErrorText:SetSpacing(2);
-
 		self:SetSize(buttonWidth, (buttonHeight + gap) * numButtons - gap + 98);
-
 		self:ClearAllPoints();
 		self:SetParent(parent);
 		self:SetPoint("TOP", parent, "TOP", 0, -29);
-
 		self:Update();
-
 		self:SetScript("OnShow", self.OnShow);
 		self:SetScript("OnHide", self.OnHide);
-
 		self:ListenEvents(true);
 	end
 
 	function GreatVaultFrame:HighlightButton(itemButton)
+
 		if itemButton then
 			if not self.ButtonHighlight then
 				local f = CreateFrame("Frame", nil, self);
@@ -464,6 +447,7 @@ do
 				f.Right:SetBlendMode("ADD");
 				f:SetAlpha(0.2);
 			end
+
 			self.ButtonHighlight:ClearAllPoints();
 			self.ButtonHighlight:SetParent(itemButton);
 			self.ButtonHighlight:SetPoint("CENTER", itemButton, "CENTER", 0, 0);
@@ -481,6 +465,7 @@ do
 
 	function GreatVaultFrame:OnUpdate(elapsed)
 		self.t = self.t + elapsed;
+
 		if self.t >= 0.2 then
 			self.t = 0;
 			self:SetScript("OnUpdate", nil);
@@ -489,6 +474,7 @@ do
 	end
 
 	function GreatVaultFrame:UpdateValidity()
+
 		if not self.isPlayerAtMaxLevel then
 			self.isPlayerAtMaxLevel = IsPlayerAtMaxLevel();
 		end
@@ -511,23 +497,22 @@ do
 			self.ErrorText:SetText(error);
 			self.ErrorTexture:Show();
 			self.ButtonContainer:Hide();
+
 			return false
 		else
 			self.ErrorText:Hide();
 			self.ErrorTexture:Hide();
 			self.ButtonContainer:Show();
+
 			return true
 		end
 	end
 
 	function GreatVaultFrame:Update()
 		if not self:UpdateValidity() then return end;
-
 		local activities = C_WeeklyRewards.GetActivities(Enum.WeeklyRewardChestThresholdType.World);
 		if not activities then return end;
-
 		table.sort(activities, SortFunc_Index);
-
 		local itemLink, upgradeItemLink;
 		local itemLevel, upgradeItemLevel;
 		local tier;
@@ -535,12 +520,11 @@ do
 		local requery = false;
 
 		for i, activityInfo in ipairs(activities) do
-
 			tier = activityInfo.level;
 			itemLevel = API.GetDelvesGreatVaultItemLevel(activityInfo.level);
 			progressDelta = activityInfo.threshold - activityInfo.progress;
-
 			frame = self.Items[i];
+
 			if frame then
 				frame.activityTierID = activityInfo.activityTierID;
 				frame.level = activityInfo.level;
@@ -550,12 +534,14 @@ do
 
 				if progressDelta <= 0 then
 					frame:SetVisualUnlocked();
+
 					if itemLevel then
 						frame.Text1:SetText(L["Item Level Abbr"].." "..itemLevel);
 					else
 						requery = true;
 						frame.Text1:SetText(L["Item Level Abbr"]);
 					end
+
 					frame.Text2:SetText(L["Great Vault Tier Format"]:format(tier));
 					frame.progressDelta = 0;
 				else
@@ -564,7 +550,6 @@ do
 					frame.progressDelta = progressDelta;
 				end
 			end
-
 		end
 
 		self.CrestProgressBar:Update();
@@ -576,6 +561,7 @@ do
 	end
 
 	function GreatVaultFrame:ListenEvents(state)
+
 		if state then
 			self:RegisterEvent("CHALLENGE_MODE_COMPLETED");
 			self:RegisterEvent("WEEKLY_REWARDS_UPDATE");
@@ -600,8 +586,8 @@ do
 	function Module:HookPVEFrame()
 		if self.hookedPVEFrame then return end;
 		self.hookedPVEFrame = true;
-
 		hooksecurefunc("PVEFrame_ShowFrame", function(sidePanelName, selection)
+
 			if self.isEnabled and (not self.blizzardDashboardLoaded) and sidePanelName == "DelvesDashboardFrame" then
 				self.blizzardDashboardLoaded = true;
 				C_Timer.After(0, function()
@@ -612,12 +598,15 @@ do
 	end
 
 	function Module.EnableModule(state)
+
 		if state then
 			if not Module.isEnabled then
 				Module.isEnabled = true;
 				Module:HookPVEFrame();
+
 				if not GreatVaultFrame.Init then
 					GreatVaultFrame:Show();
+
 					if GreatVaultFrame.hiddenBlizzardFrames then
 						for _, obj in ipairs(GreatVaultFrame.hiddenBlizzardFrames) do
 							obj:Hide();
@@ -625,6 +614,7 @@ do
 					end
 				else
 					local panel = DelvesDashboardFrame;
+
 					if panel and panel:IsShown() then
 						GreatVaultFrame:Init();
 					end
@@ -634,6 +624,7 @@ do
 			if Module.isEnabled then
 				Module.isEnabled = false;
 				GreatVaultFrame:Hide();
+
 				if GreatVaultFrame.hiddenBlizzardFrames then
 					for _, obj in ipairs(GreatVaultFrame.hiddenBlizzardFrames) do
 						obj:Show();
@@ -643,7 +634,6 @@ do
 		end
 	end
 end
-
 do
 	local moduleData = {
 		name = addon.L["ModuleName Delves_Dashboard"],
@@ -657,6 +647,5 @@ do
 			"Instance",
 		},
 	};
-
 	addon.ControlCenter:AddModule(moduleData);
 end

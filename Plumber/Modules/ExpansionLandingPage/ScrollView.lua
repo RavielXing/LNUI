@@ -2,13 +2,11 @@ local _, addon = ...
 local API = addon.API;
 local LandingPageUtil = addon.LandingPageUtil;
 local CreateObjectPool = LandingPageUtil.CreateObjectPool;
-
 local Clamp = API.Clamp;
 local DeltaLerp = API.DeltaLerp;
 local CreateFrame = CreateFrame;
 local ipairs = ipairs;
 local IsShiftKeyDown = IsShiftKeyDown;
-
 local CreateScrollBar;
 do
 	local GetCursorPosition = GetCursorPosition;
@@ -25,15 +23,14 @@ do
 		end
 
 		function ArrowButtonMixin:OnEnter()
-
 		end
 
 		function ArrowButtonMixin:OnLeave()
-
 		end
 
 		function ArrowButtonMixin:OnMouseDown(button)
 			if not self:IsEnabled() then return end;
+
 			if button == "LeftButton" then
 				self:SharedOnMouseDown(button);
 				self:GetParent():GetScrollView():OnMouseWheel(self.delta);
@@ -60,6 +57,7 @@ do
 	end
 
 	function ScrollBarMixin:SetValueByRatio(ratio)
+
 		if ratio < 0.001 then
 			ratio = 0;
 			self.isTop = true;
@@ -78,6 +76,7 @@ do
 		else
 			self.UpArrow:Enable();
 		end
+
 		if self.isBottom then
 			self.DownArrow:Disable();
 		else
@@ -96,6 +95,7 @@ do
 	end
 
 	function ScrollBarMixin:SetScrollable(scrollable)
+
 		if scrollable then
 			self.Thumb:Show();
 			self.UpArrow:Show();
@@ -111,6 +111,7 @@ do
 			self.isBottom = true;
 			self:SetAlpha(0.5);
 		end
+
 		self.scrollable = scrollable;
 		self.UpArrow:SetEnabled(not self.isTop);
 		self.DownArrow:SetEnabled(not self.isBottom);
@@ -152,6 +153,7 @@ do
 
 	function ScrollBarMixin:OnUpdate_ArrowPushed(elapsed)
 		self.t = self.t + elapsed;
+
 		if self.t > 0.3 then
 			self.t = 0;
 			self:GetScrollView():SteadyScroll(-self.delta);
@@ -171,11 +173,10 @@ do
 		local x, y = GetCursorPosition();
 		local scale = self:GetEffectiveScale();
 		x, y = x/scale, y/scale;
-
 		local top = self.Rail:GetTop();
 		local bottom = self.Rail:GetBottom();
-
 		local ratio;
+
 		if (top - y) < 4 then
 			ratio = 0;
 		elseif (y - bottom) < 4 then
@@ -192,16 +193,17 @@ do
 	end
 
 	local function TextureButton_SetupTexture(self, file, l, r, t, b)
+
 		if file then
 			self.Texture:SetTexture(file);
 			self.Highlight:SetTexture(file);
 		end
+
 		self.Texture:SetTexCoord(l, r, t, b);
 		self.Highlight:SetTexCoord(l, r, t, b);
 	end
 
 	function ScrollBarMixin:SetMinimized(minimized)
-
 		local arrowOffsetY, arrowWidth, arrowHeight;
 		local sideOffsetY, railWidth, railHeight;
 		local railOffesetY;
@@ -238,17 +240,16 @@ do
 		self.DownArrow.Texture:SetSize(arrowWidth, arrowHeight);
 		self.UpArrow:SetPoint("TOP", self, "TOP", 0, arrowOffsetY);
 		self.DownArrow:SetPoint("BOTTOM", self, "BOTTOM", 0, -arrowOffsetY);
-
 		self.Rail.Top:SetPoint("TOP", self, "TOP", 0, sideOffsetY);
 		self.Rail.Top:SetSize(railWidth, railHeight);
 		self.Rail.Bottom:SetPoint("BOTTOM", self, "BOTTOM", 0, -sideOffsetY);
 		self.Rail.Bottom:SetSize(railWidth, railHeight);
-
 		self.Rail:SetPoint("TOP", self, "TOP", 0, railOffesetY);
 		self.Rail:SetPoint("BOTTOM", self, "BOTTOM", 0, -railOffesetY);
 	end
 
 	local function TextureButton_SharedOnMouseDown(self, button)
+
 		if self:IsEnabled() and button == "LeftButton" then
 			self.Highlight:SetAlpha(0.5);
 		end
@@ -270,12 +271,12 @@ do
 		b.SetupTexture = TextureButton_SetupTexture;
 		b.SharedOnMouseDown = TextureButton_SharedOnMouseDown;
 		b.SharedOnMouseUp = TextureButton_SharedOnMouseUp;
+
 		return b
 	end
 
 	function CreateScrollBar(parent)
 		local textureFile = "Interface/AddOns/Plumber/Art/ExpansionLandingPage/ExpansionBorder_TWW";
-
 		local f = CreateFrame("Frame", nil, parent);
 		f:SetPoint("TOPRIGHT", parent, "TOPRIGHT", -4, -16);
 		f:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", -4, 16);
@@ -301,35 +302,30 @@ do
 
 		f.UpArrow = CreateArrowButton(1);
 		f.UpArrow:SetPoint("TOP", f, "TOP", 0, -5);
-
 		f.DownArrow = CreateArrowButton(-1);
 		f.DownArrow:SetPoint("BOTTOM", f, "BOTTOM", 0, 5);
-
 		local Rail = CreateFrame("Frame", nil, f);
 		f.Rail = Rail;
 		Rail:SetPoint("TOP", f, "TOP", 0, -22);
 		Rail:SetPoint("BOTTOM", f, "BOTTOM", 0, 22);
 		Rail:SetSize(16, 208);
 		Rail:SetUsingParentLevel(true);
-
 		Rail.Top = f:CreateTexture(nil, "ARTWORK");
 		Rail.Top:SetPoint("TOP", f, "TOP", 0, 6);
 		Rail.Top:SetSize(32, 64);
 		Rail.Top:SetTexture(textureFile);
-
 		Rail.Bottom = f:CreateTexture(nil, "ARTWORK");
 		Rail.Bottom:SetPoint("BOTTOM", f, "BOTTOM", 0, -6);
 		Rail.Bottom:SetSize(32, 64);
 		Rail.Bottom:SetTexture(textureFile);
-
 		Rail.Middle = f:CreateTexture(nil, "ARTWORK");
 		Rail.Middle:SetSize(32, 32);
 		Rail.Middle:SetPoint("TOP", Rail.Top, "BOTTOM", 0, 0);
 		Rail.Middle:SetPoint("BOTTOM", Rail.Bottom, "TOP", 0, 0);
 		Rail.Middle:SetTexture(textureFile);
 		Rail.Middle:SetTexCoord(0/1024, 64/1024, 640/1024, 896/1024);
-
 		Rail:SetScript("OnMouseDown", function(_, button)
+
 			if button == "LeftButton" then
 				f:ScrollToMouseDownPosition();
 				LandingPageUtil.PlayUISound("ScrollBarThumbDown");
@@ -342,14 +338,12 @@ do
 		Thumb:SetPoint("TOP", Rail, "TOP", 0, 0);
 		Thumb:SetupTexture(textureFile, 64/1024, 96/1024, 512/1024, 616/1024);
 		Thumb.Texture:SetSize(16, 52);
-
 		API.Mixin(f, ScrollBarMixin);
-
 		f:UpdateThumbRange();
 		f:SetValueByRatio(0);
 		f:SetMinimized(false);
-
 		Thumb:SetScript("OnMouseDown", function(_, button)
+
 			if button == "LeftButton" then
 				f:StartDraggingThumb();
 				Thumb:LockHighlight();
@@ -383,11 +377,9 @@ local function CreateScrollView(parent, scrollBar)
 	local f = CreateFrame("Frame", nil, parent);
 	API.Mixin(f, ScrollViewMixin);
 	f:SetClipsChildren(true);
-
 	f.ScrollRef = CreateFrame("Frame", nil, f);
 	f.ScrollRef:SetSize(4, 4);
 	f.ScrollRef:SetPoint("TOP", f, "TOP", 0, 0);
-
 	f.pools = {};
 	f.content = {};
 	f.indexedObjects = {};
@@ -397,10 +389,8 @@ local function CreateScrollView(parent, scrollBar)
 	f.viewportSize = 0;
 	f.blendSpeed = 0.15;
 	f.dataIndexOffset = 0;
-
 	f:SetStepSize(32);
 	f:SetBottomOvershoot(0);
-
 	f:SetScript("OnMouseWheel", f.OnMouseWheel);
 	f:SetScript("OnHide", f.OnHide);
 
@@ -418,7 +408,6 @@ local function CreateScrollView(parent, scrollBar)
 	f.NoContentAlert = NoContentAlert;
 	NoContentAlert:Hide();
 	NoContentAlert:SetAllPoints(true);
-
 	local fs1 = NoContentAlert:CreateFontString(nil, "ARTWORK", "PlumberFont_16");
 	NoContentAlert.AlertText = fs1;
 	fs1:SetPoint("LEFT", f, "LEFT", 16, 16);
@@ -430,8 +419,8 @@ local function CreateScrollView(parent, scrollBar)
 
 	return f
 end
-API.CreateScrollView = CreateScrollView;
 
+API.CreateScrollView = CreateScrollView;
 do
 	function ScrollViewMixin:GetScrollTarget()
 		return self.scrollTarget
@@ -469,11 +458,13 @@ do
 						toDataIndex = dataIndex;
 						local nextIndex = dataIndex + 1;
 						v = self.content[nextIndex];
+
 						if v then
 							if v.top <= bottom then
 								toDataIndex = nextIndex;
 							end
 						end
+
 						break
 					end
 				end
@@ -481,7 +472,6 @@ do
 
 			fromDataIndex = fromDataIndex or 1;
 			toDataIndex = toDataIndex or self.numContent;
-
 			fromDataIndex = fromDataIndex - self.dataIndexOffset;
 			toDataIndex = toDataIndex + self.dataIndexOffset;
 
@@ -499,14 +489,15 @@ do
 		if fromDataIndex then
 			for dataIndex = fromDataIndex, toDataIndex do
 				if self.indexedObjects[dataIndex] then
-
 				else
 					contentData = self.content[dataIndex];
 					obj = contentData and self:AcquireObject(contentData.templateKey);
+
 					if obj then
 						if contentData.setupFunc then
 							contentData.setupFunc(obj);
 						end
+
 						obj:SetPoint(contentData.point or "TOP", self.ScrollRef, contentData.relativePoint or "TOP", contentData.offsetX or 0, -contentData.top);
 						self.indexedObjects[dataIndex] = obj;
 					end
@@ -516,6 +507,7 @@ do
 	end
 
 	function ScrollViewMixin:UpdateScrollBar()
+
 		if self.scrollable then
 			self.ScrollBar:SetValueByRatio(self.offset/self.range);
 		else
@@ -524,17 +516,17 @@ do
 	end
 
 	function ScrollViewMixin:OnSizeChanged(forceUpdate)
-
 		self.viewportSize = API.Round(self:GetHeight());
 		self.ScrollRef:SetWidth(API.Round(self:GetWidth()));
+
 		if forceUpdate then
 			self.ScrollBar:UpdateThumbRange();
 			self:SetContent(self.content);
-
 		end
 	end
 
 	function ScrollViewMixin:OnMouseWheel(delta)
+
 		if (delta > 0 and self.scrollTarget <= 0) or (delta < 0 and self.scrollTarget >= self.range) then
 			return
 		end
@@ -548,12 +540,12 @@ do
 	end
 
 	function ScrollViewMixin:SetScrollRange(range)
+
 		if range < 0 then
 			range = 0;
 		end
 
 		self.range = range;
-
 		local scrollable = range > 0;
 
 		if (not scrollable) and self.smartClipsChildren then
@@ -571,6 +563,7 @@ do
 		self.scrollable = scrollable;
 		self.ScrollBar:SetScrollable(self.scrollable);
 		self.ScrollBar:SetShown(scrollable or self.alwaysShowScrollBar);
+
 		if scrollable and self.ScrollBar.UpdateVisibleExtentPercentage then
 			self.ScrollBar:UpdateVisibleExtentPercentage();
 		end
@@ -599,13 +592,16 @@ do
 
 		if self.numContent > 0 then
 			local range = content[self.numContent].bottom - self.viewportSize;
+
 			if range > 0 then
 				range = range + self.bottomOvershoot;
 			end
+
 			self:SetScrollRange(range);
 			self.NoContentAlert:Hide();
 		else
 			self:SetScrollRange(0);
+
 			if self.showNoContentAlert then
 				self.NoContentAlert:Show();
 			else
@@ -617,6 +613,7 @@ do
 
 		if retainPosition then
 			local offset = self.scrollTarget;
+
 			if (not self.allowOvershoot) and offset > self.range then
 				offset = self.range;
 				self.scrollTarget = offset;
@@ -631,7 +628,6 @@ do
 		end
 	end
 end
-
 do
 	function ScrollViewMixin:AddTemplate(templateKey, create, onAcquired, onRemoved)
 		self.pools[templateKey] = CreateObjectPool(create, onAcquired, onRemoved);
@@ -643,6 +639,7 @@ do
 
 	function ScrollViewMixin:ReleaseAllObjects()
 		self.indexedObjects = {};
+
 		for templateKey, pool in pairs(self.pools) do
 			pool:ReleaseAll();
 		end
@@ -652,17 +649,19 @@ do
 		local total = 0;
 		local active = 0;
 		local unused = 0;
+
 		for templateKey, pool in pairs(self.pools) do
 			total = total + #pool.objects;
 			active = active + #pool.activeObjects;
 			unused = unused + #pool.unusedObjects;
 		end
+
 		print(total, active, unused);
 	end
 end
-
 do
 	function ScrollViewMixin:StopScrolling()
+
 		if self.MouseBlocker then
 			self.MouseBlocker:Hide();
 		end
@@ -687,8 +686,8 @@ do
 	function ScrollViewMixin:OnUpdate_Easing(elapsed)
 		self.isScrolling = true;
 		self.offset = DeltaLerp(self.offset, self.scrollTarget, self.blendSpeed, elapsed);
-
 		self.targetDiff = self.offset - self.scrollTarget;
+
 		if self.targetDiff < 0 then
 			self.targetDiff = -self.targetDiff;
 		end
@@ -696,12 +695,14 @@ do
 		if self.targetDiff < 0.4 then
 			self.offset = self.scrollTarget;
 			self:SnapToScrollTarget();
+
 			return
 		elseif self.targetDiff < 2 and self.useMouseBlocker then
 			self.MouseBlocker:Hide();
 		end
 
 		self.recycleTimer = self.recycleTimer + elapsed;
+
 		if self.recycleTimer > 0.033 then
 			self.recycleTimer = 0;
 			self:UpdateView();
@@ -733,6 +734,7 @@ do
 		end
 
 		self.recycleTimer = self.recycleTimer + elapsed;
+
 		if self.recycleTimer > 0.033 then
 			self.recycleTimer = 0;
 			self:UpdateView();
@@ -759,13 +761,13 @@ do
 	end
 
 	function ScrollViewMixin:StopSteadyScroll()
+
 		if self.isSteadyScrolling then
 			self:StopScrolling();
 		end
 	end
 
 	function ScrollViewMixin:SnapTo(value)
-
 		value = Clamp(value, 0, self.range);
 		self:SetOffset(value);
 		self.scrollTarget = value;
@@ -774,9 +776,9 @@ do
 	end
 
 	function ScrollViewMixin:ScrollTo(value)
-
 		value = Clamp(value, 0, self.range);
 		self.isSteadyScrolling = nil;
+
 		if value ~= self.scrollTarget then
 			self.scrollTarget = value;
 			self.recycleTimer = 0;
@@ -789,7 +791,6 @@ do
 		self:ScrollTo(self:GetScrollTarget() + deltaValue);
 	end
 end
-
 do
 	function ScrollViewMixin:ScrollToTop()
 		self:ScrollTo(0);
@@ -830,6 +831,7 @@ do
 
 		if contentIndex == 1 then
 			self:ResetScroll();
+
 			return
 		end
 
@@ -840,6 +842,7 @@ do
 
 	function ScrollViewMixin:EnableMouseBlocker(state)
 		self.useMouseBlocker = state;
+
 		if state then
 			if not self.MouseBlocker then
 				local f = CreateFrame("Frame", nil, self);
@@ -857,12 +860,10 @@ do
 	end
 
 	function ScrollViewMixin:SetSmartClipsChildren(state)
-
 		self.smartClipsChildren = state;
 	end
 
 	function ScrollViewMixin:SetAllowOvershootAfterRangeChange(state)
-
 		self.allowOvershoot = state;
 	end
 
@@ -871,11 +872,11 @@ do
 	end
 
 	function ScrollViewMixin:SetAlwaysShowScrollBar(state)
-
 		self.alwaysShowScrollBar = state;
 	end
 
 	function ScrollViewMixin:IsAtTop()
+
 		if self.scrollable then
 			return self.offset < 0.1
 		else
@@ -884,6 +885,7 @@ do
 	end
 
 	function ScrollViewMixin:IsAtBottom()
+
 		if self.scrollable then
 			return self.offset > self.range - 0.1;
 		else
@@ -929,8 +931,8 @@ do
 	end
 
 	function ScrollViewMixin:SetBoundaryGradientSize(size)
-
 		self.boundaryGradientSize = size;
+
 		if self.BottomGradient then
 			self.BottomGradient:SetHeight(size);
 		end
@@ -949,6 +951,7 @@ do
 		local container = self.NoContentAlert;
 		local padding = 16;
 		fs:ClearAllPoints();
+
 		if align == "TOP" then
 			fs:SetPoint("TOPLEFT", container, "TOPLEFT", padding, -padding);
 			fs:SetPoint("TOPRIGHT", container, "TOPRIGHT", -padding, -padding);
@@ -961,17 +964,16 @@ do
 	end
 
 	function ScrollViewMixin:MinimizeScrollBar(minimized)
+
 		if self.ScrollBar and self.ScrollBar.SetMinimized then
 			self.ScrollBar:SetMinimized(minimized);
 		end
 	end
 
 	function ScrollViewMixin:ExtendRenderDataIndex(dataIndexOffset)
-
 		self.dataIndexOffset = dataIndexOffset;
 	end
 end
-
 do
 	function ScrollViewMixin:OnHide()
 		self:StopScrolling();
@@ -990,6 +992,7 @@ do
 	end
 
 	function ScrollViewMixin:OnScrollStart()
+
 		if self.useMouseBlocker then
 			self.MouseBlocker:Show();
 			self.MouseBlocker:SetFrameLevel(self:GetFrameLevel() + 4);
@@ -1005,6 +1008,7 @@ do
 	end
 
 	function ScrollViewMixin:OnScrollStop()
+
 		if self.useMouseBlocker then
 			self.MouseBlocker:Hide();
 		end
@@ -1018,7 +1022,6 @@ do
 		self.onScrollStopCallback = onScrollStopCallback;
 	end
 end
-
 do
 	function ScrollViewMixin:CallObjectMethod(templateKey, method, ...)
 		self.pools[templateKey]:CallMethod(method, ...);
@@ -1036,13 +1039,10 @@ do
 		self:SetContent(self.content);
 	end
 end
-
 do
 	local function CreateScrollViewForTab(tab, offsetY)
 		if tab.ScrollView then return end;
-
 		offsetY = offsetY or 0;
-
 		local ScrollView = API.CreateScrollView(tab);
 		tab.ScrollView = ScrollView;
 		ScrollView:SetPoint("TOPLEFT", tab, "TOPLEFT", 8, -8 + offsetY);
@@ -1056,5 +1056,6 @@ do
 
 		return ScrollView
 	end
+
 	LandingPageUtil.CreateScrollViewForTab = CreateScrollViewForTab;
 end

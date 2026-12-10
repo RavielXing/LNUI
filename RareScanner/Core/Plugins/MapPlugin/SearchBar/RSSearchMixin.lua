@@ -1,44 +1,33 @@
------------------------------------------------------------------------
--- AddOn namespace.
------------------------------------------------------------------------
 local ADDON_NAME, private = ...
-
--- Locales
 local AL = LibStub("AceLocale-3.0"):GetLocale("RareScanner");
-
--- RareScanner database libraries
 local RSGeneralDB = private.ImportLib("RareScannerGeneralDB")
 local RSConfigDB = private.ImportLib("RareScannerConfigDB")
-
--- RareScanner services
 local RSMinimap = private.ImportLib("RareScannerMinimap")
 local RSProvider = private.ImportLib("RareScannerProvider")
 local RSTooltip = private.ImportLib("RareScannerTooltip")
-
 RSSearchMixin = { };
 
 function RSSearchMixin:OnLoad()
 	self.EditBox:SetAutoFocus(false);
-
 	self.EditBox:SetScript("OnEscapePressed", function(self)
 		self:ClearFocus();
 	end)
 
-	-- Clears previous session searches
 	RSGeneralDB.ClearWorldMapTextFilter()
 end
 
 function RSSearchMixin:OnShow()
-	-- Toggle showing
+
 	if (not RSConfigDB.IsShowingWorldMapSearcher()) then
 		self.EditBox:SetText("")
 		RSGeneralDB.SetWorldMapTextFilter(nil)
 		self.EditBox:Hide()
+
 		return
 	end
+
 	self.EditBox:Show()
 
-	-- Clean on hide
 	if (RSConfigDB.IsClearingWorldMapSearcher()) then
 		self.EditBox:SetText("")
 		RSGeneralDB.SetWorldMapTextFilter(nil)

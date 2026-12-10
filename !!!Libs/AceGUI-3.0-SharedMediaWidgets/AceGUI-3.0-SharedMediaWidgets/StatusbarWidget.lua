@@ -1,13 +1,11 @@
 local AceGUI = LibStub("AceGUI-3.0")
 local Media = LibStub("LibSharedMedia-3.0")
-
 local AGSMW = LibStub("AceGUISharedMediaWidgets-1.0")
-
 do
 	local widgetType = "LSM30_Statusbar"
 	local widgetVersion = 13
-
 	local contentFrameCache = {}
+
 	local function ReturnSelf(self)
 		self:ClearAllPoints()
 		self:Hide()
@@ -18,6 +16,7 @@ do
 	local function ContentOnClick(this, button)
 		local self = this.obj
 		self:Fire("OnValueChanged", this.text:GetText())
+
 		if self.dropdown then
 			self.dropdown = AGSMW:ReturnDropDownFrame(self.dropdown)
 		end
@@ -25,6 +24,7 @@ do
 
 	local function GetContentLine()
 		local frame
+
 		if next(contentFrameCache) then
 			frame = table.remove(contentFrameCache)
 		else
@@ -45,10 +45,8 @@ do
 				bar:SetPoint("RIGHT",frame,"RIGHT",-1,0)
 			frame.bar = bar
 			local text = frame:CreateFontString(nil,"OVERLAY","GameFontWhite")
-
 				local font, size = text:GetFont()
 				text:SetFont(font,size,"OUTLINE")
-
 				text:SetPoint("TOPLEFT", check, "TOPRIGHT", 3, 0)
 				text:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -2, 0)
 				text:SetJustifyH("LEFT")
@@ -56,7 +54,9 @@ do
 			frame.text = text
 			frame.ReturnSelf = ReturnSelf
 		end
+
 		frame:Show()
+
 		return frame
 	end
 
@@ -69,20 +69,20 @@ do
 		self:SetText("")
 		self:SetLabel("")
 		self:SetDisabled(false)
-
 		self.value = nil
 		self.list = nil
 		self.open = nil
 		self.hasClose = nil
-
 		self.frame:ClearAllPoints()
 		self.frame:Hide()
 	end
 
 	local function SetValue(self, value)
+
 		if self.list then
 			self:SetText(value or "")
 		end
+
 		self.value = value
 	end
 
@@ -108,14 +108,18 @@ do
 		self.list = self.list or {}
 		self.list[key] = value
 	end
+
 	local SetItemValue = AddItem
 
 	local function SetMultiselect(self, flag) end
+
 	local function GetMultiselect() return false end
+
 	local function SetItemDisabled(self, key) end
 
 	local function SetDisabled(self, disabled)
 		self.disabled = disabled
+
 		if disabled then
 			self.frame:Disable()
 		else
@@ -128,8 +132,10 @@ do
 	end
 
 	local sortedlist = {}
+
 	local function ToggleDrop(this)
 		local self = this.obj
+
 		if self.dropdown then
 			self.dropdown = AGSMW:ReturnDropDownFrame(self.dropdown)
 			AceGUI:ClearFocus()
@@ -139,13 +145,17 @@ do
 			local width = self.frame:GetWidth()
 			self.dropdown:SetPoint("TOPLEFT", self.frame, "BOTTOMLEFT")
 			self.dropdown:SetPoint("TOPRIGHT", self.frame, "BOTTOMRIGHT", width < 160 and (160 - width) or 0, 0)
+
 			for k, v in pairs(self.list) do
 				sortedlist[#sortedlist+1] = k
 			end
+
 			table.sort(sortedlist, textSort)
+
 			for i, k in ipairs(sortedlist) do
 				local f = GetContentLine()
 				f.text:SetText(k)
+
 				if k == self.value then
 					f.check:Show()
 				end
@@ -156,11 +166,13 @@ do
 				f.dropdown = self.dropdown
 				self.dropdown:AddFrame(f)
 			end
+
 			wipe(sortedlist)
 		end
 	end
 
 	local function ClearFocus(self)
+
 		if self.dropdown then
 			self.dropdown = AGSMW:ReturnDropDownFrame(self.dropdown)
 		end
@@ -168,6 +180,7 @@ do
 
 	local function OnHide(this)
 		local self = this.obj
+
 		if self.dropdown then
 			self.dropdown = AGSMW:ReturnDropDownFrame(self.dropdown)
 		end
@@ -184,7 +197,6 @@ do
 	local function Constructor()
 		local frame = AGSMW:GetBaseFrame()
 		local self = {}
-
 		self.type = widgetType
 		self.frame = frame
 		frame.obj = self
@@ -193,15 +205,12 @@ do
 		frame.dropButton:SetScript("OnLeave", Drop_OnLeave)
 		frame.dropButton:SetScript("OnClick",ToggleDrop)
 		frame:SetScript("OnHide", OnHide)
-
 		local bar = frame:CreateTexture(nil, "OVERLAY")
 			bar:SetPoint("TOPLEFT", frame,"TOPLEFT",6,-25)
 			bar:SetPoint("BOTTOMRIGHT", frame,"BOTTOMRIGHT", -21, 5)
 			bar:SetAlpha(0.5)
 		self.bar = bar
-
 		self.alignoffset = 31
-
 		self.OnRelease = OnRelease
 		self.OnAcquire = OnAcquire
 		self.ClearFocus = ClearFocus
@@ -217,11 +226,10 @@ do
 		self.SetItemValue = SetItemValue
 		self.SetItemDisabled = SetItemDisabled
 		self.ToggleDrop = ToggleDrop
-
 		AceGUI:RegisterAsWidget(self)
+
 		return self
 	end
 
 	AceGUI:RegisterWidgetType(widgetType, Constructor, widgetVersion)
-
 end

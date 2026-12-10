@@ -1,7 +1,5 @@
----@class addonTableBaganator
 local addonTable = select(2, ...)
 addonTable.Config = {}
-
 local Refresh = addonTable.Constants.RefreshReason
 local Zone = addonTable.Constants.RefreshZone
 local settings = {
@@ -32,12 +30,10 @@ local settings = {
   CURRENCIES_TRACKED = {key = "currencies_tracked", default = {}},
   CURRENCIES_TRACKED_IMPORTED = {key = "currencies_tracked_imported", default = 0},
   SHOW_SEARCH_BOX = {key = "show_search_box", default = true, refresh = {Refresh.Layout}},
-
   BANK_CURRENT_TAB = {key = "bank_current_tab", default = 1},
   CHARACTER_BANK_CURRENT_TAB = {key = "character_bank_current_tab", default = 1},
   WARBAND_CURRENT_TAB = {key = "warband_current_tab", default = 1},
   GUILD_CURRENT_TAB = {key = "guild_current_tab", default = 1},
-
   HIDE_BOE_ON_COMMON = {key = "hide_boe_on_common", default = false, refresh = {Refresh.ItemWidgets}},
   ICON_TEXT_QUALITY_COLORS = {key = "icon_text_quality_colors", default = false, refresh = {Refresh.ItemWidgets}},
   ICON_MARK_UNUSABLE  = {key = "icon_mark_unusable", default = false, refresh = {Refresh.ItemWidgets}},
@@ -52,12 +48,10 @@ local settings = {
   ICON_FLASH_SIMILAR_ALT = {key = "icon_flash_similar_alt", default = false},
   ICON_CONTEXT_FADING = {key = "icon_context_fading", default = true, refresh = {Refresh.ItemWidgets}},
   NEW_ITEMS_FLASHING = {key = "new_items_flashing", default = true},
-
   JUNK_PLUGIN = {key = "junk_plugin", default = "poor_quality", refresh = {Refresh.Searches, Refresh.ItemWidgets}},
   JUNK_PLUGINS_IGNORED = {key = "junk_plugin_ignored", default = {}},
   UPGRADE_PLUGIN = {key = "upgrade_plugin", default = "none", refresh = {Refresh.Searches, Refresh.ItemWidgets}},
   UPGRADE_PLUGINS_IGNORED = {key = "upgrade_plugin_ignored", default = {}},
-
   MAIN_VIEW_POSITION = {key = "bag_view_position", default = {"BOTTOMRIGHT", addonTable.Constants.IsRetail and -110 or -30, 150}},  --lnui背包位置
   MAIN_VIEW_SHOW_BAG_SLOTS = {key = "bag_view_show_bag_slots", default = false, refresh = {Refresh.Buttons}, zone = {Zone.Bags}},
   BANK_ONLY_VIEW_POSITION = {key = "bank_view_position", default = {"BOTTOMLEFT", 30, addonTable.Constants.IsRetail and 75 or 85}},
@@ -68,20 +62,16 @@ local settings = {
   CHARACTER_SELECT_POSITION = {key = "character_select_position", default = {"RIGHT", "Baganator_BackpackViewFrame", "LEFT", 0, 0}},
   CURRENCY_PANEL_POSITION = {key = "currency_panel_position", default = {"RIGHT", "Baganator_BackpackViewFrame", "LEFT", 0, 0}},
   SETTING_ANCHORS = {key = "setting_anchors", default = false},
-
   BUTTONS = {key = "buttons", default = {
     bank = "default", guild = "hide", allCharacters = "default", bagSlots = "default",
     lockItems = addonTable.Constants.IsClassic and "default" or "hide", swap = "hide",
     toggleGrouping = "hide", transfer = "default", sort = "default", customise = "default"}
   },
-
   DEBUG_TIMERS = {key = "debug_timers", default = false},
   DEBUG_KEYWORDS = {key = "debug_keywords", default = false},
   DEBUG_CATEGORIES = {key = "debug_categories", default = false},
   DEBUG_CATEGORIES_SEARCH = {key = "debug_categories_search", default = false},
-
   AUTO_OPEN = {key = "auto_open", default = {}},
-
   CUSTOM_CATEGORIES = {key = "custom_categories", default = {}, refresh = {Refresh.Searches}},
   CATEGORY_MODIFICATIONS = {key = "category_modifications", default = {}, refresh = {Refresh.Searches}},
   CATEGORY_SECTIONS = {key = "category_sections", default = {}, refresh = {Refresh.Layout}},
@@ -97,29 +87,27 @@ local settings = {
   RECENT_TIMEOUT = {key = "recent_timeout", default = 15},
   RECENT_INCLUDE_OWNED = {key = "recent_include_owned", default = false},
   ADD_TO_CATEGORY_BUTTONS = {key = "add_to_category_buttons_2", default = "drag"},
-
   SAVED_SEARCHES = {key = "saved_searches", default = {}},
-
   SKINS = {key = "skins", default = {}},
   DISABLED_SKINS = {key = "disabled_skins", default = {}},
   CURRENT_SKIN = {key = "current_skin", default = "blizzard"},
-
   CATEGORY_EDIT_SEARCH_MODE = {key = "category_edit_search_mode", default = "visual"},
 }
-
 addonTable.Config.RefreshType = {}
-
 addonTable.Config.Options = {}
 addonTable.Config.Defaults = {}
 
 for key, details in pairs(settings) do
   if details.refresh then
     local refreshType = {}
+
     for _, r in ipairs(details.refresh) do
       refreshType[r] = true
     end
+
     addonTable.Config.RefreshType[details.key] = refreshType
   end
+
   addonTable.Config.Options[key] = details.key
   addonTable.Config.Defaults[details.key] = details.default
 end
@@ -130,28 +118,31 @@ addonTable.Config.IsCharacterSpecific = {
   [addonTable.Config.Options.CURRENCIES_TRACKED] = true,
   [addonTable.Config.Options.CURRENCIES_TRACKED_IMPORTED] = true,
 }
-
 addonTable.Config.MapKeysForExport = {
   [addonTable.Config.Options.HIDE_SPECIAL_CONTAINER] = true
 }
 
 function addonTable.Config.IsValidOption(name)
+
   for _, option in pairs(addonTable.Config.Options) do
     if option == name then
       return true
     end
   end
+
   return false
 end
 
 local function RawSet(name, value)
   local tree = {strsplit(".", name)}
+
   if addonTable.Config.CurrentProfile == nil then
     error("BAGANATOR_CONFIG not initialized")
   elseif not addonTable.Config.IsValidOption(tree[1]) then
     error("Invalid option '" .. name .. "'")
   elseif #tree == 1 then
     local oldValue
+
     if addonTable.Config.IsCharacterSpecific[name] then
       local characterName = Syndicator.API.GetCurrentCharacter()
       oldValue = BAGANATOR_CONFIG.CharacterSpecific[name][characterName]
@@ -160,43 +151,52 @@ local function RawSet(name, value)
       oldValue = addonTable.Config.CurrentProfile[name]
       addonTable.Config.CurrentProfile[name] = value
     end
+
     if value ~= oldValue then
       return true
     end
   else
     local root = addonTable.Config.CurrentProfile
+
     for i = 1, #tree - 1 do
       root = root[tree[i]]
+
       if type(root) ~= "table" then
         error("Invalid option '" .. name .. "', broke at [" .. i .. "]")
       end
     end
+
     local tail = tree[#tree]
+
     if root[tail] == nil then
       error("Invalid option '" .. name .. "', broke at [tail]")
     end
+
     local oldValue = root[tail]
     root[tail] = value
+
     if value ~= oldValue then
       return true
     end
   end
+
   return false
 end
 
 function addonTable.Config.Set(name, value)
+
   if RawSet(name, value) then
     addonTable.CallbackRegistry:TriggerEvent("SettingChanged", name)
+
     if addonTable.Config.RefreshType[name] then
       addonTable.CallbackRegistry:TriggerEvent("RefreshStateChange", addonTable.Config.RefreshType[name])
     end
   end
 end
 
--- Set multiple settings at once and after all are set fire the setting changed
--- events
 function addonTable.Config.MultiSet(nameValueMap)
   local changed = {}
+
   for name, value in pairs(nameValueMap) do
     if RawSet(name, value) then
       table.insert(changed, name)
@@ -204,12 +204,15 @@ function addonTable.Config.MultiSet(nameValueMap)
   end
 
   local refreshState = {}
+
   for _, name in ipairs(changed) do
     addonTable.CallbackRegistry:TriggerEvent("SettingChanged", name)
+
     if addonTable.Config.RefreshType[name] then
       refreshState = Mixin(refreshState, addonTable.Config.RefreshType[name])
     end
   end
+
   if next(refreshState) ~= nil then
     addonTable.CallbackRegistry:TriggerEvent("RefreshStateChange", refreshState)
   end
@@ -219,6 +222,7 @@ local addedInstalledNestedToList = {}
 local installedNested = {}
 
 function addonTable.Config.Install(name, defaultValue)
+
   if BAGANATOR_CONFIG == nil then
     error("BAGANATOR_CONFIG not initialized")
   elseif name:find("%.") == nil then
@@ -230,14 +234,18 @@ function addonTable.Config.Install(name, defaultValue)
       addedInstalledNestedToList[name] = true
       table.insert(installedNested, name)
     end
+
     local tree = {strsplit(".", name)}
     local root = addonTable.Config.CurrentProfile
+
     for i = 1, #tree - 1 do
       if not root[tree[i]] then
         root[tree[i]] = {}
       end
+
       root = root[tree[i]]
     end
+
     if root[tree[#tree]] == nil then
       root[tree[#tree]] = defaultValue
     end
@@ -246,12 +254,14 @@ end
 
 function addonTable.Config.ResetOne(name)
   local newValue = addonTable.Config.Defaults[name]
+
   if newValue == nil then
     error("Can't reset that", name)
   else
     if type(newValue) == "table" then
       newValue = CopyTable(newValue)
     end
+
     addonTable.Config.Set(name, newValue)
   end
 end
@@ -268,6 +278,7 @@ function addonTable.Config.Reset()
 end
 
 local function ImportDefaultsToProfile()
+
   for option, value in pairs(addonTable.Config.Defaults) do
     if addonTable.Config.IsCharacterSpecific[option] and BAGANATOR_CONFIG.CharacterSpecific[option] == nil then
       BAGANATOR_CONFIG.CharacterSpecific[option] = {}
@@ -282,8 +293,10 @@ local function ImportDefaultsToProfile()
 end
 
 function addonTable.Config.InitializeData()
+
   if BAGANATOR_CONFIG == nil then
     addonTable.Config.Reset()
+
     return
   end
 
@@ -300,6 +313,7 @@ function addonTable.Config.InitializeData()
   if BAGANATOR_CONFIG.Profiles.DEFAULT == nil then
     BAGANATOR_CONFIG.Profiles.DEFAULT = {}
   end
+
   if BAGANATOR_CONFIG.Profiles[BAGANATOR_CURRENT_PROFILE] == nil then
     BAGANATOR_CURRENT_PROFILE = "DEFAULT"
   end
@@ -314,31 +328,33 @@ end
 
 function addonTable.Config.MakeProfile(newProfileName, clone)
   assert(tIndexOf(addonTable.Config.GetProfileNames(), newProfileName) == nil, "Existing Profile")
+
   if clone then
     BAGANATOR_CONFIG.Profiles[newProfileName] = CopyTable(addonTable.Config.CurrentProfile)
   else
     BAGANATOR_CONFIG.Profiles[newProfileName] = {}
   end
+
   addonTable.Config.ChangeProfile(newProfileName)
 end
 
 function addonTable.Config.DeleteProfile(profileName)
   assert(profileName ~= "DEFAULT" and profileName ~= BAGANATOR_CURRENT_PROFILE)
-
   BAGANATOR_CONFIG.Profiles[profileName] = nil
 end
 
 function addonTable.Config.DumpCurrentProfile()
   local tmp = CopyTable(BAGANATOR_CONFIG.Profiles[BAGANATOR_CURRENT_PROFILE])
+
   for key in pairs(addonTable.Config.IsCharacterSpecific) do
     tmp[key] = nil
   end
+
   return tmp
 end
 
 function addonTable.Config.ChangeProfile(newProfileName, comparisonData)
   assert(tIndexOf(addonTable.Config.GetProfileNames(), newProfileName) ~= nil, "Invalid Profile")
-
   local changedOptions = {}
   local refreshState = {}
   local newProfile = BAGANATOR_CONFIG.Profiles[newProfileName]
@@ -352,29 +368,26 @@ function addonTable.Config.ChangeProfile(newProfileName, comparisonData)
   end
 
   tAppendAll(changedOptions, installedNested)
-
   addonTable.Config.CurrentProfile = newProfile
   BAGANATOR_CURRENT_PROFILE = newProfileName
-
   ImportDefaultsToProfile()
-
   addonTable.Core.MigrateSettings()
 
   for _, name in ipairs(changedOptions) do
     addonTable.CallbackRegistry:TriggerEvent("SettingChanged", name)
   end
+
   addonTable.CallbackRegistry:TriggerEvent("RefreshStateChange", refreshState)
 end
 
--- characterName is optional, only use if need a character specific setting for
--- a character other than the current one.
 function addonTable.Config.Get(name, characterName)
-  -- This is ONLY if a config is asked for before variables are loaded
+
   if addonTable.Config.CurrentProfile == nil then
     return addonTable.Config.Defaults[name]
   elseif name:find("%.") == nil then
     if addonTable.Config.IsCharacterSpecific[name] then
       local value = BAGANATOR_CONFIG.CharacterSpecific[name][characterName or Syndicator.API.GetCurrentCharacter()]
+
       if value == nil then
         return addonTable.Config.Defaults[name]
       else
@@ -386,12 +399,15 @@ function addonTable.Config.Get(name, characterName)
   else
     local tree = {strsplit(".", name)}
     local root = addonTable.Config.CurrentProfile
+
     for i = 1, #tree do
       root = root[tree[i]]
+
       if root == nil then
         break
       end
     end
+
     return root
   end
 end

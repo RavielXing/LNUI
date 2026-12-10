@@ -1,9 +1,7 @@
 local _, Addon = ...
-
 local L = Addon.L
 local MinimapIcon = Addon.MinimapIcon
 local Output = Addon.Output
-
 local IsButtonDown = false
 
 if LibStub and LibStub:GetLibrary("LibDataBroker-1.1", true) and LibStub:GetLibrary("LibDBIcon-1.0", true) then
@@ -18,7 +16,6 @@ local LDB = Addon.LDB
 local LDBIcon = Addon.LDBIcon
 
 if LDB and LDBIcon then
-
 	function MinimapIcon:InitBroker()
 		local texture = "Interface\\MINIMAP\\TRACKING\\Mailbox"
 		MinimapIcon.Broker = LDB:NewDataObject("MailLogger", {
@@ -35,6 +32,7 @@ if LDB and LDBIcon then
 	end
 
 	function MinimapIcon:ShowMinimap()
+
 		if Addon.Config.ShowMinimapIcon then
 			LDBIcon:Show("MailLogger")
 		else
@@ -43,6 +41,7 @@ if LDB and LDBIcon then
 	end
 
 	function MinimapIcon:MinimapOnClick(button)
+
 		if IsShiftKeyDown() then
 			if button == "LeftButton" then
 				Output.background:ClearAllPoints()
@@ -68,6 +67,7 @@ if LDB and LDBIcon then
 					Output.dropdownlist:Show()
 					Output.dropdownbutton:Show()
 					Addon:PrintTradeLog("ALL", nil)
+
 					if Addon.Config.EnableCalendar then
 						Addon:GetAvailableDate()
 						Addon.Calendar.background:Show()
@@ -83,6 +83,7 @@ if LDB and LDBIcon then
 			end
 		end
 	end
+
 	function MinimapIcon:MinimapOnEnter()
 		GameTooltip:AddLine("MailLogger:")
 		GameTooltip:AddLine(L["|cFF00FF00Left Click|r to Open Log Frame"])
@@ -90,8 +91,7 @@ if LDB and LDBIcon then
 		GameTooltip:AddLine(L["|cFF00FF00Shift+Left|r to Restore Log Frame Position"])
 		GameTooltip:AddLine(L["|cFF00FF00Shift+Right|r to Restore Minimap Icon Position"])
 		GameTooltip:Show()
-	end	
-
+	end
 else
 	-- 環形移動小地圖按鈕
 	function Addon:UpdatePosition(pos)
@@ -100,6 +100,7 @@ else
 		local MinimapShape = GetMinimapShape and GetMinimapShape() or "ROUND"
 		local w = (Minimap:GetWidth() / 2) + 5
 		local h = (Minimap:GetHeight() / 2) + 5
+
 		if MinimapShape == "ROUND" then
 			x, y = x * w, y * h
 		else
@@ -108,6 +109,7 @@ else
 			x = math.max(-w, math.min(x * diagRadiusW, w))
 			y = math.max(-h, math.min(y * diagRadiusH, h))
 		end
+
 		MinimapIcon.Minimap:ClearAllPoints()
 		MinimapIcon.Minimap:SetPoint("CENTER", Minimap, "CENTER", x, y)
 	end
@@ -125,16 +127,19 @@ else
 	-- 小地圖按鈕初始化
 	function MinimapIcon:Initialize()
 		local b = CreateFrame("Button", "MailLoggerMinimapIcon", Minimap)
-
 		b:SetFrameStrata("HIGH")
 		b:SetToplevel(true)
+
 		if b.SetFixedFrameStrata then
 			b:SetFixedFrameStrata(true)
 		end
+
 		b:SetFrameLevel(8)
+
 		if b.SetFixedFrameLevel then
 			b:SetFixedFrameLevel(true)
 		end
+
 		b:SetSize(31, 31)
 		b:SetHighlightTexture(136477)
 		b.overlay = b:CreateTexture(nil, "OVERLAY")
@@ -149,10 +154,8 @@ else
 		b.icon:SetSize(17, 17)
 		b.icon:SetTexture("Interface\\MINIMAP\\TRACKING\\Mailbox")
 		b.icon:SetPoint("TOPLEFT", 7, -6)
-
 		b:EnableMouse(true)
 		b:SetMovable(true)
-
 		b:RegisterForDrag("LeftButton")
 		b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
 		b:SetScript("OnDragStart", function()
@@ -160,26 +163,32 @@ else
 			IsButtonDown = true
 			b:SetScript("OnUpdate", UpdateMapBtn)
 		end)
+
 		b:SetScript("OnDragStop", function()
 			b:StopMovingOrSizing()
 			IsButtonDown = false
 			b:SetScript("OnUpdate", nil)
 			UpdateMapBtn()
 		end)
+
 		b:SetScript("OnMouseDown", function(self)
 			b.background:SetTexCoord(0.075, 0.925, 0.075, 0.925)
 			IsButtonDown = true
 		end)
+
 		b:SetScript("OnMouseUp", function(self)
 			b.background:SetTexCoord(0, 1, 0, 1)
 		end)
+
 		b:SetScript("OnEnter", function(self)
+
 			if not IsButtonDown then
 				if b:GetLeft() and b:GetLeft()<400 then
 					GameTooltip:SetOwner(b,"ANCHOR_RIGHT")
 				else
 					GameTooltip:SetOwner(b,"ANCHOR_LEFT")
 				end
+
 				GameTooltip:AddLine("MailLogger:")
 				GameTooltip:AddLine(L["|cFF00FF00Left Click|r to Open Log Frame"])
 				GameTooltip:AddLine(L["|cFF00FF00Right Click|r to Open Config Frame"])
@@ -188,11 +197,14 @@ else
 				GameTooltip:Show()
 			end
 		end)
+
 		b:SetScript("OnLeave", function(self)
 			IsButtonDown = false
 			GameTooltip:Hide()
 		end)
+
 		b:SetScript("OnClick", function(self, button)
+
 			if IsShiftKeyDown() then
 				if button == "LeftButton" then
 					Output.background:ClearAllPoints()
@@ -216,6 +228,7 @@ else
 						Output.dropdownlist:Show()
 						Output.dropdownbutton:Show()
 						Addon:PrintTradeLog("ALL", nil)
+
 						if Addon.Config.EnableCalendar then
 							Addon:GetAvailableDate()
 							Addon.Calendar.background:Show()
@@ -231,6 +244,7 @@ else
 				end
 			end
 		end)
+
 		self.Minimap = b
 	end
 end

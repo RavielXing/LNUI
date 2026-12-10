@@ -1,55 +1,46 @@
 ﻿local addonName, addon = ...
-
 addon.WQT = LibStub("AceAddon-3.0"):NewAddon("WorldQuestTab");
 local WQT = addon.WQT;
-
 addon.debug = false;
 addon.debugPrint = false;
-
 addon.WQT_Utils = {};
 WQT_Utils = addon.WQT_Utils;
-
 addon.variables = {};
 local _V = addon.variables;
-
 addon.WQT_Profiles =  {};
-
 addon.mixins = {};
-
 local _L = addon.loca;
 local _playerFaction = UnitFactionGroup("Player");
-
 WQT_REWARDTYPE = FlagsUtil.MakeFlags(
-	"weapon",
-	"equipment",
-	"conduit",
-	"relic",
-	"anima",
-	"artifact",
-	"spell",
-	"item",
-	"currency",
-	"gold",
-	"honor",
-	"reputation",
-	"xp",
-	"missing"
+	"weapon",		
+	"equipment",	
+	"conduit",		
+	"relic",		
+	"anima",		
+	"artifact",		
+	"spell",		
+	"item",			
+	"currency",		
+	"gold",			
+	"honor",		
+	"reputation",	
+	"xp",			
+	"missing"		
 );
+
 WQT_REWARDTYPE.none = 0;
 WQT_REWARDTYPE.gear = bit.bor(WQT_REWARDTYPE.weapon, WQT_REWARDTYPE.equipment);
-
 WQT_CallbackRegistry = CreateFromMixins(CallbackRegistryMixin);
 WQT_CallbackRegistry:SetUndefinedEventsAllowed(true);
 WQT_CallbackRegistry:OnLoad();
-
 _V.PanelIDEnum = EnumUtil.MakeEnum("Quests", "Settings");
-
 local enumListAnchorType = {
 	flight	= 1;
 	world	= 2;
 	full	= 3;
 	taxi	= 4;
 }
+
 function _V:GetListAnchorTypeEnum()
 	return enumListAnchorType;
 end
@@ -59,6 +50,7 @@ local tooltipStyles = {
 	callingAvailable	= { ["hideObjectives"] = true, prefixBlankLineCount = 1, postHeaderBlankLineCount = 0, headerText = QUEST_REWARDS, headerColor = NORMAL_FONT_COLOR,};
 	callingActive		= { ["hideType"] = true, prefixBlankLineCount = 1, postHeaderBlankLineCount = 0, headerText = QUEST_REWARDS, headerColor = NORMAL_FONT_COLOR,};
 }
+
 function _V:GetTooltipStyle(name)
 	return tooltipStyles[name];
 end
@@ -74,7 +66,6 @@ local defaultColors = {
 	rewardItem		= CreateColor(0.85, 0.85, 0.85);
 	rewardRelic		= CreateColor(0.3, 0.7, 1);
 	rewardMissing	= CreateColor(0.7, 0.1, 0.1);
-
 	fontWhite		= CreateColor(0.9, 0.9, 0.9);
 	fontOrange		= CreateColor(1, 0.5, 0);
 	fontGreen		= CreateColor(0, 0.8, 0);
@@ -91,6 +82,7 @@ local enumFilterType = {
 	type    = 2;
 	reward  = 3;
 }
+
 function _V:GetFilterTypeEnum()
 	return enumFilterType;
 end
@@ -100,6 +92,7 @@ local enumPinCenterType = {
 	reward		= 2;
 	faction		= 3;
 }
+
 function _V:GetPinCenterTypeEnum()
 	return enumPinCenterType;
 end
@@ -111,6 +104,7 @@ local enumPinColorType = {
 	rarity			= 4;
 	rewardQuality	= 5;
 }
+
 function _V:GetPinColorType()
 	return enumPinColorType;
 end
@@ -120,6 +114,7 @@ local enumPinContinent = {
 	tracked	= 2;
 	all		= 3;
 }
+
 function _V:GetPinContinentEnum()
 	return enumPinContinent;
 end
@@ -129,6 +124,7 @@ local enumPinZone = {
 	tracked	= 2;
 	all		= 3;
 }
+
 function _V:GetPinZoneEnum()
 	return enumPinZone;
 end
@@ -138,6 +134,7 @@ local enumPinLabel = {
 	time	= 2;
 	amount	= 3;
 }
+
 function _V:GetPinLabelEnum()
 	return enumPinLabel;
 end
@@ -147,6 +144,7 @@ local enumZoneQuests = {
 	neighbor	= 2;
 	expansion	= 3;
 }
+
 function _V:GetZoneQuestsEnum()
 	return enumZoneQuests;
 end
@@ -175,6 +173,7 @@ local buggedQuestIDs =  {
 	,[72128] = 2022
 	,[74441] = 2023
 }
+
 function _V:GetBuggedQuestMapID(questID)
 	return buggedQuestIDs[questID];
 end
@@ -188,6 +187,7 @@ local enumTimeRemaining = {
 	long		= 5;
 	veryLong	= 6;
 }
+
 function _V:GetTimeRemainingEnum()
 	return enumTimeRemaining;
 end
@@ -200,8 +200,8 @@ local abriviationNumbers = {
 	{["value"] = 10000, ["format"] = _L:Get("NUMBERS_FIRST")};
 	{["value"] = 1000, ["format"] = _L:Get("NUMBERS_FIRST"), ["decimal"] = true};
 }
-
 local locale = GetLocale();
+
 if (locale == "koKR" or locale == "zhCN" or locale == "zhTW") then
 	abriviationNumbers = {
 		{["value"] = 1000000000, ["format"] = _L:Get("NUMBERS_THIRD")};
@@ -210,93 +210,94 @@ if (locale == "koKR" or locale == "zhCN" or locale == "zhTW") then
 		{["value"] = 10000, ["format"] = _L:Get("NUMBERS_FIRST"), ["decimal"] = true};
 	}
 end
+
 function _V:GetAbriviationNumbers()
 	return abriviationNumbers;
 end
 
-local factionFallbackData = { ["expansion"] = 0 ,["playerFaction"] = nil ,["texture"] = 131071, ["name"]=_L:Get("NO_FACTION") }
+local factionFallbackData = { ["expansion"] = 0 ,["playerFaction"] = nil ,["texture"] = 131071, ["name"]=_L:Get("NO_FACTION") } 
 local factionData = {
-	[67] = 		{ ["expansion"] = LE_EXPANSION_CLASSIC, ["texture"] = 2203914, ["playerFaction"] = "Horde" };
-	[469] = 	{ ["expansion"] = LE_EXPANSION_CLASSIC, ["texture"] = 2203912, ["playerFaction"] = "Alliance" };
-	[609] = 	{ ["expansion"] = LE_EXPANSION_CLASSIC, ["texture"] = 1396983 };
-	[910] = 	{ ["expansion"] = LE_EXPANSION_CLASSIC, ["texture"] = 236232 };
-	[1106] = 	{ ["expansion"] = LE_EXPANSION_CLASSIC, ["texture"] = 236690 };
-
-	[1445] = 	{ ["expansion"] = LE_EXPANSION_WARLORDS_OF_DRAENOR, ["texture"] = 133283 };
-	[1515] = 	{ ["expansion"] = LE_EXPANSION_WARLORDS_OF_DRAENOR, ["texture"] = 1002596 };
-	[1731] = 	{ ["expansion"] = LE_EXPANSION_WARLORDS_OF_DRAENOR, ["texture"] = 1048727 };
-	[1681] = 	{ ["expansion"] = LE_EXPANSION_WARLORDS_OF_DRAENOR, ["texture"] = 1042727 };
-	[1682] = 	{ ["expansion"] = LE_EXPANSION_WARLORDS_OF_DRAENOR, ["texture"] = 1042294 };
-	[1090] = 	{ ["expansion"] = LE_EXPANSION_LEGION, ["texture"] = 1394955 };
-	[1828] = 	{ ["expansion"] = LE_EXPANSION_LEGION, ["texture"] = 1394954 };
-	[1859] = 	{ ["expansion"] = LE_EXPANSION_LEGION, ["texture"] = 1394956 };
-	[1883] = 	{ ["expansion"] = LE_EXPANSION_LEGION, ["texture"] = 1394953 };
-	[1894] = 	{ ["expansion"] = LE_EXPANSION_LEGION, ["texture"] = 1394958 };
-	[1900] = 	{ ["expansion"] = LE_EXPANSION_LEGION, ["texture"] = 1394952 };
-
-	[1948] = 	{ ["expansion"] = LE_EXPANSION_LEGION, ["texture"] = 1394957 };
-	[2045] = 	{ ["expansion"] = LE_EXPANSION_LEGION, ["texture"] = 1708498 };
-	[2165] = 	{ ["expansion"] = LE_EXPANSION_LEGION, ["texture"] = 1708497 };
-	[2170] = 	{ ["expansion"] = LE_EXPANSION_LEGION, ["texture"] = 1708496 };
-	[2103] = 	{ ["expansion"] = LE_EXPANSION_BATTLE_FOR_AZEROTH, ["texture"] = 2065579, ["playerFaction"] = "Horde" };
-	[2156] = 	{ ["expansion"] = LE_EXPANSION_BATTLE_FOR_AZEROTH, ["texture"] = 2065575, ["playerFaction"] = "Horde" };
-	[2157] = 	{ ["expansion"] = LE_EXPANSION_BATTLE_FOR_AZEROTH, ["texture"] = 2065571, ["playerFaction"] = "Horde" };
-	[2158] = 	{ ["expansion"] = LE_EXPANSION_BATTLE_FOR_AZEROTH, ["texture"] = 2032599, ["playerFaction"] = "Horde" };
-	[2159] = 	{ ["expansion"] = LE_EXPANSION_BATTLE_FOR_AZEROTH, ["texture"] = 2065569, ["playerFaction"] = "Alliance" };
-	[2160] = 	{ ["expansion"] = LE_EXPANSION_BATTLE_FOR_AZEROTH, ["texture"] = 2065573, ["playerFaction"] = "Alliance" };
-	[2161] = 	{ ["expansion"] = LE_EXPANSION_BATTLE_FOR_AZEROTH, ["texture"] = 2032594, ["playerFaction"] = "Alliance" };
-	[2162] = 	{ ["expansion"] = LE_EXPANSION_BATTLE_FOR_AZEROTH, ["texture"] = 2032596, ["playerFaction"] = "Alliance" };
-	[2163] = 	{ ["expansion"] = LE_EXPANSION_BATTLE_FOR_AZEROTH, ["texture"] = 2032598 };
-	[2164] = 	{ ["expansion"] = LE_EXPANSION_BATTLE_FOR_AZEROTH, ["texture"] = 2032592 };
-	[2391] = 	{ ["expansion"] = LE_EXPANSION_BATTLE_FOR_AZEROTH, ["texture"] = 2909316 };
-	[2373] = 	{ ["expansion"] = LE_EXPANSION_BATTLE_FOR_AZEROTH, ["texture"] = 2821782, ["playerFaction"] = "Horde" };
-	[2400] = 	{ ["expansion"] = LE_EXPANSION_BATTLE_FOR_AZEROTH, ["texture"] = 2909045, ["playerFaction"] = "Alliance" };
-	[2417] = 	{ ["expansion"] = LE_EXPANSION_BATTLE_FOR_AZEROTH, ["texture"] = 3196264 };
-	[2415] = 	{ ["expansion"] = LE_EXPANSION_BATTLE_FOR_AZEROTH, ["texture"] = 3196265 };
-	[2407] =	{ ["expansion"] = LE_EXPANSION_SHADOWLANDS, ["texture"] = 3257748 };
-	[2410] =	{ ["expansion"] = LE_EXPANSION_SHADOWLANDS, ["texture"] = 3641396 };
-	[2413] =	{ ["expansion"] = LE_EXPANSION_SHADOWLANDS, ["texture"] = 3257751 };
-	[2465] =	{ ["expansion"] = LE_EXPANSION_SHADOWLANDS, ["texture"] = 3641394 };
-	[2432] =	{ ["expansion"] = LE_EXPANSION_SHADOWLANDS, ["texture"] = 3729461 };
-	[2470] =	{ ["expansion"] = LE_EXPANSION_SHADOWLANDS, ["texture"] = 4083292 };
-	[2472] =	{ ["expansion"] = LE_EXPANSION_SHADOWLANDS, ["texture"] = 4067928 };
-	[2478] =	{ ["expansion"] = LE_EXPANSION_SHADOWLANDS, ["texture"] = 4226232 };
-	[2523] =	{ ["expansion"] = LE_EXPANSION_DRAGONFLIGHT, ["texture"] = 4528811 };
-	[2507] =	{ ["expansion"] = LE_EXPANSION_DRAGONFLIGHT, ["texture"] = 4687628 };
-	[2574] =	{ ["expansion"] = LE_EXPANSION_DRAGONFLIGHT, ["texture"] = 5244643 };
-	[2511] =	{ ["expansion"] = LE_EXPANSION_DRAGONFLIGHT, ["texture"] = 4687629 };
-	[2564] =	{ ["expansion"] = LE_EXPANSION_DRAGONFLIGHT, ["texture"] = 5140835 };
-	[2503] =	{ ["expansion"] = LE_EXPANSION_DRAGONFLIGHT, ["texture"] = 4687627 };
-	[2510] =	{ ["expansion"] = LE_EXPANSION_DRAGONFLIGHT, ["texture"] = 4687630 };
-	[2524] =	{ ["expansion"] = LE_EXPANSION_DRAGONFLIGHT, ["texture"] = 4528812 };
-	[2517] =	{ ["expansion"] = LE_EXPANSION_DRAGONFLIGHT, ["texture"] = 4640487 };
-	[2518] =	{ ["expansion"] = LE_EXPANSION_DRAGONFLIGHT, ["texture"] = 4640488 };
-	[2570] =	{ ["expansion"] = LE_EXPANSION_WAR_WITHIN, ["texture"] = 5891368 };
-	[2594] =	{ ["expansion"] = LE_EXPANSION_WAR_WITHIN, ["texture"] = 6029027 };
-	[2590] =	{ ["expansion"] = LE_EXPANSION_WAR_WITHIN, ["texture"] = 6029029 };
-	[2600] =	{ ["expansion"] = LE_EXPANSION_WAR_WITHIN, ["texture"] = 5891370 };
-	[2653] =	{ ["expansion"] = LE_EXPANSION_WAR_WITHIN, ["texture"] = 6351805 };
-	[2673] =	{ ["expansion"] = LE_EXPANSION_WAR_WITHIN, ["texture"] = 6439627 };
-	[2669] =	{ ["expansion"] = LE_EXPANSION_WAR_WITHIN, ["texture"] = 6439629 };
-	[2675] =	{ ["expansion"] = LE_EXPANSION_WAR_WITHIN, ["texture"] = 6439628 };
-	[2677] =	{ ["expansion"] = LE_EXPANSION_WAR_WITHIN, ["texture"] = 6439630 };
-	[2671] =	{ ["expansion"] = LE_EXPANSION_WAR_WITHIN, ["texture"] = 6439631 };
-	[2658] =	{ ["expansion"] = LE_EXPANSION_WAR_WITHIN, ["texture"] = 6937966 };
-	[2696] =	{ ["expansion"] = LE_EXPANSION_MIDNIGHT, ["texture"] = 7505698 };
-	[2699] =	{ ["expansion"] = LE_EXPANSION_MIDNIGHT, ["texture"] = 7505702 };
-	[2704] =	{ ["expansion"] = LE_EXPANSION_MIDNIGHT, ["texture"] = 7505704 };
-	[2710] =	{ ["expansion"] = LE_EXPANSION_MIDNIGHT, ["texture"] = 7505700 };
-	[2772] =	{ ["expansion"] = LE_EXPANSION_MIDNIGHT, ["texture"] = 7903180 };
+	[67] = 		{ ["expansion"] = LE_EXPANSION_CLASSIC, ["texture"] = 2203914, ["playerFaction"] = "Horde" }; 
+	[469] = 	{ ["expansion"] = LE_EXPANSION_CLASSIC, ["texture"] = 2203912, ["playerFaction"] = "Alliance" }; 
+	[609] = 	{ ["expansion"] = LE_EXPANSION_CLASSIC, ["texture"] = 1396983 }; 
+	[910] = 	{ ["expansion"] = LE_EXPANSION_CLASSIC, ["texture"] = 236232 }; 
+	[1106] = 	{ ["expansion"] = LE_EXPANSION_CLASSIC, ["texture"] = 236690 }; 
+	[1445] = 	{ ["expansion"] = LE_EXPANSION_WARLORDS_OF_DRAENOR, ["texture"] = 133283 }; 
+	[1515] = 	{ ["expansion"] = LE_EXPANSION_WARLORDS_OF_DRAENOR, ["texture"] = 1002596 }; 
+	[1731] = 	{ ["expansion"] = LE_EXPANSION_WARLORDS_OF_DRAENOR, ["texture"] = 1048727 }; 
+	[1681] = 	{ ["expansion"] = LE_EXPANSION_WARLORDS_OF_DRAENOR, ["texture"] = 1042727 }; 
+	[1682] = 	{ ["expansion"] = LE_EXPANSION_WARLORDS_OF_DRAENOR, ["texture"] = 1042294 }; 
+	[1090] = 	{ ["expansion"] = LE_EXPANSION_LEGION, ["texture"] = 1394955 }; 
+	[1828] = 	{ ["expansion"] = LE_EXPANSION_LEGION, ["texture"] = 1394954 }; 
+	[1859] = 	{ ["expansion"] = LE_EXPANSION_LEGION, ["texture"] = 1394956 }; 
+	[1883] = 	{ ["expansion"] = LE_EXPANSION_LEGION, ["texture"] = 1394953 }; 
+	[1894] = 	{ ["expansion"] = LE_EXPANSION_LEGION, ["texture"] = 1394958 }; 
+	[1900] = 	{ ["expansion"] = LE_EXPANSION_LEGION, ["texture"] = 1394952 }; 
+	[1948] = 	{ ["expansion"] = LE_EXPANSION_LEGION, ["texture"] = 1394957 }; 
+	[2045] = 	{ ["expansion"] = LE_EXPANSION_LEGION, ["texture"] = 1708498 }; 
+	[2165] = 	{ ["expansion"] = LE_EXPANSION_LEGION, ["texture"] = 1708497 }; 
+	[2170] = 	{ ["expansion"] = LE_EXPANSION_LEGION, ["texture"] = 1708496 }; 
+	[2103] = 	{ ["expansion"] = LE_EXPANSION_BATTLE_FOR_AZEROTH, ["texture"] = 2065579, ["playerFaction"] = "Horde" }; 
+	[2156] = 	{ ["expansion"] = LE_EXPANSION_BATTLE_FOR_AZEROTH, ["texture"] = 2065575, ["playerFaction"] = "Horde" }; 
+	[2157] = 	{ ["expansion"] = LE_EXPANSION_BATTLE_FOR_AZEROTH, ["texture"] = 2065571, ["playerFaction"] = "Horde" }; 
+	[2158] = 	{ ["expansion"] = LE_EXPANSION_BATTLE_FOR_AZEROTH, ["texture"] = 2032599, ["playerFaction"] = "Horde" }; 
+	[2159] = 	{ ["expansion"] = LE_EXPANSION_BATTLE_FOR_AZEROTH, ["texture"] = 2065569, ["playerFaction"] = "Alliance" }; 
+	[2160] = 	{ ["expansion"] = LE_EXPANSION_BATTLE_FOR_AZEROTH, ["texture"] = 2065573, ["playerFaction"] = "Alliance" }; 
+	[2161] = 	{ ["expansion"] = LE_EXPANSION_BATTLE_FOR_AZEROTH, ["texture"] = 2032594, ["playerFaction"] = "Alliance" }; 
+	[2162] = 	{ ["expansion"] = LE_EXPANSION_BATTLE_FOR_AZEROTH, ["texture"] = 2032596, ["playerFaction"] = "Alliance" }; 
+	[2163] = 	{ ["expansion"] = LE_EXPANSION_BATTLE_FOR_AZEROTH, ["texture"] = 2032598 }; 
+	[2164] = 	{ ["expansion"] = LE_EXPANSION_BATTLE_FOR_AZEROTH, ["texture"] = 2032592 }; 
+	[2391] = 	{ ["expansion"] = LE_EXPANSION_BATTLE_FOR_AZEROTH, ["texture"] = 2909316 }; 
+	[2373] = 	{ ["expansion"] = LE_EXPANSION_BATTLE_FOR_AZEROTH, ["texture"] = 2821782, ["playerFaction"] = "Horde" }; 
+	[2400] = 	{ ["expansion"] = LE_EXPANSION_BATTLE_FOR_AZEROTH, ["texture"] = 2909045, ["playerFaction"] = "Alliance" }; 
+	[2417] = 	{ ["expansion"] = LE_EXPANSION_BATTLE_FOR_AZEROTH, ["texture"] = 3196264 }; 
+	[2415] = 	{ ["expansion"] = LE_EXPANSION_BATTLE_FOR_AZEROTH, ["texture"] = 3196265 }; 
+	[2407] =	{ ["expansion"] = LE_EXPANSION_SHADOWLANDS, ["texture"] = 3257748 }; 
+	[2410] =	{ ["expansion"] = LE_EXPANSION_SHADOWLANDS, ["texture"] = 3641396 }; 
+	[2413] =	{ ["expansion"] = LE_EXPANSION_SHADOWLANDS, ["texture"] = 3257751 }; 
+	[2465] =	{ ["expansion"] = LE_EXPANSION_SHADOWLANDS, ["texture"] = 3641394 }; 
+	[2432] =	{ ["expansion"] = LE_EXPANSION_SHADOWLANDS, ["texture"] = 3729461 }; 
+	[2470] =	{ ["expansion"] = LE_EXPANSION_SHADOWLANDS, ["texture"] = 4083292 }; 
+	[2472] =	{ ["expansion"] = LE_EXPANSION_SHADOWLANDS, ["texture"] = 4067928 }; 
+	[2478] =	{ ["expansion"] = LE_EXPANSION_SHADOWLANDS, ["texture"] = 4226232 }; 
+	[2523] =	{ ["expansion"] = LE_EXPANSION_DRAGONFLIGHT, ["texture"] = 4528811 }; 
+	[2507] =	{ ["expansion"] = LE_EXPANSION_DRAGONFLIGHT, ["texture"] = 4687628 }; 
+	[2574] =	{ ["expansion"] = LE_EXPANSION_DRAGONFLIGHT, ["texture"] = 5244643 }; 
+	[2511] =	{ ["expansion"] = LE_EXPANSION_DRAGONFLIGHT, ["texture"] = 4687629 }; 
+	[2564] =	{ ["expansion"] = LE_EXPANSION_DRAGONFLIGHT, ["texture"] = 5140835 }; 
+	[2503] =	{ ["expansion"] = LE_EXPANSION_DRAGONFLIGHT, ["texture"] = 4687627 }; 
+	[2510] =	{ ["expansion"] = LE_EXPANSION_DRAGONFLIGHT, ["texture"] = 4687630 }; 
+	[2524] =	{ ["expansion"] = LE_EXPANSION_DRAGONFLIGHT, ["texture"] = 4528812 }; 
+	[2517] =	{ ["expansion"] = LE_EXPANSION_DRAGONFLIGHT, ["texture"] = 4640487 }; 
+	[2518] =	{ ["expansion"] = LE_EXPANSION_DRAGONFLIGHT, ["texture"] = 4640488 }; 
+	[2570] =	{ ["expansion"] = LE_EXPANSION_WAR_WITHIN, ["texture"] = 5891368 }; 
+	[2594] =	{ ["expansion"] = LE_EXPANSION_WAR_WITHIN, ["texture"] = 6029027 }; 
+	[2590] =	{ ["expansion"] = LE_EXPANSION_WAR_WITHIN, ["texture"] = 6029029 }; 
+	[2600] =	{ ["expansion"] = LE_EXPANSION_WAR_WITHIN, ["texture"] = 5891370 }; 
+	[2653] =	{ ["expansion"] = LE_EXPANSION_WAR_WITHIN, ["texture"] = 6351805 }; 
+	[2673] =	{ ["expansion"] = LE_EXPANSION_WAR_WITHIN, ["texture"] = 6439627 }; 
+	[2669] =	{ ["expansion"] = LE_EXPANSION_WAR_WITHIN, ["texture"] = 6439629 }; 
+	[2675] =	{ ["expansion"] = LE_EXPANSION_WAR_WITHIN, ["texture"] = 6439628 }; 
+	[2677] =	{ ["expansion"] = LE_EXPANSION_WAR_WITHIN, ["texture"] = 6439630 }; 
+	[2671] =	{ ["expansion"] = LE_EXPANSION_WAR_WITHIN, ["texture"] = 6439631 }; 
+	[2658] =	{ ["expansion"] = LE_EXPANSION_WAR_WITHIN, ["texture"] = 6937966 }; 
+	[2696] =	{ ["expansion"] = LE_EXPANSION_MIDNIGHT, ["texture"] = 7505698 }; 
+	[2699] =	{ ["expansion"] = LE_EXPANSION_MIDNIGHT, ["texture"] = 7505702 }; 
+	[2704] =	{ ["expansion"] = LE_EXPANSION_MIDNIGHT, ["texture"] = 7505704 }; 
+	[2710] =	{ ["expansion"] = LE_EXPANSION_MIDNIGHT, ["texture"] = 7505700 }; 
+	[2772] =	{ ["expansion"] = LE_EXPANSION_MIDNIGHT, ["texture"] = 7903180 }; 
 }
 
 for k, v in pairs(factionData) do
 	local info = C_Reputation.GetFactionDataByID(k);
+
 	if(info) then
 		v.name = info.name;
 	end
 end
 
 function _V:GetFactionData(factionID)
+
 	if (not factionID) then
 		return factionFallbackData;
 	end;
@@ -309,7 +310,6 @@ function _V:GetFactionData(factionID)
 
 	return factionData[factionID];
 end
-
 do
 	local FilterDataMixin = {};
 
@@ -320,28 +320,21 @@ do
 
 	function FilterDataMixin:RegisterFilterType(filterType, label)
 		if (not filterType or not label or self.filtersTypes[filterType]) then return; end
-
 		self.filtersTypes[filterType] = {
 			label = label;
 			filters = {};
 			sortedIDs = {};
 		};
-
 		tinsert(self.filterOrder, filterType);
 	end
 
 	function FilterDataMixin:RegisterFilter(filterType, id, label, func, tag, manualSortOrder)
 		if (not filterType or not id) then return; end
-
 		local filter = self:GetFilterType(filterType);
-
 		if (not filter or not filter.filters) then return; end
 		local filterList = filter.filters;
-
 		if (filterList[id]) then return; end
-
 		manualSortOrder = manualSortOrder or 0;
-
 		filterList[id] = {
 			id = id;
 			label = label;
@@ -349,29 +342,33 @@ do
 			tag = tag;
 			manualSortOrder = manualSortOrder;
 		};
-
 		tinsert(filter.sortedIDs, id);
 	end
 
 	function FilterDataMixin:SortFilterType(filterType)
 		local list = self:GetFiltersOfType(filterType);
 		local sortedIDs = self:GetSortedFilterIDs(filterType);
+
 		if (list and sortedIDs) then
 			table.sort(sortedIDs, function(a, b)
 				local orderA = list[a].manualSortOrder or 0;
 				local orderB = list[b].manualSortOrder or 0;
+
 				if (orderA ~= orderB) then
 					return orderA < orderB;
 				end
 
 				local labelA = list[a].label;
 				local labelB = list[b].label;
+
 				if (labelA ~= labelB) then
 					if (not labelA or not labelB) then
 						return labelA ~= nil;
 					end
+
 					return labelA < labelB;
 				end
+
 				return tostring(a) < tostring(b);
 			end)
 		end
@@ -383,26 +380,31 @@ do
 
 	function FilterDataMixin:GetSortedFilterIDs(filterType)
 		local type = self:GetFilterType(filterType);
+
 		return type and type.sortedIDs;
 	end
 
 	function FilterDataMixin:GetFiltersOfType(filterType)
 		local type = self:GetFilterType(filterType);
+
 		return type and type.filters;
 	end
 
 	function FilterDataMixin:GetFilterTypeLabel(filterType)
 		local type = self:GetFilterType(filterType);
+
 		return type and type.label;
 	end
 
 	function FilterDataMixin:GetFilter(filterType, id)
 		local list = self:GetFiltersOfType(filterType);
+
 		return list and list[id];
 	end
 
 	function FilterDataMixin:GetFilterFunction(filterType, id)
 		local filter = self:GetFilter(filterType, id);
+
 		return filter and filter.func;
 	end
 
@@ -410,6 +412,7 @@ do
 
 	function FilterDataMixin:FilterIsOldContent(filterType, id)
 		local filter = self:GetFilter(filterType, id);
+
 		return filter and filter.tag == FILTER_TAG_OLD_CONTENT;
 	end
 
@@ -418,7 +421,6 @@ do
 	end
 
 	local filterData = CreateAndInitFromMixin(FilterDataMixin);
-
 	do
 		local type = enumFilterType.faction;
 		filterData:RegisterFilterType(type, FACTION);
@@ -433,11 +435,11 @@ do
 			local func = function(questInfo, tagInfo) return tagInfo and tagInfo.worldQuestType == Enum.QuestTagType.PvP; end;
 			filterData:RegisterFilter(type, id, label, func, FILTER_TAG_OLD_CONTENT, 99);
 		end
+
 		for id, data in pairs(factionData) do
 			filterData:RegisterFilter(type, id, data.name, nil, data.expansion);
 		end
 	end
-
 	do
 		local type = enumFilterType.type;
 		filterData:RegisterFilterType(type, TYPE);
@@ -514,7 +516,6 @@ do
 			filterData:RegisterFilter(type, id, label, func, FILTER_TAG_OLD_CONTENT);
 		end
 	end
-
 	do
 		local type = enumFilterType.reward;
 		filterData:RegisterFilterType(type, REWARD);
@@ -627,29 +628,32 @@ do
 end
 
 local rewardTypeAtlases = {
-	[WQT_REWARDTYPE.weapon] = {["texture"] =  "Interface/MINIMAP/POIIcons", ["scale"] = 1, ["l"] = 0.211, ["r"] = 0.277, ["t"] = 0.246, ["b"] = 0.277};
-	[WQT_REWARDTYPE.equipment] = {["texture"] =  "Interface/MINIMAP/POIIcons", ["scale"] = 1, ["l"] = 0.847, ["r"] = 0.91, ["t"] = 0.459, ["b"] = 0.49};
-	[WQT_REWARDTYPE.relic] = {["texture"] = "poi-scrapper", ["scale"] = 1};
-	[WQT_REWARDTYPE.artifact] = {["texture"] = "AzeriteReady", ["scale"] = 1.3};
-	[WQT_REWARDTYPE.item] = {["texture"] = "Banker", ["scale"] = 1.1};
-	[WQT_REWARDTYPE.gold] = {["texture"] = "Auctioneer", ["scale"] = 1};
-	[WQT_REWARDTYPE.currency] = {["texture"] =  "Interface/MINIMAP/POIIcons", ["scale"] = 1, ["l"] = 0.4921875, ["r"] = 0.55859375, ["t"] = 0.0390625, ["b"] = 0.068359375, ["color"] = CreateColor(0.7, 0.52, 0.43)};
-	[WQT_REWARDTYPE.honor] = {["texture"] = _playerFaction == "Alliance" and "poi-alliance" or "poi-horde", ["scale"] = 1};
-	[WQT_REWARDTYPE.reputation] = {["texture"] = "QuestRepeatableTurnin", ["scale"] = 1.2};
-	[WQT_REWARDTYPE.xp] = {["texture"] = "poi-door-arrow-up", ["scale"] = .9};
-	[WQT_REWARDTYPE.spell] = {["texture"] = "Banker", ["scale"] = 1.1};
-	[WQT_REWARDTYPE.anima] = {["texture"] =  "AncientMana", ["scale"] = 1.5};
+	[WQT_REWARDTYPE.weapon] = {["texture"] =  "Interface/MINIMAP/POIIcons", ["scale"] = 1, ["l"] = 0.211, ["r"] = 0.277, ["t"] = 0.246, ["b"] = 0.277}; 
+	[WQT_REWARDTYPE.equipment] = {["texture"] =  "Interface/MINIMAP/POIIcons", ["scale"] = 1, ["l"] = 0.847, ["r"] = 0.91, ["t"] = 0.459, ["b"] = 0.49}; 
+	[WQT_REWARDTYPE.relic] = {["texture"] = "poi-scrapper", ["scale"] = 1}; 
+	[WQT_REWARDTYPE.artifact] = {["texture"] = "AzeriteReady", ["scale"] = 1.3}; 
+	[WQT_REWARDTYPE.item] = {["texture"] = "Banker", ["scale"] = 1.1}; 
+	[WQT_REWARDTYPE.gold] = {["texture"] = "Auctioneer", ["scale"] = 1}; 
+	[WQT_REWARDTYPE.currency] = {["texture"] =  "Interface/MINIMAP/POIIcons", ["scale"] = 1, ["l"] = 0.4921875, ["r"] = 0.55859375, ["t"] = 0.0390625, ["b"] = 0.068359375, ["color"] = CreateColor(0.7, 0.52, 0.43)}; 
+	[WQT_REWARDTYPE.honor] = {["texture"] = _playerFaction == "Alliance" and "poi-alliance" or "poi-horde", ["scale"] = 1}; 
+	[WQT_REWARDTYPE.reputation] = {["texture"] = "QuestRepeatableTurnin", ["scale"] = 1.2}; 
+	[WQT_REWARDTYPE.xp] = {["texture"] = "poi-door-arrow-up", ["scale"] = .9}; 
+	[WQT_REWARDTYPE.spell] = {["texture"] = "Banker", ["scale"] = 1.1};  
+	[WQT_REWARDTYPE.anima] = {["texture"] =  "AncientMana", ["scale"] = 1.5}; 
 	[WQT_REWARDTYPE.conduit] = {
 		[CONDUIT_TYPE_POTENCY] = {["texture"] =  "soulbinds_tree_conduit_icon_attack", ["scale"] = 1.15};
 		[CONDUIT_TYPE_ENDURANCE] = {["texture"] =  "soulbinds_tree_conduit_icon_protect", ["scale"] = 1.15};
 		[CONDUIT_TYPE_FINESSE] = {["texture"] =  "soulbinds_tree_conduit_icon_utility", ["scale"] = 1.15};
 	};
 }
+
 function _V:GetRewardIconAtlas(rewardType, subType)
 	local t = rewardTypeAtlases[rewardType];
+
 	if (t and not t.texture) then
 		t = t[subType];
 	end
+
 	return t;
 end
 
@@ -674,30 +678,25 @@ function PinCircleMixin:Init(radius, startAngle, maxArc, offsetX, offsetY)
 end
 
 local TWO_PI = math.pi * 2.0;
+
 function PinCircleMixin:NudgeFunction(validPins, canvas)
 	local numPassedPins = #validPins;
 	if (numPassedPins == 0) then return; end
-
 	local sourcePin = validPins[1];
 	local pinSize = sourcePin:GetButton():GetSize();
 	if (pinSize == 0) then return; end
 	pinSize = pinSize * WQT_Utils:GetSetting("pin", "scale");
-
 	local centerX, centerY = sourcePin:GetPosition();
 	centerX = centerX + self.offsetX;
 	centerY = centerY + self.offsetY;
-
 	local pinSizeToWindow = pinSize / canvas:GetParent():GetHeight();
 	local ratio = canvas:GetHeight() / canvas:GetWidth();
-
 	local distance = self.radius or 0.1;
 	local maxArc = self.maxArc or 360;
-
 	local available = rad(maxArc) * distance;
 	local requested = numPassedPins * pinSizeToWindow;
 	local spacePerPin = (min(available, requested) / (TWO_PI * distance)) / numPassedPins;
 	local step = spacePerPin * 360;
-
 	local angle = self.startAngle or 0;
 	angle = angle - (spacePerPin * 180 * (numPassedPins - 1));
 
@@ -719,47 +718,50 @@ local mapDatabase = {
 	maps = {};
 	expansions = {};
 };
-
 local isChildZone = true;
 local excludeChildren = true;
 local excludeExpansionID = -1;
 
 function mapDatabase:AddFlightMap(zoneID, expansionID)
 	local data = self:AddMap(zoneID, expansionID, excludeChildren);
+
 	if (data) then
 		data.isFlightMap = true;
 	end
+
 	return data;
 end
 
 function mapDatabase:AddMap(zoneID, expansionID, excludeChildren)
 	local data = self.maps[zoneID];
+
 	if (not data) then
 		local mapInfo = C_Map.GetMapInfo(zoneID);
 
 		if (not mapInfo) then
 			return nil;
 		end
-		expansionID = expansionID or 0;
 
+		expansionID = expansionID or 0;
 		data = {
 			name = mapInfo.name;
 			expansion = expansionID;
 			children = {};
 			mapInfo = mapInfo;
 		};
-
 		self.maps[zoneID] = data;
 		local epxansionTable = GetOrCreateTableEntry(self.expansions, expansionID);
 		epxansionTable[zoneID] = true;
 
 		if (not excludeChildren) then
 			local children = C_Map.GetMapChildrenInfo(zoneID);
+
 			if (children) then
 				for k, childInfo in ipairs(children) do
 					if (childInfo.mapType <= Enum.UIMapType.Zone) then
 						local isSubZone = mapInfo.mapType == Enum.UIMapType.Zone and childInfo.mapType == Enum.UIMapType.Zone;
 						local minX, maxX, minY, maxY = C_Map.GetMapRectOnMap(childInfo.mapID, zoneID);
+
 						if (minX and minX ~= 0 and minX ~= maxY) then
 							local x = minX + (maxX - minX) * 0.5;
 							local y = minY + (maxY - minY) * 0.5;
@@ -781,7 +783,6 @@ function mapDatabase:AddChildToMap(zoneID, childZoneID, coordX, coordY, isSubZon
 	if (not zoneData) then return; end;
 	local childData = self.maps[childZoneID] or self:AddMap(childZoneID, zoneData.expansion);
 	if (not childData) then return; end;
-
 	local data = GetOrCreateTableEntry(zoneData.children, childZoneID);
 
 	if(type(isSubZone) == nil) then
@@ -797,12 +798,9 @@ end
 function mapDatabase:SetMapExpansion(zoneID, expansionID, excludeChildren)
 	local zoneData = self.maps[zoneID] or self:AddMap(zoneID, expansionID);
 	if (not zoneData) then return; end
-
 	local currentExpansionTable = GetOrCreateTableEntry(self.expansions, zoneData.expansion);
 	currentExpansionTable[zoneID] = nil;
-
 	zoneData.expansion = expansionID;
-
 	local newExpansionTable = GetOrCreateTableEntry(self.expansions, expansionID);
 	newExpansionTable[zoneID] = true;
 
@@ -817,7 +815,6 @@ function mapDatabase:SetPinClusterData(zoneID, childZoneID, pinClusterData, xOve
 	local zoneData = self.maps[zoneID];
 	local childData = zoneData and zoneData.children[childZoneID]
 	if (not childData) then return; end;
-
 	childData.pinClusterData = pinClusterData;
 	childData.x = xOverride or childData.x;
 	childData.y = yOverride or childData.y;
@@ -826,17 +823,13 @@ end
 local enumZoneIDs =
 {
 	Azeroth = 947,
-
 	Northrend = 113,
 	NorthrendFlightmap = 1384,
-
 	Pandaria = 424,
 	PandariaFlightmap = 989,
 	ValleyOfEternalBlossom = 390,
-
 	Draenor = 572,
 	DraenorFlightmap = 990,
-
 	BrokenIsles = 619,
 	BrokenIslesFlightmap = 993,
 	DalaranLegion = 627,
@@ -845,7 +838,6 @@ local enumZoneIDs =
 	Krokuun = 830,
 	AntoranWastes = 885,
 	Eredath = 882,
-
 	Zandalar = 875,
 	ZandalarFlightmap = 1011,
 	Kultiras = 876,
@@ -857,12 +849,10 @@ local enumZoneIDs =
 	Kalimdor = 12,
 	Darkshore = 62,
 	ArathiHighlands = 14,
-
 	Shadowlands = 1550,
 	ShadowlandsFlightmap = 1647,
 	Oribos = 1670,
 	ZerethMortis = 1970,
-
 	DragonIsles = 1978,
 	DragonIslesFlightmap = 2057,
 	ZaralekCavern = 2133,
@@ -873,7 +863,6 @@ local enumZoneIDs =
 	AzureSpan = 2024,
 	Thaldraszus = 2025,
 	ForgbiddenReach = 2151,
-
 	KhazAlgar = 2274,
 	KhazAlgarFlightmap = 2276,
 	IsleOfDorn = 2248,
@@ -881,7 +870,6 @@ local enumZoneIDs =
 	Undermine = 2346,
 	Karesh = 2371,
 	KareshFlightmap = 2398,
-
 	QuelThalas = 2537,
 	QuelThalasFlightmap = 2481,
 	Haradar = 2413,
@@ -890,42 +878,31 @@ local enumZoneIDs =
 	HaradarFlightmap = 2480,
 	Val = 2599,
 	Naigtal = 2600,
-
 	EasternKingdoms = 13,
 }
-
 mapDatabase:SetMapExpansion(enumZoneIDs.Azeroth, LE_EXPANSION_CLASSIC);
 mapDatabase:SetMapExpansion(enumZoneIDs.Azeroth, excludeExpansionID, excludeChildren);
-
 do
 	local expansion = LE_EXPANSION_WRATH_OF_THE_LICH_KING;
 	mapDatabase:SetMapExpansion(enumZoneIDs.Northrend, expansion);
-
 	mapDatabase:AddFlightMap(enumZoneIDs.NorthrendFlightmap, expansion);
 end
-
 do
 	local expansion = LE_EXPANSION_MISTS_OF_PANDARIA;
 	mapDatabase:SetMapExpansion(enumZoneIDs.Pandaria, expansion);
 	mapDatabase:SetMapExpansion(enumZoneIDs.ValleyOfEternalBlossom, expansion);
-
 	mapDatabase:AddFlightMap(enumZoneIDs.PandariaFlightmap, expansion);
 end
-
 do
 	local expansion = LE_EXPANSION_WARLORDS_OF_DRAENOR;
 	mapDatabase:SetMapExpansion(enumZoneIDs.Draenor, expansion);
-
 	mapDatabase:AddFlightMap(enumZoneIDs.DraenorFlightmap, expansion);
 end
-
 do
 	local expansion = LE_EXPANSION_LEGION;
 	mapDatabase:SetMapExpansion(enumZoneIDs.BrokenIsles, expansion);
-
 	mapDatabase:AddFlightMap(enumZoneIDs.BrokenIslesFlightmap,	expansion);
 	mapDatabase:AddFlightMap(enumZoneIDs.ArgusFlightmap,		expansion);
-
 	mapDatabase:AddChildToMap(enumZoneIDs.BrokenIsles,	enumZoneIDs.DalaranLegion,	0,		0);
 	mapDatabase:AddChildToMap(enumZoneIDs.BrokenIsles,	enumZoneIDs.Krokuun,		nil,	nil,	not isChildZone, CreatePinBoundry(0.81, 0.95, 0.17, 0.36));
 	mapDatabase:AddChildToMap(enumZoneIDs.BrokenIsles,	enumZoneIDs.AntoranWastes,	nil,	nil,	not isChildZone, CreatePinBoundry(0.70, 0.87, 0.13, 0.29));
@@ -934,7 +911,6 @@ do
 	mapDatabase:AddChildToMap(enumZoneIDs.Argus,		enumZoneIDs.AntoranWastes,	0.31,	0.51,	not isChildZone, CreatePinBoundry(0.19, 0.46, 0.40, 0.70));
 	mapDatabase:AddChildToMap(enumZoneIDs.Argus,		enumZoneIDs.Eredath,		0.62,	0.26,	not isChildZone, CreatePinBoundry(0.50, 0.75, 0.17, 0.40));
 end
-
 do
 	local expansion = LE_EXPANSION_BATTLE_FOR_AZEROTH;
 	mapDatabase:SetMapExpansion(enumZoneIDs.Zandalar,					expansion);
@@ -943,11 +919,9 @@ do
 	mapDatabase:SetMapExpansion(enumZoneIDs.ArathiHighlands,			expansion);
 	mapDatabase:SetMapExpansion(enumZoneIDs.ValeOfEternalBlossomBfA,	expansion);
 	mapDatabase:SetMapExpansion(enumZoneIDs.UldumBfA,					expansion);
-
 	mapDatabase:AddFlightMap(enumZoneIDs.ZandalarFlightmap, expansion);
 	mapDatabase:AddFlightMap(enumZoneIDs.KultirasFlightmap, expansion);
 	mapDatabase:AddFlightMap(enumZoneIDs.NazjatarFlightmap, expansion);
-
 	mapDatabase:AddChildToMap(enumZoneIDs.Pandaria, enumZoneIDs.ValeOfEternalBlossomBfA,	0.50, 0.52);
 	mapDatabase:AddChildToMap(enumZoneIDs.Kalimdor, enumZoneIDs.UldumBfA,					0.49, 0.90);
 	mapDatabase:AddChildToMap(enumZoneIDs.Zandalar, enumZoneIDs.Nazjatar,					0.87, 0.15, not isChildZone, CreatePinCircle(0.09, -90, 250));
@@ -955,23 +929,17 @@ do
 	mapDatabase:AddChildToMap(enumZoneIDs.Nazjatar, enumZoneIDs.Zandalar,					0.11, 0.49);
 	mapDatabase:AddChildToMap(enumZoneIDs.Nazjatar, enumZoneIDs.Kultiras,					0.77, 0.75);
 end
-
 do
 	local expansion = LE_EXPANSION_SHADOWLANDS;
 	mapDatabase:SetMapExpansion(enumZoneIDs.Shadowlands, expansion);
-
 	mapDatabase:AddFlightMap(enumZoneIDs.ShadowlandsFlightmap, expansion);
-
 	mapDatabase:AddChildToMap(enumZoneIDs.Shadowlands, enumZoneIDs.Oribos,			0.18, 0.18);
 	mapDatabase:AddChildToMap(enumZoneIDs.Shadowlands, enumZoneIDs.ZerethMortis,	0.86, 0.80, not isChildZone, CreatePinCircle(0.09, -90, 270));
 end
-
 do
 	local expansion = LE_EXPANSION_DRAGONFLIGHT;
 	mapDatabase:SetMapExpansion(enumZoneIDs.DragonIsles, expansion);
-
 	mapDatabase:AddFlightMap(enumZoneIDs.DragonIslesFlightmap, expansion);
-
 	mapDatabase:AddChildToMap(enumZoneIDs.DragonIsles,		enumZoneIDs.ZaralekCavern,		0.89, 0.85, not isChildZone, CreatePinCircle(0.18, -110, 120));
 	mapDatabase:AddChildToMap(enumZoneIDs.ZaralekCavern,	enumZoneIDs.WakingShores,		0.88, 0.84);
 	mapDatabase:AddChildToMap(enumZoneIDs.ZaralekCavern,	enumZoneIDs.OhnahranPlains,		0.88, 0.84);
@@ -981,28 +949,22 @@ do
 	mapDatabase:AddChildToMap(enumZoneIDs.ZaralekCavern,	enumZoneIDs.Thaldraszus,		0.88, 0.84);
 	mapDatabase:AddChildToMap(enumZoneIDs.ZaralekCavern,	enumZoneIDs.ForgbiddenReach,	0.88, 0.84);
 end
-
 do
 	local expansion = LE_EXPANSION_WAR_WITHIN;
 	mapDatabase:SetMapExpansion(enumZoneIDs.KhazAlgar, expansion);
-
 	mapDatabase:AddFlightMap(enumZoneIDs.KhazAlgarFlightmap,	expansion);
 	mapDatabase:AddFlightMap(enumZoneIDs.KareshFlightmap,		expansion);
-
 	mapDatabase:AddChildToMap(enumZoneIDs.IsleOfDorn,	enumZoneIDs.SirenIsle,	0.18,	0.18,	not isChildZone, CreatePinCircle(0.07, -90));
 	mapDatabase:AddChildToMap(enumZoneIDs.KhazAlgar,	enumZoneIDs.SirenIsle,	0.73,	0.23);
 	mapDatabase:AddChildToMap(enumZoneIDs.KhazAlgar,	enumZoneIDs.Undermine,	0.82,	0.74,	not isChildZone, CreatePinCircle(0.09, -80, 250));
 	mapDatabase:AddChildToMap(enumZoneIDs.KhazAlgar,	enumZoneIDs.Karesh,		0.178,	0.195,	not isChildZone, CreatePinCircle(0.09, -90, 300));
 end
-
 do
 	local expansion = LE_EXPANSION_MIDNIGHT;
 	mapDatabase:SetMapExpansion(enumZoneIDs.QuelThalas, expansion);
-
 	mapDatabase:AddFlightMap(enumZoneIDs.QuelThalasFlightmap,	expansion);
 	mapDatabase:AddFlightMap(enumZoneIDs.HaradarFlightmap,		expansion);
 	mapDatabase:AddFlightMap(enumZoneIDs.VoidstormFlightmap,	expansion);
-
 	mapDatabase:AddChildToMap(enumZoneIDs.EasternKingdoms,	enumZoneIDs.QuelThalas, 0.61, 0.18);
 	mapDatabase:AddChildToMap(enumZoneIDs.QuelThalas,		enumZoneIDs.Voidstorm,	0.53, 0.24, not isChildZone,	CreatePinCircle(0.54, 90, 30, 0, -0.40));
 	mapDatabase:AddChildToMap(enumZoneIDs.QuelThalas,		enumZoneIDs.Haradar,	0.82, 0.17, not isChildZone,	CreatePinCircle(0.54, 90, 30, 0, -0.41));
@@ -1024,6 +986,7 @@ end
 
 function _V:GetCachedMapInfo(zoneID)
 	local data = _V:GetZoneData(zoneID);
+
 	return data and data.mapInfo;
 end
 
@@ -1034,18 +997,23 @@ end
 function _V:GetMostRelevantMapCoordinates(zoneID, inZoneID)
 	local childData = nil;
 	local coordZoneID = zoneID;
+
 	if (zoneID and inZoneID and zoneID ~= inZoneID) then
 		local data = _V:GetZoneData(inZoneID);
+
 		if (data) then
 			childData = data.children[zoneID];
+
 			if (not childData) then
 				local mapInfo = _V:GetCachedMapInfo(zoneID);
+
 				if (mapInfo and mapInfo.parentMapID and mapInfo.mapType > Enum.UIMapType.Cosmic) then
 					childData, coordZoneID = self:GetMostRelevantMapCoordinates(mapInfo.parentMapID, inZoneID);
 				end
 			end
 		end
 	end
+
 	return childData, coordZoneID;
 end
 
@@ -1053,14 +1021,15 @@ local filterToOfficialCvar = {
 	["Petbattle"]	= { "showTamersWQ" };
 	["Dragonrider"]	= { "dragonRidingRacesFilterWQ" };
 	["Profession"]	= { "primaryProfessionsFilter", "secondaryProfessionsFilter" };
-
 	["Artifact"]	= { "worldQuestFilterArtifactPower" };
 	["Gold"]		= { "worldQuestFilterGold" };
 	["Armor"]		= { "worldQuestFilterEquipment" };
 	["Reputation"]	= { "worldQuestFilterReputation" };
 	["Anima"]		= { "worldQuestFilterAnima" };
 }
+
 function _V:IsRelevantOfficialCvar(cvar)
+
 	for _, officalFilters in pairs(filterToOfficialCvar) do
 		for _, officialFilter in ipairs(officalFilters) do
 			if (officialFilter == cvar) then
@@ -1068,10 +1037,12 @@ function _V:IsRelevantOfficialCvar(cvar)
 			end
 		end
 	end
+
 	return false;
 end
 
 function _V:EnableAllOfficialCvars()
+
 	for _, officalFilters in pairs(filterToOfficialCvar) do
 		for _, cvar in ipairs(officalFilters) do
 			C_CVar.SetCVar(cvar, 1);
@@ -1081,6 +1052,7 @@ end
 
 function _V:IsFilterDisabledByCvar(filter)
 	local cvars = filterToOfficialCvar[filter];
+
 	if (cvars) then
 		for k, cvar in ipairs(cvars) do
 			if (not C_CVar.GetCVarBool(cvar)) then
@@ -1088,6 +1060,7 @@ function _V:IsFilterDisabledByCvar(filter)
 			end
 		end
 	end
+
 	return false
 end
 
@@ -1095,7 +1068,6 @@ local defaultSettings = {
 	global = {
 		versionCheck = 1;
 		updateSeen = false;
-
 		["colors"] = {
 			["timeCritical"]		= RED_FONT_COLOR:GenerateHexColor();
 			["timeShort"]			= defaultColors.fontOrange:GenerateHexColor();
@@ -1103,7 +1075,6 @@ local defaultSettings = {
 			["timeLong"]			= defaultColors.fontBlue:GenerateHexColor();
 			["timeVeryLong"]		= defaultColors.fontPurple:GenerateHexColor();
 			["timeNone"]			= defaultColors.rewardCurrency:GenerateHexColor();
-
 			["rewardNone"]			= defaultColors.rewardNone:GenerateHexColor();
 			["rewardWeapon"]		= defaultColors.rewardWeapon:GenerateHexColor();
 			["rewardArmor"]			= defaultColors.rewardArmor:GenerateHexColor();
@@ -1118,7 +1089,6 @@ local defaultSettings = {
 			["rewardHonor"]			= defaultColors.rewardHonor:GenerateHexColor();
 			["rewardReputation"]	= defaultColors.rewardCurrency:GenerateHexColor();
 			["rewardMissing"]		= defaultColors.rewardMissing:GenerateHexColor();
-
 			["rewardTextWeapon"]	= defaultColors.rewardWeapon:GenerateHexColor();
 			["rewardTextArmor"]		= defaultColors.rewardArmor:GenerateHexColor();
 			["rewardTextConduit"]	= defaultColors.fontWhite:GenerateHexColor();
@@ -1132,11 +1102,9 @@ local defaultSettings = {
 			["rewardTextHonor"]		= defaultColors.fontWhite:GenerateHexColor();
 			["rewardTextReputation"] = defaultColors.fontWhite:GenerateHexColor();
 		};
-
 		["general"] = {
 			sortBy = "reward";
 			fullScreenContainerPos = {["anchor"] = "TOPLEFT", ["x"] = 0, ["y"] = -25};
-
 			defaultTab = false;
 			saveFilters = true;
 			preciseFilters = false;
@@ -1147,25 +1115,19 @@ local defaultSettings = {
 			bountySelectedOnly = true;
 			showDisliked = true;
 			zoneQuests = enumZoneQuests.zone;
-
 			sl_callingsBoard = true;
 			sl_genericAnimaIcons = false;
-
 			dislikedQuests = {};
 			favoriteQuests = {};
-
 			loadUtilities = true;
-
 			useTomTom = true;
 			TomTomAutoArrow = true;
 			TomTomArrowOnClick = false;
-
 			useCustomTooltip = true;
 		};
-
 		["list"] = {
 			typeIcon = true;
-			index = true;
+			index = true; -- lnui: 任务数字编号默认开启
 			factionIcon = true;
 			showZone = true;
 			warbandIcon = false;
@@ -1175,7 +1137,6 @@ local defaultSettings = {
 			favoritesAtTop = true;
 			rewardNumDisplay = 1;
 		};
-
 		["pin"] = {
 			typeIcon = true;
 			favoriteIcon = true;
@@ -1184,27 +1145,21 @@ local defaultSettings = {
 			timeIcon = false;
 			warbandIcon = false;
 			trackingIcon = true;
-
 			continentVisible = enumPinContinent.none;
 			zoneVisible = enumPinZone.all;
-
 			disablePoI = false;
 			filterPoI = true;
 			fadeOnPing = true;
 			eliteRing = false;
 			trackingGlow = true;
-
 			centerType = enumPinCenterType.reward;
 			ringType = enumPinColorType.time;
 			scale = 1;
-
 			label = enumPinLabel.amount;  -- 原为 enumPinLabel.none，改为显示奖励数值，lnui
 			labelColorType = enumPinColorType.rewardQuality;  -- 原为 enumPinColorType.default，改为按奖励品质染色，lnui
 			labelScale = 1;
 		};
-
 		["filters"] = {};
-
 		["profiles"] = {};
 	}
 }
@@ -1218,16 +1173,18 @@ function _V:GetDefaultSettingsCategory(category)
 end
 
 local filtersCategory = _V:GetDefaultSettingsCategory("filters");
+
 if (filtersCategory) then
 	for k, filterType in _V:EnumerateFilterTypes() do
 		if (not filtersCategory[filterType]) then
 			filtersCategory[filterType] = {
-				["flags"] = {},
+				["flags"] = {}, 
 			};
 		end
 
 		local flags = filtersCategory[filterType].flags;
 		local filters = _V:GetFiltersOfType(filterType);
+
 		for id in pairs(filters) do
 			flags[id] = true;
 		end

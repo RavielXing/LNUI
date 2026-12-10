@@ -1,17 +1,16 @@
 local AF = select(2, ...)
-
 local sharedEventHandler = CreateFrame("Frame", "AF_EVENT_HANDLER")
 local _RegisterEvent = sharedEventHandler.RegisterEvent
 local _RegisterUnitEvent = sharedEventHandler.RegisterUnitEvent
 local _UnregisterEvent = sharedEventHandler.UnregisterEvent
 local _UnregisterAllEvents = sharedEventHandler.UnregisterAllEvents
-
 local CombatLogGetCurrentEventInfo = CombatLogGetCurrentEventInfo
 local cleuDispatcher = CreateFrame("Frame", "AF_CLEU_HANDLER")
 cleuDispatcher.eventCallbacks = {}
 
 local function DispatchCLEU(timestamp, subevent, ...)
     local callbacks = cleuDispatcher.eventCallbacks[subevent]
+
     if callbacks then
         for obj, fn in pairs(callbacks) do
             fn(obj, timestamp, subevent, ...)
@@ -24,6 +23,7 @@ cleuDispatcher:SetScript("OnEvent", function()
 end)
 
 local function RegisterCLEU(obj, subevent, callback)
+
     if not cleuDispatcher:IsEventRegistered("COMBAT_LOG_EVENT_UNFILTERED") then
         cleuDispatcher:RegisterEvent("COMBAT_LOG_EVENT_UNFILTERED")
     end
@@ -37,7 +37,6 @@ end
 
 local function UnregisterCLEU(obj, subevent)
     if not cleuDispatcher.eventCallbacks[subevent] then return end
-
     cleuDispatcher.eventCallbacks[subevent][obj] = nil
 
     if AF.IsEmpty(cleuDispatcher.eventCallbacks[subevent]) then
@@ -50,6 +49,7 @@ local function UnregisterCLEU(obj, subevent)
 end
 
 local function UnregisterAllCLEU(obj)
+
     for subevent, objTable in pairs(cleuDispatcher.eventCallbacks) do
         objTable[obj] = nil
 
@@ -95,6 +95,7 @@ local function UnregisterEvent(self, event, ...)
     if select("#", ...) == 0 then
         self._eventHandler.eventCallbacks[event] = nil
         _UnregisterEvent(self._eventHandler, event)
+
         return
     end
 
@@ -116,12 +117,15 @@ end
 
 local function RegisterEventOnce(self, event, ...)
     local func = {...}
+
     local function OneTimeCallback(obj, event, ...)
         UnregisterEvent(obj, event, OneTimeCallback)
+
         for _, fn in next, func do
             fn(obj, event, ...)
         end
     end
+
     RegisterEvent(self, event, OneTimeCallback)
 end
 
@@ -130,6 +134,7 @@ local function IsEventRegistered(self, event)
 end
 
 local function HandleEvent(eventHandler, event, ...)
+
     if eventHandler.eventCallbacks[event] then
         for fn in next, eventHandler.eventCallbacks[event] do
             fn(eventHandler.owner, event, ...)
@@ -138,6 +143,7 @@ local function HandleEvent(eventHandler, event, ...)
 end
 
 function AF.AddEventHandler(obj)
+
     if not AF.isRetail then
         obj.RegisterCLEU = RegisterCLEU
         obj.UnregisterCLEU = UnregisterCLEU
@@ -147,9 +153,7 @@ function AF.AddEventHandler(obj)
     obj._eventHandler = CreateFrame("Frame")
     obj._eventHandler.owner = obj
     obj._eventHandler.eventCallbacks = {}
-
         obj._eventHandler:SetScript("OnEvent", HandleEvent)
-
     obj.RegisterEvent = RegisterEvent
     obj.RegisterUnitEvent = RegisterUnitEvent
     obj.UnregisterEvent = UnregisterEvent
@@ -159,10 +163,10 @@ function AF.AddEventHandler(obj)
 end
 
 AF.AddEventHandler(AF)
-
 local AF_BasicEventHandlerMixin = {}
 
 function AF_BasicEventHandlerMixin:RegisterEvent(...)
+
     for i = 1, select("#", ...) do
         local event = select(i, ...)
         _RegisterEvent(self, event)
@@ -171,23 +175,26 @@ end
 
 function AF.AddSimpleEventHandler(frame)
     frame:SetScript("OnEvent", function(self, event, ...)
+
         if self[event] then
             self[event](self, ...)
         end
     end)
+
     Mixin(frame, AF_BasicEventHandlerMixin)
 end
 
 function AF.CreateSimpleEventHandler(...)
     local handler = CreateFrame("Frame")
-
     handler:SetScript("OnEvent", function(self, event, ...)
+
         if self[event] then
             self[event](self, ...)
         end
     end)
 
     Mixin(handler, AF_BasicEventHandlerMixin)
+
     if select("#", ...) > 0 then
         handler:RegisterEvent(...)
     end
@@ -198,8 +205,8 @@ end
 function AF.CreateBasicEventHandler(onEventFunc, ...)
     local handler = CreateFrame("Frame")
     handler:SetScript("OnEvent", onEventFunc)
-
     Mixin(handler, AF_BasicEventHandlerMixin)
+
     if select("#", ...) > 0 then
         handler:RegisterEvent(...)
     end

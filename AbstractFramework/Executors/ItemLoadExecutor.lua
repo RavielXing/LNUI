@@ -1,7 +1,5 @@
 local AF = select(2, ...)
-
 local DEFAULT_TIMEOUT = 1
-
 local AF_ItemLoadExecutorMixin = {}
 
 function AF_ItemLoadExecutorMixin:Submit(items, arg)
@@ -10,8 +8,10 @@ function AF_ItemLoadExecutorMixin:Submit(items, arg)
 end
 
 function AF_ItemLoadExecutorMixin:ProcessNextBatch()
+
     if not self.currentItems then
         local batch = self.queue:pop()
+
         if batch then
             self.currentItems = batch.items
             self.currentArg = batch.arg
@@ -23,7 +23,6 @@ function AF_ItemLoadExecutorMixin:ProcessNextBatch()
             end
 
             self:ProcessNextItem()
-
         else
             self:StopTimeout()
             self.currentItems = nil
@@ -43,9 +42,7 @@ end
 function AF_ItemLoadExecutorMixin:OnItemLoaded()
     self:StopTimeout()
     self.currentCancelFunc = nil
-
     self:Run(self.itemMixinInstance, self.currentItemID, self.currentIndex, self.totalItems, self.currentArg)
-
     self.processedCount = self.currentIndex
     self:ProcessNextItem()
 end
@@ -59,16 +56,15 @@ function AF_ItemLoadExecutorMixin:OnItemLoadFailed()
     end
 
     self:Run(nil, self.currentItemID, self.currentIndex, self.totalItems, self.currentArg)
-
     self.processedCount = self.currentIndex
     self.currentItemID = nil
     self.currentIndex = nil
-
     self:ProcessNextItem()
 end
 
 function AF_ItemLoadExecutorMixin:ProcessNextItem()
     self:StopTimeout()
+
     if self.currentCancelFunc then
         self.currentCancelFunc()
         self.currentCancelFunc = nil
@@ -81,17 +77,16 @@ function AF_ItemLoadExecutorMixin:ProcessNextItem()
 
         self.currentItems = nil
         self.currentArg = nil
-
         self:ProcessNextBatch()
+
         return
     end
 
     self.currentIndex = self.processedCount + 1
     self.currentItemID = self.currentItems[self.currentIndex]
-
     self:StartTimeout()
-
     self.itemMixinInstance:SetItemID(self.currentItemID)
+
     if self.itemMixinInstance:IsItemEmpty() then
         self:OnItemLoadFailed()
     else
@@ -110,6 +105,7 @@ function AF_ItemLoadExecutorMixin:StopTimeout()
 end
 
 function AF_ItemLoadExecutorMixin:OnUpdate()
+
     if self.timeoutStartTime and GetTime() - self.timeoutStartTime >= DEFAULT_TIMEOUT then
         self:OnItemLoadFailed()
     end
@@ -118,13 +114,10 @@ end
 function AF.BuildItemLoadExecutor(itemHandler, onEachGroupStart, onEachGroupFinish, onAllFinish)
     local executor = CreateFrame("Frame")
     executor:Hide()
-
     Mixin(executor, AF_ItemLoadExecutorMixin)
-
     executor.queue = AF.NewQueue()
     executor.processedCount = 0
     executor.totalItems = 0
-
     executor.itemMixinInstance = Item:CreateFromItemID(0)
     executor.onItemLoadedCallback = function()
         executor:OnItemLoaded()
@@ -134,7 +127,6 @@ function AF.BuildItemLoadExecutor(itemHandler, onEachGroupStart, onEachGroupFini
     executor.GroupStart = onEachGroupStart
     executor.GroupFinish = onEachGroupFinish
     executor.AllFinish = onAllFinish
-
     executor:SetScript("OnUpdate", executor.OnUpdate)
 
     return executor

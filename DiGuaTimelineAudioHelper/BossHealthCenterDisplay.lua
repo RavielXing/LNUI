@@ -15,11 +15,11 @@ local JOBS = {
         { unit = "boss1", min = 70, max = 76 },
     } },
 }
-
 local addonName, addonTable = ...
 
 local function Safe(fn, ...)
     local ok, r = pcall(fn, ...)
+
     return ok and r or nil
 end
 
@@ -29,25 +29,30 @@ end
 
 local function EncounterID()
     local id = addonTable.GetEncounterID and Safe(addonTable.GetEncounterID)
+
     return type(id) == "number" and id or 0
 end
 
 local function WatchersOf(job)
     if job.units then return job.units end
     if job[1] then return job end
+
     return { job }
 end
 
 local onesCurve
+
 local function OnesDigitCurve()
     if onesCurve then return onesCurve end
-
     local c = Safe(C_CurveUtil and C_CurveUtil.CreateCurve)
+
     if c and c.AddPoint then
         c:AddPoint(0.0, 0)
+
         for k = 1, 99 do
             c:AddPoint(k / 100 - 0.000001, k % 10)
         end
+
         c:AddPoint(1.0, 0)
 
         if Enum and Enum.LuaCurveType and c.SetType then
@@ -61,6 +66,7 @@ local function OnesDigitCurve()
 end
 
 local phaseCurves = {}
+
 local function PhaseCountdownCurve(base, count)
     base = tonumber(base)
     if not base then return nil end
@@ -69,13 +75,15 @@ local function PhaseCountdownCurve(base, count)
     count = math.min(count, 10)
     local key = "base" .. base .. "_n" .. count
     if phaseCurves[key] then return phaseCurves[key] end
-
     local c = Safe(C_CurveUtil and C_CurveUtil.CreateCurve)
+
     if c and c.AddPoint then
         c:AddPoint(0.0, 0)
+
         for v = 1, count - 1 do
             c:AddPoint((base + v) / 100 - 0.000001, v)
         end
+
         c:AddPoint(1.0, 0)
 
         if Enum and Enum.LuaCurveType and c.SetType then
@@ -84,12 +92,15 @@ local function PhaseCountdownCurve(base, count)
 
         phaseCurves[key] = c
     end
+
     return phaseCurves[key]
 end
 
 local visCurves = {}
+
 local function VisibilityCurve(job)
     local list = {}
+
     if job.phaseCount and job.min then
         list[#list + 1] = { lo = job.min, hi = job.min + (tonumber(job.count) or 10) }
     elseif job.ranges then
@@ -102,12 +113,14 @@ local function VisibilityCurve(job)
         local hi = job.max or job.below
         if lo and hi and lo < hi then list[#list + 1] = { lo = lo, hi = hi } end
     end
-    if #list == 0 then return nil end
 
+    if #list == 0 then return nil end
     table.sort(list, function(a, b) return a.lo < b.lo end)
     local merged = {}
+
     for _, r in ipairs(list) do
         local last = merged[#merged]
+
         if last and r.lo <= last.hi then
             if r.hi > last.hi then last.hi = r.hi end
         else
@@ -121,20 +134,24 @@ local function VisibilityCurve(job)
 
     if not visCurves[key] and C_CurveUtil and C_CurveUtil.CreateCurve then
         local c = C_CurveUtil.CreateCurve()
+
         if merged[1].lo == 0 then
             c:AddPoint(0.0, 1)
         else
             c:AddPoint(0.0, 0)
             c:AddPoint(merged[1].lo / 100, 1)
         end
+
         for i, r in ipairs(merged) do
             c:AddPoint(r.hi / 100, 0)
             local next = merged[i + 1]
             if next then c:AddPoint(next.lo / 100, 1) end
         end
+
         if Enum and Enum.LuaCurveType and c.SetType then c:SetType(Enum.LuaCurveType.Step) end
         visCurves[key] = c
     end
+
     return visCurves[key]
 end
 
@@ -144,12 +161,10 @@ HostFrame:SetPoint("CENTER", UIParent, "CENTER", 0, 160)
 HostFrame:SetClampedToScreen(true)
 HostFrame:EnableMouse(false)
 HostFrame:SetMovable(false)
-
 HostFrame.bg = HostFrame:CreateTexture(nil, "BACKGROUND")
 HostFrame.bg:SetAllPoints()
 HostFrame.bg:SetColorTexture(0.95, 0.45, 0.45, 0.25)
 HostFrame.bg:Hide()
-
 HostFrame.text = HostFrame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
 HostFrame.text:SetPoint("CENTER")
 HostFrame.text:SetText("首领\n转阶段\n血量%")
@@ -157,8 +172,8 @@ HostFrame.text:SetTextColor(1, 1, 1, 0.95)
 HostFrame.text:SetJustifyH("CENTER")
 HostFrame.text:SetSpacing(2)
 HostFrame.text:Hide()
-
 local Labels = {}
+
 for _ = 1, 4 do
     local l = HostFrame:CreateFontString(nil, "OVERLAY")
     l:SetPoint("CENTER")
@@ -172,6 +187,7 @@ for _ = 1, 4 do
 end
 
 local Captions = {}
+
 for i = 1, #Labels do
     local c = HostFrame:CreateFontString(nil, "OVERLAY")
     c:SetPoint("BOTTOM", Labels[i], "TOP", 0, 3)
@@ -186,6 +202,7 @@ for i = 1, #Labels do
 end
 
 local function HideLabels()
+
     for i = 1, #Labels do
         Labels[i]:Hide()
         if Captions[i] then Captions[i]:Hide() end
@@ -193,11 +210,13 @@ local function HideLabels()
 end
 
 HostFrame:SetScript("OnMouseDown", function(self, button)
+
     if button == "LeftButton" and self:IsMovable() then
         self:StartMoving()
         self.moving = true
     end
 end)
+
 HostFrame:SetScript("OnMouseUp", function(self)
     if not self.moving then return end
     self:StopMovingOrSizing()
@@ -248,6 +267,7 @@ local mon = CreateFrame("Frame")
 mon:RegisterEvent("ENCOUNTER_START")
 mon:RegisterEvent("ENCOUNTER_END")
 mon:SetScript("OnEvent", function(_, event, encounterID)
+
     if event == "ENCOUNTER_START" then
         StartJob(encounterID)
     else
@@ -266,26 +286,35 @@ PollTick = function(_, d)
 
     if not active or not Enabled() then
         HideLabels()
+
         return
     end
+
     if HostFrame:IsMovable() then
         HideLabels()
+
         return
     end
+
     if GetTime() < suppressUntil then
         HideLabels()
+
         return
     end
+
     if curJobId == 2623 and (addonTable.Boss2623EngageCount or 0) >= 3 then
         HideLabels()
+
         return
     end
 
     local watchers = curWatchers
+
     for i, w in ipairs(watchers) do
         local l = Labels[i]
         local cap = Captions[i]
         if not l then break end
+
         if not UnitExists(w.unit) then
             l:Hide()
             if cap then cap:Hide() end
@@ -294,6 +323,7 @@ PollTick = function(_, d)
             local a = vc and Safe(UnitHealthPercent, w.unit, true, vc)
             local digitCurve = (w.phaseCount and w.min and PhaseCountdownCurve(w.min, w.count)) or OnesDigitCurve()
             local d = digitCurve and Safe(UnitHealthPercent, w.unit, true, digitCurve)
+
             if not vc or a == nil or not digitCurve or d == nil then
                 l:Hide()
                 if cap then cap:Hide() end
@@ -301,6 +331,7 @@ PollTick = function(_, d)
                 l:SetFormattedText("%d%%", d)
                 l:SetAlpha(a)
                 l:Show()
+
                 if cap then
                     cap:SetAlpha(a)
                     cap:Show()
@@ -308,6 +339,7 @@ PollTick = function(_, d)
             end
         end
     end
+
     for i = #watchers + 1, #Labels do
         Labels[i]:Hide()
         if Captions[i] then Captions[i]:Hide() end
@@ -322,11 +354,13 @@ end
 function addonTable.SetBossHealthEnabled(enabled)
     DiGuaTimelineAudioHelper = DiGuaTimelineAudioHelper or {}
     DiGuaTimelineAudioHelper.bossHealthCenterEnabled = (enabled == true)
+
     if enabled then
         AttachPolling()
     else
         DetachPolling()
     end
+
     local shown = DiGuaTimelineMainFrame and DiGuaTimelineMainFrame:IsShown() or false
     addonTable.RefreshBossHealthPctAnchor(shown)
 end
@@ -335,11 +369,14 @@ local evt = CreateFrame("Frame")
 evt:RegisterEvent("PLAYER_LOGIN")
 evt:SetScript("OnEvent", function()
     local db = DiGuaTimelineAudioHelper
+
     if db and type(db.bossHealthPctX) == "number" and type(db.bossHealthPctY) == "number" then
         HostFrame:ClearAllPoints()
         HostFrame:SetPoint("CENTER", UIParent, "CENTER", db.bossHealthPctX, db.bossHealthPctY)
     end
+
     addonTable.RefreshBossHealthPctAnchor(DiGuaTimelineMainFrame and DiGuaTimelineMainFrame:IsShown() or false)
+
     if not active and Enabled() then
         local id = addonTable.GetEncounterID and Safe(addonTable.GetEncounterID) or 0
         if JOBS[id] then StartJob(id) end

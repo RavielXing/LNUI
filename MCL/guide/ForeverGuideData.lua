@@ -1,26 +1,4 @@
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 MCL_GUIDE_DATA = MCL_GUIDE_DATA or {}
-
 MCL_GUIDE_DATA.mounts = {
 	[458] = {
 		name = "Brown Horse",
@@ -638,7 +616,6 @@ MCL_GUIDE_DATA.mounts = {
 		},
 	},
 }
-
 MCL_GUIDE_DATA.zones = {
 	[1411] = { 8395, 10796, 10799, 23241, 23242, 23243 },
 	[1412] = { 18989, 18990, 23247, 23248, 23249 },
@@ -659,10 +636,8 @@ MCL_GUIDE_DATA.zones = {
 	[1457] = { 8394, 10789, 10793, 23219, 23221, 23338 },
 	[2521] = { 1286011, 1286021, 1286022, 1286024, 1286025, 1286026, 1295678, 1295683 },
 }
-
 MCL_GUIDE_DATA.instanceToZone = {}
 MCL_GUIDE_DATA.mapEquivalents = {}
-
 MCL_GUIDE_VENDOR_DATA = {
 	[6] = { { npc = "Katie Hunter", zone = "Elwynn Forest", m = 1429, x = 84, y = 65.4 }, { npc = "Unger Statforth", zone = "Wetlands", m = 1437, x = 8.4, y = 54.4 }, { npc = "Merideth Carlson", zone = "Hillsbrad Foothills", m = 1424, x = 52, y = 55.6 }, { npc = "Gregor MacVince", zone = "Dustwallow Marsh", m = 1445, x = 65.2, y = 51.4 } },  
 	[9] = { { npc = "Unger Statforth", zone = "Wetlands", m = 1437, x = 8.4, y = 54.4 } },  
@@ -733,7 +708,6 @@ MCL_GUIDE_VENDOR_DATA = {
 	[2998] = { { npc = "Genn Fairweather", zone = "Zephras Isle", m = 2521, x = 53.8, y = 81.2 } },  
 	[3067] = { { npc = "Okamache", zone = "The Barrens", m = 1413, x = 49.6, y = 28.8 }, { npc = "Huey Sunnydale", zone = "Redridge Mountains", m = 1433, x = 8.4, y = 72 } },  
 }
-
 MCL_GUIDE_QUEST_DATA = {
 	[6] = { quest = "Your First Horse", questId = 97045 },  
 	[11] = { quest = "Your First Horse", questId = 97045 },  
@@ -788,7 +762,6 @@ MCL_GUIDE_QUEST_DATA = {
 	[3037] = { quest = "Your First Riding Kodo", questId = 96982 },  
 	[3038] = { quest = "A Steed in Death as They Were in Life", questId = 96997 },  
 }
-
 MCL_GUIDE_CURRENCY_DATA = {
 	[458] = { { type = "gold", id = 0, amount = 200000 } },
 	[470] = { { type = "gold", id = 0, amount = 200000 } },
@@ -859,25 +832,19 @@ MCL_GUIDE_CURRENCY_DATA = {
 	[1295683] = { { type = "gold", id = 0, amount = 2000000 } },
 	[1301636] = { { type = "currency", id = 3402, amount = 6000 } },
 }
-
 MCL_GUIDE_REP_DATA = {
 	[23509] = { { factionId = 729, factionName = "Frostwolf Clan", renown = false, levelName = "Exalted", note = "" } },
 	[23510] = { { factionId = 730, factionName = "Stormpike Guard", renown = false, levelName = "Exalted", note = "" } },
 	[1301636] = { { factionId = 2586, factionName = "Azeroth Commerce Authority", renown = false, levelName = "Exalted", note = "" }, { factionId = 2587, factionName = "Durotar Supply and Logistics", renown = false, levelName = "Exalted", note = "" } },
 }
-
 MCL_GUIDE_REP_VENDORS = {
 	[729] = { npc = "Jekyll Flandring", npcId = 13219, m = 1416, x = 62.8, y = 59.4 },
 	[730] = { npc = "Thanthaldis Snowgleam", npcId = 13217, m = 1416, x = 39.4, y = 81.4 },
 	[2586] = { npc = "Huey Sunnydale", npcId = 256736, m = 1433, x = 8.4, y = 72 },
 	[2587] = { npc = "Okamache", npcId = 256400, m = 1413, x = 49.6, y = 28.8 },
 }
-
 MCL_GUIDE_ACHIEVEMENT_DATA = MCL_GUIDE_ACHIEVEMENT_DATA or {}
 MCL_GUIDE_ACHIEVEMENT_DATA.byAchievement = {}
 MCL_GUIDE_ACHIEVEMENT_DATA.bySpell = {}
 MCL_GUIDE_ACHIEVEMENT_DATA.byItem = {}
-
-
-
 MCL_GUIDE_SETTINGS = MCL_GUIDE_SETTINGS or {}

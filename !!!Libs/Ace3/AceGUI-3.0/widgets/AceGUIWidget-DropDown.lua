@@ -1,12 +1,7 @@
-
 local AceGUI = LibStub("AceGUI-3.0")
-
-
 local min, max, floor = math.min, math.max, math.floor
 local select, pairs, ipairs, type, tostring = select, pairs, ipairs, type, tostring
 local tsort = table.sort
-
-
 local PlaySound = PlaySound
 local UIParent, CreateFrame = UIParent, CreateFrame
 local _G = _G
@@ -14,6 +9,7 @@ local _G = _G
 local function fixlevels(parent,...)
 	local i = 1
 	local child = select(i, ...)
+
 	while child do
 		child:SetFrameLevel(parent:GetFrameLevel()+1)
 		fixlevels(child, child:GetChildren())
@@ -26,19 +22,16 @@ local function fixstrata(strata, parent, ...)
 	local i = 1
 	local child = select(i, ...)
 	parent:SetFrameStrata(strata)
+
 	while child do
 		fixstrata(strata, child, child:GetChildren())
 		i = i + 1
 		child = select(i, ...)
 	end
 end
-
 do
 	local widgetType = "Dropdown-Pullout"
 	local widgetVersion = 5
-
-	
-
 	local backdrop = {
 		bgFile = "Interface\\ChatFrame\\ChatFrameBackground",
 		edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border",
@@ -53,17 +46,12 @@ do
 		tile = true, tileSize = 8, edgeSize = 8,
 		insets = { left = 3, right = 3, top = 3, bottom = 3 }
 	}
-
 	local defaultWidth = 200
 	local defaultMaxHeight = 600
 
-	
-
-	
-	
-	
 	local function OnEnter(item)
 		local self = item.pullout
+
 		for k, v in ipairs(self.items) do
 			if v.CloseMenu and v ~= item then
 				v:CloseMenu()
@@ -71,7 +59,6 @@ do
 		end
 	end
 
-	
 	local function OnMouseWheel(this, value)
 		this.obj:MoveScroll(value)
 	end
@@ -84,20 +71,18 @@ do
 		this.obj:FixScroll()
 	end
 
-	
-
-	
 	local function SetScroll(self, value)
 		local status = self.scrollStatus
 		local frame, child = self.scrollFrame, self.itemFrame
 		local height, viewheight = frame:GetHeight(), child:GetHeight()
-
 		local offset
+
 		if height > viewheight then
 			offset = 0
 		else
 			offset = floor((viewheight - height) / 1000 * value)
 		end
+
 		child:ClearAllPoints()
 		child:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, offset)
 		child:SetPoint("TOPRIGHT", frame, "TOPRIGHT", self.slider:IsShown() and -12 or 0, offset)
@@ -105,7 +90,6 @@ do
 		status.scrollvalue = value
 	end
 
-	
 	local function MoveScroll(self, value)
 		local status = self.scrollStatus
 		local frame, child = self.scrollFrame, self.itemFrame
@@ -117,14 +101,15 @@ do
 			self.slider:Show()
 			local diff = height - viewheight
 			local delta = 1
+
 			if value < 0 then
 				delta = -1
 			end
+
 			self.slider:SetValue(min(max(status.scrollvalue + delta*(1000/(diff/45)),0), 1000))
 		end
 	end
 
-	
 	local function FixScroll(self)
 		local status = self.scrollStatus
 		local frame, child = self.scrollFrame, self.itemFrame
@@ -141,6 +126,7 @@ do
 			if value > 1000 then value = 1000 end
 			self.slider:SetValue(value)
 			self:SetScroll(value)
+
 			if value < 1000 then
 				child:ClearAllPoints()
 				child:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, offset)
@@ -150,102 +136,85 @@ do
 		end
 	end
 
-	
 	local function OnAcquire(self)
 		self.frame:SetParent(UIParent)
-		
 	end
 
-	
 	local function OnRelease(self)
 		self:Clear()
 		self.frame:ClearAllPoints()
 		self.frame:Hide()
 	end
 
-	
 	local function AddItem(self, item)
 		self.items[#self.items + 1] = item
-
 		local h = #self.items * 16
 		self.itemFrame:SetHeight(h)
-		self.frame:SetHeight(min(h + 34, self.maxHeight)) 
-
+		self.frame:SetHeight(min(h + 34, self.maxHeight))
 		item.frame:SetPoint("LEFT", self.itemFrame, "LEFT")
 		item.frame:SetPoint("RIGHT", self.itemFrame, "RIGHT")
-
 		item:SetPullout(self)
 		item:SetOnEnter(OnEnter)
 	end
 
-	
 	local function Open(self, point, relFrame, relPoint, x, y)
 		local items = self.items
 		local frame = self.frame
 		local itemFrame = self.itemFrame
-
 		frame:SetPoint(point, relFrame, relPoint, x, y)
-
-
 		local height = 8
+
 		for i, item in pairs(items) do
 			item:SetPoint("TOP", itemFrame, "TOP", 0, -2 + (i - 1) * -16)
 			item:Show()
-
 			height = height + 16
 		end
+
 		itemFrame:SetHeight(height)
 		fixstrata("TOOLTIP", frame, frame:GetChildren())
 		frame:Show()
 		self:Fire("OnOpen")
 	end
 
-	
 	local function Close(self)
 		self.frame:Hide()
 		self:Fire("OnClose")
 	end
 
-	
 	local function Clear(self)
 		local items = self.items
+
 		for i, item in pairs(items) do
 			AceGUI:Release(item)
 			items[i] = nil
 		end
 	end
 
-	
 	local function IterateItems(self)
 		return ipairs(self.items)
 	end
 
-	
 	local function SetHideOnLeave(self, val)
 		self.hideOnLeave = val
 	end
 
-	
 	local function SetMaxHeight(self, height)
 		self.maxHeight = height or defaultMaxHeight
+
 		if self.frame:GetHeight() > height then
 			self.frame:SetHeight(height)
 		elseif (self.itemFrame:GetHeight() + 34) < height then
-			self.frame:SetHeight(self.itemFrame:GetHeight() + 34) 
+			self.frame:SetHeight(self.itemFrame:GetHeight() + 34)
 		end
 	end
 
-	
 	local function GetRightBorderWidth(self)
 		return 6 + (self.slider:IsShown() and 12 or 0)
 	end
 
-	
 	local function GetLeftBorderWidth(self)
 		return 6
 	end
-
-	
 
 	local function Constructor()
 		local count = AceGUI:GetNextWidgetNum(widgetType)
@@ -255,51 +224,37 @@ do
 		self.type = widgetType
 		self.frame = frame
 		frame.obj = self
-
 		self.OnAcquire = OnAcquire
 		self.OnRelease = OnRelease
-
 		self.AddItem = AddItem
 		self.Open    = Open
 		self.Close   = Close
 		self.Clear   = Clear
 		self.IterateItems = IterateItems
 		self.SetHideOnLeave = SetHideOnLeave
-
 		self.SetScroll  = SetScroll
 		self.MoveScroll = MoveScroll
 		self.FixScroll  = FixScroll
-
 		self.SetMaxHeight = SetMaxHeight
 		self.GetRightBorderWidth = GetRightBorderWidth
 		self.GetLeftBorderWidth = GetLeftBorderWidth
-
 		self.items = {}
-
 		self.scrollStatus = {
 			scrollvalue = 0,
 		}
-
 		self.maxHeight = defaultMaxHeight
-
 		frame:SetBackdrop(backdrop)
 		frame:SetBackdropColor(0, 0, 0)
 		frame:SetFrameStrata("FULLSCREEN_DIALOG")
 		frame:SetClampedToScreen(true)
 		frame:SetWidth(defaultWidth)
 		frame:SetHeight(self.maxHeight)
-		
-
-		
 		local scrollFrame = CreateFrame("ScrollFrame", nil, frame)
 		local itemFrame = CreateFrame("Frame", nil, scrollFrame)
-
 		self.scrollFrame = scrollFrame
 		self.itemFrame = itemFrame
-
 		scrollFrame.obj = self
 		itemFrame.obj = self
-
 		local slider = CreateFrame("Slider", "AceGUI30PulloutScrollbar"..count, scrollFrame, "BackdropTemplate")
 		slider:SetOrientation("VERTICAL")
 		slider:SetHitRectInsets(0, 0, -10, 0)
@@ -309,7 +264,6 @@ do
 		slider:SetFrameStrata("FULLSCREEN_DIALOG")
 		self.slider = slider
 		slider.obj = self
-
 		scrollFrame:SetScrollChild(itemFrame)
 		scrollFrame:SetPoint("TOPLEFT", frame, "TOPLEFT", 6, -12)
 		scrollFrame:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -6, 12)
@@ -318,40 +272,31 @@ do
 		scrollFrame:SetScript("OnSizeChanged", OnSizeChanged)
 		scrollFrame:SetToplevel(true)
 		scrollFrame:SetFrameStrata("FULLSCREEN_DIALOG")
-
 		itemFrame:SetPoint("TOPLEFT", scrollFrame, "TOPLEFT", 0, 0)
 		itemFrame:SetPoint("TOPRIGHT", scrollFrame, "TOPRIGHT", -12, 0)
 		itemFrame:SetHeight(400)
 		itemFrame:SetToplevel(true)
 		itemFrame:SetFrameStrata("FULLSCREEN_DIALOG")
-
 		slider:SetPoint("TOPLEFT", scrollFrame, "TOPRIGHT", -16, 0)
 		slider:SetPoint("BOTTOMLEFT", scrollFrame, "BOTTOMRIGHT", -16, 0)
 		slider:SetScript("OnValueChanged", OnScrollValueChanged)
 		slider:SetMinMaxValues(0, 1000)
 		slider:SetValueStep(1)
 		slider:SetValue(0)
-
 		scrollFrame:Show()
 		itemFrame:Show()
 		slider:Hide()
-
 		self:FixScroll()
-
 		AceGUI:RegisterAsWidget(self)
+
 		return self
 	end
 
 	AceGUI:RegisterWidgetType(widgetType, Constructor, widgetVersion)
 end
-
 do
 	local widgetType = "Dropdown"
 	local widgetVersion = 36
-
-	
-
-	
 
 	local function Control_OnEnter(this)
 		this.obj.button:LockHighlight()
@@ -365,6 +310,7 @@ do
 
 	local function Dropdown_OnHide(this)
 		local self = this.obj
+
 		if self.open then
 			self.pullout:Close()
 		end
@@ -372,6 +318,7 @@ do
 
 	local function Dropdown_TogglePullout(this)
 		local self = this.obj
+
 		if self.open then
 			self.open = nil
 			self.pullout:Close()
@@ -406,6 +353,7 @@ do
 
 	local function ShowMultiText(self)
 		local text
+
 		for i, widget in self.pullout:IterateItems() do
 			if widget.type == "Dropdown-Item-Toggle" then
 				if widget:GetValue() then
@@ -417,6 +365,7 @@ do
 				end
 			end
 		end
+
 		self:SetText(text)
 	end
 
@@ -433,15 +382,13 @@ do
 			else
 				this:SetValue(true)
 			end
+
 			if self.open then
 				self.pullout:Close()
 			end
 		end
 	end
 
-	
-
-	
 	local function OnAcquire(self)
 		local pullout = AceGUI:Create("Dropdown-Pullout")
 		self.pullout = pullout
@@ -450,7 +397,6 @@ do
 		pullout:SetCallback("OnOpen", OnPulloutOpen)
 		self.pullout.frame:SetFrameLevel(self.frame:GetFrameLevel() + 1)
 		fixlevels(self.pullout.frame, self.pullout.frame:GetChildren())
-
 		self:SetHeight(44)
 		self:SetWidth(200)
 		self:SetLabel()
@@ -458,30 +404,28 @@ do
 		self.list = {}
 	end
 
-	
 	local function OnRelease(self)
+
 		if self.open then
 			self.pullout:Close()
 		end
+
 		AceGUI:Release(self.pullout)
 		self.pullout = nil
-
 		self:SetText("")
 		self:SetDisabled(false)
 		self:SetMultiselect(false)
-
 		self.value = nil
 		self.list = nil
 		self.open = nil
 		self.hasClose = nil
-
 		self.frame:ClearAllPoints()
 		self.frame:Hide()
 	end
 
-	
 	local function SetDisabled(self, disabled)
 		self.disabled = disabled
+
 		if disabled then
 			self.text:SetTextColor(0.5,0.5,0.5)
 			self.button:Disable()
@@ -495,20 +439,19 @@ do
 		end
 	end
 
-	
 	local function ClearFocus(self)
+
 		if self.open then
 			self.pullout:Close()
 		end
 	end
 
-	
 	local function SetText(self, text)
 		self.text:SetText(text or "")
 	end
 
-	
 	local function SetLabel(self, text)
+
 		if text and text ~= "" then
 			self.label:SetText(text)
 			self.label:Show()
@@ -524,20 +467,18 @@ do
 		end
 	end
 
-	
 	local function SetValue(self, value)
 		self:SetText(self.list[value] or "")
 		self.value = value
 	end
 
-	
 	local function GetValue(self)
 		return self.value
 	end
 
-	
 	local function SetItemValue(self, item, value)
 		if not self.multiselect then return end
+
 		for i, widget in self.pullout:IterateItems() do
 			if widget.userdata.value == item then
 				if widget.SetValue then
@@ -545,11 +486,12 @@ do
 				end
 			end
 		end
+
 		ShowMultiText(self)
 	end
 
-	
 	local function SetItemDisabled(self, item, disabled)
+
 		for i, widget in self.pullout:IterateItems() do
 			if widget.userdata.value == item then
 				widget:SetDisabled(disabled)
@@ -561,7 +503,6 @@ do
 		if not itemType then itemType = "Dropdown-Item-Toggle" end
 		local exists = AceGUI:GetWidgetVersion(itemType)
 		if not exists then error(("The given item type, %q, does not exist within AceGUI-3.0"):format(tostring(itemType)), 2) end
-
 		local item = AceGUI:Create(itemType)
 		item:SetText(text)
 		item.userdata.obj = self
@@ -571,6 +512,7 @@ do
 	end
 
 	local function AddCloseButton(self)
+
 		if not self.hasClose then
 			local close = AceGUI:Create("Dropdown-Item-Execute")
 			close:SetText(CLOSE)
@@ -579,16 +521,18 @@ do
 		end
 	end
 
-	
 	local sortlist = {}
+
 	local function sortTbl(x,y)
 		local num1, num2 = tonumber(x), tonumber(y)
-		if num1 and num2 then 
+
+		if num1 and num2 then
 			return num1 < num2
-		else 
+		else
 			return tostring(x) < tostring(y)
 		end
 	end
+
 	local function SetList(self, list, order, itemType)
 		self.list = list or {}
 		self.pullout:Clear()
@@ -599,6 +543,7 @@ do
 			for v in pairs(list) do
 				sortlist[#sortlist + 1] = v
 			end
+
 			tsort(sortlist, sortTbl)
 
 			for i, key in ipairs(sortlist) do
@@ -610,28 +555,27 @@ do
 				AddListItem(self, key, list[key], itemType)
 			end
 		end
+
 		if self.multiselect then
 			ShowMultiText(self)
 			AddCloseButton(self)
 		end
 	end
 
-	
 	local function AddItem(self, value, text, itemType)
 		self.list[value] = text
 		AddListItem(self, value, text, itemType)
 	end
 
-	
 	local function SetMultiselect(self, multi)
 		self.multiselect = multi
+
 		if multi then
 			ShowMultiText(self)
 			AddCloseButton(self)
 		end
 	end
 
-	
 	local function GetMultiselect(self)
 		return self.multiselect
 	end
@@ -640,13 +584,10 @@ do
 		self.pulloutWidth = width
 	end
 
-	
-
 	local function Constructor()
 		local count = AceGUI:GetNextWidgetNum(widgetType)
 		local frame = CreateFrame("Frame", nil, UIParent)
 		local dropdown = CreateFrame("Frame", "AceGUI30DropDown"..count, frame, "UIDropDownMenuTemplate")
-
 		local self = {}
 		self.type = widgetType
 		self.frame = frame
@@ -654,12 +595,9 @@ do
 		self.count = count
 		frame.obj = self
 		dropdown.obj = self
-
 		self.OnRelease   = OnRelease
 		self.OnAcquire   = OnAcquire
-
 		self.ClearFocus  = ClearFocus
-
 		self.SetText     = SetText
 		self.SetValue    = SetValue
 		self.GetValue    = GetValue
@@ -672,34 +610,26 @@ do
 		self.SetItemValue = SetItemValue
 		self.SetItemDisabled = SetItemDisabled
 		self.SetPulloutWidth = SetPulloutWidth
-
 		self.alignoffset = 26
-
 		frame:SetScript("OnHide",Dropdown_OnHide)
-
 		dropdown:ClearAllPoints()
 		dropdown:SetPoint("TOPLEFT",frame,"TOPLEFT",-15,0)
 		dropdown:SetPoint("BOTTOMRIGHT",frame,"BOTTOMRIGHT",17,0)
 		dropdown:SetScript("OnHide", nil)
-
 		local left = _G[dropdown:GetName() .. "Left"]
 		local middle = _G[dropdown:GetName() .. "Middle"]
 		local right = _G[dropdown:GetName() .. "Right"]
-
 		middle:ClearAllPoints()
 		right:ClearAllPoints()
-
 		middle:SetPoint("LEFT", left, "RIGHT", 0, 0)
 		middle:SetPoint("RIGHT", right, "LEFT", 0, 0)
 		right:SetPoint("TOPRIGHT", dropdown, "TOPRIGHT", 0, 17)
-
 		local button = _G[dropdown:GetName() .. "Button"]
 		self.button = button
 		button.obj = self
 		button:SetScript("OnEnter",Control_OnEnter)
 		button:SetScript("OnLeave",Control_OnLeave)
 		button:SetScript("OnClick",Dropdown_TogglePullout)
-
 		local button_cover = CreateFrame("BUTTON",nil,self.frame)
 		self.button_cover = button_cover
 		button_cover.obj = self
@@ -708,14 +638,12 @@ do
 		button_cover:SetScript("OnEnter",Control_OnEnter)
 		button_cover:SetScript("OnLeave",Control_OnLeave)
 		button_cover:SetScript("OnClick",Dropdown_TogglePullout)
-
 		local text = _G[dropdown:GetName() .. "Text"]
 		self.text = text
 		text.obj = self
 		text:ClearAllPoints()
 		text:SetPoint("RIGHT", right, "RIGHT" ,-43, 2)
 		text:SetPoint("LEFT", left, "LEFT", 25, 2)
-
 		local label = frame:CreateFontString(nil,"OVERLAY","GameFontNormalSmall")
 		label:SetPoint("TOPLEFT",frame,"TOPLEFT",0,0)
 		label:SetPoint("TOPRIGHT",frame,"TOPRIGHT",0,0)
@@ -723,8 +651,8 @@ do
 		label:SetHeight(18)
 		label:Hide()
 		self.label = label
-
 		AceGUI:RegisterAsWidget(self)
+
 		return self
 	end
 

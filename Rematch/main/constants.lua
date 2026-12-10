@@ -1,12 +1,9 @@
 local _,rematch = ...
 local L = rematch.localization
-
 Rematch = rematch
-
 BINDING_HEADER_REMATCH = L["Rematch"]
 BINDING_NAME_REMATCH_WINDOW = L["Toggle Rematch"]
 BINDING_NAME_REMATCH_NOTES = L["Rematch Team Notes"]
-
 REMATCH_BORDER_BACKGROUND_COLOR = CreateColor(0.5,0.5,0.5)
 REMATCH_BORDER_RED_COLOR = CreateColor(1.0,0,0)
 REMATCH_SOLID_DARK_BACKDROP_COLOR = CreateColor(0.05,0.05,0.05)
@@ -20,7 +17,6 @@ REMATCH_SOLID_BACKDROP_STYLE = {
 	edgeSize = 16,
 	insets = { left = 3, right = 3, top = 3, bottom = 3 },
 }
-
 rematch.constants = {
     HEX_WHITE = "\124cffffffff",
     HEX_GOLD = "\124cffffd200",

@@ -1,21 +1,15 @@
-
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local Map = ns.Map
 local L = ns.locale
-
 local Rare = ns.node.Rare
 local Safari = ns.node.Safari
 local Squirrel = ns.node.Squirrel
-
 local Achievement = ns.reward.Achievement
 local Transmog = ns.reward.Transmog
-
 local Path = ns.poi.Path
 local POI = ns.poi.POI
-
 local map = Map({id = 118, settings = true})
-
 local Jorfus = Class('jorfus', Rare, {
     id = 32501,
     fgroup = 'jorfus',
@@ -24,7 +18,6 @@ local Jorfus = Class('jorfus', Rare, {
         Transmog({item = 44695, slot = L['plate']})
     }
 })
-
 map.nodes[32006980] = Jorfus({pois = {Path({35407000, 32006980, 31606240})}})
 map.nodes[49608520] = Jorfus({
     pois = {Path({47407820, 49207900, 47208060, 49608520, 48608680, 46408480})}
@@ -38,7 +31,6 @@ map.nodes[71773707] = Jorfus({
         })
     }
 })
-
 local Hildana = Class('hildana', Rare, {
     id = 32495,
     fgroup = 'hildana',
@@ -47,7 +39,6 @@ local Hildana = Class('hildana', Rare, {
         Transmog({item = 44697, slot = L['mail']})
     }
 })
-
 map.nodes[59105330] = Hildana({
     pois = {
         Path({
@@ -63,7 +54,6 @@ map.nodes[28524547] = Hildana({
         })
     }
 })
-
 map.nodes[61004180] = Rare({
     id = 32487,
     rewards = {
@@ -81,12 +71,10 @@ map.nodes[61004180] = Rare({
         })
     }
 })
-
 map.nodes[66602505] = Squirrel({
     id = 32498,
     rewards = {Achievement({id = 2557, criteria = 5})}
 })
-
 map.nodes[59206040] = Safari.Cockroach({
     pois = {
         POI({
@@ -108,7 +96,6 @@ map.nodes[59206040] = Safari.Cockroach({
         })
     }
 })
-
 map.nodes[72804340] = Safari.ScourgedWhelpling({
     pois = {
         POI({

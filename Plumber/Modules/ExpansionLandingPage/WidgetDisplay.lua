@@ -1,54 +1,58 @@
 local _, addon = ...
 local API = addon.API;
 local LandingPageUtil = addon.LandingPageUtil;
-
 local VisualInfoGetter = {};
+
 if C_UIWidgetManager and Enum.UIWidgetVisualizationType then
 	local tbl = {
 		TextWithState = C_UIWidgetManager.GetTextWithStateWidgetVisualizationInfo,
 		StatusBar = C_UIWidgetManager.GetStatusBarWidgetVisualizationInfo,
 	};
+
 	for key, func in pairs(tbl) do
 		local widgetType = Enum.UIWidgetVisualizationType[key];
+
 		if widgetType then
 			VisualInfoGetter[widgetType] = func;
 		end
 	end
+
 	tbl = nil;
 end
 
 local WidgetDisplayMixin = {};
 do
-
 	function WidgetDisplayMixin:SetWidgetSetID(widgetSetID)
 		self.widgetSetID = widgetSetID;
-
 		local widgets = C_UIWidgetManager.GetAllWidgetsBySetID(widgetSetID);
 		local primaryWidgetID;
 
 		for _, widget in ipairs(widgets) do
-
 			if VisualInfoGetter[widget.widgetType] then
 				primaryWidgetID = widget.widgetID;
 				self.widgetID = primaryWidgetID;
 				self.visualInfoGetter = VisualInfoGetter[widget.widgetType];
 				self:SetInteractable(true);
+
 				return
 			end
 		end
 	end
 
 	function WidgetDisplayMixin:Update()
+
 		if self.widgetSetID and (not self.visualInfoGetter) then
 			self:SetWidgetSetID(self.widgetSetID);
+
 			return
 		end
 
 		if not self.visualInfoGetter then return end;
-
 		local info = self.visualInfoGetter(self.widgetID);
+
 		if info then
 			local text;
+
 			if info.barMax and info.barMax > 0 and info.barValue then
 				text = info.barValue.."/"..info.barMax;
 			end
@@ -63,9 +67,11 @@ do
 
 			self.Text:SetText(text);
 			local textWidth = self.Text:GetWrappedWidth();
+
 			if textWidth < 48 then
 				textWidth = 48;
 			end
+
 			self:SetWidth(textWidth);
 		end
 	end
@@ -73,6 +79,7 @@ do
 	function WidgetDisplayMixin:ShowTooltip()
 		if not self.visualInfoGetter then return end;
 		local info = self.visualInfoGetter(self.widgetID);
+
 		if info and info.tooltip and info.tooltip ~="" then
 			GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
 			GameTooltip:SetText(info.tooltip, 1, 0.82, 0, 1, true);
@@ -81,11 +88,9 @@ do
 	end
 
 	function WidgetDisplayMixin:OnShow()
-
 	end
 
 	function WidgetDisplayMixin:OnHide()
-
 	end
 
 	function WidgetDisplayMixin:OnEnter()
@@ -99,6 +104,7 @@ do
 	end
 
 	function WidgetDisplayMixin:UpdateVisual()
+
 		if self.interactable then
 			if self:IsMouseMotionFocus() then
 				self.Text:SetTextColor(1, 1, 1);
@@ -112,6 +118,7 @@ do
 
 	function WidgetDisplayMixin:SetInteractable(state)
 		self.interactable = state;
+
 		if state then
 			self:SetScript("OnEnter", self.OnEnter);
 			self:SetScript("OnLeave", self.OnLeave);
@@ -119,6 +126,7 @@ do
 			self:SetScript("OnEnter", nil);
 			self:SetScript("OnLeave", nil);
 		end
+
 		self:UpdateVisual();
 	end
 end
@@ -127,12 +135,10 @@ function LandingPageUtil.CreateWidgetDisplay(parent, widgetSetID)
 	local f = CreateFrame("Frame", nil, parent);
 	f:SetSize(48, 24);
 	API.Mixin(f, WidgetDisplayMixin);
-
 	f.Text = f:CreateFontString(nil, "OVERLAY", "GameFontNormal");
 	f.Text:SetJustifyH("LEFT");
 	f.Text:SetTextColor(0.5, 0.5, 0.5);
 	f.Text:SetPoint("LEFT", f, "LEFT", 0, 0);
-
 	f:SetScript("OnShow", f.OnShow);
 	f:SetScript("OnHide", f.OnHide);
 

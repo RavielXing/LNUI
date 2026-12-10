@@ -1,8 +1,8 @@
 local ADDONNAME, ADDONSELF = ...
-
 local f = CreateFrame("Frame")
 local m = {}
 f:SetScript("OnEvent", function(self, event, ...)
+
     if event == "ADDON_LOADED" then
         local name = select(1, ...)
 
@@ -12,6 +12,7 @@ f:SetScript("OnEvent", function(self, event, ...)
     end
 
     local cbs = m[event]
+
     if cbs then
         for _, cb in pairs(cbs) do
             cb(...)
@@ -20,6 +21,7 @@ f:SetScript("OnEvent", function(self, event, ...)
 end)
 
 ADDONSELF.regevent = function(event, cb)
+
     if not m[event] then
         m[event] = {}
     end

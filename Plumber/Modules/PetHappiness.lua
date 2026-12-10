@@ -1,13 +1,10 @@
 local _, addon = ...
 if not addon.IS_FOREVER then return; end
 if not addon.API.IsPlayerClass("HUNTER") then return; end
-
 local L = addon.L;
-
 local SpellFlyout = addon.InsecureSpellFlyout;
 local GetBagItemIDsByPredicate = addon.API.GetBagItemIDsByPredicate;
 local CanPetEatItem = C_PetInfo.CanPetEatItem;
-
 local Def = {
 	FeedPetSpellID = 6991,
 	SpellFlyoutTag = "PetFood",
@@ -16,13 +13,13 @@ local Def = {
 	BuffIconOffsetX = 25,
 	BuffWatchWindow = 25,
 };
-
 local HappinessButton = CreateFrame("Button");
 HappinessButton:Hide();
 
 function HappinessButton:Attach()
 	self:ClearAllPoints();
 	local parent = PetFrameHappiness;
+
 	if parent then
 		self.enabled = true;
 		self:SetParent(parent);
@@ -36,7 +33,6 @@ function HappinessButton:Attach()
 		self:RegisterForClicks("LeftButtonUp", "RightButtonUp");
 		self:Show();
 		self:InitAuraContainer();
-
 	else
 		self:Detach();
 	end
@@ -52,12 +48,14 @@ function HappinessButton:Detach()
 	self:SetScript("OnEvent", nil);
 	self:SetEnableAuraContainer(false);
 	self:UnregisterEvent("UNIT_HAPPINESS");
+
 	if self.FoodIcon then
 		self.FoodIcon:Hide();
 	end
 end
 
 function HappinessButton:SetEnableAuraContainer(enabled)
+
 	if self.auraTimer then
 		self.auraTimer:Cancel();
 		self.auraTimer = nil;
@@ -65,6 +63,7 @@ function HappinessButton:SetEnableAuraContainer(enabled)
 
 	if self.AuraContainer then
 		self.AuraContainer:SetEnabled(enabled)
+
 		if enabled then
 			self.auraTimer = C_Timer.NewTimer(Def.BuffWatchWindow, function()
 				self:SetEnableAuraContainer(false);
@@ -81,11 +80,13 @@ function HappinessButton:OnFeedingAnimationFinished()
 		self.FoodIcon.alpha = self.FoodIcon:GetAlpha();
 		self.FoodIcon:SetScript("OnUpdate", function(obj, elapsed)
 			obj.alpha = obj.alpha - 0.5 * elapsed;
+
 			if obj.alpha <= 0 then
 				obj.alpha = 0;
 				obj:Hide();
 				obj:SetScript("OnUpdate", nil);
 			end
+
 			obj:SetAlpha(obj.alpha);
 		end);
 	end);
@@ -102,6 +103,7 @@ function HappinessButton:OnLeave()
 end
 
 function HappinessButton:OnEvent(event, ...)
+
 	if event == "UNIT_HAPPINESS" then
 		if self:IsMouseMotionFocus() and not SpellFlyout:IsOwner(self) then
 			self:ShowTooltip();
@@ -115,8 +117,10 @@ end
 
 function HappinessButton:ShowTooltip(tooltipFrame)
 	local happiness, damagePercentage, loyaltyRate = C_PetInfo.GetPetHappiness();
+
 	if happiness and _G["PET_HAPPINESS"..happiness] then
 		local tooltip;
+
 		if tooltipFrame then
 			tooltip = tooltipFrame;
 		else
@@ -128,14 +132,15 @@ function HappinessButton:ShowTooltip(tooltipFrame)
 		tooltip:SetText(_G["PET_HAPPINESS"..happiness], 1, 1, 1);
 		tooltip:AddLine(PET_DAMAGE_PERCENTAGE:format(damagePercentage), 1, 0.82, 0, true);
 		tooltip:AddLine(loyaltyRate < 0 and LOSING_LOYALTY or GAINING_LOYALTY, 1, 0.82, 0, true);
-
 		local diet = C_PetInfo.GetPetFoodTypes();
 		local dietText;
+
 		if diet and #diet > 0 then
 			dietText = PET_DIET_TEMPLATE:format(table.concat(diet, PET_FOOD_DELIMIT or ", "));
 		else
 			dietText = PET_DIET_TEMPLATE:format(NONE);
 		end
+
 		tooltip:AddLine(dietText, 1, 1, 1, true);
 		tooltip:AddLine(" ");
 
@@ -143,11 +148,11 @@ function HappinessButton:ShowTooltip(tooltipFrame)
 			local spellName = self:GetFeedPetSpellName();
 			tooltip:AddLine(L["Not Learned Spell Format"]:format(spellName), 1, 0.82, 0, true);
 		elseif not C_Spell.IsSpellUsable(Def.FeedPetSpellID) then
-
 			local spellName = self:GetFeedPetSpellName();
 			tooltip:AddLine(L["Not Usable Spell Format"]:format(spellName), 1, 0.125, 0.125, true);
 		else
 			local itemIDs = GetBagItemIDsByPredicate(CanPetEatItem, 1);
+
 			if itemIDs then
 				tooltip:AddLine(L["Instruction Click To Toggle Food Menu"], 0.098, 1, 0.098, true);
 			else
@@ -166,22 +171,17 @@ end
 function HappinessButton:SetupFeedingAnimation(flyoutButton)
 	local iconFile = flyoutButton.icon;
 	if not iconFile then return; end
-
 	local fromX, fromY = flyoutButton:GetCenter();
 	local toX, toY = self:GetCenter();
-
 	if not canaccessallvalues(fromX, fromY, toX, toY) then return; end
-
 	local buttonScale = flyoutButton:GetEffectiveScale();
 	local selfScale = self:GetEffectiveScale();
 	fromX = fromX * buttonScale / selfScale;
 	fromY = fromY * buttonScale / selfScale;
-
 	local offsetX = Def.BuffIconOffsetX;
 	fromX = fromX - offsetX;
 	local x0, y0 = fromX - toX, fromY - toY;
 	local iconWidth, iconHeight = flyoutButton.Icon:GetSize();
-
 	local object = self.FoodIcon;
 
 	if not object then
@@ -190,7 +190,6 @@ function HappinessButton:SetupFeedingAnimation(flyoutButton)
 		object:SetFrameLevel(self:GetFrameLevel() + 5);
 		object.Texture = object:CreateTexture(nil, "OVERLAY");
 		object.Texture:SetAllPoints(object);
-
 		object.AnimBobbing = object.Texture:CreateAnimationGroup();
 		local t1 = object.AnimBobbing:CreateAnimation("Translation");
 		t1:SetOrder(1);
@@ -214,7 +213,6 @@ function HappinessButton:SetupFeedingAnimation(flyoutButton)
 	end
 
 	object:SetRelativePosition(x0, y0);
-
 	local distance = x0^2 + y0^2;
 	object.duration = addon.API.Clamp(math.sqrt(distance)/120, 0.4, 0.6);
 	object.fromX = x0;
@@ -224,14 +222,11 @@ function HappinessButton:SetupFeedingAnimation(flyoutButton)
 	object.fromSize = iconWidth;
 	object.toSize = Def.BuffIconSize;
 	object.total = 0;
-
 	local linear = addon.EasingFunctions.linear;
 	local easeIn = addon.EasingFunctions.inQuad;
 	local easeOut = addon.EasingFunctions.outQuad;
-
 	object:SetScript("OnUpdate", function(obj, elapsed)
 		obj.total = obj.total + elapsed;
-
 		local px = easeOut(obj.total, obj.fromX, obj.toX, obj.duration);
 		local py = easeIn(obj.total, obj.fromY, obj.toY, obj.duration);
 		local size = linear(obj.total, obj.fromSize, obj.toSize, obj.duration);
@@ -257,15 +252,18 @@ function HappinessButton:OnClick()
 end
 
 function HappinessButton:ToggleFlyout(owner)
+
 	if SpellFlyout:IsOwner() then
 		SpellFlyout:Hide();
 	else
 		local itemIDs = GetBagItemIDsByPredicate(CanPetEatItem, Def.MaxItems);
+
 		if itemIDs then
 			local spellName = self:GetFeedPetSpellName();
 			local actions = {};
 			local extraTooltip = "|cff19ff19"..L["Instruction Click To Feed Food"].."|r";
 			local n = 0;
+
 			for i, itemID in ipairs(itemIDs) do
 				for j = 1, 1 do
 					n = n + 1;
@@ -274,7 +272,6 @@ function HappinessButton:ToggleFlyout(owner)
 						id = itemID,
 						icon = C_Item.GetItemIconByID(itemID),
 						macroText = string.format("/cast %s\n/use \"item:%d\"", spellName, itemID);
-
 						usable = true,
 						extraTooltip = extraTooltip,
 					};
@@ -284,7 +281,6 @@ function HappinessButton:ToggleFlyout(owner)
 			SpellFlyout:SetActions(Def.SpellFlyoutTag, actions);
 			SpellFlyout:SetFlyoutButtonPostClickCallback(FlyoutButton_PostClick);
 			SpellFlyout:ToggleFlyout(owner, "TOP");
-
 			GameTooltip:Hide();
 		else
 			SpellFlyout:Hide();
@@ -300,13 +296,11 @@ end
 
 function HappinessButton:InitAuraContainer()
 	if self.AuraContainer then return; end
-
 	local AuraContainer = CreateFrame("AuraContainer", nil, self, "CustomAuraContainerTemplate");
 	self.AuraContainer = AuraContainer;
 	AuraContainer:SetSize(1, 1);
 	AuraContainer:SetPoint("LEFT", self, "RIGHT", 0, 0);
 	AuraContainer:SetUnit("pet");
-
 	local slotKey = "FeedingBuff";
 	local options = {
 		candidateFilters = {
@@ -314,24 +308,19 @@ function HappinessButton:InitAuraContainer()
 				[1539] = true,
 			},
 		},
-
 		initializeFrame = function(button)
 			button:SetSize(Def.BuffIconSize, Def.BuffIconSize);
 			button:SetPoint("CENTER", self, "CENTER", Def.BuffIconOffsetX, 0);
-
 			button.Icon = button:CreateTexture(nil, "OVERLAY")
 			button.Icon:SetAllPoints(button)
 			button:SetIcon(button.Icon);
-
 			local Cooldown = CreateFrame("Cooldown", nil, button, "CooldownFrameTemplate");
 			Cooldown:SetHideCountdownNumbers(true);
 			Cooldown:SetReverse(true);
 			button:SetDurationCooldown(Cooldown);
-
 			self.AuraButton = button;
 		end,
 	};
-
 	AuraContainer:AddAuraSlot(slotKey, "HELPFUL|PLAYER", options);
 	AuraContainer:SetEnabled(false);
 end
@@ -342,10 +331,8 @@ function HappinessButton:ModifyMenu()
 
 	local function OnMenuOpen(owner, rootDescription, contextData)
 		if (not self.enabled) or C_Secrets.ShouldUnitStatsBeSecret() then return; end
-
 		local happiness, damagePercentage, loyaltyRate = C_PetInfo.GetPetHappiness();
 		if not (happiness and _G["PET_HAPPINESS"..happiness]) then return; end
-
 		rootDescription:CreateDivider();
 		rootDescription:CreateTitle(_G["PET_HAPPINESS"..happiness]);
 
@@ -354,7 +341,6 @@ function HappinessButton:ModifyMenu()
 		end
 
 		local button = rootDescription:CreateButton(HappinessButton:GetFeedPetSpellName(), OnClick);
-
 		button:SetTooltip(function(tooltip, elementDescription)
 			HappinessButton:ShowTooltip(tooltip);
 		end);
@@ -362,9 +348,9 @@ function HappinessButton:ModifyMenu()
 
 	Menu.ModifyMenu("MENU_UNIT_PET", OnMenuOpen);
 end
-
 do
 	local function EnableModule(state)
+
 		if state then
 			HappinessButton:Attach();
 		else
@@ -373,14 +359,17 @@ do
 	end
 
 	local function GetExtraDescription()
+
 		if not (PetFrameHappiness and PetFrameHappiness:IsVisible()) then
 			local happiness = C_PetInfo.GetPetHappiness();
 			local warningText;
+
 			if not happiness then
 				warningText = SPELL_FAILED_NO_PET;
 			else
 				warningText = L["Blizzard PetFrameHappiness Not Found Error"];
 			end
+
 			return "|cffd4641c"..warningText.."|r";
 		end
 	end
@@ -394,6 +383,5 @@ do
 		moduleAddedTime = 1794200000,
 		categoryKeys = {"Inventory"},
 	};
-
 	addon.ControlCenter:AddModule(moduleData);
 end

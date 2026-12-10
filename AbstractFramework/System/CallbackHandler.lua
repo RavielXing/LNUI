@@ -1,7 +1,5 @@
 local AF = select(2, ...)
-
 local pcall, tinsert, next, unpack, type = pcall, tinsert, next, unpack, type
-
 local callbacks = {
     high = {},
     medium = {},
@@ -16,6 +14,7 @@ function AF.RegisterCallback(event, callback, priority, tag)
 end
 
 local function GetCallback(_callbacks, result, event, tag)
+
     if _callbacks[event] then
         for fn, v in next, _callbacks[event] do
             if not tag or v == tag then
@@ -30,10 +29,12 @@ function AF.GetCallbacks(event, tag)
     GetCallback(callbacks.high, result, event, tag)
     GetCallback(callbacks.medium, result, event, tag)
     GetCallback(callbacks.low, result, event, tag)
+
     return result
 end
 
 function AF.UnregisterCallback(event, callback)
+
     for _, t in next, callbacks do
         if t[event] then
             if type(callback) == "function" then
@@ -51,16 +52,19 @@ function AF.UnregisterCallback(event, callback)
 end
 
 function AF.UnregisterAllCallbacks(event)
+
     for _, t in next, callbacks do
         t[event] = nil
     end
 end
 
 function AF.RegisterCallbackOnce(event, callback, priority)
+
     local function wrapper(...)
         AF.UnregisterCallback(event, wrapper)
         callback(event, ...)
     end
+
     AF.RegisterCallback(event, wrapper, priority)
 end
 
@@ -91,12 +95,16 @@ AF.DEBUG_EVENTS = {
 }
 
 function AF.Fire(event, ...)
+
     if AFConfig then
         local addon = AF.GetAddon()
+
         if (addon and AFConfig.debug[addon]) or (not addon and AFConfig.debug.AF_EVENTS) then
             local color = AF.DEBUG_EVENTS[event]
+
             if color then
                 local e = AF.WrapTextInColor(event, type(color) == "string" and color or "white")
+
                 if select("#", ...) > 0 then
                     print(AF.WrapTextInColor("[EVENT]", "hotpink"), e, AF.GetColorStr("gray") .. ":", ...)
                 else
@@ -111,6 +119,7 @@ function AF.Fire(event, ...)
     if callbacks.high[event] then
         for fn in next, callbacks.high[event] do
             success, result = pcall(fn, event, ...)
+
             if not success then
                 -- AF.Print("Error in callback for event " .. AF.WrapTextInColor(event, "red") .. ": " .. tostring(result))--lnui
                 AF.PlaySound("error")
@@ -121,6 +130,7 @@ function AF.Fire(event, ...)
     if callbacks.medium[event] then
         for fn in next, callbacks.medium[event] do
             success, result = pcall(fn, event, ...)
+
             if not success then
                 -- AF.Print("Error in callback for event " .. AF.WrapTextInColor(event, "red") .. ": " .. tostring(result))--lnui
                 AF.PlaySound("error")
@@ -131,6 +141,7 @@ function AF.Fire(event, ...)
     if callbacks.low[event] then
         for fn in next, callbacks.low[event] do
             success, result = pcall(fn, event, ...)
+
             if not success then
                 -- AF.Print("Error in callback for event " .. AF.WrapTextInColor(event, "red") .. ": " .. tostring(result))--lnui
                 AF.PlaySound("error")
@@ -143,6 +154,7 @@ function AF.GetFireFunc(event, ...)
     local a1, a2, a3 = ...
     local numArgs = select("#", ...)
     local args
+
     if numArgs > 3 then
         args = {...}
     end
@@ -171,10 +183,10 @@ function AF.GetFireFunc(event, ...)
 end
 
 local addonCallbacks = {}
-
 local frame = CreateFrame("Frame")
 frame:RegisterEvent("ADDON_LOADED")
 frame:SetScript("OnEvent", function(self, event, addon, containsBindings)
+
     if addonCallbacks[addon] then
         for fn in next, addonCallbacks[addon] do
             fn(addon, containsBindings)
@@ -188,6 +200,7 @@ function AF.RegisterAddonLoaded(addon, func)
 end
 
 function AF.UnregisterAddonLoaded(addon, func)
+
     if addonCallbacks[addon] then
         addonCallbacks[addon][func] = nil
     end

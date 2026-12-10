@@ -1,4 +1,3 @@
----@class addonTableCoolinator
 local addonTable = select(2, ...)
 addonTable.Core = {}
 addonTable.Utilities = {}
@@ -16,7 +15,6 @@ addonTable.Skins = {}
 addonTable.Data = {
   Spells = {}
 }
-
 Coolinator = {
   API = {}
 }

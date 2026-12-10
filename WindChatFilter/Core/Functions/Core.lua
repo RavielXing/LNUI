@@ -1,5 +1,4 @@
 local W, F, L = unpack(select(2, ...))
-
 local _G = _G
 local abs = abs
 local format = format
@@ -14,16 +13,19 @@ local tostring = tostring
 local tremove = tremove
 local type = type
 local unpack = unpack
-
 local GetClassColor = GetClassColor
 
 function F.SetFontColorWithDB(text, db)
+
 	if not text or not text.GetFont then
 		F.Developer.LogDebug("Functions.SetFontColorWithDB: text not found")
+
 		return
 	end
+
 	if not db or type(db) ~= "table" then
 		F.Developer.LogDebug("Functions.SetFontColorWithDB: db not found")
+
 		return
 	end
 
@@ -31,10 +33,13 @@ function F.SetFontColorWithDB(text, db)
 end
 
 function F.SetFrameFontOutline(frame, font, size)
+
 	if not frame or not frame.GetRegions then
 		F.Developer.LogDebug("Functions.SetFrameFontOutline: frame not found")
+
 		return
 	end
+
 	for _, region in pairs({ frame:GetRegions() }) do
 		if region:IsObjectType("FontString") then
 			F.SetFontOutline(region, font, size)
@@ -43,6 +48,7 @@ function F.SetFrameFontOutline(frame, font, size)
 end
 
 function F.Print(text)
+
 	if not text then
 		return
 	end
@@ -54,7 +60,6 @@ end
 function F.Round(number, decimals)
 	return format(format("%%.%df", decimals), number)
 end
-
 do
 	local color = {
 		start = {
@@ -73,7 +78,6 @@ do
 		local r = (color.complete.r - color.start.r) * progress + color.start.r
 		local g = (color.complete.g - color.start.g) * progress + color.start.g
 		local b = (color.complete.r - color.start.b) * progress + color.start.b
-
 		local addition = 0.35
 		r = min(r + abs(0.5 - progress) * addition, r)
 		g = min(g + abs(0.5 - progress) * addition, g)
@@ -84,12 +88,16 @@ do
 end
 
 function F.SetVertexColorWithDB(tex, db)
+
 	if not tex or not tex.GetVertexColor then
 		F.Developer.LogDebug("Functions.SetVertexColorWithDB: No texture to handling")
+
 		return
 	end
+
 	if not db or type(db) ~= "table" then
 		F.Developer.LogDebug("Functions.SetVertexColorWithDB: No texture color database")
+
 		return
 	end
 
@@ -97,6 +105,7 @@ function F.SetVertexColorWithDB(tex, db)
 end
 
 function F.In(val, tbl)
+
 	if not val or not tbl or type(tbl) ~= "table" then
 		return false
 	end
@@ -115,9 +124,11 @@ function F.IsNaN(val)
 end
 
 function F.Or(val, default)
+
 	if not val or F.IsNaN(val) then
 		return default
 	end
+
 	return val
 end
 
@@ -125,12 +136,15 @@ local function RGBToHex(r, g, b)
 	r = r <= 1 and r >= 0 and r or 0
 	g = g <= 1 and g >= 0 and g or 0
 	b = b <= 1 and b >= 0 and b or 0
+
 	return format("%02x%02x%02x", r * 255, g * 255, b * 255)
 end
 
 function F.CreateColorString(text, r, g, b)
+
 	if not text or not type(text) == "string" then
 		print("Cannot find the text.")
+
 		return
 	end
 
@@ -146,15 +160,20 @@ function F.CreateColorString(text, r, g, b)
 end
 
 function F.CreateClassColorString(text, englishClass)
+
 	if not text or not type(text) == "string" then
 		print("Cannot find the text.")
+
 		return
 	end
+
 	if not englishClass or type(englishClass) ~= "string" then
 		print("Cannot find the class text.")
+
 		return
 	end
 
 	local r, g, b = GetClassColor(englishClass)
+
 	return F.CreateColorString(text, r, g, b)
 end

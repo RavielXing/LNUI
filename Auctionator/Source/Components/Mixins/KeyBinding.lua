@@ -8,6 +8,7 @@ end
 
 function AuctionatorKeyBindingConfigMixin:SetShortcut(shortcut)
   self.shortcut = shortcut
+
   if self.shortcut == "" then
     self.Button:SetText(GRAY_FONT_COLOR:WrapTextInColorCode(NOT_BOUND))
   else
@@ -30,8 +31,10 @@ function AuctionatorKeyBindingConfigMixin:StartListening()
   self.Button:SetScript("OnMouseWheel", function(button, ...)
     self:OnMouseWheel(...)
   end)
+
   self.Button.selectedHighlight:Show()
 end
+
 function AuctionatorKeyBindingConfigMixin:StopListening()
   self.isListening = false
   self:SetScript("OnMouseWheel", nil)
@@ -41,6 +44,7 @@ function AuctionatorKeyBindingConfigMixin:StopListening()
 end
 
 function AuctionatorKeyBindingConfigMixin:OnClick(button)
+
   if button == "LeftButton" or button == "RightButton" then
     if self.isListening then
       self:StopListening()
@@ -56,12 +60,14 @@ function AuctionatorKeyBindingConfigMixin:OnEnter()
   AuctionatorConfigTooltipMixin.OnEnter(self)
   self.Button:LockHighlight()
 end
+
 function AuctionatorKeyBindingConfigMixin:OnLeave()
   AuctionatorConfigTooltipMixin.OnLeave(self)
   self.Button:UnlockHighlight()
 end
 
 function AuctionatorKeyBindingConfigMixin:OnMouseWheel(delta)
+
   if delta > 0 then
     self:OnKeyDown("MOUSEWHEELUP")
   else
@@ -70,23 +76,28 @@ function AuctionatorKeyBindingConfigMixin:OnMouseWheel(delta)
 end
 
 function AuctionatorKeyBindingConfigMixin:OnKeyDown(keyOrButton)
+
   if GetBindingFromClick(keyOrButton) == "SCREENSHOT" then
     self:SetPropagateKeyboardInput(true)
+
     return
   elseif keyOrButton == "ESCAPE" then
     self:SetShortcut("")
     self:StopListening()
+
     return
   end
 
   local keyPressed = GetConvertedKeyOrButton(keyOrButton)
   self:SetPropagateKeyboardInput(false)
+
   if not IsKeyPressIgnoredForBinding(keyPressed) then
     if CreateKeyChordStringUsingMetaKeyState then
       keyPressed = CreateKeyChordStringUsingMetaKeyState(keyPressed)
-    else --if Auctionator.Constants.IsClassic
+    else
       keyPressed = CreateKeyChordString(keyPressed)
     end
+
     self:SetShortcut(keyPressed)
     self:StopListening()
   end

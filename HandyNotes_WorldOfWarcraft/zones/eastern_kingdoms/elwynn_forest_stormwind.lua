@@ -1,18 +1,11 @@
-
 local ADDON_NAME, ns = ...
 local L = ns.locale
-
 local Rare = ns.node.Rare
 local Safari = ns.node.Safari
-
 local Transmog = ns.reward.Transmog
-
 local POI = ns.poi.POI
-
 local map = ns.Map({id = 37, settings = true})
-
 local stormwind = ns.Map({id = 84, settings = true})
-
 map.nodes[31006560] = Rare({
     id = 99,
     rewards = {
@@ -20,7 +13,6 @@ map.nodes[31006560] = Rare({
         Transmog({item = 1917, type = L['dagger']})
     }
 })
-
 map.nodes[38608360] = Rare({
     id = 79,
     rewards = {
@@ -28,7 +20,6 @@ map.nodes[38608360] = Rare({
         Transmog({item = 1913, type = L['1h_mace']})
     }
 })
-
 ns.Map({id = 40}).nodes[51403020] = Rare({
     id = 471,
     rewards = {
@@ -37,17 +28,14 @@ ns.Map({id = 40}).nodes[51403020] = Rare({
     },
     parent = {{id = map.id, location = L['in_cave'], pois = {POI({61675366})}}}
 })
-
 map.nodes[67083960] = Rare({
     id = 472,
     rewards = {Transmog({item = 5744, type = L['1h_sword']})}
 })
-
 map.nodes[27608880] = Rare({
     id = 100,
     rewards = {Transmog({item = 38513, type = L['leather']})}
 })
-
 map.nodes[50608300] = Rare({
     id = 61,
     rewards = {
@@ -55,7 +43,6 @@ map.nodes[50608300] = Rare({
         Transmog({item = 6203, type = L['shield']})
     }
 })
-
 map.nodes[35406860] = Safari.BlackLamb({
     pois = {
         POI({
@@ -84,15 +71,12 @@ map.nodes[35406860] = Safari.BlackLamb({
         })
     }
 })
-
 map.nodes[44205240] = Safari.Cat({
     pois = {POI({43405280, 44005260, 44205240, 44405380, 44605340, 44605360})}
 })
-
 map.nodes[77806620] = Safari.Chicken({
     pois = {POI({77406520, 77606540, 77806620, 77806660, 79006760, 79206740})}
 })
-
 map.nodes[37005600] = Safari.Fawn({
     pois = {
         POI({
@@ -101,7 +85,6 @@ map.nodes[37005600] = Safari.Fawn({
         })
     }
 })
-
 map.nodes[34005140] = Safari.Rabbit({
     pois = {
         POI({
@@ -110,7 +93,6 @@ map.nodes[34005140] = Safari.Rabbit({
         })
     }
 })
-
 stormwind.nodes[71802880] = Safari.Rabbit({
     parent = map.id,
     pois = {
@@ -120,7 +102,6 @@ stormwind.nodes[71802880] = Safari.Rabbit({
         })
     }
 })
-
 map.nodes[48806540] = Safari.SmallFrog({
     pois = {
         POI({
@@ -158,7 +139,6 @@ map.nodes[48806540] = Safari.SmallFrog({
         })
     }
 })
-
 stormwind.nodes[49608160] = Safari.Squirrel({
     parent = map.id,
     pois = {
@@ -179,7 +159,6 @@ stormwind.nodes[49608160] = Safari.Squirrel({
         })
     }
 })
-
 map.nodes[44405520] = Safari.Squirrel({
     pois = {
         POI({
@@ -191,7 +170,6 @@ map.nodes[44405520] = Safari.Squirrel({
         })
     }
 })
-
 stormwind.nodes[59404100] = Safari.StormwindRat({
     parent = map.id,
     pois = {
@@ -207,7 +185,6 @@ stormwind.nodes[59404100] = Safari.StormwindRat({
         })
     }
 })
-
 map.nodes[41608360] = Safari.StormwindRat({
     pois = {
         POI({
@@ -216,7 +193,6 @@ map.nodes[41608360] = Safari.StormwindRat({
         })
     }
 })
-
 map.nodes[44215344] = ns.node.CrazyForCats({
     faction = 'Alliance',
     id = 6367,
@@ -231,7 +207,6 @@ map.nodes[44215344] = ns.node.CrazyForCats({
         ns.reward.Pet({item = 8488, id = 45})
     }
 })
-
 stormwind.nodes[44215344] = ns.node.CrazyForCats({
     parent = map.id,
     faction = 'Alliance',

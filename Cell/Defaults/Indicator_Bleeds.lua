@@ -1,69 +1,61 @@
 local _, Cell = ...
 local I = Cell.iFuncs
 local F = Cell.funcs
-
 local bleedList
 
 function I.CheckDebuffType(debuffType, spellId)
-    -- Midnight 12.0.0+: debuffType and spellId may be secret — can't compare or use as table key
+
     if not F.IsValueNonSecret(spellId) or not F.IsValueNonSecret(debuffType) then
         return debuffType
     end
+
     if (not debuffType or debuffType == "") and bleedList[spellId] then
         return "Bleed"
     end
+
     return debuffType
 end
 
--- data from https://wago.tools/db2/SpellEffect
--- EffectMechanic == 15
--- Effect == 6
---
--- Some bleeds do not have proper EffectMechanic flag
--- Those can however be found here https://wago.tools/db2/SpellCategories
--- Mechanic == 15
--- Crossreference with SpellEffect.Effect == 6
-
 bleedList = {
-    [1227293] = true, -- Gushing Wound
-    [1221386] = true, -- Spearhead
-    [1218302] = true, -- Punctured
-    [1218140] = true, -- Junksaws
-    [1217677] = true, -- Flesh Wound
-    [1217375] = true, -- Merciless Blow
-    [1217261] = true, -- Screwed!
-    [1216467] = true, -- Lacerated
-    [1216056] = true, -- Talon Shred
-    [1215411] = true, -- Puncture
-    [1214653] = true, -- Buzz-Saw
-    [1214068] = true, -- Grievous Bite
-    [1213848] = true, -- Wrecking Ball
-    [1213803] = true, -- Nailed
-    [1213141] = true, -- Heavy Slash
-    [474271] = true, -- Drillstrike
-    [474201] = true, -- Gore
-    [472855] = true, -- Shred
-    [472196] = true, -- Rending Maul
-    [471442] = true, -- Rabid Charge
-    [471076] = true, -- Chomp
-    [470903] = true, -- Phantom Strikes
-    [470695] = true, -- Mech-a-Zoomies
+    [1227293] = true,
+    [1221386] = true,
+    [1218302] = true,
+    [1218140] = true,
+    [1217677] = true,
+    [1217375] = true,
+    [1217261] = true,
+    [1216467] = true,
+    [1216056] = true,
+    [1215411] = true,
+    [1214653] = true,
+    [1214068] = true,
+    [1213848] = true,
+    [1213803] = true,
+    [1213141] = true,
+    [474271] = true,
+    [474201] = true,
+    [472855] = true,
+    [472196] = true,
+    [471442] = true,
+    [471076] = true,
+    [470903] = true,
+    [470695] = true,
     [470632] = true, -- 撕裂 - Rend
-    [470383] = true, -- Talon Shred
-    [470241] = true, -- Shred
+    [470383] = true,
+    [470241] = true,
     [470154] = true, -- 锁定 - Latched On
-    [470005] = true, -- Vicious Bite
+    [470005] = true,
     [469700] = true, -- 刺伤 - Stab
-    [469391] = true, -- Perforating Wound
+    [469391] = true,
     [468934] = true, -- 斜掠 - Rake
     [468885] = true, -- 割裂 - Rip
     [468873] = true, -- 痛击 - Thrash
-    [468631] = true, -- Harpoon
-    [468229] = true, -- Slashing Prices
-    [466606] = true, -- Serrated Bite
-    [465326] = true, -- Rend Flesh
-    [465189] = true, -- Grievous Thrashing
-    [465102] = true, -- Sundering Bash
+    [468631] = true,
+    [468229] = true,
+    [466606] = true,
+    [465326] = true,
+    [465189] = true,
+    [465102] = true,
     [465089] = true, -- 霰弹爆破 - Shrapnel Blast
     [464358] = true, -- 撕裂 - Rend
     [464181] = true, -- 流血 - Bleeding
@@ -887,7 +879,7 @@ bleedList = {
     [167597] = true, -- 撕裂之钉 - Rending Nails
     [167334] = true, -- 风牙噬咬 - Windfang Bite
     [166917] = true, -- 野性 - Savage
-    [166639] = true, -- Item - Druid T17 Feral 4P Bonus Proc Driver - Item - Druid T17 Feral 4P Bonus Proc Driver
+    [166639] = true,
     [166638] = true, -- 龟裂创伤 - Gushing Wound
     [166185] = true, -- 撕裂猛击 - Rending Slash
     [165308] = true, -- 龟裂创伤 - Gushing Wound
@@ -1001,7 +993,7 @@ bleedList = {
     [96700] = true, -- 毁灭 - Ravage
     [96592] = true, -- 毁灭 - Ravage
     [96570] = true, -- 裂伤 - Gaping Wound
-    [95334] = true, -- Elementium Spike Shield - Elementium Spike Shield
+    [95334] = true,
     [93675] = true, -- 重伤 - Mortal Wound
     [93587] = true, -- 血祭 - Ritual of Bloodletting
     [91348] = true, -- 嫩化 - Tenderize
@@ -1200,5 +1192,4 @@ bleedList = {
     [1079] = true, -- 割裂 - Rip
     [703] = true, -- 锁喉 - Garrote
 }
-
 Cell.vars.bleedList = bleedList

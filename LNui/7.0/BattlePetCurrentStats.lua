@@ -9,21 +9,24 @@ local function GetValidFontPath()
     local testFont = CreateFont("BattlePetStatsFontTest")
     testFont:SetFont(customFont, 15, "")
     local actualFont = testFont:GetFont()
+
     if actualFont then
         return customFont
     else
         return "Fonts\\ARKai_T.ttf"
     end
 end
-local validFontPath = GetValidFontPath()
 
+local validFontPath = GetValidFontPath()
 frame:SetScript("OnEvent",function(self,event,...)
+
   if self.notSetUp and IsAddOnLoaded("Blizzard_PetBattleUI") then
     self:SetUpWidgets()
   else
     self:UpdateWidgets()
   end
 end)
+
 frame:RegisterEvent("ADDON_LOADED")
 frame:RegisterEvent("PLAYER_LOGIN")
 
@@ -33,19 +36,23 @@ function frame:CreateWidget(parent,widgetType,anchor,xoff)
   widget.icon = widget:CreateTexture(nil,"OVERLAY")
   widget.icon:SetAllPoints(true)
   widget.icon:SetTexture("Interface\\PetBattles\\PetBattle-StatIcons")
+
   if frame.texCoords[widgetType] then
     widget.icon:SetTexCoord(unpack(frame.texCoords[widgetType]))
   end
+
   widget.text = widget:CreateFontString(nil,"ARTWORK")
   widget.text:SetFont(validFontPath, 15, "")
   widget.text:SetPoint("LEFT",widget.icon,"RIGHT",1,0)
   widget:SetPoint("TOP",parent,anchor,xoff,-1)
+
   return widget
 end
 
 function frame:SetUpWidgets()
   self.notSetUp = nil
   self.widgets = {}
+
   for i=1,2 do
     self.widgets[i] = {}
     local parent = i==1 and PetBattleFrame.ActiveAlly or PetBattleFrame.ActiveEnemy
@@ -55,6 +62,7 @@ function frame:SetUpWidgets()
     self.widgets[i].Power = i==1 and self:CreateWidget(parent,"Power",anchor,offset+60) or self:CreateWidget(parent,"Power",anchor,offset+80)
     self.widgets[i].Speed = i==1 and self:CreateWidget(parent,"Speed",anchor,offset+0) or self:CreateWidget(parent,"Speed",anchor,offset+138)
   end
+
   self:UnregisterEvent("ADDON_LOADED")
   self:RegisterEvent("PET_BATTLE_AURA_APPLIED")
   self:RegisterEvent("PET_BATTLE_AURA_CHANGED")
@@ -66,14 +74,18 @@ end
 
 function frame:UpdateWidgets()
   if not self.widgets then return end
+
   for i=1,2 do
     local pet = C_PetBattles.GetActivePet(i)
+
     if pet then
       local health = C_PetBattles.GetHealth(i,pet)
       local maxHealth = C_PetBattles.GetMaxHealth(i,pet)
+
       if health and maxHealth and maxHealth > 0 then
         self.widgets[i].Health.text:SetText(format("%.1f%%",health*100/maxHealth))
       end
+
       self.widgets[i].Power.text:SetText(C_PetBattles.GetPower(i,pet) or "")
       self.widgets[i].Speed.text:SetText(C_PetBattles.GetSpeed(i,pet) or "")
     end

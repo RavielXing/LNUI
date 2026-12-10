@@ -2,16 +2,17 @@ local Postal = LibStub("AceAddon-3.0"):GetAddon("Postal")
 local Postal_Wire = Postal:NewModule("Wire", "AceHook-3.0")
 local L = LibStub("AceLocale-3.0"):GetLocale("Postal")
 Postal_Wire.description = L["Set subject field to value of coins sent if subject is blank."]
-
 local g, s, c
 g = "^%["..GOLD_AMOUNT.." "..SILVER_AMOUNT.." "..COPPER_AMOUNT.."%]$"
 s = "^%["..SILVER_AMOUNT.." "..COPPER_AMOUNT.."%]$"
 c = "^%["..COPPER_AMOUNT.."%]$"
+
 if GetLocale() == "ruRU" then
 	g = "^%[%d+з %d+с %d+м%]$"
 	s = "^%[%d+с %d+м%]$"
 	c = "^%[%d+м%]$"
 end
+
 g = gsub(g, "%%d", "%%d+")
 s = gsub(s, "%%d", "%%d+")
 c = gsub(c, "%%d", "%%d+")
@@ -22,12 +23,15 @@ end
 
 function Postal_Wire:onValueChangedFunc()
 	local subject = SendMailSubjectEditBox:GetText()
+
 	if subject == "" or subject:find(g) or subject:find(s) or subject:find(c) then
 		local money = MoneyInputFrame_GetCopper(SendMailMoney)
+
 		if money and money > 0 then
 			local gold = floor(money / 10000)
 			local silver = floor((money - gold * 10000) / 100)
 			local copper = mod(money, 100)
+
 			if GetLocale() == "ruRU" then
 				if gold > 0 then
 					SendMailSubjectEditBox:SetText(format("[%d+з %d+с %d+м]", gold, silver, copper))

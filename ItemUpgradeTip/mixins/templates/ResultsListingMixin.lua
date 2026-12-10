@@ -4,7 +4,6 @@ function ItemUpgradeTipResultsListingMixin:Init(dataProvider)
     self.isInitialized = false
     self.dataProvider = dataProvider
     self.columnSpecification = self.dataProvider:GetTableLayout()
-
     local view = CreateScrollBoxListLinearView()
     view:SetElementExtent(20)
     view:SetElementInitializer(dataProvider:GetRowTemplate(), function(frame, index)
@@ -12,10 +11,8 @@ function ItemUpgradeTipResultsListingMixin:Init(dataProvider)
     end)
 
     ScrollUtil.InitScrollBoxListWithScrollBar(self.ScrollArea.ScrollBox, self.ScrollArea.ScrollBar, view)
-
     self.tableBuilder = CreateTableBuilder()
     self.tableBuilder:SetHeaderContainer(self.HeaderContainer)
-
     self:InitializeTable()
     self:InitializeDataProvider()
 end
@@ -35,6 +32,7 @@ function ItemUpgradeTipResultsListingMixin:InitializeDataProvider()
 end
 
 function ItemUpgradeTipResultsListingMixin:RestoreScrollPosition()
+
     if self.savedScrollPosition ~= nil then
         self:UpdateTable()
         self.ScrollArea.ScrollBox:SetScrollPercentage(self.savedScrollPosition)
@@ -47,6 +45,7 @@ function ItemUpgradeTipResultsListingMixin:OnLoad()
 end
 
 function ItemUpgradeTipResultsListingMixin:OnShow()
+
     if not self.isInitialized then
         return
     end
@@ -75,6 +74,7 @@ function ItemUpgradeTipResultsListingMixin:InitializeTable()
             nil,
             unpack((columnEntry.headerParameters or {}))
         )
+
         column:SetCellPadding(-5, 5)
         column:ConstructCells("FRAME", columnEntry.cellTemplate, unpack((columnEntry.cellParameters or {})))
 
@@ -84,19 +84,19 @@ function ItemUpgradeTipResultsListingMixin:InitializeTable()
             column:SetFillConstraints(1.0, 0)
         end
     end
+
     self.isInitialized = true
     self.tableBuilder:Arrange()
 end
 
 function ItemUpgradeTipResultsListingMixin:UpdateTable()
+
     if not self.isInitialized then
         return
     end
 
     local tmpDataProvider = CreateIndexRangeDataProvider(self.dataProvider:GetCount())
-
     local shouldPreserveScroll = self.savedScrollPosition ~= nil
-
     self.ScrollArea.ScrollBox:SetDataProvider(tmpDataProvider, shouldPreserveScroll)
 end
 

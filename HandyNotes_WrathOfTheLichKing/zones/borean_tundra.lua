@@ -1,21 +1,15 @@
-
 local ADDON_NAME, ns = ...
 local Map = ns.Map
 local L = ns.locale
-
 local Collectible = ns.node.Collectible
 local Rare = ns.node.Rare
 local Safari = ns.node.Safari
 local Squirrel = ns.node.Squirrel
-
 local Achievement = ns.reward.Achievement
 local Transmog = ns.reward.Transmog
-
 local POI = ns.poi.POI
 local Path = ns.poi.Path
-
 local map = Map({id = 114, settings = true})
-
 map.nodes[62233271] = Rare({
     id = 32358,
     rewards = {
@@ -33,7 +27,6 @@ map.nodes[62233271] = Rare({
         })
     }
 })
-
 map.nodes[33803080] = Rare({
     id = 32357,
     rewards = {
@@ -47,7 +40,6 @@ map.nodes[33803080] = Rare({
         })
     }
 })
-
 map.nodes[88603980] = Rare({
     id = 32361,
     rewards = {
@@ -56,7 +48,6 @@ map.nodes[88603980] = Rare({
     },
     pois = {POI({84604680, 80604620, 81603200, 85803460, 91603260})}
 })
-
 map.nodes[54628937] = ns.node.Treasure({
     label = '{item:22780}',
     quest = 39783,
@@ -64,29 +55,24 @@ map.nodes[54628937] = ns.node.Treasure({
     rewards = {ns.reward.Pet({id = 1073, item = 22780})},
     pois = {Path({54628936, 55008879, 55178830, 55778813})}
 })
-
 map.nodes[82503360] = Squirrel({
     id = 29328,
     rewards = {Achievement({id = 2557, criteria = 1})}
 })
-
 map.nodes[62856853] = Squirrel({
     id = 28440,
     rewards = {Achievement({id = 2557, criteria = 12})}
 })
-
 map.nodes[51507342] = Squirrel({
     id = 31685,
     rewards = {Achievement({id = 2557, criteria = 2})}
 })
-
 map.nodes[27502600] = Collectible({
     id = 32261,
     icon = 132196,
     note = L['in_nexus'],
     rewards = {Achievement({id = 2556, criteria = 11})}
 })
-
 map.nodes[80404260] = Safari.ArcticHare({
     pois = {
         POI({
@@ -100,7 +86,6 @@ map.nodes[80404260] = Safari.ArcticHare({
         })
     }
 })
-
 map.nodes[50602180] = Safari.BoreanMarmot({
     pois = {
         POI({
@@ -133,7 +118,6 @@ map.nodes[50602180] = Safari.BoreanMarmot({
         })
     }
 })
-
 map.nodes[59603940] = Safari.OilySlimeling({
     pois = {
         POI({
@@ -156,7 +140,6 @@ map.nodes[59603940] = Safari.OilySlimeling({
         })
     }
 })
-
 map.nodes[39601540] = Safari.ShoreCrab({
     pois = {
         POI({
@@ -167,5 +150,4 @@ map.nodes[39601540] = Safari.ShoreCrab({
         })
     }
 })
-
 map.nodes[93004400] = Safari.TundraPenguin({pois = {POI({91804260, 93004400})}})

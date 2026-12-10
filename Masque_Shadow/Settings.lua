@@ -1,6 +1,5 @@
 local MSQ = LibStub("Masque", true)
 if not MSQ then return end
-
 MSQ:AddSkin("Masque: Shadow 1",
 {
 	Author = "Fedorenko R.D. Афем-ЧерныйШрам",
@@ -118,7 +117,6 @@ MSQ:AddSkin("Masque: Shadow 1",
 		OffsetY = 2,
 	},
 }, true)
-
 MSQ:AddSkin("Masque: Shadow 2",
 {
 	Author = "Fedorenko R.D. Афем-ЧерныйШрам",
@@ -233,7 +231,6 @@ MSQ:AddSkin("Masque: Shadow 2",
 		OffsetY = -1,
 	},
 }, true)
-
 MSQ:AddSkin("Masque: Shadow 3",
 {
 	Author = "Fedorenko R.D. Афем-ЧерныйШрам",
@@ -351,7 +348,6 @@ MSQ:AddSkin("Masque: Shadow 3",
 		OffsetY = 2,
 	},
 }, true)
-
 MSQ:AddSkin("Masque: Shadow 4",
 {
 	Author = "Fedorenko R.D. Афем-ЧерныйШрам",
@@ -469,7 +465,6 @@ MSQ:AddSkin("Masque: Shadow 4",
 		OffsetY = 2,
 	},
 }, true)
-
 MSQ:AddSkin("Masque: Shadow 5",
 {
 	Author = "Fedorenko R.D. Афем-ЧерныйШрам",

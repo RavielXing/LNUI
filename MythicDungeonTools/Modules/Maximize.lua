@@ -10,15 +10,14 @@ end
 
 function MDT:Maximize()
   db = MDT:GetDB()
-
   MDT:ClearPresetTextSelection()
   sizex, sizey = MDT:GetDefaultMapPanelSize()
   local f = MDT.main_frame
-
   local oldScrollH = f.scrollFrame:GetHorizontalScroll()
   local oldScrollV = f.scrollFrame:GetVerticalScroll()
   local oldSizeX = f.scrollFrame:GetWidth()
   local oldSizeY = f.scrollFrame:GetHeight()
+
   if not f.blackoutFrame then
     f.blackoutFrame = CreateFrame("Frame", "MDTBlackoutFrame", f)
     f.blackoutFrame:EnableMouse(true)
@@ -29,6 +28,7 @@ function MDT:Maximize()
     f.blackoutFrame:ClearAllPoints()
     f.blackoutFrame:SetAllPoints(MDT.UI.Root)
   end
+
   f.blackoutFrame:Show()
   f.topPanel:SetMouseClickEnabled(false)
   f.bottomPanel:SetMouseClickEnabled(false)
@@ -36,22 +36,27 @@ function MDT:Maximize()
   local navigationSidebarWidth = MDT:GetNavigationSidebarWidth()
   db.scale = scale
   f:ClearAllPoints()
+
   if not isNarrow then
     f:SetPoint("TOP", MDT.UI.Root, "TOP", -((f.sidePanel:GetWidth() - navigationSidebarWidth) / 2), -30)
   else
     f:SetPoint("LEFT", MDT.UI.Root, "LEFT", navigationSidebarWidth, 0)
   end
+
   f:SetSize(newSizex, newSizey)
   f.scrollFrame:SetSize(newSizex, newSizey)
   f.mapPanelFrame:SetSize(newSizex, newSizey)
+
   for i = 1, 12 do
     f["mapPanelTile"..i]:SetSize((newSizex / 4 + 5 * db.scale), (newSizex / 4 + 5 * db.scale))
   end
+
   for i = 1, 10 do
     for j = 1, 15 do
       f["largeMapPanelTile"..i..j]:SetSize(newSizex / 15, newSizex / 15)
     end
   end
+
   f.scrollFrame:SetVerticalScroll(oldScrollV * (newSizey / oldSizeY))
   f.scrollFrame:SetHorizontalScroll(oldScrollH * (newSizex / oldSizeX))
   f.scrollFrame.cursorY = f.scrollFrame.cursorY * (newSizey / oldSizeY)
@@ -59,9 +64,11 @@ function MDT:Maximize()
   MDT:ZoomMap(0)
   MDT:UpdateEnemyInfoFrame()
   MDT:UpdateMap()
+
   if db.devMode then
     MDT:PositionDevPanel(f, true)
   end
+
   f.resizer:Hide()
   db.maximized = true
   shownMaximized = true
@@ -70,11 +77,9 @@ end
 
 function MDT:Minimize()
   db = MDT:GetDB()
-
   MDT:ClearPresetTextSelection()
   sizex, sizey = MDT:GetDefaultMapPanelSize()
   local f = MDT.main_frame
-
   local oldScrollH = f.scrollFrame:GetHorizontalScroll()
   local oldScrollV = f.scrollFrame:GetVerticalScroll()
   local oldSizeX = f.scrollFrame:GetWidth()
@@ -89,14 +94,17 @@ function MDT:Minimize()
   MDT:PlaceNormalWindow()
   f.scrollFrame:SetSize(newSizex, newSizey)
   f.mapPanelFrame:SetSize(newSizex, newSizey)
+
   for i = 1, 12 do
     f["mapPanelTile"..i]:SetSize(newSizex / 4 + (5 * db.scale), newSizex / 4 + (5 * db.scale))
   end
+
   for i = 1, 10 do
     for j = 1, 15 do
       f["largeMapPanelTile"..i..j]:SetSize(newSizex / 15, newSizex / 15)
     end
   end
+
   f.scrollFrame:SetVerticalScroll(oldScrollV * (newSizey / oldSizeY))
   f.scrollFrame:SetHorizontalScroll(oldScrollH * (newSizex / oldSizeX))
   f.scrollFrame.cursorY = f.scrollFrame.cursorY * (newSizey / oldSizeY)
@@ -104,11 +112,12 @@ function MDT:Minimize()
   MDT:ZoomMap(0)
   MDT:UpdateEnemyInfoFrame()
   MDT:UpdateMap()
+
   if db.devMode then
     MDT:PositionDevPanel(f, false)
   end
-  f.resizer:Show()
 
+  f.resizer:Show()
   db.maximized = false
   shownMaximized = false
   if f.maximizeButton then f.maximizeButton:SetIcon(MDT:GetIconPath("maximize")) end

@@ -1,16 +1,11 @@
 local LibStub = LibStub;
 local pairs = pairs;
 local string_match = string.match;
-
 local name = ... or "BlizzMove";
-
 local BlizzMove = LibStub("AceAddon-3.0"):GetAddon(name); 
 if not BlizzMove then return; end
-
 _G.BlizzMoveAPI = {};
-
 local BlizzMoveAPI = _G.BlizzMoveAPI;
-
 BlizzMoveAPI.Versions = {
     Forever = BlizzMove.Versions.Forever,
     Standard = BlizzMove.Versions.Standard,
@@ -34,7 +29,6 @@ if table.freeze then table.freeze(BlizzMoveAPI.Versions) end
 
 function BlizzMoveAPI:GetVersion()
     local rawVersion = BlizzMove.Config.version;
-
     local mayor, minor, patch = string_match(rawVersion, "v(%d*)%.(%d*)%.(%d*)[a-z]?")
     local versionInt = patch and (patch + minor * 100 + mayor * 10000);
 
@@ -47,11 +41,11 @@ end
 
 function BlizzMoveAPI:ToggleDebugPrints()
     BlizzMove.DB.DebugPrints = not BlizzMove.DB.DebugPrints;
-
     BlizzMove:Print("Debug prints have been:", (BlizzMove.DB.DebugPrints and "Enabled") or "Disabled");
 end
 
 function BlizzMoveAPI:RegisterFrames(framesTable)
+
     for frameName, frameData in pairs(framesTable) do
         if not BlizzMove:ValidateFrame(frameName, frameData) then
             BlizzMove:DebugPrint("Invalid frame data provided for frame: '", frameName, "'.");
@@ -68,6 +62,7 @@ function BlizzMoveAPI:RegisterFrames(framesTable)
 end
 
 function BlizzMoveAPI:RegisterAddOnFrames(addOnFramesTable)
+
     for addOnName, framesTable in pairs(addOnFramesTable) do
         for frameName, frameData in pairs(framesTable) do
             if not BlizzMove:ValidateFrame(frameName, frameData) then
@@ -75,6 +70,7 @@ function BlizzMoveAPI:RegisterAddOnFrames(addOnFramesTable)
 
                 return;
             end
+
             BlizzMove:RegisterFrame(addOnName, frameName, frameData, true);
         end
     end
@@ -105,6 +101,7 @@ function BlizzMoveAPI:IsFrameDisabled(addOnName, frameName)
 end
 
 function BlizzMoveAPI:SetFrameDisabled(addOnName, frameName, disable)
+
     if disable then
         return BlizzMove:DisableFrame(addOnName, frameName);
     else

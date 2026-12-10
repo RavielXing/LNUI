@@ -1,16 +1,12 @@
 local W, F, E, L, V, P, G = unpack(select(2, ...))
-
 W.Utilities.Color = {}
 local U = W.Utilities.Color
-
 local format = format
 local strsub = strsub
 local tonumber = tonumber
 local tostring = tostring
 local type = type
-
 local CreateColor = CreateColor
-
 local colors = {
 	greyLight = "b5b5b5",
 	primary = "00d1b2",
@@ -34,6 +30,7 @@ function U.ExtractColorFromTable(colorTable, override)
 	local g = override and override.g or colorTable.g or 1
 	local b = override and override.b or colorTable.b or 1
 	local a = override and override.a or colorTable.a or 1
+
 	return r, g, b, a
 end
 
@@ -43,6 +40,7 @@ end
 
 function U.HexToRGB(hex)
 	local rhex, ghex, bhex = strsub(hex, 1, 2), strsub(hex, 3, 4), strsub(hex, 5, 6)
+
 	return tonumber(rhex, 16) / 255, tonumber(ghex, 16) / 255, tonumber(bhex, 16) / 255
 end
 
@@ -59,6 +57,7 @@ function U.StringByTemplate(text, template)
 end
 
 function U.StringWithRGB(text, r, g, b)
+
 	if type(text) ~= "string" then
 		text = tostring(text)
 	end

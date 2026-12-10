@@ -2,34 +2,34 @@ local _, addon = ...
 local L = addon.L;
 local API = addon.API;
 local Mixin = API.Mixin;
-
 local LandingPageUtil = {};
 addon.LandingPageUtil = LandingPageUtil;
-
 local TEXTURE_FILE = "Interface/AddOns/Plumber/Art/ExpansionLandingPage/ExpansionBorder_TWW";
-
 local CreateFrame = CreateFrame;
 local ipairs = ipairs;
 local tinsert = table.insert;
 local tremove = table.remove;
-
 local CreateObjectPool;
 do
 	local ObjectPoolMixin = {};
 
 	function ObjectPoolMixin:ReleaseAll()
+
 		for _, obj in ipairs(self.activeObjects) do
 			obj:Hide();
 			obj:ClearAllPoints();
+
 			if self.onRemoved then
 				self.onRemoved(obj);
 			end
 		end
 
 		local tbl = {};
+
 		for k, object in ipairs(self.objects) do
 			tbl[k] = object;
 		end
+
 		self.unusedObjects = tbl;
 		self.activeObjects = {};
 	end
@@ -43,6 +43,7 @@ do
 		end
 
 		local found;
+
 		for k, obj in ipairs(self.activeObjects) do
 			if obj == object then
 				found = true;
@@ -58,26 +59,33 @@ do
 
 	function ObjectPoolMixin:Acquire()
 		local object = tremove(self.unusedObjects);
+
 		if not object then
 			object = self.create();
 			object.Release = self.Object_Release;
 			tinsert(self.objects, object);
 		end
+
 		tinsert(self.activeObjects, object);
+
 		if self.onAcquired then
 			self.onAcquired(object);
 		end
+
 		object:Show();
+
 		return object
 	end
 
 	function ObjectPoolMixin:CallMethod(method, ...)
+
 		for _, object in ipairs(self.activeObjects) do
 			object[method](object, ...);
 		end
 	end
 
 	function ObjectPoolMixin:CallMethodByPredicate(predicate, method, ...)
+
 		for _, object in ipairs(self.activeObjects) do
 			if predicate(object) then
 				object[method](object, ...);
@@ -90,6 +98,7 @@ do
 	end
 
 	function ObjectPoolMixin:ProcessActiveObjects(processFunc)
+
 		for _, object in ipairs(self.activeObjects) do
 			if processFunc(object) then
 				return
@@ -100,11 +109,9 @@ do
 	function CreateObjectPool(create, onAcquired, onRemoved)
 		local pool = {};
 		Mixin(pool, ObjectPoolMixin);
-
 		pool.objects = {};
 		pool.activeObjects = {};
 		pool.unusedObjects = {};
-
 		pool.create = create;
 		pool.onAcquired = onAcquired;
 		pool.onRemoved = onRemoved;
@@ -115,39 +122,45 @@ do
 
 		return pool
 	end
+
 	LandingPageUtil.CreateObjectPool = CreateObjectPool;
 end
 
 local function CreateThreeSliceTextures(frame, layer, leftKey, centerKey, rightKey, textureFile, leftOffset, rightOffset)
 	local Left = frame[leftKey];
+
 	if not Left then
 		Left = frame:CreateTexture(nil, layer);
 		frame[leftKey] = Left;
 	end
+
 	Left:SetPoint("LEFT", frame, "LEFT", leftOffset or 0, 0);
 	Left:SetTexture(textureFile);
-
 	local Right = frame[rightKey];
+
 	if not Right then
 		Right = frame:CreateTexture(nil, layer);
 		frame[rightKey] = Right;
 	end
+
 	Right:SetPoint("RIGHT", frame, "RIGHT", rightOffset or 0, 0);
 	Right:SetTexture(textureFile);
-
 	local Center = frame[centerKey];
+
 	if not Center then
 		Center = frame:CreateTexture(nil, layer);
 		frame[centerKey] = Center;
 		Center:SetPoint("TOPLEFT", Left, "TOPRIGHT", 0, 0);
 		Center:SetPoint("BOTTOMRIGHT", Right, "BOTTOMLEFT", 0, 0);
 	end
+
 	Center:SetTexture(textureFile);
 end
 
 local function SetupThreeSliceBackground(frame, textureFile, leftOffset, rightOffset)
 	CreateThreeSliceTextures(frame, "BACKGROUND", "Left", "Center", "Right", textureFile, leftOffset, rightOffset);
 end
+
 API.SetupThreeSliceBackground = SetupThreeSliceBackground;
 
 local function SetupThreeSliceHighlight(frame, textureFile, leftOffset, rightOffset)
@@ -160,11 +173,13 @@ local function SetupThreeSliceHighlight(frame, textureFile, leftOffset, rightOff
 	frame.HighlightRight:SetBlendMode("ADD");
 	frame.HighlightRight:SetAlpha(alpha);
 end
+
 API.SetupThreeSliceHighlight = SetupThreeSliceHighlight;
 
 local function SetTooltip(title, lines)
 	local tooltip = GameTooltip;
 	tooltip:SetText(title, 1, 1, 1, 1, true);
+
 	if lines then
 		if type(lines) == "table" then
 			for _, line in ipairs(lines) do
@@ -175,16 +190,18 @@ local function SetTooltip(title, lines)
 		end
 	end
 end
-LandingPageUtil.SetTooltip = SetTooltip;
 
+LandingPageUtil.SetTooltip = SetTooltip;
 local ExpansionThemeFrameMixin = {};
 do
 	function ExpansionThemeFrameMixin:ShowCloseButton(state)
+
 		if state then
 			self.pieces[3]:SetTexCoord(518/1024, 646/1024, 48/1024, 176/1024);
 		else
 			self.pieces[3]:SetTexCoord(384/1024, 512/1024, 0/1024, 128/1024);
 		end
+
 		self.CloseButton:SetShown(state);
 	end
 
@@ -194,19 +211,16 @@ do
 
 	function LandingPageUtil.CreateExpansionThemeFrame(parent, expansionID)
 		local tex = TEXTURE_FILE;
-
 		local f = addon.CreateNineSliceFrame(parent or UIParent, "ExpansionBorder_TWW");
 		f:SetUsingParentLevel(true);
 		f:SetCornerSize(64, 64);
 		f:SetDisableSharpening(false);
 		f:CoverParent(-30);
-
 		local Background = f:CreateTexture(nil, "BACKGROUND");
 		f.Background = Background;
 		Background:SetPoint("TOPLEFT", f.pieces[1], "TOPLEFT", 4, -4);
 		Background:SetPoint("BOTTOMRIGHT", f.pieces[9], "BOTTOMRIGHT", -4, 4);
 		Background:SetColorTexture(0.067, 0.040, 0.024);
-
 		f:SetTexture(tex);
 		f.pieces[1]:SetTexCoord(0/1024, 128/1024, 0/1024, 128/1024);
 		f.pieces[2]:SetTexCoord(128/1024, 384/1024, 0/1024, 128/1024);
@@ -217,7 +231,6 @@ do
 		f.pieces[7]:SetTexCoord(0/1024, 128/1024, 384/1024, 512/1024);
 		f.pieces[8]:SetTexCoord(128/1024, 384/1024, 384/1024, 512/1024);
 		f.pieces[9]:SetTexCoord(384/1024, 512/1024, 384/1024, 512/1024);
-
 		local CloseButton = CreateFrame("Button", nil, f);
 		f.CloseButton = CloseButton;
 		CloseButton:Hide();
@@ -235,8 +248,8 @@ do
 		CloseButton.Highlight:SetTexCoord(646/1024, 694/1024, 48/1024, 96/1024);
 		CloseButton.Highlight:SetBlendMode("ADD");
 		CloseButton.Highlight:SetAlpha(0.5);
-
 		CloseButton:SetScript("OnClick", function(self)
+
 			if self.frameToClose then
 				if self.frameToClose.Close then
 					self.frameToClose:Close();
@@ -255,10 +268,12 @@ do
 		local hotkey1, hotkey2 = GetBindingKey("TOGGLE_PLUMBER_LANDINGPAGE");
 		local hotkey = hotkey1 or hotkey2;
 		local title = L["ModuleName NewExpansionLandingPage"];
+
 		if hotkey then
 			local bindingText = GetBindingText(hotkey) or hotkey;
 			title = title .. string.format(" |cffffd100(%s)|r", bindingText);
 		end
+
 		return title
 	end
 end
@@ -268,6 +283,7 @@ do
 	local MinimizeButtonMixin = {};
 
 	function MinimizeButtonMixin:OnMouseDown()
+
 		if self.isCollapsed then
 			self.Texture:SetTexCoord(964/1024, 1012/1024, 184/1024, 232/1024);
 		else
@@ -276,6 +292,7 @@ do
 	end
 
 	function MinimizeButtonMixin:OnMouseUp()
+
 		if self.isCollapsed then
 			self.Texture:SetTexCoord(900/1024, 948/1024, 184/1024, 232/1024);
 		else
@@ -321,6 +338,7 @@ do
 		button:SetScript("OnMouseDown", button.OnMouseDown);
 		button:SetScript("OnMouseUp", button.OnMouseUp);
 		button:SetScript("OnClick", button.OnClick);
+
 		return button;
 	end
 
@@ -329,6 +347,7 @@ do
 	end
 
 	function ListCategoryButtonMixin:OnEnter()
+
 		if self.onEnterFunc then
 			self.onEnterFunc(self);
 		end
@@ -345,11 +364,13 @@ do
 	function ListCategoryButtonMixin:SetCollapsible(collapsible)
 		self.collapsible = collapsible;
 		self:UpdateVisual();
+
 		if collapsible then
 			if not self.MinimizeButton then
 				self.MinimizeButton = CreateUtilityButton(self, MinimizeButtonMixin);
 				self.MinimizeButton:SetPoint("CENTER", self.Left, "CENTER", 0, 0);
 			end
+
 			self.MinimizeButton:Show();
 		elseif self.MinimizeButton then
 			self.MinimizeButton:Hide();
@@ -360,6 +381,7 @@ do
 		self.isCollapsed = isCollapsed;
 		self.MinimizeButton.isCollapsed = isCollapsed;
 		self.MinimizeButton:OnMouseUp();
+
 		if userInput then
 			if self.onCollapsed then
 				self.onCollapsed(isCollapsed);
@@ -370,11 +392,13 @@ do
 	function ListCategoryButtonMixin:SetCustomizable(customizable)
 		self.customizable = customizable;
 		self:UpdateVisual();
+
 		if customizable then
 			if not self.CustomizeButton then
 				self.CustomizeButton = CreateUtilityButton(self, CustomizeButtonMixin);
 				self.CustomizeButton:SetPoint("CENTER", self.Right, "CENTER", 0, 0);
 			end
+
 			self.CustomizeButton:Show();
 		elseif self.CustomizeButton then
 			self.CustomizeButton:Hide();
@@ -387,6 +411,7 @@ do
 
 	function ListCategoryButtonMixin:UpdateVisual()
 		local l, r;
+
 		if self.collapsible then
 			self.Left:SetSize(32, 32);
 			self.Left:SetTexCoord(828/1024, 892/1024, 176/1024, 240/1024);
@@ -396,6 +421,7 @@ do
 			self.Left:SetTexCoord(694/1024, 734/1024, 48/1024, 112/1024);
 			l = 734;
 		end
+
 		if self.customizable then
 			self.Right:SetSize(32, 32);
 			self.Right:SetTexCoord(128/1024, 192/1024, 512/1024, 576/1024);
@@ -405,6 +431,7 @@ do
 			self.Right:SetTexCoord(910/1024, 950/1024, 48/1024, 112/1024);
 			r = 910;
 		end
+
 		self.Center:SetTexCoord(l/1024, r/1024, 48/1024, 112/1024);
 	end
 
@@ -412,23 +439,19 @@ do
 		local f = CreateFrame("Button", nil, parent);
 		Mixin(f, ListCategoryButtonMixin);
 		f:SetSize(240, 32);
-
 		f.bg = f:CreateTexture(nil, "BACKGROUND");
 		f.bg:SetAllPoints(true);
-
 		f.Name = f:CreateFontString(nil, "OVERLAY", "GameFontNormal");
 		f.Name:SetPoint("LEFT", f, "LEFT", 28, 0);
 		f.Name:SetPoint("RIGHT", f, "RIGHT", -28, 0);
 		f.Name:SetJustifyH("CENTER");
 		f.Name:SetTextColor(0.804, 0.667, 0.498);
-
 		SetupThreeSliceBackground(f, TEXTURE_FILE, -3, 3);
 		f.Left:SetSize(20, 32);
 		f.Left:SetTexCoord(694/1024, 734/1024, 48/1024, 112/1024);
 		f.Right:SetSize(20, 32);
 		f.Right:SetTexCoord(910/1024, 950/1024, 48/1024, 112/1024);
 		f.Center:SetTexCoord(734/1024, 910/1024, 48/1024, 112/1024);
-
 		f:SetScript("OnEnter", f.OnEnter);
 		f:SetScript("OnLeave", f.OnLeave);
 		f:SetOnEnterFunc(onEnterFunc);
@@ -444,43 +467,40 @@ end
 local PlayUISound;
 do
 	local PlaySound = PlaySound;
-
 	local SoundEffects = {
 		LandingPageOpen = SOUNDKIT.UI_EXPANSION_LANDING_PAGE_OPEN,
 		LandingPageClose = SOUNDKIT.UI_EXPANSION_LANDING_PAGE_CLOSE,
-
 		SwitchTab = SOUNDKIT.IG_CHARACTER_INFO_TAB,
-
 		ScrollBarThumbDown = SOUNDKIT.U_CHAT_SCROLL_BUTTON,
 		ScrollBarStep = SOUNDKIT.SCROLLBAR_STEP,
-
 		CheckboxOn = SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON,
 		CheckboxOff = SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_OFF,
-
 		DropdownOpen = SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON,
 		DropdownClose = SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_OFF,
-
 		PageOpen = SOUNDKIT.IG_QUEST_LOG_OPEN,
 		PageClose = SOUNDKIT.IG_QUEST_LOG_CLOSE,
 	};
 
 	function PlayUISound(key)
+
 		if SoundEffects[key] then
 			PlaySound(SoundEffects[key])
 		end
 	end
+
 	LandingPageUtil.PlayUISound = PlayUISound;
 end
-
 do
 	local Tabs = {};
 	local SelectedTabIndex = 1;
 	local SelectedTabKay;
 
 	local function SortFunc_Tab(a, b)
+
 		if a.uiOrder ~= b.uiOrder then
 			return a.uiOrder < b.uiOrder
 		end
+
 		return a.key < b.key
 	end
 
@@ -490,6 +510,7 @@ do
 	end
 
 	function LandingPageUtil.DeleteTab(tabKey)
+
 		for i, tabInfo in ipairs(Tabs) do
 			if tabInfo.key == tabKey then
 				table.remove(Tabs, i);
@@ -499,7 +520,6 @@ do
 	end
 
 	function LandingPageUtil.ReplaceTab(newTabInfo)
-
 		local found;
 
 		for i, tabInfo in ipairs(Tabs) do
@@ -519,15 +539,18 @@ do
 
 	function LandingPageUtil.AcquireTabFrame(tabContainer, index)
 		local tabInfo = Tabs[index];
+
 		if not tabInfo.frame then
 			local f = CreateFrame("Frame", nil, tabContainer);
 			Tabs[index].frame = f;
 			f:SetAllPoints(true);
 			f.tabInfo = tabInfo;
+
 			if tabInfo.initFunc then
 				tabInfo.initFunc(f);
 			end
 		end
+
 		return tabInfo.frame
 	end
 
@@ -537,16 +560,19 @@ do
 
 	function LandingPageUtil.EnumerateValidTabInfo()
 		local validTabs = {};
+
 		for _, tabInfo in ipairs(Tabs) do
 			if IsTabValid(tabInfo) then
 				table.insert(validTabs, tabInfo);
 			end
 		end
+
 		return ipairs(validTabs);
 	end
 
 	function LandingPageUtil.SelectTab(tabKey)
 		local valid;
+
 		if tabKey then
 			for _, tabInfo in ipairs(Tabs) do
 				if tabInfo.key == tabKey then
@@ -588,6 +614,7 @@ do
 
 	function LandingPageUtil.SelectTabByIndex(index)
 		local tabKey = Tabs[index] and Tabs[index].key;
+
 		if tabKey then
 			LandingPageUtil.SelectTab(tabKey);
 		end
@@ -598,15 +625,16 @@ do
 	end
 
 	function LandingPageUtil.SelectTabByDelta(delta)
-
 		local index = SelectedTabIndex + (delta > 0 and 1 or -1);
 		local numTabs = #Tabs;
+
 		if index < 0 then
 			index = numTabs;
 		elseif index > numTabs then
 			index = 1;
 		else
 			LandingPageUtil.SelectTabByIndex(index);
+
 			return true
 		end
 	end
@@ -617,7 +645,6 @@ addon.AtlasUtil = AtlasUtil;
 do
 	local FACTION_ICONS = "Interface/AddOns/Plumber/Art/ExpansionLandingPage/MajorFactionIcons.png";
 	local FACTION_ICONS_COORDS = {
-
 		[2590] = {0  , 128,   0, 128},
 		[2594] = {128, 256,   0, 128},
 		[2570] = {256, 384,   0, 128},
@@ -627,47 +654,51 @@ do
 		[2688] = {768, 896,   0, 128},
 		[2658] = {896,1024,   0, 128},
 		[2736] = {0  , 128, 256, 384},
-
 		[2710] = {128, 256, 256, 384},
 		[2696] = {256, 384, 256, 384},
 		[2704] = {384, 512, 256, 384},
 		[2699] = {512, 640, 256, 384},
-
 		[2764] = {640, 768, 256, 384},
 		[2742] = {768, 896, 256, 384},
 		[2792] = {896,1024, 256, 384},
 		[2772] = {0  , 128, 512, 640},
 		[2836] = {128, 256, 512, 640},
 	};
-
 	FACTION_ICONS_COORDS[2808] = FACTION_ICONS_COORDS[2764];
 	FACTION_ICONS_COORDS[2796] = FACTION_ICONS_COORDS[2742];
 
 	local function SetTextureDimension(textureObject, file, width, height, l, r, t, b, useTrilinearFilter)
+
 		if useTrilinearFilter then
 			textureObject:SetTexture(file, nil, nil, true);
 		else
 			textureObject:SetTexture(file);
 		end
+
 		textureObject:SetTexCoord(l/width, r/width, t/height, b/height);
 	end
 
 	function AtlasUtil.SetFactionIcon(textureObject, factionID)
-
 		local v = FACTION_ICONS_COORDS[factionID];
+
 		if v then
 			SetTextureDimension(textureObject, FACTION_ICONS, 1024, 1024, v[1], v[2], v[3], v[4]);
+
 			return true
 		end
+
 		return false
 	end
 
 	function AtlasUtil.SetFactionIconHighlight(textureObject, factionID)
 		local v = FACTION_ICONS_COORDS[factionID];
+
 		if v then
 			SetTextureDimension(textureObject, FACTION_ICONS, 1024, 1024, v[1], v[2], v[3] + 128, v[4] + 128, true);
+
 			return true
 		end
+
 		return false
 	end
 end
@@ -681,17 +712,19 @@ do
 	function MenuButtonMixin:OnEnter()
 		self.Text:SetTextColor(1, 1, 1);
 		self.parent:HighlightButton(self);
+
 		if self.tooltip then
 			local tooltip = GameTooltip;
 			tooltip:SetOwner(self, "ANCHOR_NONE");
 			local right = self:GetRight();
+
 			if API.Secret_CanAccess(right) and (UIParent:GetRight() - right < 320) then
 				tooltip:SetPoint("TOPRIGHT", self, "TOPLEFT", -4, 4);
 			else
 				tooltip:SetPoint("TOPLEFT", self, "TOPRIGHT", 4, 4);
 			end
-			tooltip:SetText(self.Text:GetText(), 1, 1, 1, 1, true);
 
+			tooltip:SetText(self.Text:GetText(), 1, 1, 1, 1, true);
 			local tooltipText;
 
 			if type(self.tooltip) == "function" then
@@ -716,12 +749,14 @@ do
 	end
 
 	function MenuButtonMixin:UpdateVisual()
+
 		if self.isHeader then
 			if self.blizzardTheme then
 				self.Text:SetTextureColor(1, 0.82, 0);
 			else
 				self.Text:SetTextColor(148/255, 124/255, 102/255);
 			end
+
 			return
 		end
 
@@ -735,6 +770,7 @@ do
 					self.Text:SetTextColor(215/255, 192/255, 163/255);
 				end
 			end
+
 			self.LeftTexture:SetDesaturated(false);
 			self.LeftTexture:SetVertexColor(1, 1, 1);
 		else
@@ -745,6 +781,7 @@ do
 	end
 
 	function MenuButtonMixin:OnClick(button)
+
 		if self.onClickFunc then
 			self.onClickFunc(button);
 		end
@@ -762,6 +799,7 @@ do
 
 	function MenuButtonMixin:SetRightTexture(icon)
 		self.RightTexture:SetTexture(icon);
+
 		if icon then
 			self.rightOffset = 20;
 		else
@@ -793,11 +831,13 @@ do
 		self.isHeader = nil;
 		self.refreshAfterClick = true;
 		self.LeftTexture:SetTexture("Interface/AddOns/Plumber/Art/ExpansionLandingPage/DropdownMenu", nil, nil, "LINEAR");
+
 		if selected then
 			self.LeftTexture:SetTexCoord(32/512, 64/512, 0/512, 32/512);
 		else
 			self.LeftTexture:SetTexCoord(0/512, 32/512, 0/512, 32/512);
 		end
+
 		self.LeftTexture:Show();
 		self:Layout();
 	end
@@ -808,11 +848,13 @@ do
 		self.isHeader = nil;
 		self.refreshAfterClick = true;
 		self.LeftTexture:SetTexture("Interface/AddOns/Plumber/Art/ExpansionLandingPage/DropdownMenu", nil, nil, "LINEAR");
+
 		if selected then
 			self.LeftTexture:SetTexCoord(96/512, 128/512, 0/512, 32/512);
 		else
 			self.LeftTexture:SetTexCoord(64/512, 96/512, 0/512, 32/512);
 		end
+
 		self.LeftTexture:Show();
 		self:Layout();
 	end
@@ -832,27 +874,22 @@ do
 		f.leftOffset = 0;
 		f.rightOffset = 0;
 		f.paddingH = 8;
-
 		f.Text = f:CreateFontString(nil, "OVERLAY", "GameFontNormal");
 		f.Text:SetPoint("LEFT", f, "LEFT", f.paddingH, 0);
 		f.Text:SetJustifyH("LEFT");
 		f.Text:SetTextColor(0.922, 0.871, 0.761);
-
 		f.LeftTexture = f:CreateTexture(nil, "OVERLAY");
 		f.LeftTexture:SetSize(16, 16);
 		f.LeftTexture:SetPoint("LEFT", f, "LEFT", f.paddingH, 0);
 		f.LeftTexture:Hide();
-
 		f.RightTexture = f:CreateTexture(nil, "OVERLAY");
 		f.RightTexture:SetSize(18, 18);
 		f.RightTexture:SetPoint("RIGHT", f, "RIGHT", -f.paddingH, 0);
-
 		f.RightText = f:CreateFontString(nil, "OVERLAY", "GameFontNormal");
 		f.RightText:SetPoint("LEFT", f, "LEFT", f.paddingH, 0);
 		f.RightText:SetJustifyH("LEFT");
 		f.RightText:SetTextColor(0.922, 0.871, 0.761);
 		f.RightText:Hide();
-
 		f:SetScript("OnEnter", f.OnEnter);
 		f:SetScript("OnLeave", f.OnLeave);
 		f:SetScript("OnClick", f.OnClick);
@@ -861,6 +898,7 @@ do
 	end
 
 	function SharedMenuMixin:SetSize(width, height)
+
 		if width < 40 then
 			width = 40;
 		end
@@ -884,6 +922,7 @@ do
 	end
 
 	function SharedMenuMixin:Show()
+
 		if self.Frame then
 			self.Frame:Show();
 		end
@@ -895,19 +934,23 @@ do
 	end
 
 	function SharedMenuMixin:IsShown()
+
 		if self.Frame then
 			return self.Frame:IsShown()
 		end
 	end
 
 	function SharedMenuMixin:HideMenu()
+
 		if self.Frame then
 			self.Frame:Hide();
 			self.Frame:ClearAllPoints();
+
 			if not self.keepContentOnHide then
 				self:ReleaseAllObjects();
 			end
 		end
+
 		self.menuInfoGetter = nil;
 	end
 
@@ -921,6 +964,7 @@ do
 
 	function SharedMenuMixin:SetNoContentAlert(text)
 		self.useNoContentAlert = text ~= nil;
+
 		if self.NoContentAlert then
 			self.NoContentAlert:SetText(text);
 		else
@@ -930,8 +974,10 @@ do
 
 	function SharedMenuMixin:AnchorToObject(object)
 		local f = self.Frame;
+
 		if f then
 			f:ClearAllPoints();
+
 			if self.independent then
 				f:SetParent(UIParent);
 				local x, y = object:GetCenter();
@@ -945,6 +991,7 @@ do
 
 	function SharedMenuMixin:AnchorToCursor(owner, offsetX, offsetY)
 		local f = self.Frame;
+
 		if f then
 			f:ClearAllPoints();
 			f:SetParent(UIParent);
@@ -956,6 +1003,7 @@ do
 	end
 
 	function SharedMenuMixin:ShowMenu(owner, menuInfo)
+
 		if self.Init then
 			self:Init();
 		end
@@ -964,14 +1012,13 @@ do
 		self.owner = owner;
 		self.independent = nil;
 		local blizzardTheme = menuInfo and menuInfo.blizzardTheme;
-
 		if not owner then return end;
 
 		if menuInfo and menuInfo.widgets then
 			self.NoContentAlert:Hide();
 			self.independent = menuInfo.independent;
-
 			local f = self.Frame;
+
 			if self.openAtCursorPosition or menuInfo.openAtCursorPosition then
 				self:AnchorToCursor(owner, 16, 8);
 			else
@@ -991,14 +1038,17 @@ do
 
 			for _, v in ipairs(menuInfo.widgets) do
 				n = n + 1;
+
 				if v.type == "Checkbox" or v.type == "Radio" or v.type == "Button" or v.type == "Header" then
 					widget = self.buttonPool:Acquire();
 					widget:SetRightTexture(v.rightTexture);
+
 					if numWidgets == 1 then
 						widget:SetPoint("CENTER", f, "CENTER", 0, 0);
 					else
 						widget:SetPoint("TOPLEFT", f, "TOPLEFT", offsetX, -offsetY);
 					end
+
 					offsetY = offsetY + buttonHeight;
 					contentHeight = contentHeight + buttonHeight;
 					widget.onClickFunc = v.onClickFunc;
@@ -1006,6 +1056,7 @@ do
 					widget.refreshAfterClick = v.refreshAfterClick;
 					widget.isDangerousAction = v.isDangerousAction;
 					widget:SetLeftText(v.text);
+
 					if v.type == "Radio" then
 						widget:SetRadio(v.selected);
 					elseif v.type == "Checkbox" then
@@ -1015,9 +1066,11 @@ do
 					else
 						widget:SetRegular();
 					end
+
 					if v.disabled then
 						widget:Disable();
 					end
+
 					widget.blizzardTheme = blizzardTheme;
 					widget:UpdateVisual();
 				elseif v.type == "Divider" then
@@ -1032,11 +1085,14 @@ do
 					offsetY = offsetY + dividerHeight + gap;
 					contentHeight = contentHeight + dividerHeight + 2 * gap;
 				end
+
 				widget.parent = self;
 				widget.tooltip = v.tooltip;
 				widgets[n] = widget;
+
 				if widget.GetContentWidth then
 					widgetWidth = widget:GetContentWidth();
+
 					if widgetWidth > contentWidth then
 						contentWidth = widgetWidth;
 					end
@@ -1046,6 +1102,7 @@ do
 			if contentWidth < 96 then
 				contentWidth = 96;
 			end
+
 			contentWidth = API.Round(contentWidth);
 			contentHeight = API.Round(contentHeight);
 
@@ -1054,7 +1111,6 @@ do
 			end
 
 			self:SetContentSize(contentWidth, contentHeight);
-
 			f:Show();
 			self.visible = true;
 		else
@@ -1072,6 +1128,7 @@ do
 		end
 
 		local a = blizzardTheme and 0.9 or 1;
+
 		for _, p in ipairs(self.Frame.Background.pieces) do
 			p:SetDesaturated(blizzardTheme);
 			p:SetVertexColor(a, a, a);
@@ -1085,6 +1142,7 @@ do
 	end
 
 	function SharedMenuMixin:ToggleMenu(owner, menuInfoGetter)
+
 		if self.owner == owner and (self.Frame and self.Frame:IsShown()) then
 			self:HideMenu();
 		else
@@ -1095,6 +1153,7 @@ do
 	end
 
 	function SharedMenuMixin:RefreshMenu()
+
 		if self.owner and self.owner:IsVisible() and self:IsShown() and self.menuInfoGetter then
 			local menuInfo = self.menuInfoGetter and self.menuInfoGetter() or nil;
 			self:ShowMenu(self.owner, menuInfo);
@@ -1103,7 +1162,6 @@ do
 
 	function SharedMenuMixin:Init()
 		self.Init = nil;
-
 		local Frame = CreateFrame("Frame", nil, self.parent or UIParent);
 		self.Frame = Frame;
 		Frame:Hide();
@@ -1114,7 +1172,6 @@ do
 		Frame:EnableMouseMotion(true);
 		Frame:SetClampedToScreen(true);
 		self:SetPaddingV(6);
-
 		local f = addon.CreateNineSliceFrame(Frame, "ExpansionBorder_TWW");
 		Frame.Background = f;
 		f:SetUsingParentLevel(true);
@@ -1131,7 +1188,6 @@ do
 		f.pieces[7]:SetTexCoord(512/1024, 544/1024, 544/1024, 576/1024);
 		f.pieces[8]:SetTexCoord(544/1024, 736/1024, 544/1024, 576/1024);
 		f.pieces[9]:SetTexCoord(736/1024, 768/1024, 544/1024, 576/1024);
-
 		local NoContentAlert = Frame:CreateFontString(nil, "OVERLAY", "GameFontNormal");
 		self.NoContentAlert = NoContentAlert;
 		NoContentAlert:Hide();
@@ -1139,6 +1195,7 @@ do
 		NoContentAlert:SetPoint("RIGHT", Frame, "RIGHT", -16, 0);
 		NoContentAlert:SetTextColor(0.5, 0.5, 0.5);
 		NoContentAlert:SetJustifyH("CENTER");
+
 		if self.noContentAlertText then
 			NoContentAlert:SetText(self.noContentAlertText);
 		end
@@ -1155,10 +1212,11 @@ do
 
 		local function Texture_Create()
 			local tex = Frame:CreateTexture(nil, "OVERLAY");
+
 			return tex
 		end
-		self.texturePool = CreateObjectPool(Texture_Create);
 
+		self.texturePool = CreateObjectPool(Texture_Create);
 		self.Highlight = LandingPageUtil.CreateButtonHighlight(Frame);
 		self.Highlight.Texture:SetTexture("Interface/AddOns/Plumber/Art/ExpansionLandingPage/DropdownMenu");
 		self.Highlight.Texture:SetTexCoord(368/512, 512/512, 0/512, 48/512);
@@ -1186,6 +1244,7 @@ do
 			end);
 
 			Frame:SetScript("OnEvent", function()
+
 				if not (Frame:IsMouseOver() or (self.owner and self.owner:IsMouseMotionFocus())) then
 					Frame:Hide();
 				end
@@ -1196,6 +1255,7 @@ do
 	function SharedMenuMixin:HighlightButton(button)
 		self.Highlight:Hide();
 		self.Highlight:ClearAllPoints();
+
 		if button then
 			self.Highlight:SetParent(button);
 			self.Highlight:SetPoint("TOPLEFT", button, "TOPLEFT", 0, 0);
@@ -1208,25 +1268,25 @@ do
 		obj = obj or {};
 		Mixin(obj, SharedMenuMixin);
 		obj.parent = parent;
+
 		return obj
 	end
-	LandingPageUtil.CreateMenuFrame = CreateMenuFrame;
 
+	LandingPageUtil.CreateMenuFrame = CreateMenuFrame;
 	MainDropdownMenu = CreateMenuFrame(UIParent, {name = "MainDropdownMenu"});
 	MainDropdownMenu.fitToOwner = true;
 	LandingPageUtil.DropdownMenu = MainDropdownMenu;
-
 	MainContextMenu = CreateMenuFrame(UIParent, {name = "MainContextMenu"});
 	MainContextMenu.openAtCursorPosition = true;
 	LandingPageUtil.MainContextMenu = MainContextMenu;
 end
-
 do
 	local DropdownButtonMixin = {};
 
 	function DropdownButtonMixin:OnEnter()
 		self:UpdateVisual();
 		local textTruncated = self.Text:IsTruncated();
+
 		if textTruncated or self.tooltip then
 			local tooltip = GameTooltip;
 			tooltip:SetOwner(self, "ANCHOR_RIGHT");
@@ -1245,6 +1305,7 @@ do
 	end
 
 	function DropdownButtonMixin:OnMouseDown(button)
+
 		if button == "LeftButton" and self:IsEnabled() then
 			self.Arrow:SetTexCoord(828/1024, 892/1024, 256/1024, 320/1024);
 			self.Highlight:SetAlpha(0.5);
@@ -1278,12 +1339,14 @@ do
 	end
 
 	function DropdownButtonMixin:UpdateVisual()
+
 		if self:IsEnabled() then
 			if self:IsMouseMotionFocus() then
 				self.Text:SetTextColor(1, 1, 1);
 			else
 				self.Text:SetTextColor(0.922, 0.871, 0.761);
 			end
+
 			self.Arrow:SetVertexColor(1, 1, 1);
 			self.Arrow:SetDesaturated(false);
 		else
@@ -1306,6 +1369,7 @@ do
 		for i = 1, 2 do
 			local setupFunc;
 			local prefix;
+
 			if i == 1 then
 				setupFunc = SetupThreeSliceBackground;
 				prefix = "";
@@ -1313,6 +1377,7 @@ do
 				setupFunc = SetupThreeSliceHighlight;
 				prefix = "Highlight";
 			end
+
 			setupFunc(f, TEXTURE_FILE, -2.5, 2.5);
 			f[prefix.."Left"]:SetSize(20, 32);
 			f[prefix.."Left"]:SetTexCoord(518/1024, 558/1024, 256/1024, 320/1024);
@@ -1327,13 +1392,11 @@ do
 		f.Text:SetPoint("LEFT", f, "LEFT", 8, 0);
 		f.Text:SetPoint("RIGHT", f, "RIGHT", -32, 0);
 		f.Text:SetMaxLines(1);
-
 		f.Arrow = f:CreateTexture(nil, "OVERLAY");
 		f.Arrow:SetPoint("CENTER", f, "RIGHT", -13.5, 0);
 		f.Arrow:SetSize(32, 32);
 		f.Arrow:SetTexture(TEXTURE_FILE);
 		f.Arrow:SetTexCoord(764/1024, 828/1024, 256/1024, 320/1024);
-
 		f.Highlight = f:CreateTexture(nil, "HIGHLIGHT");
 		f.Highlight:SetPoint("CENTER", f, "RIGHT", -13.5, 0);
 		f.Highlight:SetSize(48, 48);
@@ -1341,7 +1404,6 @@ do
 		f.Highlight:SetTexCoord(892/1024, 956/1024, 256/1024, 320/1024);
 		f.Highlight:SetBlendMode("ADD");
 		f.Highlight:SetVertexColor(0.4, 0.2, 0.1);
-
 		f:SetScript("OnEnter", f.OnEnter);
 		f:SetScript("OnLeave", f.OnLeave);
 		f:SetScript("OnClick", f.OnClick);
@@ -1349,13 +1411,11 @@ do
 		f:SetScript("OnMouseUp", f.OnMouseUp);
 		f:SetScript("OnEnable", f.OnEnable);
 		f:SetScript("OnDisable", f.OnDisable);
-
 		f:UpdateVisual();
 
 		return f
 	end
 end
-
 do
 	local RedButtonMixin = {};
 
@@ -1366,6 +1426,7 @@ do
 	function RedButtonMixin:UpdateVisual(forceFocus)
 		local isFocused = self:IsMouseMotionFocus() or forceFocus;
 		local top;
+
 		if self.buttonState == 1 then
 			if isFocused then
 				top = 576;
@@ -1381,6 +1442,7 @@ do
 		elseif self.buttonState == 3 then
 			top = 512;
 		end
+
 		local bottom = top + 64;
 		self.Left:SetTexCoord(768/1024, 800/1024, top/1024, bottom/1024);
 		self.Right:SetTexCoord(972/1024, 1004/1024, top/1024, bottom/1024);
@@ -1404,6 +1466,7 @@ do
 	end
 
 	function RedButtonMixin:OnMouseDown()
+
 		if self:IsEnabled() then
 			self.buttonState = 2;
 			self:UpdateVisual();
@@ -1417,6 +1480,7 @@ do
 
 	function RedButtonMixin:OnEnter()
 		self:UpdateVisual();
+
 		if self.onEnterFunc then
 			self.onEnterFunc(self);
 		end
@@ -1424,6 +1488,7 @@ do
 
 	function RedButtonMixin:OnLeave()
 		self:UpdateVisual();
+
 		if self.onLeaveFunc then
 			self.onLeaveFunc(self);
 		end
@@ -1440,26 +1505,29 @@ do
 	end
 
 	function RedButtonMixin:OnClick(button)
-
 	end
 
 	function RedButtonMixin:SetTheme(theme)
 		local file;
+
 		if theme == "LEGION" then
 			file = "Interface/AddOns/Plumber/Art/ExpansionLandingPage/ExpansionBorder_LEGION";
 		else
 			file = TEXTURE_FILE;
 		end
+
 		SetupThreeSliceBackground(self, file, -2.5, 2.5);
 	end
 
 	function RedButtonMixin:ShowLoadingIndicator(state)
+
 		if state then
 			if not self.LoadingIndicator then
 				self.LoadingIndicator = CreateFrame("Frame", nil, self, "PlumberLoadingIndicatorTemplate");
 				self.LoadingIndicator:SetSize(14, 14);
 				self.LoadingIndicator:SetAlpha(0.5);
 			end
+
 			local offset = -4 - 0.5 * (self.ButtonText:GetWrappedWidth() or 0);
 			self.LoadingIndicator:Show();
 			self.LoadingIndicator:SetPoint("RIGHT", self, "CENTER", offset, 0);
@@ -1473,22 +1541,18 @@ do
 	local function CreateRedButton(parent)
 		local f = CreateFrame("Button", nil, parent);
 		Mixin(f, RedButtonMixin);
-
 		f.buttonState = 1;
 		f:SetSize(240, 24);
-
 		f.ButtonText = f:CreateFontString(nil, "OVERLAY", "GameFontNormal");
 		f.ButtonText:SetPoint("CENTER", f, "CENTER", 0, 0);
 		f.ButtonText:SetJustifyH("CENTER");
 		f.ButtonText:SetTextColor(0.922, 0.871, 0.761);
-
 		SetupThreeSliceBackground(f, TEXTURE_FILE, -2.5, 2.5);
 		f.Left:SetSize(16, 32);
 		f.Left:SetTexCoord(768/1024, 800/1024, 448/1024, 512/1024);
 		f.Right:SetSize(16, 32);
 		f.Right:SetTexCoord(972/1024, 1004/1024, 448/1024, 512/1024);
 		f.Center:SetTexCoord(800/1024, 972/1024, 448/1024, 512/1024);
-
 		f:SetScript("OnEnter", f.OnEnter);
 		f:SetScript("OnLeave", f.OnLeave);
 		f:SetScript("OnMouseDown", f.OnMouseDown);
@@ -1499,9 +1563,9 @@ do
 
 		return f
 	end
+
 	LandingPageUtil.CreateRedButton = CreateRedButton;
 end
-
 do
 	local function CreateButtonHighlight(parent)
 		local f = CreateFrame("Frame", nil, parent);
@@ -1514,11 +1578,12 @@ do
 		tex:SetTexture("Interface/AddOns/Plumber/Art/ExpansionLandingPage/HorizontalButtonHighlight");
 		tex:SetBlendMode("ADD");
 		tex:SetVertexColor(51/255, 29/255, 17/255);
+
 		return f
 	end
+
 	LandingPageUtil.CreateButtonHighlight = CreateButtonHighlight;
 end
-
 do
 	local CheckboxButtonMixin = {};
 
@@ -1531,6 +1596,7 @@ do
 	end
 
 	function CheckboxButtonMixin:UpdateVisual()
+
 		if self:IsEnabled() then
 			if self:IsMouseMotionFocus() then
 				self.Label:SetTextColor(1, 1, 1);
@@ -1547,6 +1613,7 @@ do
 	end
 
 	function CheckboxButtonMixin:OnClick()
+
 		if self.dbKey then
 			local checked = not addon.GetDBBool(self.dbKey);
 			addon.SetDBValue(self.dbKey, checked, true);
@@ -1562,13 +1629,16 @@ do
 
 	function CheckboxButtonMixin:SetChecked(state, userInput)
 		self.checked = state;
+
 		if state then
 			self.Texture:SetTexCoord(828/1024, 892/1024, 320/1024, 384/1024);
+
 			if userInput then
 				PlayUISound("CheckboxOn");
 			end
 		else
 			self.Texture:SetTexCoord(764/1024, 828/1024, 320/1024, 384/1024);
+
 			if userInput then
 				PlayUISound("CheckboxOff");
 			end
@@ -1576,6 +1646,7 @@ do
 	end
 
 	function CheckboxButtonMixin:UpdateChecked(userInput)
+
 		if self.dbKey then
 			local checked = addon.GetDBBool(self.dbKey);
 			self:SetChecked(checked, userInput);
@@ -1587,6 +1658,7 @@ do
 
 	function CheckboxButtonMixin:SetText(text, changeWidth)
 		self.Label:SetText(text);
+
 		if changeWidth then
 			local width = API.Round(26 + self.Label:GetWrappedWidth());
 			self:SetWidth(width);
@@ -1606,6 +1678,7 @@ do
 	end
 
 	function CheckboxButtonMixin:SetFormattedText(text)
+
 		if self.textFormat then
 			self:SetText(string.format(self.textFormat, text));
 		else
@@ -1620,6 +1693,7 @@ do
 
 	function CheckboxButtonMixin:SetGetCheckedFunc(getCheckedFunc)
 		self.getCheckedFunc = getCheckedFunc;
+
 		if getCheckedFunc then
 			self:UpdateChecked();
 		end
@@ -1637,13 +1711,11 @@ do
 		local f = CreateFrame("Button", nil, parent);
 		f:SetSize(24, 24);
 		Mixin(f, CheckboxButtonMixin);
-
 		f.Texture = f:CreateTexture(nil, "OVERLAY");
 		f.Texture:SetSize(32, 32);
 		f.Texture:SetPoint("CENTER", f, "LEFT", 10, 0);
 		f.Texture:SetTexture(TEXTURE_FILE);
 		f:SetChecked(false);
-
 		f.Highlight = f:CreateTexture(nil, "HIGHLIGHT");
 		f.Highlight:SetSize(32, 32);
 		f.Highlight:SetPoint("CENTER", f.Texture, "CENTER", 0, 0);
@@ -1651,11 +1723,9 @@ do
 		f.Highlight:SetTexCoord(892/1024, 956/1024, 320/1024, 384/1024);
 		f.Highlight:SetBlendMode("ADD");
 		f.Highlight:SetAlpha(0.5);
-
 		f.Label = f:CreateFontString(nil, "OVERLAY", "GameFontNormal");
 		f.Label:SetJustifyH("LEFT");
 		f.Label:SetPoint("LEFT", f, "LEFT", 26, 0);
-
 		f:SetScript("OnEnter", f.OnEnter);
 		f:SetScript("OnLeave", f.OnLeave);
 		f:SetScript("OnClick", f.OnClick);
@@ -1665,11 +1735,11 @@ do
 		return f
 	end
 end
-
 do
 	local BasicIconTextButtonMixin = {};
 
 	function BasicIconTextButtonMixin:OnMouseDown()
+
 		if self:IsEnabled() then
 			self.Content:SetPoint("LEFT", self, "LEFT", 0, -1);
 		end
@@ -1681,6 +1751,7 @@ do
 
 	function BasicIconTextButtonMixin:OnEnter()
 		self:UpdateVisual();
+
 		if self.onEnterFunc then
 			self.onEnterFunc(self);
 		end
@@ -1693,6 +1764,7 @@ do
 
 	function BasicIconTextButtonMixin:OnClick(button)
 		PlayUISound("CheckboxOff");
+
 		if self.onClickFunc then
 			self.onClickFunc(self, button);
 		end
@@ -1707,8 +1779,10 @@ do
 	end
 
 	function BasicIconTextButtonMixin:UpdateVisual()
+
 		if self:IsEnabled() then
 			local r, g, b;
+
 			if self:IsMouseMotionFocus() then
 				r, g, b = 1, 1, 1;
 			else
@@ -1724,6 +1798,7 @@ do
 			end
 
 			self.Label:SetTextColor(r, g, b);
+
 			if self.colorizeIcon then
 				self.Icon:SetVertexColor(r, g, b);
 			else
@@ -1745,6 +1820,7 @@ do
 
 	function BasicIconTextButtonMixin:SetText(text, changeWidth)
 		self.Label:SetText(text);
+
 		if changeWidth then
 			local textWidth = math.max(24, API.Round(self.Label:GetWrappedWidth()));
 			self:SetWidth(textWidth + self.labelOffset);
@@ -1781,28 +1857,23 @@ do
 		local f = CreateFrame("Button", nil, parent);
 		f:SetSize(48, 24);
 		Mixin(f, BasicIconTextButtonMixin);
-
 		f.Content = CreateFrame("Frame", nil, f);
 		f.Content:SetSize(24, 24);
 		f.Content:SetPoint("LEFT", f, "LEFT", 0, 0);
 		f.Content:SetUsingParentLevel(true);
-
 		f.Icon = f:CreateTexture(nil, "OVERLAY");
 		f.Icon:SetSize(32, 32);
 		f.Icon:SetPoint("CENTER", f.Content, "LEFT", 8, 0);
 		API.DisableSharpening(f.Icon);
-
 		f.Label = f:CreateFontString(nil, "OVERLAY", "GameFontNormal");
 		f.Label:SetJustifyH("LEFT");
 		f.labelOffset = 20;
 		f.Label:SetPoint("LEFT", f.Content, "LEFT", f.labelOffset, 0);
-
 		f.Highlight = f:CreateTexture(nil, "HIGHLIGHT");
 		f.Highlight:SetPoint("TOPLEFT", f.Icon, "TOPLEFT", 0, 0);
 		f.Highlight:SetPoint("BOTTOMRIGHT", f.Icon, "BOTTOMRIGHT", 0, 0);
 		f.Highlight:SetBlendMode("ADD");
 		f.Highlight:SetVertexColor(0.5, 0.5, 0.5);
-
 		f:SetScript("OnEnter", f.OnEnter);
 		f:SetScript("OnLeave", f.OnLeave);
 		f:SetScript("OnClick", f.OnClick);
@@ -1812,7 +1883,6 @@ do
 		return f
 	end
 end
-
 do
 	function LandingPageUtil.CreateMajorDivider(parent)
 		local f = CreateFrame("Frame", nil, parent);
@@ -1824,9 +1894,7 @@ do
 		f.Right:SetSize(64, 24);
 		f.Right:SetPoint("LEFT", f.Left, "RIGHT", 0, 0);
 		f.Right:SetPoint("RIGHT", f, "RIGHT", 0, 0);
-
 		local tex = "Interface/AddOns/Plumber/Art/ExpansionLandingPage/ExpansionBorder_TWW";
-
 		f.Left:SetTexture(tex);
 		f.Left:SetTexCoord(0.5, 634/1024, 0, 48/1024);
 		f.Right:SetTexture(tex);
@@ -1835,7 +1903,6 @@ do
 		return f
 	end
 end
-
 do
 	local ExpansionList;
 	local CurrentExpansionID;
@@ -1861,6 +1928,7 @@ do
 	end
 
 	function LandingPageUtil.GetExpansionData(expansionID, field)
+
 		if ExpansionData[expansionID] then
 			if field then
 				return ExpansionData[expansionID][field];
@@ -1871,8 +1939,10 @@ do
 	end
 
 	function LandingPageUtil.GetCurrentExpansionInfo()
+
 		if CurrentExpansionID then
 			local name = ExpansionData[CurrentExpansionID].name or "Unknown Expansion";
+
 			return name
 		end
 	end
@@ -1886,13 +1956,14 @@ do
 	end
 
 	function LandingPageUtil.SelectExpansion(expansionID)
+
 		if (not expansionID) or (not CurrentExpansionID and not ExpansionData[expansionID]) then
 			expansionID = ExpansionList[1];
 		end
 
 		if expansionID == CurrentExpansionID then return end;
-
 		local v = ExpansionData[expansionID];
+
 		if v then
 			CurrentExpansionID = expansionID;
 			local cb = addon.CallbackRegistry;
@@ -1903,7 +1974,6 @@ do
 			cb:Trigger("LandingPage.SetResourceList", v.resource);
 			cb:Trigger("LandingPage.ExpansionChanged", expansionID);
 			cb:Trigger("LandingPage.UpdateNotification");
-
 			addon.SetDBValue("LaLandingPage_DefaultExpansion", expansionID);
 		end
 	end
@@ -1913,13 +1983,16 @@ do
 	end
 
 	function LandingPageUtil.SwitchExpansion()
+
 		if CurrentExpansionID then
 			local nextExpansionID;
+
 			for i, expansionID in ipairs(ExpansionList) do
 				if expansionID == CurrentExpansionID then
 					nextExpansionID = ExpansionList[i + 1] or ExpansionList[1];
 				end
 			end
+
 			LandingPageUtil.SelectExpansion(nextExpansionID);
 		else
 			LandingPageUtil.SelectExpansion();
@@ -1928,9 +2001,11 @@ do
 
 	function LandingPageUtil.GetAllExpansionNames()
 		local names = {};
+
 		for _, expansionID in ipairs(ExpansionList) do
 			table.insert(names, ExpansionData[expansionID].name);
 		end
+
 		return names
 	end
 
@@ -1938,29 +2013,24 @@ do
 		return CurrentExpansionID and ExpansionData[CurrentExpansionID] and ExpansionData[CurrentExpansionID].isWIP;
 	end
 end
-
 do
 	LandingPageUtil.UpdateMinimapButtonVisibility = function()
-
 	end
 
 	LandingPageUtil.HideMinimapButtonAlert = function()
-
 	end
 
 	LandingPageUtil.ShowMinimapButtonAlert = function(text)
-
 	end
 end
-
 do
 	PlumberStrikethroughNumberMixin = {};
-
 	local BreakUpLargeNumbers = BreakUpLargeNumbers;
 
 	function PlumberStrikethroughNumberMixin:SetCount(quantity, overflow)
 		self.Strikethrough:Hide();
 		self.StrikethroughShadow:Hide();
+
 		if quantity and quantity > 0 then
 			if self.displayedMax and quantity > self.displayedMax then
 				self.Count:SetText(self.displayedMax.."+");
@@ -1980,6 +2050,7 @@ do
 		else
 			self.Count:SetText(0);
 			self.Count:SetTextColor(0.5, 0.5, 0.5);
+
 			if overflow then
 				self.Strikethrough:Show();
 				self.StrikethroughShadow:Show();
@@ -1987,10 +2058,8 @@ do
 		end
 	end
 end
-
 do
 	function LandingPageUtil.HandleTraitTreeCurrencyChanged(treeID)
-
 	end
 
 	function LandingPageUtil.HasAnyPurchasableTrait()
@@ -1999,14 +2068,17 @@ do
 end
 
 function LandingPageUtil.DisplayInactiveCurrencies(owner, currencyIDs)
+
 	if owner and currencyIDs then
 		local tooltip = GameTooltip;
 		tooltip:SetOwner(owner, "ANCHOR_RIGHT");
 		SetTooltip(UNUSED, addon.L["Inactive Currencies Tooltip"]);
 		tooltip:AddLine(" ");
+
 		for _, currencyID in ipairs(currencyIDs) do
 			API.AddCurrencyToTooltip(tooltip, currencyID);
 		end
+
 		tooltip:Show();
 	end
 end

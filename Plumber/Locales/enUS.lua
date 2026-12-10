@@ -1,12 +1,9 @@
-
 local _, addon = ...
 local L = addon.L;
-
 BINDING_HEADER_PLUMBER = "Plumber Addon";
 BINDING_NAME_TOGGLE_PLUMBER_LANDINGPAGE = "Toggle Plumber Expansion Summary";
 BINDING_NAME_PLUMBER_QUESTWATCH_NEXT = "Focus On Next Quest";
 BINDING_NAME_PLUMBER_QUESTWATCH_PREVIOUS = "Focus On Previous Quest";
-
 L["Addon Name Colon"] =  "Plumber: ";
 L["Module Control"] = "Module Control";
 L["Quick Slot Generic Description"] = "\n\n*Quick Slot is a set of clickable buttons that appear under certain conditions.";
@@ -45,7 +42,6 @@ L["Colon With Space"] = ": ";
 L["Disabled Module Requires Reload Format"] = "You must %s to apply the changes.";
 L["Reload The UI"] = "reload the UI";
 L["Click To Reload UI"] = "Click to reload the UI.";
-
 L["SC Signature"] = "Signature Features";
 L["SC Current"] = "Current Content";
 L["SC ActionBar"] = "Action Bars";
@@ -61,7 +57,6 @@ L["SC UnitFrame"] = "Unit Frame";
 L["SC Old"] = "Legacy Content";
 L["SC Housing"] = AUCTION_CATEGORY_HOUSING or "Housing";
 L["SC Uncategorized"] = "Uncategorized";
-
 L["KW Tooltip"] = "Tooltip";
 L["KW Transmog"] = "Transmog";
 L["KW Vendor"] = "Vendor";
@@ -70,35 +65,22 @@ L["KW Housing"] = "Player Housing House";
 L["KW Combat"] = "Combat";
 L["KW ActionBar"] = "Action Bars";
 L["KW Console"] = "Console Gamepad Controller";
-
 L["SortMethod 1"] = "Name";
 L["SortMethod 2"] = "Date added";
-
 L["Module Category Unknown"] = "Unknown"
-
 L["Module Category General"] = "General";
-
 L["Module Category NPC Interaction"] = "NPC Interaction";
-
 L["Module Category Tooltip"] = "Tooltip";
-
 L["Module Category Class"] = "Class";
-
 L["Module Category Reduction"] = "Reduction";
-
 L["Module Category Timerunning"] = "Legion Remix";
-
 L["Module Category Beta"] = "Test Server";
-
 L["Module Category Dragonflight"] = EXPANSION_NAME9 or "Dragonflight";
 L["Module Category Plumber"] = "Plumber";
-
 L["Module Category Dreamseeds"] = "Dreamseeds";
 L["Module Category AzerothianArchives"] = "Azerothian Archives";
-
 L["ModuleName AutoJoinEvents"] = "Auto Join Events";
 L["ModuleDescription AutoJoinEvents"] = "Auto join these events when you interact with the NPC: \n\n- Time Rift\n\n- Theater Troupe";
-
 L["ModuleName BackpackItemTracker"] = "Backpack Item Tracker";
 L["ModuleDescription BackpackItemTracker"] = "Track stackable items on the Bag UI as if they were currencies.\n\nHoliday tokens are automatically tracked and pinned to the left.";
 L["Instruction Track Item"] = "Track Item";
@@ -120,34 +102,25 @@ L["Currently Pinned Colon"] = "Currently Pinned:";
 L["Bar Inside The Bag"] = "Bar Inside The Bag";
 L["Bar Inside The Bag Tooltip"] = "Place the bar inside the bag UI.\n\nIt only works in Blizzard's Separate Bags mode.";
 L["Catalyst Charges"] = "Catalyst Charges";
-
 L["ModuleName GossipFrameMedal"] = "Skyriding Race Medal";
 L["ModuleDescription GossipFrameMedal Format"] = "Replace the default icon %s with the medal %s you earn.\n\nIt may take a brief moment to acquire your records when you interact with the NPC.";
-
 L["ModuleName DruidModelFix"] = "Druid Model Fix";
 L["ModuleDescription DruidModelFix"] = "Fix the Character UI model display issue caused by using Glyph of Stars\n\nThis bug will be fixed by Blizzard in 10.2.0 and this module will be removed.";
 L["Model Layout"] = "Model Layout";
-
 L["ModuleName PlayerChoiceFrameToken"] = "Choice UI: Item Cost";
 L["ModuleDescription PlayerChoiceFrameToken"] = "Show how many items it needs to complete a certain action on the PlayerChoice UI.\n\nCurrently only supports events in The War Within.";
-
 L["ModuleName EmeraldBountySeedList"] = "Quick Slot: Dreamseeds";
 L["ModuleDescription EmeraldBountySeedList"] = "Show a list of Dreamseeds when you approach an Emerald Bounty."..L["Quick Slot Generic Description"];
-
 L["ModuleName WorldMapPinSeedPlanting"] = "Map Pin: Dreamseeds";
 L["ModuleDescription WorldMapPinSeedPlanting"] = "Show Dreamseed Soil's locations and their Growth Cycles on the world map."..L["Map Pin Change Size Method"].."\n\n|cffd4641cEnabling this module will remove the game's default map pin for Emerald Bounty, which may affect the behavior of other addons.";
 L["Pin Size"] = "Pin Size";
-
 L["ModuleName AlternativePlayerChoiceUI"] = "Choice UI: Dreamseed Nurturing";
 L["ModuleDescription AlternativePlayerChoiceUI"] = "Replace the default Dreamseed Nurturing UI with a less view-blocking one, display the numbers of items you own, and allow you to auto contribute items by clicking and holding the button.";
-
 L["ModuleName HandyLockpick"] = "Handy Lockpick";
 L["ModuleDescription HandyLockpick"] = "Right click a lockbox in your bag or Trade UI to unlock it.\n\n|cffd4641c- " ..L["Restriction Combat"].. "\n- Cannot directly unlock a bank item\n- Affected by Soft Targeting Mode";
 L["Instruction Pick Lock"] = "<Right Click to Pick Lock>";
-
 L["ModuleName BlizzFixEventToast"] = "Event Toast";
 L["ModuleDescription BlizzFixEventToast"] = "Modify the behavior of Event Toasts so they don't consume your mouse clicks. Also allow you to Right Click on the toast and close it immediately.\n\n*Event Toasts are banners that appear on the top of the screen when you complete certain activities.";
-
 L["ModuleName TalkingHead"] = HUD_EDIT_MODE_TALKING_HEAD_FRAME_LABEL or "Talking Head";
 L["ModuleDescription TalkingHead"] = "Replace the default Talking Head UI with a clean, headless one.";
 L["TalkingHead Option InstantText"] = "Instant Text";
@@ -161,26 +134,21 @@ L["TalkingHead Option Condition Instance"] = INSTANCE or "Instance";
 L["TalkingHead Option Condition Instance Tooltip"] = "Hide the subtitle when you are in an instance.";
 L["TalkingHead Option Below WorldMap"] = "Send To Back When Map Opened";
 L["TalkingHead Option Below WorldMap Tooltip"] = "Send the Talking Head to the back when you open the World Map so it doesn't block it.";
-
 L["ModuleName Technoscryers"] = "Quick Slot: Technoscryers";
 L["ModuleDescription Technoscryers"] = "Show a button to put on the Technoscryers when you are doing Technoscrying World Quest."..L["Quick Slot Generic Description"];
-
 L["Priority"] = "Priority";
 L["Priority Default"] = "Default";
 L["Priority Default Tooltip"] = "Follow WoW's default settings. Prioritize quest, corpse, vendor locations if possible. Otherwise, start tracking active seeds.";
 L["Stop Tracking"] = "Stop Tracking";
 L["Click To Track Location"] = "|TInterface/AddOns/Plumber/Art/SuperTracking/TooltipIcon-SuperTrack:0:0:0:0|t " .. "Left click to track locations";
 L["Click To Track In TomTom"] = "|TInterface/AddOns/Plumber/Art/SuperTracking/TooltipIcon-TomTom:0:0:0:0|t " .. "Left click to track in TomTom";
-
 L["ModuleName Navigator_Dreamseed"] = "Navigator: Dreamseeds";
 L["ModuleDescription Navigator_Dreamseed"] = "Use the Waypoint system to guide you to the Dreamseeds.\n\n*Right click on the location indicator (if any) for more options.\n\n|cffd4641cThe game's default waypoints will be replaced while you are in the Emerald Dream.\n\nSeed location indicator may be overridden by quests.|r";
 L["Priority New Seeds"] = "Finding New Seeds";
 L["Priority Rewards"] = "Collecting Rewards";
 L["Stop Tracking Dreamseed Tooltip"] = "Stop tracking seeds until you Left Click on a map pin.";
-
 L["ModuleName BlizzFixWardrobeTrackingTip"] = "Blitz Fix: Wardrobe Tip";
 L["ModuleDescription BlizzFixWardrobeTrackingTip"] = "Hide the tutorial for Wardrobe shortcuts.";
-
 L["Announce Location Tooltip"] = "Share this location in chat.";
 L["Announce Forbidden Reason In Cooldown"] = "You have shared a location recently.";
 L["Announce Forbidden Reason Duplicate Message"] = "This location has been shared by another player recently.";
@@ -189,45 +157,35 @@ L["Available In Format"] = "Available in: |cffffffff%s|r";
 L["Seed Color Epic"] = ICON_TAG_RAID_TARGET_DIAMOND3 or "Purple";
 L["Seed Color Rare"] = ICON_TAG_RAID_TARGET_SQUARE3 or "Blue";
 L["Seed Color Uncommon"] = ICON_TAG_RAID_TARGET_TRIANGLE3 or "Green";
-
 L["ModuleName TooltipChestKeys"] = "Tooltip: Chest Keys";
 L["ModuleDescription TooltipChestKeys"] = "Show info on the key required to open the current chest or door.";
-
 L["ModuleName TooltipRepTokens"] = "Tooltip: Reputation Tokens";
 L["ModuleDescription TooltipRepTokens"] = "Show the faction info if the item can be used to increase reputation.";
-
 L["ModuleName TooltipSnapdragonTreats"] = "Tooltip: Snapdragon Treats";
 L["ModuleDescription TooltipSnapdragonTreats"] = "Show additional info for Snapdragon Treats.";
 L["Color Applied"] = "This is the currently applied color.";
-
 L["ModuleName TooltipItemReagents"] = "Tooltip: Reagents";
 L["ModuleDescription TooltipItemReagents"] = "If an item can be used to combine into something new, display all \"reagents\" used in the process.\n\nPress and hold Shift to display the crafted item if supported.";
 L["Can Create Multiple Item Format"] = "You have the resources to create |cffffffff%d|r items.";
-
 L["ModuleName TooltipDelvesItem"] = "Tooltip: Delves Items";
 L["ModuleDescription TooltipDelvesItem"] = "Show how many Coffer Keys and Shards you have earned from weekly caches.";
 L["You Have Received Weekly Item Format"] = "You have received %s this week.";
-
 L["ModuleName TooltipItemQuest"] = "Tooltip: Quest Starting Items";
 L["ModuleDescription TooltipItemQuest"] = "If an item in your bag starts a quest, show the quest details.\n\nYou can Ctrl Left Click the item to view it in the quest log if you are already on the quest.";
 L["Instruction Show In Quest Log"] = "<Ctrl Click to View in Quest Log>";
-
 L["ModuleName TooltipTransmogEnsemble"] = "Tooltip: Transmog Ensembles";
 L["ModuleDescription TooltipTransmogEnsemble"] = "- Show the number of collectable appearances from an Ensemble.\n\n- Fixed the issue where the tooltip says \"Already known\" but you can still use it to unlock new appearances.";
 L["Collected Appearances"] = "Collected Appearances";
 L["Collected Items"] = "Collected Items";
 L["Other Player Classes"] = "Other Classes";
-
 L["ModuleName TooltipHousing"] = "Housing";
 L["ModuleDescription TooltipHousing"] = "Housing";
 L["Instruction View In Dressing Room"] = "<Ctrl Click to View in Dressing Room>";
 L["Data Loading In Progress"] = "Plumber is loading data";
-
 L["ModuleName TooltipRichSoil"] = "Quick Slot: Resilient Seeds";
 L["ModuleDescription TooltipRichSoil"] = "For Herbalists: Show a list of Resilient Seeds when double-clicking on Rich Soil."..L["Quick Slot Generic Description"];
 L["Instruction Show Resilient Seeds"] = "<Double click to show Resilient Seeds>";
 L["No Resilient Seed"] = "No Resilient Seeds";
-
 L["ModuleName TooltipVendorLocation"] = "Tooltip: Vendor Locations";
 L["ModuleDescription TooltipVendorLocation"] = "Show where to exchange certain tokens on the item tooltip and allow Ctrl-Clicking the item to set a map pin to the vendor.";
 L["Instruction Set Waypoint"] = "<Ctrl click to set a map pin>";
@@ -235,12 +193,10 @@ L["NPC Name Location Format"] = "%s, %s";
 L["Intruction Swtich Destinations"] = "Press Alt to switch the destination:";
 L["Location Note Inside Cave"] = "Inside a cave";
 L["Location Note Second Floor"] = "On the upper floor";
-
 L["ModuleName Plunderstore"] = "Plunderstore";
 L["ModuleDescription Plunderstore"] = "Modify the store opened via Group Finder:\n\n- Added a checkbox to hide collected items.\n\n- Display the number of uncollected items on the category buttons.\n\n- Added weapon and armor equip location to their tooltips.\n\n- Allow you to view equippable items in the Dressing Room.";
 L["Store Full Purchase Price Format"] = "Earn |cffffffff%s|r Plunder to purchase everything in the store.";
 L["Store Item Fully Collected"] = "You have collected everything in the store!";
-
 L["ModuleName MerchantPrice"] = "Merchant Price";
 L["ModuleDescription MerchantPrice"] = "Modify Merchant UI's behaviors:\n\n- Grey out only the insufficient currencies.\n\n- Show all required items in the coin box.";
 L["Num Items In Bank Format"] = (BANK or "Bank") ..": |cffffffff%d|r";
@@ -248,12 +204,10 @@ L["Num Items In Bag Format"] = (HUD_EDIT_MODE_BAGS_LABEL or "Bags") ..": |cfffff
 L["Number Thousands"] = "K";
 L["Number Millions"] = "M";
 L["Questionable Item Count Tooltip"] = "The item count may be incorrect due to addon limitations.";
-
 L["ModuleName QueueStatus"] = "Queue Status";
 L["ModuleDescription QueueStatus"] = "Add a progress bar to the Group Finder Eye that shows the percentage of teammates found. Tanks and Healers weigh more.\n\n(Optional) Show the delta between Average Wait Time and your Time In Queue.";
 L["QueueStatus Show Time"] = "Show Time";
 L["QueueStatus Show Time Tooltip"] = "Show the delta between Average Wait Time and your Time In Queue.";
-
 L["ModuleName ExpansionLandingPage"] = WAR_WITHIN_LANDING_PAGE_TITLE or "Khaz Algar Summary";
 L["ModuleDescription ExpansionLandingPage"] = "Display extra info on the landing page:\n\n- Paragon Progress\n\n- Severed Threads Pact Level\n\n- Undermine Cartel Standings";
 L["Instruction Track Reputation"] = "<Shift click to track this reputation>";
@@ -261,15 +215,12 @@ L["Instruction Untrack Reputation"] = CONTENT_TRACKING_UNTRACK_TOOLTIP_PROMPT or
 L["Error Show UI In Combat"] = "You cannot toggle this UI while in combat.";
 L["Error Show UI In Combat 1"] = "You really cannot toggle this UI while in combat.";
 L["Error Show UI In Combat 2"] = "PLEASE STOP";
-
 L["ModuleName LandingPageSwitch"] = "Minimap Mission Report";
 L["ModuleDescription LandingPageSwitch"] = "Access Garrison and Class Hall mission reports by right-clicking on the Renown Summary button on the minimap.";
 L["Mission Complete Count Format"] = "%d Ready to complete";
 L["Open Mission Report Tooltip"] = "Right click to open mission reports.";
-
 L["ModuleName WorldMapPin_TWW"] = "Map Pin: "..(EXPANSION_NAME10 or "The War Within");
 L["ModuleDescription WorldMapPin_TWW"] = "Show additional pins on Khaz Algar continent map:\n\n- %s\n\n- %s";
-
 L["Great Vault Tier Format"] = GREAT_VAULT_WORLD_TIER or "Tier %s";
 L["Great Vault World Activity Tooltip"] = "Tier 1 and World Activities";
 L["Item Level Format"] = ITEM_LEVEL or "Item Level %d";
@@ -288,24 +239,19 @@ L["Overcharged Delve"] = "Overcharged Delve";
 L["Delves History Requires AddOn"] = "Delves history is stored locally by the Plumber AddOn.";
 L["Auto Select"] = "Auto Select";
 L["Power Borrowed"] = "Power Borrowed";
-
 L["ModuleName WoWAnniversary"] = "WoW Anniversary";
 L["ModuleDescription WoWAnniversary"] = "Summon the corresponding mount easily during the Mount Maniac event.";
 L["Voting Result Header"] = "Results";
 L["Mount Not Collected"] = MOUNT_JOURNAL_NOT_COLLECTED or "You have not collected this mount.";
-
 L["ModuleName BlizzFixFishingArtifact"] = "Blitz Fix: Underlight Angler";
 L["ModuleDescription BlizzFixFishingArtifact"] = "Allow you to view the fishing artifact\'s traits again.";
-
 L["ModuleName QuestItemDestroyAlert"] = "Quest Item Delete Confirmation";
 L["ModuleDescription QuestItemDestroyAlert"] = "Show the associate quest info when you attempt to destroy an item that starts a quest. \n\n|cffd4641cOnly works for items that start quests, not those you obtain after accepting a quest.|r";
-
 L["ModuleName SpellcastingInfo"] = "Target Spellcasting Info";
 L["ModuleDescription SpellcastingInfo"] = "- Show the spell tooltip when hovering over the Cast Bar on the Target Frame.\n\n- Save the monster's abilities that can be later viewed by right-clicking on the Target Frame.";
 L["Abilities"] = ABILITIES or "Abilities";
 L["Spell Colon"] = "Spell: ";
 L["Icon Colon"] = "Icon: ";
-
 L["ModuleName ChatOptions"] = "Chat Channel Options";
 L["ModuleDescription ChatOptions"] = "Add Leave buttons to the menu that appears when you right-click on the channel name in the chat window.";
 L["Chat Leave"] = CHAT_LEAVE or "Leave";
@@ -315,10 +261,8 @@ L["Chat Auto Leave Alert Format"] = "Do you wish to automatically leave |cffffc0
 L["Chat Auto Leave Cancel Format"] = "Auto Leave Disabled for %s. Please use /join command to rejoin the channel.";
 L["Auto Leave Channel Format"] = "Auto Leave \"%s\"";
 L["Click To Disable"] = "Click to disable";
-
 L["ModuleName NameplateWidget"] = "Nameplate: Keyflame";
 L["ModuleDescription NameplateWidget"] = "Show the number of owned Radiant Remnant on the nameplate.";
-
 L["ModuleName NameplateQuest"] = "Nameplate: Quest Indicator";
 L["ModuleDescription NameplateQuest"] = "Show quest indicator on nameplates.\n\n- (Optional) Show quest objective progress for your target.\n\n- (Optional) Show quest indicator if your party members haven't completed the objective.";
 L["NameplateQuest ShowPartyQuest"] = "Show Party Member's Quest";
@@ -335,7 +279,6 @@ L["NameplateQuest Progress Format"] = "Progress Format";
 L["Progress Show Icon"] = "Show Icon";
 L["Progress Format Completed"] = "Completed/Required";
 L["Progress Format Remaining"] = "Remaining";
-
 L["ModuleName PartyInviterInfo"] = "Group Inviter Info";
 L["ModuleDescription PartyInviterInfo"] = "Show the inviter's level and class when you are invited to a group or a guild.";
 L["Additional Info"] = "Additional Info";
@@ -344,38 +287,30 @@ L["Faction"] = FACTION or "Faction";
 L["Click To Search Player"] = "Search This Player";
 L["Searching Player In Progress"] = FRIENDS_FRIENDS_WAITING or "Searching...";
 L["Player Not Found"] = ERR_FRIEND_NOT_FOUND or "Player not found.";
-
 L["ModuleName PlayerTitleUI"] = "Title Manager";
 L["ModuleDescription PlayerTitleUI"] = "Add a search box and a filter to the default Character Pane.";
 L["Right Click To Reset Filter"] = "Right click to reset.";
 L["Earned"] = ACHIEVEMENTFRAME_FILTER_COMPLETED or "Earned";
 L["Unearned"] = "Unearned";
 L["Unearned Filter Tooltip"] = "You may see duplicated titles that are unavailable to your faction.";
-
 L["ModuleName BlizzardSuperTrack"] = "Waypoint: Event Timer";
 L["ModuleDescription BlizzardSuperTrack"] = "Add a timer to your active waypoint if its map pin tooltip has one.";
-
 L["ModuleName ProfessionsBook"] = PROFESSIONS_SPECIALIZATION_UNSPENT_POINTS or "Unspent Knowledge";
 L["ModuleDescription ProfessionsBook"] = "Display the number of your unspent Profession Specialization Knowledge on the Professions Book UI";
 L["Unspent Knowledge Tooltip Format"] = "You have |cffffffff%s|r unspent Profession Specialization Knowledge."
-
 L["ModuleName TooltipProfessionKnowledge"] = "Tooltip: Unspent Knowledge";
 L["ModuleDescription TooltipProfessionKnowledge"] = "Show the number of your unspent Profession Specialization Knowledge.";
 L["Available Knowledge Format"] = "Available Knowledge: |cffffffff%s|r";
-
 L["ModuleName MinimapMouseover"] = "Minimap Target";
 L["ModuleDescription MinimapMouseover"] = "Alt Click a creature on the Minimap to set it as your target.".."\n\n|cffd4641c- " ..L["Restriction Combat"].."|r";
-
 L["ModuleName BossBanner"] = "Boss Loot Banner";
 L["ModuleDescription BossBanner"] = "Modify the banner that appears on the top of the screen when a player in your group receives a loot.\n\n- Hide when solo.\n\n- Show valuable items only.";
 L["BossBanner Hide When Solo"] = "Hide When Solo";
 L["BossBanner Hide When Solo Tooltip"] = "Hide the banner if there is only one person (you) in your group.";
 L["BossBanner Valuable Item Only"] = "Valuable Items Only";
 L["BossBanner Valuable Item Only Tooltip"] = "Only display mounts, class tokens, and items that are marked as Very Rare or Extremely Rare on the banner.";
-
 L["ModuleName AppearanceTab"] = "Appearances Tab";
 L["ModuleDescription AppearanceTab"] = "Modify the Appearances Tab in the Warband Collections:\n\n- Reduce GPU load by improving model loading sequence and changing the number of items shown per page. It can reduce the chance of graphics crash when opening this UI.\n\n- Remember the page you visit after changing slots.";
-
 L["ModuleName SoftTargetName"] = "Nameplate: Soft Target";
 L["ModuleDescription SoftTargetName"] = "Display the soft target object's name.";
 L["SoftTargetName Req Title"] = "|cffd4641cYou need to manually change these settings to make it work:|r";
@@ -392,7 +327,6 @@ L["SoftTargetName HideIcon"] = "Hide Interact Icon";
 L["SoftTargetName HideIcon Tooltip"] = "Hide the interact icon and the radial cast bar when you are in a house.";
 L["SoftTargetName HideName"] = "Hide Object Name";
 L["SoftTargetName HideName Tooltip"] = "Hide the soft target object name when you are in a house."
-
 L["ModuleName LegionRemix"] = "Legion Remix";
 L["ModuleDescription LegionRemix"] = "- Automatically learn traits.\n\n- Add a widget to the Paper Doll that provides various types of info. You can click this widget to open a new Artifact UI.";
 L["ModuleName LegionRemix_HideWorldTier"] = "Hide World Tier Icon";
@@ -431,19 +365,14 @@ L["Auto Learn Traits Tooltip"] = "Automatically upgrade artifact traits when you
 L["Infinite Power Yield Format"] = "Grant |cffffffff%s|r Power at your current Knowledge level.";
 L["Infinite Knowledge Bonus Format"] = "Current Bonus: |cffffffff%s|r";
 L["Infinite Knowledge Bonus Next Format"] = "Next Rank: %s";
-
 L["ModuleName ItemUpgradeUI"] = "Item Upgrades: Show Character Pane";
 L["ModuleDescription ItemUpgradeUI"] = "Automatically open Character Pane when you interact with an Item Upgrades NPC.";
-
 L["ModuleName HolidayDungeon"] = "Auto Select Holiday Dungeon";
 L["ModuleDescription HolidayDungeon"] = "Automatically select holiday and timewalking dungeons when you open Dungeon Finder for the first time.";
-
 L["ModuleName PlayerPing"] = "Map Pin: Player Ping";
 L["ModuleDescription PlayerPing"] = "Highlight the player's location with a ping effect when you:\n\n- Open World Map.\n\n- Press the ALT key.\n\n- Click the Maximize button.\n\n|cffd4641cBy default, WoW only shows the player ping when you change maps.|r";
-
 L["ModuleName StaticPopup_Confirm"] = "Non-refundable Purchase Alert";
 L["ModuleDescription StaticPopup_Confirm"] = "Adjust the confirmation dialog that appears when buying a non-refundable item, adding a brief lockdown to the \'Yes\' button and highlighting the keywords in red.\n\nThis module also reduces the class set conversion delay by half.";
-
 L["ModuleName LootUI"] = HUD_EDIT_MODE_LOOT_FRAME_LABEL or "Loot Window";
 L["ModuleDescription LootUI"] = "Replace the default Loot Window and provide optional features like:\n\n- Fast Loot.\n\n- Show number of owned items.\n\n- Merge junks as one notification.\n\n- Show a Take All button when looting manually.";
 L["Take All"] = "Take All";
@@ -498,18 +427,15 @@ L["LootUI Option Loot Speed Moderate"] = "Moderate";
 L["LootUI Option Loot Speed Moderate Tooltip"] = "Fast loot at moderate speed.";
 L["LootUI Option Loot Speed Maximum"] = "Maximum";
 L["LootUI Option Loot Speed Maximum Tooltip"] = "Fast loot at maximum speed.\n\n|cffff4800Other addons that rely on tracking looted items might break at this speed.|r";
-
 L["ModuleName FastLoot"] = "Fast Loot";
 L["ModuleDescription FastLoot"] = "Loot items fast.";
 L["FastLoot Always On Reason"] = "Fast Loot is always enabled with Plumber Loot Window.";
 L["FastLoot User Notes"] = "*Plumber Fast Loot only does one thing... fast loot. If you prefer finer control, try addons like \"Speedy AutoLoot\" or \"XLoot\".";
 L["Loot Feature Disabled For Master Loot Format"] = "Plumber %s is temporarily disabled because you are the loot master.";
-
 L["Quickslot Module Info"] = "Module Info";
 L["QuickSlot Error 1"] = "Quick Slot: You have already added this controller.";
 L["QuickSlot Error 2"] = "Quick Slot: The controller is missing \"%s\"";
 L["QuickSlot Error 3"] = "Quick Slot: A controller with the same key \"%s\" already exists.";
-
 L["PlumberMacro Drive"] = "Plumber D.R.I.V.E. Macro";
 L["PlumberMacro Drawer"] = "Plumber Drawer Macro";
 L["PlumberMacro Housing"] = "Plumber Housing Macro";
@@ -545,7 +471,6 @@ L["ModuleDescription DrawerMacro"] = "Create a custom flyout menu to manage your
 L["No Slot For New Character Macro Alert"] = "You need to have a spare Character Specific Macro slot to complete this action.";
 L["Unknown Pet"] = "Unknown Pet";
 L["Unknown Macro"] = "Unknown Macro";
-
 L["ModuleName NewExpansionLandingPage"] = "Expansion Summary";
 L["ModuleDescription NewExpansionLandingPage"] = "A UI that displays factions, weekly activities, and raid lockouts. You can open it by:\n\n- Enable the minimap button.\n\n- Set a hotkey in Game Settings> Keybindings> Plumber Addon.\n\n- Use the Addon Compartment under the Calendar button.";
 L["Abbr NewExpansionLandingPage"] = "Expansion Summary";
@@ -648,7 +573,6 @@ L["Currency Button Layout 2"] = "Icon Only";
 L["Edit Resource List"] = "Edit";
 L["Resource Shown Condition Generic"] = "This entry only becomes visible if certain conditions are met.";
 L["Resource Shown Condition ShownIfOwned"] = "This entry only becomes visible if you have any.";
-
 L["LandingButton Settings Title"] = "Expansion Summary: Minimap Button";
 L["LandingButton Tooltip Format"] = "Left click to toggle %s.\nRight click for more options.";
 L["LandingButton Customize"] = "Customize";
@@ -669,7 +593,6 @@ L["LandingButtonOption ReduceSize"] = "Reduce Button Size";
 L["LandingButtonOption DarkColor"] = "Use Dark Theme";
 L["LandingButtonOption HideWhenIdle"] = "Hide When Idle";
 L["LandingButtonOption HideWhenIdle Tooltip"] = "The minimap button will stay invisible until you move the cursor to its vicinity or receive a notification.\n\nThis option takes effect after closing the settings.";
-
 L["ModuleName InstanceDifficulty"] = "Instance Difficulty Selector";
 L["ModuleDescription InstanceDifficulty"] = "- Show a Difficulty Selector when you are at the entrance of a raid or dungeon.\n\n- Show the current difficulty and lockout info at the top of the screen when you enter an instance.";
 L["Cannot Change Difficulty"] = "Instance difficulty cannot be changed at this time.";
@@ -684,21 +607,18 @@ L["Difficulty Locked To Format"] = "The instance is locked to |cffffffff%s|r due
 L["Difficulty Locked To Current Alert"] = "The instance is locked to this difficulty due to boss kill.";
 L["Shared Difficulty Alert"] = "Defeating a boss will lock the instance to this difficulty.";
 L["Can Only Change Difficulty Via Native UI"] = "This difficulty can only be selected when interacting with the entrance portal.";
-
 L["ModuleName TransmogChatCommand"] = "Transmog Chat Command";
 L["ModuleDescription TransmogChatCommand"] = "- When using a transmog chat command, undress your character first so the old items won't be carried over into the new outfit.\n\n- When at the Transmogrifier, using a chat command automatically loads all available items to the Transmog UI.";
 L["Copy To Clipboard"] = "Copy To Clipboard";
 L["Copy Current Outfit Tooltip"] = "Copy the current outfit to share online.";
 L["Missing Appearances Format"] = "%d |4appearance:appearances; missing";
 L["Press Key To Copy Format"] = "Press |cffffd100%s|r to Copy";
-
 L["ModuleName TransmogOutfitSelect"] = "Outfit Collection: Quick Access";
 L["ModuleDescription1 TransmogOutfitSelect"] = "Allows you to open the outfit collection and enable saved appearance anywhere.";
 L["ModuleDescription2 TransmogOutfitSelect"] = "To do this: open the Transmog UI, then drag the |cffd7c0a3Quick Access|r button above the outfit list to your action bars.";
 L["Outfit Collection"] = "Outfit Collection";
 L["Quick Access Outfit Button"] = "Quick Access";
 L["Quick Access Outfit Button Tooltip"] = "Click and drag this button to your action bars so you can change outfits anywhere.";
-
 L["ModuleName TransmogRaestorePending"] = "Transmog UI: Restore Pending Changes";
 L["ModuleDescription TransmogRaestorePending"] = "Pending Transmog changes are automatically restored when reopening the window.\n\nPending changes can be moved over to another outfit.";
 L["Outfit Popup Warning"] = "The current outfit has pending changes.\n\nDo you wish to move these changes over to the new outfit or discard them?";
@@ -708,17 +628,13 @@ L["Outfit Popup Always Move Changes Over"] = "Always Move Changes Over";
 L["Outfit Popup Always Move Changes Over Tooltip"] = "Always move the pending changes to the newly selected outfit.\n\nYou will stop seeing this popup window.";
 L["Outfit Popup Discard Changes"] = "Discard";
 L["Outfit Popup Discard Changes Tooltip"] = "Discard the pending changes.";
-
 L["ModuleName QuestWatchCycle"] = "Keybindings: Focus On Quest";
 L["ModuleDescription QuestWatchCycle"] = "Allows you to press hotkeys to focus on the next/previous quest in the objective tracker.\n\n|cffd4641cSet your hotkeys in Keybindings> Plumber Addon.|r";
-
 L["ModuleName CraftSearchExtended"] = "Extend Search Results";
 L["ModuleDescription CraftSearchExtended"] = "Shows more results when searching certain words.\n\n- Alchemy and Inscription: Find housing pigment recipes by searching dye colors.";
-
 L["ModuleName DecorModelScaleRef"] = "Decor Preview: Banana For Scale";
 L["ModuleDescription DecorModelScaleRef"] = "- Add a size reference (a banana) to the decor preview window, allowing you to gauge the size of the objects.\n\n- Also allow you to change the camera pitch by holding down the Left Button and moving vertically.";
 L["Toggle Banana"] = "Toggle Banana";
-
 L["ModuleName Housing_Macro"] = "Housing Macros";
 L["ModuleDescription Housing_Macro"] = "You can create a Teleport Home macro: create a new macro first, then enter |cffd7c0a3#plumber:home|r in the command editbox.";
 L["Teleport Home"] = "Teleport Home";
@@ -743,7 +659,6 @@ L["Instruction Show More Info"] = "<Press Alt to Show More Info>";
 L["Instruction Show Less Info"] = "<Press Alt to Show Less Info>";
 L["ModuleName Housing_ItemAcquiredAlert"] = "Decor Collected Alert";
 L["ModuleDescription Housing_ItemAcquiredAlert"] = "Allows you to left click the Decor Collected Alert to preview its model.";
-
 L["ModuleName Housing_Clock"] = "Editor: Clock";
 L["ModuleDescription Housing_Clock"] = "While using the house editor, show a clock on the top of the screen.\n\nIt also tracks the time you spent in house editor.";
 L["Time Spent In Editor"] = "Time Spent In Editor";
@@ -754,14 +669,11 @@ L["Plumber Clock"] = "Plumber Clock";
 L["Clock Type"] = "Clock Type";
 L["Clock Type Analog"] = "Analog";
 L["Clock Type Digital"] = "Digital";
-
 L["ModuleName Housing_CatalogSearch"] = "Decor Catalog";
 L["ModuleDescription Housing_CatalogSearch"] = "- Enhances the search box on the Decor Catalog and Storage Tab, allowing you to find items by achievement, vendor, zone, or currency.\n\n- Shows the number of matches next to the category.\n\n- Allows you to link decor in chat.";
 L["Match Sources"] = "Match Sources";
-
 L["ModuleName SourceAchievementLink"] = "Interactable Source Info";
 L["ModuleDescription SourceAchievementLink"] = "Makes most achievement names on the following UI become clickable, allowing you to see their details or track them.\n\n- Decor Catalog\n\n- Mount Journal";
-
 L["ModuleName BreakTime"] = "Break Time Reminder";
 L["ModuleDescription BreakTime"] = "Remind you to take a short break after a period of time.";
 L["BreakTime Title AllCaps"] = "BREAK TIME";
@@ -790,25 +702,19 @@ L["BreakTime AFK Pause"] = "The countdown is on hold because you are AFK.";
 L["BreakTime Reset Cancellation"] = "Reset Cancelled Break";
 L["BreakTime Annouce Timer Deferred Combat"] = "Remember to take a break after fight!";
 L["BreakTime Shared Countdown Tooltip Format"] = "Scheduled break in |cffffffff%d|r min.";
-
 L["ModuleName CatalystUI"] = "Catalyst: View Item In Dressing Room";
 L["ModuleDescription CatalystUI"] = "Allows you to Ctrl-Click the output item to view it in the Dressing Room, or Shift-Click to link it to chat.";
-
 L["ModuleName HuntTable"] = "Prey: Hunt Table";
 L["ModuleDescription HuntTable"] = "- Replaces the generic blue quest icons to show difficulties.\n\n- Shows an indicator if the Prey target is a requirement for an unearned achievement.";
 L["Prey Target Has Achievement"] = "This Prey target is a requirement for an unearned achievement.";
 L["Quest Objective Entry Format"] = "Quest objective for: %s";
-
 L["ModuleName PreyQuestSuperTrack"] = "Prey: Target Waypoint";
 L["ModuleDescription PreyQuestSuperTrack"] = "Once your Prey target's location is revealed, clicking the Hunt Progress widget will also set a waypoint to that location.";
-
 L["ModuleName BlizzFixActionBarArt"] = "Blitz Fix: Action Bar Art";
 L["ModuleDescription BlizzFixActionBarArt"] = "Fixed an issue where Action Bar Art (gryphons and wyverns) reappears unexpectedly after Hiding/Showing UI or exiting House Editor.";
-
 L["ModuleName Housing_HouseList"] = "House List";
 L["ModuleDescription Housing_HouseList"] = "Improve the House List UI:\n\n- Indicate the house's faction with an image on the right.\n\n- Show both Visit House buttons if the player has two houses.";
 L["View Houses In Combat Warning"] = "You cannot view houses while in combat.";
-
 L["ModuleName PetFoodMenu"] = "Hunter: Pet Food Menu";
 L["ModuleDescription PetFoodMenu"] = "Click the Pet Happiness indicator to show a list of suitable food, allowing you to easily feed your pet.";
 L["No Available Pet Food Warning"] = "No pet food available in your bag.";
@@ -817,7 +723,6 @@ L["Instruction Click To Feed Food"] = "<Click to feed this food to your pet>";
 L["Not Learned Spell Format"] = "You have not learned |cffffffff%s|r yet.";
 L["Not Usable Spell Format"] = "You cannot cast |cffffffff%s|r right now.";
 L["Blizzard PetFrameHappiness Not Found Error"] = "Blizzard\'s Pet Happiness Indicator is currently hidden.";
-
 L["Total Colon"] = FROM_TOTAL or "Total:";
 L["Reposition Button Horizontal"] = "Move Horizontally";
 L["Reposition Button Vertical"] = "Move Vertically";
@@ -839,13 +744,11 @@ L["InstructionFormat Ctrl Right Click"] = "Ctrl Right Click to %s";
 L["InstructionFormat Alt Left Click"] = "Alt Left Click to %s";
 L["InstructionFormat Alt Right Click"] = "Alt Right Click to %s";
 L["Close Frame Format"]= "|cff808080(Close %s)|r";
-
 L["ModuleName EnableNewByDefault"] = "Always Enable New Features";
 L["ModuleDescription EnableNewByDefault"] = "Always enable newly added features.\n\nYou will see a notification in the chat window when a new module is enabled this way.";
 L["New Feature Auto Enabled Format"] = "New Module %s has been enabled.";
 L["Click To See Details"] = "Click to see details";
 L["Click To Show Settings"] = "Click to toggle settings.";
-
 L["ItemType Consumables"] = AUCTION_CATEGORY_CONSUMABLES or "Consumables";
 L["ItemType Weapons"] = AUCTION_CATEGORY_WEAPONS or "Weapons";
 L["ItemType Gems"] = AUCTION_CATEGORY_GEMS or "Gems";
@@ -855,22 +758,18 @@ L["ItemType Pets"] = PETS or "Pets";
 L["ItemType Toys"] = "Toys";
 L["ItemType TransmogSet"] = PERKS_VENDOR_CATEGORY_TRANSMOG_SET or "Transmog Set";
 L["ItemType Transmog"] = "Transmog";
-
 L["currency-2706"] = "Whelpling";
 L["currency-2707"] = "Drake";
 L["currency-2708"] = "Wyrm";
 L["currency-2709"] = "Aspect";
-
 L["currency-2914"] = "Weathered";
 L["currency-2915"] = "Carved";
 L["currency-2916"] = "Runed";
 L["currency-2917"] = "Gilded";
-
 L["Scenario Delves"] = "Delves";
 L["GameObject Door"] = "Door";
 L["Delve Chest 1 Rare"] = "Bountiful Coffer";
 L["GameObject Rich Soil"] = "Rich Soil";
-
 L["Season Maximum Colon"] = "Season Maximum:";
 L["Item Changed"] = "was changed to";
 L["Completed CHETT List"] = "Completed C.H.E.T.T. List";
@@ -885,19 +784,14 @@ L["Prey System"] = "Prey";
 L["Prey Difficulty Normal"] = "Normal";
 L["Prey Difficulty Hard"] = "Hard";
 L["Prey Difficulty Nightmare"] = "Nightmare";
-
 L["CONFIRM_PURCHASE_NONREFUNDABLE_ITEM"] = "Are you sure you wish to exchange %s for the following item?\n\n|cffff2020Your purchase is not refundable.|r\n %s";
-
 L["Bountiful Delve"] =  "Bountiful Delves";
 L["Special Assignment"] = "Special Assignments";
-
 L["Match Pattern Gold"] = "([%d%,]+) Gold";
 L["Match Pattern Silver"] = "([%d]+) Silver";
 L["Match Pattern Copper"] = "([%d]+) Copper";
-
 L["Match Pattern Rep 1"] = "Your Warband's reputation with (.+) increased by ([%d%,]+)";
 L["Match Pattern Rep 2"] = "Reputation with (.+) increased by ([%d%,]+)";
-
 L["Match Pattern Item Level"] = "^Item Level (%d+)";
 L["Match Pattern Item Upgrade Tooltip"] = "^Upgrade Level: (.+) (%d+)/(%d+)";
 L["Upgrade Track 1"] = "Adventurer";
@@ -906,9 +800,7 @@ L["Upgrade Track 3"] = "Veteran";
 L["Upgrade Track 4"] = "Champion";
 L["Upgrade Track 5"] = "Hero";
 L["Upgrade Track 6"] = "Myth";
-
 L["Match Pattern Transmog Set Partially Known"] = "^Contains (%d+) uncollected";
-
 L["DyeColorNameAbbr Black"] = "Black";
 L["DyeColorNameAbbr Blue"] = "Blue";
 L["DyeColorNameAbbr Brown"] = "Brown";

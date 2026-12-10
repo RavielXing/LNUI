@@ -1,6 +1,4 @@
----@class addonTablePlatynator
 local addonTable = select(2, ...)
-
 addonTable.CustomiseDialog.Components = {}
 
 function addonTable.CustomiseDialog.Components.GetCheckbox(parent, label, spacing, callback)
@@ -10,14 +8,12 @@ function addonTable.CustomiseDialog.Components.GetCheckbox(parent, label, spacin
   holder:SetPoint("LEFT", parent, "LEFT", 30, 0)
   holder:SetPoint("RIGHT", parent, "RIGHT", -15, 0)
   local checkBox = CreateFrame("CheckButton", nil, holder, "SettingsCheckboxTemplate")
-
   checkBox:SetPoint("LEFT", holder, "CENTER", -15 - spacing, 0)
   checkBox:SetText(label)
   checkBox:SetNormalFontObject(GameFontHighlight)
   checkBox:GetFontString():SetPoint("RIGHT", holder, "CENTER", -30 - spacing, 0)
   checkBox:GetFontString():SetPoint("LEFT", holder)
   checkBox:GetFontString():SetJustifyH("RIGHT")
-
   addonTable.Skins.AddFrame("CheckBox", checkBox)
 
   function holder:SetValue(value)
@@ -52,11 +48,13 @@ function addonTable.CustomiseDialog.Components.GetHeader(parent, text)
   holder.text:SetPoint("LEFT", 20, -1)
   holder.text:SetPoint("RIGHT", 20, -1)
   holder:SetHeight(40)
+
   return holder
 end
 
 function addonTable.CustomiseDialog.Components.GetTab(parent, text)
   local tab
+
   if addonTable.Constants.IsRetail or addonTable.Constants.IsForever then
     tab = CreateFrame("Button", nil, parent, "PanelTopTabButtonTemplate")
     tab:SetScript("OnShow", function(self)
@@ -70,9 +68,11 @@ function addonTable.CustomiseDialog.Components.GetTab(parent, text)
       PanelTemplates_DeselectTab(self)
     end)
   end
+
   tab:SetText(text)
   tab:GetScript("OnShow")(tab)
   addonTable.Skins.AddFrame("TopTabButton", tab)
+
   return tab
 end
 
@@ -90,21 +90,26 @@ function addonTable.CustomiseDialog.Components.GetBasicDropdown(parent, labelTex
   frame:SetPoint("RIGHT", -30, 0)
   frame.Init = function(_, entryLabels, values)
     local entries = {}
+
     for index = 1, #entryLabels do
       table.insert(entries, {entryLabels[index], values[index]})
     end
+
     dropdown:SetupMenu(function(menu, rootDescription)
+
       for index = 1, #entryLabels do
         local label, value = entryLabels[index], values[index]
         rootDescription:CreateRadio(label, isSelectedCallback, onSelectionCallback, value)
       end
+
       rootDescription:SetScrollMode(30 * 20)
     end)
   end
+
   frame.SetValue = function(_, _)
     dropdown:GenerateMenu()
-    -- don't need to do anything as dropdown's onshow handles this
   end
+
   frame.Label = label
   frame.DropDown = dropdown
   frame:SetHeight(40)
@@ -118,13 +123,11 @@ function addonTable.CustomiseDialog.Components.GetSlider(parent, label, min, max
   holder:SetHeight(40)
   holder:SetPoint("LEFT", parent, "LEFT", 30, 0)
   holder:SetPoint("RIGHT", parent, "RIGHT", -30, 0)
-
   holder.Label = holder:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
   holder.Label:SetJustifyH("RIGHT")
   holder.Label:SetPoint("LEFT", 20, 0)
   holder.Label:SetPoint("RIGHT", holder, "CENTER", -50, 0)
   holder.Label:SetText(label)
-
   holder.Slider = CreateFrame("Slider", nil, holder, "MinimalSliderWithSteppersTemplate")
   holder.Slider:SetPoint("LEFT", holder, "CENTER", -32, 0)
   holder.Slider:SetPoint("RIGHT", -45, 0)
@@ -134,16 +137,19 @@ function addonTable.CustomiseDialog.Components.GetSlider(parent, label, min, max
       return WHITE_FONT_COLOR:WrapTextInColorCode(formatter(value))
     end)
   })
-
   holder.Slider:RegisterCallback(MinimalSliderWithSteppersMixin.Event.OnValueChanged, function(_, value)
     callback(value)
   end)
+
   holder.Slider.Slider:HookScript("OnEnter", function()
+
     if holder:GetScript("OnEnter") then
       holder:GetScript("OnEnter")(holder)
     end
   end)
+
   holder.Slider.Slider:HookScript("OnLeave", function()
+
     if holder:GetScript("OnLeave") then
       holder:GetScript("OnLeave")(holder)
     end
@@ -158,8 +164,8 @@ function addonTable.CustomiseDialog.Components.GetSlider(parent, label, min, max
   end
 
   addonTable.Skins.AddFrame("Slider", holder.Slider)
-
   holder:SetScript("OnMouseWheel", function(_, delta)
+
     if holder.Slider.Slider:IsEnabled() then
       holder.Slider:SetValue(holder.Slider.Slider:GetValue() + delta)
     end
@@ -173,23 +179,28 @@ function addonTable.CustomiseDialog.Components.GetColorSwatch(parent, callback)
   local hasAlpha = false
   local colorPickerFrameMonitor = CreateFrame("Frame", nil, parent)
   colorPickerFrameMonitor.OnUpdate = function()
+
     if not ColorPickerFrame:IsVisible() then
       colorPickerFrameMonitor:SetScript("OnUpdate", nil)
     end
+
     if colorPickerFrameMonitor.changed then
       local c = {r = colorSwatch.pendingColor.r, g = colorSwatch.pendingColor.g, b = colorSwatch.pendingColor.b, a = hasAlpha and colorSwatch.pendingColor.a or nil}
       callback(c)
       colorSwatch.currentColor = CopyTable(c)
       colorSwatch.pendingColor = nil
     end
+
     colorPickerFrameMonitor.changed = false
   end
+
   local cancelColor
   colorPickerFrameMonitor:SetScript("OnHide", function() colorPickerFrameMonitor:SetScript("OnUpdate", nil) end)
   colorSwatch = CreateFrame("Button", nil, parent, "ColorSwatchTemplate")
   colorSwatch:RegisterForClicks("LeftButtonUp", "RightButtonUp")
   colorSwatch:SetScript("OnClick", function(_, button)
     hasAlpha = colorSwatch.currentColor.a ~= nil
+
     if button == "LeftButton" then
       local info = {}
       info.r, info.g, info.b, info.opacity = colorSwatch.currentColor.r, colorSwatch.currentColor.g, colorSwatch.currentColor.b, colorSwatch.currentColor.a
@@ -202,6 +213,7 @@ function addonTable.CustomiseDialog.Components.GetColorSwatch(parent, callback)
         colorSwatch.pendingColor = CreateColor(r, g, b, a)
         colorSwatch:SetColorRGB(r, g, b)
       end
+
       info.cancelFunc = function()
         colorSwatch.pendingColor = cancelColor
         colorSwatch:SetColorRGB(cancelColor.r, cancelColor.g, cancelColor.b)
@@ -209,6 +221,7 @@ function addonTable.CustomiseDialog.Components.GetColorSwatch(parent, callback)
         colorSwatch.currentColor = cancelColor
         colorSwatch.pendingColor = nil
       end
+
       colorPickerFrameMonitor:SetScript("OnUpdate", colorPickerFrameMonitor.OnUpdate)
       ColorPickerFrame:SetupColorPickerAndShow(info);
     else
@@ -216,7 +229,6 @@ function addonTable.CustomiseDialog.Components.GetColorSwatch(parent, callback)
       colorSwatch.currentColor = {r = colorSwatch.pendingColor.r, g = colorSwatch.pendingColor.g, b = colorSwatch.pendingColor.b, a = hasAlpha and colorSwatch.pendingColor.a or nil}
       colorSwatch:SetColorRGB(1, 1, 1)
       callback({r = colorSwatch.pendingColor.r, g = colorSwatch.pendingColor.g, b = colorSwatch.pendingColor.b, a = hasAlpha and colorSwatch.pendingColor.a or nil})
-      -- Update tooltip to hide text about resetting the color
       colorSwatch:GetScript("OnLeave")(colorSwatch)
       colorSwatch:GetScript("OnEnter")(colorSwatch)
       colorSwatch.pendingColor = nil
@@ -232,7 +244,6 @@ function addonTable.CustomiseDialog.Components.GetColorPicker(parent, label, off
   holder:SetPoint("LEFT", parent, "LEFT", 30, 0)
   holder:SetPoint("RIGHT", parent, "RIGHT", -30, 0)
   local swatch = addonTable.CustomiseDialog.Components.GetColorSwatch(holder, callback)
-
   swatch:SetPoint("LEFT", holder, "CENTER", -4 - offset, 0)
   local text = holder:CreateFontString(nil, nil, "GameFontHighlight")
   text:SetPoint("RIGHT", holder, "CENTER", -22 - offset, 0)
@@ -246,6 +257,7 @@ function addonTable.CustomiseDialog.Components.GetColorPicker(parent, label, off
   function holder:GetValue()
     local raw = swatch.pendingColor or swatch.currentColor
     local hasAlpha = swatch.currentColor.a ~= nil
+
     return {r = raw.r, g = raw.g, b = raw.b, a = hasAlpha and raw.a or nil}
   end
 
@@ -277,11 +289,9 @@ function addonTable.CustomiseDialog.Components.GetColorPickerWithCheckbox(parent
 
   colorPicker = addonTable.CustomiseDialog.Components.GetColorPicker(wrapper, label, offset, internalCallback)
   checkBox = CreateFrame("CheckButton", nil, wrapper, "SettingsCheckboxTemplate")
-
   checkBox:SetPoint("LEFT", wrapper, "CENTER", 30 - offset, 0)
   checkBox:SetScript("OnClick", internalCallback)
   checkBox:SetFrameLevel(colorPicker:GetFrameLevel() + 5)
-
   addonTable.Skins.AddFrame("CheckBox", checkBox)
 
   function wrapper:SetValue(value)

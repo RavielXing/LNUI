@@ -1,4 +1,3 @@
-
 local ipairs = ipairs
 local tonumber = tonumber
 local GetScreenHeight = GetScreenHeight
@@ -10,16 +9,13 @@ local UIDropDownMenu_AddButton = UIDropDownMenu_AddButton
 local InCombatLockdown = InCombatLockdown
 local MAX_EQUIPMENT_SETS_PER_PLAYER = MAX_EQUIPMENT_SETS_PER_PLAYER
 local ERR_NOT_IN_COMBAT = ERR_NOT_IN_COMBAT
-
 local GameTooltip = GameTooltip
-
 local _, addon = ...
 local L = addon.L
 local BUTTON_WIDTH = 20
 local setButtons = {}
 local allButtons = {}
 local db = {}
-
 local frame = CreateFrame("Frame", "GearManagerExToolBarFrame", UIParent, "SecureFrameTemplate")
 addon.toolbar = frame
 frame:SetMovable(true)
@@ -32,6 +28,7 @@ frame:SetSize(BUTTON_WIDTH, BUTTON_WIDTH)
 local function resetToolbarPos()
     local X, Y = 98, 0
     frame:ClearAllPoints();
+
     if SUFUnitplayer and SUFUnitplayer:IsVisible() then
         frame:SetPoint("TOPLEFT", SUFUnitplayer, "TOPLEFT", 10, 30);
     elseif PlayerFrame:IsVisible() then
@@ -40,14 +37,17 @@ local function resetToolbarPos()
         frame:SetPoint("TOPLEFT", UIParent, "TOPLEFT", X-19, Y-4);
     end
 end
+
 resetToolbarPos()
 
 local function AlignButtons()
     local i
+
     for i = 1, #allButtons do
         local button = allButtons[i]
         button:ClearAllPoints()
         local spacing = db.spacing - 4
+
         if i == 1 then
             button:SetPoint("TOPLEFT")
         elseif (i - 1) % (db.columns + 1) == 0 then
@@ -60,6 +60,7 @@ end
 
 local function UpdateNumeric()
     local button
+
     for _, button in ipairs(setButtons) do
         button:SetNumeric(db.numeric)
     end
@@ -67,6 +68,7 @@ end
 
 local function UpdateTooltip()
     local button
+
     for _, button in ipairs(setButtons) do
         if button:IsShown() then
             if GameTooltip:IsOwned(button) then
@@ -85,16 +87,13 @@ local function CreateToolButton(id)
     button:SetID(id)
     button:SetSize(BUTTON_WIDTH, BUTTON_WIDTH)
     button:SetBackdrop({ edgeFile = "Interface\\LFGFRAME\\LFGBorder", edgeSize = 8, bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background", insets = { top = 2, left = 2, bottom = 2, right = 2 } })
-
     button:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
-
     local icon = button:CreateTexture(button:GetName().."Icon", "ARTWORK")
     button.icon = icon
     button:RegisterForClicks("AnyUp", "LeftButtonDown")
-
     button:RegisterForDrag("LeftButton")
-
     button:SetScript("OnDragStart", function(self)
+
         if not db.lock then
             frame:StartMoving()
         end
@@ -105,12 +104,14 @@ local function CreateToolButton(id)
     end)
 
     button:SetScript("OnEnter", function(self)
+
         if db.hidetip then
             return
         end
 
         local left = self:GetLeft()
         local top = self:GetTop()
+
         if not left or not top then
             return
         end
@@ -147,11 +148,9 @@ local function CreateToolButton(id)
         icon:SetPoint("TOPLEFT", 1, -1)
         icon:SetPoint("BOTTOMRIGHT", -1, 1)
         button:SetPoint("LEFT")
-
         icon:SetTexture(PAPERDOLL_SIDEBARS[3].icon)
         local tcoords = PAPERDOLL_SIDEBARS[3].texCoords
         icon:SetTexCoord(tcoords[1], tcoords[2], tcoords[3], tcoords[4])
-
         button.OnEnter = function(self)
             GameTooltip:AddLine(L["toolbar title"], 1, 1, 1)
             GameTooltip:AddLine(KEY_BUTTON1..": "..L["quick strip"])
@@ -160,8 +159,8 @@ local function CreateToolButton(id)
         end
 
         button:RegisterForClicks("AnyUp")
-
         button:SetScript("OnClick", function(self, arg1)
+
             if arg1 == "LeftButton" then
                 if (IsAltKeyDown() or IsControlKeyDown()) and not IsShiftKeyDown() then
                     GearManagerEx_Toggle()
@@ -171,6 +170,7 @@ local function CreateToolButton(id)
             else
                 ToggleDropDownMenu(nil, nil, frame.menu)
             end
+
             GameTooltip:Hide()
         end)
     else
@@ -189,8 +189,8 @@ local function CreateToolButton(id)
         button:Hide()
 		button:SetAttribute("type1", "macro")
 		button:SetAttribute("type2", "")
-
         button.OnEnter = function(self)
+
             if self.name then
                 GameTooltip:SetEquipmentSet(self.setID)
                 GameTooltip:AddLine(L["tooltip prompt"], 0, 1, 0, 1)
@@ -199,16 +199,19 @@ local function CreateToolButton(id)
         end
 
 		button:SetScript("PostClick", function(self, arg1)
+
 			if arg1 == "RightButton" then
                 addon:SetMenuSet(self.setID)
                 addon:ToggleMenu(UIParent, "TOPLEFT", self, "BOTTOMLEFT", 0, 0)
             elseif arg1 == "LeftButton" and (IsAltKeyDown() or IsControlKeyDown()) then
 				addon:ResaveSet(self.setID)
 			end
+
             GameTooltip:Hide()
         end)
 
         button.SetChecked = function(self, checked)
+
             if checked then
                 self.checked:Show()
             else
@@ -217,6 +220,7 @@ local function CreateToolButton(id)
         end
 
         button.SetNumeric = function(self, numeric)
+
             if numeric then
                 self.icon:Hide()
                 self:SetText(self:GetID())
@@ -232,6 +236,7 @@ end
 
 local function UpdateButtonsChecked(name)
     local button, found
+
     for _, button in ipairs(setButtons) do
         if not found and name and button.name == name then
             found = 1
@@ -242,10 +247,12 @@ local function UpdateButtonsChecked(name)
             button:UnlockHighlight()
         end
     end
+
     UpdateTooltip()
 end
 
 local function UpdateButtonsStatus()
+
 	if InCombatLockdown() then
 		return
 	end
@@ -253,6 +260,7 @@ local function UpdateButtonsStatus()
     local setIDs = C_EquipmentSet.GetEquipmentSetIDs()
     local count = #setIDs
     local id, button
+
     for i, button in ipairs(setButtons) do
         if i > count then
             button:Hide()
@@ -266,6 +274,7 @@ local function UpdateButtonsStatus()
             button:Show()
         end
     end
+
     UpdateButtonsChecked(addon:GetActiveSet())
     UpdateTooltip()
 end
@@ -273,10 +282,10 @@ end
 local mainButton = CreateToolButton(0)
 mainButton:SetPoint("TOPLEFT")
 tinsert(allButtons, mainButton)
-
 do
     local prev = mainButton
     local i
+
     for i = 1, MAX_EQUIPMENT_SETS_PER_PLAYER do
         local button = CreateToolButton(i)
         button.prevButton = prev
@@ -287,13 +296,11 @@ do
 end
 
 addon:RegisterCallback(UpdateButtonsChecked)
-
 local checkFrame = CreateFrame("Frame", "GearManagerExToolBarCheckFrame", PaperDollFrame.EquipmentManagerPane, "BackdropTemplate")
 checkFrame:SetBackdrop({ bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background", tile = true, tileSize = 16, edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border", edgeSize = 16, insets = {left = 5, right = 5, top = 5, bottom = 5 } })
 checkFrame:SetPoint("TOPLEFT", PaperDollFrame.EquipmentManagerPane, "BOTTOMLEFT", -4, -25)
 checkFrame:SetSize(200, 40)
 checkFrame:EnableMouse(true)
-
 local checkButton = CreateFrame("Button", checkFrame:GetName().."Button", checkFrame, "UIPanelButtonTemplate")
 checkButton:SetPoint("CENTER")
 checkButton:SetSize(150, 24)
@@ -303,8 +310,10 @@ local function UpdateCheckText()
 end
 
 checkButton:SetScript("OnClick", function(self)
+
 	if InCombatLockdown() then
 		addon:Print(ERR_NOT_IN_COMBAT, 1, 0, 0);
+
 		return
 	end
 
@@ -321,11 +330,13 @@ checkButton:SetScript("OnClick", function(self)
         AlignButtons()
         UpdateNumeric()
     end
+
     UpdateCheckText()
 end)
 
 function frame:OnInitialize(moduleDB)
     db = moduleDB
+
     if type(db.scale) ~= "number" or db.scale < 25 or db.scale > 300 then
         db.scale = 100
     end
@@ -363,8 +374,8 @@ end
 frame:RegisterEvent("PLAYER_ENTERING_WORLD")
 frame:RegisterEvent("EQUIPMENT_SETS_CHANGED")
 frame:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
-
 frame:SetScript("OnEvent", function(self, event, ...)
+
     if event == "PLAYER_ENTERING_WORLD" or event == "EQUIPMENT_SETS_CHANGED" then
         UpdateButtonsStatus()
     elseif event == "PLAYER_EQUIPMENT_CHANGED" then
@@ -379,12 +390,13 @@ menu.relativeTo = mainButton
 menu.relativePoint = "BOTTOMLEFT"
 menu.xOffset = 0
 menu.yOffset = 0
-
 local onConfirm, curValue
 
 local function ProcessInput(text)
+
     if onConfirm then
         local value = tonumber(strtrim(text) or "")
+
         if value then
             return onConfirm(value)
         else
@@ -402,16 +414,18 @@ local popupData = {
     exclusive = 1,
     whileDead = 1,
     hideOnEscape = 1,
-
     OnAccept = function(self)
+
         if ProcessInput(self.editBox:GetText()) then
             self.editBox:SetFocus()
             self.editBox:HighlightText()
+
             return 1
         end
     end,
 
     EditBoxOnEnterPressed = function(self)
+
         if ProcessInput(self:GetText()) then
             self:SetFocus()
             self:HighlightText()
@@ -430,10 +444,10 @@ local popupData = {
         self.editBox:HighlightText()
     end,
 }
-
 StaticPopupDialogs["GEARMANAGEREX_TOOLBAR_DATA"] = popupData
 
 local function OnMenuLock()
+
     if db.lock then
         db.lock = nil
     else
@@ -442,8 +456,10 @@ local function OnMenuLock()
 end
 
 local function OnMenuHide()
+
 	if InCombatLockdown() then
 		addon:Print(ERR_NOT_IN_COMBAT, 1, 0, 0);
+
 		return
 	end
 
@@ -454,10 +470,12 @@ local function OnMenuHide()
         db.hide = 1
         frame:Hide()
     end
+
     UpdateCheckText()
 end
 
 local function OnMenuHideTip()
+
     if db.hidetip then
         db.hidetip = nil
     else
@@ -466,17 +484,21 @@ local function OnMenuHideTip()
 end
 
 local function OnMenuNumeric()
+
     if db.numeric then
         db.numeric = nil
     else
         db.numeric = 1
     end
+
     UpdateNumeric()
 end
 
 local function OnConfirmColumns(value)
+
 	if InCombatLockdown() then
 		addon:Print(ERR_NOT_IN_COMBAT, 1, 0, 0);
+
 		return
 	end
 
@@ -485,13 +507,16 @@ local function OnConfirmColumns(value)
     elseif value > MAX_EQUIPMENT_SETS_PER_PLAYER then
         value = MAX_EQUIPMENT_SETS_PER_PLAYER
     end
+
     db.columns = value
     AlignButtons()
 end
 
 local function OnConfirmScale(value)
+
 	if InCombatLockdown() then
 		addon:Print(ERR_NOT_IN_COMBAT, 1, 0, 0);
+
 		return
 	end
 
@@ -500,13 +525,16 @@ local function OnConfirmScale(value)
     elseif value > 300 then
         value = 300
     end
+
     db.scale = value
     frame:SetScale(value / 100)
 end
 
 local function OnConfirmSpacing(value)
+
 	if InCombatLockdown() then
 		addon:Print(ERR_NOT_IN_COMBAT, 1, 0, 0);
+
 		return
 	end
 
@@ -515,6 +543,7 @@ local function OnConfirmSpacing(value)
     elseif value > 10 then
         value = 10
     end
+
     db.spacing = value
     AlignButtons()
 end
@@ -552,17 +581,20 @@ UIDropDownMenu_Initialize(menu, function()
     UIDropDownMenu_AddButton({ text = L["reset toolbar"], notCheckable = 1, func = checkButton:GetScript("OnClick"), disabled = InCombatLockdown() })
     UIDropDownMenu_AddButton({ text = CLOSE, notCheckable = 1 })
 end, "MENU")
-
 GearManagerEx_OnMenuHide = function(v)
     db.hide = v and 1 or nil
+
 	if InCombatLockdown() then
 		addon:Print(ERR_NOT_IN_COMBAT, 1, 0, 0);
+
 		return
 	end
+
     if db.hide then
         frame:Hide()
     else
         frame:Show()
     end
+
     UpdateCheckText()
 end

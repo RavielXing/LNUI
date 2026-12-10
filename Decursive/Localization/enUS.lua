@@ -1,14 +1,13 @@
-
 local addonName, T = ...;
 
 if not T._FatalError then
-
 StaticPopupDialogs["DECURSIVE_ERROR_FRAME"] = {
     text = "|cFFFF0000Decursive Error:|r\n%s",
     button1 = "OK",
     OnAccept = function()
         return false;
     end,
+
     timeout = 0,
     whileDead = 1,
     hideOnEscape = 1,
@@ -21,14 +20,13 @@ end
 if not T._LoadedFiles or not T._LoadedFiles["Dcr_DIAG.xml"] or not T._LoadedFiles["Dcr_DIAG.lua"] then
     if not DecursiveInstallCorrupted then T._FatalError("Decursive installation is corrupted! (Dcr_DIAG.lua or Dcr_DIAG.xml not loaded)"); end;
     DecursiveInstallCorrupted = true;
+
     return;
 end
+
 T._LoadedFiles["enUS.lua"] = false;
-
 local L = LibStub("AceLocale-3.0"):NewLocale("Decursive", "enUS", true, false);
-
 if not L then return end;
-
 L["ABOLISH_CHECK"] = "Check for \"Abolish\" before curing"
 L["ABOUT_AUTHOREMAIL"] = "AUTHOR E-MAIL"
 L["ABOUT_CREDITS"] = "CREDITS"
@@ -501,5 +499,4 @@ You may want to turn on Lua error reporting (/console scriptErrors 1).]=]
 L["TOOFAR"] = "Too far"
 L["UNITSTATUS"] = "Unit Status: "
 L["UNSTABLERELEASE"] = "Unstable release"
-
 T._LoadedFiles["enUS.lua"] = "2.9.0-RC5";

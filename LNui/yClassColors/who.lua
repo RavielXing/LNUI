@@ -8,12 +8,10 @@ if WhoList_InitButton then
 
         if info.filename then
             local classTextColor = RAID_CLASS_COLORS[info.filename];
-
             button.Name:SetTextColor(classTextColor.r, classTextColor.g, classTextColor.b);
         end
 
         button.Level:SetText(ycc.diffColor[info.level] .. info.level .. '|r');
-
         local variableColumnTable = { info.area, info.fullGuildName, info.raceStr };
         local variableText = variableColumnTable[var_idx];
         if var_idx == 1 and info.area == GetRealZoneText()
@@ -21,11 +19,9 @@ if WhoList_InitButton then
             button.Variable:SetText('|cff00ff00' .. variableText .. '|r');
         end
     end)
-
 else
     hooksecurefunc('WhoList_Update', function()
         local whoOffset = FauxScrollFrame_GetOffset(WhoListScrollFrame)
-
         local playerZone = GetRealZoneText()
         local playerGuild = GetGuildInfo'player'
         local playerRace = UnitRace'player'
@@ -36,22 +32,24 @@ else
             local levelText = getglobal('WhoFrameButton'..i..'Level')
             local classText = getglobal('WhoFrameButton'..i..'Class')
             local variableText = getglobal('WhoFrameButton'..i..'Variable')
-
             local info = C_FriendList.GetWhoInfo(index)
             if not info then return end
             local name, guild, level, race, class, zone, classFileName = info.fullName, info.fullGuildName, info.level, info.raceStr, info.classStr, info.area, info.filename
+
             if(name and nameText) then
                 if zone == playerZone then
                     zone = '|cff00ff00' .. zone
                 end
+
                 if guild == playerGuild then
                     guild = '|cff00ff00' .. guild
                 end
+
                 if race == playerRace then
                     race = '|cff00ff00' .. race
                 end
-                local columnTable = { zone, guild, race }
 
+                local columnTable = { zone, guild, race }
                 local c = ycc.classColorRaw[classFileName]
                 nameText:SetTextColor(c.r, c.g, c.b)
                 levelText:SetText(ycc.diffColor[level] .. level)

@@ -17,5 +17,4 @@ U1RegisterAddon("MythicDungeonTools", {
     end,
     },
 })
-
 U1RegisterAddon("MythicDungeonTools_UI", { protected = 1, hide = 1 })

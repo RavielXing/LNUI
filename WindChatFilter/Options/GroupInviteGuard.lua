@@ -1,5 +1,4 @@
 local W, F, L, P, G, O = unpack(select(2, ...))
-
 local modes = {
 	"onlyFriendsOrGuildMembers",
 	"smartMode",
@@ -7,6 +6,7 @@ local modes = {
 }
 
 local function changeMode(mode)
+
 	if F.In(mode, modes) then
 		for _, _mode in pairs(modes) do
 			W.db.groupInviteGuard[_mode] = _mode == mode
@@ -44,9 +44,11 @@ O.groupInviteGuard = {
 			get = function(info)
 				return W.db.groupInviteGuard[info[#info]]
 			end,
+
 			set = function(info, value)
 				W.db.groupInviteGuard[info[#info]] = value
 			end,
+
 			args = {
 				enabled = {
 					order = 1,
@@ -85,11 +87,14 @@ O.groupInviteGuard = {
 					get = function(info)
 						return W.db.groupInviteGuard[info[#info]]
 					end,
+
 					set = function(info, value)
+
 						if value then
 							changeMode(info[#info])
 						end
 					end,
+
 					args = {
 						smartMode = {
 							order = 1,

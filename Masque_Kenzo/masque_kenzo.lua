@@ -1,6 +1,5 @@
 local Masque = LibStub("Masque", true)
 if not Masque then return end
-
 Masque:AddSkin("kenzo", {
 	Author = "icw82",
 	Version = "2.0.0",
@@ -76,7 +75,6 @@ Masque:AddSkin("kenzo", {
 		Height = 64,
 		Texture = [[Interface\AddOns\Masque_kenzo\Textures\AutoCastable]],
 	},
-
 	Flash = {
 		Width = 64,
 		Height = 64,
@@ -88,7 +86,6 @@ Masque:AddSkin("kenzo", {
 		Static = true,
 		Color = {1, 1, 1, 0.5},
 	},
-
 	Name = {
 		Width = 32,
 		Height = 10,

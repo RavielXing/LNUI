@@ -6,6 +6,7 @@ local function utf8charbytes (s, i)
     if type(s) ~= "string" then
         error("bad argument #1 to 'utf8charbytes' (string expected, got ".. type(s).. ")")
     end
+
     if type(i) ~= "number" then
         error("bad argument #2 to 'utf8charbytes' (number expected, got ".. type(i).. ")")
     end
@@ -14,7 +15,6 @@ local function utf8charbytes (s, i)
 
     if c > 0 and c <= 127 then
         return 1
-
     elseif c >= 194 and c <= 223 then
         local c2 = s:byte(i + 1)
 
@@ -27,7 +27,6 @@ local function utf8charbytes (s, i)
         end
 
         return 2
-
     elseif c >= 224 and c <= 239 then
         local c2 = s:byte(i + 1)
         local c3 = s:byte(i + 2)
@@ -49,7 +48,6 @@ local function utf8charbytes (s, i)
         end
 
         return 3
-
     elseif c >= 240 and c <= 244 then
         local c2 = s:byte(i + 1)
         local c3 = s:byte(i + 2)
@@ -76,13 +74,13 @@ local function utf8charbytes (s, i)
         end
 
         return 4
-
     else
         error("Invalid UTF-8 character")
     end
 end
 
 local function utf8len (s)
+
     if type(s) ~= "string" then
         error("bad argument #1 to 'utf8len' (string expected, got ".. type(s).. ")")
     end
@@ -109,9 +107,11 @@ local function utf8sub (s, i, j)
     if type(s) ~= "string" then
         error("bad argument #1 to 'utf8sub' (string expected, got ".. type(s).. ")")
     end
+
     if type(i) ~= "number" then
         error("bad argument #2 to 'utf8sub' (number expected, got ".. type(i).. ")")
     end
+
     if type(j) ~= "number" then
         error("bad argument #3 to 'utf8sub' (number expected, got ".. type(j).. ")")
     end
@@ -119,7 +119,6 @@ local function utf8sub (s, i, j)
     local pos = 1
     local bytes = s:len()
     local len = 0
-
     local l = (i >= 0 and j >= 0) or s:utf8len()
     local startChar = (i >= 0) and i or l + i + 1
     local endChar   = (j >= 0) and j or l + j + 1
@@ -153,9 +152,11 @@ if not string.utf8sub then
 end
 
 local function utf8replace (s, mapping)
+
     if type(s) ~= "string" then
         error("bad argument #1 to 'utf8replace' (string expected, got ".. type(s).. ")")
     end
+
     if type(mapping) ~= "table" then
         error("bad argument #2 to 'utf8replace' (table expected, got ".. type(mapping).. ")")
     end
@@ -168,9 +169,7 @@ local function utf8replace (s, mapping)
     while pos <= bytes do
         charbytes = utf8charbytes(s, pos)
         local c = s:sub(pos, pos + charbytes - 1)
-
         newstr = newstr .. (mapping[c] or c)
-
         pos = pos + charbytes
     end
 
@@ -194,6 +193,7 @@ if not string.utf8lower and utf8_uc_lc then
 end
 
 local function utf8reverse (s)
+
     if type(s) ~= "string" then
         error("bad argument #1 to 'utf8reverse' (string expected, got ".. type(s).. ")")
     end
@@ -205,15 +205,14 @@ local function utf8reverse (s)
 
     while pos > 0 do
         c = s:byte(pos)
+
         while c >= 128 and c <= 191 do
             pos = pos - 1
             c = s:byte(pos)
         end
 
         charbytes = utf8charbytes(s, pos)
-
         newstr = newstr .. s:sub(pos, pos + charbytes - 1)
-
         pos = pos - 1
     end
 

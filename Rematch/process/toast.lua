@@ -6,6 +6,7 @@ rematch.toast = {}
 
 function rematch.toast:Setup(petID)
     local petInfo = rematch.petInfo:Fetch(petID)
+
     if petID then
         self.Title:SetText(L["Now leveling:"])
         self.Name:SetText(petInfo.name)
@@ -18,11 +19,14 @@ function rematch.toast:Setup(petID)
 end
 
 function rematch.toast:ToastLevelingPet(petID)
+
     if settings.HidePetToast then
         return
     end
+
     if not self.LevelingToastSystem then
         self.LevelingToastSystem = AlertFrame:AddQueuedAlertFrameSubSystem("RematchLevelingToastTemplate",self.Setup,2,0)
     end
+
     self.LevelingToastSystem:AddAlert(petID)
 end

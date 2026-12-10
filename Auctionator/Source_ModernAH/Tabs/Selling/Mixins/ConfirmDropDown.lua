@@ -1,5 +1,4 @@
 AuctionatorConfirmDropDownMixin = {}
-
 local COMMODITY_PURCHASE_EVENTS = {
   "COMMODITY_PRICE_UNAVAILABLE",
   "COMMODITY_PRICE_UPDATED",
@@ -20,6 +19,7 @@ function AuctionatorConfirmDropDownMixin:OnHide()
 end
 
 function AuctionatorConfirmDropDownMixin:CancelCommoditiesPurchase()
+
   if self.commoditiesPurchaseOngoing then
     self.commoditiesPurchaseOngoing = false
     FrameUtil.UnregisterFrameForEvents(self, COMMODITY_PURCHASE_EVENTS)
@@ -28,35 +28,31 @@ function AuctionatorConfirmDropDownMixin:CancelCommoditiesPurchase()
 end
 
 function AuctionatorConfirmDropDownMixin:OnEvent(eventName, ...)
+
   if eventName == "COMMODITY_PRICE_UPDATED" then
     FrameUtil.UnregisterFrameForEvents(self, COMMODITY_PURCHASE_EVENTS)
-
     local newUnitPrice, newTotalPrice = ...
     self.unitPrice = newUnitPrice
     self.totalPrice = newTotalPrice
     self:Toggle()
-
   elseif eventName == "COMMODITY_PRICE_UNAVAILABLE" then
     FrameUtil.UnregisterFrameForEvents(self, COMMODITY_PURCHASE_EVENTS)
-
     self:Toggle()
   end
 end
 
 function AuctionatorConfirmDropDownMixin:ReceiveEvent(event, ...)
+
   if event == Auctionator.Selling.Events.ShowConfirmPurchase then
     self:CancelCommoditiesPurchase()
-
     self.data = ...
     self.totalPrice = nil
 
     if self.data.itemType == Auctionator.Constants.ITEM_TYPES.COMMODITY then
       self.commoditiesPurchaseOngoing = true
-
       C_AuctionHouse.StartCommoditiesPurchase(self.data.itemID, self.data.quantity)
       FrameUtil.RegisterFrameForEvents(self, COMMODITY_PURCHASE_EVENTS)
-
-    else --Auctionator.Constants.ITEM_TYPES.ITEM
+    else
       self.totalPrice = self.data.price
       self.unitPrice = self.data.price
       self:Toggle()
@@ -67,19 +63,23 @@ end
 function AuctionatorConfirmDropDownMixin:Toggle()
   local menu
   menu = MenuUtil.CreateContextMenu(self, function(owner, rootDescription)
+
     if self.totalPrice ~= nil then
       rootDescription:CreateButton(
         AUCTIONATOR_L_CONFIRM_X_TOTAL_PRICE_X:format(
           GetMoneyString(self.unitPrice, true),
           GetMoneyString(self.totalPrice, true)
         ),
+
         function()
+
           if self.data.itemType == Auctionator.Constants.ITEM_TYPES.ITEM then
             C_AuctionHouse.PlaceBid(self.data.auctionID, self.totalPrice)
           else
             self.commoditiesPurchaseOngoing = false
             C_AuctionHouse.ConfirmCommoditiesPurchase(self.data.itemID, self.data.quantity)
           end
+
           PlaySound(SOUNDKIT.IG_MAINMENU_OPEN)
         end
       )

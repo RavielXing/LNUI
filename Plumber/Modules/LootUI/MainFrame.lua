@@ -5,15 +5,12 @@ local LootUI = addon.LootUI;
 local Def = LootUI.Defination;
 local Formatter = LootUI.Formatter;
 local MainFrame = LootUI.MainFrame;
-
 local tremove = table.remove;
 local LootSlotHasItem = LootSlotHasItem;
 
 function MainFrame:Init()
 	self.Init = nil;
-
 	Formatter:Init();
-
 	self:SetAlpha(0);
 	self:SetToplevel(true);
 	self:SetClampedToScreen(true);
@@ -21,7 +18,6 @@ function MainFrame:Init()
 	self.HeaderWidgetContainer:Hide();
 	self.HeaderWidgets = {};
 	self.isUISpecialFrame = false;
-
 	local Header = self:CreateFontString(nil, "OVERLAY", "GameFontNormal");
 	self.Header = Header;
 	Header:SetJustifyH("CENTER");
@@ -29,10 +25,10 @@ function MainFrame:Init()
 	Header:SetText(L["You Received"]);
 	Header:SetTextColor(1, 1, 1, 0.5);
 	Header:Hide();
-
 	self.itemFramePool = API.CreateObjectPool(function()
 		local f = LootUI.Templates.CreateItemFrame(self);
 		f.lootFrame = self;
+
 		return f;
 	end);
 
@@ -44,38 +40,36 @@ function MainFrame:Init()
 		local texture = self:CreateTexture(nil, "OVERLAY");
 		texture:SetTexture("Interface/AddOns/Plumber/Art/LootUI/LootUI.png");
 		texture:SetTexCoord(0, 32/1024, 0, 32/512);
+
 		return texture;
 	end
-	self.paginationPool = API.CreateObjectPool(CreatePagniation);
 
+	self.paginationPool = API.CreateObjectPool(CreatePagniation);
 	self.MoneyFrame = LootUI.Templates.CreateMoneyFrame(self);
 	self.MoneyFrame.lootFrame = self;
 	self.BackgroundFrame = LootUI.Templates.CreateFrameBackground(self);
 	self.BackgroundFrame:SetPoint("TOPLEFT", self, "TOPLEFT", 0, 0);
 	self.ButtonHighlight = LootUI.Templates.CreateItemFrameHighlight(self);
-
 	local CloseButton = LootUI.Templates.CreateCloseButton(self.HeaderWidgetContainer);
 	self.CloseButton = CloseButton;
 	CloseButton.lootFrame = self;
 	CloseButton:SetPoint("BOTTOMRIGHT", self, "TOPRIGHT", 0, Formatter.BUTTON_SPACING);
 	table.insert(self.HeaderWidgets, CloseButton);
-
 	local TakeAllButton = LootUI.Templates.CreateTakeAllButton(self.HeaderWidgetContainer);
 	self.TakeAllButton = TakeAllButton;
 	TakeAllButton.lootFrame = self;
 	TakeAllButton:SetPoint("RIGHT", CloseButton, "LEFT", -Formatter.BUTTON_SPACING + 4, 0);
 	table.insert(self.HeaderWidgets, TakeAllButton);
-
 	self:SetScript("OnShow", self.OnShow);
 	self:SetScript("OnHide", self.OnHide);
 	self:SetScript("OnEvent", self.OnEvent);
 	self:SetScript("OnEnter", self.OnEnter);
 	self:SetScript("OnLeave", self.OnLeave);
-
 	self:LoadPosition();
 end
 
 function MainFrame:ReleaseAll()
+
 	if self.activeFrames then
 		self.activeFrames = nil;
 		self.itemFramePool:ReleaseAll();
@@ -94,15 +88,16 @@ function MainFrame:Disable()
 end
 
 function MainFrame:EnableHeaderWidgets(state)
+
 	for _, widget in ipairs(self.HeaderWidgets) do
 		widget:SetEnabled(state);
 		widget:EnableMouseMotion(state);
 		widget:EnableMouse(state);
 	end
 end
-
 do
 	function MainFrame:SetBackgroundAlpha(alpha)
+
 		if self.BackgroundFrame then
 			self.BackgroundFrame:ShowBorderLine(alpha > 0);
 			alpha = 0.9 * alpha;
@@ -111,6 +106,7 @@ do
 	end
 
 	function MainFrame:SetBackgroundSize(width, height)
+
 		if self:IsShown() and not self.growUpwards then
 			self.BackgroundFrame:AnimateSize(width, height);
 		else
@@ -130,19 +126,23 @@ do
 	end
 
 	function MainFrame:UpdateBackgroundHeightAfterClicks()
+
 		if self.clickedFrameIndex then
 			self:SetClickedFrameIndex(nil);
 
 			if self.activeFrames and self.bottomFrameIndex > 0 then
 				local itemFrame;
 				local bottomFrameIndex;
+
 				for i = #self.activeFrames, 1, -1 do
 					itemFrame = self.activeFrames[i];
+
 					if itemFrame.hasItem then
 						bottomFrameIndex = i;
 						break
 					end
 				end
+
 				if bottomFrameIndex and bottomFrameIndex > 0 and bottomFrameIndex ~= self.bottomFrameIndex then
 					self:SetBottomFrameIndex(bottomFrameIndex);
 					local frameHeight = bottomFrameIndex * (Formatter.ICON_BUTTON_HEIGHT + Formatter.BUTTON_SPACING) + Formatter.BUTTON_SPACING;
@@ -156,6 +156,7 @@ do
 
 	function MainFrame:SetMaxPage(page)
 		self.paginationPool:ReleaseAll();
+
 		if page and page > 1 then
 			local numDots = page - 1;
 			local dot;
@@ -163,6 +164,7 @@ do
 			local dotSize = Formatter.DOT_SIZE;
 			local offsetX = Formatter.ICON_TEXT_GAP;
 			local fromOffsetY = 0.5*(numDots * (dotSize + gap) - gap);
+
 			for i = 1, numDots do
 				dot = self.paginationPool:Acquire();
 				dot:SetSize(dotSize, dotSize);
@@ -171,7 +173,6 @@ do
 		end
 	end
 end
-
 do
 	function MainFrame:LoadPosition()
 		self:ClearAllPoints();
@@ -179,6 +180,7 @@ do
 		local growUpwards = DB and DB.LootUI_GrowUpwards;
 		self.growUpwards = growUpwards;
 		local point = growUpwards and "BOTTOMLEFT" or "TOPLEFT";
+
 		if DB and DB.LootUI_PositionX and DB.LootUI_PositionY then
 			self:SetPoint(point, UIParent, "BOTTOMLEFT", DB.LootUI_PositionX, DB.LootUI_PositionY);
 		else
@@ -200,11 +202,12 @@ do
 		self:Raise();
 	end
 end
-
 do
 	function MainFrame:LayoutActiveFrames(fixedFrameWidth)
+
 		if not self.activeFrames then
 			self:TryHide(true);
+
 			return;
 		end
 
@@ -228,6 +231,7 @@ do
 			else
 				textWidth = itemFrame:GetWidth() - 2*iconSize;
 			end
+
 			if textWidth > maxTextWidth then
 				maxTextWidth = textWidth;
 			end
@@ -237,8 +241,8 @@ do
 
 		local frameWidth = maxTextWidth + 2*iconSize + Formatter:GetNumberWidth(10) + spacing;
 		local frameHeight = height + spacing;
-
 		local maxFrameWidth = Formatter.BUTTON_WIDTH + Formatter.BUTTON_SPACING * 2;
+
 		if frameWidth > maxFrameWidth then
 			frameWidth = maxFrameWidth;
 		end
@@ -254,12 +258,12 @@ do
 		end
 
 		self:SetSize(frameWidth, frameHeight);
-
 		local scale = self:GetEffectiveScale();
 		self:SetBackgroundSize(backgroundWidth * scale, (frameHeight + Formatter.ICON_BUTTON_HEIGHT) * scale);
 	end
 
 	function MainFrame:GetFocusedItemFrame()
+
 		if self.activeFrames then
 			for i, itemFrame in ipairs(self.activeFrames) do
 				if itemFrame:IsMouseOver() then
@@ -273,12 +277,14 @@ do
 		local f = self.itemFramePool:Acquire();
 		f.Text:SetWidth(Formatter.NAME_WIDTH);
 		f:SetWidth(Formatter.BUTTON_WIDTH);
+
 		return f;
 	end
 
 	function MainFrame:HighlightItemFrame(itemFrame)
 		self.ButtonHighlight:Hide();
 		self.ButtonHighlight:ClearAllPoints();
+
 		if itemFrame then
 			local spacing = Formatter.BUTTON_SPACING;
 			self.ButtonHighlight:SetPoint("TOPLEFT", itemFrame, "TOPLEFT", -Formatter.ICON_BUTTON_HEIGHT, 0.5 * spacing);
@@ -289,14 +295,15 @@ do
 	end
 
 	function MainFrame:SetLootSlotCleared(slotIndex)
+
 		if self.activeFrames then
 			for i, itemFrame in ipairs(self.activeFrames) do
 				if itemFrame.data.slotIndex == slotIndex then
-
 					itemFrame:EnableMouseScript();
 					itemFrame:PlaySlideOutAnimation();
 					itemFrame.hasItem = nil;
 					self:UpdateBackgroundHeightAfterClicks();
+
 					return true
 				end
 			end
@@ -304,11 +311,13 @@ do
 	end
 
 	function MainFrame:UpdateLootSlotData(slotIndex, data)
+
 		if self.activeFrames then
 			for _, itemFrame in ipairs(self.activeFrames) do
 				if itemFrame.data.slotIndex == slotIndex then
 					itemFrame.data = nil;
 					itemFrame:SetData(data);
+
 					return true
 				end
 			end
@@ -316,33 +325,36 @@ do
 	end
 
 	function MainFrame:UpdateItemCount()
+
 		if self.activeFrames then
 			for i, itemFrame in ipairs(self.activeFrames) do
 				if itemFrame.UpdateItemCount then
-
 					itemFrame:UpdateItemCount();
 				end
 			end
 		end
 	end
 end
-
 do
 	local function OnUpdate_FadeOut(self, elapsed)
 		self.alpha = self.alpha - 4*elapsed;
+
 		if self.alpha <= 0 then
 			self.alpha = 0;
 			self:SetScript("OnUpdate", nil);
 			self:Hide();
 		end
+
 		self:SetAlpha(self.alpha);
 	end
 
 	local function OnUpdate_FadeOut_IfNotFocused(self, elapsed)
 		if self.isFocused then return end;
 		self.t = self.t + elapsed;
+
 		if self.t > 0.1 then
 			self.t = 0;
+
 			if not self:IsMouseOver() then
 				self:TryHide(true);
 			end
@@ -350,6 +362,7 @@ do
 	end
 
 	function MainFrame:TryHide(forceHide)
+
 		if forceHide then
 			self.isUpdatingPage = nil;
 			self.alpha = self:GetAlpha();
@@ -361,11 +374,10 @@ do
 		end
 	end
 end
-
 do
 	function MainFrame:UpdateFrameStrata()
-		if C_PlayerInteractionManager.IsInteractingWithNpcOfType(40) then
 
+		if C_PlayerInteractionManager.IsInteractingWithNpcOfType(40) then
 			self:SetFrameStrata("LOW");
 		else
 			if self.inEditMode then
@@ -380,6 +392,7 @@ do
 	end
 
 	function MainFrame:EnableMouseScript(state)
+
 		if state then
 			self:EnableMouse(true);
 			self:EnableMouseMotion(true);
@@ -403,20 +416,24 @@ do
 	end
 
 	function MainFrame:AddToUISpecialFrames(state)
+
 		if state ~= self.isUISpecialFrame then
 			self.isUISpecialFrame = state;
 			local selfName = "PlumberLootWindow";
+
 			if state then
 				for i, name in ipairs(UISpecialFrames) do
 					if name == selfName then
 						return;
 					end
 				end
+
 				table.insert(UISpecialFrames, selfName);
 			else
 				for i, name in ipairs(UISpecialFrames) do
 					if name == selfName then
 						tremove(UISpecialFrames, i);
+
 						return;
 					end
 				end
@@ -424,19 +441,21 @@ do
 		end
 	end
 end
-
 do
 	function MainFrame:OnShow()
 		self:UpdateFrameStrata();
+
 		if Def.SHOW_ITEM_COUNT then
 			self:RegisterEvent("BAG_UPDATE_DELAYED");
 		end
 	end
 
 	function MainFrame:OnHide()
+
 		if self.manualMode then
 			CloseLoot();
 		end
+
 		if self:IsShown() then return end;
 		self:ReleaseAll();
 		self.isFocused = false;
@@ -447,14 +466,17 @@ do
 	end
 
 	function MainFrame:OnEvent(event, ...)
+
 		if event == "GLOBAL_MOUSE_UP" then
 			if self:IsMouseOver() then
 				local button = ...
+
 				if button == "RightButton" then
 					CloseLoot();
 					self:TryHide(true);
 				elseif (not (self:IsInMaualModeOrEditMode())) and button == "LeftButton" and not InCombatLockdown() then
 					local itemFrame = self:GetFocusedItemFrame();
+
 					if itemFrame and itemFrame.OnClick then
 						itemFrame:OnClick("EmulateLeftButton");
 					end
@@ -474,18 +496,22 @@ do
 	end
 
 	function MainFrame:OnUIScaleChanged()
+
 		if not self.uiScaleDirty then
 			self.uiScaleDirty = true;
 			C_Timer.After(0.33, function()
 				Formatter.pixelPerfectScale = nil;
 				self.uiScaleDirty = nil;
 				self:LoadPosition();
+
 				if self.itemFramePool then
 					self.itemFramePool:CallAllObjects("UpdatePixel");
 				end
+
 				if self.BackgroundFrame then
 					self.BackgroundFrame:UpdatePixel();
 				end
+
 				if self.ButtonHighlight then
 					self.ButtonHighlight:UpdatePixel();
 				end
@@ -493,18 +519,18 @@ do
 		end
 	end
 end
-
 do
 	local AUTO_HIDE_DELAY = 3.0;
-
 	local MergeSimilarItems = LootUI.MergeSimilarItems;
 
 	local function MergeData(d1, d2)
+
 		if d1 and d2 then
 			if d1.slotType == d2.slotType then
 				if d1.slotType == Def.SLOT_TYPE_REP then
 					if d1.name == d2.name then
 						d1.quantity = d1.quantity + d2.quantity;
+
 						return true
 					end
 				else
@@ -514,6 +540,7 @@ do
 						else
 							d1.quantity = d1.quantity + d2.quantity;
 						end
+
 						return true
 					elseif Def.MERGE_SIMILAR_ITEMS then
 						return MergeSimilarItems(d1, d2)
@@ -521,30 +548,37 @@ do
 				end
 			end
 		end
+
 		return false
 	end
 
 	local function OnUpdate_FadeIn(self, elapsed)
 		self.alpha = self.alpha + 8*elapsed;
+
 		if self.alpha >= 1 then
 			self.alpha = 1;
 			self.toAlpha = nil;
 			self:SetScript("OnUpdate", nil);
 		end
+
 		self:SetAlpha(self.alpha);
 	end
 
 	local function OnUpdate_FadeIn_All_ThenHide(self, elapsed)
+
 		if self.toAlpha then
 			self.alpha = self.alpha + 8*elapsed;
+
 			if self.alpha > 1 then
 				self.alpha = 1;
 				self.toAlpha = nil;
 			end
+
 			self:SetAlpha(self.alpha);
 		end
 
 		self.t = self.t + elapsed;
+
 		if self.t >= AUTO_HIDE_DELAY then
 			self.t = 0;
 			self:SetScript("OnUpdate", nil);
@@ -554,11 +588,13 @@ do
 
 	local function OnUpdate_FadeOut_DisableMotion(self, elapsed)
 		self.alpha = self.alpha - 8*elapsed;
+
 		if self.alpha <= 0 then
 			self.alpha = 0;
 			self:SetScript("OnUpdate", nil);
 			self:Hide();
 		end
+
 		self:SetAlpha(self.alpha);
 	end
 
@@ -567,14 +603,17 @@ do
 
 		if self.anyAlphaChange then
 			self.anyAlphaChange = nil;
+
 			for _, obj in ipairs(self.activeFrames) do
 				if obj.toAlpha then
 					self.anyAlphaChange = true;
 					obj.alpha = obj.alpha - 8*elapsed;
+
 					if obj.alpha <= 0 then
 						obj.alpha = 0;
 						obj.toAlpha = nil;
 					end
+
 					obj:SetAlpha(obj.alpha);
 				end
 			end
@@ -589,17 +628,21 @@ do
 	end
 
 	local function OnUpdate_FadeIn_Individual(self, elapsed)
+
 		if self.anyAlphaChange then
 			self.anyAlphaChange = nil;
+
 			if self.activeFrames then
 				for _, obj in ipairs(self.activeFrames) do
 					if obj.toAlpha then
 						self.anyAlphaChange = true;
 						obj.alpha = obj.alpha + 8*elapsed;
+
 						if obj.alpha > 1 then
 							obj.alpha = 1;
 							obj.toAlpha = nil;
 						end
+
 						obj:SetAlpha(obj.alpha);
 					end
 				end
@@ -608,15 +651,18 @@ do
 
 		if self.toAlpha then
 			self.alpha = self.alpha + 8*elapsed;
+
 			if self.alpha > 1 then
 				self.alpha = 1;
 				self.toAlpha = nil;
 			end
+
 			self:SetAlpha(self.alpha);
 		end
 
 		if not (self.anyAlphaChange or self.toAlpha) then
 			self.t = self.t + elapsed;
+
 			if self.t >= AUTO_HIDE_DELAY then
 				self.t = 0;
 				self:SetScript("OnUpdate", nil);
@@ -628,23 +674,23 @@ do
 	function MainFrame:DisplayLootResult()
 		local overflowWarning;
 		local anyNotification;
-
 		local lootQueue = LootUI.GetLootQueue();
 
 		if lootQueue then
 			overflowWarning = false;
 		else
 			lootQueue = LootUI.GetAndClearOverflowedCurrency();
+
 			if lootQueue then
 				overflowWarning = true;
 			else
 				self:TryHide();
+
 				return;
 			end
 		end
 
 		self:SetManualMode(false);
-
 		local numQueued = #lootQueue;
 
 		if numQueued > 1 then
@@ -661,8 +707,10 @@ do
 					else
 						index2 = index2 + 1;
 					end
+
 					data2 = lootQueue[index2];
 				end
+
 				index1 = index1 + 1;
 				index2 = index1 + 1;
 				data1 = lootQueue[index1];
@@ -681,6 +729,7 @@ do
 
 			while (data) do
 				foundIndex = nil;
+
 				for i, object in ipairs(self.activeFrames) do
 					if object:IsSameItem(data) then
 						foundIndex = i;
@@ -700,6 +749,7 @@ do
 				else
 					dataIndex = dataIndex + 1;
 				end
+
 				data = lootQueue[dataIndex];
 			end
 		end
@@ -712,7 +762,6 @@ do
 		end
 
 		table.sort(lootQueue, LootUI.SortFunc_LootSlot);
-
 		self.alpha = self:GetAlpha();
 		local fadeIndividualFrame = self:IsShown() and self.alpha > 0.25;
 		local multipage = numTotal > Def.MAX_ITEM_PER_PAGE;
@@ -721,6 +770,7 @@ do
 		if multipage then
 			lootThisPage = {};
 			local numThisPage = Def.MAX_ITEM_PER_PAGE - numExisting;
+
 			for i = 1, numThisPage do
 				lootThisPage[i] = tremove(lootQueue, 1);
 			end
@@ -745,6 +795,7 @@ do
 				if not self.activeFrames then
 					self.activeFrames = {};
 				end
+
 				local n = #self.activeFrames;
 				n = n + 1;
 				self.activeFrames[n] = itemFrame;
@@ -765,9 +816,11 @@ do
 				self.Header:SetText(L["Reach Currency Cap"]);
 			else
 				AUTO_HIDE_DELAY = 2.0 + numFrames * Def.FADE_DELAY_PER_ITEM;
+
 				if anyNotification then
 					AUTO_HIDE_DELAY = AUTO_HIDE_DELAY + 2.0;
 				end
+
 				if addon.GetDBBool("LootUI_HideTitle") then
 					self.Header:SetText(nil);
 				else
@@ -776,7 +829,6 @@ do
 			end
 
 			self:LayoutActiveFrames();
-
 			self.t = 0;
 			self.toAlpha = 1;
 
@@ -808,17 +860,22 @@ do
 
 	function MainFrame:DisplayNextPage()
 		local lootQueue = LootUI.GetLootQueue();
+
 		if (lootQueue and #lootQueue > 0) or LootUI.HasAnyOverflowedCurrency() then
 			self.anyAlphaChange = true;
 			self.isUpdatingPage = true;
+
 			for _, obj in ipairs(self.activeFrames) do
 				obj.toAlpha = 0;
 				obj.alpha = obj:GetAlpha();
 			end
+
 			self:SetScript("OnUpdate", OnUpdate_FadeOut_ThenDisplayNextPage);
+
 			return true;
 		else
 			self:TryHide();
+
 			return false;
 		end
 	end
@@ -826,9 +883,7 @@ do
 	function MainFrame:DisplayPendingLoot()
 		local lootList = LootUI.GetSortedLootList();
 		if not lootList then return; end
-
 		self:SetManualMode(true);
-
 		local itemFrame;
 		local activeFrames = {};
 		self.activeFrames = activeFrames;
@@ -845,11 +900,9 @@ do
 
 		local fixedFrameWidth = true;
 		self:LayoutActiveFrames(fixedFrameWidth);
-
 		self.t = 0;
 		self.toAlpha = 1;
 		self.alpha = self:GetAlpha();
-
 		self:SetScript("OnUpdate", OnUpdate_FadeIn);
 		self:Show();
 		self:RegisterEvent("GLOBAL_MOUSE_UP");
@@ -857,7 +910,6 @@ do
 
 	function MainFrame:ClosePendingLoot()
 		if not self:IsShown() then return; end
-
 		self.isUpdatingPage = nil;
 		self.alpha = self:GetAlpha();
 
@@ -868,25 +920,29 @@ do
 		end
 
 		self:EnableMouseScript(false);
-
 		self:SetScript("OnUpdate", OnUpdate_FadeOut_DisableMotion);
 	end
 
 	local function OnUpdate_FadeIn_ThenHideLootedFrames(self, elapsed)
 		self.alpha = self.alpha + 8*elapsed;
+
 		if self.alpha >= 1 then
 			self.alpha = 1;
 			self.toAlpha = nil;
 			self.t = self.t + elapsed;
+
 			if self.t > 0.5 then
 				self.t = 0;
 				self:SetScript("OnUpdate", nil);
+
 				if self.lootedFrames then
 					for i, itemFrame in ipairs(self.lootedFrames) do
 						itemFrame:PlaySlideOutAnimation((i - 1) * 0.1);
 					end
+
 					self.lootedFrames = nil;
 				end
+
 				if self.lootErrorCallback then
 					self.lootErrorCallback(self);
 					self.lootErrorCallback = nil;
@@ -895,23 +951,22 @@ do
 		else
 			self.t = 0;
 		end
+
 		self:SetAlpha(self.alpha);
 	end
 
 	local function MainFrame_DisplayUnlootedItems(self)
 		local lootList = LootUI.GetSortedLootList();
 		if not lootList then return; end
-
 		self:ReleaseAll();
-
 		local itemFrame, slotIndex;
 		local activeFrames = {};
 		local n = 0;
-
 		self.activeFrames = activeFrames;
 
 		for i, data in ipairs(lootList) do
 			slotIndex = data.slotIndex;
+
 			if LootSlotHasItem(slotIndex) then
 				itemFrame = self:AcquireItemFrame();
 				itemFrame:SetData(data);
@@ -937,17 +992,13 @@ do
 	function MainFrame:OnErrored(errorType)
 		local lootList = LootUI.GetSortedLootList();
 		if not (lootList and #lootList > 0) then return; end
-
 		if self.errorMode then return; end
 		self.errorMode = true;
-
 		self:SetManualMode(true);
-
 		local itemFrame, slotIndex;
 		local activeFrames = {};
 		local lootedFrames = {};
 		local n = 0;
-
 		self.activeFrames = activeFrames;
 		self.lootedFrames = lootedFrames;
 
@@ -966,6 +1017,7 @@ do
 			itemFrame:SetAlpha(1);
 			itemFrame.toAlpha = nil;
 			slotIndex = data.slotIndex;
+
 			if LootSlotHasItem(slotIndex) then
 				itemFrame:EnableMouseScript(1);
 				itemFrame.hasItem = true;
@@ -985,7 +1037,6 @@ do
 
 		local fixedFrameWidth = true;
 		self:LayoutActiveFrames(fixedFrameWidth);
-
 		self.t = 0;
 		self.toAlpha = 1;
 		self.alpha = self:GetAlpha();
@@ -996,6 +1047,7 @@ do
 				local delay = n * 0.1 + 0.25;
 				self:SetScript("OnUpdate", function(_, elapsed)
 					self.t = self.t + elapsed;
+
 					if self.t > delay then
 						self:SetScript("OnUpdate", nil);
 						MainFrame_DisplayUnlootedItems(self);
@@ -1011,7 +1063,6 @@ do
 		self:RegisterEvent("GLOBAL_MOUSE_UP");
 	end
 end
-
 do
 	function MainFrame:SetManualMode(state)
 		state = state == true;
@@ -1030,6 +1081,7 @@ do
 			self.HeaderWidgetContainer:Show();
 			self:SetBackgroundAlpha(1);
 			self.isFocused = false;
+
 			if Def.LOOT_UNDER_MOUSE then
 				self:PositionUnderMouse();
 			end
@@ -1037,6 +1089,7 @@ do
 			self.Header:Show();
 			self.HeaderWidgetContainer:Hide();
 			self:SetBackgroundAlpha(Def.BG_OPACITY);
+
 			if Def.LOOT_UNDER_MOUSE then
 				self:LoadPosition();
 			end
@@ -1050,15 +1103,16 @@ do
 		return self.manualMode or self.inEditMode;
 	end
 end
-
 do
-
 	function MainFrame:LootAllItemsSorted()
+
 		if self.activeFrames then
 			local slotIndex;
+
 			for _, itemFrame in ipairs(self.activeFrames) do
 				if itemFrame.data then
 					slotIndex = itemFrame.data.slotIndex;
+
 					if slotIndex and LootSlotHasItem(slotIndex) then
 						LootSlot(slotIndex);
 					end

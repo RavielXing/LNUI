@@ -1,12 +1,12 @@
 local BFC = select(2, ...)
 local AF = _G.AbstractFramework
 local L = BFC.L
-
 local detailFrame
 local updateRequired
-
 local cache = {}
+
 local function GetCharacters(id, t)
+
     if cache[id] and cache[id].lastUpdate == t.lastUpdate then
         return cache[id].chars
     end
@@ -14,8 +14,8 @@ local function GetCharacters(id, t)
     cache[id] = {}
     cache[id].lastUpdate = t.lastUpdate
     cache[id].chars = {}
-
     local temp = {}
+
     for pid, pt in pairs(t.professions) do
         for _, ct in pairs(pt) do
             if not temp[ct[1]] then
@@ -25,6 +25,7 @@ local function GetCharacters(id, t)
                     profs = {},
                 }
             end
+
             temp[ct[1]]["profs"][pid] = true
         end
     end
@@ -47,7 +48,6 @@ local function CreateDetailFrame()
     AF.SetFrameLevel(detailFrame, 150)
     detailFrame:Hide()
     AF.SetInside(detailFrame, BFCBrowseFrameList, 5)
-
     detailFrame:SetOnShow(function()
         AF.ShowMask(BFCBrowseFrame, nil, 0, 0, 0, 0)
     end)
@@ -56,6 +56,7 @@ local function CreateDetailFrame()
         detailFrame:Hide()
         detailFrame.pane = nil
         AF.HideMask(BFCBrowseFrame)
+
         if updateRequired then
             updateRequired = false
             BFC.UpdateList()
@@ -65,23 +66,20 @@ local function CreateDetailFrame()
     local closeButton = AF.CreateCloseButton(detailFrame, nil, 20, 20)
     AF.SetPoint(closeButton, "TOPRIGHT")
     closeButton:SetBorderColor("accent")
-
     local craftingFeeText = AF.CreateFontString(detailFrame)
     AF.SetPoint(craftingFeeText, "TOPLEFT", detailFrame, 10, -10)
-
     local idEditBox = AF.CreateEditBox(detailFrame, nil, nil, 20)
     AF.SetPoint(idEditBox, "TOPLEFT", 10, -55)
     AF.SetPoint(idEditBox, "RIGHT", -60)
     idEditBox:SetNotUserChangable(true)
     idEditBox:SetTextColor(AF.GetColorRGB("gray"))
-
     local idText = AF.CreateFontString(detailFrame, "ID" .. AF.WrapTextInColor(" (" .. L["for reporting inappropriate user content"] .. ")", "darkgray"))
     AF.SetPoint(idText, "BOTTOMLEFT", idEditBox, "TOPLEFT", 2, 2)
-
     local favoriteButton = AF.CreateButton(detailFrame, nil, {"static", "sheet_cell_highlight"}, 20, 20)
     AF.SetPoint(favoriteButton, "TOPLEFT", idEditBox, "TOPRIGHT", 5, 0)
     favoriteButton:SetTexture(AF.GetIcon("Star"), {16, 16})
     favoriteButton:SetOnClick(function()
+
         if BFC_DB.favorite[detailFrame.pane.id] then
             BFC_DB.favorite[detailFrame.pane.id] = nil
             favoriteButton:SetTexture(AF.GetIcon("Star"))
@@ -91,6 +89,7 @@ local function CreateDetailFrame()
             favoriteButton:SetTexture(AF.GetIcon("Star_Filled"))
             favoriteButton:SetTextureColor("gold")
         end
+
         updateRequired = true
     end)
 
@@ -99,6 +98,7 @@ local function CreateDetailFrame()
     blockButton:SetTexture(AF.GetIcon("Unavailable"), {16, 16})
     blockButton:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     blockButton:SetOnClick(function(_, button)
+
         if button == "RightButton" then
             BFC_DB.list[detailFrame.pane.id] = nil
             detailFrame:Hide()
@@ -115,6 +115,7 @@ local function CreateDetailFrame()
                 blockButton:SetTextureColor("red")
             end
         end
+
         updateRequired = true
     end)
 
@@ -130,14 +131,11 @@ local function CreateDetailFrame()
     local charList = AF.CreateScrollList(detailFrame, nil, 2, 2, 7, 20, 1)
     AF.SetPoint(charList, "TOPLEFT", idEditBox, "BOTTOMLEFT", 0, -35)
     AF.SetPoint(charList, "RIGHT", -10)
-
     local characterListText = AF.CreateFontString(charList, L["Characters"])
     AF.SetPoint(characterListText, "BOTTOMLEFT", charList, "TOPLEFT", 2, 2)
-
     local charBtnPool = AF.CreateObjectPool(function()
         local eb = AF.CreateEditBox(charList.slotFrame, nil, nil, 20)
         eb:SetNotUserChangable(true)
-
         eb.prof = AF.CreateFontString(eb)
         AF.SetPoint(eb.prof, "RIGHT", -5, 0)
 
@@ -145,19 +143,15 @@ local function CreateDetailFrame()
     end)
 
     local currentCharHighlight = AF.CreateGradientTexture(charList, "HORIZONTAL", "none", AF.GetColorTable("green", 0.3))
-
     local taglineEditBox = AF.CreateScrollEditBox(detailFrame, nil, nil, nil, 120)
     AF.SetPoint(taglineEditBox, "TOPLEFT", charList, "BOTTOMLEFT", 0, -35)
     AF.SetPoint(taglineEditBox, "RIGHT", -10, 0)
     taglineEditBox:SetNotUserChangable(true)
-
     local taglineText = AF.CreateFontString(detailFrame, L["Tagline"])
     AF.SetPoint(taglineText, "BOTTOMLEFT", taglineEditBox, "TOPLEFT", 2, 2)
-
     local lastUpdateText = AF.CreateFontString(detailFrame)
     AF.SetPoint(lastUpdateText, "TOPLEFT", taglineEditBox, "BOTTOMLEFT", 0, -18)
     lastUpdateText:SetColor("darkgray")
-
     local chatButton = AF.CreateButton(detailFrame, L["Send Whisper"], "accent", 120, 20)
     AF.SetPoint(chatButton, "TOPRIGHT", taglineEditBox, "BOTTOMRIGHT", 0, -15)
     chatButton:SetOnClick(function()
@@ -169,16 +163,13 @@ local function CreateDetailFrame()
         craftingFeeText:SetText(L["Crafting Fee: %s"]:format(pane.t.craftingFee or BFC.UNKNOWN_CRAFTING_FEE) .. AF.EscapeAtlas("Coin-Gold"))
         idEditBox:SetText(pane.id)
         idEditBox:SetCursorPosition(0)
-
         charBtnPool:ReleaseAll()
-
         local chars = GetCharacters(pane.id, pane.t)
-
         local currentCharFound = false
+
         for _, t in pairs(chars) do
             local w = charBtnPool:Acquire()
             w.prof:SetText(t.profs)
-
             local faction = AF.GetIconString(t.faction and ("Faction_" .. t.faction))
 
             if t.name == pane.t.name then
@@ -191,38 +182,35 @@ local function CreateDetailFrame()
                 AF.ClearPoints(currentCharHighlight)
                 AF.SetPoint(currentCharHighlight, "TOPLEFT", w, "TOP", 0, -1)
                 AF.SetPoint(currentCharHighlight, "BOTTOMRIGHT", w, -1, 1)
-
             elseif AF.IsConnectedRealm(t.name) then
                 w:SetTextColor(1, 1, 1, 1)
                 w:SetText(faction .. AF.WrapTextInColor(t.name, t.class))
                 w.prof:SetAlpha(1)
                 w.sortKey1 = 1
-
             else
                 w:SetTextColor(1, 1, 1, 0.5)
                 w:SetText(faction .. AF.WrapTextInColor(t.name, "gray"))
                 w.prof:SetAlpha(0.5)
                 w.sortKey1 = 2
             end
+
             w.sortKey2 = w.prof:GetText()
         end
-        currentCharHighlight:SetShown(currentCharFound)
 
+        currentCharHighlight:SetShown(currentCharFound)
         local widgets = charBtnPool:GetAllActives()
         AF.Sort(widgets, "sortKey1", "ascending", "sortKey2", "ascending")
         charList:SetWidgets(widgets)
-
         taglineEditBox:SetText(pane.t.tagline)
         lastUpdateText:SetText(AF.FormatTime(pane.t.lastUpdate))
-
         favoriteButton:SetTexture(BFC_DB.favorite[pane.id] and AF.GetIcon("Star_Filled") or AF.GetIcon("Star"))
         favoriteButton:SetTextureColor(BFC_DB.favorite[pane.id] and "gold" or "darkgray")
-
         blockButton:SetTextureColor(BFC_DB.blacklist[pane.id] and "red" or "darkgray")
     end
 end
 
 function BFC.ShowDetailFrame(pane)
+
     if not detailFrame then
         CreateDetailFrame()
     end

@@ -1,25 +1,13 @@
--- the options shared by bars' context menus, by name. definitions are tables
--- of widget settings; get, set, available, enabled, min, max and items are a
--- method name on the bar or a function of the bar, and min, max and items can
--- also be plain values. softLimits is explained in controls/slider.lua
-
 local _, Addon = ...
 local ParentAddon = Addon:GetParent()
 local L = Addon:GetLocale()
-
 local MAX_BAR_HEIGHT_PIXELS = 64
-
--- combines the left to right and top to bottom settings into the direction
--- buttons fill the grid in
 local LAYOUT_DIRECTION_ITEMS = {
     { value = "TOPLEFT", text = L.LayoutRightDown, leftToRight = true, topToBottom = true },
     { value = "TOPRIGHT", text = L.LayoutLeftDown, leftToRight = false, topToBottom = true },
     { value = "BOTTOMLEFT", text = L.LayoutRightUp, leftToRight = true, topToBottom = false },
     { value = "BOTTOMRIGHT", text = L.LayoutLeftUp, leftToRight = false, topToBottom = false }
 }
-
--- common show state macro conditionals, so that people don't need to write
--- them by hand
 local SHOW_PRESET_ITEMS = {
     { value = "ALWAYS", text = L.ShowAlways, conditions = "" },
     { value = "NEVER", text = L.ShowNever, conditions = "hide" },
@@ -29,7 +17,6 @@ local SHOW_PRESET_ITEMS = {
     { value = "COMBAT_OR_TARGET", text = L.ShowInCombatOrWithTarget, conditions = "[combat][@target,exists]show;hide" },
     { value = "NOMOUNT", text = L.ShowNotMounted, conditions = "[nomounted]show;hide" }
 }
-
 local SHOW_PRESET_CUSTOM = { value = "CUSTOM", text = L.ShowCustom }
 
 local function getShowPreset(bar)
@@ -44,13 +31,10 @@ local function getShowPreset(bar)
     return SHOW_PRESET_CUSTOM
 end
 
--- layout settings have no effect on a bar that can only have one button
 local function canHaveMultipleButtons(bar)
     return bar:MaxLength() > 1
 end
 
--- width and height are shown as screen pixels but stored in ui units, so the
--- same stored size shows a different number when the bar's scale changes
 local function toPixels(bar, uiUnits)
     return Round(uiUnits * bar:GetEffectiveScale() / PixelUtil.GetPixelToUIUnitFactor())
 end
@@ -60,8 +44,6 @@ local function fromPixels(bar, pixels)
 end
 
 local Controls = {}
-
--- the General panel
 Controls.ColumnsSlider = {
     type = 'slider',
     name = L.NumColumns,
@@ -71,7 +53,6 @@ Controls.ColumnsSlider = {
     get = 'NumColumns',
     set = 'SetColumns'
 }
-
 Controls.SpacingSlider = {
     type = 'slider',
     name = L.Spacing,
@@ -82,7 +63,6 @@ Controls.SpacingSlider = {
     get = 'GetSpacing',
     set = 'SetSpacing'
 }
-
 Controls.RowOffsetSlider = {
     type = 'slider',
     name = L.RowOffset,
@@ -93,7 +73,6 @@ Controls.RowOffsetSlider = {
     get = 'GetRowOffset',
     set = 'SetRowOffset'
 }
-
 Controls.RowSpacingSlider = {
     type = 'slider',
     name = L.RowSpacing,
@@ -104,7 +83,6 @@ Controls.RowSpacingSlider = {
     get = 'GetRowSpacing',
     set = 'SetRowSpacing'
 }
-
 Controls.PaddingSlider = {
     type = 'slider',
     name = L.Padding,
@@ -114,7 +92,6 @@ Controls.PaddingSlider = {
     get = 'GetPadding',
     set = 'SetPadding'
 }
-
 Controls.ScaleSlider = {
     type = 'slider',
     name = L.Scale,
@@ -123,14 +100,12 @@ Controls.ScaleSlider = {
     get = function(bar) return Round(bar:GetFrameScale() * 100) end,
     set = function(bar, value) bar:SetFrameScale(value / 100) end
 }
-
 Controls.OpacitySlider = {
     type = 'slider',
     name = L.Opacity,
     get = function(bar) return Round(bar:GetFrameAlpha() * 100) end,
     set = function(bar, value) bar:SetFrameAlpha(value / 100) end
 }
-
 Controls.WidthSlider = {
     type = 'slider',
     name = L.Width,
@@ -140,7 +115,6 @@ Controls.WidthSlider = {
     get = function(bar) return toPixels(bar, bar:GetDesiredWidth()) end,
     set = function(bar, value) bar:SetDesiredWidth(fromPixels(bar, value)) end
 }
-
 Controls.HeightSlider = {
     type = 'slider',
     name = L.Height,
@@ -150,49 +124,48 @@ Controls.HeightSlider = {
     get = function(bar) return toPixels(bar, bar:GetDesiredHeight()) end,
     set = function(bar, value) bar:SetDesiredHeight(fromPixels(bar, value)) end
 }
-
--- the Visibility panel
 Controls.ShowPresetDropdown = {
     type = 'dropdown',
     name = L.Preset,
-    -- custom is only listed while the bar's conditions match no preset, to
-    -- describe what is in the custom conditions box. it can't be picked
     items = function(bar)
+
         if getShowPreset(bar) == SHOW_PRESET_CUSTOM then
             local items = { unpack(SHOW_PRESET_ITEMS) }
             tinsert(items, SHOW_PRESET_CUSTOM)
+
             return items
         end
 
         return SHOW_PRESET_ITEMS
     end,
+
     get = function(bar)
         return getShowPreset(bar).value
     end,
+
     set = function(bar, value)
+
         for _, item in ipairs(SHOW_PRESET_ITEMS) do
             if item.value == value then
                 bar:SetUserDisplayConditions(item.conditions)
+
                 return
             end
         end
     end
 }
-
 Controls.ShowStatesText = {
     type = 'text',
     name = L.CustomConditions,
     tooltip = L.ShowStatesDescription,
     numLines = 3,
-    -- a malformed conditional parses to nil. appending a catch-all clause (;_)
-    -- means a well formed one always returns something, even if nothing matches
     validate = function(text)
         return text == '' or SecureCmdOptionParse(text .. ';_') ~= nil
     end,
+
     get = 'GetUserDisplayConditions',
     set = 'SetUserDisplayConditions'
 }
-
 Controls.FadedOpacitySlider = {
     type = 'slider',
     name = L.FadedOpacity,
@@ -200,7 +173,6 @@ Controls.FadedOpacitySlider = {
     get = function(bar) return Round(bar:GetFadeMultiplier() * 100) end,
     set = function(bar, value) bar:SetFadeMultiplier(value / 100) end
 }
-
 Controls.FadeInDelaySlider = {
     type = 'slider',
     name = L.FadeInDelay,
@@ -211,7 +183,6 @@ Controls.FadeInDelaySlider = {
     get = function(bar) return Round(bar:GetFadeInDelay() * 10) / 10 end,
     set = function(bar, value) bar:SetFadeInDelay(value) end
 }
-
 Controls.FadeInTimeSlider = {
     type = 'slider',
     name = L.FadeInTime,
@@ -222,7 +193,6 @@ Controls.FadeInTimeSlider = {
     get = function(bar) return Round(bar:GetFadeInDuration() * 10) / 10 end,
     set = function(bar, value) bar:SetFadeInDuration(value) end
 }
-
 Controls.FadeOutDelaySlider = {
     type = 'slider',
     name = L.FadeOutDelay,
@@ -233,7 +203,6 @@ Controls.FadeOutDelaySlider = {
     get = function(bar) return Round(bar:GetFadeOutDelay() * 10) / 10 end,
     set = function(bar, value) bar:SetFadeOutDelay(value) end
 }
-
 Controls.FadeOutTimeSlider = {
     type = 'slider',
     name = L.FadeOutTime,
@@ -244,8 +213,6 @@ Controls.FadeOutTimeSlider = {
     get = function(bar) return Round(bar:GetFadeOutDuration() * 10) / 10 end,
     set = function(bar, value) bar:SetFadeOutDuration(value) end
 }
-
--- the Advanced panel
 Controls.LayoutDirectionDropdown = {
     type = 'dropdown',
     name = L.LayoutDirection,
@@ -261,17 +228,19 @@ Controls.LayoutDirectionDropdown = {
             end
         end
     end,
+
     set = function(bar, value)
+
         for _, item in ipairs(LAYOUT_DIRECTION_ITEMS) do
             if item.value == value then
                 bar:SetLeftToRight(item.leftToRight)
                 bar:SetTopToBottom(item.topToBottom)
+
                 return
             end
         end
     end
 }
-
 Controls.ClickThroughCheck = {
     type = 'check',
     name = L.ClickThrough,
@@ -279,7 +248,6 @@ Controls.ClickThroughCheck = {
     get = 'GetClickThrough',
     set = 'SetClickThrough'
 }
-
 Controls.ShowInOverrideUICheck = {
     type = 'check',
     name = L.ShowInOverrideUI,
@@ -287,7 +255,6 @@ Controls.ShowInOverrideUICheck = {
     get = 'GetShowInOverrideUI',
     set = 'SetShowInOverrideUI'
 }
-
 Controls.ShowInPetBattleUICheck = {
     type = 'check',
     name = L.ShowInPetBattleUI,
@@ -295,18 +262,14 @@ Controls.ShowInPetBattleUICheck = {
     get = 'GetShowInPetBattleUI',
     set = 'SetShowInPetBattleUI'
 }
-
--- headers in the Advanced panel that other menus insert controls next to
 Controls.BehaviorHeader = {
     type = 'header',
     name = 'Behavior'
 }
-
 Controls.DrawOrderHeader = {
     type = 'header',
     name = 'DrawOrder'
 }
-
 Controls.FrameStrataDropdown = {
     type = 'dropdown',
     name = L.FrameStrata,
@@ -319,7 +282,6 @@ Controls.FrameStrataDropdown = {
     get = 'GetDisplayLayer',
     set = 'SetDisplayLayer'
 }
-
 Controls.FrameLevelSlider = {
     type = 'slider',
     name = L.FrameLevel,
@@ -328,9 +290,6 @@ Controls.FrameLevelSlider = {
     get = 'GetDisplayLevel',
     set = 'SetDisplayLevel'
 }
-
--- fonts, for bars with Get/SetFontID, Get/SetFontSize and Get/SetFontOutline.
--- the default entry is the stock font
 Controls.FontDropdown = {
     type = 'font',
     name = L.Font,
@@ -338,7 +297,6 @@ Controls.FontDropdown = {
     get = 'GetFontID',
     set = 'SetFontID'
 }
-
 Controls.FontOutlineDropdown = {
     type = 'dropdown',
     name = L.FontOutline,
@@ -350,7 +308,6 @@ Controls.FontOutlineDropdown = {
     get = 'GetFontOutline',
     set = 'SetFontOutline'
 }
-
 Controls.FontSizeSlider = {
     type = 'slider',
     name = L.FontSize,
@@ -360,5 +317,4 @@ Controls.FontSizeSlider = {
     get = 'GetFontSize',
     set = 'SetFontSize'
 }
-
 Addon.Controls = Controls

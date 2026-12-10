@@ -6,7 +6,6 @@ end
 
 local L = ExRT.L
 local PH = ExRT.L
-
 L.addonname = "MRT 團隊工具包"
 L.openoptionframe = "開啟 MRT 團隊工具包"
 L.optionframename = "團隊-工具包"
@@ -40,7 +39,6 @@ L.WAChecker = "WeakAuras 檢查"
 L.VisualNote = "繪圖筆記"
 L.LootHistory = "拾取紀錄"
 L.RaidGroups = "團隊隊伍"
-
 L.messagebutsend = "傳送"
 L.messagebutclear = "清空"
 L.messageButCopy = "儲存並傳送至當前筆記"
@@ -109,7 +107,6 @@ PH.NoteHelp5b = "在此代碼中的全部文字 (\"...\" 在當前範例中) 將
 L.NoteHelp8b = "在此代碼中的全部文字 (\"...\" 在當前範例中) 將顯示除選定職業外的所有玩家的訊息(在此範例為法師與獵人)。您可以使用任意數量的職業。"
 PH.NoteHelp10 = "在此代碼中的全部文字 (\"...\" 在當前範例中) 僅針對第二小隊的玩家顯示(當前範例)。您可以使用任意數量的小隊 (|cffffff00{g123}|r)。"
 PH.NoteHelp10b = "在此代碼中的全部文字 (\"...\" 在當前範例中) 將向所有玩家顯示，但第2和第3小隊除外(當前範例)。您可以使用任意數量的小隊 (|cffffff00{!g35}|r)。"
-
 L.setminimap1 = "隱藏小地圖圖示"
 L.setauthor = "作者"
 L.setver = "版本"
@@ -121,7 +118,6 @@ L.SetAdditionalTabs = "額外標籤"
 L.SetTranslate = "翻譯"
 L.SetScaleReset = "* 右鍵點擊 - 重置"
 L.SetHideOnESC = "停用ESC關閉"
-
 L.bossmodstot = "雷霆王座"
 L.bossmodsradenhelp = "Ra-Den. Players are sorted into two columns (groups 2 and 4 are in the left column, 3 and 5 in the right). Players with \"Unstable Vita\" debuff are highlighted in green, players with \"Vita Sensitivity\" - in red, without debuffs - in white."
 L.bossmodsradenonly25 = "只限25人團隊"
@@ -188,7 +184,6 @@ L.BossmodsArchimondeDisableMarking = "停用標記"
 L.BossmodsArchimondeDisableText = "隱藏名稱"
 L.BossmodsGorefiendTargeting = "啟用點擊選取目標靈魂"
 L.BossmodsGorefiendWithClicking = "<容許點擊選取目標的選項>"
-
 L.timerstxt1 = "/rt pull\n/rt pull X\n/rt afk X\n/rt afk 0\n/rt timer S X\n|cFFFFFFFF |r\n\n\n/rt mytimer X"
 L.timerstxt2 = "- 開怪倒數, 10秒\n- 開怪倒數, X秒\n- 暫離（休息）計時器, X分鐘\n- 取消暫離計時器\n- 啟用名為\"S\"的 X 秒計時器\n\n\n\n- 倒數計時, X 秒"
 L.timerattack = "開怪"
@@ -211,7 +206,6 @@ L.TimerDisableRWmessage = "聊天框不顯示倒數"
 L.TimerTimeToKillTime = "以（秒）內的數據推算"
 L.TimerEnableBlizz = "從預設界面啟用計時器（將在所有玩家上顯示）"
 L.TimerEnableBlizzTooltip = "該計時器將顯示給所有參加隊伍/團隊的玩家，即使沒有插件也是如此。 但這可能是不準確的。"
-
 L.raidchecknofood = "缺少食物"
 L.raidchecknoflask = "缺少藥劑"
 L.raidcheckfood = "檢查食物"
@@ -258,7 +252,6 @@ L.RaidCheckHeadVantus = "梵陀"
 L.RaidCheckOnlyRL = "只限團隊領隊"
 L.RaidCheckSortByClass = "根據職業排序"
 L.RaidCheckReinforced = "加強 %("
-
 L.marksbarstart = "清除標記"
 L.marksbardel = "解除鎖定"
 L.marksbarrc = "確認"
@@ -281,7 +274,6 @@ L.MarksBarTimerLeftClick = "左鍵點擊"
 L.MarksBarTimerRightClick = "右鍵點擊"
 L.MarksBarShowOnHover = "僅在懸停時顯示"
 L.MarksBarDisableWOAssist = "在沒有領隊與助理的情況下停用"
-
 L.inviterank = "會階:"
 L.inviteinv = "公會邀請"
 L.inviteguildonly = "只邀請公會成員"
@@ -305,7 +297,6 @@ L.InviteMasterlootersTooltip = "團隊分配名字(以空白區間)"
 PH.InviteListButton = "根據清單邀請"
 PH.InviteListTip = "每個名字一行"
 L.invitewordssay = "通過/say或/yell中的關鍵字邀請"
-
 L.cd2fix = "鎖定"
 L.cd2alpha = "透明度"
 L.cd2scale = "縮放"
@@ -534,12 +525,10 @@ L.cd2SortOpt = "排序"
 L.cd2ATFOffsetX = "與框架的水平偏移"
 L.cd2ATFOffsetY = "與框架的垂直偏移"
 L.cd2CatCovenants = "誓盟"
-
 L.sallspellsEggClear = "清空"
 L.sallspellsEgg = "戰鬥記錄"
 L.sallspellsEggPlayers = "記錄玩家"
 L.sallspellsEggAutoLoad = "自動載入"
-
 L.sooitemstrash = "小怪"
 L.sooitemssets = "套裝"
 L.RaidLootSelect = "選擇"
@@ -555,7 +544,6 @@ L.RaidLootWODCraftInscription = "銘紋"
 L.RaidLootT18HCBoss13trink = "阿克蒙德 (飾品)"
 L.RaidLootTitleRaid = "團隊副本 / 地城:"
 L.RaidLootTitleBoss = "首領:"
-
 L.sencounterUnknown = "未知"
 L.sencounter5ppl = "(5)普通模式"
 L.sencounter5pplHC = "(5)英雄模式"
@@ -589,7 +577,6 @@ L.EncounterAllTimeTooltip = "所有場次總計時間"
 L.EncounterFirstKillTooltip = "首殺嘗試場次"
 L.EncounterFastKillTooltip = "最速擊殺時間"
 L.EncounterPullsTooltip = "總嘗試場次（只計算戰鬥時間30秒以上之場次）"
-
 L.BossWatcherFilterTaunts = "嘲諷"
 L.BossWatcherFilterOnlyBuffs = "只限增益"
 L.BossWatcherFilterOnlyDebuffs = "只限減益"
@@ -851,7 +838,6 @@ L.BossWatcherOverhealing = "過量治療"
 L.BossWatcherTimelineText = "時間線"
 L.BossWatcherFrames = "框架"
 L.BossWatcherDamageTaken = "承受傷害"
-
 L.InspectViewerTalents = "天賦及雕紋"
 L.InspectViewerInfo = "其他資訊"
 L.InspectViewerItems = "裝備"
@@ -898,7 +884,6 @@ L.InspectViewerForce = "強制觀察"
 L.InspectViewerHideInRaid = "隱藏不在團隊裡的玩家"
 L.InspectViewerColorizeNoValorUpgrade = "高亮未完成勇氣點數升級的裝備"
 L.InspectViewerNoExRTAddon = "該玩家尚未安裝MRT"
-
 L.CoinsSpoilsOfPandariaWinTrigger = "系統重設中。請別關掉電源，否則事情可能會不可收拾。"
 L.CoinsEmpty = "目前沒有資料"
 L.CoinsHelp = "團隊使用獎勵硬幣記錄"
@@ -906,7 +891,6 @@ L.CoinsClear = "清除所有資料"
 L.CoinsClearPopUp = "所有資料都將被清空，你確定嗎？"
 L.CoinsShowMessage = "當隊友使用獎勵硬幣顯示訊息"
 L.CoinsMessage = "%s 使用了獎勵硬幣"
-
 L.ChatwindowName = "報告 - MRT 團隊工具包"
 L.ChatwindowChatSelf = "自己"
 L.ChatwindowChatSay = "說"
@@ -921,7 +905,6 @@ L.ChatwindowChannel = "自訂頻道"
 L.ChatwindowNameEB = "名稱(密語)"
 L.ChatwindowSend = "傳送"
 L.ChatwindowHelp = ""
-
 L.ArrowTextLeft = "/rt arrow X Y\n/rt range NAME\n/rt arrowbuff BUFF\n\n/rt arrowplayer NAME\n/rt arrowthis\n/rt arrowhide\n\n|cFFFFFFFF* 箭頭追縱玩家只作用於小隊或團隊成員|r"
 L.ArrowTextRight = "- 箭頭指向座標 X Y (由 0 至 100)\n- 顯示玩家\"NAME\"與自己的距離\n- 箭頭指向擁有\"BUFF\"光環的目標\n*(可以用光環名稱或法術ID)\n- 箭頭指向玩家\"NAME\"\n- 箭頭指向你的當前位置\n- 隱藏箭頭"
 L.ArrowSetPoint = "設定位置"
@@ -931,19 +914,15 @@ L.ArrowScale = "縮放"
 L.ArrowAlpha = "透明度"
 L.ArrowTextBottom = "插件功能支援:\nGMRT.F.ArrowTextPlayer(\"name\",size) |cffffffff- 自訂箭頭大小 \"size\" (預設為16) 指向自訂玩家目標 \"name\"|r\nGMRT.F.ArrowTextCoord(X,Y,size) |cffffffff- 自訂箭頭大小 \"size\" (16 as default) 指向 X,Y 座標|r|n|n範例:|n"
 L.ArrowFind = "尋回箭頭"
-
 L.MarksDisable = "停用"
 L.MarksClear = "清空"
 L.MarksTooltip = "為對應名單鎖定標記。\n只作用於隊伍或團隊成員。"
-
 L.LoggingEnable = "在以下區域中啟用內建戰鬥記錄:"
 L.LoggingHelp1 = "戰鬥記錄保存於Logs\\WoWCombatLog.txt中。你可以上傳記錄至專門的分析網站(如 www.warcraftlogs.com)。別忘記在每次出團後上傳和刪除此檔案，避免檔案過大。"
 L.LoggingStart = "MRT: 開始內建戰鬥記錄"
 L.LoggingEnd = "MRT: 停止內建戰鬥記錄"
-
 L.LootLinkEnable = "通報掉落物品至團隊頻道"
 L.LootLinkSlashHelp = "額外聊天指令:\n|cffffffff/rt loot|r – 通報當前目標掉落物品至團隊頻道"
-
 L.BattleResFix = "鎖定"
 L.BattleResAlpha = "透明度"
 L.BattleResScale = "縮放"
@@ -951,13 +930,10 @@ L.BattleResHelp = "戰鬥復活圖示會在團隊副本戰鬥中顯示。"
 L.BattleResHideTime = "隱藏冷卻時間"
 L.BattleResHideTimeTooltip = "隱藏圖示上的冷卻文字，如果你有使用 omniCC 等插件"
 L.BattleResHideCD = "隱藏冷卻特效"
-
 L.SkadaDamageToCurrentTarget = "對當前目標的傷害"
-
 L.LegendaryRingEnable = "當有人使用|cffff7f00傳說|r戒指顯示名字訊息"
 L.LegendaryRingFrodo = "拜託了，幫我撐15秒"
 L.LegendaryRingType = "顯示戒指類型 (坦 / 補 / 輸出)"
-
 L.AttendanceFirstPerRaid = "只於團隊首次首領開怪記錄出勤"
 L.AttendanceFirstPerRaidKill = "只於團隊首次首領擊殺記錄出勤"
 L.AttendanceEveryPull = "於每次首領開怪記錄出勤"
@@ -980,17 +956,14 @@ L.AttendanceAltTooltip = "每行輸入一對本尊及分身，例: \"|cff00ff00[
 L.AttendanceHelpTop = "可於聊天框輸入指令保存出勤陣容 \"|cff00ff00/rt roster|r\""
 L.AttendanceHelpNames = "第二及三列為全團隊出勤, 第四及五列為副本內隊伍出勤（傳奇為前4隊，其他難度前6隊）"
 L.AttendanceSaveCurrent = "保存當前陣容"
-
 L.WhoPulledlastPull = "上次開​戰​玩家"
 L.WhoPulledChatOption = "於聊天視窗顯示開戰訊息​"
-
 L.WACheckerWANotFound = "尚未安裝 WeakAuras"
 L.WACheckerMissingAura = "缺少該光環設定"
 L.WACheckerExistsAura = "光環設定已存在"
 L.WACheckerPlayerHaveNotWA = "該玩家尚未安裝 WeakAuras"
 L.WACheckerConfirmOverride = "光環名稱相同的設定將被覆蓋"
 L.WACheckerShareTooltip = "團隊中每個有更新 MRT 插件版本的玩家都將會收到這個 WA"
-
 L.ProfilesIntro = "你可以選擇一個活動的資料設定檔，這樣你的每個角色就可以擁有不同的設定值，可以給你的插件設定帶來極大的靈活性。"
 L.ProfilesDefault = "預設"
 L.ProfilesChooseDesc = "你可以通過在文本框內輸入一個名字創立一個新的設定檔，也可以選擇一個已經存在的設定檔。"
@@ -1002,7 +975,6 @@ L.ProfilesCopy = "複製自"
 L.ProfilesDelete = "刪除一個設定檔"
 L.ProfilesDeleteAlert = "你確定要刪除所選擇的設定檔嗎？"
 L.ProfilesActivateAlert = "啟用新設定檔？"
-
 L.VisualNoteTextToAdd = "加入的文字:"
 L.VisualNoteSelectMap = "選擇地圖"
 L.VisualNoteLiveSession = "現時階段"
@@ -1012,7 +984,6 @@ L.VisualNoteOpen = "開啟"
 L.VisualNoteDisablePopup = "停用彈出提示"
 L.VisualNoteDisableUpdate = "禁用玩家對此註記的修改更新"
 L.VisualNoteDisableUpdateShort = "禁用更新"
-
 L.LootHistoryDate = "日期"
 L.LootHistoryDungeonName = "地下城名稱"
 L.LootHistoryBossName = "首領名稱"
@@ -1020,7 +991,6 @@ L.LootHistoryDifficulty = "難度"
 L.LootHistoryPlayer = "玩家"
 L.LootHistoryItem = "拾取"
 L.LootHistoryDelOne = "要移除此記錄嗎？"
-
 L.RaidGroupsCurrentRoster = "設置當前陣容"
 L.RaidGroupsSetGroups = "套用隊伍"
 L.RaidGroupsPlayersInCombat = "該玩家仍在戰鬥中"
@@ -1029,23 +999,18 @@ L.RaidGroupsSave = "將當前陣容另存為新的"
 L.RaidGroupsEnterName = "輸入預設名稱"
 L.RaidGroupsQuickLoad = "快速載入"
 L.RaidGroupsTextMovable = "* 名稱可移動"
-
 L.WaringToRemoveExport = "注意！ 計劃在將來的更新中刪除此模組。 如果需要保留，請導出數據。"
-
 L.Export = "匯出"
 L.ExportInfo = "* 可用於 Google試算表或 Excel 等"
 L.S_Strata = "顯示層級"
 PH.OptionsUpdateVerTooltip = "向團隊/隊伍玩家請求有關插件版本的訊息"
-
 L.Enable = "啟用"
-
 L.minimaptooltiplmp = "左鍵 - 設定"
 L.minimaptooltiprmp = "右鍵 - 選單"
 L.minimaptooltipfree = "Shift+Alt+左鍵 - 自由移動"
 L.minimapmenu = "MRT 選單"
 L.minimapmenuset = "設定"
 L.minimapmenuclose = "離開"
-
 L.creatureNames = {
 	Abyssal = "Abyssal",
 	Basilisk = "Basilisk",
@@ -1124,5 +1089,4 @@ L.creatureNames = {
 	[2] = "Cunning",
 	[3] = "Ferocity",
 }
-
 L.TranslateBy = "三皈依-暗影之月@TW"

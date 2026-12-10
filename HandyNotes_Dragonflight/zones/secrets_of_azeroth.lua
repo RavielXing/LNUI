@@ -1,24 +1,18 @@
-
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local L = ns.locale
 local Map = ns.Map
-
 local Achievement = ns.reward.Achievement
 local Item = ns.reward.Item
 local Mount = ns.reward.Mount
 local Pet = ns.reward.Pet
 local Toy = ns.reward.Toy
 local Transmog = ns.reward.Transmog
-
 local Gray = ns.color.Gray
-
 local POI = ns.poi.POI
 local Path = ns.poi.Path
-
 local ItemStatus = ns.tooltip.ItemStatus
 local QuestStatus = ns.tooltip.QuestStatus
-
 local bor = ns.maps[114] or Map({id = 114, settings = true})
 local kar = ns.maps[358] or Map({id = 358, settings = true, secret = true})
 local tws = ns.maps[2022] or Map({id = 2022, settings = true})
@@ -27,7 +21,6 @@ local tas = ns.maps[2024] or Map({id = 2024, settings = true})
 local tha = ns.maps[2025] or Map({id = 2025, settings = true})
 local val = ns.maps[2112] or Map({id = 2112, settings = true})
 local zar = ns.maps[2133] or Map({id = 2133, settings = true})
-
 local bar = ns.maps[10] or Map({id = 10, settings = true})
 local bla = ns.maps[17] or Map({id = 17, settings = true})
 local dbt = ns.maps[115] or Map({id = 115, settings = true})
@@ -43,27 +36,25 @@ local tli = ns.maps[554] or Map({id = 554, settings = true})
 local vfw = ns.maps[376] or Map({id = 376, settings = true})
 local wpl = ns.maps[22] or Map({id = 22, settings = true})
 local tir = ns.maps[895] or Map({id = 895, settings = true})
-
 local cst = ns.maps[210] or Map({id = 210, settings = true})
-
 local REQUIREMENT_TRICKED_OUT_THINKING_CAP = ns.requirement.Toy(206696)
 local REQUIREMENT_TORCH_OF_PYRRETH = ns.requirement.Toy(208092)
 local REQUIREMENT_IDOL_OF_OHNAHRA = ns.requirement.Toy(207730)
-
 local SecretsOfAzeroth = Class('SecretsOfAzeroth', ns.node.Node, {
     icon = 'peg_gn',
     scale = 2.0,
     group = ns.groups.SECRETS_OF_AZEROTH,
     IsCompleted = function(self)
+
         if self.playerHasItem then
             for i, v in ipairs(self.playerHasItem) do
                 if ns.PlayerHasItem(v) then return true end
             end
         end
+
         return ns.node.Node.IsCompleted(self)
     end
 })
-
 val.nodes[58895410] = SecretsOfAzeroth({
     label = '{item:208056}',
     note = L['soa_01_golden_chalice_note'],
@@ -71,7 +62,6 @@ val.nodes[58895410] = SecretsOfAzeroth({
     requires = ns.requirement.Item(208056),
     rlabel = Gray(L['soa_01_rlabel'])
 })
-
 val.nodes[47314824] = SecretsOfAzeroth({
     label = '{npc:206864}',
     note = L['soa_02_kathos_note'],
@@ -83,7 +73,6 @@ val.nodes[47314824] = SecretsOfAzeroth({
         Item({item = 207105})
     }
 })
-
 tas.nodes[12404933] = SecretsOfAzeroth({
     label = '{npc:186448}',
     note = L['soa_02_shomko_note_a'] .. '\n\n' .. L['soa_02_shomko_note_b'],
@@ -96,7 +85,6 @@ tas.nodes[12404933] = SecretsOfAzeroth({
         Item({item = 207580})
     }
 })
-
 bor.nodes[33605843] = SecretsOfAzeroth({
     label = '{item:207580}',
     note = L['soa_02_shomko_note_b'] .. '\n\n' .. L['soa_02_shomko_note_c'],
@@ -109,7 +97,6 @@ bor.nodes[33605843] = SecretsOfAzeroth({
         Achievement({id = 18646, criteria = 2})
     }
 })
-
 local FangliHoot = Class('FangliHoot', SecretsOfAzeroth, {
     label = '{npc:207697}',
     quest = 78202,
@@ -127,11 +114,11 @@ function FangliHoot.getters:note()
     note = note .. ItemStatus(207956, 1, L['soa_03_fangli_hoot_note_b'])
     note = note .. ItemStatus(207813, 1, L['soa_03_fangli_hoot_note_c'])
     note = note .. ItemStatus(207816, 1, L['soa_03_fangli_hoot_note_d'])
+
     return note .. '\n\n' .. L['soa_03_fangli_hoot_note_e']
 end
 
 val.nodes[26675389] = FangliHoot()
-
 val.nodes[64605370] = SecretsOfAzeroth({
     label = L['soa_03_fangli_clue_label'],
     rlabel = Gray(L['soa_03_rlabel']),
@@ -152,7 +139,6 @@ val.nodes[64605370] = SecretsOfAzeroth({
         })
     }
 })
-
 local Erugosa = Class('Erugosa', SecretsOfAzeroth, {
     label = '{npc:185556}',
     rlabel = Gray(L['soa_03_rlabel']),
@@ -172,11 +158,11 @@ function Erugosa.getters:note()
     note = note .. ItemStatus(198441, 5, L['soa_03_erugosa_note_b'])
     note = note .. ItemStatus(201419, 5, L['soa_03_erugosa_note_c'])
     note = note .. ItemStatus(205693, 5, L['soa_03_erugosa_note_d'])
+
     return note
 end
 
 val.nodes[46514624] = Erugosa()
-
 ohn.nodes[85182347] = SecretsOfAzeroth({
     label = '{npc:194152}',
     rlabel = Gray(L['soa_03_rlabel']),
@@ -187,7 +173,6 @@ ohn.nodes[85182347] = SecretsOfAzeroth({
         Item({item = 198441, count = 5})
     }
 })
-
 val.nodes[28996516] = SecretsOfAzeroth({
     label = '{npc:196729}',
     rlabel = Gray(L['soa_03_rlabel']),
@@ -198,7 +183,6 @@ val.nodes[28996516] = SecretsOfAzeroth({
         Item({item = 201419, count = 5})
     }
 })
-
 zar.nodes[54085666] = SecretsOfAzeroth({
     label = '{npc:204371}',
     rlabel = Gray(L['soa_03_rlabel']),
@@ -209,7 +193,6 @@ zar.nodes[54085666] = SecretsOfAzeroth({
         Item({item = 205693, count = 5})
     }
 })
-
 local Clinkyclick = Class('Clinkyclick', SecretsOfAzeroth, {
     label = '{npc:185548}',
     rlabel = Gray(L['soa_03_rlabel']),
@@ -227,11 +210,11 @@ local Clinkyclick = Class('Clinkyclick', SecretsOfAzeroth, {
 function Clinkyclick.getters:note()
     local note = L['soa_03_clinkyclick_note_a']
     note = note .. ItemStatus(207956, 5, L['soa_03_clinkyclick_note_b'])
+
     return note
 end
 
 val.nodes[42244866] = Clinkyclick()
-
 local Gryffin = Class('Gryffin', SecretsOfAzeroth, {
     label = '{npc:197781}',
     rlabel = Gray(L['soa_03_rlabel']),
@@ -249,11 +232,11 @@ local Gryffin = Class('Gryffin', SecretsOfAzeroth, {
 function Gryffin.getters:note()
     local note = L['soa_03_gryffin_note_a']
     note = note .. ItemStatus(207812, 1, L['soa_03_gryffin_note_b'])
+
     return note
 end
 
 val.nodes[42474937] = Gryffin()
-
 val.nodes[46109447] = SecretsOfAzeroth({
     label = '{npc:191451}',
     rlabel = Gray(L['soa_03_rlabel']),
@@ -268,7 +251,6 @@ val.nodes[46109447] = SecretsOfAzeroth({
         Item({item = 207812, count = 1})
     }
 })
-
 val.nodes[39046182] = SecretsOfAzeroth({
     label = '{npc:198586}',
     rlabel = Gray(L['soa_03_rlabel']),
@@ -285,7 +267,6 @@ val.nodes[39046182] = SecretsOfAzeroth({
         Item({item = 207816})
     }
 })
-
 val.nodes[47334110] = SecretsOfAzeroth({
     label = '{npc:192814}',
     rlabel = Gray(L['soa_03_rlabel']),
@@ -303,7 +284,6 @@ val.nodes[47334110] = SecretsOfAzeroth({
         L['soa_03_shakey_note_c'],
     pois = {POI({46944489})}
 })
-
 val.nodes[48824783] = SecretsOfAzeroth({
     label = L['soa_04_locker_label'],
     note = L['soa_04_sazsel_note_a'],
@@ -316,7 +296,6 @@ val.nodes[48824783] = SecretsOfAzeroth({
         Item({item = 208130})
     }
 })
-
 val.nodes[62847284] = SecretsOfAzeroth({
     label = '{npc:208620}',
     note = L['soa_04_sazsel_note_a'] .. '\n\n' .. L['soa_04_sazsel_note_b'],
@@ -331,7 +310,6 @@ val.nodes[62847284] = SecretsOfAzeroth({
         Achievement({id = 18646, criteria = 4})
     }
 })
-
 tws.nodes[54572038] = SecretsOfAzeroth({
     label = '{item:208135}',
     rlabel = Gray(L['soa_05_rlabel']),
@@ -356,7 +334,6 @@ tws.nodes[54572038] = SecretsOfAzeroth({
         Path({54572038, 56602030, quest = 77401})
     }
 })
-
 tws.nodes[57072559] = SecretsOfAzeroth({
     label = L['soa_05_ancient_lever_label'],
     note = L['soa_05_ancient_lever_note_a'],
@@ -364,7 +341,6 @@ tws.nodes[57072559] = SecretsOfAzeroth({
     questDeps = 77521,
     rlabel = Gray(L['soa_05_rlabel'])
 })
-
 tws.nodes[57762382] = SecretsOfAzeroth({
     label = L['soa_05_ancient_lever_label'],
     note = L['soa_05_ancient_lever_note_b'],
@@ -372,7 +348,6 @@ tws.nodes[57762382] = SecretsOfAzeroth({
     questDeps = 77521,
     rlabel = Gray(L['soa_05_rlabel'])
 })
-
 tws.nodes[56602030] = SecretsOfAzeroth({
     label = L['soa_05_ancient_lever_label'],
     note = L['soa_05_ancient_lever_note_c'],
@@ -380,7 +355,6 @@ tws.nodes[56602030] = SecretsOfAzeroth({
     questDeps = 77521,
     rlabel = Gray(L['soa_05_rlabel'])
 })
-
 val.nodes[58522363] = SecretsOfAzeroth({
     label = L['soa_05_enchanted_box_label'],
     rlabel = Gray(L['soa_05_rlabel']),
@@ -395,7 +369,6 @@ val.nodes[58522363] = SecretsOfAzeroth({
         Achievement({id = 18646, criteria = 5})
     }
 })
-
 val.nodes[47964684] = SecretsOfAzeroth({
     label = '{npc:207696}',
     rlabel = Gray(L['soa_06_rlabel']),
@@ -411,7 +384,6 @@ val.nodes[47964684] = SecretsOfAzeroth({
         Item({item = 208137})
     }
 })
-
 tas.nodes[78883244] = SecretsOfAzeroth({
     label = L['soa_06_unvieled_tablet_label'],
     requires = REQUIREMENT_TORCH_OF_PYRRETH,
@@ -432,7 +404,6 @@ tas.nodes[78883244] = SecretsOfAzeroth({
         Path({77903210, 78883244})
     }
 })
-
 val.nodes[47464619] = SecretsOfAzeroth({
     label = '{npc:185562}',
     rlabel = Gray(L['soa_07_rlabel']),
@@ -443,7 +414,6 @@ val.nodes[47464619] = SecretsOfAzeroth({
         Item({item = 208144})
     }
 })
-
 local Brazier = Class('Brazier', SecretsOfAzeroth, {
     label = L['soa_07_brazier_label'],
     note = L['soa_07_brazier_note_b'],
@@ -452,19 +422,15 @@ local Brazier = Class('Brazier', SecretsOfAzeroth, {
     quest = {77405, 77406, 77407},
     questDeps = 77689
 })
-
 ohn.nodes[32306800] = Brazier({
     pois = {POI({32676832})}
 })
-
 ohn.nodes[31007080] = Brazier({
     pois = {POI({31737033})}
 })
-
 ohn.nodes[35206570] = Brazier({
     pois = {POI({35246628})}
 })
-
 ohn.nodes[39605890] = Brazier({
     questDeps = {
         77689,
@@ -475,7 +441,6 @@ ohn.nodes[39605890] = Brazier({
     quest = 77404,
     pois = {POI({40355952})}
 })
-
 ohn.nodes[39555886] = SecretsOfAzeroth({
     label = '{item:207730}',
     note = L['soa_07_idol_note'],
@@ -496,7 +461,6 @@ ohn.nodes[39555886] = SecretsOfAzeroth({
         Toy({item = 207730})
     }
 })
-
 local HiddenGem = Class('HiddenGem', SecretsOfAzeroth, {
     label = '{npc:208162}',
     requires = REQUIREMENT_IDOL_OF_OHNAHRA,
@@ -511,11 +475,9 @@ local HiddenGem = Class('HiddenGem', SecretsOfAzeroth, {
         Achievement({id = 18646, criteria = 7})
     }
 })
-
 val.nodes[49105140] = HiddenGem()
 val.nodes[45705930] = HiddenGem()
 val.nodes[55206460] = HiddenGem()
-
 val.nodes[47314823] = SecretsOfAzeroth({
     label = '{npc:206864}',
     note = L['soa_08_kathos_note'],
@@ -526,7 +488,6 @@ val.nodes[47314823] = SecretsOfAzeroth({
         Achievement({id = 18646, criteria = 8})
     }
 })
-
 local TimeLostFragment = Class('TimeLostFragment', SecretsOfAzeroth, {
     label = '{item:208191}',
     rlabel = Gray(L['soa_08_rlabel']),
@@ -539,7 +500,6 @@ local TimeLostFragment = Class('TimeLostFragment', SecretsOfAzeroth, {
         Item({item = 208146})
     }
 })
-
 tha.nodes[58517843] = TimeLostFragment({
     location = L['soa_08_tl_fragment_location_a']
 })
@@ -549,7 +509,6 @@ tha.nodes[58797824] = TimeLostFragment({
 tha.nodes[59307882] = TimeLostFragment({
     location = L['soa_08_tl_fragment_location_c']
 })
-
 val.nodes[47964685] = SecretsOfAzeroth({
     label = '{npc:207696}',
     rlabel = Gray(L['soa_09_rlabel']),
@@ -565,7 +524,6 @@ val.nodes[47964685] = SecretsOfAzeroth({
     },
     pois = {POI({36195194})}
 })
-
 ohn.nodes[63385694] = SecretsOfAzeroth({
     label = L['soa_09_hastily_scrawled_stone_label'],
     note = L['soa_09_hastily_scrawled_stone_note'],
@@ -575,9 +533,7 @@ ohn.nodes[63385694] = SecretsOfAzeroth({
         77576
     },
     questAny = true
-
 })
-
 ohn.nodes[63005737] = SecretsOfAzeroth({
     label = L['soa_09_ancient_key_mold_label'],
     note = L['soa_09_ancient_key_mold_note'],
@@ -587,9 +543,7 @@ ohn.nodes[63005737] = SecretsOfAzeroth({
         77576
     },
     questAny = true
-
 })
-
 val.nodes[47954684] = SecretsOfAzeroth({
     label = '{npc:207696}',
     note = L['soa_10_tyrs_titan_key_note'],
@@ -607,7 +561,6 @@ val.nodes[47954684] = SecretsOfAzeroth({
     },
     pois = {POI({36195194})}
 })
-
 tws.nodes[48144653] = SecretsOfAzeroth({
     label = '{item:208835}',
     requires = REQUIREMENT_IDOL_OF_OHNAHRA,
@@ -621,7 +574,6 @@ tws.nodes[48144653] = SecretsOfAzeroth({
     questDeps = 77893,
     pois = {POI({36195194})}
 })
-
 tws.nodes[38834307] = SecretsOfAzeroth({
     label = '{item:208836}',
     note = L['soa_10_igneous_flux_note'],
@@ -630,7 +582,6 @@ tws.nodes[38834307] = SecretsOfAzeroth({
     questDeps = 77893,
     pois = {POI({21107687, 22947842, 37714381})}
 })
-
 tws.nodes[24516074] = SecretsOfAzeroth({
     label = '{npc:210837}',
     requires = {
@@ -649,7 +600,6 @@ tws.nodes[24516074] = SecretsOfAzeroth({
         Item({item = 208831})
     }
 })
-
 val.nodes[47324823] = SecretsOfAzeroth({
     label = '{npc:206864}',
     note = L['soa_11_kathos_note'],
@@ -660,7 +610,6 @@ val.nodes[47324823] = SecretsOfAzeroth({
         Achievement({id = 18646, criteria = 11})
     }
 })
-
 ohn.nodes[63414138] = SecretsOfAzeroth({
     label = '{npc:195543}',
     note = L['soa_11_sansok_khan_note'],
@@ -672,7 +621,6 @@ ohn.nodes[63414138] = SecretsOfAzeroth({
         Item({item = 209061})
     }
 })
-
 ohn.nodes[81335930] = SecretsOfAzeroth({
     label = '{npc:191391}',
     note = L['soa_11_jhara_note'],
@@ -686,14 +634,12 @@ ohn.nodes[81335930] = SecretsOfAzeroth({
     fgroup = 'PathOfIshtar',
     pois = {Path({81335930, 83884849, 78638334, 60726349, 31617167, 43404800})}
 })
-
 local BurialMarker = Class('BurialMarker', SecretsOfAzeroth, {
     requires = ns.requirement.Item(208857),
     rlabel = Gray(L['soa_11_rlabel_optional']),
     fgroup = 'PathOfIshtar',
     questAny = true
 })
-
 ohn.nodes[83884849] = BurialMarker({
     label = L['soa_11_marker_1_label'],
     questDeps = 78008,
@@ -702,7 +648,6 @@ ohn.nodes[83884849] = BurialMarker({
         77578
     }
 })
-
 ohn.nodes[78638334] = BurialMarker({
     label = L['soa_11_marker_2_label'],
     note = L['in_small_cave'],
@@ -712,7 +657,6 @@ ohn.nodes[78638334] = BurialMarker({
         77578
     }
 })
-
 ohn.nodes[60726349] = BurialMarker({
     label = L['soa_11_marker_3_label'],
     questDeps = 78026,
@@ -721,7 +665,6 @@ ohn.nodes[60726349] = BurialMarker({
         77578
     }
 })
-
 ohn.nodes[31617167] = BurialMarker({
     label = L['soa_11_marker_4_label'],
     note = L['soa_11_marker_4_note'],
@@ -731,7 +674,6 @@ ohn.nodes[31617167] = BurialMarker({
         77578
     }
 })
-
 ohn.nodes[43404800] = BurialMarker({
     label = L['soa_11_marker_5_label'],
     requires = REQUIREMENT_TORCH_OF_PYRRETH,
@@ -743,7 +685,6 @@ ohn.nodes[43404800] = BurialMarker({
         77578
     }
 })
-
 ohn.nodes[42655099] = SecretsOfAzeroth({
     label = '{item:209061}',
     note = L['soa_11_burial_banner_note'],
@@ -755,7 +696,6 @@ ohn.nodes[42655099] = SecretsOfAzeroth({
     },
     pois = {POI({43614809})}
 })
-
 val.nodes[47954685] = SecretsOfAzeroth({
     label = '{npc:207696}',
     note = L['soa_12_bobby_note'],
@@ -772,18 +712,13 @@ val.nodes[47954685] = SecretsOfAzeroth({
         Item({item = 208888})
     }
 })
-
 local AncientTome = Class('AncientTome', SecretsOfAzeroth, {
     label = '{npc:115419}',
     note = L['soa_12_ancient_tome_note']
 })
-
 kar.nodes[32294921] = AncientTome({quest = 78050, questDeps = 77895})
-
 kar.nodes[36523717] = AncientTome({quest = 78051, questDeps = 78050})
-
 kar.nodes[47336449] = AncientTome({quest = 78052, questDeps = 78051})
-
 kar.nodes[33265118] = AncientTome({
     quest = 77908,
     questDeps = 78052,
@@ -791,7 +726,6 @@ kar.nodes[33265118] = AncientTome({
         Item({item = 208889})
     }
 })
-
 val.nodes[47964686] = SecretsOfAzeroth({
     label = '{npc:207696}',
     note = L['soa_13_bobby_note'],
@@ -806,7 +740,6 @@ val.nodes[47964686] = SecretsOfAzeroth({
         Achievement({id = 18646, criteria = 13})
     }
 })
-
 val.nodes[44186035] = SecretsOfAzeroth({
     label = L['soa_13_great_place_a_label'],
     note = L['soa_13_great_place_a_note'],
@@ -814,7 +747,6 @@ val.nodes[44186035] = SecretsOfAzeroth({
     questDeps = 77916,
     rlabel = Gray(L['soa_13_rlabel'])
 })
-
 val.nodes[73955753] = SecretsOfAzeroth({
     label = L['soa_13_great_place_b_label'],
     note = L['soa_13_great_place_b_note'],
@@ -822,7 +754,6 @@ val.nodes[73955753] = SecretsOfAzeroth({
     questDeps = 77916,
     rlabel = Gray(L['soa_13_rlabel'])
 })
-
 val.nodes[53042849] = SecretsOfAzeroth({
     label = L['soa_13_great_place_c_label'],
     note = L['soa_13_great_place_c_note'],
@@ -830,7 +761,6 @@ val.nodes[53042849] = SecretsOfAzeroth({
     questDeps = 77916,
     rlabel = Gray(L['soa_13_rlabel'])
 })
-
 val.nodes[37643715] = SecretsOfAzeroth({
     label = L['soa_13_great_place_d_label'],
     note = L['soa_13_great_place_d_note'],
@@ -838,7 +768,6 @@ val.nodes[37643715] = SecretsOfAzeroth({
     questDeps = 77916,
     rlabel = Gray(L['soa_13_rlabel'])
 })
-
 val.nodes[31637023] = SecretsOfAzeroth({
     label = L['soa_13_great_place_e_label'],
     note = L['soa_13_great_place_e_note'],
@@ -846,7 +775,6 @@ val.nodes[31637023] = SecretsOfAzeroth({
     questDeps = 77916,
     rlabel = Gray(L['soa_13_rlabel'])
 })
-
 val.nodes[46004140] = SecretsOfAzeroth({
     label = L['soa_13_great_place_f_label'],
     note = L['soa_13_great_place_f_note'],
@@ -855,7 +783,6 @@ val.nodes[46004140] = SecretsOfAzeroth({
     rlabel = Gray(L['soa_13_rlabel']),
     pois = {POI({46944490})}
 })
-
 val.nodes[47464618] = SecretsOfAzeroth({
     label = '{npc:185562}',
     rlabel = Gray(L['soa_14_rlabel']),
@@ -870,7 +797,6 @@ val.nodes[47464618] = SecretsOfAzeroth({
         Item({item = 208942})
     }
 })
-
 tha.nodes[50208100] = SecretsOfAzeroth({
     label = format(L['soa_14_tablet_label'], 1),
     rlabel = Gray(L['soa_14_rlabel']),
@@ -884,7 +810,6 @@ tha.nodes[50208100] = SecretsOfAzeroth({
         Path({50208100, 49507970})
     }
 })
-
 tha.nodes[49507970] = SecretsOfAzeroth({
     label = format(L['soa_14_buried_object_label'], 1),
     rlabel = Gray(L['soa_14_rlabel']),
@@ -903,7 +828,6 @@ tha.nodes[49507970] = SecretsOfAzeroth({
         Item({item = 209795})
     }
 })
-
 tha.nodes[46607760] = SecretsOfAzeroth({
     label = format(L['soa_14_tablet_label'], 2),
     rlabel = Gray(L['soa_14_rlabel']),
@@ -917,7 +841,6 @@ tha.nodes[46607760] = SecretsOfAzeroth({
         Path({46607760, 45907970})
     }
 })
-
 tha.nodes[45907970] = SecretsOfAzeroth({
     label = format(L['soa_14_buried_object_label'], 2),
     rlabel = Gray(L['soa_14_rlabel']),
@@ -936,7 +859,6 @@ tha.nodes[45907970] = SecretsOfAzeroth({
         Item({item = 209797})
     }
 })
-
 tha.nodes[48707640] = SecretsOfAzeroth({
     label = format(L['soa_14_tablet_label'], 3),
     rlabel = Gray(L['soa_14_rlabel']),
@@ -950,7 +872,6 @@ tha.nodes[48707640] = SecretsOfAzeroth({
         Path({48707640, 50207800})
     }
 })
-
 tha.nodes[50207800] = SecretsOfAzeroth({
     label = format(L['soa_14_buried_object_label'], 3),
     rlabel = Gray(L['soa_14_rlabel']),
@@ -969,7 +890,6 @@ tha.nodes[50207800] = SecretsOfAzeroth({
         Item({item = 209799})
     }
 })
-
 val.nodes[45334823] = SecretsOfAzeroth({
     label = '{npc:206864}',
     rlabel = Gray(L['soa_15_rlabel']),
@@ -984,7 +904,6 @@ val.nodes[45334823] = SecretsOfAzeroth({
         Item({item = 208958})
     }
 })
-
 local TyrholdStatue = Class('TyrholdStatue', SecretsOfAzeroth, {
     label = L['soa_15_tyrhold_statue_label'],
     rlabel = Gray(L['soa_15_rlabel']),
@@ -992,7 +911,6 @@ local TyrholdStatue = Class('TyrholdStatue', SecretsOfAzeroth, {
     requires = REQUIREMENT_TORCH_OF_PYRRETH,
     questDeps = 77959
 })
-
 tha.nodes[59906100] = TyrholdStatue({quest = 77964})
 tha.nodes[57106440] = TyrholdStatue({quest = 77960})
 tha.nodes[57106290] = TyrholdStatue({quest = 77961})
@@ -1001,7 +919,6 @@ tha.nodes[57906050] = TyrholdStatue({quest = 77963})
 tha.nodes[58005690] = TyrholdStatue({quest = 77965})
 tha.nodes[57905600] = TyrholdStatue({quest = 77966})
 tha.nodes[59805640] = TyrholdStatue({quest = 77967})
-
 tha.nodes[61205870] = SecretsOfAzeroth({
     label = L['soa_15_tyrhold_forge_label'],
     rlabel = Gray(L['soa_15_rlabel']),
@@ -1009,7 +926,6 @@ tha.nodes[61205870] = SecretsOfAzeroth({
     questDeps = 77974,
     quest = 77975
 })
-
 tha.nodes[59836226] = SecretsOfAzeroth({
     label = '{item:208970}',
     location = format(L['soa_15_broken_urn_location'], 1),
@@ -1025,7 +941,6 @@ tha.nodes[59836226] = SecretsOfAzeroth({
         Item({item = 208970})
     }
 })
-
 tha.nodes[59945468] = SecretsOfAzeroth({
     label = '{item:208971}',
     location = format(L['soa_15_broken_urn_location'], 1),
@@ -1041,7 +956,6 @@ tha.nodes[59945468] = SecretsOfAzeroth({
         Item({item = 208971})
     }
 })
-
 tha.nodes[59686263] = SecretsOfAzeroth({
     label = '{item:208973}',
     location = format(L['soa_15_broken_urn_location'], 3),
@@ -1054,7 +968,6 @@ tha.nodes[59686263] = SecretsOfAzeroth({
         Item({item = 208973})
     }
 })
-
 tha.nodes[59725486] = SecretsOfAzeroth({
     label = '{item:208960}',
     location = format(L['soa_15_broken_urn_location'], 3),
@@ -1067,7 +980,6 @@ tha.nodes[59725486] = SecretsOfAzeroth({
         Item({item = 208960})
     }
 })
-
 tha.nodes[61655508] = SecretsOfAzeroth({
     label = '{item:208966}',
     location = format(L['soa_15_broken_urn_location'], 5),
@@ -1083,7 +995,6 @@ tha.nodes[61655508] = SecretsOfAzeroth({
         Item({item = 208966})
     }
 })
-
 tha.nodes[61966192] = SecretsOfAzeroth({
     label = '{item:208967}',
     location = format(L['soa_15_broken_urn_location'], 5),
@@ -1099,33 +1010,27 @@ tha.nodes[61966192] = SecretsOfAzeroth({
         Item({item = 208967})
     }
 })
-
 local TitanPowerRelay = Class('TitanPowerRelay', SecretsOfAzeroth, {
     label = L['soa_15_titan_power_relay_label'],
     rlabel = Gray(L['soa_15_rlabel']),
     questDeps = 77975
 })
-
 tha.nodes[59335688] = TitanPowerRelay({
     quest = 77968,
     note = format(L['soa_15_tpr_note'], 208960)
 })
-
 tha.nodes[59536058] = TitanPowerRelay({
     quest = 77970,
     note = format(L['soa_15_tpr_note'], 208969)
 })
-
 tha.nodes[61036235] = TitanPowerRelay({
     quest = 77971,
     note = format(L['soa_15_tpr_note'], 208973)
 })
-
 tha.nodes[61045504] = TitanPowerRelay({
     quest = 77969,
     note = format(L['soa_15_tpr_note'], 208965)
 })
-
 tha.nodes[60165874] = SecretsOfAzeroth({
     label = L['soa_15_orb_label'],
     location = L['soa_15_orb_location'],
@@ -1141,7 +1046,6 @@ tha.nodes[60165874] = SecretsOfAzeroth({
         Mount({item = 208152, id = 1794})
     }
 })
-
 local MJJ_PARTS = {
     [1] = {
         coordinates = 59187842,
@@ -1167,7 +1071,6 @@ local MJJ_PARTS = {
         requires = REQUIREMENT_TORCH_OF_PYRRETH
     }
 }
-
 local MJJ_List = Class('MJJ_List', ns.node.Collectible, {
     label = '{item:210022}',
     icon = 'peg_bl',
@@ -1179,6 +1082,7 @@ local MJJ_List = Class('MJJ_List', ns.node.Collectible, {
 
 function MJJ_List.getters:note()
     local note = L['soa_mjj_list_note'] .. '\n'
+
     for num, part in ipairs(MJJ_PARTS) do
         local mName = C_Map.GetMapInfo(part.map.id).name
         local pName = C_Map.GetMapInfo(part.parentMapID).name
@@ -1187,6 +1091,7 @@ function MJJ_List.getters:note()
                    format('\n%s {item:%d} %s (%s)', done, part.item, mName,
                 pName)
     end
+
     return note
 end
 
@@ -1203,9 +1108,11 @@ for num, part in ipairs(MJJ_PARTS) do
         parent = {id = part.parentMapID, note = part.note},
         IsCompleted = function(self)
             if ns.PlayerHasItem(part.item) then return true end
+
             if select(11, C_MountJournal.GetMountInfoByID(1813)) then
                 return true
             end
+
             return ns.node.Node.IsCompleted(self)
         end
     })
@@ -1302,7 +1209,6 @@ local BURIED_SATCHELS = {
                 npc = 27414,
                 coordinates = 36803570,
                 pois = {POI({20208130})}
-
             },
             horde = {
                 npc = 27425,
@@ -1347,7 +1253,6 @@ local BURIED_SATCHELS = {
         quest = 77295
     }
 }
-
 local BuriedSatchelList = Class('BuriedSatchelList', SecretsOfAzeroth, {
     label = '{item:208142}',
     requires = REQUIREMENT_TORCH_OF_PYRRETH,
@@ -1362,25 +1267,28 @@ local BuriedSatchelList = Class('BuriedSatchelList', SecretsOfAzeroth, {
 
 function BuriedSatchelList.getters:note()
     local note = L['buried_satchel_note'] .. '\n'
+
     for num, satchel in ipairs(BURIED_SATCHELS) do
         local mName = C_Map.GetMapInfo(satchel.map.id).name
         local pName = C_Map.GetMapInfo(satchel.parentMapID).name
         local qDone = QuestStatus(satchel.quest, num, false)
         note = note .. format('%s %s (%s)', qDone, mName, pName)
     end
+
     return note
 end
 
 function BuriedSatchelList.getters:quest()
     local questIDs = {}
+
     for _, satchel in ipairs(BURIED_SATCHELS) do
         table.insert(questIDs, satchel.quest)
     end
+
     return questIDs
 end
 
 val.nodes[87002100] = BuriedSatchelList()
-
 local BuriedSatchel = Class('BuriedSatchel', SecretsOfAzeroth, {
     label = '{item:208142}',
     note = L['buried_satchel_note'],
@@ -1412,7 +1320,6 @@ gri.nodes[GH_A.coordinates] = BuriedSatchel({
     rlabel = Gray(format('(%d/%d)', 12, #BURIED_SATCHELS)),
     parent = BURIED_SATCHELS[12].parentMapID
 })
-
 local GH_H = BURIED_SATCHELS[12].factionData.horde
 gri.nodes[GH_H.coordinates] = BuriedSatchel({
     faction = 'Horde',

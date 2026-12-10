@@ -1,11 +1,10 @@
-
 local _, addon = ...
 local API = addon.API;
-
 local BlizzardFrame = EventToastManagerFrame;
 
 if not BlizzardFrame then
 	print("Plumber: Cannot find EventToastManagerFrame");
+
 	return
 end
 
@@ -15,17 +14,15 @@ local WorldFrame = WorldFrame;
 local Original_OnUpdate = EventToastManagerFrameMixin and EventToastManagerFrameMixin.OnUpdate;
 local DEFAULT_STATE = BlizzardFrame and BlizzardFrame:IsMouseEnabled();
 local MODULE_ENABLED = false;
-
 local CURRENT_TOAST;
 local HITBOX_MAX_WIDTH = 160;
-
 local _G = _G;
-
 local Module = CreateFrame("Frame");
 Module.ignoreInLayout = true;
 Module:Hide();
 
 local function CloseActiveToasts()
+
 	if BlizzardFrame.CloseActiveToasts then
 		BlizzardFrame:CloseActiveToasts();
 		BlizzardFrame:Hide();
@@ -33,19 +30,20 @@ local function CloseActiveToasts()
 end
 
 local function IsObjectFocused(obj, cursorX, cursorY)
+
 	if obj and obj:IsVisible() then
 		local left = obj:GetLeft();
 		if not left then return false end;
-
 		local right = obj:GetRight();
 		local top = obj:GetTop();
 		local bottom = obj:GetBottom();
 		local shrinkH = (right - left) - HITBOX_MAX_WIDTH;
-		if shrinkH > 0 then
 
+		if shrinkH > 0 then
 			left = left + shrinkH*0.5;
 			right = right - shrinkH*0.5;
 		end
+
 		return cursorX > left and cursorX < right and cursorY > bottom and cursorY < top
 	else
 		return false
@@ -76,9 +74,11 @@ end
 
 local function SetToastInteractable(toast, interactable)
 	toast:EnableMouse(interactable);
+
 	if toast.TitleTextMouseOverFrame then
 		toast.TitleTextMouseOverFrame:EnableMouse(interactable);
 	end
+
 	if toast.SubTitleMouseOverFrame then
 		toast.SubTitleMouseOverFrame:EnableMouse(interactable);
 	end
@@ -86,8 +86,10 @@ end
 
 local function SetAllToastsInteractable(interactable)
 	local pool = BlizzardFrame.eventToastPools;
+
 	if pool then
 		interactable = (interactable and true) or false;
+
 		for obj in pool:EnumerateActive() do
 			SetToastInteractable(obj, interactable);
 		end
@@ -106,34 +108,35 @@ end
 
 local function EventToastManager_OnSetupButton(uiTextureKit)
 	if not MODULE_ENABLED then return end;
-
 	local currentToast = BlizzardFrame.currentDisplayingToast;
 	CURRENT_TOAST = currentToast;
 
 	if not currentToast then
 		Module.hasTitleScript = false;
 		Module.hasSubtitleScript = false;
+
 		return
 	end
 
 	local toastInfo = CURRENT_TOAST.toastInfo;
 	local hasTitleScript = toastInfo and toastInfo.titleTooltip or toastInfo.titleTooltipUiWidgetSetID;
 	local hasSubtitleScript = toastInfo and toastInfo.subtitleTooltip or toastInfo.subtitleTooltipUiWidgetSetID;
-
 	currentToast:EnableMouse(false);
+
 	if currentToast.TitleTextMouseOverFrame then
 		currentToast.TitleTextMouseOverFrame:EnableMouse(hasTitleScript);
 	end
+
 	if currentToast.SubTitleMouseOverFrame then
 		currentToast.SubTitleMouseOverFrame:EnableMouse(hasSubtitleScript);
 	end
 
 	Module.hasTitleScript = hasTitleScript;
 	Module.hasSubtitleScript = hasSubtitleScript;
-
 end
 
 local function TopBannerManager_OnShowCallback(banner)
+
 	if MODULE_ENABLED then
 		Module:StartWatching();
 	end
@@ -152,7 +155,6 @@ function Module:StartWatching()
 end
 
 function Module:OnShow()
-
 end
 
 function Module:OnHide()
@@ -160,19 +162,22 @@ function Module:OnHide()
 	self:UnregisterEvent("GLOBAL_MOUSE_DOWN");
 	self.interval = 0;
 	self.totalTime = 0;
-
 end
 
 function Module:OnEvent(event, ...)
+
 	if event == "GLOBAL_MOUSE_DOWN" then
 		local button = ...
+
 		if button == "RightButton" then
 			local activeBanner = self:GetActiveToast();
+
 			if activeBanner and activeBanner:IsShown() then
 				if activeBanner:IsMouseOver() then
 					activeBanner:Hide();
 					CloseActiveToasts();
 					HideGameTooltip();
+
 					if activeBanner == BossBanner then
 						API.CloseBossBanner();
 					end
@@ -190,6 +195,7 @@ function Module:OnUpdate(elapsed)
 
 	if self.interval > 0.2 then
 		self.interval = 0;
+
 		if CURRENT_TOAST and CURRENT_TOAST:IsShown() then
 			local pause = false;
 			local x, y = GetScaledCursorPosition();
@@ -221,6 +227,7 @@ function Module:OnUpdate(elapsed)
 
 	if self.totalTime > 10 then
 		self.totalTime = 8;
+
 		if self:GetActiveToast() == nil then
 			self:Hide();
 		end
@@ -229,7 +236,6 @@ end
 
 function Module:EnableModule()
 	if not IsMethodAvailable() then return end;
-
 	MODULE_ENABLED = true;
 	BlizzardFrame:EnableMouse(false);
 	BlizzardFrame.OnUpdate = nil;
@@ -237,6 +243,7 @@ function Module:EnableModule()
 	if not self.hooked then
 		self.hooked = true;
 		hooksecurefunc(BlizzardFrame, "SetupButton", EventToastManager_OnSetupButton);
+
 		if TopBannerManager_Show then
 			hooksecurefunc("TopBannerManager_Show", TopBannerManager_OnShowCallback)
 		end
@@ -253,12 +260,15 @@ function Module:EnableModule()
 end
 
 function Module:DisableModule()
+
 	if MODULE_ENABLED then
 		MODULE_ENABLED = false;
 		BlizzardFrame:EnableMouse(DEFAULT_STATE);
+
 		if Original_OnUpdate then
 			BlizzardFrame.OnUpdate = Original_OnUpdate;
 		end
+
 		SetAllToastsInteractable(true);
 		self:SetParent(UIParent);
 		self:OnHide();
@@ -267,16 +277,15 @@ function Module:DisableModule()
 end
 
 local function EnableModule(state)
+
 	if state then
 		Module:EnableModule();
 	else
 		Module:DisableModule();
 	end
 end
-
 do
 	local L = addon.L;
-
 	local moduleData = {
 		dbKey = "BlizzFixEventToast",
 		name = L["ModuleName BlizzFixEventToast"],
@@ -288,6 +297,5 @@ do
 			"Instance",
 		},
 	};
-
 	addon.ControlCenter:AddModule(moduleData);
 end

@@ -1,17 +1,7 @@
-
-
-
-
-
-
-
 local Data = select(2, ...)
-
 local BattleGroundEnemies = BattleGroundEnemies
 local L = Data.L
-
 local CreateFrame = CreateFrame
-
 local defaultSettings = {
   Enabled = true,
   Parent = "healthBar",
@@ -28,7 +18,6 @@ local defaultSettings = {
     },
   },
 }
-
 local options = function(location)
   return {
     IconWidth = {
@@ -91,23 +80,25 @@ function symbolicTargetIndicator:AttachToPlayerButton(playerButton)
   playerButton.TargetIndicatorSymbolic.SetSizeAndPosition = function(self, index)
     local config = self.config
     local symbol = self.Symbols[index]
+
     if not symbol then
       return
     end
+
     if not (config.IconWidth and config.IconHeight) then
       return
     end
+
     symbol:SetSize(config.IconWidth, config.IconHeight)
     symbol:SetPoint("TOP", math.floor(index / 2) * (index % 2 == 0 and -config.IconSpacing or config.IconSpacing), 0) 
   end
 
-  
-  
-  
   playerButton.TargetIndicatorSymbolic.RenderSymbols = function(self, colorList)
     local i = 1
+
     for _, classColor in ipairs(colorList) do
       local indicator = self.Symbols[i]
+
       if not indicator then
         indicator =
           CreateFrame("frame", nil, playerButton.TargetIndicatorSymbolic, BackdropTemplateMixin and "BackdropTemplate")
@@ -119,34 +110,29 @@ function symbolicTargetIndicator:AttachToPlayerButton(playerButton)
         indicator:SetBackdropBorderColor(0, 0, 0, 1)
         indicator:SetFrameStrata("TOOLTIP")
         self.Symbols[i] = indicator
-
         self:SetSizeAndPosition(i)
       end
+
       indicator:SetBackdropColor(classColor.r, classColor.g, classColor.b)
       indicator:Show()
-
       i = i + 1
     end
 
-    while self.Symbols[i] do 
+    while self.Symbols[i] do
       self.Symbols[i]:Hide()
       i = i + 1
     end
   end
 
   function playerButton.TargetIndicatorSymbolic:UpdateTargetIndicators()
-    
-    
+
     if BattleGroundEnemies:IsTestmodeActive() then
       return
     end
 
-    
-    
-    
-    
     local stale
     local colorList = {}
+
     for sourceButton in pairs(playerButton.UnitIDs.TargetedByEnemy) do
       if sourceButton.Target ~= playerButton then
         stale = stale or {}
@@ -155,6 +141,7 @@ function symbolicTargetIndicator:AttachToPlayerButton(playerButton)
         colorList[#colorList + 1] = sourceButton.PlayerDetails.PlayerClassColor
       end
     end
+
     if stale then
       for _, key in ipairs(stale) do
         playerButton.UnitIDs.TargetedByEnemy[key] = nil
@@ -164,9 +151,6 @@ function symbolicTargetIndicator:AttachToPlayerButton(playerButton)
     self:RenderSymbols(colorList)
   end
 
-  
-  
-  
   function playerButton.TargetIndicatorSymbolic:OnTestmodeEnabled()
     self.testmodeEnabled = true
   end
@@ -179,20 +163,25 @@ function symbolicTargetIndicator:AttachToPlayerButton(playerButton)
   function playerButton.TargetIndicatorSymbolic:OnTestmodeTick()
     local classColors = CUSTOM_CLASS_COLORS or RAID_CLASS_COLORS
     local colorList = {}
+
     for i = 1, math.random(0, 4) do
       local classToken = CLASS_SORT_ORDER[math.random(1, #CLASS_SORT_ORDER)]
       colorList[i] = classColors[classToken]
     end
+
     self:RenderSymbols(colorList)
   end
 
   playerButton.TargetIndicatorSymbolic.ApplyAllSettings = function(self)
+
     if not self.config then
       return
     end
+
     for i = 1, #self.Symbols do
       self:SetSizeAndPosition(i)
     end
   end
+
   return playerButton.TargetIndicatorSymbolic
 end

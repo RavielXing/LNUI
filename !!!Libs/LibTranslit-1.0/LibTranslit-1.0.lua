@@ -6,6 +6,7 @@ if not LibStub then
 end
 
 local lib = LibStub:NewLibrary(MAJOR_VERSION, MINOR_VERSION)
+
 if not lib then
     return
 end
@@ -80,6 +81,7 @@ local cyrToLat = {
 }
 
 function lib:Transliterate(str, mark)
+
     if not str then
         return ""
     end
@@ -98,7 +100,6 @@ function lib:Transliterate(str, mark)
             mark_word = true
             c = str:sub(i + 1, i + 1)
             tword = tword .. (cyrToLat[string.char(b, string.byte(c))] or string.char(b, string.byte(c)))
-
             i = i + 2
         else
             tword = tword .. c

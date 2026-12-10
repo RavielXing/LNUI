@@ -7,14 +7,12 @@ function TplPanelButton(parent, name, height)
     :Size(12,22):TOPRIGHT():BOTTOMRIGHT():un();
     btn.mid = btn:Texture(nil, "BACKGROUND", [[Interface\Buttons\UI-Panel-Button-Up]], 0.09375, 0.53125,0,0.6875)
     :Size(12,22):TOPLEFT(btn.left,"TOPRIGHT"):BOTTOMRIGHT(btn.right,"BOTTOMLEFT"):un();
-
     btn:SetText(" ");
     btn.text = btn:GetFontString();
     btn:SetNormalFontObject(GameFontNormal);
     btn:SetHighlightFontObject(GameFontHighlight);
     btn:SetDisabledFontObject(GameFontDisable);
     btn:Texture(nil, "BACKGROUND", [[Interface\Buttons\UI-Panel-Button-Highlight]], 0, 0.625, 0, 0.6875):ToTexture("Highlight", "ADD"):un();
-
     btn:SetScript("OnMouseDown", TplPanelButton_OnMouseDown);
     btn:SetScript("OnMouseUp", TplPanelButton_OnMouseUp);
     btn:SetScript("OnShow", TplPanelButton_OnShow);
@@ -25,45 +23,56 @@ function TplPanelButton(parent, name, height)
 
     return btn;
 end
+
 function TplPanelButton_OnMouseDown(self)
+
     if ( self:IsEnabled() ) then
         self.left:SetTexture("Interface\\Buttons\\UI-Panel-Button-Down");
         self.mid:SetTexture("Interface\\Buttons\\UI-Panel-Button-Down");
         self.right:SetTexture("Interface\\Buttons\\UI-Panel-Button-Down");
     end
 end
+
 function TplPanelButton_OnMouseUp(self)
+
     if ( self:IsEnabled() ) then
         self.left:SetTexture("Interface\\Buttons\\UI-Panel-Button-Up");
         self.mid:SetTexture("Interface\\Buttons\\UI-Panel-Button-Up");
         self.right:SetTexture("Interface\\Buttons\\UI-Panel-Button-Up");
     end
 end
+
 function TplPanelButton_OnShow(self)
+
     if ( self:IsEnabled() ) then
         self.left:SetTexture("Interface\\Buttons\\UI-Panel-Button-Up");
         self.mid:SetTexture("Interface\\Buttons\\UI-Panel-Button-Up");
         self.right:SetTexture("Interface\\Buttons\\UI-Panel-Button-Up");
     end
 end
+
 function TplPanelButton_OnDisable(self)
     self.left:SetTexture("Interface\\Buttons\\UI-Panel-Button-Disabled");
     self.mid:SetTexture("Interface\\Buttons\\UI-Panel-Button-Disabled");
     self.right:SetTexture("Interface\\Buttons\\UI-Panel-Button-Disabled");
 end
+
 function TplPanelButton_OnEnable(self)
     self.left:SetTexture("Interface\\Buttons\\UI-Panel-Button-Up");
     self.mid:SetTexture("Interface\\Buttons\\UI-Panel-Button-Up");
     self.right:SetTexture("Interface\\Buttons\\UI-Panel-Button-Up");
 end
+
 function TplPanelButton_OnEnter(self)
     CoreUIShowTooltip(self);
 end
+
 function TplPanelButton_OnLeave(self)
     GameTooltip:Hide();
 end
 
 local TplCheckButtonScripts = {};
+
 function TplCheckButton(parent, name)
     local cb = WW:CheckButton(name, parent);
     cb:SetMotionScriptsWhileDisabled(true);
@@ -80,23 +89,29 @@ function TplCheckButton(parent, name)
     hooksecurefunc(cb.text, "SetWidth", TplCheckButton_OnTextSet)
     hooksecurefunc(cb(), "SetText", TplCheckButton_OnTextSet2)
     for k,v in pairs(TplCheckButtonScripts) do cb:SetScript(k, v); end
+
     return cb;
 end
+
 function TplCheckButtonEnableOrDisable(self, enable)
+
     if(enable) then
         self:Enable();
+
         if self.icon then
             self.icon:Enable();
             CoreUIUndesaturateTexture(self.icon.tex);
         end
     else
         self:Disable();
+
         if self.icon then
             self.icon:Disable();
             CoreUIDesaturateTexture(self.icon.tex);
         end
     end
 end
+
 function TplCheckButtonForceChecked(self, checked)
     self:Enable();
     local origin = self:GetScript("OnDisable");
@@ -105,11 +120,14 @@ function TplCheckButtonForceChecked(self, checked)
     self:Disable();
     self:SetScript("OnDisable", origin);
 end
+
 function TplCheckButtonScripts.OnClick(self)
     if(self.func)then self.func(self) end
 end
+
 function TplCheckButtonScripts.OnEnter(self)
     CoreUIShowTooltip(self, self.tooltipOwnerPoint);
+
     if(not GameTooltip:IsVisible()) then
         if(self.text:IsTruncated())then
             self.tooltipTitle = self.text:GetText()
@@ -123,9 +141,11 @@ function TplCheckButtonScripts.OnEnter(self)
         end
     end
 end
+
 function TplCheckButtonScripts.OnLeave(self)
     GameTooltip:Hide();
 end
+
 function TplCheckButtonScripts.OnSizeChanged(self)
     self.text:SetPoint("LEFT", self, "RIGHT", -self:GetWidth()*0.183+2, 1);
 end
@@ -133,11 +153,13 @@ end
 function TplCheckButton_OnTextSet(self)
     self:GetParent():SetHitRectInsets(0, 0-self:GetWidth(),0,0);
 end
+
 function TplCheckButton_OnTextSet2(self)
     self:SetHitRectInsets(0, 0-self.text:GetWidth(),0,0);
 end
 
 local TplRadioButtonScripts = {};
+
 function TplRadioButton(parent, name)
     local rb = WW:CheckButton(name, parent);
     rb:SetMotionScriptsWhileDisabled(true);
@@ -149,39 +171,49 @@ function TplRadioButton(parent, name)
     rb:Texture(nil, nil, "Interface\\Buttons\\UI-RadioButton",.75,1,0,1):ToTexture("DisabledChecked"):ALL();
     hooksecurefunc(rb.text, "SetText", TplRadioButton_OnTextSet);
     for k,v in pairs(TplRadioButtonScripts) do rb:SetScript(k, v); end
+
     return rb;
 end
+
 function TplRadioButtonScripts.OnClick(self)
     if(self.func)then self.func(self) end
 end
+
 function TplRadioButtonScripts.OnEnter(self)
+
     if(self:IsEnabled())then
         local r,g,b = self.text:GetFontObject():GetTextColor();
         self.text:SetTextColor(1,1,1-b);
     end
 
     CoreUIShowTooltip(self, self.tooltipOwnerPoint);
+
     if(not GameTooltip:IsVisible() and self.text:IsTruncated())then
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
         GameTooltip:SetText(self.text:GetText());
         GameTooltip:Show();
     end
 end
+
 function TplRadioButtonScripts.OnLeave(self)
     if(self:IsEnabled())then self.text:SetTextColor(self.text:GetFontObject():GetTextColor()) end
     GameTooltip:Hide();
 end
+
 function TplRadioButtonScripts.OnDisable(self)
     self.text:SetTextColor(0.5, 0.5, 0.5);
 end
+
 function TplRadioButtonScripts.OnEnable(self)
     self.text:SetTextColor(self.text:GetFontObject():GetTextColor());
 end
+
 function TplRadioButton_OnTextSet(self)
     self:GetParent():SetHitRectInsets(0, 0-self:GetWidth(),0,0);
 end
 
 local TplScrollFrameScripts = {};
+
 function TplScrollFrame(parent, name)
     local scroll = WW:ScrollFrame(name, parent);
     scroll:EnableMouseWheel(true);
@@ -192,41 +224,54 @@ function TplScrollFrame(parent, name)
     scrollBar:SetValue(0);
     scroll.offset = 0;
     for k,v in pairs(TplScrollFrameScripts) do scroll:SetScript(k, v); end
+
     return scroll;
 end
+
 function TplScrollFrameScrollBar_OnValueChanged(self, value)
     self:GetParent():SetVerticalScroll(value);
 end
+
 function TplScrollFrameScripts.OnLoad(self)
+
     if ( self.scrollBarHideable ) then
         self.scrollBar:Hide();
     end
 end
+
 function TplScrollFrameScripts.OnScrollRangeChanged(self, xrange, yrange)
     local scrollBar = self.scrollBar;
+
     if ( not yrange ) then
         yrange = self:GetVerticalScrollRange();
     end
+
     local value = scrollBar:GetValue();
+
     if ( value > yrange ) then
         value = yrange;
     end
+
     scrollBar:SetMinMaxValues(0, yrange);
     scrollBar:SetValue(value);
+
     if ( floor(yrange) == 0 ) then
         if ( self.scrollBarHideable ) then
             scrollBar:Hide();
         end
+
         scrollBar.thumbTexture:Hide();
     else
         scrollBar:Show();
         scrollBar.thumbTexture:Show();
     end
 end
+
 function TplScrollFrameScripts.OnVerticalScroll(self, offset)
     local scrollBar = self.scrollBar;
     scrollBar:SetValue(offset);
 end
+
 function TplScrollFrameScripts.OnMouseWheel(self, value, scrollBar)
     scrollBar = scrollBar or self.scrollBar;
     value = (value>0 and -1 or 1)*(IsShiftKeyDown() and (self.smoothSize or 20) or self.scrollBar:GetHeight()/2)
@@ -234,6 +279,7 @@ function TplScrollFrameScripts.OnMouseWheel(self, value, scrollBar)
 end
 
 local TplGlowHintHookSetText
+
 function TplGlowHint(parent, name, width)
     local f = WW:Frame(name, parent, "GlowBoxTemplate"):SetFrameStrata("TOOLTIP"):SetToplevel(1):Size(width, 1):EnableMouse(true)
     :CreateFontString(nil, "OVERLAY", "GameFontHighlightLeft"):Key("text"):TL(16, -24):Size(width-32,0):up()
@@ -241,13 +287,13 @@ function TplGlowHint(parent, name, width)
     :Frame("$parentArrow", "GlowBoxArrowTemplate", "arrow"):TOP("$parent", "B", 0, 4):up()
     TplGlowHintHookSetText = TplGlowHintHookSetText or function(self) self:GetParent():SetHeight(self:GetHeight()+42+8) end
     hooksecurefunc(f.text, "SetText",  TplGlowHintHookSetText);
+
     return  f;
 end
 
 function TplColumnButton(parent, name, height, width)
     width = width or 50;
     local btn = WW:Button(name, parent):Size(width, height):EnableMouse(true):SetButtonFont("GameFontNormalSmall")
-
     btn:GetButtonText():LEFT(3,0):RIGHT(-3,0):SetJustifyH("CENTER"):SetWordWrap(false):up()
     :Texture(nil, "ARTWORK","Interface\\FriendsFrame\\WhoFrame-ColumnTabs",0,0.078125,0,0.75):Key("L"):Size(5,height):TL():up()
     :Texture(nil, "BACKGROUND","Interface\\FriendsFrame\\WhoFrame-ColumnTabs",0.90625,0.96875,0,0.75):Key("R"):Size(4,height):TR():up()
@@ -262,6 +308,7 @@ function TplSlider(parent, name, title, vertical, valueFormat, min, max, step)
     local slider = WW:Slider(name, parent, "BackdropTemplate"):SetOrientation(vertical and "VERTICAL" or "HORIZONTAL")
     slider.format = valueFormat;
     min, max, step = min or 0, max or 100, step or 10
+
     return slider:SetMinMaxValues(min, max):SetValueStep(step):SetValue(min)
     :Backdrop([[Interface\Buttons\UI-SliderBar-Background]],[[Interface\Buttons\UI-SliderBar-Border]],8,{3,3,6,6},8)
     :Texture():Size(32):SetTexture("Interface\\Buttons\\UI-SliderBar-Button-"..(vertical and "VERTICAL" or "HORIZONTAL")):ToTexture("Thumb"):up()

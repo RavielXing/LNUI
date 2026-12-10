@@ -1,7 +1,6 @@
 local _, addon = ...
 local L = addon.L;
 local API = addon.API;
-
 local GetNumTitles = GetNumTitles;
 local IsTitleKnown = IsTitleKnown;
 local GetTitleName = GetTitleName;
@@ -9,16 +8,12 @@ local GetCurrentTitle = GetCurrentTitle;
 local find = string.find;
 local lower = string.lower;
 local strtrim = strtrim;
-
 local Module = {};
 local TitleDataProvider = {};
-
 local Header, Searchbox, FilterButton;
 local Manager;
 local OriginalUpdateFunc;
-
 local STRIPE_COLOR = {r = 0.9, g = 0.9, b = 1};
-
 local SortFunc = {};
 do
 	function SortFunc.Alphabet(a, b)
@@ -37,7 +32,6 @@ do
 		local n = 1;
 		local playerTitle = false;
 		local tempName = 0;
-
 		tbl[1] = { };
 		tbl[1].name = "       ";
 		tbl[1].id = -1;
@@ -45,6 +39,7 @@ do
 		for i = 1, GetNumTitles() do
 			if ( IsTitleKnown(i) ) then
 				tempName, playerTitle = GetTitleName(i);
+
 				if tempName and playerTitle then
 					n = n + 1;
 					tbl[n] = {
@@ -68,6 +63,7 @@ do
 		for i = 1, GetNumTitles() do
 			if not IsTitleKnown(i) then
 				tempName, playerTitle = GetTitleName(i);
+
 				if tempName and playerTitle then
 					n = n + 1;
 					tbl[n] = {
@@ -88,13 +84,13 @@ do
 		local playerTitle = false;
 		local tempName = 0;
 		local earned;
-
 		tbl[1] = { };
 		tbl[1].name = "       ";
 		tbl[1].id = -1;
 
 		for i = 1, GetNumTitles() do
 			tempName, playerTitle = GetTitleName(i);
+
 			if tempName and playerTitle then
 				earned = IsTitleKnown(i);
 				n = n + 1;
@@ -113,18 +109,21 @@ do
 		return {}, false
 	end
 end
-
 do
 	function TitleDataProvider:ClearKnownTitles()
 		self.knownTitles = nil;
 	end
 
 	function TitleDataProvider:GetFilteredData()
+
 		if self.filteredData then
 			self.numEntry = #self.filteredData;
+
 			return self.filteredData
 		end
+
 		self.numEntry = 0;
+
 		return {};
 	end
 
@@ -134,14 +133,17 @@ do
 	end
 
 	function TitleDataProvider:AddFilteredEntry(entry)
+
 		if not self.numMatch then
 			self:ResetFilteredData();
 		end
+
 		self.numMatch = self.numMatch + 1;
 		self.filteredData[self.numMatch] = entry;
 	end
 
 	function TitleDataProvider:GetOnlyMatch()
+
 		if self.numMatch == 1 and self.filteredData[1].id > 0 then
 			return self.filteredData[1].id
 		end
@@ -157,14 +159,12 @@ local FilterButtonMixin = {};
 do
 	Module.showEarned = true;
 	Module.showUnearned = false;
-
 	local FilterSchematics = {
 		tag = "PlumberTitleManagerFilter",
 		objects = {
 			{type = "Checkbox", name = L["Earned"], IsSelected = function() return Module.showEarned end, ToggleSelected = function() Module:Filter_ToggleEarned() end},
 			{type = "Checkbox", name = L["Unearned"], IsSelected = function() return Module.showUnearned end, ToggleSelected = function() Module:Filter_ToggleUnearned() end, tooltip = L["Unearned Filter Tooltip"]},
 		},
-
 		onMenuClosedCallback = function()
 
 			if not (Module.showEarned or Module.showUnearned) then
@@ -174,23 +174,26 @@ do
 	};
 
 	function FilterButtonMixin:SetVisual(id)
+
 		if id == 1 then
 			self.Icon:SetTexCoord(0.5, 0.75, 0, 0.25);
 		elseif id == 2 then
 			self.Icon:SetTexCoord(0, 0.25, 0, 0.25);
 		end
+
 		self.visualID = id;
 	end
 
 	function FilterButtonMixin:OnEnter()
 		self.Icon:SetAlpha(1);
-
 		local tooltip = GameTooltip;
 		tooltip:SetOwner(self, "ANCHOR_RIGHT");
 		tooltip:SetText(FILTER, 1, 1, 1);
+
 		if self.visualID == 2 then
 			tooltip:AddLine(L["Right Click To Reset Filter"], 1, 0.82, 0, true);
 		end
+
 		tooltip:Show();
 	end
 
@@ -200,6 +203,7 @@ do
 	end
 
 	function FilterButtonMixin:OnClick(button)
+
 		if button == "LeftButton" then
 			local ownerRegion = self;
 			local contextData = {};
@@ -207,6 +211,7 @@ do
 			API.ShowBlizzardMenu(ownerRegion, FilterSchematics, contextData);
 		elseif button == "RightButton" then
 			Module:ResetFilter();
+
 			if self:IsMouseMotionFocus() then
 				GameTooltip:Hide();
 				self:OnEnter();
@@ -235,6 +240,7 @@ do
 	end
 
 	function Module:ResetFilter()
+
 		if self.getTitleFunc ~= GetTitles.Earned then
 			self.showEarned = true;
 			self.showUnearned = false;
@@ -244,12 +250,14 @@ do
 
 	function Module:UpdateAfterFilterChange()
 		local valid;
+
 		if self.showEarned and not self.showUnearned then
 			FilterButton:SetVisual(1);
 			self.getTitleFunc = GetTitles.Earned;
 			valid = true;
 		else
 			FilterButton:SetVisual(2);
+
 			if self.showEarned and self.showUnearned then
 				self.getTitleFunc = GetTitles.All;
 				valid = true;
@@ -257,11 +265,11 @@ do
 				self.getTitleFunc = GetTitles.Unearned;
 				valid = true;
 			else
-
 				self.getTitleFunc = GetTitles.None;
 				valid = false;
 			end
 		end
+
 		if valid then
 			if self:UpdateIfShown() then
 				Manager.ScrollBox:ScrollToBegin(true);
@@ -288,19 +296,14 @@ function Module:Init()
 	end
 
 	Manager = PaperDollFrame.TitleManagerPane;
-
 	local rightOffset = 28;
-
 	Header = CreateFrame("Frame", nil, Manager);
 	Header:SetPoint("TOPLEFT", Manager, "TOPLEFT", 8, -2);
 	Header:SetPoint("TOPRIGHT", Manager, "TOPRIGHT", -8 + rightOffset, -2);
 	Header:SetHeight(20);
-
 	local bg = Header:CreateTexture(nil, "BACKGROUND");
 	bg:SetAllPoints(true);
-
 	Header:SetScript("OnShow", function()
-
 	end);
 
 	Header:SetScript("OnHide", function()
@@ -314,9 +317,9 @@ function Module:Init()
 	Searchbox = CreateFrame("EditBox", nil, Header, "SearchBoxTemplate");
 	Searchbox:SetSize(160, 20);
 	Searchbox:SetPoint("TOPLEFT", Header, "TOPLEFT", 0, 0);
-
 	Searchbox:SetScript("OnTextChanged", function(_self, userInput)
 		SearchBoxTemplate_OnTextChanged(_self);
+
 		if Header:IsVisible() then
 			Module:SearchByKeyword(_self:GetText());
 		end
@@ -325,25 +328,22 @@ function Module:Init()
 	Searchbox:SetScript("OnEnterPressed", function(_self)
 		_self:ClearFocus();
 		local matchedTitleID = TitleDataProvider:GetOnlyMatch();
+
 		if matchedTitleID then
 			SetCurrentTitle(matchedTitleID);
 		end
 	end);
 
 	FilterButton = CreateFrame("Button", nil, Header);
-
 	FilterButton:SetSize(20, 20);
 	FilterButton:SetPoint("TOPRIGHT", Header, "TOPRIGHT", -2, 0);
 	local file = "Interface/AddOns/Plumber/Art/Button/FilterButton";
-
 	FilterButton.Icon = FilterButton:CreateTexture(nil, "OVERLAY");
 	FilterButton.Icon:SetPoint("CENTER", FilterButton, "CENTER", 0, 0);
 	FilterButton.Icon:SetSize(16, 16);
 	FilterButton.Icon:SetTexture(file);
-
 	API.Mixin(FilterButton, FilterButtonMixin);
 	FilterButton:OnLoad();
-
 	API.SetupSkinExternal(Searchbox);
 end
 
@@ -355,15 +355,16 @@ end
 
 local function TitlesPane_UpdateScrollBox()
 	local dataProvider = CreateDataProvider();
+
 	for index, titleInfo in ipairs(TitleDataProvider:GetFilteredData()) do
 		dataProvider:Insert({index = index, playerTitle = titleInfo});
 	end
+
 	Manager.ScrollBox:SetDataProvider(dataProvider, ScrollBoxConstants.RetainScrollPosition);
 end
 
 local function TitlesPane_InitButton(button, elementData)
 	local index = elementData.index;
-
 	local info = elementData.playerTitle;
 	button.text:SetText(info.name);
 	button.titleId = info.id;
@@ -412,6 +413,7 @@ end
 local PROCESS_PER_SEC = 600;
 
 local function OnUpdate_Search(self, elapsed)
+
 	if TitleDataProvider.knownTitles then
 		self.isSearching = true;
 		local i = self.lastIndex;
@@ -423,13 +425,16 @@ local function OnUpdate_Search(self, elapsed)
 			n = n + 1;
 			i = i + 1;
 			v = TitleDataProvider.knownTitles[i];
+
 			if v then
 				if not v.lowcaseName then
 					v.lowcaseName = lower(v.name);
 				end
+
 				if find(v.lowcaseName, self.keyword) then
 					TitleDataProvider:AddFilteredEntry(v);
 				end
+
 				self.lastIndex = i;
 			else
 				finished = true;
@@ -441,7 +446,6 @@ local function OnUpdate_Search(self, elapsed)
 			Module:StopSearching();
 			TitlesPane_UpdateScrollBox();
 		else
-
 		end
 	else
 		Module:StopSearching();
@@ -449,6 +453,7 @@ local function OnUpdate_Search(self, elapsed)
 end
 
 function Module:StopSearching()
+
 	if Header.isSearching then
 		Header.isSearching = nil;
 		Header:SetScript("OnUpdate", nil);
@@ -458,8 +463,10 @@ end
 function Module:SearchByKeyword(keyword)
 	self:StopSearching();
 	TitleDataProvider:ResetFilteredData();
+
 	if Header:IsVisible() then
 		keyword = keyword and strtrim(keyword);
+
 		if keyword and keyword ~= "" then
 			keyword = lower(keyword);
 			Header.keyword = keyword;
@@ -474,11 +481,13 @@ function Module:SearchByKeyword(keyword)
 end
 
 local function Override_TitlesPane_Update()
+
 	if Header.isSearching then
 		return
 	end
 
 	local updateData = true;
+
 	if TitleDataProvider.knownTitles and TitleDataProvider.knownTitles ~= TitleDataProvider.filteredData then
 		updateData = false;
 	end
@@ -486,30 +495,30 @@ local function Override_TitlesPane_Update()
 	if updateData then
 		local currentTitle = GetCurrentTitle();
 		local titles, showRemoveTitle = Module.getTitleFunc();
+
 		if ( currentTitle > 0 and currentTitle <= GetNumTitles() and IsTitleKnown(currentTitle) ) then
 			Manager.selected = currentTitle;
 		else
 			Manager.selected = -1;
 		end
+
 		table.sort(titles, SortFunc.Alphabet);
 
 		if showRemoveTitle then
-
 			titles[1].name = PLAYER_TITLE_NONE;
 			titles[1].id = -1;
 			titles[1].earned = true;
 		end
 
 		Manager.titles = titles;
-
 		local total = #titles;
 		Module:SetSearchboxInstructions(L["Total Colon"].." "..total);
-
 		TitleDataProvider.knownTitles = titles;
 		TitleDataProvider.filteredData = titles;
 		Module:StopSearching();
 	else
 		local currentTitle = GetCurrentTitle();
+
 		if currentTitle > 0 and IsTitleKnown(currentTitle) then
 			Manager.selected = currentTitle;
 		else
@@ -518,18 +527,20 @@ local function Override_TitlesPane_Update()
 	end
 
 	TitleDataProvider.selectedID = Manager.selected;
-
 	TitlesPane_UpdateScrollBox();
 end
 
 function Module:UpdateIfShown()
+
 	if Header and Header:IsVisible() then
 		Override_TitlesPane_Update();
+
 		return true
 	end
 end
 
 function Module:EnableModule(state)
+
 	if state and not self.enabled then
 		self.enabled = true;
 
@@ -538,23 +549,18 @@ function Module:EnableModule(state)
 		end
 
 		Header:Show();
-
 		Manager.ScrollBox:ClearAllPoints();
 		Manager.ScrollBox:SetPoint("TOPLEFT", Manager, "TOPLEFT", 0, -22);
 		Manager.ScrollBox:SetPoint("BOTTOMRIGHT", Manager, "BOTTOMRIGHT", -4, 4);
-
 		_G.PaperDollTitlesPane_Update = Override_TitlesPane_Update;
-
 		local view = Manager.ScrollBox:GetView();
 		view:SetElementInitializer("PlayerTitleButtonTemplate", function(button, elementData)
 			TitlesPane_InitButton(button, elementData);
 		end);
 
 		self:ResetFilter();
-
 	elseif (not state) and self.enabled then
 		self.enabled = nil;
-
 		Manager.ScrollBox:ClearAllPoints();
 		Manager.ScrollBox:SetPoint("TOPLEFT", Manager, "TOPLEFT", 0, 0);
 
@@ -563,7 +569,6 @@ function Module:EnableModule(state)
 		end
 
 		Header:Hide();
-
 		local view = Manager.ScrollBox:GetView();
 		view:SetElementInitializer("PlayerTitleButtonTemplate", function(button, elementData)
 			PaperDollTitlesPane_InitButton(button, elementData);
@@ -576,7 +581,6 @@ end
 local function EnableModule(state)
 	Module:EnableModule(state);
 end
-
 do
 	local moduleData = {
 		name = addon.L["ModuleName PlayerTitleUI"],
@@ -590,6 +594,5 @@ do
 			"Signature",
 		},
 	};
-
 	addon.ControlCenter:AddModule(moduleData);
 end

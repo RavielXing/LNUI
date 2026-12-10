@@ -1,8 +1,5 @@
----@class addonTableCoolinator
 local addonTable = select(2, ...)
-
 local LSM = LibStub("LibSharedMedia-3.0")
-
 local fonts = {}
 
 function addonTable.Core.GetFont()
@@ -12,12 +9,15 @@ function addonTable.Core.GetFont()
   local shadow = font.flags.shadow and "SHADOW" or ""
   local slug = font.flags.slug and "SLUG" or ""
   local key = id:lower() .. outline .. shadow .. slug
+
   if not fonts[key] then
     addonTable.Core.CreateFont(id, outline, shadow, slug, false)
+
     if not fonts[key] and not fonts[addonTable.Constants.DefaultFont:lower() .. outline .. shadow .. slug] then
       addonTable.Core.CreateFont(addonTable.Constants.DefaultFont, outline, shadow, slug, true)
     end
   end
+
   return fonts[key] or fonts[addonTable.Constants.DefaultFont:lower() .. outline .. shadow .. slug]
 end
 
@@ -26,19 +26,22 @@ function addonTable.Core.GetFontByID(id)
   local shadow = ""
   local slug = ""
   local key = id:lower() .. outline .. shadow .. slug
+
   if not fonts[key] then
     addonTable.Core.CreateFont(id, outline, shadow, slug, false)
+
     if not fonts[key] and not fonts[addonTable.Constants.DefaultFont:lower() .. outline .. shadow .. slug] then
       addonTable.Core.CreateFont(addonTable.Constants.DefaultFont, outline, shadow, slug, true)
     end
   end
+
   return fonts[key] or fonts[addonTable.Constants.DefaultFont:lower() .. outline .. shadow .. slug]
 end
 
 local alphabet = addonTable.Constants.FontFamilies
-
 local locale = GetLocale()
 local overrideAlphabet = "roman"
+
 if locale == "koKR" then
   overrideAlphabet = "korean"
 elseif locale == "zhCN" then
@@ -52,9 +55,11 @@ end
 local function GetMembers(overrideFile, outline)
   local members = {}
   local coreFont = GameFontNormal
+
   for _, a in ipairs(alphabet) do
     local forAlphabet = coreFont:GetFontObjectForAlphabet(a)
     local file, size, _ = forAlphabet:GetFont()
+
     if a == overrideAlphabet then
       table.insert(members, {
         alphabet = a,
@@ -77,24 +82,27 @@ end
 
 function addonTable.Core.CreateFont(assetKey, outline, shadow, slug, useDefault)
   local key = assetKey:lower() .. outline .. shadow .. slug
+
   if fonts[key] then
     error("duplicate font creation " .. key)
   end
-  local globalName = "CoolinatorFont" .. key
 
+  local globalName = "CoolinatorFont" .. key
   local path = LSM:Fetch(LSM.MediaType.FONT, assetKey, not useDefault)
+
   if not path then
     return
   end
 
   local flags = outline .. slug
+
   if outline ~= "" and slug ~= "" then
     flags = outline .. " " .. slug
   end
+
   local font = CreateFontFamily(globalName, GetMembers(path, flags))
   font:SetTextColor(1, 1, 1)
   fonts[key] = globalName
-
   local fontFamily = _G[globalName]
 
   if shadow == "SHADOW" then

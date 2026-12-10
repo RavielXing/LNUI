@@ -40,19 +40,22 @@ local TexturesList = {
 	"黄色内括号", "Arrows_FocusTowards",
 	"黄色外括号", "Arrows_FocusAway",
 };
-
 local OptTargetType = "target";
 local OptTargetReaction = "all";
 local TempInfo = { "indicators", "target", "hostile", "texture", };
 local TargetTypeList = { "target", "focus", "mouseover", "targettarget", };
 local TargetReactionList = { "self", "friendly", "hostile", };
+
 local function OptSet(Type, Reaction, opt, v)
 	local TNIOpt = LibStub("AceConfigRegistry-3.0"):GetOptionsTable("TargetNameplateIndicator")("cmd", "AceConfigCmd-3.0");
+
 	if TNIOpt then
 		TempInfo[4] = opt;
+
 		if Type == "all" then
 			for _, Type in next, TargetTypeList do
 				TempInfo[2] = Type;
+
 				if Reaction == "all" then
 					for _, Reaction in next, TargetReactionList do
 						TempInfo[3] = Reaction;
@@ -65,6 +68,7 @@ local function OptSet(Type, Reaction, opt, v)
 			end
 		else
 				TempInfo[2] = Type;
+
 				if Reaction == "all" then
 					for _, Reaction in next, TargetReactionList do
 						TempInfo[3] = Reaction;
@@ -75,26 +79,33 @@ local function OptSet(Type, Reaction, opt, v)
 						TNIOpt.set(TempInfo, v);
 				end
 		end
+
 		return true;
 	end
 end
+
 local function OptGetByType(Type, opt)
 	local TNIOpt = LibStub("AceConfigRegistry-3.0"):GetOptionsTable("TargetNameplateIndicator")("cmd", "AceConfigCmd-3.0");
+
 	if TNIOpt then
 		TempInfo[4] = opt;
+
 		for _, v in next, TargetTypeList do
 			if v == Type then
 				TempInfo[2] = Type;
 				local v0 = nil;
+
 					for _, Reaction in next, TargetReactionList do
 						TempInfo[3] = Reaction;
 						local v = TNIOpt.get(TempInfo);
+
 						if v0 == nil or v == v0 then
 							v0 = v;
 						else
 							return nil, false;
 						end
 					end
+
 				return v0, true;
 			end
 		end
@@ -105,19 +116,18 @@ U1RegisterAddon("TargetNameplateIndicator", {
     title = LOCALE_zhCN and "目标姓名板标记" or "目標姓名板標記",
 	defaultEnable = 0,
 	load = "LOGIN",
-
     tags = { TAG_COMBATINFO },
     icon = [[Interface\Icons\Ability_Hunter_MarkedForDeath]],
     pics = 1,
-
     desc = LOCALE_zhCN and "说明`在当前目标头顶显示一个选择的图标, 注意必须开启姓名版才能生效，因为这个图标是依附在姓名版上的，姓名版不显示的时候自然也没有标记。" or "說明`在當前目標頭頂顯示一個選擇的圖標, 註意必須開啟姓名版才能生效，因為這個圖標是依附在姓名版上的，姓名版不顯示的時候自然也沒有標記。",
-
 	runAfterLoad = function(info, name)
 		local DB = TargetNameplateIndicatorDB;
+
 		if DB ~= nil then
 			OptSet("target", "all", "texture", [[Interface\AddOns\TargetNameplateIndicator\Textures\NeonRedArrow]]);
 			OptSet("mouseover", "all", "texture", [[Interface\AddOns\TargetNameplateIndicator\Textures\NeonGreenArrow]]);
 			OptSet("focus", "all", "texture", [[Interface\AddOns\TargetNameplateIndicator\Textures\NeonReticule]]);
+
 			if TNI and TNI.Indicators and TNI.Indicators["targettarget"] then
 				OptSet("targettarget", "all", "texture", [[Interface\AddOns\TargetNameplateIndicator\Textures\Reticule]]);
 			end

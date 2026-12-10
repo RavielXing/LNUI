@@ -1,22 +1,27 @@
 local type = "subgroup"
 local methods = {}
+
 function methods:CtlPlace(parent, addonName, last)
     self:SetSize(parent:GetWidth()-CTL_SUBGROUP_PADDING*2,1)
     local info = U1GetAddonInfo(addonName);
+
     if(info.ldbIcon)then
         self.check.icon:Show();
         self.check:SetIcon(info.ldbIcon);
     else
         self.check.icon:Hide();
     end
+
     self.check:SetIcon(info.ldbIcon);
     CtlRegularAnchor(self, parent, addonName, last);
     self.check:SetText(U1GetAddonTitle(addonName), 2);
     self.check:SetChecked(U1IsAddonEnabled(addonName));
     self:CtlSetEnabled(U1IsAddonEnabled(info.parent) and info.installed and not U1IsAddonCombatLockdown(addonName));
+
     if(info.protected) then
         TplCheckButtonForceChecked(self.check, 1);
     end
+
     CoreUIShowOrHide(self.border, #info>1 and info.parent and U1GetAddonInfo(info.parent).dummy)
 end
 
@@ -35,10 +40,12 @@ end
 
 function methods:CtlAfterPlaced()
     local _,_,_,h = self:GetBoundsRect()
+
     if(h<2) then
         RunOnNextFrame(self.CtlAfterPlaced, self);
     else
         local lastChild = select(select("#", self:GetChildren()), self:GetChildren());
+
         if(lastChild._type=="button" or lastChild._type=="subgroup") then
             self:SetHeight(h);
         else
@@ -65,7 +72,9 @@ local creator = function()
     CoreUIEnableTooltip(check, nil, function(self, tip)
         UUI.SetAddonTooltip(self:GetParent()._cfg, tip);
     end)
+
     group.border = group:Frame(nil,"BackdropTemplate"):TL(-1, 2-18-CTL_LINESPACE+2):BR(4,-2-CTL_LINESPACE+4):Backdrop(nil,UUI.Tex'TuiBlank',1):SetBackdropBorderColor(.3,.3,.3):un()
+
     return group:un();
 end
 

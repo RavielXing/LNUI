@@ -1,7 +1,6 @@
 local _, MDT = ...
 local UI = MDT.UI
 local Theme, Fonts = UI.Theme, UI.Fonts
-
 local INSET = 1
 local MARKER_WIDTH = 2
 local SEGMENT_ALPHA = 0.55
@@ -14,10 +13,12 @@ local function layoutSegments(self)
   self.kitSegmentPool:ReleaseAll()
   if innerW <= 0 then return end
   local x = 0
+
   for _, segment in ipairs(props.segments) do
     local w = innerW * segment.value / max
     if x >= innerW then break end
     w = math.min(w, innerW - x)
+
     if w > 0 then
       local texture = self.kitSegmentPool:Acquire()
       texture:ClearAllPoints()
@@ -29,6 +30,7 @@ local function layoutSegments(self)
       x = x + w
     end
   end
+
   if props.marker and props.marker <= max then
     self.kitMarker:ClearAllPoints()
     self.kitMarker:SetPoint("TOPLEFT", self, "TOPLEFT", INSET + innerW * props.marker / max - MARKER_WIDTH / 2, 0)
@@ -45,9 +47,11 @@ local function repaintText(self)
   local total = 0
   for _, segment in ipairs(props.segments) do total = total + segment.value end
   local color = "text.normal"
+
   if props.overflow then
     if total > props.max then color = "warn" elseif total >= props.max and props.max > 0 then color = "ok" end
   end
+
   Theme.Bind(self.kitText, color)
 end
 
@@ -92,5 +96,6 @@ UI.Define({
     self.kitText:SetJustifyH("CENTER")
     UI.Script(self, "OnSizeChanged", function() layoutSegments(self) end)
   end,
+
   Measure = function(self, availW) return self.kitProps.width or availW, Theme.Size("sm") end,
 })

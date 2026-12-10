@@ -1,40 +1,33 @@
 ﻿local L = _G.LNuiL or function(key) return key end
-
 local addonName = ...
-
 local CL_Config = {
     OlderEntryCount     = 300,
     RecentEntryCount    = 100,
     MaxTotalEntries     = 400,
-
     LogKeepDays         = 30,
     OtherCharTabEntries = 200,
-
     EditBoxMinHeight    = 100,
-
     LineSpacing         = 0,
     ScrollLines         = 10,
-
     IgnoredTabs = {
         ["战斗记录"] = true, ["战记"] = true, ["战斗"] = true, ["战"] = true,
     },
-
     CharOrder = {
     },
 }
 _G.LNuiChat_CL_Config = CL_Config
-
 local frame = _G.LNuiChat_BDCLFrame
+
 if not frame then
     frame = CreateFrame("Frame")
     _G.LNuiChat_BDCLFrame = frame
 end
+
 local preLoginMessages = {}
 local CL_MaintainLogs
 
 local function CL_AddSessionSeparator()
     if not frame.ownCharDB then return end
-
     local timestamp = date("%Y-%m-%d %H:%M:%S")
     local sepText   = "|cffA0A0A0------------------------ [ 登录会话: " .. timestamp .. " ] ------------------------|r"
 
@@ -48,8 +41,8 @@ local function CL_AddSessionSeparator()
         if isVisibleTab and not (tabDisplayName and CL_Config.IgnoredTabs[tabDisplayName]) then
             frame.ownCharDB[tabName] = frame.ownCharDB[tabName] or {}
             local logData = frame.ownCharDB[tabName]
-
             local lastMsg = logData[#logData]
+
             if lastMsg and lastMsg.isSeparator then
                 lastMsg.t = sepText
             else
@@ -64,35 +57,38 @@ local function CL_AddSessionSeparator()
             end
         else
             local logData = frame.ownCharDB[tabName]
+
             if type(logData) == "table" and next(logData) == nil then
                 frame.ownCharDB[tabName] = nil
             end
         end
+
         preLoginMessages[tabName] = nil
     end
+
     preLoginMessages = {}
 end
 
 local CL_SaveDeferredQueue
 local CL_RestoreDeferredQueue
+
 if not frame.lnuiRegistered then
     frame.lnuiRegistered = true
 frame:RegisterEvent("PLAYER_LOGIN")
 frame:RegisterEvent("PLAYER_LOGOUT")
-
 frame:SetScript("OnEvent", function(self, event, ...)
-    if event == "PLAYER_LOGIN" then
 
+    if event == "PLAYER_LOGIN" then
         LNuiChatDB = LNuiChatDB or {}
         local charKey = UnitName("player") .. "-" .. GetRealmName()
         LNuiChatDB[charKey] = LNuiChatDB[charKey] or {}
-
         self.ownCharDB    = LNuiChatDB[charKey]
         self.viewedCharDB = self.ownCharDB
-
         self.ownCharDB["_tabs"] = {}
+
         for i = 1, NUM_CHAT_WINDOWS do
             local tabLabel = _G["ChatFrame" .. i .. "Tab"]
+
             if tabLabel and tabLabel:IsShown() then
                 self.ownCharDB["_tabs"][i] = _G["ChatFrame" .. i].name or ("频道" .. i)
             end
@@ -100,20 +96,15 @@ frame:SetScript("OnEvent", function(self, event, ...)
 
         local _, classTag = UnitClass("player")
         self.ownCharDB["_class"] = classTag
-
         if CL_MaintainLogs then CL_MaintainLogs(charKey) end
-
         CL_AddSessionSeparator()
-
         frame.sessionStarted = true
         self:UnregisterEvent("PLAYER_LOGIN")
-
         CL_RestoreDeferredQueue()
 
         if _G.LNuiChat_CL_CompactAllLogs then
             C_Timer.After(0.5, _G.LNuiChat_CL_CompactAllLogs)
         end
-
     elseif event == "PLAYER_LOGOUT" then
         CL_SaveDeferredQueue()
 
@@ -135,20 +126,25 @@ end
 local function CL_ResolveBNDisplayName(bnID)
     if not bnID then return nil end
     local ok1, bninfo = pcall(C_BattleNet.GetAccountInfoByID, bnID)
+
     if ok1 and bninfo and bninfo.battleTag then
         return bninfo.battleTag:match("^(.-)#") or bninfo.battleTag
     end
+
     return nil
 end
 
 local BNNameCache = setmetatable({}, { __mode = "v" })
+
 local function CL_SetBNNameCache(bnID, name)
     local count = 0
     local oldestKey, oldestTime = nil, math.huge
+
     for k, v in pairs(BNNameCache) do
         count = count + 1
         if (v.time or 0) < oldestTime then oldestKey, oldestTime = k, v.time end
     end
+
     if count >= 102 and oldestKey then BNNameCache[oldestKey] = nil end
     BNNameCache[bnID] = { name = name, time = GetTime() }
 end
@@ -156,6 +152,7 @@ end
 local function CL_GetHLinkType(link)
     if type(link) ~= "string" then return nil end
     local linkType = link:match("^([^:]+):")
+
     return linkType and linkType:lower() or nil
 end
 
@@ -190,18 +187,24 @@ local CL_TextHintHLinks = {
     housingdecor = "点击查看住宅装饰",
     warbandscene = "点击查看战团场景",
 }
+
 local function CL_IsAllowedLogHLinkType(link)
     if type(link) ~= "string" or link:find("|K", 1, true) then return false end
     local linkType = CL_GetHLinkType(link)
+
     return linkType and CL_AllowedLogHLinks[linkType] or false
 end
+
 local function CL_StripUnsafeHLinks(text)
     text = text:gsub("(|H([^|]-)|h(.-)|h)", function(full, link, label)
+
         if CL_IsAllowedLogHLinkType(link) and not tostring(full):find("|K", 1, true) then
             return full
         end
+
         return label
     end)
+
     return text:gsub("|H[^|]*$", "")
 end
 
@@ -210,6 +213,7 @@ local function CL_InlineIconToText(tag)
     if key:find("ui%-goldicon") or key:find("gold") then return "|cffffd700金|r" end
     if key:find("ui%-silvericon") or key:find("silver") then return "|cffcccccc银|r" end
     if key:find("ui%-coppericon") or key:find("copper") then return "|cffd98a50铜|r" end
+
     return ""
 end
 
@@ -220,16 +224,18 @@ local function CL_IsSecretValue(v)
     if v == nil then return false end
     local compat = _G.LNuiChatCompat
     if compat then return compat:IsOpaqueValue(v) end
+
     if type(v) == "string" then
         return not (pcall(string.sub, v, 1, 1))
     end
+
     local ok = pcall(function() return tostring(v) end)
+
     return not ok
 end
 
 local function CL_SanitizeMessage(text)
     if not text then return nil end
-
     if CL_IsSecretValue(text) then return CL_SECRET_PLACEHOLDER end
     if type(text) ~= "string" then return nil end
 
@@ -240,23 +246,29 @@ local function CL_SanitizeMessage(text)
             local resolvedName = nil
             local realBnIDStr = text:match("|HBNplayer:[^:]+:(%d+)")
             local realBnID = tonumber(realBnIDStr)
+
             if realBnID and BNNameCache[realBnID] then
                 resolvedName = BNNameCache[realBnID].name
             elseif realBnID then
                 resolvedName = CL_ResolveBNDisplayName(realBnID)
+
                 if resolvedName then
                     CL_SetBNNameCache(realBnID, resolvedName)
                 end
             end
+
             text = text:gsub("|K.-|k", resolvedName or "战网好友")
             text = text:gsub("|HBNplayer.-|h(.-)|h", "%1")
         else
             text = text:gsub("|H([^|]-)|h(.-)|h", function(link, label)
+
                 if link:find("|K", 1, true) or label:find("|K", 1, true) then
                     return label
                 end
+
                 return "|H" .. link .. "|h" .. label .. "|h"
             end)
+
             text = text:gsub("|K.-|k", "[?]")
         end
     end
@@ -276,11 +288,14 @@ end
 
 local function CL_TrimLogData(logData)
     local maxEntries = CL_Config.MaxTotalEntries
+
     if #logData > maxEntries + 50 then
         local excess = #logData - maxEntries
+
         for i = 1, #logData - excess do
             logData[i] = logData[i + excess]
         end
+
         for i = #logData - excess + 1, #logData do
             logData[i] = nil
         end
@@ -295,42 +310,50 @@ local function CL_TrimToCount(logData, maxEntries)
     local total = #logData
     if total <= maxEntries then return false end
     local excess = total - maxEntries
+
     for i = 1, maxEntries do
         logData[i] = logData[i + excess]
     end
+
     for i = maxEntries + 1, total do
         logData[i] = nil
     end
+
     return true
 end
 
 local function CL_PruneLogTabByAge(logData, cutoff)
     local total = #logData
     if total <= 0 then return false end
-
     local firstKeep = 1
+
     for i = total, 1, -1 do
         local entry = logData[i]
         local ts = type(entry) == "table" and tonumber(entry.ts)
+
         if ts and ts > 0 and ts < cutoff then
             firstKeep = i + 1
             break
         end
     end
-    if firstKeep <= 1 then return false end
 
+    if firstKeep <= 1 then return false end
     local keepCount = total - firstKeep + 1
+
     for i = 1, keepCount do
         logData[i] = logData[firstKeep + i - 1]
     end
+
     for i = keepCount + 1, total do
         logData[i] = nil
     end
+
     return true
 end
 
 local function CL_PruneCharDB(charDB, cutoff, maxPerTab)
     if type(charDB) ~= "table" then return end
+
     for key, logData in pairs(charDB) do
         if CL_IsLogTabKey(key) and type(logData) == "table" then
             if cutoff then CL_PruneLogTabByAge(logData, cutoff) end
@@ -343,14 +366,15 @@ end
 local function CL_GetLogCutoff()
     local keepDays = tonumber(CL_Config.LogKeepDays)
     if not keepDays or keepDays <= 0 then return nil end
+
     return time() - keepDays * 86400
 end
 
 CL_MaintainLogs = function(currentCharKey)
     local db = _G.LNuiChatDB
     if type(db) ~= "table" then return end
-
     local globalDB = type(db.global) == "table" and db.global or nil
+
     if globalDB then
         local keepDays = tonumber(globalDB.logKeepDays)
         if keepDays then CL_Config.LogKeepDays = keepDays end
@@ -359,6 +383,7 @@ CL_MaintainLogs = function(currentCharKey)
     end
 
     local cutoff = CL_GetLogCutoff()
+
     for charKey, charDB in pairs(db) do
         if charKey ~= "global" and type(charKey) == "string" and type(charDB) == "table" then
             if charKey == currentCharKey then
@@ -369,8 +394,8 @@ CL_MaintainLogs = function(currentCharKey)
         end
     end
 end
-_G.LNuiChat_CL_MaintainLogs = CL_MaintainLogs
 
+_G.LNuiChat_CL_MaintainLogs = CL_MaintainLogs
 _G.LNuiChat_CL_CompactAllLogs = function()
     if not frame.ownCharDB then return end
     CL_PruneCharDB(frame.ownCharDB, CL_GetLogCutoff(), CL_Config.MaxTotalEntries)
@@ -378,17 +403,18 @@ end
 
 local function CL_GetLogViewRange(totalEntries, view)    totalEntries = tonumber(totalEntries) or 0
     if totalEntries <= 0 then return 1, 0 end
-
     local maxEntries = CL_Config.OlderEntryCount + CL_Config.RecentEntryCount
     local recentCount = totalEntries > maxEntries and (totalEntries - CL_Config.OlderEntryCount) or CL_Config.RecentEntryCount
 
     if view == "older" then
         local endIdx = totalEntries - recentCount
         if endIdx <= 0 then return 1, 0 end
+
         return 1, endIdx
     end
 
     local startIdx = math.max(1, totalEntries - recentCount + 1)
+
     return startIdx, totalEntries
 end
 
@@ -398,21 +424,24 @@ local function CL_RefreshOpenLogViewAfterAppend(tabName)
     if frame.viewedCharDB ~= frame.ownCharDB then return end
     local logData = frame.ownCharDB and frame.ownCharDB[tabName]
     if not logData then return end
-
     mainFrame.totalEntries = #logData
     mainFrame.currentView = mainFrame.currentView or "recent"
+
     if mainFrame.searchResults or mainFrame.currentView ~= "recent" then
         if mainFrame.UpdateViewLabel then mainFrame.UpdateViewLabel() end
         if mainFrame.UpdateLogViewButtons then mainFrame.UpdateLogViewButtons() end
+
         return
     end
 
     local sf = mainFrame.ScrollFrame
     local eb = mainFrame.EditBox
     local sb = mainFrame.ScrollBar
+
     if not (sf and eb and sb) then
         if mainFrame.UpdateViewLabel then mainFrame.UpdateViewLabel() end
         if mainFrame.UpdateLogViewButtons then mainFrame.UpdateLogViewButtons() end
+
         return
     end
 
@@ -423,6 +452,7 @@ end
 
 local logRefreshTimer = nil
 local logRefreshTab = nil
+
 local function CL_ScheduleLogRefresh(tabName)
     if logRefreshTimer then return end
     logRefreshTab = tabName
@@ -439,6 +469,7 @@ local function CL_StripTimestamp(text)
     if CL_IsSecretValue(text) then return "" end
     text = text:gsub("^|c%x%x%x%x%x%x%x%x%[?%d+:%d+[:%d]*%]?|r%s*", "")
     text = text:gsub("^%[?%d+:%d+[:%d]*%s*[AP]?M?%]?%s*", "")
+
     return text:gsub("^%s+", "")
 end
 
@@ -449,10 +480,10 @@ local function CL_ColorlessText(text)
     text = text:gsub("|H.-|h(.-)|h", "%1")
     text = text:gsub("|H[^|]+", "")
     text = text:gsub("|K.-|k", "")
-
     text = text:gsub("|c%x%x%x%x%x%x%x%x", "")
     text = text:gsub("|cn[%w_]+:", "")
     text = text:gsub("|r", "")
+
     return text
 end
 
@@ -463,8 +494,10 @@ local function CL_CollectFilterKeywords(raw)
 
     for word in raw:gmatch("[^;]+") do
         word = word:gsub("^%s+", ""):gsub("%s+$", "")
+
         if word ~= "" then
             local key = word:lower()
+
             if not seen[key] then
                 seen[key] = true
                 table.insert(list, word)
@@ -478,6 +511,7 @@ end
 local function CL_NormalizeKeywordFilterText(raw)
     local list = CL_CollectFilterKeywords(raw)
     if #list == 0 then return "" end
+
     return table.concat(list, ";") .. ";"
 end
 
@@ -486,19 +520,24 @@ local function CL_GetKeywordFilterSaveText()
 end
 
 local CL_filterCache = { save = { raw = nil, list = {}, lower = {} } }
+
 local function CL_GetFilterListsCached(slot, rawText)
     local c = CL_filterCache[slot]
+
     if c.raw ~= rawText then
         c.raw  = rawText
         c.list = CL_CollectFilterKeywords(rawText)
         local lower = c.lower
+
         for i = 1, #c.list do
             lower[i] = c.list[i]:lower()
         end
+
         for i = #c.list + 1, #lower do
             lower[i] = nil
         end
     end
+
     return c.list, c.lower
 end
 
@@ -506,6 +545,7 @@ local function CL_SaveKeywordFilterText(key, raw)
     LNuiChatDB = LNuiChatDB or {}
     local normalized = CL_NormalizeKeywordFilterText(raw)
     LNuiChatDB[key] = normalized
+
     return normalized
 end
 
@@ -527,11 +567,13 @@ end
 
 local function CL_IsHLinkClickRestricted()
     if CL_IsChatMessagingLocked() then return true end
+
     return IsEncounterInProgress and IsEncounterInProgress() or false
 end
 
 for i = 1, NUM_CHAT_WINDOWS do
     local chatFrame = _G["ChatFrame" .. i]
+
     if chatFrame and not chatFrame.lnuiBDCLHooked then
         chatFrame.lnuiBDCLHooked = true
         hooksecurefunc(chatFrame, "AddMessage", function(self, text, r, g, b)
@@ -558,18 +600,21 @@ for i = 1, NUM_CHAT_WINDOWS do
             local suppressWindow = 10
             suppressMsgState[tabName] = suppressMsgState[tabName] or {}
             local tabState = suppressMsgState[tabName]
-
             local lastSweep = suppressSweepAt[tabName]
+
             if not lastSweep or now - lastSweep >= 1 then
                 suppressSweepAt[tabName] = now
                 local stateCount = 0
                 local oldestMsg, oldestTime = nil, math.huge
+
                 for msg, st in pairs(tabState) do
                     stateCount = stateCount + 1
+
                     if now - (st.lastTime or 0) > suppressWindow then
                         tabState[msg] = nil
                         st.count = nil
                         st.lastTime = nil
+
                         if #suppressStatePool < 100 then
                             suppressStatePool[#suppressStatePool + 1] = st
                         end
@@ -577,6 +622,7 @@ for i = 1, NUM_CHAT_WINDOWS do
                         oldestMsg, oldestTime = msg, st.lastTime
                     end
                 end
+
                 if stateCount > 30 and oldestMsg then
                     tabState[oldestMsg] = nil
                 end
@@ -584,6 +630,7 @@ for i = 1, NUM_CHAT_WINDOWS do
 
             local stripped = CL_StripTimestamp(text)
             local suppressKey, plainText
+
             if stripped:find("|", 1, true) then
                 plainText = CL_ColorlessText(stripped)
                 suppressKey = plainText:gsub("%s+", " ")
@@ -591,15 +638,17 @@ for i = 1, NUM_CHAT_WINDOWS do
                 plainText = stripped
                 suppressKey = stripped:gsub("%s+", " ")
             end
+
             suppressKey = suppressKey:gsub("^%s+", ""):gsub("%s+$", "")
             if suppressKey == "" then suppressKey = tostring(stripped or "") end
-
             local state = tabState[suppressKey]
+
             if state and now - (state.lastTime or 0) <= suppressWindow then
                 state.count = state.count + 1
                 state.lastTime = now
             else
                 state = suppressStatePool[#suppressStatePool]
+
                 if state then
                     suppressStatePool[#suppressStatePool] = nil
                 else
@@ -619,23 +668,28 @@ for i = 1, NUM_CHAT_WINDOWS do
             if not text or text == "" then return end
             text = CL_StripTimestamp(text)
             local isProtectedPlaceholder = (text == CL_SECRET_PLACEHOLDER)
+
             if state.count == 4 then
                 text = "|cff19CCF9[老农聊天条]|r：|cffffff00检测到短时间内多条相同信息，已自动抑制后续重复|r" .. text ..
                 "|cffffff00，防止存档刷屏。|r"
             end
 
             local filterList, filterLower = CL_GetFilterListsCached("save", CL_GetKeywordFilterSaveText())
+
             if #filterList > 0 then
                 local plainLower = plainText:lower()
+
                 for idx = 1, #filterList do
                     if plainLower:find(filterLower[idx], 1, true) then return end
                 end
             end
 
             local msgColor = math.floor((r or 1)*255+0.5)*65536 + math.floor((g or 1)*255+0.5)*256 + math.floor((b or 1)*255+0.5)
+
             if isProtectedPlaceholder then
                 msgColor = CL_PLACEHOLDER_COLOR
             end
+
             local msgEntry = {
                 t  = text,
                 c  = msgColor,
@@ -651,7 +705,6 @@ for i = 1, NUM_CHAT_WINDOWS do
                 if not frame.ownCharDB then return end
                 frame.ownCharDB[tabName] = frame.ownCharDB[tabName] or {}
                 local logData = frame.ownCharDB[tabName]
-
                 table.insert(logData, msgEntry)
                 CL_TrimLogData(logData)
                 CL_ScheduleLogRefresh(tabName)
@@ -669,10 +722,12 @@ local function CL_DeferQueueIsEmpty()
 end
 
 local function CL_DeferQueuePush(item)
+
     while CL_deferTail - CL_deferHead >= CL_DEFER_MAX_QUEUE do
         CL_deferQueue[CL_deferHead] = nil
         CL_deferHead = CL_deferHead + 1
     end
+
     CL_deferTail = CL_deferTail + 1
     CL_deferQueue[CL_deferTail] = item
 end
@@ -682,20 +737,24 @@ local function CL_DeferQueuePop()
     local item = CL_deferQueue[CL_deferHead]
     CL_deferQueue[CL_deferHead] = nil
     CL_deferHead = CL_deferHead + 1
+
     if CL_DeferQueueIsEmpty() then
         CL_deferQueue, CL_deferHead, CL_deferTail = {}, 1, 0
     end
+
     return item
 end
 
 local function CL_SafeAmbiguate(name)
     if not Ambiguate then return name end
     local ok, result = pcall(Ambiguate, name, "none")
+
     return (ok and type(result) == "string" and result ~= "") and result or name
 end
 
 local function CL_CaptureLineID(...)
     local lineID = select(11, ...)
+
     if type(lineID) == "number" and lineID > 0 then
         return lineID
     end
@@ -703,8 +762,10 @@ end
 
 local function CL_TabNamesForEvent(event)
     local tabs = {}
+
     for i = 1, NUM_CHAT_WINDOWS do
         local chatFrame = _G["ChatFrame" .. i]
+
         if chatFrame and chatFrame:IsEventRegistered(event) then
             local tabName        = "ChatFrame" .. i
             local tabDisplayName = chatFrame.name or GetChatWindowInfo(chatFrame:GetID())
@@ -715,9 +776,11 @@ local function CL_TabNamesForEvent(event)
             end
         end
     end
+
     if #tabs == 0 then
         table.insert(tabs, "ChatFrame1")
     end
+
     return tabs
 end
 
@@ -725,10 +788,8 @@ CL_RecordLockdownNotice = function()
     if not frame.ownCharDB then return end
     local now = time()
     local tabName = "ChatFrame1"
-
     CL_lockdownLastSeenAt = now
     if CL_lockdownNoticeNeedsNormal then return end
-
     CL_lockdownNoticeNeedsNormal = true
     frame.ownCharDB[tabName] = frame.ownCharDB[tabName] or {}
     local logData = frame.ownCharDB[tabName]
@@ -738,7 +799,6 @@ CL_RecordLockdownNotice = function()
         preColored = true,
     })
     CL_TrimLogData(logData)
-
     CL_ScheduleLogRefresh(tabName)
 end
 
@@ -756,6 +816,7 @@ local function CL_GetChatLineText(lineID)
     local ok, text = pcall(C_ChatInfo.GetChatLineText, lineID)
     if not ok or type(text) ~= "string" or text == "" then return nil end
     if CL_IsSecretValue(text) then return nil end
+
     return text
 end
 
@@ -764,12 +825,14 @@ local function CL_GetChatLineSenderName(lineID)
     local ok, sender = pcall(C_ChatInfo.GetChatLineSenderName, lineID)
     if not ok or type(sender) ~= "string" or sender == "" then return nil end
     if CL_IsSecretValue(sender) then return nil end
+
     return CL_SafeAmbiguate(sender)
 end
 
 local function CL_GetChatLineSenderGUID(lineID)
     if not (C_ChatInfo and C_ChatInfo.GetChatLineSenderGUID) then return nil end
     local ok, guid = pcall(C_ChatInfo.GetChatLineSenderGUID, lineID)
+
     if ok and type(guid) == "string" and guid ~= "" then
         return guid
     end
@@ -778,16 +841,22 @@ end
 local function CL_GetClassFileByName(name)
     if not name or name == "" then return nil end
     local shortName = CL_SafeAmbiguate(name)
+
     if UnitName("player") == shortName then
         local _, classFile = UnitClass("player")
+
         return classFile
     end
+
     local count  = GetNumGroupMembers()
     local prefix = IsInRaid() and "raid" or "party"
+
     for i = 1, count do
         local unit = prefix .. i
+
         if UnitName(unit) == shortName then
             local _, classFile = UnitClass(unit)
+
             return classFile
         end
     end
@@ -797,15 +866,19 @@ local function CL_ClassColorNameByLineID(name, lineID)
     if type(name) ~= "string" or name == "" then return name end
     local classFile
     local guid = CL_GetChatLineSenderGUID(lineID)
+
     if guid then
         local dummy, cf = GetPlayerInfoByGUID(guid)
         classFile = cf
     end
+
     if not classFile then
         classFile = CL_GetClassFileByName(name)
     end
+
     local c = classFile and RAID_CLASS_COLORS and RAID_CLASS_COLORS[classFile]
     if not c then return name end
+
     return string.format("|cff%02x%02x%02x%s|r", c.r * 255, c.g * 255, c.b * 255, name)
 end
 
@@ -819,13 +892,16 @@ local function CL_ResolveBnetAccountIdFromSender(sender)
     if type(sender) ~= "string" or sender == "" then return nil end
     if not (C_BattleNet and C_BattleNet.GetFriendAccountInfo and BNGetNumFriends) then return nil end
     local target = CL_SafeAmbiguate(sender)
+
     for i = 1, BNGetNumFriends() do
         local ok, info = pcall(C_BattleNet.GetFriendAccountInfo, i)
+
         if ok and info and info.bnetAccountID then
             local id = info.bnetAccountID
             if info.accountName == target then return id end
             if info.battleTag   == target then return id end
             local charName = info.gameAccountInfo and info.gameAccountInfo.characterName
+
             if charName then
                 local resolvedChar = CL_SafeAmbiguate(charName)
                 if resolvedChar == target then return id end
@@ -837,19 +913,25 @@ end
 local function CL_ResolveDeferredBNName(lineID, text)
     local sender = CL_GetChatLineSenderName(lineID)
     local bnID = CL_ExtractBNIDFromText(text)
+
     if not bnID and sender then
         bnID = CL_ResolveBnetAccountIdFromSender(sender)
     end
+
     if bnID then
         if BNNameCache[bnID] and BNNameCache[bnID].name then
             return BNNameCache[bnID].name
         end
+
         local name = CL_ResolveBNDisplayName(bnID)
+
         if name then
             CL_SetBNNameCache(bnID, name)
+
             return name
         end
     end
+
     return (sender and sender ~= "") and sender or "战网好友"
 end
 
@@ -857,6 +939,7 @@ local function CL_RGBToHex(r, g, b)
     r = math.floor((tonumber(r) or 1) * 255 + 0.5)
     g = math.floor((tonumber(g) or 1) * 255 + 0.5)
     b = math.floor((tonumber(b) or 1) * 255 + 0.5)
+
     return string.format("|cff%02x%02x%02x", r, g, b)
 end
 
@@ -878,6 +961,7 @@ local function CL_GetColorForEvent(event)
     local key = CL_EventColorKey[event]
     local c   = key and ChatTypeInfo and ChatTypeInfo[key]
     if c then return c.r or 1, c.g or 1, c.b or 1 end
+
     return 1, 1, 1
 end
 
@@ -897,23 +981,23 @@ local CL_EventPrefixTemplate = {
 
 local function CL_GetPrefixForDeferredEvent(event, sender, prefixColor)
     local tpl = CL_EventPrefixTemplate[event]
+
     if tpl then
         return prefixColor .. string.format(tpl, sender .. prefixColor)
     end
+
     return prefixColor .. "[" .. sender .. prefixColor .. "]：|r"
 end
 
 local function CL_FlushDeferredItem(item)
     if not item then return end
-
     local event   = item.event
     local rawText = CL_GetChatLineText(item.lineID)
     if not rawText or rawText == "" then return end
-
     local text = CL_SanitizeMessage(rawText)
     if not text or text == "" then return end
-
     local sender
+
     if event == "CHAT_MSG_BN_WHISPER" or event == "CHAT_MSG_BN_WHISPER_INFORM" then
         sender = CL_ResolveDeferredBNName(item.lineID, rawText)
     else
@@ -925,10 +1009,9 @@ local function CL_FlushDeferredItem(item)
     local prefixColor = CL_RGBToHex(r, g, b)
     local prefix = CL_GetPrefixForDeferredEvent(event, sender, prefixColor)
     local msgTime = tonumber(item.time) or time()
-
     local finalText = prefix .. prefixColor .. text .. "|r"
-
     local tabNames = item.tabNames
+
     if type(tabNames) ~= "table" or #tabNames == 0 then
         tabNames = { item.tabName or "ChatFrame1" }
     end
@@ -938,26 +1021,25 @@ local function CL_FlushDeferredItem(item)
     for _, tabName in ipairs(tabNames) do
         frame.ownCharDB[tabName] = frame.ownCharDB[tabName] or {}
         local logData = frame.ownCharDB[tabName]
-
         local msgEntry = {
             t          = finalText,
             ts         = msgTime,
             preColored = true,
         }
-
         table.insert(logData, msgEntry)
         CL_TrimLogData(logData)
-
         CL_ScheduleLogRefresh(tabName)
-
     end
 end
 
 local function CL_DeferPump()
+
     if CL_DeferQueueIsEmpty() then
         CL_deferPollActive = false
+
         return
     end
+
     if CL_IsChatMessagingLocked() then
         if not CL_deferPollActive then
             CL_deferPollActive = true
@@ -966,8 +1048,10 @@ local function CL_DeferPump()
                 CL_DeferPump()
             end)
         end
+
         return
     end
+
     CL_deferPollActive = false
     local item = CL_DeferQueuePop()
     if item then CL_FlushDeferredItem(item) end
@@ -976,15 +1060,19 @@ end
 
 CL_SaveDeferredQueue = function()
     LNuiChatDB = LNuiChatDB or {}
+
     if CL_DeferQueueIsEmpty() then
         LNuiChatDB.pendingDeferred = nil
+
         return
     end
 
     local pending = {}
     local startIdx = math.max(CL_deferHead, CL_deferTail - 49)
+
     for i = startIdx, CL_deferTail do
         local item = CL_deferQueue[i]
+
         if item and type(item.lineID) == "number" and item.lineID > 0 then
             table.insert(pending, {
                 event    = item.event,
@@ -994,6 +1082,7 @@ CL_SaveDeferredQueue = function()
             })
         end
     end
+
     LNuiChatDB.pendingDeferred = #pending > 0 and pending or nil
 end
 
@@ -1001,6 +1090,7 @@ CL_RestoreDeferredQueue = function()
     if not LNuiChatDB or type(LNuiChatDB.pendingDeferred) ~= "table" then return end
     local pending = LNuiChatDB.pendingDeferred
     LNuiChatDB.pendingDeferred = nil
+
     for _, item in ipairs(pending) do
         if type(item.event) == "string"
             and type(item.lineID) == "number"
@@ -1014,6 +1104,7 @@ CL_RestoreDeferredQueue = function()
             })
         end
     end
+
     if not CL_DeferQueueIsEmpty() then
         CL_DeferPump()
     end
@@ -1032,6 +1123,7 @@ local CL_DeferredEvents = {
 
 if not CL_deferFrame.lnuiRegistered then
     CL_deferFrame.lnuiRegistered = true
+
 for _, event in ipairs(CL_DeferredEvents) do
     pcall(CL_deferFrame.RegisterEvent, CL_deferFrame, event)
 end
@@ -1041,7 +1133,6 @@ CL_deferFrame:SetScript("OnEvent", function(self, event, ...)
     if not CL_IsChatMessagingLocked() then return end
     local tabNames = CL_TabNamesForEvent(event)
     CL_RecordLockdownNotice()
-
     local lineID = CL_CaptureLineID(...)
     if not lineID then return end
     CL_DeferQueuePush({
@@ -1062,12 +1153,15 @@ end
 
 local function CL_CheckMoving()
     if IsPlayerMoving() then return true end
+
     if IsFlying() or IsSwimming() then
         local keys = { GetBindingKey("JUMP") }
+
         for _, k in ipairs(keys) do
             if k and IsKeyDown(k) then return true end
         end
     end
+
     return false
 end
 
@@ -1077,6 +1171,7 @@ local function CL_StartMoveTicker(owner, onChanged)
     onChanged(owner.CL_IsMoving)
     owner.CL_MoveTicker = C_Timer.NewTicker(0.1, function()
         local moving = CL_CheckMoving()
+
         if moving ~= owner.CL_IsMoving then
             owner.CL_IsMoving = moving
             onChanged(moving)
@@ -1085,6 +1180,7 @@ local function CL_StartMoveTicker(owner, onChanged)
 end
 
 local function CL_StopMoveTicker(owner)
+
     if owner.CL_MoveTicker then
         owner.CL_MoveTicker:Cancel()
         owner.CL_MoveTicker = nil
@@ -1093,6 +1189,7 @@ end
 
 local function CL_EnableEditBoxWheelScroll(scrollFrame, editBox)
     if not scrollFrame or not editBox then return end
+
     local function OnWheel(_, delta)
         local _, fontSize = editBox:GetFont()
         local lineHeight  = (tonumber(fontSize) or 16) + (tonumber(CL_Config.LineSpacing) or 0)
@@ -1100,11 +1197,13 @@ local function CL_EnableEditBoxWheelScroll(scrollFrame, editBox)
         local maxScroll   = math.max(0, editBox:GetHeight() - scrollFrame:GetHeight())
         local new         = math.max(0, math.min(maxScroll, scrollFrame:GetVerticalScroll() - delta * scrollLines * lineHeight))
         scrollFrame:SetVerticalScroll(new)
+
         if scrollFrame.scrollBar then
             scrollFrame.scrollBar:SetMinMaxValues(0, maxScroll)
             scrollFrame.scrollBar:SetValue(new)
         end
     end
+
     scrollFrame:EnableMouseWheel(true)
     scrollFrame:SetScript("OnMouseWheel", OnWheel)
     editBox:EnableMouseWheel(true)
@@ -1121,6 +1220,7 @@ local function CL_CreateResizeButton(parentFrame, size, xOfs, yOfs)
     resizeTex:SetAllPoints(resizeBtn)
     resizeBtn:SetHighlightTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Highlight")
     resizeBtn:SetPushedTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Down")
+
     return resizeBtn
 end
 
@@ -1147,9 +1247,11 @@ local function CL_AttachResizeBehavior(btn, targetFrame, minW, minH, callbacks)
                 math.max(minW, math.min(maxW, startW + dx)),
                 math.max(minH, math.min(maxH, startH + dy))
             )
+
             if callbacks.onResize then callbacks.onResize(targetFrame, self) end
         end)
     end)
+
     btn:SetScript("OnMouseUp", function(self, button)
         if button ~= "LeftButton" then return end
         self:SetScript("OnUpdate", nil)
@@ -1160,18 +1262,22 @@ end
 local function CL_FormatLogLineForDisplay(msgData, overrideText, isSearch, timestampLink)
     if not msgData then return "" end
     local text = overrideText or msgData.t or ""
+
     if msgData.isSeparator then
         return text
     end
 
     local timePrefix = ""
+
     if msgData.ts then
         local timeStr
+
         if isSearch then
             timeStr = date("[%m-%d %H:%M:%S]", msgData.ts)
         else
             timeStr = date("[%H:%M:%S]", msgData.ts)
         end
+
         if timestampLink then
             timePrefix = "|cffA0A0A0|H" .. timestampLink .. "|h" .. timeStr .. "|h|r "
         else
@@ -1180,8 +1286,8 @@ local function CL_FormatLogLineForDisplay(msgData, overrideText, isSearch, times
     end
 
     if msgData.preColored then return timePrefix .. text .. "|r" end
-
     local rr, gg, bb
+
     if msgData.c then
         rr = math.floor(msgData.c / 65536) % 256
         gg = math.floor(msgData.c / 256)   % 256
@@ -1206,6 +1312,7 @@ local function CL_WasHLinkDragged(self)
     if self.CL_LinkMouseDownTime and GetTime() - self.CL_LinkMouseDownTime > 1 then return false end
     local x, y = GetCursorPosition()
     local dx, dy = x - sx, y - sy
+
     return (dx * dx + dy * dy) > 144
 end
 
@@ -1228,6 +1335,7 @@ local function CL_ShowHLinkHint(self, hintText)
     GameTooltip:Show()
     CL_PositionHLinkTooltip(self)
     self:SetScript("OnUpdate", CL_PositionHLinkTooltip)
+
     return true
 end
 
@@ -1235,8 +1343,10 @@ local function CL_ShowHLinkTooltip(self, link, text)
     local linkType = CL_GetHLinkType(link)
     if not CL_IsAllowedLogHLinkType(link) then return end
     local hintText = linkType and CL_TextHintHLinks[linkType]
+
     if hintText then
         CL_ShowHLinkHint(self, hintText)
+
         return
     end
 
@@ -1244,11 +1354,14 @@ local function CL_ShowHLinkTooltip(self, link, text)
     self.CL_HLinkTooltip = GameTooltip
     GameTooltip:SetOwner(self, "ANCHOR_NONE")
     local ok = pcall(GameTooltip.SetHyperlink, GameTooltip, link)
+
     if not ok then
         GameTooltip:Hide()
         self.CL_HLinkTooltip = nil
+
         return
     end
+
     CL_PositionHLinkTooltip(self)
     self:SetScript("OnUpdate", CL_PositionHLinkTooltip)
 end
@@ -1256,13 +1369,16 @@ end
 local function CL_HideHLinkTooltip(self)
     self:SetScript("OnUpdate", nil)
     self.CL_HLinkTooltip = nil
+
     if GameTooltip and GameTooltip:GetOwner() == self then
         GameTooltip:Hide()
     end
+
     if BattlePetTooltip then BattlePetTooltip:Hide() end
 end
 
 local function CL_OpenAllowedHLink(link, text, button)
+
     if CL_IsHLinkClickRestricted() then
         return
     end
@@ -1273,7 +1389,9 @@ local function CL_OpenAllowedHLink(link, text, button)
     else
         return
     end
+
     local chatFrame = SELECTED_CHAT_FRAME or DEFAULT_CHAT_FRAME or ChatFrame1
+
     if chatFrame then
         pcall(SetItemRef, link, text, button, nil)
     end
@@ -1294,6 +1412,7 @@ local function CL_EnsureMainFrame()
         C_Timer.After(0, function()
             BDCL_MainFrame.RenderLog(currentActiveTab, "bottom")
         end)
+
         return
     end
 
@@ -1305,10 +1424,12 @@ local function CL_EnsureMainFrame()
     MainFrame.CloseButton:SetScript("OnClick", function()
         MainFrame:Hide()
     end)
+
     MainFrame:HookScript("OnHide", function()
         if MainFrame.ClearSearchState then MainFrame.ClearSearchState() end
         if BDCL_UpdateOpenButtonStyle then BDCL_UpdateOpenButtonStyle() end
     end)
+
     MainFrame:SetMovable(true)
     MainFrame:EnableMouse(true)
     MainFrame:RegisterForDrag("LeftButton")
@@ -1316,6 +1437,7 @@ local function CL_EnsureMainFrame()
     if LNuiChatDB and LNuiChatDB.position then
         MainFrame:ClearAllPoints()
         local ok = pcall(MainFrame.SetPoint, MainFrame, unpack(LNuiChatDB.position))
+
         if not ok then
             MainFrame:SetPoint("CENTER", UIParent, "CENTER", 0, 100)
         end
@@ -1334,6 +1456,7 @@ local function CL_EnsureMainFrame()
     local _, classTag = UnitClass("player")
     local classIcon   = "Interface\\TargetingFrame\\UI-Classes-Circles"
     local classCoords = CLASS_ICON_TCOORDS[classTag]
+
     if classCoords then
         if MainFrame.PortraitContainer and MainFrame.PortraitContainer.portrait then
             MainFrame.PortraitContainer.portrait:SetTexture(classIcon)
@@ -1346,29 +1469,33 @@ local function CL_EnsureMainFrame()
     local alpha_Stand_BG  = 1.0
     local alpha_Move_Text = 0.8
     local alpha_Move_BG   = 0.3
-
     local isMoving   = false
     local isDragging = false
-
     local BackgroundTextures = { MainFrame.Bg, MainFrame.Inset.Bg }
+
     for _, tex in pairs(BackgroundTextures) do
         if tex then
             tex:SetTexture("Interface\\DialogFrame\\UI-DialogBox-Background")
         end
     end
+
     local function UpdateAlpha()
+
         if isDragging or isMoving then
             for _, tex in pairs(BackgroundTextures) do
                 if tex then tex:SetAlpha(alpha_Move_BG) end
             end
+
             MainFrame:SetAlpha(alpha_Move_Text)
         else
             for _, tex in pairs(BackgroundTextures) do
                 if tex then tex:SetAlpha(alpha_Stand_BG) end
             end
+
             MainFrame:SetAlpha(1.0)
         end
     end
+
     local function OnMoveChanged(moving)
         isMoving = moving
         UpdateAlpha()
@@ -1385,6 +1512,7 @@ local function CL_EnsureMainFrame()
             CL_RoundSavedValue(MainFrame:GetHeight()),
         }
     end
+
     MainFrame:HookScript("OnShow", function() CL_StartMoveTicker(MainFrame, OnMoveChanged) end)
     MainFrame:HookScript("OnHide", function() CL_StopMoveTicker(MainFrame) end)
     CL_StartMoveTicker(MainFrame, OnMoveChanged)
@@ -1393,6 +1521,7 @@ local function CL_EnsureMainFrame()
         isDragging = true
         UpdateAlpha()
     end)
+
     MainFrame:SetScript("OnDragStop", function(self)
         self:StopMovingOrSizing()
         isDragging = false
@@ -1406,12 +1535,16 @@ local function CL_EnsureMainFrame()
             isDragging = true
             UpdateAlpha()
         end,
+
         onResize = function()
+
             if MainFrame.EditBox and MainFrame.ScrollFrame then
                 MainFrame.EditBox:SetWidth(math.max(100, MainFrame.ScrollFrame:GetWidth() - 8))
             end
+
             if MainFrame.UpdateTabBtnLayout then MainFrame.UpdateTabBtnLayout() end
         end,
+
         onFinish = function()
             isDragging = false
             UpdateAlpha()
@@ -1419,17 +1552,17 @@ local function CL_EnsureMainFrame()
 
             if MainFrame.EditBox and MainFrame.ScrollFrame then
                 MainFrame.EditBox:SetWidth(math.max(100, MainFrame.ScrollFrame:GetWidth() - 8))
+
                 if MainFrame.currentTab then
                     MainFrame.RenderLog(MainFrame.currentTab, "preserve")
                 end
+
                 if MainFrame.UpdateTabBtnLayout then MainFrame.UpdateTabBtnLayout() end
             end
         end,
     })
-
     local titleText = MainFrame:CreateFontString(nil, "OVERLAY", "GameFontHighlightLarge")
     titleText:SetPoint("TOP", MainFrame, "TOP", 17, -33)
-
     local currentCharKey = UnitName("player") .. "-" .. GetRealmName()
     local btnSwitchChar = CreateFrame("Button", "BDCL_SwitchCharBtn", MainFrame, "BackdropTemplate")
     btnSwitchChar:SetSize(200, 25)
@@ -1445,14 +1578,15 @@ local function CL_EnsureMainFrame()
     })
     btnSwitchChar:SetBackdropColor(0, 0, 0, 0)
     btnSwitchChar:SetBackdropBorderColor(0.8, 0.65, 0.2, 1)
-
     local switchLabel = btnSwitchChar:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     switchLabel:SetPoint("CENTER", 0, 0)
 
     local function ApplyCharLabelColor(fontStr, isCurrentChar)
+
         if isCurrentChar then
             local _, classTag = UnitClass("player")
             local color = RAID_CLASS_COLORS and RAID_CLASS_COLORS[classTag]
+
             if color then
                 fontStr:SetTextColor(color.r, color.g, color.b)
             else
@@ -1469,7 +1603,6 @@ local function CL_EnsureMainFrame()
     end
 
     UpdateSwitchLabel(currentCharKey)
-
     local charMenu = CreateFrame("Frame", "BDCL_CharMenu", MainFrame, "BackdropTemplate")
     charMenu:SetFrameStrata("DIALOG")
     charMenu:SetBackdrop({
@@ -1484,28 +1617,32 @@ local function CL_EnsureMainFrame()
     charMenu:SetBackdropBorderColor(0.6, 0.6, 0.6, 1)
     charMenu:Hide()
     charMenu.rows = {}
-
     btnSwitchChar:SetScript("OnClick", function()
         if charMenu:IsShown() then charMenu:Hide() return end
-
         local chars = {}
+
         for k in pairs(LNuiChatDB) do
             if type(LNuiChatDB[k]) == "table" and k:find("-") then
                 table.insert(chars, k)
             end
         end
+
         table.sort(chars, function(a, b)
             local order = CL_Config.CharOrder or {}
             local ia, ib = 999, 999
+
             for i, v in ipairs(order) do
                 if v == a then ia = i end
                 if v == b then ib = i end
             end
+
             if ia ~= ib then return ia < ib end
+
             return a < b
         end)
 
         local rowH = 22
+
         for idx, charKey in ipairs(chars) do
             if not charMenu.rows[idx] then
                 local row = CreateFrame("Button", nil, charMenu, "BackdropTemplate")
@@ -1517,6 +1654,7 @@ local function CL_EnsureMainFrame()
                 row.lbl = lbl
                 charMenu.rows[idx] = row
             end
+
             local row = charMenu.rows[idx]
             row:SetPoint("TOPLEFT", charMenu, "TOPLEFT", 6, -(6 + (idx - 1) * rowH))
             row.lbl:SetText(charKey)
@@ -1527,10 +1665,12 @@ local function CL_EnsureMainFrame()
                 UpdateSwitchLabel(charKey)
                 charMenu:Hide()
                 local portrait = MainFrame.PortraitContainer and MainFrame.PortraitContainer.portrait
+
                 if portrait then
                     local isCurrentChar = (charKey == currentCharKey)
                     local targetClass = isCurrentChar and (select(2, UnitClass("player"))) or LNuiChatDB[charKey]["_class"]
                     local coords = targetClass and CLASS_ICON_TCOORDS[targetClass]
+
                     if coords then
                         portrait:SetTexture(classIcon)
                         portrait:SetTexCoord(unpack(coords))
@@ -1538,8 +1678,10 @@ local function CL_EnsureMainFrame()
                     end
                 end
             end)
+
             row:Show()
         end
+
         for idx = #chars + 1, #charMenu.rows do
             charMenu.rows[idx]:Hide()
         end
@@ -1554,10 +1696,12 @@ local function CL_EnsureMainFrame()
         local curNum  = tonumber(curTab:match("%d+")) or 1
         local nextNum = curNum
         local tabs    = frame.viewedCharDB and frame.viewedCharDB["_tabs"] or {}
+
         for _ = 1, NUM_CHAT_WINDOWS do
             nextNum = (nextNum - 1 + dir + NUM_CHAT_WINDOWS) % NUM_CHAT_WINDOWS + 1
             if tabs[nextNum] then break end
         end
+
         MainFrame.RenderLog("ChatFrame" .. nextNum)
     end
 
@@ -1569,6 +1713,7 @@ local function CL_EnsureMainFrame()
     btnTabPrev:SetScript("OnClick", function()
         SwitchTab(-1)
     end)
+
     local btnTabNext = CreateFrame("Button", nil, MainFrame, "UIPanelButtonTemplate")
     btnTabNext:SetFrameLevel(MainFrame:GetFrameLevel() + 10)
     btnTabNext:SetSize(40, 25)
@@ -1587,18 +1732,21 @@ local function CL_EnsureMainFrame()
     searchBox:SetFontObject(ChatFontNormal)
     searchBox:SetMaxLetters(100)
     searchBox.Instructions:SetText(L("搜索当前标签"))
-
     local searchDebounce = nil
+
     local function ClearSearchState()
         MainFrame.searchResults = nil
+
         if searchBox:GetText() ~= "" then
             searchBox:SetText("")
         end
+
         MainFrame.UpdateDeleteButtonText()
     end
-    MainFrame.ClearSearchState = ClearSearchState
 
+    MainFrame.ClearSearchState = ClearSearchState
     local MAX_SEARCH_RESULTS = 400
+
     local function RenderSearchResults()
         local sr = MainFrame.searchResults
         if not sr then return end
@@ -1610,11 +1758,15 @@ local function CL_EnsureMainFrame()
             "|cff00CCFF 共找到 |cffFF8C00%d|r|cff00CCFF 条结果 ──|r",
             keyword, #entries
         )
+
         table.insert(displayLines, resultHeader)
+
         for _, entry in ipairs(entries) do
             table.insert(displayLines, entry.line)
         end
+
         local eb = MainFrame.EditBox
+
         if eb then
             eb:SetText(table.concat(displayLines, "\n"))
             eb:SetHeight(1)
@@ -1624,61 +1776,74 @@ local function CL_EnsureMainFrame()
 
         local sf  = MainFrame.ScrollFrame
         local sb  = MainFrame.ScrollBar
+
         if sf and sb and eb then
             local maxOffset = math.max(0, eb:GetHeight() - sf:GetHeight())
             sb:SetMinMaxValues(0, maxOffset)
             sf:SetVerticalScroll(0)
             sb:SetValue(0)
         end
+
         if MainFrame.UpdateViewLabel then
             MainFrame.UpdateViewLabel()
         end
     end
 
     local searchParts = {}
+
     local function DoSearch(keyword)
+
         if not keyword or keyword == "" then
             ClearSearchState()
             MainFrame.RenderLog(MainFrame.currentTab or "ChatFrame1", "bottom")
+
             return
         end
+
         local tabName = MainFrame.currentTab or "ChatFrame1"
         local logs    = frame.viewedCharDB and frame.viewedCharDB[tabName] or {}
         local lowerKw = keyword:lower()
         local matched = {}
-
         local escapedKw = keyword:gsub("([%(%)%.%%%+%-%*%?%[%]%^%$])", "%%%1")
         local casePattern = escapedKw:gsub("([%a])", function(c)
             return "[" .. c:upper() .. c:lower() .. "]"
         end)
+
         local function protect(s)
             if #searchParts >= 255 then return s end
             local id = #searchParts + 1
             searchParts[id] = s
             local a = math.floor((id - 1) / 16)
             local b = (id - 1) % 16
+
             return "\1" .. string.char(3 + a) .. string.char(3 + b) .. "\2"
         end
 
         for logIndex, msgData in ipairs(logs) do
             local raw = msgData.t or ""
             local plain = CL_ColorlessText(raw)
+
             if plain:lower():find(lowerKw, 1, true) then
                 for k = #searchParts, 1, -1 do searchParts[k] = nil end
                 local safe = raw:gsub("(|H.-|h(.-)|h)", function(linkBlock, linkText)
+
                     if linkText:find(casePattern) then
                         linkBlock = "|cffFF6600>>|r" .. linkBlock .. "|cffFF6600<<|r"
                     end
+
                     return protect(linkBlock)
                 end)
+
                 safe = safe:gsub("|c%x%x%x%x%x%x%x%x", protect)
                            :gsub("|cn[%w_]+:", protect)
                            :gsub("|[rRhHkK]", protect)
                 local highlighted = safe:gsub("(" .. casePattern .. ")", "|cffFF6600>>|r%1|cffFF6600<<|r")
                 highlighted = highlighted:gsub("\1(.)(.)\2", function(a, b)
                     local id = (string.byte(a) - 3) * 16 + (string.byte(b) - 3) + 1
+
                     return searchParts[id]
                 end)
+
                 local resultIndex = #matched + 1
                 local line = CL_FormatLogLineForDisplay(msgData, highlighted, true, "bdclsearch:" .. resultIndex)
                 table.insert(matched, {
@@ -1686,11 +1851,13 @@ local function CL_EnsureMainFrame()
                     logIndex = logIndex,
                     ref      = msgData,
                 })
+
                 if #matched >= MAX_SEARCH_RESULTS then
                     break
                 end
             end
         end
+
         MainFrame.searchResults = {
             entries = matched,
             keyword = keyword,
@@ -1707,10 +1874,13 @@ local function CL_EnsureMainFrame()
         local logs = frame.viewedCharDB and frame.viewedCharDB[tabName]
         if not logs then return end
         local indexMap = {}
+
         for _, entry in ipairs(sr.entries) do
             local idx = entry.logIndex
+
             if not idx or logs[idx] ~= entry.ref then
                 idx = nil
+
                 for j = #logs, 1, -1 do
                     if logs[j] == entry.ref then
                         idx = j
@@ -1718,18 +1888,24 @@ local function CL_EnsureMainFrame()
                     end
                 end
             end
+
             if idx then
                 indexMap[idx] = true
             end
         end
+
         local toDelete = {}
+
         for idx in pairs(indexMap) do
             table.insert(toDelete, idx)
         end
+
         table.sort(toDelete, function(a, b) return a > b end)
+
         for _, idx in ipairs(toDelete) do
             table.remove(logs, idx)
         end
+
         local deleted = #toDelete
         local keyword = sr.keyword or ""
         print(string.format(
@@ -1742,10 +1918,12 @@ local function CL_EnsureMainFrame()
 
     searchBox:HookScript("OnTextChanged", function(self)
         local text = self:GetText()
+
         if searchDebounce then
             searchDebounce:Cancel()
             searchDebounce = nil
         end
+
         if text ~= "" then
             searchDebounce = C_Timer.NewTimer(0.1, function()
                 DoSearch(text)
@@ -1775,15 +1953,19 @@ local function CL_EnsureMainFrame()
     local function TruncateTabName(name, maxChars)
         name = name or ""
         local byteIdx, charCount = 1, 0
+
         while byteIdx <= #name do
             local b = name:byte(byteIdx)
             local step = (b >= 0xF0) and 4 or (b >= 0xE0) and 3 or (b >= 0xC0) and 2 or 1
             charCount = charCount + 1
+
             if charCount > maxChars then
                 return name:sub(1, byteIdx - 1) .. ".."
             end
+
             byteIdx = byteIdx + step
         end
+
         return name
     end
 
@@ -1799,11 +1981,9 @@ local function CL_EnsureMainFrame()
     end
 
     MainFrame.UpdateTabBtnLayout = UpdateTabBtnLayout
-
     local ScrollFrame = CreateFrame("ScrollFrame", "BDCL_ScrollFrame", MainFrame, "UIPanelScrollFrameTemplate")
     ScrollFrame:SetPoint("TOPLEFT",     MainFrame, "TOPLEFT",     15,  -70)
     ScrollFrame:SetPoint("BOTTOMRIGHT", MainFrame, "BOTTOMRIGHT", -35,  35)
-
     local EditBox = CreateFrame("EditBox", "BDCL_EditBox", ScrollFrame)
     EditBox:SetMultiLine(true)
     EditBox:SetMaxLetters(0)
@@ -1814,11 +1994,13 @@ local function CL_EnsureMainFrame()
     if EditBox.SetSpacing then
         EditBox:SetSpacing(tonumber(CL_Config.LineSpacing) or 0)
     end
+
     CL_EnableSafeHLinks(EditBox)
     EditBox:SetScript("OnHyperlinkClick", function(self, link, text, button)
         local linkText = type(link) == "string" and link or ""
         local searchIdx = tonumber(linkText:match("^bdclsearch:(%d+)$"))
         local logIdx = tonumber(linkText:match("^bdcl:(%d+)$"))
+
         if searchIdx or logIdx then
             if button ~= "RightButton" then return end
             local main = BDCL_MainFrame
@@ -1843,19 +2025,19 @@ local function CL_EnsureMainFrame()
                 ag:SetScript("OnFinished", function() fx:Hide() end)
                 ag:Play()
             end
+
             return
         end
+
         if CL_WasHLinkDragged(self) then return end
         CL_OpenAllowedHLink(link, text, button)
     end)
+
     EditBox:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
     ScrollFrame:SetScrollChild(EditBox)
-
     local scrollBar = _G["BDCL_ScrollFrameScrollBar"]
     ScrollFrame.scrollBar = scrollBar
-
     CL_EnableEditBoxWheelScroll(ScrollFrame, EditBox)
-
     ScrollFrame:SetScript("OnSizeChanged", function(_, width)
         EditBox:SetWidth(math.max(100, width - 8))
 
@@ -1874,14 +2056,12 @@ local function CL_EnsureMainFrame()
     btnOlder:SetFontString(btnOlder:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall"))
     btnOlder:GetFontString():SetPoint("CENTER", 0, 2)
     btnOlder:SetText(L("较早"))
-
     local btnRecent = CreateFrame("Button", nil, MainFrame)
     btnRecent:SetSize(80, 26)
     btnRecent:SetPoint("LEFT", btnOlder, "RIGHT", 6, 0)
     btnRecent:SetFontString(btnRecent:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall"))
     btnRecent:GetFontString():SetPoint("CENTER", 0, 2)
     btnRecent:SetText(L("最近"))
-
     MainFrame.OlderViewButton  = btnOlder
     MainFrame.RecentViewButton = btnRecent
 
@@ -1889,6 +2069,7 @@ local function CL_EnsureMainFrame()
         if not btn then return end
         btn:SetEnabled(not disabled)
         btn:SetAlpha(disabled and 0.35 or 1)
+
         if active then
             btn:SetNormalTexture("Interface\\PaperDollInfoFrame\\UI-Character-ActiveTab")
             btn:GetFontString():SetTextColor(1.00, 0.82, 0.20, 1)
@@ -1896,6 +2077,7 @@ local function CL_EnsureMainFrame()
             btn:SetNormalTexture("Interface\\PaperDollInfoFrame\\UI-Character-InActiveTab")
             btn:GetFontString():SetTextColor(0.82, 0.76, 0.64, 1)
         end
+
         local tex = btn:GetNormalTexture()
         if tex then tex:SetTexCoord(0, 1, 0, active and 0.63 or 1) end
     end
@@ -1919,10 +2101,11 @@ local function CL_EnsureMainFrame()
 
     local viewLabel = MainFrame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     viewLabel:SetPoint("BOTTOMRIGHT", MainFrame, "BOTTOMRIGHT", -30, 8)
-
     MainFrame.UpdateViewLabel = function()
+
         if MainFrame.searchResults then
             viewLabel:SetText("")
+
             return
         end
 
@@ -1933,23 +2116,23 @@ local function CL_EnsureMainFrame()
     local btnDeleteView = CreateFrame("Button", nil, MainFrame, "UIPanelButtonTemplate")
     btnDeleteView:SetSize(150, 22)
     btnDeleteView:SetPoint("BOTTOMRIGHT", MainFrame, "BOTTOMRIGHT", -150, 4)
-
     MainFrame.DeleteViewButton = btnDeleteView
-
     MainFrame.UpdateDeleteButtonText = function()
+
         if MainFrame.searchResults then
             MainFrame.DeleteViewButton:SetText(L("删除所有搜索结果"))
         else
             local visibleCount = MainFrame._visibleEntries and #MainFrame._visibleEntries or 0
             MainFrame.DeleteViewButton:SetText(string.format(L("删除视图内 %d 条"), visibleCount))
         end
+
         MainFrame.UpdateLogViewButtons()
     end
+
     MainFrame.UpdateDeleteButtonText()
 
     local function ConfirmDelete(text, func)
         if type(func) ~= "function" then return end
-
         StaticPopupDialogs["BDCL_DELETE_CONFIRM"] = {
             text         = text or "确定要删除吗？",
             button1      = "删除",
@@ -1957,28 +2140,29 @@ local function CL_EnsureMainFrame()
             OnAccept     = function()
                 func()
             end,
+
             timeout      = 0,
             whileDead    = true,
             hideOnEscape = true,
         }
-
         StaticPopup_Show("BDCL_DELETE_CONFIRM")
     end
 
     btnDeleteView:SetScript("OnClick", function()
+
         if MainFrame.searchResults then
             ConfirmDelete("确定要删除所有搜索结果吗？", DeleteSearchResults)
+
             return
         end
 
         if not MainFrame.currentTab or not frame.viewedCharDB then return end
         local logs = frame.viewedCharDB[MainFrame.currentTab]
         if not logs or #logs == 0 then return end
-
         local visibleEntries = MainFrame._visibleEntries
         if not visibleEntries or #visibleEntries == 0 then return end
-
         local refSet = {}
+
         for _, msgData in ipairs(visibleEntries) do
             if msgData then refSet[msgData] = true end
         end
@@ -1991,7 +2175,6 @@ local function CL_EnsureMainFrame()
 
         MainFrame._visibleEntries = {}
         MainFrame.totalEntries = #logs
-
         MainFrame.RenderLog(MainFrame.currentTab, MainFrame.currentView == "recent" and "bottom" or nil)
     end)
 
@@ -2009,8 +2192,8 @@ local function CL_EnsureMainFrame()
         GameTooltip:AddLine(L("可用如 [5. 大脚] 的方式过滤频道"), 0.55, 0.55, 0.55, true)
         GameTooltip:Show()
     end)
-    keywordHintIcon:SetScript("OnLeave", GameTooltip_Hide)
 
+    keywordHintIcon:SetScript("OnLeave", GameTooltip_Hide)
     local saveKeywordBox = CreateFrame("EditBox", "BDCL_KeywordFilterSaveBox", MainFrame, "InputBoxTemplate")
     saveKeywordBox:SetHeight(23)
     saveKeywordBox:SetPoint("TOPLEFT", MainFrame, "BOTTOMLEFT", 40, 0)
@@ -2024,16 +2207,17 @@ local function CL_EnsureMainFrame()
     local saveText = CL_GetKeywordFilterSaveText()
     saveKeywordBox:SetText(saveText)
     saveKeywordBox:SetCursorPosition(#saveText)
+
     local function ApplyKeywordFilters()
         local normalizedSave = CL_SaveKeywordFilterText("KeywordFilterSaveText", saveKeywordBox:GetText())
         saveKeywordBox:SetText(normalizedSave)
         saveKeywordBox:SetCursorPosition(#normalizedSave)
         saveKeywordBox:ClearFocus()
     end
+
     saveKeywordBox:SetScript("OnEnterPressed", ApplyKeywordFilters)
     saveKeywordBox:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
     MainFrame.KeywordFilterSaveBox = saveKeywordBox
-
     local MAX_RENDER_LINES = 600
     MainFrame.RenderLog = function(tabName, scrollMode)
         local oldTab = MainFrame.currentTab
@@ -2050,9 +2234,7 @@ local function CL_EnsureMainFrame()
             or tabName
         MainFrame._currentTabTitle = tabTitle
         UpdateTabBtnLayout()
-
         local logs = frame.viewedCharDB and frame.viewedCharDB[tabName] or {}
-
         local totalEntries = #logs
         MainFrame.totalEntries = totalEntries
 
@@ -2062,44 +2244,43 @@ local function CL_EnsureMainFrame()
         end
 
         local startIdx, endIdx = CL_GetLogViewRange(totalEntries, MainFrame.currentView)
-
         MainFrame._visibleEntries = {}
-
         local displayLines = {}
         local renderCount = 0
+
         for i = startIdx, endIdx do
             local msgData = logs[i]
+
             if msgData then
                 table.insert(displayLines, CL_FormatLogLineForDisplay(msgData, nil, nil, "bdcl:" .. i))
                 table.insert(MainFrame._visibleEntries, msgData)
                 renderCount = renderCount + 1
+
                 if renderCount >= MAX_RENDER_LINES then
                     table.insert(displayLines, "|cffA0A0A0... 日志过长，仅显示最近 " .. MAX_RENDER_LINES .. " 条，其余已存档 ...|r")
                     break
                 end
             end
         end
+
         local preserveScroll = ScrollFrame and ScrollFrame:GetVerticalScroll() or 0
         EditBox:SetText(table.concat(displayLines, "\n"))
         EditBox:SetHeight(1)
         local actualHeight = math.max(CL_Config.EditBoxMinHeight, EditBox:GetHeight() + 60)
         EditBox:SetHeight(actualHeight)
-
         MainFrame._renderToken = (MainFrame._renderToken or 0) + 1
         local renderToken = MainFrame._renderToken
         local renderTab   = tabName
         local renderView  = MainFrame.currentView
         local renderMode  = scrollMode
-
         C_Timer.After(0, function()
             if renderToken ~= MainFrame._renderToken then return end
             if MainFrame.currentTab ~= renderTab or MainFrame.currentView ~= renderView then return end
             if not (ScrollFrame and scrollBar and EditBox) then return end
-
             local maxOffset = math.max(0, EditBox:GetHeight() - ScrollFrame:GetHeight())
             scrollBar:SetMinMaxValues(0, maxOffset)
-
             local targetOffset
+
             if renderMode == "preserve" then
                 targetOffset = preserveScroll
             elseif renderView == "recent" then
@@ -2120,7 +2301,6 @@ local function CL_EnsureMainFrame()
     MainFrame.ScrollFrame = ScrollFrame
     MainFrame.EditBox     = EditBox
     MainFrame.ScrollBar   = scrollBar
-
     BDCL_MainFrame = MainFrame
     local currentActiveTab = SELECTED_CHAT_FRAME and SELECTED_CHAT_FRAME:GetName() or "ChatFrame1"
     C_Timer.After(0, function()
@@ -2141,11 +2321,12 @@ local CL_MemoTabs = {
     { key = "six",     label = "六" },
     { key = "seven",   label = "七" },
 }
-
 local CL_memoInsertLastKey, CL_memoInsertLastAt
+
 local function CL_GetMemoInsertDedupeKey(rawLink)
     if type(rawLink) ~= "string" then return nil end
     local spellID = rawLink:match("^spell:(%d+):0$")
+
     return spellID and ("spell:" .. spellID) or rawLink
 end
 
@@ -2153,17 +2334,16 @@ local function CL_InsertMemoFocusedLink(link)
     local editBox = BDCL_MemoPopup and BDCL_MemoPopup.EditBox
     if type(link) ~= "string" or not (editBox and editBox:HasFocus()) then return end
     if link:find("|K", 1, true) then return end
-
     local rawLink = link:match("|H([^|]-)|h") or link
     if not CL_IsAllowedLogHLinkType(rawLink) then return end
-
     local dedupeKey = CL_GetMemoInsertDedupeKey(rawLink)
     local now = GetTime and GetTime() or 0
+
     if dedupeKey and dedupeKey == CL_memoInsertLastKey and now - (CL_memoInsertLastAt or 0) <= 0.05 then
         return
     end
-    CL_memoInsertLastKey, CL_memoInsertLastAt = dedupeKey, now
 
+    CL_memoInsertLastKey, CL_memoInsertLastAt = dedupeKey, now
     editBox:Insert(link)
 end
 
@@ -2177,6 +2357,7 @@ local function CL_GetMemoDB()
     LNuiChatDB.Memo = LNuiChatDB.Memo or {}
     LNuiChatDB.Memo.tabTexts = LNuiChatDB.Memo.tabTexts or {}
     LNuiChatDB.Memo.activeTab = LNuiChatDB.Memo.activeTab or "logArch"
+
     return LNuiChatDB.Memo
 end
 
@@ -2201,10 +2382,10 @@ local function CL_UpdateMemoScroll()
     if not BDCL_MemoPopup then return end
     local popup = BDCL_MemoPopup
     if not popup.EditBox or not popup.ScrollFrame then return end
-
     local eb = popup.EditBox
     local sf = popup.ScrollFrame
     eb:SetWidth(math.max(100, sf:GetWidth() - 8))
+
     if sf.UpdateScrollChildRect then
         sf:UpdateScrollChildRect()
     end
@@ -2216,12 +2397,14 @@ local function CL_FixMemoColorCodes(text)
     text = text:gsub("||C", "|C")
     text = text:gsub("||r", "|r")
     text = text:gsub("||R", "|R")
+
     return text
 end
 
 local function CL_CountMemoOpenColors(text)
     if type(text) ~= "string" or not text:find("|[cC]") then return 0 end
     local openCount = 0
+
     for pos, code in text:gmatch("()|([cCrR])") do
         if code == "r" or code == "R" then
             if openCount > 0 then openCount = openCount - 1 end
@@ -2231,6 +2414,7 @@ local function CL_CountMemoOpenColors(text)
             openCount = openCount + 1
         end
     end
+
     return openCount
 end
 
@@ -2238,6 +2422,7 @@ local function CL_UpdateMemoColorWarning(popup, text)
     local warn = popup and popup.MemoColorWarnText
     if not warn then return end
     local count = CL_CountMemoOpenColors(text)
+
     if count > 0 then
         warn:SetText(string.format(L("颜色代码未闭合，缺少 %d 个 ||r"), count))
         warn:Show()
@@ -2248,8 +2433,10 @@ end
 
 local function CL_UpdateMemoTabButtons(popup)
     if not popup or not popup.TabButtons then return end
+
     for _, info in ipairs(CL_MemoTabs) do
         local btn = popup.TabButtons[info.key]
+
         if btn then
             if popup.currentMemoTab == info.key then
                 btn:SetBackdropColor(0.04, 0.13, 0.08, 0.80)
@@ -2267,9 +2454,11 @@ end
 local function CL_SetMemoTab(popup, tabKey)
     if not popup or not popup.EditBox then return end
     local memo = CL_GetMemoDB()
+
     if popup.currentMemoTab then
         memo.tabTexts[popup.currentMemoTab] = CL_FixMemoColorCodes(popup.EditBox:GetText())
     end
+
     popup.currentMemoTab = tabKey or "logArch"
     memo.activeTab = popup.currentMemoTab
     local text = memo.tabTexts[popup.currentMemoTab] or ""
@@ -2283,20 +2472,20 @@ end
 
 local function CL_EnsureMemoPopup()
     if BDCL_MemoPopup then return BDCL_MemoPopup end
-
     local popup = CreateFrame("Frame", "BDCL_MemoPopup", UIParent, "BackdropTemplate")
     BDCL_MemoPopup = popup
-
     local memo = CL_GetMemoDB()
     local savedW = memo.size and tonumber(memo.size[1])
     local savedH = memo.size and tonumber(memo.size[2])
     popup:SetSize(savedW or 740, savedH or 520)
+
     if memo.position then
         local pos = memo.position
         popup:SetPoint(pos[1] or "CENTER", _G[pos[2]] or UIParent, pos[3] or pos[1] or "CENTER", tonumber(pos[4]) or 0, tonumber(pos[5]) or 0)
     else
         popup:SetPoint("CENTER", UIParent, "CENTER", 150, 50)
     end
+
     popup:SetFrameStrata("DIALOG")
     popup:SetMovable(true)
     popup:EnableMouse(true)
@@ -2316,8 +2505,8 @@ local function CL_EnsureMemoPopup()
     titleText:SetPoint("TOP", popup, "TOP", 0, -15)
     titleText:SetText(L("备忘笔记"))
     titleText:SetTextColor(1, 1, 1)
-
     popup.TabButtons = {}
+
     for i, info in ipairs(CL_MemoTabs) do
         local tabKey = info.key
         local tabBtn = CreateFrame("Button", nil, popup, "BackdropTemplate")
@@ -2337,8 +2526,10 @@ local function CL_EnsureMemoPopup()
         tabBtn:SetScript("OnClick", function()
             CL_SetMemoTab(popup, tabKey)
         end)
+
         popup.TabButtons[tabKey] = tabBtn
     end
+
     popup.bg = popup:CreateTexture(nil, "BACKGROUND")
     popup.bg:SetPoint("TOPLEFT", popup, "TOPLEFT", 4, -4)
     popup.bg:SetPoint("BOTTOMRIGHT", popup, "BOTTOMRIGHT", -4, 4)
@@ -2373,7 +2564,6 @@ local function CL_EnsureMemoPopup()
     local editBox = CreateFrame("EditBox", "BDCL_MemoEditBox", scrollFrame)
     editBox:SetMultiLine(true)
     editBox:SetMaxLetters(CL_MEMO_MAX_LETTERS)
-
     editBox:EnableMouse(true)
     editBox:SetFontObject(ChatFontNormal)
     editBox:SetWidth(math.max(100, scrollFrame:GetWidth() - 8))
@@ -2389,22 +2579,25 @@ local function CL_EnsureMemoPopup()
     editBox:SetScript("OnEscapePressed", function(self)
         if self:HasFocus() then self:ClearFocus() end
     end)
+
     editBox:SetScript("OnTextChanged", function(self)
         local memo = CL_GetMemoDB()
         local text = self:GetText()
         memo.tabTexts[popup.currentMemoTab or memo.activeTab or "logArch"] = CL_FixMemoColorCodes(text)
+
         if popup.MemoLimitText then
             popup.MemoLimitText:SetShown(#text >= CL_MEMO_WARN_LETTERS)
         end
+
         CL_UpdateMemoColorWarning(popup, text)
         CL_UpdateMemoScroll()
     end)
+
     editBox:SetScript("OnEditFocusLost", function(self) self:HighlightText(0, 0) end)
     scrollFrame:SetScrollChild(editBox)
     popup.EditBox = editBox
     CL_EnableEditBoxWheelScroll(scrollFrame, editBox)
     CL_SetMemoTab(popup, memo.activeTab or "logArch")
-
     editorBg:SetScript("OnMouseDown", function() editBox:SetFocus() end)
     scrollFrame:SetScript("OnMouseDown", function() editBox:SetFocus() end)
     scrollFrame:SetScript("OnSizeChanged", CL_UpdateMemoScroll)
@@ -2412,10 +2605,12 @@ local function CL_EnsureMemoPopup()
     local function UpdateMemoAlpha(moving)
         local bgAlpha = (popup.isDragging or moving) and 0.3 or 1.0
         local textAlpha = (popup.isDragging or moving) and 0.7 or 1.0
+
         if popup.memoBgAlpha ~= bgAlpha then
             popup.memoBgAlpha = bgAlpha
             popup.bg:SetVertexColor(1, 1, 1, bgAlpha)
         end
+
         if popup.memoTextAlpha ~= textAlpha then
             popup.memoTextAlpha = textAlpha
             popup:SetAlpha(textAlpha)
@@ -2427,12 +2622,14 @@ local function CL_EnsureMemoPopup()
         self.isDragging = true
         UpdateMemoAlpha(self.CL_IsMoving)
     end)
+
     popup:SetScript("OnDragStop", function(self)
         self:StopMovingOrSizing()
         self.isDragging = false
         CL_SaveMemoLayout()
         UpdateMemoAlpha(self.CL_IsMoving)
     end)
+
     popup:HookScript("OnShow", function(self)
         CL_StartMoveTicker(self, UpdateMemoAlpha)
         if BDCL_UpdateOpenButtonStyle then BDCL_UpdateOpenButtonStyle() end
@@ -2442,30 +2639,32 @@ local function CL_EnsureMemoPopup()
         CL_StopMoveTicker(self)
         if BDCL_UpdateOpenButtonStyle then BDCL_UpdateOpenButtonStyle() end
     end)
-    UpdateMemoAlpha(CL_CheckMoving())
 
+    UpdateMemoAlpha(CL_CheckMoving())
     CL_AttachResizeBehavior(resizeBtn, popup, 490, 200, {
         onStart = function()
             popup.isDragging = true
         end,
+
         onResize = function()
             CL_UpdateMemoScroll()
         end,
+
         onFinish = function()
             popup.isDragging = false
             CL_SaveMemoLayout()
             CL_UpdateMemoScroll()
         end,
     })
-
     popup:Hide()
-
     C_Timer.After(0, CL_UpdateMemoScroll)
+
     return popup
 end
 
 local function CL_ToggleMemo()
     local popup = CL_EnsureMemoPopup()
+
     if popup:IsShown() then
         popup:Hide()
     else
@@ -2477,17 +2676,17 @@ end
 
 CL_InsertIntoMemo = function(line)
     if not line or line == "" then return end
-
     local popup = CL_EnsureMemoPopup()
     CL_SetMemoTab(popup, "logArch")
-
     local editBox = popup.EditBox
     local oldText = editBox:GetText() or ""
     local sep = (oldText ~= "" and oldText:sub(-1) ~= "\n") and "\n" or ""
     local newText = oldText .. sep .. line
+
     while #newText > CL_MEMO_MAX_LETTERS and newText:find("\n", 1, true) do
         newText = newText:gsub("^[^\n]*\n", "", 1)
     end
+
     if #newText > CL_MEMO_MAX_LETTERS then
         newText = newText:sub(-CL_MEMO_MAX_LETTERS)
     end
@@ -2503,13 +2702,12 @@ CL_InsertIntoMemo = function(line)
 end
 
 _G.LNuiChat_ToggleHistory = CL_EnsureMainFrame
-
 _G.ChatCopy = {
     CopyFromFrame = function()
+
         if _G.LNuiChat_ToggleHistory then
             _G.LNuiChat_ToggleHistory()
         end
     end
 }
-
 _G.LNuiChat_ToggleMemo = CL_ToggleMemo

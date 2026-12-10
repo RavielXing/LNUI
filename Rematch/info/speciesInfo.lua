@@ -3,31 +3,33 @@ local L = rematch.localization
 local C = rematch.constants
 local settings = rematch.settings
 rematch.speciesInfo = {}
-
 local speciesMovesets = rematch.odTable:Create(function(self)
+
     for speciesID in rematch.roster:AllSpecies() do
         self[speciesID] = rematch.petInfo:Fetch(speciesID).moveset
     end
 end,true)
-
 local sourceIDs = rematch.odTable:Create(function(self)
     rematch.roster:StartUpdatingRoster()
     rematch.roster:ExpandJournal()
+
     for sourceID=1,C_PetJournal.GetNumPetSources() do
         for i=1,C_PetJournal.GetNumPetSources() do
             C_PetJournal.SetPetSourceChecked(i,i==sourceID)
         end
+
         for i=1,C_PetJournal.GetNumPets() do
             local _,speciesID = C_PetJournal.GetPetInfoByIndex(i)
+
             if not self[speciesID] then
                 self[speciesID] = sourceID
             end
         end
     end
+
     rematch.roster:RestoreJournal()
     rematch.timer:Start(0,rematch.roster.FinishUpdatingRoster)
 end,true)
-
 local expansionRanges = {
     [0] = {39,128},
     [1] = {130,186},
@@ -41,7 +43,6 @@ local expansionRanges = {
     [9] = {3256,4421},
     [10] = {4422,9999},
 }
-
  local expansionOutliers = {
     [1563] = 0,
     [191] = 1,
@@ -76,9 +77,11 @@ local expansionRanges = {
 }
 
 local function getExpansionIndex(speciesID,index)
+
     if index>=0 and index<=#expansionRanges then
         local low = expansionRanges[index][1]
         local high = expansionRanges[index][2]
+
         if speciesID<low then
             return getExpansionIndex(speciesID,index-1)
         elseif speciesID>high then
@@ -87,12 +90,15 @@ local function getExpansionIndex(speciesID,index)
             return index
         end
     end
+
     return nil
 end
 
 local speciesCantBattle = rematch.odTable:Create(function(self)
+
     for speciesID in rematch.roster:AllSpecies() do
         local canBattle = select(8,C_PetJournal.GetPetInfoBySpeciesID(speciesID))
+
         if not canBattle then
             self[speciesID] = true
         end
@@ -101,25 +107,30 @@ end,true)
 
 function rematch.speciesInfo:GetMoveset(speciesID)
     speciesMovesets:Start()
+
     return speciesMovesets[speciesID]
 end
 
 function rematch.speciesInfo:GetAllMovesets()
     speciesMovesets:Start()
+
     return speciesMovesets
 end
 
 function rematch.speciesInfo:GetSourceID(speciesID)
     sourceIDs:Start()
+
     return sourceIDs[speciesID]
 end
 
 function rematch.speciesInfo:GetAllSourceID()
     sourceIDs:Start()
+
     return sourceIDs
 end
 
 function rematch.speciesInfo:GetExpansion(speciesID)
+
     if expansionOutliers[speciesID] then
         return expansionOutliers[speciesID]
     elseif type(speciesID)=="number" and speciesID>0 then
@@ -130,8 +141,10 @@ function rematch.speciesInfo:GetExpansion(speciesID)
 end
 
 function rematch.speciesInfo:CanBattle(speciesID)
+
     if speciesID then
         local cantBattle = speciesCantBattle[speciesID]
+
         return not cantBattle
     end
 end

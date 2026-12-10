@@ -27,14 +27,10 @@ local GetScreenHeight = GetScreenHeight;
 local CreateFrame = CreateFrame;
 local abs = abs;
 local GetMouseFoci = GetMouseFoci;
-
 local name, ns = ...;
-
 local BlizzMove = LibStub("AceAddon-3.0"):NewAddon(name, "AceConsole-3.0", "NumyAceEvent-3.0", "AceHook-3.0");
 if not BlizzMove then return; end
-
 local L = ns.L;
-
 BlizzMove.Versions = {
     Forever = 'Forever',
     Standard = 'Standard',
@@ -55,30 +51,17 @@ BlizzMove.Versions = {
     Fallback = 'Fallback',
 }
 if table.freeze then table.freeze(BlizzMove.Versions) end
-
 BlizzMove.Frames = {};
-
 BlizzMove.FrameData = {};
-
 BlizzMove.FrameRegistry = {};
-
 BlizzMove.MoveHandles = {};
-
 BlizzMove.CombatLockdownQueue = {};
-
 BlizzMove.CurrentMouseoverFrames = {};
-
 BlizzMove.SessionScales = {}
-
 BlizzMove.FakeUIParent = CreateFrame("Frame", "BlizzMove_FakeUIParent", nil, "SecureFrameTemplate");
 BlizzMove.FakeUIParent:SetAllPoints(UIParent);
-
 local MAX_SCALE = 2.5;
 local MIN_SCALE = 0.3;
-
-
-
-
 do
     function BlizzMove:DebugPrint(...)
         if self.DB and self.DB.DebugPrints then self:Print("Debug message:\n", ...); end
@@ -105,6 +88,7 @@ do
         for key, value in pairs(frameData) do
             if key == "SubFrames" then
                 if type(value) ~= "table" then validationError = true; end
+
                 for subFrameName, subFrameData in pairs(value) do
                     if not self:ValidateFrame(subFrameName, subFrameData, true) then validationError = true; context = "error in subFrame " .. subFrameName break; end
                 end
@@ -121,6 +105,7 @@ do
                 or key == "VersionRanges"
             then
                 if frameData.Versions then validationError = true; context = "not allowed together with Versions, remove " .. key; end
+
                 if (type(value) ~= "table") then
                     validationError = true;
                     context = "must be a table";
@@ -146,10 +131,10 @@ do
                 else
                     for version, range in pairs(value) do
                         if not self.Versions[version] then
-
                             validationError = true;
                             context = "version " .. version .. " is invalid, use one of BlizzMoveAPI.Versions (current version = " .. self.gameVersion .. ")";
                         end
+
                         if
                             (type(range) ~= "table" and range ~= true)
                             or (
@@ -214,12 +199,9 @@ do
 
     function BlizzMove:RegisterFrame(addOnName, frameName, frameData, skipConfigUpdate)
         if not addOnName then addOnName = self.name; end
-
         local copiedData = self:CopyTable(frameData);
-
         self.Frames[addOnName]            = self.Frames[addOnName] or {};
         self.Frames[addOnName][frameName] = copiedData;
-
         if
             not self:IsFrameDisabled(addOnName, frameName)
             and IsAddOnLoaded(addOnName)
@@ -231,14 +213,11 @@ do
         if self.initialized and not skipConfigUpdate then
             self.Config:RegisterOptions();
         end
-
     end
 
     function BlizzMove:UnregisterFrame(addOnName, frameName, permanent)
         if not addOnName then addOnName = self.name; end
-
         if self:IsFrameDisabled(addOnName, frameName) then return; end
-
         if not self.Frames[addOnName] or not self.Frames[addOnName][frameName] then return false; end
 
         if permanent then
@@ -268,9 +247,7 @@ do
 
     function BlizzMove:GetRegisteredFrames(addOnName)
         if not addOnName then addOnName = self.name; end
-
         local returnTable = {};
-
         if not self.Frames[addOnName] then return returnTable; end
 
         for frameName, frameData in pairs(self.Frames[addOnName]) do
@@ -284,15 +261,12 @@ do
 
     function BlizzMove:DisableFrame(addOnName, frameName)
         if not addOnName then addOnName = self.name; end
-
         if self:IsFrameDisabled(addOnName, frameName) then return; end
-
         BlizzMove:UnregisterFrame(addOnName, frameName, true);
     end
 
     function BlizzMove:EnableFrame(addOnName, frameName)
         if (not addOnName) then addOnName = self.name; end
-
         if (not self:IsFrameDisabled(addOnName, frameName)) then return; end
 
         if (self:IsFrameDefaultDisabled(addOnName, frameName)) then
@@ -346,9 +320,9 @@ do
         return false;
     end
 end
-
 do
     function BlizzMove:GetFrameFromName(addOnName, frameName)
+
         if self.FrameRegistry[addOnName] and self.FrameRegistry[addOnName][frameName] then
             return self.FrameRegistry[addOnName][frameName];
         end
@@ -357,7 +331,6 @@ do
 
         for keyName in string__gmatch(frameName, "([^.]+)") do
             if not frameTable[keyName] then return nil; end
-
             frameTable = frameTable[keyName];
         end
 
@@ -389,17 +362,21 @@ do
             if not self.FrameData[frame].storage.points then
                 self.FrameData[frame].storage.points = {};
             end
+
             return true;
         end
 
         if self.FrameData[frame].storage.points and self.FrameData[frame].storage.points == self.DB.points[frameName] then return true; end
+
         if self.DB.points[frameName] == nil then
             self.DB.points[frameName] = {};
         end
+
         self.FrameData[frame].storage.points = self.DB.points[frameName];
 
         if (self.FrameData[frame].storage.points.detachPoints) then
             local relativeFrameName = self.FrameData[frame].storage.points.detachPoints[1].relativeFrameName;
+
             if (relativeFrameName and self:GetFrameFromName(nil, relativeFrameName)) then
                 self.FrameData[frame].storage.detached = true;
                 self.FrameData[frame].storage.points.detachPoints[1].relativeFrame = self:GetFrameFromName(nil, relativeFrameName);
@@ -433,42 +410,53 @@ do
         [BlizzMove.Versions.Midnight] = true,
     }
     BlizzMove.gameFamily = BlizzMove.Versions.Classic
+
     for _, info in ipairs(versionsMap) do
         if interfaceVersion < info.maxToc then
             BlizzMove.gameVersion = info.version
+
             if info.version == BlizzMove.Versions.Forever then
                 BlizzMove.gameFamily = BlizzMove.Versions.Mainline
             end
+
             if standardVersions[info.version] then
                 BlizzMove.gameType = BlizzMove.Versions.Standard
                 BlizzMove.gameFamily = BlizzMove.Versions.Mainline
             else
                 BlizzMove.gameType = info.version
             end
+
             break;
         end
     end
+
     if not BlizzMove.gameVersion then error('No game version detected') end
 
     local function checkRanges(ranges, needle)
+
         for _, range in ipairs(ranges) do
             if not range.Min and not range.Max then
                 return false;
             end
+
             if range.Min and not range.Max and range.Min <= needle then
                 return true;
             end
+
             if not range.Min and range.Max and range.Max > needle then
                 return true;
             end
+
             if range.Min and range.Max and range.Min <= needle and range.Max > needle then
                 return true;
             end
         end
+
         return false;
     end
 
     function BlizzMove:MatchesCurrentBuild(frameData, frameName)
+
         if frameData.Versions then
             local matching = frameData.Versions[self.gameVersion]
                 or frameData.Versions[self.gameType]
@@ -488,7 +476,6 @@ do
 
         if frameData.MinBuild and frameData.MinBuild > self.gameBuild then return false; end
         if frameData.MaxBuild and frameData.MaxBuild <= self.gameBuild then return false; end
-
         if frameData.MinVersion and frameData.MinVersion > self.interfaceVersion then return false; end
         if frameData.MaxVersion and frameData.MaxVersion <= self.interfaceVersion then return false; end
 
@@ -505,6 +492,7 @@ do
 
     function BlizzMove:CopyTable(table)
         local copy = {};
+
         for k, v in pairs(table) do
             if type(v) == "table" then
                 if IsFrame(v) then
@@ -516,6 +504,7 @@ do
                 copy[k] = v;
             end
         end
+
         return copy;
     end
 end
@@ -525,7 +514,6 @@ local GetFramePoints;
 local SetFramePoints;
 local ignoreSetPointHook = false;
 do
-
     function GetFramePoints(frame)
         local numPoints = frame:GetNumPoints();
 
@@ -539,8 +527,8 @@ do
                 framePoints[curPoint].relativePoint,
                 framePoints[curPoint].offX,
                 framePoints[curPoint].offY = frame:GetPoint(curPoint);
-
                 local relativeFrame = framePoints[curPoint].relativeFrame;
+
                 if (BlizzMove:GetFrameName(relativeFrame)) then
                     framePoints[curPoint].relativeFrameName = BlizzMove:GetFrameName(relativeFrame);
                 elseif (relativeFrame and relativeFrame.GetName and relativeFrame:GetName()) then
@@ -555,42 +543,45 @@ do
     end
 
     function GetAbsoluteFramePosition(frame)
-
         local scale = frame:GetScale();
         if not scale then return end
+
         if not frame:GetLeft() then
             local frameData = BlizzMove.FrameData[frame];
             local frameName = frameData and frameData.storage and frameData.storage.frameName or 'unknown';
             local sharedText = L['BlizzMove: The frame you just moved (%s) is probably in a broken state, possibly because of other addons.']:format(frameName);
-
             EnableAddOn('BlizzMove_Debug', UnitName('player'));
             local loaded = LoadAddOn('BlizzMove_Debug');
-
             local DebugModule = loaded and BlizzMove:GetModule('Debug'); 
+
             if (not DebugModule) then
                 error(sharedText .. ' ' .. L['Enable the Blizzmove_Debug plugin, to find more debugging information.']);
+
                 return;
             end
+
             local result = DebugModule:FindBadAnchorConnections(frame);
             local text = sharedText .. ' ' .. L['Copy the text from this popup window, and report it to the addon author.'] .. '\n\nBad anchor connections for "' .. frameName .. '":\n';
+
             for _, info in pairs(result) do
                 text = text .. string__format(
                     '\n\n"%s" is outside anchor family, but referenced by "%s" (created in "%s", and "%s" respectively)',
                     info.targetName, info.name, info.targetSource, info.source
                 );
             end
+
             DebugModule:GetMainFrame(text):Show();
             error(sharedText .. L['Copy the text from the popup window, and report it to the addon author.']);
+
             return;
         end
+
         local left, top = frame:GetLeft() * scale, frame:GetTop() * scale
         local right, bottom = frame:GetRight() * scale, frame:GetBottom() * scale
         local parentWidth = GetScreenWidth();
         local parentHeight = GetScreenHeight();
-
         local horizontalOffsetFromCenter = (left + right) / 2 - parentWidth / 2;
         local verticalOffsetFromCenter = (top + bottom) / 2 - parentHeight / 2;
-
         local x, y, point = 0, 0, "";
         if (left < (parentWidth - right) and left < abs(horizontalOffsetFromCenter))
         then
@@ -637,6 +628,7 @@ do
 
         if framePoints and framePoints[1] then
             local moverValue = nil;
+
             if overrideMoverSetup and frame.containerHolder and select(2, frame:GetPoint()) == frame.containerHolder then
                 moverValue = { containerHolder = frame.containerHolder };
                 frame.containerHolder = nil;
@@ -649,18 +641,22 @@ do
             for _, point in ipairs(framePoints) do
                 ignoreSetPointHook = true;
                 local relativeFrame = point.relativeFrame;
+
                 if type(relativeFrame) == "string" then
                     relativeFrame = _G[relativeFrame];
                 end
+
                 if point.relativeFrame == UIParent then
                     relativeFrame = BlizzMove.FakeUIParent;
                 end
 
                 if not InCombatLockdown() and (not relativeFrame or select(2, relativeFrame:IsProtected())) then
                     secureFrame:SetFrameRef('frame', frame);
+
                     if relativeFrame then
                         secureFrame:SetFrameRef('relativeFrame', relativeFrame);
                     end
+
                     secureFrame:SetAttribute('hasRelativeFrame', relativeFrame and true or false);
                     secureFrame:SetAttribute('anchorPoint', point.anchorPoint);
                     secureFrame:SetAttribute('relativePoint', point.relativePoint);
@@ -689,6 +685,7 @@ do
                         point.offY / scale
                     );
                 end
+
                 ignoreSetPointHook = false;
             end
 
@@ -745,7 +742,6 @@ do
             local parentScale = GetFrameScale(frameData.storage.frameParent);
             newScale = frameData.ManuallyScaleWithParent and frameScale or (frameScale / parentScale);
         elseif frameData.ManuallyScaleWithParent then
-
             local parentScale = GetFrameScale(frameData.storage.frameParent);
             newScale = parentScale;
         end
@@ -754,7 +750,6 @@ do
         BlizzMove.SessionScales[frameData.storage.frameName] = newScale;
         frame:SetScale(newScale);
         BlizzMove:DebugPrint("SetFrameScale:", frameData.storage.frameName, string__format("%.2f %.2f %.2f", frameScale, frame:GetScale(), GetFrameScale(frame)));
-
         SetFrameScaleSubs(frame, oldScale, newScale);
 
         return true;
@@ -766,7 +761,6 @@ do
     local function SetFrameParentSubs(frame, addOnName)
         local frameData = BlizzMove.FrameData[frame];
         local returnValue = true;
-
         if not frameData or not frameData.SubFrames then return returnValue end
 
         for subFrameName, subFrameData in pairs(frameData.SubFrames) do
@@ -778,6 +772,7 @@ do
                 elseif subFrameData.ForceParentage then
                     returnValue = false;
                 end
+
                 returnValue = SetFrameParentSubs(subFrame, addOnName) and returnValue;
             end
         end
@@ -798,23 +793,28 @@ do
     local function setNil(table, key)
         TextureLoadingGroupMixin.RemoveTexture({ textures = table }, key);
     end
+
     local function returnFalse() return false; end
 
     function StartMoving(frame)
+
         if BlizzMove.MoveHandles[frame] then
             setNil(frame, 'onDragStartCallback');
 
             return;
         end
+
         frame:StartMoving()
     end
 
     function StopMoving(frame)
+
         if BlizzMove.MoveHandles[frame] then
             frame.onDragStartCallback = returnFalse;
 
             return;
         end
+
         frame:StopMovingOrSizing();
     end
 end
@@ -831,20 +831,20 @@ local OnSubFrameHide;
 do
     function OnMouseDown(frame, button)
         local moveHandle = BlizzMove.MoveHandles[frame] and frame or nil;
+
         if moveHandle then
             frame = moveHandle:GetParent();
         end
 
         return DoOnMouseDown(frame, button, moveHandle);
     end
+
     function DoOnMouseDown(frame, button, moveHandle)
         if not BlizzMove.FrameData[frame] or not BlizzMove.FrameData[frame].storage or BlizzMove.FrameData[frame].storage.disabled then return; end
-
         local returnValue = false;
         local parentReturnValue = false;
         local frameData = BlizzMove.FrameData[frame];
         BlizzMove:SetupPointStorage(frame);
-
         BlizzMove:DebugPrint("OnMouseDown:", frameData.storage.frameName, button);
 
         if button == "LeftButton" then
@@ -852,7 +852,6 @@ do
                 frameData.storage.points.detachPoints = GetFramePoints(frame);
                 frameData.storage.detached = true;
                 returnValue = true;
-
                 PlaySound((SOUNDKIT and SOUNDKIT.IG_CHARACTER_INFO_OPEN) or 839);
             end
 
@@ -865,7 +864,6 @@ do
                 and (not (BlizzMove.DB and BlizzMove.DB.requireMoveModifier) or IsShiftKeyDown())
             then
                 local userPlaced = frame:IsUserPlaced();
-
                 frame:SetMovable(true);
                 StartMoving(moveHandle or frame);
                 frame:SetUserPlaced(userPlaced);
@@ -880,19 +878,20 @@ do
 
     function OnMouseUp(frame, button)
         local moveHandle = BlizzMove.MoveHandles[frame] and frame or nil;
+
         if moveHandle then
             frame = moveHandle:GetParent();
         end
+
         return DoOnMouseUp(frame, button, moveHandle);
     end
+
     function DoOnMouseUp(frame, button, moveHandle)
         if moveHandle then StopMoving(moveHandle); end
         if not BlizzMove.FrameData[frame] or not BlizzMove.FrameData[frame].storage or BlizzMove.FrameData[frame].storage.disabled then return; end
-
         local returnValue = false;
         local parentReturnValue = false;
         local frameData = BlizzMove.FrameData[frame];
-
         BlizzMove:DebugPrint("OnMouseUp:", frameData.storage.frameName, button);
 
         if not frameData.storage.detached then
@@ -902,14 +901,11 @@ do
         if frameData.storage.detached or not parentReturnValue then
             if button == "LeftButton" and frameData.storage.isMoving then
                 StopMoving(moveHandle or frame);
-
                 frameData.storage.points.dragPoints = GetAbsoluteFramePosition(frame);
                 frameData.storage.points.dragged = true;
                 frameData.storage.isMoving = nil;
                 returnValue = true;
-
                 SetFramePoints(frame, frameData.storage.points.dragPoints);
-
             elseif button == "RightButton" then
                 local fullReset = false;
 
@@ -937,6 +933,7 @@ do
                         frameData.storage.points.dragPoints = nil;
                         frameData.storage.points.dragged = nil;
                     end
+
                     returnValue = true;
                     UpdateUIPanelPositions(frame);
                 end
@@ -951,11 +948,9 @@ do
     function OnMouseWheel(frame, delta, ...)
         if not IsControlKeyDown() then return; end
         if not BlizzMove.FrameData[frame] or not BlizzMove.FrameData[frame].storage or BlizzMove.FrameData[frame].storage.disabled then return; end
-
         local returnValue = false;
         local parentReturnValue = false;
         local frameData = BlizzMove.FrameData[frame];
-
         BlizzMove:DebugPrint("OnMouseWheel:", frameData.storage.frameName, delta);
 
         if not frameData.storage.detached then
@@ -964,10 +959,8 @@ do
 
         if (frameData.storage.detached or not parentReturnValue) then
             local oldScale = GetFrameScale(frame) or 1;
-
             local newScale = oldScale + 0.1 * delta;
             newScale = max(MIN_SCALE, min(MAX_SCALE, newScale));
-
             returnValue = SetFrameScale(frame, newScale) or returnValue;
         end
 
@@ -977,7 +970,6 @@ do
     function OnShow(frame, skipAdditionalRunNextFrame)
         local frameData = BlizzMove.FrameData[frame];
         if not frameData or not frameData.storage or frameData.storage.disabled then return; end
-
         BlizzMove:DebugPrint("OnShow:", BlizzMove:GetFrameName(frame));
 
         if InCombatLockdown() and frame:IsProtected() then
@@ -988,8 +980,8 @@ do
         end
 
         SetFrameParent(frame);
-
         local frameName = BlizzMove:GetFrameName(frame);
+
         if BlizzMove.DB.saveScaleStrategy == 'permanent' and BlizzMove.DB.scales[frameName] then
             SetFrameScale(frame, BlizzMove.DB.scales[frameName]);
         elseif BlizzMove.SessionScales[frameName] then
@@ -1003,10 +995,8 @@ do
 
     function OnSubFrameHide(frame)
         if not BlizzMove.FrameData[frame] or not BlizzMove.FrameData[frame].storage or BlizzMove.FrameData[frame].storage.disabled then return; end
-
         local frameData = BlizzMove.FrameData[frame];
         local parent = frameData.storage.frameParent or nil;
-
         BlizzMove:DebugPrint("OnHide:", frameData.storage.frameName, frameData.storage.isMoving);
         if parent then return OnSubFrameHide(parent); end
 
@@ -1017,19 +1007,16 @@ do
 
     function OnEnter(frame)
         if not BlizzMove.FrameData[frame] or not BlizzMove.FrameData[frame].storage or BlizzMove.FrameData[frame].storage.disabled then return; end
-
         BlizzMove.CurrentMouseoverFrames[frame] = true;
         BlizzMove:CheckMouseWheelCapture();
     end
 
     function OnLeave(frame)
         if not BlizzMove.CurrentMouseoverFrames[frame] then return; end
-
         BlizzMove.CurrentMouseoverFrames[frame] = nil;
         BlizzMove:CheckMouseWheelCapture();
     end
 end
-
 do
     local captureFrame
 
@@ -1037,13 +1024,12 @@ do
         captureFrame = CreateFrame("Frame");
         captureFrame:SetPoint("TOPLEFT", nil);
         captureFrame:SetPoint("BOTTOMRIGHT", nil);
-
         captureFrame:SetScript("OnUpdate", function() self:CheckMouseWheelCapture(); end);
         captureFrame:SetScript("OnEvent", function() self:CheckMouseWheelCapture(); end);
         captureFrame:RegisterEvent("MODIFIER_STATE_CHANGED")
         captureFrame:SetScript("OnMouseWheel", function(_, delta)
-            for _, frame in ipairs(GetMouseFoci()) do
 
+            for _, frame in ipairs(GetMouseFoci()) do
                 local frameData = self.FrameData[frame];
 
                 if frameData and not (frameData.IgnoreMouse or frameData.IgnoreMouseWheel) and self.CurrentMouseoverFrames[frame] then
@@ -1052,11 +1038,8 @@ do
                     return;
                 end
             end
-
-            
-
-
         end);
+
         captureFrame:SetFrameStrata("TOOLTIP");
         captureFrame:SetFrameLevel(9999);
         captureFrame:Show();
@@ -1066,13 +1049,12 @@ do
 
     function BlizzMove:CheckMouseWheelCapture()
         captureFrame:EnableMouseWheel(false);
-        if not IsControlKeyDown() or not next(self.CurrentMouseoverFrames) or not next(GetMouseFoci()) then
 
+        if not IsControlKeyDown() or not next(self.CurrentMouseoverFrames) or not next(GetMouseFoci()) then
             return;
         end
 
         for _, frame in ipairs(GetMouseFoci()) do
-
             local frameData = self.FrameData[frame];
             local shouldHandleMouseWheel = frameData and not (frameData.IgnoreMouse or frameData.IgnoreMouseWheel);
             if
@@ -1083,7 +1065,6 @@ do
                     or (not self.MoveHandles[frame] and (frame:IsMouseWheelEnabled() or frame:IsMouseClickEnabled()))
                 )
             then
-
                 return;
             end
 
@@ -1099,16 +1080,11 @@ end
 local OnSetPoint;
 local OnSizeUpdate;
 do
-
     function OnSetPoint(frame)
         if not BlizzMove.FrameData[frame] or not BlizzMove.FrameData[frame].storage or BlizzMove.FrameData[frame].storage.disabled then return; end
-
         if BlizzMove.DB.savePosStrategy == "off" then return; end
-
         if ignoreSetPointHook then return; end
-
         BlizzMove:SetupPointStorage(frame);
-
         local frameData = BlizzMove.FrameData[frame];
         if
             BlizzMove.FrameData[frame].storage.points.dragged
@@ -1126,6 +1102,7 @@ do
     function OnSizeUpdate(frame)
         local frameData = BlizzMove.FrameData[frame];
         if not frameData or not frameData.storage or frameData.storage.disabled or frameData.IgnoreClamping then return; end
+
         if frame:IsProtected() and InCombatLockdown() then
             BlizzMove:AddToCombatLockdownQueue(OnSizeUpdate, frame);
 
@@ -1135,7 +1112,6 @@ do
         local clampDistance = 40;
         local clampWidth = (frame:GetWidth() - clampDistance) or 0;
         local clampHeight = (frame:GetHeight() - clampDistance) or 0;
-
         frame:SetClampRectInsets(clampWidth, -clampWidth, -clampHeight, clampHeight);
     end
 end
@@ -1144,7 +1120,6 @@ local OnUpdateScaleForFit;
 do
     function OnUpdateScaleForFit(frame)
         if not BlizzMove.FrameData[frame] or not BlizzMove.FrameData[frame].storage or BlizzMove.FrameData[frame].storage.disabled then return; end
-
         BlizzMove:DebugPrint("OnUpdateScaleForFit:", BlizzMove:GetFrameName(frame));
 
         if InCombatLockdown() and frame:IsProtected() then
@@ -1155,6 +1130,7 @@ do
         end
 
         local frameName = BlizzMove:GetFrameName(frame);
+
         if BlizzMove.DB.saveScaleStrategy == 'permanent' and BlizzMove.DB.scales[frameName] then
             SetFrameScale(frame, BlizzMove.DB.scales[frameName]);
         elseif BlizzMove.SessionScales[frameName] then
@@ -1162,13 +1138,13 @@ do
         end
     end
 end
-
 do
-
     local function hookScript(frame, script, handler)
+
         if (frame:HasScript(script)) then
             BlizzMove:SecureHookScript(frame, script, handler);
             hooksecurefunc(frame, 'SetScript', function(self, scriptName)
+
                 if (scriptName == script and self == frame) then
                     BlizzMove:DebugPrint('SetScript hook triggered for ', BlizzMove:GetFrameName(frame), scriptName);
                     BlizzMove:Unhook(frame, script);
@@ -1178,12 +1154,8 @@ do
         end
     end
 
-    
-    
-    
     local function MakeMoveHandle(frame, parent)
         BlizzMove:DebugPrint('Making move handle for', BlizzMove:GetFrameName(frame), 'parent:', BlizzMove:GetFrameName(parent));
-
         local handle = CreateFrame('Frame', nil, parent, 'PanelDragBarTemplate');
         handle:SetParent(frame);
         handle:SetAllPoints(frame);
@@ -1198,22 +1170,21 @@ do
         return handle;
     end
 
-    
-    
     local function MakeMoveHandles(frame, frameData)
+
         if frameData.moveHandles then
             for _, handle in pairs(frameData.moveHandles) do
-
                 handle:SetScript("OnEvent", nil);
                 handle:SetScript("OnUpdate", nil);
                 handle:Hide();
                 BlizzMove.MoveHandles[handle] = nil;
             end
         end
-        frameData.moveHandles = {}; 
-        local parentData = frameData;
-        while parentData.parentData do
 
+        frameData.moveHandles = {};
+        local parentData = frameData;
+
+        while parentData.parentData do
             parentData = parentData.parentData;
         end
 
@@ -1225,10 +1196,9 @@ do
 
     local function MakeFrameMovable(frame, addOnName, frameName, frameData, frameParent)
         if not frame then return false; end
-
         if InCombatLockdown() and (frameData.ForceUseSecureMoveHandle or frame:IsProtected()) then return false; end
-
         local clampFrame = false;
+
         if not frameParent or frameData.Detachable then
             clampFrame = true;
         end
@@ -1239,13 +1209,13 @@ do
             frameData.storage.frameName = frameName;
             frameData.storage.addOnName = addOnName;
             frameData.storage.frameParent = frameParent;
-            BlizzMove.FrameData[frame] = frameData; 
+            BlizzMove.FrameData[frame] = frameData;
         end
+
         if frame and frameData.storage and frameData.storage.hooked then
-
             frameData.storage.disabled = false;
-
             frame:SetMovable(true);
+
             if not frameData.IgnoreClamping then
                 frame:SetClampedToScreen(clampFrame);
             end
@@ -1253,9 +1223,11 @@ do
             if not frameData.IgnoreMouse then
                 if not frameData.NonDraggable then
                     local rootFrameData = frameData;
+
                     while rootFrameData.parentData do
                         rootFrameData = rootFrameData.parentData;
                     end
+
                     if frameData.ForceUseSecureMoveHandle or frame:IsProtected() or rootFrameData.storage.frame:IsProtected() then
                         MakeMoveHandles(frame, frameData);
                     else
@@ -1272,9 +1244,7 @@ do
         end
 
         frameData.parentData = frameParent and BlizzMove.FrameData[frameParent] or nil;
-
         if not frame or (frameData.storage and frameData.storage.hooked) then return false; end
-
         frameData.storage = {
             hooked = true,
             frame = frame,
@@ -1282,10 +1252,9 @@ do
             frameParent = frameParent,
             addOnName = addOnName,
         };
-
-        BlizzMove.FrameData[frame] = frameData; 
-
+        BlizzMove.FrameData[frame] = frameData;
         frame:SetMovable(true);
+
         if not frameData.IgnoreClamping then
             frame:SetClampedToScreen(clampFrame);
         end
@@ -1293,9 +1262,11 @@ do
         if not frameData.IgnoreMouse then
             if not frameData.NonDraggable then
                 local rootFrameData = frameData;
+
                 while rootFrameData.parentData do
                     rootFrameData = rootFrameData.parentData;
                 end
+
                 if frameData.ForceUseSecureMoveHandle or frame:IsProtected() or rootFrameData.storage.frame:IsProtected() then
                     MakeMoveHandles(frame, frameData);
                 else
@@ -1308,6 +1279,7 @@ do
             if not frameData.IgnoreMouseWheel then
                 hookScript(frame, "OnEnter", OnEnter);
                 hookScript(frame, "OnLeave", OnLeave);
+
                 if frame:IsMouseOver() then
                     RunNextFrame(function()
                         if frame:IsMouseOver() then OnEnter(frame); end
@@ -1317,17 +1289,17 @@ do
         end
 
         hookScript(frame, "OnShow", OnShow);
+
         if frameParent then
             hookScript(frame, "OnHide", OnSubFrameHide);
         end
 
         if frameData.ForcePosition or (not frameData.IgnoreMouse and not frameData.NonDraggable) then
-
             BlizzMove:SecureHook(frame, "SetPoint", OnSetPoint);
         end
+
         BlizzMove:SecureHook(frame, "SetWidth", OnSizeUpdate);
         BlizzMove:SecureHook(frame, "SetHeight", OnSizeUpdate);
-
         OnShow(frame);
         OnSizeUpdate(frame);
         OnSetPoint(frame);
@@ -1337,10 +1309,9 @@ do
 
     local function MakeFrameUnmovable(frame, frameData)
         if not frame or not frameData.storage or not frameData.storage.hooked then return false; end
-
         if InCombatLockdown() and frame:IsProtected() then return false; end
-
         frame:SetMovable(false);
+
         if not frameData.IgnoreClamping then
             frame:SetClampedToScreen(false);
         end
@@ -1354,12 +1325,12 @@ do
 
         if frameData.moveHandles then
             for _, handle in pairs(frameData.moveHandles) do
-
                 handle:SetScript("OnEvent", nil);
                 handle:SetScript("OnUpdate", nil);
                 handle:Hide();
                 BlizzMove.MoveHandles[handle] = nil;
             end
+
             frameData.moveHandles = nil;
         end
 
@@ -1376,7 +1347,6 @@ do
 
     function BlizzMove:ProcessFrame(addOnName, frameName, frameData, frameParent, retriedAfterNotFound)
         if self:IsFrameDisabled(addOnName, frameName) then return; end
-
         local matchesBuild = self:MatchesCurrentBuild(frameData, frameName);
 
         if (frameData.FrameReference) then
@@ -1402,6 +1372,7 @@ do
 
                 return false;
             end
+
             self.notFoundFrames = self.notFoundFrames or {};
             tinsert(self.notFoundFrames, frameName);
             self:Print(L["Could not find frame"], "( Build:", self.gameBuild, "| Version:", self.interfaceVersion, "| BMVersion:", self.Config.version, "):", frameName);
@@ -1439,13 +1410,9 @@ do
 
     function BlizzMove:UnprocessFrame(addOnName, frameName)
         local frame = self:GetFrameFromName(addOnName, frameName)
-
         if not frame then return; end
-
         if not self.FrameData[frame] then return; end
-
         local frameData = self.FrameData[frame];
-
         if not self:MatchesCurrentBuild(frameData, frameName) then return; end
 
         if InCombatLockdown() and frame:IsProtected() then
@@ -1464,12 +1431,13 @@ do
         end
     end
 end
-
 do
     function BlizzMove:AddToCombatLockdownQueue(func, ...)
+
         if not InCombatLockdown() then
             func(...);
         end
+
         if #self.CombatLockdownQueue == 0 then
             self:RegisterEvent("PLAYER_REGEN_ENABLED");
         end
@@ -1485,15 +1453,19 @@ do
         for _, item in pairs(self.CombatLockdownQueue) do
             item.func(unpack(item.args));
         end
+
         wipe(self.CombatLockdownQueue);
     end
 
     local setFramePointsQueue = {};
     local onUpdateFrame = CreateFrame("Frame")
+
     function BlizzMove:SavePositionStrategyChanged(oldValue, newValue)
+
         if oldValue == 'permanent' then
             onUpdateFrame:SetScript("OnUpdate", nil);
         end
+
         if newValue == 'permanent' then
             onUpdateFrame:SetScript("OnUpdate", function() self:OnUpdate(); end);
         end
@@ -1502,26 +1474,28 @@ do
     function BlizzMove:AddToSetFramePointsQueue(frame, framePoints)
         if setFramePointsQueue[frame] then return; end
         self:DebugPrint('Adding to setFramePointsQueue: ', frame.GetName and frame:GetName() or 'unknown frame');
-
         setFramePointsQueue[frame] = framePoints;
     end
 
     function BlizzMove:OnUpdate()
         local count = 0;
+
         for frame, framePoints in pairs(setFramePointsQueue) do
             count = count + 1;
             local frameData = self.FrameData[frame];
+
             if not (frameData and frameData.IgnoreSavedPositionWhenMaximized and frame.isMaximized) then
                 SetFramePoints(frame, framePoints);
             end
         end
-        if count == 0 then return; end
 
+        if count == 0 then return; end
         self:DebugPrint('Processed setFramePointsQueue, length: ', count);
         wipe(setFramePointsQueue)
     end
 
     local awaitingGlobalMouseUp;
+
     function BlizzMove:WaitForGlobalMouseUp(frame)
         awaitingGlobalMouseUp = frame;
         self:RegisterEvent('GLOBAL_MOUSE_UP');
@@ -1531,7 +1505,6 @@ do
         self:UnregisterEvent(event);
         if not awaitingGlobalMouseUp then return; end
         self:DebugPrint('Processing global MouseUp event after sub-frame got hidden');
-
         OnMouseUp(awaitingGlobalMouseUp, button);
         awaitingGlobalMouseUp = nil;
     end
@@ -1544,20 +1517,17 @@ do
         dumpMissingFrames = 'dumpMissingFrames',
         dumpTopLevelFrames = 'dumpTopLevelFrames',
     };
+
     function BlizzMove:OnInitialize()
         self.initialized = true;
-
         _G.BlizzMoveDB = _G.BlizzMoveDB or {};
-
         self.DB = _G.BlizzMoveDB;
         self:InitDefaults();
-
         self.Config:Initialize();
-
         self:InitMouseWheelCaptureFrame();
-
         self:RegisterChatCommand('blizzmove', 'OnSlashCommand');
         self:RegisterChatCommand('bm', 'OnSlashCommand');
+
         for _, command in pairs(commands) do
             self:RegisterChatCommand('bm' .. command, function(message) self:OnSlashCommand(command .. ' ' .. message); end);
         end
@@ -1570,16 +1540,14 @@ do
 
         self:SavePositionStrategyChanged(nil, self.DB.savePosStrategy);
         C_CVar.SetCVar('enableSourceLocationLookup', 1)
-
         self:ProcessFrames(self.name);
         self:ApplyAddOnSpecificFixes(self.name);
-
         EventRegistry:RegisterCallback('SetItemRef', function(_, link)
             local linkType, addOnName, linkData = strsplit(':', link, 3);
+
             if linkType == 'addon' and addOnName == 'blizzmoveCopy' then
                 self.Config:ShowURLPopup(linkData)
             elseif linkType == 'addon' and addOnName == 'blizzmoveMuteWarning' and linkData then
-                
                 self.DB.mutedCompatWarnings[linkData] = date('%Y%m%d');
                 self:Print(L['Muted warning for %s']:format(linkData));
             end
@@ -1587,10 +1555,12 @@ do
 
         for i = 1, C_AddOns.GetNumAddOns() do
             local addOnName = C_AddOns.GetAddOnInfo(i);
+
             if IsAddOnLoaded(addOnName) then
                 self:CheckCompatibility(addOnName);
             end
         end
+
         for addOnName in pairs(self.Frames) do
             if addOnName ~= self.name and IsAddOnLoaded(addOnName) then
                 self:ADDON_LOADED(nil, addOnName);
@@ -1610,8 +1580,8 @@ do
         then
             EnableAddOn('BlizzMove_Debug', UnitName('player'));
             local loaded = LoadAddOn('BlizzMove_Debug');
-
             local DebugModule = loaded and BlizzMove:GetModule('Debug'); 
+
             if (not DebugModule) then
                 self:Print('Could not load BlizzMove_Debug plugin');
 
@@ -1619,21 +1589,23 @@ do
             end
 
             if arg1 == commands.dumpDebugInfo then
-
                 DebugModule:DumpAllData(arg2 ~= '1');
             elseif arg1 == commands.dumpChangedCVars then
                 DebugModule:DumpCVars({ changedOnly = true, pastableFormat = true });
             elseif arg1 == commands.debugAnchor then
                 local result = DebugModule:FindBadAnchorConnections(self:GetFrameFromName(name, arg2));
+
                 if #result > 0 then
                     self:Print(L['Found bad anchor connections, copy the popup window contents to analyze them.']);
                     local text = 'Bad anchor connections for "' .. arg2 .. '":\n';
+
                     for _, info in pairs(result) do
                         text = text .. string__format(
                             '\n\n"%s" is outside anchor family, but referenced by "%s" (created in "%s", and "%s" respectively)',
                             info.targetName, info.name, info.targetSource, info.source
                         );
                     end
+
                     DebugModule:GetMainFrame(text):Show();
                 else
                     self:Print(L['No bad anchor connections found']);
@@ -1649,12 +1621,14 @@ do
             for addOnName, _ in pairs(self:GetRegisteredAddOns()) do
                 self:Print((LoadAddOn(addOnName) and "Loaded") or "Missing", addOnName);
             end
+
             return;
         elseif arg1 == commands.dumpMissingFrames then
             self.Config:ShowURLPopup(
                 'Build:' .. self.gameBuild .. '| Version:' .. self.interfaceVersion .. '| BMVersion:' .. self.Config.version .. "\n\n"
                 .. table.concat(self.notFoundFrames or { '<none>' }, "\n")
             );
+
             return;
         end
 
@@ -1668,12 +1642,15 @@ do
         scales = {},
         mutedCompatWarnings = {},
     };
+
     function BlizzMove:InitDefaults()
+
         for property, value in pairs(defaults) do
             if self.DB[property] == nil then
                 self.DB[property] = value;
             end
         end
+
         for addOnName, mutedAt in pairs(self.DB.mutedCompatWarnings) do
             if type(mutedAt) ~= 'number' then
                 self.DB.mutedCompatWarnings[addOnName] = GetServerTime();
@@ -1683,7 +1660,6 @@ do
 
     function BlizzMove:ADDON_LOADED(_, addOnName)
         if addOnName == self.name then return; end
-
         self:ProcessFrames(addOnName);
         self:ApplyAddOnSpecificFixes(addOnName);
         self:CheckCompatibility(addOnName);
@@ -1693,6 +1669,7 @@ do
 
         if addOnName == "Blizzard_Collections" then
             local checkbox = _G.WardrobeTransmogFrame and _G.WardrobeTransmogFrame.ToggleSecondaryAppearanceCheckbox;
+
             if checkbox then
                 checkbox.Label:ClearAllPoints();
                 checkbox.Label:SetPoint("LEFT", checkbox, "RIGHT", 2, 1);
@@ -1706,6 +1683,7 @@ do
 
         if addOnName == "Blizzard_Communities" and _G.CommunitiesFrame.NotificationSettingsDialog then
             local dialog = _G.CommunitiesFrame.NotificationSettingsDialog;
+
             if dialog then
                 dialog:ClearAllPoints();
                 dialog:SetAllPoints();
@@ -1714,33 +1692,39 @@ do
 
         if addOnName == "Blizzard_PlayerChoice" and _G.PlayerChoiceFrame then
             local function startStopMoving(frame)
+
                 if InCombatLockdown() and frame:IsProtected() then
                     return;
                 end
+
                 local wasMovable = frame:IsMovable();
                 local userPlaced = frame:IsUserPlaced();
-
                 frame:SetMovable(true);
                 StartMoving(frame);
                 frame:SetUserPlaced(userPlaced);
                 StopMoving(frame);
                 frame:SetMovable(wasMovable);
             end
+
             local toggleButtons = {
                 [_G.TorghastPlayerChoiceToggleButton] = true,
                 [_G.CypherPlayerChoiceToggleButton] = true,
                 [_G.GenericPlayerChoiceToggleButton] = true,
             };
             _G.PlayerChoiceFrame:HookScript("OnHide", function()
+
                 for toggleButton in pairs(toggleButtons) do
                     startStopMoving(toggleButton);
                 end
+
                 if not InCombatLockdown() or not _G.PlayerChoiceFrame:IsProtected() then
                     _G.PlayerChoiceFrame:ClearAllPoints();
                 end
             end);
+
             for toggleButton in pairs(toggleButtons) do
                 toggleButton:HookScript("OnHide", function()
+
                     if not InCombatLockdown() or not toggleButton:IsProtected() then
                         toggleButton:ClearAllPoints();
                         toggleButton:SetPoint("TOP", _G.PlayerChoiceFrame, "BOTTOM", 0, 0);
@@ -1750,7 +1734,6 @@ do
         end
 
         if addOnName == self.name then
-
             if _G.BattlefieldFrame and _G.PVPParentFrame then
                 _G.BattlefieldFrame:SetParent(_G.PVPParentFrame);
                 _G.BattlefieldFrame:ClearAllPoints();
@@ -1758,22 +1741,24 @@ do
             end
 
             if self.interfaceVersion >= 100000 then
-
                 local skipHook = false
                 self:SecureHook(ContainerFrameSettingsManager, "GetBagsShown", function()
                     if skipHook then return end
                     skipHook = true
                     local bags = ContainerFrameSettingsManager:GetBagsShown()
+
                     for _, bag in pairs(bags or {}) do
                         bag:ClearAllPoints()
                     end
+
                     skipHook = false
                 end);
             end
-            if self.interfaceVersion >= 120000 then
 
+            if self.interfaceVersion >= 120000 then
                 TooltipDataProcessor.AddLinePreCall(Enum.TooltipDataLineType.SellPrice, function(tooltip, lineData)
                     tooltip:AddLine(SELL_PRICE .. ': ' .. GetMoneyString(lineData.price), WHITE_FONT_COLOR:GetRGB());
+
                     return true;
                 end)
             end

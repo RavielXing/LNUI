@@ -1,5 +1,4 @@
 _G.MEETINGSTONE_CFG_CONFLICT = true
-
 U1RegisterAddon("MeetingStoneFoehn", {
     title = "集合石 - Foehn",
     desc = LOCALE_zhCN and "集合石 - Foehn：起源于集合石开源项目的长期维护版本，已内置原扩展插件的全部功能。" or "集合石 - Foehn：起源於集合石開源專案的長期維護版本，已內建原擴充插件的全部功能。",
@@ -12,7 +11,6 @@ U1RegisterAddon("MeetingStoneFoehn", {
     defaultEnable = 1,
     load = "NORMAL",
 });
-
 do
     local RECOMMEND = LOCALE_zhCN and "（推荐使用）" or "（推薦使用）"
     local CONFLICTS = {
@@ -21,10 +19,11 @@ do
         { names = { "GroupFinder" }, label = LOCALE_zhCN and "GroupFinder（魔兽集合石）" or "GroupFinder（魔獸集合石）" },
         { names = { "LycheeGroup" }, label = LOCALE_zhCN and "LycheeGroup（荔枝组队）" or "LycheeGroup（荔枝組隊）" },
     }
-
     local warned = false
+
     local function isActive(name)
         if C_AddOns.IsAddOnLoaded(name) then return true end
+
         return U1IsAddonEnabled(name) and true or false
     end
 
@@ -41,44 +40,43 @@ do
     })
     dlg:SetBackdropColor(0.08, 0.08, 0.08, 0.95)
     dlg:SetBackdropBorderColor(1, 1, 1, 1)
-
     local logo = dlg:CreateTexture(nil, "ARTWORK")
     logo:SetTexture("Interface/AddOns/!!!163UI!!!/Textures/UI2-logo.blp")
     logo:SetSize(96, 96)
     logo:SetPoint("TOPLEFT", dlg, "TOPLEFT", -40, 45)
-
     dlg:EnableMouse(true)
     dlg:SetMovable(true)
     dlg:RegisterForDrag("LeftButton")
     dlg:SetScript("OnDragStart", dlg.StartMoving)
     dlg:SetScript("OnDragStop", dlg.StopMovingOrSizing)
     tinsert(UISpecialFrames, "MeetingStoneConflictChooser")
-
     local title = dlg:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
     title:SetPoint("TOP", dlg, "TOP", 0, -18)
     title:SetText(LOCALE_zhCN and "检测到以下集合石插件同时启用" or "檢測到以下集合石插件同時啟用")
-
     local body = dlg:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     body:SetPoint("TOP", title, "BOTTOM", 0, -8)
     body:SetWidth(390)
     body:SetJustifyH("CENTER")
-
     local GAP_TEXT_BUTTON, GAP_BUTTON = 12, 8
     local buttons = {}
+
     local function rebuild(activeList)
         for _, b in ipairs(buttons) do b:Hide(); b:SetParent(nil) end
         wipe(buttons)
         local names = {}
+
         for _, e in ipairs(activeList) do
             local label = e.label .. (e.recommended and RECOMMEND or "")
             tinsert(names, "  " .. (e.recommended and "|cff00ff00" or "|cffff0000") .. label .. "|r")
         end
+
         body:SetText(LOCALE_zhCN and
             table.concat(names, "\n") ..
             "\n\n同时开启可能出现重复弹窗、组队申请与邀请错乱。\n点下面按钮只保留对应插件，其余将被关闭并自动重载："
             or table.concat(names, "\n") ..
             "\n\n同時開啟可能出現重複彈窗、組隊申請與邀請錯亂。\n點下面按鈕只保留對應插件，其餘將被關閉並自動重載：")
         local anchor = body
+
         for _, entry in ipairs(activeList) do
             local btn = CreateFrame("Button", nil, dlg, "UIPanelButtonTemplate")
             btn:SetSize(390, 22)
@@ -88,10 +86,13 @@ do
             btn:SetPoint("TOP", anchor, "BOTTOM", 0, -(anchor == body and GAP_TEXT_BUTTON or GAP_BUTTON))
             anchor = btn
             btn:SetScript("OnClick", function()
+
                 if InCombatLockdown() then
                     U1Message(LOCALE_zhCN and "战斗中无法自动关闭插件，请离开战斗后到插件中心手动调整。" or "戰鬥中無法自動關閉插件，請離開戰鬥後到插件中心手動調整。")
+
                     return
                 end
+
                 for _, other in ipairs(activeList) do
                     if other ~= entry then
                         for _, name in ipairs(other.names) do
@@ -99,17 +100,21 @@ do
                         end
                     end
                 end
+
                 dlg:Hide()
                 ReloadUI()
             end)
+
             tinsert(buttons, btn)
         end
+
         dlg:SetHeight(46 + body:GetStringHeight() + GAP_TEXT_BUTTON + #activeList * 22 + (#activeList - 1) * GAP_BUTTON + 14)
     end
 
     local function checkConflict()
         if warned then return end
         local active = {}
+
         for _, entry in ipairs(CONFLICTS) do
             for _, name in ipairs(entry.names) do
                 if isActive(name) then
@@ -118,6 +123,7 @@ do
                 end
             end
         end
+
         if #active < 2 then return end
         warned = true
         rebuild(active)
@@ -129,11 +135,13 @@ do
     f:RegisterEvent("PLAYER_LOGIN")
     f:RegisterEvent("ADDON_LOADED")
     f:SetScript("OnEvent", function(self, event, arg1)
+
         if event == "PLAYER_LOGIN" then
             loggedIn = true
             C_Timer.After(3, checkConflict)
         elseif loggedIn and type(arg1) == "string" then
             local n = arg1:lower()
+
             if n == "meetingstonefoehn" or n == "meetingstone" or n == "meetingstoneex" or n == "groupfinder" or n == "lycheegroup" then
                 checkConflict()
             end

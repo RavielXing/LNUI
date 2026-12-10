@@ -1,18 +1,15 @@
 local _, addon = ...
-
 local L = addon.L;
 local API = addon.API;
-
 local D = {};
-
 local BlizzardTransmogUtil = _G.TransmogUtil;
 local TransmogUtil = {};
 addon.TransmogUtil = TransmogUtil;
-
 local GetAppearanceSources = C_TransmogCollection.GetAppearanceSources;
 
 local function ShouldAcceptDressUp(frame)
 	local parentFrame = frame.parentFrame;
+
 	if parentFrame == nil then
 		return;
 	end
@@ -25,6 +22,7 @@ local function ShouldAcceptDressUp(frame)
 end
 
 local function GetDressUpFrame()
+
 	if ShouldAcceptDressUp(SideDressUpFrame) then
 		return SideDressUpFrame
 	elseif ShouldAcceptDressUp(TransmogAndMountDressupFrame) then
@@ -35,7 +33,6 @@ local function GetDressUpFrame()
 end
 
 local HiddenVisuals = {
-
 	[1] = 29124,
 	[3] = 24531,
 	[5] = 40282,
@@ -51,31 +48,35 @@ local HiddenVisuals = {
 local function GetHiddenSourceIDForSlot(slotID)
 	local visualID = HiddenVisuals[slotID]
 	local sources = visualID and GetAppearanceSources(visualID);
+
 	if sources and sources[1] then
 		return sources[1].sourceID
 	end
 end
+
 TransmogUtil.GetAppearanceSources = GetAppearanceSources;
 TransmogUtil.GetHiddenSourceIDForSlot = GetHiddenSourceIDForSlot;
 
 local function PopupateInfoListWithHiddenVisuals(itemTransmogInfoList)
+
 	for slotID, itemTransmogInfo in ipairs(itemTransmogInfoList) do
 		if itemTransmogInfo.appearanceID == 0 then
 			local hiddenVisualID = GetHiddenSourceIDForSlot(slotID);
+
 			if hiddenVisualID then
 				itemTransmogInfo.appearanceID = hiddenVisualID;
 			end
 		end
 	end
 end
+
 TransmogUtil.PopupateInfoListWithHiddenVisuals = PopupateInfoListWithHiddenVisuals;
 
 local function DressUpItemTransmogInfoList_Callback(itemTransmogInfoList, showOutfitDetails, forcePlayerRefresh)
 	if not D.enabled then return end;
-
 	PopupateInfoListWithHiddenVisuals(itemTransmogInfoList);
-
 	local frame = WardrobeTransmogFrame;
+
 	if frame and frame:IsVisible() and C_Transmog.IsAtTransmogNPC() then
 		if (not InCombatLockdown()) and DressUpFrame:IsShown() then
 			HideUIPanel(DressUpFrame);
@@ -96,16 +97,18 @@ local function DressUpItemTransmogInfoList_Callback(itemTransmogInfoList, showOu
 				itemModifiedAppearanceID = itemTransmogInfo.appearanceID;
 				category, visualID = GetAppearanceSourceInfo(itemModifiedAppearanceID);
 				sources = visualID and GetValidAppearanceSourcesForClass(visualID, classID);
+
 				if sources then
 					for _, v in ipairs(sources) do
 						if v.isCollected then
 							numFound = numFound + 1;
+
 							if not categoryXSourceID[v.categoryID] then
 								categoryXSourceID[v.categoryID] = v.sourceID;
 							end
+
 							itemTransmogInfo.transmogCategoryID = v.categoryID;
 							itemTransmogInfo.foundVisualID = v.sourceID;
-
 							break
 						end
 					end
@@ -120,8 +123,10 @@ local function DressUpItemTransmogInfoList_Callback(itemTransmogInfoList, showOu
 			if slotButton:IsShown() and slotButton.transmogLocation then
 				local slotID = slotButton.transmogLocation.slotID;
 				local info = slotID and itemTransmogInfoList[slotID];
+
 				if info and info.foundVisualID then
 					local newPendingInfo = BlizzardTransmogUtil.CreateTransmogPendingInfo(pendingType, info.foundVisualID, info.transmogCategoryID);
+
 					if newPendingInfo then
 						SetPending(slotButton.transmogLocation, newPendingInfo);
 					end
@@ -130,6 +135,7 @@ local function DressUpItemTransmogInfoList_Callback(itemTransmogInfoList, showOu
 		end
 
 		local diff = numTotal - numFound;
+
 		if diff > 0 then
 			API.PrintMessage(L["Missing Appearances Format"]:format(diff));
 		end
@@ -141,14 +147,13 @@ local function DressUpItemTransmogInfoList_Callback(itemTransmogInfoList, showOu
 
 	if not frame then frame = GetDressUpFrame() end;
 	if not frame then return end;
-
 	local playerActor = frame.ModelScene:GetPlayerActor();
+
 	if not playerActor or not itemTransmogInfoList then
 		return
 	end
 
 	playerActor:Undress();
-
 	local mainHandSlot = INVSLOT_MAINHAND;
 
 	for slotID, itemTransmogInfo in ipairs(itemTransmogInfoList) do
@@ -167,13 +172,16 @@ local function HookDressUpFunctions()
 end
 
 local function CreateOutfitSlashCommand(itemTransmogInfoList)
+
 	if itemTransmogInfoList then
 		local slashCommand;
+
 		if BlizzardTransmogUtil.CreateCustomSetSlashCommand then
 			slashCommand = BlizzardTransmogUtil.CreateCustomSetSlashCommand(itemTransmogInfoList);
 		elseif BlizzardTransmogUtil.CreateOutfitSlashCommand then
 			slashCommand = BlizzardTransmogUtil.CreateOutfitSlashCommand(itemTransmogInfoList);
 		end
+
 		return slashCommand
 	end
 end
@@ -181,10 +189,8 @@ end
 local function AddCopyButtonToDropdowns()
 	if D.menuModified then return end;
 	D.menuModified = true;
-
 	Menu.ModifyMenu("MENU_TRANSMOG", function(owner, rootDescription, contextData)
 		if not D.enabled then return end;
-
 		local f = WardrobeTransmogFrame;
 		local playerActor = f and f.ModelScene and f.ModelScene:GetPlayerActor();
 		local itemTransmogInfoList = playerActor and playerActor:GetItemTransmogInfoList();
@@ -208,10 +214,11 @@ local function AddCopyButtonToDropdowns()
 
 	Menu.ModifyMenu("MENU_WARDROBE_SETS_MODEL_FILTER", function(owner, rootDescription, contextData)
 		if not D.enabled then return end;
-
 		local f = WardrobeCollectionFrame and WardrobeCollectionFrame.SetsTransmogFrame;
+
 		if not (f and f:IsVisible()) then
 			f = BetterWardrobeCollectionFrame and BetterWardrobeCollectionFrame.SetsTransmogFrame;
+
 			if not (f and f:IsVisible()) then
 				f = nil;
 			end
@@ -225,12 +232,14 @@ local function AddCopyButtonToDropdowns()
 					if model:IsObjectType("DressUpModel") then
 						activeModel = model;
 					end
+
 					break
 				end
 			end
 		end
 
 		local slashCommand;
+
 		if activeModel then
 			local itemTransmogInfoList = activeModel:GetItemTransmogInfoList();
 			slashCommand = CreateOutfitSlashCommand(itemTransmogInfoList);

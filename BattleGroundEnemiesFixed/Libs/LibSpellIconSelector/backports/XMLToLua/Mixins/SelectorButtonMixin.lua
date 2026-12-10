@@ -1,11 +1,6 @@
 local AddonName, Data = ...
-
 Data.Mixins = Data.Mixins or {}
-
-
 local SelectorButtonMixin = {};
-
-
 
 function SelectorButtonMixin:Init(selectorFrame)
 	self.selectorFrame = selectorFrame;

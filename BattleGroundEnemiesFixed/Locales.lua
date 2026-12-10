@@ -1,36 +1,37 @@
 local Data = select(2, ...)
 local defaultLocale = {}
-
 local gameLocale = GetLocale()
+
 if gameLocale == "enGB" then
   gameLocale = "enUS"
 end
 
 local missingReported = false
-
 Data.L = setmetatable({}, {
   __index = function(t, k)
+
     if defaultLocale[k] then
       if gameLocale ~= "enUS" and not missingReported then
         C_Timer.After(3, function()
           BattleGroundEnemies:OnetimeInformation(
           )
         end)
+
         missingReported = true
       end
+
       return defaultLocale[k]
     else
       C_Timer.After(3, function()
         BattleGroundEnemies:OnetimeDebug(
         )
       end)
+
       return k
     end
   end,
 })
-
 local L = defaultLocale
-
 L["AddPoint"] = "Add Point"
 L["Allies"] = "Allies"
 L["allies"] = "allies"
@@ -516,7 +517,6 @@ L["VerticalGrowdirection_Desc"] = "Lets you choose if the bars grow upwards or d
 L["VerticalPosition"] = "Vertical position"
 L["VerticalSpacing"] = "Vertical spacing"
 L["Width"] = "Width"
-
 L = Data.L
 
 if LOCALE_zhCN then

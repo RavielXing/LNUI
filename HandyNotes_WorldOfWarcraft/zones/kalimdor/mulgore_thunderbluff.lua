@@ -1,22 +1,16 @@
-
 local ADDON_NAME, ns = ...
 local Class = ns.Class
 local L = ns.locale
 local Map = ns.Map
-
 local Rare = ns.node.Rare
 local Safari = ns.node.Safari
-
 local Section = ns.reward.Section
 local Spacer = ns.reward.Spacer
 local Transmog = ns.reward.Transmog
-
 local Path = ns.poi.Path
 local POI = ns.poi.POI
-
 local map = Map({id = 7, settings = true})
 local thunderbluff = Map({id = 88, settings = true})
-
 map.nodes[45604720] = Rare({
     id = 3068,
     rewards = {
@@ -29,7 +23,6 @@ map.nodes[45604720] = Rare({
         })
     }
 })
-
 map.nodes[55582442] = Rare({
     id = 5807,
     rewards = {
@@ -47,7 +40,6 @@ map.nodes[55582442] = Rare({
         })
     }
 })
-
 local Hatelash = Class('Hatelash', Rare, {
     id = 5785,
     fgroup = 'hatelash',
@@ -58,9 +50,7 @@ local Hatelash = Class('Hatelash', Rare, {
     },
     pois = {POI({53001180})}
 })
-
 map.nodes[32602400] = Hatelash()
-
 map.nodes[45404440] = Safari.GazelleFawn({
     pois = {
         POI({
@@ -84,7 +74,6 @@ map.nodes[45404440] = Safari.GazelleFawn({
         })
     }
 })
-
 map.nodes[45001140] = Safari.Mouse({
     pois = {
         POI({
@@ -92,7 +81,6 @@ map.nodes[45001140] = Safari.Mouse({
         })
     }
 })
-
 thunderbluff.nodes[48604000] = Safari.PrairieDog({
     parent = map.id,
     pois = {
@@ -105,7 +93,6 @@ thunderbluff.nodes[48604000] = Safari.PrairieDog({
         })
     }
 })
-
 map.nodes[48001620] = Safari.PrairieDog({
     pois = {
         POI({

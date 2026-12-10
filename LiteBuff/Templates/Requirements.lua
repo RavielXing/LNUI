@@ -1,8 +1,6 @@
-
 local GetItemCount = (C_Item and C_Item.GetItemCount) or GetItemCount
 local RegisterStateDriver = RegisterStateDriver
 local type = type
-
 local _, addon = ...
 local templates = addon.templates
 
@@ -11,6 +9,7 @@ local function Button_OnValidate(self)
 end
 
 local function Button_UpdateStatus(self)
+
 	if self:IsEnabled() and Button_OnValidate(self) then
 		self:Show()
 	else
@@ -19,17 +18,22 @@ local function Button_UpdateStatus(self)
 end
 
 local function Button_OnBagUpdate(self, combat)
+
 	if combat then
 		return
 	end
 
 	local id = self:GetAttribute("reqitem")
+
 	if id then
 		local count = GetItemCount(id)
+
 		if issecretvalue and issecretvalue(count) then
 			count = 0
 		end
+
 		local miss = (not count) or count == 0
+
 		if self:GetAttribute("missitem") ~= miss then
 			self:SetAttribute("missitem", miss)
 			Button_UpdateStatus(self)
@@ -38,13 +42,16 @@ local function Button_OnBagUpdate(self, combat)
 end
 
 local function Button_OnSpellUpdate(self, combat)
+
 	if combat then
 		return
 	end
 
 	local spell = self:GetAttribute("reqspell")
+
 	if spell then
 		local miss = not LibPlayerSpells:PlayerHasSpell(spell)
+
 		if self:GetAttribute("missspell") ~= miss then
 			self:SetAttribute("missspell", miss)
 			Button_UpdateStatus(self)
@@ -68,9 +75,11 @@ function templates.ButtonRequireGroup(button)
 end
 
 function templates.ButtonRequireSpell(button, id)
+
 	if type(id) == "number" then
 		local info = C_Spell.GetSpellInfo(id)
 		local spell = info and info.name
+
 		if spell then
 			button.OnValidate = Button_OnValidate
 			button:SetAttribute("reqspellid", id)
@@ -81,6 +90,7 @@ function templates.ButtonRequireSpell(button, id)
 end
 
 function templates.ButtonRequireItem(button, id)
+
 	if type(id) == "number" then
 		button.OnValidate = Button_OnValidate
 		button:SetAttribute("reqitem", id)

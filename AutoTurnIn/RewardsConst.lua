@@ -1,11 +1,12 @@
 local addonName, ptable = ...
 ptable.CONST = {}
 local C = ptable.CONST
-
 C.armor, C.weapon = {}, {}
+
 for k = 0, 20 do
 	C.weapon[k] = C_Item.GetItemSubClassInfo(Enum.ItemClass.Weapon,k)
 end
+
 for k = 1, 6 do
 	C.armor[k] = C_Item.GetItemSubClassInfo(Enum.ItemClass.Armor,k)
 end
@@ -13,7 +14,6 @@ end
 C.WEAPONLABEL = C_Item.GetItemClassInfo(Enum.ItemClass.Weapon)
 C.ARMORLABEL = C_Item.GetItemClassInfo(Enum.ItemClass.Armor)
 C.JEWELRY = {['INVTYPE_FINGER']='', ['INVTYPE_NECK']=''}
-
 C.ITEMS = {
 	['One-Handed Axes']   = C.weapon[0],
 	['Two-Handed Axes']   = C.weapon[1],
@@ -28,15 +28,12 @@ C.ITEMS = {
 	['Staff'] 			  = C.weapon[10],
 	['Daggers'] 		  = C.weapon[15],
 	['Crossbows'] 		  = C.weapon[18],
-
 	['Cloth'] = C.armor[1],
 	['Leather'] = C.armor[2],
 	['Mail'] = C.armor[3],
 	['Plate'] = C.armor[4],
 	['Shields'] = C.armor[6],
-
 }
-
 C.SLOTS = {
 	["INVTYPE_AMMO"]={"AmmoSlot"},
 	["INVTYPE_HEAD"]={"HeadSlot"},
@@ -51,7 +48,6 @@ C.SLOTS = {
 	["INVTYPE_FINGER"]={"Finger0Slot", "Finger1Slot"},
 	["INVTYPE_TRINKET"]={"Trinket0Slot", "Trinket1Slot"},
 	["INVTYPE_CLOAK"]={"BackSlot"},
-
 	["INVTYPE_WEAPON"]={"MainHandSlot", "SecondaryHandSlot"},
 	["INVTYPE_2HWEAPON"]={"MainHandSlot"},
 	["INVTYPE_RANGED"]={"MainHandSlot"},

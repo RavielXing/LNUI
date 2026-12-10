@@ -2,13 +2,11 @@ local _, addon = ...
 local L = addon.L;
 local API = addon.API;
 local LandingPageUtil = addon.LandingPageUtil;
-
 local IsQuestFlaggedCompleted = C_QuestLog.IsQuestFlaggedCompleted;
 local IsQuestFlaggedCompletedOnAccount = C_QuestLog.IsQuestFlaggedCompletedOnAccount;
 local GetQuestClassification = C_QuestInfoSystem.GetQuestClassification;
 local IsOnQuest = C_QuestLog.IsOnQuest;
 local ReadyForTurnIn = C_QuestLog.ReadyForTurnIn;
-
 local QuestIconAtlas = {
 	[Enum.QuestClassification.Normal] = 	"QuestNormal",
 	[Enum.QuestClassification.Questline] = 	"QuestNormal",
@@ -27,9 +25,9 @@ local function GetQuestIcon(questID)
 	else
 		local qc = GetQuestClassification(questID);
 		local isOnQuest = IsOnQuest(questID);
+
 		if isOnQuest then
 			if qc == 3 or qc == 4 or qc == 5 or qc == 10 then
-
 				return false, "Interface/AddOns/Plumber/Art/ExpansionLandingPage/Icons/InProgressBlue.png"
 			else
 				return false, "Interface/AddOns/Plumber/Art/ExpansionLandingPage/Icons/InProgressRed.png"
@@ -39,12 +37,12 @@ local function GetQuestIcon(questID)
 		end
 	end
 end
+
 API.GetQuestIcon = GetQuestIcon;
 
 local function GetQuestData(questID)
 	local data = {};
 	local qc = GetQuestClassification(questID);
-
 	data.questClassification = qc;
 	data.isOnQuest = IsOnQuest(questID);
 	data.readyForTurnIn = ReadyForTurnIn(questID);
@@ -56,7 +54,6 @@ local function GetQuestData(questID)
 	else
 		if data.isOnQuest then
 			if qc == 3 or qc == 4 or qc == 5 or qc == 10 then
-
 				data.iconFile = "Interface/AddOns/Plumber/Art/ExpansionLandingPage/Icons/InProgressBlue.png"
 			else
 				data.iconFile = "Interface/AddOns/Plumber/Art/ExpansionLandingPage/Icons/InProgressRed.png"
@@ -68,9 +65,11 @@ local function GetQuestData(questID)
 
 	return data
 end
+
 API.GetQuestData = GetQuestData;
 
 local function IsQuestCompleted(questID, checkWarband)
+
 	if IsQuestFlaggedCompleted(questID) then
 		return true
 	end
@@ -79,11 +78,10 @@ local function IsQuestCompleted(questID, checkWarband)
 		return true
 	end
 end
-API.IsQuestCompleted = IsQuestCompleted;
 
+API.IsQuestCompleted = IsQuestCompleted;
 do
 	local KnownCreatureFlagQuests = {
-
 		[218393] = 80003,
 		[220265] = 81674,
 		[220266] = 81511,
@@ -102,7 +100,6 @@ do
 		[220287] = 81485,
 		[221199] = 81648,
 		[221217] = 81652,
-
 		[206184] = 82559,
 		[206203] = 82557,
 		[206514] = 82558,
@@ -128,17 +125,19 @@ do
 		[221753] = 81880,
 		[221767] = 81881,
 		[221786] = 81882,
-
 	};
 
 	local function IsRareCreatureKilled(creatureID, flagQuestID, accountwide)
 		flagQuestID = KnownCreatureFlagQuests[creatureID] or flagQuestID;
+
 		return flagQuestID and (IsQuestFlaggedCompleted(flagQuestID) or (accountwide and IsQuestFlaggedCompletedOnAccount(flagQuestID)))
 	end
+
 	API.IsRareCreatureKilled = IsRareCreatureKilled;
 
 	local function GetKnownRareFlagQuest(creatureID)
 		return KnownCreatureFlagQuests[creatureID]
 	end
+
 	API.GetKnownRareFlagQuest = GetKnownRareFlagQuest;
 end

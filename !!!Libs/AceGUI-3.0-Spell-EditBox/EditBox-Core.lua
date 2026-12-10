@@ -19,7 +19,6 @@ do
 		self:SetDisabled(false)
 		self:SetLabel()
 		self.showButton = true
-
 		SpellData:RegisterPredictor(self.predictFrame)
 		SpellData:StartLoading()
 	end
@@ -29,9 +28,7 @@ do
 		self.frame:Hide()
 		self.predictFrame:Hide()
 		self.spellFilter = nil
-
 		self:SetDisabled(false)
-
 		SpellData:UnregisterPredictor(self.predictFrame)
 	end
 
@@ -46,21 +43,21 @@ do
 	local function Predictor_Query(self)
 		for _, button in pairs(self.buttons) do button:Hide() end
 		for k in pairs(alreadyAdded) do alreadyAdded[k] = nil end
-
 		local query = "^" .. string.lower(self.obj.editBox:GetText())
-
 		local activeButtons = 0
+
 		for spellID, name in pairs(SpellData.spellList) do
 			if( not alreadyAdded[name] and string.match(name, query) and ( not self.obj.spellFilter or self.obj.spellFilter(self.obj, spellID) ) ) then
 				activeButtons = activeButtons + 1
-
 				local button = self.buttons[activeButtons]
 				local spellName, spellRank, spellIcon = GetSpellInfo(spellID)
+
 				if( self.obj.useRanks and spellRank and spellRank ~= "" ) then
 					button:SetFormattedText("|T%s:20:20:2:11|t %s (%s)", spellIcon, spellName, spellRank)
 				else
 					button:SetFormattedText("|T%s:20:20:2:11|t %s", spellIcon, spellName)
 				end
+
 				button:SetHeight(26);
 
 				if( not self.obj.useRanks ) then
@@ -93,6 +90,7 @@ do
 	end
 
 	local function ShowButton(self)
+
 		if( self.lastText ~= "" ) then
 			self.predictFrame.selectedButton = nil
 			Predictor_Query(self.predictFrame)
@@ -109,13 +107,11 @@ do
 	local function HideButton(self)
 		self.button:Hide()
 		self.editBox:SetTextInsets(0, 0, 3, 3)
-
 		self.predictFrame.selectedButton = nil
 		self.predictFrame:Hide()
 	end
 
 	local function Predictor_OnHide(self)
-
 		self.obj.editBox:SetAltArrowKeyMode(false)
 
 		for _, button in pairs(self.buttons) do
@@ -128,9 +124,7 @@ do
 	end
 
 	local function Predictor_OnShow(self)
-
 		self.obj.editBox:SetAltArrowKeyMode(true)
-
 		local name = self:GetName()
 		SetOverrideBindingClick(self, true, "DOWN", name, 1)
 		SetOverrideBindingClick(self, true, "UP", name, -1)
@@ -143,10 +137,12 @@ do
 
 		if( self.predictFrame.selectedButton ) then
 			self.predictFrame.buttons[self.predictFrame.selectedButton]:Click()
+
 			return
 		end
 
 		local cancel = self:Fire("OnEnterPressed", this:GetText())
+
 		if( not cancel ) then
 			HideButton(self)
 		end
@@ -165,8 +161,10 @@ do
 	local function EditBox_OnReceiveDrag(this)
 		local self = this.obj
 		local type, id, info, spellId = GetCursorInfo()
+
 		if( type == "spell" and spellId ) then
 			local name, rank = GetSpellInfo(spellId)
+
 			if( self.useRanks and rank and rank ~= "" ) then
 				name = string.format("%s (%s)", name, rank)
 			end
@@ -183,10 +181,10 @@ do
 	local function EditBox_OnTextChanged(this)
 		local self = this.obj
 		local value = this:GetText()
+
 		if( value ~= self.lastText ) then
 			self:Fire("OnTextChanged", value)
 			self.lastText = value
-
 			ShowButton(self)
 		end
 	end
@@ -196,6 +194,7 @@ do
 	end
 
 	local function EditBox_OnEditFocusGained(self)
+
 		if( self.obj.predictFrame:IsVisible() ) then
 			Predictor_OnShow(self.obj.predictFrame)
 		end
@@ -211,6 +210,7 @@ do
 
 	local function SetDisabled(self, disabled)
 		self.disabled = disabled
+
 		if( disabled ) then
 			self.editBox:EnableMouse(false)
 			self.editBox:ClearFocus()
@@ -227,11 +227,11 @@ do
 		self.lastText = text or ""
 		self.editBox:SetText(self.lastText)
 		self.editBox:SetCursorPosition(cursor or 0)
-
 		HideButton(self)
 	end
 
 	local function SetLabel(self, text)
+
 		if( text and text ~= "" ) then
 			self.label:SetText(text)
 			self.label:Show()
@@ -251,10 +251,12 @@ do
 
 		if( direction == "LEFT" or direction == "RIGHT" ) then
 			EditBox_FixCursorPosition(self.editBox, direction)
+
 			return
 		end
 
 		self.selectedButton = (self.selectedButton or 0) + direction
+
 		if( self.selectedButton > self.activeButtons ) then
 			self.selectedButton = 1
 		elseif( self.selectedButton <= 0 ) then
@@ -263,9 +265,9 @@ do
 
 		for i=1, self.activeButtons do
 			local button = self.buttons[i]
+
 			if( i == self.selectedButton ) then
 				button:LockHighlight()
-
 				GameTooltip:SetOwner(button, "ANCHOR_BOTTOMRIGHT", 3)
 				GameTooltip:SetHyperlink("spell:" .. button.spellID)
 			else
@@ -280,12 +282,12 @@ do
 
 	local function Spell_OnClick(self)
 		local name, rank = GetSpellInfo(self.spellID)
+
 		if( self.useRanks and rank and rank ~= "" ) then
 			name = string.format("%s (%s)", name, rank)
 		end
 
 		SetText(self.parent.obj, name, string.len(name))
-
 		self.parent.selectedButton = nil
 		self.parent.obj:Fire("OnEnterPressed", name)
 	end
@@ -293,7 +295,6 @@ do
 	local function Spell_OnEnter(self)
 		self.parent.selectedButton = nil
 		self:LockHighlight()
-
 		GameTooltip:SetOwner(self, "ANCHOR_BOTTOMRIGHT", 3)
 		GameTooltip:SetHyperlink("spell:" .. self.spellID)
 	end
@@ -307,7 +308,6 @@ do
 		local num  = AceGUI:GetNextWidgetNum(Type)
 		local frame = CreateFrame("Frame", nil, UIParent)
 		local editBox = CreateFrame("EditBox", "AceGUI30SpellEditBox" .. num, frame, "InputBoxTemplate")
-
 		local predictFrame = CreateFrame("Frame", "AceGUI30SpellEditBox" .. num .. "Predictor", UIParent)
 		predictFrame:SetBackdrop(predictorBackdrop)
 		predictFrame:SetBackdropColor(0, 0, 0, 0.85)
@@ -346,41 +346,32 @@ do
 			text:SetJustifyH("LEFT")
 			text:SetAllPoints(button)
 			button:SetFontString(text)
-
 			local texture = button:CreateTexture(nil, "ARTWORK")
 			texture:SetTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight")
 			texture:ClearAllPoints()
 			texture:SetPoint("TOPLEFT", button, 0, -2)
 			texture:SetPoint("BOTTOMRIGHT", button, 5, 2)
 			texture:SetAlpha(0.70)
-
 			button:SetHighlightTexture(texture)
 			button:SetHighlightFontObject(GameFontHighlight)
 			button:SetNormalFontObject(GameFontNormal)
-
 			table.insert(predictFrame.buttons, button)
 		end
 
 		local self = {}
 		self.type = Type
 		self.num = num
-
 		self.OnRelease = OnRelease
 		self.OnAcquire = OnAcquire
-
 		self.SetDisabled = SetDisabled
 		self.SetText = SetText
 		self.SetLabel = SetLabel
-
 		self.frame = frame
 		self.predictFrame = predictFrame
 		self.editBox = editBox
-
 		self.alignoffset = 30
-
 		frame:SetHeight(44)
 		frame:SetWidth(200)
-
 		frame.obj = self
 		editBox.obj = self
 		predictFrame.obj = self
@@ -388,6 +379,7 @@ do
 		if( not tooltip ) then
 			tooltip = CreateFrame("GameTooltip")
 			tooltip:SetOwner(UIParent, "ANCHOR_NONE")
+
 			for i=1, 6 do
 				tooltip["TextLeft" .. i] = tooltip:CreateFontString()
 				tooltip["TextRight" .. i] = tooltip:CreateFontString()
@@ -396,14 +388,11 @@ do
 		end
 
 		self.tooltip = tooltip
-
 		predictFrame:SetScript("OnMouseDown", Predictor_OnMouseDown)
 		predictFrame:SetScript("OnHide", Predictor_OnHide)
 		predictFrame:SetScript("OnShow", Predictor_OnShow)
-
 		editBox:SetScript("OnEnter", Control_OnEnter)
 		editBox:SetScript("OnLeave", Control_OnLeave)
-
 		editBox:SetAutoFocus(false)
 		editBox:SetFontObject(ChatFontNormal)
 		editBox:SetScript("OnEscapePressed", EditBox_OnEscapePressed)
@@ -413,22 +402,17 @@ do
 		editBox:SetScript("OnMouseDown", EditBox_OnReceiveDrag)
 		editBox:SetScript("OnEditFocusGained", EditBox_OnEditFocusGained)
 		editBox:SetScript("OnEditFocusLost", EditBox_OnEditFocusLost)
-
 		editBox:SetTextInsets(0, 0, 3, 3)
 		editBox:SetMaxLetters(256)
-
 		editBox:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", 6, 0)
 		editBox:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", 0, 0)
 		editBox:SetHeight(19)
-
 		local label = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
 		label:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, -2)
 		label:SetPoint("TOPRIGHT", frame, "TOPRIGHT", 0, -2)
 		label:SetJustifyH("LEFT")
 		label:SetHeight(18)
-
 		self.label = label
-
 		local button = CreateFrame("Button", nil, editBox, "UIPanelButtonTemplate")
 		button:SetPoint("RIGHT", editBox, "RIGHT", -2, 0)
 		button:SetScript("OnClick", Button_OnClick)
@@ -436,11 +420,10 @@ do
 		button:SetHeight(20)
 		button:SetText(OKAY)
 		button:Hide()
-
 		self.button = button
 		button.obj = self
-
 		AceGUI:RegisterAsWidget(self)
+
 		return self
 	end
 

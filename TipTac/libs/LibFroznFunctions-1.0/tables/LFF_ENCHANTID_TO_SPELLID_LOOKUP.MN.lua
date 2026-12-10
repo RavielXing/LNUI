@@ -12,9 +12,7 @@ if ((LibFroznFunctions:GetTableVersion(TABLE_NAME) or 0) >= TABLE_MINOR) then
 end
 
 LibFroznFunctions:RegisterTableVersion(TABLE_NAME, TABLE_MINOR);
-
 LFF_ENCHANTID_TO_SPELLID_LOOKUP = {};
-
 LibFroznFunctions:ChainTables(LFF_ENCHANTID_TO_SPELLID_LOOKUP, {
 	[25]={spellID=14122,spellIDDescription=0},
 	[26]={spellID=96089,spellIDDescription=0},

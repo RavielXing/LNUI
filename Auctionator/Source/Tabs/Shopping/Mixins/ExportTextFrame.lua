@@ -12,7 +12,6 @@ end
 
 function AuctionatorExportTextFrameMixin:OnShow()
   Auctionator.Debug.Message("AuctionatorExportTextFrameMixin:OnShow()")
-
   self.EditBoxContainer:GetEditBox():SetFocus()
   self.EditBoxContainer:GetEditBox():HighlightText()
 

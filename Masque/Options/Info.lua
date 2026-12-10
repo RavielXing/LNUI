@@ -1,20 +1,13 @@
 local MASQUE, Core = ...
-
 local pairs, tostring = pairs, tostring
-
 local LIB_ACR = Core.LIB_ACR
-
 local OLD_VERSION = Core.OLD_VERSION
-
 local L = Core.Locale
-
 local CRLF = Core.CRLF
 local Setup = Core.Setup
-
 local UPDATED = "|cff00ff00"..L["Compatible"].."|r"
 local COMPATIBLE = "|cffffff00"..L["Compatible"].."|r"
 local UNKNOWN = "|cff777777"..L["Unknown"].."|r"
-
 local HDR = {
 	type = "header",
 	name = L["Description"],
@@ -24,6 +17,7 @@ local HDR = {
 }
 
 local function GetStatus(Version)
+
 	if not Version then
 		return UNKNOWN, L["The status of this skin is unknown."]
 	elseif Version >= OLD_VERSION then
@@ -41,7 +35,6 @@ local function GetInfoGroup(Skin, Title, Group)
 	local Websites = Skin.Websites or Skin.Website
 	local Discord = Skin.Discord
 	local Status, Tooltip = GetStatus(Skin.API_VERSION)
-
 	local Info = {
 		type = "group",
 		name = Title,
@@ -72,12 +65,12 @@ local function GetInfoGroup(Skin, Title, Group)
 			},
 		},
 	}
-
 	local args = Info.args.Info.args
 	Order = 2
 
 	if type(Authors) == "table" then
 		local Count = #Authors
+
 		if Count > 0 then
 			for i = 1, Count do
 				local Key = "Author"..i
@@ -92,6 +85,7 @@ local function GetInfoGroup(Skin, Title, Group)
 				}
 				Order = Order + 1
 			end
+
 			args["SPC"..Order] = {
 				type = "description",
 				name = " ",
@@ -136,6 +130,7 @@ local function GetInfoGroup(Skin, Title, Group)
 
 	if type(Websites) == "table" then
 		local Count = #Websites
+
 		if Count > 0 then
 			for i = 1, Count do
 				local Key = "Website"..i
@@ -149,6 +144,7 @@ local function GetInfoGroup(Skin, Title, Group)
 				}
 				Order = Order + 1
 			end
+
 			args["SPC"..Order] = {
 				type = "description",
 				name = " ",
@@ -187,14 +183,12 @@ end
 
 function Setup.Info(self)
 	if not self.OptionsLoaded then return end
-
 	local cArgs = self.Options.args.Core.args
 
 	if not self.db.profile.Interface.SkinInfo then
 		cArgs.SkinInfo = nil
 	elseif not cArgs.SkinInfo then
 		local Tooltip = "|cffffffff"..L["Select to view."].."|r"
-
 		local Options = {
 			type = "group",
 			name = L["Installed Skins"],
@@ -218,7 +212,6 @@ function Setup.Info(self)
 				},
 			},
 		}
-
 		local Skins, SkinList = self.Skins, self.SkinList
 		local args = Options.args
 

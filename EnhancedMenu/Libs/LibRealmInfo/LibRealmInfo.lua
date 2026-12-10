@@ -2,12 +2,12 @@ local MAJOR, MINOR = "LibRealmInfo", 17
 assert(LibStub, MAJOR.." requires LibStub")
 local lib, oldminor = LibStub:NewLibrary(MAJOR, MINOR)
 if not lib then return end
-
 local standalone = (...) == MAJOR
 local realmData, connectionData
 local Unpack
 
 local function debug(...)
+
 	if standalone then
 		print("|cffff7f7f["..MAJOR.."]|r", ...)
 	end
@@ -15,11 +15,12 @@ end
 
 local function shallowCopy(t)
 	if not t then return end
-
 	local n = {}
+
 	for k, v in next, t do
 		n[k] = v
 	end
+
 	return n
 end
 
@@ -30,6 +31,7 @@ end
 local currentRegion
 
 function lib:GetCurrentRegion()
+
 	if currentRegion then
 		return currentRegion
 	end
@@ -39,11 +41,14 @@ function lib:GetCurrentRegion()
 	end
 
 	local guid = UnitGUID("player")
+
 	if guid then
 		local server = tonumber(strmatch(guid, "^Player%-(%d+)"))
 		local realm = realmData[server]
+
 		if realm then
 			currentRegion = realm.region
+
 			return currentRegion
 		end
 	end
@@ -56,12 +61,15 @@ local validRegions = { US = true, EU = true, CN = true, KR = true, TW = true }
 function lib:GetRealmInfo(name, region)
 	debug("GetRealmInfo", name, region)
 	local isString = type(name) == "string"
+
 	if isString then
 		name = strtrim(name)
 	end
+
 	if type(name) == "number" or isString and strmatch(name, "^%d+$") then
 		return self:GetRealmInfoByID(name)
 	end
+
 	assert(isString and strlen(name) > 0, "Usage: GetRealmInfo(name[, region])")
 
 	if not region or not validRegions[region] then
@@ -91,6 +99,7 @@ function lib:GetRealmInfoByID(id)
 	end
 
 	local realm = realmData[id]
+
 	if realm and realm.name then
 		return realm.id, realm.name, realm.nameForAPI, realm.rules, realm.locale, nil, realm.region, realm.timezone, shallowCopy(realm.connections), realm.englishName, realm.englishNameForAPI
 	end
@@ -100,22 +109,28 @@ end
 
 function lib:GetRealmInfoByGUID(guid)
 	assert(type(guid) == "string", "Usage: GetRealmInfoByGUID(guid)")
+
 	if not strmatch(guid, "^Player%-") then
 		return debug("Unsupported GUID type", (strsplit("-", guid)))
 	end
+
 	local _, _, _, _, _, _, realm = GetPlayerInfoByGUID(guid)
+
 	if realm == "" then
 		realm = GetRealmName()
 	end
+
 	return self:GetRealmInfo(realm)
 end
 
 function lib:GetRealmInfoByUnit(unit)
 	assert(type(unit) == "string", "Usage: GetRealmInfoByUnit(unit)")
 	local guid = UnitGUID(unit)
+
 	if not guid then
 		return debug("No GUID available for unit", unit)
 	end
+
 	return self:GetRealmInfoByGUID(guid)
 end
 
@@ -124,8 +139,8 @@ function Unpack()
 
 	for id, info in pairs(realmData) do
 		local name, rules, locale, region, timezone = strsplit(",", info)
-
 		local englishName
+
 		if region ~= "US" then
 			englishName = timezone
 			timezone = nil
@@ -165,8 +180,10 @@ function Unpack()
 	end
 
 	local autoCompleteRealms = GetAutoCompleteRealms()
+
 	if #autoCompleteRealms > 0 then
 		local autoCompleteIDs = {}
+
 		for _, name in pairs(autoCompleteRealms) do
 			for realmID, realm in pairs(realmData) do
 				if realm.nameForAPI == name then
@@ -175,9 +192,11 @@ function Unpack()
 				end
 			end
 		end
+
 		if #autoCompleteIDs == #autoCompleteRealms then
 			for _, realmID in pairs(autoCompleteIDs) do
 				local realm = realmData[realmID]
+
 				if realm and not realm.connections then
 					realm.connections = autoCompleteIDs
 				end
@@ -190,7 +209,6 @@ function Unpack()
 	connectionData = nil
 	Unpack = nil
 	collectgarbage()
-
 	debug("Done unpacking data.")
 end
 
@@ -1297,7 +1315,6 @@ realmData = {
 [4977]="甲虫之墙,PvP,zhCN,CN,The Scarab Wall",
 [4978]="祖尔格拉布,PvP,zhCN,CN,Zul'Gurub",
 }
-
 connectionData = {
 "4,US,4,1355",
 "5,US,5",

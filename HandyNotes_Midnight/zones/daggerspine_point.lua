@@ -1,19 +1,14 @@
-
 local ADDON_NAME, ns = ...
 local L = ns.locale
 local Map = ns.Map
-
 local Node = ns.node.Node
 local RitualCollectible = ns.node.RitualCollectible
 local RareElite = ns.node.RareElite
-
 local Mount = ns.reward.Mount
 local Pet = ns.reward.Pet
 local POI = ns.poi.POI
-
 local map = Map({id = 2594, settings = true, secret = true})
 local eversong = ns.maps[2395]
-
 map.nodes[55103870] = RareElite({
     id = 259971,
     requires = ns.requirement.Reputation(2792, 8, true),
@@ -21,7 +16,6 @@ map.nodes[55103870] = RareElite({
         Pet({item = 269999, id = 5020})
     }
 })
-
 map.nodes[30006310] = RitualCollectible({
     icon = 2766227,
     label = L['soggy_nest'],
@@ -31,7 +25,6 @@ map.nodes[30006310] = RitualCollectible({
         Pet({item = 270061, id = 5021})
     }
 })
-
 map.nodes[38006360] = RitualCollectible({
     icon = 2027958,
     label = L['washed_up_kelp'],
@@ -46,7 +39,6 @@ map.nodes[38006360] = RitualCollectible({
         })
     }
 })
-
 map.nodes[55804560] = RitualCollectible({
     icon = 6703754,
     label = '{npc:263805}',
@@ -56,7 +48,6 @@ map.nodes[55804560] = RitualCollectible({
     },
     pois = {POI({55804560, 68704770, 71605030})}
 })
-
 map.nodes[41804970] = RitualCollectible({
     icon = 7390433,
     label = L['rustling_bush'],
@@ -71,7 +62,6 @@ map.nodes[41804970] = RitualCollectible({
         })
     }
 })
-
 eversong.nodes[37586750] = Node({
     label = L['ritual_site_daggerspine_point'],
     note = L['daggerspine_point_entry_note'],
@@ -82,5 +72,6 @@ eversong.nodes[37586750] = Node({
     OnClick = function()
         if not InCombatLockdown() then C_Map.OpenWorldMap(2594) end
     end,
+
     clabel = L['change_map']
 })

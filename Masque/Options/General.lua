@@ -1,13 +1,8 @@
 local MASQUE, Core = ...
-
 local ReloadUI = ReloadUI
-
 local LIB_DBI = Core.LIB_DBI
-
 local Groups = Core.Groups
-
 local GetOption, SetOption, Setup = Core.GetOption, Core.SetOption, Core.Setup
-
 local Effects = {
 	Castbar = {
 		"UNIT_SPELLCAST_CHANNEL_START",
@@ -55,12 +50,9 @@ end
 
 function Setup.General(self)
 	local L = self.Locale
-
 	local CRLF = Core.CRLF
-
 	local Reload = "\n|cff0099ff"..L["Requires an interface reload."].."|r"
 	local Tooltip = "|cffffffff"..L["Select to view."].."|r"
-
 	local Options = {
 		type = "group",
 		name = L["General Settings"],
@@ -150,6 +142,7 @@ function Setup.General(self)
 							Core.db.profile.Interface.SkinInfo = Value
 							Core.Setup("Info")
 						end,
+
 						order = 8,
 					},
 					SPC04 = {
@@ -184,10 +177,10 @@ function Setup.General(self)
 				get = GetOption,
 				set = function(Info, Value)
 					local Name = Info[#Info]
-
 					UpdateEffect(Name, Value)
 					Core.db.profile.Effects[Name] = Value
 				end,
+
 				order = 3,
 				args = {
 					Head = {
@@ -209,9 +202,9 @@ function Setup.General(self)
 						inline = true,
 						set = function(Info, Value)
 							local Name = Info[#Info]
-
 							Core.db.profile.SpellAlert[Name] = Value
 						end,
+
 						order = 2,
 						args = {
 							State = {
@@ -314,6 +307,7 @@ function Setup.General(self)
 								end
 							end
 						end,
+
 						order = -1,
 						confirm = true,
 						confirmText = L["This action cannot be undone. Continue?"],
@@ -322,12 +316,9 @@ function Setup.General(self)
 			},
 		},
 	}
-
 	self.Options.args.General = Options
-
 	local Path = "General"
 	self:AddOptionsPanel(Path, self.LIB_ACD:AddToBlizOptions(MASQUE, L["General Settings"], MASQUE, Path))
-
 	Setup.General = nil
 end
 

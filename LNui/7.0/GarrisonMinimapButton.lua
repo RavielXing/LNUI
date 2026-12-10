@@ -3,17 +3,19 @@ local ProcessGarrisonLandingPageMMB = function()
     local LibDBIcon = LibStub("LibDBIcon-1.0")
     local GarrisonLandingPageMinimapButton = ExpansionLandingPageMinimapButton
     local glpmmb = GarrisonLandingPageMinimapButton
-
     local ldb = LibStub("LibDataBroker-1.1"):NewDataObject("GLPMMB", {
         type = "launcher",
         text = LOCALE_zhCN and "职业大厅" or "職業大廳",
         icon = [[Interface\ICONS\achievement_dungeon_HallsofValor]],
         OnClick = function(self, ...)
+
             if glpmmb:IsShown() then
                 pcall(glpmmb:GetScript("OnClick"), glpmmb, ...)
             end
         end,
+
         OnTooltipShow = function(tip, ...)
+
             if glpmmb:IsShown() then
                 pcall(glpmmb:GetScript("OnEnter"), glpmmb, ...)
             else
@@ -22,18 +24,15 @@ local ProcessGarrisonLandingPageMMB = function()
             end
         end,
     })
-
     U1DB.configs.landingGarrisonMMB = U1DB.configs.landingGarrisonMMB or {}
     local db = U1DB.configs.landingGarrisonMMB
     db.minimapPos = db.minimapPos or 244
     LibDBIcon:Register("GLPMMB", ldb, db)
     if db.hideMinimapIcon then LibDBIcon:Hide("GLPMMB") end
-
     local dbicon = LibDBIcon10_GLPMMB
 	--职业大厅按钮边框，lnui
     for _, tex in ipairs({dbicon:GetRegions()}) do tex:Hide() end
     dbicon:SetSize(36,36)
-
     local nt = dbicon:CreateTexture()
     nt:SetAllPoints()
     dbicon:SetNormalTexture(nt)
@@ -45,9 +44,9 @@ local ProcessGarrisonLandingPageMMB = function()
         dbicon:GetNormalTexture():SetAtlas(GLPMMB:GetNormalTexture():GetAtlas(), true)
         dbicon:GetPushedTexture():SetAtlas(GLPMMB:GetPushedTexture():GetAtlas(), true)
     end
+
     hook_GLPMMB_UpdateIcon(glpmmb)
     hooksecurefunc(GarrisonLandingPageMinimapButton, "UpdateIcon", hook_GLPMMB_UpdateIcon)
-
     glpmmb:ClearAllPoints()
     glpmmb:SetParent(dbicon)
     glpmmb:SetAllPoints()
@@ -55,19 +54,18 @@ local ProcessGarrisonLandingPageMMB = function()
         glpmmb:SetFrameStrata("BACKGROUND")
         glpmmb:SetFrameLevel(0)
     end
+
     update()
     hooksecurefunc(dbicon, "SetParent", update)
-
     hooksecurefunc(glpmmb, "Show", function() glpmmb:ClearAllPoints() glpmmb:SetAllPoints(dbicon) dbicon:Show() end)
     hooksecurefunc(glpmmb, "Hide", function() glpmmb:ClearAllPoints() glpmmb:SetAllPoints(dbicon) dbicon:Hide() end)
     if glpmmb:IsShown() then dbicon:Show() else dbicon:Hide() end
-
     GarrisonLandingPageMinimapButton.LoopingGlow:SetSize(36,36)
-
 end
 
 local addonName = ...
 CoreOnEvent("VARIABLES_LOADED", function()
+
     if U1GetCfgValue(addonName, "garrisonMMB") then
         ProcessGarrisonLandingPageMMB()
     end
@@ -76,6 +74,7 @@ end)
 _G.U1_ProcessGarrisonLandingPageMMB = ProcessGarrisonLandingPageMMB
 
 local function hookUIPanel(frame, showOrHide)
+
     if frame and InCombatLockdown() then
         if frame == SoulbindViewer or frame == GarrisonLandingPage then
             showOrHide(frame)

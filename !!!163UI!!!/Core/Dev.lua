@@ -1,5 +1,4 @@
 local type, pairs = type, pairs
-
 hsf = hooksecurefunc
 
 function noop() end
@@ -11,12 +10,12 @@ local function colorStack(ret)
     ret = ret:gsub('%[string "', '["')
     ret = ret:gsub('"%]:(%d+):', ':%1"]:')
     ret = ret:gsub('<[^>]+:(%d+)>', '<@%1>')
-
     ret = ret:gsub("[%.I][%.n][%.t][%.e][%.r]face\\", "")
     ret = ret:gsub("|([^chHr])", "||%1"):gsub("|$", "||")
     ret = ret:gsub("<(.-)>", "|cffffd200<%1>|r")
     ret = ret:gsub("([`])(.-)(['])", "|cff82c5ff%1%2%3|r")
     ret = ret:gsub("(\"[^\n]-):(%d+)([%S\n])", "|cff7fff7f%1:%2|r%3")
+
     return ret
 end
 
@@ -32,32 +31,40 @@ u1debugprofilestop = function() return debugprofilestop() + last_reset end
 
 function u1bench(f, ...)
     local b=debugprofilestop()
+
     for i=1,1e6 do
         f(...)
     end
+
     print(debugprofilestop()-b)
 end
 
 function find_global(pattern)
+
     for k,v in pairs(_G) do
         if type(v) == "string" and v:find(pattern) then
             print(k,v)
         end
     end
+
     print("=========================")
 end
 
 function find_global_key(patternOrObject)
+
     for k,v in pairs(_G) do
         if type(k) == "string" and v == patternOrObject or (type(patternOrObject)=="string" and k:find(patternOrObject)) then
             print(k,v)
         end
     end
+
     print("=========================")
 end
 
 local searched = {}
+
 local function getTableKey(k)
+
     if type(k) == "string" then
         if k:match("[A-Za-z_][A-Za-z_0-9]*") then
             return "." .. k
@@ -68,17 +75,21 @@ local function getTableKey(k)
         return format("[%s]", k)
     end
 end
+
 local function travelParentObject(parent, target)
     searched[parent] = true
+
     for k, v in pairs(parent) do
         if v == target then
             return getTableKey(k)
         end
     end
+
     for k, v in pairs(parent) do
         if type(v) == "table" and not searched[v] then
             if k ~= "Delegate" then
                 local childKey = travelParentObject(v, target)
+
                 if childKey then
                     return getTableKey(k) .. childKey
                 end
@@ -86,14 +97,17 @@ local function travelParentObject(parent, target)
         end
     end
 end
+
 function FindObjectPath(frame, justReturn)
     wipe(searched)
     local name = travelParentObject(_G, frame) or tostring(frame)
     if name:sub(1,1) == "." then name = name:sub(2) end
     wipe(searched)
+
     if justReturn then
         return name
     end
+
     if CoreUIChatEdit_Insert then
         RunOnNextFrame(CoreUIChatEdit_Insert, "/dumppn " .. name)
     else
@@ -106,6 +120,7 @@ function GetMouseFocusGlobalName()
     _G.mf = nil
     local result = FindObjectPath(mf)
     _G.mf = mf
+
     return result
 end
 
@@ -135,11 +150,14 @@ SlashCmdList["DUMPB"] = function(cmd)
     print("dump2 " .. cmd .. " ---------------")
     dump2(loadstring("return "..(var or cmd))(), tonumber(depth or 1))
 end
+
 SLASH_DUMPB1 = "/dump2"
 
 local function dumpt_tostring(v)
+
     if type(v) == "table" and v.GetObjectType then
         local ok, objectType = pcall(v.GetObjectType, v)
+
         return "|cffffcc00[" .. (ok and objectType or "ERROR") .. "]|r " .. tostring(v)
     elseif type(v) == "function" then
         return "|cff88ff88<function>|r"
@@ -147,32 +165,41 @@ local function dumpt_tostring(v)
         return tostring(v)
     end
 end
+
 U1_DUMPP_FUNCTION = nil
+
 function dumpp(tbl, curr_depth, expect_depth)
     if(type(tbl)~="table") then return print(dumpt_tostring(tbl)) end
     curr_depth = curr_depth or 1
     expect_depth = max(expect_depth or 1, curr_depth)
     if(expect_depth == curr_depth) then print(dumpt_tostring(tbl)) end
     local keys = {}
+
     for k, v in pairs(tbl) do
         table.insert(keys, k)
     end
+
     table.sort(keys, function(a,b) return tostring(a) < tostring(b) end)
+
     for _, k in ipairs(keys) do
         local v = tbl[k]
+
         if k == 0 and tostring(v):sub(1,9) == "userdata:" then
         else
             if U1_DUMPP_FUNCTION == nil or U1_DUMPP_FUNCTION == (type(v) == "function") then
                 print(strrep(" │", expect_depth - curr_depth) .. " ├|cff88ccff" .. tostring(k) .. "|r = " .. dumpt_tostring(v))
             end
+
             if curr_depth > 1 and type(v)=="table" then dumpp(v, curr_depth -1, expect_depth) end
         end
     end
 end
+
 SlashCmdList["DUMPP"] = function(cmd)
     local var, depth = cmd:match("^(.*)[ ]+([0-9]+)$")
     dumpp(loadstring("return "..(var or cmd))(), tonumber(depth or 1))
 end
+
 SLASH_DUMPP1 = "/dumpp"
 
 function dumppf(...)
@@ -180,10 +207,12 @@ function dumppf(...)
     dumpp(...)
     U1_DUMPP_FUNCTION = nil
 end
+
 SlashCmdList["DUMPPF"] = function(cmd)
     local var, depth = cmd:match("^(.*)[ ]+([0-9]+)$")
     dumppf(loadstring("return "..(var or cmd))(), tonumber(depth or 1))
 end
+
 SLASH_DUMPPF1 = "/dumppf"
 
 function dumppn(...)
@@ -191,12 +220,16 @@ function dumppn(...)
     dumpp(...)
     U1_DUMPP_FUNCTION = nil
 end
+
 SlashCmdList["DUMPPN"] = function(cmd)
     local var, depth = cmd:match("^(.*)[ ]+([0-9]+)$")
     dumppn(loadstring("return "..(var or cmd))(), tonumber(depth or 1))
 end
+
 SLASH_DUMPPN1 = "/dumppn"
+
 function dumppt(frame)
+
     for i = 1, 4 do
         local point, rel, relpoint, x, y = frame:GetPoint(i)
         if not point then break end
@@ -204,24 +237,27 @@ function dumppt(frame)
         print("anchor"..i, point, relName, relpoint, floor(x), floor(y))
     end
 end
+
 SlashCmdList["DUMPPOINT"] = function(cmd)
     local frame = loadstring("return "..(cmd))()
+
     if frame and frame.GetPoint then
         dumppt(frame)
     else
         print("No frame for", cmd)
     end
 end
+
 SLASH_DUMPPOINT1 = "/dumppt"
 
 function CoreDebug(...)
     local stack = debugstack(2, 1, 0);
     local pos = stack:find("\n")
     stack = pos and stack:sub(1, pos-1) or stack;
-
     local parts = {strsplit(":", stack)};
     local params = {...}
     for i=1,#params do params[i] = tostring(params[i]) end
+
     if #parts >= 3 then
         parts[1] = parts[1]:gsub('^%[string "@(.*)"%]$', '%1')
         local _,_,addon = strfind(parts[1], "^Interface\\AddOns\\(.-)\\.*");
@@ -235,13 +271,14 @@ function CoreDebug(...)
 end
 
 u1log = CoreDebug
-
 C_Timer.After(0, function()
     CoreDependCall("Blizzard_DebugTools", function()
+
         if TableAttributeDisplay then
             local function hookButtonClick(self)
                 CoreUIChatEdit_Insert((self.Text:GetText() or ""):gsub("Frame Attributes %- ", "/dumppn "), true)
             end
+
             TableAttributeDisplay.TitleButton:SetScript("OnClick", hookButtonClick)
             hooksecurefunc(TableInspectorMixin, "OnLoad", function(self)
                 self.TitleButton:SetScript("OnClick", hookButtonClick)

@@ -1,7 +1,5 @@
 local AF = select(2, ...)
-
 local sort = table.sort
-
 local moverTip
 
 local function MoverTip_SetData(widget)
@@ -22,11 +20,9 @@ end
 
 local function CreateMoverTip()
     moverTip = AF.CreateBorderedFrame(AF.UIParent, "AFDragSorterMoverTip", nil, 20)
-
     local icon = AF.CreateIcon(moverTip, nil, 16)
     moverTip.icon = icon
     AF.SetPoint(icon, "TOPLEFT", moverTip, 2, -2)
-
     local text = AF.CreateFontString(moverTip)
     moverTip.text = text
     AF.SetPoint(text, "LEFT", icon, "RIGHT", 5, 0)
@@ -52,15 +48,12 @@ end
 local function OnDragStart(widget)
     if IsWidgetDisabled(widget) then return end
     if not moverTip then  CreateMoverTip() end
-
     moverTip:Show()
     moverTip:SetBackdropBorderColor(AF.GetColorRGB(widget.accentColor))
     moverTip:SetParent(widget)
     AF.SetFrameLevel(moverTip, 20)
-
     MoverTip_SetData(widget)
     AF.AttachToCursor(moverTip, "BOTTOMLEFT", 5, 0)
-
     moverTip.from = widget
     moverTip.owner = widget._owner
 end
@@ -68,17 +61,15 @@ end
 local function OnDragStop(widget)
     if IsWidgetDisabled(widget) then return end
     if not moverTip then return end
-
     AF.DetachFromCursor(moverTip)
     moverTip:Hide()
-
     FindTargetWidget()
-
     moverTip.from = nil
     moverTip.owner = nil
 end
 
 local function RegisterDragAndDrop(widget)
+
     if not widget._dragSorterHooked then
         widget._dragSorterHooked = true
         widget:HookScript("OnMouseDown", OnDragStart)
@@ -89,12 +80,12 @@ end
 local AF_DragSorterMixin = {}
 
 local function SortWidgets(self)
+
     if not self.widgets or not self.configTable then
         return
     end
 
     local configOrder = AF.TransposeTable(self.configTable)
-
     sort(self.widgets, function(a, b)
         local aOrder = configOrder[a.value]
         local bOrder = configOrder[b.value]
@@ -116,6 +107,7 @@ local function SortWidgets(self)
 end
 
 function AF_DragSorterMixin:Refresh()
+
     if type(self.widgets) ~= "table" or #self.widgets == 0 then
         for _, slot in next, self.slots do
             slot:Hide()
@@ -162,8 +154,8 @@ function AF_DragSorterMixin:SetWidgets(widgets, skipRefresh)
 
     self.widgets = widgets
     local n = #widgets
-
     local name = self:GetName()
+
     for i = 1, n do
         if not self.slots[i] then
             self.slots[i] = CreateFrame("Frame", name and (name .. "Slot" .. i) or nil, self)
@@ -171,6 +163,7 @@ function AF_DragSorterMixin:SetWidgets(widgets, skipRefresh)
         end
 
         AF.ClearPoints(self.slots[i])
+
         if i == 1 then
             AF.SetPoint(self.slots[i], "TOPLEFT")
         else
@@ -208,7 +201,6 @@ end
 function AF.CreateDragSorter(parent, name, slotSpacing, slotWidth, slotHeight, orientation)
     local dragSorter = CreateFrame("Frame", name, parent)
     dragSorter.accentColor = AF.GetAddonAccentColorName()
-
     dragSorter.slotSpacing = slotSpacing or 3
     dragSorter.slotWidth = slotWidth or 20
     dragSorter.slotHeight = slotHeight or 20
@@ -221,7 +213,6 @@ function AF.CreateDragSorter(parent, name, slotSpacing, slotWidth, slotHeight, o
     end
 
     dragSorter.slots = {}
-
     Mixin(dragSorter, AF_DragSorterMixin)
 
     return dragSorter

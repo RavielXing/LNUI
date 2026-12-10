@@ -2,19 +2,14 @@ local MOD_NAME = ...;
 local PARENT_MOD_NAME = "TipTac";
 local TipTac = _G[PARENT_MOD_NAME];
 TipTacLayouts = {};
-
 local LibFroznFunctions = LibStub:GetLibrary("LibFroznFunctions-1.0");
 local LibSerialize = LibStub:GetLibrary("LibSerialize");
 local LibDeflate = LibStub:GetLibrary("LibDeflate");
-
 local configDb, cfg = LibFroznFunctions:CreateDbWithLibAceDB("TipTac_Config");
-
 local layout_presets = {
-
 	["TipTac New Style"] = {
 		showTarget = "last",
 		targetYouText = "<<你>>",
-
 		tipBackdropBG = "Interface\\Buttons\\WHITE8X8",
 		tipBackdropEdge = "Interface\\Tooltips\\UI-Tooltip-Border",
 		pixelPerfectBackdrop = false,
@@ -24,21 +19,16 @@ local layout_presets = {
 		tipBorderColor = { 0.3, 0.3, 0.4, 1.0 },
 		gradientTip = true,
 		gradientColor = { 0.8, 0.8, 0.8, 0.15 },
-
 		reactColoredBackdrop = false,
-
 		colorSameGuild = { 1, 0.2, 1, 1 },
 		colorRace = { 1, 1, 1, 1},
 		colorLevel = { 0.75, 0.75, 0.75, 1},
-
 		colorNameByClass = false,
 		classColoredBorder = false,
-
 		barFontFace = "Fonts\\ARIALN.TTF",
 		barFontSize = 10,
 		barFontFlags = "OUTLINE",
 		barHeight = 6,
-
 		classification_minus = "-%s",
 		classification_trivial = "~%s",
 		classification_normal = "%s",
@@ -46,12 +36,10 @@ local layout_presets = {
 		classification_worldboss = "%s|r (首领)",
 		classification_rare = "%s|r (稀有)",
 		classification_rareelite = "+%s|r (稀有精英)",
-
 		overrideFade = true,
 		preFadeTime = 0.1,
 		fadeTime = 0.1,
 		hideWorldTips = true,
-
 		hideDefaultBar = true,
 		healthBar = true,
 		healthBarClassColor = true,
@@ -60,13 +48,10 @@ local layout_presets = {
 		manaBar = false,
 		powerBar = false,
 	},
-
 	["TipTac Old Style"] = {
 		showTarget = "belowNameRealm",
 		targetYouText = "<<你>>",
-
 		reactColoredBackdrop = false,
-
 		tipBackdropBG = "Interface\\Tooltips\\UI-Tooltip-Background",
 		tipBackdropEdge = "Interface\\Tooltips\\UI-Tooltip-Border",
 		pixelPerfectBackdrop = false,
@@ -75,19 +60,15 @@ local layout_presets = {
 		tipColor = { 0.1, 0.1, 0.2, 1.0 },
 		tipBorderColor = { 0.3, 0.3, 0.4, 1.0 },
 		gradientTip = false,
-
 		colorSameGuild = { 1, 0.2, 1, 1 },
 		colorRace = { 1, 1, 1, 1},
 		colorLevel = { 0.75, 0.75, 0.75, 1},
-
 		colorNameByClass = false,
 		classColoredBorder = false,
-
 		barFontFace = "Fonts\\FRIZQT__.TTF",
 		barFontSize = 12,
 		barFontFlags = "OUTLINE",
 		barHeight = 6,
-
 		classification_minus = "-%s",
 		classification_trivial = "~%s",
 		classification_normal = "%s",
@@ -95,7 +76,6 @@ local layout_presets = {
 		classification_worldboss = "%s|r (首领)",
 		classification_rare = "%s|r (稀有)",
 		classification_rareelite = "+%s|r (稀有精英)",
-
 		hideDefaultBar = true,
 		healthBar = true,
 		healthBarClassColor = true,
@@ -104,11 +84,9 @@ local layout_presets = {
 		manaBar = false,
 		powerBar = false,
 	},
-
 	["TipBuddy"] = {
 		showTarget = "afterName",
 		targetYouText = "[你]",
-
 		tipBackdropBG = "Interface\\Tooltips\\UI-Tooltip-Background",
 		tipBackdropEdge = "Interface\\Tooltips\\UI-Tooltip-Border",
 		pixelPerfectBackdrop = false,
@@ -116,21 +94,16 @@ local layout_presets = {
 		backdropInsets = 4,
 		tipColor = { 0.1, 0.1, 0.1, 0.8 },
 		tipBorderColor = { 0.8, 0.8, 0.9, 1.0 },
-
 		reactColoredBackdrop = false,
-
 		colorSameGuild = { 1, 0.2, 1, 1 },
 		colorRace = { 1, 1, 1, 1},
 		colorLevel = { 0.75, 0.75, 0.75, 1},
-
 		colorNameByClass = false,
 		classColoredBorder = false,
-
 		barFontFace = "Fonts\\ARIALN.TTF",
 		barFontSize = 12,
 		barFontFlags = "OUTLINE",
 		barHeight = 6,
-
 		classification_minus = "-%s",
 		classification_trivial = "~%s",
 		classification_normal = "%s",
@@ -138,17 +111,14 @@ local layout_presets = {
 		classification_worldboss = "%s|r (首领)",
 		classification_rare = "%s|r (稀有)",
 		classification_rareelite = "+%s|r (稀有精英)",
-
 		hideDefaultBar = false,
 		healthBar = false,
 		manaBar = false,
 		powerBar = false,
 	},
-
 	["TinyTip"] = {
 		showTarget = "last",
 		targetYouText = "<<你>>",
-
 		tipBackdropBG = "Interface\\Tooltips\\UI-Tooltip-Background",
 		tipBackdropEdge = "Interface\\Tooltips\\UI-Tooltip-Border",
 		pixelPerfectBackdrop = false,
@@ -156,12 +126,9 @@ local layout_presets = {
 		backdropInsets = 4,
 		tipColor = { 0, 0, 0, 1 },
 		tipBorderColor = { 0, 0, 0, 1 },
-
 		reactColoredBackdrop = true,
-
 		colorRace = { 0.87, 0.93, 1, 0.67},
 		colorLevel = { 1, 0.8, 0, 1},
-
 		classification_minus = "等级 -%s",
 		classification_trivial = "等级 ~%s",
 		classification_normal = "等级 %s",
@@ -169,17 +136,14 @@ local layout_presets = {
 		classification_worldboss = "等级 %s|cffff0000 首领",
 		classification_rare = "等级 %s|cffff66ff 稀有",
 		classification_rareelite = "等级 %s|cffffaaff 稀有精英",
-
 		hideDefaultBar = false,
 		healthBar = false,
 		manaBar = false,
 		powerBar = false,
 	},
-
 	["Solid Border"] = {
 		showTarget = "last",
 		targetYouText = "|cffff0000<<你>>",
-
 		tipBackdropBG = "Interface\\Buttons\\WHITE8X8",
 		tipBackdropEdge = "Interface\\Buttons\\WHITE8X8",
 		pixelPerfectBackdrop = true,
@@ -187,13 +151,10 @@ local layout_presets = {
 		backdropInsets = 0,
 		tipColor = { 0.09, 0.09, 0.19, 1.0 },
 		tipBorderColor = { 0.6, 0.6, 0.6, 1.0 },
-
 		reactColoredBackdrop = false,
-
 		colorNameByClass = false,
 		classColoredBorder = true,
 	},
-
 	["Blizzard"] = {
 		colorGuildByReaction = true,
 		colorSameGuild = { 1, 0.2, 1, 1 },
@@ -201,10 +162,8 @@ local layout_presets = {
 		colorLevel = { 0.75, 0.75, 0.75, 1},
 		colorNameByClass = false,
 		classColoredBorder = false,
-
 		reactColoredBackdrop = false,
 		reactColoredBorder = false,
-
 		tipBackdropBG = "Interface\\Tooltips\\UI-Tooltip-Background",
 		tipBackdropEdge = "Interface\\Tooltips\\UI-Tooltip-Border",
 		pixelPerfectBackdrop = false,
@@ -213,12 +172,10 @@ local layout_presets = {
 		tipColor = { TOOLTIP_DEFAULT_BACKGROUND_COLOR.r, TOOLTIP_DEFAULT_BACKGROUND_COLOR.g, TOOLTIP_DEFAULT_BACKGROUND_COLOR.b, 1 },
 		tipBorderColor = { 1, 1, 1, 1 },
 		gradientTip = false,
-
 		fontFace = "Fonts\\FRIZQT__.TTF",
 		fontSize = 12,
 		fontFlags = "",
 		fontSizeDelta = 2,
-
 		classification_minus = "|r等级 -%s",
 		classification_trivial = "|r等级 ~%s",
 		classification_normal = "|r等级 %s",
@@ -226,10 +183,8 @@ local layout_presets = {
 		classification_worldboss = "|r等级 %s (首领)",
 		classification_rare = "|r等级 %s (稀有)",
 		classification_rareelite = "|r等级 %s (稀有精英)",
-
 		overrideFade = false,
 		hideWorldTips = false,
-
 		hideDefaultBar = false,
 		healthBar = false,
 		manaBar = false,
@@ -238,9 +193,11 @@ local layout_presets = {
 };
 
 local function LoadLayout_SelectValue(dropDown,entry,index)
+
 	for name, value in next, layout_presets[entry.value] do
 		cfg[name] = value;
 	end
+
 	TipTac:ApplyConfig();
 	dropDown:SetText("|cff80ff80已加载布局");
 end
@@ -252,6 +209,7 @@ end
 
 function TipTacLayouts.LoadLayout_Init(dropDown,list)
 	dropDown.selectValueFunc = LoadLayout_SelectValue;
+
 	for name, cfgTable in next, layout_presets do
 		local tbl = list[#list + 1];
 		tbl.text = name;
@@ -260,15 +218,18 @@ function TipTacLayouts.LoadLayout_Init(dropDown,list)
 		table.foreach(cfgTable,function() count = count + 1; end);
 		tbl.tip = ("%d 配置变量将被应用"):format(count);
 	end
+
 	dropDown:SetText("|cff00ff00选择布局样式...");
 end
 
 function TipTacLayouts.DeleteLayout_Init(dropDown,list)
 	dropDown.selectValueFunc = DeleteLayout_SelectValue;
+
 	for name in next, layout_presets do
 		local tbl = list[#list + 1];
 		tbl.text = name; tbl.value = name;
 	end
+
 	dropDown:SetText("|cffff0000删除布局样式...");
 end
 
@@ -299,7 +260,6 @@ function TipTacLayouts.CreateProfile_SelectValue(self, var, value, noBuildCatego
 end
 
 function TipTacLayouts.ExportSettings_SelectValue(self, option)
-
 	local serializedConfig = LibSerialize:Serialize(cfg.__GetLinkedTable);
 	local compressedConfig = LibDeflate:CompressDeflate(serializedConfig);
 	local encodedConfig = LibDeflate:EncodeForPrint(compressedConfig);
@@ -312,7 +272,6 @@ function TipTacLayouts.ExportSettings_SelectValue(self, option)
 			iconTexCoord = { 0.924316, 0.942871, 0.000976562, 0.0361328 },
 			acceptButtonText = "关闭",
 			onShowHandler = function(self, data)
-
 				local alertIcon = (self.AlertIcon or _G[self:GetName() .. "AlertIcon"]);
 
 				if (not alertIcon) then
@@ -332,7 +291,6 @@ function TipTacLayouts.ExportSettings_SelectValue(self, option)
 end
 
 function TipTacLayouts.ImportSettings_SelectValue(self, option)
-
 	LibFroznFunctions:ShowPopupWithTextAndEditBox({
 		prompt = "粘贴导出的字符串作为新的配置文件:",
 		iconFile = "Interface\\AddOns\\" .. PARENT_MOD_NAME .. "\\media\\Talents",
@@ -340,7 +298,6 @@ function TipTacLayouts.ImportSettings_SelectValue(self, option)
 		acceptButtonText = "导入",
 		cancelButtonText = "取消",
 		onShowHandler = function(self, data)
-
 			local alertIcon = (self.AlertIcon or _G[self:GetName() .. "AlertIcon"]);
 
 			if (not alertIcon) then
@@ -355,8 +312,8 @@ function TipTacLayouts.ImportSettings_SelectValue(self, option)
 				alertIcon:SetPoint("LEFT", 24, 4);
 			end
 		end,
-		onAcceptHandler = function(self, data)
 
+		onAcceptHandler = function(self, data)
 			local editBox = (self.GetEditBox and self:GetEditBox() or self.editBox);
 			local encodedConfig = editBox:GetText();
 			local compressedConfig = LibDeflate:DecodeForPrint(encodedConfig);
@@ -367,6 +324,7 @@ function TipTacLayouts.ImportSettings_SelectValue(self, option)
 
 			if (not compressedConfig) then
 				addFailedMessageToChatFrame();
+
 				return;
 			end
 
@@ -374,6 +332,7 @@ function TipTacLayouts.ImportSettings_SelectValue(self, option)
 
 			if (not serializedConfig) then
 				addFailedMessageToChatFrame();
+
 				return;
 			end
 
@@ -381,16 +340,15 @@ function TipTacLayouts.ImportSettings_SelectValue(self, option)
 
 			if (not success) or (type(newCfg) ~= "table") then
 				addFailedMessageToChatFrame();
+
 				return;
 			end
 
 			LibFroznFunctions:MixinWholeObjects(cfg, newCfg);
-
 			TipTac:ApplyConfig();
 			local TipTacOptions = _G[PARENT_MOD_NAME .. "Options"];
 			TipTacOptions:BuildCategoryPage(true);
 			TipTacOptions:BuildCategoryList();
-
 			TipTac:AddMessageToChatFrame("{提示:" .. PARENT_MOD_NAME .. "}: 成功导入新的配置文件。");
 		end
 	});
@@ -398,10 +356,8 @@ end
 
 function TipTacLayouts.ResetProfile_SelectValue(self, option)
 	configDb:ResetProfile();
-
 	TipTac:ClearAllPoints();
 	TipTac:SetPoint("CENTER");
-
 	TipTac:ApplyConfig();
 	local TipTacOptions = _G[PARENT_MOD_NAME .. "Options"];
 	TipTacOptions:BuildCategoryPage(true);
@@ -420,11 +376,13 @@ end
 function TipTacLayouts.SwitchProfile_Init(dropDown,list)
 	local profiles = LibFroznFunctions:GetProfilesFromDbFromLibAceDB(configDb, true);
 	dropDown.selectValueFunc = SwitchProfile_SelectValue;
+
 	for _, name in ipairs(profiles) do
 		local tbl = list[#list + 1];
 		tbl.text = name;
 		tbl.value = name;
 	end
+
 	if (dropDown.button:IsEnabled()) then
 		dropDown:SetText("|cff00ff00选择配置文件...");
 	else
@@ -436,11 +394,13 @@ end
 function TipTacLayouts.CopyProfile_Init(dropDown,list)
 	local profiles = LibFroznFunctions:GetProfilesFromDbFromLibAceDB(configDb, true);
 	dropDown.selectValueFunc = CopyProfile_SelectValue;
+
 	for _, name in ipairs(profiles) do
 		local tbl = list[#list + 1];
 		tbl.text = name;
 		tbl.value = name;
 	end
+
 	if (dropDown.button:IsEnabled()) then
 		dropDown:SetText("|cff00ff00选择配置文件...");
 	else
@@ -452,11 +412,13 @@ end
 function TipTacLayouts.DeleteProfile_Init(dropDown,list)
 	local profiles = LibFroznFunctions:GetProfilesFromDbFromLibAceDB(configDb, true, true);
 	dropDown.selectValueFunc = DeleteProfile_SelectValue;
+
 	for _, name in ipairs(profiles) do
 		local tbl = list[#list + 1];
 		tbl.text = name;
 		tbl.value = name;
 	end
+
 	if (dropDown.button:IsEnabled()) then
 		dropDown:SetText("|cffff0000删除配置文件...");
 	else

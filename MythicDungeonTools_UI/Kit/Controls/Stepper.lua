@@ -1,11 +1,10 @@
 local _, MDT = ...
 local UI = MDT.UI
 local Theme, Fonts = UI.Theme, UI.Fonts
-
 local NATURAL_WIDTH = 76
 local ARROW = 18
-
 local Methods = {}
+
 function Methods:GetValue() return self.kitProps.value end
 
 function Methods:kitState() return self.kitProps.disabled and "disabled" or "normal" end
@@ -18,6 +17,7 @@ end
 local function formatValue(self, value)
   local format = self.kitProps.format
   if format then return format(value) end
+
   return tostring(value)
 end
 
@@ -88,10 +88,12 @@ UI.Define({
     self.kitUp:SetWidth(ARROW)
     self.kitUp.kitGlyph = UI.Glyphs.Create(self.kitUp, "right", 7, "text.muted")
     self.kitUp.kitGlyph:SetPoint("CENTER", self.kitUp, "CENTER", 0, 0)
+
     for _, arrow in ipairs({ self.kitDown, self.kitUp }) do
       UI.HookScript(arrow, "OnEnter", paintArrow)
       UI.HookScript(arrow, "OnLeave", paintArrow)
     end
+
     self.kitValue = CreateFrame("Button", nil, self)
     self.kitValue:SetPoint("TOPLEFT", self.kitDown, "TOPRIGHT", 0, 0)
     self.kitValue:SetPoint("BOTTOMRIGHT", self.kitUp, "BOTTOMLEFT", 0, 0)
@@ -106,11 +108,14 @@ UI.Define({
     self:kitForwardHover(self.kitDown, self.kitUp, self.kitValue)
     UI.Script(self.kitValue, "OnMouseWheel", function(_, delta) if self.kitProps.wheel then stepBy(self, delta > 0 and 1 or -1) end end)
   end,
+
   OnRelease = function(self)
+
     if self.kitCommitTimer then
       self.kitCommitTimer:Cancel()
       self.kitCommitTimer = nil
     end
   end,
+
   Measure = function(self) return self.kitProps.width or NATURAL_WIDTH, Theme.Size("sm") end,
 })

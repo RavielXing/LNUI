@@ -1,10 +1,8 @@
 local _, MDT = ...
 local UI = MDT.UI
 local Theme = UI.Theme
-
 local Pixel = {}
 UI.Pixel = Pixel
-
 local registry = setmetatable({}, { __mode = "k" })
 
 function Pixel.Track(object)
@@ -20,6 +18,7 @@ Border.__index = Border
 
 function Border:Refresh()
   local px = Pixel.Size(self.frame) * Theme.data.border
+
   for edge, texture in pairs(self.textures) do
     if edge == "top" or edge == "bottom" then texture:SetHeight(px) else texture:SetWidth(px) end
   end
@@ -41,6 +40,7 @@ local anchors = {
 
 function Pixel.Border(frame, token, edges)
   local border = setmetatable({ frame = frame, textures = {}, token = token }, Border)
+
   for _, edge in ipairs(edges or { "top", "bottom", "left", "right" }) do
     local texture = frame:CreateTexture(nil, "BORDER")
     texture:SetSnapToPixelGrid(false)
@@ -50,11 +50,13 @@ function Pixel.Border(frame, token, edges)
     texture:SetPoint(points[2], frame, points[2])
     border.textures[edge] = texture
   end
+
   border:SetToken(token)
   border:Refresh()
   registry[border] = true
   frame.kitPixelBorders = frame.kitPixelBorders or {}
   frame.kitPixelBorders[border] = true
+
   return border
 end
 

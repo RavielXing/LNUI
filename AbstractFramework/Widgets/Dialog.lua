@@ -1,15 +1,12 @@
 local AF = select(2, ...)
 local L = AF.L
-
 local YES = AF.L["Yes"]
 local NO = AF.L["No"]
 local OKAY = AF.L["Okay"]
 local CANCEL = AF.L["Cancel"]
 local GOT_IT = AF.L["Got It"]
 local GOT_IT_COUNTDOWN = GOT_IT .. " (%d)"
-
 local dialogPool
-
 local AF_DialogMixin = {}
 
 function AF_DialogMixin:EnableYes(enabled)
@@ -47,9 +44,11 @@ function AF_DialogMixin:SetContent(content, height)
     content:SetParent(self.contentHolder)
     content:SetPoint("TOPLEFT", self.contentHolder)
     content:SetPoint("TOPRIGHT", self.contentHolder)
+
     if height then
         AF.SetHeight(content, height)
     end
+
     content:Show()
 end
 
@@ -65,7 +64,6 @@ function AF_DialogMixin:UpdatePixels()
     AF.ReSize(self)
     AF.RePoint(self)
     AF.ReBorder(self)
-
     self:UpdateHeight()
 
     if self.minButtonWidth then
@@ -75,13 +73,16 @@ end
 
 function AF_DialogMixin:UpdateHeight()
     self:SetScript("OnUpdate", function()
+
         if self.text:GetText() then
             self.text:SetWidth(AF.Round(self:GetWidth() - 14))
             self.textHolder:SetHeight(AF.Round(self.text:GetStringHeight()))
         end
+
         if self.content then
             self.contentHolder:SetHeight(AF.Round(self.content:GetHeight()))
         end
+
         self:SetHeight(AF.Round(self.textHolder:GetHeight() + self.contentHolder:GetHeight()) + 40)
         self:SetScript("OnUpdate", nil)
     end)
@@ -89,7 +90,6 @@ end
 
 local function Dialog_OnShow(self)
     self:UpdateHeight()
-
     local r, g, b = AF.GetColorRGB(self.accentColor)
     self:SetBackdropBorderColor(r, g, b)
     self.yes:SetBackdropBorderColor(r, g, b)
@@ -99,11 +99,9 @@ end
 local function Dialog_OnHide(self)
     self:Hide()
     AF.ClearPoints(self)
-
     self.minButtonWidth = nil
     self.onConfirm = nil
     self.onCancel = nil
-
     self.text:SetText()
     self.textHolder:SetHeight(0)
 
@@ -112,8 +110,8 @@ local function Dialog_OnHide(self)
         self.content:Hide()
         self.content = nil
     end
-    self.contentHolder:SetHeight(0)
 
+    self.contentHolder:SetHeight(0)
     self.yes:SetEnabled(true)
     self:SetToYesNo()
 
@@ -123,34 +121,28 @@ local function Dialog_OnHide(self)
     end
 
     AF.ShowNormalGlow(self, "shadow", 2)
-
     dialogPool:Release(self)
 end
 
 dialogPool = AF.CreateObjectPool(function()
     local dialog = AF.CreateBorderedFrame(AF.UIParent, nil, 200, 100)
     dialog:Hide()
-
     AF.ShowNormalGlow(dialog, "shadow", 2)
     dialog:EnableMouse(true)
-
     local textHolder = AF.CreateFrame(dialog)
     dialog.textHolder = textHolder
     AF.SetPoint(textHolder, "TOPLEFT", 7, -9)
     AF.SetPoint(textHolder, "TOPRIGHT", -7, -9)
-
     local text = AF.CreateFontString(textHolder)
     dialog.text = text
     AF.SetPoint(text, "TOPLEFT")
     AF.SetPoint(text, "TOPRIGHT")
     text:SetWordWrap(true)
     text:SetSpacing(3)
-
     local contentHolder = AF.CreateFrame(dialog)
     dialog.contentHolder = contentHolder
     AF.SetPoint(contentHolder, "TOPLEFT", textHolder, "BOTTOMLEFT", 7, -7)
     AF.SetPoint(contentHolder, "TOPRIGHT", textHolder, "BOTTOMRIGHT", -7, -7)
-
     local no = AF.CreateButton(dialog, NO, "red", 50, 17)
     dialog.no = no
     AF.SetPoint(no, "BOTTOMRIGHT")
@@ -175,7 +167,6 @@ dialogPool = AF.CreateObjectPool(function()
 
     dialog:SetScript("OnShow", Dialog_OnShow)
     dialog:SetScript("OnHide", Dialog_OnHide)
-
     Mixin(dialog, AF_DialogMixin)
 
     return dialog
@@ -187,13 +178,10 @@ end
 
 function AF.GetDialog(parent, text, width, noMask)
     local dialog = dialogPool:Acquire()
-
     dialog.accentColor = AF.GetAddonAccentColorName()
-
     dialog:SetParent(parent)
     AF.SetFrameLevel(dialog, 150, parent)
     AF.SetWidth(dialog, width or 200)
-
     dialog.text:SetText(text)
 
     if not noMask then
@@ -206,23 +194,23 @@ function AF.GetDialog(parent, text, width, noMask)
 end
 
 local messageDialogPool
-
 local AF_MessageDialogMixin = {}
 
 function AF_MessageDialogMixin:UpdatePixels()
     AF.ReSize(self)
     AF.RePoint(self)
     AF.ReBorder(self)
-
     self:UpdateHeight()
 end
 
 function AF_MessageDialogMixin:UpdateHeight()
     self:SetScript("OnUpdate", function()
+
         if self.text:GetText() then
             self.text:SetWidth(AF.Round(self:GetWidth() - 14))
             self.textHolder:SetHeight(AF.Round(self.text:GetStringHeight()))
         end
+
         self:SetHeight(AF.Round(self.textHolder:GetHeight()) + 40)
         self:SetScript("OnUpdate", nil)
     end)
@@ -230,7 +218,6 @@ end
 
 local function MessageDialog_OnShow(self)
     self:UpdateHeight()
-
     self:SetBackdropBorderColor(AF.GetColorRGB(self.accentColor, 1))
     self.close:SetColor(self.accentColor)
 end
@@ -238,7 +225,6 @@ end
 local function MessageDialog_OnHide(self)
     self:Hide()
     AF.ClearPoints(self)
-
     self.text:SetText()
     self.textHolder:SetHeight(0)
 
@@ -253,29 +239,24 @@ local function MessageDialog_OnHide(self)
     end
 
     AF.ShowNormalGlow(self, "shadow", 2)
-
     messageDialogPool:Release(self)
 end
 
 messageDialogPool = AF.CreateObjectPool(function()
     local messageDialog = AF.CreateBorderedFrame(AF.UIParent, nil, 200, 100)
     messageDialog:Hide()
-
     AF.ShowNormalGlow(messageDialog, "shadow", 2)
     messageDialog:EnableMouse(true)
-
     local textHolder = AF.CreateFrame(messageDialog)
     messageDialog.textHolder = textHolder
     AF.SetPoint(textHolder, "TOPLEFT", 7, -7)
     AF.SetPoint(textHolder, "TOPRIGHT", -7, -7)
-
     local text = AF.CreateFontString(textHolder)
     messageDialog.text = text
     AF.SetPoint(text, "TOPLEFT")
     AF.SetPoint(text, "TOPRIGHT")
     text:SetWordWrap(true)
     text:SetSpacing(3)
-
     local close = AF.CreateButton(messageDialog, GOT_IT, "accent", 17, 17)
     messageDialog.close = close
     AF.SetPoint(close, "BOTTOMLEFT", 5, 5)
@@ -286,7 +267,6 @@ messageDialogPool = AF.CreateObjectPool(function()
 
     messageDialog:SetScript("OnShow", MessageDialog_OnShow)
     messageDialog:SetScript("OnHide", MessageDialog_OnHide)
-
     Mixin(messageDialog, AF_MessageDialogMixin)
 
     return messageDialog
@@ -294,13 +274,10 @@ end)
 
 function AF.GetMessageDialog(parent, text, width, noMask, countdown)
     local messageDialog = messageDialogPool:Acquire()
-
     messageDialog.accentColor = AF.GetAddonAccentColorName()
-
     messageDialog:SetParent(parent)
     AF.SetFrameLevel(messageDialog, 150, parent)
     AF.SetWidth(messageDialog, width or 200)
-
     messageDialog.text:SetText(text)
 
     if not noMask then
@@ -313,6 +290,7 @@ function AF.GetMessageDialog(parent, text, width, noMask, countdown)
         messageDialog.timer = C_Timer.NewTicker(1, function()
             messageDialog.timer = nil
             countdown = countdown - 1
+
             if countdown == 0 then
                 messageDialog.close:SetText(GOT_IT)
                 messageDialog.close:SetEnabled(true)
@@ -347,17 +325,21 @@ local function GlobalDialog_OnShow()
 end
 
 local function GlobalDialog_OnHide()
+
     if globalDialog.mask:IsShown() then
         AF.FrameFadeOut(globalDialog.mask, nil, nil, nil, true)
     end
+
     globalDialog.yes.highlight:SetHeight(0.001)
     globalDialog.no.highlight:SetHeight(0.001)
     C_Timer.After(0.5, globalDialog.ShowNext)
 end
 
 local function GlobalDialog_ShowNext()
+
     if globalDialogQueue:isEmpty() then
         globalDialog:Hide()
+
         return
     end
 
@@ -366,7 +348,6 @@ local function GlobalDialog_ShowNext()
     end
 
     local dialogData = globalDialogQueue:pop()
-
     globalDialog.text:SetText(dialogData.text)
     globalDialog.onConfirm = dialogData.onConfirm
     globalDialog.onCancel = dialogData.onCancel
@@ -400,11 +381,11 @@ local function CreateButtonHighlight(button, color1, color2)
     button.highlight:SetPoint("BOTTOMRIGHT")
     button.highlight:SetHeight(0.001)
     button.highlight:Hide()
-
     button:SetOnEnter(function(self)
         self.highlight:Show()
         AF.FrameResizeHeight(self.highlight, 0.1, nil, self:GetHeight())
     end)
+
     button:SetOnLeave(function(self)
         self.highlight:Hide()
         AF.FrameResizeHeight(self.highlight, 0.1, nil, 0)
@@ -419,7 +400,6 @@ local function CreateGlobalDialog()
     globalDialog:SetFrameLevel(7)
     globalDialog:SetBackdropColor(AF.GetColorRGB("background", 0.95))
     globalDialog:EnableMouse(true)
-
     local mask = AF.CreateFrame(AF.UIParent)
     globalDialog.mask = mask
     AF.ApplyDefaultBackdrop_NoBorder(mask)
@@ -430,10 +410,8 @@ local function CreateGlobalDialog()
     mask:SetFrameStrata("FULLSCREEN_DIALOG")
     mask:SetFrameLevel(1)
     mask:Hide()
-
     local showUpAnimation = globalDialog:CreateAnimationGroup()
     globalDialog.showUpAnimation = showUpAnimation
-
     showUpAnimation:SetScript("OnFinished", function()
         globalDialog:SetPoint("BOTTOM", AF.UIParent, "CENTER")
     end)
@@ -443,17 +421,14 @@ local function CreateGlobalDialog()
     moveDown:SetDuration(0.1)
     moveDown:SetSmoothing("OUT")
     moveDown:SetOrder(1)
-
     local fadeIn = showUpAnimation:CreateAnimation("Alpha")
     fadeIn:SetFromAlpha(0)
     fadeIn:SetToAlpha(1)
     fadeIn:SetDuration(0.1)
     fadeIn:SetSmoothing("OUT")
     fadeIn:SetOrder(1)
-
     local hideOutAnimation = globalDialog:CreateAnimationGroup()
     globalDialog.hideOutAnimation = hideOutAnimation
-
     hideOutAnimation:SetScript("OnFinished", function()
         globalDialog:Hide()
         globalDialog:SetPoint("BOTTOM", AF.UIParent, "CENTER", 0, 15)
@@ -464,32 +439,26 @@ local function CreateGlobalDialog()
     moveUp:SetDuration(0.1)
     moveUp:SetSmoothing("IN")
     moveUp:SetOrder(1)
-
     local fadeOut = hideOutAnimation:CreateAnimation("Alpha")
     fadeOut:SetFromAlpha(1)
     fadeOut:SetToAlpha(0)
     fadeOut:SetDuration(0.1)
     fadeOut:SetSmoothing("IN")
     fadeOut:SetOrder(1)
-
     local border = AF.CreateBorderedFrame(globalDialog, nil, nil, nil, "none", "accent")
     AF.SetOnePixelOutside(border, globalDialog)
     AF.RemoveFromPixelUpdater(border)
-
     AF.ShowNormalGlow(border, "shadow", 2)
-
     local bottomBG = AF.CreateTexture(globalDialog, nil, AF.GetColorTable("accent", 0.1))
     AF.SetPoint(bottomBG, "BOTTOMLEFT", globalDialog, 1, 1)
     AF.SetPoint(bottomBG, "BOTTOMRIGHT", globalDialog, -1, 1)
     AF.SetHeight(bottomBG, 22)
     AF.RemoveFromPixelUpdater(bottomBG)
-
     local bottomLine = AF.CreateTexture(globalDialog, nil, "border")
     bottomLine:SetPoint("BOTTOMLEFT", bottomBG, "TOPLEFT")
     bottomLine:SetPoint("BOTTOMRIGHT", bottomBG, "TOPRIGHT")
     AF.SetHeight(bottomLine, 1)
     AF.RemoveFromPixelUpdater(bottomLine)
-
     local text = AF.CreateFontString(globalDialog)
     globalDialog.text = text
     AF.SetPoint(text, "TOPLEFT", 15, -15)
@@ -498,7 +467,6 @@ local function CreateGlobalDialog()
     text:SetWordWrap(true)
     text:SetSpacing(5)
     AF.RemoveFromPixelUpdater(text)
-
     local yes = AF.CreateButton(globalDialog, OKAY, "none", nil, nil, nil, "", "")
     globalDialog.yes = yes
     yes:SetPoint("TOPLEFT", bottomBG)
@@ -506,51 +474,48 @@ local function CreateGlobalDialog()
     yes.isLeft = true
     CreateButtonHighlight(yes, AF.GetColorTable("green", 0.8), AF.GetColorTable("green", 0.1))
     yes:SetOnClick(function()
+
         if globalDialog.onConfirm then
             globalDialog.onConfirm()
         end
+
         hideOutAnimation:Play()
     end)
-    AF.RemoveFromPixelUpdater(yes)
 
+    AF.RemoveFromPixelUpdater(yes)
     local no = AF.CreateButton(globalDialog, CANCEL, "none", nil, nil, nil, "", "")
     globalDialog.no = no
     no:SetPoint("BOTTOMLEFT", bottomBG, "BOTTOM")
     no:SetPoint("TOPRIGHT", bottomBG)
     CreateButtonHighlight(no, AF.GetColorTable("red", 0.8), AF.GetColorTable("red", 0.1))
     no:SetOnClick(function()
+
         if globalDialog.onCancel then
             globalDialog.onCancel()
         end
+
         hideOutAnimation:Play()
     end)
-    AF.RemoveFromPixelUpdater(no)
 
+    AF.RemoveFromPixelUpdater(no)
     globalDialog:SetOnShow(GlobalDialog_OnShow)
     globalDialog:SetOnHide(GlobalDialog_OnHide)
-
     globalDialog.ShowNext = GlobalDialog_ShowNext
-
     AF.AddToPixelUpdater_Auto(globalDialog, function()
         AF.ReBorder(globalDialog)
         AF.ReSize(globalDialog)
         globalDialog_UpdateHeight()
-
         AF.RePoint(border)
         AF.ReBorder(border)
-
         AF.RePoint(bottomBG)
         AF.ReSize(bottomBG)
-
         AF.ReSize(bottomLine)
-
         AF.RePoint(text)
     end)
 end
 
 function AF.ShowGlobalDialog(text, onConfirm, onCancel, showMask, yesText, noText)
     if AF.IsBlank(text) then return end
-
     globalDialogQueue:push({
         text = text,
         onConfirm = onConfirm,

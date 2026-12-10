@@ -1,20 +1,8 @@
-
-
-
-
 local Type, Version = "Label", 29
 local AceGUI = LibStub and LibStub("AceGUI-3.0", true)
 if not AceGUI or (AceGUI:GetWidgetVersion(Type) or 0) >= Version then return end
-
-
 local max, select, pairs = math.max, select, pairs
-
-
 local CreateFrame, UIParent = CreateFrame, UIParent
-
-
-
-
 
 local function UpdateImageAnchor(self)
 	if self.resizing then return end
@@ -23,38 +11,36 @@ local function UpdateImageAnchor(self)
 	local image = self.image
 	local label = self.label
 	local height
-
 	label:ClearAllPoints()
 	image:ClearAllPoints()
 
 	if self.imageshown then
 		local imagewidth = image:GetWidth()
+
 		if (width - imagewidth) < 200 or (label:GetText() or "") == "" then
-			
 			image:SetPoint("TOP")
 			label:SetPoint("TOP", image, "BOTTOM")
 			label:SetPoint("LEFT")
 			label:SetWidth(width)
 			height = image:GetHeight() + label:GetStringHeight()
 		else
-			
 			image:SetPoint("TOPLEFT")
+
 			if image:GetHeight() > label:GetStringHeight() then
 				label:SetPoint("LEFT", image, "RIGHT", 4, 0)
 			else
 				label:SetPoint("TOPLEFT", image, "TOPRIGHT", 4, 0)
 			end
+
 			label:SetWidth(width - imagewidth - 4)
 			height = max(image:GetHeight(), label:GetStringHeight())
 		end
 	else
-		
 		label:SetPoint("TOPLEFT")
 		label:SetWidth(width)
 		height = label:GetStringHeight()
 	end
 
-	
 	if not height or height == 0 then
 		height = 1
 	end
@@ -65,14 +51,9 @@ local function UpdateImageAnchor(self)
 	self.resizing = nil
 end
 
-
-
-
 local methods = {
 	["OnAcquire"] = function(self)
-		
 		self.resizing = true
-		
 		self:SetWidth(200)
 		self:SetText()
 		self:SetImage(nil)
@@ -81,14 +62,9 @@ local methods = {
 		self:SetFontObject()
 		self:SetJustifyH("LEFT")
 		self:SetJustifyV("TOP")
-
-		
 		self.resizing = nil
-		
 		UpdateImageAnchor(self)
 	end,
-
-	
 
 	["OnWidthSet"] = function(self, width)
 		UpdateImageAnchor(self)
@@ -100,9 +76,11 @@ local methods = {
 	end,
 
 	["SetColor"] = function(self, r, g, b)
+
 		if not (r and g and b) then
 			r, g, b = 1, 1, 1
 		end
+
 		self.label:SetVertexColor(r, g, b)
 	end,
 
@@ -113,6 +91,7 @@ local methods = {
 		if image:GetTexture() then
 			self.imageshown = true
 			local n = select("#", ...)
+
 			if n == 4 or n == 8 then
 				image:SetTexCoord(...)
 			else
@@ -121,6 +100,7 @@ local methods = {
 		else
 			self.imageshown = nil
 		end
+
 		UpdateImageAnchor(self)
 	end,
 
@@ -132,9 +112,11 @@ local methods = {
 	end,
 
 	["SetFont"] = function(self, font, height, flags)
+
 		if not self.fontObject then
 			self.fontObject = CreateFont("AceGUI30LabelFont" .. AceGUI:GetNextWidgetNum(Type))
 		end
+
 		self.fontObject:SetFont(font, height, flags)
 		self:SetFontObject(self.fontObject)
 	end,
@@ -159,23 +141,18 @@ local methods = {
 	end,
 }
 
-
-
-
 local function Constructor()
 	local frame = CreateFrame("Frame", nil, UIParent)
 	frame:Hide()
-
 	local label = frame:CreateFontString(nil, "BACKGROUND", "GameFontHighlightSmall")
 	local image = frame:CreateTexture(nil, "BACKGROUND")
-
-	
 	local widget = {
 		label = label,
 		image = image,
 		frame = frame,
 		type  = Type
 	}
+
 	for method, func in pairs(methods) do
 		widget[method] = func
 	end

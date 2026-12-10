@@ -1,5 +1,5 @@
----@class addonTableBaganator
 local addonTable = select(2, ...)
+
 if not Syndicator then
   return
 end
@@ -11,12 +11,10 @@ addonTable.CategoryViews.Constants = {
   DividerName = "----",
   DividerLabel = "——————",
   SectionEnd = "__end",
-
   GroupingState = {
     SplitStack = 1,
     NoGroupForced = 2,
   },
-
   RedisplaySettings = {
     addonTable.Config.Options.CATEGORY_HORIZONTAL_SPACING,
     addonTable.Config.Options.CATEGORY_DISPLAY_ORDER,
@@ -28,7 +26,6 @@ addonTable.CategoryViews.Constants = {
     addonTable.Config.Options.CATEGORY_MODIFICATIONS,
     addonTable.Config.Options.CATEGORY_GROUP_EMPTY_SLOTS,
   },
-
   ClearCachesSettings = {
     addonTable.Config.Options.CATEGORY_DISPLAY_ORDER,
     addonTable.Config.Options.CUSTOM_CATEGORIES,
@@ -37,7 +34,6 @@ addonTable.CategoryViews.Constants = {
     addonTable.Config.Options.JUNK_PLUGIN,
     addonTable.Config.Options.UPGRADE_PLUGIN,
   },
-
   OldPriorities = {
     [220] = -1,
     [250] = 0,
@@ -47,10 +43,6 @@ addonTable.CategoryViews.Constants = {
   }
 }
 
--- The "priorityOffset" field is used to ensure the categories assign the right
--- items to the right default category when at the same relative priority in the
--- settings (as configured by a user).
---addonTable.Constants.DefaultCategories
 if addonTable.Constants.IsEra or addonTable.Constants.IsBC or addonTable.Constants.IsWrath or addonTable.Constants.IsForever then
   addonTable.CategoryViews.Constants.OldDefaults = {
     "default_hearthstone",
@@ -110,8 +102,7 @@ if addonTable.Constants.IsEra or addonTable.Constants.IsBC or addonTable.Constan
       }
     )
   end
-
-elseif addonTable.Constants.IsClassic then -- Cata
+elseif addonTable.Constants.IsClassic then
   addonTable.CategoryViews.Constants.OldDefaults = {
     "default_hearthstone",
     "default_consumable",
@@ -150,7 +141,7 @@ elseif addonTable.Constants.IsClassic then -- Cata
       priorityOffset = -60,
     },
   }
-else -- retail
+else
   addonTable.CategoryViews.Constants.OldDefaults = {
     "default_hearthstone",
     "default_potion",
@@ -315,7 +306,6 @@ tAppendAll(addonTable.CategoryViews.Constants.DefaultCategories, {
     search = "#" .. Syndicator.Locales.KEYWORD_JUNK,
     priorityOffset = -15,
   },
-
   {
     key = "auto_inventory_slots",
     name = addonTable.Locales.CATEGORY_INVENTORY_SLOTS_AUTO,
@@ -334,8 +324,8 @@ tAppendAll(addonTable.CategoryViews.Constants.DefaultCategories, {
     emptySlots = true,
   },
 })
-
 addonTable.CategoryViews.Constants.SourceToCategory = {}
+
 for index, category in ipairs(addonTable.CategoryViews.Constants.DefaultCategories) do
   category.source = "default_" .. category.key
   category.priorityOffset = category.priorityOffset or -70
@@ -357,7 +347,7 @@ elseif addonTable.Constants.IsBC or addonTable.Constants.IsWrath then
     [[{"categories":[],"version":1,"order":["default_auto_recents","----","default_hearthstone","default_consumable","default_questitem","_EQUIPMENT","default_auto_equipment_sets","default_weapon","default_armor","__end","_CRAFTING","default_reagent","default_tradegoods","default_recipe","__end","default_projectile","default_container","default_quiver","default_key","default_miscellaneous","default_other","----","default_junk","default_special_empty"],"modifications":[],"hidden":[]}]],
     [[{"categories":[],"version":2,"sections":{"1":{"name":"EQUIPMENT"},"2":{"name":"CRAFTING"}},"addon":"Baganator","order":["default_auto_recents","----","default_hearthstone","default_consumable","default_questitem","_1","default_auto_equipment_sets","default_weapon","default_armor","default_gem","__end","_2","default_reagent","default_tradegoods","default_recipe","__end","default_projectile","default_container","default_quiver","default_key","default_miscellaneous","default_other","----","default_junk","default_special_empty"],"modifications":[],"hidden":[]}]],
   }
-elseif addonTable.Constants.IsClassic then -- Cata/Mists
+elseif addonTable.Constants.IsClassic then
   addonTable.CategoryViews.Constants.DefaultImportVersion = 3
   addonTable.CategoryViews.Constants.DefaultImport = {
     [[{"categories":[],"version":1,"order":["_CRAFTING","__end","default_auto_recents","----","default_hearthstone","default_consumable","default_questitem","----","default_auto_equipment_sets","_EQUIPMENT","default_weapon","default_armor","__end","_CRAFTING","default_reagent","default_tradegoods","default_recipe","__end","default_gem","default_container","default_key","default_miscellaneous","default_battlepet","default_other","----","default_junk","default_special_empty"],"modifications":[],"hidden":[]}]],

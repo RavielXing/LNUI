@@ -1,21 +1,18 @@
 local AF = _G.AbstractFramework
-
 local GetTime = GetTime
 local NewTicker = C_Timer.NewTicker
 local issecretvalue = issecretvalue or AF.noop_false
-
 local ticker
 local timers = {}
 local statuses = {}
-
 local StartTicker, StopTicker, UpdateTimers, UpdateStatus
-
 UpdateTimers = function()
     local shouldStop = true
-
     local now = GetTime()
+
     for timer in next, timers do
         local guid = timer._timerGUID
+
         if guid then
             shouldStop = false
             local sec = now - statuses[guid].start
@@ -29,12 +26,14 @@ UpdateTimers = function()
 end
 
 StartTicker = function()
+
     if not ticker then
         ticker = NewTicker(1, UpdateTimers)
     end
 end
 
 StopTicker = function()
+
     if ticker then
         ticker:Cancel()
         ticker = nil
@@ -46,6 +45,7 @@ UpdateStatus = function(guid, status)
 
     if not status then
         statuses[guid] = nil
+
         return
     end
 
@@ -67,6 +67,7 @@ function AF_StatusTimerMixin:SetCallback(func)
 end
 
 function AF_StatusTimerMixin:SetTimerGUID(guid)
+
     if guid and not issecretvalue(guid) then
         self._timerGUID = guid
     end
@@ -92,19 +93,18 @@ local VALID_STATUSES = {
 }
 
 function AF_StatusTimerMixin:StartTimer(status)
+
     if not (self:IsTimerGUIDValid() and status and VALID_STATUSES[status]) then
         self:StopTimer()
+
         return
     end
 
     local guid = self._timerGUID
-
     timers[self] = true
-
     UpdateStatus(guid, status)
     local sec = GetTime() - statuses[guid].start
     self:_callback(status, sec)
-
     StartTicker()
 end
 

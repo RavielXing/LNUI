@@ -1,8 +1,5 @@
-
 if select(2, UnitClass("player")) ~= "MONK" then return end
-
 local _, addon = ...
-
 local button = addon:CreateActionButton("MonkOxStatue", 115315, nil, 900, "DUAL")
 button:SetSpell(115315)
 button:SetAttribute("spell", button.spell)
@@ -17,7 +14,9 @@ function button:OnUpdateTimer()
     if issecretvalue and (issecretvalue(haveTotem) or issecretvalue(startTime) or issecretvalue(duration)) then
         return "NONE"
     end
+
     local st, du = 0, 0
+
     if haveTotem then
         st = startTime or 0
         du = duration or 0
@@ -26,5 +25,6 @@ function button:OnUpdateTimer()
     if st > 0 and du > 0 then
         return "NONE", st + du
     end
+
     return "R"
 end

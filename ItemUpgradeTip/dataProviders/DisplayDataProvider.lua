@@ -1,5 +1,4 @@
 ItemUpgradeTipDisplayDataProviderMixin = CreateFromMixins(ItemUpgradeTipDataProviderMixin)
-
 local itemCache = {}
 
 function ItemUpgradeTipDisplayDataProviderMixin:OnLoad()
@@ -10,13 +9,14 @@ function ItemUpgradeTipDisplayDataProviderMixin:OnLoad()
 
     local function ApplyItemInfo(entry, itemLink)
         local icon = entry.itemIcon and CreateTextureMarkup(entry.itemIcon, 64, 64, 0, 0, 0.1, 0.9, 0.1, 0.9) or ""
-
         entry.itemNamePretty = icon .. " " .. self:ApplyQualityColor(entry.itemName, itemLink)
     end
 
     self:SetOnEntryProcessedCallback(function(entry)
+
         if entry.itemId == nil then
             self:NotifyCacheUsed()
+
             return
         end
 
@@ -24,6 +24,7 @@ function ItemUpgradeTipDisplayDataProviderMixin:OnLoad()
             entry.itemName, _, _, _, _, _, _, _, _, entry.itemIcon = C_Item.GetItemInfo(entry.itemId);
             ApplyItemInfo(entry, itemCache[entry.itemId])
             self:NotifyCacheUsed()
+
             return
         end
 
@@ -36,12 +37,12 @@ function ItemUpgradeTipDisplayDataProviderMixin:OnLoad()
             end
 
             local itemIDr = C_Item.GetItemInfoInstant(origItemId)
+
             if not itemIDr then
                 return
             end
 
             entry.itemName, _, _, _, _, _, _, _, _, entry.itemIcon = C_Item.GetItemInfo(origItemId);
-
             local itemLink = item:GetItemLink()
 
             if itemLink ~= nil then

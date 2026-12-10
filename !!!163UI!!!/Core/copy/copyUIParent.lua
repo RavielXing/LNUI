@@ -1,45 +1,54 @@
 local FADEFRAMES = {};
 local FLASHFRAMES = {};
-
 local frameFadeManager = CreateFrame("FRAME");
 
 function UICoreFrameFade(frame, fadeInfo)
+
 	if (not frame) then
 		return;
 	end
+
 	if ( not fadeInfo.mode ) then
 		fadeInfo.mode = "IN";
 	end
+
 	local alpha;
+
 	if ( fadeInfo.mode == "IN" ) then
 		if ( not fadeInfo.startAlpha ) then
 			fadeInfo.startAlpha = 0;
 		end
+
 		if ( not fadeInfo.endAlpha ) then
 			fadeInfo.endAlpha = 1.0;
 		end
+
 		alpha = 0;
 	elseif ( fadeInfo.mode == "OUT" ) then
 		if ( not fadeInfo.startAlpha ) then
 			fadeInfo.startAlpha = 1.0;
 		end
+
 		if ( not fadeInfo.endAlpha ) then
 			fadeInfo.endAlpha = 0;
 		end
+
 		alpha = 1.0;
 	end
-	frame:SetAlpha(fadeInfo.startAlpha);
 
+	frame:SetAlpha(fadeInfo.startAlpha);
 	frame._aby_fadeInfo = fadeInfo;
 	frame:Show();
-
 	local index = 1;
+
 	while FADEFRAMES[index] do
 		if ( FADEFRAMES[index] == frame ) then
 			return;
 		end
+
 		index = index + 1;
 	end
+
 	tinsert(FADEFRAMES, frame);
 	frameFadeManager:SetScript("OnUpdate", UICoreFrameFade_OnUpdate);
 end
@@ -69,12 +78,15 @@ end
 function UICoreFrameFade_OnUpdate(self, elapsed)
 	local index = 1;
 	local frame, fadeInfo;
+
 	while FADEFRAMES[index] do
 		frame = FADEFRAMES[index];
 		fadeInfo = FADEFRAMES[index]._aby_fadeInfo;
+
 		if ( not fadeInfo.fadeTimer ) then
 			fadeInfo.fadeTimer = 0;
 		end
+
 		fadeInfo.fadeTimer = fadeInfo.fadeTimer + elapsed;
 
 		if ( fadeInfo.fadeTimer < fadeInfo.timeToFade ) then
@@ -85,10 +97,12 @@ function UICoreFrameFade_OnUpdate(self, elapsed)
 			end
 		else
 			frame:SetAlpha(fadeInfo.endAlpha);
+
 			if ( fadeInfo.fadeHoldTime and fadeInfo.fadeHoldTime > 0  ) then
 				fadeInfo.fadeHoldTime = fadeInfo.fadeHoldTime - elapsed;
 			else
 				UICoreFrameFadeRemoveFrame(frame);
+
 				if ( fadeInfo.finishedFunc ) then
 					fadeInfo.finishedFunc(fadeInfo.finishedArg1, fadeInfo.finishedArg2, fadeInfo.finishedArg3, fadeInfo.finishedArg4);
 					fadeInfo.finishedFunc = nil;
@@ -105,35 +119,41 @@ function UICoreFrameFade_OnUpdate(self, elapsed)
 end
 
 function UICoreFrameIsFading(frame)
+
 	for index, value in pairs(FADEFRAMES) do
 		if ( value == frame ) then
 			return 1;
 		end
 	end
+
 	return nil;
 end
 
 local frameFlashManager = CreateFrame("FRAME");
-
 local UIFrameFlashTimers = {};
 local UIFrameFlashTimerRefCount = {};
 
 function UICoreFrameFlash(frame, fadeInTime, fadeOutTime, flashDuration, showWhenDone, flashInHoldTime, flashOutHoldTime, syncId)
+
 	if ( frame ) then
 		local index = 1;
+
 		while FLASHFRAMES[index] do
 			if ( FLASHFRAMES[index] == frame ) then
 				return;
 			end
+
 			index = index + 1;
 		end
 
 		if (syncId) then
 			frame.syncId = syncId;
+
 			if (UIFrameFlashTimers[syncId] == nil) then
 				UIFrameFlashTimers[syncId] = 0;
 				UIFrameFlashTimerRefCount[syncId] = 0;
 			end
+
 			UIFrameFlashTimerRefCount[syncId] = UIFrameFlashTimerRefCount[syncId]+1;
 		else
 			frame.syncId = nil;
@@ -146,9 +166,7 @@ function UICoreFrameFlash(frame, fadeInTime, fadeOutTime, flashDuration, showWhe
 		frame.flashTimer = 0;
 		frame.flashInHoldTime = flashInHoldTime;
 		frame.flashOutHoldTime = flashOutHoldTime;
-
 		tinsert(FLASHFRAMES, frame);
-
 		frameFlashManager:SetScript("OnUpdate", UICoreFrameFlash_OnUpdate);
 	end
 end
@@ -176,6 +194,7 @@ function UICoreFrameFlash_OnUpdate(self, elapsed)
 			end
 
 			flashTime = flashTime%(frame.fadeInTime+frame.fadeOutTime+(frame.flashInHoldTime or 0)+(frame.flashOutHoldTime or 0));
+
 			if (flashTime < frame.fadeInTime) then
 				alpha = flashTime/frame.fadeInTime;
 			elseif (flashTime < frame.fadeInTime+(frame.flashInHoldTime or 0)) then
@@ -199,11 +218,13 @@ function UICoreFrameFlash_OnUpdate(self, elapsed)
 end
 
 function UICoreFrameIsFlashing(frame)
+
 	for index, value in pairs(FLASHFRAMES) do
 		if ( value == frame ) then
 			return 1;
 		end
 	end
+
 	return nil;
 end
 
@@ -211,14 +232,18 @@ function UICoreFrameFlashStop(frame)
 	tDeleteItem(FLASHFRAMES, frame);
 	frame:SetAlpha(1.0);
 	frame.flashTimer = nil;
+
 	if (frame.syncId) then
 		UIFrameFlashTimerRefCount[frame.syncId] = UIFrameFlashTimerRefCount[frame.syncId]-1;
+
 		if (UIFrameFlashTimerRefCount[frame.syncId] == 0) then
 			UIFrameFlashTimers[frame.syncId] = nil;
 			UIFrameFlashTimerRefCount[frame.syncId] = nil;
 		end
+
 		frame.syncId = nil;
 	end
+
 	if ( frame.showWhenDone ) then
 		frame:Show();
 	else

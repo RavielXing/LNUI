@@ -1,20 +1,14 @@
-
 local ADDON_NAME, ns = ...
 local Map = ns.Map
 local L = ns.locale
-
 local Collectible = ns.node.Collectible
 local Rare = ns.node.Rare
 local Safari = ns.node.Safari
 local Squirrel = ns.node.Squirrel
-
 local Achievement = ns.reward.Achievement
 local Transmog = ns.reward.Transmog
-
 local POI = ns.poi.POI
-
 local map = Map({id = 117, settings = true})
-
 map.nodes[72805140] = Rare({
     id = 32386,
     rewards = {
@@ -30,7 +24,6 @@ map.nodes[72805140] = Rare({
     },
     note = L['area_spawn']
 })
-
 local Perobas = Rare({
     id = 32377,
     fgroup = 'perobas',
@@ -39,13 +32,11 @@ local Perobas = Rare({
         Transmog({item = 44669, slot = L['mail']})
     }
 })
-
 map.nodes[60602000] = Perobas
 map.nodes[53601240] = Perobas
 map.nodes[50240493] = Perobas
 map.nodes[68801700] = Perobas
 map.nodes[71601360] = Perobas
-
 local KingPing = Rare({
     id = 32398,
     fgroup = 'kingping',
@@ -54,51 +45,42 @@ local KingPing = Rare({
         Transmog({item = 44668, slot = L['cloth']})
     }
 })
-
 map.nodes[31205680] = KingPing
 map.nodes[26006400] = KingPing
 map.nodes[30807120] = KingPing
 map.nodes[32207540] = KingPing
 map.nodes[33208020] = KingPing
-
 map.nodes[21095563] = Squirrel({
     id = 28407,
     rewards = {Achievement({id = 2557, criteria = 3})}
 })
-
 map.nodes[36287932] = Squirrel({
     id = 26503,
     rewards = {Achievement({id = 2557, criteria = 10})}
 })
-
 map.nodes[69266450] = Squirrel({
     id = 24746,
     rewards = {Achievement({id = 2557, criteria = 4})}
 })
-
 map.nodes[68006350] = Squirrel({
     id = 17467,
     rewards = {Achievement({id = 1206, criteria = 16})}
 })
-
 map.nodes[52506660] = Squirrel({
     id = 1420,
     rewards = {Achievement({id = 1206, criteria = 20})}
 })
-
 map.nodes[33787837] = Squirrel({
     id = 1420,
     note = L['in_cave'],
     rewards = {Achievement({id = 1206, criteria = 20})},
     pois = {POI({33577564})}
 })
-
 map.nodes[69266550] = Collectible({
     id = 24174,
     icon = 132196,
     rewards = {Achievement({id = 2556, criteria = 15})}
 })
-
 map.nodes[57205650] = Collectible({
     id = 24270,
     icon = 132196,
@@ -106,27 +88,23 @@ map.nodes[57205650] = Collectible({
     rewards = {Achievement({id = 2556, criteria = 6})},
     pois = {POI({56624889})}
 })
-
 map.nodes[50265509] = Collectible({
     id = 16030,
     icon = 132196,
     label = '{npc:2914}, {npc:16030}',
     rewards = {Achievement({id = 2556, criteria = {10, 13}})}
 })
-
 map.nodes[59207730] = Collectible({
     id = 4075,
     icon = 132196,
     rewards = {Achievement({id = 2556, criteria = 18})}
 })
-
 map.nodes[69266550] = Collectible({
     id = 24746,
     icon = 133971,
     note = L['achievement_friend_or_fowl_desc'],
     rewards = {Achievement({id = 1254})}
 })
-
 map.nodes[30804460] = Safari.Chicken({
     pois = {
         POI({
@@ -134,7 +112,6 @@ map.nodes[30804460] = Safari.Chicken({
         })
     }
 })
-
 map.nodes[57005640] = Safari.DevouringMaggot({
     note = L['note_devouring_maggot'],
     pois = {
@@ -143,7 +120,6 @@ map.nodes[57005640] = Safari.DevouringMaggot({
         }), POI({56624889})
     }
 })
-
 map.nodes[68802580] = Safari.FjordRat({
     pois = {
         POI({
@@ -155,7 +131,6 @@ map.nodes[68802580] = Safari.FjordRat({
         })
     }
 })
-
 map.nodes[30605700] = Safari.FjordWorgPup({
     pois = {
         POI({
@@ -172,15 +147,12 @@ map.nodes[30605700] = Safari.FjordWorgPup({
         })
     }
 })
-
 map.nodes[50205500] = Safari.Maggot({
     pois = {POI({49605420, 50205500, 50805440, 50805460})}
 })
-
 map.nodes[43603640] = Safari.Rat({
     pois = {POI({43402920, 43603640, 44602760, 45802700})}
 })
-
 map.nodes[42607500] = Safari.ShoreCrab({
     pois = {
         POI({
@@ -190,7 +162,6 @@ map.nodes[42607500] = Safari.ShoreCrab({
         })
     }
 })
-
 map.nodes[50803320] = Safari.Skunk({
     pois = {
         POI({
@@ -202,11 +173,9 @@ map.nodes[50803320] = Safari.Skunk({
         })
     }
 })
-
 map.nodes[43804380] = Safari.Squirrel({
     pois = {POI({28806400, 39804140, 43804380, 45804380, 66004600})}
 })
-
 map.nodes[43804380] = Safari.Turkey({
     pois = {
         POI({

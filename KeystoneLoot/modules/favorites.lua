@@ -1,22 +1,17 @@
 local AddonName, KeystoneLoot = ...;
-
 KeystoneLoot.Favorites        = {};
-
 local Favorites               = KeystoneLoot.Favorites;
 local Character               = KeystoneLoot.Character;
 local DB                      = KeystoneLoot.DB;
 local Query                   = KeystoneLoot.Query;
 local L                       = KeystoneLoot.L;
-
 local EXPORT_PREFIX           = "KeystoneLoot:v3";
 local COMPRESSION_METHOD      = Enum.CompressionMethod.Zlib;
-
 Favorites.TIER_NICE           = 1;
 Favorites.TIER_MUST           = 2;
 Favorites.TIER_BIS            = 3;
 Favorites.TIER_TRANSMOG       = 4;
 Favorites.TIER_CATALYST       = 5;
-
 Favorites.TIER_ORDER          = {
     Favorites.TIER_BIS,
     Favorites.TIER_MUST,
@@ -24,7 +19,6 @@ Favorites.TIER_ORDER          = {
     Favorites.TIER_CATALYST,
     Favorites.TIER_TRANSMOG,
 };
-
 Favorites.TIER_SORT_INDEX     = {};
 
 for index, tier in ipairs(Favorites.TIER_ORDER) do
@@ -38,7 +32,6 @@ Favorites.TIER_TEXTURE = {
     [4] = "Interface\\AddOns\\KeystoneLoot\\assets\\tier_transmog",
     [5] = "Interface\\AddOns\\KeystoneLoot\\assets\\tier_catalyst",
 };
-
 Favorites.TIER_NAME    = {
     [1] = L["Nice to have"],
     [2] = L["Must have"],
@@ -46,32 +39,30 @@ Favorites.TIER_NAME    = {
     [4] = L["Transmog"],
     [5] = L["Catalyst"],
 };
-
 local OTHER_SLOT       = 14;
-
 local CATALYST_SLOTS   = {
-    [0] = true, 
-    [2] = true, 
-    [3] = true, 
-    [4] = true, 
-    [5] = true, 
-    [6] = true, 
-    [8] = true, 
-    [9] = true, 
+    [0] = true,
+    [2] = true,
+    [3] = true,
+    [4] = true,
+    [5] = true,
+    [6] = true,
+    [8] = true,
+    [9] = true,
 };
-
 local TIER_SLOT_RULE   = {
     [Favorites.TIER_BIS]      = function(slotId)
         return slotId ~= OTHER_SLOT;
     end,
+
     [Favorites.TIER_TRANSMOG] = function(slotId)
         return slotId ~= OTHER_SLOT;
     end,
+
     [Favorites.TIER_CATALYST] = function(slotId)
         return CATALYST_SLOTS[slotId] == true;
     end,
 };
-
 local EQUIP_LOC_SLOT   = {
     INVTYPE_HEAD           = 0,
     INVTYPE_NECK           = 1,
@@ -111,6 +102,7 @@ local function SplitOutsideParens(str, delimiter)
 
     for i = 1, #str do
         local c = string.sub(str, i, i);
+
         if (c == "(") then
             depth = depth + 1;
         elseif (c == ")") then
@@ -128,8 +120,6 @@ local function SplitOutsideParens(str, delimiter)
     return result;
 end
 
-
-
 local function ParseV1(dataStr)
     local importedItems = {};
 
@@ -138,12 +128,14 @@ local function ParseV1(dataStr)
 
         if (specId and itemsStr) then
             specId = tonumber(specId);
+
             if (not importedItems[specId]) then
                 importedItems[specId] = {};
             end
 
             for itemId in string.gmatch(itemsStr, "([^:]+)") do
                 itemId = tonumber(itemId);
+
                 if (itemId) then
                     table.insert(importedItems[specId], {
                         itemId = itemId,
@@ -157,8 +149,6 @@ local function ParseV1(dataStr)
     return importedItems;
 end
 
-
-
 local function ParseV2(dataStr)
     local importedItems = {};
 
@@ -167,15 +157,18 @@ local function ParseV2(dataStr)
 
         if (specId and itemsStr) then
             specId = tonumber(specId);
+
             if (not importedItems[specId]) then
                 importedItems[specId] = {};
             end
 
             for itemToken in string.gmatch(itemsStr, "([^:]+)") do
                 local itemId, metaStr = string.match(itemToken, "^(%d+)%(([^)]+)%)$");
+
                 if (not itemId) then
                     itemId = string.match(itemToken, "^(%d+)$");
                 end
+
                 itemId = tonumber(itemId);
 
                 if (itemId) then
@@ -184,11 +177,13 @@ local function ParseV2(dataStr)
 
                     if (metaStr) then
                         local values = {};
+
                         for v in string.gmatch(metaStr, "([^,]+)") do
                             table.insert(values, tonumber(v));
                         end
 
                         tier = values[1] or Favorites.TIER_MUST;
+
                         if (#values > 1) then
                             bonusIds = { unpack(values, 2) };
                         end
@@ -207,23 +202,22 @@ local function ParseV2(dataStr)
     return importedItems;
 end
 
-
-
-
 local function ParseV3(dataStr)
     local importedItems = {};
-
     local ok, decoded = pcall(C_EncodingUtil.DecodeBase64, dataStr);
+
     if (not ok or not decoded) then
         return importedItems;
     end
 
     local okDecomp, json = pcall(C_EncodingUtil.DecompressString, decoded, COMPRESSION_METHOD);
+
     if (not okDecomp or not json) then
         return importedItems;
     end
 
     local okJson, data = pcall(C_EncodingUtil.DeserializeJSON, json);
+
     if (not okJson or type(data) ~= "table") then
         return importedItems;
     end
@@ -255,7 +249,6 @@ local function ParseV3(dataStr)
     return importedItems;
 end
 
-
 local VERSIONS = {
     { prefix = "KeystoneLoot:v3", Parse = ParseV3 },
     { prefix = "KeystoneLoot:v2", Parse = ParseV2 },
@@ -271,8 +264,6 @@ local function DetectVersion(importStr)
         end
     end
 
-    
-    
     if (string.match(dataStr, "^KeystoneLoot:v%d+")) then
         return nil, nil, true;
     end
@@ -289,26 +280,29 @@ function Favorites:Init()
         DB:Set("favorites", favorites);
     end
 
-    
     DB:Set("ui.selectedCharacterKey", characterKey);
 end
 
 function Favorites:GetItemSlotId(itemId)
+
     if (not itemId) then
         return nil;
     end
 
     local catalystItem = KeystoneLoot.CatalystDatabase[itemId];
+
     if (catalystItem) then
         return catalystItem.slotId;
     end
 
     local item = KeystoneLoot.ItemDatabase[itemId];
+
     if (item) then
         return item.slotId;
     end
 
     local _, _, _, itemEquipLoc = C_Item.GetItemInfoInstant(itemId);
+
     return EQUIP_LOC_SLOT[itemEquipLoc] or OTHER_SLOT;
 end
 
@@ -317,11 +311,13 @@ function Favorites:IsValidTier(tier)
 end
 
 function Favorites:IsTierAllowedForItem(tier, itemId)
+
     if (not self:IsValidTier(tier)) then
         return false;
     end
 
     local rule = TIER_SLOT_RULE[tier];
+
     if (not rule) then
         return true;
     end
@@ -350,6 +346,7 @@ function Favorites:GetTierIcon(tier)
 end
 
 function Favorites:Add(sourceId, specId, itemId, tier, bonusIds, gems, enchant, characterKey)
+
     if (not sourceId or specId == nil or not itemId) then
         return false;
     end
@@ -362,7 +359,6 @@ function Favorites:Add(sourceId, specId, itemId, tier, bonusIds, gems, enchant, 
 
     characterKey = characterKey or Character:GetSelectedKey();
 
-    
     if (specId == 0) then
         local info = Character:ParseKey(characterKey);
         local classId = info and info.classId;
@@ -372,7 +368,6 @@ function Favorites:Add(sourceId, specId, itemId, tier, bonusIds, gems, enchant, 
         end
 
         if (KeystoneLoot.CatalystDatabase[itemId]) then
-            
             for index = 1, C_SpecializationInfo.GetNumSpecializationsForClassID(classId) do
                 local resolvedSpecId = GetSpecializationInfoForClassID(classId, index);
                 self:Add(sourceId, resolvedSpecId, itemId, tier, bonusIds, gems, enchant, characterKey);
@@ -382,8 +377,8 @@ function Favorites:Add(sourceId, specId, itemId, tier, bonusIds, gems, enchant, 
         end
 
         local item = KeystoneLoot.ItemDatabase[itemId];
+
         if (item and item.classes[classId]) then
-            
             for _, resolvedSpecId in ipairs(item.classes[classId]) do
                 self:Add(sourceId, resolvedSpecId, itemId, tier, bonusIds, gems, enchant, characterKey);
             end
@@ -396,7 +391,6 @@ function Favorites:Add(sourceId, specId, itemId, tier, bonusIds, gems, enchant, 
 
     local favorites = DB:Get("favorites") or {};
 
-    
     if (not favorites[characterKey]) then
         favorites[characterKey] = {};
     end
@@ -409,23 +403,20 @@ function Favorites:Add(sourceId, specId, itemId, tier, bonusIds, gems, enchant, 
         favorites[characterKey][sourceId][specId] = {};
     end
 
-    
     favorites[characterKey][sourceId][specId][itemId] = {
         tier     = tier,
         bonusIds = bonusIds,
         gems     = gems,
         enchant  = enchant,
     };
-
-    
     DB:Set("favorites", favorites);
-
     FireEvent("FAVORITE_ADDED", characterKey, itemId, specId, tier);
 
     return true;
 end
 
 function Favorites:Remove(itemId, specId, characterKey)
+
     if (not itemId) then
         return false;
     end
@@ -440,7 +431,6 @@ function Favorites:Remove(itemId, specId, characterKey)
     local removed = false;
 
     if (specId == 0) then
-        
         for _, sourceData in pairs(favorites[characterKey]) do
             for _, specData in pairs(sourceData) do
                 if (specData[itemId]) then
@@ -450,7 +440,6 @@ function Favorites:Remove(itemId, specId, characterKey)
             end
         end
     else
-        
         for _, sourceData in pairs(favorites[characterKey]) do
             if (sourceData[specId] and sourceData[specId][itemId]) then
                 sourceData[specId][itemId] = nil;
@@ -461,9 +450,7 @@ function Favorites:Remove(itemId, specId, characterKey)
     end
 
     if (removed) then
-        
         DB:Set("favorites", favorites);
-
         FireEvent("FAVORITE_REMOVED", characterKey, itemId, specId);
     end
 
@@ -480,13 +467,13 @@ function Favorites:Reset(characterKey)
 
     favorites[characterKey] = {};
     DB:Set("favorites", favorites);
-
     FireEvent("FAVORITES_CHANGED", characterKey);
 
     return true;
 end
 
 function Favorites:GetTier(itemId, specId)
+
     if (not itemId) then
         return 0;
     end
@@ -502,21 +489,25 @@ function Favorites:GetTier(itemId, specId)
 
     if (specId == 0) then
         local info = Character:ParseKey(characterKey);
+
         if (not info or DB:Get("filters.classId") ~= info.classId) then
             return 0;
         end
 
         local maxTier = 0;
+
         for _, sourceData in pairs(favorites[characterKey]) do
             for _, specData in pairs(sourceData) do
                 if (specData[itemId]) then
                     local tier = specData[itemId].tier or self.TIER_MUST;
+
                     if (tier > maxTier) then
                         maxTier = tier;
                     end
                 end
             end
         end
+
         return maxTier;
     end
 
@@ -534,6 +525,7 @@ function Favorites:GetAnyTier(itemId, useCurrentChar)
 end
 
 function Favorites:GetAnyTierForKey(itemId, characterKey)
+
     if (not itemId or not characterKey) then
         return 0;
     end
@@ -545,20 +537,24 @@ function Favorites:GetAnyTierForKey(itemId, characterKey)
     end
 
     local maxTier = 0;
+
     for _, sourceData in pairs(favorites[characterKey]) do
         for _, specData in pairs(sourceData) do
             if (specData[itemId]) then
                 local tier = specData[itemId].tier or self.TIER_MUST;
+
                 if (tier > maxTier) then
                     maxTier = tier;
                 end
             end
         end
     end
+
     return maxTier;
 end
 
 local function GetExtras(itemId, extra, specId)
+
     if (not itemId) then
         return nil;
     end
@@ -619,6 +615,7 @@ function Favorites:GetCatalystItemForSlot(slotId)
 end
 
 function Favorites:SetTier(itemId, specId, tier, characterKey)
+
     if (not itemId or not self:IsTierAllowedForItem(tier, itemId)) then
         return false;
     end
@@ -648,7 +645,6 @@ function Favorites:SetTier(itemId, specId, tier, characterKey)
 
     if (updated) then
         DB:Set("favorites", favorites);
-
         FireEvent("FAVORITE_TIER_CHANGED", characterKey, itemId, specId, tier);
     end
 
@@ -660,6 +656,7 @@ function Favorites:IsFavorite(itemId, specId)
 end
 
 function Favorites:IsAnyFavorite(itemId, useCurrentChar)
+
     if (not itemId) then
         return false;
     end
@@ -772,11 +769,13 @@ function Favorites:IsValidForSpec(itemId, specId, classId)
     end
 
     local catalystItem = KeystoneLoot.CatalystDatabase[itemId];
+
     if (catalystItem) then
         return catalystItem.classId == classId, sourceId;
     end
 
     local item = KeystoneLoot.ItemDatabase[itemId];
+
     if (item and item.classes[classId]) then
         for _, itemSpecId in ipairs(item.classes[classId]) do
             if (itemSpecId == specId) then
@@ -807,7 +806,6 @@ function Favorites:Export(characterKey)
 
     for _, sourceData in pairs(favorites[characterKey]) do
         for specId, specData in pairs(sourceData) do
-            
             local specKey = tostring(specId);
 
             for itemId, itemInfo in pairs(specData) do
@@ -822,7 +820,6 @@ function Favorites:Export(characterKey)
                     gems     = itemInfo.gems,
                     enchant  = itemInfo.enchant,
                 });
-
                 hasEntries = true;
             end
         end
@@ -840,11 +837,13 @@ function Favorites:Export(characterKey)
 end
 
 function Favorites:Import(importStr, overwrite, characterKey)
+
     if (not importStr) then
         return false, L["Invalid import string."], false;
     end
 
     local Parse, dataStr, outdated = DetectVersion(importStr);
+
     if (not Parse) then
         if (outdated) then
             return false, L["This import string requires a newer version of KeystoneLoot."], false;
@@ -855,6 +854,7 @@ function Favorites:Import(importStr, overwrite, characterKey)
 
     characterKey = characterKey or Character:GetSelectedKey();
     local info = Character:ParseKey(characterKey);
+
     if (not info) then
         return false, L["No character selected."], false;
     end
@@ -866,9 +866,8 @@ function Favorites:Import(importStr, overwrite, characterKey)
     end
 
     local classId = info.classId;
-
-    
     local validSpecs = {};
+
     for index = 1, C_SpecializationInfo.GetNumSpecializationsForClassID(classId) do
         local specId = GetSpecializationInfoForClassID(classId, index);
         validSpecs[specId] = true;
@@ -876,18 +875,15 @@ function Favorites:Import(importStr, overwrite, characterKey)
 
     local favorites = DB:Get("favorites") or {};
 
-    
     if (overwrite) then
         favorites[characterKey] = {};
     end
 
-    
     local skippedSpecs    = false;
     local totalImported   = 0;
     local skippedExisting = 0;
     local importedSpecId;
 
-    
     for specId, itemList in pairs(importedItems) do
         if (validSpecs[specId]) then
             for _, itemData in ipairs(itemList) do
@@ -901,6 +897,7 @@ function Favorites:Import(importStr, overwrite, characterKey)
 
                     if (overwrite or not exists) then
                         local tier = itemData.tier;
+
                         if (not self:IsTierAllowedForItem(tier, itemData.itemId)) then
                             tier = self.TIER_MUST;
                         end

@@ -1,23 +1,19 @@
 local BFBM = select(2, ...)
 _G.BFBlackMarket = BFBM
-
 BFBM.name = "BFBlackMarket"
 BFBM.channelName = "BFChannel"
 BFBM.channelID = 0
 BFBM.minVersion = 1
 BFBM.MAX_BID = 99999990000
-
 local L = BFBM.L
 local AF = _G.AbstractFramework
 local LRI = LibStub("LibRealmInfoCN")
-
 AF.RegisterAddon(BFBM.name, L["BFBlackMarket"])
 AF.AddEventHandler(BFBM)
-
 BFBM:RegisterEvent("ADDON_LOADED", function(_, _, addon)
+
     if addon == BFBM.name then
         BFBM.version, BFBM.versionNum = AF.GetAddOnVersion(BFBM.name)
-
         if type(BFBM_DB) ~= "table" then BFBM_DB = {} end
 
         if type(BFBM_DB.config) ~= "table" then
@@ -31,6 +27,7 @@ BFBM:RegisterEvent("ADDON_LOADED", function(_, _, addon)
                 chatAlertsInterval = 0,
             }
         end
+
         BFBMMainFrame:SetScale(BFBM_DB.config.scale)
         BFBM.DisableInstanceReceiving(BFBM_DB.config.noDataReceivingInInstance)
 
@@ -49,6 +46,7 @@ BFBM:RegisterEvent("ADDON_LOADED", function(_, _, addon)
         end
 
         if type(BFBM_DB.alert) ~= "table" then BFBM_DB.alert = {} end
+
         if not AF.IsToday(BFBM_DB.alert.created, true) then
             BFBM_DB.alert.servers = {
             }
@@ -59,6 +57,7 @@ BFBM:RegisterEvent("ADDON_LOADED", function(_, _, addon)
             BFBM_DB.myBids = {
             }
         end
+
         for server, t in pairs(BFBM_DB.myBids) do
             for itemID, v in pairs(t) do
                 if not AF.IsToday(v[2], true) then
@@ -76,16 +75,15 @@ BFBM:RegisterEvent("ADDON_LOADED", function(_, _, addon)
         end
 
         BFBM_DataUpload = nil
+
         if AF.portal == "CN" and LOCALE_zhCN then
             BFBM_DataUpload = {}
         end
 
         if type(BFBM_DB.minimap) ~= "table" then BFBM_DB.minimap = {} end
         AF.NewMinimapButton(BFBM.name, "Interface\\AddOns\\BFBlackMarket\\BFBM", BFBM_DB.minimap, BFBM.ToggleMainFrame, L["BFBlackMarket"])
-
     elseif addon == "Blizzard_BlackMarketUI" then
         BFBM:UnregisterEvent("ADDON_LOADED")
-
         local button = AF.CreateButton(BlackMarketFrame, nil, "accent_hover", 20, 20)
         AF.SetPoint(button, "RIGHT", BlackMarketFrame.CloseButton, "LEFT", -5, 0)
         AF.SetTooltip(button, "TOP", 0, 5, L["BFBlackMarket"])
@@ -114,6 +112,7 @@ local function MergeConnectedRealmData()
             if not temp or temp.lastUpdate < t.lastUpdate then
                 temp = t
             end
+
             BFBM_DB.data.servers[server] = nil
         end
     end
@@ -143,6 +142,7 @@ local function MergeConnectedRealmDataCN()
 end
 
 AF.RegisterCallback("AF_PLAYER_LOGIN", function()
+
     if AF.portal == "CN" then
         MergeConnectedRealmDataCN()
     else
@@ -155,19 +155,21 @@ AF.RegisterCallback("AF_PLAYER_LOGIN", function()
             lastUpdate = nil,
         }
     end
+
     BFBM.currentServerData = BFBM_DB.data.servers[AF.player.realm]
 
     if type(BFBM_DB.myBids[AF.player.realm]) ~= "table" then
         BFBM_DB.myBids[AF.player.realm] = {}
     end
-    BFBM.currentServerBids = BFBM_DB.myBids[AF.player.realm]
 
+    BFBM.currentServerBids = BFBM_DB.myBids[AF.player.realm]
     BFBM.UpdateDataForSend()
 end)
 
 AF.RegisterTemporaryChannel(BFBM.channelName)
 AF.BlockChatConfigFrameInteractionForChannel(BFBM.channelName)
 AF.RegisterCallback("AF_JOIN_TEMP_CHANNEL", function(_, channelName, channelID)
+
     if channelName == BFBM.channelName then
         BFBM.channelID = channelID
         BFBM.BroadcastVersion()
@@ -175,7 +177,9 @@ AF.RegisterCallback("AF_JOIN_TEMP_CHANNEL", function(_, channelName, channelID)
 end)
 
 SLASH_BFBLACKMARKET1 = "/bfbm"
+
 SlashCmdList["BFBLACKMARKET"] = function(msg)
+
     if msg == "reset" then
         BFBM_DB = nil
         ReloadUI()

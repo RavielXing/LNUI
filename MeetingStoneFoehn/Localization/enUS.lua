@@ -1,14 +1,8 @@
-
 BuildEnv(...)
-
--- English. Only written when the client locale is enUS; anything not translated here
--- falls back to the default table (Simplified Chinese).
 -- 键就是简中原文（或zhCN.lua里的命名键）；商城、积分那些HTML页面是国服内容，没有翻。
 local L = NewLocaleTable('enUS')
 if not L then return end
-
 ADDON_TITLE = 'MeetingStone - Foehn'
-
 -- 通用/框架
 L['集合石'] = 'MeetingStone'
 L['集合石 - Foehn %s'] = 'MeetingStone - Foehn %s'
@@ -21,7 +15,6 @@ L['队伍包含逃兵'] = 'Group contains a deserter'
 L['、'] = ', '
 L['暂无'] = 'None'
 L['全部'] = 'All'
-
 -- 找不到版本支持
 L.FoundRaidBuilder = [[
 An old MeetingStone addon was detected.
@@ -30,7 +23,6 @@ Please delete the |cff00ffffInterface\AddOns\RaidBuilder|r folder soon.
 
 Click "OK" to |cffff0000reload the UI|r and disable the old MeetingStone.
 ]]
-
 -- 找队伍（活动列表）
 L['查找队伍'] = 'Find Group'
 L['队伍标题'] = 'Title'
@@ -92,7 +84,6 @@ L['队长'] = 'Leader'
 L['玩家'] = 'Player'
 L['老农粉丝'] = '163UI fan'
 L['在你的屏蔽名单里'] = 'On your block list'
-
 -- 创建活动
 L['更新队伍'] = 'Update Group'
 L['撤下队伍'] = 'Delist'
@@ -119,7 +110,6 @@ L['队伍创建失败，请重试。'] = 'Failed to create the group, please try
 L['你还有正在申请的队伍，先取消申请再创建队伍。'] = 'You still have an active application. Cancel it before creating a group.'
 L['队伍更新失败，请重试。'] = 'Failed to update the group, please try again.'
 L['跨阵营设置要重新挂牌才能生效：现在先撤下原队伍（申请人会清空），撤下后请再点一次「创建队伍」。'] = 'Changing cross-faction requires relisting: the current group is being delisted now (applicants will be cleared). Click "Create Group" again once it is gone.'
-
 -- 申请人列表
 L['角色名'] = 'Character'
 L['职责'] = 'Role'
@@ -133,7 +123,6 @@ L['复制申请者名字'] = 'Copy Applicant Name'
 L['|cff00ff00%d层|r'] = '|cff00ff00+%d|r'
 L['|cff7f7f7f%d层|r'] = '|cff7f7f7f+%d|r'
 L['|cff7f7f7f无|r'] = '|cff7f7f7f--|r'
-
 -- 最近玩友
 L['最近玩友'] = 'Recent Players'
 L['角色'] = 'Character'
@@ -150,7 +139,6 @@ L['复制角色名称'] = 'Copy Character Name'
 L['请按<|cff00ff00Ctrl+C|r>复制角色名称'] = 'Press <|cff00ff00Ctrl+C|r> to copy the character name'
 L['你确定要删除当前列表里的全部玩友吗？'] = 'Delete every player in this list?'
 L['你确定要删除这条记录吗？'] = 'Delete this entry?'
-
 -- 屏蔽名单
 L['黑/白名单'] = 'Blocklist / Whitelist'
 L['名单'] = 'List'
@@ -176,7 +164,6 @@ L['全选/取消全选'] = 'Select / Deselect All'
 L['清空本次标题屏蔽'] = "Clear This Session's Title Blocks"
 L['已在屏蔽名单中：'] = 'Already on the blocklist: '
 L['已屏蔽%s：%s'] = 'Blocked %s: %s'
-
 -- 设置面板
 L['显示悬浮窗'] = 'Show HUD'
 L['也可以用/ms、/meetingstone打开集合石'] = 'You can also open MeetingStone with /ms or /meetingstone'
@@ -222,7 +209,6 @@ L['登录或换角色进入游戏后的10秒内生效，/reload和普通换地�
 L['改动后需要重载界面'] = 'Needs a UI reload after changing'
 L['恢复全部默认设置'] = 'Restore all defaults'
 L['所有设置恢复默认，最近搜索、最近创建、面板位置和尺寸一起清掉，黑/白名单和最近玩友保留。点确定后界面会重载，不能撤销。'] = 'All settings go back to default, and recent searches, recent creates, panel positions and sizes are cleared; the blocklist/whitelist and recent players are kept. The UI reloads after you click OK. This cannot be undone.'
-
 -- 管理面板
 L['管理队伍'] = 'Manage Group'
 L['请创建队伍'] = 'Create a group first'
@@ -244,13 +230,11 @@ L['当前队伍开着暴雪的“自动接受”，申请人会由暴雪直接�
 L['只有队长会自动邀请'] = 'Only the group leader auto-invites'
 L['人停止'] = 'max'
 L['团队人数（含已邀请未进的）到设定人数时暂停自动邀请，少于设定人数后自动继续。设成5或更少时不自动转团。'] = 'Pause auto-invite once the raid (including invited players who have not joined yet) reaches the set number; it resumes on its own below it. At 5 or fewer, the party is not converted to a raid automatically.'
-
 -- 队伍/数据条
 L['队伍总数'] = 'Total groups'
 L['申请人数'] = 'Applicants'
 L['“%s”总数'] = '"%s" total'
 L['你的邀请已满。'] = 'You already have the maximum number of invitations.'
-
 -- 组队频道/队伍信息
 L['队长PvP 等级：|cffffffff%s|r'] = 'Leader PvP rating: |cffffffff%s|r'
 L['队长大秘评分：%s'] = 'Leader M+ score: %s'
@@ -264,7 +248,6 @@ L['成员：%s'] = 'Members: %s'
 L['%s（%d）：'] = '%s (%d):'
 L['|TInterface/AddOns/!!!163UI!!!/Textures/UI2-icon.blp:20:20:0:0|t |cff19CCF9老农粉丝：|r'] =
     '|TInterface/AddOns/!!!163UI!!!/Textures/UI2-icon.blp:20:20:0:0|t |cff19CCF9 163UI fan:|r'
-
 -- 菜单/杂项
 L['|cff00ff00最近创建|r'] = '|cff00ff00Recently Created|r'
 L['|cff00ff00最近搜索|r'] = '|cff00ff00Recent Searches|r'
@@ -273,12 +256,9 @@ L['请选择具体副本难度'] = 'Select a difficulty'
 L['未归类'] = 'Uncategorized'
 L['有 %s 个新副本/队伍类型插件还没收录，暂时放在“未归类”里：%s'] = '%s new dungeons/categories are not recognized by the addon yet, shown under "Uncategorized" for now: %s'
 L['11.0后等级低于50级无法使用集合石'] = 'Characters below level 50 cannot use MeetingStone (11.0 and later).'
-
 -- 屏蔽
 L['因为标题「%s」在屏蔽列表里, 队长 %s 已被自动加入屏蔽名单'] = 'The title "%s" is on your blocklist, so leader %s was blocked automatically'
-
 -- 关键字(Profile)
-
 -- 申请者/活动过滤(EX)
 L['大秘境'] = 'Mythic+'
 L['大秘过滤'] = 'Mythic+ filter'
@@ -338,13 +318,11 @@ L['多选-"或"条件'] = 'Multi "OR"'
 L['勾选时，显示需求任意一个左侧打钩职责的队伍。\n不勾选时，只显示同时需求左侧打钩职责的队伍。'] =
     'When checked, show groups that need any of the roles checked on the left.\nWhen unchecked, only show groups that need all of the roles checked on the left.'
 L['五人副本时，隐藏已有同职责%s的队伍'] = 'In 5-man dungeons, hide groups that already have a %s'
-
 -- 黑名单“原因”列：存档里存的是简中原文（它同时是反查屏蔽类型的键），显示时才翻这四条。
 L['由指定标题传染屏蔽'] = 'Blocked via a blocked title'
 L['由指定队长名屏蔽'] = 'Blocked via a blocked leader name'
 L['从最近玩友屏蔽'] = 'Blocked from recent players'
 L['旧数据结构转化'] = 'Converted from the old data format'
-
 -- 活动名缩短：按groupID给的短名（见BrowsePanel的SHORT_NAME_BY_GROUP）。
 L['塔扎维什：天街'] = 'Tazavesh: Streets'
 L['塔扎维什：宏图'] = 'Tazavesh: Gambit'
@@ -355,13 +333,10 @@ L['暂时没读到本赛季团本名单，先用插件内置的名单，可能�
 L['有一项功能没能装上（第%d项），错误：%s'] = 'A feature failed to load (#%d), error: %s'
 L['读取本赛季副本时出错：%s'] = 'Error while reading this season\'s dungeons: %s'
 L['本赛季团本名单临时取用整个资料片'] = 'Season raid list is temporarily showing every raid of this expansion'
-
-
 -- 浏览页右键：一键举报广告
 L['一键举报广告'] = 'Report as Advertisement'
 L['直接以广告理由提交，不能撤销'] = 'Submits the report as advertising right away. This cannot be undone.'
 L['这个客户端不能一键提交，会打开举报框'] = 'One-click reporting is not available on this client; the report window will open instead.'
-
 -- 右键菜单：英雄榜/WCL链接
 L['复制队长英雄榜链接'] = 'Copy Leader Armory Link'
 L['复制队长WCL链接'] = 'Copy Leader WCL Link'
@@ -372,7 +347,6 @@ L['拿不到角色名字，无法生成链接'] = 'Character name is unavailable
 L['未知服务器，无法生成英雄榜链接'] = 'Unknown realm, cannot build the Armory link'
 L['右键菜单显示英雄榜链接'] = 'Armory link in right-click menus'
 L['队长和申请人的右键菜单里加“复制英雄榜链接”。WCL链接不受这个开关影响，一直都有。'] = 'Adds "Copy Armory Link" to the leader and applicant right-click menus. The WCL link is always shown and is not affected by this option.'
-
 -- 队友钥石
 L['显示队友钥石按钮'] = 'Show party keystone button'
 L['浏览页地下城分类下，刷新按钮左边加一个“队友钥石”按钮，悬停能看到小队成员的钥石。关掉后按钮不出现，也不收发钥石消息。'] = 'Adds a "Party Keystones" button left of Refresh under the Dungeons category; hover to see your party members\' keystones. When off, the button is hidden and no keystone messages are sent or answered.'
@@ -415,7 +389,6 @@ L['有空名额了，已发出申请：%s'] = 'A slot was free; applied to: %s'
 L['小队已满5人，任务队伍要转成团队才能挂：已转为团队，转好后再点一次「创建队伍」。'] = 'Your party is full (5). Quest groups need a raid group: converted to raid, click "Create Group" again once it finishes.'
 L['小队已满5人，任务队伍要先转为团队才能挂（战斗中、任务同步时转不了）。'] = 'Your party is full (5). Convert to a raid before listing a quest group (not possible in combat or during Party Sync).'
 L['任务队伍在小队满5人时被撤下了（任务挂牌要转成团队才能超过5人），已把队伍设置填回表单，点「创建队伍」即可重挂。'] = 'The quest group was delisted when the party reached 5 (quest groups must be a raid to go past 5). The form has been restored; click "Create Group" to list again.'
-
 -- 创建页说明模板（Module\DescriptionTemplates.lua）
 L['模板设置'] = 'Templates'
 L['点击复制'] = 'Click to copy'

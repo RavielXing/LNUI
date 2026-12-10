@@ -1,7 +1,5 @@
 local AF = select(2, ...)
-
 local DEFAULT_TIMEOUT = 2
-
 local Spell = Spell
 local IsSpellCached = C_Spell.IsSpellDataCached
 local IsItemCached = C_Item.IsItemDataCachedByID
@@ -20,14 +18,15 @@ local function HandleGeneric(mixinObj, isCached, continueWithCancel, resolve, ca
 
     if isCached then
         TryResolveOnce()
+
         return
     end
 
     local timer
     local cancel = AF.noop
-
     timer = NewTimer(DEFAULT_TIMEOUT, function()
         cancel()
+
         if not called then
             called = true
             callback(nil)
@@ -41,8 +40,10 @@ local function HandleGeneric(mixinObj, isCached, continueWithCancel, resolve, ca
 end
 
 local function ContinueWithCancel_Spell(spell, onLoad)
+
     if spell:IsSpellEmpty() then
         pcall(onLoad)
+
         return AF.noop
     else
         return spell:ContinueWithCancelOnSpellLoad(onLoad)
@@ -60,8 +61,10 @@ local function HandleSpell(id, resolve, callback)
 end
 
 local function ContinueWithCancel_Item(item, onLoad)
+
     if item:IsItemEmpty() then
         pcall(onLoad)
+
         return AF.noop
     else
         return item:ContinueWithCancelOnItemLoad(onLoad)

@@ -1,9 +1,7 @@
 local _, MDT = ...
 local UI = MDT.UI
 local Layout = UI.Layout
-
 local dirty, queue, paused = {}, {}, 0
-
 local ticker = CreateFrame("Frame", nil, UIParent)
 ticker:Hide()
 
@@ -16,16 +14,19 @@ end
 
 local function depth(container)
   local d = 0
+
   while container.kitParent do
     d = d + 1
     container = container.kitParent
   end
+
   return d
 end
 
 local MAX_PASSES = 32
 
 function Layout.FlushAll()
+
   for _ = 1, MAX_PASSES do
     if #queue == 0 then break end
     local batch = queue
@@ -33,6 +34,7 @@ function Layout.FlushAll()
     local depths = {}
     for i, container in ipairs(batch) do depths[container] = depth(container) * 100000 + i end
     table.sort(batch, function(a, b) return depths[a] < depths[b] end)
+
     for _, container in ipairs(batch) do
       if not container.kitReleased then
         container:kitLayout()
@@ -40,10 +42,12 @@ function Layout.FlushAll()
       end
     end
   end
+
   if #queue > 0 then
     queue, dirty = {}, {}
     UI.ReportError("MDT UI: layout did not settle after "..MAX_PASSES.." passes")
   end
+
   ticker:Hide()
 end
 

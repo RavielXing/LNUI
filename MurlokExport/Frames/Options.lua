@@ -1,8 +1,7 @@
 local _, core = ...
-
 local category
-
 OptionsPanelTemplateMixin = {}
+
 function OptionsPanelTemplateMixin:Open()
     Settings.OpenToCategory(category:GetID())
 end
@@ -18,6 +17,7 @@ function OptionsPanelTemplateMixin:OnLoad()
 end
 
 function OptionsPanelTemplateMixin:CompactViewCheckButtonOnShow()
+
     if UIMurlokExport.OptionsPanel ~= nil then
         local checkBox = UIMurlokExport.OptionsPanel.CompactViewCheckButton
         checkBox.Text:SetText(MURLOKEXPORT_OPTIONS_COMPACT_VIEW)
@@ -30,6 +30,7 @@ function OptionsPanelTemplateMixin:CompactViewCheckButtonOnClick()
 end
 
 function OptionsPanelTemplateMixin:ShowOnlyCurrentClassCheckButtonOnShow()
+
     if UIMurlokExport.OptionsPanel ~= nil then
         local checkBox = UIMurlokExport.OptionsPanel.ShowOnlyCurrentClassCheckButton
         checkBox.Text:SetText(MURLOKEXPORT_OPTIONS_SHOW_ONLY_CURRENT_CLASS)
@@ -42,6 +43,7 @@ function OptionsPanelTemplateMixin:ShowOnlyCurrentClassCheckButtonOnClick()
 end
 
 function OptionsPanelTemplateMixin:HideMinimapButtonCheckButtonOnShow()
+
     if UIMurlokExport.OptionsPanel ~= nil then
         local checkBox = UIMurlokExport.OptionsPanel.HideMinimapButtonCheckButton
         checkBox.Text:SetText(MURLOKEXPORT_OPTIONS_HIDE_MINIMAP_BUTTON)

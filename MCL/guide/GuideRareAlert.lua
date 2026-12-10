@@ -1,74 +1,36 @@
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 local _, MCLcore = ...
 local L = MCLcore.L or {}
 local Guide = MCL_GUIDE
-
 Guide.RareAlert = Guide.RareAlert or {}
 local Alert = Guide.RareAlert
-
-local SCAN_INTERVAL = 3     
-local REALERT_AFTER = 300   
-local POI_RANGE     = 12    
-local ARRIVE_YARDS  = 40    
-
-
-
-
-local BANNER_W       = 230   
-local MODEL_W        = 150   
+local SCAN_INTERVAL = 3
+local REALERT_AFTER = 300
+local POI_RANGE     = 12
+local ARRIVE_YARDS  = 40
+local BANNER_W       = 230
+local MODEL_W        = 150
 local MODEL_H        = 112
-local MODEL_SINK     = 0     
-local PANEL_H        = 152   
+local MODEL_SINK     = 0
+local PANEL_H        = 152
 local MOUNT_ICON     = 38
 local MOUNT_ICON_GAP = 10
-local MOUNT_ICON_PAD = 12    
-local CARD_PAD       = 14    
+local MOUNT_ICON_PAD = 12
+local CARD_PAD       = 14
 local MAX_MOUNT_ICONS = 4
-local DEFAULT_SCALE  = 1.0   
-local BANNER_LIFE    = 8     
-
-local lookup      = nil     
-local vigLookup   = nil     
-local lastAlert   = {}      
+local DEFAULT_SCALE  = 1.0
+local BANNER_LIFE    = 8
+local lookup      = nil
+local vigLookup   = nil
+local lastAlert   = {}
 local scanTicker  = nil
-local trackTicker = nil     
+local trackTicker = nil
 local rsHooked    = false
-
-
-
 
 local function plain(value)
     if issecretvalue and issecretvalue(value) then return nil end
+
     return value
 end
-
-
-
-
-
-
 
 local function NameKey(name)
     return (name:lower():gsub("’", "'"))
@@ -87,8 +49,7 @@ local function BuildLookup()
                     local key = NameKey(wp.n)
                     lookup[key] = lookup[key] or {}
                     table.insert(lookup[key], entry)
-                    
-                    
+
                     if wp.v then
                         vigLookup[wp.v] = vigLookup[wp.v] or {}
                         table.insert(vigLookup[wp.v], entry)
@@ -103,14 +64,9 @@ local function IsCollected(spellId)
     local mountID = Guide.spellToMount and Guide.spellToMount[spellId]
     if not mountID then return false end
     local _, _, _, _, _, _, _, _, _, _, collected = C_MountJournal.GetMountInfoByID(mountID)
+
     return collected
 end
-
-
-
-
-
-
 
 local function Entries(rareName)
     local key = NameKey(rareName)
@@ -120,36 +76,37 @@ local function Entries(rareName)
     for stored, entries in pairs(lookup) do
         if #stored < #key then
             local nextChar = key:sub(#stored + 1, #stored + 1)
+
             if key:sub(1, #stored) == stored and (nextChar == " " or nextChar == ",") then
                 return entries
             end
         end
     end
+
     return nil
 end
 
-
-
 local function MountsFromEntries(entries)
     if not entries then return nil end
-
     local out, seen
+
     for _, e in ipairs(entries) do
-        
         local _, doneToday = Guide:GetWaypointState(e.wp)
+
         if not doneToday and not IsCollected(e.spellId) then
             local mountID = Guide.spellToMount and Guide.spellToMount[e.spellId]
             local name, icon, displayID = e.name, nil, nil
+
             if mountID then
                 local mName, _, mIcon = C_MountJournal.GetMountInfoByID(mountID)
                 name = mName or name
                 icon = mIcon
-                
-                
                 displayID = C_MountJournal.GetMountInfoExtraByID(mountID)
             end
+
             if name then
                 seen = seen or {}
+
                 if not seen[name] then
                     seen[name] = true
                     out = out or {}
@@ -158,32 +115,24 @@ local function MountsFromEntries(entries)
             end
         end
     end
+
     return out
 end
 
 function Alert:MountsFrom(rareName)
-    
-    
     rareName = plain(rareName)
     if type(rareName) ~= "string" or rareName == "" then return nil end
     if not lookup then BuildLookup() end
+
     return MountsFromEntries(Entries(rareName))
 end
-
-
-
-
-
-
 
 function Alert:MountsForVignette(vignetteID)
     if not vignetteID then return nil end
     if not lookup then BuildLookup() end
+
     return MountsFromEntries(vigLookup and vigLookup[vignetteID])
 end
-
-
-
 
 local function LearnName(name, entries)
     name = plain(name)
@@ -193,24 +142,14 @@ local function LearnName(name, entries)
     if not lookup[key] then lookup[key] = entries end
 end
 
-
-
-
 local function IsSomeonesPet(unit)
     if not unit then return false end
     if UnitPlayerControlled and plain(UnitPlayerControlled(unit)) then return true end
     if UnitIsOtherPlayersPet and plain(UnitIsOtherPlayersPet(unit)) then return true end
     if UnitIsUnit and plain(UnitIsUnit(unit, "pet")) then return true end
+
     return false
 end
-
-
-
-
-
-
-
-
 
 StaticPopupDialogs["MCL_IGNORE_RARE"] = {
     text = "%s",
@@ -219,62 +158,59 @@ StaticPopupDialogs["MCL_IGNORE_RARE"] = {
     timeout = 0,
     whileDead = true,
     hideOnEscape = true,
-    preferredIndex = 3,   
+    preferredIndex = 3,
     OnAccept = function(self, data)
         if not data then return end
         local ignored, shown = Alert:ToggleIgnore(data.name)
+
         if ignored then
             print("|cFF1FB7EBMCL|r " .. string.format(L["No longer alerting for %s."], shown))
         end
+
         if data.banner and data.banner:IsShown() then
             data.banner.fadeOut:Play()
         end
     end,
 }
 
-
-
-
-
-
-
 local function IgnoreList()
     if not MCL_GUIDE_SETTINGS then return {} end
     MCL_GUIDE_SETTINGS.rareIgnored = MCL_GUIDE_SETTINGS.rareIgnored or {}
+
     return MCL_GUIDE_SETTINGS.rareIgnored
 end
 
-
-
-
 local function IgnoreChanged()
+
     if Alert.OnIgnoreChanged then
         local ok, err = pcall(Alert.OnIgnoreChanged)
-        if not ok then Alert.OnIgnoreChanged = nil end   
+        if not ok then Alert.OnIgnoreChanged = nil end
     end
 end
 
 function Alert:IsIgnored(rareName)
     rareName = plain(rareName)
     if type(rareName) ~= "string" then return false end
+
     return IgnoreList()[rareName:lower()] and true or false
 end
-
 
 function Alert:ToggleIgnore(rareName)
     rareName = plain(rareName)
     if type(rareName) ~= "string" or rareName == "" then return nil end
-
     local list = IgnoreList()
     local key = rareName:lower()
+
     if list[key] then
         list[key] = nil
         IgnoreChanged()
+
         return false, rareName
     end
-    
+
     list[key] = rareName
     IgnoreChanged()
+
     return true, rareName
 end
 
@@ -282,6 +218,7 @@ function Alert:ListIgnored()
     local out = {}
     for _, shown in pairs(IgnoreList()) do out[#out + 1] = shown end
     table.sort(out)
+
     return out
 end
 
@@ -289,11 +226,9 @@ function Alert:ClearIgnored()
     local n = #self:ListIgnored()
     if MCL_GUIDE_SETTINGS then MCL_GUIDE_SETTINGS.rareIgnored = {} end
     IgnoreChanged()
+
     return n
 end
-
-
-
 
 function Alert:Verdict(rareName)
     rareName = plain(rareName)
@@ -302,26 +237,18 @@ function Alert:Verdict(rareName)
     local mounts = self:MountsFrom(rareName)
     if mounts then return "|cFF00FF00" .. #mounts .. " mount(s)|r" end
     if Entries(rareName) then return "|cFFFFD100known - collected or killed today|r" end
+
     return "|cFFFF6666not in MCL data|r"
 end
-
 
 local function MountNames(mounts)
     local names = {}
     for _, m in ipairs(mounts) do names[#names + 1] = m.name end
+
     return names
 end
 
-
-
-
-
-
-
 Alert.SOUNDS = {
-    
-    
-    
     { key = "mcl",     label = "MCL Alert",    file = "Interface\\AddOns\\MCL\\mount_alert.ogg" },
     { key = "alarm",   label = "Alarm Clock",  id = SOUNDKIT and SOUNDKIT.ALARM_CLOCK_WARNING_3 or 12867 },
     { key = "ready",   label = "Ready Check",  id = SOUNDKIT and SOUNDKIT.READY_CHECK or 8960 },
@@ -331,7 +258,6 @@ Alert.SOUNDS = {
     { key = "quest",   label = "Quest Chime",  id = SOUNDKIT and SOUNDKIT.UI_WORLDQUEST_START or 73277 },
     { key = "collected", label = "MCL Collected", file = "Interface\\AddOns\\MCL\\collected.ogg" },
 }
-
 local DEFAULT_SOUND = "mcl"
 
 function Alert:GetSoundKey()
@@ -340,35 +266,39 @@ end
 
 function Alert:GetSound()
     local key = self:GetSoundKey()
+
     for _, s in ipairs(self.SOUNDS) do
         if s.key == key then return s end
     end
+
     return self.SOUNDS[1]
 end
 
 function Alert:SetSound(key, audition)
     MCL_GUIDE_SETTINGS.rareAlertSoundKey = key
     if audition then self:PlayCue(true) end
+
     return self:GetSound()
 end
-
-
 
 function Alert:CycleSound()
     local key = self:GetSoundKey()
     local nextIndex = 1
+
     for i, s in ipairs(self.SOUNDS) do
         if s.key == key then
             nextIndex = (i % #self.SOUNDS) + 1
             break
         end
     end
+
     return self:SetSound(self.SOUNDS[nextIndex].key, true)
 end
 
 function Alert:PlayCue(force)
     if not force and MCL_GUIDE_SETTINGS and MCL_GUIDE_SETTINGS.rareAlertSound == false then return end
     local s = self:GetSound()
+
     if s.file then
         PlaySoundFile(s.file, "Master")
     else
@@ -376,42 +306,21 @@ function Alert:PlayCue(force)
     end
 end
 
-
-
-
-
-
-
-
-
-
-
-
-
-
 local banner, bannerTimer
-local unlocked = false   
-local tracked  = nil     
-
-
-
-
-
-
-
+local unlocked = false
+local tracked  = nil
 
 local function ResolveRareSpot(name, live)
     local currentMap = Guide:GetCurrentMapID()
 
     if lookup and name then
         local entries = lookup[name:lower()]
+
         if entries then
             for _, e in ipairs(entries) do
                 if e.wp and e.wp.m == currentMap then
-                    
-                    
-                    
                     if live and live.m == currentMap then return live end
+
                     return e.wp
                 end
             end
@@ -424,23 +333,24 @@ local function ResolveRareSpot(name, live)
         local entries = lookup[name:lower()]
         if entries and entries[1] then return entries[1].wp end
     end
+
     return nil
 end
 
-
-
 local function ClearTrackedWaypoint()
     if not tracked then return end
-
     local ours = true
+
     if C_Map.GetUserWaypoint then
         local point = C_Map.GetUserWaypoint()
+
         if not point then
             ours = false
         elseif point.uiMapID ~= tracked.m then
             ours = false
         elseif point.position then
             local px, py = point.position.x * 100, point.position.y * 100
+
             if math.abs(px - tracked.x) > 0.5 or math.abs(py - tracked.y) > 0.5 then
                 ours = false
             end
@@ -449,6 +359,7 @@ local function ClearTrackedWaypoint()
 
     if ours then C_Map.ClearUserWaypoint() end
     tracked = nil
+
     if trackTicker then
         trackTicker:Cancel()
         trackTicker = nil
@@ -463,7 +374,6 @@ end
 
 local function GetBanner()
     if banner then return banner end
-
     local f = CreateFrame("Frame", "MCL_RareAlertBanner", UIParent, "BackdropTemplate")
     f:SetSize(BANNER_W, MODEL_H - MODEL_SINK + PANEL_H)
     f:SetFrameStrata("HIGH")
@@ -476,12 +386,9 @@ local function GetBanner()
         self:StopMovingOrSizing()
         SaveBannerPosition()
     end)
+
     f:SetAlpha(0)
     f:Hide()
-
-    
-    
-    
     f.panel = CreateFrame("Frame", nil, f, "BackdropTemplate")
     f.panel:SetPoint("TOPLEFT", f, "TOPLEFT", 0, -(MODEL_H - MODEL_SINK))
     f.panel:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", 0, 0)
@@ -491,58 +398,37 @@ local function GetBanner()
         edgeSize = MCL_PixelEdge(f.panel),
     })
     f.panel:SetBackdropColor(MCL_SHADE("SURFACE_SUNKEN", 0.96))
-    
     f.panel:SetBackdropBorderColor(MCL_SHADE("BORDER_ACCENT_DIM", 0.95))
-
-    
-    
     f.shadow = f:CreateTexture(nil, "BACKGROUND", nil, -1)
     f.shadow:SetPoint("TOPLEFT", f.panel, "TOPLEFT", -5, 5)
     f.shadow:SetPoint("BOTTOMRIGHT", f.panel, "BOTTOMRIGHT", 5, -5)
     f.shadow:SetColorTexture(MCL_SHADE("OVERLAY_SCRIM", 0.45))
 
-    
-    
-    
     local function Rule()
         local t = f.panel:CreateTexture(nil, "ARTWORK")
         t:SetHeight(1)
         t:SetColorTexture(unpack(MCL_COLORS.DIVIDER))
+
         return t
     end
-    f.ruleTop, f.ruleBottom = Rule(), Rule()
 
-    
-    
-    
-    
+    f.ruleTop, f.ruleBottom = Rule(), Rule()
     f.rareModel = CreateFrame("PlayerModel", nil, f)
     f.rareModel:SetSize(MODEL_W, MODEL_H)
-    
-    
     f.rareModel:SetPoint("BOTTOM", f.panel, "TOP", 0, -MODEL_SINK)
-
-    
     f.icon = f:CreateTexture(nil, "ARTWORK")
     f.icon:SetSize(48, 48)
     f.icon:SetPoint("BOTTOM", f.rareModel, "BOTTOM", 0, 4)
     f.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
     f.icon:Hide()
-
-    
-    
-    
-    
     f.eyebrow = f.panel:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     f.eyebrow:SetPoint("TOPLEFT", f.panel, "TOPLEFT", CARD_PAD, -7)
     f.eyebrow:SetText((L["Rare Sighting"] or "Rare Sighting"):upper())
     f.eyebrow:SetTextColor(unpack(MCL_COLORS.TEXT_ACCENT))
     local ebFile, _, ebFlags = f.eyebrow:GetFont()
     f.eyebrow:SetFont(ebFile, 10, ebFlags)
-
     f.ruleTop:SetPoint("TOPLEFT", f.panel, "TOPLEFT", CARD_PAD, -(CARD_PAD + 8))
     f.ruleTop:SetPoint("TOPRIGHT", f.panel, "TOPRIGHT", -CARD_PAD, -(CARD_PAD + 8))
-
     f.rare = f.panel:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
     f.rare:SetPoint("TOP", f.ruleTop, "BOTTOM", 0, -7)
     f.rare:SetWidth(BANNER_W - CARD_PAD * 2 - 4)
@@ -551,31 +437,21 @@ local function GetBanner()
     f.rare:SetTextColor(unpack(MCL_COLORS.TEXT_ACCENT))
     local _, rareFontSize = f.rare:GetFont()
     f.rareFontSize = rareFontSize or 16
-
     f.ruleBottom:SetPoint("TOPLEFT", f.rare, "BOTTOMLEFT", 0, -7)
     f.ruleBottom:SetPoint("TOPRIGHT", f.rare, "BOTTOMRIGHT", 0, -7)
-
     f.sub = f.panel:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     f.sub:SetPoint("TOP", f.ruleBottom, "BOTTOM", 0, -8)
     f.sub:SetJustifyH("CENTER")
-    
-    
     f.sub:SetTextColor(unpack(MCL_COLORS.TEXT_ACCENT_BRIGHT))
     f.sub:SetText(L["Click for a waypoint"])
     local subFile, _, subFlags = f.sub:GetFont()
     f.sub:SetFont(subFile, 12, subFlags)
-
     f.reward = f.panel:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     f.reward:SetPoint("TOP", f.sub, "BOTTOM", 0, -5)
     f.reward:SetJustifyH("CENTER")
     f.reward:SetTextColor(unpack(MCL_COLORS.TEXT_GOLD))
-    
-    
     local rwFile, _, rwFlags = f.reward:GetFont()
     f.reward:SetFont(rwFile, 14, rwFlags)
-
-    
-    
     f.close = CreateFrame("Button", nil, f.panel)
     f.close:SetSize(20, 20)
     f.close:SetPoint("TOPRIGHT", f.panel, "TOPRIGHT", -2, -1)
@@ -590,47 +466,26 @@ local function GetBanner()
         f.fadeOut:Play()
     end)
 
-    
-    
-    
     f.life = f.panel:CreateTexture(nil, "OVERLAY")
     f.life:SetPoint("BOTTOMLEFT", f.panel, "BOTTOMLEFT", 1, 1)
     f.life:SetHeight(2)
     f.life:SetColorTexture(MCL_SHADE("BORDER_ACCENT", 0.75))
     f.life:Hide()
-
     f.mountIcons = {}
-
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
     f.bar = CreateFrame("Button", "MCL_RareAlertBar", f)
     f.bar:SetPoint("TOPLEFT", f.panel, "TOPLEFT", 1, -1)
     f.bar:SetPoint("BOTTOMRIGHT", f.panel, "BOTTOMRIGHT",
         -1, MOUNT_ICON + MOUNT_ICON_PAD + 8)
     f.bar:RegisterForClicks("AnyUp")
     f.bar:SetFrameLevel(f.panel:GetFrameLevel() + 1)
-
     f.close:SetFrameLevel(f.bar:GetFrameLevel() + 1)
-
     f.barHighlight = f.bar:CreateTexture(nil, "HIGHLIGHT")
     f.barHighlight:SetAllPoints()
     f.barHighlight:SetColorTexture(MCL_SHADE("HIGHLIGHT_WHITE", 0.05))
 
-    
-    
-    
     local function RightClick(banner)
         local name = banner.rareName
+
         if IsShiftKeyDown() and name then
             if Alert:IsIgnored(name) then
                 local _, shown = Alert:ToggleIgnore(name)
@@ -640,24 +495,28 @@ local function GetBanner()
                 StaticPopup_Show("MCL_IGNORE_RARE",
                     string.format(L["Stop alerting for %s?"], name),
                     nil, { name = name, banner = banner })
+
                 return
             end
         end
+
         if bannerTimer then bannerTimer:Cancel(); bannerTimer = nil end
         banner.fadeOut:Play()
     end
-    f.RightClick = RightClick
 
+    f.RightClick = RightClick
     f.bar:SetScript("OnClick", function(self, button)
+
         if button == "RightButton" then
             RightClick(f)
+
             return
         end
 
         local name = f.rareName
         if not name then return end
-
         local wp = ResolveRareSpot(name, f.rareLive)
+
         if wp and wp.m and wp.x and wp.y then
             if not (C_Map.CanSetUserWaypointOnMap and not C_Map.CanSetUserWaypointOnMap(wp.m)) then
                 C_Map.SetUserWaypoint(UiMapPoint.CreateFromCoordinates(wp.m, wp.x / 100, wp.y / 100))
@@ -676,9 +535,6 @@ local function GetBanner()
     end)
 
     f.bar:SetScript("OnEnter", function(self)
-        
-        
-        
         if f:GetAlpha() < 0.05 then return end
         GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
         GameTooltip:AddLine(f.rareName or "", 1, 1, 1)
@@ -686,42 +542,33 @@ local function GetBanner()
         GameTooltip:AddLine("|cFF888888" .. L["Shift-right-click to ignore this rare"] .. "|r")
         GameTooltip:Show()
     end)
-    f.bar:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
+    f.bar:SetScript("OnLeave", function() GameTooltip:Hide() end)
     f.unlockHint = f:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     f.unlockHint:SetPoint("TOP", f, "BOTTOM", 0, -4)
     f.unlockHint:SetText(MCL_HEX("TEXT_ACCENT") .. L["Drag to position"] .. "|r")
     f.unlockHint:Hide()
 
-    
-    
     function f:HideModels()
+
         if self.rareModel then
             self.rareModel:ClearModel()
             self.rareModel:Hide()
         end
+
         if self.icon then self.icon:Hide() end
     end
 
     function f:ShowChrome() end
 
-    
-    
-    
-    
-    
-    
-    
-    
     function f:Quiet()
         self:SetScript("OnUpdate", nil)
         if self.life then self.life:Hide() end
         self:HideModels()
-
         if self.bar then self.bar:EnableMouse(false) end
         for _, btn in ipairs(self.mountIcons or {}) do btn:EnableMouse(false) end
-
         local owner = GameTooltip:GetOwner()
+
         if owner then
             if owner == self.bar then
                 GameTooltip:Hide()
@@ -733,21 +580,16 @@ local function GetBanner()
         end
     end
 
-    
-    
-    
     function f:Dismiss()
         self:SetAlpha(0)
         self:Hide()
     end
 
     f:SetScript("OnHide", function(self) self:Quiet() end)
-
     f.fadeIn = f:CreateAnimationGroup()
     local ai = f.fadeIn:CreateAnimation("Alpha")
     ai:SetFromAlpha(0); ai:SetToAlpha(1); ai:SetDuration(0.25)
     f.fadeIn:SetScript("OnFinished", function() f:SetAlpha(1) end)
-
     f.fadeOut = f:CreateAnimationGroup()
     local ao = f.fadeOut:CreateAnimation("Alpha")
     ao:SetFromAlpha(1); ao:SetToAlpha(0); ao:SetDuration(0.5)
@@ -761,6 +603,7 @@ local function GetBanner()
     end)
 
     local anchor = MCL_GUIDE_SETTINGS and MCL_GUIDE_SETTINGS.rareAlertAnchor
+
     if anchor and anchor.point then
         f:SetPoint(anchor.point, UIParent, anchor.relPoint or anchor.point, anchor.x or 0, anchor.y or 0)
     else
@@ -768,16 +611,16 @@ local function GetBanner()
     end
 
     f:SetScale((MCL_GUIDE_SETTINGS and MCL_GUIDE_SETTINGS.rareAlertScale) or DEFAULT_SCALE)
-
     banner = f
+
     return f
 end
-
 
 function Alert:SetScale(scale)
     scale = math.max(0.4, math.min(scale or DEFAULT_SCALE, 2.0))
     MCL_GUIDE_SETTINGS.rareAlertScale = scale
     if banner then banner:SetScale(scale) end
+
     return scale
 end
 
@@ -787,13 +630,12 @@ end
 
 function Alert:ResetPosition()
     MCL_GUIDE_SETTINGS.rareAlertAnchor = nil
+
     if banner then
         banner:ClearAllPoints()
         banner:SetPoint("TOP", UIParent, "TOP", 0, -190)
     end
 end
-
-
 
 function Alert:IsUnlocked()
     return unlocked
@@ -820,69 +662,62 @@ end
 
 function Alert:ToggleUnlock()
     if unlocked then self:Lock() else self:Unlock() end
+
     return unlocked
 end
 
-
-
-
-
 local function LayoutMountIcons(f, mounts)
     local shown = 0
+
     for _, m in ipairs(mounts) do
         if shown < MAX_MOUNT_ICONS then
             shown = shown + 1
             local btn = f.mountIcons[shown]
+
             if not btn then
                 btn = CreateFrame("Button", nil, f.panel)
                 btn:SetSize(MOUNT_ICON, MOUNT_ICON)
-
-                
-                
-                
                 btn.border = btn:CreateTexture(nil, "BACKGROUND")
                 btn.border:SetAllPoints()
                 btn.border:SetColorTexture(MCL_SHADE("DIVIDER", 1))
-
                 btn.fill = btn:CreateTexture(nil, "BORDER")
                 btn.fill:SetPoint("TOPLEFT", 1, -1)
                 btn.fill:SetPoint("BOTTOMRIGHT", -1, 1)
                 btn.fill:SetColorTexture(unpack(MCL_COLORS.SURFACE_SUNKEN))
-
                 btn.tex = btn:CreateTexture(nil, "ARTWORK")
                 btn.tex:SetPoint("TOPLEFT", 3, -3)
                 btn.tex:SetPoint("BOTTOMRIGHT", -3, 3)
                 btn.tex:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-
                 btn.glow = btn:CreateTexture(nil, "OVERLAY")
                 btn.glow:SetAllPoints()
                 btn.glow:SetColorTexture(MCL_SHADE("BORDER_ACCENT", 0))
                 btn:SetScript("OnShow", function(self) self.glow:SetAlpha(0) end)
-
                 btn:SetScript("OnEnter", function(self)
                     if f:GetAlpha() < 0.05 then return end
                     self.glow:SetColorTexture(MCL_SHADE("BORDER_ACCENT", 0.35))
-                    
                     if self.mountName then f.reward:SetText(self.mountName) end
                     GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-                    
-                    
                     local shownTip = false
+
                     if self.spellID then
                         if GameTooltip.SetMountBySpellID then
                             shownTip = pcall(GameTooltip.SetMountBySpellID, GameTooltip, self.spellID)
                         end
+
                         if not shownTip then
                             shownTip = pcall(GameTooltip.SetSpellByID, GameTooltip, self.spellID)
                         end
                     end
+
                     if not shownTip then
                         GameTooltip:AddLine(self.mountName or "", 1, 0.82, 0)
                     end
+
                     GameTooltip:AddLine(" ")
                     GameTooltip:AddLine(MCL_HEX("TEXT_ACCENT") .. "MCL|r  " .. L["Not Collected"], 1, 0.4, 0.4)
                     GameTooltip:Show()
                 end)
+
                 btn:SetScript("OnLeave", function(self)
                     self.glow:SetColorTexture(MCL_SHADE("BORDER_ACCENT", 0))
                     if f.rewardText then f.reward:SetText(f.rewardText) end
@@ -894,10 +729,12 @@ local function LayoutMountIcons(f, mounts)
 
             btn.mountName = m.name
             btn.spellID = nil
+
             if m.mountID then
                 local _, spellID = C_MountJournal.GetMountInfoByID(m.mountID)
                 btn.spellID = spellID
             end
+
             btn.tex:SetTexture(m.icon or "Interface\\Icons\\INV_Misc_QuestionMark")
             btn:Show()
         end
@@ -907,9 +744,9 @@ local function LayoutMountIcons(f, mounts)
         f.mountIcons[i]:Hide()
     end
 
-    
     local stride = MOUNT_ICON + MOUNT_ICON_GAP
     local firstX = -((shown - 1) * stride) / 2
+
     for i = 1, shown do
         local btn = f.mountIcons[i]
         btn:ClearAllPoints()
@@ -919,86 +756,66 @@ local function LayoutMountIcons(f, mounts)
     return shown
 end
 
-
-
-
-
-
 local function UnitForRare(name)
     if not name then return nil end
+
     for _, u in ipairs({ "target", "mouseover", "focus" }) do
         if plain(UnitExists(u)) and plain(UnitName(u)) == name then return u end
     end
+
     for i = 1, 40 do
         local u = "nameplate" .. i
         if plain(UnitExists(u)) and plain(UnitName(u)) == name then return u end
     end
+
     return nil
 end
-
-
-
-
-
 
 local function ShowRareModel(f, npcID, unit, rareName)
     local model = f.rareModel
     unit = unit or UnitForRare(rareName)
-
-    
-    
     f.modelToken = (f.modelToken or 0) + 1
     local token = f.modelToken
-
-    
-    
-    
-    
-    
     local staleID = model.GetModelFileID and model:GetModelFileID() or nil
     local loaded = false
 
     local function request()
         model:ClearModel()
+
         if model.GetModelFileID and model:GetModelFileID() == nil then
-            staleID = nil       
+            staleID = nil
         end
+
         if unit and plain(UnitExists(unit)) and model.SetUnit then
             if pcall(model.SetUnit, model, unit) then return true end
         end
+
         if npcID and model.SetCreature then
             return (pcall(model.SetCreature, model, npcID))
         end
+
         return false
     end
 
     local function arrived()
         if not model.GetModelFileID then return true end
         local id = model:GetModelFileID()
+
         return loaded or (id ~= nil and id ~= staleID)
     end
 
     local framed = false
+
     local function frame()
-        
-        
         if framed then return end
         framed = true
         model:SetScript("OnModelLoaded", nil)
-
-        
-        
-        
-        
-        
-        
-        
-        
         f.modelCam = pcall(function()
             model:SetPortraitZoom(1)
             model:SetCamDistanceScale(1.6)
             model:SetRotation(0.35)
         end)
+
         model:SetAlpha(1)
         model:Show()
         f.icon:Hide()
@@ -1008,17 +825,15 @@ local function ShowRareModel(f, npcID, unit, rareName)
     local function fallback()
         model:ClearModel()
         model:Hide()
-        
-        
-        
+
         if not pcall(f.icon.SetAtlas, f.icon, "VignetteKill") then
             f.icon:SetTexture("Interface\\Icons\\Ability_Hunter_MarkedForDeath")
-            f.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)   
+            f.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
         end
+
         f.icon:Show()
     end
 
-    
     model:SetScript("OnModelLoaded", function()
         if f.modelToken ~= token then return end
         loaded = true
@@ -1027,49 +842,49 @@ local function ShowRareModel(f, npcID, unit, rareName)
 
     f.modelFramed = false
     f.modelUnit = unit
+
     if not request() then
         f.modelTried = false
         fallback()
+
         return
     end
+
     f.modelTried = true
     if arrived() then frame() return end
-
     model:Hide()
     f.icon:Hide()
-
     local delays = { 0.1, 0.25, 0.5, 1.0 }
     local i = 0
+
     local function retry()
         if framed or f.modelToken ~= token or not f:IsShown() then return end
         if arrived() then frame() return end
         i = i + 1
+
         if i > #delays then
-            
-            
-            
-            
             if model.GetModelFileID and model:GetModelFileID() ~= nil then
                 frame()
             else
                 fallback()
             end
+
             return
         end
+
         request()
         C_Timer.After(delays[i], retry)
     end
+
     C_Timer.After(delays[1], retry)
 end
-
-
-
 
 local function FitTitle(f)
     local file, _, flags = f.rare:GetFont()
     local maxW = BANNER_W - CARD_PAD * 2 - 4
     local size = f.rareFontSize or 16
     f.rare:SetFont(file, size, flags)
+
     while size > 10 and f.rare:GetStringWidth() > maxW do
         size = size - 1
         f.rare:SetFont(file, size, flags)
@@ -1078,35 +893,27 @@ end
 
 local function ShowBanner(rareName, mounts, npcID, unit, livePos)
     local f = GetBanner()
-
     f:ShowChrome()
     ShowRareModel(f, npcID, unit, rareName)
-
     f.rare:SetText(rareName and rareName:upper() or "")
     FitTitle(f)
-
-    
-    
     local names = MountNames(mounts)
+
     if #names == 1 then
         f.rewardText = names[1]
     else
         f.rewardText = string.format(L["%d mounts available"], #names)
     end
-    f.reward:SetText(f.rewardText)
 
+    f.reward:SetText(f.rewardText)
     f.rareName = rareName
     f.rareNpcID = npcID
     f.rareLive = livePos
-
     local icons = LayoutMountIcons(f, mounts)
     f:SetHeight(MODEL_H - MODEL_SINK + PANEL_H
         + (icons > 0 and 0 or -(MOUNT_ICON + MOUNT_ICON_PAD)))
-
     if bannerTimer then bannerTimer:Cancel(); bannerTimer = nil end
     if f.fadeOut:IsPlaying() then f.fadeOut:Stop() end
-
-    
     f.bar:EnableMouse(true)
     for _, btn in ipairs(f.mountIcons or {}) do btn:EnableMouse(true) end
     f:Show()
@@ -1115,22 +922,25 @@ local function ShowBanner(rareName, mounts, npcID, unit, livePos)
         f:SetAlpha(1)
         f.life:Hide()
         f:SetScript("OnUpdate", nil)
+
         return
     end
 
     f.fadeIn:Play()
-
     local inner = BANNER_W - 2
     local expires = GetTime() + BANNER_LIFE
     f.life:SetWidth(inner)
     f.life:Show()
     f:SetScript("OnUpdate", function(self)
         local left = expires - GetTime()
+
         if left <= 0 then
             self.life:Hide()
             self:SetScript("OnUpdate", nil)
+
             return
         end
+
         self.life:SetWidth(inner * (left / BANNER_LIFE))
     end)
 
@@ -1140,89 +950,61 @@ local function ShowBanner(rareName, mounts, npcID, unit, livePos)
     end)
 end
 
-
 local function Announce(rareName, mounts, npcID, livePos)
     local key = rareName:lower()
     local now = GetTime()
+
     if lastAlert[key] and (now - lastAlert[key]) < REALERT_AFTER then
-        
-        
         if Alert.watching then
             print(("|cFF1FB7EBMCL|r [held] %s - alerted %.0fs ago, quiet for another %.0fs")
                 :format(rareName, now - lastAlert[key], REALERT_AFTER - (now - lastAlert[key])))
         end
+
         return
     end
+
     lastAlert[key] = now
-
     ShowBanner(rareName, mounts, npcID, nil, livePos)
-
     print("|cFF1FB7EBMCL|r " .. string.format(L["%s is up - drops %s"],
         rareName, table.concat(MountNames(mounts), ", ")))
     Alert:PlayCue()
 end
 
-
-
-
 local function NpcIDFromGUID(guid)
-    
-    
-    
-    
-    
     guid = plain(guid)
     if type(guid) ~= "string" then return nil end
-
     local ok, kind, _, _, _, _, id = pcall(strsplit, "-", guid)
     if not ok then return nil end
+
     if kind == "Creature" or kind == "Vehicle" then
         return tonumber(id)
     end
+
     return nil
 end
 
-
-
-
 local function CheckName(name, npcID, unit, livePos, vignetteID)
-    
-    
-    
-    
     name = plain(name)
     if type(name) ~= "string" or name == "" then return end
-    
-    
     if unit and plain(UnitIsDead(unit)) then return end
-
-    
-    
-    
     if unit and IsSomeonesPet(unit) then return end
-
     if Alert:IsIgnored(name) then return end
-
-    
-    
-    
     local mounts
+
     if vignetteID then
         if not lookup then BuildLookup() end
         local entries = vigLookup and vigLookup[vignetteID]
+
         if entries then
             LearnName(name, entries)
             mounts = MountsFromEntries(entries)
         end
     end
+
     mounts = mounts or Alert:MountsFrom(name)
     if not mounts then return end
-
     Announce(name, mounts, npcID, livePos)
 end
-
-
-
 
 local watchSeen = {}
 
@@ -1241,6 +1023,7 @@ function Alert:ToggleWatch()
     print("|cFF1FB7EBMCL|r rare watch: " .. (self.watching
         and "ON - every vignette and POI the sweep sees will be listed once"
         or "OFF"))
+
     return self.watching
 end
 
@@ -1248,38 +1031,38 @@ local function ScanVignettes()
     if not C_VignetteInfo or not C_VignetteInfo.GetVignettes then return end
     local guids = C_VignetteInfo.GetVignettes()
     if not guids then return end
+
     for _, guid in ipairs(guids) do
         local info = C_VignetteInfo.GetVignetteInfo(guid)
+
         if info and info.name then
             Watch("vignette", info.name,
                 (Alert:MountsForVignette(info.vignetteID)
                     or Alert:MountsFrom(info.name)) ~= nil)
-
-            
-            
             local livePos
             local mapID = Guide:GetCurrentMapID()
+
             if mapID and C_VignetteInfo.GetVignettePosition then
                 local vec = C_VignetteInfo.GetVignettePosition(guid, mapID)
+
                 if vec then
                     local vx, vy = vec:GetXY()
+
                     if vx and vy then
                         livePos = { m = mapID, x = vx * 100, y = vy * 100 }
                     end
                 end
             end
+
             CheckName(info.name, NpcIDFromGUID(info.objectGUID), nil, livePos,
                 info.vignetteID)
         end
     end
 end
 
-
-
-
-
 local function ScanNameplates()
     if not C_NamePlate or not C_NamePlate.GetNamePlates then return end
+
     for _, plate in ipairs(C_NamePlate.GetNamePlates()) do
         local unit = plate and plate.namePlateUnitToken
         if unit and plain(UnitExists(unit)) and not plain(UnitIsPlayer(unit))
@@ -1289,34 +1072,30 @@ local function ScanNameplates()
     end
 end
 
-
-
-
 local function ScanAreaPOIs()
     if not C_AreaPoiInfo or not C_AreaPoiInfo.GetAreaPOIForMap then return end
     local mapID = Guide:GetCurrentMapID()
     if not mapID then return end
-
     local pois = C_AreaPoiInfo.GetAreaPOIForMap(mapID)
     if not pois then return end
-
-    
-    
-    
     local me = C_Map.GetPlayerMapPosition(mapID, "player")
     local px, py = me and me.x, me and me.y
 
     for _, poiID in ipairs(pois) do
         local info = C_AreaPoiInfo.GetAreaPOIInfo(mapID, poiID)
+
         if info and info.name then
             local near = true
+
             if px and info.position then
                 local ix, iy = info.position.x, info.position.y
+
                 if ix and iy then
                     local dx, dy = (ix - px) * 100, (iy - py) * 100
                     near = (dx * dx + dy * dy) <= (POI_RANGE * POI_RANGE)
                 end
             end
+
             if near then
                 Watch("areapoi", info.name, Alert:MountsFrom(info.name) ~= nil)
                 CheckName(info.name)
@@ -1325,13 +1104,11 @@ local function ScanAreaPOIs()
     end
 end
 
-
-
-
-
 local function NoticeDeaths()
+
     if tracked and tracked.name and not Alert:MountsFrom(tracked.name) then
         ClearTrackedWaypoint()
+
         if banner and banner:IsShown() and not unlocked then
             if bannerTimer then bannerTimer:Cancel(); bannerTimer = nil end
             banner.fadeOut:Play()
@@ -1339,15 +1116,17 @@ local function NoticeDeaths()
     end
 
     if not C_NamePlate or not C_NamePlate.GetNamePlates then return end
+
     for _, plate in ipairs(C_NamePlate.GetNamePlates()) do
         local unit = plate and plate.namePlateUnitToken
+
         if unit and plain(UnitExists(unit)) and plain(UnitIsDead(unit)) then
             local name = plain(UnitName(unit))
+
             if name and lookup and lookup[name:lower()] then
-                lastAlert[name:lower()] = GetTime()   
+                lastAlert[name:lower()] = GetTime()
             end
-            
-            
+
             if name and tracked and tracked.name
                 and name:lower() == tracked.name:lower() then
                 ClearTrackedWaypoint()
@@ -1356,23 +1135,17 @@ local function NoticeDeaths()
     end
 end
 
-
-
 local function NoticeArrival()
     if not tracked then return end
     if MCL_GUIDE_SETTINGS and MCL_GUIDE_SETTINGS.rareClearWaypoint == false then return end
-
-    
-    
     local dist = C_Navigation and C_Navigation.GetDistance and C_Navigation.GetDistance()
+
     if type(dist) == "number" and dist > 0 then
         if dist <= ARRIVE_YARDS then ClearTrackedWaypoint() end
+
         return
     end
 
-    
-    
-    
     local map = Guide.GetCurrentMapID and Guide:GetCurrentMapID()
     if not map or map ~= tracked.m then return end
     local pos = C_Map.GetPlayerMapPosition and C_Map.GetPlayerMapPosition(map, "player")
@@ -1385,16 +1158,16 @@ local function NoticeArrival()
     end
 end
 
-
-
-
 function Alert:WatchTracked()
     if trackTicker then return end
     trackTicker = C_Timer.NewTicker(1, function()
+
         if not tracked then
             if trackTicker then trackTicker:Cancel(); trackTicker = nil end
+
             return
         end
+
         NoticeArrival()
     end)
 end
@@ -1405,7 +1178,6 @@ local function Sweep()
     NoticeDeaths()
     NoticeArrival()
     ScanNameplates()
-    
     if plain(UnitExists("target")) and not plain(UnitIsPlayer("target"))
         and not plain(UnitIsDead("target")) then
         CheckName(UnitName("target"), NpcIDFromGUID(UnitGUID("target")), "target")
@@ -1419,47 +1191,31 @@ local function StartScanning()
 end
 
 local function StopScanning()
+
     if scanTicker then
         scanTicker:Cancel()
         scanTicker = nil
     end
 end
 
-
-
-
 local function HookRareScanner()
     if rsHooked then return false end
-
     local btn = _G["RARESCANNER_BUTTON"]
     if not btn or type(btn.ShowButton) ~= "function" then return false end
-
-    
-    
-    
-    
     hooksecurefunc(btn, "ShowButton", function(self)
         if not self.Description_text then return end
         if MCL_GUIDE_SETTINGS and MCL_GUIDE_SETTINGS.rareMountAlerts == false then return end
-
         local mounts = Alert:MountsFrom(self.name)
         if not mounts then return end
-
-        
-        
         Alert:PlayCue()
-
-        
-        
         local base = self.Description_text:GetText() or ""
         self.Description_text:SetText(base .. "  |A:PetJournal-FavoritesIcon:12:12|a|cFFFFD100" .. L["Mount"] .. "|r")
 
-        
-        
         if not self.mclTooltipHooked then
             self.mclTooltipHooked = true
             self:HookScript("OnEnter", function(s)
                 local list = Alert:MountsFrom(s.name)
+
                 if list and GameTooltip:IsShown() then
                     GameTooltip:AddLine(" ")
                     GameTooltip:AddLine(MCL_HEX("TEXT_ACCENT") .. "MCL|r  " .. L["Mount"] .. ": " .. table.concat(MountNames(list), ", "), 1, 0.82, 0)
@@ -1470,70 +1226,69 @@ local function HookRareScanner()
     end)
 
     rsHooked = true
+
     return true
 end
 
-
-
-
-
 function Alert:Preview()
     if not lookup then BuildLookup() end
+
     for rareName in pairs(lookup) do
         local mounts = self:MountsFrom(rareName)
+
         if mounts then
-            
             local entry = lookup[rareName][1]
             ShowBanner(entry.wp.n or rareName, mounts)
+
             return true
         end
     end
-    
-    
+
     local haveTarget = plain(UnitExists("target"))
     local npcID = haveTarget and NpcIDFromGUID(UnitGUID("target")) or nil
     ShowBanner((haveTarget and plain(UnitName("target"))) or "Coin-Eye Skully",
         { { name = "Ruby Writhe" }, { name = "Topaz Skyfang" } }, npcID)
+
     return false
 end
 
-
-
 function Alert:Debug()
     if not lookup then BuildLookup() end
-
     local count = 0
     for _ in pairs(lookup) do count = count + 1 end
-
     print("|cFF1FB7EBMCL|r rare alerts:")
     print(("  mode: %s"):format(self:UsingRareScanner() and "RareScanner (our sweep is off)" or "standalone"))
     print(("  enabled: %s   sweep running: %s"):format(
         tostring(MCL_GUIDE_SETTINGS.rareMountAlerts ~= false), tostring(scanTicker ~= nil)))
     print(("  rares known: %d"):format(count))
-
     local guids = C_VignetteInfo and C_VignetteInfo.GetVignettes and C_VignetteInfo.GetVignettes()
+
     if not guids or #guids == 0 then
         print("  minimap vignettes: none in range")
     else
         print(("  minimap vignettes: %d"):format(#guids))
+
         for _, guid in ipairs(guids) do
             local info = C_VignetteInfo.GetVignetteInfo(guid)
+
             if info then
                 print(("    %s - %s"):format(info.name or "?", self:Verdict(info.name)))
             end
         end
     end
 
-    
     local mapID = Guide:GetCurrentMapID()
     local pois = mapID and C_AreaPoiInfo and C_AreaPoiInfo.GetAreaPOIForMap
         and C_AreaPoiInfo.GetAreaPOIForMap(mapID)
+
     if not pois or #pois == 0 then
         print("  area POIs: none on this map")
     else
         print(("  area POIs: %d"):format(#pois))
+
         for _, poiID in ipairs(pois) do
             local info = C_AreaPoiInfo.GetAreaPOIInfo(mapID, poiID)
+
             if info and info.name then
                 print(("    %s - %s"):format(info.name, self:Verdict(info.name)))
             end
@@ -1551,15 +1306,18 @@ function Alert:Debug()
                 tostring(banner:IsShown()), banner:GetAlpha(),
                 tostring(banner:IsMouseEnabled()),
                 tostring(banner.fadeOut and banner.fadeOut:IsPlaying())))
+
             if banner.bar then
                 print(("  bar:    shown=%s mouse=%s over=%s"):format(
                     tostring(banner.bar:IsShown()),
                     tostring(banner.bar:IsMouseEnabled()),
                     tostring(banner.bar:IsMouseOver())))
             end
+
             print(("  timer:  %s   unlocked=%s"):format(
                 tostring(bannerTimer ~= nil), tostring(unlocked)))
         end
+
         if banner and banner.rareModel then
             local m = banner.rareModel
             print(("  model: unit=%s tried=%s framed=%s cam=%s shown=%s file=%s"):format(
@@ -1581,15 +1339,15 @@ function Alert:UsingRareScanner()
 end
 
 function Alert:Refresh()
-    lookup = nil    
+    lookup = nil
 
     if MCL_GUIDE_SETTINGS and MCL_GUIDE_SETTINGS.rareMountAlerts == false then
         StopScanning()
+
         return
     end
 
     if self:UsingRareScanner() then
-        
         StopScanning()
         HookRareScanner()
     else
@@ -1597,17 +1355,15 @@ function Alert:Refresh()
     end
 end
 
-
-
-
-
 local events = CreateFrame("Frame")
 
 local function Listen(event)
     local ok = pcall(events.RegisterEvent, events, event)
+
     if not ok then
         print(("|cFF1FB7EBMCL|r rare alerts: the game won't allow listening for %s"):format(event))
     end
+
     return ok
 end
 
@@ -1623,13 +1379,14 @@ Listen("CHAT_MSG_MONSTER_YELL")
 Listen("CHAT_MSG_MONSTER_EMOTE")
 Listen("NAME_PLATE_UNIT_REMOVED")
 events:SetScript("OnEvent", function(_, event, arg1, arg2)
+
     if event == "PLAYER_REGEN_ENABLED" then
         return
     end
 
     if event == "PLAYER_LOGIN" or event == "PLAYER_ENTERING_WORLD" then
-        
         C_Timer.After(2, function() Alert:Refresh() end)
+
         return
     end
 
@@ -1640,18 +1397,12 @@ events:SetScript("OnEvent", function(_, event, arg1, arg2)
     if MCL_GUIDE_SETTINGS and MCL_GUIDE_SETTINGS.rareMountAlerts == false then return end
     if Alert:UsingRareScanner() then return end
 
-    
-    
-    
     if event == "CHAT_MSG_MONSTER_YELL" or event == "CHAT_MSG_MONSTER_EMOTE" then
         CheckName(arg2)
+
         return
     end
 
-    
-    
-    
-    
     if event == "NAME_PLATE_UNIT_ADDED" or event == "UPDATE_MOUSEOVER_UNIT"
        or event == "PLAYER_TARGET_CHANGED" then
         local unit = arg1
@@ -1661,6 +1412,7 @@ events:SetScript("OnEvent", function(_, event, arg1, arg2)
            and not plain(UnitIsDead(unit)) then
             CheckName(UnitName(unit), NpcIDFromGUID(UnitGUID(unit)), unit)
         end
+
         return
     end
 

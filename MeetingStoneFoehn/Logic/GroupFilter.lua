@@ -1,9 +1,7 @@
 BuildEnv(...)
-
 -- 浏览页大秘境、团队副本、PVP三个面板上那几行过滤，以及专精过滤和队长评分，配置和判定都在这里，不碰界面。
 -- 面板只负责改配置，过滤器（BrowseFilter.lua）调这里判。
 GroupFilter = {}
-
 -- 这几组配置存在MEETINGSTONE_UI_DB根上，全账号共用。建表、补默认、复制子表跟ApplicantFilter.GetConfig同一个（Main.lua的GetExtraConfig）。
 GroupFilter.DUNGEON = 'DUNGEON_GROUP_FILTER'
 GroupFilter.RAID = 'RAID_GROUP_FILTER'
@@ -11,17 +9,16 @@ GroupFilter.RAID = 'RAID_GROUP_FILTER'
 GroupFilter.PVP = 'PVP_GROUP_FILTER'
 -- 专精过滤：mode是need或avoid，specs是选中的专精（specID → true），职业圈按它推出来，不另存。
 GroupFilter.SPEC = 'SPEC_FILTER'
-
 -- 人数那三行：配置里的字段前缀、成员计数表里的键（GetSearchResultMemberCounts）。没选职责的人在NOROLE里，不算进任何一项。
 GroupFilter.ROLES = {
     { key = 'tank', role = 'TANK' },
     { key = 'healer', role = 'HEALER' },
     { key = 'damage', role = 'DAMAGER' },
 }
-
 -- 可能带嗜血、英勇这一类效果的职业。只看职业，猎人还得带对宠物，所以只是“可能有”。
 GroupFilter.LUST_CLASSES = { 'SHAMAN', 'MAGE', 'HUNTER', 'EVOKER' }
 local LUST_CLASS = {}
+
 for _, class in ipairs(GroupFilter.LUST_CLASSES) do
     LUST_CLASS[class] = true
 end
@@ -31,11 +28,14 @@ local normalized = setmetatable({}, { __mode = 'k' })
 
 function GroupFilter.GetConfig(key)
     local config = MEETINGSTONE_UI_DB[key]
+
     if normalized[config] then
         return config
     end
+
     config = GetExtraConfig(key)
     normalized[config] = true
+
     return config
 end
 
@@ -56,6 +56,7 @@ end
 
 -- 这个分类归哪组过滤管：地下城归大秘境面板，团队副本归团队副本面板，PvP四个分类（IsPvpCategory）归PVP面板，别的分类没有。
 function GroupFilter.ConfigKeyFor(categoryId)
+
     if categoryId == 2 then
         return GroupFilter.DUNGEON
     elseif categoryId == 3 then
@@ -68,48 +69,60 @@ end
 local NO_TAKEOVER = {}
 local ALL_TAKEOVER = { TANK = true, HEALER = true, DAMAGER = true }
 local takeoverByMask = {}
-
 -- 赛季面板上开着的人数区间接管同一个职责：返回{ TANK = true, ... }。主面板上“坦克”“治疗”“输出”三个开关
 -- 遇到被接管的那项就不参与判定、置灰，同一个量只在一处下结论。别的分类返回空表。
 -- PVP面板只要开着一行就三项全接管：PvP那套老判定把坦克和输出并成一个数（CheckPVPJobsFilter），拆不开按行接管。
 function GroupFilter.GetRoleTakeover(categoryId)
     local key = GroupFilter.ConfigKeyFor(categoryId)
+
     if not key then
         return NO_TAKEOVER
     end
+
     local config = GroupFilter.GetConfig(key)
     local mask, flag = 0, 1
+
     for _, item in ipairs(GroupFilter.ROLES) do
         if config[item.key .. 'On'] then
             if key == GroupFilter.PVP then
                 return ALL_TAKEOVER
             end
+
             mask = mask + flag
         end
+
         flag = flag * 2
     end
+
     if mask == 0 then
         return NO_TAKEOVER
     end
+
     -- 过滤器每条结果都调，按开着哪几行复用同一张表（调用方只读），不每次新建。
     local takeover = takeoverByMask[mask]
+
     if not takeover then
         takeover = {}
+
         for _, item in ipairs(GroupFilter.ROLES) do
             if config[item.key .. 'On'] then
                 takeover[item.role] = true
             end
         end
+
         takeoverByMask[mask] = takeover
     end
+
     return takeover
 end
 
 -- 人数区间。计数表读不到（nil、secret）或者某一项读不到，就不因为那一项藏。
 function GroupFilter.CountsPass(counts, config)
+
     if counts == nil or issecrettable(counts) or issecretvalue(counts) or type(counts) ~= 'table' then
         return true
     end
+
     for _, item in ipairs(GroupFilter.ROLES) do
         if config[item.key .. 'On'] then
             local value = counts[item.role]
@@ -119,6 +132,7 @@ function GroupFilter.CountsPass(counts, config)
             end
         end
     end
+
     return true
 end
 
@@ -127,8 +141,10 @@ local function HasAnyClass(activity, classSet)
     local members = activity:GetMemberRoles()
     local numMembers = activity:GetNumMembers()
     local complete = type(numMembers) == 'number' and not issecretvalue(numMembers) and numMembers > 0
+
     for i = 1, complete and numMembers or #members do
         local entry = members[i]
+
         if type(entry) == 'table' then
             if classSet[entry.class] then
                 return true
@@ -137,14 +153,17 @@ local function HasAnyClass(activity, classSet)
             complete = false
         end
     end
+
     return not complete
 end
 
 -- 过滤无嗜血：成员里有LUST_CLASSES之一就留下。
 function GroupFilter.LustPasses(activity, config)
+
     if not config.lustOn then
         return true
     end
+
     return HasAnyClass(activity, LUST_CLASS)
 end
 
@@ -152,9 +171,11 @@ end
 -- 判定照“特殊”列那个图标（Activity:HasLeaver，按rosterVersion缓存）：成员读不到、标记是secret的都不算逃兵，不藏。
 -- 开关关着时连成员表都不读。
 function GroupFilter.LeaverPasses(activity, config)
+
     if not config.leaverOn then
         return true
     end
+
     return not activity:HasLeaver()
 end
 
@@ -163,13 +184,17 @@ end
 -- 换了结果ID、状态回到none，只看状态就又冒出来了。那张表LfgService只在内存里记，重登、/reload自然就没了。
 -- 这里只答“算不算被拒过”，不管申请是不是正在进行：被拒后又申请了的那支，由浏览页过滤器在调这里之前放过去（BrowseFilter）。
 function GroupFilter.IsDeclinedHidden(activity)
+
     if MEETINGSTONE_UI_DB.HIDE_DECLINED ~= true then
         return false
     end
+
     local status = activity:GetApplicationStatus()
+
     if not issecretvalue(status) and status == 'declined' then
         return true
     end
+
     return LfgService:IsPartyDeclined(activity.partyGUID)
 end
 
@@ -177,13 +202,17 @@ end
 -- 没写是空串；聊天锁里说明是secret，Activity:Update已经清成nil。读不到就不藏，跟读不到人数不藏一个口径。
 -- 说明只从活动对象上取，别自己再调GetSearchResultInfo读一份：那份可能是secret，拿去比较会报错。
 function GroupFilter.IsDescribedHidden(activity)
+
     if MEETINGSTONE_UI_DB.HIDE_DESCRIBED ~= true then
         return false
     end
+
     local comment = activity:GetComment()
+
     if type(comment) ~= 'string' or issecretvalue(comment) then
         return false
     end
+
     return comment ~= ''
 end
 
@@ -195,29 +224,39 @@ local realSpecNames
 local SEXES = { 2, 3 }
 
 local function GetRealSpecNames()
+
     if realSpecNames then
         return realSpecNames
     end
+
     local t, complete = {}, true
+
     for classIndex = 1, GetNumClasses() do
         local _, classFile, classID = GetClassInfo(classIndex)
         local numSpecs = classID and C_SpecializationInfo.GetNumSpecializationsForClassID(classID) or 0
+
         if classFile and numSpecs > 0 then
             local names = {}
+
             for i = 1, numSpecs do
                 local _, name = GetSpecializationInfoForClassID(classID, i)
+
                 if type(name) ~= 'string' or name == '' then
                     names = nil
                     break
                 end
+
                 names[name] = true
+
                 for _, sex in ipairs(SEXES) do
                     local _, sexName = GetSpecializationInfoForClassID(classID, i, sex)
+
                     if type(sexName) == 'string' and sexName ~= '' then
                         names[sexName] = true
                     end
                 end
             end
+
             if names then
                 t[classFile] = names
             else
@@ -225,9 +264,11 @@ local function GetRealSpecNames()
             end
         end
     end
+
     if complete and next(t) then
         realSpecNames = t
     end
+
     return t
 end
 
@@ -237,147 +278,191 @@ end
 -- 所以反过来认：专精名不是本职业任何一个真专精的名字，就是占位专精。两边都是客户端当前语言，换语言照样成立。
 -- 读不到的成员（false占位、专精名nil或空串、职业不在表里）一律不算。
 function GroupFilter.IsInitialSpecMember(entry)
+
     if type(entry) ~= 'table' or type(entry.class) ~= 'string' then
         return false
     end
+
     local spec = entry.specLocalized
+
     if type(spec) ~= 'string' or issecretvalue(spec) or spec == '' then
         return false
     end
+
     local names = GetRealSpecNames()[entry.class]
+
     return names ~= nil and not names[spec]
 end
 
 -- 队里有没选专精的人就藏（通用过滤面板“过滤所有包含初始职业的队伍”，全账号一个，默认开）。所有分类都判，团本也判。
 -- 成员读不到（受限场景一排false、空表）判不出来，不藏。
 function GroupFilter.IsInitialSpecHidden(activity)
+
     if MEETINGSTONE_UI_DB.HIDE_INITIAL_SPEC ~= true then
         return false
     end
+
     local members = activity:GetMemberRoles()
     local numMembers = activity:GetNumMembers()
+
     if issecretvalue(numMembers) or type(numMembers) ~= 'number' then
         numMembers = #members
     end
+
     for i = 1, numMembers do
         if GroupFilter.IsInitialSpecMember(members[i]) then
             return true
         end
     end
+
     return false
 end
 
 -- 职业过滤选了不要、这几个职业的专精全选上，再开要它们的那一行（嗜血），就一个队伍都不剩。
 local function AvoidsAllOf(classList)
     local config = GroupFilter.GetConfig(GroupFilter.SPEC)
+
     if config.mode ~= 'avoid' then
         return false
     end
+
     local t = ApplicantFilter.GetSpecTable()
+
     for _, classFile in ipairs(classList) do
         local class = t.classByFile[classFile]
+
         if not class or not ApplicantFilter.AllSelected(config.specs, class.specs) then
             return false
         end
     end
+
     return true
 end
 
 -- 职业过滤选了不要、四个嗜血职业的专精全选上，再开过滤无嗜血，就一个队伍都不剩。
 -- 只认这一种组合，面板上把那一行标红提醒，不替玩家改设置。
 function GroupFilter.IsLustContradiction()
+
     if not GroupFilter.GetConfig(GroupFilter.DUNGEON).lustOn then
         return false
     end
+
     return AvoidsAllOf(GroupFilter.LUST_CLASSES)
 end
 
 -- 一个成员对专精集合：true命中，false不命中，nil判不了。成员表里只有本地化的专精名，按“职业＋专精名”换成specID。
 -- 专精名读不到或对不上时退到职业，跟申请人过滤同一条（ApplicantFilter.MatchClass）。
 local function MatchSpec(specs, entry, t)
+
     if type(entry) ~= 'table' then
         return nil
     end
+
     local class = entry.class and t.classByFile[entry.class]
+
     if not class then
         return nil
     end
+
     local specID = entry.specLocalized and class.specByName[entry.specLocalized]
+
     if specID then
         return specs[specID] == true
     end
+
     return ApplicantFilter.MatchClass(specs, class)
 end
 
 -- 专精过滤。需要：有人命中就留下；不要：有人命中就藏。判不了的成员不因为这一条藏队伍，
 -- 所以需要模式下没人命中但有人判不了，也留下。一个专精都没选就不参与。
 function GroupFilter.SpecPasses(activity, config)
+
     if next(config.specs) == nil then
         return true
     end
+
     local t = ApplicantFilter.GetSpecTable()
     local members = activity:GetMemberRoles()
     local numMembers = activity:GetNumMembers()
+
     if issecretvalue(numMembers) or type(numMembers) ~= 'number' then
         numMembers = #members
     end
+
     local anyUnknown = false
+
     for i = 1, numMembers do
         local matched = MatchSpec(config.specs, members[i], t)
+
         if matched == true then
             return config.mode ~= 'avoid'
         elseif matched == nil then
             anyUnknown = true
         end
     end
+
     if config.mode == 'avoid' then
         return true
     end
+
     return anyUnknown
 end
 
 -- 闭区间判定，nil那端不限，两端写反了按对调后的算。
 function GroupFilter.InRange(value, low, high)
+
     if low and high and low > high then
         low, high = high, low
     end
+
     if low and value < low then
         return false
     end
+
     if high and value > high then
         return false
     end
+
     return true
 end
 
 -- 评分框的区间：0或没填的那端不限。
 local function ScoreInRange(score, config)
     local low, high = config.scoreMin, config.scoreMax
+
     return GroupFilter.InRange(score, low ~= 0 and low or nil, high ~= 0 and high or nil)
 end
 
 -- 队长大秘境评分：只在地下城分类判。0或没填的那端不限；分数读不到（secret）不藏。
 function GroupFilter.ScorePasses(activity, config)
+
     if not config.scoreOn then
         return true
     end
+
     local score = activity:GetLeaderScore()
+
     if issecretvalue(score) or type(score) ~= 'number' then
         return true
     end
+
     return ScoreInRange(score, config)
 end
 
 -- 队长PvP评分：只在竞技场、评级战场判（IsRatedPvpCategory，调用方挡）。队长没有评分信息时Activity存的就是0，nil也按0算，下限一填就藏；
 -- secret不藏。不看挂牌要求（GetPvpRating），也不看大秘境分。
 function GroupFilter.PvpScorePasses(activity, config)
+
     if not config.scoreOn then
         return true
     end
+
     local rating = activity:GetLeaderPvpRating()
+
     if issecretvalue(rating) then
         return true
     end
+
     return ScoreInRange(type(rating) == 'number' and rating or 0, config)
 end
 
@@ -387,12 +472,15 @@ local bossListByGroup, bossListVersion
 
 function GroupFilter.GetBossList(groupId)
     local raids, version = GetSeasonRaidBosses()
+
     if not bossListByGroup or bossListVersion ~= version then
         bossListByGroup, bossListVersion = {}, version
+
         for _, raid in ipairs(raids) do
             bossListByGroup[raid.groupId] = raid.bosses
         end
     end
+
     return bossListByGroup[groupId]
 end
 
@@ -404,14 +492,19 @@ local bossNames = {}
 
 function GroupFilter.BossName(boss)
     local name = bossNames[boss.id]
+
     if name then
         return name, true
     end
+
     name = EJ_GetEncounterInfo and EJ_GetEncounterInfo(boss.journal)
+
     if type(name) ~= 'string' or name == '' then
         return boss.name, GetLocale() == 'zhCN'
     end
+
     bossNames[boss.id] = name
+
     return name, true
 end
 
@@ -421,19 +514,25 @@ end
 -- 已击杀只对“已知未击杀”藏，killedBossesKnown为假时整条放行。
 function GroupFilter.BossPasses(activity, config)
     local selected = config.bosses
+
     if type(selected) ~= 'table' or next(selected) == nil then
         return true
     end
+
     local groupId = activity:GetGroupID()
     local list = groupId ~= nil and not issecretvalue(groupId) and GroupFilter.GetBossList(groupId)
+
     if not list then
         return true
     end
+
     local killedMode = config.bossKilled == true
+
     for _, boss in ipairs(list) do
         if selected[boss.id] then
             local name, comparable = GroupFilter.BossName(boss)
             local killed = activity:IsBossKilled(name)
+
             if killedMode then
                 if comparable and activity.killedBossesKnown and not killed then
                     return false
@@ -443,5 +542,6 @@ function GroupFilter.BossPasses(activity, config)
             end
         end
     end
+
     return true
 end

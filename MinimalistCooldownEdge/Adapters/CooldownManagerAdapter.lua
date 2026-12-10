@@ -1,34 +1,26 @@
--- Adapters/CooldownManagerAdapter.lua – CooldownManager viewer cooldowns
-
 local _, addon = ...
 local C = addon.Constants
 local MCE = LibStub("AceAddon-3.0"):GetAddon(C.Addon.AceName)
 local Adapter = MCE:NewModule("CooldownManagerAdapter")
-
 local CATEGORY = C.Categories
 local VIEWER_TYPE = C.CooldownManagerViewers
 local CM = C.Adapter.CooldownManager
 local VIEWER_PATTERNS = C.Classifier.CooldownManagerViewerPatterns
-
 local hooksecurefunc = hooksecurefunc
 local RunNextFrame = addon.RunNextFrame
 local GetTime = GetTime
 local pairs = pairs
 local setmetatable = setmetatable
-
 local weakMeta = addon.weakMeta
 local frameState = addon.frameState
 local CanAccessAllValues = addon.CanAccessAllValues
-
 local Registry, HookBridge, DurationColor, BatchProcessor
-
 local hookedCooldowns = setmetatable({}, weakMeta)
 local hookedBuffIconOwners = setmetatable({}, weakMeta)
 local hookedViewers = setmetatable({}, weakMeta)
 local queuedBuffIconOwners = setmetatable({}, weakMeta)
 local queuedViewerRefreshes = setmetatable({}, weakMeta)
 local RegisterCooldown
-
 local VIEWER_GLOBALS = {
     [VIEWER_PATTERNS.Essential] = VIEWER_TYPE.Essential,
     [VIEWER_PATTERNS.Utility] = VIEWER_TYPE.Utility,
@@ -36,15 +28,19 @@ local VIEWER_GLOBALS = {
 }
 
 local function EnsureDependencies()
+
     if not Registry then
         Registry = MCE:GetModule("TargetRegistry")
     end
+
     if not HookBridge then
         HookBridge = MCE:GetModule("HookBridge")
     end
+
     if not DurationColor then
         DurationColor = MCE:GetModule("DurationColorController")
     end
+
     if not BatchProcessor then
         BatchProcessor = MCE:GetModule("BatchProcessor")
     end
@@ -63,22 +59,21 @@ local function MatchesViewerPrefix(name, viewerName)
         and name:sub(1, #viewerName) == viewerName
 end
 
--- Mirror tullaCTC's MatchName("^ViewerName") behavior for viewer detection.
 local function DetermineViewerType(name)
     if MatchesViewerPrefix(name, VIEWER_PATTERNS.Essential) then return VIEWER_TYPE.Essential end
     if MatchesViewerPrefix(name, VIEWER_PATTERNS.Utility) then return VIEWER_TYPE.Utility end
     if MatchesViewerPrefix(name, VIEWER_PATTERNS.BuffIcon) then return VIEWER_TYPE.BuffIcon end
+
     return nil
 end
 
--- Walk from the cooldown itself and stop at the first named ancestor, just
--- like tullaCTC.MatchName does for its built-in viewer rules.
 local function ResolveViewerType(cooldown)
     local current = cooldown
+
     for _ = 1, CM.MaxAncestorDepth do
         if not current then break end
-
         local name = MCE:GetFrameName(current)
+
         if name then
             return DetermineViewerType(name)
         end
@@ -86,8 +81,8 @@ local function ResolveViewerType(cooldown)
         current = current.GetParent and current:GetParent() or nil
     end
 
-    -- Structural fallback for unnamed BuffIcon children.
     local parent = cooldown.GetParent and cooldown:GetParent() or nil
+
     if parent and parent.Applications and parent.Applications.Applications then
         return VIEWER_TYPE.BuffIcon
     end
@@ -101,6 +96,7 @@ end
 
 local function InvalidateCooldownState(cooldown)
     local fs = cooldown and frameState[cooldown] or nil
+
     if not fs then
         return
     end
@@ -114,6 +110,7 @@ local function InvalidateCooldownState(cooldown)
 end
 
 local function ForwardCooldownUpdate(cooldown, durationObject)
+
     if not EnsureDependencies() then
         return
     end
@@ -122,9 +119,11 @@ local function ForwardCooldownUpdate(cooldown, durationObject)
 end
 
 local function ResyncCooldown(cooldown)
+
     if not cooldown or MCE:IsForbidden(cooldown) then
         return
     end
+
     if not EnsureDependencies() then
         return
     end
@@ -134,15 +133,16 @@ local function ResyncCooldown(cooldown)
 end
 
 local function QueueBuffIconOwnerResync(owner)
+
     if not owner or MCE:IsForbidden(owner) then
         return
     end
+
     if queuedBuffIconOwners[owner] then
         return
     end
 
     queuedBuffIconOwners[owner] = true
-
     RunNextFrame(function()
         queuedBuffIconOwners[owner] = nil
 
@@ -151,6 +151,7 @@ local function QueueBuffIconOwnerResync(owner)
         end
 
         local cooldown = owner.cooldown or owner.Cooldown
+
         if not cooldown or MCE:IsForbidden(cooldown) then
             return
         end
@@ -161,17 +162,19 @@ local function QueueBuffIconOwnerResync(owner)
 end
 
 local function ShouldHookBuffIconOwnerStateChanges()
-    -- These owner aura/state callbacks are only needed for CMC BuffIcon recycling.
     return MCE:IsCooldownManagerCenteredAvailable()
 end
 
 local function HookBuffIconOwner(owner)
+
     if not ShouldHookBuffIconOwnerStateChanges() then
         return
     end
+
     if not owner or MCE:IsForbidden(owner) then
         return
     end
+
     if hookedBuffIconOwners[owner] then
         return
     end
@@ -198,12 +201,15 @@ local function HookBuffIconOwner(owner)
 end
 
 local function HookCooldownInstance(cooldown, viewerType)
+
     if not IsLiveHookViewerType(viewerType) then
         return
     end
+
     if not cooldown or MCE:IsForbidden(cooldown) then
         return
     end
+
     if hookedCooldowns[cooldown] then
         return
     end
@@ -228,6 +234,7 @@ local function HookCooldownInstance(cooldown, viewerType)
                and duration > 0 then
                 durationObject = DurationColor:CreateTransientDuration(GetTime() + duration, duration, modRate or 1)
             end
+
             ForwardCooldownUpdate(self, durationObject)
         end)
     end
@@ -249,6 +256,7 @@ local function HookCooldownInstance(cooldown, viewerType)
 
     if type(cooldown.Clear) == "function" then
         hooksecurefunc(cooldown, "Clear", function(self)
+
             if EnsureDependencies() then
                 HookBridge:HandleCooldownClear(self)
             end
@@ -257,9 +265,11 @@ local function HookCooldownInstance(cooldown, viewerType)
 end
 
 RegisterCooldown = function(cooldown, viewerType)
+
     if not cooldown or MCE:IsForbidden(cooldown) then
         return
     end
+
     if not EnsureDependencies() then
         return
     end
@@ -271,24 +281,28 @@ end
 local function ForEachViewerCooldown(viewerFrame, viewerType, callback)
     if not viewerFrame or MCE:IsForbidden(viewerFrame) then return end
     if not viewerFrame.GetChildren then return end
-
     local children = { viewerFrame:GetChildren() }
+
     for i = 1, #children do
         local child = children[i]
+
         if child and not MCE:IsForbidden(child) then
             if viewerType == VIEWER_TYPE.BuffIcon then
                 HookBuffIconOwner(child)
             end
 
             local cd = child.cooldown or child.Cooldown
+
             if cd then
                 callback(cd, viewerType)
             end
 
             if child.GetChildren then
                 local grandchildren = { child:GetChildren() }
+
                 for j = 1, #grandchildren do
                     local gc = grandchildren[j]
+
                     if gc and gc.IsObjectType and gc:IsObjectType("Cooldown") then
                         callback(gc, viewerType)
                     end
@@ -303,9 +317,11 @@ local function ScanViewer(viewerFrame, viewerType)
 end
 
 local function HookViewerRefresh(viewerFrame, viewerType)
+
     if not viewerFrame or MCE:IsForbidden(viewerFrame) then
         return
     end
+
     if hookedViewers[viewerFrame] then
         return
     end
@@ -314,12 +330,12 @@ local function HookViewerRefresh(viewerFrame, viewerType)
 
     if type(viewerFrame.RefreshLayout) == "function" then
         hooksecurefunc(viewerFrame, "RefreshLayout", function(self)
+
             if queuedViewerRefreshes[self] then
                 return
             end
 
             queuedViewerRefreshes[self] = true
-
             RunNextFrame(function()
                 queuedViewerRefreshes[self] = nil
 
@@ -328,7 +344,6 @@ local function HookViewerRefresh(viewerFrame, viewerType)
                 end
 
                 ScanViewer(self, viewerType)
-
                 ForEachViewerCooldown(self, viewerType, function(cooldown)
                     ResyncCooldown(cooldown)
                 end)
@@ -338,8 +353,10 @@ local function HookViewerRefresh(viewerFrame, viewerType)
 end
 
 local function HookKnownViewers()
+
     for viewerName, viewerType in pairs(VIEWER_GLOBALS) do
         local frame = _G[viewerName]
+
         if frame then
             HookViewerRefresh(frame, viewerType)
         end
@@ -351,6 +368,7 @@ function Adapter:Rebuild()
 
     for viewerName, viewerType in pairs(VIEWER_GLOBALS) do
         local frame = _G[viewerName]
+
         if frame then
             ScanViewer(frame, viewerType)
         end
@@ -360,9 +378,12 @@ end
 function Adapter:TryClaim(cooldown)
     if not cooldown then return nil end
     local viewerType = ResolveViewerType(cooldown)
+
     if viewerType then
         HookCooldownInstance(cooldown, viewerType)
+
         return CATEGORY.CooldownManager, viewerType
     end
+
     return nil
 end

@@ -1,17 +1,16 @@
 local env = select(2, ...)
 local Utils_Blizzard = env.modules:Import("packages\\utils\\blizzard")
 local UICSharedMixin = env.modules:New("packages\\uic-sharedmixin")
-
 local CreateFromMixins = CreateFromMixins
 local hooksecurefunc = hooksecurefunc
 local tinsert = table.insert
 
 local function TriggerHooks(hooks, ...)
+
     for i = 1, #hooks do
         hooks[i](...)
     end
 end
-
 do
     local ButtonMixin = {}
     UICSharedMixin.ButtonMixin = ButtonMixin
@@ -21,7 +20,6 @@ do
         self.state = "NORMAL"
         self.isHighlighted = false
         self.isPushed = false
-
         self.clickFunc = nil
         self.onEnableChangeHooks = {}
         self.onClickHooks = {}
@@ -33,6 +31,7 @@ do
     end
 
     function ButtonMixin:RegisterMouseEvents(blockMouseEvents)
+
         if blockMouseEvents == false then
             self:AwaitSetPropagateMouseClicks(true)
             self:AwaitSetPropagateMouseMotion(true)
@@ -46,41 +45,34 @@ do
 
     function ButtonMixin:OnEnter()
         if not self.isEnabled then return end
-
         self:SetHighlighted(true)
         self:UpdateButtonState()
-
         TriggerHooks(self.onMouseEnterHooks, self)
     end
 
     function ButtonMixin:OnLeave()
         if not self.isEnabled then return end
-
         self:SetHighlighted(false)
         self:UpdateButtonState()
-
         TriggerHooks(self.onMouseLeaveHooks, self)
     end
 
     function ButtonMixin:OnMouseDown(button)
         if not self.isEnabled then return end
-
         self:SetPushed(true)
         self:UpdateButtonState()
-
         TriggerHooks(self.onMouseDownHooks, self, button)
     end
 
     function ButtonMixin:OnMouseUp(button)
         if not self.isEnabled then return end
-
         self:SetPushed(false)
         self:UpdateButtonState()
-
         TriggerHooks(self.onMouseUpHooks, self, button)
 
         if self:IsAnchoringRestricted() then
             self:OnClick(button)
+
             return
         end
 
@@ -181,6 +173,7 @@ do
     end
 
     function ButtonMixin:UpdateButtonState()
+
         if self:IsPushed() then
             self:SetButtonState("PUSHED")
         elseif self:IsHighlighted() then
@@ -194,7 +187,6 @@ do
         return self.state
     end
 end
-
 do
     local SelectionMenuRemoteMixin = {}
     UICSharedMixin.SelectionMenuRemoteMixin = SelectionMenuRemoteMixin
@@ -238,7 +230,6 @@ do
 
     function SelectionMenuRemoteMixin:SetValue(index, suppressHooks)
         index = math.min(index, #self.data)
-
         self.value = index
         self:SetText(self.data[index])
 
@@ -256,7 +247,6 @@ do
         return self.data
     end
 end
-
 do
     local CheckButtonMixin = CreateFromMixins(UICSharedMixin.ButtonMixin)
     UICSharedMixin.CheckButtonMixin = CheckButtonMixin
@@ -273,6 +263,7 @@ do
     end
 
     function CheckButtonMixin:SetChecked(checked)
+
         if self.isChecked ~= checked then
             self.isChecked = checked
             TriggerHooks(self.onCheckHooks, self, self.isChecked)
@@ -287,7 +278,6 @@ do
         self:SetChecked(not self:GetChecked())
     end
 end
-
 do
     local ButtonMixin = UICSharedMixin.ButtonMixin
     local SliderButtonMixin = CreateFromMixins(ButtonMixin)
@@ -300,6 +290,7 @@ do
     local function SyncSliderEnabled(self)
         local isEnabled = self:IsEnabled()
         if self.isEnabled == isEnabled then return end
+
         if isEnabled then
             ButtonMixin.Enable(self)
         else
@@ -315,7 +306,6 @@ do
         hooksecurefunc(self, "SetEnabled", SyncSliderEnabled)
     end
 end
-
 do
     local InputMixin = CreateFromMixins(UICSharedMixin.ButtonMixin)
     UICSharedMixin.InputMixin = InputMixin
@@ -345,6 +335,7 @@ do
     end
 
     function InputMixin:SetFocused(focused)
+
         if self.focused ~= focused then
             self.focused = focused
             TriggerHooks(self.onFocusChangeHooks, self, self.focused)
@@ -361,14 +352,11 @@ do
         hitRect:AddOnMouseUp(function() input:SetFocus() end)
         input:HookEvent("OnFocusGained", function() self:OnFocusGained() end)
         input:HookEvent("OnFocusLost", function() self:OnFocusLost() end)
-
         self:HookEnableChange(self.OnEnableChange)
-
         self.hitRectFrame = hitRect
         self.inputFrame = input
     end
 end
-
 do
     local ColorInputMixin = CreateFromMixins(UICSharedMixin.ButtonMixin)
     UICSharedMixin.ColorInputMixin = ColorInputMixin
@@ -381,7 +369,6 @@ do
 
     function ColorInputMixin:InitColorInput()
         self:InitButton()
-
         self.color = {
             r = 1,
             g = 1,
@@ -417,7 +404,6 @@ do
         self.color.r = cR
         self.color.g = cG
         self.color.b = cB
-
         TriggerHooks(self.onColorChangeHooks, self, self.color)
     end
 

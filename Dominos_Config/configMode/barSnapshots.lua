@@ -1,31 +1,18 @@
---------------------------------------------------------------------------------
--- Bar Snapshots - Each bar as the last refresh read it
---------------------------------------------------------------------------------
-
 local _, Addon = ...
-
 local BarSnapshots = {}
-
--- edges this close still touch
 local TOLERANCE_PIXELS = 1
 
---------------------------------------------------------------------------------
--- Spans - where other bars touch a bar's edges
---------------------------------------------------------------------------------
-
--- flat start, end pairs ({ 0, 10, 20, 30 } is 0-10 and 20-30), so filling
--- them doesn't allocate. in pixels from the bar's top left
 local function createSpans()
     return { TOP = {}, BOTTOM = {}, LEFT = {}, RIGHT = {} }
 end
 
 local function wipeSpans(spans)
+
     for _, list in pairs(spans) do
         wipe(list)
     end
 end
 
--- kept sorted by start
 local function insertSpan(list, first, last)
     local index = #list + 1
 
@@ -39,14 +26,12 @@ local function insertSpan(list, first, last)
     list[index + 1] = last
 end
 
--- a bar just made or shown can have no rect for a frame or two. once it's
--- had one, it keeps it (see the shell's readBarSnapshot)
 local function hasRect(barSnapshot)
     return barSnapshot.width > 0 and barSnapshot.height > 0
 end
 
--- nothing for one that hasn't had a rect yet
 local function getSides(barSnapshot)
+
     if hasRect(barSnapshot) then
         local left = barSnapshot.left
         local bottom = barSnapshot.bottom
@@ -55,7 +40,6 @@ local function getSides(barSnapshot)
     end
 end
 
--- where other touches barSnapshot's edges, added to spans
 local function addTouchingSpans(spans, barSnapshot, other)
     local left, right, bottom, top = getSides(barSnapshot)
     local otherLeft, otherRight, otherBottom, otherTop = getSides(other)
@@ -86,19 +70,11 @@ local function addTouchingSpans(spans, barSnapshot, other)
     end
 end
 
---------------------------------------------------------------------------------
--- Snapshots
---------------------------------------------------------------------------------
-
 local function createBarSnapshot(bar, name)
     return {
         bar = bar,
         name = name,
-        -- set by CreateAll, as it has to differ from every other bar's
         shortName = nil,
-
-        -- read from the bar. the rect's in pixels, from the screen's bottom
-        -- left, so bars at different scales line up
         left = 0,
         bottom = 0,
         width = 0,
@@ -107,15 +83,11 @@ local function createBarSnapshot(bar, name)
         strata = 'LOW',
         level = 1,
         host = nil,
-
-        -- copied from the state
         focused = false,
         selected = false,
         feedbackText = nil,
         preview = false,
         dragged = false,
-
-        -- filled by Build
         highlighted = false,
         grouped = false,
         isAnchor = false,
@@ -124,7 +96,6 @@ local function createBarSnapshot(bar, name)
     }
 end
 
--- numbered bars first, in order, then the rest by id
 local function compareBarIds(a, b)
     local aId = a.bar.id
     local bId = b.bar.id
@@ -141,23 +112,17 @@ local function compareBarIds(a, b)
     return tostring(aId) < tostring(bId)
 end
 
--- every bar's, named, by bar id: the stable order Build needs. short names
--- have to differ from every other bar's, so they're worked out together. the
--- only way to make them, made fresh each time config mode shows and when the
--- bar list changes, never reused
 function BarSnapshots:CreateAll(bars)
     local barSnapshots = {}
     local names = {}
 
     for _, bar in ipairs(bars) do
         local name = bar:GetDisplayName()
-
         tinsert(barSnapshots, createBarSnapshot(bar, name))
         tinsert(names, name)
     end
 
     table.sort(barSnapshots, compareBarIds)
-
     local shortNames = Addon.ShortNames:Get(names)
 
     for _, barSnapshot in ipairs(barSnapshots) do
@@ -167,7 +132,6 @@ function BarSnapshots:CreateAll(bars)
     return barSnapshots
 end
 
--- whether other is its host, its host's host...
 local function isDockedUnder(barSnapshot, other)
     local host = barSnapshot.host
 
@@ -182,8 +146,6 @@ local function isDockedUnder(barSnapshot, other)
     return false
 end
 
--- the bar snapshots a drag of dragged can snap to: ones with a rect, other
--- than dragged and the ones docked under it, which move with it
 function BarSnapshots:GetDragTargets(barSnapshots, dragged)
     local targets = {}
 
@@ -196,21 +158,14 @@ function BarSnapshots:GetDragTargets(barSnapshots, dragged)
     return targets
 end
 
---------------------------------------------------------------------------------
--- Building
---------------------------------------------------------------------------------
-
--- bar snapshot -> the top of the run of bars its outline merges with
 local mergeRoots = {}
 
--- a hidden bar splits a shown group where it sits, and the other way around
 local function mergesWithHost(barSnapshot)
     local host = barSnapshot.host
 
     return host ~= nil and host.shown == barSnapshot.shown
 end
 
--- remembered as it goes, so each bar is walked once
 local function findMergeRoot(barSnapshot)
     local root = mergeRoots[barSnapshot]
 
@@ -222,17 +177,14 @@ local function findMergeRoot(barSnapshot)
     return root
 end
 
--- a selected bar gets a whole outline, so it's clear which one is edited
 local function outlinesMerge(barSnapshot, other)
     return not (barSnapshot.selected or other.selected)
         and barSnapshot.highlighted == other.highlighted
         and findMergeRoot(barSnapshot) == findMergeRoot(other)
 end
 
--- expects CreateAll's order, since the later of two bars draws their seam
 function BarSnapshots:Build(barSnapshots)
     local focused
-
     wipe(mergeRoots)
 
     for _, barSnapshot in ipairs(barSnapshots) do
@@ -259,7 +211,6 @@ function BarSnapshots:Build(barSnapshots)
     for i, barSnapshot in ipairs(barSnapshots) do
         barSnapshot.isAnchor = barSnapshot.grouped and barSnapshot.host == nil
 
-        -- each pair once
         for j = 1, i - 1 do
             local other = barSnapshots[j]
 
@@ -271,9 +222,5 @@ function BarSnapshots:Build(barSnapshots)
         end
     end
 end
-
---------------------------------------------------------------------------------
--- Exports
---------------------------------------------------------------------------------
 
 Addon.BarSnapshots = BarSnapshots

@@ -1,13 +1,13 @@
 local MAJOR, MINOR = "LibChatAnims", 7
 local LCA = LibStub:NewLibrary(MAJOR, MINOR)
 if not LCA then return end
-
 LCA.animations = LCA.animations or {}
 LCA.alerting = LCA.alerting or {}
 local anims = LCA.animations
 local alerting = LCA.alerting
 
 function LCA:IsAlerting(tab)
+
 	if alerting[tab] then
 		return true
 	end
@@ -19,6 +19,7 @@ end
 
 local issecretvalue = issecretvalue or function() return false end
 FCF_StartAlertFlash = function(chatFrame)
+
 	if issecretvalue(chatFrame) then
 		return
 	end
@@ -28,19 +29,18 @@ FCF_StartAlertFlash = function(chatFrame)
 	if chatFrame.minFrame then
 		if not anims[chatFrame.minFrame] then
 			anims[chatFrame.minFrame] = chatFrame.minFrame.glow:CreateAnimationGroup()
-
 			local fade1 = anims[chatFrame.minFrame]:CreateAnimation("Alpha")
 			fade1:SetDuration(1)
 			fade1:SetFromAlpha(0)
 			fade1:SetToAlpha(1)
 			fade1:SetOrder(1)
-
 			local fade2 = anims[chatFrame.minFrame]:CreateAnimation("Alpha")
 			fade2:SetDuration(1)
 			fade2:SetFromAlpha(1)
 			fade2:SetToAlpha(0)
 			fade2:SetOrder(2)
 		end
+
 		chatFrame.minFrame.glow:Show()
 		chatFrame.minFrame.glow:SetAlpha(0)
 		anims[chatFrame.minFrame]:SetLooping("REPEAT")
@@ -50,26 +50,25 @@ FCF_StartAlertFlash = function(chatFrame)
 
 	if not anims[chatTab.glow] then
 		anims[chatTab.glow] = chatTab.glow:CreateAnimationGroup()
-
 		local fade1 = anims[chatTab.glow]:CreateAnimation("Alpha")
 		fade1:SetDuration(1)
 		fade1:SetFromAlpha(0)
 		fade1:SetToAlpha(1)
 		fade1:SetOrder(1)
-
 		local fade2 = anims[chatTab.glow]:CreateAnimation("Alpha")
 		fade2:SetDuration(1)
 		fade2:SetFromAlpha(1)
 		fade2:SetToAlpha(0)
 		fade2:SetOrder(2)
 	end
+
 	chatTab.glow:Show()
 	chatTab.glow:SetAlpha(0)
 	anims[chatTab.glow]:SetLooping("REPEAT")
 	anims[chatTab.glow]:Play()
 	alerting[chatTab] = true
-
 	local mouseOverAlpha, noMouseAlpha = 0, 0
+
 	if not chatFrame.isDocked or chatFrame == FCFDock_GetSelectedWindow(GENERAL_CHAT_DOCK) then
 		mouseOverAlpha = 1.0
 		noMouseAlpha = 0.4
@@ -77,15 +76,16 @@ FCF_StartAlertFlash = function(chatFrame)
 		mouseOverAlpha = 1.0
 		noMouseAlpha = 1.0
 	end
+
 	if chatFrame.hasBeenFaded then
 		chatTab:SetAlpha(mouseOverAlpha)
 	else
 		chatTab:SetAlpha(noMouseAlpha)
 	end
-
 end
 
 FCF_StopAlertFlash = function(chatFrame)
+
 	if issecretvalue(chatFrame) then
 		return
 	end
@@ -96,6 +96,7 @@ FCF_StopAlertFlash = function(chatFrame)
 		if anims[chatFrame.minFrame] then
 			anims[chatFrame.minFrame]:Stop()
 		end
+
 		chatFrame.minFrame.glow:Hide()
 		alerting[chatFrame.minFrame] = nil
 	end
@@ -103,10 +104,11 @@ FCF_StopAlertFlash = function(chatFrame)
 	if anims[chatTab.glow] then
 		anims[chatTab.glow]:Stop()
 	end
+
 	chatTab.glow:Hide()
 	alerting[chatTab] = nil
-
 	local mouseOverAlpha, noMouseAlpha = 0, 0
+
 	if not chatFrame.isDocked or chatFrame == FCFDock_GetSelectedWindow(GENERAL_CHAT_DOCK) then
 		mouseOverAlpha = 1.0
 		noMouseAlpha = 0.4
@@ -114,12 +116,12 @@ FCF_StopAlertFlash = function(chatFrame)
 		mouseOverAlpha = 0.6
 		noMouseAlpha = 0.2
 	end
+
 	if chatFrame.hasBeenFaded then
 		chatTab:SetAlpha(mouseOverAlpha)
 	else
 		chatTab:SetAlpha(noMouseAlpha)
 	end
-
 end
 
 if WOW_PROJECT_ID == 1 then
@@ -130,11 +132,13 @@ if WOW_PROJECT_ID == 1 then
 	end
 
 	function LCA:FCFManager_RegisterDedicatedFrame(chatFrame, chatType, chatTarget)
+
 		if issecretvalue(chatTarget) then
 			return
 		end
 
 		local token = FCFManager_GetToken(chatType, chatTarget)
+
 		if not LCA.dedicatedWindows[token] then
 			LCA.dedicatedWindows[token] = {}
 		end
@@ -145,24 +149,28 @@ if WOW_PROJECT_ID == 1 then
 	end
 
 	function LCA:FCFManager_UnregisterDedicatedFrame(chatFrame, chatType, chatTarget)
+
 		if issecretvalue(chatTarget) then
 			return
 		end
 
 		local token = FCFManager_GetToken(chatType, chatTarget)
 		local windowList = LCA.dedicatedWindows[token]
+
 		if windowList then
 			LCA.dedicatedWindows[token][chatFrame] = nil
 		end
 	end
 
 	function FCFManager_StopFlashOnDedicatedWindows(chatType, chatTarget)
+
 		if issecretvalue(chatTarget) then
 			return
 		end
 
 		local token = FCFManager_GetToken(chatType, chatTarget)
 		local windowList = LCA.dedicatedWindows[token]
+
 		if windowList then
 			for chatFrame in next, windowList do
 				FCF_StopAlertFlash(chatFrame)

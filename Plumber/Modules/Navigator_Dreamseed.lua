@@ -1,24 +1,18 @@
-
 local _, addon = ...
 local API = addon.API;
-
 local WIDGET_UPDATE_INTERVAL = 2;
 local WAYPOINT_MIN_DISTANCE = 10;
 local WAYPOINT_PRIOTIRY_DISTANCE = 180;
 local VIGID_BOUNTY = 5971;
 local MAPID_EMRALD_DREAM = 2200;
-
 local DreamseedUtil = API.DreamseedUtil;
 local GetCreatureIDFromGUID = API.GetCreatureIDFromGUID;
 local GetPlayerMapCoord = API.GetPlayerMapCoord;
-
 local SuperTrackFrame;
-
 local C_VignetteInfo = C_VignetteInfo;
 local ClearUserWaypoint = C_Map.ClearUserWaypoint;
 local tinsert = table.insert;
 local tsort = table.sort;
-
 local EL;
 local MODULE_ENABLED = false;
 local DREAMSEED_FLAGS = {};
@@ -26,7 +20,6 @@ local CHEST_VIGNETTE_X_CREATURE = {};
 local NAME_DREAMSEED_CHEST = nil;
 local FOCUSED_CREATURE;
 local PRIORITIZE_CHEST = false;
-
 local FLAG_ICON = {
 	[0] = "Dreamseed-Active",
 	[1] = "Dreamseed-Active-Visited",
@@ -35,9 +28,11 @@ local FLAG_ICON = {
 };
 
 local function SetDreamseedFlag(creatureID, flag)
+
 	if DREAMSEED_FLAGS[creatureID] then
 		if DREAMSEED_FLAGS[creatureID] ~= flag then
 			DREAMSEED_FLAGS[creatureID] = flag;
+
 			return true
 		end
 	end
@@ -45,6 +40,7 @@ end
 
 local function GetPlantPosition(creatureID)
 	local pos = DreamseedUtil:GetBackupLocation(creatureID);
+
 	return pos[1], pos[2]
 end
 
@@ -95,7 +91,6 @@ local function SortFunc_RewardFirst(loc1, loc2)
 
 	if loc1[4] == 1 then
 		if loc2[4] == 1 then
-
 			return loc1[5] < loc2[5]
 		else
 			return true
@@ -113,10 +108,8 @@ end
 
 local function UpdateWaypoints()
 	if not (SuperTrackFrame and SuperTrackFrame:CanReceiveDataFromNavigator()) then return end;
-
 	local playerX, playerY = GetPlayerMapCoord(MAPID_EMRALD_DREAM);
 	if not (playerX and playerY) then return end;
-
 	local vignetteGUIDs = C_VignetteInfo.GetVignettes();
 	local info;
 	local uiMapID = MAPID_EMRALD_DREAM;
@@ -130,12 +123,11 @@ local function UpdateWaypoints()
 
 	for i, vignetteGUID in ipairs(vignetteGUIDs) do
 		info = C_VignetteInfo.GetVignetteInfo(vignetteGUID);
+
 		if info then
 			if info.vignetteID == VIGID_BOUNTY then
-
 				local creatureID = GetCreatureIDFromGUID(info.objectGUID);
 			elseif CHEST_VIGNETTE_X_CREATURE[info.vignetteID] then
-
 				if not NAME_DREAMSEED_CHEST then
 					NAME_DREAMSEED_CHEST = info.name or "Dreamseed Chest";
 					NAME_DREAMSEED_CHEST = "|cff19ff19"..(NAME_DREAMSEED_CHEST or "Dreamseed Chest").."|r";
@@ -143,10 +135,10 @@ local function UpdateWaypoints()
 
 				flag = 2;
 				local creatureID = CHEST_VIGNETTE_X_CREATURE[info.vignetteID];
+
 				if not processedCreatures[creatureID] then
 					processedCreatures[creatureID] = true;
 					SetDreamseedFlag(creatureID, flag);
-
 					local vignettePosition, vignetteFacing = C_VignetteInfo.GetVignettePosition(info.vignetteGUID, uiMapID);
 					x, y = vignettePosition:GetXY();
 					distance = DreamseedUtil:GetPlayerDistanceToTarget(playerX, playerY, x, y);
@@ -155,6 +147,7 @@ local function UpdateWaypoints()
 						if not locations then
 							locations = {};
 						end
+
 						tinsert(locations, {creatureID, x, y, flag, 0, distance});
 					end
 
@@ -179,7 +172,6 @@ local function UpdateWaypoints()
 			else
 				if isActive then
 					if remainingTime > 5 then
-
 						flag = 3;
 					else
 						flag = 0;
@@ -191,25 +183,31 @@ local function UpdateWaypoints()
 
 			SetDreamseedFlag(creatureID, flag)
 			hasReward = flag == 1 or flag == 2;
+
 			if isActive then
 				x, y = GetPlantPosition(creatureID);
 				distance = DreamseedUtil:GetPlayerDistanceToTarget(playerX, playerY, x, y);
+
 				if distance >= WAYPOINT_MIN_DISTANCE then
 					if not locations then
 						locations = {};
 					end
+
 					tinsert(locations, {creatureID, x, y, flag, remainingTime, distance});
 				end
 			elseif hasReward then
 				if not locations then
 					locations = {};
 				end
+
 				x, y = GetPlantPosition(creatureID);
 				distance = DreamseedUtil:GetPlayerDistanceToTarget(playerX, playerY, x, y);
+
 				if distance >= WAYPOINT_MIN_DISTANCE then
 					if not locations then
 						locations = {};
 					end
+
 					tinsert(locations, {creatureID, x, y, flag, 0, distance});
 				end
 			end
@@ -228,16 +226,18 @@ local function UpdateWaypoints()
 
 	if bestCreatureID ~= FOCUSED_CREATURE or true then
 		FOCUSED_CREATURE = bestCreatureID;
+
 		if bestCreatureID then
 			local data = locations[1];
 			flag = data[4];
 			local plantName;
+
 			if flag == 2 then
 				plantName = NAME_DREAMSEED_CHEST;
 			else
 				plantName = DreamseedUtil:GetPlantNameByCreatureID(data[1]);
-				if flag == 3 then
 
+				if flag == 3 then
 				elseif flag == 1 then
 					plantName = "|cffcccccc"..plantName.."|r";
 				end
@@ -245,8 +245,10 @@ local function UpdateWaypoints()
 
 			if flag == 0 then
 				ClearUserWaypoint();
+
 				return
 			end
+
 			local hasTimer = flag == 3 or flag == 1;
 			SuperTrackFrame:SetTimerTarget(plantName, uiMapID, data[2], data[3], FLAG_ICON[flag], hasTimer, data[5]);
 		else
@@ -257,9 +259,11 @@ end
 
 local function EL_UpdateNow_OnUpdate(self, elapsed)
 	self.t = self.t + elapsed;
+
 	if self.t > WIDGET_UPDATE_INTERVAL then
 		self.t = 0;
 		self:SetScript("OnUpdate", nil);
+
 		if MODULE_ENABLED then
 			self:RegisterEvent("VIGNETTES_UPDATED");
 			self:RegisterEvent("UPDATE_UI_WIDGET");
@@ -269,9 +273,11 @@ end
 
 local function EL_UpdateAfter_OnUpdate(self, elapsed)
 	self.t = self.t + elapsed;
+
 	if self.t > 1 then
 		self.t = 0;
 		self:SetScript("OnUpdate", nil);
+
 		if MODULE_ENABLED then
 			UpdateWaypoints();
 			self:RegisterEvent("VIGNETTES_UPDATED");
@@ -281,6 +287,7 @@ local function EL_UpdateAfter_OnUpdate(self, elapsed)
 end
 
 local function EL_OnEvent(self, event)
+
 	if event == "VIGNETTES_UPDATED" then
 		self.t = 0;
 		self:SetScript("OnUpdate", EL_UpdateAfter_OnUpdate);
@@ -294,17 +301,22 @@ local function EL_OnEvent(self, event)
 end
 
 local function EnableEventListener(state)
+
 	if EL then
 		MODULE_ENABLED = state;
+
 		if state then
 			for creatureID in pairs(DREAMSEED_FLAGS) do
 				DREAMSEED_FLAGS[creatureID] = 0;
 			end
+
 			EL:RegisterEvent("UPDATE_UI_WIDGET");
 			EL:RegisterEvent("VIGNETTES_UPDATED");
+
 			if not SuperTrackFrame then
 				SuperTrackFrame = addon.GetSuperTrackFrame();
 			end
+
 			SuperTrackFrame:TryEnableByModule();
 		else
 			EL:UnregisterEvent("UPDATE_UI_WIDGET");
@@ -312,6 +324,7 @@ local function EnableEventListener(state)
 			EL:SetScript("OnUpdate", nil);
 			EL.t = 0;
 			FOCUSED_CREATURE = nil;
+
 			if SuperTrackFrame then
 				SuperTrackFrame:EnableSuperTracking(false);
 			end
@@ -322,6 +335,7 @@ end
 local ZoneTriggerModule;
 
 local function EnableModule(state)
+
 	if state then
 		if not EL then
 			EL = CreateFrame("Frame");
@@ -333,7 +347,6 @@ local function EnableModule(state)
 		if not ZoneTriggerModule then
 			local module = API.CreateZoneTriggeredModule("navigator-dreamseed");
 			ZoneTriggerModule = module;
-
 			module:SetValidZones(MAPID_EMRALD_DREAM);
 
 			local function OnEnterZoneCallback()
@@ -354,10 +367,10 @@ local function EnableModule(state)
 		if ZoneTriggerModule then
 			ZoneTriggerModule:SetEnabled(false);
 		end
+
 		EnableEventListener(false);
 	end
 end
-
 do
 	local moduleData = {
 		name = addon.L["ModuleName Navigator_Dreamseed"],
@@ -371,6 +384,5 @@ do
 			"Old",
 		},
 	};
-
 	addon.ControlCenter:AddModule(moduleData);
 end

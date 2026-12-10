@@ -4,11 +4,8 @@
 -- 行用ListRow的子类：点击、悬停转成列表的OnItemClick/OnItemEnter/OnItemLeave，画行发OnItemFormatted(行, 条目)。
 -- 选中只有两种：NONE（菜单）和RADIO（候选框）。RADIO记着选中的下标和条目（.selectedItem，业务换列表前会读它）。
 local UI = LibStub('FoehnUI-1.0')
-
 local floor, max, min = math.floor, math.max, math.min
-
 local MenuList = UI:NewClass('MenuList', 'Frame.BackdropTemplate')
-
 local DEFAULT_ITEM_HEIGHT = 20
 -- 自动宽度时内容区最窄这么宽。
 local MIN_AUTO_WIDTH = 20
@@ -25,7 +22,6 @@ function MenuList:Constructor()
 end
 
 -- 数据和尺寸
-
 function MenuList:SetItemList(list)
     self.itemList = list
 end
@@ -36,11 +32,13 @@ end
 
 function MenuList:GetItem(index)
     local list = self.itemList
+
     return list and index and list[index]
 end
 
 function MenuList:GetItemCount()
     local list = self.itemList
+
     return list and #list or 0
 end
 
@@ -103,9 +101,9 @@ function MenuList:GetAutoSize()
 end
 
 -- 滚动
-
 function MenuList:SetScrollStep(step)
     self.scrollStep = step
+
     if self.ScrollBar then
         self.ScrollBar:SetScrollStep(step)
     end
@@ -145,6 +143,7 @@ end
 -- 第一次需要滚的时候才建滚动条、才接滚轮；不需要滚时滚轮留给底下的框。
 local function GetScrollBar(self)
     local bar = self.ScrollBar
+
     if not bar then
         bar = UI:GetClass('ListScrollBar'):New(self)
         bar:SetPoint('TOPRIGHT', -self.paddingRight, -(SCROLLBAR_ARROW + self.paddingTop))
@@ -153,16 +152,17 @@ local function GetScrollBar(self)
         self.ScrollBar = bar
         self:SetScript('OnMouseWheel', OnMouseWheel)
     end
+
     return bar
 end
 
 local function ScrollBarWidth(self)
     local bar = self.ScrollBar
+
     return bar and bar:IsShown() and bar:GetFixedWidth() or 0
 end
 
 -- 选中
-
 function MenuList:SetSelectMode(mode)
     self.radio = mode:upper() == 'RADIO' or nil
     self.selected = nil
@@ -170,10 +170,13 @@ function MenuList:SetSelectMode(mode)
 end
 
 function MenuList:SetSelected(index)
+
     if not self.radio then
         return
     end
+
     local item = self:GetItem(index)
+
     if index ~= self.selected or item ~= self.selectedItem then
         self.selected = index
         self.selectedItem = item
@@ -196,19 +199,21 @@ end
 
 -- 按条目找回下标（换过列表、条目挪了位置），找不到就清掉选中。
 function MenuList:SetSelectedItem(item)
+
     if not self.radio then
         return
     end
+
     for i = 1, self:GetItemCount() do
         if self.itemList[i] == item then
             return self:SetSelected(i)
         end
     end
+
     self:SetSelected(nil)
 end
 
 -- 行
-
 function MenuList:SetOwner(owner)
     self.owner = owner
 end
@@ -227,6 +232,7 @@ end
 
 local function GetRow(self, i)
     local row = self.rows[i]
+
     if not row then
         row = self.itemClass:New(self)
         row:Hide()
@@ -235,18 +241,19 @@ local function GetRow(self, i)
         self.rows[i] = row
         PlaceRow(self, row, i)
     end
+
     return row
 end
 
 -- 行高、边距变了，或者滚动条出现/消失（右边让不让位），重新摆一遍已有的行。
 function MenuList:UpdateContentSize()
+
     for i, row in ipairs(self.rows) do
         PlaceRow(self, row, i)
     end
 end
 
 -- 刷新
-
 local function OnFrame(self)
     self:SetScript('OnUpdate', nil)
     self:Update()
@@ -270,6 +277,7 @@ function MenuList:Update()
 
     local autoSize = self.autoSize
     local width = MIN_AUTO_WIDTH
+
     for i = 1, shown do
         local row = GetRow(self, i)
         local index = offset + i - 1
@@ -278,10 +286,12 @@ function MenuList:Update()
         row:SetChecked(self:IsSelected(index))
         row:Show()
         row:FireFormat()
+
         if autoSize and row.GetAutoWidth then
             width = max(width, row:GetAutoWidth())
         end
     end
+
     for i = shown + 1, #self.rows do
         self.rows[i]:Hide()
     end

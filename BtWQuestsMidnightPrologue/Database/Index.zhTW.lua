@@ -178,7 +178,6 @@ local i = {
         tooltip = "quest:92632",
     },
 }
-
 BtWQuestsDatabase:AddSearchBuckets({
     ["斯"] = { i[10], },
     ["博"] = { i[14], },

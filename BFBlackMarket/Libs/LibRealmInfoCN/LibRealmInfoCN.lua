@@ -2,13 +2,13 @@ local MAJOR, MINOR = "LibRealmInfoCN", 2
 assert(LibStub, MAJOR .. " requires LibStub.")
 local lib, oldminor = LibStub:NewLibrary(MAJOR, MINOR)
 if not lib then return end
-
 local realmData
 local realmNameToID = {}
 local Unpack
-
 local currentRealmID, currentRealmName
+
 local function UpdateCurrentRealm()
+
     if not (currentRealmID and currentRealmName) then
         currentRealmID = GetRealmID()
         currentRealmName = GetNormalizedRealmName()
@@ -16,6 +16,7 @@ local function UpdateCurrentRealm()
 end
 
 local VERSION
+
 if WOW_PROJECT_ID == WOW_PROJECT_MAINLINE then
     VERSION = "RETAIL"
 elseif WOW_PROJECT_ID == WOW_PROJECT_CLASSIC then
@@ -32,13 +33,15 @@ function Unpack()
 
     for id, data in pairs(realmData) do
         local name, region, flavor, connected = strsplit(",", data, 4)
+
         if flavor == VERSION then
             realmNameToID[name] = id
-
             connectedRealms = nil
+
             if connected then
                 connectedRealms = {}
                 connected = {strsplit(",", connected)}
+
                 for _, connectedId in pairs(connected) do
                     tinsert(connectedRealms, tonumber(connectedId))
                 end
@@ -74,7 +77,6 @@ end
 
 function lib.GetConnectedRealmID(realmNameOrID, unpackResult, currentRealmFirst)
     if Unpack then Unpack() end
-
     realmNameOrID = realmNameOrID or currentRealmID
 
     if realmNameOrID and type(realmNameOrID) == "string" then
@@ -83,6 +85,7 @@ function lib.GetConnectedRealmID(realmNameOrID, unpackResult, currentRealmFirst)
 
     if realmNameOrID and realmData[realmNameOrID] and realmData[realmNameOrID]["connected"] then
         local result = {}
+
         for _, id in pairs(realmData[realmNameOrID]["connected"]) do
             if currentRealmFirst and id == currentRealmID then
                 tinsert(result, 1, id)
@@ -101,7 +104,6 @@ end
 
 function lib.GetConnectedRealmName(realmNameOrID, unpackResult, currentRealmFirst)
     if Unpack then Unpack() end
-
     realmNameOrID = realmNameOrID or currentRealmID
 
     if realmNameOrID and type(realmNameOrID) == "string" then
@@ -110,6 +112,7 @@ function lib.GetConnectedRealmName(realmNameOrID, unpackResult, currentRealmFirs
 
     if realmNameOrID and realmData[realmNameOrID] and realmData[realmNameOrID]["connected"] then
         local result = {}
+
         for _, id in pairs(realmData[realmNameOrID]["connected"]) do
             if currentRealmFirst and id == currentRealmID then
                 tinsert(result, 1, realmData[id]["name"])
@@ -128,7 +131,6 @@ end
 
 function lib.HasConnectedRealm(realmNameOrID)
     if Unpack then Unpack() end
-
     realmNameOrID = realmNameOrID or currentRealmID
 
     if realmNameOrID and type(realmNameOrID) == "string" then
@@ -144,11 +146,13 @@ end
 
 function lib.GetRealmID(realmName)
     if Unpack then Unpack() end
+
     return realmName and realmNameToID[realmName]
 end
 
 function lib.GetRealmName(realmID)
     if Unpack then Unpack() end
+
     return realmID and realmData[realmID] and realmData[realmID]["name"]
 end
 

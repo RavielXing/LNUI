@@ -1,5 +1,4 @@
 local AF = select(2, ...)
-
 local bleedList
 
 function AF.GetDebuffType(auraData)

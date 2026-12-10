@@ -5,9 +5,7 @@ local settings = rematch.settings
 rematch.queueMenu = {}
 local qm = rematch.queueMenu
 local pm = rematch.petMenu
-
 rematch.events:Register(rematch.queueMenu,"PLAYER_LOGIN",function(self)
-
     local menu = {
         {text=L["Sort by:"], highlight=true},
         {text=L["Ascending Level"], radio=qm.IsActiveSort, sort=C.QUEUE_SORT_ASC, isChecked=qm.IsCurrentSort, func=qm.SetCurrentSort, icon="Interface\\AddOns\\Rematch\\textures\\badges-borders", iconCoords={0,0.125,0.375,0.5}},
@@ -32,7 +30,6 @@ rematch.events:Register(rematch.queueMenu,"PLAYER_LOGIN",function(self)
         {text=OKAY}
     }
     rematch.menus:Register("QueueMenu",menu)
-
     local menu = {
         {title=qm.GetPetName},
         {text=L["Move To Top Of Queue"], func=qm.MoveToTopOfQueue},
@@ -52,7 +49,6 @@ rematch.events:Register(rematch.queueMenu,"PLAYER_LOGIN",function(self)
         {text=CANCEL},
     }
     rematch.menus:Register("QueueListMenu",menu)
-
     rematch.dialog:Register("EmptyQueue",{
         title = L["Empty Queue"],
         prompt = L["Empty queue?"],
@@ -62,12 +58,12 @@ rematch.events:Register(rematch.queueMenu,"PLAYER_LOGIN",function(self)
         refreshFunc = function(self,info,subject,firstRun)
             self.Text:SetText(L["Are you sure you want to remove all pets from the leveling queue?"])
         end,
+
         acceptFunc = function(self,info,subject)
             wipe(settings.LevelingQueue)
             rematch.queue:Process()
         end,
     })
-
     rematch.dialog:Register("FillQueue",{
         title = L["Fill Queue"],
         prompt = L["Add these pets to the queue?"],
@@ -86,19 +82,22 @@ rematch.events:Register(rematch.queueMenu,"PLAYER_LOGIN",function(self)
             rematch.dialog:ChangeLayout(count>50 and "Many" or "Default")
             rematch.dialog.OtherButton:SetEnabled(not subject.fillMore)
         end,
+
         acceptFunc = function(self,info,subject)
+
             if self.CheckButton:GetChecked() then
                 settings.DontConfirmFillQueue = true
             end
+
             rematch.queue:FillQueue(subject.fillMore)
         end,
+
         otherFunc = function(self,info,subject)
             rematch.timer:Start(0,function()
                 rematch.dialog:ShowDialog("FillQueue",{fillMore=true})
             end)
         end,
     })
-
     rematch.dialog:Register("StopActiveSort",{
         title = L["Active Sort Enabled"],
         prompt =L["Turn off Active Sort and move pet?"],
@@ -110,17 +109,19 @@ rematch.events:Register(rematch.queueMenu,"PLAYER_LOGIN",function(self)
             self.Text:SetText(format(L["The queue controls the order of pets while it's actively sorted.\n\nTo move this pet within the queue, Active Sort needs to be turned off."],rematch.petInfo:Fetch(subject.petID).formattedName))
             self.CheckButton:SetText(L["Don't Ask To Stop Active Sort"])
         end,
+
         acceptFunc = function(self,info,subject)
+
             if self.CheckButton:GetChecked() then
                 settings.DontConfirmActiveSort = true
             end
+
             settings.QueueActiveSort = false
             rematch.queue:MoveIndex(rematch.queue:GetPetIndex(subject.petID),subject.newIndex)
             rematch.queue:BlingPetID(subject.petID)
             ClearCursor()
         end
     })
-
     rematch.dialog:Register("RemoveFromQueue",{
         title = L["Remove From Queue"],
         accept = YES,
@@ -130,31 +131,34 @@ rematch.events:Register(rematch.queueMenu,"PLAYER_LOGIN",function(self)
             self.Text:SetText(format(L["Remove %s from the leveling queue?"],rematch.petInfo:Fetch(subject).formattedName))
             self.CheckButton:SetText(L["Don't Ask For Queue Removal"])
         end,
+
         acceptFunc = function(self,info,subject)
+
             if self.CheckButton:GetChecked() then
                 settings.DontConfirmRemoveQueue = true
             end
+
             rematch.queue:RemovePetID(subject)
         end
     })
-
     rematch.dialog:Register("ExportQueue",{
         title = L["Export Queue"],
         accept = OKAY,
         layout = {"Text","MultiLineEditBox"},
         refreshFunc = function(self,info,subject,firstRun)
+
             if firstRun then
                 self.Text:SetText(L["Press Ctrl+C to copy to clipboard"])
                 self.MultiLineEditBox:SetText(rematch.queue:ExportQueue(),true)
                 self.MultiLineEditBox:ScrollToTop()
             end
         end,
+
         changeFunc = function(self,info,subject)
             self.MultiLineEditBox:SetText(rematch.queue:ExportQueue(),true)
             self.MultiLineEditBox:ScrollToTop()
         end
     })
-
     rematch.dialog:Register("ImportQueue",{
         title = L["Import Queue"],
         accept = L["Import"],
@@ -165,6 +169,7 @@ rematch.events:Register(rematch.queueMenu,"PLAYER_LOGIN",function(self)
             Invalid = {"Text","MultiLineEditBox","Feedback"},
         },
         refreshFunc = function(self,info,subject,firstRun)
+
             if firstRun then
                 self.Text:SetText(L["Press Ctrl+V to paste from clipboard"])
                 self.Feedback:Set("warning",L["This is not a valid queue import"])
@@ -172,8 +177,10 @@ rematch.events:Register(rematch.queueMenu,"PLAYER_LOGIN",function(self)
                 rematch.dialog.AcceptButton:Disable()
             end
         end,
+
         changeFunc = function(self,info,subject)
             local numNew,numOld,numCant,numBad = rematch.queue:AnalyzeImport(self.MultiLineEditBox:GetText():trim())
+
             if not numNew then
                 rematch.dialog:ChangeLayout("Default")
                 rematch.dialog.AcceptButton:Disable()
@@ -192,11 +199,11 @@ rematch.events:Register(rematch.queueMenu,"PLAYER_LOGIN",function(self)
                 rematch.dialog:Resize()
             end
         end,
+
         acceptFunc = function(self,info,subject)
             rematch.queue:ImportQueue(self.MultiLineEditBox:GetText():trim())
         end,
     })
-
 end)
 
 function qm:IsActiveSort()
@@ -216,11 +223,13 @@ end
 
 function qm:SetCurrentSort()
     settings.QueueSortOrder = self.sort
+
     if not settings.QueueActiveSort then
         rematch.queue:SortQueue(self.sort)
     else
         rematch.queue:SortQueue(C.QUEUE_SORT_ALL)
     end
+
     rematch.queue:Process()
 end
 
@@ -229,12 +238,14 @@ function qm:IsFirstChecked()
 end
 
 function qm:SetFirstSort()
+
     if settings.QueueActiveSort then
         settings[self.var] = not settings[self.var]
         rematch.queue:SortQueue(C.QUEUE_SORT_ALL)
     else
         rematch.queue:SortQueue(self.sort)
     end
+
     rematch.queuePanel.List:Update()
     rematch.queue:Process()
 end
@@ -256,6 +267,7 @@ function qm:IsQueueEmpty()
 end
 
 function qm:FillQueue()
+
     if not settings.DontConfirmFillQueue then
         rematch.dialog:ShowDialog("FillQueue",{fillMore=self.fillMore})
     else
@@ -304,6 +316,7 @@ function qm:SetOrRemoveFavoriteFunc(petID)
 end
 
 function qm:RemoveFromQueue(petID)
+
     if settings.DontConfirmRemoveQueue then
         rematch.queue:RemovePetID(petID)
     else
@@ -331,10 +344,12 @@ end
 
 function qm:NotInTeam(petID)
     local numTeams = rematch.petInfo:Fetch(petID).numTeams
+
     return not numTeams or numTeams==0
 end
 
 function qm:ListTeams(petID)
+
     if petID and petID:match(C.PET_ID_PATTERN) then
         rematch.layout:SummonView("teams")
         rematch.teamsPanel:SetSearch(petID)

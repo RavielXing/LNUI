@@ -7,6 +7,7 @@ function AuctionatorBuyFrameMixin:Init()
 end
 
 function AuctionatorBuyFrameMixin:Reset()
+
   if self.HistoryPrices:IsShown() then
     self:ToggleHistory()
   end
@@ -46,7 +47,6 @@ end
 
 function AuctionatorBuyFrameMixinForShopping:OnHide()
   self:Hide()
-
   self:GetParent().ResultsListing:Show()
   self:GetParent().ExportCSV:Show()
   self:GetParent().ShoppingResultsInset:Show()
@@ -54,13 +54,13 @@ function AuctionatorBuyFrameMixinForShopping:OnHide()
 end
 
 function AuctionatorBuyFrameMixinForShopping:ReceiveEvent(eventName, eventData, ...)
+
   if eventName == Auctionator.Buying.Events.ShowForShopping then
     self:Show()
-
     self:Reset()
 
     if #eventData.entries > 0 then
-      self.CurrentPrices.SearchDataProvider:SetQuery(eventData.entries[1].itemLink, function() 
+      self.CurrentPrices.SearchDataProvider:SetQuery(eventData.entries[1].itemLink, function()
         self.HistoryPrices.RealmHistoryDataProvider:SetItemLink(eventData.entries[1].itemLink)
         self.HistoryPrices.PostingHistoryDataProvider:SetItemLink(eventData.entries[1].itemLink)
       end)
@@ -69,9 +69,10 @@ function AuctionatorBuyFrameMixinForShopping:ReceiveEvent(eventName, eventData, 
       self.HistoryPrices.RealmHistoryDataProvider:SetItemLink(nil)
       self.HistoryPrices.PostingHistoryDataProvider:SetItemLink(nil)
     end
-    self.CurrentPrices.SearchDataProvider:SetAuctions(eventData.entries)
 
+    self.CurrentPrices.SearchDataProvider:SetAuctions(eventData.entries)
     self.CurrentPrices.SearchDataProvider:SetRequestAllResults(false)
+
     if not eventData.complete and #eventData.entries < Auctionator.Constants.MaxResultsPerPage then
       self.CurrentPrices.SearchDataProvider:RefreshQuery()
     else
@@ -101,7 +102,6 @@ end
 
 function AuctionatorBuyFrameMixinForSelling:Reset()
   AuctionatorBuyFrameMixin.Reset(self)
-
   self.CurrentPrices.SearchDataProvider:SetIgnoreItemSuffix(Auctionator.Config.Get(Auctionator.Config.Options.SELLING_IGNORE_ITEM_SUFFIX))
   self.waitingOnNewAuction = false
 end
@@ -116,9 +116,9 @@ function AuctionatorBuyFrameMixinForSelling:OnHide()
 end
 
 function AuctionatorBuyFrameMixinForSelling:ReceiveEvent(eventName, eventData, ...)
+
   if eventName == Auctionator.Selling.Events.RefreshBuying then
     self:Reset()
-
     self.HistoryPrices.RealmHistoryDataProvider:SetItemLink(eventData.itemLink)
     self.HistoryPrices.PostingHistoryDataProvider:SetItemLink(eventData.itemLink)
     self.CurrentPrices.SearchDataProvider:SetQuery(eventData.itemLink, function()
@@ -132,8 +132,6 @@ function AuctionatorBuyFrameMixinForSelling:ReceiveEvent(eventName, eventData, .
     self.HistoryPrices.RealmHistoryDataProvider:SetItemLink(eventData.itemLink)
     self.HistoryPrices.PostingHistoryDataProvider:SetItemLink(eventData.itemLink)
   elseif eventName == Auctionator.Selling.Events.StartFakeBuyLoading then
-    -- Used so that it is clear something is loading, even if the search can't
-    -- be sent yet.
     self.HistoryPrices.RealmHistoryDataProvider:SetItemLink(eventData.itemLink)
     self.HistoryPrices.PostingHistoryDataProvider:SetItemLink(eventData.itemLink)
     self.CurrentPrices.SearchDataProvider:SetQuery(eventData.itemLink, function() end)
@@ -149,6 +147,7 @@ function AuctionatorBuyFrameMixinForSelling:ReceiveEvent(eventName, eventData, .
 end
 
 function AuctionatorBuyFrameMixinForSelling:OnEvent(eventName, ...)
+
   if eventName == "AUCTION_OWNED_LIST_UPDATE" and self.waitingOnNewAuction then
     self.waitingOnNewAuction = false
     self.CurrentPrices.SearchDataProvider:PurgeAndReplaceOwnedAuctions(Auctionator.AH.DumpAuctions("owner"))

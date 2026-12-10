@@ -6,19 +6,21 @@ U1RegisterAddon("163UI_CombatTimer", {
     pics = 1,
     author = "warbaby(爱不易)",
     defaultEnable = 1,
-
     frames = {"U1CT"},
-
     toggle = function(name, info, enable, justload)
+
         if enable then
             if U1CT_SetClassIcon then U1CT_SetClassIcon() end
             if U1CT_ApplyLockPosition then U1CT_ApplyLockPosition() end
             if U1CT_ApplyScale then U1CT_ApplyScale() end
+            if U1CT_ApplyAnimDirection then U1CT_ApplyAnimDirection() end
             if U1CT_ApplyAnimTiming then U1CT_ApplyAnimTiming() end
+
             if U1CT_ApplyStyle then
                 U1CT_ApplyStyle(true)
                 U1CT_ApplyStyle(false)
             end
+
             if U1CT_StartTimer then
                 if UnitAffectingCombat("player") then
                     U1CT_StartTimer(true)
@@ -26,6 +28,7 @@ U1RegisterAddon("163UI_CombatTimer", {
                     U1CT_StartTimer(false)
                 end
             end
+
             U1CT:RegisterEvent("PLAYER_REGEN_DISABLED")
             U1CT:RegisterEvent("PLAYER_REGEN_ENABLED")
             U1CT:RegisterEvent("ENCOUNTER_START")
@@ -37,6 +40,9 @@ U1RegisterAddon("163UI_CombatTimer", {
             U1CT.start = nil
             U1CT:SetScript("OnUpdate", nil)
             if U1CT.Anim then U1CT.Anim:Stop() end
+            -- lnui：关闭插件时把可能正在播放的横幅一起收掉，避免停在半场动画上
+            if CombatTimerEnterBanner then CombatTimerEnterBanner:Hide() end
+            if CombatTimerLeaveBanner then CombatTimerLeaveBanner:Hide() end
             U1CT:Hide()
         end
     end,
@@ -46,6 +52,7 @@ U1RegisterAddon("163UI_CombatTimer", {
         var = "lock_position",
         default = false,
         callback = function(cfg, v, loading)
+
             if U1CT_ApplyLockPosition then
                 U1CT_ApplyLockPosition(v)
             end
@@ -58,13 +65,17 @@ U1RegisterAddon("163UI_CombatTimer", {
         range = { -500, 500, 50 },
         default = 200,
         callback = function(cfg, v, loading)
+
             if CombatTimerEnterBanner then
                 CombatTimerEnterBanner:SetPoint("CENTER", 0, v)
             end
+
             if CombatTimerLeaveBanner then
                 CombatTimerLeaveBanner:SetPoint("CENTER", 0, v)
             end
+
             if loading then return end
+
             if U1CT_PlayBanner then
                 U1CT_PlayBanner(true)
             end
@@ -77,10 +88,13 @@ U1RegisterAddon("163UI_CombatTimer", {
         range = { 0.5, 2.5, 0.1 },
         default = 1.5,
         callback = function(cfg, v, loading)
+
             if U1CT_ApplyAnimTiming then
                 U1CT_ApplyAnimTiming()
             end
+
             if loading then return end
+
             if U1CT_PlayBanner then
                 U1CT_PlayBanner(true)
             end
@@ -92,10 +106,12 @@ U1RegisterAddon("163UI_CombatTimer", {
         default = true,
         callback = function(cfg, v, loading)
             if not v or loading then return end
+
             if U1CT_PlayBanner then
                 U1CT_PlayBanner(true)
             end
         end,
+
         {
             type = "input",
             text = LOCALE_zhCN and "主要文字" or "主要文字",
@@ -139,13 +155,32 @@ U1RegisterAddon("163UI_CombatTimer", {
             end
         },
     },
+    {
+        text = LOCALE_zhCN and "动画方向" or "動畫方向",
+        var = "anim_direction",
+        type = "drop",
+        options = {
+            LOCALE_zhCN and "上下（进入自上而下，离开自下而上）" or "上下（進入自上而下，離開自下而上）", 1,
+            LOCALE_zhCN and "左右（进入从左到右，离开从右到左）" or "左右（進入從左到右，離開從右到左）", 2,
+        },
+        default = 1,
+        tip = LOCALE_zhCN and "说明`决定进出战斗横幅滑入滑出的方向`切换后立即播放一次预览" or "說明`決定進出戰鬥橫幅滑入滑出的方向`切換後立即播放一次預覽",
+        callback = function(cfg, v, loading)
+            if U1CT_ApplyAnimDirection then U1CT_ApplyAnimDirection() end
+            if loading then return end
 
+            if U1CT_PlayBanner then
+                U1CT_PlayBanner(true)
+            end
+        end,
+    },
     {
         text = LOCALE_zhCN and "进入战斗音效" or "進入戰鬥音效",
         var = "enter_sound",
         default = true,
         callback = function(cfg, v, loading)
             if not v or loading then return end
+
             if U1CT_PlaySound then
                 U1CT_PlaySound(true)
             end
@@ -164,23 +199,25 @@ U1RegisterAddon("163UI_CombatTimer", {
             default = "Interface/AddOns/163UI_CombatTimer/interface_ui_70_artifact_forge_colorchange_03.ogg",
             callback = function(cfg, v, loading)
                 if not v or loading then return end
+
                 if U1CT_PlaySound then
                     U1CT_PlaySound(true)
                 end
             end,
         }
     },
-
     {
         text = LOCALE_zhCN and "离开战斗提示" or "離開戰鬥提示",
         var = "leave_anim",
         default = true,
         callback = function(cfg, v, loading)
             if not v or loading then return end
+
             if U1CT_PlayBanner then
                 U1CT_PlayBanner(false)
             end
         end,
+
         {
             type = "input",
             text = LOCALE_zhCN and "提示文字" or "提示文字",
@@ -203,29 +240,30 @@ U1RegisterAddon("163UI_CombatTimer", {
             end
         },
     },
-
     {
         text = LOCALE_zhCN and "离开战斗音效" or "離開戰鬥音效",
         var = "leave_sound",
         default = false,
         callback = function(cfg, v, loading)
             if not v or loading then return end
+
             if U1CT_PlaySound then
                 U1CT_PlaySound(false)
             end
         end,
     },
-
     {
         text = LOCALE_zhCN and "启用计时器" or "啟用計時器",
         var = "timer",
         default = true,
         callback = function(cfg, v, loading)
+
             if U1CT_UpdateVisibility then
                 U1CT_UpdateVisibility()
             else
                 CoreUIShowOrHide(U1CT, v)
             end
+
             if U1CT_UpdateTimerScript then U1CT_UpdateTimerScript() end
         end,
 
@@ -240,6 +278,7 @@ U1RegisterAddon("163UI_CombatTimer", {
                 if not size or size <= 0 then size = 19 end
                 if not outline then outline = "" end
                 U1CT.text:SetFont(v, size, outline)
+
                 if not loading and not InCombatLockdown() then
                     if U1CT_StartTimer then
                         U1CT_StartTimer(true)
@@ -283,22 +322,23 @@ U1RegisterAddon("163UI_CombatTimer", {
             end,
         },
     },
-
     {
         text = LOCALE_zhCN and "显示职业图标" or "顯示職業圖標",
         var = "show_class_icon",
         default = true,
         callback = function(cfg, v, loading)
+
             if U1CT_SetFactionTexture then
                 U1CT_SetFactionTexture()
             end
+
             if loading then return end
+
             if U1CT_PlayBanner then
                 U1CT_PlayBanner(true)
             end
         end,
     },
-
     {
         text = LOCALE_zhCN and "上次战斗时长" or "上次戰鬥時長",
         var = "last_duration",

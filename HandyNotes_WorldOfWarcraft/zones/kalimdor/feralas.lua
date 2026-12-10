@@ -1,18 +1,12 @@
-
 local ADDON_NAME, ns = ...
 local L = ns.locale
 local Map = ns.Map
-
 local Safari = ns.node.Safari
-
 local Section = ns.reward.Section
 local Spacer = ns.reward.Spacer
 local Transmog = ns.reward.Transmog
-
 local POI = ns.poi.POI
-
 local map = Map({id = 69, settings = true})
-
 map.nodes[51601080] = ns.node.AnniversaryBoss({
     id = 121912,
     quest = 47463,
@@ -32,7 +26,6 @@ map.nodes[51601080] = ns.node.AnniversaryBoss({
         Transmog({item = 150408, slot = L['staff']})
     }
 })
-
 map.nodes[61003160] = Safari.NetherFaerieDragon({
     pois = {
         POI({
@@ -48,7 +41,6 @@ map.nodes[61003160] = Safari.NetherFaerieDragon({
         })
     }
 })
-
 map.nodes[53001060] = Safari.Snake({
     pois = {
         POI({
@@ -67,7 +59,6 @@ map.nodes[53001060] = Safari.Snake({
         })
     }
 })
-
 map.nodes[54005360] = Safari.Squirrel({
     pois = {
         POI({
@@ -81,7 +72,6 @@ map.nodes[54005360] = Safari.Squirrel({
         })
     }
 })
-
 map.nodes[24304670] = ns.node.ScavengerPool(3875)
 map.nodes[29105570] = ns.node.ScavengerPool(3875)
 map.nodes[29404110] = ns.node.ScavengerPool(3875)

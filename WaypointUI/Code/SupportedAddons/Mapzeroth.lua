@@ -8,8 +8,8 @@ local MapPin = env.modules:Import("@\\MapPin")
 local Navigation_DataProvider = env.modules:Import("@\\Navigation\\DataProvider")
 local SupportedAddons = env.modules:Import("@\\SupportedAddons")
 local SupportedAddons_Mapzeroth = env.modules:New("@\\SupportedAddons\\Mapzeroth")
-local function IsModuleEnabled() return Config.DBGlobal:GetVariable("MapzerothSupportEnabled") == true end
 
+local function IsModuleEnabled() return Config.DBGlobal:GetVariable("MapzerothSupportEnabled") == true end
 local Mapzeroth = nil
 local MapzerothWaypointInfo = { plan = nil, step = nil, index = nil, name = nil, mapID = nil, x = nil, y = nil }
 
@@ -54,8 +54,8 @@ local function GetStepTarget(model)
     if not target then
         target = Mapzeroth.World:GetNode(useSource and step.fromID or step.nodeID)
     end
-    if type(target) ~= "table" then return nil end
 
+    if type(target) ~= "table" then return nil end
     local mapID = tonumber(target.mapID)
     local x = tonumber(target.x)
     local y = tonumber(target.y)
@@ -67,7 +67,6 @@ end
 function SupportedAddons_Mapzeroth.PlaceWaypointAtSession()
     if not IsModuleEnabled() or not Mapzeroth then return end
     if not MapzerothWaypointInfo.mapID or not MapzerothWaypointInfo.x or not MapzerothWaypointInfo.y then return end
-
     local model = Mapzeroth.Navigation:Model()
     if not model or model.finished or model.offRoute or model.step ~= MapzerothWaypointInfo.step or model.index ~= MapzerothWaypointInfo.index then return end
     if Mapzeroth.Navigation:CurrentPlan() ~= MapzerothWaypointInfo.plan then return end
@@ -91,14 +90,18 @@ end
 
 local function RefreshSessionWaypoint()
     local model = Mapzeroth and Mapzeroth.Navigation:Model()
+
     if not IsModuleEnabled() or not model or model.finished or model.offRoute or not model.step then
         ResetWaypointInfo()
+
         return
     end
 
     local mapID, x, y = GetStepTarget(model)
+
     if not mapID then
         ResetWaypointInfo()
+
         return
     end
 
@@ -106,7 +109,6 @@ local function RefreshSessionWaypoint()
     local name = model.step.text or model.step.name or model.destination or L["MAPZEROTH"]
     local waypointChanged = MapzerothWaypointInfo.plan ~= plan or MapzerothWaypointInfo.step ~= model.step or MapzerothWaypointInfo.index ~= model.index or MapzerothWaypointInfo.mapID ~= mapID or MapzerothWaypointInfo.x ~= x or MapzerothWaypointInfo.y ~= y
     local nameChanged = MapzerothWaypointInfo.name ~= name
-
     MapzerothWaypointInfo.plan = plan
     MapzerothWaypointInfo.step = model.step
     MapzerothWaypointInfo.index = model.index
@@ -122,6 +124,7 @@ local function RefreshSessionWaypoint()
             MapPin.SetUserNavigation(currentWaypoint)
             CallbackRegistry.Trigger("MapPin.NewUserNavigation", currentWaypoint, { suppressPathfinding = true })
         end
+
         return
     end
 
@@ -138,11 +141,9 @@ local function OnAddonLoad()
     if not navigation or type(navigation.Model) ~= "function" or type(navigation.CurrentPlan) ~= "function" then return end
     if type(navigation.Start) ~= "function" or type(navigation.Update) ~= "function" or type(navigation.Stop) ~= "function" then return end
     if not Mapzeroth.World or type(Mapzeroth.World.GetNode) ~= "function" then return end
-
     hooksecurefunc(navigation, "Start", RefreshSessionWaypoint)
     hooksecurefunc(navigation, "Update", RefreshSessionWaypoint)
     hooksecurefunc(navigation, "Stop", ResetWaypointInfo)
-
     SavedVariables.OnChange("WaypointDB_Global", "MapzerothSupportEnabled", RefreshSessionWaypoint)
     SavedVariables.OnChange("WaypointDB_Global", "MapzerothAutoReplaceWaypoint", function(enabled)
         if enabled == true then SupportedAddons_Mapzeroth.PlaceWaypointAtSession() end
@@ -151,7 +152,6 @@ local function OnAddonLoad()
     local f = CreateFrame("Frame")
     f:RegisterEvent("ADDONS_UNLOADING")
     f:SetScript("OnEvent", ResetWaypointInfo)
-
     RefreshSessionWaypoint()
 end
 

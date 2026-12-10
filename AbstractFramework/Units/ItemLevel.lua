@@ -1,11 +1,7 @@
 local AF = select(2, ...)
-
 AF.ItemLevel = {}
-
 local IL = AF.ItemLevel
-
 local cache = {}
-
 local CalcItemLevel
 local UnitGUID = UnitGUID
 local UnitExists = UnitExists
@@ -35,33 +31,34 @@ if GetTooltipData then
         INVSLOT_MAINHAND,
         INVSLOT_OFFHAND,
     }
-
     local NUM_SLOTS = 16
-
     local TWO_HANDED = {
         INVTYPE_2HWEAPON = true,
         INVTYPE_RANGED = true,
         INVTYPE_RANGEDRIGHT = true,
     }
-
     local ITEM_LEVEL_PATTERN = ITEM_LEVEL:gsub("%%d", "(%%d+)")
     local ITEM_LEVEL_ALT_PATTERN = ITEM_LEVEL_ALT:gsub("%%d %(%%d%)", "%%d+ %%((%%d+)%%)")
 
     local function GetSlotInfo(unit, slot)
         local item = GetInventoryItemLink(unit, slot)
+
         if item then
             local _, _, quality, _, _, _, _, _, equipLoc, _, _, classId, subClassId = C_Item.GetItemInfo(item)
+
             return quality, equipLoc, classId, subClassId
         end
     end
 
     local function GetSlotLevel(data)
+
         if not data then
             return 0
         end
 
         local line = data.lines[1]
         local text = line and line.leftText
+
         if not text or text == RETRIEVING_ITEM_INFO then
             return nil
         end
@@ -69,8 +66,10 @@ if GetTooltipData then
         for i = 2, #data.lines do
             local line = data.lines[i]
             local text = line.leftText
+
             if text and text ~= "" then
                 text = text:match(ITEM_LEVEL_PATTERN) or text:match(ITEM_LEVEL_ALT_PATTERN)
+
                 if text then
                     return tonumber(text)
                 end
@@ -79,11 +78,9 @@ if GetTooltipData then
     end
 
     local slotData = {}
-
     CalcItemLevel = function(unit, guid)
         if slotData[guid] then return end
         slotData[guid] = {}
-
         local spec = GetInspectSpecialization(unit)
 
         for _, slot in pairs(SLOTS) do
@@ -107,6 +104,7 @@ if GetTooltipData then
 
             for _, data in pairs(slotData[guid]) do
                 local slot = GetSlotLevel(data)
+
                 if slot then
                     total = total + slot
                 else
@@ -130,10 +128,8 @@ if GetTooltipData then
             AF.DelayedInvoke(0.2, CalcItemLevel, unit, guid)
         end
     end
-
 else
     local GetDetailedItemLevelInfo = GetDetailedItemLevelInfo or C_Item.GetDetailedItemLevelInfo
-
     local SLOTS = {
         INVSLOT_HEAD,
         INVSLOT_NECK,
@@ -151,7 +147,6 @@ else
         INVSLOT_BACK,
         INVSLOT_RANGED,
     }
-
     local NUM_SLOTS
 
     if AF.isMists then
@@ -164,9 +159,11 @@ else
     local function GetSlotLevel(unit, slot)
         local link = GetInventoryItemLink(unit, slot)
         local level = 0
+
         if link then
             level = GetDetailedItemLevelInfo(link)
         end
+
         return level
     end
 
@@ -174,20 +171,22 @@ else
         C_Timer.After(0.1, function()
             local mainLevel, offLevel = 0, 0
             local mainEquipLoc
-
             local mainLink = GetInventoryItemLink(unit, INVSLOT_MAINHAND)
+
             if mainLink then
                 mainLevel = GetDetailedItemLevelInfo(mainLink)
                 mainEquipLoc = select(9, GetItemInfo(mainLink))
             end
 
             local offLink = GetInventoryItemLink(unit, INVSLOT_OFFHAND)
+
             if offLink then
                 offLevel = GetDetailedItemLevelInfo(offLink)
             end
 
             if mainLevel and offLevel then
                 local total = 0
+
                 if mainEquipLoc and mainEquipLoc == INVTYPE_2HWEAPON then
                     total = total + mainLevel * 2
                 else
@@ -216,14 +215,15 @@ local queue = {}
 local function INSPECT_READY(_, _, guid)
     local unit = queue[guid] and queue[guid].unit
     if not unit then return end
-
     local correct_guid = UnitGUID(unit)
+
     if correct_guid == guid then
         CalcItemLevel(unit, guid)
     end
 
     queue[guid] = nil
 end
+
 AF:RegisterEvent("INSPECT_READY", INSPECT_READY)
 
 function IL.UpdateCache(unit)
@@ -235,6 +235,7 @@ function IL.UpdateCache(unit)
             itemLevel = AF.RoundToDecimal(select(2, GetAverageItemLevel()), 1)
         }
         AF.Fire("AF_UNIT_ITEM_LEVEL_UPDATE", unit, AF.player.guid)
+
         return
     end
 
@@ -258,6 +259,7 @@ function IL.GetCache(guid)
             lastUpdate = GetTime(),
             itemLevel = AF.RoundToDecimal(select(2, GetAverageItemLevel()), 1)
         }
+
         return cache[AF.player.guid].itemLevel, 0
     end
 

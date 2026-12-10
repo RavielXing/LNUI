@@ -1,6 +1,7 @@
 AuctionatorAHFrameMixin = {}
 
 local function InitializeAuctionHouseTabs()
+
   if Auctionator.State.TabFrameRef == nil then
     Auctionator.State.TabFrameRef = CreateFrame(
       "Frame",
@@ -12,6 +13,7 @@ local function InitializeAuctionHouseTabs()
 end
 
 local function InitializeBuyFrame()
+
   if Auctionator.State.BuyFrameRef == nil then
     Auctionator.State.BuyFrameRef = CreateFrame(
       "Frame",
@@ -23,6 +25,7 @@ local function InitializeBuyFrame()
 end
 
 local function InitializePageStatusDialog()
+
   if Auctionator.State.PageStatusFrameRef == nil then
     Auctionator.State.PageStatusFrameRef = CreateFrame(
       "Frame",
@@ -34,6 +37,7 @@ local function InitializePageStatusDialog()
 end
 
 local function InitializeThrottlingTimeoutDialog()
+
   if Auctionator.State.ThrottlingTimeoutFrameRef == nil then
     Auctionator.State.ThrottlingTimeoutFrameRef = CreateFrame(
       "Frame",
@@ -46,7 +50,6 @@ end
 
 local function ShowDefaultTab()
   local tabs = AuctionatorAHTabsContainer.Tabs
-
   local chosenTab = tabs[Auctionator.Config.Get(Auctionator.Config.Options.DEFAULT_TAB)]
 
   if chosenTab then
@@ -55,6 +58,7 @@ local function ShowDefaultTab()
 end
 
 local function InitializeFullScanFrame()
+
   if Auctionator.State.FullScanFrameRef == nil then
     Auctionator.State.FullScanFrameRef = CreateFrame(
       "FRAME",
@@ -66,26 +70,25 @@ local function InitializeFullScanFrame()
 end
 
 local setupSearchCategories = false
+
 local function InitializeSearchCategories()
+
   if setupSearchCategories then
     return
   end
 
   Auctionator.Search.InitializeCategories()
-
   setupSearchCategories = true
 end
 
 function AuctionatorAHFrameMixin:OnShow()
   Auctionator.Debug.Message("AuctionatorAHFrameMixin:OnShow()")
-
   InitializeSearchCategories()
   InitializeAuctionHouseTabs()
   InitializeBuyFrame()
   InitializePageStatusDialog()
   InitializeThrottlingTimeoutDialog()
   InitializeFullScanFrame()
-
   ShowDefaultTab()
   C_Timer.After(0, function()
     ShowDefaultTab()
@@ -93,6 +96,7 @@ function AuctionatorAHFrameMixin:OnShow()
 end
 
 function AuctionatorAHFrameMixin:OnEvent(eventName, ...)
+
   if eventName == "AUCTION_HOUSE_SHOW" then
     self:Show()
   elseif eventName == "AUCTION_HOUSE_CLOSED" then

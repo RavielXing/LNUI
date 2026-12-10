@@ -1,21 +1,14 @@
--- Extract components of an advanced search string.
--- Assumes searchParametersString is an advanced search.
 function Auctionator.Search.SplitAdvancedSearch(searchParametersString)
   local queryString, categoryKey, minItemLevel, maxItemLevel, minLevel, maxLevel,
     minCraftedLevel, maxCraftedLevel, minPrice, maxPrice, quality, tier,
     expansion, quantity =
     strsplit( Auctionator.Constants.AdvancedSearchDivider, searchParametersString )
 
-  -- A nil queryString causes a disconnect if searched for, but an empty one
-  -- doesn't, this ensures searchString ~= nil.
   if queryString == nil then
     queryString = ""
   end
 
-  -- Remove "" that are used in exact searches as it causes some searches to
-  -- fail when they would otherwise work, example "Steak a la Mode"
   local searchString = string.gsub(queryString, "^\"(.*)\"$", "%1")
-
   local isExact = string.match(queryString, "^\"(.*)\"$") ~= nil
 
   if categoryKey == nil then
@@ -26,17 +19,13 @@ function Auctionator.Search.SplitAdvancedSearch(searchParametersString)
   maxLevel = tonumber( maxLevel )
   minItemLevel = tonumber( minItemLevel )
   maxItemLevel = tonumber( maxItemLevel )
-
   minCraftedLevel = tonumber( minCraftedLevel )
   maxCraftedLevel = tonumber( maxCraftedLevel )
-
   minPrice = (tonumber(minPrice) or 0) * 10000
   maxPrice = (tonumber(maxPrice) or 0) * 10000
-
   quality = tonumber( quality )
   tier = tonumber( tier )
   expansion = tonumber( expansion )
-
   quantity = tonumber( quantity )
 
   if minLevel == 0 then
@@ -95,6 +84,7 @@ function Auctionator.Search.SplitAdvancedSearch(searchParametersString)
 end
 
 local function RangeOptionString(name, min, max)
+
   if min ~= nil and min == max then
     return name .. " = " .. tostring(max)
   elseif min ~= nil and max ~= nil then
@@ -109,6 +99,7 @@ local function RangeOptionString(name, min, max)
 end
 
 local function TooltipRangeString(min, max)
+
   if min ~= nil and min == max then
     return tostring(max)
   elseif min ~= nil and max ~= nil then
@@ -123,6 +114,7 @@ local function TooltipRangeString(min, max)
 end
 
 local function QuantityString(quantity)
+
   if quantity ~= nil then
     return LIGHTBLUE_FONT_COLOR:WrapTextInColorCode("x" .. quantity)
   else
@@ -131,6 +123,7 @@ local function QuantityString(quantity)
 end
 
 local function QualityString(quality)
+
   if quality ~= nil and ITEM_QUALITY_COLORS[quality] ~= nil then
     return Auctionator.Utilities.CreateColoredQuality(quality)
   else
@@ -139,6 +132,7 @@ local function QualityString(quality)
 end
 
 local function TierString(tier)
+
   if Auctionator.Constants.IsRetail and tier ~= nil then
     return Auctionator.Utilities.GetCraftingQualityMarkup(tier)
   else
@@ -147,6 +141,7 @@ local function TierString(tier)
 end
 
 local function ExpansionString(expansion)
+
   if expansion ~= nil then
     return _G["EXPANSION_NAME" .. expansion] or ""
   else
@@ -199,15 +194,16 @@ local function LevelRange(splitSearch)
     splitSearch.maxLevel
   ) .. separator
 end
+
 local function ConvertMoneyStrings(splitSearch)
-  -- Convert to money strings
-  -- Some padding " " is necessary
   local min = splitSearch.minPrice
+
   if min ~= nil then
     min = GetMoneyString(min, true) .. " "
   end
 
   local max = splitSearch.maxPrice
+
   if max ~= nil then
     max = GetMoneyString(splitSearch.maxPrice, true) .. " "
   end
@@ -226,6 +222,7 @@ local function PriceRange(splitSearch)
 end
 
 local function WrapExactSearch(splitSearch)
+
   if splitSearch.isExact then
     return "\"" .. splitSearch.searchString .. "\""
   else
@@ -235,7 +232,6 @@ end
 
 function Auctionator.Search.PrettifySearchString(searchString)
   local splitSearch = Auctionator.Search.SplitAdvancedSearch(searchString)
-
   local result = WrapExactSearch(splitSearch)
     .. " ["
     .. CategoryKey(splitSearch)
@@ -248,8 +244,6 @@ function Auctionator.Search.PrettifySearchString(searchString)
     .. Quality(splitSearch)
     .. Tier(splitSearch)
     .. "]"
-
-  -- Clean up string removing empty stuff
   result = string.gsub(result ," ,", "")
   result = string.gsub(result ,"%[, ", "[")
   result = string.gsub(result ,"^ %[", "[")
@@ -362,9 +356,7 @@ end
 
 function Auctionator.Search.ComposeTooltip(searchString)
   local splitSearch = Auctionator.Search.SplitAdvancedSearch(searchString)
-
   local lines = {}
-
   table.insert(lines, TooltipCategory(splitSearch))
   table.insert(lines, TooltipPriceRange(splitSearch))
   table.insert(lines, TooltipLevelRange(splitSearch))
@@ -372,6 +364,7 @@ function Auctionator.Search.ComposeTooltip(searchString)
   table.insert(lines, TooltipQuantity(splitSearch))
   table.insert(lines, TooltipCraftedLevelRange(splitSearch))
   table.insert(lines, TooltipQuality(splitSearch))
+
   if Auctionator.Constants.IsRetail then
     table.insert(lines, TooltipExpansion(splitSearch))
     table.insert(lines, TooltipTier(splitSearch))
@@ -388,12 +381,14 @@ function Auctionator.Search.ComposeTooltip(searchString)
 end
 
 local function GetQueryString(search)
+
   if search.isExact then
     return "\"" .. search.searchString .. "\""
   else
     return search.searchString
   end
 end
+
 function Auctionator.Search.ReconstituteAdvancedSearch(search)
   return strjoin(";",
     GetQueryString(search),

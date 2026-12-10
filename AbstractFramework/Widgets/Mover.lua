@@ -1,17 +1,14 @@
 local AF = select(2, ...)
 local L = AF.L
-
 local MOVER_PARENT_FRAME_LEVEL = 700
 local MOVER_ON_TOP_FRAME_LEVEL = 777
 local FINE_TUNING_FRAME_LEVEL = 800
 local movers = {}
-
 local moverParent, moverDialog, alignmentGrid, positionEditorFrame
 local anchorLockedText
 local CreatePositionEditorFrame, AnchorPositionEditorFrame, UpdateAndSave, UpdatePositionEditorFrame
 local isAnchorLocked = false
 local modified = {}
-
 local lines = {}
 
 local function CreateLine(key, color, alpha, x, y, w, h, subLevel)
@@ -22,19 +19,15 @@ local function CreateLine(key, color, alpha, x, y, w, h, subLevel)
 end
 
 local function UpdateLines()
-
     local width, height = alignmentGrid:GetSize()
     local halfWidth, halfHeight = width / 2, height / 2
-
     local centerX = math.floor((width - 1) / 2)
     local centerY = math.floor((height - 1) / 2)
-
     CreateLine("c_v", "red", 0.75, 0, 0, 1, height, 1)
-
     CreateLine("c_h", "red", 0.75, 0, 0, width, 1, 1)
-
     local n = 0
     local offset = 0
+
     repeat
         n = n + 1
         offset = offset - 25
@@ -43,6 +36,7 @@ local function UpdateLines()
 
     n = 0
     offset = 0
+
     repeat
         n = n + 1
         offset = offset + 25
@@ -51,6 +45,7 @@ local function UpdateLines()
 
     n = 0
     offset = 0
+
     repeat
         n = n + 1
         offset = offset - 25
@@ -59,6 +54,7 @@ local function UpdateLines()
 
     n = 0
     offset = 0
+
     repeat
         n = n + 1
         offset = offset + 25
@@ -72,23 +68,18 @@ local function CreateAlignmentGrid()
     AF.ApplyDefaultBackdrop_NoBorder(alignmentGrid)
     alignmentGrid:SetBackdropColor(AF.GetColorRGB("gray", 0.2))
     alignmentGrid:SetAllPoints()
-
     AF.RegisterCallback("AF_PIXEL_UPDATE", UpdateLines)
-
     UpdateLines()
 end
 
 local function CreateMoverDialog()
     moverDialog = AF.CreateHeaderedFrame(moverParent, "AFMoverDialog", "AF " .. L["Edit Mode"], 300, 180, "FULLSCREEN", nil, true)
     moverDialog:Hide()
-
     anchorLockedText = AF.CreateFontString(moverDialog, L["Anchor Locked"], "accent", "AF_FONT_OUTLINE")
     anchorLockedText:Hide()
     AF.CreateBlinkAnimation(anchorLockedText)
-
     local desc = AF.CreateFontString(moverDialog, L["Close this dialog to exit Edit Mode"])
     AF.SetPoint(desc, "TOPLEFT", 10, -10)
-
     local tips = AF.CreateFontString(moverDialog,
         AF.WrapTextInColor(L["Left Drag"] .. ": ", "accent") .. L["move frames"] .. "\n" ..
         AF.WrapTextInColor(L["Right Click"] .. ": ", "accent") .. L["toggle Position Adjustment dialog"] .. "\n" ..
@@ -97,32 +88,30 @@ local function CreateMoverDialog()
         AF.WrapTextInColor("Shift " .. L["Mouse Wheel"] .. ": ", "accent") .. L["move frames horizontally"] .. "\n" ..
         AF.WrapTextInColor("Shift " .. L["Right Click"] .. ": ", "accent") .. L["hide mover"]
     )
+
     AF.SetPoint(tips, "TOPLEFT", 10, -35)
     tips:SetJustifyH("LEFT")
     tips:SetSpacing(5)
-
     local undo = AF.CreateButton(moverDialog, L["Undo"], "accent", 60, 20)
     moverDialog.undo = undo
     AF.SetPoint(undo, "BOTTOMRIGHT", -7, 7)
     undo:SetScript("OnClick", AF.UndoMovers)
-
     local moverGroups = AF.CreateDropdown(moverDialog, 20, 7)
     moverDialog.moverGroups = moverGroups
     AF.SetPoint(moverGroups, "BOTTOMLEFT", 7, 7)
     AF.SetPoint(moverGroups, "RIGHT", undo, "LEFT", -7, 0)
     local items = {}
-
     moverDialog:SetScript("OnShow", function()
         C_Timer.After(0, function()
             AF.SetWidth(moverDialog, AF.Round(max(desc:GetWidth(), tips:GetWidth()) + 40))
         end)
+
         AF.ClearPoints(moverDialog)
         AF.SetPoint(moverDialog, "BOTTOM", moverParent, "CENTER", 0, 100)
-
         undo:SetEnabled(false)
         wipe(modified)
-
         wipe(items)
+
         for group in pairs(movers) do
             tinsert(items, {
                 ["text"] = group,
@@ -144,9 +133,7 @@ local function CreateMoverDialog()
                 AF.ShowMovers()
             end
         })
-
         moverGroups:SetItems(items)
-
         AF.UpdatePixelsForRegionAndChildren(moverDialog)
         AF.UpdatePixelsForRegionAndChildren(positionEditorFrame)
     end)
@@ -158,13 +145,11 @@ end
 
 function AF.InitMoverParent()
     if moverParent then return end
-
     moverParent = CreateFrame("Frame", "AFMoverParent", AF.UIParent)
     moverParent:SetFrameStrata("FULLSCREEN")
     moverParent:SetFrameLevel(MOVER_PARENT_FRAME_LEVEL)
     moverParent:SetAllPoints(AF.UIParent)
     moverParent:Hide()
-
     moverParent:RegisterEvent("PLAYER_REGEN_DISABLED")
     moverParent:SetScript("OnEvent", function()
         AF.HideMovers()
@@ -186,11 +171,9 @@ function AF.CalcPoint(owner)
         point, _, _, x, y = owner:GetPoint()
     else
         x, y = owner:GetCenter()
-
         local centerX, centerY = AF.UIParent:GetCenter()
         centerX = centerX / scale
         centerY = centerY / scale
-
         local width = AF.UIParent:GetRight()
         width = width / scale
 
@@ -222,11 +205,9 @@ end
 local function RePoint(owner, newPoint)
     local scale = owner:GetScale()
     local x, y = owner:GetCenter()
-
     local centerX, centerY = AF.UIParent:GetCenter()
     centerX = centerX / scale
     centerY = centerY / scale
-
     local width = AF.UIParent:GetRight()
     width = width / scale
 
@@ -259,15 +240,13 @@ CreatePositionEditorFrame = function()
     positionEditorFrame:SetClampedToScreen(true)
     AF.SetSize(positionEditorFrame, 218, 91)
     positionEditorFrame:Hide()
-
     positionEditorFrame.tp = AF.CreateTitledPane(positionEditorFrame, "")
     AF.SetPoint(positionEditorFrame.tp, "TOPLEFT", 7, -7)
     AF.SetPoint(positionEditorFrame.tp, "BOTTOMRIGHT", -7, 7)
-
     positionEditorFrame.anchor = AF.CreateDropdown(positionEditorFrame.tp, 20, 9, "horizontal", 1)
-
     local items = {}
     local anchors = {"CENTER", "LEFT", "BOTTOMLEFT", "BOTTOM", "BOTTOMRIGHT", "RIGHT", "TOPLEFT", "TOP", "TOPRIGHT"}
+
     for _, anchor in pairs(anchors) do
         tinsert(items, {
             ["text"] = "",
@@ -278,15 +257,16 @@ CreatePositionEditorFrame = function()
             end
         })
     end
+
     positionEditorFrame.anchor:SetItems(items)
     AF.SetPoint(positionEditorFrame.anchor, "TOPLEFT", 0, -30)
-
     positionEditorFrame.anchor.lock = AF.CreateTexture(positionEditorFrame.anchor.button, AF.GetIcon("SmallLock"), "white", "OVERLAY")
     AF.SetSize(positionEditorFrame.anchor.lock, 20, 20)
     AF.SetPoint(positionEditorFrame.anchor.lock, "CENTER", 2, -2)
     positionEditorFrame.anchor.lock:Hide()
     positionEditorFrame.anchor.button:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     positionEditorFrame.anchor.button:HookScript("OnClick", function(self, button)
+
         if button == "RightButton" then
             isAnchorLocked = not isAnchorLocked
             positionEditorFrame.anchor.lock:SetShown(isAnchorLocked)
@@ -296,32 +276,30 @@ CreatePositionEditorFrame = function()
 
     positionEditorFrame.x = AF.CreateEditBox(positionEditorFrame.tp, "", 69, 20)
     AF.SetPoint(positionEditorFrame.x, "LEFT", positionEditorFrame.anchor, "RIGHT", 20, 0)
-
     local x = AF.CreateFontString(positionEditorFrame.tp, "X", "accent")
     AF.SetPoint(x, "RIGHT", positionEditorFrame.x, "LEFT", -2, 0)
-
     positionEditorFrame.y = AF.CreateEditBox(positionEditorFrame.tp, "", 69, 20)
     AF.SetPoint(positionEditorFrame.y, "BOTTOM", positionEditorFrame.x)
     AF.SetPoint(positionEditorFrame.y, "RIGHT")
-
     local y = AF.CreateFontString(positionEditorFrame.tp, "Y", "accent")
     AF.SetPoint(y, "RIGHT", positionEditorFrame.y, "LEFT", -2, 0)
-
     positionEditorFrame.x:SetOnEditFocusGained(function()
         positionEditorFrame._x = positionEditorFrame.x:GetNumber()
     end)
+
     positionEditorFrame.x:SetOnEditFocusLost(function()
         positionEditorFrame.x:SetText(positionEditorFrame._x)
     end)
+
     positionEditorFrame.x:SetOnEnterPressed(function(text)
         local v = tonumber(text)
+
         if v then
             positionEditorFrame._x = v
-
             local owner = positionEditorFrame.owner
             local _p, _, _, _x, _y = owner:GetPoint()
-
             local mv = AF.UIParent:GetRight() / owner:GetScale() - owner:GetWidth()
+
             if strfind(_p, "LEFT$") then
                 v = AF.Clamp(v, 0, mv)
             elseif strfind(_p, "RIGHT$") then
@@ -332,7 +310,6 @@ CreatePositionEditorFrame = function()
 
             owner:ClearAllPoints()
             owner:SetPoint(_p, v, _y)
-
             UpdateAndSave(owner, AF.CalcPoint(owner))
             AnchorPositionEditorFrame(owner)
         end
@@ -341,18 +318,20 @@ CreatePositionEditorFrame = function()
     positionEditorFrame.y:SetOnEditFocusGained(function()
         positionEditorFrame._y = positionEditorFrame.y:GetNumber()
     end)
+
     positionEditorFrame.y:SetOnEditFocusLost(function()
         positionEditorFrame.y:SetText(positionEditorFrame._y)
     end)
+
     positionEditorFrame.y:SetOnEnterPressed(function(text)
         local v = tonumber(text)
+
         if v then
             positionEditorFrame._y = v
-
             local owner = positionEditorFrame.owner
             local _p, _, _, _x, _y = owner:GetPoint()
-
             local mv = AF.UIParent:GetTop() / owner:GetScale() - owner:GetHeight()
+
             if strfind(_p, "^BOTTOM") then
                 v = AF.Clamp(v, 0, mv)
             elseif strfind(_p, "^TOP") then
@@ -363,7 +342,6 @@ CreatePositionEditorFrame = function()
 
             owner:ClearAllPoints()
             owner:SetPoint(_p, _x, v)
-
             UpdateAndSave(owner, AF.CalcPoint(owner))
             AnchorPositionEditorFrame(owner)
         end
@@ -371,7 +349,6 @@ CreatePositionEditorFrame = function()
 
     positionEditorFrame.scale = AF.CreateFontString(positionEditorFrame.tp, nil, "darkgray")
     AF.SetPoint(positionEditorFrame.scale, "BOTTOMRIGHT", positionEditorFrame.tp.line, "TOPRIGHT", 0, 2)
-
     positionEditorFrame.undo = AF.CreateButton(positionEditorFrame.tp, L["Undo"], "accent", 17, 17)
     positionEditorFrame.undo:SetEnabled(false)
     AF.SetPoint(positionEditorFrame.undo, "BOTTOMLEFT")
@@ -386,21 +363,16 @@ end
 
 UpdatePositionEditorFrame = function(owner)
     if not (positionEditorFrame and positionEditorFrame:IsShown()) then return end
-
     positionEditorFrame.tp:SetTitle(owner.mover.text:GetText())
-
     local p, _, _, x, y = owner:GetPoint()
     x = AF.RoundToDecimal(x, 1)
     y = AF.RoundToDecimal(y, 1)
-
     positionEditorFrame.x:ClearFocus()
     positionEditorFrame.y:ClearFocus()
-
     positionEditorFrame.anchor:SetSelectedValue(p)
     AF.CloseDropdown()
     positionEditorFrame.x:SetText(x)
     positionEditorFrame.y:SetText(y)
-
     positionEditorFrame.scale:SetFormattedText("x%.2f", owner:GetScale())
 
     if owner.mover._original and (owner.mover._original[1] ~= p or owner.mover._original[2] ~= x or owner.mover._original[3] ~= y) then
@@ -412,13 +384,10 @@ end
 
 AnchorPositionEditorFrame = function(owner)
     if not positionEditorFrame then return end
-
     positionEditorFrame.owner = owner
-
     local centerX, centerY = AF.UIParent:GetCenter()
     local width = AF.UIParent:GetRight()
     local x, y = owner.mover:GetCenter()
-
     local point, relativePoint
 
     if x >= (width * 2 / 3) then
@@ -439,8 +408,8 @@ AnchorPositionEditorFrame = function(owner)
 
     AF.ClearPoints(positionEditorFrame)
     AF.SetPoint(positionEditorFrame, point, owner.mover, relativePoint, x, y)
-
     AF.ClearPoints(anchorLockedText)
+
     if point == "TOP" then
         AF.SetPoint(anchorLockedText, "BOTTOM", owner.mover, "TOP", 0, 1)
     else
@@ -451,6 +420,7 @@ AnchorPositionEditorFrame = function(owner)
 end
 
 local function TogglePositionAdjustmentFrame(owner)
+
     if positionEditorFrame:IsShown() then
         positionEditorFrame:Hide()
         positionEditorFrame.owner = nil
@@ -479,6 +449,7 @@ UpdateAndSave = function(owner, p, x, y, isUndo)
     else
         modified[owner] = true
     end
+
     if next(modified) then
         moverDialog.undo:SetEnabled(true)
     else
@@ -488,9 +459,9 @@ end
 
 local function StopMoving(owner)
     owner.mover:SetScript("OnUpdate", nil)
+
     if owner.mover.moved then
         owner.mover.moved = nil
-
         local p, x, y = AF.CalcPoint(owner)
         UpdateAndSave(owner, p, x, y)
     end
@@ -499,11 +470,9 @@ end
 local function GetMinMaxOffsets(owner)
     local point = owner:GetPoint()
     local scale = owner:GetScale()
-
     local width, height = AF.UIParent:GetWidth(), AF.UIParent:GetHeight()
     width = width / scale
     height = height / scale
-
     local minX, maxX, minY, maxY
 
     if strfind(point, "^BOTTOM") then
@@ -532,68 +501,55 @@ local function GetMinMaxOffsets(owner)
 end
 
 function AF.CreateMover(owner, group, text, save)
-
     local mover = AF.CreateBorderedFrame(moverParent)
     mover:SetBackdropColor(AF.GetColorRGB("background", 0.8))
     mover.accentColor = AF.GetAddonAccentColorName()
     mover:SetBackdropBorderColor(AF.GetColorRGB(mover.accentColor))
-
     owner.mover = mover
     mover.owner = owner
     mover.save = save
-
     if not movers[group] then movers[group] = {} end
     tinsert(movers[group], mover)
-
     mover:SetAllPoints(owner)
     mover:SetFrameLevel(MOVER_PARENT_FRAME_LEVEL)
     mover:EnableMouse(true)
     mover:Hide()
-
     mover.text = AF.CreateFontString(mover, text, mover.accentColor, "AF_FONT_OUTLINE", "OVERLAY")
     mover.text:SetPoint("CENTER")
     mover.text:SetText(text)
-
     mover:SetScript("OnMouseDown", function(self, button)
         if button ~= "LeftButton" then return end
         mover.isDragging = true
-
         local mouseX, mouseY = GetCursorPosition()
         local lastX, lastY = mouseX, mouseY
-
         local effectiveScale = owner:GetEffectiveScale()
         local point, _, _, startX, startY = owner:GetPoint()
-
         local minX, maxX, minY, maxY = GetMinMaxOffsets(owner)
-
         mover:SetScript("OnUpdate", function()
             local newMouseX, newMouseY = GetCursorPosition()
             if newMouseX == lastX and newMouseY == lastY then return end
-
             lastX = newMouseX
             lastY = newMouseY
-
             local newX = startX + (newMouseX - mouseX) / effectiveScale
             newX = AF.Clamp(newX, minX, maxX)
-
             local newY = startY + (newMouseY - mouseY) / effectiveScale
             newY = AF.Clamp(newY, minY, maxY)
-
             owner:ClearAllPoints()
             owner:SetPoint(point, newX, newY)
             mover.moved = true
-
             AnchorPositionEditorFrame(owner)
         end)
     end)
 
     mover:SetScript("OnMouseUp", function(self, button)
+
         if button == "RightButton" then
             if IsShiftKeyDown() then
                 if positionEditorFrame and positionEditorFrame.owner == owner and positionEditorFrame:IsShown() then
                     positionEditorFrame.owner = nil
                     positionEditorFrame:Hide()
                 end
+
                 mover:Hide()
                 mover.text:SetColor("accent")
             else
@@ -604,19 +560,15 @@ function AF.CreateMover(owner, group, text, save)
         if button ~= "LeftButton" then return end
         mover.isDragging = nil
         StopMoving(owner)
-
         UpdatePositionEditorFrame(owner)
     end)
 
     mover:SetScript("OnMouseWheel", function(self, delta)
         if mover.isDragging then return end
-
         local point, _, _, startX, startY = owner:GetPoint()
         startX = AF.RoundToDecimal(startX, 1)
         startY = AF.RoundToDecimal(startY, 1)
-
         mover.moved = true
-
         local minX, maxX, minY, maxY = GetMinMaxOffsets(owner)
 
         if delta == 1 then
@@ -634,11 +586,11 @@ function AF.CreateMover(owner, group, text, save)
         end
 
         StopMoving(owner)
-
         UpdatePositionEditorFrame(owner)
     end)
 
     mover:SetScript("OnEnter", function()
+
         for _, g in pairs(movers) do
             for _, m in pairs(g) do
                 if m == mover then
@@ -657,6 +609,7 @@ function AF.CreateMover(owner, group, text, save)
     end)
 
     mover:SetScript("onLeave", function()
+
         for _, g in pairs(movers) do
             for _, m in pairs(g) do
                 if m:IsShown() then
@@ -669,6 +622,7 @@ function AF.CreateMover(owner, group, text, save)
     end)
 
     mover:SetScript("OnShow", function()
+
         if not mover._original then
             local p, _, _, x, y = owner:GetPoint()
             mover._original = {p, AF.RoundToDecimal(x, 1), AF.RoundToDecimal(y, 1)}
@@ -686,11 +640,13 @@ function AF.ShowMovers(group)
 
     for g, gt in pairs(movers) do
         local show
+
         if not group then
             show = true
         else
             show = group == g
         end
+
         for _, m in pairs(gt) do
             if show and (type(m.owner.enabled) ~= "boolean" or m.owner.enabled) then
                 m:Show()
@@ -699,6 +655,7 @@ function AF.ShowMovers(group)
             end
         end
     end
+
     moverParent:Show()
     moverDialog:Show()
     moverDialog.moverGroups:SetSelectedValue(group or "all")
@@ -714,12 +671,14 @@ function AF.HideMovers()
             m._original = nil
         end
     end
+
     moverParent:Hide()
     if positionEditorFrame then positionEditorFrame:Hide() end
 end
 
 function AF.ToggleMovers()
     if InCombatLockdown() then return end
+
     if not (moverParent and moverParent:IsShown()) then
         AF.ShowMovers()
     else
@@ -738,5 +697,6 @@ function AF.UndoMovers()
             end
         end
     end
+
     if positionEditorFrame then positionEditorFrame:Hide() end
 end

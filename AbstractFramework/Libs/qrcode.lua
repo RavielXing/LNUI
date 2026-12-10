@@ -2,7 +2,6 @@ local MAJOR_VERSION = "AF_QRCODE"
 local MINOR_VERSION = 1
 local lib, oldversion = LibStub:NewLibrary(MAJOR_VERSION, MINOR_VERSION)
 if not lib then return end
-
 local cclxvi = {[0] = {0,0,0,0,0,0,0,0}, {1,0,0,0,0,0,0,0}, {0,1,0,0,0,0,0,0}, {1,1,0,0,0,0,0,0},
 {0,0,1,0,0,0,0,0}, {1,0,1,0,0,0,0,0}, {0,1,1,0,0,0,0,0}, {1,1,1,0,0,0,0,0},
 {0,0,0,1,0,0,0,0}, {1,0,0,1,0,0,0,0}, {0,1,0,1,0,0,0,0}, {1,1,0,1,0,0,0,0},
@@ -72,10 +71,12 @@ local function tbl_to_number(tbl)
     local n = #tbl
     local rslt = 0
     local power = 1
+
     for i = 1, n do
         rslt = rslt + tbl[i]*power
         power = power*2
     end
+
     return rslt
 end
 
@@ -83,6 +84,7 @@ local function bit_xor(m, n)
     local tbl_m = cclxvi[m]
     local tbl_n = cclxvi[n]
     local tbl = {}
+
     for i = 1, 8 do
         if(tbl_m[i] ~= tbl_n[i]) then
             tbl[i] = 1
@@ -90,6 +92,7 @@ local function bit_xor(m, n)
             tbl[i] = 0
         end
     end
+
     return tbl_to_number(tbl)
 end
 
@@ -101,10 +104,12 @@ local function binary(x,digits)
   s = string.gsub(s,"^0*(.*)$","%1")
   local fmtstring = string.format("%%%ds",digits)
   local ret = string.format(fmtstring,s)
+
   return string.gsub(ret," ","0")
 end
 
 local function fill_matrix_position(matrix,bitstring,x,y)
+
     if bitstring == "1" then
         matrix[x][y] = 2
     else
@@ -113,6 +118,7 @@ local function fill_matrix_position(matrix,bitstring,x,y)
 end
 
 local function get_mode( str )
+
     if string.match(str,"^[0-9]+$") then
         return 1
     elseif string.match(str,"^[0-9A-Z $%%*./:+-]+$") then
@@ -120,7 +126,9 @@ local function get_mode( str )
     else
         return 4
     end
+
     assert(false,"never reached")
+
     return nil
 end
 
@@ -138,26 +146,30 @@ local capacity = {
 
 local function get_version_eclevel(len,mode,requested_ec_level)
     local local_mode = mode
+
     if mode == 4 then
         local_mode = 3
     elseif mode == 8 then
         local_mode = 4
     end
-    assert( local_mode <= 4 )
 
+    assert( local_mode <= 4 )
     local bits, digits, modebits, c
     local tab = { {10,9,8,8},{12,11,16,10},{14,13,16,12} }
     local minversion = 40
     local maxec_level = requested_ec_level or 1
     local min,max = 1, 4
+
     if requested_ec_level and requested_ec_level >= 1 and requested_ec_level <= 4 then
         min = requested_ec_level
         max = requested_ec_level
     end
+
     for ec_level=min,max do
         for version=1,#capacity do
             bits = capacity[version][ec_level] * 8
             bits = bits - 4
+
             if version < 10 then
                 digits = tab[1][local_mode]
             elseif version < 27 then
@@ -165,7 +177,9 @@ local function get_version_eclevel(len,mode,requested_ec_level)
             elseif version <= 40 then
                 digits = tab[3][local_mode]
             end
+
             modebits = bits - digits
+
             if local_mode == 1 then
                 c = math.floor(modebits * 3 / 10)
             elseif local_mode == 2 then
@@ -175,28 +189,34 @@ local function get_version_eclevel(len,mode,requested_ec_level)
             else
                 c = math.floor(modebits * 1 / 13)
             end
+
             if c >= len then
                 if version <= minversion then
                     minversion = version
                     maxec_level = ec_level
                 end
+
                 break
             end
         end
     end
+
     return minversion, maxec_level
 end
 
 local function get_length(str,version,mode)
     local i = mode
+
     if mode == 4 then
         i = 3
     elseif mode == 8 then
         i = 4
     end
+
     assert( i <= 4 )
     local tab = { {10,9,8,8},{12,11,16,10},{14,13,16,12} }
     local digits
+
     if version < 10 then
         digits = tab[1][i]
     elseif version < 27 then
@@ -206,21 +226,26 @@ local function get_length(str,version,mode)
     else
         assert(false, "get_length, version > 40 not supported")
     end
+
     local len = binary(#str,digits)
+
     return len
 end
 
 local function get_version_eclevel_mode_bistringlength(str,requested_ec_level,mode)
     local local_mode
+
     if mode then
         assert(false,"not implemented")
         local_mode = mode
     else
         local_mode = get_mode(str)
     end
+
     local version, ec_level
     version, ec_level = get_version_eclevel(#str,local_mode,requested_ec_level)
     local length_string = get_length(str,version,local_mode)
+
     return version,ec_level,binary(local_mode,4),local_mode,length_string
 end
 
@@ -238,6 +263,7 @@ local function encode_string_numeric(str)
     local int
     string.gsub(str,"..?.?",function(a)
         int = tonumber(a)
+
         if #a == 3 then
             bitstring = bitstring .. binary(int,10)
         elseif #a == 2 then
@@ -246,6 +272,7 @@ local function encode_string_numeric(str)
             bitstring = bitstring .. binary(int,4)
         end
     end)
+
     return bitstring
 end
 
@@ -254,6 +281,7 @@ local function encode_string_ascii(str)
     local int
     local b1, b2
     string.gsub(str,"..?",function(a)
+
         if #a == 2 then
             b1 = asciitbl[string.byte(string.sub(a,1,1))]
             b2 = asciitbl[string.byte(string.sub(a,2,2))]
@@ -264,6 +292,7 @@ local function encode_string_ascii(str)
             bitstring = bitstring .. binary(int,6)
         end
       end)
+
     return bitstring
 end
 
@@ -272,10 +301,12 @@ local function encode_string_binary(str)
     string.gsub(str,".",function(x)
         ret[#ret + 1] = binary(string.byte(x),8)
     end)
+
     return table.concat(ret)
 end
 
 local function encode_data(str,mode)
+
     if mode == 1 then
         return encode_string_numeric(str)
     elseif mode == 2 then
@@ -291,20 +322,26 @@ local function add_pad_data(version,ec_level,data)
     local count_to_pad, missing_digits
     local cpty = capacity[version][ec_level] * 8
     count_to_pad = math.min(4,cpty - #data)
+
     if count_to_pad > 0 then
         data = data .. string.rep("0",count_to_pad)
     end
+
     if math.fmod(#data,8) ~= 0 then
         missing_digits = 8 - math.fmod(#data,8)
         data = data .. string.rep("0",missing_digits)
     end
+
     assert(math.fmod(#data,8) == 0)
+
     while #data < cpty do
         data = data .. "11101100"
+
         if #data < cpty then
             data = data .. "00010001"
         end
     end
+
     return data
 end
 
@@ -327,7 +364,6 @@ local alpha_int = {
      36,  72, 144,  61, 122, 244, 245, 247, 243, 251, 235, 203, 139,  11,  22,  44,
      88, 176, 125, 250, 233, 207, 131,  27,  54, 108, 216, 173,  71, 142,   0,   0
 }
-
 local int_alpha = {
     [0] = 256,
     0,   1,  25,   2,  50,  26, 198,   3, 223,  51, 238,  27, 104, 199,  75,   4,
@@ -347,7 +383,6 @@ local int_alpha = {
      89,  95, 176, 156, 169, 160,  81,  11, 245,  22, 235, 122, 117,  44, 215,  79,
     174, 213, 233, 230, 231, 173, 232, 116, 214, 244, 234, 168,  80,  88, 175
 }
-
 local generator_polynomial = {
      [7] = { 21, 102, 238, 149, 146, 229,  87,   0},
     [10] = { 45,  32,  94,  64,  70, 118,  61,  46,  67, 251,   0 },
@@ -368,39 +403,49 @@ local function convert_bitstring_to_bytes(data)
     string.gsub(data,"(........)",function(x)
         msg[#msg+1] = tonumber(x,2)
     end)
+
     return msg
 end
 
 local function get_generator_polynominal_adjusted(num_ec_codewords,highest_exponent)
     local gp_alpha = {[0]=0}
+
     for i=0,highest_exponent - num_ec_codewords - 1 do
         gp_alpha[i] = 0
     end
+
     local gp = generator_polynomial[num_ec_codewords]
+
     for i=1,num_ec_codewords + 1 do
         gp_alpha[highest_exponent - num_ec_codewords + i - 1] = gp[i]
     end
+
     return gp_alpha
 end
 
 local function convert_to_alpha( tab )
     local new_tab = {}
+
     for i=0,#tab do
         new_tab[i] = int_alpha[tab[i]]
     end
+
     return new_tab
 end
 
 local function convert_to_int(tab)
     local new_tab = {}
+
     for i=0,#tab do
         new_tab[i] = alpha_int[tab[i]]
     end
+
     return new_tab
 end
 
 local function calculate_error_correction(data,num_ec_codewords)
     local mp
+
     if type(data)=="string" then
         mp = convert_bitstring_to_bytes(data)
     elseif type(data)=="table" then
@@ -408,27 +453,29 @@ local function calculate_error_correction(data,num_ec_codewords)
     else
         assert(false,string.format("Unknown type for data: %s",type(data)))
     end
-    local len_message = #mp
 
+    local len_message = #mp
     local highest_exponent = len_message + num_ec_codewords - 1
     local gp_alpha,tmp
     local he
     local gp_int, mp_alpha
     local mp_int = {}
+
     for i=1,len_message do
         mp_int[highest_exponent - i + 1] = mp[i]
     end
+
     for i=1,highest_exponent - len_message do
         mp_int[i] = 0
     end
-    mp_int[0] = 0
 
+    mp_int[0] = 0
     mp_alpha = convert_to_alpha(mp_int)
 
     while highest_exponent >= num_ec_codewords do
         gp_alpha = get_generator_polynominal_adjusted(num_ec_codewords,highest_exponent)
-
         local exp = mp_alpha[highest_exponent]
+
         for i=highest_exponent,highest_exponent - num_ec_codewords,-1 do
             if exp ~= 256 then
                 if gp_alpha[i] + exp >= 255 then
@@ -440,20 +487,24 @@ local function calculate_error_correction(data,num_ec_codewords)
                 gp_alpha[i] = 256
             end
         end
+
         for i=highest_exponent - num_ec_codewords - 1,0,-1 do
             gp_alpha[i] = 256
         end
 
         gp_int = convert_to_int(gp_alpha)
         mp_int = convert_to_int(mp_alpha)
-
         tmp = {}
+
         for i=highest_exponent,0,-1 do
             tmp[i] = bit_xor(gp_int[i],mp_int[i])
         end
+
         he = highest_exponent
+
         for i=he,0,-1 do
             if i < num_ec_codewords then break end
+
             if tmp[i] == 0 then
                 tmp[i] = nil
                 highest_exponent = highest_exponent - 1
@@ -461,14 +512,17 @@ local function calculate_error_correction(data,num_ec_codewords)
                 break
             end
         end
+
         mp_int = tmp
         mp_alpha = convert_to_alpha(mp_int)
     end
+
     local ret = {}
 
     for i=#mp_int,0,-1 do
         ret[#ret + 1] = mp_int[i]
     end
+
     return ret
 end
 
@@ -514,17 +568,20 @@ local ecblocks = {
   {{ 20,{147,117,15},  4,{148,118,15}},   { 40,{75,47,14},  7,{76,48,14}},   { 43,{54,24,15}, 22,{55,25,15}},   { 10, {45,15,15}, 67,{46,16,15}}},
   {{ 19,{148,118,15},  6,{149,119,15}},   { 18,{75,47,14}, 31,{76,48,14}},   { 34,{54,24,15}, 34,{55,25,15}},   { 20, {45,15,15}, 61,{46,16,15}}}
 }
-
 local remainder = {0, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 0, 0, 0, 0, 0, 0}
 
 local function arrange_codewords_and_calculate_ec( version,ec_level,data )
+
     if type(data)=="table" then
         local tmp = ""
+
         for i=1,#data do
             tmp = tmp .. binary(data[i],8)
         end
+
         data = tmp
     end
+
     local blocks = ecblocks[version][ec_level]
     local size_datablock_bytes, size_ecblock_bytes
     local datablocks = {}
@@ -532,6 +589,7 @@ local function arrange_codewords_and_calculate_ec( version,ec_level,data )
     local count = 1
     local pos = 0
     local cpty_ec_bits = 0
+
     for i=1,#blocks/2 do
         for _=1,blocks[2*i - 1] do
             size_datablock_bytes = blocks[2*i][2]
@@ -540,39 +598,49 @@ local function arrange_codewords_and_calculate_ec( version,ec_level,data )
             datablocks[#datablocks + 1] = string.sub(data, pos * 8 + 1,( pos + size_datablock_bytes)*8)
             local tmp_tab = calculate_error_correction(datablocks[#datablocks],size_ecblock_bytes)
             local tmp_str = ""
+
             for x=1,#tmp_tab do
                 tmp_str = tmp_str .. binary(tmp_tab[x],8)
             end
+
             final_ecblocks[#final_ecblocks + 1] = tmp_str
             pos = pos + size_datablock_bytes
             count = count + 1
         end
     end
+
     local arranged_data = ""
     pos = 1
+
     repeat
         for i=1,#datablocks do
             if pos < #datablocks[i] then
                 arranged_data = arranged_data .. string.sub(datablocks[i],pos, pos + 7)
             end
         end
+
         pos = pos + 8
     until #arranged_data == #data
+
     local arranged_ec = ""
     pos = 1
+
     repeat
         for i=1,#final_ecblocks do
             if pos < #final_ecblocks[i] then
                 arranged_ec = arranged_ec .. string.sub(final_ecblocks[i],pos, pos + 7)
             end
         end
+
         pos = pos + 8
     until #arranged_ec == cpty_ec_bits
+
     return arranged_data .. arranged_ec
 end
 
 local function add_position_detection_patterns(tab_x)
     local size = #tab_x
+
     for i=1,8 do
         for j=1,8 do
             tab_x[i][j] = -2
@@ -580,22 +648,22 @@ local function add_position_detection_patterns(tab_x)
             tab_x[i][size - 8 + j] = -2
         end
     end
+
     for i=1,7 do
         tab_x[1][i]=2
         tab_x[7][i]=2
         tab_x[i][1]=2
         tab_x[i][7]=2
-
         tab_x[size][i]=2
         tab_x[size - 6][i]=2
         tab_x[size - i + 1][1]=2
         tab_x[size - i + 1][7]=2
-
         tab_x[1][size - i + 1]=2
         tab_x[7][size - i + 1]=2
         tab_x[i][size - 6]=2
         tab_x[i][size]=2
     end
+
     for i=1,3 do
         for j=1,3 do
             tab_x[2+j][i+2]=2
@@ -609,6 +677,7 @@ local function add_timing_pattern(tab_x)
     local line,col
     line = 7
     col = 9
+
     for i=col,#tab_x - 8 do
         if math.fmod(i,2) == 1 then
             tab_x[i][line] = 2
@@ -616,6 +685,7 @@ local function add_timing_pattern(tab_x)
             tab_x[i][line] = -2
         end
     end
+
     for i=col,#tab_x - 8 do
         if math.fmod(i,2) == 1 then
             tab_x[line][i] = 2
@@ -638,6 +708,7 @@ local function add_alignment_pattern( tab_x )
     local version = (#tab_x - 17) / 4
     local ap = alignment_pattern[version]
     local pos_x, pos_y
+
     for x=1,#ap do
         for y=1,#ap do
             if not (x == 1 and y == 1 or x == #ap and y == 1 or x == 1 and y == #ap ) then
@@ -658,7 +729,6 @@ local function add_alignment_pattern( tab_x )
                 tab_x[pos_x-1][pos_y + 2] = 2
                 tab_x[pos_x+2][pos_y + 2] = 2
                 tab_x[pos_x-2][pos_y + 2] = 2
-
                 tab_x[pos_x  ][pos_y - 1] = -2
                 tab_x[pos_x+1][pos_y - 1] = -2
                 tab_x[pos_x-1][pos_y - 1] = -2
@@ -683,26 +753,31 @@ local typeinfo = {
 
 local function add_typeinfo_to_matrix( matrix,ec_level,mask )
     local ec_mask_type = typeinfo[ec_level][mask]
-
     local bit
+
     for i=1,7 do
         bit = string.sub(ec_mask_type,i,i)
         fill_matrix_position(matrix, bit, 9, #matrix - i + 1)
     end
+
     for i=8,9 do
         bit = string.sub(ec_mask_type,i,i)
         fill_matrix_position(matrix,bit,9,17-i)
     end
+
     for i=10,15 do
         bit = string.sub(ec_mask_type,i,i)
         fill_matrix_position(matrix,bit,9,16 - i)
     end
+
     for i=1,6 do
         bit = string.sub(ec_mask_type,i,i)
         fill_matrix_position(matrix,bit,i,9)
     end
+
     bit = string.sub(ec_mask_type,7,7)
     fill_matrix_position(matrix,bit,8,9)
+
     for i=8,15 do
         bit = string.sub(ec_mask_type,i,i)
         fill_matrix_position(matrix,bit,#matrix - 15 + i,9)
@@ -725,6 +800,7 @@ local function add_version_information(matrix,version)
     local start_x, start_y
     start_x = size - 10
     start_y = 1
+
     for i=1,#bitstring do
         bit = string.sub(bitstring,i,i)
         x = start_x + math.fmod(i - 1,3)
@@ -734,6 +810,7 @@ local function add_version_information(matrix,version)
 
     start_x = 1
     start_y = size - 10
+
     for i=1,#bitstring do
         bit = string.sub(bitstring,i,i)
         x = start_x + math.floor( (i - 1) / 3 )
@@ -745,21 +822,23 @@ end
 local function prepare_matrix_with_mask( version,ec_level, mask )
     local size
     local tab_x = {}
-
     size = version * 4 + 17
+
     for i=1,size do
         tab_x[i]={}
+
         for j=1,size do
             tab_x[i][j] = 0
         end
     end
+
     add_position_detection_patterns(tab_x)
     add_timing_pattern(tab_x)
     add_version_information(tab_x,version)
-
     tab_x[9][size - 7] = 2
     add_alignment_pattern(tab_x)
     add_typeinfo_to_matrix(tab_x,ec_level, mask)
+
     return tab_x
 end
 
@@ -767,6 +846,7 @@ local function get_pixel_with_mask( mask, x,y,value )
     x = x - 1
     y = y - 1
     local invert = false
+
     if mask == -1 then
     elseif mask == 0 then
         if math.fmod(x + y,2) == 0 then invert = true end
@@ -787,6 +867,7 @@ local function get_pixel_with_mask( mask, x,y,value )
     else
         assert(false,"This can't happen (mask must be <= 7)")
     end
+
     if invert then
         return 1 - 2 * tonumber(value)
     else
@@ -798,6 +879,7 @@ local function get_next_free_positions(matrix,x,y,dir,byte)
     local ret = {}
     local count = 1
     local mode = "right"
+
     while count <= #byte do
         if mode == "right" and matrix[x][y] == 0 then
             ret[#ret + 1] = {x,y}
@@ -807,6 +889,7 @@ local function get_next_free_positions(matrix,x,y,dir,byte)
             ret[#ret + 1] = {x-1,y}
             mode = "right"
             count = count + 1
+
             if dir == "up" then
                 y = y - 1
             else
@@ -815,6 +898,7 @@ local function get_next_free_positions(matrix,x,y,dir,byte)
         elseif mode == "right" and matrix[x-1][y] == 0 then
             ret[#ret + 1] = {x-1,y}
             count = count + 1
+
             if dir == "up" then
                 y = y - 1
             else
@@ -827,9 +911,11 @@ local function get_next_free_positions(matrix,x,y,dir,byte)
                 y = y + 1
             end
         end
+
         if y < 1 or y > #matrix then
             x = x - 2
             if x == 7 then x = 6 end
+
             if dir == "up" then
                 dir = "down"
                 y = 1
@@ -839,6 +925,7 @@ local function get_next_free_positions(matrix,x,y,dir,byte)
             end
         end
     end
+
     return ret,x,y,dir
 end
 
@@ -852,10 +939,12 @@ local function add_data_to_matrix(matrix,data,mask)
     string.gsub(data,".?.?.?.?.?.?.?.?",function ( byte )
         byte_number = byte_number + 1
         positions,x,y,dir = get_next_free_positions(matrix,x,y,dir,byte)
+
         for i=1,#byte do
             _x = positions[i][1]
             _y = positions[i][2]
             m = get_pixel_with_mask(mask,_x,_y,string.sub(byte,i,i))
+
             if debugging then
                 matrix[_x][_y] = m * (i + 10)
             else
@@ -869,13 +958,14 @@ local function calculate_penalty(matrix)
     local penalty1, penalty2, penalty3 = 0,0,0
     local size = #matrix
     local number_of_dark_cells = 0
-
     local last_bit_blank
     local is_blank
     local number_of_consecutive_bits
+
     for x=1,size do
         number_of_consecutive_bits = 0
         last_bit_blank = nil
+
         for y = 1,size do
             if matrix[x][y] > 0 then
                 number_of_dark_cells = number_of_dark_cells + 1
@@ -883,39 +973,50 @@ local function calculate_penalty(matrix)
             else
                 is_blank = true
             end
+
             if last_bit_blank == is_blank then
                 number_of_consecutive_bits = number_of_consecutive_bits + 1
             else
                 if number_of_consecutive_bits >= 5 then
                     penalty1 = penalty1 + number_of_consecutive_bits - 2
                 end
+
                 number_of_consecutive_bits = 1
             end
+
             last_bit_blank = is_blank
         end
+
         if number_of_consecutive_bits >= 5 then
             penalty1 = penalty1 + number_of_consecutive_bits - 2
         end
     end
+
     for y=1,size do
         number_of_consecutive_bits = 0
         last_bit_blank = nil
+
         for x = 1,size do
             is_blank = matrix[x][y] < 0
+
             if last_bit_blank == is_blank then
                 number_of_consecutive_bits = number_of_consecutive_bits + 1
             else
                 if number_of_consecutive_bits >= 5 then
                     penalty1 = penalty1 + number_of_consecutive_bits - 2
                 end
+
                 number_of_consecutive_bits = 1
             end
+
             last_bit_blank = is_blank
         end
+
         if number_of_consecutive_bits >= 5 then
             penalty1 = penalty1 + number_of_consecutive_bits - 2
         end
     end
+
     for x=1,size do
         for y=1,size do
             if (y < size - 1) and ( x < size - 1) and ( (matrix[x][y] < 0 and matrix[x+1][y] < 0 and matrix[x][y+1] < 0 and matrix[x+1][y+1] < 0) or (matrix[x][y] > 0 and matrix[x+1][y] > 0 and matrix[x][y+1] > 0 and matrix[x+1][y+1] > 0) ) then
@@ -960,8 +1061,10 @@ local function calculate_penalty(matrix)
                     matrix[x -  4][y] < 0))) then penalty3 = penalty3 + 40 end
         end
     end
+
     local dark_ratio = number_of_dark_cells / ( size * size )
     local penalty4 = math.floor(math.abs(dark_ratio * 100 - 50)) * 2
+
     return penalty1 + penalty2 + penalty3 + penalty4
 end
 
@@ -969,21 +1072,24 @@ local function get_matrix_and_penalty(version,ec_level,data,mask)
     local tab = prepare_matrix_with_mask(version,ec_level,mask)
     add_data_to_matrix(tab,data,mask)
     local penalty = calculate_penalty(tab)
+
     return tab, penalty
 end
 
 local function get_matrix_with_lowest_penalty(version,ec_level,data)
     local tab, penalty
     local tab_min_penalty, min_penalty
-
     tab_min_penalty, min_penalty = get_matrix_and_penalty(version,ec_level,data,0)
+
     for i=1,7 do
         tab, penalty = get_matrix_and_penalty(version,ec_level,data,i)
+
         if penalty < min_penalty then
             tab_min_penalty = tab
             min_penalty = penalty
         end
     end
+
     return tab_min_penalty
 end
 
@@ -994,19 +1100,22 @@ local function qrcode( str, ec_level, _mode )
     data_raw = data_raw .. encode_data(str,mode)
     data_raw = add_pad_data(version,ec_level,data_raw)
     arranged_data = arrange_codewords_and_calculate_ec(version,ec_level,data_raw)
+
     if math.fmod(#arranged_data,8) ~= 0 then
         return false, string.format("Arranged data %% 8 != 0: data length = %d, mod 8 = %d",#arranged_data, math.fmod(#arranged_data,8))
     end
+
     arranged_data = arranged_data .. string.rep("0",remainder[version])
     local tab = get_matrix_with_lowest_penalty(version,ec_level,arranged_data)
+
     return true, tab
 end
 
 local function matrix_to_string(tab, padding, padding_char, white_pixel, black_pixel)
     local padding_string
     local str_tab = {}
-
     padding_string = string.rep(padding_char,padding)
+
     for i=1,#tab + 2*padding do
         str_tab[i] = padding_string
     end
@@ -1024,12 +1133,14 @@ local function matrix_to_string(tab, padding, padding_char, white_pixel, black_p
     end
 
     padding_string = string.rep(padding_char,#tab)
+
     for i=1,padding do
         str_tab[i] =  str_tab[i] .. padding_string
         str_tab[#tab + padding + i] =  str_tab[#tab + padding + i] .. padding_string
     end
 
     padding_string = string.rep(padding_char,padding)
+
     for i=1,#tab + 2*padding do
         str_tab[i] = str_tab[i] .. padding_string
     end
@@ -1040,11 +1151,9 @@ end
 local function create_qr_code_frame(parent, tab, size, padding)
     local frame = CreateFrame("Frame", nil, parent)
     frame:SetSize(size, size)
-
     local bg = frame:CreateTexture(nil, "BORDER")
     bg:SetAllPoints()
     bg:SetColorTexture(1, 1, 1, 1)
-
     local matrix_size = #tab
     local total_size = matrix_size + 2 * padding
     local pixel_size = size / total_size
@@ -1055,7 +1164,6 @@ local function create_qr_code_frame(parent, tab, size, padding)
                 local texture = frame:CreateTexture(nil, "ARTWORK")
                 texture:SetSize(pixel_size, pixel_size)
                 texture:SetColorTexture(0, 0, 0, 1)
-
                 texture:SetPoint("TOPLEFT", frame, (x - 1 + padding) * pixel_size, -((y - 1 + padding) * pixel_size))
             end
         end
@@ -1067,8 +1175,8 @@ end
 function lib.GetQRCodeFrame(parent, str, size, padding)
     size = size or 256
     padding = padding or 1
-
     local ok, tab = qrcode(str)
+
     if not ok then
         error("Error generating QR code: " .. str)
     else
@@ -1078,14 +1186,17 @@ end
 
 function lib.GetQRCodeString(str, white_pixel, black_pixel)
     local ok, tab = qrcode(str)
+
     if not ok then
         error("Error generating QR code: " .. str)
     else
         local text = ""
         local rows = matrix_to_string(tab, 1, "", white_pixel or "□", black_pixel or "■")
+
         for i = 1, #rows do
             text = text .. rows[i] .. "\n"
         end
+
         return text
     end
 end

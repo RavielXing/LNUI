@@ -1,5 +1,4 @@
 local L = LibStub("AceLocale-3.0"):NewLocale("MurlokExport", "enUS", true)
-
 L["MURLOKEXPORT_CATEGORY_CONSUMABLES"] = "Consumables"
 L["MURLOKEXPORT_CATEGORY_EQUIPMENT"] = "Equipment"
 L["MURLOKEXPORT_CATEGORY_STATS"] = "Stats"

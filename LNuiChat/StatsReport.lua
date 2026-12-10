@@ -1,13 +1,13 @@
 ﻿local L = _G.LNuiL or function(key) return key end
-
 local addonName = ...
 local _, classFile = UnitClass("player")
-
 -- 功能门控：客户端检测与开关集中由 LNuiCompat 管理（详见 LNuiCompat.lua），
 local Compat = _G.LNuiChatCompat
+
 local function FeatureAvailable()
     return not Compat or Compat:IsFeatureAvailable("StatsReport")
 end
+
 local function PrintUnavailable()
     local reason = Compat and Compat.GetFeatureReason and Compat:GetFeatureReason("StatsReport")
     print("|TInterface/AddOns/LNuiChat/Media/Emotion/laonong:20|t|cff19CCF9[老农聊天条]:|r |cffff7d7d属性通报功能在当前客户端不可用|r"
@@ -36,7 +36,6 @@ local STATS_CONFIG = {
         [4] = "智力",
     },
 }
-
 local format = string.format
 local UnitName = UnitName
 local UnitStat = UnitStat
@@ -65,6 +64,7 @@ local DEFAULT_CHAT_FRAME = DEFAULT_CHAT_FRAME
 local C_Timer = C_Timer
 
 local function SafeChatFrameOpenChat(text)
+
     if ChatFrame_OpenChat then
         C_Timer.After(0, function()
             ChatFrame_OpenChat(text)
@@ -73,6 +73,7 @@ local function SafeChatFrameOpenChat(text)
 end
 
 local function SafeChatEditActivateChat(editBox)
+
     if ChatEdit_ActivateChat then
         securecall(ChatEdit_ActivateChat, editBox)
     end
@@ -85,16 +86,19 @@ end
 
 local function FormatNum(num)
     if not num then return "0" end
+
     return format("%.1f", num)
 end
 
 local function FormatInt(num)
     if not num then return "0" end
+
     return format("%.0f", num)
 end
 
 local function GetPrimaryStatIndex()
     local specIndex = GetSpecialization and GetSpecialization()
+
     if classFile == "MONK" then
         return (specIndex == 2) and 4 or 2
     elseif classFile == "DRUID" then
@@ -110,16 +114,20 @@ end
 
 local function GetItemLevel()
     local avgItemLevel, avgItemLevelEquipped = GetAverageItemLevel()
+
     return FormatNum(avgItemLevelEquipped or avgItemLevel or 0)
 end
 
 local function GetMythicPlusScore()
+
     if C_PlayerInfo_GetPlayerMythicPlusRatingSummary then
         local summary = C_PlayerInfo_GetPlayerMythicPlusRatingSummary("player")
+
         if summary and summary.currentSeasonScore then
             return FormatInt(summary.currentSeasonScore)
         end
     end
+
     return "0"
 end
 
@@ -132,12 +140,14 @@ local function GetPrimaryStat()
     local statName = STATS_CONFIG.PRIMARY_STAT_NAME[statIndex] or "力量"
     local base, stat, posBuff, negBuff = UnitStat("player", statIndex)
     local total = stat or 0
+
     return statName, FormatInt(total)
 end
 
 local function GetStamina()
     local base, stat, posBuff, negBuff = UnitStat("player", 3)
     local total = stat or 0
+
     return FormatInt(total)
 end
 
@@ -147,6 +157,7 @@ local SECONDARY_CACHE_TTL = 0.5
 
 local function GetSecondaryStats()
     local now = GetTime()
+
     if cachedSecondaryStats and (now - cachedSecondaryTime) < SECONDARY_CACHE_TTL then
         return cachedSecondaryStats
     end
@@ -155,7 +166,6 @@ local function GetSecondaryStats()
     local haste = GetHaste() or 0
     local mastery = select(1, GetMasteryEffect()) or 0
     local versa = (GetCombatRatingBonus(29) or 0) + (GetVersatilityBonus(29) or 0)
-
     cachedSecondaryStats = {
         crit    = FormatInt(crit),
         haste   = FormatInt(haste),
@@ -163,14 +173,17 @@ local function GetSecondaryStats()
         versa   = FormatInt(versa),
     }
     cachedSecondaryTime = now
+
     return cachedSecondaryStats
 end
 
 local function IsRestrictedEnvironment()
     if UnitAffectingCombat("player") then return true, "战斗中" end
+
     if C_ChallengeMode and C_ChallengeMode.IsChallengeModeActive and C_ChallengeMode.IsChallengeModeActive() then
         return true, "大秘境中"
     end
+
     return false, nil
 end
 
@@ -183,7 +196,6 @@ local function BuildStatsReport()
     local primaryName, primaryValue = GetPrimaryStat()
     local stamina = GetStamina()
     local secondary = GetSecondaryStats()
-
     reportBuilder[1] = UnitName("player")
     reportBuilder[2] = "：装等"
     reportBuilder[3] = itemLevel
@@ -211,32 +223,40 @@ end
 
 local function InsertToCurrentChat()
     local restricted, reason = IsRestrictedEnvironment()
+
     if restricted then
         Print(reason .. "无法获取属性数据，请脱战或离开大秘境后再试！", "ff0000")
+
         return
     end
 
     local report = BuildStatsReport()
+
     if not report or report == "" then
         Print(L("属性获取失败，请重试！"), "ff0000")
+
         return
     end
 
     if report:find(string.char(124), 1, true) then
         Print(L("通报内容包含非法字符，已取消插入！"), "ff0000")
+
         return
     end
 
     local editBox = ChatEdit_GetActiveWindow and ChatEdit_GetActiveWindow()
+
     if not editBox and DEFAULT_CHAT_FRAME then
         editBox = DEFAULT_CHAT_FRAME.editBox
     end
 
     if editBox and editBox:IsVisible() then
         local currentText = editBox:GetText() or ""
+
         if currentText ~= "" and currentText:sub(-1) ~= " " then
             currentText = currentText .. " "
         end
+
         local newText = currentText .. report
         editBox:SetText(newText)
         editBox:SetCursorPosition(#newText)
@@ -251,19 +271,24 @@ end
 
 local function SendStatsReport(channel)
     local restricted, reason = IsRestrictedEnvironment()
+
     if restricted then
         Print(reason .. "无法获取属性数据，请脱战或离开大秘境后再试！", "ff0000")
+
         return
     end
 
     local report = BuildStatsReport()
+
     if not report or report == "" then
         Print(L("属性获取失败，请重试！"), "ff0000")
+
         return
     end
 
     if report:find(string.char(124), 1, true) then
         Print(L("通报内容包含非法字符，已取消发送！"), "ff0000")
+
         return
     end
 
@@ -283,11 +308,13 @@ local function SendStatsReport(channel)
         else Print(L("不在副本队伍中！"), "ff0000"); return end
     elseif channel == "WHISPER" then
         local target = UnitName("target")
+
         if target and UnitIsPlayer("target") then
             SendChatMessage(report, "WHISPER", nil, target)
         else Print(L("请先选中一个玩家目标！"), "ff0000"); return end
     elseif channel == "CHANNEL" then
         local channelNum = GetChannelName("大脚世界频道")
+
         if channelNum and channelNum > 0 then
             SendChatMessage(report, "CHANNEL", nil, channelNum)
         else Print(L("未加入大脚世界频道！"), "ff0000"); return end
@@ -301,10 +328,13 @@ _G.LNuiChat_StatsReport = {
         if not FeatureAvailable() then PrintUnavailable() return end
         SendStatsReport(channel or "SAY")
     end,
+
     GetReportString = function()
         if not FeatureAvailable() then return nil end
+
         return BuildStatsReport()
     end,
+
     InsertToCurrentChat = function()
         if not FeatureAvailable() then PrintUnavailable() return end
         InsertToCurrentChat()
