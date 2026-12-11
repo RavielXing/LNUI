@@ -1,5 +1,8 @@
+
 CanIMogIt.ItemData = {}
 CanIMogIt.ItemData.__index = CanIMogIt.ItemData
+
+
 CanIMogIt.ItemTypes = {
     Transmogable = "Transmogable",
     Mount = "Mount",
@@ -9,6 +12,7 @@ CanIMogIt.ItemTypes = {
     Decor = "Decor",
     Other = "Other"
 }
+
 
 function CanIMogIt.ItemData:new(itemLink, isTransmogable, isItemMount, isItemToy, isItemPet, isItemEnsemble, isItemDecor, isItemEquippable)
     if itemLink == nil
@@ -21,7 +25,6 @@ function CanIMogIt.ItemData:new(itemLink, isTransmogable, isItemMount, isItemToy
         or isItemEquippable == nil then
         return nil
     end
-
     local this = setmetatable({}, CanIMogIt.ItemData)
     this.itemLink = itemLink
     this.key = CanIMogIt:CalculateKey(itemLink)
@@ -33,9 +36,9 @@ function CanIMogIt.ItemData:new(itemLink, isTransmogable, isItemMount, isItemToy
     this.isItemDecor = isItemDecor
     this.isItemEquippable = isItemEquippable
     this.type = this:CalculateType()
-
     return this
 end
+
 
 function CanIMogIt.ItemData.FromItemLink(itemLink)
     if itemLink == nil then return end
@@ -51,14 +54,14 @@ function CanIMogIt.ItemData.FromItemLink(itemLink)
     if isItemEnsemble == nil then return end
     local isItemDecor = CanIMogIt:IsItemDecor(itemLink)
     if isItemDecor == nil then return end
+    -- Pets are never equippable
     local isItemEquippable = not isItemPet and CanIMogIt:IsEquippable(itemLink) or false
     if isItemEquippable == nil then return end
-
     return CanIMogIt.ItemData:new(itemLink, isTransmogable, isItemMount, isItemToy, isItemPet, isItemEnsemble, isItemDecor, isItemEquippable)
 end
 
-function CanIMogIt.ItemData:CalculateType()
 
+function CanIMogIt.ItemData:CalculateType()
     if self.isTransmogable then
         return CanIMogIt.ItemTypes.Transmogable
     elseif self.isItemMount then

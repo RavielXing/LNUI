@@ -1,9 +1,9 @@
 local _, core = ...
+
 local dbIcon = LibStub("LibDBIcon-1.0")
 
 local function OnTooltipShow(tooltip, button)
 	local isOwner = tooltip:GetOwner() and tooltip:GetOwner() == button
-
 	if not tooltip.icon and isOwner then
 		local size = 48
 		local tooltipIcon = CreateFrame("Frame", nil, tooltip)
@@ -35,7 +35,6 @@ local function getAnchors(frame)
 	if not x or not y then return "CENTER" end
 	local hhalf = (x > UIParent:GetWidth()*2/3) and "RIGHT" or (x < UIParent:GetWidth()/3) and "LEFT" or ""
 	local vhalf = (y > UIParent:GetHeight()/2) and "TOP" or "BOTTOM"
-
 	return vhalf..hhalf, frame, (vhalf == "TOP" and "BOTTOM" or "TOP")..hhalf
 end
 
@@ -47,16 +46,13 @@ local function OnEnter(button)
 end
 
 local function OnLeave(button)
-
 	if dbIcon.tooltip.icon then
 		dbIcon.tooltip.icon:Hide()
 	end
-
 	dbIcon.tooltip:Hide()
 end
 
 local function OnClick(self, button)
-
 	if button=="LeftButton" then
 		core:Toggle()
 	else

@@ -1,4 +1,24 @@
+--[[
+This file contains tests explicitly for the creator's accounts.
+This won't work for anyone else, due to requiring your account
+to be in a certain state.
+
+The items here are always considered _not_ in your bags, so
+they will not always match up to what may be in your bags.
+For example, if an item is BoE normally, but you have it soulbound,
+it will show as BoE here. It effectively means we don't include
+the bind state in these tests.
+
+To use:
+
+/script CanIMogIt.Tests:RunTests("Adele")
+
+or for verbose:
+/script CanIMogIt.Tests:RunTests("Adele", true)
+]]
+
 CanIMogIt.Tests = {}
+
 local testsAdele = {
     ["Learned"] = {
         ["itemID"] = 35514,
@@ -93,6 +113,7 @@ local testsAdele = {
         ["expected"] = CanIMogIt.UNKNOWN,
     },
 }
+
 local testsKamadyn = {
     ["Learned"] = {
         ["itemID"] = 204961,
@@ -107,6 +128,7 @@ local testsKamadyn = {
         ["expected"] = CanIMogIt.NOT_TRANSMOGABLE_BOE,
     }
 }
+
 local testsBriarlynn = {
     ["Cosmetic source Sage's Boots"] = {
         ["itemID"] = 6612,
@@ -125,7 +147,7 @@ local testsBriarlynn = {
         ["expected"] = CanIMogIt.UNKNOWN,
     },
     ["Warbound items hide with Show Non Transmoggable off"] = {
-        ["itemID"] = 220304,
+        ["itemID"] = 220304, -- This item doesn't appear to be warbound anymore. Need a new item.
         ["expected"] = CanIMogIt.NOT_TRANSMOGABLE_WARBOUND,
         ["textExpected"] = "",
         ["options"] = {
@@ -133,39 +155,34 @@ local testsBriarlynn = {
         },
     },
 }
+
 local tests = {
     ["Adele"] = testsAdele,
     ["Kamadyn"] = testsKamadyn,
     ["Briarlynn"] = testsBriarlynn,
 }
 
-function CanIMogIt.Tests:RunTests(characterName, verbose)
 
+function CanIMogIt.Tests:RunTests(characterName, verbose)
     if characterName == nil then
         characterName = UnitName("player")
     end
-
     if verbose == nil then
         verbose = false
     end
 
     CanIMogIt:Print("Running tests for " .. characterName)
     local testsToRun = tests[characterName]
-
     if testsToRun == nil then
         print("No tests found for " .. characterName)
-
         return
     end
 
     local testResultsString = ""
-
     for testName, test in pairs(testsToRun) do
         local success = CanIMogIt.Tests:RunTest(testName, test, verbose)
-
         if success then
             testResultsString = testResultsString .. "."
-
             if verbose then
                 print("-----")
             end
@@ -174,40 +191,33 @@ function CanIMogIt.Tests:RunTests(characterName, verbose)
             print("-----")
         end
     end
-
     print(testResultsString)
 end
 
 function CanIMogIt.Tests:RunTest(testName, test, verbose)
-
     if test.expected == nil or test.itemID == nil then
         print(CanIMogIt.BLIZZARD_RED .. "Test failed: " .. testName .. " [" .. tostring(test.itemID) .. "]")
         print("Invalid test data! Check the test in Lua.")
-
         return false
     end
-
     local itemName, itemLink = C_Item.GetItemInfo(test.itemID)
-
     if itemLink == nil then
         print(CanIMogIt.BLIZZARD_RED .. "Test failed: " .. testName .. " [" .. test.itemID .. "]")
         print("Item not found")
-
         return false
     end
 
+    -- Set the options for the test
     if test.options ~= nil then
         CanIMogIt.Tests:SetOptions(test.options)
     end
 
     local status, text, unmodifiedText = pcall(CanIMogIt.GetTooltipText, CanIMogIt, itemLink)
     CanIMogIt.Tests:ResetOptions()
-
     if not status then
         print(CanIMogIt.BLIZZARD_RED .. "Test failed: " .. testName)
         print(itemLink, test.itemID)
         print("Error getting tooltip text")
-
         return false
     end
 
@@ -215,7 +225,6 @@ function CanIMogIt.Tests:RunTest(testName, test, verbose)
         print(CanIMogIt.BLIZZARD_RED .. "Test failed: " .. testName)
         print(itemLink, test.itemID)
         print("No tooltip text found")
-
         return false
     end
 
@@ -224,7 +233,6 @@ function CanIMogIt.Tests:RunTest(testName, test, verbose)
         print(itemLink, test.itemID)
         print("Expected: " .. test.expected)
         print("Got: " .. unmodifiedText)
-
         return false
     end
 
@@ -233,23 +241,20 @@ function CanIMogIt.Tests:RunTest(testName, test, verbose)
         print(itemLink, test.itemID)
         print("Text Expected: " .. test.textExpected)
         print("Text Got: " .. text)
-
         return false
     end
-
     if verbose then
         print(CanIMogIt.BLIZZARD_GREEN .. "Test succeeded: " .. testName)
         print(itemLink, test.itemID)
         print("Expected/Got: " .. test.expected)
     end
-
     return true
 end
+
 
 local currentOptions = {}
 
 function CanIMogIt.Tests:SetOptions(options)
-
     for key, value in pairs(options) do
         currentOptions[key] = CanIMogItOptions[key]
         CanIMogItOptions[key] = value
@@ -257,35 +262,46 @@ function CanIMogIt.Tests:SetOptions(options)
 end
 
 function CanIMogIt.Tests:ResetOptions()
-
     for key, value in pairs(currentOptions) do
         CanIMogItOptions[key] = value
     end
-
     currentOptions = {}
 end
+
 
 function CanIMogIt.Tests:EnableSkipTimer()
     CanIMogIt:Print("Skip Timer enabled")
 
+    -- Function to round a number to a specified number of decimal places
     local function roundToDecimalPlaces(number, decimalPlaces)
         local multiplier = 10^decimalPlaces
-
         return math.floor(number * multiplier + 0.5) / multiplier
     end
 
+    -- Create a frame to handle the OnUpdate event
     CanIMogIt.Tests.frame = CreateFrame("Frame")
+
+    -- Variable to store the time of the last frame
     local lastTime = GetTime()
-    local threshold = 0.05
+
+    -- Threshold for large frame time (in seconds)
+    local threshold = 0.05  -- Example: 50 milliseconds
+
+    -- OnUpdate event handler
     CanIMogIt.Tests.frame:SetScript("OnUpdate", function(self, elapsed)
+        -- Get the current time
         local currentTime = GetTime()
+
+        -- Calculate the time difference between frames
         local deltaTime = currentTime - lastTime
 
+        -- Check if the time difference exceeds the threshold
         if deltaTime > threshold then
             local roundedDeltaTime = roundToDecimalPlaces(deltaTime, 3)
             print("Large frame time detected: " .. roundedDeltaTime .. " seconds")
         end
 
+        -- Update the last time
         lastTime = currentTime
     end)
 end
@@ -297,7 +313,6 @@ function CanIMogIt.Tests:DisableSkipTimer()
 end
 
 function CanIMogIt.Tests:ToggleSkipTimer()
-
     if CanIMogIt.Tests.frame then
         CanIMogIt.Tests:DisableSkipTimer()
     else

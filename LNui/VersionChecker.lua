@@ -2,7 +2,7 @@
     local addonName = "VersionChecker"
     local VC = CreateFrame("Frame")
     local prefix = "LNui_Version"
-    local version = 632
+    local version = 633
     local minVersion = 1.0
 
     local function InitDB()
@@ -275,7 +275,7 @@
         content:SetEnabled(false)
         content:SetMouseClickEnabled(false)
         content:SetMouseMotionEnabled(false)
-        content:SetText([[|cff19CCF9[2026年12月11日更新内容][632版]：|r
+        content:SetText([[|cff19CCF9[2026年12月11日更新内容][633版]：|r
 1.战斗计时(163UI_CombatTimer)升级到20261210
 |cff959697  -- 优化“进出战斗”动画效果，新增“左右划入”选项|r
 2.装备装等观察(ItemInfoOverlay)升级到2.5.1
@@ -283,14 +283,15 @@
 4.冷却管理器(Coolinator)升级到194
 5.家宅装饰清单(HousingCodex)升级到3.8.1
 6.坐骑收集日志(MCL)升级到3.14.8
-7.全职业天赋汇总(MurlokExport) 升级到20261209.093142
+7.全职业天赋汇总(MurlokExport) 升级到20261210.125314
 8.背包物品同步(Syndicator)升级到295
 9.世界任务增强(WorldQuestTab)升级到12.1.06
 10.库文件(!!!Libs)升级到20261210
 11.老农工具箱(LNui)升级到20261210
 |cff959697  -- 更新说明窗口倒计时结束，可以用Esc键关闭了|r
 12.老农插件中心(!!!163UI!!!)升级到20261210
-13.修复一些已知问题
+13.幻化装备提示(CanIMogIt)升级到12.1.7-2
+14.修复一些已知问题
 
 |cffFF7D00温馨提示：更多历史更新，可通过[|r |cff19CCF9老|cffffb300农|cffD56AFF插|cffFF6BED件|cffFF2AA5中|cff96ff00心|r |CFFFFFFFF-|r |cffFFD100更新记录|r |cffFF7D00]查看。|r]])
         -- lnui: 原来正文高度直接取滚动区高度，滚动条没有余量，第 8 条以后的更新内容滚不出来；这里按真实文字高度重算

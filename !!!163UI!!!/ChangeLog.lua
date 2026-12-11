@@ -46,7 +46,7 @@ if display and display.HeaderText then
     end
 end
 
-U1ChangeLogFrame.ContentText:SetText([[|cff19CCF9[2026年12月11日更新内容][632版]：|r
+U1ChangeLogFrame.ContentText:SetText([[|cff19CCF9[2026年12月11日更新内容][633版]：|r
 1.战斗计时(163UI_CombatTimer)升级到20261210
 |cff959697  -- 优化“进出战斗”动画效果，新增“左右划入”选项|r
 2.装备装等观察(ItemInfoOverlay)升级到2.5.1
@@ -54,16 +54,17 @@ U1ChangeLogFrame.ContentText:SetText([[|cff19CCF9[2026年12月11日更新内容]
 4.冷却管理器(Coolinator)升级到194
 5.家宅装饰清单(HousingCodex)升级到3.8.1
 6.坐骑收集日志(MCL)升级到3.14.8
-7.全职业天赋汇总(MurlokExport) 升级到20261209.093142
+7.全职业天赋汇总(MurlokExport) 升级到20261210.125314
 8.背包物品同步(Syndicator)升级到295
 9.世界任务增强(WorldQuestTab)升级到12.1.06
 10.库文件(!!!Libs)升级到20261210
 11.老农工具箱(LNui)升级到20261210
 |cff959697  -- 更新说明窗口倒计时结束，可以用Esc键关闭了|r
 12.老农插件中心(!!!163UI!!!)升级到20261210
-13.修复一些已知问题
+13.幻化装备提示(CanIMogIt)升级到12.1.7-2
+14.修复一些已知问题
 
-|cff19CCF9[2026年12月9日更新内容][630、631版]：|r
+|cff19CCF9[2026年12月9日更新内容][630-632版]：|r
 1.Cell团队框架(Cell)升级到323_MiliUI
 2.冷却管理器(Coolinator)升级到191
 3.多米诺动作条(Dominos)升级到12.2.0

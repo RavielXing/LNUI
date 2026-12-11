@@ -19,6 +19,25 @@ private.TARGET_MARKERS = {
 	["Cross"] = "Interface\\TARGETINGFRAME\\UI-RaidTargetingIcon_7",
 	["Skull"] = "Interface\\TARGETINGFRAME\\UI-RaidTargetingIcon_8",
 }
+
+-- 标记名称，中文客户端自动取系统本地化文本
+local MARKER_LOCALIZED_NAMES = {
+	["Star"]     = _G.RAID_TARGET_1 or "Star",
+	["Circle"]   = _G.RAID_TARGET_2 or "Circle",
+	["Diamond"]  = _G.RAID_TARGET_3 or "Diamond",
+	["Triangle"] = _G.RAID_TARGET_4 or "Triangle",
+	["Moon"]     = _G.RAID_TARGET_5 or "Moon",
+	["Square"]   = _G.RAID_TARGET_6 or "Square",
+	["Cross"]    = _G.RAID_TARGET_7 or "Cross",
+	["Skull"]    = _G.RAID_TARGET_8 or "Skull",
+}
+
+-- 下拉框显示文本，值仍是标记键名，get/set 无需改动
+private.MARKER_VALUES = {}
+for key, texture in pairs(private.TARGET_MARKERS) do
+	private.MARKER_VALUES[key] = "|T" .. texture .. ":16:16:0:0|t " .. (MARKER_LOCALIZED_NAMES[key] or key)
+end
+
 local orderedMarkers
 
 local function GetOrderedMarkers()
@@ -249,10 +268,9 @@ function RSGeneralOptions.GetGeneralOptions()
 				marker = {
 					order = 14,
 					type = "select",
-					dialogControl = 'RS_Markers',
 					name = AL["MARKER"],
 					desc = AL["MARKER_DESC"],
-					values = private.TARGET_MARKERS,
+					values = private.MARKER_VALUES,
 					get = function() return GetMarker() end,
 					set = function(_, value)
 						SetMarker(value)

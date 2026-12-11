@@ -27,8 +27,8 @@ local QUEST_POI_ROUND_ATLAS = "UI-QuestPoi-QuestNumber";
 local QUEST_POI_SUPER_TRACKED_ATLAS = "UI-QuestPoi-QuestNumber-SuperTracked";
 local NUMBER_TEXT_COLOR = { 1, 0.82, 0, 1 };
 local NUMBER_TEXT_OFFSET_X = 1;
--- lnui: 追踪列表里是否也套上“数字圆环”图集。默认 false：追踪器的圆环是职业色/任务状态色，
--- lnui: 换成地图的数字环会丢掉状态信息。想要三处外观完全一致时改成 true。
+-- lnui: 追踪栏不再换图集，直接保留暴雪 UpdateButtonStyle 按任务类型给出的图形（圆形 / 倒三角 / 蓝色等），
+-- lnui: 大地图 pin 与任务日志行改为“照抄同一条任务在追踪栏里的图标样式”，三处外观自然一致。
 local NUMBER_RING_IN_TRACKER = false;
 -- lnui: 调用暴雪方法（如 POI 按钮的 UpdateButtonStyle、贴图、显隐、建子区域）一律走 securecall，
 -- lnui: 保证这些纯可视操作不会把插件 taint 带进暴雪的代码路径与对象树。
@@ -87,6 +87,59 @@ local function UpdatePOIButtonStyle(poiButton)
 	end
 
 	SecureCall(poiButton.UpdateButtonStyle, poiButton);
+end
+
+-- lnui: 把“某条任务在追踪栏里的图标样式”原样复制到大地图 pin / 任务日志行的 NormalTexture 上，
+-- lnui: 这样圆形 / 倒三角 / 蓝色三种任务类型图形三处完全一致；追踪栏里没有这条任务时保持原样（数字圆环）。
+-- lnui: 优先复制图集名；没有图集（老式 SetTexture）时连贴图文件和纹理坐标一起复制；
+-- lnui: 顶点色与褪色也照搬，否则蓝色、暗色变体会掉色。
+local function MirrorTrackerIcon(destinationButton, sourceTexture)
+
+	if (not destinationButton or not sourceTexture) then
+		return false;
+	end
+
+	local target = destinationButton.NormalTexture;
+
+	if (not target) then
+		return false;
+	end
+
+	local atlas = (sourceTexture.GetAtlas) and sourceTexture:GetAtlas();
+
+	if (atlas) then
+		SetAtlasSecure(target, atlas);
+	else
+		local file = (sourceTexture.GetTexture) and sourceTexture:GetTexture();
+
+		if (not file) then
+			return false;
+		end
+
+		SecureCall(target.SetTexture, target, file);
+
+		local ulx, uly, llx, lly, urx, ury, lrx, lry = sourceTexture:GetTexCoords();
+
+		if (ulx) then
+			SecureCall(target.SetTexCoord, target, ulx, uly, llx, lly, urx, ury, lrx, lry);
+		end
+	end
+
+	if (sourceTexture.GetVertexColor and target.SetVertexColor) then
+		local r, g, b, a = sourceTexture:GetVertexColor();
+
+		if (r) then
+			SecureCall(target.SetVertexColor, target, r, g, b, a);
+		end
+	end
+
+	if (sourceTexture.IsDesaturated and target.SetDesaturated) then
+		SecureCall(target.SetDesaturated, target, sourceTexture:IsDesaturated() and true or false);
+	end
+
+	ShowSecure(target);
+
+	return true;
 end
 
 -- lnui: 秘文（secret）光环判定。12.1.5 里 C_Secrets 不一定存在，缺失时用一次最便宜的光环读取做探针：
@@ -264,12 +317,17 @@ local function ApplyNumberRing(poiButton, useRing)
 	numberedRings[poiButton] = true;
 end
 
-local function ApplyNumber(poiButton, number, useRing)
+local function ApplyNumber(poiButton, number, useRing, sourceTexture)
 	if (not poiButton) then
 		return;
 	end
 
-	ApplyNumberRing(poiButton, useRing);
+	if (MirrorTrackerIcon(poiButton, sourceTexture)) then
+		-- lnui: 已经照抄了追踪栏的图形，只登记一次，取消编号时由 UpdateButtonStyle 还原。
+		numberedRings[poiButton] = true;
+	else
+		ApplyNumberRing(poiButton, useRing);
+	end
 
 	if (poiButton.Display and poiButton.Display.Icon) then
 		HideSecure(poiButton.Display.Icon);
@@ -503,14 +561,16 @@ local function UpdateEnumeration()
 
 	for i = 1, #list do
 		local entry = list[i];
+		-- lnui: 同一条任务在追踪栏里的 NormalTexture 就是暴雪按任务类型给的图形，直接拿它当样式来源。
+		local trackerTexture = (entry.tracker and entry.tracker.NormalTexture) or nil;
 
 		for _, pin in ipairs(entry.pins) do
-			ApplyNumber(pin, i, true);
+			ApplyNumber(pin, i, true, trackerTexture);
 			applied[pin] = true;
 		end
 
 		if (entry.logRow) then
-			ApplyNumber(entry.logRow, i, true);
+			ApplyNumber(entry.logRow, i, true, trackerTexture);
 			applied[entry.logRow] = true;
 		end
 
